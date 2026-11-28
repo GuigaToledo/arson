@@ -203,6 +203,16 @@ func _build_decor(ents: Node2D) -> void:
 		sp.offset = (Iso.to_screen(corner) - sp.position) / 0.5 - Vector2(float(a[0]), float(a[1]))
 		sp.name = "Deco_" + nm
 		ents.add_child(sp)
+		if m.size() > 5 and int(m[5]) == 1:
+			var cb := StaticBody2D.new()
+			cb.name = "ColMovel_" + nm
+			var ins := 0.04
+			var x0 := float(m[1]) + ins
+			var y0 := float(m[2]) + ins
+			var x1 := float(m[1]) + float(m[3]) - ins
+			var y1 := float(m[2]) + float(m[4]) - ins
+			_poly(cb, x0, y0, x1, y1)
+			isl.add_child(cb)
 	var cores := {"fogo": [Color(1.0, 0.55, 0.22), 1.1, 1.8], "sala": [Color(1.0, 0.8, 0.5), 0.75, 2.2], "vela": [Color(1.0, 0.75, 0.4), 0.8, 1.9]}
 	for l in lay.get("luzes", []):
 		var c: Array = cores.get(str(l[2]), cores["sala"])

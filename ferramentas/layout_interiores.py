@@ -11,6 +11,11 @@ SZ = {'mov_cama': (2.1, 1.3), 'mov_mesa': (1.5, .9), 'mov_mesa_longa': (3.6, 1.0
       'mov_altar': (2.4, 1.0), 'mov_banco_igreja': (2.6, .7), 'mov_quadro': (2.2, .2), 'mov_trono': (1.1, 1.0), 'mov_estandarte': (.5, .5),
       'mov_pilar': (.7, .7), 'mov_vaso': (.6, .6), 'mov_armario': (1.4, .6), 'mov_fogao': (1.2, .8)}
 
+# móveis grandes (bloqueiam a passagem); os pequenos e os de parede/enfeite não têm colisão
+COLIDE = {'mov_cama', 'mov_mesa', 'mov_mesa_longa', 'mov_estante', 'mov_bau', 'mov_lareira', 'mov_balcao_x', 'mov_balcao_y',
+          'mov_prateleira', 'mov_bigorna', 'mov_forja', 'mov_mesa_trabalho', 'mov_altar', 'mov_banco_igreja', 'mov_trono',
+          'mov_pilar', 'mov_armario', 'mov_fogao', 'mov_banco_p'}
+
 LAY = {
  'casa_a': dict(
    m=[('mov_lareira', .6, .45), ('mov_fogao', 3.1, .45), ('mov_estante', 5.0, .45), ('mov_armario', 8.4, .45),
@@ -19,8 +24,8 @@ LAY = {
    luz=[(1.6, 1.5, 'fogo'), (5.0, 4.0, 'sala')], npc=(4.4, 5.4)),
  'casa_b': dict(
    m=[('mov_cama', .6, .6), ('mov_armario', 3.3, .45), ('mov_estante', 5.4, .45), ('mov_lareira', 9.0, .45), ('mov_fogao', 7.3, .45),
-      ('mov_mesa_longa', 4.4, 4.6), ('mov_banco_p', 4.9, 3.9), ('mov_banco_p', 4.9, 5.8), ('mov_bau', 10.4, 6.6),
-      ('mov_vaso', 11.3, 8.1), ('mov_vaso', .7, 8.1), ('mov_cadeira', 3.7, 5.0), ('mov_cadeira', 8.4, 5.0)],
+      ('mov_mesa_longa', 4.4, 3.6), ('mov_banco_p', 4.9, 2.9), ('mov_banco_p', 4.9, 4.8), ('mov_bau', 10.4, 6.6),
+      ('mov_vaso', 11.3, 8.1), ('mov_vaso', .7, 8.1), ('mov_cadeira', 3.7, 3.9), ('mov_cadeira', 8.4, 3.9)],
    luz=[(10.0, 1.5, 'fogo'), (6.0, 4.0, 'sala')], npc=(6.2, 7.2)),
  'loja': dict(
    m=[('mov_prateleira', 1.0, .45), ('mov_prateleira', 3.4, .45), ('mov_prateleira', 5.8, .45), ('mov_estante', 8.4, .45),
@@ -29,11 +34,11 @@ LAY = {
    luz=[(4.8, 3.0, 'sala'), (10.0, 5.0, 'sala')], npc=(4.7, 3.9)),
  'ferraria': dict(
    m=[('mov_forja', .8, .45), ('mov_bigorna', 4.0, 2.6), ('mov_mesa_trabalho', 6.6, .45), ('mov_armas', 9.2, .45), ('mov_armas', 11.4, .45),
-      ('mov_bau', 12.3, 6.8), ('mov_balcao_x', 5.0, 6.4), ('mov_prateleira', 12.0, 3.0), ('mov_banco_p', .9, 7.5)],
+      ('mov_bau', 12.3, 6.8), ('mov_balcao_x', 5.0, 6.4), ('mov_prateleira', 11.4, 3.0), ('mov_banco_p', .9, 7.5)],
    luz=[(2.0, 1.8, 'fogo'), (7.0, 4.5, 'sala')], npc=(3.4, 4.2)),
  'guilda': dict(
    m=[('mov_estante', 5.2, .45), ('mov_lareira', 8.4, .45), ('mov_estante', 11.6, .45), ('mov_quadro', 1.6, .45), ('mov_quadro', 14.4, .45),
-      ('mov_armas', 16.6, .45), ('mov_balcao_x', 7.6, 3.6), ('mov_mesa_longa', 1.2, 7.4), ('mov_banco_p', 1.6, 6.7), ('mov_banco_p', 1.6, 8.5),
+      ('mov_armas', 16.2, .45), ('mov_balcao_x', 7.6, 3.6), ('mov_mesa_longa', 1.2, 7.4), ('mov_banco_p', 1.6, 6.7), ('mov_banco_p', 1.6, 8.5),
       ('mov_mesa_longa', 13.0, 7.4), ('mov_banco_p', 13.4, 6.7), ('mov_banco_p', 13.4, 8.5), ('mov_vaso', .7, 11.2), ('mov_vaso', 17.6, 11.2), ('mov_bau', 16.8, 5.2)],
    luz=[(9.3, 2.0, 'fogo'), (4.0, 6.0, 'sala'), (15.0, 6.0, 'sala')], npc=(9.3, 2.4)),
  'templo': dict(
@@ -53,7 +58,7 @@ out = {}
 for tipo, d in LAY.items():
     out[tipo] = dict(
         w=Wm[tipo][0], h=Wm[tipo][1],
-        moveis=[[n, round(x * T, 3), round(y * T, 3), round(SZ[n][0] * T, 3), round(SZ[n][1] * T, 3)] for n, x, y in d['m']],
+        moveis=[[n, round(x * T, 3), round(y * T, 3), round(SZ[n][0] * T, 3), round(SZ[n][1] * T, 3), 1 if n in COLIDE else 0] for n, x, y in d['m']],
         luzes=[[round(x * T, 2), round(y * T, 2), k] for x, y, k in d['luz']],
         npc=[round(d['npc'][0] * T, 2), round(d['npc'][1] * T, 2)])
 json.dump(out, open('godot/data/interiores.json', 'w'), indent=0)

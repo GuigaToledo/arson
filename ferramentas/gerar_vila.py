@@ -27,8 +27,8 @@ for y in range(0, 55):
         elif c == 'I':
             rows[y][x] = '.'
 VILA = [
-    ('vila_templo', 'templo', 22, 16, 11, 7),
-    ('vila_casa1', 'casa_a', 7, 21, 7, 6),
+    ('vila_templo', 'templo', 23, 16, 11, 7),
+    ('vila_casa1', 'casa_a', 6, 21, 7, 6),
     ('vila_casa2', 'casa_b', 14, 21, 8, 6),
     ('vila_casa3', 'casa_a', 9, 30, 7, 6),
     ('vila_casa4', 'casa_b', 16, 38, 8, 6),
