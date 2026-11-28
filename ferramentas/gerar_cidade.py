@@ -124,6 +124,11 @@ for y in range(49, 55):
 for y in range(137, 148):          # cais ao sul, saída do portão sul
     put(27, y, '='); put(28, y, '=')
 
+for x in range(56, 60):            # ponte leste: o portão leste leva à selva do continente
+    put(x, 101, '='); put(x, 102, '=')
+for x in range(0, 3):              # cais oeste, saída do portão oeste
+    put(x, 101, '='); put(x, 102, '=')
+
 open(PATH, 'w').write('\n'.join(''.join(r) for r in rows) + '\n')
 json.dump([dict(id=p[0], tipo=p[1], x=p[2], y=p[3], w=p[4], h=p[5]) for p in PREDIOS],
           open('godot/data/predios.json', 'w'), ensure_ascii=False, indent=1)

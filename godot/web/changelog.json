@@ -1,5 +1,16 @@
 [
  {
+  "versao": "0.19.16",
+  "data": "2026-11-28",
+  "titulo": "Conversas, missões e saídas da cidade",
+  "itens": [
+   "Todos os moradores, guardas e o Regente agora conversam: clique para ouvir as falas de cada um",
+   "A Elyra, na guilda, passa missões de caça (a mesma tarefa do templo): peça, mate e volte para receber a recompensa",
+   "O portão leste agora leva por uma ponte à selva do continente; o portão oeste tem um cais",
+   "Árvores não nascem mais coladas nos prédios (a copa cobria o telhado)"
+  ]
+ },
+ {
   "versao": "0.19.15",
   "data": "2026-11-28",
   "titulo": "Vila inicial com casas e templo por dentro",

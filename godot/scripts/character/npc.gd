@@ -5,6 +5,8 @@ extends Actor
 var waypoints: Array = []
 ## "mercador" ou "sacerdotisa" = dá para conversar (clique/toque).
 var role := ""
+## Falas de moradores e guardas (role "morador"), vindas de data/falas.json.
+var falas: Array = []
 var idle_facing := "S"
 var _wp := 0
 var _wait := 0.0

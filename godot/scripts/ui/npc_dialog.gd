@@ -60,9 +60,21 @@ const FALAS_ELFA := [
 	"Os guardas dos portões falam muito, mas lutam bem. Já vi um derrubar um lobo com um soco.",
 	"Elfos vivem muito tempo. Mesmo assim, eu acho que a vida é curta demais pra recusar um gelado.",
 ]
-const SOBRE_GUILDA := "A Guilda dos Aventureiros reúne quem caça fora das muralhas: aqui você se registra, pega pedidos do quadro e recebe pelo que trouxe. O quadro ainda está sendo montado."
+const SOBRE_GUILDA := "A Guilda dos Aventureiros reúne quem caça fora das muralhas: aqui você se registra, pega pedidos do quadro e recebe pelo que trouxe. Peça uma missão a mim e volte quando terminar."
 const SERVICO_ELFA := "O quadro de missões da guilda abre em breve. Por enquanto, a Lira, no templo, aceita caçadas. Fica de olho: logo vou ter trabalho de verdade pra quem for corajoso."
 var _fala_elfa := -1
+
+
+var _fala_morador := {}
+
+
+func _conversar_morador() -> void:
+	if npc.falas.is_empty():
+		_render("Bom dia.")
+		return
+	var i: int = (int(_fala_morador.get(npc.display_name, -1)) + 1) % npc.falas.size()
+	_fala_morador[npc.display_name] = i
+	_render(str(npc.falas[i]))
 
 
 func _conversar_elfa() -> void:
@@ -148,9 +160,12 @@ func _render(say: String) -> void:
 				_equip_shop()
 			"vender":
 				_sell_page()
+	elif npc.role == "morador":
+		_col.add_child(_lbl("Olá, %s." % nm, 15))
+		_col.add_child(_row([_btn("Conversar", _conversar_morador)]))
 	elif npc.role == "elfa":
 		_col.add_child(_lbl("Bem-vindo à Guilda dos Aventureiros, %s! Eu sou a Elyra, cuido do balcão." % nm, 15))
-		_col.add_child(_row([_btn("Conversar", _conversar_elfa), _btn("Sobre a guilda", func(): _render(SOBRE_GUILDA)), _btn("Missões", func(): _render(SERVICO_ELFA))]))
+		_col.add_child(_row([_btn("Conversar", _conversar_elfa), _btn("Sobre a guilda", func(): _render(SOBRE_GUILDA)), _btn(_rotulo_tarefa("Pedir missão"), _task)]))
 	else:
 		var t := ""
 		var tk: Dictionary = player.task
@@ -372,6 +387,14 @@ func _buy_item(id: String, price: int) -> void:
 	player.gold -= price
 	player.give_item(id)
 	_render("Bom uso! Equipe no painel de equipamento (tecla I ou Menu → Equipamento).")
+
+
+## Texto do botão de tarefa conforme o estado da tarefa do jogador.
+func _rotulo_tarefa(pedir: String) -> String:
+	var tk: Dictionary = player.task
+	if tk.is_empty():
+		return pedir
+	return "Receber recompensa" if int(tk.count) >= int(tk.need) else "Ver missão"
 
 
 func _cure() -> void:

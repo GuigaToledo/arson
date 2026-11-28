@@ -1,0 +1,133 @@
+{
+"Guarda do Templo": [
+"Rondo a praça da vila desde antes de o templo ganhar telhado novo.",
+"Se ouvir uivos à noite, fique perto da fogueira. Os monstros não chegam à praça.",
+"A cidade murada fica ao sul, depois da ponte. Lá dentro é mais seguro ainda."
+],
+"Guarda da Ponte": [
+"Essa ponte leste leva aos campos. Fora da vila, nem tudo é amigável.",
+"Já vi mago iniciante voltar correndo dos campos com um limo atrás. Sem vergonha nenhuma.",
+"Vá devagar e leve poções."
+],
+"Guarda do Portão Norte": [
+"Este é o portão norte. Quem vem da vila passa por aqui.",
+"O portão abre sozinho quando alguém chega perto. Dizem que é obra do ferreiro Borin.",
+"Dentro das muralhas ninguém luta. É regra da cidade."
+],
+"Guarda do Portão Sul": [
+"O portão sul dá para o cais. Nunca vi um barco atracar, mas o cais está ali.",
+"Cuide do que carrega: os carregadores da avenida são honestos, mas o vento não é.",
+"Bom passeio."
+],
+"Guarda do Portão Oeste": [
+"Oeste é só mar. Mesmo assim alguém precisa vigiar.",
+"Já vi golfinhos daqui. Contei para ninguém, não acreditam.",
+"Fique à vontade para olhar o mar."
+],
+"Guarda do Portão Leste": [
+"O leste também é só mar, mas a vista no fim da tarde compensa o posto.",
+"Se procura a guilda, é o prédio grande de bandeiras azuis, na avenida.",
+"Boa caçada."
+],
+"Guarda da Avenida": [
+"Patrulho a avenida de ponta a ponta. São muitos passos por dia.",
+"Guilda a oeste, templo a leste, castelo ao norte. Só não confunda a ferraria com a loja.",
+"Se perder o caminho, siga os lampiões."
+],
+"Guarda Real": [
+"Estou de guarda diante do trono. Peço que não encoste nos estandartes.",
+"O Regente atende quem tem boa causa. Fale com ele com respeito.",
+"Sirvo ao castelo há anos."
+],
+"Lorde Aldric, o Regente": [
+"Bem-vindo ao salão do castelo. Poucos chegam até aqui.",
+"Governo esta cidade enquanto o rei não volta. Há quem diga que ele nunca volta.",
+"A cidade vive do comércio e dos aventureiros. Aprecio quem protege os dois.",
+"Se quiser servir à cidade, procure Elyra, na guilda."
+],
+"Viajante": [
+"Ando de vila em vila. A cidade murada ao sul vale a visita.",
+"Já atravessei o continente a pé. O leste é duro, o norte é pior.",
+"Cuidado com o cemitério. Prefiro não contar o que vi lá."
+],
+"Zaira, a Aguadeira": [
+"Busco água no poço da praça todo dia de manhã. É pesado, mas faz bem.",
+"Água limpa é o melhor remédio. Meu avô dizia isso, e ele viveu noventa anos.",
+"Se estiver ferido, descanse perto do templo."
+],
+"Nadira, a Vendedora": [
+"Vendo de tudo um pouco na feira. Hoje o dia está fraco.",
+"Brann compra o saque dos monstros por bom preço. Pergunte a ele antes de vender por aí.",
+"Cuidado com os limos: grudam e sujam a roupa."
+],
+"Samira, a Oleira": [
+"Faço ânforas e potes. Cada um sai diferente do outro, e é isso que o torna bonito.",
+"O barro bom vem do rio, perto da vila.",
+"Se quebrar um vaso aqui, vai ter que pagar."
+],
+"Tarek, o Carregador": [
+"Carrego caixas pela avenida o dia todo. Minhas costas já reclamam.",
+"A ferraria recebe muito minério. Uma caixa pesa mais que um mago crescido.",
+"Se precisar de ajuda com peso, não olhe para mim."
+],
+"Borin, o Ferreiro": [
+"Aqui na forja o fogo nunca apaga. Cuide para não encostar nele.",
+"Aço bom pede paciência. Pressa só entorta a lâmina.",
+"Fiz as dobradiças dos portões da cidade. Abrem sem ranger."
+],
+"Aveline, a Noviça": [
+"Estudo no templo com a irmã Lira. Ainda me perco nas orações.",
+"A luz cura quem pede com sinceridade.",
+"Rezo todas as manhãs antes de o sol subir."
+],
+"Corvin, o Escriba": [
+"Copio documentos da cidade. Letra bonita é meu orgulho.",
+"Registro tudo o que a guilda anuncia. Se for importante, está nos meus livros.",
+"Um escriba descansado erra menos."
+],
+"Dona Hilda, a Cozinheira": [
+"Está sentindo o cheiro do ensopado? É receita de família.",
+"Aventureiro come pouco e gasta muito. Coma antes de sair.",
+"Se trouxer cogumelos do bosque, eu pago em ensopado."
+],
+"Rufus, o Lenhador": [
+"Corto madeira para as casas da cidade. A floresta da ilha é generosa.",
+"Machado afiado é metade do trabalho.",
+"Se vir um pinheiro bonito, deixe em pé."
+],
+"Mara, a Costureira": [
+"Remendo capas e mantos de mago. Magia queima tecido como ninguém.",
+"Fio bom e agulha fina resolvem quase tudo.",
+"Seu manto está com um rasgo. Não, é sério."
+],
+"Tobias, o Mensageiro": [
+"Levo recados entre a vila e a cidade. Corro mais que a maioria dos lobos.",
+"Cartas importantes vão à noite. De dia, só as bobas.",
+"Tem recado para a Elyra? Eu levo."
+],
+"Ilsa, a Lavadeira": [
+"Lavo roupa no poço. A água aqui é fria e limpa.",
+"Mago sujo de cinzas dá o dobro de trabalho.",
+"Se quiser a capa limpa, é só trazer."
+],
+"Marlon, o Pescador": [
+"Pesco no rio ao lado da vila. Hoje a rede veio leve.",
+"O peixe do rio é pequeno, mas rende uma boa sopa.",
+"Se ouvir um barulho na água, é só o rio. Quase sempre."
+],
+"Dona Berta, a Padeira": [
+"O pão sai quentinho toda manhã. Chegue cedo.",
+"Tenho um forno que tem mais anos que o templo.",
+"Mago gosta de pão com mel. Todo mundo gosta."
+],
+"Joana, a Tecelã": [
+"Teço mantos de lã para o inverno. A ilha é úmida.",
+"Cada fio vem de uma ovelha que eu conheço pelo nome.",
+"Gosta da cor do meu tear? Pintei eu mesma."
+],
+"Caio, o Lenhador": [
+"Rufus corta na cidade, eu na vila. Somos concorrentes, mas amigos.",
+"Carvalho bom estala quando queima.",
+"Acenda a fogueira antes de escurecer."
+]
+}

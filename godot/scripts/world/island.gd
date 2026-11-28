@@ -600,6 +600,15 @@ func _build_details() -> void:
 const CASAS_LUZ := [Vector2(8, 75), Vector2(12, 75), Vector2(43, 75), Vector2(47, 75), Vector2(43, 89), Vector2(47, 89)]
 
 
+## Há prédio (chão 'I') a até 2 tiles? Árvores não crescem junto das paredes (a copa cobriria o telhado).
+func _perto_predio(x: int, y: int) -> bool:
+	for dy in range(-2, 3):
+		for dx in range(-2, 3):
+			if map.at(x + dx, y + dy) == "I":
+				return true
+	return false
+
+
 func _build_buildings() -> void:
 	# casas (desenhadas por código), alternando modelo e lado
 	var k := 0
@@ -631,6 +640,8 @@ func _build_buildings() -> void:
 			var og := Vector2(x, y) + j
 			var flip := map.tile_rand(x, y, 4) > 0.5
 			var sc := 0.85 + map.tile_rand(x, y, 3) * 0.35
+			if _perto_predio(x, y):
+				continue
 			if (ch == "f" and r1 < 0.26) or (ch == "." and r1 < 0.025):
 				var nm: String = kinds[int(map.tile_rand(x, y, 5) * 3) % 3] if map.tile_rand(x, y, 6) > 0.25 else "pinheiro"
 				var tr := piece(nm, og, og - Vector2(0.17, 0.17), Vector2(0.34, 0.34), flip, false, sc)
@@ -1039,6 +1050,7 @@ func _spawn_characters(classe: String) -> void:
 	guard.waypoints = ronda
 	guard.position = Iso.to_screen(_free_tile(Vector2(27.5, 31.0)))
 	entities.add_child(guard)
+	_dar_falas(guard)
 	# segundo guarda na entrada da ponte leste
 	var guard2 := Npc.new().configure("Guarda da Ponte",
 		{"skin": Color(0.5, 0.38, 0.3), "under": Color(0.2, 0.18, 0.16), "hair": Color(0.2, 0.12, 0.06), "eyes": Color(0.2, 0.15, 0.1)},
@@ -1049,6 +1061,7 @@ func _spawn_characters(classe: String) -> void:
 	guard2.run_speed = 150.0
 	guard2.position = Iso.to_screen(_free_tile(Vector2(36.0, 27.5)))
 	entities.add_child(guard2)
+	_dar_falas(guard2)
 
 	var pts := []
 	for p in [Vector2(27.5, 31), Vector2(27.5, 42), Vector2(27.5, 31), Vector2(12, 28), Vector2(27.5, 28),
@@ -1114,6 +1127,7 @@ func _spawn_characters(classe: String) -> void:
 	walker.start_items = []
 	walker.position = pts[0]
 	entities.add_child(walker)
+	_dar_falas(walker)
 	# moradores da cidade (modelos 3D renderizados em assets/npcs), cada um dentro da própria casa
 	for m in [["casa_zaira", "Zaira, a Aguadeira", "aguadeira"], ["casa_nadira", "Nadira, a Vendedora", "vendedora"],
 			["casa_samira", "Samira, a Oleira", "anfora"], ["casa_tarek", "Tarek, o Carregador", "carregador"],
@@ -1146,6 +1160,22 @@ func _guarda_cidade(nome: String, pontos: Array, dir: String) -> void:
 		gd.waypoints = ronda
 	gd.position = ronda[0]
 	entities.add_child(gd)
+	_dar_falas(gd)
+
+
+static var _falas_db := {}
+
+
+## Dá conversa a moradores e guardas (data/falas.json, pelo nome).
+func _dar_falas(n: Npc) -> void:
+	if _falas_db.is_empty():
+		var d = JSON.parse_string(FileAccess.get_file_as_string("res://data/falas.json"))
+		_falas_db = d if d is Dictionary else {"_": []}
+	var f = _falas_db.get(n.display_name)
+	if f is Array:
+		n.falas = f
+		n.role = "morador"
+		n.add_to_group("npcs")
 
 
 func _corpo_npc(modelo: String) -> String:
@@ -1162,6 +1192,7 @@ func _morador(nome: String, modelo: String, pontos: Array, exato := false) -> vo
 	n.walk_speed = 50.0
 	n.position = rota[0]
 	entities.add_child(n)
+	_dar_falas(n)
 
 
 ## Casa de chão livre mais perto de um ponto da grade (procura em volta).
@@ -1532,7 +1563,7 @@ func _teste_npc() -> void:
 	var lira: Npc = null
 	for n in get_tree().get_nodes_in_group("npcs"):
 		if n.role == "mercador": brann = n
-		else: lira = n
+		elif n.role == "sacerdotisa": lira = n
 	print("TESTE npc brann=", Iso.to_grid(brann.position), " lira=", Iso.to_grid(lira.position), " spawn=", map.spawn)
 	player.gold = 100
 	var p0 := player.hp_pot
