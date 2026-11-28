@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.19.15",
+  "data": "2026-11-28",
+  "titulo": "Vila inicial com casas e templo por dentro",
+  "itens": [
+   "O templo e as casas da vila foram refeitos maiores e agora são entráveis, com porta que abre e telhado que some",
+   "Interiores decorados e moradores: Irmã Cecília no templo, Marlon, Dona Berta, Joana e Caio nas casas",
+   "A ronda do guarda e as carroças foram ajustadas ao novo desenho da vila"
+  ]
+ },
+ {
   "versao": "0.19.14",
   "data": "2026-11-28",
   "titulo": "Menu inicial e escolha de personagem",

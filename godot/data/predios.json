@@ -126,5 +126,45 @@
   "y": 68,
   "w": 16,
   "h": 11
+ },
+ {
+  "id": "vila_templo",
+  "tipo": "templo",
+  "x": 22,
+  "y": 16,
+  "w": 11,
+  "h": 7
+ },
+ {
+  "id": "vila_casa1",
+  "tipo": "casa_a",
+  "x": 7,
+  "y": 21,
+  "w": 7,
+  "h": 6
+ },
+ {
+  "id": "vila_casa2",
+  "tipo": "casa_b",
+  "x": 14,
+  "y": 21,
+  "w": 8,
+  "h": 6
+ },
+ {
+  "id": "vila_casa3",
+  "tipo": "casa_a",
+  "x": 9,
+  "y": 30,
+  "w": 7,
+  "h": 6
+ },
+ {
+  "id": "vila_casa4",
+  "tipo": "casa_b",
+  "x": 16,
+  "y": 38,
+  "w": 8,
+  "h": 6
  }
 ]

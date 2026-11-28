@@ -641,7 +641,7 @@ func _build_buildings() -> void:
 				piece("pedra2", og, og - Vector2(0.25, 0.25), Vector2(0.5, 0.5), flip, false, 0.7)
 	# carroças na estrada do sul e tendas na praça
 	piece("carroca", Vector2(24.0, 37.4), Vector2(24.0, 37.4), Vector2(1.45, 0.72))
-	piece("carroca", Vector2(31.2, 39.6), Vector2(31.2, 39.6), Vector2(0.72, 1.45), true)
+	piece("carroca", Vector2(24.8, 41.8), Vector2(24.8, 41.8), Vector2(0.72, 1.45), true)
 	piece("tenda", Vector2(24.4, 31.6), Vector2(24.4, 31.6), Vector2(1.5, 1.1))
 	piece("tenda", Vector2(29.4, 31.6), Vector2(29.4, 31.6), Vector2(1.1, 1.5), true)
 	# enfeites da vila (modelos 3D): feira junto às tendas, mercador, poços de água e carroças
@@ -1034,7 +1034,7 @@ func _spawn_characters(classe: String) -> void:
 	guard.guarda = true
 	guard.run_speed = 150.0
 	var ronda := []
-	for p in [Vector2(20, 31), Vector2(27.5, 33), Vector2(34, 31), Vector2(37, 25), Vector2(34, 20), Vector2(27.5, 19), Vector2(20, 20), Vector2(17, 26)]:
+	for p in [Vector2(23, 34.5), Vector2(27.5, 34.5), Vector2(33, 34.5), Vector2(35, 29), Vector2(34, 24), Vector2(27.5, 24.5), Vector2(23, 24.5), Vector2(21, 29)]:
 		ronda.append(Iso.to_screen(_free_tile(p)))
 	guard.waypoints = ronda
 	guard.position = Iso.to_screen(_free_tile(Vector2(27.5, 31.0)))
@@ -1092,6 +1092,20 @@ func _spawn_characters(classe: String) -> void:
 	_guarda_cidade("Guarda Real", [trono + Vector2(-3.0, 0.5)], "S")
 	_guarda_cidade("Guarda Real", [trono + Vector2(3.0, 0.5)], "S")
 	_morador("Lorde Aldric, o Regente", "fregues", [trono + Vector2(0.0, 0.6)], true)
+
+	# vila inicial: sacerdotisa no templo e moradores nas casas
+	var cec := Npc.new().configure("Irmã Cecília",
+		{"skin": Color(0.7, 0.55, 0.45), "under": Color(0.8, 0.76, 0.66), "hair": Color(0.3, 0.2, 0.12), "eyes": Color(0.3, 0.4, 0.6)},
+		["capuz_sacerdotisa", "manto_sacerdotisa", "botas_couro"], "S")
+	cec.body_path = _corpo_npc("sacerdotisa")
+	cec.start_items = []
+	cec.role = "sacerdotisa"
+	cec.position = Iso.to_screen(_spot("vila_templo"))
+	cec.add_to_group("npcs")
+	entities.add_child(cec)
+	for m in [["vila_casa1", "Marlon, o Pescador", "fregues"], ["vila_casa2", "Dona Berta, a Padeira", "taverneira"],
+			["vila_casa3", "Joana, a Tecelã", "vendedora"], ["vila_casa4", "Caio, o Lenhador", "carregador"]]:
+		_morador(m[1], m[2], [_spot(m[0])], true)
 
 	var walker := Npc.new().configure("Viajante",
 		{"skin": Color(0.5, 0.38, 0.3), "under": Color(0.2, 0.17, 0.14), "hair": Color(0.15, 0.1, 0.07), "eyes": Color(0.2, 0.15, 0.1)},
