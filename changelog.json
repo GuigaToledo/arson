@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.19.17",
+  "data": "2026-11-28",
+  "titulo": "Correção geométrica das cidades",
+  "itens": [
+   "Móveis grandes (balcões, mesas, camas, estantes, altares) agora bloqueiam a passagem; objetos pequenos continuam sem colisão",
+   "Prédios reposicionados para ter ao menos um espaço entre vizinhos (sem paredes coladas)",
+   "Novo validador do mundo: confere tamanhos, portas, móveis dentro das paredes, corredor da porta livre e alcance de todos os pontos internos"
+  ]
+ },
+ {
   "versao": "0.19.16",
   "data": "2026-11-28",
   "titulo": "Conversas, missões e saídas da cidade",
