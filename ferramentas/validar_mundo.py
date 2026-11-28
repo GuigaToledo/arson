@@ -13,7 +13,8 @@ at = lambda x, y: rows[y][x] if 0 <= y < H and 0 <= x < len(rows[y]) else '~'
 pred = json.load(open('godot/data/predios.json'))
 lay = json.load(open('godot/data/interiores.json'))
 bgd = open('godot/scripts/world/building.gd').read()
-PORTAS = {k: float(v) for k, v in re.findall(r'"(\w+)": ([\d.]+)', re.search(r'const PORTAS := \{(.*?)\}', bgd).group(1) and 'x' and re.search(r'const PORTAS := (\{.*?\})', bgd).group(1))}
+from_json = json.load(open('godot/data/tipos_predio.json'))
+PORTAS = {k: float(v['porta']) for k, v in from_json['tipos'].items()}
 err = []
 warn = []
 
@@ -50,7 +51,7 @@ for i in range(len(ids)):
         if a[0] - 1 < b[0] + b[2] and b[0] - 1 < a[0] + a[2] and a[1] - 1 < b[1] + b[3] and b[1] - 1 < a[1] + a[3] and not (a[0] < b[0] + b[2] and b[0] < a[0] + a[2] and a[1] < b[1] + b[3] and b[1] < a[1] + a[3]):
             warn.append(f'{ids[i]} encosta em {ids[j]} (sem espaço entre as paredes)')
 # tamanho do tipo
-tip = {'casa_a': (7, 6), 'casa_b': (8, 6), 'loja': (9, 7), 'ferraria': (9, 7), 'guilda': (12, 8), 'templo': (11, 7), 'salao': (16, 11)}
+tip = {k: (v['w'], v['h']) for k, v in from_json['tipos'].items()}
 for b in pred:
     if tip[b['tipo']] != (b['w'], b['h']):
         E(f"{b['id']}: tamanho {b['w']}x{b['h']} difere do casco desenhado {tip[b['tipo']]}")

@@ -235,6 +235,8 @@ func start_game(slot: int) -> void:
 		_teste_summon.call_deferred()
 	if "--teste-npc" in OS.get_cmdline_user_args():
 		_teste_npc.call_deferred()
+	if "--teste-predios" in OS.get_cmdline_user_args():
+		_teste_predios.call_deferred()
 	if "--teste-etapa1" in OS.get_cmdline_user_args():
 		_teste_etapa1.call_deferred()
 	if "--teste-continente" in OS.get_cmdline_user_args():
@@ -1557,6 +1559,71 @@ func _teste_summon() -> void:
 	player.cast_spell("fus:5")
 	await get_tree().create_timer(0.5).timeout
 	print("TESTE summon fundido=", player.summons.keys(), " rede=", player.summons_state())
+
+
+## Anda de verdade (clique para mover) até cada prédio: fora → porta → dentro → fora, e tenta
+## atravessar as paredes. Imprime PASS/FAIL por prédio e um resumo no final.
+func _andar_ate(g: Vector2, tol: float = 24.0, max_frames: int = 900) -> bool:
+	player.target = Iso.to_screen(g)
+	for i in max_frames:
+		player.immortal_t = 999.0
+		await get_tree().physics_frame
+		if player.global_position.distance_to(Iso.to_screen(g)) < tol:
+			player.target = null
+			return true
+		if player.target == null:
+			return player.global_position.distance_to(Iso.to_screen(g)) < tol * 2.0
+	player.target = null
+	return false
+
+
+func _teste_predios() -> void:
+	await get_tree().create_timer(0.5).timeout
+	var falhas := 0
+	for id in predios:
+		var b: Building = predios[id]
+		var og: Vector2 = b.rect.position
+		var w := b.rect.size.x
+		var h := b.rect.size.y
+		var du: float = b.door_u
+		var erros: Array = []
+		player.global_position = Iso.to_screen(og + Vector2(du, h + 2.2))
+		await get_tree().physics_frame
+		var ok_frente: bool = await _andar_ate(og + Vector2(du, h + 0.6))
+		if not ok_frente:  # um morador pode estar parado no caminho: tenta de novo uma vez
+			player.global_position = Iso.to_screen(og + Vector2(du, h + 2.2))
+			await get_tree().create_timer(1.0).timeout
+			ok_frente = await _andar_ate(og + Vector2(du, h + 0.6))
+		if not ok_frente:
+			erros.append("não chegou na frente da porta")
+		if not await _andar_ate(og + Vector2(du, h - 1.4)):
+			erros.append("não atravessou a porta")
+		var sp := b.npc_spot()
+		if not await _andar_ate(sp + Vector2(0, 0.8), 40.0):
+			erros.append("não chegou ao morador")
+		var gp: Vector2 = Iso.to_grid(player.global_position)
+		if gp.x < og.x or gp.x > og.x + w or gp.y < og.y or gp.y > og.y + h:
+			erros.append("fora do prédio depois de entrar")
+		# volta pelo corredor da porta (o clique anda em linha reta, sem desviar de móveis)
+		player.global_position = Iso.to_screen(og + Vector2(du, h - 1.4))
+		await get_tree().physics_frame
+		if not await _andar_ate(og + Vector2(du, h + 1.4)):
+			erros.append("não saiu pela porta")
+		# parede: da rua em frente a uma parede lateral, tentando ir direto ao interior
+		for lado in [Vector2(-1.5, h * 0.5), Vector2(w + 1.5, h * 0.5), Vector2(w * 0.5, -1.5)]:
+			player.global_position = Iso.to_screen(og + lado)
+			await get_tree().physics_frame
+			await _andar_ate(og + Vector2(w * 0.5, h * 0.5), 24.0, 240)
+			var q: Vector2 = Iso.to_grid(player.global_position)
+			if q.x > og.x + 0.3 and q.x < og.x + w - 0.3 and q.y > og.y + 0.3 and q.y < og.y + h - 0.3:
+				erros.append("atravessou a parede em %s" % [lado])
+		if erros.is_empty():
+			print("TESTE_PREDIO PASS ", id)
+		else:
+			falhas += 1
+			print("TESTE_PREDIO FAIL ", id, " ", erros)
+	print("TESTE_PREDIOS RESUMO falhas=", falhas, " de ", predios.size())
+	get_tree().quit()
 
 
 func _teste_npc() -> void:

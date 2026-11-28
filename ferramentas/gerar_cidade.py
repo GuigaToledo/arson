@@ -69,6 +69,7 @@ def muralha(x0, y0, x1, y1):
     rect(x0, y0, x0, y1, 'M'); rect(x1, y0, x1, y1, 'M')
 
 
+from tipos_predio import TIPOS
 PREDIOS = [
     ('guilda', 'guilda', 8, 92, 12, 8),
     ('templo', 'templo', 30, 93, 11, 7),
@@ -87,6 +88,11 @@ PREDIOS = [
     ('casa_13', 'casa_b', 40, 125, 8, 6),
     ('salao', 'salao', 20, 68, 16, 11),
 ]
+# validação do projeto: tamanho do tipo e sobreposição (com 1 tile de folga) antes de desenhar
+for _i, (pid, tipo, x, y, w, h) in enumerate(PREDIOS):
+    assert (TIPOS[tipo]['w'], TIPOS[tipo]['h']) == (w, h), f'{pid}: tamanho {w}x{h} difere do tipo {tipo}'
+    for pid2, _t2, x2, y2, w2, h2 in PREDIOS[_i + 1:]:
+        assert not (x - 1 < x2 + w2 and x2 - 1 < x + w and y - 1 < y2 + h2 and y2 - 1 < y + h), f'{pid} e {pid2} sem espaço entre si'
 rect(PX0, PY0, PX1, PY1, '#')
 for pid, tipo, x, y, w, h in PREDIOS:
     rect(x - 1, y + h, x + w, y + h + 1, ':')

@@ -12,6 +12,7 @@ Também gera os móveis (sem colisão no jogo). Tamanhos em tiles do mapa (1 til
 import os, sys, json, math
 import numpy as np
 import desenhar_pecas as dp
+from tipos_predio import TIPOS
 from desenhar_pecas import (noise_tex, photo_tex, wood_tex, shingles, timber_wall, window_tex, smooth_noise)
 from desenhar_cidade import Big, cv, save, merlons, pyramid, slit, banner_tex, sign_tex, awning_tex, stones
 
@@ -286,15 +287,9 @@ def moveis():
         c.glow((0.55, 0.8, 0.5), 30, (1.0, 0.4, 0.1), 0.6), c.box(0.5, 0.3, 0.9, 0.2, 0.2, 0.9, stl)))
 
 
-PREDIOS = {
-    'casa_a': (7, 6, 'casa_a'),
-    'casa_b': (8, 6, 'casa_b'),
-    'loja': (9, 7, 'loja'),
-    'ferraria': (9, 7, 'ferraria'),
-    'guilda': (12, 8, 'guilda'),
-    'templo': (11, 7, 'templo'),
-    'salao': (16, 11, 'salao'),
-}
+PREDIOS = {k: (v['w'], v['h'], k) for k, v in TIPOS.items()}
+for _k, _v in TIPOS.items():
+    ESTILOS[_k]['door'] = _v['porta']
 
 if __name__ == '__main__':
     os.makedirs(dp.OUT, exist_ok=True)

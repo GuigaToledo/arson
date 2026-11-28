@@ -8,7 +8,8 @@
    "O portão norte agora leva ao castelo: abri a muralha interna atrás dele",
    "Móveis grandes (balcões, mesas, camas, estantes, altares) agora bloqueiam a passagem; objetos pequenos continuam sem colisão",
    "Prédios reposicionados para ter ao menos um espaço entre vizinhos",
-   "Novo validador do mundo e grade de depuração (--grade-predios) para conferir arte contra a geometria"
+   "Novo validador do mundo e grade de depuração (--grade-predios) para conferir arte contra a geometria",
+   "Geometria dos prédios agora vem de uma fonte única (tipos_predio) e os geradores recusam prédios sobrepostos; teste automático (--teste-predios) anda por todos os 21 prédios"
   ]
  },
  {

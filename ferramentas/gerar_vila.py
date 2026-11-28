@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Vila inicial com prédios entráveis: troca as casas 3x3 e o templo pequeno por prédios com interior
 (mesmo sistema da cidade). Rode depois de gerar_cidade.py. Acrescenta os prédios em predios.json."""
-import json
+import json, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from tipos_predio import TIPOS
 PATH = 'godot/data/maps/ilha.txt'
 rows = [list(r) for r in open(PATH).read().rstrip('\n').split('\n')]
 W = max(len(r) for r in rows)
@@ -26,6 +28,13 @@ for y in range(0, 55):
             rows[y][x] = '#'
         elif c == 'I':
             rows[y][x] = '.'
+def _checar(lst):
+    for i, (pid, tipo, x, y, w, h) in enumerate(lst):
+        assert (TIPOS[tipo]['w'], TIPOS[tipo]['h']) == (w, h), f'{pid}: tamanho difere do tipo {tipo}'
+        for pid2, _t, x2, y2, w2, h2 in lst[i + 1:]:
+            assert not (x - 1 < x2 + w2 and x2 - 1 < x + w and y - 1 < y2 + h2 and y2 - 1 < y + h), f'{pid} e {pid2} sem espaço entre si'
+
+
 VILA = [
     ('vila_templo', 'templo', 23, 16, 11, 7),
     ('vila_casa1', 'casa_a', 6, 21, 7, 6),
@@ -33,6 +42,7 @@ VILA = [
     ('vila_casa3', 'casa_a', 9, 30, 7, 6),
     ('vila_casa4', 'casa_b', 16, 38, 8, 6),
 ]
+_checar(VILA)
 for pid, tipo, x, y, w, h in VILA:
     rect(x, y, x + w - 1, y + h - 1, 'I')
 rect(8, 36, 28, 37, ':', only='.,fr')      # caminho na frente da casa 3

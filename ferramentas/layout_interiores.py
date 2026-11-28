@@ -3,7 +3,8 @@
 Medidas em metros a partir do canto de trás-esquerda do prédio (x leste, y sul); o script converte para tiles."""
 import json
 T = 0.643
-Wm = {'casa_a': (7, 6), 'casa_b': (8, 6), 'loja': (9, 7), 'ferraria': (9, 7), 'guilda': (12, 8), 'templo': (11, 7), 'salao': (16, 11)}
+from tipos_predio import TIPOS
+Wm = {k: (v['w'], v['h']) for k, v in TIPOS.items()}
 
 SZ = {'mov_cama': (2.1, 1.3), 'mov_mesa': (1.5, .9), 'mov_mesa_longa': (3.6, 1.0), 'mov_cadeira': (.5, .5), 'mov_banco_p': (1.6, .45),
       'mov_estante': (1.6, .45), 'mov_bau': (1.0, .6), 'mov_lareira': (2.0, .8), 'mov_balcao_x': (3.4, .9), 'mov_balcao_y': (.9, 3.4),

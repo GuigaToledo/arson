@@ -8,7 +8,6 @@ const OBJ := "res://assets/objetos/"
 const TW_T := 0.27          # espessura da parede em tiles (0,42 m)
 const DOOR_W := 1.7         # largura do vão da porta em tiles
 const PX_M := 46.0          # pixels por metro na vertical
-const PORTAS := {"casa_a": 3.2, "casa_b": 3.8, "loja": 6.2, "ferraria": 6.2, "guilda": 6.0, "templo": 5.5, "salao": 8.0}
 const TIRA := 64.0          # largura (px) de cada tira da frente
 
 var id := ""
@@ -24,7 +23,17 @@ var _open := 0.0
 var _lights: Array = []
 
 static var _layout := {}
+static var _tipos := {}
 static var _anchors := {}
+
+
+## Posição da porta (tiles a partir da quina esquerda da fachada); fonte: data/tipos_predio.json.
+static func porta_de(tipo_: String, largura: float) -> float:
+	if _tipos.is_empty():
+		var p = JSON.parse_string(FileAccess.get_file_as_string("res://data/tipos_predio.json"))
+		_tipos = p.get("tipos", {}) if p is Dictionary else {"_": {}}
+	var t = _tipos.get(tipo_)
+	return float(t["porta"]) if t is Dictionary and t.has("porta") else largura * 0.5
 
 
 static func layout(tipo_: String) -> Dictionary:
@@ -51,7 +60,7 @@ func npc_spot() -> Vector2:
 func build(island: Node2D, fundos: Node2D, ents: Node2D) -> void:
 	isl = island
 	og = rect.position
-	door_u = float(PORTAS.get(tipo, rect.size.x * 0.5))
+	door_u = porta_de(tipo, rect.size.x)
 	name = "Predio_" + id
 	_build_fundo(fundos)
 	_build_frente(ents)
