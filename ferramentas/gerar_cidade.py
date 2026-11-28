@@ -103,6 +103,8 @@ for pid, tipo, x, y, w, h in PREDIOS:
 for cx, cy in [(CX0, CY0), (CX1, CY0), (CX0, CY1), (CX1, CY1)]:
     torre(cx - 1, cy - 1)
 torre(23, CY1 - 1); torre(30, CY1 - 1)
+rect(26, CY0, 29, CY0, '#')
+torre(23, CY0 - 1); torre(30, CY0 - 1)
 for mx in (CX0 + 9, CX1 - 9):
     torre(mx - 1, CY0 - 1)
 

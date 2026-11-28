@@ -2,11 +2,13 @@
  {
   "versao": "0.19.17",
   "data": "2026-11-28",
-  "titulo": "Correção geométrica das cidades",
+  "titulo": "Prédios no lugar certo",
   "itens": [
+   "Corrigido o desalinhamento dos prédios: o build apagava as âncoras da arte (paredes, telhados e portas ficavam deslocados e em escala errada)",
+   "O portão norte agora leva ao castelo: abri a muralha interna atrás dele",
    "Móveis grandes (balcões, mesas, camas, estantes, altares) agora bloqueiam a passagem; objetos pequenos continuam sem colisão",
-   "Prédios reposicionados para ter ao menos um espaço entre vizinhos (sem paredes coladas)",
-   "Novo validador do mundo: confere tamanhos, portas, móveis dentro das paredes, corredor da porta livre e alcance de todos os pontos internos"
+   "Prédios reposicionados para ter ao menos um espaço entre vizinhos",
+   "Novo validador do mundo e grade de depuração (--grade-predios) para conferir arte contra a geometria"
   ]
  },
  {

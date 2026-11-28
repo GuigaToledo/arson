@@ -1225,8 +1225,10 @@ func _fotos(dir: String, hud: Node) -> void:
 		elif sa.begins_with("--foto-zoom="):
 			zoomf = float(sa.split("=")[1])
 		elif sa.begins_with("--foto-pos="):
-			var xy := sa.split("=")[1].split(",")
-			cenas = [["pos", Vector2(float(xy[0]), float(xy[1]))]]
+			cenas = []
+			for par in sa.split("=")[1].split(";"):
+				var xy := par.split(",")
+				cenas.append(["pos_%s_%s" % [xy[0], xy[1]], Vector2(float(xy[0]), float(xy[1]))])
 		elif sa == "--foto-hora=dia":
 			horas = [["dia", 0.3]]
 	for hora in horas:

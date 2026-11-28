@@ -58,6 +58,29 @@ func build(island: Node2D, fundos: Node2D, ents: Node2D) -> void:
 	_build_walls()
 	_build_door(ents)
 	_build_decor(ents)
+	if "--grade-predios" in OS.get_cmdline_user_args():
+		_build_grade()
+
+
+## Depuração: contorno do chão (branco), topo das paredes a 3 m (amarelo) e vão da porta (verde).
+func _build_grade() -> void:
+	var w := rect.size.x
+	var h := rect.size.y
+	for z in [0.0, 3.0]:
+		var l := Line2D.new()
+		l.width = 2.0
+		l.default_color = Color.WHITE if z == 0.0 else Color.YELLOW
+		l.z_index = 100
+		for q in [Vector2(0, 0), Vector2(w, 0), Vector2(w, h), Vector2(0, h), Vector2(0, 0)]:
+			l.add_point(_grid(q) + Vector2(0, -z * PX_M))
+		isl.add_child(l)
+	var g := Line2D.new()
+	g.width = 4.0
+	g.default_color = Color.GREEN
+	g.z_index = 101
+	g.add_point(_grid(Vector2(door_u - DOOR_W * 0.5, h)))
+	g.add_point(_grid(Vector2(door_u + DOOR_W * 0.5, h)))
+	isl.add_child(g)
 
 
 func _grid(p: Vector2) -> Vector2:

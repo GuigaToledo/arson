@@ -624,7 +624,17 @@ def main():
     habitat_pieces(stone, stone_l, dark, wood_h, iron)
 
     import json
-    json.dump(ANCHORS, open(os.path.join(OUT, 'ancoras.json'), 'w'), indent=1)
+    # mescla com o arquivo existente: outras ferramentas (cidade, interiores, reduzir_cascos) guardam
+    # âncoras ali; sobrescrever apagava as de todos os prédios a cada build do CI
+    caminho = os.path.join(OUT, 'ancoras.json')
+    atual = {}
+    if os.path.exists(caminho):
+        try:
+            atual = json.load(open(caminho))
+        except ValueError:
+            atual = {}
+    atual.update(ANCHORS)
+    json.dump(atual, open(caminho, 'w'), indent=1)
 
 
 if __name__ == '__main__':
