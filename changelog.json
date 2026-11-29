@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.19.29",
+  "data": "2026-11-29",
+  "titulo": "A cidade tem rotina",
+  "itens": [
+   "De dia os moradores cuidam dos afazeres; no fim da tarde (18h às 23h30) se reúnem em volta da fogueira na praça",
+   "Bento, o Bardo, toca na praça à noite, e os moradores fofocam (até sobre casas que você comprou)",
+   "De madrugada cada morador volta para casa e dorme; ao amanhecer sai de novo"
+  ]
+ },
+ {
   "versao": "0.19.28",
   "data": "2026-11-29",
   "titulo": "Casa própria com baú",
