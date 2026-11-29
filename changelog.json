@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.19.22",
+  "data": "2026-11-29",
+  "titulo": "Menos lag na cidade",
+  "itens": [
+   "Só as luzes mais próximas da tela ficam acesas (a cidade tinha centenas); o limite cresce com a qualidade gráfica",
+   "O raio de luz do herói fica menor nos níveis baixos de qualidade e no celular",
+   "Teste de desempenho: rodar o jogo com --prof mostra FPS, luzes e objetos no registro"
+  ]
+ },
+ {
   "versao": "0.19.21",
   "data": "2026-11-28",
   "titulo": "Missões dos dragões",
