@@ -59,7 +59,8 @@ for b in pred:
 # portas: tiles na frente livres e conectados
 BLOCK = set('~HRMQI')
 def walk(x, y): return at(x, y) not in BLOCK
-spawn = next((x + .5, y + .5) for y, r in enumerate(rows) for x, c in enumerate(r) if c == '@')
+_t = next(b for b in pred if b['id'] == 'templo')
+spawn = (_t['x'] + int(PORTAS['templo']) + .5, _t['y'] + _t['h'] + 1.5)  # rua em frente à porta do templo (o início é dentro dele)
 seen = {(int(spawn[0]), int(spawn[1]))}
 dq = collections.deque(seen)
 while dq:

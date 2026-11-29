@@ -250,5 +250,47 @@
   "preco": 380,
   "cor": "#e8dcc0",
   "forma": "dente"
+ },
+ "rabo_rato": {
+  "nome": "Rabo de Rato",
+  "preco": 2,
+  "cor": "#8a7a6a",
+  "forma": "carne"
+ },
+ "queijo_roido": {
+  "nome": "Queijo Roído",
+  "preco": 3,
+  "cor": "#e8c85a",
+  "forma": "saco"
+ },
+ "pele_cobra": {
+  "nome": "Pele de Cobra",
+  "preco": 6,
+  "cor": "#4f7a3a",
+  "forma": "pele"
+ },
+ "presa_cobra": {
+  "nome": "Presa de Cobra",
+  "preco": 9,
+  "cor": "#f0e8c0",
+  "forma": "dente"
+ },
+ "seda_fina": {
+  "nome": "Seda Fina",
+  "preco": 5,
+  "cor": "#e8e8e0",
+  "forma": "seda"
+ },
+ "presa_aranha": {
+  "nome": "Presa de Aranha",
+  "preco": 8,
+  "cor": "#3a2e22",
+  "forma": "dente"
+ },
+ "faca_enferrujada": {
+  "nome": "Faca Enferrujada",
+  "preco": 6,
+  "cor": "#9a6a4a",
+  "forma": "garra"
  }
 }

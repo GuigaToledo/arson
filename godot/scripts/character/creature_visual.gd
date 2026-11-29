@@ -97,6 +97,8 @@ func _draw() -> void:
 			_bat()
 		"aranha":
 			_spider()
+		"cobra":
+			_snake()
 		"fantasma":
 			_ghost()
 
@@ -144,6 +146,7 @@ func _quad() -> void:
 	var P := {
 		"lobo": {"len": 24.0, "h": 19.0, "r": 8.0, "leg": 2.8, "head": 6.5, "snout": 7.0, "ears": "ponta", "tail": "peluda"},
 		"urso": {"len": 28.0, "h": 23.0, "r": 13.0, "leg": 5.0, "head": 8.5, "snout": 5.0, "ears": "redonda", "tail": "curta"},
+		"rato": {"len": 13.0, "h": 8.0, "r": 4.2, "leg": 1.4, "head": 3.6, "snout": 4.2, "ears": "redonda", "tail": "longa"},
 		"felino": {"len": 28.0, "h": 17.0, "r": 7.5, "leg": 2.6, "head": 6.0, "snout": 3.5, "ears": "redonda", "tail": "longa"},
 	}
 	var v: Dictionary = P.get(variant if variant != "onca" else "felino", P.lobo)
@@ -312,6 +315,51 @@ func _spider() -> void:
 func _abd_mark(abd: Vector2) -> void:
 	var mk: Color = body_colors.get("mark", Color(0.6, 0.1, 0.06))
 	draw_colored_polygon(PackedVector2Array([abd + Vector2(-2.5, -4), abd + Vector2(2.5, -4), abd + Vector2(0, 0), abd + Vector2(2.5, 4), abd + Vector2(-2.5, 4), abd + Vector2(0, 0)]), mk)
+
+
+# ------------------------------------------------------------ cobra
+func _snake() -> void:
+	var moving := anim == "walk" or anim == "run"
+	var lg := _lunge()
+	var amp := 4.5 if moving else 1.3
+	var spd := 7.0 if moving else 1.8
+	var n := 13
+	var pts := PackedVector2Array()
+	var off := fwd(lg * 9.0)
+	for i in n:
+		var t := float(i) / (n - 1)
+		var p := off - fwd(i * 3.7) + lat(sin(_time * spd - i * 0.75) * amp * (0.35 + t))
+		# a cabeça fica levantada, a cauda no chão
+		var raise := (9.0 + lg * 4.0) * pow(1.0 - t, 2.0) * (1.0 if not moving else 0.45)
+		p.y -= 2.5 + raise
+		pts.append(p)
+	ell(off, 20, 6, Color(0, 0, 0, 0.35))
+	var f := _f()
+	var head_front := f.y >= -0.2
+	var order := range(n - 1, -1, -1) if head_front else range(0, n)
+	for i in order:
+		if i >= n - 1:
+			continue
+		var t := float(i) / (n - 1)
+		var w := lerpf(7.0, 1.4, t)
+		draw_line(pts[i], pts[i + 1], c_dark, w + 1.6)
+		draw_line(pts[i], pts[i + 1], c_main, w)
+		if i % 2 == 0:
+			draw_line(pts[i] + Vector2(0, w * 0.2), pts[i + 1] + Vector2(0, w * 0.2), Color(c_belly, 0.55), w * 0.35)
+	var hd := pts[0]
+	ell(hd, 5.2, 4.0, c_main.lightened(0.05))
+	var sn := hd + fwd(4.5)
+	ell(sn, 3.0, 2.2, c_main)
+	if f.y > -0.35:
+		for s in [-1.0, 1.0]:
+			var e := hd + fwd(1.5) + lat(s * 2.4) + Vector2(0, -1.5)
+			ElemArt.circle(self, e, 1.5, Color(c_eye, 0.4))
+			ElemArt.circle(self, e, 0.8, c_eye)
+		if lg > 0.3 or fmod(_time, 2.4) < 0.25:
+			var tg := sn + fwd(6.0)
+			draw_line(sn, tg, Color(0.8, 0.1, 0.1), 1.0)
+			draw_line(tg, tg + fwd(2.0) + lat(1.8), Color(0.8, 0.1, 0.1), 1.0)
+			draw_line(tg, tg + fwd(2.0) + lat(-1.8), Color(0.8, 0.1, 0.1), 1.0)
 
 
 # ------------------------------------------------------------ fantasma

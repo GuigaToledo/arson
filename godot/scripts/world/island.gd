@@ -16,6 +16,8 @@ var _ground_mat: ShaderMaterial
 var _decals: Node2D
 var entities: Node2D
 var fundos: Node2D
+## Centro da vila abandonada (antiga cidade inicial): origem da escala de nível dos monstros.
+const VILA_CENTRO := Vector2(27.5, 26.5)
 var predios := {}
 var player: Player
 
@@ -898,7 +900,7 @@ func _build_regions() -> void:
 ## Monstros fora da vila: esqueletos e carniçais nos campos, bandidos nas florestas,
 ## cultistas e golens nos morros de rocha ao norte. Posições fixas por tile.
 func _spawn_monsters() -> void:
-	Rules.town = map.spawn
+	Rules.town = VILA_CENTRO  # a dificuldade cresce a partir da vila, não do templo da cidade
 	var n := 0
 	for y in map.h:
 		for x in map.w:
@@ -917,14 +919,16 @@ func _spawn_monsters() -> void:
 					t = str(tab[int(r2 * tab.size()) % tab.size()])
 			elif x >= 58 or y >= 54:
 				pass  # fora da ilha da vila (e a cidade murada, ao sul, não tem monstros)
-			elif ch == "f" and r < 0.035:
-				t = ["bandido", "goblin", "goblin_xama", "troll_jovem", "esqueleto"][int(r2 * 5.0)]
-			elif ch == "." and r < 0.016:
-				t = ["slime_verde", "slime_verde", "slime_agua", "goblin", "esqueleto", "esqueleto_arqueiro"][int(r2 * 6.0)]
+			elif ch == "f" and r < 0.04:
+				t = ["rato", "cobra", "aranha_jovem", "bandido_novato", "cobra", "aranha_jovem"][int(r2 * 6.0)]
+			elif ch == "." and r < 0.026:
+				t = ["rato", "rato", "cobra", "bandido_novato", "aranha_jovem"][int(r2 * 5.0)]
+			elif (ch == ":" or ch == "#") and r < 0.02:
+				t = ["rato", "rato", "bandido_novato", "cobra"][int(r2 * 4.0)]
+			elif ch == "I" and r < 0.05:
+				t = ["rato", "aranha_jovem", "rato"][int(r2 * 3.0)]
 			elif ch == "r" and r < 0.03:
 				t = "golem" if r2 < 0.25 else "cultista"
-			elif ch == ":" and r < 0.01 and gp.distance_to(map.spawn) > 14.0:
-				t = "cultista"
 			if t == "":
 				continue
 			var m := Monster.new().configure(t, Iso.to_screen(gp), map.tile_rand(x, y, 31) < Monster.ELITE_CHANCE, Rules.level_cap(gp))
@@ -932,6 +936,16 @@ func _spawn_monsters() -> void:
 			m.idx = n
 			entities.add_child(m)
 			n += 1
+	# inspeção visual: --foto-monstros=a,b,c põe os tipos pedidos em fila em volta de (21,46)
+	for arg in OS.get_cmdline_user_args():
+		if str(arg).begins_with("--foto-monstros="):
+			var tipos := str(arg).split("=")[1].split(",")
+			for i in tipos.size():
+				var fm := Monster.new().configure(tipos[i], Iso.to_screen(Vector2(18.5 + i * 1.6, 46.5)), false, 999)
+				fm.name = "FotoMonstro_%d" % i
+				fm.idx = n
+				entities.add_child(fm)
+				n += 1
 	# chefes de cada região (posição fixa em regioes.json)
 	for reg in regioes:
 		for b in reg.get("chefes", []):
@@ -1039,35 +1053,13 @@ func _spawn_characters(classe: String) -> void:
 	if player.saved_map == Player.map_hash and player.saved_pos.x >= 0 and map.walkable_grid(player.saved_pos):
 		player.global_position = Iso.to_screen(player.saved_pos)
 
-	var guard := Npc.new().configure("Guarda do Templo",
-		{"skin": Color(0.55, 0.42, 0.33), "under": Color(0.2, 0.18, 0.16), "hair": Color(0.1, 0.08, 0.06), "eyes": Color(0.2, 0.15, 0.1)},
-		["elmo_ferro", "peitoral_couro", "ombreiras_ferro", "calca_tecido", "botas_couro"], "S")
-	guard.body_path = _corpo_npc("guarda")
-	guard.start_items = []
-	guard.guarda = true
-	guard.run_speed = 150.0
-	var ronda := []
-	for p in [Vector2(23, 34.5), Vector2(27.5, 34.5), Vector2(33, 34.5), Vector2(35, 29), Vector2(34, 24), Vector2(27.5, 24.5), Vector2(23, 24.5), Vector2(21, 29)]:
-		ronda.append(Iso.to_screen(_free_tile(p)))
-	guard.waypoints = ronda
-	guard.position = Iso.to_screen(_free_tile(Vector2(27.5, 31.0)))
-	entities.add_child(guard)
-	_dar_falas(guard)
-	# segundo guarda na entrada da ponte leste
-	var guard2 := Npc.new().configure("Guarda da Ponte",
-		{"skin": Color(0.5, 0.38, 0.3), "under": Color(0.2, 0.18, 0.16), "hair": Color(0.2, 0.12, 0.06), "eyes": Color(0.2, 0.15, 0.1)},
-		["elmo_ferro", "peitoral_couro", "ombreiras_ferro", "calca_tecido", "botas_couro"], "E")
-	guard2.body_path = _corpo_npc("guarda")
-	guard2.start_items = []
-	guard2.guarda = true
-	guard2.run_speed = 150.0
-	guard2.position = Iso.to_screen(_free_tile(Vector2(36.0, 27.5)))
-	entities.add_child(guard2)
-	_dar_falas(guard2)
+	# guardas do templo da cidade (a vila agora é terra de monstros)
+	_guarda_cidade("Guarda do Templo", [Vector2(31.5, 102.0), Vector2(40.5, 102.0), Vector2(40.5, 98.5), Vector2(31.5, 98.5)], "S")
+	_guarda_cidade("Guarda da Praça", [Vector2(33.0, 106.0)], "N")
 
 	var pts := []
-	for p in [Vector2(27.5, 31), Vector2(27.5, 42), Vector2(27.5, 31), Vector2(12, 28), Vector2(27.5, 28),
-			Vector2(27.5, 14), Vector2(27.5, 28), Vector2(45, 28)]:
+	for p in [Vector2(27.5, 96), Vector2(27.5, 118), Vector2(27.5, 130), Vector2(27.5, 118), Vector2(14, 102.5),
+			Vector2(27.5, 102.5), Vector2(45, 102.5), Vector2(27.5, 102.5)]:
 		pts.append(g(p.x, p.y))
 	# NPCs de conversa (como na versão 3D): mercador de poções e sacerdotisa
 	var brann := Npc.new().configure("Brann, o Mercador",
@@ -1108,19 +1100,20 @@ func _spawn_characters(classe: String) -> void:
 	_guarda_cidade("Guarda Real", [trono + Vector2(3.0, 0.5)], "S")
 	_morador("Lorde Aldric, o Regente", "fregues", [trono + Vector2(0.0, 0.6)], true)
 
-	# vila inicial: sacerdotisa no templo e moradores nas casas
+	# moradores que vieram da vila: Irmã Cecília ajuda Lira no templo; os demais circulam pelas ruas
 	var cec := Npc.new().configure("Irmã Cecília",
 		{"skin": Color(0.7, 0.55, 0.45), "under": Color(0.8, 0.76, 0.66), "hair": Color(0.3, 0.2, 0.12), "eyes": Color(0.3, 0.4, 0.6)},
 		["capuz_sacerdotisa", "manto_sacerdotisa", "botas_couro"], "S")
 	cec.body_path = _corpo_npc("sacerdotisa")
 	cec.start_items = []
 	cec.role = "sacerdotisa"
-	cec.position = Iso.to_screen(_spot("vila_templo"))
+	cec.position = Iso.to_screen(_spot("templo") + Vector2(2.6, 0.4))
 	cec.add_to_group("npcs")
 	entities.add_child(cec)
-	for m in [["vila_casa1", "Marlon, o Pescador", "fregues"], ["vila_casa2", "Dona Berta, a Padeira", "taverneira"],
-			["vila_casa3", "Joana, a Tecelã", "vendedora"], ["vila_casa4", "Caio, o Lenhador", "carregador"]]:
-		_morador(m[1], m[2], [_spot(m[0])], true)
+	_morador("Marlon, o Pescador", "fregues", [Vector2(27.5, 139.5), Vector2(27.5, 146.0)])
+	_morador("Dona Berta, a Padeira", "taverneira", [Vector2(12.5, 102.0), Vector2(23.0, 102.0)])
+	_morador("Joana, a Tecelã", "vendedora", [Vector2(10.5, 112.0), Vector2(22.0, 112.0)])
+	_morador("Caio, o Lenhador", "carregador", [Vector2(30.5, 122.0), Vector2(40.0, 122.0)])
 
 	var walker := Npc.new().configure("Viajante",
 		{"skin": Color(0.5, 0.38, 0.3), "under": Color(0.2, 0.17, 0.14), "hair": Color(0.15, 0.1, 0.07), "eyes": Color(0.2, 0.15, 0.1)},

@@ -131,7 +131,7 @@ func configure(t: String, at: Vector2, is_elite := false, cap := 999) -> Monster
 	return self
 
 
-const CREATURES := ["slime", "quadrupede", "morcego", "aranha", "fantasma"]
+const CREATURES := ["slime", "quadrupede", "morcego", "aranha", "fantasma", "cobra"]
 
 
 func _make_visual() -> CharacterVisual:
@@ -862,6 +862,8 @@ class StatusFx:
 				pts = [Vector2(-20, -24), Vector2(-8, -30), Vector2(6, -30), Vector2(18, -26), Vector2(26, -36), Vector2(-16, -10), Vector2(14, -10), Vector2(-26, -26)]
 			"slime":
 				pts = [Vector2(-12, -10), Vector2(0, -22), Vector2(12, -10), Vector2(-6, -16), Vector2(8, -18)]
+			"cobra":
+				pts = [Vector2(-14, -8), Vector2(-4, -10), Vector2(6, -8), Vector2(14, -14), Vector2(18, -20)]
 			"aranha":
 				pts = [Vector2(-10, -16), Vector2(8, -18), Vector2(0, -22), Vector2(-22, -8), Vector2(22, -8), Vector2(-16, -4), Vector2(16, -4)]
 			"morcego":

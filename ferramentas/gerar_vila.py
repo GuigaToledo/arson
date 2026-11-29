@@ -6,6 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from tipos_predio import TIPOS
 PATH = 'godot/data/maps/ilha.txt'
 rows = [list(r) for r in open(PATH).read().rstrip('\n').split('\n')]
+rows = [['#' if c == '@' else c for c in r] for r in rows]  # o início do jogo é o templo da cidade
 W = max(len(r) for r in rows)
 for r in rows:
     r.extend('~' * (W - len(r)))

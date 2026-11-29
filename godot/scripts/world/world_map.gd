@@ -28,6 +28,14 @@ static func load_file(path: String) -> WorldMap:
 		var x := m.rows[y].find("@")
 		if x >= 0:
 			m.spawn = Vector2(x + 0.5, y + 0.5)
+	# o jogo começa dentro do templo da cidade (no corredor da porta); sem "@" no mapa
+	var tipos = JSON.parse_string(FileAccess.get_file_as_string("res://data/tipos_predio.json"))
+	var lista = JSON.parse_string(FileAccess.get_file_as_string("res://data/predios.json"))
+	if tipos is Dictionary and lista is Array:
+		for b in lista:
+			if str(b.get("id", "")) == "templo":
+				var porta := float(tipos["tipos"].get(str(b.get("tipo", "")), {}).get("porta", float(b.w) * 0.5))
+				m.spawn = Vector2(float(b.x) + porta, float(b.y) + float(b.h) - 1.5)
 	return m
 
 

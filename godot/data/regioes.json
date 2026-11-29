@@ -1,7 +1,7 @@
 [
  {
-  "nome": "Ilha inicial",
-  "desc": "A ilha da vila e do templo, onde todo aventureiro começa. Bandidos e cultistas rondam as matas e as estradas.",
+  "nome": "Vila Abandonada",
+  "desc": "A antiga vila inicial, tomada por bandidos novatos, ratos, cobras e aranhas jovens depois que os moradores foram para a cidade murada. Boa para os primeiros níveis.",
   "chars": "",
   "chefes": [
    {
