@@ -241,6 +241,8 @@ func start_game(slot: int) -> void:
 		_teste_predios.call_deferred()
 	if "--teste-morte-dragao" in OS.get_cmdline_user_args():
 		_teste_morte_dragao.call_deferred()
+	if "--teste-dragoes" in OS.get_cmdline_user_args():
+		_teste_dragoes.call_deferred()
 	if "--teste-etapa1" in OS.get_cmdline_user_args():
 		_teste_etapa1.call_deferred()
 	if "--teste-continente" in OS.get_cmdline_user_args():
@@ -1636,6 +1638,41 @@ func _teste_morte_dragao() -> void:
 	await get_tree().create_timer(7.5).timeout
 	print("TESTE dragao visivel_9s=", d.visible, " fx_filhos=", d.get_children().filter(func(c): return c.get_class() == "Node2D" and c.get_script() != null).size())
 	get_tree().quit()
+
+
+## Dragões do vulcão: cria cada tipo, confere nível/corpo/tinta, vê se persegue o jogador e se morre.
+func _teste_dragoes() -> void:
+	await get_tree().create_timer(0.5).timeout
+	var falhas := 0
+	for t in ["dragao_filhote", "dragao_cinzento", "dragao_rubro", "dragao_magma", "dragao_obsidiana", "ignarion"]:
+		var base := player.global_position + Vector2(400, 0)
+		var d := Monster.new().configure(t, base, false, 999)
+		entities.add_child(d)
+		await get_tree().create_timer(0.3).timeout
+		var tinta = d.body_colors.get("tinta", null)
+		player.immortal_t = 999.0
+		player.global_position = base + Vector2(-150, 0)
+		var d0 := d.global_position.distance_to(player.global_position)
+		var cd0: Dictionary = d._scd.duplicate()
+		var usou := false
+		var ant: Dictionary = cd0
+		for k in 32:
+			await get_tree().create_timer(0.25).timeout
+			for i in ant:
+				if float(d._scd[i]) > float(ant[i]) + 0.5:
+					usou = true
+			ant = d._scd.duplicate()
+		var d1 := d.global_position.distance_to(player.global_position)
+		var ok := d.body_path.ends_with(".json") and d.level >= 46 and d.max_hp > 1000.0 and usou
+		print("TESTE dragao ", t, " nivel=", d.level, " vida=", int(d.max_hp), " atk=", d.info.atk, " tinta=", tinta, " dist ", int(d0), "->", int(d1), " usou_habilidade=", usou, " ", "OK" if ok else "FALHA")
+		if not ok:
+			falhas += 1
+		d._die(player)
+		await get_tree().create_timer(0.5).timeout
+		if not d.dead:
+			print("TESTE dragao ", t, " nao morreu"); falhas += 1
+	print("TESTE dragoes falhas=", falhas)
+	get_tree().quit(falhas)
 
 
 func _teste_npc() -> void:

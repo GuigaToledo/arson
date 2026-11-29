@@ -20,6 +20,10 @@ CADEIA = [
     ('orc_xama', 25, 10, 'penas_xama', 6), ('necromante', 26, 8, 'pano_sombrio', 6), ('urso', 28, 8, 'garra_urso', 5),
     ('troll_caverna', 30, 8, 'dente_troll', 6), ('ciclope_jovem', 32, 8, 'lasca_pedra', 12), ('aranha_gigante', 34, 8, 'glandula_veneno', 5),
     ('ciclope', 36, 6, 'lasca_pedra', 12),
+    # dragões: encosta do Vulcão Rubro e os dois chefes
+    ('dragao_filhote', 40, 6, 'garra_dragao', 5), ('dragao_cinzento', 43, 6, 'escama_cinzenta', 5),
+    ('dragao_rubro', 46, 1, 'escama_dragao', 1), ('dragao_magma', 48, 5, 'escama_magma', 4),
+    ('dragao_obsidiana', 52, 4, 'obsidiana_negra', 3), ('ignarion', 56, 1, 'coracao_vulcao', 1),
 ]
 if len(sys.argv) > 1 and sys.argv[1] == '--extra':
     pass

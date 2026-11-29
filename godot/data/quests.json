@@ -473,5 +473,119 @@
   "titulo": "Coleta: Lasca de Pedra",
   "xp": 9250,
   "ouro": 224
+ },
+ {
+  "tipo": "matar",
+  "monstro": "dragao_filhote",
+  "min": 40,
+  "qtd": 6,
+  "titulo": "Caçada: Filhote de Dragão",
+  "xp": 28980,
+  "ouro": 1104
+ },
+ {
+  "tipo": "coletar",
+  "monstro": "dragao_filhote",
+  "item": "garra_dragao",
+  "min": 40,
+  "qtd": 5,
+  "titulo": "Coleta: Garra de Dragão",
+  "xp": 23000,
+  "ouro": 1034
+ },
+ {
+  "tipo": "matar",
+  "monstro": "dragao_cinzento",
+  "min": 43,
+  "qtd": 6,
+  "titulo": "Caçada: Dragão Cinzento",
+  "xp": 38475,
+  "ouro": 1200
+ },
+ {
+  "tipo": "coletar",
+  "monstro": "dragao_cinzento",
+  "item": "escama_cinzenta",
+  "min": 43,
+  "qtd": 5,
+  "titulo": "Coleta: Escama Cinzenta",
+  "xp": 17812,
+  "ouro": 800
+ },
+ {
+  "tipo": "matar",
+  "monstro": "dragao_rubro",
+  "min": 46,
+  "qtd": 1,
+  "titulo": "Caçada: Dragão Rubro",
+  "xp": 35100,
+  "ouro": 420
+ },
+ {
+  "tipo": "coletar",
+  "monstro": "dragao_rubro",
+  "item": "escama_dragao",
+  "min": 46,
+  "qtd": 1,
+  "titulo": "Coleta: Escama de Dragão",
+  "xp": 11700,
+  "ouro": 1460
+ },
+ {
+  "tipo": "matar",
+  "monstro": "dragao_magma",
+  "min": 48,
+  "qtd": 5,
+  "titulo": "Caçada: Dragão de Magma",
+  "xp": 41490,
+  "ouro": 1080
+ },
+ {
+  "tipo": "coletar",
+  "monstro": "dragao_magma",
+  "item": "escama_magma",
+  "min": 48,
+  "qtd": 4,
+  "titulo": "Coleta: Escama de Magma",
+  "xp": 20116,
+  "ouro": 1176
+ },
+ {
+  "tipo": "matar",
+  "monstro": "dragao_obsidiana",
+  "min": 52,
+  "qtd": 4,
+  "titulo": "Caçada: Dragão de Obsidiana",
+  "xp": 43398,
+  "ouro": 928
+ },
+ {
+  "tipo": "coletar",
+  "monstro": "dragao_obsidiana",
+  "item": "obsidiana_negra",
+  "min": 52,
+  "qtd": 3,
+  "titulo": "Coleta: Obsidiana Negra",
+  "xp": 19726,
+  "ouro": 1252
+ },
+ {
+  "tipo": "matar",
+  "monstro": "ignarion",
+  "min": 56,
+  "qtd": 1,
+  "titulo": "Caçada: Ignarion, o Coração do Vulcão",
+  "xp": 73538,
+  "ouro": 512
+ },
+ {
+  "tipo": "coletar",
+  "monstro": "ignarion",
+  "item": "coracao_vulcao",
+  "min": 56,
+  "qtd": 1,
+  "titulo": "Coleta: Coração do Vulcão",
+  "xp": 24512,
+  "ouro": 2312
  }
 ]
