@@ -103,12 +103,12 @@
   },
   "tabela": {
    "k": [
-    "morcego",
-    "morcego",
-    "morcego_vampiro",
-    "lobo",
-    "lobo",
-    "lobo_caverna",
+    "morcego_sangrento",
+    "morcego_sangrento",
+    "lobo_sombrio",
+    "lobo_sombrio",
+    "aranha_cavernosa",
+    "troll_das_pedras",
     "troll_caverna"
    ]
   },
@@ -123,8 +123,8 @@
    {
     "tipo": "dragao_rubro",
     "pos": [
-     144.5,
-     2.5
+     147.5,
+     24.5
     ]
    }
   ]
@@ -143,7 +143,9 @@
     "onca",
     "aranha",
     "aranha",
-    "aranha_gigante"
+    "aranha_gigante",
+    "lobo_caverna",
+    "lobo_caverna"
    ]
   },
   "chefes": [

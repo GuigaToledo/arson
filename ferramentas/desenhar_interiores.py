@@ -58,6 +58,12 @@ ESTILOS = {
                    rugs=[(1.2, 1.2, 3.2, 2.2, (0.45, 0.14, 0.12), (0.7, 0.6, 0.3))], chim=True),
     'casa_b': dict(wall='timber', floor='planks', roof=(0.12, 0.2, 0.18), H=3.1, door=3.8, win_f=[1.4, 5.8], win_l=[1.6, 4.4],
                    rugs=[(1.8, 1.4, 3.4, 2.4, (0.2, 0.3, 0.4), (0.7, 0.65, 0.45))], chim=True),
+    'casinha_a': dict(wall='timber', floor='planks', roof=(0.2, 0.16, 0.14), H=2.9, door=2.5, win_f=[1.0], win_l=[1.5],
+                      rugs=[], chim=True),
+    'casinha_b': dict(wall='timber', floor='planks', roof=(0.12, 0.2, 0.18), H=2.9, door=3.0, win_f=[1.0, 6.0], win_l=[1.5],
+                      rugs=[], chim=True),
+    'capela': dict(wall='stone', floor='slabs', roof=(0.16, 0.16, 0.18), H=3.6, door=3.5, win_f=[1.4, 6.6], win_l=[1.6],
+                   rugs=[]),
     'loja': dict(wall='timber', floor='planks', roof=(0.12, 0.2, 0.18), H=3.2, door=6.2, win_f=[1.2, 3.0], win_l=[1.8, 4.8],
                  rugs=[(1.2, 3.0, 5.0, 2.0, (0.4, 0.12, 0.12), (0.75, 0.65, 0.3))], chim=True, awning=(1.0, 3.2), sign='pocao'),
     'ferraria': dict(wall='stone', floor='slabs', roof=(0.2, 0.16, 0.14), H=3.4, door=6.2, win_f=[1.4], win_l=[2.0, 4.6],
@@ -124,17 +130,25 @@ def casco(name, Wt, Ht, estilo, door_w_t=1.7):
         door_u = S['door']
         dw = m(door_w_t)
         dx0, dx1 = m(door_u) - dw / 2, m(door_u) + dw / 2
-        dh = 2.5
+        dh = 2.7              # topo do arco da porta
+        ra = dw / 2           # raio do arco (topo arredondado)
+        mola = dh - ra
         wt = wall_tex(S, L, H, 31)
         uvs = (max(2, int(L / 2.5)), 1)
         # parede da frente (+y) em três partes: esquerda, direita e verga sobre a porta
         c.box(0, D - TW, 0, dx0, TW, H, wt, stl, uv_side=(max(1, int(dx0 / 2.5)), 1))
         c.box(dx1, D - TW, 0, L - dx1, TW, H, wt, stl, uv_side=(max(1, int((L - dx1) / 2.5)), 1))
-        c.box(dx0, D - TW, dh, dx1 - dx0, TW, H - dh, wt, stl)
+        # parede sobre o vão em fatias, desenhando o arco (topo arredondado)
+        NF = 14
+        fw = (dx1 - dx0) / NF
+        for i in range(NF):
+            xc = (i + 0.5) * fw - ra
+            zt = mola + math.sqrt(max(ra * ra - xc * xc, 0.0))
+            c.box(dx0 + i * fw, D - TW, zt, fw + 0.005, TW, H - zt, wt, stl)
+            c.box(dx0 + i * fw, D - TW - 0.05, zt, fw + 0.005, TW + 0.1, 0.22, st)   # aduela de pedra
         # batentes de pedra
-        c.box(dx0 - 0.15, D - TW - 0.05, 0, 0.2, TW + 0.1, dh + 0.25, st)
-        c.box(dx1 - 0.05, D - TW - 0.05, 0, 0.2, TW + 0.1, dh + 0.25, st)
-        c.box(dx0 - 0.15, D - TW - 0.05, dh, dx1 - dx0 + 0.3, TW + 0.1, 0.25, st)
+        c.box(dx0 - 0.15, D - TW - 0.05, 0, 0.2, TW + 0.1, mola, st)
+        c.box(dx1 - 0.05, D - TW - 0.05, 0, 0.2, TW + 0.1, mola, st)
         # parede da direita (+x)
         c.box(L - TW, 0, 0, TW, D, H, wall_tex(S, D, H, 32), stl, uv_side=(max(2, int(D / 2.5)), 1))
         # soleira da porta

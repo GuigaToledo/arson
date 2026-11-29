@@ -39,14 +39,14 @@ func _ready() -> void:
 	Player.map_hash = FileAccess.get_file_as_string(MAP_PATH).hash()
 	Actor.walkable = map.walkable
 	Rules.sight_check = map.line_clear
-	# zona segura: calçamento e construções da vila
+	# zona segura: só a cidade murada (antes valia '#' e 'I' em qualquer lugar, e bichos da vila ficavam intocáveis)
 	Rules.safe_check = func(pos: Vector2) -> bool:
 		var gp := Iso.to_grid(pos)
 		var tx := int(floor(gp.x))
 		var ty := int(floor(gp.y))
 		if tx >= CIDADE.position.x and tx <= CIDADE.end.x and ty >= CIDADE.position.y and ty <= CIDADE.end.y:
-			return true  # dentro das muralhas
-		return "#THMQI".contains(map.at(tx, ty))
+			return true  # dentro das muralhas (a vila abandonada e o resto do mapa não são zona segura)
+		return false
 	var cm := CanvasModulate.new()
 	cm.color = Color(0.34, 0.31, 0.32)
 	add_child(cm)
@@ -688,6 +688,7 @@ func _build_cidade() -> void:
 		b.id = str(d["id"])
 		b.tipo = str(d["tipo"])
 		b.rect = Rect2(float(d["x"]), float(d["y"]), float(d["w"]), float(d["h"]))
+		b.sem_porta = b.id.begins_with("vila_")
 		add_child(b)
 		b.build(self, fundos, entities)
 		predios[b.id] = b
@@ -933,13 +934,11 @@ func _spawn_monsters() -> void:
 			elif x >= 58 or y >= 54:
 				pass  # fora da ilha da vila (e a cidade murada, ao sul, não tem monstros)
 			elif ch == "f" and r < 0.04:
-				t = ["rato", "cobra", "aranha_jovem", "bandido_novato", "cobra", "aranha_jovem", "bandido"][int(r2 * 7.0)]
+				t = ["rato", "cobra", "aranha_jovem", "bandido_novato", "morcego", "aranha_jovem", "bandido"][int(r2 * 7.0)]
 			elif ch == "." and r < 0.026:
 				t = ["rato", "rato", "cobra", "bandido_novato", "aranha_jovem"][int(r2 * 5.0)]
 			elif (ch == ":" or ch == "#") and r < 0.02:
 				t = ["rato", "rato", "bandido_novato", "cobra"][int(r2 * 4.0)]
-			elif ch == "I" and r < 0.05:
-				t = ["rato", "aranha_jovem", "rato"][int(r2 * 3.0)]
 			elif ch == "r" and r < 0.03:
 				t = "golem" if r2 < 0.25 else "cultista"
 			if t == "":
@@ -1103,15 +1102,23 @@ func _spawn_characters(classe: String) -> void:
 	elfa.add_to_group("npcs")
 	entities.add_child(elfa)
 	# guardas da cidade: portões, avenida e salão do trono
-	_guarda_cidade("Guarda do Portão Norte", [Vector2(24.6, 62.6)], "S")
-	_guarda_cidade("Guarda do Portão Sul", [Vector2(31.4, 133.4)], "N")
-	_guarda_cidade("Guarda do Portão Oeste", [Vector2(8.6, 98.4)], "E")
-	_guarda_cidade("Guarda do Portão Leste", [Vector2(47.4, 105.4)], "W")
+	# portões: um guarda de cada lado da passagem (aberturas de 4 tiles)
+	for g in [["Norte", 25.3, 62.5, "S", 30.7, 62.5], ["Sul", 25.3, 134.6, "N", 30.7, 134.6],
+			["Oeste", 7.6, 99.2, "E", 7.6, 104.8], ["Leste", 49.4, 99.2, "W", 49.4, 104.8]]:
+		_guarda_cidade("Guarda do Portão " + g[0], [Vector2(g[1], g[2])], g[3])
+		_guarda_cidade("Guarda do Portão " + g[0], [Vector2(g[4], g[5])], g[3])
 	_guarda_cidade("Guarda da Avenida", [Vector2(27.5, 93.0), Vector2(27.5, 118.0), Vector2(27.5, 130.0), Vector2(27.5, 118.0)], "S")
-	var trono := _spot("salao")
-	_guarda_cidade("Guarda Real", [trono + Vector2(-3.0, 0.5)], "S")
-	_guarda_cidade("Guarda Real", [trono + Vector2(3.0, 0.5)], "S")
-	_morador("Lorde Aldric, o Regente", "fregues", [trono + Vector2(0.0, 0.6)], true)
+	var salao: Building = predios.get("salao")
+	var trono := salao.og + Vector2(8.0, 1.25) if salao else _spot("salao")
+	_guarda_cidade("Guarda Real", [trono + Vector2(-3.2, 1.2)], "S")
+	_guarda_cidade("Guarda Real", [trono + Vector2(3.2, 1.2)], "S")
+	var rei := Npc.new().configure("Lorde Aldric, o Regente", {}, [], "S")
+	rei.body_path = _corpo_npc("fregues")
+	rei.sentado = true
+	rei.realeza = true
+	rei.position = Iso.to_screen(trono)
+	entities.add_child(rei)
+	_dar_falas(rei)
 
 	# moradores que vieram da vila: Irmã Cecília ajuda Lira no templo; os demais circulam pelas ruas
 	var cec := Npc.new().configure("Irmã Cecília",
@@ -1123,7 +1130,12 @@ func _spawn_characters(classe: String) -> void:
 	cec.position = Iso.to_screen(_spot("templo") + Vector2(2.6, 0.4))
 	cec.add_to_group("npcs")
 	entities.add_child(cec)
-	_morador("Marlon, o Pescador", "fregues", [Vector2(27.5, 139.5), Vector2(27.5, 146.0)])
+	var pesc := Npc.new().configure("Marlon, o Pescador", {}, [], "S")
+	pesc.body_path = _corpo_npc("viajante")
+	pesc.pescando = true
+	pesc.position = Iso.to_screen(Vector2(28.0, 147.3))  # ponta do píer, parado
+	entities.add_child(pesc)
+	_dar_falas(pesc)
 	_morador("Dona Berta, a Padeira", "taverneira", [Vector2(12.5, 102.0), Vector2(23.0, 102.0)])
 	_morador("Joana, a Tecelã", "vendedora", [Vector2(10.5, 112.0), Vector2(22.0, 112.0)])
 	_morador("Caio, o Lenhador", "carregador", [Vector2(30.5, 122.0), Vector2(40.0, 122.0)])

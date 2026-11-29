@@ -61,7 +61,7 @@ PX0, PX1, PY0, PY1 = 8, 48, 61, 95
 
 
 def torre(tx, ty):
-    rect(tx, ty, tx + 2, ty + 2, 'Q')
+    pass  # torres removidas: a muralha padrão (M) fecha tudo
 
 
 def muralha(x0, y0, x1, y1):
@@ -127,15 +127,23 @@ for mx in (15, 41):
     torre(mx - 1, WY0 - 1); torre(mx - 1, WY1 - 1)
 for my in (78, 118):
     torre(WX0 - 1, my - 1); torre(WX1 - 1, my - 1)
-for y in range(49, 55):
-    put(27, y, '='); put(28, y, '=')
-for y in range(137, 148):          # cais ao sul, saída do portão sul
-    put(27, y, '='); put(28, y, '=')
+for y in range(49, 55):            # ponte norte, da largura do portão (4 tiles)
+    for x in range(26, 30):
+        put(x, y, '=')
+for y in range(44, 49):            # a estrada continua na margem norte
+    for x in range(26, 30):
+        if rows[y][x] in '.,~':
+            put(x, y, ':')
+for y in range(137, 149):          # cais ao sul, saída do portão sul (4 tiles)
+    for x in range(26, 30):
+        put(x, y, '=' if y > 140 else '#')
 
 for x in range(56, 60):            # ponte leste: o portão leste leva à selva do continente
-    put(x, 101, '='); put(x, 102, '=')
+    for y in range(GAP_Y[0], GAP_Y[1] + 1):
+        put(x, y, '=')
 for x in range(0, 3):              # cais oeste, saída do portão oeste
-    put(x, 101, '='); put(x, 102, '=')
+    for y in range(GAP_Y[0], GAP_Y[1] + 1):
+        put(x, y, '=')
 
 open(PATH, 'w').write('\n'.join(''.join(r) for r in rows) + '\n')
 json.dump([dict(id=p[0], tipo=p[1], x=p[2], y=p[3], w=p[4], h=p[5]) for p in PREDIOS],

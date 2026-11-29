@@ -57,21 +57,22 @@ for y in range(H):
             elif rnd.random() < 0.045: rows[y][x] = 'R'
         elif rows[y][x] == 'w' and r > 8.6 and r < 11.0 and rnd.random() < 0.05:
             rows[y][x] = 'R'
-# entrada: ponte a partir do estreito (y 1..3) e rampa até a encosta
-for x in range(149, 163):
-    for y in (1, 2, 3):
+# entrada: ponte leste (y 23..25) da praia da caverna até a margem oeste da ilha
+for x in range(149, 156):
+    for y in (23, 24, 25):
         rows[y][x] = '='
-for y in range(4, 12):
-    for x in range(160, 163):
-        if rows[y][x] in '~,vRl': rows[y][x] = 'v'
-# o ponto de entrada da rampa na encosta: limpa pedras/lava no caminho até o anel
-for (x, y) in [(x, y) for y in range(4, 16) for x in range(158, 166)]:
-    r, a = polar(x, y)
-    if rows[y][x] in 'Rl': rows[y][x] = 'v'
-# o estreito (norte, x 140..148): areia livre para a ponte e o guardião
-for x in range(140, 149):
-    for y in (1, 2, 3, 4):
-        if rows[y][x] in '~': rows[y][x] = ','
+for y in (23, 24, 25):      # a margem oeste da ilha vira areia/encosta para encontrar a ponte
+    for x in range(154, 160):
+        if rows[y][x] in '~Rl': rows[y][x] = ','
+# caverna: fecha a saída norte (x 122..126) e abre a saída leste (y 23..25) para a praia
+for y in range(4, 9):
+    for x in range(121, 128):
+        if rows[y][x] in 'k,.': rows[y][x] = 'R'
+for y in (23, 24, 25):
+    x = 138
+    while x < 149 and rows[y][x] != '~':
+        if rows[y][x] == 'R': rows[y][x] = 'k'
+        x += 1
 # cantos livres do anel: garante pelo menos uma passagem real (BFS abaixo valida)
 open(PATH, 'w').write('\n'.join(''.join(r).rstrip('~') if len(''.join(r).rstrip('~')) >= 150 else ''.join(r)[:150] for r in rows) + '\n')
 
@@ -79,7 +80,7 @@ open(PATH, 'w').write('\n'.join(''.join(r).rstrip('~') if len(''.join(r).rstrip(
 L = open(PATH).read().rstrip('\n').split('\n')
 at = lambda x, y: L[y][x] if 0 <= y < len(L) and 0 <= x < len(L[y]) else '~'
 livre = lambda x, y: at(x, y) not in '~HRMQl'
-ini = (146, 2)
+ini = (147, 24)
 vis = {ini}; fila = collections.deque([ini])
 while fila:
     x, y = fila.popleft()

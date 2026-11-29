@@ -45,7 +45,7 @@ json.dump(S, open(f'{G}/saque.json', 'w'), ensure_ascii=False, indent=1)
 
 R = json.load(open(f'{G}/regioes.json'))
 cav = next(r for r in R if r['nome'] == 'Caverna Uivante')
-cav['chefes'] = [c for c in cav['chefes'] if c['tipo'] != 'dragao_rubro'] + [{'tipo': 'dragao_rubro', 'pos': [144.5, 2.5]}]
+cav['chefes'] = [c for c in cav['chefes'] if c['tipo'] != 'dragao_rubro'] + [{'tipo': 'dragao_rubro', 'pos': [147.5, 24.5]}]
 R = [r for r in R if r['nome'] != REG]
 R.append({'nome': REG, 'desc': 'Ilha vulcânica a leste do estreito do Dragão Rubro. Rios de lava, encostas de cinza e um ninho de dragões de vários tamanhos em volta da arena do Ignarion.',
           'chars': 'vw', 'dens': {'v': 0.012, 'w': 0.014},

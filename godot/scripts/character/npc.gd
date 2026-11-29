@@ -20,6 +20,49 @@ var _scan := 0.0
 const GUARDA_ALCANCE := 9.0
 
 
+## Sentado (rei no trono): o corpo desce um pouco, como quem está no assento.
+var sentado := false
+## Pescando: vara com linha caindo na água (fica parado).
+var pescando := false
+## Rei: capa vermelha e coroa desenhadas por cima do corpo.
+var realeza := false
+
+
+func _ready() -> void:
+	super._ready()
+	if sentado and visual:
+		visual.position.y += 9.0
+	if realeza:
+		# capa vermelha atrás dos ombros e coroa dourada na cabeça (o corpo é sprite pronto)
+		var capa := Polygon2D.new()
+		capa.polygon = PackedVector2Array([Vector2(-15, -17), Vector2(15, -17), Vector2(23, 22), Vector2(-23, 22)])
+		capa.color = Color(0.5, 0.04, 0.07)
+		capa.z_index = -1
+		add_child(capa)
+		var coroa := Polygon2D.new()
+		coroa.polygon = PackedVector2Array([Vector2(-6, -26), Vector2(-6, -34), Vector2(-3, -30), Vector2(0, -36), Vector2(3, -30), Vector2(6, -34), Vector2(6, -26)])
+		coroa.color = Color(0.98, 0.8, 0.2)
+		add_child(coroa)
+	if pescando:
+		var vara := Line2D.new()
+		vara.points = PackedVector2Array([Vector2(-6, -48), Vector2(-30, -78), Vector2(-50, -92)])
+		vara.width = 1.6
+		vara.default_color = Color(0.42, 0.28, 0.14)
+		vara.z_index = 2
+		add_child(vara)
+		var linha := Line2D.new()
+		linha.points = PackedVector2Array([Vector2(-50, -92), Vector2(-50, -5)])
+		linha.width = 0.8
+		linha.default_color = Color(0.9, 0.9, 0.85, 0.8)
+		linha.z_index = 2
+		add_child(linha)
+		var boia := Polygon2D.new()
+		boia.polygon = PackedVector2Array([Vector2(-52, -8), Vector2(-48, -8), Vector2(-48, -4), Vector2(-52, -4)])
+		boia.color = Color(0.9, 0.2, 0.15)
+		boia.z_index = 2
+		add_child(boia)
+
+
 func configure(nm: String, colors: Dictionary, items: Array, face: String, pts: Array = []) -> Npc:
 	display_name = nm
 	body_colors = colors

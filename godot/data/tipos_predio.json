@@ -30,6 +30,21 @@
    "h": 7,
    "porta": 5.5
   },
+  "casinha_a": {
+   "w": 5,
+   "h": 4,
+   "porta": 2.5
+  },
+  "casinha_b": {
+   "w": 6,
+   "h": 4,
+   "porta": 3.0
+  },
+  "capela": {
+   "w": 7,
+   "h": 5,
+   "porta": 3.5
+  },
   "salao": {
    "w": 16,
    "h": 11,

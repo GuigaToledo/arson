@@ -29,6 +29,9 @@ for y in range(0, 55):
             rows[y][x] = '#'
         elif c == 'I':
             rows[y][x] = '.'
+rect(8, 36, 28, 37, '.', only=':'); rect(18, 44, 28, 45, '.', only=':'); rect(22, 23, 33, 23, '.', only='#')  # caminhos antigos
+
+
 def _checar(lst):
     for i, (pid, tipo, x, y, w, h) in enumerate(lst):
         assert (TIPOS[tipo]['w'], TIPOS[tipo]['h']) == (w, h), f'{pid}: tamanho difere do tipo {tipo}'
@@ -37,18 +40,18 @@ def _checar(lst):
 
 
 VILA = [
-    ('vila_templo', 'templo', 23, 16, 11, 7),
-    ('vila_casa1', 'casa_a', 6, 21, 7, 6),
-    ('vila_casa2', 'casa_b', 14, 21, 8, 6),
-    ('vila_casa3', 'casa_a', 9, 30, 7, 6),
-    ('vila_casa4', 'casa_b', 16, 38, 8, 6),
+    ('vila_templo', 'capela', 25, 17, 7, 5),
+    ('vila_casa1', 'casinha_a', 7, 22, 5, 4),
+    ('vila_casa2', 'casinha_b', 15, 22, 6, 4),
+    ('vila_casa3', 'casinha_a', 10, 30, 5, 4),
+    ('vila_casa4', 'casinha_b', 17, 38, 6, 4),
 ]
 _checar(VILA)
 for pid, tipo, x, y, w, h in VILA:
     rect(x, y, x + w - 1, y + h - 1, 'I')
-rect(8, 36, 28, 37, ':', only='.,fr')      # caminho na frente da casa 3
-rect(18, 44, 28, 45, ':', only='.,f')      # caminho na frente da casa 4
-rect(22, 23, 33, 23, '#')                   # calçada na frente do templo
+rect(8, 34, 28, 35, ':', only='.,fr')      # caminho na frente da casa 3
+rect(18, 42, 28, 43, ':', only='.,f')      # caminho na frente da casa 4
+rect(22, 22, 33, 22, '#')                   # calçada na frente do templo
 open(PATH, 'w').write('\n'.join(''.join(r) for r in rows) + '\n')
 lst = [d for d in json.load(open('godot/data/predios.json')) if not d['id'].startswith('vila_')]
 lst += [dict(id=p[0], tipo=p[1], x=p[2], y=p[3], w=p[4], h=p[5]) for p in VILA]

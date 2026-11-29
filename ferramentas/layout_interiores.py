@@ -28,6 +28,16 @@ LAY = {
       ('mov_mesa_longa', 4.4, 3.6), ('mov_banco_p', 4.9, 2.9), ('mov_banco_p', 4.9, 4.8), ('mov_bau', 10.4, 6.6),
       ('mov_vaso', 11.3, 8.1), ('mov_vaso', .7, 8.1), ('mov_cadeira', 3.7, 3.9), ('mov_cadeira', 8.4, 3.9)],
    luz=[(10.0, 1.5, 'fogo'), (6.0, 4.0, 'sala')], npc=(6.2, 7.2)),
+ 'casinha_a': dict(
+   m=[('mov_lareira', .6, .45), ('mov_cama', 5.0, .6), ('mov_mesa', .8, 2.6), ('mov_cadeira', 2.0, 3.4), ('mov_bau', .7, 4.9)],
+   luz=[(1.6, 1.5, 'fogo')], npc=(3.9, 3.6)),
+ 'casinha_b': dict(
+   m=[('mov_cama', .6, .6), ('mov_lareira', 6.4, .45), ('mov_mesa', 1.0, 2.6), ('mov_cadeira', 2.6, 3.0), ('mov_bau', 7.8, 5.0), ('mov_vaso', .7, 5.0)],
+   luz=[(7.0, 1.5, 'fogo')], npc=(4.7, 3.6)),
+ 'capela': dict(
+   m=[('mov_altar', 4.2, .8), ('mov_vaso', 2.8, .8), ('mov_vaso', 7.2, .8), ('mov_banco_igreja', 2.2, 3.4), ('mov_banco_igreja', 6.2, 3.4),
+      ('mov_banco_igreja', 1.0, 5.2), ('mov_banco_igreja', 7.6, 5.2)],
+   luz=[(4.8, 2.2, 'vela')], npc=(5.4, 3.0)),
  'loja': dict(
    m=[('mov_prateleira', 1.0, .45), ('mov_prateleira', 3.4, .45), ('mov_prateleira', 5.8, .45), ('mov_estante', 8.4, .45),
       ('mov_armario', 10.6, .45), ('mov_balcao_x', 3.0, 5.0), ('mov_balcao_y', 11.9, 3.0), ('mov_bau', .8, 8.4), ('mov_bau', 2.0, 8.4),

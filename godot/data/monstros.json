@@ -2290,13 +2290,13 @@
   "name": "Matriarca Uivante",
   "regiao": "Caverna Uivante",
   "desc": "Loba branca enorme que governa a caverna. O uivo dela chama a matilha inteira.",
-  "hp": 11760,
-  "atk": 64.0,
-  "def": 8.5,
-  "xp": 8040,
+  "hp": 21893,
+  "atk": 88.6,
+  "def": 10.0,
+  "xp": 16171,
   "gold": [
-   80,
-   180
+   113,
+   255
   ],
   "speed": 125,
   "range": 0.9,
@@ -2368,9 +2368,10 @@
   "chefe": true,
   "respawn": 240,
   "drop_chance": 0.3,
-  "nivel": 30,
-  "hp_base": 950,
-  "atk_base": 26
+  "nivel": 44,
+  "hp_base": 1769,
+  "atk_base": 36,
+  "sem_teto": true
  },
  "rainha_aracnidea": {
   "name": "Rainha Aracnídea",
@@ -3282,5 +3283,274 @@
   "sem_teto": true,
   "hp_base": 27737,
   "atk_base": 77
+ },
+ "morcego_sangrento": {
+  "name": "Morcego Sangrento",
+  "regiao": "Caverna Uivante",
+  "desc": "Morcego enorme de asas rasgadas, sempre em bando.",
+  "hp": 1573,
+  "atk": 37.3,
+  "def": 7.2,
+  "xp": 872,
+  "gold": [
+   6,
+   23
+  ],
+  "speed": 120,
+  "range": 0.9,
+  "aspd": 1.3,
+  "aggro": 7,
+  "scale": 1.7,
+  "colors": {
+   "main": "#6a1020",
+   "dark": "#2a0610",
+   "belly": "#9a3040",
+   "eyes": "#ff2030"
+  },
+  "body": "morcego",
+  "items": [],
+  "habilidades": [
+   {
+    "tipo": "dreno",
+    "nome": "Mordida Vampírica",
+    "desc": "Suga a vida do alvo.",
+    "cd": 6,
+    "alcance": 2.5,
+    "poder": 1.2,
+    "cor": "#ff3040"
+   }
+  ],
+  "saque": [
+   [
+    "asa_morcego",
+    0.5
+   ],
+   [
+    "presa_vampiro",
+    0.2
+   ]
+  ],
+  "nivel": 36,
+  "hp_base": 375,
+  "atk_base": 26,
+  "sem_teto": true
+ },
+ "lobo_sombrio": {
+  "name": "Lobo Sombrio",
+  "regiao": "Caverna Uivante",
+  "desc": "Lobo imenso de pelo preto como a caverna. Caça em matilhas.",
+  "hp": 1871,
+  "atk": 42.1,
+  "def": 8.0,
+  "xp": 1062,
+  "gold": [
+   9,
+   27
+  ],
+  "speed": 120,
+  "range": 0.9,
+  "aspd": 1.2,
+  "aggro": 8,
+  "scale": 1.5,
+  "colors": {
+   "main": "#1a1a24",
+   "dark": "#08080c",
+   "belly": "#34344a",
+   "eyes": "#ff5030"
+  },
+  "body": "quadrupede",
+  "items": [],
+  "habilidades": [
+   {
+    "tipo": "uivo",
+    "nome": "Uivo Sombrio",
+    "desc": "A matilha fica mais rápida e mais forte.",
+    "cd": 12,
+    "dur": 10,
+    "cor": "#ff6a50"
+   },
+   {
+    "tipo": "salto",
+    "nome": "Bote Feroz",
+    "desc": "Salta e morde com força.",
+    "cd": 5,
+    "alcance": 5,
+    "poder": 1.6,
+    "cor": "#ff8a70",
+    "efeito": {
+     "tipo": "lento",
+     "dur": 2
+    }
+   }
+  ],
+  "variant": "lobo",
+  "saque": [
+   [
+    "pele_lobo",
+    0.5
+   ],
+   [
+    "presa_lobo",
+    0.35
+   ]
+  ],
+  "nivel": 40,
+  "hp_base": 382,
+  "atk_base": 29,
+  "sem_teto": true
+ },
+ "aranha_cavernosa": {
+  "name": "Aranha Cavernosa",
+  "regiao": "Caverna Uivante",
+  "desc": "Aranha pálida que tece teias no teto da caverna.",
+  "hp": 1828,
+  "atk": 36.6,
+  "def": 7.6,
+  "xp": 976,
+  "gold": [
+   12,
+   37
+  ],
+  "speed": 85,
+  "range": 0.9,
+  "aspd": 1.5,
+  "aggro": 7,
+  "scale": 1.6,
+  "colors": {
+   "main": "#3a4048",
+   "dark": "#14181c",
+   "belly": "#5a6470",
+   "eyes": "#ff3a2a",
+   "mark": "#9ad8ff"
+  },
+  "body": "aranha",
+  "items": [],
+  "habilidades": [
+   {
+    "tipo": "disparo",
+    "nome": "Teia Grossa",
+    "desc": "Teia em área que prende.",
+    "cd": 9,
+    "alcance": 6,
+    "poder": 0.6,
+    "area": 1.4,
+    "cor": "#f0f0e8",
+    "efeito": {
+     "tipo": "preso",
+     "dur": 2.5
+    }
+   },
+   {
+    "tipo": "onda",
+    "nome": "Nuvem de Veneno",
+    "desc": "Solta veneno em volta.",
+    "cd": 11,
+    "raio": 2.0,
+    "poder": 0.8,
+    "cor": "#8aff4a",
+    "efeito": {
+     "tipo": "veneno",
+     "dur": 5,
+     "poder": 5
+    }
+   }
+  ],
+  "efeito_ataque": {
+   "tipo": "veneno",
+   "dur": 5,
+   "poder": 6,
+   "chance": 0.6
+  },
+  "saque": [
+   [
+    "seda_aranha",
+    0.7
+   ],
+   [
+    "glandula_veneno",
+    0.4
+   ],
+   [
+    "olho_aranha",
+    0.2
+   ]
+  ],
+  "nivel": 38,
+  "hp_base": 307,
+  "atk_base": 23,
+  "sem_teto": true
+ },
+ "troll_das_pedras": {
+  "name": "Troll das Pedras",
+  "regiao": "Caverna Uivante",
+  "desc": "Troll coberto de rocha. Quase nada o fere.",
+  "hp": 2631,
+  "atk": 41.0,
+  "def": 8.4,
+  "xp": 1215,
+  "gold": [
+   22,
+   58
+  ],
+  "speed": 55,
+  "range": 1.1,
+  "aspd": 2.2,
+  "aggro": 6,
+  "scale": 1.7,
+  "colors": {
+   "skin": "#6a6a72",
+   "under": "#2a2a30",
+   "hair": "#1f241a",
+   "eyes": "#ffb030",
+   "presas": true,
+   "glow_eyes": true,
+   "bulk": 1.4
+  },
+  "body": "humano",
+  "items": [
+   "calca_tecido"
+  ],
+  "habilidades": [
+   {
+    "tipo": "onda",
+    "nome": "Terremoto",
+    "desc": "Bate no chão e atordoa todos em volta.",
+    "cd": 9,
+    "raio": 2.4,
+    "poder": 1.3,
+    "cor": "#c8a878",
+    "efeito": {
+     "tipo": "atordoado",
+     "dur": 1.5
+    }
+   },
+   {
+    "tipo": "disparo",
+    "nome": "Pedrada",
+    "desc": "Atira uma pedra que acerta em área.",
+    "cd": 8,
+    "alcance": 6,
+    "poder": 1.4,
+    "area": 1.4,
+    "tamanho": 1.8,
+    "vel": 300,
+    "cor": "#8a7a66"
+   }
+  ],
+  "regen": 0.01,
+  "saque": [
+   [
+    "couro_troll",
+    0.5
+   ],
+   [
+    "dente_troll",
+    0.35
+   ]
+  ],
+  "nivel": 42,
+  "hp_base": 461,
+  "atk_base": 28,
+  "sem_teto": true
  }
 }

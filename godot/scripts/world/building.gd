@@ -17,6 +17,7 @@ var og := Vector2.ZERO
 var door_u := 3.0
 var isl: Node2D
 var door: Node2D
+var sem_porta := false   # ruínas da vila: só o vão, sem folha
 var _tiras: Array = []
 var _fade := 1.0
 var _open := 0.0
@@ -65,7 +66,8 @@ func build(island: Node2D, fundos: Node2D, ents: Node2D) -> void:
 	_build_fundo(fundos)
 	_build_frente(ents)
 	_build_walls()
-	_build_door(ents)
+	if not sem_porta:
+		_build_door(ents)
 	_build_decor(ents)
 	if "--grade-predios" in OS.get_cmdline_user_args():
 		_build_grade()
@@ -171,7 +173,8 @@ func _build_walls() -> void:
 	isl.add_child(body)
 
 
-## Folhas da porta (duas) que giram para dentro quando o jogador chega perto.
+## Folha única da porta, com topo arredondado. Gira para dentro quando o jogador chega perto e
+## fica translúcida ao abrir, para não esconder quem está atrás dela.
 class Porta extends Node2D:
 	var og := Vector2.ZERO
 	var u := 3.0
@@ -181,29 +184,42 @@ class Porta extends Node2D:
 	func _p(gx: float, gy: float, z: float) -> Vector2:
 		return Iso.to_screen(og + Vector2(gx, gy)) - position + Vector2(0, -z)
 
-	func _leaf(hx: float, dirx: float) -> void:
-		var lw := Building.DOOR_W * 0.5
+	## contorno da folha: base reta e topo em semicírculo (n passos)
+	func _contorno(hx: float, hy_: float, tx: float, ty: float, hgt: float) -> PackedVector2Array:
+		var r := Building.DOOR_W / 0.643 * 0.5 * Building.PX_M  # raio do arco em px (igual ao da parede)
+		var pts := PackedVector2Array([_p(hx, hy_, 0), _p(tx, ty, 0), _p(tx, ty, hgt - r)])
+		var n := 8
+		for i in range(1, n):
+			var t := float(i) / n
+			var ang := t * PI
+			var f := 0.5 - 0.5 * cos(ang)          # 0..1 ao longo da folha
+			var gx := lerpf(tx, hx, f)
+			var gy := lerpf(ty, hy_, f)
+			pts.append(_p(gx, gy, hgt - r + r * sin(ang)))
+		pts.append(_p(hx, hy_, hgt - r))
+		return pts
+
+	func _draw() -> void:
+		var hx := u - Building.DOOR_W * 0.5
 		var a := open * 1.65
-		var tx := hx + dirx * lw * cos(a)
+		var lw := Building.DOOR_W
+		var tx := hx + lw * cos(a)
 		var ty := hy - lw * sin(a)
-		var hgt := 2.38 * Building.PX_M
-		var q := PackedVector2Array([_p(hx, hy, 0), _p(tx, ty, 0), _p(tx, ty, hgt), _p(hx, hy, hgt)])
+		var hgt := 2.7 * Building.PX_M
+		var al := 1.0 - 0.8 * open
 		var sh := 0.78 + 0.22 * cos(a * 0.9)
-		draw_colored_polygon(q, Color(0.34, 0.21, 0.1) * Color(sh, sh, sh, 1.0))
+		var poly := _contorno(hx, hy, tx, ty, hgt)
+		draw_colored_polygon(poly, Color(0.34 * sh, 0.21 * sh, 0.1 * sh, al))
 		for k in [0.25, 0.5, 0.75]:
 			var gx := lerpf(hx, tx, k)
 			var gy := lerpf(hy, ty, k)
-			draw_line(_p(gx, gy, 2.0), _p(gx, gy, hgt - 2.0), Color(0.16, 0.09, 0.04, 0.8), 1.4)
-		for z in [0.28, 0.72]:
-			draw_line(_p(hx, hy, hgt * z), _p(tx, ty, hgt * z), Color(0.1, 0.1, 0.11), 3.0)
-		draw_circle((_p(hx, hy, hgt * 0.45) * 0.28 + _p(tx, ty, hgt * 0.45) * 0.72), 2.2, Color(0.75, 0.62, 0.3))
-		draw_polyline(PackedVector2Array([_p(hx, hy, 0), _p(tx, ty, 0), _p(tx, ty, hgt), _p(hx, hy, hgt), _p(hx, hy, 0)]), Color(0.12, 0.07, 0.03), 2.0)
-
-	func _draw() -> void:
-		var d0 := u - Building.DOOR_W * 0.5
-		var d1 := u + Building.DOOR_W * 0.5
-		_leaf(d0, 1.0)
-		_leaf(d1, -1.0)
+			draw_line(_p(gx, gy, 2.0), _p(gx, gy, hgt * 0.8), Color(0.16, 0.09, 0.04, 0.8 * al), 1.4)
+		for z in [0.28, 0.62]:
+			draw_line(_p(hx, hy, hgt * z), _p(tx, ty, hgt * z), Color(0.1, 0.1, 0.11, al), 3.0)
+		draw_circle(_p(hx, hy, hgt * 0.45) * 0.2 + _p(tx, ty, hgt * 0.45) * 0.8, 2.2, Color(0.75, 0.62, 0.3, al))
+		var cont := poly.duplicate()
+		cont.append(poly[0])
+		draw_polyline(cont, Color(0.12, 0.07, 0.03, al), 2.0)
 
 
 func _build_door(ents: Node2D) -> void:
@@ -268,8 +284,8 @@ func _process(delta: float) -> void:
 			t.visible = _fade > 0.01
 	var dc := og + Vector2(door_u, rect.size.y)
 	var near := gp.distance_to(dc) < 2.2
-	var o := move_toward(_open, 1.0 if near else 0.0, delta * 2.6)
-	if o != _open:
+	var o := move_toward(_open, 1.0 if near and door != null else 0.0, delta * 2.6)
+	if o != _open and door != null:
 		_open = o
 		(door as Porta).open = _open
 		door.queue_redraw()

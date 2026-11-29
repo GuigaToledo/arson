@@ -129,42 +129,42 @@
  },
  {
   "id": "vila_templo",
-  "tipo": "templo",
-  "x": 23,
-  "y": 16,
-  "w": 11,
-  "h": 7
+  "tipo": "capela",
+  "x": 25,
+  "y": 17,
+  "w": 7,
+  "h": 5
  },
  {
   "id": "vila_casa1",
-  "tipo": "casa_a",
-  "x": 6,
-  "y": 21,
-  "w": 7,
-  "h": 6
+  "tipo": "casinha_a",
+  "x": 7,
+  "y": 22,
+  "w": 5,
+  "h": 4
  },
  {
   "id": "vila_casa2",
-  "tipo": "casa_b",
-  "x": 14,
-  "y": 21,
-  "w": 8,
-  "h": 6
+  "tipo": "casinha_b",
+  "x": 15,
+  "y": 22,
+  "w": 6,
+  "h": 4
  },
  {
   "id": "vila_casa3",
-  "tipo": "casa_a",
-  "x": 9,
+  "tipo": "casinha_a",
+  "x": 10,
   "y": 30,
-  "w": 7,
-  "h": 6
+  "w": 5,
+  "h": 4
  },
  {
   "id": "vila_casa4",
-  "tipo": "casa_b",
-  "x": 16,
+  "tipo": "casinha_b",
+  "x": 17,
   "y": 38,
-  "w": 8,
-  "h": 6
+  "w": 6,
+  "h": 4
  }
 ]

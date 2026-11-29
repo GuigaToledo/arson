@@ -1,5 +1,18 @@
 [
  {
+  "versao": "0.19.23",
+  "data": "2026-11-29",
+  "titulo": "Cidade, vila e vulcão arrumados",
+  "itens": [
+   "Portas de casa de uma folha só, com topo arredondado, e que ficam transparentes ao abrir (não cobrem mais quem entra); portões continuam duplos",
+   "Todas as torres removidas: a muralha agora é contínua, e as saídas norte/sul/leste/oeste têm 4 tiles de largura sem travar",
+   "Vila abandonada: casas menores e sem porta; os monstros de lá agora podem ser atacados (zona segura vale só dentro da cidade)",
+   "Monstros da caverna mais fortes (níveis 36–44) e a saída para o vulcão agora fica a leste, com ponte",
+   "Rei Aldric sentado no trono, com coroa e capa vermelha; guardas dos dois lados de cada portão",
+   "Pescador Marlon parado na ponta do píer, pescando"
+  ]
+ },
+ {
   "versao": "0.19.22",
   "data": "2026-11-29",
   "titulo": "Menos lag na cidade",
