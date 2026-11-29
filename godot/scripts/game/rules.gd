@@ -58,6 +58,23 @@ static func gdist(a: Vector2, b: Vector2) -> float:
 
 
 ## Dano com variação (75% a 100%) menos a defesa, mínimo 1.
+## Multiplicador de dano de um monstro contra elementos mágicos (média quando a magia mistura dois):
+## fraqueza = x1.4, resistência = x0.55 (campos "fraco" e "resiste" de monstros.json).
+const ELEM_FRACO := 1.4
+const ELEM_RESISTE := 0.55
+
+
+static func elem_mult(info: Dictionary, els: Array) -> float:
+	if els.is_empty():
+		return 1.0
+	var fr: Array = info.get("fraco", [])
+	var rs: Array = info.get("resiste", [])
+	var tot := 0.0
+	for e in els:
+		tot += ELEM_FRACO if fr.has(e) else (ELEM_RESISTE if rs.has(e) else 1.0)
+	return tot / float(els.size())
+
+
 static func roll(power: float, def := 0.0) -> int:
 	return maxi(1, int(round(power * randf_range(0.75, 1.0) - def)))
 

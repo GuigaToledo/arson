@@ -841,7 +841,7 @@ func cast_spell(id: String, world_pos = null) -> void:
 				facing = Iso.dir_from_vector(tgt.global_position - global_position)
 				SpellArt.projectile(get_parent(), staff_tip(), tgt, pel, big, els, func():
 					if is_instance_valid(tgt) and not tgt.dead:
-						tgt.take_damage(Rules.roll(pw, float(tgt.info.def)), self)
+						tgt.take_damage(Rules.roll(pw, float(tgt.info.def)), self, false, els)
 						for e in els:
 							tgt.apply_effect(e, pw, self, big)
 							SpellArt.impact(tgt.get_parent(), tgt.global_position, e, big))
@@ -857,7 +857,7 @@ func cast_spell(id: String, world_pos = null) -> void:
 				SpellArt.cc(get_parent(), center, float(s.radius), e)
 			for m in _monsters():
 				if Iso.to_grid(m.global_position).distance_to(c2) <= float(s.radius) + 0.3:
-					m.take_damage(Rules.roll(pw, float(m.info.def)), self)
+					m.take_damage(Rules.roll(pw, float(m.info.def)), self, false, els)
 					for e in els:
 						m.apply_effect(e, pw, self, true)
 		"cone", "line":
@@ -884,7 +884,7 @@ func cast_spell(id: String, world_pos = null) -> void:
 					var along := v.dot(gd)
 					hit = along >= -0.3 and along <= float(s.range) + 0.3 and absf(v.cross(gd)) <= 0.9
 				if hit:
-					m.take_damage(Rules.roll(pw, float(m.info.def)), self)
+					m.take_damage(Rules.roll(pw, float(m.info.def)), self, false, els)
 					for e in els:
 						m.apply_effect(e, pw, self, hard)
 		"area":
@@ -900,7 +900,7 @@ func cast_spell(id: String, world_pos = null) -> void:
 			var boom := func():
 				for m2 in _monsters():
 					if Iso.to_grid(m2.global_position).distance_to(cg) <= rad + 0.3:
-						m2.take_damage(Rules.roll(pw, float(m2.info.def)), self)
+						m2.take_damage(Rules.roll(pw, float(m2.info.def)), self, false, els)
 						for e in els:
 							m2.apply_effect(e, pw, self, true)
 			SpellArt.area(get_parent(), center2, rad, els[0], boom, els)
@@ -1193,7 +1193,7 @@ func _auto_attack(delta: float) -> void:
 	SpellArt.projectile(get_parent(), global_position, tgt, ea, false, [ea], func():
 		if is_instance_valid(tgt) and not tgt.dead:
 			var ml := float(elem_level(elem_a()))
-			tgt.take_damage(Rules.roll((9.0 + 1.3 * ml + float(gear().get("ataque", 0))) * (1.0 + 0.02 * ml) * (1.25 if buff_t > 0.0 else 1.0), float(tgt.info.def)), self))
+			tgt.take_damage(Rules.roll((9.0 + 1.3 * ml + float(gear().get("ataque", 0))) * (1.0 + 0.02 * ml) * (1.25 if buff_t > 0.0 else 1.0), float(tgt.info.def)), self, false, [ea]))
 
 
 ## Zoom da câmera (menu → Gráficos, roda do mouse, + e -).

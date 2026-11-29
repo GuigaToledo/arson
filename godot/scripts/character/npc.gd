@@ -24,6 +24,10 @@ const GUARDA_ALCANCE := 9.0
 var sentado := false
 ## Pescando: vara com linha caindo na água (fica parado).
 var pescando := false
+## Espada na bainha, presa à cintura (lado esquerdo do corpo).
+var espada := false
+var _esp: Node2D
+var _esp_dir := ""
 ## Rei: capa vermelha e coroa desenhadas por cima do corpo.
 var realeza := false
 
@@ -32,6 +36,10 @@ func _ready() -> void:
 	super._ready()
 	if sentado and visual:
 		visual.position.y += 9.0
+	if espada:
+		_esp = Node2D.new()
+		_esp.draw.connect(_desenha_espada)
+		add_child(_esp)
 	if realeza:
 		# capa vermelha atrás dos ombros e coroa dourada na cabeça (o corpo é sprite pronto)
 		var capa := Polygon2D.new()
@@ -61,6 +69,28 @@ func _ready() -> void:
 		boia.color = Color(0.9, 0.2, 0.15)
 		boia.z_index = 2
 		add_child(boia)
+
+
+func _process(_d: float) -> void:
+	if _esp and facing != _esp_dir:
+		_esp_dir = facing
+		_esp.queue_redraw()
+
+
+## Bainha de couro com espada de cabo dourado, pendurada no cinto do lado esquerdo.
+func _desenha_espada() -> void:
+	var f := Iso.dir_vector(facing)
+	var l := Vector2(f.y, -f.x)            # lado esquerdo do corpo, na tela
+	_esp.show_behind_parent = l.y < -0.2  # lado de trás: fica atrás do corpo
+	var h := Vector2(l.x * 11.0, -38.0 + l.y * 5.0)   # cintura
+	var d := Vector2(-f.x * 5.0, 22.0 - f.y * 3.0)    # ponta da bainha: para baixo e um pouco para trás
+	var cabo := Vector2(f.x * 3.0, -13.0 + f.y * 2.0)
+	_esp.draw_line(h - cabo * 0.2, h + d, Color(0.16, 0.1, 0.06), 4.0, true)       # bainha
+	_esp.draw_line(h + d * 0.9, h + d, Color(0.72, 0.72, 0.76), 4.4, true)          # ponteira de aço
+	_esp.draw_line(h - cabo * 0.1, h + d * 0.18, Color(0.5, 0.35, 0.15), 1.4, true) # tira do cinto
+	_esp.draw_line(h, h + cabo, Color(0.35, 0.22, 0.12), 3.0, true)                 # empunhadura
+	_esp.draw_line(h + Vector2(-4, 0) * 1.0 + cabo * 0.1, h + Vector2(4, 0) + cabo * 0.1, Color(0.95, 0.78, 0.25), 2.4, true)  # guarda
+	_esp.draw_circle(h + cabo * 1.1, 2.3, Color(0.95, 0.78, 0.25))                  # pomo
 
 
 func configure(nm: String, colors: Dictionary, items: Array, face: String, pts: Array = []) -> Npc:

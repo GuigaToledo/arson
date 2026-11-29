@@ -739,19 +739,28 @@ func _tick_status(delta: float) -> bool:
 	return false
 
 
-func take_damage(n: int, by: Node2D, from_net := false) -> void:
+func take_damage(n: int, by: Node2D, from_net := false, els: Array = []) -> void:
 	if dead:
 		return
+	# fraqueza / resistência a elementos mágicos
+	var em := Rules.elem_mult(info, els)
+	var tag := 0
+	if em > 1.05:
+		tag = 1
+	elif em < 0.95:
+		tag = -1
+	if tag != 0:
+		n = maxi(1, int(round(n * em)))
 	# espelho: mostra o número na hora e manda o dano para quem hospeda
 	if NetSync.is_puppet() and not from_net:
 		hurt_t = 0.25
-		CombatText.add(global_position + Vector2(0, -80 * float(info.scale)), str(n), Color(1, 0.35, 0.25))
+		CombatText.add(global_position + Vector2(0, -80 * float(info.scale)), _dano_txt(n, tag), _dano_cor(tag))
 		SpellArt.blood(get_parent(), global_position, float(n) / max_hp, str(info.get("sangue", "sangue")), 44.0 * float(info.scale))
 		NetSync.inst.send({"t": "dmg", "i": idx, "n": n})
 		return
 	hp -= n
 	hurt_t = 0.25
-	CombatText.add(global_position + Vector2(0, -80 * float(info.scale)), str(n), Color(1, 0.35, 0.25))
+	CombatText.add(global_position + Vector2(0, -80 * float(info.scale)), _dano_txt(n, tag), _dano_cor(tag))
 	SpellArt.blood(get_parent(), global_position, float(n) / max_hp, str(info.get("sangue", "sangue")), 44.0 * float(info.scale))
 	if foe == null and _valid_foe(by):
 		foe = by
@@ -760,6 +769,14 @@ func take_damage(n: int, by: Node2D, from_net := false) -> void:
 		return
 	if hp <= 0.0:
 		_die(by)
+
+
+func _dano_txt(n: int, tag: int) -> String:
+	return "%d!" % n if tag > 0 else ("%d (resiste)" % n if tag < 0 else str(n))
+
+
+func _dano_cor(tag: int) -> Color:
+	return Color(1, 0.85, 0.2) if tag > 0 else (Color(0.62, 0.72, 0.85) if tag < 0 else Color(1, 0.35, 0.25))
 
 
 ## Jogadores até esta distância (quadrados) do monstro dividem a experiência.

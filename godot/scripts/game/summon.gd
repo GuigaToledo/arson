@@ -311,17 +311,17 @@ func _strike() -> void:
 			SpellFx.ring(get_parent(), global_position, 1.6, color, 0.4)
 			for m in _monsters():
 				if Rules.gdist(global_position, m.global_position) <= 1.8:
-					m.take_damage(Rules.roll(pw * 1.1, float(m.info.def)), self)
+					m.take_damage(Rules.roll(pw * 1.1, float(m.info.def)), self, false, els)
 					for e in els:
 						m.apply_effect(e, pw, owner_p, false)
 		"Cabeçada":
-			tgt.take_damage(Rules.roll(pw * 1.2, float(tgt.info.def)), self)
+			tgt.take_damage(Rules.roll(pw * 1.2, float(tgt.info.def)), self, false, els)
 			tgt.apply_effect("vento", pw, self, false)  # empurrão
 		"Agarrar e morder":
-			tgt.take_damage(Rules.roll(pw * 1.3, float(tgt.info.def)), self)
+			tgt.take_damage(Rules.roll(pw * 1.3, float(tgt.info.def)), self, false, els)
 			tgt.apply_effect("terra", pw, owner_p, true)  # preso nas garras: atordoado
 		_:
-			tgt.take_damage(Rules.roll(pw, float(tgt.info.def)), self)
+			tgt.take_damage(Rules.roll(pw, float(tgt.info.def)), self, false, els)
 			for e in els:
 				tgt.apply_effect(e, pw, owner_p, false)
 	if _combo % 5 >= 2:

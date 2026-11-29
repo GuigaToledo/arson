@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.19.24",
+  "data": "2026-11-29",
+  "titulo": "Guardas de armadura e elementos mágicos",
+  "itens": [
+   "Guardas da cidade usam armadura de cavaleiro de ferro (elmo, couraça, ombreiras, manoplas, grevas e botas) e levam uma espada na bainha presa à cintura",
+   "Monstros agora têm fraquezas e resistências a elementos mágicos: dano x1,4 (número amarelo com !) ou x0,55 (número azul acinzentado, 'resiste'). Ex.: dragões e golens de lava sofrem com água e gelo e resistem a fogo e lava; mortos-vivos temem Luz e fogo",
+   "Magias com dois elementos usam a média dos efeitos; invocações e ataque básico também contam"
+  ]
+ },
+ {
   "versao": "0.19.23",
   "data": "2026-11-29",
   "titulo": "Cidade, vila e vulcão arrumados",

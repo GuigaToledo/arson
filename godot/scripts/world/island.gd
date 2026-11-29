@@ -1168,9 +1168,9 @@ func _spot(id: String) -> Vector2:
 func _guarda_cidade(nome: String, pontos: Array, dir: String) -> void:
 	var gd := Npc.new().configure(nome,
 		{"skin": Color(0.55, 0.42, 0.33), "under": Color(0.2, 0.18, 0.16), "hair": Color(0.1, 0.08, 0.06), "eyes": Color(0.2, 0.15, 0.1)},
-		["elmo_ferro", "peitoral_couro", "ombreiras_ferro", "calca_tecido", "botas_couro"], dir)
-	gd.body_path = _corpo_npc("guarda")
-	gd.start_items = []
+		["elmo_ferro", "cota_cavaleiro", "ombreiras_ferro", "manoplas_cavaleiro", "grevas_cavaleiro", "botas_cavaleiro"], dir)
+	gd.body_path = Actor.class_body("fogo")  # corpo-base: a armadura de cavaleiro aparece por cima, em camadas
+	gd.espada = true
 	gd.guarda = true
 	gd.run_speed = 150.0
 	var ronda := []

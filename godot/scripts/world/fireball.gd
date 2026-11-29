@@ -62,7 +62,7 @@ func _process(delta: float) -> void:
 		return
 	for m in get_tree().get_nodes_in_group("monsters"):
 		if not m.dead and (m.global_position - nxt).length() < 28.0 * float(m.info.scale):
-			m.take_damage(Rules.roll(power, float(m.info.def)), caster)
+			m.take_damage(Rules.roll(power, float(m.info.def)), caster, false, ["fogo"])
 			global_position = nxt
 			_explode()
 			return
