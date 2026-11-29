@@ -11,6 +11,10 @@ var idle_facing := "S"
 var _wp := 0
 var _wait := 0.0
 var _stuck := 0.0
+## Caminho a percorrer uma vez (rotina da cidade); ao terminar chama _ao_chegar.
+var _caminho: Array = []
+var _ao_chegar := Callable()
+var _preso := 0.0
 ## Guarda: ataca monstros que chegarem perto e depois volta à patrulha.
 var guarda := false
 var dead := false
@@ -104,12 +108,49 @@ func configure(nm: String, colors: Dictionary, items: Array, face: String, pts: 
 	return self
 
 
+func ir_por(pontos: Array, ao_chegar := Callable()) -> void:
+	_caminho = pontos.duplicate()
+	_ao_chegar = ao_chegar
+	_preso = 0.0
+	_wait = 0.0
+
+
+func parar_caminho() -> void:
+	_caminho = []
+	_ao_chegar = Callable()
+
+
+func andando() -> bool:
+	return not _caminho.is_empty()
+
+
+func _seguir_caminho(delta: float) -> void:
+	var alvo: Vector2 = _caminho[0]
+	var falta := alvo - global_position
+	if falta.length() < 8.0:
+		_caminho.pop_front()
+		_preso = 0.0
+		if _caminho.is_empty():
+			move(Vector2.ZERO, false, delta)
+			if _ao_chegar.is_valid():
+				_ao_chegar.call()
+		return
+	move(falta, false, delta)
+	_preso = _preso + delta if get_real_velocity().length() < 12.0 else 0.0
+	if _preso > 1.5:
+		global_position = alvo  # enroscou num canto: passa para o próximo ponto
+		_preso = 0.0
+
+
 func _physics_process(delta: float) -> void:
 	if guarda and _guarda_combate(delta):
 		return
 	# para de andar enquanto conversa com o jogador
 	if NpcDialog.talking and NpcDialog.inst and NpcDialog.inst.npc == self:
 		move(Vector2.ZERO, false, delta)
+		return
+	if not _caminho.is_empty():
+		_seguir_caminho(delta)
 		return
 	if waypoints.is_empty() or _wait > 0.0:
 		_wait -= delta

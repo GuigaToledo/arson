@@ -19,6 +19,16 @@ var fundos: Node2D
 ## Centro da vila abandonada (antiga cidade inicial): origem da escala de nível dos monstros.
 const VILA_CENTRO := Vector2(27.5, 26.5)
 var predios := {}
+## Rotina dos moradores pela hora do jogo.
+var rotina: CityLife
+## Onde cada morador da cidade dorme.
+const CASA_DE := {
+	"Dona Berta, a Padeira": "casa_nadira", "Joana, a Tecelã": "casa_tarek", "Caio, o Lenhador": "casa_12",
+	"Zaira, a Aguadeira": "casa_zaira", "Nadira, a Vendedora": "casa_nadira", "Samira, a Oleira": "casa_samira",
+	"Tarek, o Carregador": "casa_tarek", "Borin, o Ferreiro": "ferraria", "Aveline, a Noviça": "casa_lira",
+	"Corvin, o Escriba": "casa_elyra", "Dona Hilda, a Cozinheira": "casa_9", "Tobias, o Mensageiro": "casa_12",
+	"Rufus, o Lenhador": "casa_9", "Mara, a Costureira": "casa_zaira", "Ilsa, a Lavadeira": "casa_samira",
+}
 var player: Player
 
 
@@ -285,6 +295,14 @@ func start_game(slot: int) -> void:
 		c.player = player
 	for h in get_tree().get_nodes_in_group("casas"):
 		h.player = player
+	if "--teste-rotina" in _test_args():
+		_teste_rotina()
+	if "--teste-praca" in _test_args():
+		# foto: fim de tarde na praça
+		DayNight.force = 0.64
+		get_tree().create_timer(2.0).timeout.connect(func():
+			rotina.aplicar("praca", true)
+			player.global_position = Iso.to_screen(CityLife.PRACA + Vector2(2.2, 2.2)))
 	if "--teste-casa" in _test_args():
 		_teste_casa()
 	if "--teste-vercasa" in _test_args():
@@ -1376,6 +1394,47 @@ func _teste_casa() -> void:
 	print("CASA OK" if ok else "CASA FALHOU")
 
 
+## Teste (--teste-rotina): praça no fim de tarde, casa de madrugada, volta de dia.
+func _teste_rotina() -> void:
+	DayNight.force = 0.3
+	await get_tree().create_timer(2.0).timeout
+	player.immortal_t = 600.0
+	var ok := rotina.moradores.size() >= 14
+	var p := CityLife.PRACA
+	for dy in range(-4, 6):
+		var linha := ""
+		for dx in range(-5, 6):
+			linha += "." if map.walkable_grid(p + Vector2(dx, dy)) else "#"
+		print("ROTINA praca ", linha)
+	Engine.time_scale = 4.0
+	for passo in [[0.64, "praca"], [0.9, "casa"], [0.3, "dia"]]:
+		DayNight.force = passo[0]
+		await get_tree().create_timer(120.0).timeout
+		var chegou := 0
+		var longe := []
+		for i in rotina.moradores.size():
+			var m: Dictionary = rotina.moradores[i]
+			var n: Npc = m.npc
+			var g := Iso.to_grid(n.global_position)
+			var certo := false
+			if passo[1] == "praca":
+				certo = g.distance_to(CityLife.PRACA) < 4.6
+			elif passo[1] == "casa":
+				var b: Building = predios.get(str(m.casa))
+				certo = Rect2(b.og, b.rect.size).has_point(g)
+			else:
+				certo = not n.andando() and (not n.waypoints.is_empty() or n.global_position.distance_to(m.pos) < 40.0)
+			if certo:
+				chegou += 1
+			else:
+				longe.append("%s %s" % [n.display_name.get_slice(",", 0), str(Vector2i(g))])
+		print("ROTINA ", passo[1], ": ", chegou, "/", rotina.moradores.size(), " bardo=", rotina.bardo != null, " faltam=", longe)
+		ok = ok and chegou >= rotina.moradores.size() - 1
+	Engine.time_scale = 1.0
+	DayNight.force = -1.0
+	print("ROTINA OK" if ok else "ROTINA FALHOU")
+
+
 ## Só para testes automáticos (godot ... -- --teste-combate): leva o jogador até
 ## monstros, mira e ataca sozinho, e escreve o resultado no console.
 func _teste_combate() -> void:
@@ -1512,6 +1571,9 @@ func _spawn_characters(classe: String) -> void:
 	pesc.position = Iso.to_screen(Vector2(28.0, 147.3))  # ponta do píer, parado
 	entities.add_child(pesc)
 	_dar_falas(pesc)
+	rotina = CityLife.new()
+	rotina.mapa = self
+	add_child(rotina)
 	_morador("Dona Berta, a Padeira", "taverneira", [Vector2(12.5, 102.0), Vector2(23.0, 102.0)])
 	_morador("Joana, a Tecelã", "vendedora", [Vector2(10.5, 112.0), Vector2(22.0, 112.0)])
 	_morador("Caio, o Lenhador", "carregador", [Vector2(30.5, 122.0), Vector2(40.0, 122.0)])
@@ -1592,6 +1654,8 @@ func _morador(nome: String, modelo: String, pontos: Array, exato := false) -> vo
 	n.position = rota[0]
 	entities.add_child(n)
 	_dar_falas(n)
+	if CASA_DE.has(nome) and rotina != null:
+		rotina.registrar(n, str(CASA_DE[nome]))
 
 
 ## Casa de chão livre mais perto de um ponto da grade (procura em volta).
