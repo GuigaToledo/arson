@@ -124,6 +124,11 @@ func _tick_inner(delta: float, new_dir: String, new_anim: String, speed: float) 
 	while _frame_acc >= 1.0:
 		_frame_acc -= 1.0
 		_frame += 1
+	# a queda acontece uma vez só: fica no último quadro (caído no chão)
+	if anim == "death" and body_item != null and body_item.sprite_frames != null:
+		var nm := "death_%s" % dir
+		if body_item.sprite_frames.has_animation(nm):
+			_frame = mini(_frame, body_item.sprite_frames.get_frame_count(nm) - 1)
 	# otimização: fora da tela não desenha; na tela, atualiza o desenho no máximo 30x por segundo
 	if view_rect.size.x > 0.0 and not view_rect.has_point(global_position):
 		visible = false

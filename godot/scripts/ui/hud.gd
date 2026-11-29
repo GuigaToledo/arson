@@ -18,6 +18,17 @@ var wheel: SpellWheel
 ## Celular (joystick + leque de magias) ou PC (teclado: barra 1-8, Shift corre).
 var mobile := false
 var run_btn: RoundButton
+var esq_btn: RoundButton
+var rev_btn: RoundButton
+var desistir_btn: RoundButton
+var caido_lbl: Label
+var regiao_lbl: Label
+## Nome da região numa posição do mundo (o mapa preenche).
+var regiao_fn := Callable()
+var _regiao := ""
+var _regiao_vista := ""
+var _regiao_t := 0.0
+var _rev_idx := -99
 var chat_log: Label
 var chat_input: LineEdit
 var rotate_msg: Label
@@ -153,6 +164,42 @@ func _build() -> void:
 	run_btn.offset_bottom = -200
 	root.add_child(run_btn)
 
+	# esquiva: ao lado do joystick (só no celular; no PC é a tecla C)
+	esq_btn = RoundButton.new()
+	esq_btn.text = "Esquiva"
+	esq_btn.color = Color(0.2, 0.34, 0.46)
+	esq_btn.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	esq_btn.offset_left = 190
+	esq_btn.offset_top = -150
+	esq_btn.offset_right = 260
+	esq_btn.offset_bottom = -80
+	root.add_child(esq_btn)
+
+	rev_btn = _botao_centro("Reanimar", Color(0.2, 0.5, 0.24), -150.0, 84.0)
+	root.add_child(rev_btn)
+	desistir_btn = _botao_centro("Desistir", Color(0.45, 0.14, 0.1), -150.0, 76.0)
+	root.add_child(desistir_btn)
+
+	caido_lbl = _label(22, Color(1, 0.6, 0.45))
+	caido_lbl.set_anchors_preset(Control.PRESET_CENTER)
+	caido_lbl.offset_left = -300
+	caido_lbl.offset_right = 300
+	caido_lbl.offset_top = -150
+	caido_lbl.offset_bottom = -90
+	caido_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	caido_lbl.visible = false
+	root.add_child(caido_lbl)
+
+	regiao_lbl = _label(34, Color(1, 0.84, 0.52))
+	regiao_lbl.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	regiao_lbl.offset_left = -360
+	regiao_lbl.offset_right = 360
+	regiao_lbl.offset_top = 70
+	regiao_lbl.offset_bottom = 120
+	regiao_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	regiao_lbl.modulate.a = 0.0
+	root.add_child(regiao_lbl)
+
 	clock_lbl = _label(13, Color(0.95, 0.88, 0.7))
 	clock_lbl.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	clock_lbl.offset_left = -60
@@ -213,11 +260,67 @@ func _build() -> void:
 	root.add_child(rotate_msg)
 
 
+func _botao_centro(texto: String, cor: Color, dy: float, lado: float) -> RoundButton:
+	var b := RoundButton.new()
+	b.text = texto
+	b.color = cor
+	b.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	b.offset_left = -lado * 0.5
+	b.offset_right = lado * 0.5
+	b.offset_top = dy - lado * 0.5
+	b.offset_bottom = dy + lado * 0.5
+	b.visible = false
+	return b
+
+
+## Esquiva, reanimação, aviso de caído e nome da região.
+func _tick_extras(delta: float) -> void:
+	var caiu := player.caido_t > 0.0
+	desistir_btn.visible = caiu
+	caido_lbl.visible = caiu
+	if caiu:
+		caido_lbl.text = "Você caiu · %d s para ser reanimado%s" % [int(ceil(player.caido_t)), "" if mobile else "  (R desiste)"]
+	var pode := player.rev_alvo != null and not player.dead
+	rev_btn.visible = pode
+	if pode:
+		var falta := Player.REVIVER_TEMPO - player.rev_prog
+		var txt := "Reanimar" if player.rev_prog <= 0.0 else "Reanimar\n%.1f s" % falta
+		if not mobile and player.rev_prog <= 0.0:
+			txt = "Reanimar\nsegure F"
+		if rev_btn.text != txt:
+			rev_btn.text = txt
+			rev_btn.queue_redraw()
+	else:
+		_rev_idx = -99
+		player.rev_segura = false
+	var livre := player.esq_cd <= 0.0 and not player.dead
+	if esq_btn.enabled != livre:
+		esq_btn.enabled = livre
+		esq_btn.queue_redraw()
+	if not regiao_fn.is_valid():
+		return
+	_regiao_t -= delta
+	if _regiao_t > 0.0:
+		return
+	_regiao_t = 0.6
+	var r: String = regiao_fn.call(player.global_position)
+	# só anuncia depois de duas leituras iguais (não pisca na divisa)
+	if r != "" and r == _regiao_vista and r != _regiao:
+		_regiao = r
+		regiao_lbl.text = r
+		var tw := create_tween()
+		tw.tween_property(regiao_lbl, "modulate:a", 1.0, 0.5)
+		tw.tween_interval(2.2)
+		tw.tween_property(regiao_lbl, "modulate:a", 0.0, 1.0)
+	_regiao_vista = r
+
+
 ## Troca os controles: celular = joystick, correr e leque de magias; PC = só a barra (teclado).
 func _set_mobile(on: bool) -> void:
 	mobile = on
 	joystick.visible = on
 	run_btn.visible = on
+	esq_btn.visible = on
 	wheel.visible = on
 	spellbar.visible = not on
 
@@ -237,6 +340,9 @@ func _input(ev: InputEvent) -> void:
 		if st.pressed:
 			if _start(st.position, st.index):
 				get_viewport().set_input_as_handled()
+		elif st.index == _rev_idx:
+			_soltar_reanimar()
+			get_viewport().set_input_as_handled()
 		elif _hold.has(st.index):
 			_hold.erase(st.index)
 			get_viewport().set_input_as_handled()
@@ -258,6 +364,8 @@ func _input(ev: InputEvent) -> void:
 			return
 		if mb.pressed and _start(mb.position, MOUSE_JOY):
 			get_viewport().set_input_as_handled()
+		elif not mb.pressed and _rev_idx == MOUSE_JOY:
+			_soltar_reanimar()
 		elif not mb.pressed and _hold.has(MOUSE_JOY):
 			_hold.erase(MOUSE_JOY)
 		elif not mb.pressed and _joy_idx == MOUSE_JOY:
@@ -278,7 +386,16 @@ static func slot_ready(pl: Player, i: int) -> bool:
 	return pl != null and i < pl.bar.size() and str(pl.bar[i]) != "" and pl.spell_unlocked(str(pl.bar[i]))
 
 
+func _soltar_reanimar() -> void:
+	_rev_idx = -99
+	player.rev_segura = false
+
+
 func _over_controls(pos: Vector2) -> bool:
+	if (rev_btn.visible and rev_btn.hit(pos)) or (desistir_btn.visible and desistir_btn.hit(pos)):
+		return true
+	if mobile and esq_btn.hit(pos):
+		return true
 	if not mobile:
 		return spellbar.slot_at(pos) >= 0
 	return joystick.hit(pos) or run_btn.hit(pos) or wheel.slot_at(pos) >= 0
@@ -289,6 +406,17 @@ var _hold := {}
 
 
 func _start(pos: Vector2, idx: int) -> bool:
+	if rev_btn.visible and rev_btn.hit(pos):
+		_rev_idx = idx
+		player.rev_segura = true
+		return true
+	if desistir_btn.visible and desistir_btn.hit(pos):
+		player.desistir()
+		return true
+	if mobile and esq_btn.hit(pos):
+		esq_btn.flash()
+		player.esquivar()
+		return true
 	var si := wheel.slot_at(pos) if mobile else spellbar.slot_at(pos)
 	if si >= 0:
 		if mobile:
@@ -335,6 +463,7 @@ func _process(_d: float) -> void:
 func _process_hud(_d: float) -> void:
 	if player == null:
 		return
+	_tick_extras(_d)
 	# magias seguradas (dedo/mouse em cima do botão, ou teclas 1-8)
 	if (game_menu and game_menu.visible) or NpcDialog.talking:
 		_hold.clear()
@@ -400,6 +529,9 @@ func _process_hud(_d: float) -> void:
 
 func _unhandled_input(ev: InputEvent) -> void:
 	var k := ev as InputEventKey
+	if k and k.pressed and not k.echo and k.physical_keycode == KEY_R and not chat_input.visible and player != null and player.caido_t > 0.0:
+		player.desistir()
+		get_viewport().set_input_as_handled()
 	if k and k.pressed and not k.echo and (k.keycode == KEY_ENTER or k.keycode == KEY_KP_ENTER) and not chat_input.visible:
 		_open_chat()
 		get_viewport().set_input_as_handled()

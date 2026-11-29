@@ -6,6 +6,27 @@ extends Actor
 
 var target = null
 var run_toggle := false
+## Esquiva: passo curto e rápido, sem levar dano no começo.
+const ESQ_TEMPO := 0.22
+const ESQ_IMUNE := 0.32
+const ESQ_RECARGA := 1.2
+const ESQ_VEL := 540.0
+var esq_cd := 0.0
+var _esq_t := 0.0
+var _esq_imune := 0.0
+var _esq_dir := Vector2.ZERO
+var _esq_sombra := 0.0
+## Caído (multijogador): fica no chão esperando um aliado reanimar; depois disso morre de vez.
+const CAIDO_TEMPO := 30.0
+const REVIVER_TEMPO := 3.0
+const REVIVER_ALCANCE := 2.2  # tiles
+var caido_t := 0.0
+var _caido_por := ""
+## Aliado caído ao alcance, e o quanto da reanimação já foi feito (o HUD mostra e segura o botão).
+var rev_alvo: Node2D = null
+var rev_prog := 0.0
+var rev_segura := false
+var _rev_espera := 0.0
 ## Direção do joystick virtual (o HUD preenche).
 var joy := Vector2.ZERO
 var marker: TapMarker
@@ -380,6 +401,9 @@ func _tick_debuffs(delta: float) -> void:
 func take_damage(n: int, src: String) -> void:
 	if dead or Rules.is_safe(global_position):
 		return
+	if _esq_imune > 0.0:
+		CombatText.add(global_position + Vector2(0, -88), "esquivou!", Color(0.75, 0.9, 1.0))
+		return
 	if immortal_t > 0.0:
 		CombatText.add(global_position + Vector2(0, -88), "imune", Color(1, 0.95, 0.6))
 		return
@@ -407,7 +431,144 @@ func take_damage(n: int, src: String) -> void:
 		_die(src)
 
 
+# ------------------------------------------------------------ caído e reanimação
+## Há outro jogador de pé no mundo para socorrer?
+func _tem_socorro() -> bool:
+	if "--teste-socorro" in OS.get_cmdline_user_args():
+		return true
+	var n := NetSync.inst
+	if n == null or not n.enabled:
+		return false
+	for r in n.remotes.values():
+		if is_instance_valid(r) and not r.dead:
+			return true
+	return false
+
+
+func _cair(src: String) -> void:
+	dead = true
+	hp = 0.0
+	foe = null
+	target = null
+	velocity = Vector2.ZERO
+	_esq_t = 0.0
+	rev_alvo = null
+	rev_prog = 0.0
+	caido_t = CAIDO_TEMPO
+	_caido_por = src
+	anim = "death"
+	visual.modulate = Color(0.85, 0.7, 0.7)
+	CombatText.add(global_position + Vector2(0, -100), "Você caiu! Um aliado pode te reanimar", Color(1, 0.45, 0.35), true)
+
+
+func _levantar(de: String) -> void:
+	caido_t = 0.0
+	dead = false
+	hp = max_hp * 0.35
+	anim = "idle"
+	_action_time = 0.0
+	_esq_imune = 2.0
+	visual.modulate = Color.WHITE
+	SpellFx.heal(get_parent(), global_position)
+	CombatText.add(global_position + Vector2(0, -100), "Reanimado por %s" % de, Color(0.6, 1.0, 0.6), true)
+
+
+## Desiste de esperar (ou o tempo acabou): morte normal.
+func desistir() -> void:
+	if caido_t <= 0.0:
+		return
+	caido_t = 0.0
+	_morrer(_caido_por)
+
+
+## Perto de um aliado caído: segurar F (ou o botão) por 3 segundos reanima.
+func _tick_reanimar(delta: float) -> void:
+	_rev_espera -= delta
+	var alvo: Node2D = null
+	var perto := REVIVER_ALCANCE
+	if NetSync.inst and NetSync.inst.enabled and _rev_espera <= 0.0:
+		for r in NetSync.inst.remotes.values():
+			if is_instance_valid(r) and r.caido > 0:
+				var d := Rules.gdist(global_position, r.global_position)
+				if d <= perto:
+					perto = d
+					alvo = r
+	if alvo != rev_alvo:
+		rev_prog = 0.0
+	rev_alvo = alvo
+	var segurando := rev_segura or (Input.is_physical_key_pressed(KEY_F) and get_viewport().gui_get_focus_owner() == null)
+	if rev_alvo == null or not segurando:
+		rev_prog = 0.0
+		return
+	rev_prog += delta
+	if rev_prog >= REVIVER_TEMPO:
+		NetSync.inst.send({"t": "ally", "k": "rev", "to": rev_alvo.uid, "de": display_name})
+		CombatText.add(rev_alvo.global_position + Vector2(0, -100), "Reanimado!", Color(0.6, 1.0, 0.6), true)
+		rev_prog = 0.0
+		rev_alvo = null
+		_rev_espera = 2.0
+
+
+# ------------------------------------------------------------ esquiva
+## Passo rápido na direção em que está andando (ou para onde olha), sem levar dano no começo.
+func esquivar() -> void:
+	if dead or esq_cd > 0.0 or debuffs.has("preso") or debuffs.has("atordoado"):
+		return
+	var d := _direcao_entrada()
+	if d.length() < 0.2:
+		d = velocity if velocity.length() > 1.0 else Iso.dir_vector(facing)
+	_esq_dir = d.normalized()
+	facing = Iso.dir_from_vector(_esq_dir)
+	esq_cd = ESQ_RECARGA
+	_esq_t = ESQ_TEMPO
+	_esq_imune = ESQ_IMUNE
+	_esq_sombra = 0.0
+	target = null
+	_talk = null
+	_action_time = 0.0
+
+
+func _direcao_entrada() -> Vector2:
+	var d := Vector2.ZERO
+	if get_viewport().gui_get_focus_owner() == null:
+		d = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+		if Input.is_physical_key_pressed(KEY_A): d.x -= 1
+		if Input.is_physical_key_pressed(KEY_D): d.x += 1
+		if Input.is_physical_key_pressed(KEY_W): d.y -= 1
+		if Input.is_physical_key_pressed(KEY_S): d.y += 1
+	if joy.length() > 0.15:
+		d = joy
+	return d
+
+
+func _mover_esquiva(delta: float) -> void:
+	_esq_t -= delta
+	velocity = Iso.ground_velocity(_esq_dir, ESQ_VEL)
+	if walkable.is_valid() and not walkable.call(global_position + velocity * delta * 2.0):
+		if walkable.call(global_position + Vector2(velocity.x, 0) * delta * 2.0):
+			velocity.y = 0.0
+		elif walkable.call(global_position + Vector2(0, velocity.y) * delta * 2.0):
+			velocity.x = 0.0
+		else:
+			velocity = Vector2.ZERO
+	move_and_slide()
+	anim = "run"
+	visual.tick(delta, facing, anim, velocity.length())
+	# rastro: vultos que somem
+	_esq_sombra -= delta
+	if _esq_sombra <= 0.0:
+		_esq_sombra = 0.06
+		SpellArt.dash_ghost(get_parent(), self)
+
+
 func _die(src: String) -> void:
+	if _tem_socorro():
+		_cair(src)
+	else:
+		_morrer(src)
+
+
+func _morrer(src: String) -> void:
 	dead = true
 	hp = 0.0
 	foe = null
@@ -425,6 +586,7 @@ func _die(src: String) -> void:
 
 
 func _respawn() -> void:
+	anim = "idle"
 	global_position = spawn_pos
 	hp = max_hp
 	mp = max_mp
@@ -1022,9 +1184,13 @@ func _ally(rp: Node2D, e: Dictionary) -> void:
 
 ## Recebe a magia de Luz de um amigo.
 func receive_ally(e: Dictionary) -> void:
+	var de := str(e.get("de", "amigo"))
+	if str(e.get("k", "")) == "rev":
+		if caido_t > 0.0:
+			_levantar(de)
+		return
 	if dead:
 		return
-	var de := str(e.get("de", "amigo"))
 	match str(e.get("k", "")):
 		"heal":
 			_heal(clampf(float(e.get("n", 0)), 0, 99999))
@@ -1277,8 +1443,20 @@ func _process(delta: float) -> void:
 	var vp := get_viewport()
 	var inv := vp.get_canvas_transform().affine_inverse()
 	CharacterVisual.view_rect = (inv * Rect2(Vector2.ZERO, vp.get_visible_rect().size)).grow(160.0)
+	esq_cd = maxf(0.0, esq_cd - delta)
+	_esq_imune = maxf(0.0, _esq_imune - delta)
 	if dead:
+		rev_alvo = null
+		rev_prog = 0.0
+		if caido_t > 0.0:
+			caido_t -= delta
+			anim = "death"
+			visual.tick(delta, facing, anim, 0.0)
+			if caido_t <= 0.0 or not _tem_socorro():
+				caido_t = 0.0
+				_morrer(_caido_por)
 		return
+	_tick_reanimar(delta)
 	mp = minf(max_mp, mp + delta * 4.0)
 	hp = minf(max_hp, hp + delta * (3.0 if Rules.is_safe(global_position) else 1.0))
 	for k in cds:
@@ -1332,6 +1510,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 		elif kc == KEY_EQUAL or kc == KEY_KP_ADD or kc == KEY_MINUS or kc == KEY_KP_SUBTRACT:
 			set_zoom(Settings.zoom * (1.1 if kc == KEY_EQUAL or kc == KEY_KP_ADD else 1.0 / 1.1))
 			Settings.save()
+		elif kc == KEY_C:
+			esquivar()
 		elif kc == KEY_Q:
 			use_pot("hp")
 		elif kc == KEY_E:
@@ -1347,15 +1527,10 @@ func _physics_process(delta: float) -> void:
 		return
 	if _talk != null and is_instance_valid(_talk) and Rules.gdist(global_position, _talk.global_position) <= 2.2:
 		_open_npc(_talk)
-	var d := Vector2.ZERO
-	if get_viewport().gui_get_focus_owner() == null:
-		d = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
-		if Input.is_physical_key_pressed(KEY_A): d.x -= 1
-		if Input.is_physical_key_pressed(KEY_D): d.x += 1
-		if Input.is_physical_key_pressed(KEY_W): d.y -= 1
-		if Input.is_physical_key_pressed(KEY_S): d.y += 1
-	if joy.length() > 0.15:
-		d = joy
+	if _esq_t > 0.0:
+		_mover_esquiva(delta)
+		return
+	var d := _direcao_entrada()
 	if d != Vector2.ZERO:
 		target = null
 	elif target != null:

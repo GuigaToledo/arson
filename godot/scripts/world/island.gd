@@ -280,6 +280,12 @@ func start_game(slot: int) -> void:
 	add_child(hud)
 	hud.bind(player, net, ui)
 	hud.set_map(map)
+	hud.regiao_fn = nome_regiao
+	if "--teste-socorro" in _test_args():
+		_teste_socorro(hud)
+	for arg2 in _test_args():
+		if str(arg2).begins_with("--teste-dupla="):
+			_teste_dupla(str(arg2).split("=")[1])
 	hud.game_menu = gm
 	gm.on_chat = hud._open_chat
 	gm.on_equip = hud._toggle_panel
@@ -820,6 +826,88 @@ func _build_glow() -> void:
 ## Regiões do continente (gerar_mapa.py): cemitério, caverna, selva e acampamentos.
 const CAMPS := {"b": Vector2(76.5, 66.5), "o": Vector2(124.5, 74.5), "y": Vector2(106.5, 104.5)}
 var regioes: Array = []
+
+
+## Nome do lugar onde está a posição (aparece na tela ao entrar). "" = passagem sem nome.
+func nome_regiao(pos: Vector2) -> String:
+	var gp := Iso.to_grid(pos)
+	var x := int(floor(gp.x))
+	var y := int(floor(gp.y))
+	if x >= CIDADE.position.x and x <= CIDADE.end.x and y >= CIDADE.position.y and y <= CIDADE.end.y:
+		return "Cidade Murada"
+	if x < 58:
+		if y < 14:
+			return "Morros de Pedra"
+		if gp.distance_to(VILA_CENTRO) <= 24.0:
+			return "Vila Abandonada"
+		return ""
+	if x >= map.w or y < 0 or y >= map.h:
+		return ""
+	return str(_region_for(map.at(x, y), x, y).get("nome", ""))
+
+
+## Teste (--teste-socorro): nomes das regiões, esquiva, queda e reanimação.
+func _teste_socorro(hud: Hud) -> void:
+	await get_tree().create_timer(2.0).timeout
+	var ok := true
+	for g in [Vector2(27, 26), Vector2(27, 7), Vector2(28, 98), Vector2(82, 37), Vector2(86, 11), Vector2(132, 22)]:
+		print("SOCORRO regiao ", g, " = '", nome_regiao(Iso.to_screen(g)), "'")
+	player.global_position = Iso.to_screen(VILA_CENTRO)
+	var p0 := player.global_position
+	player.facing = "E"
+	player.esquivar()
+	player.take_damage(40, "teste")
+	var vida := player.hp
+	await get_tree().create_timer(0.5).timeout
+	var andou := player.global_position.distance_to(p0)
+	print("SOCORRO esquiva andou=", int(andou), " vida=", int(vida), "/", int(player.max_hp), " recarga=", snappedf(player.esq_cd, 0.1))
+	ok = ok and andou > 40.0 and vida >= player.max_hp - 0.5
+	await get_tree().create_timer(1.0).timeout
+	player.immortal_t = 0.0
+	player.shield_hp = 0.0
+	player.take_damage(999999, "teste")
+	await get_tree().create_timer(1.5).timeout
+	print("SOCORRO caido=", player.caido_t > 0.0, " morto=", player.dead, " anim=", player.anim, " aviso=", hud.caido_lbl.visible, " desistir=", hud.desistir_btn.visible)
+	ok = ok and player.caido_t > 0.0 and player.dead
+	player.receive_ally({"k": "rev", "de": "Amigo"})
+	await get_tree().create_timer(0.3).timeout
+	print("SOCORRO reanimado vivo=", not player.dead, " vida=", int(player.hp))
+	ok = ok and not player.dead and player.hp > 0.0
+	await get_tree().create_timer(2.5).timeout
+	player.take_damage(999999, "teste")
+	await get_tree().create_timer(0.3).timeout
+	player.desistir()
+	await get_tree().create_timer(4.0).timeout
+	print("SOCORRO desistiu: vivo=", not player.dead, " voltou=", player.global_position.distance_to(player.spawn_pos) < 8.0)
+	ok = ok and not player.dead
+	print("SOCORRO OK" if ok else "SOCORRO FALHOU")
+
+
+## Teste com dois jogos na mesma sala: --teste-dupla=cai | socorre.
+func _teste_dupla(papel: String) -> void:
+	var visto := false
+	for i in 120:
+		await get_tree().create_timer(1.0).timeout
+		var outros: Array = NetSync.inst.remotes.values() if NetSync.inst else []
+		if visto or papel == "socorre" or i % 5 == 0:
+			print("DUPLA ", papel, " t=", i, " outros=", outros.size(), " caido=", outros.map(func(r): return r.caido), " eu=", int(player.hp), "/", int(player.max_hp), " resta=", int(player.caido_t))
+		if papel == "cai":
+			player.global_position = Iso.to_screen(VILA_CENTRO)
+			if not outros.is_empty() and not visto:
+				visto = true
+				await get_tree().create_timer(3.0).timeout
+				player.take_damage(999999, "teste")
+				print("DUPLA cai: caido=", player.caido_t > 0.0)
+			elif visto and not player.dead:
+				print("DUPLA OK reanimado, vida=", int(player.hp))
+				return
+		else:
+			for r in outros:
+				if r.caido > 0:
+					player.global_position = r.global_position + Vector2(40, 10)
+					player.rev_segura = true
+					print("DUPLA socorre: alvo=", player.rev_alvo != null, " prog=", snappedf(player.rev_prog, 0.1), " nome=", r.display_name, " visivel=", r.visible)
+	print("DUPLA fim ", papel)
 
 
 func _region_for(ch: String, x: int, y: int) -> Dictionary:

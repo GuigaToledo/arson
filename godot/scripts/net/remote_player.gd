@@ -5,6 +5,8 @@ extends Actor
 
 var uid := ""
 var dead := false
+## Segundos que faltam para ele ser reanimado (0 = não está caído).
+var caido := 0
 var level := 1
 ## Vida em % (para as curas de Luz escolherem quem está mais ferido).
 var hp_pct := 100
@@ -86,12 +88,15 @@ func apply_state(s: Dictionary) -> void:
 		var corpo := Actor.class_body(c)
 		if FileAccess.file_exists(corpo):
 			visual.set_body(Actor.sprite_body(corpo))
-	visible = not dead
+	caido = int(s.get("k", 0))
+	visible = not dead or caido > 0
 	facing = str(s.get("f", "S"))
 	if not Iso.DIRS.has(facing):
 		facing = "S"
 	anim = str(s.get("a", "idle"))
 	display_name = str(s.get("n", ""))
+	if caido > 0:
+		display_name += " · caído %ds" % caido
 	_sync_summons(s.get("sm", []))
 	var eq: Dictionary = s.get("eq", {})
 	var key := JSON.stringify(eq)

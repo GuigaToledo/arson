@@ -2046,3 +2046,29 @@ static func _ki_natureza(n: CanvasItem, c: Vector2, h: float, col: Color, col2: 
 			var sprout := col2.lightened(0.22)
 			ElemArt.leaf(n, tip, outward, h * 0.03, Color(sprout, sprout.a * gain * 0.8))
 
+
+
+## Vulto deixado pela esquiva: uma mancha clara no formato do corpo que some depressa.
+static func dash_ghost(parent: Node, who: Node2D) -> void:
+	if parent == null:
+		return
+	var g := DashGhost.new()
+	g.position = who.position + Vector2(0, -1)
+	parent.add_child(g)
+
+
+class DashGhost:
+	extends Node2D
+	var _t := 0.0
+
+	func _process(delta: float) -> void:
+		_t += delta
+		if _t > 0.28:
+			queue_free()
+			return
+		queue_redraw()
+
+	func _draw() -> void:
+		var a := 0.34 * (1.0 - _t / 0.28)
+		PlaceholderPainter.ellipse(self, Vector2(0, -34), 11.0, 30.0, Color(0.6, 0.8, 1.0, a))
+		PlaceholderPainter.ellipse(self, Vector2(0, -70), 7.0, 8.0, Color(0.7, 0.85, 1.0, a))
