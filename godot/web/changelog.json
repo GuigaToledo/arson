@@ -1,5 +1,16 @@
 [
  {
+  "versao": "0.19.27",
+  "data": "2026-11-29",
+  "titulo": "Elementos no cenário",
+  "itens": [
+   "As magias agora deixam marcas no chão: fogo e lava deixam chamas, água deixa poça e gelo deixa o chão congelado",
+   "Fogo com água vira VAPOR e atordoa; raio na poça ELETRIZA a água; terra na poça vira LODAÇAL que prende; vento nas chamas vira INCÊNDIO",
+   "Monstro molhado leva 50% a mais de dano de raio",
+   "No multiplayer dá para combinar: a magia de um jogador reage com a marca do outro"
+  ]
+ },
+ {
   "versao": "0.19.26",
   "data": "2026-11-29",
   "titulo": "Cajados únicos e acampamentos com baú",

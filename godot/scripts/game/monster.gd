@@ -649,6 +649,9 @@ var _st_col := Color.WHITE
 var _st_t := 0.0
 var _st_el := ""
 var _sfx: StatusFx
+## Molhado (poça ou magia de água): o raio dói mais.
+var molhado_t := 0.0
+const RAIO_MOLHADO := 1.5
 
 
 func _clear_status() -> void:
@@ -658,6 +661,7 @@ func _clear_status() -> void:
 	_root_t = 0.0
 	_knock_t = 0.0
 	_st_t = 0.0
+	molhado_t = 0.0
 
 
 ## Efeito do elemento (docs/magias.md). hard = controle de grupo (atordoar, congelar, raízes).
@@ -665,6 +669,8 @@ func _clear_status() -> void:
 func apply_effect(el: String, power: float, by: Node2D, hard: bool, from_net := false) -> void:
 	if dead or not Spellbook.ELEMENTS.has(el) or el == "luz":
 		return
+	if el == "agua":
+		molhado_t = 5.0
 	_st_col = Spellbook.ELEMENTS[el].cor
 	_st_t = 3.0
 	_st_el = el
@@ -732,6 +738,7 @@ func _tint(delta: float) -> void:
 
 ## Conta os efeitos. Devolve true se o monstro não pode agir neste quadro (atordoado/afastado).
 func _tick_status(delta: float) -> bool:
+	molhado_t -= delta
 	if _dot_t > 0.0:
 		_dot_t -= delta
 		_dot_acc += delta
@@ -762,6 +769,8 @@ func take_damage(n: int, by: Node2D, from_net := false, els: Array = []) -> void
 		return
 	# fraqueza / resistência a elementos mágicos
 	var em := Rules.elem_mult(info, els)
+	if molhado_t > 0.0 and els.has("raio"):
+		em *= RAIO_MOLHADO
 	var tag := 0
 	if em > 1.05:
 		tag = 1

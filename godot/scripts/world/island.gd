@@ -283,6 +283,8 @@ func start_game(slot: int) -> void:
 	hud.regiao_fn = nome_regiao
 	for c in get_tree().get_nodes_in_group("baus"):
 		c.player = player
+	if "--teste-elementos" in _test_args():
+		_teste_elementos()
 	if "--teste-acampamentos" in _test_args():
 		_teste_acampamentos()
 	if "--teste-socorro" in _test_args():
@@ -1231,6 +1233,58 @@ func _teste_acampamentos() -> void:
 	print("ACAMP depois de salvar: equipado=", eq.id if eq else "nada", " na bolsa=", player.bag.has(id))
 	ok = ok and eq != null and String(eq.id) == id and player.bag.has(id) and player.owns_base("cajado_brasa")
 	print("ACAMPAMENTOS OK" if ok else "ACAMPAMENTOS FALHOU")
+
+
+## Teste (--teste-elementos): marcas no chão, reações e efeito nos monstros. Na foto da web
+## (?teste=elementos) as marcas aparecem lado a lado perto do jogador.
+func _teste_elementos() -> void:
+	await get_tree().create_timer(2.0).timeout
+	player.immortal_t = 600.0
+	player.global_position = Iso.to_screen(VILA_CENTRO)
+	var pai := player.get_parent()
+	var ok := true
+	var casos := [["fogo", "", "chamas"], ["agua", "", "poca"], ["gelo", "", "gelo"], ["fogo", "agua", "vapor"],
+		["agua", "raio", "choque"], ["agua", "terra", "lama"], ["fogo", "vento", "incendio"]]
+	var i := 0
+	for c in casos:
+		var pos := Iso.to_screen(VILA_CENTRO + Vector2(-6.0 + (i % 4) * 4.0, -2.0 + (i / 4) * 5.0) + Vector2(1.0, -1.0))
+		ElemZone.atingir(pai, pos, 1.4, [c[0]], 100.0, player)
+		if c[1] != "":
+			ElemZone.atingir(pai, pos, 1.4, [c[1]], 100.0, player)
+		var achou := ""
+		for z in get_tree().get_nodes_in_group("zonas"):
+			if Rules.gdist(z.global_position, pos) < 0.5:
+				achou += z.tipo
+		print("ELEM ", c[0], " + ", c[1], " = ", achou)
+		ok = ok and achou == c[2]
+		i += 1
+	# um monstro em cima de chamas perde vida; molhado, o raio dói mais
+	var m: Monster = null
+	for q in get_tree().get_nodes_in_group("monsters"):
+		if not q.dead and not q.boss:
+			m = q
+			break
+	var mp := Iso.to_screen(VILA_CENTRO + Vector2(0, 6))
+	m.global_position = mp
+	m.home = mp
+	m.hp = m.max_hp
+	ElemZone.atingir(pai, mp, 2.0, ["fogo"], 60.0, player)
+	await get_tree().create_timer(1.3).timeout
+	print("ELEM monstro nas chamas: ", int(m.max_hp), " -> ", int(m.hp), " morto=", m.dead)
+	ok = ok and (m.hp < m.max_hp or m.dead)
+	if "--teste-elementos" in OS.get_cmdline_user_args():
+		print("ELEMENTOS OK" if ok else "ELEMENTOS FALHOU")
+		return
+	# foto: renova as marcas
+	while true:
+		await get_tree().create_timer(2.5).timeout
+		var k := 0
+		for c in casos:
+			var pos := Iso.to_screen(VILA_CENTRO + Vector2(-6.0 + (k % 4) * 4.0, -2.0 + (k / 4) * 5.0) + Vector2(1.0, -1.0))
+			ElemZone.atingir(pai, pos, 1.4, [c[0]], 1.0, null)
+			if c[1] != "":
+				ElemZone.atingir(pai, pos, 1.4, [c[1]], 1.0, null)
+			k += 1
 
 
 ## Só para testes automáticos (godot ... -- --teste-combate): leva o jogador até

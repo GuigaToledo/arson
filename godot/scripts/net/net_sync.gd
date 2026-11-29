@@ -290,12 +290,14 @@ func _show_spell(caster, e: Dictionary) -> void:
 			SpellArt.projectile(parent, pos, tgt, pel, big, els, func():
 				if is_instance_valid(alvo):
 					for el in els:
-						SpellArt.impact(parent, alvo.global_position, el, big))
+						SpellArt.impact(parent, alvo.global_position, el, big)
+					ElemZone.atingir(parent, alvo.global_position, 1.2 if big else 0.9, els, 0.0, null))
 			if temp:
 				get_tree().create_timer(4.0).timeout.connect(func(): if is_instance_valid(alvo): alvo.queue_free())
 		"cc":
 			for el in els:
 				SpellArt.cc(parent, aim, float(sp.radius), el)
+			ElemZone.atingir(parent, aim, float(sp.radius), els, 0.0, null)
 		"cone", "line":
 			var sd := Vector2(float(e.get("dx", 1.0)), float(e.get("dy", 0.0)))
 			if str(sp.type) == "cone":
@@ -303,8 +305,12 @@ func _show_spell(caster, e: Dictionary) -> void:
 			else:
 				var gd := Vector2(float(e.get("gx", 1.0)), float(e.get("gy", 0.0)))
 				SpellArt.line(parent, pos, Iso.to_screen(Iso.to_grid(pos) + gd * float(sp.range)), els[0])
+			var dg := Vector2(float(e.get("gx", 1.0)), float(e.get("gy", 0.0)))
+			for frac in ([0.55] if str(sp.type) == "cone" else [0.35, 0.8]):
+				ElemZone.atingir(parent, Iso.to_screen(Iso.to_grid(pos) + dg * float(sp.range) * frac), 1.4 if str(sp.type) == "cone" else 1.0, els, 0.0, null)
 		"area":
 			SpellArt.area(parent, aim, float(sp.radius), els[0], func(): pass, els)
+			ElemZone.atingir(parent, aim, float(sp.radius) * 0.85, els, 0.0, null)
 		"heal":
 			SpellArt.light(parent, "heal", pos)
 			if sp.has("ring"):

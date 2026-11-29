@@ -1013,7 +1013,8 @@ func cast_spell(id: String, world_pos = null) -> void:
 						tgt.take_damage(Rules.roll(pw, float(tgt.info.def)), self, false, els)
 						for e in els:
 							tgt.apply_effect(e, pw, self, big)
-							SpellArt.impact(tgt.get_parent(), tgt.global_position, e, big))
+							SpellArt.impact(tgt.get_parent(), tgt.global_position, e, big)
+						ElemZone.atingir(tgt.get_parent(), tgt.global_position, 1.2 if big else 0.9, els, pw, self))
 		"cc":
 			var c2 := Iso.to_grid(aim)
 			var gp := Iso.to_grid(global_position)
@@ -1024,6 +1025,7 @@ func cast_spell(id: String, world_pos = null) -> void:
 			fxd["ay"] = snappedf(center.y, 0.1)
 			for e in els:
 				SpellArt.cc(get_parent(), center, float(s.radius), e)
+			ElemZone.atingir(get_parent(), center, float(s.radius), els, pw, self)
 			for m in _monsters():
 				if Iso.to_grid(m.global_position).distance_to(c2) <= float(s.radius) + 0.3:
 					m.take_damage(Rules.roll(pw, float(m.info.def)), self, false, els)
@@ -1044,6 +1046,8 @@ func cast_spell(id: String, world_pos = null) -> void:
 			else:
 				var end := Iso.to_screen(Iso.to_grid(global_position) + gd * float(s.range))
 				SpellArt.line(get_parent(), global_position, end, els[0])
+			for frac in ([0.55] if s.type == "cone" else [0.35, 0.8]):
+				ElemZone.atingir(get_parent(), Iso.to_screen(Iso.to_grid(global_position) + gd * float(s.range) * frac), 1.4 if s.type == "cone" else 1.0, els, pw, self)
 			for m in _monsters():
 				var v := Iso.to_grid(m.global_position) - Iso.to_grid(global_position)
 				var hit := false
@@ -1072,6 +1076,7 @@ func cast_spell(id: String, world_pos = null) -> void:
 						m2.take_damage(Rules.roll(pw, float(m2.info.def)), self, false, els)
 						for e in els:
 							m2.apply_effect(e, pw, self, true)
+				ElemZone.atingir(get_parent(), center2, rad * 0.85, els, pw, self)
 			SpellArt.area(get_parent(), center2, rad, els[0], boom, els)
 		"summon":
 			ok = _summon(id, s)
