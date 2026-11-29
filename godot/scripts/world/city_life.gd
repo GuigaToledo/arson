@@ -6,8 +6,12 @@ extends Node
 ##   madrugada (23h30–06h): cada um em casa
 ## O caminho segue as ruas: porta de casa → rua → avenida → praça.
 
-const PRACA := Vector2(28.0, 86.0)
+## A roda fica no pátio do castelo, longe o bastante do muro de baixo para não ser encoberta.
+const PRACA := Vector2(28.0, 83.0)
 const AVENIDA := 28.0
+## Passagem no muro entre a avenida e o pátio: pontos de fora e de dentro.
+const FORA_Y := 91.0
+const DENTRO_Y := 86.0
 
 const FOFOCAS := [
 	"Viu os acampamentos lá fora? Dizem que tem baú cheio.",
@@ -73,7 +77,7 @@ func _casa_pontos(i: int) -> Dictionary:
 
 func _lugar_praca(i: int) -> Vector2:
 	var ang := TAU * i / maxi(1, moradores.size()) + 0.25
-	var r := 2.6 if i % 2 == 0 else 3.7
+	var r := 2.3 if i % 2 == 0 else 3.3
 	return PRACA + Vector2(cos(ang), sin(ang)) * r
 
 
@@ -91,26 +95,28 @@ func _caminho(i: int, destino: String) -> Array:
 		pts.append(c.porta_in)
 		pts.append(c.porta_out)
 		onde = c.porta_out
-	# até a avenida, pela rua mais perto
-	if onde.y > PRACA.y + 5.0:
+	var no_patio := onde.y < 88.0
+	if no_patio and destino != "praca":
+		pts.append(Vector2(AVENIDA, DENTRO_Y))
+		pts.append(Vector2(AVENIDA, FORA_Y))
+	elif not no_patio:
+		# até a avenida, pela rua mais perto
 		pts.append(Vector2(AVENIDA, onde.y))
 	match destino:
 		"praca":
-			pts.append(Vector2(AVENIDA, PRACA.y + 5.0))
+			if not no_patio:
+				pts.append(Vector2(AVENIDA, FORA_Y))
+				pts.append(Vector2(AVENIDA, DENTRO_Y))
 			pts.append(_lugar_praca(i))
 		"casa":
 			if c.is_empty():
 				return []
-			if onde.y <= PRACA.y + 5.0:
-				pts.append(Vector2(AVENIDA, PRACA.y + 5.0))
 			pts.append(Vector2(AVENIDA, c.porta_out.y))
 			pts.append(c.porta_out)
 			pts.append(c.porta_in)
 			pts.append(c.dentro)
 		_:
 			var fim := Iso.to_grid(m.pos)
-			if onde.y <= PRACA.y + 5.0:
-				pts.append(Vector2(AVENIDA, PRACA.y + 5.0))
 			if not c.is_empty() and Rect2(c.predio.og, c.predio.rect.size).has_point(fim):
 				pts.append(Vector2(AVENIDA, c.porta_out.y))
 				pts.append(c.porta_out)
