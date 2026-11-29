@@ -283,6 +283,21 @@ func start_game(slot: int) -> void:
 	hud.regiao_fn = nome_regiao
 	for c in get_tree().get_nodes_in_group("baus"):
 		c.player = player
+	for h in get_tree().get_nodes_in_group("casas"):
+		h.player = player
+	if "--teste-casa" in _test_args():
+		_teste_casa()
+	if "--teste-vercasa" in _test_args():
+		# foto: dentro da casa comprada com a janela do baú aberta (arquivo de teste)
+		get_tree().create_timer(3.0).timeout.connect(func():
+			HouseStore.arquivo = "user://teste_casa.cfg"
+			HouseStore._lido = ""
+			for h in get_tree().get_nodes_in_group("casas"):
+				if h.id == "casa_11":
+					player.global_position = h.acordar
+					player.gold = 9000
+					HouseStore.comprar(player, "casa_11")
+					h.abrir(player))
 	if "--teste-elementos" in _test_args():
 		_teste_elementos()
 	if "--teste-acampamentos" in _test_args():
@@ -692,6 +707,24 @@ func _build_buildings() -> void:
 			piece(str(e[0]), op, op - Vector2(0.16, 0.16), Vector2(0.32, 0.32), false, false, 0.94)
 
 
+## Baú (e placa) de cada casa à venda, no lugar do baú desenhado no interior.
+func _build_casas() -> void:
+	for id in HouseStore.CASAS:
+		var b: Building = predios.get(id)
+		if b == null:
+			continue
+		var canto := Vector2(b.rect.size.x * 0.5, b.rect.size.y * 0.5)
+		for mv in Building.layout(b.tipo).get("moveis", []):
+			if str(mv[0]) == "mov_bau":
+				canto = Vector2(float(mv[1]) + float(mv[3]) * 0.5, float(mv[2]) + float(mv[4]) * 0.5)
+		var h := HouseChest.new()
+		h.id = id
+		h.predio = b
+		h.position = Iso.to_screen(b.og + canto) + Vector2(0, 2)
+		h.acordar = Iso.to_screen(b.npc_spot())
+		entities.add_child(h)
+
+
 ## Prédios entráveis da cidade (data/predios.json, gerado por ferramentas/gerar_cidade.py).
 func _build_cidade() -> void:
 	var lst = JSON.parse_string(FileAccess.get_file_as_string("res://data/predios.json"))
@@ -706,6 +739,7 @@ func _build_cidade() -> void:
 		predios[b.id] = b
 	_build_muralhas()
 	_build_portoes()
+	_build_casas()
 	# lampiões nas avenidas, na praça e no pátio do castelo
 	for c in [Vector2(25.4, 63.0), Vector2(30.6, 63.0), Vector2(14.0, 67.0), Vector2(42.0, 67.0), Vector2(14.0, 86.0), Vector2(42.0, 86.0),
 			Vector2(25.4, 91.0), Vector2(30.6, 91.0), Vector2(25.4, 98.0), Vector2(30.6, 98.0), Vector2(25.4, 107.0), Vector2(30.6, 107.0),
@@ -1287,6 +1321,61 @@ func _teste_elementos() -> void:
 			k += 1
 
 
+## Teste (--teste-casa): compra, guarda e tira coisas, troca de personagem e acorda em casa.
+## Usa um arquivo separado para não mexer na casa de verdade.
+func _teste_casa() -> void:
+	await get_tree().create_timer(2.0).timeout
+	HouseStore.arquivo = "user://teste_casa.cfg"
+	DirAccess.remove_absolute(HouseStore.arquivo)
+	HouseStore._lido = ""
+	HouseStore.carregar()
+	var h: HouseChest = null
+	for q in get_tree().get_nodes_in_group("casas"):
+		if q.id == "casa_10":
+			h = q
+	var ok := h != null and get_tree().get_nodes_in_group("casas").size() == 3
+	player.global_position = h.acordar
+	await get_tree().create_timer(0.5).timeout
+	print("CASA dentro=", h.jogador_dentro(), " livre=", map.walkable(h.acordar), " distancia do bau=", snappedf(Rules.gdist(h.global_position, h.acordar), 0.1))
+	ok = ok and h.jogador_dentro()
+	player.gold = 100
+	print("CASA sem ouro: ", HouseStore.comprar(player, "casa_10"))
+	player.gold = 2000
+	var r := HouseStore.comprar(player, "casa_10")
+	print("CASA compra: '", r, "' ouro=", player.gold, " espacos=", HouseStore.capacidade())
+	ok = ok and r == "" and player.gold == 500
+	h.abrir(player)
+	var id := ItemVariants.sortear("cajado_brasa")
+	player.give_item(id)
+	player.loot = {"teste_x": 7}
+	var a := HouseStore.guardar_item(player, id)
+	var b := HouseStore.guardar_saque(player, "teste_x")
+	HouseStore.mover_ouro(player, 400)
+	h._render()
+	print("CASA guardou: '", a, "' '", b, "' bolsa tem=", player.bag.has(id), " bau=", HouseStore.itens.size(), "+", HouseStore.saque, " ouro bau=", HouseStore.ouro)
+	ok = ok and a == "" and b == "" and not player.bag.has(id) and HouseStore.ouro == 400
+	HouseStore._lido = ""
+	HouseStore.carregar()
+	var c := HouseStore.pegar_item(player, id)
+	var d := HouseStore.pegar_saque(player, "teste_x")
+	HouseStore.mover_ouro(player, -99999)
+	print("CASA tirou (relido do arquivo): '", c, "' '", d, "' bolsa tem=", player.bag.has(id), " saque=", player.loot, " ouro=", player.gold)
+	ok = ok and c == "" and d == "" and player.bag.has(id) and player.gold == 500
+	h.fechar()
+	player.casa = "casa_10"
+	player.immortal_t = 0.0
+	player.shield_hp = 0.0
+	player.global_position = Iso.to_screen(VILA_CENTRO)
+	player.take_damage(9999999, "teste")
+	await get_tree().create_timer(4.0).timeout
+	print("CASA acordou em casa=", player.global_position.distance_to(h.acordar) < 20.0)
+	ok = ok and player.global_position.distance_to(h.acordar) < 20.0
+	player.casa = ""
+	player.save()
+	DirAccess.remove_absolute(HouseStore.arquivo)
+	print("CASA OK" if ok else "CASA FALHOU")
+
+
 ## Só para testes automáticos (godot ... -- --teste-combate): leva o jogador até
 ## monstros, mira e ataca sozinho, e escreve o resultado no console.
 func _teste_combate() -> void:
@@ -1440,9 +1529,12 @@ func _spawn_characters(classe: String) -> void:
 			["casa_samira", "Samira, a Oleira", "anfora"], ["casa_tarek", "Tarek, o Carregador", "carregador"],
 			["ferraria", "Borin, o Ferreiro", "ferreiro"], ["casa_lira", "Aveline, a Noviça", "sacerdotisa"],
 			["casa_elyra", "Corvin, o Escriba", "fregues"], ["casa_9", "Dona Hilda, a Cozinheira", "taverneira"],
-			["casa_10", "Rufus, o Lenhador", "fregues"], ["casa_11", "Mara, a Costureira", "vendedora"],
-			["casa_12", "Tobias, o Mensageiro", "viajante"], ["casa_13", "Ilsa, a Lavadeira", "aguadeira"]]:
+			["casa_12", "Tobias, o Mensageiro", "viajante"]]:
 		_morador(m[1], m[2], [_spot(m[0])], true)
+	# as casas 10, 11 e 13 estão à venda: quem morava nelas passeia pela rua de baixo
+	_morador("Rufus, o Lenhador", "fregues", [Vector2(15.5, 133.0), Vector2(26.0, 133.0)])
+	_morador("Mara, a Costureira", "vendedora", [Vector2(27.5, 112.5), Vector2(27.5, 128.0)])
+	_morador("Ilsa, a Lavadeira", "aguadeira", [Vector2(30.0, 133.0), Vector2(46.0, 133.0)])
 
 
 ## Ponto (em tiles) do morador de um prédio da cidade.

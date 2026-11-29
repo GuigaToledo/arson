@@ -169,7 +169,7 @@ func _cor() -> Color:
 		"gelo": return Color(0.7, 0.92, 1.0)
 		"vapor": return Color(0.82, 0.85, 0.9)
 		"choque": return Color(0.65, 0.6, 1.0)
-	return Color(0.45, 0.3, 0.16)
+	return Color(0.2, 0.12, 0.06)
 
 
 ## Ponto da marca (ângulo e distância do centro, em tiles) em coordenadas de tela.

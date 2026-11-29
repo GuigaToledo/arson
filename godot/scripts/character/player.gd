@@ -47,6 +47,8 @@ var dead := false
 ## Monstro selecionado como alvo.
 var foe: Node2D = null
 var spawn_pos := Vector2.ZERO
+## Casa própria onde o personagem acorda ("" = no templo).
+var casa := ""
 var _atk_cd := 0.0
 var _save_t := 10.0
 ## Tarefa da sacerdotisa: {type, need, count} (vazio = nenhuma).
@@ -225,6 +227,7 @@ func _load() -> void:
 		var spn = c.get_value("jogador", "magias_nivel", {})
 		if spn is Dictionary:
 			spell_pts = spn
+		casa = str(c.get_value("jogador", "casa", ""))
 		var bg = c.get_value("jogador", "bolsa", [])
 		if bg is Array and not bg.is_empty():
 			bag = bg.map(func(x): return str(x))
@@ -283,6 +286,7 @@ func save() -> void:
 	var c := ConfigFile.new()
 	c.set_value("jogador", "classe", classe)
 	c.set_value("jogador", "nome", Chars.nome)
+	c.set_value("jogador", "casa", casa)
 	c.set_value("jogador", "xp", _real.get("xp", xp))
 	c.set_value("jogador", "xp_v", 2)
 	c.set_value("jogador", "magias_v", 3)
@@ -594,7 +598,7 @@ func _morrer(src: String) -> void:
 
 func _respawn() -> void:
 	anim = "idle"
-	global_position = spawn_pos
+	global_position = ponto_de_volta()
 	hp = max_hp
 	mp = max_mp
 	dead = false
@@ -634,7 +638,21 @@ func target_nearest() -> void:
 	foe = list[1][1] if list[0][1] == foe and list.size() > 1 else list[0][1]
 
 
+## Onde acordar depois de morrer: na casa escolhida, senão no ponto inicial.
+func ponto_de_volta() -> Vector2:
+	if casa != "" and HouseStore.tem(casa):
+		for h in get_tree().get_nodes_in_group("casas"):
+			if h.id == casa:
+				return h.acordar
+	return spawn_pos
+
+
 func npc_at(p: Vector2) -> Node2D:
+	# baú de casa: só dá para tocar estando dentro dela
+	for h in get_tree().get_nodes_in_group("casas"):
+		var hq: Vector2 = h.global_position
+		if h.jogador_dentro() and absf(p.x - hq.x) < 34.0 and p.y < hq.y + 18.0 and p.y > hq.y - 56.0:
+			return h
 	for n in get_tree().get_nodes_in_group("npcs"):
 		var q: Vector2 = n.global_position
 		if absf(p.x - q.x) < 22.0 and p.y < q.y + 12.0 and p.y > q.y - 90.0:
@@ -646,6 +664,9 @@ func _open_npc(n: Node2D) -> void:
 	_talk = null
 	target = null
 	facing = Iso.dir_from_vector(n.global_position - global_position)
+	if n is HouseChest:
+		n.abrir(self)
+		return
 	if NpcDialog.inst:
 		NpcDialog.inst.open(n, self)
 
@@ -1490,7 +1511,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 	if mb and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
 		var np := npc_at(get_global_mouse_position())
 		if np != null:
-			if Rules.gdist(global_position, np.global_position) <= 2.5:
+			if Rules.gdist(global_position, np.global_position) <= (3.2 if np is HouseChest else 2.5):
 				_open_npc(np)
 			else:
 				_talk = np
