@@ -920,7 +920,7 @@ func _spawn_monsters() -> void:
 			elif x >= 58 or y >= 54:
 				pass  # fora da ilha da vila (e a cidade murada, ao sul, não tem monstros)
 			elif ch == "f" and r < 0.04:
-				t = ["rato", "cobra", "aranha_jovem", "bandido_novato", "cobra", "aranha_jovem"][int(r2 * 6.0)]
+				t = ["rato", "cobra", "aranha_jovem", "bandido_novato", "cobra", "aranha_jovem", "bandido"][int(r2 * 7.0)]
 			elif ch == "." and r < 0.026:
 				t = ["rato", "rato", "cobra", "bandido_novato", "aranha_jovem"][int(r2 * 5.0)]
 			elif (ch == ":" or ch == "#") and r < 0.02:
@@ -1633,16 +1633,34 @@ func _teste_npc() -> void:
 	NpcDialog.inst._buy("hp", 5)
 	NpcDialog.inst._buy("mp", 1)
 	print("TESTE npc compra pocoes_vida=", player.hp_pot - p0, " ouro=", player.gold)
+	# cadeia de missões da Elyra: caçar e coletar, em pares
+	var elyra: Npc = null
+	for n in get_tree().get_nodes_in_group("npcs"):
+		if n.role == "elfa": elyra = n
 	player.task = {}
-	NpcDialog.inst.open(lira, player)
-	NpcDialog.inst._task()
-	var tk: Dictionary = player.task
-	var nm: String = Monster.TYPES[tk.type].name
-	for i in int(tk.need):
-		player.gain_xp(1, 0, nm)
-	var xp0 := player.xp
-	NpcDialog.inst._task()
-	print("TESTE npc tarefa=", tk.type, " recompensa_xp=", player.xp - xp0, " tarefa_agora=", player.task)
+	player.quests_done = 0
+	player.level = 50
+	var feitas := 0
+	for i in Quests.LISTA.size():
+		NpcDialog.inst.open(elyra, player)
+		NpcDialog.inst._task()
+		var tk: Dictionary = player.task
+		if tk.is_empty():
+			print("TESTE quest FAIL: não aceitou a missão ", i)
+			break
+		if str(tk.kind) == "matar":
+			var nm: String = Monster.TYPES[tk.type].name
+			for k in int(tk.need):
+				player.gain_xp(1, 0, nm)
+		else:
+			player.add_loot(str(tk.item), int(tk.need))
+		var xp0 := player.xp
+		NpcDialog.inst._task()
+		if not player.task.is_empty() or player.xp - xp0 <= 0:
+			print("TESTE quest FAIL: não entregou ", tk)
+			break
+		feitas += 1
+	print("TESTE quest cadeia entregues=", feitas, " de ", Quests.LISTA.size(), " feitas=", player.quests_done)
 	NpcDialog.inst.close()
 	player.global_position = brann.global_position + Vector2(0, 40)
 	NpcDialog.inst.open(brann, player)

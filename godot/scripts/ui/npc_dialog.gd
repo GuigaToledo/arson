@@ -7,8 +7,7 @@ const DIM := Color(0.72, 0.66, 0.58)
 const POTION_PRICE := 20
 ## Preço fixo de alguns itens do Brann: [id, preço]. O resto sai de item_price().
 const SHOP := [["varinha_aprendiz", 30], ["livro_feiticos", 40], ["chapeu_aprendiz", 40], ["sandalias", 20], ["manto_estudioso", 60], ["saia_linho", 30], ["colar_protecao", 150], ["turbante_mistico", 300], ["botas_ligeiras", 350], ["amuleto_mana", 400]]
-## Tarefas por faixa de nível: [até o nível, monstro, quantidade].
-const TASKS := [[5, "esqueleto", 10], [10, "carnical", 12], [18, "bandido", 15], [28, "cultista", 15], [99999, "golem", 8]]
+
 
 static var inst: NpcDialog
 var player: Player
@@ -61,7 +60,7 @@ const FALAS_ELFA := [
 	"Elfos vivem muito tempo. Mesmo assim, eu acho que a vida é curta demais pra recusar um gelado.",
 ]
 const SOBRE_GUILDA := "A Guilda dos Aventureiros reúne quem caça fora das muralhas: aqui você se registra, pega pedidos do quadro e recebe pelo que trouxe. Peça uma missão a mim e volte quando terminar."
-const SERVICO_ELFA := "O quadro de missões da guilda abre em breve. Por enquanto, a Lira, no templo, aceita caçadas. Fica de olho: logo vou ter trabalho de verdade pra quem for corajoso."
+const SERVICO_ELFA := "As missões da guilda vêm em pares: primeiro eu peço uma caçada, depois uma coleta dos itens que esses monstros soltam. Quanto mais forte você fica, mais perigosas elas ficam."
 var _fala_elfa := -1
 
 
@@ -167,16 +166,8 @@ func _render(say: String) -> void:
 		_col.add_child(_lbl("Bem-vindo à Guilda dos Aventureiros, %s! Eu sou a Elyra, cuido do balcão." % nm, 15))
 		_col.add_child(_row([_btn("Conversar", _conversar_elfa), _btn("Sobre a guilda", func(): _render(SOBRE_GUILDA)), _btn(_rotulo_tarefa("Pedir missão"), _task)]))
 	else:
-		var t := ""
-		var tk: Dictionary = player.task
-		if not tk.is_empty():
-			var mn: String = Monster.TYPES[tk.type].name
-			t = ("Você completou a tarefa contra %s!" % mn) if int(tk.count) >= int(tk.need) else ("Tarefa: %d/%d %s." % [tk.count, tk.need, mn])
-		_col.add_child(_lbl("Que a luz te guarde, %s. %s" % [nm, t]))
-		var tlabel := "Pedir tarefa"
-		if not tk.is_empty():
-			tlabel = "Receber recompensa" if int(tk.count) >= int(tk.need) else "Ver tarefa"
-		_col.add_child(_row([_btn("Curar", _cure), _btn(tlabel, _task)]))
+		_col.add_child(_lbl("Que a luz te guarde, %s. As missões de caça ficam com a Elyra, na Guilda." % nm))
+		_col.add_child(_row([_btn("Curar", _cure)]))
 	if say != "":
 		_col.add_child(_lbl("“%s”" % say, 15, Color(1, 0.92, 0.75)))
 	_col.add_child(UiKit.sep())
@@ -407,23 +398,40 @@ func _cure() -> void:
 func _task() -> void:
 	var tk: Dictionary = player.task
 	if tk.is_empty():
-		for row in TASKS:
-			if player.level < int(row[0]):
-				player.task = {"type": row[1], "need": row[2], "count": 0}
-				break
-		var mn: String = Monster.TYPES[player.task.type].name
+		var q := Quests.proxima(player.quests_done)
+		if q.is_empty():
+			_render("Não tenho missões por enquanto.")
+			return
+		if player.level < int(q.min):
+			_render("Ainda não tenho nada seguro para você. Volte com nível %d (você está no %d)." % [int(q.min), player.level])
+			return
+		player.task = Quests.tarefa_de(q)
 		player.save()
-		_render("Elimine %d %s e volte aqui." % [player.task.need, mn])
+		_render("%s\n%s" % [str(q.titulo), Quests.briefing(player.task)])
 	elif int(tk.count) >= int(tk.need):
-		var mt: Dictionary = Monster.TYPES[tk.type]
-		var xp := int(round(float(mt.xp) * int(tk.need) * 1.5))
-		var g := int(tk.need) * int(mt.gold[1])
+		var xp: int
+		var g: int
+		if tk.has("xp"):
+			xp = int(tk.xp)
+			g = int(tk.ouro)
+		else:  # tarefa antiga, de antes das missões da guilda
+			var mt: Dictionary = Monster.TYPES[tk.type]
+			xp = int(round(float(mt.xp) * int(tk.need) * 1.5))
+			g = int(tk.need) * int(mt.gold[1])
+		if str(tk.get("kind", "matar")) == "coletar":
+			var id := str(tk.item)
+			var resto := int(player.loot.get(id, 0)) - int(tk.need)
+			if resto > 0:
+				player.loot[id] = resto
+			else:
+				player.loot.erase(id)
 		player.task = {}
-		player.gain_xp(xp, g, "Lira")
+		player.quests_done += 1
+		player.gain_xp(xp, g, "Elyra")
 		player.save()
 		_render("Muito bem! Tome %d de experiência e %d de ouro." % [xp, g])
 	else:
-		_render("Você já eliminou %d de %d %s. Continue!" % [tk.count, tk.need, Monster.TYPES[tk.type].name])
+		_render("Progresso: %s\n%s" % [Quests.hud(tk), Quests.briefing(tk)])
 
 
 func _unhandled_input(ev: InputEvent) -> void:

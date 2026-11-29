@@ -381,10 +381,8 @@ func _process_hud(_d: float) -> void:
 	var tk: Dictionary = player.task
 	if tk.is_empty():
 		task_lbl.text = ""
-	elif int(tk.count) >= int(tk.need):
-		task_lbl.text = "Tarefa concluída! Volte até Lira"
 	else:
-		task_lbl.text = "Tarefa: %d/%d %s" % [tk.count, tk.need, Monster.TYPES[tk.type].name]
+		task_lbl.text = Quests.hud(tk)
 	names.foe = player.foe
 	names.player = player
 	spellbar.queue_redraw()

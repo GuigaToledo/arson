@@ -30,6 +30,8 @@ var _atk_cd := 0.0
 var _save_t := 10.0
 ## Tarefa da sacerdotisa: {type, need, count} (vazio = nenhuma).
 var task := {}
+## Missões da Elyra já entregues (define a próxima da cadeia).
+var quests_done := 0
 ## Versão do mapa (o mapa mudou numa atualização = volta para o início da vila).
 static var map_hash := 0
 ## Onde estava ao sair (grade) e em qual versão do mapa.
@@ -140,6 +142,11 @@ func add_loot(id: String, q := 1) -> bool:
 		return false
 	loot[id] = have + q
 	CombatText.add(global_position + Vector2(0, -136), "+%d %s" % [q, Loot.nome(id)], Loot.cor(id).lightened(0.3))
+	# missão de coleta da Elyra: conta os itens que caem depois de aceitar
+	if not task.is_empty() and str(task.get("kind", "matar")) == "coletar" and str(task.get("item", "")) == id and int(task.count) < int(task.need):
+		task.count = mini(int(task.need), int(task.count) + q)
+		if int(task.count) >= int(task.need):
+			CombatText.add(global_position + Vector2(0, -156), "Coleta concluída! Volte até Elyra", Color(1, 0.9, 0.5), true)
 	return true
 
 
@@ -201,6 +208,7 @@ func _load() -> void:
 			equipment.load_ids(eq)
 		var tk = c.get_value("jogador", "tarefa", {})
 		task = tk if tk is Dictionary and tk.has("type") and Monster.TYPES.has(str(tk.type)) else {}
+		quests_done = int(c.get_value("jogador", "missoes", 0))
 		var bb = c.get_value("jogador", "barra", [])
 		if bb is Array and bb.size() == 8:
 			bar = bb.map(func(x): return str(x))
@@ -256,6 +264,7 @@ func save() -> void:
 	c.set_value("jogador", "habilidades", _real.get("skills", skills))
 	c.set_value("jogador", "barra", bar)
 	c.set_value("jogador", "tarefa", task)
+	c.set_value("jogador", "missoes", quests_done)
 	c.set_value("jogador", "magias_nivel", spell_pts)
 	c.set_value("jogador", "bolsa", bag)
 	c.set_value("jogador", "saque", loot)
@@ -301,10 +310,10 @@ func _roll_drop(src: String) -> void:
 func gain_xp(n: int, g: int, _src: String) -> void:
 	_roll_drop(_src)
 	# conta a morte para a tarefa da sacerdotisa
-	if not task.is_empty() and int(task.count) < int(task.need) and Monster.lookup(_src).get("t", "") == str(task.type):
+	if not task.is_empty() and str(task.get("kind", "matar")) == "matar" and int(task.count) < int(task.need) and Monster.lookup(_src).get("t", "") == str(task.type):
 		task.count = int(task.count) + 1
 		if int(task.count) >= int(task.need):
-			CombatText.add(global_position + Vector2(0, -140), "Tarefa concluída! Volte até Lira", Color(1, 0.9, 0.5), true)
+			CombatText.add(global_position + Vector2(0, -140), "Missão concluída! Volte até Elyra", Color(1, 0.9, 0.5), true)
 	xp += n
 	gold += g
 	CombatText.add(global_position + Vector2(0, -96), "+%d xp" % n, Color(1, 1, 1))

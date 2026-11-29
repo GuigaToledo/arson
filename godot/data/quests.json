@@ -1,0 +1,477 @@
+[
+ {
+  "tipo": "matar",
+  "monstro": "rato",
+  "min": 1,
+  "qtd": 8,
+  "titulo": "Caçada: Rato Imundo",
+  "xp": 120,
+  "ouro": 16
+ },
+ {
+  "tipo": "coletar",
+  "monstro": "rato",
+  "item": "rabo_rato",
+  "min": 1,
+  "qtd": 6,
+  "titulo": "Coleta: Rabo de Rato",
+  "xp": 60,
+  "ouro": 26
+ },
+ {
+  "tipo": "matar",
+  "monstro": "cobra",
+  "min": 2,
+  "qtd": 8,
+  "titulo": "Caçada: Cobra Verde",
+  "xp": 312,
+  "ouro": 40
+ },
+ {
+  "tipo": "coletar",
+  "monstro": "cobra",
+  "item": "pele_cobra",
+  "min": 2,
+  "qtd": 6,
+  "titulo": "Coleta: Pele de Cobra",
+  "xp": 156,
+  "ouro": 77
+ },
+ {
+  "tipo": "matar",
+  "monstro": "aranha_jovem",
+  "min": 3,
+  "qtd": 10,
+  "titulo": "Caçada: Aranha Jovem",
+  "xp": 495,
+  "ouro": 40
+ },
+ {
+  "tipo": "coletar",
+  "monstro": "aranha_jovem",
+  "item": "seda_fina",
+  "min": 3,
+  "qtd": 6,
+  "titulo": "Coleta: Seda Fina",
+  "xp": 180,
+  "ouro": 64
+ },
+ {
+  "tipo": "matar",
+  "monstro": "bandido_novato",
+  "min": 4,
+  "qtd": 10,
+  "titulo": "Caçada: Bandido Novato",
+  "xp": 645,
+  "ouro": 120
+ },
+ {
+  "tipo": "coletar",
+  "monstro": "bandido_novato",
+  "item": "faca_enferrujada",
+  "min": 4,
+  "qtd": 6,
+  "titulo": "Coleta: Faca Enferrujada",
+  "xp": 430,
+  "ouro": 84
+ },
+ {
+  "tipo": "matar",
+  "monstro": "slime_agua",
+  "min": 5,
+  "qtd": 12,
+  "titulo": "Caçada: Slime d'Água",
+  "xp": 378,
+  "ouro": 48
+ },
+ {
+  "tipo": "coletar",
+  "monstro": "slime_agua",
+  "item": "gosma_azul",
+  "min": 5,
+  "qtd": 8,
+  "titulo": "Coleta: Gosma Azul",
+  "xp": 140,
+  "ouro": 68
+ },
+ {
+  "tipo": "matar",
+  "monstro": "goblin",
+  "min": 6,
+  "qtd": 12,
+  "titulo": "Caçada: Goblin",
+  "xp": 486,
+  "ouro": 96
+ },
+ {
+  "tipo": "coletar",
+  "monstro": "goblin",
+  "item": "orelha_goblin",
+  "min": 6,
+  "qtd": 8,
+  "titulo": "Coleta: Orelha de Goblin",
+  "xp": 216,
+  "ouro": 104
+ },
+ {
+  "tipo": "matar",
+  "monstro": "esqueleto",
+  "min": 7,
+  "qtd": 12,
+  "titulo": "Caçada: Esqueleto",
+  "xp": 504,
+  "ouro": 72
+ },
+ {
+  "tipo": "coletar",
+  "monstro": "esqueleto",
+  "item": "osso",
+  "min": 7,
+  "qtd": 10,
+  "titulo": "Coleta: Osso Velho",
+  "xp": 255,
+  "ouro": 66
+ },
+ {
+  "tipo": "matar",
+  "monstro": "morcego",
+  "min": 8,
+  "qtd": 12,
+  "titulo": "Caçada: Morcego",
+  "xp": 594,
+  "ouro": 48
+ },
+ {
+  "tipo": "coletar",
+  "monstro": "morcego",
+  "item": "asa_morcego",
+  "min": 8,
+  "qtd": 8,
+  "titulo": "Coleta: Asa de Morcego",
+  "xp": 264,
+  "ouro": 100
+ },
+ {
+  "tipo": "matar",
+  "monstro": "lobo",
+  "min": 9,
+  "qtd": 12,
+  "titulo": "Caçada: Lobo",
+  "xp": 1152,
+  "ouro": 72
+ },
+ {
+  "tipo": "coletar",
+  "monstro": "lobo",
+  "item": "pele_lobo",
+  "min": 9,
+  "qtd": 6,
+  "titulo": "Coleta: Pele de Lobo",
+  "xp": 480,
+  "ouro": 150
+ },
+ {
+  "tipo": "matar",
+  "monstro": "bandido",
+  "min": 10,
+  "qtd": 12,
+  "titulo": "Caçada: Bandido",
+  "xp": 1692,
+  "ouro": 240
+ },
+ {
+  "tipo": "coletar",
+  "monstro": "bandido",
+  "item": "pano_rasgado",
+  "min": 10,
+  "qtd": 10,
+  "titulo": "Coleta: Pano Rasgado",
+  "xp": 1175,
+  "ouro": 120
+ },
+ {
+  "tipo": "matar",
+  "monstro": "troll_jovem",
+  "min": 12,
+  "qtd": 10,
+  "titulo": "Caçada: Troll Jovem",
+  "xp": 1245,
+  "ouro": 120
+ },
+ {
+  "tipo": "coletar",
+  "monstro": "troll_jovem",
+  "item": "couro_troll",
+  "min": 12,
+  "qtd": 6,
+  "titulo": "Coleta: Couro de Troll",
+  "xp": 622,
+  "ouro": 192
+ },
+ {
+  "tipo": "matar",
+  "monstro": "zumbi",
+  "min": 13,
+  "qtd": 12,
+  "titulo": "Caçada: Zumbi",
+  "xp": 1656,
+  "ouro": 120
+ },
+ {
+  "tipo": "coletar",
+  "monstro": "zumbi",
+  "item": "carne_podre",
+  "min": 13,
+  "qtd": 10,
+  "titulo": "Coleta: Carne Podre",
+  "xp": 836,
+  "ouro": 90
+ },
+ {
+  "tipo": "matar",
+  "monstro": "fantasma",
+  "min": 14,
+  "qtd": 10,
+  "titulo": "Caçada: Fantasma",
+  "xp": 2310,
+  "ouro": 140
+ },
+ {
+  "tipo": "coletar",
+  "monstro": "fantasma",
+  "item": "ectoplasma",
+  "min": 14,
+  "qtd": 6,
+  "titulo": "Coleta: Ectoplasma",
+  "xp": 1027,
+  "ouro": 230
+ },
+ {
+  "tipo": "matar",
+  "monstro": "aranha",
+  "min": 16,
+  "qtd": 10,
+  "titulo": "Caçada: Aranha da Selva",
+  "xp": 2595,
+  "ouro": 100
+ },
+ {
+  "tipo": "coletar",
+  "monstro": "aranha",
+  "item": "seda_aranha",
+  "min": 16,
+  "qtd": 8,
+  "titulo": "Coleta: Seda de Aranha",
+  "xp": 1384,
+  "ouro": 170
+ },
+ {
+  "tipo": "matar",
+  "monstro": "esqueleto_guerreiro",
+  "min": 17,
+  "qtd": 12,
+  "titulo": "Caçada: Esqueleto Guerreiro",
+  "xp": 3546,
+  "ouro": 216
+ },
+ {
+  "tipo": "coletar",
+  "monstro": "esqueleto_guerreiro",
+  "item": "cranio",
+  "min": 17,
+  "qtd": 4,
+  "titulo": "Coleta: Crânio",
+  "xp": 2627,
+  "ouro": 130
+ },
+ {
+  "tipo": "matar",
+  "monstro": "lobo_caverna",
+  "min": 19,
+  "qtd": 12,
+  "titulo": "Caçada: Lobo das Cavernas",
+  "xp": 3852,
+  "ouro": 144
+ },
+ {
+  "tipo": "coletar",
+  "monstro": "lobo_caverna",
+  "item": "presa_lobo",
+  "min": 19,
+  "qtd": 6,
+  "titulo": "Coleta: Presa de Lobo",
+  "xp": 1834,
+  "ouro": 120
+ },
+ {
+  "tipo": "matar",
+  "monstro": "onca",
+  "min": 21,
+  "qtd": 10,
+  "titulo": "Caçada: Onça-pintada",
+  "xp": 4650,
+  "ouro": 160
+ },
+ {
+  "tipo": "coletar",
+  "monstro": "onca",
+  "item": "pele_onca",
+  "min": 21,
+  "qtd": 5,
+  "titulo": "Coleta: Pele de Onça",
+  "xp": 1722,
+  "ouro": 276
+ },
+ {
+  "tipo": "matar",
+  "monstro": "orc",
+  "min": 23,
+  "qtd": 12,
+  "titulo": "Caçada: Orc Guerreiro",
+  "xp": 6570,
+  "ouro": 216
+ },
+ {
+  "tipo": "coletar",
+  "monstro": "orc",
+  "item": "dente_orc",
+  "min": 23,
+  "qtd": 8,
+  "titulo": "Coleta: Dente de Orc",
+  "xp": 3244,
+  "ouro": 242
+ },
+ {
+  "tipo": "matar",
+  "monstro": "orc_xama",
+  "min": 25,
+  "qtd": 10,
+  "titulo": "Caçada: Orc Xamã",
+  "xp": 5910,
+  "ouro": 220
+ },
+ {
+  "tipo": "coletar",
+  "monstro": "orc_xama",
+  "item": "penas_xama",
+  "min": 25,
+  "qtd": 6,
+  "titulo": "Coleta: Penas de Xamã",
+  "xp": 3940,
+  "ouro": 190
+ },
+ {
+  "tipo": "matar",
+  "monstro": "necromante",
+  "min": 26,
+  "qtd": 8,
+  "titulo": "Caçada: Necromante",
+  "xp": 6108,
+  "ouro": 400
+ },
+ {
+  "tipo": "coletar",
+  "monstro": "necromante",
+  "item": "pano_sombrio",
+  "min": 26,
+  "qtd": 6,
+  "titulo": "Coleta: Tecido Sombrio",
+  "xp": 3393,
+  "ouro": 242
+ },
+ {
+  "tipo": "matar",
+  "monstro": "urso",
+  "min": 28,
+  "qtd": 8,
+  "titulo": "Caçada: Urso Pardo",
+  "xp": 5592,
+  "ouro": 160
+ },
+ {
+  "tipo": "coletar",
+  "monstro": "urso",
+  "item": "garra_urso",
+  "min": 28,
+  "qtd": 5,
+  "titulo": "Coleta: Garra de Urso",
+  "xp": 4660,
+  "ouro": 180
+ },
+ {
+  "tipo": "matar",
+  "monstro": "troll_caverna",
+  "min": 30,
+  "qtd": 8,
+  "titulo": "Caçada: Troll das Cavernas",
+  "xp": 6984,
+  "ouro": 320
+ },
+ {
+  "tipo": "coletar",
+  "monstro": "troll_caverna",
+  "item": "dente_troll",
+  "min": 30,
+  "qtd": 6,
+  "titulo": "Coleta: Dente de Troll",
+  "xp": 4989,
+  "ouro": 184
+ },
+ {
+  "tipo": "matar",
+  "monstro": "ciclope_jovem",
+  "min": 32,
+  "qtd": 8,
+  "titulo": "Caçada: Ciclope Jovem",
+  "xp": 7572,
+  "ouro": 240
+ },
+ {
+  "tipo": "coletar",
+  "monstro": "ciclope_jovem",
+  "item": "lasca_pedra",
+  "min": 32,
+  "qtd": 12,
+  "titulo": "Coleta: Lasca de Pedra",
+  "xp": 7572,
+  "ouro": 174
+ },
+ {
+  "tipo": "matar",
+  "monstro": "aranha_gigante",
+  "min": 34,
+  "qtd": 8,
+  "titulo": "Caçada: Aranha Gigante",
+  "xp": 7632,
+  "ouro": 240
+ },
+ {
+  "tipo": "coletar",
+  "monstro": "aranha_gigante",
+  "item": "glandula_veneno",
+  "min": 34,
+  "qtd": 5,
+  "titulo": "Coleta: Glândula de Veneno",
+  "xp": 3975,
+  "ouro": 210
+ },
+ {
+  "tipo": "matar",
+  "monstro": "ciclope",
+  "min": 36,
+  "qtd": 6,
+  "titulo": "Caçada: Ciclope",
+  "xp": 8325,
+  "ouro": 480
+ },
+ {
+  "tipo": "coletar",
+  "monstro": "ciclope",
+  "item": "lasca_pedra",
+  "min": 36,
+  "qtd": 12,
+  "titulo": "Coleta: Lasca de Pedra",
+  "xp": 9250,
+  "ouro": 224
+ }
+]
