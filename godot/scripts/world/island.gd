@@ -1695,7 +1695,7 @@ func _teste_npc() -> void:
 		if n.role == "elfa": elyra = n
 	player.task = {}
 	player.quests_done = 0
-	player.level = 50
+	player.level = 60
 	var feitas := 0
 	for i in Quests.LISTA.size():
 		NpcDialog.inst.open(elyra, player)
