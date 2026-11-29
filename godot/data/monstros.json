@@ -2825,5 +2825,462 @@
   "nivel": 5,
   "hp_base": 44,
   "atk_base": 7
+ },
+ "dragao_filhote": {
+  "name": "Filhote de Dragão",
+  "regiao": "Vulcão Rubro",
+  "desc": "Dragões jovens que nasceram nas encostas do vulcão. Pequenos, mas já cospem fogo.",
+  "hp": 6739,
+  "atk": 66.2,
+  "def": 13.8,
+  "xp": 3220,
+  "gold": [
+   92,
+   184
+  ],
+  "speed": 70,
+  "range": 1.6,
+  "aspd": 2,
+  "aggro": 8,
+  "scale": 0.85,
+  "el": "fogo",
+  "colors": {
+   "skin": "#5a1610",
+   "under": "#9a6a3a",
+   "hair": "#2a0a08",
+   "eyes": "#ffd060",
+   "glow_eyes": true,
+   "tinta": [
+    2.2,
+    1.9,
+    1.7
+   ]
+  },
+  "body": "dragao",
+  "sprite": "res://assets/monstros/dragao/sprites.json",
+  "items": [],
+  "proj": "#ff7a2a",
+  "habilidades": [
+   {
+    "tipo": "disparo",
+    "nome": "Bola de Fogo Dracônica",
+    "desc": "Cospe uma bola de fogo que explode em área.",
+    "cd": 7,
+    "alcance": 7,
+    "poder": 1.3,
+    "area": 2,
+    "tamanho": 2.6,
+    "vel": 300,
+    "cor": "#ff6a1a"
+   },
+   {
+    "tipo": "onda",
+    "nome": "Bater de Asas",
+    "desc": "Bate as asas com força e atordoa quem estiver perto.",
+    "cd": 12,
+    "raio": 2.6,
+    "poder": 1.3,
+    "cor": "#ffb070",
+    "efeito": {
+     "tipo": "atordoado",
+     "dur": 1.4
+    }
+   }
+  ],
+  "saque": [
+   [
+    "garra_dragao",
+    0.35
+   ],
+   [
+    "escama_cinzenta",
+    0.4
+   ],
+   [
+    "nucleo_magma",
+    0.3
+   ]
+  ],
+  "chefe": false,
+  "respawn": 240,
+  "nivel": 46,
+  "sem_teto": true,
+  "hp_base": 2246,
+  "atk_base": 33
+ },
+ "dragao_cinzento": {
+  "name": "Dragão Cinzento",
+  "regiao": "Vulcão Rubro",
+  "desc": "Dragão coberto de cinzas vulcânicas, que ataca sem aviso das encostas.",
+  "hp": 8924,
+  "atk": 77.5,
+  "def": 15.0,
+  "xp": 4275,
+  "gold": [
+   100,
+   200
+  ],
+  "speed": 70,
+  "range": 1.6,
+  "aspd": 2,
+  "aggro": 8,
+  "scale": 1.0,
+  "el": "fogo",
+  "colors": {
+   "skin": "#5a1610",
+   "under": "#9a6a3a",
+   "hair": "#2a0a08",
+   "eyes": "#ffe080",
+   "glow_eyes": true,
+   "tinta": [
+    1.5,
+    2.1,
+    2.3
+   ]
+  },
+  "body": "dragao",
+  "sprite": "res://assets/monstros/dragao/sprites.json",
+  "items": [],
+  "proj": "#ff7a2a",
+  "habilidades": [
+   {
+    "tipo": "disparo",
+    "nome": "Bola de Fogo Dracônica",
+    "desc": "Cospe uma bola de fogo que explode em área.",
+    "cd": 6,
+    "alcance": 7,
+    "poder": 1.7,
+    "area": 2,
+    "tamanho": 2.6,
+    "vel": 300,
+    "cor": "#ff6a1a"
+   },
+   {
+    "tipo": "onda",
+    "nome": "Bater de Asas",
+    "desc": "Bate as asas com força e atordoa quem estiver perto.",
+    "cd": 10,
+    "raio": 2.6,
+    "poder": 1.3,
+    "cor": "#ffb070",
+    "efeito": {
+     "tipo": "atordoado",
+     "dur": 1.4
+    }
+   }
+  ],
+  "saque": [
+   [
+    "escama_cinzenta",
+    0.6
+   ],
+   [
+    "garra_dragao",
+    0.4
+   ],
+   [
+    "escama_dragao",
+    0.25
+   ]
+  ],
+  "chefe": false,
+  "respawn": 240,
+  "nivel": 50,
+  "sem_teto": true,
+  "hp_base": 2975,
+  "atk_base": 39
+ },
+ "dragao_magma": {
+  "name": "Dragão de Magma",
+  "regiao": "Vulcão Rubro",
+  "desc": "Dragão incandescente que nada nos rios de lava. Seu sopro derrete pedra.",
+  "hp": 11064,
+  "atk": 89.6,
+  "def": 16.2,
+  "xp": 5532,
+  "gold": [
+   108,
+   216
+  ],
+  "speed": 70,
+  "range": 1.6,
+  "aspd": 2,
+  "aggro": 8,
+  "scale": 1.15,
+  "el": "fogo",
+  "colors": {
+   "skin": "#5a1610",
+   "under": "#9a6a3a",
+   "hair": "#2a0a08",
+   "eyes": "#ffffa0",
+   "glow_eyes": true,
+   "tinta": [
+    2.7,
+    2.0,
+    1.2
+   ]
+  },
+  "body": "dragao",
+  "sprite": "res://assets/monstros/dragao/sprites.json",
+  "items": [],
+  "proj": "#ff7a2a",
+  "habilidades": [
+   {
+    "tipo": "disparo",
+    "nome": "Bola de Fogo Dracônica",
+    "desc": "Cospe uma bola de fogo que explode em área.",
+    "cd": 6,
+    "alcance": 7,
+    "poder": 2.0,
+    "area": 2.4,
+    "tamanho": 2.6,
+    "vel": 300,
+    "cor": "#ff6a1a"
+   },
+   {
+    "tipo": "onda",
+    "nome": "Chuva de Brasas",
+    "desc": "Faz brasas explodirem ao redor do dragão.",
+    "cd": 9,
+    "raio": 3.4,
+    "poder": 1.5,
+    "cor": "#ff5a1a"
+   },
+   {
+    "tipo": "onda",
+    "nome": "Bater de Asas",
+    "desc": "Bate as asas com força e atordoa quem estiver perto.",
+    "cd": 9,
+    "raio": 2.6,
+    "poder": 1.3,
+    "cor": "#ffb070",
+    "efeito": {
+     "tipo": "atordoado",
+     "dur": 1.4
+    }
+   }
+  ],
+  "saque": [
+   [
+    "escama_magma",
+    0.55
+   ],
+   [
+    "nucleo_magma",
+    0.6
+   ],
+   [
+    "presa_dragao",
+    0.3
+   ]
+  ],
+  "chefe": false,
+  "respawn": 240,
+  "nivel": 54,
+  "sem_teto": true,
+  "hp_base": 3688,
+  "atk_base": 45
+ },
+ "dragao_obsidiana": {
+  "name": "Dragão de Obsidiana",
+  "regiao": "Vulcão Rubro",
+  "desc": "Guardião negro como vidro vulcânico, rápido e implacável. Protege o coração do vulcão.",
+  "hp": 14018,
+  "atk": 102.7,
+  "def": 17.4,
+  "xp": 7233,
+  "gold": [
+   116,
+   232
+  ],
+  "speed": 70,
+  "range": 1.6,
+  "aspd": 2,
+  "aggro": 8,
+  "scale": 1.25,
+  "el": "fogo",
+  "colors": {
+   "skin": "#5a1610",
+   "under": "#9a6a3a",
+   "hair": "#2a0a08",
+   "eyes": "#ff5030",
+   "glow_eyes": true,
+   "tinta": [
+    0.9,
+    1.1,
+    1.9
+   ]
+  },
+  "body": "dragao",
+  "sprite": "res://assets/monstros/dragao/sprites.json",
+  "items": [],
+  "proj": "#ff7a2a",
+  "habilidades": [
+   {
+    "tipo": "disparo",
+    "nome": "Bola de Fogo Dracônica",
+    "desc": "Cospe uma bola de fogo que explode em área.",
+    "cd": 5,
+    "alcance": 7,
+    "poder": 2.2,
+    "area": 2,
+    "tamanho": 2.6,
+    "vel": 300,
+    "cor": "#ff6a1a"
+   },
+   {
+    "tipo": "onda",
+    "nome": "Chuva de Brasas",
+    "desc": "Faz brasas explodirem ao redor do dragão.",
+    "cd": 9,
+    "raio": 3.4,
+    "poder": 1.5,
+    "cor": "#ff5a1a"
+   },
+   {
+    "tipo": "onda",
+    "nome": "Bater de Asas",
+    "desc": "Bate as asas com força e atordoa quem estiver perto.",
+    "cd": 8,
+    "raio": 2.6,
+    "poder": 1.3,
+    "cor": "#ffb070",
+    "efeito": {
+     "tipo": "atordoado",
+     "dur": 1.4
+    }
+   },
+   {
+    "tipo": "uivo",
+    "nome": "Rugido Ancestral",
+    "desc": "Fica mais rápido e mais forte.",
+    "cd": 16,
+    "dur": 8,
+    "cor": "#ff4a1a"
+   }
+  ],
+  "saque": [
+   [
+    "obsidiana_negra",
+    0.55
+   ],
+   [
+    "escama_magma",
+    0.35
+   ],
+   [
+    "presa_dragao",
+    0.35
+   ]
+  ],
+  "chefe": false,
+  "respawn": 240,
+  "nivel": 58,
+  "sem_teto": true,
+  "hp_base": 4673,
+  "atk_base": 51
+ },
+ "ignarion": {
+  "name": "Ignarion, o Coração do Vulcão",
+  "regiao": "Vulcão Rubro",
+  "desc": "Dragão ancestral nascido da primeira erupção. Dorme sobre a lava há mil anos e acorda quando alguém invade sua arena.",
+  "hp": 83210,
+  "atk": 154.8,
+  "def": 19.2,
+  "xp": 49025,
+  "gold": [
+   128,
+   512
+  ],
+  "speed": 70,
+  "range": 1.6,
+  "aspd": 2,
+  "aggro": 8,
+  "scale": 1.8,
+  "el": "fogo",
+  "colors": {
+   "skin": "#5a1610",
+   "under": "#9a6a3a",
+   "hair": "#2a0a08",
+   "eyes": "#fff0a0",
+   "glow_eyes": true,
+   "tinta": [
+    3.0,
+    2.2,
+    1.4
+   ]
+  },
+  "body": "dragao",
+  "sprite": "res://assets/monstros/dragao/sprites.json",
+  "items": [],
+  "proj": "#ff7a2a",
+  "habilidades": [
+   {
+    "tipo": "disparo",
+    "nome": "Erupção de Fogo",
+    "desc": "Cospe uma bola de fogo que explode em área.",
+    "cd": 4,
+    "alcance": 7,
+    "poder": 2.6,
+    "area": 3.0,
+    "tamanho": 2.6,
+    "vel": 300,
+    "cor": "#ff6a1a"
+   },
+   {
+    "tipo": "onda",
+    "nome": "Chuva de Brasas",
+    "desc": "Faz brasas explodirem ao redor do dragão.",
+    "cd": 9,
+    "raio": 3.4,
+    "poder": 1.5,
+    "cor": "#ff5a1a"
+   },
+   {
+    "tipo": "onda",
+    "nome": "Bater de Asas",
+    "desc": "Bate as asas com força e atordoa quem estiver perto.",
+    "cd": 8,
+    "raio": 3.4,
+    "poder": 1.3,
+    "cor": "#ffb070",
+    "efeito": {
+     "tipo": "atordoado",
+     "dur": 1.4
+    }
+   },
+   {
+    "tipo": "uivo",
+    "nome": "Rugido Ancestral",
+    "desc": "Fica mais rápido e mais forte.",
+    "cd": 14,
+    "dur": 10,
+    "cor": "#ff4a1a"
+   }
+  ],
+  "saque": [
+   [
+    "coracao_vulcao",
+    1
+   ],
+   [
+    "escama_magma",
+    1
+   ],
+   [
+    "obsidiana_negra",
+    0.8
+   ],
+   [
+    "escama_dragao",
+    1
+   ]
+  ],
+  "chefe": true,
+  "respawn": 900,
+  "nivel": 64,
+  "sem_teto": true,
+  "hp_base": 27737,
+  "atk_base": 77
  }
 }

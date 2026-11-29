@@ -123,8 +123,8 @@
    {
     "tipo": "dragao_rubro",
     "pos": [
-     124.5,
-     3.5
+     144.5,
+     2.5
     ]
    }
   ]
@@ -230,6 +230,39 @@
     "pos": [
      108.5,
      106.5
+    ]
+   }
+  ]
+ },
+ {
+  "nome": "Vulcão Rubro",
+  "desc": "Ilha vulcânica a leste do estreito do Dragão Rubro. Rios de lava, encostas de cinza e um ninho de dragões de vários tamanhos em volta da arena do Ignarion.",
+  "chars": "vw",
+  "dens": {
+   "v": 0.012,
+   "w": 0.014
+  },
+  "tabela": {
+   "v": [
+    "dragao_filhote",
+    "dragao_filhote",
+    "dragao_cinzento",
+    "dragao_cinzento",
+    "dragao_magma"
+   ],
+   "w": [
+    "dragao_cinzento",
+    "dragao_magma",
+    "dragao_magma",
+    "dragao_obsidiana"
+   ]
+  },
+  "chefes": [
+   {
+    "tipo": "ignarion",
+    "pos": [
+     176.5,
+     28.5
     ]
    }
   ]

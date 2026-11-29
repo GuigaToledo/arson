@@ -45,6 +45,10 @@ func _ready() -> void:
 		visual.body_item = load(body_path)
 	add_child(visual)
 	visual.setup(equipment)
+	# tinta do corpo em sprite (variações de cor do mesmo modelo, ex.: dragões do vulcão)
+	if body_colors.has("tinta") and visual.layers.has(-1):
+		var tn = body_colors["tinta"]
+		visual.layers[-1].modulate = Color(tn[0], tn[1], tn[2]) if tn is Array else Color(str(tn))
 
 
 ## Corpo visual (criaturas trocam por outro desenho).

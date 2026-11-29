@@ -31,6 +31,9 @@ const C_SELVA := Color(0.05, 0.14, 0.07)
 const C_ROCHA := Color(0.33, 0.31, 0.29)
 const C_PAREDE := Color(0.04, 0.04, 0.045)
 const C_CAVERNA := Color(0.18, 0.16, 0.15)
+const C_CINZA := Color(0.26, 0.2, 0.18)
+const C_ARENA := Color(0.34, 0.2, 0.14)
+const C_LAVA := Color(0.95, 0.38, 0.08)
 const C_CEMITERIO := Color(0.22, 0.26, 0.20)
 const C_CASA := Color(0.40, 0.25, 0.13)
 const C_TEMPLO := Color(0.58, 0.46, 0.18)
@@ -100,6 +103,12 @@ func _cor(ch: String) -> Color:
 			return C_PAREDE
 		"k":
 			return C_CAVERNA
+		"v", "w":
+			return C_CINZA
+		"z":
+			return C_ARENA
+		"l":
+			return C_LAVA
 		"g":
 			return C_CEMITERIO
 		"H", "I", "Q", "M":

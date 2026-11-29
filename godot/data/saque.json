@@ -292,5 +292,35 @@
   "preco": 6,
   "cor": "#9a6a4a",
   "forma": "garra"
+ },
+ "escama_cinzenta": {
+  "nome": "Escama Cinzenta",
+  "preco": 60,
+  "cor": "#8a8078",
+  "forma": "cristal"
+ },
+ "garra_dragao": {
+  "nome": "Garra de Dragão",
+  "preco": 85,
+  "cor": "#d8c8a0",
+  "forma": "osso"
+ },
+ "escama_magma": {
+  "nome": "Escama de Magma",
+  "preco": 120,
+  "cor": "#ff6a20",
+  "forma": "cristal"
+ },
+ "obsidiana_negra": {
+  "nome": "Obsidiana Negra",
+  "preco": 170,
+  "cor": "#2a2a38",
+  "forma": "cristal"
+ },
+ "coracao_vulcao": {
+  "nome": "Coração do Vulcão",
+  "preco": 900,
+  "cor": "#ff3a10",
+  "forma": "gota"
  }
 }

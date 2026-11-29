@@ -67,7 +67,7 @@ func _tile(x: int, y: int) -> void:
 			n = 4
 		":":
 			n = 2 if _edge_of_road(x, y) else 0
-		"r", "k":
+		"r", "k", "v", "w", "z":
 			n = 3
 		",":
 			n = 1
@@ -112,7 +112,7 @@ func _tile(x: int, y: int) -> void:
 					pebbles(self, p, x + y * 11 + i)
 				else:
 					tuft(self, p, 0.6, x * 7 + y + i, r > 0.85)
-			"r", "k":
+			"r", "k", "v", "w", "z":
 				pebbles(self, p, x + y * 11 + i)
 			",":
 				pebbles(self, p, x + y * 11 + i)

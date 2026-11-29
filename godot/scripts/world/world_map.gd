@@ -6,7 +6,7 @@ extends RefCounted
 ## g cemitério  j selva  k chão de caverna  R parede de caverna  b/o/y acampamentos
 ## Cidade murada: M muralha  Q torre  C salão do castelo  G guilda  L loja  F ferraria
 
-const BLOCKED := "~HRMQ"
+const BLOCKED := "~HRMQl"
 const SOLID := "HRMQ"  # bloqueiam a linha de visão
 
 var rows: PackedStringArray = PackedStringArray()
@@ -92,7 +92,7 @@ func weight_textures() -> Array:
 				",": a.b = 1
 				"#", "=", "H", "T", "M", "Q", "I": a.a = 1
 				"f", "j": b.r = 1
-				"r", "k", "R": b.g = 1
+				"r", "k", "R", "v", "w", "z", "l": b.g = 1
 				"g": b.a = 1
 				_: b.b = 1
 			i0.set_pixel(x, y, a)

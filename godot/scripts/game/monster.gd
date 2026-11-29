@@ -797,9 +797,72 @@ func _die_visual() -> void:
 	var tw := create_tween()
 	if body_path.ends_with(".json"):
 		_death_t = 0.78
+		if boss and str(info.get("el", "")) == "fogo":
+			_die_organic(tw)
+			return
 		tw.tween_interval(2.6)
 	tw.tween_property(visual, "modulate", Color(0.2, 0.2, 0.2, 0.0), 0.8)
 	tw.tween_callback(func(): visible = false)
+
+
+## Morte orgânica dos grandes monstros de fogo: tremor da queda, o corpo esfria e escurece como
+## brasa apagando, solta fagulhas e fumaça por toda a carcaça e, por fim, desmancha em cinzas
+## afundando devagar no chão.
+func _die_organic(tw: Tween) -> void:
+	var sc := float(info.scale)
+	var base := visual.position
+	# fagulhas e fumaça saindo do corpo durante toda a queda
+	var fx := DeathEmbers.new()
+	fx.scale = Vector2.ONE * sc
+	fx.z_index = 3
+	add_child(fx)
+	# tremor da queda (0,8 s) e depois o corpo esfria
+	tw.tween_method(func(t: float):
+		var k := 1.0 - t
+		visual.position = base + Vector2(sin(t * 70.0), cos(t * 53.0)) * 3.5 * k * sc, 0.0, 1.0, 0.8)
+	tw.tween_property(visual, "modulate", Color(0.62, 0.34, 0.26), 1.6)
+	tw.tween_property(visual, "modulate", Color(0.34, 0.27, 0.25), 2.2)
+	tw.set_parallel(true)
+	tw.tween_property(visual, "position", base + Vector2(0, 7.0 * sc), 3.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	tw.tween_property(visual, "scale", Vector2(1.0, 0.94) * sc, 3.0)
+	tw.set_parallel(false)
+	tw.tween_property(visual, "modulate", Color(0.14, 0.12, 0.12, 0.0), 2.4)
+	tw.tween_callback(func():
+		visible = false
+		visual.position = base
+		visual.scale = Vector2.ONE * sc
+		fx.queue_free())
+
+
+## Fagulhas e fumaça subindo do corpo caído (dura cerca de 6 s e se apaga sozinha).
+class DeathEmbers:
+	extends Node2D
+	var _t := 0.0
+	var _p := []  # [pos, vel, vida, vida_max, tam, fumaça?]
+
+	func _process(d: float) -> void:
+		_t += d
+		if _t < 5.2:
+			var n := 3 if _t < 3.0 else 1
+			for i in n:
+				var fumaca := randf() < 0.45
+				_p.append([Vector2(randf_range(-46, 46), randf_range(-70, -8)), Vector2(randf_range(-10, 10), randf_range(-44, -20) if not fumaca else randf_range(-26, -12)),
+					randf_range(0.9, 1.8), 1.8, randf_range(1.5, 3.2) if not fumaca else randf_range(6, 12), fumaca])
+		for q in _p:
+			q[2] -= d
+			q[0] += q[1] * d
+		_p = _p.filter(func(q): return q[2] > 0.0)
+		queue_redraw()
+		if _t > 7.0 and _p.is_empty():
+			set_process(false)
+
+	func _draw() -> void:
+		for q in _p:
+			var a := clampf(q[2] / q[3], 0.0, 1.0)
+			if q[5]:
+				draw_circle(q[0], q[4] * (1.6 - a), Color(0.2, 0.18, 0.18, 0.28 * a))
+			else:
+				draw_circle(q[0], q[4], Color(1.0, 0.55 + 0.3 * a, 0.15, a))
 
 
 func _revive_visual() -> void:

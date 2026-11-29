@@ -239,6 +239,8 @@ func start_game(slot: int) -> void:
 		_teste_npc.call_deferred()
 	if "--teste-predios" in OS.get_cmdline_user_args():
 		_teste_predios.call_deferred()
+	if "--teste-morte-dragao" in OS.get_cmdline_user_args():
+		_teste_morte_dragao.call_deferred()
 	if "--teste-etapa1" in OS.get_cmdline_user_args():
 		_teste_etapa1.call_deferred()
 	if "--teste-continente" in OS.get_cmdline_user_args():
@@ -790,6 +792,9 @@ func _build_glow() -> void:
 					if r < 0.045:
 						GlowProps.crystal(entities, Iso.to_screen(gp), x * 17 + y * 3)
 						n[1] += 1
+				"l":
+					GlowProps.lava_pool(entities, Iso.to_screen(Vector2(x + 0.5, y + 0.5)), x * 7 + y * 13, 52.0 + r * 40.0)
+					n[2] += 1
 				"r":
 					# lava só nas colinas de pedra do continente (longe da vila)
 					if r < 0.3 and (x >= 58 or y >= 58):
@@ -1616,6 +1621,20 @@ func _teste_predios() -> void:
 			falhas += 1
 			print("TESTE_PREDIO FAIL ", id, " ", erros)
 	print("TESTE_PREDIOS RESUMO falhas=", falhas, " de ", predios.size())
+	get_tree().quit()
+
+
+func _teste_morte_dragao() -> void:
+	await get_tree().create_timer(0.5).timeout
+	var d := Monster.new().configure("dragao_rubro", player.global_position + Vector2(200, 0), false, 999)
+	entities.add_child(d)
+	await get_tree().create_timer(0.3).timeout
+	d._die(player)
+	var antes := d.visible
+	await get_tree().create_timer(2.0).timeout
+	print("TESTE dragao morreu=", d.dead, " visivel_2s=", d.visible, " (antes=", antes, ") cor=", d.visual.modulate)
+	await get_tree().create_timer(7.5).timeout
+	print("TESTE dragao visivel_9s=", d.visible, " fx_filhos=", d.get_children().filter(func(c): return c.get_class() == "Node2D" and c.get_script() != null).size())
 	get_tree().quit()
 
 

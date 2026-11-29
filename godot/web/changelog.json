@@ -1,5 +1,17 @@
 [
  {
+  "versao": "0.19.20",
+  "data": "2026-11-28",
+  "titulo": "Vulcão Rubro",
+  "itens": [
+   "Nova ilha vulcânica a leste do estreito do Dragão Rubro: rios de lava, encostas de cinza, anel de rocha e arena central",
+   "Dragões novos (Filhote, Cinzento, de Magma, de Obsidiana, níveis 46 a 58) e o boss Ignarion, nível 64, no meio do vulcão",
+   "O Dragão Rubro agora guarda a ponte de entrada do vulcão",
+   "Morte mais orgânica dos dragões: tremor, corpo esfriando como brasa, fagulhas e cinzas",
+   "Novos materiais de saque, como o Coração do Vulcão"
+  ]
+ },
+ {
   "versao": "0.19.19",
   "data": "2026-11-28",
   "titulo": "Missões da Elyra",
