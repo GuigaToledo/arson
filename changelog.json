@@ -1,5 +1,16 @@
 [
  {
+  "versao": "0.19.25",
+  "data": "2026-11-29",
+  "titulo": "Reanimar, esquivar e nomes dos lugares",
+  "itens": [
+   "No multiplayer, quem cai fica 30 segundos no chão: um aliado reanima segurando F (ou o botão Reanimar) por 3 segundos. Sem ninguém por perto no mundo, a morte é como antes",
+   "Caído, dá para desistir com R (ou o botão Desistir)",
+   "Esquiva: tecla C no computador e botão Esquiva no celular. Um passo rápido sem levar dano no começo, com 1,2 s de recarga",
+   "O nome do lugar aparece na tela quando você entra nele"
+  ]
+ },
+ {
   "versao": "0.19.24",
   "data": "2026-11-29",
   "titulo": "Guardas de armadura e elementos mágicos",
