@@ -177,6 +177,11 @@ func _marcadores() -> void:
 	_monstros(arvore)
 	_pontos(arvore, "npcs", Color(0.95, 0.95, 0.92), 1.8)
 	_pontos(arvore, "remote_players", Color(0.30, 0.74, 0.32), 2.1)
+	for b in arvore.get_nodes_in_group("baus"):
+		var q: Vector2 = _no_mapa(b.global_position)
+		if _dentro(q):
+			draw_rect(Rect2(q - Vector2(3, 2.5), Vector2(6, 5)), Color(0.2, 0.12, 0.02), true)
+			draw_rect(Rect2(q - Vector2(2, 1.5), Vector2(4, 3)), Color(1.0, 0.82, 0.3) if not b.aberto else Color(0.45, 0.4, 0.3), true)
 
 
 func _monstros(arvore: SceneTree) -> void:

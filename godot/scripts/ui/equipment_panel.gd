@@ -372,7 +372,7 @@ func _cycle(slot: int) -> void:
 	var it := player.equipment.get_item(slot)
 	_sel_loot = ""
 	if it:
-		info_label.text = "%s  ·  nv %d\n%s" % [it.display_name, it.level_req, _stats_text(it.stats)]
+		info_label.text = "%s  ·  nv %d\n%s" % [it.display_name, it.level_req, _texto_item(it)]
 	else:
 		var n_own := ItemDB.for_slot(slot).filter(func(x): return player.owns(String(x.id))).size()
 		info_label.text = "%s vazio  ·  você tem %d item(ns) para este espaço" % [EquipSlot.slot_name(slot), n_own]
@@ -421,7 +421,7 @@ func _pick_bag(i: int) -> void:
 		info_label.text = "%s  ·  precisa do nível %d (você é %d)\n%s" % [it.display_name, it.level_req, player.level, _stats_text(it.stats)]
 		return
 	player.try_equip(it)
-	info_label.text = "Equipado: %s  ·  nv %d\n%s" % [it.display_name, it.level_req, _stats_text(it.stats)]
+	info_label.text = "Equipado: %s  ·  nv %d\n%s" % [it.display_name, it.level_req, _texto_item(it)]
 	_refresh()
 
 
@@ -453,6 +453,12 @@ func _loot_list() -> Array:
 func _unequip_all() -> void:
 	for s in EquipSlot.all():
 		player.equipment.unequip(s)
+
+
+## Atributos e, nos itens únicos, madeira, núcleo e temperamento.
+func _texto_item(it: EquipmentItem) -> String:
+	var s := _stats_text(it.stats)
+	return s if it.detalhes == "" else s + "\n" + it.detalhes
 
 
 ## Valor de um item para o mago: bônus de magia e dos elementos da classe pesam mais.

@@ -21,7 +21,14 @@ func _ready() -> void:
 
 
 func get_item(id) -> EquipmentItem:
-	return items.get(StringName(str(id)))
+	var s := str(id)
+	var it: EquipmentItem = items.get(StringName(s))
+	if it == null and s.contains("#"):
+		# item único: montado a partir do item base na primeira vez que aparece
+		it = ItemVariants.montar(items.get(StringName(ItemVariants.base_id(s))), s)
+		if it != null:
+			items[it.id] = it
+	return it
 
 
 func for_slot(slot: int) -> Array:

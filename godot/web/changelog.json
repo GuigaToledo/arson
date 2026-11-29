@@ -1,5 +1,16 @@
 [
  {
+  "versao": "0.19.26",
+  "data": "2026-11-29",
+  "titulo": "Cajados únicos e acampamentos com baú",
+  "itens": [
+   "Cajados, varinhas e cetros agora saem únicos: cada um sorteia madeira, núcleo e temperamento, com bônus extras (no saque, nos baús e na loja do Brann)",
+   "Sete acampamentos novos fora da cidade, cada um com um grupo, um líder mais forte e um baú",
+   "O baú abre quando o líder cai e você chega perto: ouro, materiais, poções e muitas vezes uma arma única",
+   "Os baús aparecem como um quadradinho no minimapa; o grupo volta depois de 4 minutos"
+  ]
+ },
+ {
   "versao": "0.19.25",
   "data": "2026-11-29",
   "titulo": "Reanimar, esquivar e nomes dos lugares",

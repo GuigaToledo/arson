@@ -1,0 +1,9 @@
+[
+ {"nome": "Covil dos Saqueadores", "area": "vila", "monstros": ["bandido_novato", "bandido_novato", "bandido", "bandido_novato", "bandido"], "lider": "bandido", "titulo": "Rurk, o Saqueador"},
+ {"nome": "Bando de Zik", "area": "Campos de Brumavale", "monstros": ["goblin", "goblin", "goblin_lanceiro", "goblin", "goblin_lanceiro"], "lider": "goblin_lanceiro", "titulo": "Zik, Chefe Goblin"},
+ {"nome": "Cova do Coveiro", "area": "Cemitério Esquecido", "monstros": ["zumbi", "zumbi", "esqueleto_guerreiro", "carnical", "esqueleto"], "lider": "necromante", "titulo": "Mortimer, o Coveiro"},
+ {"nome": "Toca do Quebra-Ossos", "area": "Caverna Uivante", "monstros": ["lobo_sombrio", "lobo_sombrio", "aranha_cavernosa", "troll_das_pedras", "morcego_sangrento"], "lider": "troll_caverna", "titulo": "Grum, o Quebra-Ossos"},
+ {"nome": "Refúgio da Selva", "area": "Selva Rubra", "monstros": [], "lider": "", "titulo": "Sombra da Selva"},
+ {"nome": "Posto de Guerra", "area": "Acampamento Orc", "monstros": [], "lider": "", "titulo": "Capitão Druk"},
+ {"nome": "Ninho de Cinzas", "area": "Vulcão Rubro", "monstros": [], "lider": "", "titulo": "Guardião das Cinzas"}
+]

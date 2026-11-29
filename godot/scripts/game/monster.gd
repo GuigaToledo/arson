@@ -31,6 +31,8 @@ var mtype := ""
 ## Número fixo do monstro (igual em todos os jogadores: o mapa espalha sempre igual).
 var idx := -1
 var _rpos := Vector2.ZERO
+## Acampamentos: tempo fixo até renascer (0 = o normal).
+var respawn_fixo := 0.0
 var info: Dictionary = {}
 var hp := 1.0
 var max_hp := 1.0
@@ -129,6 +131,22 @@ func configure(t: String, at: Vector2, is_elite := false, cap := 999) -> Monster
 	run_speed = _chase_speed(float(info.speed))
 	_wander_t = randf() * 3.0
 	return self
+
+
+## Líder de acampamento: o mesmo bicho, maior, mais forte e com nome próprio. Chamar depois de configure.
+func virar_lider(nome: String) -> void:
+	info = info.duplicate(true)
+	info["name"] = nome
+	info["hp"] = float(info.hp) * 3.2
+	info["atk"] = float(info.atk) * 1.35
+	info["def"] = float(info.def) + 2.0
+	info["xp"] = int(float(info.xp) * 4.0)
+	info["gold"] = [int(info.gold[0]) * 4, int(info.gold[1]) * 4 + 3]
+	info["scale"] = float(info.scale) * 1.28
+	info["aggro"] = float(info.aggro) + 1.0
+	display_name = nome
+	max_hp = info.hp
+	hp = max_hp
 
 
 const CREATURES := ["slime", "quadrupede", "morcego", "aranha", "fantasma", "cobra"]
@@ -787,6 +805,8 @@ func _die(by: Node2D) -> void:
 	dead = true
 	foe = null
 	_respawn = float(info.get("respawn", 30.0)) * randf_range(0.85, 1.25) if boss else randf_range(25.0, 40.0) * (2.0 if elite else 1.0)
+	if respawn_fixo > 0.0:
+		_respawn = respawn_fixo
 	_die_visual()
 	if by != null and is_instance_valid(by) and by.has_method("gain_xp"):
 		# quem matou (a invocação conta como o dono)

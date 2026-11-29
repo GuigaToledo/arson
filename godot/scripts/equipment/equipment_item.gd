@@ -29,6 +29,9 @@ const MIRROR := {"E": "W", "W": "E", "NE": "NW", "NW": "NE", "SE": "SW", "SW": "
 ## Ajuste fino por direção: {"SE": Vector2(2, -1)}.
 @export var dir_offsets: Dictionary = {}
 
+## Texto extra dos itens únicos (madeira, núcleo e temperamento).
+var detalhes := ""
+
 @export_group("Atributos")
 @export var stats: Dictionary = {}
 

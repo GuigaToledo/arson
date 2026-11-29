@@ -281,6 +281,10 @@ func start_game(slot: int) -> void:
 	hud.bind(player, net, ui)
 	hud.set_map(map)
 	hud.regiao_fn = nome_regiao
+	for c in get_tree().get_nodes_in_group("baus"):
+		c.player = player
+	if "--teste-acampamentos" in _test_args():
+		_teste_acampamentos()
 	if "--teste-socorro" in _test_args():
 		_teste_socorro(hud)
 	for arg2 in _test_args():
@@ -824,6 +828,7 @@ func _build_glow() -> void:
 
 
 ## Regiões do continente (gerar_mapa.py): cemitério, caverna, selva e acampamentos.
+const VOLTA_ACAMPAMENTO := 240.0
 const CAMPS := {"b": Vector2(76.5, 66.5), "o": Vector2(124.5, 74.5), "y": Vector2(106.5, 104.5)}
 var regioes: Array = []
 
@@ -1057,6 +1062,7 @@ func _spawn_monsters() -> void:
 			bm.idx = n
 			entities.add_child(bm)
 			n += 1
+	n = _spawn_acampamentos(n)
 	# bonecos de treino logo fora da vila (três lado a lado, fixos no lugar) (fora do calçamento, chão livre)
 	var placed: Array = []
 	for rr in range(8, 13):
@@ -1086,6 +1092,145 @@ func _spawn_monsters() -> void:
 					dm.idx = n
 					entities.add_child(dm)
 					n += 1
+
+
+## Centro livre para um acampamento da área: chão caminhável em volta e longe dos chefes.
+func _lugar_acampamento(area: String, usados: Array) -> Vector2:
+	# primeiro exige espaço folgado; em áreas apertadas aceita menos
+	for regra in [[2, 11.0, 18.0], [1, 9.0, 12.0], [1, 6.0, 8.0], [0, 5.0, 6.0]]:
+		var p := _procurar_lugar(area, usados, int(regra[0]), float(regra[1]), float(regra[2]))
+		if p != Vector2.ZERO:
+			return p
+	return Vector2.ZERO
+
+
+func _procurar_lugar(area: String, usados: Array, folga: int, dist_chefe: float, dist_outro: float) -> Vector2:
+	var chefes: Array = []
+	for reg in regioes:
+		for b in reg.get("chefes", []):
+			chefes.append(Vector2(float(b["pos"][0]), float(b["pos"][1])))
+	var melhor := Vector2.ZERO
+	var nota := -1.0
+	for y in range(3, map.h - 3):
+		for x in range(3, map.w - 3):
+			var gp := Vector2(x + 0.5, y + 0.5)
+			if area == "vila":
+				if x >= 58 or y >= 54 or gp.distance_to(VILA_CENTRO) < 15.0 or gp.distance_to(map.spawn) < 18.0:
+					continue
+			elif x < 58 or str(_region_for(map.at(x, y), x, y).get("nome", "")) != area:
+				continue
+			if CIDADE.grow(6).has_point(Vector2i(x, y)):
+				continue
+			if chefes.any(func(q): return q.distance_to(gp) < dist_chefe) or usados.any(func(q): return q.distance_to(gp) < dist_outro):
+				continue
+			var livre := true
+			for dy in range(-folga, folga + 1):
+				for dx in range(-folga, folga + 1):
+					if not map.walkable_grid(gp + Vector2(dx, dy)):
+						livre = false
+						break
+				if not livre:
+					break
+			if not livre:
+				continue
+			var v := map.tile_rand(x, y, 77)
+			if v > nota:
+				nota = v
+				melhor = gp
+	return melhor
+
+
+## Acampamentos (data/acampamentos.json), sempre na mesma ordem: os índices dos monstros são iguais
+## em todos os jogadores.
+func _spawn_acampamentos(n: int) -> int:
+	var lista = JSON.parse_string(FileAccess.get_file_as_string("res://data/acampamentos.json"))
+	if not lista is Array:
+		return n
+	var usados: Array = []
+	for c in lista:
+		var area := str(c.get("area", ""))
+		var centro := _lugar_acampamento(area, usados)
+		if centro == Vector2.ZERO:
+			push_warning("sem lugar para o acampamento " + str(c.get("nome", "")))
+			continue
+		usados.append(centro)
+		var tipos: Array = c.get("monstros", [])
+		var chefe := str(c.get("lider", ""))
+		if tipos.is_empty() or chefe == "":
+			# sem lista fixa: usa os bichos da própria região
+			var pool: Array = []
+			for reg in regioes:
+				if str(reg.get("nome", "")) == area:
+					for k in reg.get("tabela", {}):
+						pool.append_array(reg.tabela[k])
+			if pool.is_empty():
+				continue
+			pool.sort_custom(func(a, b): return int(Monster.TYPES[a].get("nivel", 1)) < int(Monster.TYPES[b].get("nivel", 1)))
+			tipos = []
+			for i in 5:
+				tipos.append(pool[(i * pool.size()) / 6])
+			chefe = str(pool[pool.size() - 1])
+		var cap := Rules.level_cap(centro)
+		for i in tipos.size():
+			var ang := TAU * i / tipos.size() + 0.4
+			var gp := centro + Vector2(cos(ang), sin(ang)) * 2.4
+			if not map.walkable_grid(gp):
+				gp = _free_tile(gp)
+			var m := Monster.new().configure(str(tipos[i]), Iso.to_screen(gp), false, cap)
+			m.respawn_fixo = VOLTA_ACAMPAMENTO
+			m.name = "Monstro_%d" % n
+			m.idx = n
+			entities.add_child(m)
+			n += 1
+		var lp := centro + Vector2(-1.3, -1.3)
+		var lm := Monster.new().configure(chefe, Iso.to_screen(lp), false, cap)
+		lm.virar_lider(str(c.get("titulo", "Líder")))
+		lm.respawn_fixo = VOLTA_ACAMPAMENTO
+		lm.name = "Lider_%d" % n
+		lm.idx = n
+		entities.add_child(lm)
+		n += 1
+		var bau := piece("mov_bau", centro, centro - Vector2(0.4, 0.3), Vector2(0.8, 0.6))
+		for d in [["fogueira", Vector2(1.5, 0.2)], ["mov_estandarte", Vector2(-0.4, -2.0)], ["caixotes", Vector2(-1.9, 0.9)]]:
+			var og: Vector2 = centro + d[1]
+			piece(str(d[0]), og, og - Vector2(0.3, 0.3), Vector2(0.6, 0.6))
+		var fogo := LightKit.make(Color(1.0, 0.55, 0.2), 0.8, 1.1, false, 0.25)
+		fogo.position = Iso.to_screen(centro + Vector2(1.5, 0.2)) + Vector2(0, -20)
+		add_child(fogo)
+		var camp := Camp.new().setup(str(c.get("nome", "")), lm.level, lm, bau)
+		camp.position = Iso.to_screen(centro)
+		entities.add_child(camp)
+	return n
+
+
+## Teste (--teste-acampamentos): lista os acampamentos, derrota um líder e abre o baú.
+func _teste_acampamentos() -> void:
+	await get_tree().create_timer(2.0).timeout
+	var camps := get_tree().get_nodes_in_group("baus")
+	var ok := camps.size() >= 7
+	for c in camps:
+		var g := Iso.to_grid(c.global_position)
+		print("ACAMP ", c.nome, " em ", Vector2i(g), " nivel ", c.nivel, " lider ", c.lider.display_name, " hp ", int(c.lider.max_hp))
+	var a: Camp = camps[0]
+	var antes_ouro: int = player.gold
+	var antes_itens: int = player.bag.size()
+	a.lider.take_damage(9999999, player)
+	player.immortal_t = 30.0
+	player.global_position = a.global_position + Vector2(40, 10)
+	await get_tree().create_timer(1.0).timeout
+	print("ACAMP lider morto=", a.lider.dead, " aberto=", a.aberto, " ouro +", player.gold - antes_ouro, " itens +", player.bag.size() - antes_itens)
+	ok = ok and a.aberto and player.gold > antes_ouro
+	var id := ItemVariants.sortear("cajado_brasa")
+	player.give_item(id)
+	var it := ItemDB.get_item(id)
+	print("ACAMP item ", id, " | ", it.display_name, " | ", it.stats, " | ", it.detalhes, " | base ", ItemDB.get_item("cajado_brasa").stats)
+	player.try_equip(it)
+	player.save()
+	player._load()
+	var eq: EquipmentItem = player.equipment.get_item(it.slot)
+	print("ACAMP depois de salvar: equipado=", eq.id if eq else "nada", " na bolsa=", player.bag.has(id))
+	ok = ok and eq != null and String(eq.id) == id and player.bag.has(id) and player.owns_base("cajado_brasa")
+	print("ACAMPAMENTOS OK" if ok else "ACAMPAMENTOS FALHOU")
 
 
 ## Só para testes automáticos (godot ... -- --teste-combate): leva o jogador até

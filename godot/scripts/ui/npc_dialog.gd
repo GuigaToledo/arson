@@ -214,7 +214,7 @@ func _equip_shop() -> void:
 	lista.add_child(box)
 	var itens: Array[EquipmentItem] = []
 	for it in ItemDB.items.values():
-		if it is EquipmentItem:
+		if it is EquipmentItem and not String(it.id).contains("#"):
 			itens.append(it)
 	if itens.is_empty():
 		var vazio := UiKit.label("Não há equipamentos à venda.", 14, DIM)
@@ -247,7 +247,7 @@ func _equip_shop() -> void:
 func _equip_row(item: EquipmentItem) -> HBoxContainer:
 	var id := String(item.id)
 	var preco := item_price(id)
-	var ja_tem := player.owns(id)
+	var ja_tem := player.owns_base(id)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	row.custom_minimum_size.y = 36
@@ -376,7 +376,7 @@ func _buy_item(id: String, price: int) -> void:
 		_render("Isso custa %d de ouro, e você só tem %d." % [price, player.gold])
 		return
 	player.gold -= price
-	player.give_item(id)
+	player.give_item(ItemVariants.sortear(id))
 	_render("Bom uso! Equipe no painel de equipamento (tecla I ou Menu → Equipamento).")
 
 

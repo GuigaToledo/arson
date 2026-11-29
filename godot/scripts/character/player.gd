@@ -186,6 +186,11 @@ func owns(id: String) -> bool:
 	return bag.has(id)
 
 
+## Tem o item, ou uma versão única dele?
+func owns_base(id: String) -> bool:
+	return bag.any(func(x): return ItemVariants.base_id(str(x)) == id)
+
+
 func give_item(id: String) -> void:
 	if not bag.has(id) and ItemDB.get_item(id):
 		bag.append(id)
@@ -223,6 +228,8 @@ func _load() -> void:
 		var bg = c.get_value("jogador", "bolsa", [])
 		if bg is Array and not bg.is_empty():
 			bag = bg.map(func(x): return str(x))
+			for bid in bag:
+				ItemDB.get_item(bid)  # registra os itens únicos para os menus
 		var lt = c.get_value("jogador", "saque", {})
 		loot = lt if lt is Dictionary else {}
 		var eq = c.get_value("jogador", "equip", {})
@@ -323,10 +330,10 @@ func _roll_drop(src: String) -> void:
 	var pool := []
 	for id in ItemDB.items:
 		var it: EquipmentItem = ItemDB.items[id]
-		if it.level_req > 1 and it.level_req <= level + 5 and not bag.has(String(id)) and not String(id).begins_with("chefe_"):
+		if it.level_req > 1 and it.level_req <= level + 5 and not bag.has(String(id)) and not String(id).begins_with("chefe_") and not String(id).contains("#"):
 			pool.append(String(id))
 	if not pool.is_empty():
-		give_item(pool[randi() % pool.size()])
+		give_item(ItemVariants.sortear(pool[randi() % pool.size()]))
 
 
 func gain_xp(n: int, g: int, _src: String) -> void:
