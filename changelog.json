@@ -1,5 +1,16 @@
 [
  {
+  "versao": "0.19.18",
+  "data": "2026-11-28",
+  "titulo": "Novo começo no templo",
+  "itens": [
+   "O jogo agora começa dentro do templo da cidade murada",
+   "A antiga vila virou a Vila Abandonada: bandidos novatos, ratos, cobras e aranhas jovens de nível baixo",
+   "Monstros novos: Rato Imundo, Cobra Verde, Aranha Jovem e Bandido Novato, com saques próprios",
+   "Irmã Cecília, os guardas e os moradores da vila se mudaram para a cidade"
+  ]
+ },
+ {
   "versao": "0.19.17",
   "data": "2026-11-28",
   "titulo": "Prédios no lugar certo",
