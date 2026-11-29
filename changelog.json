@@ -1,5 +1,16 @@
 [
  {
+  "versao": "0.19.28",
+  "data": "2026-11-29",
+  "titulo": "Casa própria com baú",
+  "itens": [
+   "Três casas à venda na cidade: Casa do Beco (1500), Casa do Poço (3500) e Sobrado do Sul (6000). Entre e toque no baú para comprar",
+   "O baú guarda itens, saque e ouro, e vale para todos os seus personagens no mesmo aparelho (40, 70 ou 100 espaços)",
+   "Morar aqui: depois de morrer, o personagem acorda dentro da sua casa",
+   "Rufus, Mara e Ilsa agora passeiam pela rua de baixo"
+  ]
+ },
+ {
   "versao": "0.19.27",
   "data": "2026-11-29",
   "titulo": "Elementos no cenário",
