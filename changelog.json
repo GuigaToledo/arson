@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.19.21",
+  "data": "2026-11-28",
+  "titulo": "Missões dos dragões",
+  "itens": [
+   "A Elyra ganhou 12 missões novas com os dragões do vulcão e os chefes Dragão Rubro e Ignarion (62 no total)",
+   "Novos testes automáticos dos dragões: nível, vida, cor, uso de habilidades e morte"
+  ]
+ },
+ {
   "versao": "0.19.20",
   "data": "2026-11-28",
   "titulo": "Vulcão Rubro",
