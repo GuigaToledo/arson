@@ -1,5 +1,16 @@
 [
  {
+  "versao": "0.19.19",
+  "data": "2026-11-28",
+  "titulo": "Missões da Elyra",
+  "itens": [
+   "A Elyra, na Guilda, agora entrega 50 missões em pares: primeiro caçar um monstro, depois coletar os itens que ele solta, subindo de nível",
+   "Os itens de coleta só contam depois de aceitar a missão e são entregues à Elyra",
+   "As missões usam só monstros que existem no mapa (conferido por script); Bandidos voltam à mata da vila",
+   "A sacerdotisa agora só cura; as missões ficam com a Elyra"
+  ]
+ },
+ {
   "versao": "0.19.18",
   "data": "2026-11-28",
   "titulo": "Novo começo no templo",
