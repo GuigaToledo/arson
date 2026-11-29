@@ -79,6 +79,7 @@ func _ready() -> void:
 	aura.range_item_cull_mask = 3  # ilumina chão (1) e personagens (2)
 	aura.position = Vector2(0, -30)
 	aura.height = 60.0
+	aura.add_to_group("qualidade_aura")
 	add_child(aura)
 	if bag.is_empty():
 		bag = START_BAG.duplicate()

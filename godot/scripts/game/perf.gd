@@ -71,9 +71,50 @@ func apply() -> void:
 	win.content_scale_factor = s
 
 
+var _cull_t := 0.0
+var _aura_lv := -1
+
+
+## Só as luzes perto da tela ficam ligadas (a cidade tem centenas; cada uma pesa no desenho).
+## Usa `enabled`, que não mexe na regra de quantas luzes decorativas ficam acesas por nível (`visible`).
+func _cull_lights() -> void:
+	var vp := get_viewport()
+	var inv := vp.get_canvas_transform().affine_inverse()
+	var half := vp.get_visible_rect().size * 0.5
+	var c := inv * half
+	var sc := inv.get_scale()
+	var r := Vector2(half.x * sc.x, half.y * sc.y).length() + 80.0
+	# só as mais próximas do centro ficam acesas: cada luz acesa refaz o desenho da área dela
+	var cand: Array = []
+	for l in get_tree().get_nodes_in_group("luz_cull"):
+		var raio: float = 128.0 * maxf(l.texture_scale, 0.1) + 40.0
+		var d: float = l.global_position.distance_to(c)
+		if d < r + raio:
+			cand.append([d - raio * 0.5, l])
+		elif l.enabled:
+			l.enabled = false
+	cand.sort_custom(func(x, y): return x[0] < y[0])
+	var cap: int = [2, 3, 4, 6, 8, 10][clampi(Settings.level_now, 1, 6) - 1]
+	for i in cand.size():
+		var on: bool = i < cap
+		var l2: PointLight2D = cand[i][1]
+		if l2.enabled != on:
+			l2.enabled = on
+
+
 func _process(delta: float) -> void:
 	if get_window().size != _win:
 		apply()
+	if _aura_lv != Settings.level_now:
+		_aura_lv = Settings.level_now
+		# raio do herói: nos níveis baixos (e no celular) menor, pois cobre a tela inteira e pesa
+		var esc := 2.2 if _aura_lv <= 2 else (3.0 if _aura_lv <= 4 else 3.6)
+		for a in get_tree().get_nodes_in_group("qualidade_aura"):
+			a.texture_scale = esc
+	_cull_t -= delta
+	if _cull_t <= 0.0:
+		_cull_t = 0.25
+		_cull_lights()
 	_acc += delta
 	_warm -= delta
 	_ceil_t -= delta
@@ -125,6 +166,8 @@ func _perf_log(frames: int) -> void:
 	if not Prof.on:
 		return
 	_log_n += 1
+	if _log_n == 2:
+		_census()
 	var vis := 0
 	for a in get_tree().get_nodes_in_group("actors"):
 		if a.visual and a.visual.visible:

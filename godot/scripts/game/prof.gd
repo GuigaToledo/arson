@@ -6,7 +6,7 @@ extends RefCounted
 
 static var acc := {}
 static var count := {}
-static var on := OS.has_feature("android") or OS.has_feature("editor")
+static var on := OS.has_feature("android") or OS.has_feature("editor") or "--prof" in OS.get_cmdline_user_args()
 
 
 static func t() -> int:

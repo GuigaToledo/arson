@@ -371,6 +371,12 @@ func start_game(slot: int) -> void:
 				if str(arg) == "--teste-semluz":
 					l.visible = false
 			print("TESTE luzes=", cnt[0], " com_sombra=", cnt[1])
+		if str(arg) == "--teste-semsol":
+			for l in find_children("*", "DirectionalLight2D", true, false):
+				l.visible = false
+		if str(arg) == "--teste-sempontos":
+			for l in find_children("*", "PointLight2D", true, false):
+				l.visible = false
 		if str(arg) == "--teste-fps":
 			DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 			Engine.max_fps = 0
