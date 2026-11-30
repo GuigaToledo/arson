@@ -458,6 +458,8 @@ func _unequip_all() -> void:
 ## Atributos e, nos itens únicos, madeira, núcleo e temperamento.
 func _texto_item(it: EquipmentItem) -> String:
 	var s := _stats_text(it.stats)
+	if ItemSets.de(String(it.id)) != "":
+		return s + "\n" + ItemSets.texto(String(it.id), player.equipment)
 	return s if it.detalhes == "" else s + "\n" + it.detalhes
 
 

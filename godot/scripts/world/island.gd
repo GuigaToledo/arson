@@ -303,6 +303,8 @@ func start_game(slot: int) -> void:
 		get_tree().create_timer(2.0).timeout.connect(func():
 			rotina.aplicar("praca", true)
 			player.global_position = Iso.to_screen(CityLife.PRACA + Vector2(2.2, 2.2)))
+	if "--teste-conjuntos" in _test_args():
+		_teste_conjuntos(hud)
 	if "--teste-variantes" in _test_args():
 		_teste_variantes()
 	if "--teste-combos" in _test_args():
@@ -1439,6 +1441,107 @@ func _teste_rotina() -> void:
 	Engine.time_scale = 1.0
 	DayNight.force = -1.0
 	print("ROTINA OK" if ok else "ROTINA FALHOU")
+
+
+## Teste (--teste-conjuntos): peças, bônus de 2 e o efeito de cada conjunto completo.
+func _teste_conjuntos(hud: Hud) -> void:
+	await get_tree().create_timer(2.0).timeout
+	player.immortal_t = 600.0
+	player.level = 60
+	player.skills.magia = [70, 0.0]
+	var bolsa_antes: Array = player.bag.duplicate()
+	var eq_antes: Dictionary = player.equipment.to_ids()
+	var var_antes: Dictionary = player.variantes
+	player.variantes = {}
+	for m in get_tree().get_nodes_in_group("monsters"):
+		m.queue_free()
+	player.global_position = Iso.to_screen(VILA_CENTRO)
+	player.camera.reset_smoothing()
+	var alvos := []
+	for k in 3:
+		var a := Monster.new().configure("rato", player.global_position + Vector2(110 + 20 * k, -50 + 55 * k), false, 5)
+		entities.add_child(a)
+		a.max_hp = 1.0e9
+		a.hp = 1.0e9
+		a.set_physics_process(false)
+		alvos.append(a)
+	await get_tree().create_timer(1.0).timeout
+	var ok := true
+	var vestir := func(chave: String, n: int):
+		for s in EquipSlot.all():
+			player.equipment.unequip(s)
+		for i in n:
+			var id := ItemSets.peca_id(chave, i)
+			if not player.bag.has(id):
+				player.bag.append(id)
+			player.try_equip(ItemDB.get_item(id))
+	for k in ItemSets.LISTA:
+		for i in 4:
+			var it := ItemDB.get_item(ItemSets.peca_id(k, i))
+			if it == null or ItemSlot.icon_tex(String(it.id)) == null:
+				print("CONJUNTOS peca ruim ", k, " ", i)
+				ok = false
+		vestir.call(k, 2)
+		var dois := player.gear()
+		var base := player.equipment.total_stats()
+		vestir.call(k, 4)
+		var slots := player.equipment.all().size()
+		print("CONJUNTOS ", k, " vestidas=", slots, " completo=", player.conjunto(k), " bonus2=", dois != base)
+		ok = ok and slots == 4 and player.conjunto(k) and dois != base
+	var ea: String = player.elem_a()
+	var lancar := func(t: int):
+		player.mp = player.max_mp
+		player.cds.clear()
+		player.combo_t = 0.0
+		player.foe = alvos[0]
+		player.cast_spell("%s:%d" % [ea, t])
+	var feridos := func(antes: Array) -> int:
+		var n := 0
+		for i in 3:
+			if alvos[i].hp < float(antes[i]):
+				n += 1
+		return n
+	var vidas := func() -> Array:
+		return alvos.map(func(a): return a.hp)
+	vestir.call("arcanista", 4)
+	var v0: Array = vidas.call()
+	lancar.call(1)
+	await get_tree().create_timer(2.5).timeout
+	print("CONJUNTOS arcanista feridos=", feridos.call(v0))
+	ok = ok and feridos.call(v0) == 3
+	vestir.call("guardiao", 4)
+	v0 = vidas.call()
+	lancar.call(3)
+	await get_tree().create_timer(1.0).timeout
+	print("CONJUNTOS guardiao feridos=", feridos.call(v0))
+	ok = ok and feridos.call(v0) >= 1
+	vestir.call("andarilho", 4)
+	v0 = vidas.call()
+	player.esq_cd = 0.0
+	player.esquivar()
+	print("CONJUNTOS andarilho recarga=", player.esq_cd, " feridos=", feridos.call(v0))
+	ok = ok and player.esq_cd < 0.7 and feridos.call(v0) >= 1
+	await get_tree().create_timer(1.0).timeout
+	vestir.call("cataclismo", 4)
+	player.global_position = Iso.to_screen(VILA_CENTRO)
+	lancar.call(6)
+	await get_tree().create_timer(0.8).timeout
+	var v1: Array = vidas.call()
+	await get_tree().create_timer(2.2).timeout
+	print("CONJUNTOS cataclismo eco feridos=", feridos.call(v1))
+	ok = ok and feridos.call(v1) >= 1
+	var sorteada := ItemSets.sortear(player)
+	print("CONJUNTOS sorteio=", sorteada)
+	hud.panel.toggle()
+	await get_tree().create_timer(0.5).timeout
+	hud.panel.toggle()
+	player.variantes = var_antes
+	player.bag = bolsa_antes
+	for s in EquipSlot.all():
+		player.equipment.unequip(s)
+	player.equipment.load_ids(eq_antes)
+	player.save()
+	print("CONJUNTOS OK" if ok else "CONJUNTOS FALHOU")
 
 
 ## Teste (--teste-variantes): cada variante muda números e comportamento; fica salva.

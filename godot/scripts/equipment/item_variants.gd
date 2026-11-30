@@ -32,6 +32,8 @@ static func sortear(id: String) -> String:
 static func montar(base: EquipmentItem, id: String) -> EquipmentItem:
 	if base == null:
 		return null
+	if ItemSets.de(id) != "":
+		return ItemSets.montar(base, id)
 	var partes := id.get_slice("#", 1).split(".")
 	if partes.size() != 3:
 		return null

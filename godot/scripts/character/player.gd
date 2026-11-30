@@ -152,7 +152,18 @@ func _recalc() -> void:
 
 ## Atributos somados dos itens equipados.
 func gear() -> Dictionary:
-	return equipment.total_stats() if equipment else {}
+	if equipment == null:
+		return {}
+	var g := equipment.total_stats()
+	var extra := ItemSets.bonus(equipment)
+	for k in extra:
+		g[k] = g.get(k, 0) + extra[k]
+	return g
+
+
+## Está com as quatro peças do conjunto?
+func conjunto(chave: String) -> bool:
+	return int(ItemSets.contar(equipment).get(chave, 0)) >= ItemSets.COMPLETO
 
 
 ## Itens que o jogador tem (a bolsa). Equipar só o que tem e com o nível pedido.
@@ -336,6 +347,7 @@ func _roll_drop(src: String) -> void:
 		if randf() < float(pair[1]) * (1.6 if el else 1.0):
 			add_loot(str(pair[0]), 2 if el and randf() < 0.4 else 1)
 	if mt.get("chefe", false) and mt.has("drop"):
+		_cair_conjunto(0.35)
 		if randf() < float(mt.get("drop_chance", 0.3)):
 			var did := str(mt.drop)
 			if bag.has(did):
@@ -345,6 +357,8 @@ func _roll_drop(src: String) -> void:
 				give_item(did)
 				CombatText.add(global_position + Vector2(0, -170), "ITEM DE CHEFE!", Color(1, 0.4, 0.25), true)
 		return
+	if el:
+		_cair_conjunto(0.04)
 	if randf() > (0.25 if el else (0.35 if lk.t == "golem" else 0.1)):
 		return
 	var pool := []
@@ -354,6 +368,16 @@ func _roll_drop(src: String) -> void:
 			pool.append(String(id))
 	if not pool.is_empty():
 		give_item(ItemVariants.sortear(pool[randi() % pool.size()]))
+
+
+## Chance de cair uma peça de conjunto que ainda falta.
+func _cair_conjunto(chance: float) -> void:
+	if randf() >= chance:
+		return
+	var id := ItemSets.sortear(self)
+	if id != "":
+		give_item(id)
+		CombatText.add(global_position + Vector2(0, -190), "PEÇA DE CONJUNTO!", Color(0.45, 1.0, 0.55), true)
 
 
 func gain_xp(n: int, g: int, _src: String) -> void:
@@ -548,7 +572,10 @@ func esquivar() -> void:
 		d = velocity if velocity.length() > 1.0 else Iso.dir_vector(facing)
 	_esq_dir = d.normalized()
 	facing = Iso.dir_from_vector(_esq_dir)
-	esq_cd = ESQ_RECARGA
+	esq_cd = ESQ_RECARGA * (0.5 if conjunto("andarilho") else 1.0)
+	if conjunto("andarilho"):
+		var magia1 := Spells.get_spell("%s:1" % elem_a(), classe)
+		_onda([elem_a()], spell_power(magia1) * 0.9, 2.2)
 	_esq_t = ESQ_TEMPO
 	_esq_imune = ESQ_IMUNE
 	_esq_sombra = 0.0
@@ -1250,6 +1277,11 @@ func cast_spell(id: String, world_pos = null) -> void:
 								m2.apply_effect(e, pw, self, true)
 					ElemZone.atingir(get_parent(), tela, rad * 0.85, els, pw, self)
 				SpellArt.area(get_parent(), tela, rad, els[0], boom, els)
+				if conjunto("cataclismo"):
+					var msg := fxd.duplicate()
+					msg["ax"] = snappedf(tela.x, 0.1)
+					msg["ay"] = snappedf(tela.y, 0.1)
+					get_tree().create_timer(1.2).timeout.connect(func(): _eco(onde, tela, rad, els, pw * 0.5, msg))
 				# a primeira explosão vai na mensagem principal; as outras, em mensagens próprias
 				if k > 0 and NetSync.inst:
 					var f3 := fxd.duplicate()
@@ -1273,6 +1305,8 @@ func cast_spell(id: String, world_pos = null) -> void:
 			shield_col = col
 			shield_els = els.duplicate()
 			_msg("%s (%d)" % [s.nome, int(shield_hp)], col)
+			if conjunto("guardiao"):
+				_onda(els, pw * 0.6, 3.0)
 		"heal":
 			_heal(Rules.roll(pw))
 			for sm in summons.values():
@@ -1438,8 +1472,17 @@ func summons_state() -> Array:
 
 
 ## Projétil de alvo único num monstro.
-func _atirar(tgt: Node2D, pel: String, big: bool, els: Array, pw: float) -> void:
-	SpellArt.projectile(get_parent(), staff_tip(), tgt, pel, big, els, func():
+func _atirar(tgt: Node2D, pel: String, big: bool, els: Array, pw: float, origem = null) -> void:
+	var de: Vector2 = staff_tip() if origem == null else origem
+	SpellArt.projectile(get_parent(), de, tgt, pel, big, els, func():
+		if is_instance_valid(tgt) and origem == null and conjunto("arcanista"):
+			var vistos := {tgt: true}
+			for i in 2:
+				var prox := _nearest_to(tgt.global_position, 4.0, vistos)
+				if prox == null:
+					break
+				vistos[prox] = true
+				_atirar(prox, pel, false, els, pw * 0.5, tgt.global_position + Vector2(0, -34))
 		if is_instance_valid(tgt) and not tgt.dead:
 			tgt.take_damage(Rules.roll(pw, float(tgt.info.def)), self, false, els)
 			for e in els:
@@ -1448,25 +1491,42 @@ func _atirar(tgt: Node2D, pel: String, big: bool, els: Array, pw: float) -> void
 			ElemZone.atingir(tgt.get_parent(), tgt.global_position, 1.2 if big else 0.9, els, pw, self))
 
 
+## Onda em volta do personagem: dano e controle (conjuntos e escudo explosivo).
+func _onda(els: Array, pw: float, raio: float) -> void:
+	if els.is_empty():
+		return
+	for e in els:
+		SpellArt.cc(get_parent(), global_position, raio, e)
+	if NetSync.inst:
+		NetSync.inst.send({"t": "sp", "id": "%s:2" % els[0], "c": classe, "up": 0, "f": facing,
+			"ax": snappedf(global_position.x, 0.1), "ay": snappedf(global_position.y, 0.1), "rm": raio / 2.0})
+	if Rules.is_safe(global_position):
+		return
+	for m in _monsters():
+		if Rules.gdist(global_position, m.global_position) <= raio + 0.3:
+			m.take_damage(Rules.roll(pw, float(m.info.def)), self, false, els)
+			for e in els:
+				m.apply_effect(e, pw, self, true)
+
+
+## Segunda explosão de uma magia em área (conjunto Cataclismo).
+func _eco(onde: Vector2, tela: Vector2, rad: float, els: Array, pw: float, msg: Dictionary) -> void:
+	if dead or not is_inside_tree():
+		return
+	var boom := func():
+		for m in _monsters():
+			if Iso.to_grid(m.global_position).distance_to(onde) <= rad + 0.3:
+				m.take_damage(Rules.roll(pw, float(m.info.def)), self, false, els)
+	SpellArt.area(get_parent(), tela, rad, els[0], boom, els)
+	if NetSync.inst:
+		NetSync.inst.send(msg)
+
+
 ## Escudo explosivo: fere quem estiver a até 2,5 quadrados.
 func _explodir_escudo() -> void:
 	var pw := shield_boom * 1.2
 	shield_boom = 0.0
-	var els: Array = shield_els.duplicate()
-	if els.is_empty():
-		return
-	for e in els:
-		SpellArt.cc(get_parent(), global_position, 2.5, e)
-	if NetSync.inst:
-		NetSync.inst.send({"t": "sp", "id": "%s:2" % els[0], "c": classe, "up": 0, "f": facing,
-			"ax": snappedf(global_position.x, 0.1), "ay": snappedf(global_position.y, 0.1), "rm": 1.25})
-	if Rules.is_safe(global_position):
-		return
-	for m in _monsters():
-		if Rules.gdist(global_position, m.global_position) <= 2.8:
-			m.take_damage(Rules.roll(pw, float(m.info.def)), self, false, els)
-			for e in els:
-				m.apply_effect(e, pw, self, true)
+	_onda(shield_els.duplicate(), pw, 2.5)
 
 
 ## Escudo zerado: quebra em cacos com a cor do elemento.

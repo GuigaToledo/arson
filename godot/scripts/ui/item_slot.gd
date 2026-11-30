@@ -46,6 +46,8 @@ func set_loot(id: String, n: int) -> void:
 
 func _rarity() -> Color:
 	if item:
+		if ItemSets.de(String(item.id)) != "":
+			return Color(0.35, 0.95, 0.45)
 		if String(item.id).begins_with("chefe_"):
 			return Color(1, 0.35, 0.2)
 		if item.level_req >= 20:
