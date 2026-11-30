@@ -319,6 +319,8 @@ func start_game(slot: int) -> void:
 		_teste_fases()
 	if "--teste-bonecos" in _test_args() or "--teste-verbonecos" in _test_args():
 		_teste_bonecos()
+	if "--teste-sentados" in _test_args():
+		_teste_sentados()
 	if "--teste-retorno" in _test_args():
 		_teste_retorno(hud)
 	if "--teste-casa" in _test_args():
@@ -1839,6 +1841,38 @@ func _teste_bonecos() -> void:
 	ok = ok and rato.hp == h0
 	rato.queue_free()
 	print("BONECOS OK" if ok else "BONECOS FALHOU")
+
+
+## Teste (--teste-sentados): quem senta levanta para andar, volta a sentar em casa; quem tem rota anda em pé.
+func _teste_sentados() -> void:
+	await get_tree().create_timer(2.0).timeout
+	var achar := func(nome: String) -> Npc:
+		for m in rotina.moradores:
+			if str(m.npc.display_name).begins_with(nome):
+				return m.npc
+		return null
+	var corvin: Npc = achar.call("Corvin")
+	var rufus: Npc = achar.call("Rufus")
+	var borin: Npc = achar.call("Borin")
+	var corpo := func(n: Npc) -> EquipmentItem: return n.visual.body_item
+	var ok := corvin != null and rufus != null and borin != null
+	rotina.set_process(false)
+	await get_tree().create_timer(1.0).timeout
+	var sentado: bool = corpo.call(corvin) == corvin._corpo_sentado and corvin._corpo_sentado != null
+	print("SENTADOS corvin sentado em casa=", sentado, " rufus em pe=", corpo.call(rufus) == rufus._corpo_pe and rufus._corpo_pe != null)
+	ok = ok and sentado and corpo.call(rufus) == rufus._corpo_pe
+	var casa := corvin.global_position
+	corvin.ir_por([casa + Vector2(60, 30)])
+	await get_tree().create_timer(0.25).timeout
+	var andando_pe: bool = corpo.call(corvin) == corvin._corpo_pe and corvin.visual.body_item.animations.has("walk")
+	await get_tree().create_timer(2.5).timeout
+	corvin.ir_por([casa])
+	await get_tree().create_timer(3.5).timeout
+	var voltou: bool = corpo.call(corvin) == corvin._corpo_sentado
+	print("SENTADOS andando em pe=", andando_pe, " voltou a sentar=", voltou, " ferreiro anda=", borin.visual.body_item.animations.has("walk"))
+	ok = ok and andando_pe and voltou and borin.visual.body_item.animations.has("walk")
+	rotina.set_process(true)
+	print("SENTADOS OK" if ok else "SENTADOS FALHOU")
 
 
 ## Teste (--teste-retorno): volta ao templo depois de 3 s; andar e levar golpe cancelam.

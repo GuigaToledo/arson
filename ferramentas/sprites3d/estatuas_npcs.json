@@ -252,10 +252,40 @@
     "cabelo": "8a8478",
     "barba": "8a8478"
    },
-   "balanco": 0.1,
-   "anims": {
-    "idle": 8
-   }
+   "balanco": 0.12,
+   "passo": 0.3
+  },
+  "fregues_pe": {
+   "blend": "M_08",
+   "altura": 1.8,
+   "cores": {
+    "pele": "c08a62",
+    "tronco": "3a4a6a",
+    "manga": "3a4a6a",
+    "cinto": "7a4a22",
+    "calca": "5a4630",
+    "bota": "3a2416",
+    "cabelo": "2a1c12",
+    "barba": "2a1c12",
+    "colete": "3a4a6a"
+   },
+   "passo": 0.32
+  },
+  "mercador_pe": {
+   "blend": "M_08",
+   "altura": 1.74,
+   "cores": {
+    "pele": "c08a62",
+    "tronco": "2f5a3c",
+    "manga": "2f5a3c",
+    "cinto": "b98c2e",
+    "calca": "6d4a2c",
+    "bota": "3a2416",
+    "cabelo": "8f1f1a",
+    "barba": "3b2a1c",
+    "colete": "6b1f3a"
+   },
+   "passo": 0.32
   }
  }
 }
