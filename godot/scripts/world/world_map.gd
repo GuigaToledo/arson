@@ -34,8 +34,12 @@ static func load_file(path: String) -> WorldMap:
 	if tipos is Dictionary and lista is Array:
 		for b in lista:
 			if str(b.get("id", "")) == "templo":
-				var porta := float(tipos["tipos"].get(str(b.get("tipo", "")), {}).get("porta", float(b.w) * 0.5))
-				m.spawn = Vector2(float(b.x) + porta, float(b.y) + float(b.h) - 1.5)
+				var giro := bool(b.get("giro", false))
+				var porta := float(tipos["tipos"].get(str(b.get("tipo", "")), {}).get("porta", float(b.h if giro else b.w) * 0.5))
+				if giro:
+					m.spawn = Vector2(float(b.x) + float(b.w) - 1.5, float(b.y) + porta)
+				else:
+					m.spawn = Vector2(float(b.x) + porta, float(b.y) + float(b.h) - 1.5)
 	return m
 
 

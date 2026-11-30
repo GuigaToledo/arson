@@ -6,7 +6,7 @@ extends Control
 ## portões, bonecos, praça, pescador, guardas e moradores), chefes (regioes.json) e
 ## acampamentos (acampamentos.json). Os demais dados abrem como texto ("Dados").
 
-const AJUDA := "Botão direito ou do meio: arrastar a tela  ·  Roda: zoom  ·  WASD: mover  ·  Ctrl+Z: desfazer  ·  Ctrl+S: salvar  ·  Del: apagar o selecionado  ·  V: trocar a visão"
+const AJUDA := "Botão direito ou do meio: arrastar a tela  ·  Roda: zoom  ·  WASD: mover  ·  Ctrl+Z: desfazer  ·  Ctrl+S: salvar  ·  Del: apagar o selecionado  ·  R: girar  ·  V: trocar a visão"
 ## Terrenos: [letra, nome, cor].
 const TERRENOS := [
 	[".", "Grama", Color(0.24, 0.45, 0.2)], [",", "Areia", Color(0.76, 0.68, 0.45)], [":", "Terra / estrada", Color(0.47, 0.34, 0.2)],
@@ -18,8 +18,10 @@ const TERRENOS := [
 	["l", "Lava", Color(0.95, 0.42, 0.08)], ["b", "Acampamento (bandidos)", Color(0.46, 0.38, 0.2)], ["o", "Acampamento (orcs)", Color(0.4, 0.28, 0.16)],
 	["y", "Chão dos ciclopes", Color(0.55, 0.46, 0.26)],
 ]
-const FERRAMENTAS := [["terreno", "Terreno"], ["objeto", "Objetos"], ["predio", "Prédios"], ["ponto", "Pontos"], ["pessoa", "Pessoas"], ["chefe", "Chefes e acampamentos"]]
-const PONTOS := [["lampioes", "Lampião"], ["bonecos", "Boneco de treino"], ["portoes", "Portão (4 tiles)"], ["praca", "Praça (roda da noite)"], ["pescador", "Pescador"]]
+const FERRAMENTAS := [["terreno", "Terreno"], ["objeto", "Objetos"], ["predio", "Prédios"], ["portao", "Portões e portas"], ["ponto", "Pontos"], ["pessoa", "Pessoas"], ["chefe", "Chefes e acampamentos"]]
+const PONTOS := [["lampioes", "Lampião"], ["bonecos", "Boneco de treino"], ["praca", "Praça (roda da noite)"], ["pescador", "Pescador"]]
+## Larguras dos vãos que podem ser abertos numa muralha: [tiles, nome].
+const VAOS := [["4", "Portão grande (4 tiles)"], ["3", "Portão médio (3 tiles)"], ["2", "Porta (2 tiles)"]]
 const MODELOS := ["taverneira", "vendedora", "carregador", "aguadeira", "anfora", "sacerdotisa", "fregues", "mercador", "ferreiro", "viajante", "guarda"]
 ## Arquivos que o editor grava.
 const ARQUIVOS := ["maps/ilha.txt", "predios.json", "cidade.json", "regioes.json", "acampamentos.json"]
@@ -42,6 +44,9 @@ var pincel := 1
 var balde := false
 var objeto_novo := "barril"
 var predio_novo := "casa_a"
+var vao_novo := 4
+## Objetos e prédios novos já nascem girados?
+var giro_novo := false
 var ponto_novo := "lampioes"
 var modelo_novo := "viajante"
 var chefe_novo := ""
@@ -257,15 +262,17 @@ func itens() -> Array:
 			for i in predios.size():
 				var b: Dictionary = predios[i]
 				out.append({"tipo": "predio", "i": i, "k": 0, "pos": Vector2(b.x + b.w * 0.5, b.y + b.h * 0.5), "nome": str(b.id)})
+		"portao":
+			var vaos: Array = cidade.get("portoes", [])
+			for i in vaos.size():
+				var r: Array = vaos[i].vao
+				out.append({"tipo": "portoes", "i": i, "k": 0, "pos": Vector2(r[0] + r[2] * 0.5, r[1] + r[3] * 0.5),
+					"nome": "porta" if maxf(r[2], r[3]) < 3 else "portão"})
 		"ponto":
 			for chave in ["lampioes", "bonecos"]:
 				var l: Array = cidade.get(chave, [])
 				for i in l.size():
 					out.append({"tipo": chave, "i": i, "k": 0, "pos": _v(l[i]), "nome": "lampião" if chave == "lampioes" else "boneco"})
-			var pts: Array = cidade.get("portoes", [])
-			for i in pts.size():
-				var r: Array = pts[i].vao
-				out.append({"tipo": "portoes", "i": i, "k": 0, "pos": Vector2(r[0] + r[2] * 0.5, r[1] + r[3] * 0.5), "nome": "portão"})
 			if cidade.has("praca"):
 				out.append({"tipo": "praca", "i": -1, "k": 0, "pos": _v(cidade.praca.centro), "nome": "praça"})
 				var cam_p: Array = cidade.praca.get("caminho", [])
@@ -309,7 +316,7 @@ func _a(g: Vector2) -> Array:
 func _casa_pos(id: String) -> Vector2:
 	for b in predios:
 		if str(b.id) == id:
-			return Vector2(b.x + b.w * 0.5, b.y + b.h - 1.5)
+			return _porta_de(b, -1.5)
 	return Vector2.ZERO
 
 
@@ -351,9 +358,14 @@ func mover_sel(g: Vector2) -> void:
 		"lampioes", "bonecos":
 			cidade[sel.tipo][i] = _a(g)
 		"portoes":
-			var r: Array = cidade.portoes[i].vao
-			r[0] = roundi(g.x - float(r[2]) * 0.5)
-			r[1] = roundi(g.y - float(r[3]) * 0.5)
+			var pt: Dictionary = cidade.portoes[i]
+			var largura := int(maxf(pt.vao[2], pt.vao[3]))
+			var novo := vao_na_muralha(g, largura, pt.vao)
+			if not novo.is_empty() and novo.vao != pt.vao:
+				_muro(pt.vao, "M")
+				pt.vao = novo.vao
+				pt.dentro = novo.dentro
+				_muro(pt.vao, "#")
 		"praca":
 			if i < 0:
 				cidade.praca.centro = _a(g)
@@ -370,6 +382,104 @@ func mover_sel(g: Vector2) -> void:
 			regioes[i].chefes[sel.k].pos = _a(g)
 		"acampamento":
 			acampamentos[i].pos = _a(g)
+
+
+## Onde abrir um vão de "largura" tiles na muralha perto de g ({} = não há muralha ali).
+## "atual" é o vão que está sendo movido (conta como muralha).
+func vao_na_muralha(g: Vector2, largura: int, atual: Array = []) -> Dictionary:
+	var muro := func(x: int, y: int) -> bool:
+		if letra(x, y) == "M" or letra(x, y) == "Q":
+			return true
+		return atual.size() == 4 and Rect2(atual[0], atual[1], atual[2], atual[3]).has_point(Vector2(x + 0.5, y + 0.5))
+	var c := Vector2i(floori(g.x), floori(g.y))
+	var achou := Vector2i(-1, -1)
+	var md := 99.0
+	for dy in range(-2, 3):
+		for dx in range(-2, 3):
+			var q := c + Vector2i(dx, dy)
+			var d := (Vector2(q) + Vector2(0.5, 0.5)).distance_to(g)
+			if muro.call(q.x, q.y) and d < md:
+				md = d
+				achou = q
+	if achou.x < 0:
+		return {}
+	# deitado se a muralha segue para os lados; em pé se segue para cima e para baixo
+	var lados := 0
+	var cima := 0
+	for k in range(1, 4):
+		lados += int(muro.call(achou.x - k, achou.y)) + int(muro.call(achou.x + k, achou.y))
+		cima += int(muro.call(achou.x, achou.y - k)) + int(muro.call(achou.x, achou.y + k))
+	var centro := Vector2(28, 98)  # meio da cidade: o portão abre para esse lado
+	if lados >= cima:
+		var x0 := roundi(g.x - largura * 0.5)
+		return {"vao": [x0, achou.y, largura, 1], "dentro": [0, 1 if centro.y > achou.y else -1]}
+	var y0 := roundi(g.y - largura * 0.5)
+	return {"vao": [achou.x, y0, 1, largura], "dentro": [1 if centro.x > achou.x else -1, 0]}
+
+
+## Abre ("#") ou fecha ("M") o trecho de muralha de um vão. Torres não são mexidas.
+func _muro(vao: Array, c: String) -> void:
+	for y in range(int(vao[1]), int(vao[1] + vao[3])):
+		for x in range(int(vao[0]), int(vao[0] + vao[2])):
+			if letra(x, y) != "Q":
+				pintar(x, y, c)
+	_tex.update(_img)
+
+
+## Onde fica a porta de um prédio, "fora" tiles para o lado de fora.
+func _porta_de(b: Dictionary, fora := 0.0) -> Vector2:
+	var giro := bool(b.get("giro", false))
+	var du := float(tipos.get(str(b.tipo), {}).get("porta", float(b.h if giro else b.w) * 0.5))
+	if giro:
+		return Vector2(float(b.x) + float(b.w) + fora, float(b.y) + du)
+	return Vector2(float(b.x) + du, float(b.y) + float(b.h) + fora)
+
+
+## Gira o selecionado: prédio vira a porta para o outro lado; objeto é espelhado.
+func girar() -> void:
+	var tipo_sel := str(sel.get("tipo", ""))
+	if tipo_sel == "predio":
+		marcar()
+		var b: Dictionary = predios[sel.i]
+		var meio := Vector2(b.x + b.w * 0.5, b.y + b.h * 0.5)
+		var nw := int(b.h)
+		var nh := int(b.w)
+		var nx := clampi(roundi(meio.x - nw * 0.5), 0, _w - nw)
+		var ny := clampi(roundi(meio.y - nh * 0.5), 0, linhas.size() - nh)
+		_piso(b, "#" if int(b.x) < 58 and int(b.y) >= 60 else ".")
+		b.x = nx
+		b.y = ny
+		b.w = nw
+		b.h = nh
+		b["giro"] = not bool(b.get("giro", false))
+		_piso(b, "I")
+		_tex.update(_img)
+	elif tipo_sel == "objeto":
+		marcar()
+		var o: Dictionary = cidade.objetos[sel.i]
+		var c := Vector2(float(o.cx) + float(o.w) * 0.5, float(o.cy) + float(o.h) * 0.5)
+		var d := Vector2(float(o.x), float(o.y)) - c
+		var w0: float = float(o.w)
+		o.w = o.h
+		o.h = w0
+		o.cx = snappedf(c.x - float(o.w) * 0.5, 0.01)
+		o.cy = snappedf(c.y - float(o.h) * 0.5, 0.01)
+		o.x = snappedf(c.x + d.y, 0.01)
+		o.y = snappedf(c.y + d.x, 0.01)
+		o["flip"] = not bool(o.get("flip", false))
+	elif tipo_sel == "portoes":
+		marcar()
+		var pt: Dictionary = cidade.portoes[sel.i]
+		var r: Array = pt.vao
+		_muro(r, "M")
+		pt.vao = [r[0], r[1], r[3], r[2]]
+		pt.dentro = [pt.dentro[1], pt.dentro[0]]
+		_muro(pt.vao, "#")
+	else:
+		giro_novo = not giro_novo
+		_diz("Os próximos objetos e prédios nascem %s." % ("girados" if giro_novo else "na posição normal"))
+	_montar_painel()
+	tela.queue_redraw()
 
 
 ## Move o prédio e o piso dele no mapa (o chão antigo vira calçamento na cidade, grama fora).
@@ -394,6 +504,19 @@ func _piso(b: Dictionary, c: String) -> void:
 
 
 func criar(g: Vector2) -> void:
+	if ferramenta == "portao":
+		var novo := vao_na_muralha(g, vao_novo)
+		if novo.is_empty():
+			_diz("Clique em cima de uma muralha para abrir o portão (ou desenhe uma em Terreno → Muralha).")
+			return
+		marcar()
+		if not cidade.has("portoes"):
+			cidade["portoes"] = []
+		cidade.portoes.append(novo)
+		_muro(novo.vao, "#")
+		sel = {"tipo": "portoes", "i": cidade.portoes.size() - 1, "k": 0}
+		_montar_painel()
+		return
 	marcar()
 	match ferramenta:
 		"objeto":
@@ -402,8 +525,10 @@ func criar(g: Vector2) -> void:
 				cidade["objetos"] = []
 			var x := snappedf(g.x, 0.1)
 			var y := snappedf(g.y, 0.1)
+			if giro_novo:
+				tam = Vector2(tam.y, tam.x)
 			cidade.objetos.append({"nome": objeto_novo, "x": x, "y": y, "cx": snappedf(x - tam.x * 0.5, 0.01), "cy": snappedf(y - tam.y * 0.5, 0.01),
-				"w": tam.x, "h": tam.y, "flip": false, "sombra": true, "escala": 1})
+				"w": tam.x, "h": tam.y, "flip": giro_novo, "sombra": true, "escala": 1})
 			sel = {"tipo": "objeto", "i": cidade.objetos.size() - 1, "k": 0}
 		"predio":
 			var t: Dictionary = tipos.get(predio_novo, {})
@@ -417,10 +542,16 @@ func criar(g: Vector2) -> void:
 			if t.has("w"):
 				tw = int(t.w)
 				th = int(t.h)
+			if giro_novo:
+				var troca := tw
+				tw = th
+				th = troca
 			var n := 1
 			while predios.any(func(q): return str(q.id) == "%s_%d" % [predio_novo, n]):
 				n += 1
 			var b := {"id": "%s_%d" % [predio_novo, n], "tipo": predio_novo, "x": clampi(roundi(g.x - tw * 0.5), 0, _w - tw), "y": clampi(roundi(g.y - th * 0.5), 0, linhas.size() - th), "w": tw, "h": th}
+			if giro_novo:
+				b["giro"] = true
 			predios.append(b)
 			_piso(b, "I")
 			_tex.update(_img)
@@ -431,8 +562,6 @@ func criar(g: Vector2) -> void:
 					if not cidade.has(ponto_novo):
 						cidade[ponto_novo] = []
 					cidade[ponto_novo].append(_a(g))
-				"portoes":
-					cidade.portoes.append({"vao": [roundi(g.x - 2), int(g.y), 4, 1], "dentro": [0, 1]})
 				"praca":
 					cidade.praca.centro = _a(g)
 				"pescador":
@@ -489,7 +618,10 @@ func apagar() -> void:
 	marcar()
 	var i: int = sel.i
 	match str(sel.tipo):
-		"objeto", "lampioes", "bonecos", "portoes":
+		"portoes":
+			_muro(cidade.portoes[i].vao, "M")
+			cidade.portoes.remove_at(i)
+		"objeto", "lampioes", "bonecos":
 			var chave := "objetos" if sel.tipo == "objeto" else str(sel.tipo)
 			cidade[chave].remove_at(i)
 		"predio":
@@ -535,7 +667,7 @@ func verificar() -> PackedStringArray:
 			erros.append("%s mora em \"%s\", que não existe." % [m.nome, m.casa])
 	if templo.is_empty():
 		return erros
-	var ini := Vector2i(int(templo.x + templo.w * 0.5), int(templo.y + templo.h - 2))
+	var ini := Vector2i(_porta_de(templo, -1.5))
 	var livre := {ini: true}
 	var fila: Array[Vector2i] = [ini]
 	while not fila.is_empty():
@@ -548,7 +680,7 @@ func verificar() -> PackedStringArray:
 	for b in predios:
 		if str(b.id).begins_with("vila_"):
 			continue
-		if not livre.has(Vector2i(int(b.x + b.w * 0.5), int(b.y + b.h - 2))):
+		if not livre.has(Vector2i(_porta_de(b, -1.5))):
 			erros.append("Não dá para chegar andando em %s." % b.id)
 	for r in regioes:
 		for c in r.get("chefes", []):
@@ -717,8 +849,12 @@ func _montar_painel() -> void:
 			prev.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			prev.custom_minimum_size = Vector2(260, 130)
 			painel.add_child(prev)
+		"portao":
+			painel.add_child(_rotulo("Clique em cima de uma muralha: o vão se abre e o portão se encaixa sozinho. Arraste para mudar de lugar; apagar fecha a muralha de novo."))
+			painel.add_child(_escolha(VAOS, str(vao_novo), func(v): vao_novo = int(v)))
+			painel.add_child(_rotulo("Para a porta de uma casa: use Prédios → Girar (troca o lado) ou marque / desmarque a porta que abre."))
 		"predio":
-			painel.add_child(_rotulo("Clique no vazio para construir; arraste para mover. A porta fica na frente (embaixo)."))
+			painel.add_child(_rotulo("Clique no vazio para construir; arraste para mover. O traço verde é a porta. Selecione e aperte R para virar a porta para o outro lado."))
 			var ts: Array = tipos.keys()
 			ts.sort()
 			painel.add_child(_escolha(ts.map(func(n): return [n, n]), predio_novo, func(v): predio_novo = v))
@@ -757,7 +893,8 @@ func _painel_sel() -> void:
 		"objeto":
 			var o: Dictionary = cidade.objetos[i]
 			painel.add_child(_rotulo(str(o.nome)))
-			for par in [["flip", "Espelhado"], ["sombra", "Faz sombra"]]:
+			painel.add_child(_botao("Girar (R)", girar))
+			for par in [["sombra", "Faz sombra"]]:
 				var k: String = par[0]
 				var c := CheckBox.new()
 				c.text = par[1]
@@ -771,6 +908,12 @@ func _painel_sel() -> void:
 			var b: Dictionary = predios[i]
 			painel.add_child(_rotulo("Tipo: %s · %d × %d" % [b.tipo, int(b.w), int(b.h)]))
 			_campo("Nome (id)", str(b.id), func(t): b.id = t.strip_edges())
+			painel.add_child(_botao("Girar: porta para o outro lado (R)", girar))
+			var cp := CheckBox.new()
+			cp.text = "Com porta que abre"
+			cp.button_pressed = bool(b.get("porta", true))
+			cp.toggled.connect(func(v): marcar(); b["porta"] = v)
+			painel.add_child(cp)
 		"guardas", "moradores":
 			var p: Dictionary = cidade[sel.tipo][i]
 			_campo("Nome", str(p.nome), func(t):
@@ -800,12 +943,8 @@ func _painel_sel() -> void:
 					tela.queue_redraw()))
 		"portoes":
 			var pt: Dictionary = cidade.portoes[i]
-			painel.add_child(_botao("Virar o portão (deitado / em pé)", func():
-				marcar()
-				var r: Array = pt.vao
-				pt.vao = [r[0], r[1], r[3], r[2]]
-				pt.dentro = [pt.dentro[1], pt.dentro[0]]
-				tela.queue_redraw()))
+			painel.add_child(_rotulo("Vão de %d tiles" % int(maxf(pt.vao[2], pt.vao[3]))))
+			painel.add_child(_botao("Virar: deitado / em pé (R)", girar))
 			painel.add_child(_botao("Abrir para o outro lado", func():
 				marcar()
 				pt.dentro = [-pt.dentro[0], -pt.dentro[1]]))
@@ -917,24 +1056,18 @@ func _publicar() -> void:
 	if not salvar():
 		_diz("Não consegui gravar os arquivos.")
 		return
+	_diz("Publicando…")
 	var repo := ProjectSettings.globalize_path("res://").path_join("..").simplify_path()
-	var log := PackedStringArray()
-	var rodar := func(args: Array) -> int:
-		var saida: Array = []
-		var r := OS.execute("git", ["-C", repo] + args, saida, true)
-		log.append("> git %s\n%s" % [" ".join(args), "".join(saida).strip_edges()])
-		return r
-	var arqs: Array = []
-	for a in ARQUIVOS + ["falas.json", "monstros.json", "quests.json", "saque.json"]:
-		arqs.append("godot/data/" + a)
-	rodar.call(["add"] + arqs)
-	var r: int = rodar.call(["commit", "-m", "Mapa: mudanças feitas pelo editor"])
+	var saida: Array = []
+	var r := OS.execute("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", repo.path_join("ferramentas/editor/publicar.ps1"), "-Repo", repo], saida, true)
+	var log := "".join(saida).strip_edges()
 	if r == 0:
-		r = rodar.call(["pull", "--rebase", "--autostash"])
-		if r == 0:
-			r = rodar.call(["push"])
-	_popup("Publicado" if r == 0 else "Não foi publicado",
-		("Mapa enviado. O site e o app atualizam em alguns minutos.\n\n" if r == 0 else "Veja a mensagem abaixo (se não houve mudanças, não há o que publicar).\n\n") + "\n".join(log).right(1800))
+		carregar()  # pode ter juntado mudanças feitas por outra pessoa
+		_montar_painel()
+		tela.queue_redraw()
+	var titulo := "Publicado" if r == 0 else ("Nada para publicar" if r == 2 else "Não foi publicado")
+	_diz(titulo)
+	_popup(titulo, log.right(1600))
 
 
 # ------------------------------------------------------------ mouse e teclado
@@ -1019,6 +1152,8 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 		apagar()
 	elif k.keycode == KEY_V:
 		_trocar_visao()
+	elif k.keycode == KEY_R:
+		girar()
 	tela.queue_redraw()
 
 
@@ -1079,8 +1214,10 @@ func _desenhar() -> void:
 		var q := _quadro(r)
 		tela.draw_colored_polygon(q.slice(0, 4), Color(0.9, 0.6, 0.35, 0.35 if ferramenta == "predio" else 0.18))
 		tela.draw_polyline(q, Color(1, 0.9, 0.2) if marcado else Color(0.25, 0.12, 0.05), 3.0 if marcado else 1.5)
-		var porta := float(tipos.get(str(b.tipo), {}).get("porta", float(b.w) * 0.5))
-		tela.draw_line(na_tela(Vector2(b.x + porta - 0.8, b.y + b.h)), na_tela(Vector2(b.x + porta + 0.8, b.y + b.h)), Color(0.2, 1.0, 0.4), 3.0)
+		if bool(b.get("porta", true)):
+			var pp := _porta_de(b)
+			var ao_longo := Vector2(0, 0.8) if bool(b.get("giro", false)) else Vector2(0.8, 0)
+			tela.draw_line(na_tela(pp - ao_longo), na_tela(pp + ao_longo), Color(0.2, 1.0, 0.4), 4.0)
 		if zoom > 0.22 or ferramenta == "predio":
 			_texto(na_tela(r.get_center()), str(b.id), Color(1, 0.9, 0.75))
 	# objetos desenhados
@@ -1089,7 +1226,12 @@ func _desenhar() -> void:
 		var p := na_tela(Vector2(ob.x, ob.y))
 		if t != null and iso and zoom > 0.25:
 			var s: Vector2 = t.get_size() * 0.5 * float(ob.get("escala", 1.0)) * zoom
-			tela.draw_texture_rect(t, Rect2(p - Vector2(s.x * 0.5, s.y * 0.88), s), false)
+			# largura negativa desenha espelhado
+			var canto := p - Vector2(s.x * 0.5, s.y * 0.88)
+			if bool(ob.get("flip", false)):
+				tela.draw_texture_rect(t, Rect2(canto, Vector2(-s.x, s.y)), false)
+			else:
+				tela.draw_texture_rect(t, Rect2(canto, s), false)
 		else:
 			tela.draw_circle(p, 3.0, Color(0.95, 0.85, 0.5))
 	for l in cidade.get("lampioes", []):
@@ -1195,6 +1337,40 @@ func _teste() -> void:
 		pintar(x, 80, "M")
 	ok = ok and verificar().size() > e0
 	desfazer()
+	# portão encaixado na muralha, movido, virado e apagado
+	ferramenta = "portao"
+	vao_novo = 2
+	var ng: int = cidade.portoes.size()
+	criar(Vector2(14.0, 60.5))
+	var pv: Array = cidade.portoes[-1].vao
+	var g1: bool = cidade.portoes.size() == ng + 1 and int(pv[2]) == 2 and int(pv[1]) == 60 and letra(int(pv[0]), 60) == "#" and letra(int(pv[0]) + 1, 60) == "#"
+	mover_sel(Vector2(18.0, 60.5))
+	g1 = g1 and letra(int(pv[0]), 60) == "M" and letra(int(cidade.portoes[-1].vao[0]), 60) == "#"
+	var agora: Array = cidade.portoes[-1].vao.duplicate()
+	apagar()
+	g1 = g1 and cidade.portoes.size() == ng and letra(int(agora[0]), 60) == "M"
+	criar(Vector2(80.0, 40.0))
+	g1 = g1 and cidade.portoes.size() == ng
+	print("EDITOR portao=", g1)
+	ferramenta = "predio"
+	sel = {"tipo": "predio", "i": casa, "k": 0}
+	var antes_b: Dictionary = predios[casa].duplicate()
+	girar()
+	var b2: Dictionary = predios[casa]
+	var g2: bool = int(b2.w) == int(antes_b.h) and int(b2.h) == int(antes_b.w) and bool(b2.giro) and letra(int(b2.x + b2.w) - 1, int(b2.y)) == "I"
+	g2 = g2 and _porta_de(b2).x == float(b2.x + b2.w)
+	girar()
+	g2 = g2 and not bool(predios[casa].giro) and int(predios[casa].w) == int(antes_b.w)
+	print("EDITOR girar predio=", g2)
+	ferramenta = "objeto"
+	sel = {"tipo": "objeto", "i": n, "k": 0}
+	var w0: float = float(cidade.objetos[n].w)
+	var h0: float = float(cidade.objetos[n].h)
+	girar()
+	var g3: bool = bool(cidade.objetos[n].flip) and is_equal_approx(float(cidade.objetos[n].w), h0) and is_equal_approx(float(cidade.objetos[n].h), w0)
+	print("EDITOR girar objeto=", g3)
+	ok = ok and g1 and g2 and g3
+	sel = {}
 	ok = ok and salvar()
 	carregar()
 	ok = ok and cidade.objetos.size() == n + 1 and acampamentos[-1].has("pos")

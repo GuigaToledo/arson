@@ -62,10 +62,8 @@ func _casa_pontos(i: int) -> Dictionary:
 	var b: Building = mapa.predios.get(str(moradores[i].casa))
 	if b == null:
 		return {}
-	var x := b.og.x + b.door_u
-	var base := b.og.y + b.rect.size.y
-	var dentro: Vector2 = b.npc_spot() + Vector2(0.9 if i % 2 == 0 else -0.9, 0.2)
-	return {"dentro": dentro, "porta_in": Vector2(x, base - 0.8), "porta_out": Vector2(x, base + 0.9), "predio": b}
+	var dentro: Vector2 = b.npc_spot() + b.local(Vector2(0.9 if i % 2 == 0 else -0.9, 0.2))
+	return {"dentro": dentro, "porta_in": b.porta(-0.8), "porta_out": b.porta(0.9), "predio": b}
 
 
 func _lugar_praca(i: int) -> Vector2:

@@ -1,0 +1,80 @@
+﻿# Publica as mudanças do editor de mapa SEM mexer nos outros arquivos do projeto:
+# junta os arquivos do mapa com a versão que está no GitHub, cria o envio num índice separado
+# e só depois tenta atualizar a pasta local.
+# Códigos de saída: 0 publicado, 2 nada para publicar, 1 erro, 3 conflito.
+param([Parameter(Mandatory = $true)][string]$Repo)
+$ErrorActionPreference = "Continue"
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+$arquivos = @("maps/ilha.txt", "predios.json", "cidade.json", "regioes.json", "acampamentos.json", "falas.json", "monstros.json", "quests.json", "saque.json") |
+    ForEach-Object { "godot/data/$_" }
+$tmp = Join-Path ([System.IO.Path]::GetTempPath()) ("arson-publicar-" + [guid]::NewGuid().ToString("N"))
+New-Item -ItemType Directory -Force $tmp | Out-Null
+
+function Sair([int]$codigo, [string]$msg) {
+    Write-Output $msg
+    $env:GIT_INDEX_FILE = $null
+    Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
+    exit $codigo
+}
+function Blob([string]$ref, [string]$f) {
+    $h = & git -C $Repo rev-parse --verify --quiet "${ref}:$f"
+    if ($h) { return "$h".Trim() }
+    return ""
+}
+# grava um blob num arquivo sem o PowerShell alterar a codificação
+function Extrair([string]$hash, [string]$destino) {
+    if ($hash -eq "") { [System.IO.File]::WriteAllBytes($destino, @()); return }
+    cmd /c "git -C `"$Repo`" cat-file blob $hash > `"$destino`""
+}
+
+for ($tentativa = 1; $tentativa -le 3; $tentativa++) {
+    & git -C $Repo fetch -q origin main
+    if ($LASTEXITCODE -ne 0) { Sair 1 "Não consegui falar com o GitHub. Confira a internet e tente de novo." }
+    $remoto = "$(& git -C $Repo rev-parse origin/main)".Trim()
+    $base = "$(& git -C $Repo merge-base HEAD $remoto)".Trim()
+    $novos = @{}
+    foreach ($f in $arquivos) {
+        if (-not (Test-Path (Join-Path $Repo $f))) { continue }
+        $meu = "$(& git -C $Repo hash-object -w "--path=$f" (Join-Path $Repo $f))".Trim()
+        $antes = Blob $base $f
+        $deles = Blob $remoto $f
+        if ($meu -eq $antes -or $meu -eq $deles) { continue }
+        if ($deles -eq $antes) { $novos[$f] = $meu; continue }
+        # mudou nos dois lados: junta linha a linha
+        Extrair $meu "$tmp\meu"; Extrair $antes "$tmp\base"; Extrair $deles "$tmp\deles"
+        & git -C $Repo merge-file -q "$tmp\meu" "$tmp\base" "$tmp\deles"
+        if ($LASTEXITCODE -ne 0) { Sair 3 "O arquivo $f foi mudado aqui e também por fora, no mesmo trecho. Nada foi enviado e as suas mudanças continuam salvas neste computador. Peça ajuda para juntar." }
+        $novos[$f] = "$(& git -C $Repo hash-object -w "$tmp\meu")".Trim()
+    }
+    if ($novos.Count -eq 0) { Sair 2 "O mapa publicado já está igual ao deste computador." }
+
+    $env:GIT_INDEX_FILE = "$tmp\indice"
+    & git -C $Repo read-tree $remoto
+    foreach ($f in $novos.Keys) { & git -C $Repo update-index --add --cacheinfo "100644,$($novos[$f]),$f" }
+    $arvore = "$(& git -C $Repo write-tree)".Trim()
+    $env:GIT_INDEX_FILE = $null
+    [System.IO.File]::WriteAllText("$tmp\msg", "Mapa: mudanças feitas pelo editor`n", (New-Object System.Text.UTF8Encoding($false)))
+    $commit = "$(& git -C $Repo commit-tree $arvore -p $remoto -F "$tmp\msg")".Trim()
+    if (-not $commit) { Sair 1 "Não consegui preparar o envio (confira o nome e e-mail configurados no git)." }
+    & git -C $Repo push -q origin "${commit}:refs/heads/main" 2>$null
+    if ($LASTEXITCODE -eq 0) { break }
+    if ($tentativa -eq 3) { Sair 1 "O GitHub recusou o envio. As mudanças continuam salvas neste computador; tente de novo em alguns minutos." }
+}
+
+# atualiza a pasta local (se não der, o envio já foi feito e o mapa local fica igual ao publicado)
+$lista = ($novos.Keys | Sort-Object) -join ", "
+$ocupado = (Test-Path (Join-Path $Repo ".git\rebase-merge")) -or (Test-Path (Join-Path $Repo ".git\rebase-apply"))
+$ramo = "$(& git -C $Repo rev-parse --abbrev-ref HEAD)".Trim()
+$emDia = $false
+if (-not $ocupado -and $ramo -eq "main") {
+    & git -C $Repo merge-base --is-ancestor HEAD $commit
+    if ($LASTEXITCODE -eq 0) {
+        foreach ($f in $arquivos) { if (Blob "HEAD" $f) { & git -C $Repo checkout -q HEAD -- $f 2>$null } }
+        & git -C $Repo merge -q --ff-only --autostash $commit 2>$null | Out-Null
+        $emDia = ($LASTEXITCODE -eq 0)
+    }
+}
+if (-not $emDia) { foreach ($f in $novos.Keys) { & git -C $Repo checkout -q $commit -- $f 2>$null } }
+$extra = ""
+if (-not $emDia) { $extra = "`nA pasta do projeto ficou um pouco para trás (isso não afeta o mapa)." }
+Sair 0 "Mapa enviado: $lista.`nO site e o app atualizam em alguns minutos.$extra"

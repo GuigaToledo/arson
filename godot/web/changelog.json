@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.19.48",
+  "data": "2026-11-30",
+  "titulo": "Editor: portões, portas e giro",
+  "itens": [
+   "Ferramenta Portões e portas: clique na muralha e o vão se abre, com portão grande, médio ou porta",
+   "Prédios podem ser girados (porta para o outro lado) e ficar com ou sem porta; objetos também giram (tecla R)",
+   "Publicar ficou mais seguro: envia só os arquivos do mapa e junta com mudanças feitas por fora"
+  ]
+ },
+ {
   "versao": "0.19.47",
   "data": "2026-11-30",
   "titulo": "Wiki atualizada",

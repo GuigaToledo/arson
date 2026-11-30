@@ -313,6 +313,12 @@ func start_game(slot: int) -> void:
 		_teste_sentados()
 	if "--teste-cidade" in _test_args():
 		_teste_cidade()
+	if "--teste-girar" in _test_args():
+		get_tree().create_timer(2.0).timeout.connect(func():
+			DayNight.force = 0.35
+			player.global_position = Iso.to_screen(predios["casa_nadira"].porta(2.2) + Vector2(1.0, 1.5))
+			player.camera.reset_smoothing()
+			player.set_zoom(1.0))
 	if "--teste-retorno" in _test_args():
 		_teste_retorno(hud)
 	if "--teste-casa" in _test_args():
@@ -748,14 +754,14 @@ func _build_casas() -> void:
 		var b: Building = predios.get(id)
 		if b == null:
 			continue
-		var canto := Vector2(b.rect.size.x * 0.5, b.rect.size.y * 0.5)
+		var canto := b.medida() * 0.5
 		for mv in Building.layout(b.tipo).get("moveis", []):
 			if str(mv[0]) == "mov_bau":
 				canto = Vector2(float(mv[1]) + float(mv[3]) * 0.5, float(mv[2]) + float(mv[4]) * 0.5)
 		var h := HouseChest.new()
 		h.id = id
 		h.predio = b
-		h.position = Iso.to_screen(b.og + canto) + Vector2(0, 2)
+		h.position = Iso.to_screen(b.og + b.local(canto)) + Vector2(0, 2)
 		h.acordar = Iso.to_screen(b.npc_spot())
 		entities.add_child(h)
 
@@ -768,7 +774,12 @@ func _build_cidade() -> void:
 		b.id = str(d["id"])
 		b.tipo = str(d["tipo"])
 		b.rect = Rect2(float(d["x"]), float(d["y"]), float(d["w"]), float(d["h"]))
-		b.sem_porta = b.id.begins_with("vila_")
+		b.sem_porta = b.id.begins_with("vila_") or not bool(d.get("porta", true))
+		b.giro = bool(d.get("giro", false))
+		# foto de teste (?teste=girar): vira duas casas só nesta partida
+		if "--teste-girar" in _test_args() and ["casa_nadira", "casa_tarek"].has(b.id):
+			b.giro = true
+			b.rect.size = Vector2(b.rect.size.y, b.rect.size.x)
 		add_child(b)
 		b.build(self, fundos, entities)
 		predios[b.id] = b
@@ -1874,8 +1885,8 @@ func _teste_sentados() -> void:
 	print("SENTADOS OK" if ok else "SENTADOS FALHOU")
 
 
-## Teste (--teste-cidade): dá para andar do templo a todos os lugares, a entrada é só pelo portão
-## das casas e ninguém ficou dentro de parede.
+## Teste (--teste-cidade): dá para andar do templo a todos os lugares e ninguém ficou dentro de
+## parede. (Os portões são livres: o editor de mapa muda onde ficam.)
 func _teste_cidade() -> void:
 	await get_tree().create_timer(2.0).timeout
 	var livre := {}
@@ -1898,18 +1909,6 @@ func _teste_cidade() -> void:
 		if not livre.has(Vector2i(alvos[nome])):
 			print("CIDADE sem caminho: ", nome, " ", alvos[nome])
 			ok = false
-	# portões fechados: sul e lados
-	for q in [Vector2(27.5, 136.5), Vector2(6.5, 95.5), Vector2(50.5, 95.5)]:
-		if map.walkable_grid(q):
-			print("CIDADE passagem aberta em ", q)
-			ok = false
-	# a muralha só se atravessa pelo portão norte
-	var entradas := []
-	for x in range(7, 50):  # entre as muralhas dos lados
-		if livre.has(Vector2i(x, 60)):
-			entradas.append(x)
-	print("CIDADE entrada pelas colunas ", entradas)
-	ok = ok and entradas == [26, 27, 28, 29]
 	for n in get_tree().get_nodes_in_group("actors"):
 		var gp := Iso.to_grid(n.global_position)
 		if n is Npc and CIDADE.has_point(Vector2i(gp)) and not map.walkable_grid(gp):

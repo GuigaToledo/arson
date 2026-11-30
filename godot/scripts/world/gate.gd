@@ -48,7 +48,7 @@ func _arco(u: float) -> float:
 
 
 func _leaf(hinge: Vector2, along: Vector2, sw: Vector2, u0: float) -> void:
-	var lw := 2.0
+	var lw := maxf(rect.size.x, rect.size.y) * 0.5  # cada folha cobre metade do vão
 	var a := open * 1.5
 	var tip := hinge + along * lw * cos(a) + sw * lw * sin(a)
 	var sh := 0.8 + 0.2 * cos(a)

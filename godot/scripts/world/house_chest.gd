@@ -23,7 +23,7 @@ func _ready() -> void:
 	_placa = Node2D.new()
 	_placa.z_index = 20
 	_placa.top_level = true
-	_placa.global_position = Iso.to_screen(predio.og + Vector2(predio.door_u, predio.rect.size.y + 0.1))
+	_placa.global_position = Iso.to_screen(predio.porta(0.1))
 	_placa.draw.connect(_desenhar_placa)
 	add_child(_placa)
 

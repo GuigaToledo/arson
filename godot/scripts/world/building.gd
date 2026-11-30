@@ -18,6 +18,9 @@ var door_u := 3.0
 var isl: Node2D
 var door: Node2D
 var sem_porta := false   # ruínas da vila: só o vão, sem folha
+## Girado: o prédio é espelhado (x e y trocados), com a porta virada para o outro lado
+## (direita na tela, em vez da esquerda). "rect" já vem com a largura e a altura trocadas.
+var giro := false
 var _tiras: Array = []
 var _fade := 1.0
 var _open := 0.0
@@ -52,16 +55,32 @@ static func anchor(nm: String) -> Array:
 	return a if a is Array else [0.0, 0.0]
 
 
+## Tamanho do prédio como foi desenhado (sem o giro).
+func medida() -> Vector2:
+	return Vector2(rect.size.y, rect.size.x) if giro else rect.size
+
+
+## Deslocamento dentro do prédio (em tiles, do desenho original) no mundo.
+func local(p: Vector2) -> Vector2:
+	return Vector2(p.y, p.x) if giro else p
+
+
+## Ponto diante da porta, a "fora" tiles para o lado de fora (negativo = para dentro).
+func porta(fora := 0.0) -> Vector2:
+	return og + local(Vector2(door_u, medida().y + fora))
+
+
 ## Ponto (em tiles) onde o morador do prédio fica.
 func npc_spot() -> Vector2:
-	var n: Array = layout(tipo).get("npc", [rect.size.x * 0.5, rect.size.y * 0.5])
-	return og + Vector2(float(n[0]), float(n[1]))
+	var m := medida()
+	var n: Array = layout(tipo).get("npc", [m.x * 0.5, m.y * 0.5])
+	return og + local(Vector2(float(n[0]), float(n[1])))
 
 
 func build(island: Node2D, fundos: Node2D, ents: Node2D) -> void:
 	isl = island
 	og = rect.position
-	door_u = porta_de(tipo, rect.size.x)
+	door_u = porta_de(tipo, medida().x)
 	name = "Predio_" + id
 	_build_fundo(fundos)
 	_build_frente(ents)
@@ -75,8 +94,8 @@ func build(island: Node2D, fundos: Node2D, ents: Node2D) -> void:
 
 ## Depuração: contorno do chão (branco), topo das paredes a 3 m (amarelo) e vão da porta (verde).
 func _build_grade() -> void:
-	var w := rect.size.x
-	var h := rect.size.y
+	var w := medida().x
+	var h := medida().y
 	for z in [0.0, 3.0]:
 		var l := Line2D.new()
 		l.width = 2.0
@@ -95,7 +114,7 @@ func _build_grade() -> void:
 
 
 func _grid(p: Vector2) -> Vector2:
-	return Iso.to_screen(og + p)
+	return Iso.to_screen(og + local(p))
 
 
 func _build_fundo(fundos: Node2D) -> void:
@@ -108,7 +127,7 @@ func _build_fundo(fundos: Node2D) -> void:
 	var sp := Sprite2D.new()
 	sp.texture = tex
 	sp.centered = false
-	sp.scale = Vector2(s, s)
+	sp.scale = Vector2(-s if giro else s, s)
 	sp.offset = -Vector2(float(a[0]), float(a[1]))
 	sp.position = Iso.to_screen(og)
 	sp.name = "Fundo_" + id
@@ -134,8 +153,8 @@ func _build_frente(ents: Node2D) -> void:
 	var o := Iso.to_screen(og)
 	var top_left := o - Vector2(float(a[0]), float(a[1])) * s
 	var size := tex.get_size() * s
-	var w := rect.size.x
-	var h := rect.size.y
+	var w := medida().x
+	var h := medida().y
 	var n := int(ceil(size.x / TIRA))
 	for i in n:
 		var x0 := top_left.x + i * TIRA
@@ -144,7 +163,11 @@ func _build_frente(ents: Node2D) -> void:
 		var sum_rel := sxc / 64.0 + 2.0 * h if sxc <= (w - h) * 64.0 else 2.0 * w - sxc / 64.0
 		var t := Tira.new()
 		t.tex = tex
-		t.position = Vector2(x0 + wd * 0.5, o.y + sum_rel * 32.0)
+		var cx := x0 + wd * 0.5
+		if giro:
+			cx = 2.0 * o.x - cx
+			t.scale.x = -1.0
+		t.position = Vector2(cx, o.y + sum_rel * 32.0)
 		t.dst = Rect2(-wd * 0.5 - 0.4, top_left.y - t.position.y, wd + 0.8, size.y)
 		t.src = Rect2((x0 - top_left.x - 0.4) / s, 0, (wd + 0.8) / s, tex.get_height())
 		t.name = "Frente_%s_%d" % [id, i]
@@ -159,8 +182,8 @@ func _poly(body: StaticBody2D, x0: float, y0: float, x1: float, y1: float) -> vo
 
 
 func _build_walls() -> void:
-	var w := rect.size.x
-	var h := rect.size.y
+	var w := medida().x
+	var h := medida().y
 	var body := StaticBody2D.new()
 	body.name = "Paredes_" + id
 	_poly(body, 0, 0, w, TW_T)
@@ -180,9 +203,10 @@ class Porta extends Node2D:
 	var u := 3.0
 	var hy := 0.0
 	var open := 0.0
+	var giro := false
 
 	func _p(gx: float, gy: float, z: float) -> Vector2:
-		return Iso.to_screen(og + Vector2(gx, gy)) - position + Vector2(0, -z)
+		return Iso.to_screen(og + (Vector2(gy, gx) if giro else Vector2(gx, gy))) - position + Vector2(0, -z)
 
 	## contorno da folha: base reta e topo em semicírculo (n passos)
 	func _contorno(hx: float, hy_: float, tx: float, ty: float, hgt: float) -> PackedVector2Array:
@@ -227,8 +251,9 @@ func _build_door(ents: Node2D) -> void:
 	var d := door as Porta
 	d.og = og
 	d.u = door_u
-	d.hy = rect.size.y - TW_T * 0.5
-	d.position = Iso.to_screen(og + Vector2(door_u, d.hy + 0.02))
+	d.giro = giro
+	d.hy = medida().y - TW_T * 0.5
+	d.position = Iso.to_screen(og + local(Vector2(door_u, d.hy + 0.02)))
 	d.name = "Porta_" + id
 	ents.add_child(d)
 
@@ -241,14 +266,15 @@ func _build_decor(ents: Node2D) -> void:
 		if tex == null:
 			continue
 		var a := anchor(nm)
-		var corner := og + Vector2(float(m[1]), float(m[2]))
+		var corner := Vector2(float(m[1]), float(m[2]))
 		var center := corner + Vector2(float(m[3]), float(m[4])) * 0.5
 		var sp := Sprite2D.new()
 		sp.texture = tex
 		sp.centered = false
-		sp.scale = Vector2(0.5, 0.5)
-		sp.position = Iso.to_screen(center)
-		sp.offset = (Iso.to_screen(corner) - sp.position) / 0.5 - Vector2(float(a[0]), float(a[1]))
+		sp.scale = Vector2(-0.5 if giro else 0.5, 0.5)
+		sp.position = Iso.to_screen(og + local(center))
+		# o recuo é medido no desenho original; a escala negativa espelha junto
+		sp.offset = (Iso.to_screen(og + corner) - Iso.to_screen(og + center)) / 0.5 - Vector2(float(a[0]), float(a[1]))
 		sp.name = "Deco_" + nm
 		ents.add_child(sp)
 		if m.size() > 5 and int(m[5]) == 1:
@@ -266,7 +292,7 @@ func _build_decor(ents: Node2D) -> void:
 		var c: Array = cores.get(str(l[2]), cores["sala"])
 		var li := LightKit.make(c[0], c[1], c[2], false, 0.12)
 		li.range_item_cull_mask = 3
-		li.position = Iso.to_screen(og + Vector2(float(l[0]), float(l[1]))) + Vector2(0, -60)
+		li.position = Iso.to_screen(og + local(Vector2(float(l[0]), float(l[1])))) + Vector2(0, -60)
 		isl.add_child(li)
 
 
@@ -282,7 +308,7 @@ func _process(delta: float) -> void:
 		for t: Tira in _tiras:
 			t.modulate.a = _fade
 			t.visible = _fade > 0.01
-	var dc := og + Vector2(door_u, rect.size.y)
+	var dc := porta()
 	var near := gp.distance_to(dc) < 2.2
 	var o := move_toward(_open, 1.0 if near and door != null else 0.0, delta * 2.6)
 	if o != _open and door != null:
