@@ -99,6 +99,9 @@ func _ready() -> void:
 	intro.zoom = Vector2(1.3, 1.3)
 	add_child(intro)
 	intro.make_current()
+	# Windows: atalhos de tela cheia (F11 e Alt+Enter)
+	if AppUpdate.no_pc():
+		get_tree().root.add_child.call_deferred(preload("res://scripts/app/tela.gd").new())
 	Chars.migrate()
 	var testing: bool = Array(OS.get_cmdline_user_args()).any(func(a): return str(a).begins_with("--teste")) or DisplayServer.get_name() == "headless"
 	if "--teste-titulo" in OS.get_cmdline_user_args():
@@ -189,13 +192,6 @@ func _mark_ok() -> void:
 			Boot.step("quadro %d" % (i + 1))
 	Boot.step("ok")
 	AppUpdate.pc_ok()
-
-
-## App instalado no Windows: F11 alterna entre janela e tela cheia.
-func _unhandled_key_input(ev: InputEvent) -> void:
-	if AppUpdate.no_pc() and ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_F11:
-		var cheia := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MAXIMIZED if cheia else DisplayServer.WINDOW_MODE_FULLSCREEN)
 
 
 ## App Android que fechou sozinho várias vezes seguidas: desliga uma camada a mais a cada vez,

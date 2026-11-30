@@ -1,5 +1,13 @@
 [
  {
+  "versao": "0.19.59",
+  "data": "2026-11-30",
+  "titulo": "Tela cheia no Windows",
+  "itens": [
+   "Alt+Enter entra e sai da tela cheia (além do F11)"
+  ]
+ },
+ {
   "versao": "0.19.58",
   "data": "2026-11-30",
   "titulo": "Correções de tela preta e carregamento",
