@@ -16,8 +16,8 @@
  {"id":"casa_13","tipo":"casa_b","x":40,"y":66,"w":8,"h":6},
  {"id":"salao","tipo":"salao","x":20,"y":112,"w":16,"h":11},
  {"id":"vila_templo","tipo":"capela","x":25,"y":17,"w":7,"h":5},
- {"id":"vila_casa1","tipo":"casinha_a","x":7,"y":22,"w":5,"h":4},
+ {"id":"vila_casa1","tipo":"casinha_a","x":8,"y":22,"w":4,"h":5,"giro":true},
  {"id":"vila_casa2","tipo":"casinha_b","x":15,"y":22,"w":6,"h":4},
- {"id":"vila_casa3","tipo":"casinha_a","x":10,"y":30,"w":5,"h":4},
+ {"id":"vila_casa3","tipo":"casinha_a","x":10,"y":29,"w":4,"h":5,"giro":true},
  {"id":"vila_casa4","tipo":"casinha_b","x":17,"y":38,"w":6,"h":4}
 ]

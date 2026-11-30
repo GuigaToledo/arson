@@ -1,6 +1,8 @@
 {
  "portoes": [
-  {"vao":[26,60,4,1],"dentro":[0,1]}
+  {"vao":[26,60,1,4],"dentro":[-1,0]},
+  {"vao":[26,136,4,1],"dentro":[0,-1]},
+  {"vao":[50,93,1,4],"dentro":[-1,0]}
  ],
  "castelo": [11,108,35,27],
  "lampioes": [
@@ -34,29 +36,32 @@
   {"nome":"npc_balde2","x":21.8,"y":99.6,"cx":21.64,"cy":99.44,"w":0.319999992847443,"h":0.319999992847443,"flip":false,"sombra":true,"escala":1}
  ],
  "guardas": [
-  {"nome":"Guarda do Templo","rota":[[31.5,95],[40.5,95],[40.5,98.5],[31.5,98.5]],"face":"S"},
-  {"nome":"Guarda da Praça","rota":[[33,91]],"face":"N"},
+  {"nome":"Guarda do Templo","rota":[[28.7,95.7],[41.3,95.2],[41.4,105.7],[29.1,105]],"face":"S"},
+  {"nome":"Guarda da Praça","rota":[[21.5,110.2],[27.1,110.9],[25.9,101.9]],"face":"N"},
   {"nome":"Guarda do Portão Norte","rota":[[25.3,62.5]],"face":"S"},
   {"nome":"Guarda do Portão Norte","rota":[[30.7,62.5]],"face":"S"},
-  {"nome":"Guarda da Avenida","rota":[[27.5,104],[27.5,79],[27.5,67],[27.5,79]],"face":"S"},
-  {"nome":"Guarda do Castelo","rota":[[24.8,107.4]],"face":"N"},
-  {"nome":"Guarda do Castelo","rota":[[31.2,107.4]],"face":"N"}
+  {"nome":"Guarda da Avenida","rota":[[29,110.9],[28.5,79.3],[27.6,65.5],[26.5,78.6]],"face":"S"},
+  {"nome":"Guarda do Castelo","rota":[[29.4,122],[29.1,116.1],[34.1,117.6]],"face":"N"},
+  {"nome":"Guarda do Castelo","rota":[[26.2,121.3],[21.6,117],[25,116.2]],"face":"N"},
+  {"nome":"Guarda 8","rota":[[27.9,47.5],[27.9,58.2]],"face":"S"},
+  {"nome":"Guarda 9","rota":[[31.1,71.8]],"face":"S"},
+  {"nome":"Guarda 10","rota":[[60.9,28.1],[51.3,27.9]],"face":"S"}
  ],
  "viajante": [
   [27.5,101],
   [27.5,79],
   [27.5,67],
   [27.5,79],
-  [14,94.5],
+  [28.3,143.8],
   [27.5,94.5],
-  [45,94.5],
+  [48.8,94.9],
   [27.5,94.5]
  ],
- "pescador": [28,147.3],
+ "pescador": [28.1,148.7],
  "moradores": [
   {"nome":"Dona Berta, a Padeira","modelo":"taverneira","rota":[[12.5,95],[23,95]]},
   {"nome":"Joana, a Tecelã","modelo":"vendedora","rota":[[10.5,85],[22,85]]},
-  {"nome":"Caio, o Lenhador","modelo":"carregador","rota":[[30.5,75],[40,75]]},
+  {"nome":"Caio, o Lenhador","modelo":"carregador","rota":[[30.8,74.3],[48.3,74.7]]},
   {"nome":"Zaira, a Aguadeira","modelo":"aguadeira","casa":"casa_zaira"},
   {"nome":"Nadira, a Vendedora","modelo":"vendedora","casa":"casa_nadira"},
   {"nome":"Samira, a Oleira","modelo":"anfora","casa":"casa_samira"},
@@ -66,15 +71,15 @@
   {"nome":"Corvin, o Escriba","modelo":"fregues","casa":"casa_elyra"},
   {"nome":"Dona Hilda, a Cozinheira","modelo":"taverneira","casa":"casa_9"},
   {"nome":"Tobias, o Mensageiro","modelo":"viajante","casa":"casa_12"},
-  {"nome":"Rufus, o Lenhador","modelo":"fregues","rota":[[15.5,64],[26,64]]},
+  {"nome":"Rufus, o Lenhador","modelo":"fregues","rota":[[9.5,64.4],[24.4,64.2]]},
   {"nome":"Mara, a Costureira","modelo":"vendedora","rota":[[27.5,84.5],[27.5,69]]},
   {"nome":"Ilsa, a Lavadeira","modelo":"aguadeira","rota":[[30,64],[46,64]]}
  ],
  "dorme": {"Dona Berta, a Padeira":"casa_nadira","Joana, a Tecelã":"casa_tarek","Caio, o Lenhador":"casa_12","Zaira, a Aguadeira":"casa_zaira","Nadira, a Vendedora":"casa_nadira","Samira, a Oleira":"casa_samira","Tarek, o Carregador":"casa_tarek","Borin, o Ferreiro":"ferraria","Aveline, a Noviça":"casa_lira","Corvin, o Escriba":"casa_elyra","Dona Hilda, a Cozinheira":"casa_9","Tobias, o Mensageiro":"casa_12","Rufus, o Lenhador":"casa_9","Mara, a Costureira":"casa_zaira","Ilsa, a Lavadeira":"casa_samira"},
  "bonecos": [
-  [21,102.9],
-  [21,101.7],
-  [21,104.2]
+  [21.6,103],
+  [47.2,120.4],
+  [9.5,117.2]
  ],
  "praca": {"centro":[28,128],"avenida":28,"caminho":[[28,107],[28,110.5],[17,110.5],[17,126]]}
 }

@@ -10,11 +10,11 @@
    1,
    6
   ],
-  "speed": 75.0,
+  "speed": 75,
   "range": 0.9,
   "aspd": 1.4,
-  "aggro": 5.0,
-  "scale": 1.0,
+  "aggro": 5,
+  "scale": 1,
   "colors": {
    "skin": "#c7bda3",
    "under": "#524c45",
@@ -39,7 +39,7 @@
   ],
   "nivel": 3,
   "hp_base": 40,
-  "atk_base": 6.0,
+  "atk_base": 6,
   "fraco": [
    "luz",
    "terra"
@@ -53,16 +53,16 @@
   "name": "Carniçal",
   "hp": 230,
   "atk": 12.9,
-  "def": 2.0,
+  "def": 2,
   "xp": 78,
   "gold": [
    2,
    10
   ],
-  "speed": 60.0,
+  "speed": 60,
   "range": 0.9,
   "aspd": 1.6,
-  "aggro": 5.0,
+  "aggro": 5,
   "scale": 1.05,
   "colors": {
    "skin": "#617054",
@@ -88,7 +88,7 @@
   ],
   "nivel": 8,
   "hp_base": 70,
-  "atk_base": 9.0,
+  "atk_base": 9,
   "fraco": [
    "fogo",
    "luz"
@@ -108,11 +108,11 @@
    5,
    20
   ],
-  "speed": 95.0,
+  "speed": 95,
   "range": 0.9,
   "aspd": 1.3,
-  "aggro": 6.0,
-  "scale": 1.0,
+  "aggro": 6,
+  "scale": 1,
   "colors": {
    "skin": "#8c6b54",
    "under": "#2e261f",
@@ -140,7 +140,7 @@
   ],
   "nivel": 9,
   "hp_base": 90,
-  "atk_base": 12.0
+  "atk_base": 12
  },
  "cultista": {
   "name": "Cultista das Chamas",
@@ -152,11 +152,11 @@
    8,
    25
   ],
-  "speed": 80.0,
-  "range": 5.0,
+  "speed": 80,
+  "range": 5,
   "aspd": 1.9,
-  "aggro": 7.0,
-  "scale": 1.0,
+  "aggro": 7,
+  "scale": 1,
   "proj": "#ff661a",
   "el": "fogo",
   "colors": {
@@ -185,7 +185,7 @@
   ],
   "nivel": 11,
   "hp_base": 80,
-  "atk_base": 11.0,
+  "atk_base": 11,
   "fraco": [
    "agua",
    "gelo"
@@ -199,18 +199,18 @@
   "name": "Boneco de Treino",
   "sangue": "palha",
   "hp": 1000,
-  "atk": 1.0,
-  "def": 0.0,
+  "atk": 1,
+  "def": 0,
   "xp": 0,
   "gold": [
    0,
    0
   ],
-  "speed": 0.0,
+  "speed": 0,
   "range": 1.3,
-  "aspd": 2.0,
+  "aspd": 2,
   "aggro": 2.6,
-  "scale": 1.0,
+  "scale": 1,
   "dummy": true,
   "colors": {
    "skin": "#c7a35c",
@@ -229,16 +229,16 @@
   "sangue": "pedra",
   "hp": 1668,
   "atk": 34.9,
-  "def": 7.0,
+  "def": 7,
   "xp": 488,
   "gold": [
    30,
    70
   ],
-  "speed": 52.0,
+  "speed": 52,
   "range": 1.2,
   "aspd": 2.2,
-  "aggro": 6.0,
+  "aggro": 6,
   "scale": 1.55,
   "el": "terra",
   "colors": {
@@ -265,7 +265,7 @@
   ],
   "nivel": 24,
   "hp_base": 320,
-  "atk_base": 24.0,
+  "atk_base": 24,
   "fraco": [
    "agua",
    "raio"
@@ -345,7 +345,7 @@
   "range": 4.5,
   "aspd": 1.8,
   "aggro": 6,
-  "scale": 1.0,
+  "scale": 1,
   "colors": {
    "main": "#4a8fd6",
    "dark": "#244b7a",
@@ -468,7 +468,7 @@
   ],
   "speed": 110,
   "range": 0.9,
-  "aspd": 1.0,
+  "aspd": 1,
   "aggro": 6,
   "scale": 0.74,
   "colors": {
@@ -517,7 +517,7 @@
   "regiao": "Acampamento Goblin",
   "desc": "Feiticeiro goblin que cura os aliados e envenena de longe.",
   "hp": 129,
-  "atk": 10.0,
+  "atk": 10,
   "def": 1.2,
   "xp": 43,
   "gold": [
@@ -595,14 +595,14 @@
   "desc": "Troll ainda novo. Bate forte e se regenera, mas é lento.",
   "hp": 313,
   "atk": 15.8,
-  "def": 2.0,
+  "def": 2,
   "xp": 83,
   "gold": [
    4,
    12
   ],
   "speed": 60,
-  "range": 1.0,
+  "range": 1,
   "aspd": 1.9,
   "aggro": 5,
   "scale": 1.2,
@@ -662,7 +662,7 @@
   "desc": "Esqueleto que atira flechas de osso de longe.",
   "hp": 96,
   "atk": 8.6,
-  "def": 1.0,
+  "def": 1,
   "xp": 34,
   "gold": [
    1,
@@ -672,7 +672,7 @@
   "range": 5.5,
   "aspd": 1.8,
   "aggro": 7,
-  "scale": 1.0,
+  "scale": 1,
   "colors": {
    "skin": "#c7bda3",
    "under": "#524a40",
@@ -734,7 +734,7 @@
   "range": 0.9,
   "aspd": 1.7,
   "aggro": 5,
-  "scale": 1.0,
+  "scale": 1,
   "colors": {
    "skin": "#6b7d58",
    "under": "#3b3328",
@@ -844,7 +844,7 @@
   "regiao": "Cemitério Esquecido",
   "desc": "Alma presa ao cemitério. Atravessa a névoa e suga a vida de longe.",
   "hp": 351,
-  "atk": 16.0,
+  "atk": 16,
   "def": 3.2,
   "xp": 154,
   "gold": [
@@ -855,7 +855,7 @@
   "range": 4,
   "aspd": 1.8,
   "aggro": 7,
-  "scale": 1.0,
+  "scale": 1,
   "colors": {
    "main": "#9fc6d8",
    "dark": "#2a3a48",
@@ -921,7 +921,7 @@
   ],
   "speed": 70,
   "range": 5.5,
-  "aspd": 2.0,
+  "aspd": 2,
   "aggro": 8,
   "scale": 1.05,
   "colors": {
@@ -995,7 +995,7 @@
   "desc": "Voa em bando no escuro das cavernas. Mergulha e morde.",
   "hp": 95,
   "atk": 8.6,
-  "def": 1.0,
+  "def": 1,
   "xp": 33,
   "gold": [
    0,
@@ -1005,7 +1005,7 @@
   "range": 0.9,
   "aspd": 1.1,
   "aggro": 6,
-  "scale": 1.0,
+  "scale": 1,
   "colors": {
    "main": "#3a3036",
    "dark": "#1a1418",
@@ -1116,7 +1116,7 @@
   "range": 0.9,
   "aspd": 1.2,
   "aggro": 7,
-  "scale": 1.0,
+  "scale": 1,
   "colors": {
    "main": "#6a655e",
    "dark": "#3a3632",
@@ -1172,7 +1172,7 @@
   "desc": "Lobo negro maior, de olhos vermelhos. Lidera as matilhas.",
   "hp": 465,
   "atk": 20.3,
-  "def": 4.0,
+  "def": 4,
   "xp": 214,
   "gold": [
    4,
@@ -1242,7 +1242,7 @@
   "desc": "Enorme e quase sem luz nos olhos. Arranca pedras da parede e atira.",
   "hp": 1371,
   "atk": 29.1,
-  "def": 7.0,
+  "def": 7,
   "xp": 582,
   "gold": [
    15,
@@ -1329,7 +1329,7 @@
    20
   ],
   "speed": 70,
-  "range": 1.0,
+  "range": 1,
   "aspd": 1.8,
   "aggro": 6,
   "scale": 1.3,
@@ -1453,7 +1453,7 @@
   "desc": "Felino pintado da selva. Arranha e deixa o alvo sangrando.",
   "hp": 637,
   "atk": 23.2,
-  "def": 5.0,
+  "def": 5,
   "xp": 310,
   "gold": [
    5,
@@ -1528,7 +1528,7 @@
   "range": 0.9,
   "aspd": 1.4,
   "aggro": 6,
-  "scale": 1.0,
+  "scale": 1,
   "colors": {
    "main": "#3a2e22",
    "dark": "#1a140e",
@@ -1586,7 +1586,7 @@
   "regiao": "Selva Rubra",
   "desc": "Mãe das aranhas da selva. Teia grossa e veneno forte.",
   "hp": 1251,
-  "atk": 30.0,
+  "atk": 30,
   "def": 7.5,
   "xp": 636,
   "gold": [
@@ -1627,7 +1627,7 @@
     "nome": "Nuvem de Veneno",
     "desc": "Solta veneno em volta.",
     "cd": 11,
-    "raio": 2.0,
+    "raio": 2,
     "poder": 0.8,
     "cor": "#8aff4a",
     "efeito": {
@@ -1744,7 +1744,7 @@
    90
   ],
   "speed": 80,
-  "range": 1.0,
+  "range": 1,
   "aspd": 1.6,
   "aggro": 7,
   "scale": 1.25,
@@ -1789,11 +1789,11 @@
   "saque": [
    [
     "coroa_goblin",
-    1.0
+    1
    ],
    [
     "orelha_goblin",
-    1.0
+    1
    ],
    [
     "bolsa_moedas",
@@ -1895,7 +1895,7 @@
   ],
   "speed": 80,
   "range": 5.5,
-  "aspd": 2.0,
+  "aspd": 2,
   "aggro": 8,
   "scale": 1.08,
   "colors": {
@@ -1969,7 +1969,7 @@
   "regiao": "Acampamento Orc",
   "desc": "Chefe do acampamento. Enorme, com cicatrizes e uma fúria que contagia.",
   "hp": 14347,
-  "atk": 71.0,
+  "atk": 71,
   "def": 9.5,
   "xp": 10075,
   "gold": [
@@ -2033,11 +2033,11 @@
   "saque": [
    [
     "machado_orc",
-    1.0
+    1
    ],
    [
     "dente_orc",
-    1.0
+    1
    ]
   ],
   "chefe": true,
@@ -2061,7 +2061,7 @@
   "regiao": "Acampamento dos Ciclopes",
   "desc": "Gigante de um olho só, ainda aprendendo a atirar pedras.",
   "hp": 1191,
-  "atk": 30.0,
+  "atk": 30,
   "def": 7.5,
   "xp": 631,
   "gold": [
@@ -2070,7 +2070,7 @@
   ],
   "speed": 60,
   "range": 1.1,
-  "aspd": 2.0,
+  "aspd": 2,
   "aggro": 6,
   "scale": 1.45,
   "colors": {
@@ -2094,7 +2094,7 @@
     "alcance": 6,
     "poder": 1.4,
     "area": 1.5,
-    "tamanho": 2.0,
+    "tamanho": 2,
     "vel": 280,
     "cor": "#8a7a66"
    }
@@ -2210,7 +2210,7 @@
    60,
    140
   ],
-  "speed": 95.0,
+  "speed": 95,
   "range": 0.9,
   "aspd": 1.3,
   "aggro": 7,
@@ -2234,7 +2234,7 @@
   "saque": [
    [
     "trofeu_korvo",
-    1.0
+    1
    ],
    [
     "bolsa_moedas",
@@ -2284,17 +2284,17 @@
   "name": "Golem Ancestral",
   "sangue": "pedra",
   "hp": 11760,
-  "atk": 64.0,
+  "atk": 64,
   "def": 8.5,
   "xp": 8040,
   "gold": [
    120,
    260
   ],
-  "speed": 52.0,
+  "speed": 52,
   "range": 1.2,
   "aspd": 2.2,
-  "aggro": 6.0,
+  "aggro": 6,
   "scale": 2.2,
   "el": "terra",
   "colors": {
@@ -2312,11 +2312,11 @@
   "saque": [
    [
     "coracao_golem",
-    1.0
+    1
    ],
    [
     "lasca_pedra",
-    1.0
+    1
    ],
    [
     "nucleo_magma",
@@ -2330,7 +2330,7 @@
     "nome": "Terremoto Rúnico",
     "desc": "A terra treme e atordoa todos em volta.",
     "cd": 9,
-    "raio": 3.0,
+    "raio": 3,
     "poder": 1.5,
     "cor": "#ffa040",
     "efeito": {
@@ -2429,15 +2429,15 @@
   "saque": [
    [
     "geleia_real",
-    1.0
+    1
    ],
    [
     "gosma_verde",
-    1.0
+    1
    ],
    [
     "gosma_azul",
-    1.0
+    1
    ]
   ],
   "drop": "chefe_amuleto_gelatinoso",
@@ -2461,7 +2461,7 @@
   "desc": "O antigo senhor do cemitério, morto há séculos e ainda conjurando. Guarda a cripta.",
   "hp": 13023,
   "atk": 67.5,
-  "def": 9.0,
+  "def": 9,
   "xp": 9029,
   "gold": [
    90,
@@ -2469,7 +2469,7 @@
   ],
   "speed": 70,
   "range": 6,
-  "aspd": 2.0,
+  "aspd": 2,
   "aggro": 8,
   "scale": 1.45,
   "colors": {
@@ -2517,7 +2517,7 @@
     "desc": "Congela de medo todos em volta.",
     "cd": 12,
     "raio": 2.6,
-    "poder": 1.0,
+    "poder": 1,
     "cor": "#aaffcc",
     "efeito": {
      "tipo": "preso",
@@ -2537,15 +2537,15 @@
   "saque": [
    [
     "filacterio",
-    1.0
+    1
    ],
    [
     "pano_sombrio",
-    1.0
+    1
    ],
    [
     "cranio",
-    1.0
+    1
    ]
   ],
   "drop": "chefe_cajado_lich",
@@ -2570,7 +2570,7 @@
   "desc": "Loba branca enorme que governa a caverna. O uivo dela chama a matilha inteira.",
   "hp": 21893,
   "atk": 88.6,
-  "def": 10.0,
+  "def": 10,
   "xp": 16171,
   "gold": [
    113,
@@ -2619,7 +2619,7 @@
     "desc": "Atordoa todos em volta.",
     "cd": 11,
     "raio": 2.4,
-    "poder": 1.0,
+    "poder": 1,
     "cor": "#d8f0ff",
     "efeito": {
      "tipo": "atordoado",
@@ -2631,15 +2631,15 @@
   "saque": [
    [
     "pelagem_matriarca",
-    1.0
+    1
    ],
    [
     "pele_lobo",
-    1.0
+    1
    ],
    [
     "presa_lobo",
-    1.0
+    1
    ]
   ],
   "drop": "chefe_manto_matriarca",
@@ -2665,7 +2665,7 @@
   "desc": "A rainha de todas as aranhas da selva, com a marca vermelha brilhando nas costas.",
   "hp": 15733,
   "atk": 74.6,
-  "def": 10.0,
+  "def": 10,
   "xp": 11179,
   "gold": [
    100,
@@ -2705,7 +2705,7 @@
     "nome": "Nuvem de Veneno",
     "desc": "Solta veneno em volta.",
     "cd": 11,
-    "raio": 2.0,
+    "raio": 2,
     "poder": 0.8,
     "cor": "#8aff4a",
     "efeito": {
@@ -2733,11 +2733,11 @@
   "saque": [
    [
     "ovo_aracnideo",
-    1.0
+    1
    ],
    [
     "seda_aranha",
-    1.0
+    1
    ],
    [
     "olho_aranha",
@@ -2830,11 +2830,11 @@
   "saque": [
    [
     "olho_polifemo",
-    1.0
+    1
    ],
    [
     "lasca_pedra",
-    1.0
+    1
    ],
    [
     "olho_ciclope",
@@ -2956,8 +2956,8 @@
   "regiao": "Vila Abandonada",
   "desc": "Ratazanas grandes que tomaram as casas vazias. Mordem em bando.",
   "hp": 38,
-  "atk": 5.0,
-  "def": 0.0,
+  "atk": 5,
+  "def": 0,
   "xp": 10,
   "gold": [
    0,
@@ -3003,7 +3003,7 @@
   "regiao": "Vila Abandonada",
   "desc": "Serpente de veneno fraco que se esconde no mato da vila e dá o bote em quem passa.",
   "hp": 85,
-  "atk": 8.0,
+  "atk": 8,
   "def": 0.5,
   "xp": 26,
   "gold": [
@@ -3014,7 +3014,7 @@
   "range": 0.9,
   "aspd": 1.5,
   "aggro": 5,
-  "scale": 1.0,
+  "scale": 1,
   "colors": {
    "main": "#4f7a3a",
    "dark": "#2a4a22",
@@ -3068,7 +3068,7 @@
   "desc": "Aranha pequena, mas rápida. Faz teia nos cantos das casas abandonadas.",
   "hp": 96,
   "atk": 8.6,
-  "def": 1.0,
+  "def": 1,
   "xp": 33,
   "gold": [
    0,
@@ -3118,7 +3118,7 @@
  "bandido_novato": {
   "name": "Bandido Novato",
   "hp": 129,
-  "atk": 10.0,
+  "atk": 10,
   "def": 1.2,
   "xp": 43,
   "gold": [
@@ -3128,8 +3128,8 @@
   "speed": 95,
   "range": 0.9,
   "aspd": 1.3,
-  "aggro": 6.0,
-  "scale": 1.0,
+  "aggro": 6,
+  "scale": 1,
   "colors": {
    "skin": "#8c6b54",
    "under": "#2e261f",
@@ -3257,7 +3257,7 @@
   "desc": "Dragão coberto de cinzas vulcânicas, que ataca sem aviso das encostas.",
   "hp": 8924,
   "atk": 77.5,
-  "def": 15.0,
+  "def": 15,
   "xp": 4275,
   "gold": [
    100,
@@ -3267,7 +3267,7 @@
   "range": 1.6,
   "aspd": 2,
   "aggro": 8,
-  "scale": 1.0,
+  "scale": 1,
   "el": "fogo",
   "colors": {
    "skin": "#5a1610",
@@ -3367,7 +3367,7 @@
    "glow_eyes": true,
    "tinta": [
     2.7,
-    2.0,
+    2,
     1.2
    ]
   },
@@ -3382,7 +3382,7 @@
     "desc": "Cospe uma bola de fogo que explode em área.",
     "cd": 6,
     "alcance": 7,
-    "poder": 2.0,
+    "poder": 2,
     "area": 2.4,
     "tamanho": 2.6,
     "vel": 300,
@@ -3573,7 +3573,7 @@
    "eyes": "#fff0a0",
    "glow_eyes": true,
    "tinta": [
-    3.0,
+    3,
     2.2,
     1.4
    ]
@@ -3590,7 +3590,7 @@
     "cd": 4,
     "alcance": 7,
     "poder": 2.6,
-    "area": 3.0,
+    "area": 3,
     "tamanho": 2.6,
     "vel": 300,
     "cor": "#ff6a1a"
@@ -3725,7 +3725,7 @@
   "desc": "Lobo imenso de pelo preto como a caverna. Caça em matilhas.",
   "hp": 1871,
   "atk": 42.1,
-  "def": 8.0,
+  "def": 8,
   "xp": 1062,
   "gold": [
    9,
@@ -3837,7 +3837,7 @@
     "nome": "Nuvem de Veneno",
     "desc": "Solta veneno em volta.",
     "cd": 11,
-    "raio": 2.0,
+    "raio": 2,
     "poder": 0.8,
     "cor": "#8aff4a",
     "efeito": {
@@ -3885,7 +3885,7 @@
   "regiao": "Caverna Uivante",
   "desc": "Troll coberto de rocha. Quase nada o fere.",
   "hp": 2631,
-  "atk": 41.0,
+  "atk": 41,
   "def": 8.4,
   "xp": 1215,
   "gold": [
@@ -3960,5 +3960,1903 @@
    "terra",
    "vento"
   ]
+ },
+ "lagarta_carniceira": {
+  "items": [],
+  "speed": 60,
+  "range": 0.9,
+  "aspd": 1.5,
+  "aggro": 6,
+  "name": "Lagarta Carniceira",
+  "nivel": 12,
+  "hp": 377,
+  "atk": 20.2,
+  "def": 1.3,
+  "xp": 120,
+  "gold": [
+   12,
+   36
+  ],
+  "scale": 1.1,
+  "regiao": "Selva Tropical",
+  "desc": "Lagarta Carniceira, de Selva Tropical.",
+  "saque": [
+   [
+    "gosma_verde",
+    0.6
+   ]
+  ],
+  "fraco": [
+   "fogo"
+  ],
+  "resiste": [],
+  "habilidades": [
+   {
+    "tipo": "onda",
+    "nome": "Fumaça Venenosa",
+    "desc": "Fumaça Venenosa",
+    "cd": 9,
+    "cor": "#8bd06a",
+    "raio": 2.4,
+    "poder": 1.2,
+    "efeito": {
+     "tipo": "veneno",
+     "dur": 4,
+     "poder": 6
+    }
+   },
+   {
+    "tipo": "onda",
+    "nome": "Cuspe Venenoso",
+    "desc": "Cuspe Venenoso",
+    "cd": 8,
+    "cor": "#8bd06a",
+    "raio": 2.4,
+    "poder": 1.2,
+    "efeito": {
+     "tipo": "veneno",
+     "dur": 4,
+     "poder": 6
+    }
+   },
+   {
+    "tipo": "cura",
+    "nome": "Casulo Regenerador",
+    "desc": "Casulo Regenerador",
+    "cd": 12,
+    "cor": "#ffd27a",
+    "poder": 0.2
+   }
+  ],
+  "hp_base": 377,
+  "atk_base": 20.2,
+  "colors": {
+   "skin": "#8fb04a",
+   "under": "#5c7a2a",
+   "hair": "#c8d86a",
+   "eyes": "#2a1a08"
+  },
+  "body": "cobra",
+  "sem_teto": true
+ },
+ "ankheg": {
+  "items": [],
+  "speed": 79,
+  "range": 0.9,
+  "aspd": 1.5,
+  "aggro": 6,
+  "name": "Ankheg",
+  "nivel": 15,
+  "hp": 527,
+  "atk": 23.5,
+  "def": 1.7,
+  "xp": 178,
+  "gold": [
+   15,
+   45
+  ],
+  "scale": 1.25,
+  "regiao": "Savana dos Ankhegs",
+  "desc": "Ankheg, de Savana dos Ankhegs.",
+  "saque": [
+   [
+    "pele_lobo",
+    0.4
+   ],
+   [
+    "presa_lobo",
+    0.25
+   ]
+  ],
+  "fraco": [
+   "agua"
+  ],
+  "resiste": [
+   "terra"
+  ],
+  "habilidades": [
+   {
+    "tipo": "onda",
+    "nome": "Cuspe Ácido",
+    "desc": "Cuspe Ácido",
+    "cd": 8,
+    "cor": "#c8ff4a",
+    "raio": 2.4,
+    "poder": 1.2,
+    "efeito": {
+     "tipo": "veneno",
+     "dur": 4,
+     "poder": 8
+    }
+   },
+   {
+    "tipo": "salto",
+    "nome": "Escavar",
+    "desc": "Escavar",
+    "cd": 11,
+    "cor": "#c89a6a",
+    "alcance": 6,
+    "poder": 1.35
+   },
+   {
+    "tipo": "onda",
+    "nome": "Jorro Ácido",
+    "desc": "Jorro Ácido",
+    "cd": 8,
+    "cor": "#c8ff4a",
+    "raio": 2.4,
+    "poder": 1.2,
+    "efeito": {
+     "tipo": "veneno",
+     "dur": 4,
+     "poder": 8
+    }
+   }
+  ],
+  "hp_base": 527,
+  "atk_base": 23.5,
+  "colors": {
+   "skin": "#b08a3a",
+   "under": "#6a5020",
+   "hair": "#e0c070",
+   "eyes": "#1a0a04"
+  },
+  "body": "aranha",
+  "el": "terra",
+  "sem_teto": true
+ },
+ "lobo_chifre": {
+  "items": [],
+  "speed": 114,
+  "range": 0.9,
+  "aspd": 1.5,
+  "aggro": 6,
+  "name": "Lobo-Chifre",
+  "nivel": 34,
+  "hp": 1804,
+  "atk": 44.4,
+  "def": 3.8,
+  "xp": 739,
+  "gold": [
+   34,
+   102
+  ],
+  "scale": 1.15,
+  "regiao": "Penhascos do Trovão",
+  "desc": "Lobo-Chifre, de Penhascos do Trovão.",
+  "saque": [
+   [
+    "pele_lobo",
+    0.4
+   ],
+   [
+    "presa_lobo",
+    0.25
+   ]
+  ],
+  "fraco": [
+   "terra"
+  ],
+  "resiste": [
+   "raio"
+  ],
+  "habilidades": [
+   {
+    "tipo": "disparo",
+    "nome": "Raio",
+    "desc": "Raio",
+    "cd": 5,
+    "cor": "#ffe14a",
+    "alcance": 7,
+    "poder": 1.3,
+    "efeito": {
+     "tipo": "atordoado",
+     "dur": 1
+    }
+   },
+   {
+    "tipo": "salto",
+    "nome": "Investida Elétrica",
+    "desc": "Investida Elétrica",
+    "cd": 8,
+    "cor": "#ffe14a",
+    "alcance": 6,
+    "poder": 1.35,
+    "efeito": {
+     "tipo": "atordoado",
+     "dur": 1
+    }
+   },
+   {
+    "tipo": "uivo",
+    "nome": "Uivo da Matilha",
+    "desc": "Uivo da Matilha",
+    "cd": 16,
+    "cor": "#ffd27a",
+    "dur": 8
+   }
+  ],
+  "hp_base": 1804,
+  "atk_base": 44.4,
+  "colors": {
+   "skin": "#d8d4c0",
+   "under": "#9a9684",
+   "hair": "#ffe14a",
+   "eyes": "#4ad8ff",
+   "glow_eyes": true
+  },
+  "body": "quadrupede",
+  "variant": "lobo",
+  "sem_teto": true
+ },
+ "cao_infernal": {
+  "items": [],
+  "speed": 108,
+  "range": 5.5,
+  "aspd": 1.5,
+  "aggro": 6,
+  "name": "Cão Infernal",
+  "nivel": 44,
+  "hp": 2836,
+  "atk": 55.4,
+  "def": 4.9,
+  "xp": 1222,
+  "gold": [
+   44,
+   132
+  ],
+  "scale": 1.2,
+  "regiao": "Campos Vulcânicos",
+  "desc": "Cão Infernal, de Campos Vulcânicos.",
+  "saque": [
+   [
+    "pele_lobo",
+    0.4
+   ],
+   [
+    "presa_lobo",
+    0.25
+   ]
+  ],
+  "fraco": [
+   "agua",
+   "gelo"
+  ],
+  "resiste": [
+   "fogo"
+  ],
+  "habilidades": [
+   {
+    "tipo": "onda",
+    "nome": "Sopro de Fogo",
+    "desc": "Sopro de Fogo",
+    "cd": 8,
+    "cor": "#ff8a1f",
+    "raio": 2.4,
+    "poder": 1.2
+   },
+   {
+    "tipo": "onda",
+    "nome": "Bola de Fogo",
+    "desc": "Bola de Fogo",
+    "cd": 8,
+    "cor": "#ff8a1f",
+    "raio": 2.4,
+    "poder": 1.2
+   },
+   {
+    "tipo": "onda",
+    "nome": "Uivo Infernal",
+    "desc": "Uivo Infernal",
+    "cd": 9,
+    "cor": "#ff8a1f",
+    "raio": 2.4,
+    "poder": 1.2
+   }
+  ],
+  "hp_base": 2836,
+  "atk_base": 55.4,
+  "colors": {
+   "skin": "#3a1c14",
+   "under": "#1a0a06",
+   "hair": "#ff7a1a",
+   "eyes": "#ffcf40",
+   "glow_eyes": true
+  },
+  "body": "quadrupede",
+  "variant": "lobo",
+  "el": "fogo",
+  "proj": "#ff661a",
+  "sem_teto": true
+ },
+ "lobo_invernal": {
+  "items": [],
+  "speed": 110,
+  "range": 5.5,
+  "aspd": 1.5,
+  "aggro": 6,
+  "name": "Lobo Invernal",
+  "nivel": 49,
+  "hp": 3449,
+  "atk": 60.9,
+  "def": 5.4,
+  "xp": 1515,
+  "gold": [
+   49,
+   147
+  ],
+  "scale": 1.2,
+  "regiao": "Tundra Gelada",
+  "desc": "Lobo Invernal, de Tundra Gelada.",
+  "saque": [
+   [
+    "pele_lobo",
+    0.4
+   ],
+   [
+    "presa_lobo",
+    0.25
+   ]
+  ],
+  "fraco": [
+   "fogo"
+  ],
+  "resiste": [
+   "gelo",
+   "agua"
+  ],
+  "habilidades": [
+   {
+    "tipo": "onda",
+    "nome": "Sopro Gélido",
+    "desc": "Sopro Gélido",
+    "cd": 8,
+    "cor": "#9fe8f5",
+    "raio": 2.4,
+    "poder": 1.2,
+    "efeito": {
+     "tipo": "lento",
+     "dur": 3
+    }
+   },
+   {
+    "tipo": "onda",
+    "nome": "Lança de Gelo",
+    "desc": "Lança de Gelo",
+    "cd": 8,
+    "cor": "#9fe8f5",
+    "raio": 2.4,
+    "poder": 1.2,
+    "efeito": {
+     "tipo": "lento",
+     "dur": 3
+    }
+   },
+   {
+    "tipo": "uivo",
+    "nome": "Uivo da Matilha",
+    "desc": "Uivo da Matilha",
+    "cd": 16,
+    "cor": "#ffd27a",
+    "dur": 8
+   }
+  ],
+  "hp_base": 3449,
+  "atk_base": 60.9,
+  "colors": {
+   "skin": "#e8f4ff",
+   "under": "#a8c4d8",
+   "hair": "#ffffff",
+   "eyes": "#4ab0ff",
+   "glow_eyes": true
+  },
+  "body": "quadrupede",
+  "variant": "lobo",
+  "el": "agua",
+  "proj": "#9fe0ff",
+  "sem_teto": true
+ },
+ "ogro": {
+  "items": [],
+  "speed": 66,
+  "range": 0.9,
+  "aspd": 1.5,
+  "aggro": 6,
+  "name": "Ogro",
+  "nivel": 25,
+  "hp": 1310,
+  "atk": 34.5,
+  "def": 2.8,
+  "xp": 501,
+  "gold": [
+   25,
+   75
+  ],
+  "scale": 1.65,
+  "regiao": "Colinas dos Ogros",
+  "desc": "Ogro, de Colinas dos Ogros.",
+  "saque": [
+   [
+    "pele_lobo",
+    0.4
+   ],
+   [
+    "presa_lobo",
+    0.25
+   ]
+  ],
+  "fraco": [
+   "raio"
+  ],
+  "resiste": [],
+  "habilidades": [
+   {
+    "tipo": "onda",
+    "nome": "Pancada Sísmica",
+    "desc": "Pancada Sísmica",
+    "cd": 8,
+    "cor": "#c89a6a",
+    "raio": 2.4,
+    "poder": 1.2
+   },
+   {
+    "tipo": "onda",
+    "nome": "Arremesso de Pedra",
+    "desc": "Arremesso de Pedra",
+    "cd": 8,
+    "cor": "#c89a6a",
+    "raio": 2.4,
+    "poder": 1.2
+   },
+   {
+    "tipo": "onda",
+    "nome": "Fúria do Ogro",
+    "desc": "Fúria do Ogro",
+    "cd": 18,
+    "cor": "#ffd27a",
+    "raio": 2.4,
+    "poder": 1.2
+   }
+  ],
+  "hp_base": 1310,
+  "atk_base": 34.5,
+  "colors": {
+   "skin": "#a8804a",
+   "under": "#5a4028",
+   "hair": "#2a1c10",
+   "eyes": "#ffb020"
+  },
+  "body": "humano",
+  "sem_teto": true
+ },
+ "minotauro": {
+  "items": [],
+  "speed": 96,
+  "range": 0.9,
+  "aspd": 1.5,
+  "aggro": 6,
+  "name": "Minotauro",
+  "nivel": 39,
+  "hp": 2817,
+  "atk": 49.9,
+  "def": 4.3,
+  "xp": 1186,
+  "gold": [
+   39,
+   117
+  ],
+  "scale": 1.6,
+  "regiao": "Labirinto do Minotauro",
+  "desc": "Minotauro, de Labirinto do Minotauro.",
+  "saque": [
+   [
+    "pele_lobo",
+    0.4
+   ],
+   [
+    "presa_lobo",
+    0.25
+   ]
+  ],
+  "fraco": [
+   "agua"
+  ],
+  "resiste": [
+   "terra"
+  ],
+  "habilidades": [
+   {
+    "tipo": "salto",
+    "nome": "Investida",
+    "desc": "Investida",
+    "cd": 7,
+    "cor": "#ffd27a",
+    "alcance": 6,
+    "poder": 1.35
+   },
+   {
+    "tipo": "onda",
+    "nome": "Golpe Giratório",
+    "desc": "Golpe Giratório",
+    "cd": 8,
+    "cor": "#ffd27a",
+    "raio": 2.4,
+    "poder": 1.2
+   },
+   {
+    "tipo": "onda",
+    "nome": "Grito Aterrorizante",
+    "desc": "Grito Aterrorizante",
+    "cd": 11,
+    "cor": "#ffd27a",
+    "raio": 2.4,
+    "poder": 1.2
+   }
+  ],
+  "hp_base": 2817,
+  "atk_base": 49.9,
+  "colors": {
+   "skin": "#6a3a24",
+   "under": "#3a2014",
+   "hair": "#e8d8b0",
+   "eyes": "#ff3a1a",
+   "glow_eyes": true
+  },
+  "body": "humano",
+  "sem_teto": true
+ },
+ "basilisco": {
+  "items": [],
+  "speed": 60,
+  "range": 5.5,
+  "aspd": 1.5,
+  "aggro": 6,
+  "name": "Basilisco",
+  "nivel": 37,
+  "hp": 2546,
+  "atk": 47.7,
+  "def": 4.1,
+  "xp": 1061,
+  "gold": [
+   37,
+   111
+  ],
+  "scale": 1.6,
+  "regiao": "Brejo dos Basiliscos",
+  "desc": "Basilisco, de Brejo dos Basiliscos.",
+  "saque": [
+   [
+    "pele_lobo",
+    0.4
+   ],
+   [
+    "presa_lobo",
+    0.25
+   ]
+  ],
+  "fraco": [
+   "gelo"
+  ],
+  "resiste": [
+   "natureza"
+  ],
+  "habilidades": [
+   {
+    "tipo": "onda",
+    "nome": "Olhar Petrificante",
+    "desc": "Olhar Petrificante",
+    "cd": 8,
+    "cor": "#c89a6a",
+    "raio": 2.4,
+    "poder": 1.2
+   },
+   {
+    "tipo": "onda",
+    "nome": "Cuspe Venenoso",
+    "desc": "Cuspe Venenoso",
+    "cd": 8,
+    "cor": "#8bd06a",
+    "raio": 2.4,
+    "poder": 1.2,
+    "efeito": {
+     "tipo": "veneno",
+     "dur": 4,
+     "poder": 6
+    }
+   },
+   {
+    "tipo": "uivo",
+    "nome": "Pele de Pedra",
+    "desc": "Pele de Pedra",
+    "cd": 16,
+    "cor": "#ffd27a",
+    "dur": 8
+   }
+  ],
+  "hp_base": 2546,
+  "atk_base": 47.7,
+  "colors": {
+   "skin": "#4a7a5a",
+   "under": "#2a4a34",
+   "hair": "#c8e070",
+   "eyes": "#ffe040",
+   "glow_eyes": true
+  },
+  "body": "cobra",
+  "proj": "#9cff5a",
+  "sem_teto": true
+ },
+ "gigante_colinas": {
+  "items": [],
+  "speed": 62,
+  "range": 0.9,
+  "aspd": 1.5,
+  "aggro": 6,
+  "name": "Gigante das Colinas",
+  "nivel": 29,
+  "hp": 2044,
+  "atk": 38.9,
+  "def": 3.2,
+  "xp": 809,
+  "gold": [
+   29,
+   87
+  ],
+  "scale": 2.1,
+  "regiao": "Colinas dos Gigantes",
+  "desc": "Gigante das Colinas, de Colinas dos Gigantes.",
+  "saque": [
+   [
+    "pele_lobo",
+    0.4
+   ],
+   [
+    "presa_lobo",
+    0.25
+   ]
+  ],
+  "fraco": [
+   "raio"
+  ],
+  "resiste": [
+   "terra"
+  ],
+  "habilidades": [
+   {
+    "tipo": "onda",
+    "nome": "Arremesso de Rocha",
+    "desc": "Arremesso de Rocha",
+    "cd": 8,
+    "cor": "#c89a6a",
+    "raio": 2.4,
+    "poder": 1.2
+   },
+   {
+    "tipo": "onda",
+    "nome": "Pisão",
+    "desc": "Pisão",
+    "cd": 8,
+    "cor": "#c89a6a",
+    "raio": 2.4,
+    "poder": 1.2
+   },
+   {
+    "tipo": "onda",
+    "nome": "Chuva de Rochas",
+    "desc": "Chuva de Rochas",
+    "cd": 8,
+    "cor": "#c89a6a",
+    "raio": 2.4,
+    "poder": 1.2
+   }
+  ],
+  "hp_base": 2044,
+  "atk_base": 38.9,
+  "colors": {
+   "skin": "#b89070",
+   "under": "#6a5438",
+   "hair": "#6a4a2a",
+   "eyes": "#2a1a10"
+  },
+  "body": "humano",
+  "el": "terra",
+  "sem_teto": true
+ },
+ "lorde_orc": {
+  "items": [],
+  "speed": 79,
+  "range": 0.9,
+  "aspd": 1.5,
+  "aggro": 8,
+  "name": "Lorde Orc",
+  "nivel": 42,
+  "hp": 34443,
+  "atk": 82.6,
+  "def": 8.4,
+  "xp": 14837,
+  "gold": [
+   1050,
+   2520
+  ],
+  "scale": 1.9,
+  "regiao": "Fortaleza do Lorde",
+  "desc": "Lorde Orc, de Fortaleza do Lorde.",
+  "saque": [
+   [
+    "pele_lobo",
+    0.4
+   ],
+   [
+    "presa_lobo",
+    0.25
+   ]
+  ],
+  "fraco": [
+   "raio"
+  ],
+  "resiste": [],
+  "habilidades": [
+   {
+    "tipo": "salto",
+    "nome": "Investida",
+    "desc": "Investida",
+    "cd": 6,
+    "cor": "#ffd27a",
+    "alcance": 6,
+    "poder": 1.35
+   },
+   {
+    "tipo": "onda",
+    "nome": "Terremoto",
+    "desc": "Terremoto",
+    "cd": 8,
+    "cor": "#c89a6a",
+    "raio": 2.4,
+    "poder": 1.2
+   },
+   {
+    "tipo": "uivo",
+    "nome": "Grito de Guerra",
+    "desc": "Grito de Guerra",
+    "cd": 16,
+    "cor": "#ffd27a",
+    "dur": 8
+   }
+  ],
+  "hp_base": 4920,
+  "atk_base": 53.2,
+  "colors": {
+   "skin": "#4a6a2a",
+   "under": "#2a1a10",
+   "hair": "#1a1208",
+   "eyes": "#ff2a1a",
+   "glow_eyes": true
+  },
+  "body": "humano",
+  "chefe": true,
+  "respawn": 300,
+  "sem_teto": true
+ },
+ "dragao_vendaval": {
+  "name": "Dragão do Vendaval",
+  "regiao": "Continente do Sul",
+  "desc": "Dragão do Vendaval, de continente do sul.",
+  "hp": 16968,
+  "atk": 57,
+  "def": 5.4,
+  "xp": 6665,
+  "gold": [
+   675,
+   1620
+  ],
+  "speed": 120,
+  "range": 5.5,
+  "aspd": 2,
+  "aggro": 8,
+  "scale": 1.15,
+  "colors": {
+   "skin": "#5a1610",
+   "under": "#9a6a3a",
+   "hair": "#2a0a08",
+   "eyes": "#ffe080",
+   "glow_eyes": true,
+   "tinta": [
+    0.7,
+    0.95,
+    1
+   ]
+  },
+  "body": "dragao",
+  "sprite": "res://assets/monstros/dragao/sprites.json",
+  "items": [],
+  "proj": "#9fe0ff",
+  "habilidades": [
+   {
+    "tipo": "dreno",
+    "nome": "Mordida do Trovão",
+    "desc": "Mordida do Trovão",
+    "cd": 5,
+    "cor": "#ffe14a",
+    "alcance": 4,
+    "poder": 1.1,
+    "efeito": {
+     "tipo": "atordoado",
+     "dur": 1
+    }
+   },
+   {
+    "tipo": "onda",
+    "nome": "Arranhão",
+    "desc": "Arranhão",
+    "cd": 8,
+    "cor": "#ffd27a",
+    "raio": 2.4,
+    "poder": 1.2
+   },
+   {
+    "tipo": "onda",
+    "nome": "Golpe de Cauda",
+    "desc": "Golpe de Cauda",
+    "cd": 8,
+    "cor": "#ffd27a",
+    "raio": 2.4,
+    "poder": 1.2
+   }
+  ],
+  "saque": [
+   [
+    "pele_lobo",
+    0.4
+   ],
+   [
+    "presa_lobo",
+    0.25
+   ]
+  ],
+  "chefe": true,
+  "respawn": 300,
+  "nivel": 27,
+  "sem_teto": true,
+  "hp_base": 2424,
+  "atk_base": 36.7,
+  "fraco": [
+   "terra"
+  ],
+  "resiste": [
+   "vento",
+   "raio"
+  ]
+ },
+ "dragao_verde": {
+  "name": "Dragão Verde",
+  "regiao": "Pântano do Dragão Verde",
+  "desc": "Dragão Verde, de Pântano do Dragão Verde.",
+  "hp": 56068,
+  "atk": 106.5,
+  "def": 11.2,
+  "xp": 25387,
+  "gold": [
+   1400,
+   3360
+  ],
+  "speed": 84,
+  "range": 5.5,
+  "aspd": 2,
+  "aggro": 8,
+  "scale": 0.95,
+  "el": "agua",
+  "colors": {
+   "skin": "#5a1610",
+   "under": "#9a6a3a",
+   "hair": "#2a0a08",
+   "eyes": "#ffe080",
+   "glow_eyes": true,
+   "tinta": [
+    0.45,
+    0.9,
+    0.35
+   ]
+  },
+  "body": "dragao",
+  "sprite": "res://assets/monstros/dragao/sprites.json",
+  "items": [],
+  "proj": "#9cff5a",
+  "habilidades": [
+   {
+    "tipo": "onda",
+    "nome": "Sopro Venenoso",
+    "desc": "Sopro Venenoso",
+    "cd": 8,
+    "cor": "#8bd06a",
+    "raio": 2.4,
+    "poder": 1.2,
+    "efeito": {
+     "tipo": "veneno",
+     "dur": 4,
+     "poder": 6
+    }
+   },
+   {
+    "tipo": "onda",
+    "nome": "Nuvem Ácida",
+    "desc": "Nuvem Ácida",
+    "cd": 11,
+    "cor": "#c8ff4a",
+    "raio": 2.4,
+    "poder": 1.2,
+    "efeito": {
+     "tipo": "veneno",
+     "dur": 4,
+     "poder": 8
+    }
+   },
+   {
+    "tipo": "onda",
+    "nome": "Rajada Venenosa",
+    "desc": "Rajada Venenosa",
+    "cd": 8,
+    "cor": "#8bd06a",
+    "raio": 2.4,
+    "poder": 1.2,
+    "efeito": {
+     "tipo": "veneno",
+     "dur": 4,
+     "poder": 6
+    }
+   }
+  ],
+  "saque": [
+   [
+    "lasca_pedra",
+    0.6
+   ],
+   [
+    "nucleo_magma",
+    0.12
+   ]
+  ],
+  "chefe": true,
+  "respawn": 300,
+  "nivel": 56,
+  "sem_teto": true,
+  "hp_base": 8010,
+  "atk_base": 68.6,
+  "fraco": [
+   "fogo"
+  ],
+  "resiste": [
+   "natureza"
+  ]
+ },
+ "dragao_glacial": {
+  "name": "Dragão Glacial",
+  "regiao": "Geleira do Dragão Glacial",
+  "desc": "Dragão Glacial, de Geleira do Dragão Glacial.",
+  "hp": 70729,
+  "atk": 120.2,
+  "def": 12.8,
+  "xp": 32683,
+  "gold": [
+   1600,
+   3840
+  ],
+  "speed": 84,
+  "range": 5.5,
+  "aspd": 2,
+  "aggro": 8,
+  "scale": 1,
+  "el": "agua",
+  "colors": {
+   "skin": "#5a1610",
+   "under": "#9a6a3a",
+   "hair": "#2a0a08",
+   "eyes": "#ffe080",
+   "glow_eyes": true,
+   "tinta": [
+    0.6,
+    0.85,
+    1.15
+   ]
+  },
+  "body": "dragao",
+  "sprite": "res://assets/monstros/dragao/sprites.json",
+  "items": [],
+  "proj": "#9fe0ff",
+  "habilidades": [
+   {
+    "tipo": "onda",
+    "nome": "Sopro Gélido",
+    "desc": "Sopro Gélido",
+    "cd": 8,
+    "cor": "#9fe8f5",
+    "raio": 2.4,
+    "poder": 1.2,
+    "efeito": {
+     "tipo": "lento",
+     "dur": 3
+    }
+   },
+   {
+    "tipo": "onda",
+    "nome": "Lanças de Gelo",
+    "desc": "Lanças de Gelo",
+    "cd": 8,
+    "cor": "#9fe8f5",
+    "raio": 2.4,
+    "poder": 1.2,
+    "efeito": {
+     "tipo": "lento",
+     "dur": 3
+    }
+   },
+   {
+    "tipo": "onda",
+    "nome": "Nevasca",
+    "desc": "Nevasca",
+    "cd": 12,
+    "cor": "#9fe8f5",
+    "raio": 2.4,
+    "poder": 1.2,
+    "efeito": {
+     "tipo": "lento",
+     "dur": 3
+    }
+   }
+  ],
+  "saque": [
+   [
+    "lasca_pedra",
+    0.6
+   ],
+   [
+    "nucleo_magma",
+    0.12
+   ]
+  ],
+  "chefe": true,
+  "respawn": 300,
+  "nivel": 64,
+  "sem_teto": true,
+  "hp_base": 10104,
+  "atk_base": 77.4,
+  "fraco": [
+   "fogo"
+  ],
+  "resiste": [
+   "gelo",
+   "agua"
+  ]
+ },
+ "dragao_pedra": {
+  "name": "Dragão de Pedra",
+  "regiao": "Montanhas do Dragão de Pedra",
+  "desc": "Dragão de Pedra, de Montanhas do Dragão de Pedra.",
+  "hp": 51002,
+  "atk": 101.4,
+  "def": 10.6,
+  "xp": 22889,
+  "gold": [
+   1325,
+   3180
+  ],
+  "speed": 70,
+  "range": 5.5,
+  "aspd": 2,
+  "aggro": 8,
+  "scale": 1.05,
+  "el": "terra",
+  "colors": {
+   "skin": "#5a1610",
+   "under": "#9a6a3a",
+   "hair": "#2a0a08",
+   "eyes": "#ffe080",
+   "glow_eyes": true,
+   "tinta": [
+    0.75,
+    0.65,
+    0.5
+   ]
+  },
+  "body": "dragao",
+  "sprite": "res://assets/monstros/dragao/sprites.json",
+  "items": [],
+  "proj": "#e8dcc0",
+  "habilidades": [
+   {
+    "tipo": "onda",
+    "nome": "Chuva de Rochas",
+    "desc": "Chuva de Rochas",
+    "cd": 8,
+    "cor": "#c89a6a",
+    "raio": 2.4,
+    "poder": 1.2
+   },
+   {
+    "tipo": "onda",
+    "nome": "Terremoto",
+    "desc": "Terremoto",
+    "cd": 9,
+    "cor": "#c89a6a",
+    "raio": 2.4,
+    "poder": 1.2
+   },
+   {
+    "tipo": "uivo",
+    "nome": "Pele de Pedra",
+    "desc": "Pele de Pedra",
+    "cd": 16,
+    "cor": "#ffd27a",
+    "dur": 8
+   }
+  ],
+  "saque": [
+   [
+    "pele_lobo",
+    0.4
+   ],
+   [
+    "presa_lobo",
+    0.25
+   ]
+  ],
+  "chefe": true,
+  "respawn": 300,
+  "nivel": 53,
+  "sem_teto": true,
+  "hp_base": 7286,
+  "atk_base": 65.3,
+  "fraco": [
+   "agua"
+  ],
+  "resiste": [
+   "terra",
+   "raio"
+  ]
+ },
+ "dragao_anciao": {
+  "name": "Dragão Ancião",
+  "regiao": "Covil do Dragão Ancião",
+  "desc": "Dragão Ancião, de Covil do Dragão Ancião.",
+  "hp": 165648,
+  "atk": 130.4,
+  "def": 14,
+  "xp": 38760,
+  "gold": [
+   1750,
+   4200
+  ],
+  "speed": 84,
+  "range": 5.5,
+  "aspd": 2,
+  "aggro": 8,
+  "scale": 1.45,
+  "el": "fogo",
+  "colors": {
+   "skin": "#5a1610",
+   "under": "#9a6a3a",
+   "hair": "#2a0a08",
+   "eyes": "#ffe080",
+   "glow_eyes": true,
+   "tinta": [
+    1.15,
+    0.75,
+    0.25
+   ]
+  },
+  "body": "dragao",
+  "sprite": "res://assets/monstros/dragao/sprites.json",
+  "items": [],
+  "proj": "#ff661a",
+  "habilidades": [
+   {
+    "tipo": "onda",
+    "nome": "Sopro Ancestral",
+    "desc": "Sopro Ancestral",
+    "cd": 8,
+    "cor": "#ff8a1f",
+    "raio": 2.4,
+    "poder": 1.2
+   },
+   {
+    "tipo": "disparo",
+    "nome": "Tempestade de Relâmpagos",
+    "desc": "Tempestade de Relâmpagos",
+    "cd": 6,
+    "cor": "#ffe14a",
+    "alcance": 7,
+    "poder": 1.3,
+    "efeito": {
+     "tipo": "atordoado",
+     "dur": 1
+    }
+   },
+   {
+    "tipo": "onda",
+    "nome": "Chuva de Meteoros",
+    "desc": "Chuva de Meteoros",
+    "cd": 8,
+    "cor": "#ff8a1f",
+    "raio": 2.4,
+    "poder": 1.2
+   }
+  ],
+  "saque": [
+   [
+    "lasca_pedra",
+    0.6
+   ],
+   [
+    "nucleo_magma",
+    0.12
+   ]
+  ],
+  "chefe": true,
+  "respawn": 300,
+  "nivel": 70,
+  "sem_teto": true,
+  "hp_base": 11832,
+  "atk_base": 84,
+  "fraco": [
+   "gelo"
+  ],
+  "resiste": [
+   "fogo",
+   "lava"
+  ]
+ },
+ "cavaleiro_negro": {
+  "items": [],
+  "speed": 82,
+  "range": 0.9,
+  "aspd": 1.5,
+  "aggro": 6,
+  "name": "Cavaleiro Negro",
+  "nivel": 76,
+  "hp": 13695,
+  "atk": 104.2,
+  "def": 15.2,
+  "xp": 6425,
+  "gold": [
+   76,
+   228
+  ],
+  "scale": 1.35,
+  "regiao": "Floresta Assombrada",
+  "desc": "Cavaleiro Negro, de Floresta Assombrada.",
+  "saque": [
+   [
+    "lasca_pedra",
+    0.6
+   ],
+   [
+    "nucleo_magma",
+    0.12
+   ]
+  ],
+  "fraco": [
+   "luz",
+   "raio"
+  ],
+  "resiste": [],
+  "habilidades": [
+   {
+    "tipo": "salto",
+    "nome": "Investida Sombria",
+    "desc": "Investida Sombria",
+    "cd": 7,
+    "cor": "#b48aff",
+    "alcance": 6,
+    "poder": 1.35
+   },
+   {
+    "tipo": "onda",
+    "nome": "Lâmina Sombria",
+    "desc": "Lâmina Sombria",
+    "cd": 8,
+    "cor": "#b48aff",
+    "raio": 2.4,
+    "poder": 1.2
+   },
+   {
+    "tipo": "onda",
+    "nome": "Golpe Giratório",
+    "desc": "Golpe Giratório",
+    "cd": 8,
+    "cor": "#ffd27a",
+    "raio": 2.4,
+    "poder": 1.2
+   }
+  ],
+  "hp_base": 13695,
+  "atk_base": 90.6,
+  "colors": {
+   "skin": "#2a2a32",
+   "under": "#14141a",
+   "hair": "#4a4a56",
+   "eyes": "#ff2a40",
+   "glow_eyes": true
+  },
+  "body": "humano",
+  "sem_teto": true
+ },
+ "mago_sombrio": {
+  "items": [],
+  "speed": 66,
+  "range": 5.5,
+  "aspd": 1.5,
+  "aggro": 6,
+  "name": "Mago Sombrio",
+  "nivel": 76,
+  "hp": 9398,
+  "atk": 90.6,
+  "def": 8.4,
+  "xp": 4410,
+  "gold": [
+   76,
+   228
+  ],
+  "scale": 1.1,
+  "regiao": "Floresta Assombrada",
+  "desc": "Mago Sombrio, de Floresta Assombrada.",
+  "saque": [
+   [
+    "lasca_pedra",
+    0.6
+   ],
+   [
+    "nucleo_magma",
+    0.12
+   ]
+  ],
+  "fraco": [
+   "fogo"
+  ],
+  "resiste": [],
+  "habilidades": [
+   {
+    "tipo": "onda",
+    "nome": "Orbe Sombrio",
+    "desc": "Orbe Sombrio",
+    "cd": 8,
+    "cor": "#b48aff",
+    "raio": 2.4,
+    "poder": 1.2
+   },
+   {
+    "tipo": "disparo",
+    "nome": "Raio Sombrio",
+    "desc": "Raio Sombrio",
+    "cd": 6,
+    "cor": "#b48aff",
+    "alcance": 7,
+    "poder": 1.3
+   },
+   {
+    "tipo": "onda",
+    "nome": "Maldição",
+    "desc": "Maldição",
+    "cd": 12,
+    "cor": "#b48aff",
+    "raio": 2.4,
+    "poder": 1.2
+   }
+  ],
+  "hp_base": 9398,
+  "atk_base": 90.6,
+  "colors": {
+   "skin": "#6a5a7a",
+   "under": "#241430",
+   "hair": "#140a20",
+   "eyes": "#b46aff",
+   "glow_eyes": true
+  },
+  "body": "humano",
+  "proj": "#a86aff",
+  "sem_teto": true
+ },
+ "demonio_menor": {
+  "items": [],
+  "speed": 86,
+  "range": 5.5,
+  "aspd": 1.5,
+  "aggro": 6,
+  "name": "Demônio Menor",
+  "nivel": 82,
+  "hp": 14461,
+  "atk": 111.8,
+  "def": 16.4,
+  "xp": 6850,
+  "gold": [
+   82,
+   246
+  ],
+  "scale": 1.3,
+  "regiao": "Caldeira Infernal",
+  "desc": "Demônio Menor, de Caldeira Infernal.",
+  "saque": [
+   [
+    "lasca_pedra",
+    0.6
+   ],
+   [
+    "nucleo_magma",
+    0.12
+   ]
+  ],
+  "fraco": [
+   "agua",
+   "gelo"
+  ],
+  "resiste": [
+   "fogo"
+  ],
+  "habilidades": [
+   {
+    "tipo": "onda",
+    "nome": "Bola de Fogo",
+    "desc": "Bola de Fogo",
+    "cd": 8,
+    "cor": "#ff8a1f",
+    "raio": 2.4,
+    "poder": 1.2
+   },
+   {
+    "tipo": "onda",
+    "nome": "Sopro Infernal",
+    "desc": "Sopro Infernal",
+    "cd": 8,
+    "cor": "#ff8a1f",
+    "raio": 2.4,
+    "poder": 1.2
+   },
+   {
+    "tipo": "onda",
+    "nome": "Fúria Demoníaca",
+    "desc": "Fúria Demoníaca",
+    "cd": 18,
+    "cor": "#ffd27a",
+    "raio": 2.4,
+    "poder": 1.2
+   }
+  ],
+  "hp_base": 14461,
+  "atk_base": 97.2,
+  "colors": {
+   "skin": "#a82a1a",
+   "under": "#4a0a06",
+   "hair": "#1a0604",
+   "eyes": "#ffd040",
+   "glow_eyes": true
+  },
+  "body": "humano",
+  "el": "fogo",
+  "proj": "#ff661a",
+  "sem_teto": true
+ },
+ "guerreiro_gelo": {
+  "items": [],
+  "speed": 77,
+  "range": 0.9,
+  "aspd": 1.5,
+  "aggro": 6,
+  "name": "Guerreiro de Gelo",
+  "nivel": 79,
+  "hp": 12950,
+  "atk": 108,
+  "def": 15.8,
+  "xp": 6106,
+  "gold": [
+   79,
+   237
+  ],
+  "scale": 1.3,
+  "regiao": "Picos Gelados",
+  "desc": "Guerreiro de Gelo, de Picos Gelados.",
+  "saque": [
+   [
+    "lasca_pedra",
+    0.6
+   ],
+   [
+    "nucleo_magma",
+    0.12
+   ]
+  ],
+  "fraco": [
+   "fogo",
+   "lava"
+  ],
+  "resiste": [
+   "gelo"
+  ],
+  "habilidades": [
+   {
+    "tipo": "onda",
+    "nome": "Golpe Congelante",
+    "desc": "Golpe Congelante",
+    "cd": 8,
+    "cor": "#9fe8f5",
+    "raio": 2.4,
+    "poder": 1.2,
+    "efeito": {
+     "tipo": "lento",
+     "dur": 3
+    }
+   },
+   {
+    "tipo": "onda",
+    "nome": "Lança de Gelo",
+    "desc": "Lança de Gelo",
+    "cd": 8,
+    "cor": "#9fe8f5",
+    "raio": 2.4,
+    "poder": 1.2,
+    "efeito": {
+     "tipo": "lento",
+     "dur": 3
+    }
+   },
+   {
+    "tipo": "uivo",
+    "nome": "Armadura de Gelo",
+    "desc": "Armadura de Gelo",
+    "cd": 16,
+    "cor": "#ffd27a",
+    "dur": 8
+   }
+  ],
+  "hp_base": 12950,
+  "atk_base": 93.9,
+  "colors": {
+   "skin": "#bfe4f4",
+   "under": "#5a8aa8",
+   "hair": "#ffffff",
+   "eyes": "#2a8aff",
+   "glow_eyes": true
+  },
+  "body": "humano",
+  "el": "agua",
+  "sem_teto": true
+ },
+ "gigante_musgoso": {
+  "items": [],
+  "speed": 60,
+  "range": 0.9,
+  "aspd": 1.5,
+  "aggro": 6,
+  "name": "Gigante Musgoso",
+  "nivel": 89,
+  "hp": 18192,
+  "atk": 120.6,
+  "def": 17.8,
+  "xp": 8702,
+  "gold": [
+   89,
+   267
+  ],
+  "scale": 2,
+  "regiao": "Ilha do Vendaval",
+  "desc": "Gigante Musgoso, de Ilha do Vendaval.",
+  "saque": [
+   [
+    "lasca_pedra",
+    0.6
+   ],
+   [
+    "nucleo_magma",
+    0.12
+   ]
+  ],
+  "fraco": [
+   "fogo"
+  ],
+  "resiste": [
+   "natureza",
+   "agua"
+  ],
+  "habilidades": [
+   {
+    "tipo": "onda",
+    "nome": "Pisão Musgoso",
+    "desc": "Pisão Musgoso",
+    "cd": 8,
+    "cor": "#c89a6a",
+    "raio": 2.4,
+    "poder": 1.2
+   },
+   {
+    "tipo": "onda",
+    "nome": "Arremesso de Pedra",
+    "desc": "Arremesso de Pedra",
+    "cd": 8,
+    "cor": "#c89a6a",
+    "raio": 2.4,
+    "poder": 1.2
+   },
+   {
+    "tipo": "onda",
+    "nome": "Raízes",
+    "desc": "Raízes",
+    "cd": 12,
+    "cor": "#c89a6a",
+    "raio": 2.4,
+    "poder": 1.2
+   }
+  ],
+  "hp_base": 18192,
+  "atk_base": 104.9,
+  "colors": {
+   "skin": "#6a8a4a",
+   "under": "#3a4a24",
+   "hair": "#9ac060",
+   "eyes": "#d8ff70",
+   "glow_eyes": true
+  },
+  "body": "humano",
+  "el": "terra",
+  "sem_teto": true
+ },
+ "druida_sombrio": {
+  "items": [],
+  "speed": 67,
+  "range": 5.5,
+  "aspd": 1.5,
+  "aggro": 6,
+  "name": "Druida Sombrio",
+  "nivel": 70,
+  "hp": 8584,
+  "atk": 84,
+  "def": 7.8,
+  "xp": 3984,
+  "gold": [
+   70,
+   210
+  ],
+  "scale": 1.1,
+  "regiao": "Bosque Carmesim",
+  "desc": "Druida Sombrio, de Bosque Carmesim.",
+  "saque": [
+   [
+    "lasca_pedra",
+    0.6
+   ],
+   [
+    "nucleo_magma",
+    0.12
+   ]
+  ],
+  "fraco": [
+   "fogo"
+  ],
+  "resiste": [
+   "natureza"
+  ],
+  "habilidades": [
+   {
+    "tipo": "onda",
+    "nome": "Espinhos",
+    "desc": "Espinhos",
+    "cd": 8,
+    "cor": "#8bd06a",
+    "raio": 2.4,
+    "poder": 1.2,
+    "efeito": {
+     "tipo": "veneno",
+     "dur": 4,
+     "poder": 6
+    }
+   },
+   {
+    "tipo": "cura",
+    "nome": "Cura da Floresta",
+    "desc": "Cura da Floresta",
+    "cd": 12,
+    "cor": "#ffd27a",
+    "poder": 0.2
+   },
+   {
+    "tipo": "onda",
+    "nome": "Enxame",
+    "desc": "Enxame",
+    "cd": 11,
+    "cor": "#8bd06a",
+    "raio": 2.4,
+    "poder": 1.2,
+    "efeito": {
+     "tipo": "veneno",
+     "dur": 4,
+     "poder": 6
+    }
+   }
+  ],
+  "hp_base": 8584,
+  "atk_base": 84,
+  "colors": {
+   "skin": "#8a7a5a",
+   "under": "#1c2a18",
+   "hair": "#2a3a1a",
+   "eyes": "#7aff9a",
+   "glow_eyes": true
+  },
+  "body": "humano",
+  "proj": "#7aff9a",
+  "sem_teto": true
+ },
+ "gargula_pedra": {
+  "items": [],
+  "speed": 108,
+  "range": 0.9,
+  "aspd": 1.5,
+  "aggro": 6,
+  "name": "Gárgula de Pedra",
+  "nivel": 89,
+  "hp": 15338,
+  "atk": 120.6,
+  "def": 17.8,
+  "xp": 7337,
+  "gold": [
+   89,
+   267
+  ],
+  "scale": 1.7,
+  "regiao": "Ilha do Vendaval",
+  "desc": "Gárgula de Pedra, de Ilha do Vendaval.",
+  "saque": [
+   [
+    "lasca_pedra",
+    0.6
+   ],
+   [
+    "nucleo_magma",
+    0.12
+   ]
+  ],
+  "fraco": [
+   "agua"
+  ],
+  "resiste": [
+   "terra",
+   "vento"
+  ],
+  "habilidades": [
+   {
+    "tipo": "salto",
+    "nome": "Mergulho",
+    "desc": "Mergulho",
+    "cd": 6,
+    "cor": "#ffd27a",
+    "alcance": 6,
+    "poder": 1.35
+   },
+   {
+    "tipo": "onda",
+    "nome": "Grito de Pedra",
+    "desc": "Grito de Pedra",
+    "cd": 8,
+    "cor": "#c89a6a",
+    "raio": 2.4,
+    "poder": 1.2
+   },
+   {
+    "tipo": "dreno",
+    "nome": "Garras",
+    "desc": "Garras",
+    "cd": 5,
+    "cor": "#ffd27a",
+    "alcance": 4,
+    "poder": 1.1
+   }
+  ],
+  "hp_base": 15338,
+  "atk_base": 104.9,
+  "colors": {
+   "skin": "#8a8a86",
+   "under": "#55554f",
+   "hair": "#aaaaa2",
+   "eyes": "#ff7a2a",
+   "glow_eyes": true
+  },
+  "body": "morcego",
+  "el": "terra",
+  "sem_teto": true
+ },
+ "golem_lava": {
+  "items": [],
+  "speed": 50,
+  "range": 0.9,
+  "aspd": 1.5,
+  "aggro": 6,
+  "name": "Golem de Lava",
+  "nivel": 82,
+  "hp": 15692,
+  "atk": 111.8,
+  "def": 16.4,
+  "xp": 7433,
+  "gold": [
+   82,
+   246
+  ],
+  "scale": 1.9,
+  "regiao": "Caldeira Infernal",
+  "desc": "Golem de Lava, de Caldeira Infernal.",
+  "saque": [
+   [
+    "lasca_pedra",
+    0.6
+   ],
+   [
+    "nucleo_magma",
+    0.12
+   ]
+  ],
+  "fraco": [
+   "agua",
+   "gelo"
+  ],
+  "resiste": [
+   "fogo",
+   "lava"
+  ],
+  "habilidades": [
+   {
+    "tipo": "onda",
+    "nome": "Punho de Magma",
+    "desc": "Punho de Magma",
+    "cd": 8,
+    "cor": "#ff8a1f",
+    "raio": 2.4,
+    "poder": 1.2
+   },
+   {
+    "tipo": "onda",
+    "nome": "Lava Cuspida",
+    "desc": "Lava Cuspida",
+    "cd": 8,
+    "cor": "#ff8a1f",
+    "raio": 2.4,
+    "poder": 1.2
+   },
+   {
+    "tipo": "onda",
+    "nome": "Erupção",
+    "desc": "Erupção",
+    "cd": 12,
+    "cor": "#ff8a1f",
+    "raio": 2.4,
+    "poder": 1.2
+   }
+  ],
+  "hp_base": 15692,
+  "atk_base": 97.2,
+  "colors": {
+   "skin": "#3a2018",
+   "under": "#ff5a10",
+   "hair": "#ff9a20",
+   "eyes": "#ffe060",
+   "glow_eyes": true
+  },
+  "body": "humano",
+  "el": "fogo",
+  "sem_teto": true
  }
 }
