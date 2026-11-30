@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.19.55",
+  "data": "2026-11-30",
+  "titulo": "Monstros em 3D e neve nova",
+  "itens": [
+   "Todos os monstros ganharam modelos 3D animados (andar, atacar, levar dano e cair) em 8 direções",
+   "Slimes, esqueletos, orcs, trolls, ciclopes, golens, lobos, aranhas, magos, cavaleiros e todos os novos do Continente do Sul",
+   "Neve mais bonita nas geleiras, com pinheiros cobertos de neve"
+  ]
+ },
+ {
   "versao": "0.19.54",
   "data": "2026-11-30",
   "titulo": "Wiki com o Continente do Sul",
