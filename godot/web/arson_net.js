@@ -16,10 +16,26 @@
   // confere version.json a cada minuto. O Godot vê updateReady() e recarrega salvando tudo.
   const BUILD = (() => { try { return new URL(document.currentScript.src).searchParams.get('v') || ''; } catch (e) { return ''; } })();
   let NEW_BUILD = '';
+  function jaTentou() {
+    try { const [v, t] = (sessionStorage.getItem('arson-tentou') || ':0').split(':'); return v === NEW_BUILD && Date.now() - Number(t) < 300000; } catch (e) { return false; }
+  }
+  function recarregar() {
+    try { sessionStorage.setItem('arson-tentou', NEW_BUILD + ':' + Date.now()); } catch (e) { }
+    const u = new URL(location.href);
+    u.searchParams.set('v', NEW_BUILD);
+    location.replace(u.toString());
+  }
   function checkVersion() {
     if (!BUILD) return;
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => {
-      if (j && j.v && j.v !== BUILD) NEW_BUILD = j.v;
+      if (j && j.v && j.v !== BUILD) {
+        NEW_BUILD = j.v;
+        // ainda não entrou no mundo: recarrega já (na tela inicial do jogo, volta para ela)
+        if ((!window.ArsonNet || !window.ArsonNet.emJogo()) && !jaTentou()) {
+          try { if (document.body.classList.contains('jogando')) sessionStorage.setItem('arson-resume', '0'); } catch (e) { }
+          recarregar();
+        }
+      }
     }).catch(() => { });
   }
   setInterval(checkVersion, 60000);
@@ -242,6 +258,7 @@
   window.addEventListener('pageshow', e => { if (e.persisted && S.running) retry('Voltando ao jogo.', true); });
 
   window.ArsonNet = {
+    emJogo() { return S.running; },
     start(name) {
       if (S.running) return;
       S.name = String(name || 'Viajante').slice(0, 16);
@@ -298,9 +315,9 @@
       try { return localStorage.getItem('arson-g-nome') || ''; } catch (e) { return ''; }
     },
     build() { return BUILD; },
-    updateReady() { return NEW_BUILD !== ''; },
+    updateReady() { return NEW_BUILD !== '' && !jaTentou(); },
     // recarrega para a versão nova e, na volta, entra direto no personagem (pula a tela inicial)
-    reloadForUpdate(slot) { try { sessionStorage.setItem('arson-resume', String(slot || 1)); } catch (e) { } location.reload(); },
+    reloadForUpdate(slot) { try { sessionStorage.setItem('arson-resume', String(slot || 1)); } catch (e) { } recarregar(); },
     takeResume() { try { const r = Number(sessionStorage.getItem('arson-resume') || 0); sessionStorage.removeItem('arson-resume'); return r; } catch (e) { return 0; } },
     saveName(n) { try { localStorage.setItem('arson-g-nome', String(n).slice(0, 16)); } catch (e) { } },
   };

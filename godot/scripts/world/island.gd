@@ -112,22 +112,23 @@ func _ready() -> void:
 		Chars.use(1)
 		start_game(1)
 		return
+	# app: confere atualização desde a tela inicial e a cada minuto, e se atualiza sozinho
+	if AppUpdate.nativo():
+		var up := AppUpdate.new()
+		up.em_jogo = true
+		add_child(up)
+	# voltou de uma atualização automática: entra direto no mesmo personagem e no mesmo lugar
+	var volta := AppUpdate.ler_retorno()
+	var r := int(volta.get("slot", 0))
 	if OS.has_feature("web") and JavaScriptBridge.eval("typeof window.ArsonNet !== 'undefined'", true):
-		# voltou de uma atualização automática: entra direto no mesmo personagem
-		var r := int(JavaScriptBridge.get_interface("ArsonNet").takeResume())
-		if r >= 1 and r <= Chars.MAX and Chars.info(r).existe:
-			Chars.use(r)
-			start_game(r)
-			return
-	# app: reiniciou sozinho para atualizar no meio do jogo -> entra direto no mesmo personagem
-	if FileAccess.file_exists(AppUpdate.RETOMAR):
-		var r2 := int(FileAccess.get_file_as_string(AppUpdate.RETOMAR))
-		DirAccess.remove_absolute(AppUpdate.RETOMAR)
-		if r2 >= 1 and r2 <= Chars.MAX and Chars.info(r2).existe:
-			Chars.use(r2)
-			start_game(r2)
-			_mark_ok()
-			return
+		var rw := int(JavaScriptBridge.get_interface("ArsonNet").takeResume())
+		r = rw if rw >= 1 else r
+	if r >= 1 and r <= Chars.MAX and Chars.info(r).existe:
+		Chars.use(r)
+		start_game(r)
+		_voltar_ao_lugar(volta, r)
+		_mark_ok()
+		return
 	# ?autoteste=classe (só para testes automáticos): pula a tela inicial na vaga 4
 	# (no computador, sem janela: --autoteste=classe na linha de comando)
 	var at := ""
@@ -184,6 +185,21 @@ func _test_args() -> Array:
 
 
 ## Começa o jogo com o personagem da vaga escolhida (chamado pela tela inicial).
+## Depois de uma atualização: devolve o jogador ao ponto exato, com a mesma vida e mana
+## (vale mesmo que o mapa tenha mudado, se o lugar ainda for chão livre).
+func _voltar_ao_lugar(volta: Dictionary, slot: int) -> void:
+	if player == null or int(volta.get("slot", 0)) != slot:
+		return
+	var g := Vector2(float(volta.get("x", -1)), float(volta.get("y", -1)))
+	if g.x >= 0.0:
+		player.global_position = Iso.to_screen(g if map.walkable_grid(g) else _free_tile(g))
+		player.camera.reset_smoothing()
+	player.hp = clampf(float(volta.get("vida", 1.0)), 0.05, 1.0) * player.max_hp
+	player.mp = clampf(float(volta.get("mana", 1.0)), 0.0, 1.0) * player.max_mp
+	if AppUpdate.no_pc() and volta.has("cheia"):
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if bool(volta.cheia) else DisplayServer.WINDOW_MODE_MAXIMIZED)
+
+
 ## Depois de alguns quadros desenhados (shaders compilados), marca que o app abriu bem.
 func _mark_ok() -> void:
 	for i in 20:
@@ -227,11 +243,6 @@ func start_game(slot: int) -> void:
 		get_tree().create_timer(8.0).timeout.connect(func():
 			var d := DirAccess.open("user://relatorios")
 			print("RELATORIO arquivos=", d.get_files().size() if d else 0))
-	# app (celular e Windows): confere atualização a cada minuto e se atualiza sozinho
-	if AppUpdate.nativo():
-		var up := AppUpdate.new()
-		up.em_jogo = true
-		add_child(up)
 	var inf := Chars.info(slot)
 	var nome: String = inf.get("nome", "")
 	if nome != "" and OS.has_feature("web") and JavaScriptBridge.eval("typeof window.ArsonNet !== 'undefined'", true):
@@ -332,6 +343,8 @@ func start_game(slot: int) -> void:
 		_teste_cidade()
 	if "--teste-msgrede" in _test_args():
 		_teste_msg_rede()
+	if "--teste-retorno-upd" in _test_args():
+		_teste_retorno_upd()
 	if "--teste-modelos" in _test_args() or "--teste-vermodelos" in _test_args():
 		_teste_modelos()
 	if "--teste-girar" in _test_args():
@@ -2043,6 +2056,30 @@ func _teste_ajustes() -> void:
 	Ajustes.usar(antes)
 	player.save()
 	print("AJUSTES OK" if ok else "AJUSTES FALHOU")
+
+
+## Teste (--teste-retorno-upd): anota o lugar, muda tudo e confere que volta igual.
+func _teste_retorno_upd() -> void:
+	await get_tree().create_timer(2.0).timeout
+	var onde := _free_tile(Vector2(100, 215))
+	player.global_position = Iso.to_screen(onde + Vector2(0.5, 0.5))
+	for m in get_tree().get_nodes_in_group("monsters"):
+		m.queue_free()
+	await get_tree().process_frame
+	await AppUpdate.esperar_hora_boa(get_tree())
+	player.hp = player.max_hp * 0.42
+	player.mp = player.max_mp * 0.17
+	var antes := Iso.to_grid(player.global_position)
+	AppUpdate.guardar_retorno(get_tree())
+	player.global_position = Iso.to_screen(map.spawn)
+	player.hp = player.max_hp
+	player.mp = player.max_mp
+	var v := AppUpdate.ler_retorno()
+	_voltar_ao_lugar(v, Chars.slot)
+	var d := Iso.to_grid(player.global_position).distance_to(antes)
+	var ok := d < 0.1 and absf(player.hp / player.max_hp - 0.42) < 0.03 and absf(player.mp / player.max_mp - 0.17) < 0.03
+	print("RETORNOUPD distancia=", d, " vida=", player.hp / player.max_hp, " mana=", player.mp / player.max_mp, " limpo=", AppUpdate.ler_retorno().is_empty())
+	print("RETORNOUPD OK" if ok else "RETORNOUPD FALHOU")
 
 
 ## Teste (--teste-msgrede): o pior caso da mensagem do anfitrião cabe no limite do navegador.

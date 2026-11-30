@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.19.62",
+  "data": "2026-11-30",
+  "titulo": "Atualização totalmente automática",
+  "itens": [
+   "Navegador, Windows e celular se atualizam sozinhos, sem você fechar o jogo",
+   "A atualização espera um momento sem monstros por perto e devolve você ao mesmo lugar, com a mesma vida e mana"
+  ]
+ },
+ {
   "versao": "0.19.61",
   "data": "2026-11-30",
   "titulo": "Jogar com amigos",

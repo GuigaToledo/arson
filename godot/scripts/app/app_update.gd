@@ -1,5 +1,6 @@
 class_name AppUpdate
 extends CanvasLayer
+## Atualização automática: o jogo reinicia sozinho e volta no mesmo lugar (hora_boa, guardar_retorno).
 ## App (Android e Windows): ao abrir, confere se tem versão nova do jogo. Se tiver, mostra um aviso no topo
 ## com o botão "Atualizar", que baixa só o pacote do jogo e reinicia. Se a mudança exigir o app
 ## novo (APK), o botão abre o download do app.
@@ -92,6 +93,53 @@ static func pc_ok() -> void:
 		DirAccess.remove_absolute(PC_ABRINDO)
 
 
+## Momento tranquilo para reiniciar: vivo e sem monstro por perto.
+static func hora_boa(arvore: SceneTree) -> bool:
+	var p = arvore.get_first_node_in_group("player")
+	if p == null:
+		return true  # tela inicial
+	if p.dead or p.caido_t > 0.0:
+		return false
+	for m in arvore.get_nodes_in_group("monsters"):
+		if not m.dead and not m.info.get("dummy", false) and m.process_mode != Node.PROCESS_MODE_DISABLED and Rules.gdist(m.global_position, p.global_position) < 7.0:
+			return false
+	return true
+
+
+## Espera 3 s tranquilos (depois de 90 s vai assim mesmo; nunca com o personagem morto).
+static func esperar_hora_boa(arvore: SceneTree) -> void:
+	var inicio := Time.get_ticks_msec()
+	var calmo := 0
+	while calmo < 3:
+		await arvore.create_timer(1.0).timeout
+		var p = arvore.get_first_node_in_group("player")
+		var vivo: bool = p == null or not (p.dead or p.caido_t > 0.0)
+		calmo = calmo + 1 if hora_boa(arvore) or (vivo and Time.get_ticks_msec() - inicio > 90000) else 0
+
+
+## Anota onde o jogador está para voltar exatamente ali depois de reiniciar.
+static func guardar_retorno(arvore: SceneTree) -> void:
+	var p = arvore.get_first_node_in_group("player")
+	if p == null:
+		return
+	p.save()
+	var g := Iso.to_grid(p.global_position)
+	var f := FileAccess.open(RETOMAR, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify({"slot": Chars.slot, "x": g.x, "y": g.y, "vida": p.hp / maxf(1.0, p.max_hp),
+			"mana": p.mp / maxf(1.0, p.max_mp), "cheia": DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN}))
+		f = null
+
+
+## O que foi anotado antes de reiniciar (vazio se não houve atualização).
+static func ler_retorno() -> Dictionary:
+	if not FileAccess.file_exists(RETOMAR):
+		return {}
+	var d = JSON.parse_string(FileAccess.get_file_as_string(RETOMAR))
+	DirAccess.remove_absolute(RETOMAR)
+	return d if d is Dictionary else {}
+
+
 func _ready() -> void:
 	layer = 30
 	_http = HTTPRequest.new()
@@ -157,10 +205,12 @@ func _on_versao(result: int, code: int, _h: PackedStringArray, body: PackedByteA
 		return
 	if str(d.get("assinatura", "")) == sig:
 		# atualização automática: baixa sozinha, sem precisar tocar em nada
-		# Windows jogando: baixa quieto, sem interromper nem reiniciar
-		if not (no_pc() and em_jogo):
+		# jogando: baixa quieto, sem interromper
+		if not em_jogo:
 			_show("Atualizando o jogo…", "Atualizar", _baixar)
 		_baixar()
+	elif no_pc():
+		_instalar_pc()
 	elif em_jogo:
 		# app novo (APK) precisa de confirmação do Android: avisa uma vez, sem parar o jogo
 		if not _aviso_apk:
@@ -170,6 +220,39 @@ func _on_versao(result: int, code: int, _h: PackedStringArray, body: PackedByteA
 	else:
 		_show("Saiu uma versão nova do app. Baixe e instale por cima (seu progresso continua).", "Baixar app", func():
 			OS.shell_open(base_url() + str(d.get("apk", "arson.apk"))))
+
+
+## Windows: quando a atualização precisa do instalador, baixa e instala sozinho, e o jogo reabre.
+func _instalar_pc() -> void:
+	if _baixando:
+		return
+	_baixando = true
+	_http.download_file = "user://Arson-Instalador.exe"
+	_http.timeout = 0.0
+	_http.request_completed.connect(_on_instalador, CONNECT_ONE_SHOT)
+	_http.request(base_url() + "Arson-Instalador.exe?t=%d" % Time.get_unix_time_from_system())
+
+
+func _on_instalador(result: int, code: int, _h: PackedStringArray, _b: PackedByteArray) -> void:
+	var destino := "user://Arson-Instalador.exe"
+	_http.download_file = ""
+	_http.timeout = 20.0
+	var f := FileAccess.open(destino, FileAccess.READ)
+	var tam := f.get_length() if f else 0
+	f = null
+	if result != HTTPRequest.RESULT_SUCCESS or code != 200 or tam < 1000000:
+		_baixando = false
+		if not em_jogo:
+			done.emit()
+		return
+	if em_jogo:
+		await esperar_hora_boa(get_tree())
+		guardar_retorno(get_tree())
+	_show("Atualizando o jogo… ele fecha e abre sozinho.", "Aguarde", Callable())
+	_row.visible = false
+	await get_tree().create_timer(1.5).timeout
+	OS.create_process(ProjectSettings.globalize_path(destino), ["/S", "/ABRIR"])
+	get_tree().quit()
 
 
 func _show(text: String, label: String, cb: Callable) -> void:
@@ -231,7 +314,8 @@ func _btn(text: String, cb: Callable, main: bool) -> Button:
 	b.add_theme_stylebox_override("hover", st)
 	b.add_theme_stylebox_override("pressed", st)
 	b.add_theme_color_override("font_color", Color(0.1, 0.04, 0.01) if main else GOLD)
-	b.pressed.connect(cb)
+	if cb.is_valid():
+		b.pressed.connect(cb)
 	return b
 
 
@@ -285,9 +369,11 @@ func _on_pack(result: int, code: int, _h: PackedStringArray, _b: PackedByteArray
 	inf.store_string(JSON.stringify({"jogo": _remote.get("jogo", ""), "assinatura": _remote.get("assinatura", ""), "base": base, "arquivo": destino}))
 	inf = null
 	DirAccess.remove_absolute(PC_ABRINDO)
-	if no_pc() and em_jogo:
-		_show("Atualização pronta. Ela entra na próxima vez que abrir o jogo.", "Reiniciar agora", func(): _reiniciar(destino))
-		return
+	if em_jogo:
+		# reinicia sozinho num momento tranquilo e volta no mesmo lugar
+		_baixando = true  # não procura outra versão enquanto espera
+		await esperar_hora_boa(get_tree())
+		_baixando = false
 	_reiniciar(destino)
 
 
@@ -296,16 +382,9 @@ func _reiniciar(destino: String) -> void:
 		_show("Atualizando o jogo…", "Reiniciar", func(): pass)
 	_row.visible = false
 	_bar.visible = false
-	_msg.text = "Atualizado! Reiniciando o jogo… (se ele fechar, é só abrir de novo)"
+	_msg.text = "Atualizando o jogo… você volta no mesmo lugar."
 	if em_jogo:
-		# volta direto no mesmo personagem depois de reiniciar
-		var rf := FileAccess.open(RETOMAR, FileAccess.WRITE)
-		if rf:
-			rf.store_string(str(Chars.slot))
-			rf = null
-		var pl = get_tree().get_first_node_in_group("player")
-		if pl and pl.has_method("save"):
-			pl.save()
+		guardar_retorno(get_tree())
 	await get_tree().create_timer(1.5).timeout
 	# fechar para atualizar não é falha: sem isso o app contava como "fechou sozinho" e, na
 	# segunda vez, apagava a atualização (ficava pedindo para atualizar sem parar)

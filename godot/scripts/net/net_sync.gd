@@ -105,9 +105,15 @@ func _check_update(delta: float) -> void:
 	_upd_t = 5.0
 	if _net.updateReady():
 		_upd_t = 1e9
-		player.save()
-		CombatText.add(player.global_position + Vector2(0, -140), "Nova versão do jogo — atualizando…", Color(1, 0.85, 0.4), true)
-		get_tree().create_timer(2.0).timeout.connect(func(): _net.reloadForUpdate(Chars.slot))
+		_atualizar_navegador()
+
+
+func _atualizar_navegador() -> void:
+	await AppUpdate.esperar_hora_boa(get_tree())
+	AppUpdate.guardar_retorno(get_tree())
+	CombatText.add(player.global_position + Vector2(0, -140), "Atualizando o jogo… você volta no mesmo lugar", Color(1, 0.85, 0.4), true)
+	await get_tree().create_timer(2.0).timeout
+	_net.reloadForUpdate(Chars.slot)
 
 
 func say(text: String) -> void:

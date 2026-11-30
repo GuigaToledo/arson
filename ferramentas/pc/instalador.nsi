@@ -3,6 +3,8 @@
 ; uso: makensis -DORIGEM=<pasta com Arson.exe> -DSAIDA=<arquivo.exe> -DVERSAO=<v> instalador.nsi
 Unicode true
 !include "MUI2.nsh"
+!include "LogicLib.nsh"
+!include "FileFunc.nsh"
 
 Name "Arson"
 OutFile "${SAIDA}"
@@ -24,6 +26,25 @@ SetCompressor /SOLID lzma
 !insertmacro MUI_LANGUAGE "PortugueseBR"
 
 !define CHAVE "Software\Microsoft\Windows\CurrentVersion\Uninstall\Arson"
+
+; atualização automática (/S /ABRIR): espera o jogo fechar, instala e abre de novo
+Function .onInit
+  ${GetParameters} $0
+  ClearErrors
+  ${GetOptions} $0 "/ABRIR" $1
+  ${IfNot} ${Errors}
+    Sleep 4000
+  ${EndIf}
+FunctionEnd
+
+Function .onInstSuccess
+  ${GetParameters} $0
+  ClearErrors
+  ${GetOptions} $0 "/ABRIR" $1
+  ${IfNot} ${Errors}
+    Exec '"$INSTDIR\Arson.exe"'
+  ${EndIf}
+FunctionEnd
 
 Section
   SetOutPath "$INSTDIR"
