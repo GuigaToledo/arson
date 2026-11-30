@@ -6,6 +6,7 @@
  {"tipo":"dragao_glacial","pos":[70.5,193.5],"elite":false,"respawn":0,"origem":"continente"},
  {"tipo":"lorde_orc","pos":[184.5,198.5],"elite":false,"respawn":0,"origem":"continente"},
  {"tipo":"dragao_anciao","pos":[60.5,323.5],"elite":false,"respawn":0,"origem":"continente"},
+ {"tipo":"dragao_vendaval","pos":[67.5,263.5],"elite":false,"respawn":0,"origem":"continente"},
  {"tipo":"rainha_aracnidea","pos":[129.5,299.5],"elite":false,"respawn":0,"origem":"continente"},
  {"tipo":"aranha_gigante","pos":[117.5,235.5],"elite":false,"respawn":0,"origem":"continente"},
  {"tipo":"aranha_gigante","pos":[127.5,279.5],"elite":false,"respawn":0,"origem":"continente"},
@@ -64,9 +65,9 @@
  {"tipo":"orc","pos":[179.5,207.5],"elite":false,"respawn":0,"origem":"continente"},
  {"tipo":"orc","pos":[192.5,190.5],"elite":false,"respawn":0,"origem":"continente"},
  {"tipo":"orc","pos":[187.5,208.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"minotauro","pos":[153.5,184.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"minotauro","pos":[162.5,194.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"minotauro","pos":[145.5,193.5],"elite":false,"respawn":0,"origem":"continente"},
+ {"tipo":"minotauro","pos":[154.5,184.5],"elite":false,"respawn":0,"origem":"continente"},
+ {"tipo":"minotauro","pos":[157.5,193.5],"elite":false,"respawn":0,"origem":"continente"},
+ {"tipo":"minotauro","pos":[151.5,191.5],"elite":false,"respawn":0,"origem":"continente"},
  {"tipo":"ogro","pos":[195.5,238.5],"elite":false,"respawn":0,"origem":"continente"},
  {"tipo":"ogro","pos":[184.5,242.5],"elite":false,"respawn":0,"origem":"continente"},
  {"tipo":"ogro","pos":[185.5,252.5],"elite":false,"respawn":0,"origem":"continente"},
@@ -203,5 +204,9 @@
  {"tipo":"demonio_menor","pos":[43.5,322.5],"elite":false,"respawn":0,"origem":"continente"},
  {"tipo":"demonio_menor","pos":[23.5,289.5],"elite":false,"respawn":0,"origem":"continente"},
  {"tipo":"golem_lava","pos":[38.5,326.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"golem_lava","pos":[17.5,287.5],"elite":false,"respawn":0,"origem":"continente"}
+ {"tipo":"golem_lava","pos":[17.5,287.5],"elite":false,"respawn":0,"origem":"continente"},
+ {"tipo":"gigante_musgoso","pos":[62.5,262.5],"elite":false,"respawn":0,"origem":"continente"},
+ {"tipo":"gigante_musgoso","pos":[68.5,271.5],"elite":false,"respawn":0,"origem":"continente"},
+ {"tipo":"gargula_pedra","pos":[76.5,261.5],"elite":false,"respawn":0,"origem":"continente"},
+ {"tipo":"gargula_pedra","pos":[64.5,268.5],"elite":false,"respawn":0,"origem":"continente"}
 ]

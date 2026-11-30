@@ -93,6 +93,8 @@ func _cor(ch: String) -> Color:
 			return C_TERRA
 		"#":
 			return C_CALCA
+		"n":
+			return Color(0.78, 0.83, 0.9)
 		"f":
 			return C_FLORESTA
 		"j":

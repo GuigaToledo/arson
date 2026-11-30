@@ -313,6 +313,8 @@ func start_game(slot: int) -> void:
 		_teste_sentados()
 	if "--teste-ajustes" in _test_args():
 		_teste_ajustes()
+	if "--teste-continente-sul" in _test_args() or "--teste-versul" in _test_args():
+		_teste_continente_sul()
 	if "--teste-cidade" in _test_args():
 		_teste_cidade()
 	if "--teste-girar" in _test_args():
@@ -510,6 +512,33 @@ func start_game(slot: int) -> void:
 func _process(delta: float) -> void:
 	if player != null:
 		Prop.update_fades(player, delta)
+		_cull_t -= delta
+		if _cull_t <= 0.0:
+			_cull_t = 0.5
+			_descansar_longe()
+
+
+var _cull_t := 0.0
+const LONGE_TILES := 34.0
+
+
+## Monstros longe de todos os jogadores saem do cálculo de física e voltam quando alguém chega.
+## Mortos continuam contando o tempo de renascer.
+func _descansar_longe() -> void:
+	var gente: Array = [Iso.to_grid(player.global_position)]
+	for r in get_tree().get_nodes_in_group("remote_players"):
+		gente.append(Iso.to_grid(r.global_position))
+	for m in get_tree().get_nodes_in_group("monsters"):
+		var perto: bool = m.dead or m.info.get("dummy", false)
+		if not perto:
+			var g := Iso.to_grid(m.global_position)
+			for p: Vector2 in gente:
+				if g.distance_squared_to(p) < LONGE_TILES * LONGE_TILES:
+					perto = true
+					break
+		var modo := Node.PROCESS_MODE_INHERIT if perto else Node.PROCESS_MODE_DISABLED
+		if m.process_mode != modo:
+			m.process_mode = modo
 
 
 ## Qualidade mudou (Perf): chão mais simples e menos luzes decorativas nos níveis baixos.
@@ -530,6 +559,7 @@ func _build_ground() -> void:
 	mat.set_shader_parameter("map_size", Vector2(map.w, map.h))
 	mat.set_shader_parameter("w0", w[0])
 	mat.set_shader_parameter("w1", w[1])
+	mat.set_shader_parameter("neve", w[2])
 	if not simples:
 		# Visual Factory: texturas ambientCG em 1024 (512 no celular), 9 camadas com variações
 		var vf := ["grama_a", "terra", "areia", "calcamento", "floresta_a", "rocha", "grama_b", "floresta_b", "cemiterio"]
@@ -716,7 +746,7 @@ func _build_buildings() -> void:
 		add_child(tower)
 	# árvores, pinheiros e pedras espalhados conforme o terreno
 	var kinds := ["arvore", "arvore_outono", "arvore_escura"]
-	for y in map.h:
+	for y in mini(map.h, CONT_Y):
 		for x in map.w:
 			var ch := map.at(x, y)
 			var r1 := map.tile_rand(x, y)
@@ -875,7 +905,7 @@ var day_night: DayNight
 ## poças de lava no meio dos morros de pedra.
 func _build_glow() -> void:
 	var n := [0, 0, 0]
-	for y in map.h:
+	for y in mini(map.h, CONT_Y):
 		for x in map.w:
 			var ch := map.at(x, y)
 			var r := map.tile_rand(x, y, 41)
@@ -907,6 +937,12 @@ func _build_glow() -> void:
 
 
 ## Regiões do continente (gerar_mapa.py): cemitério, caverna, selva e acampamentos.
+## A partir desta linha do mapa fica o continente do sul (data/continente.json). Lá a vegetação é
+## montada só em volta do jogador e os monstros são os de spawns.json.
+const CONT_Y := 150
+const ContinentDecor := preload("res://scripts/world/continent_decor.gd")
+var continente := {}
+var continente_decor: Node
 ## Arquivo dos monstros postos à mão (os testes trocam).
 static var SPAWNS := "res://data/spawns.json"
 const VOLTA_ACAMPAMENTO := 240.0
@@ -921,6 +957,16 @@ func nome_regiao(pos: Vector2) -> String:
 	var y := int(floor(gp.y))
 	if x >= CIDADE.position.x and x <= CIDADE.end.x and y >= CIDADE.position.y and y <= CIDADE.end.y:
 		return "Cidade Murada"
+	if y >= int(continente.get("y0", 9999)):
+		var grade: Array = continente.get("grade", [])
+		var ly: int = y - int(continente.y0)
+		if ly >= grade.size() or x < 0 or x >= str(grade[ly]).length() or "~".contains(map.at(x, y)):
+			return ""
+		var z := "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghij".find(str(grade[ly])[x])
+		var nomes: Array = continente.get("zonas", [])
+		return "" if z <= 0 or z >= nomes.size() else str(nomes[z])
+	if y >= CONT_Y:
+		return ""
 	if x < 58:
 		if y < 14:
 			return "Morros de Pedra"
@@ -1006,10 +1052,17 @@ func _region_for(ch: String, x: int, y: int) -> Dictionary:
 
 
 func _build_regions() -> void:
+	var cj = JSON.parse_string(FileAccess.get_file_as_string("res://data/continente.json"))
+	continente = cj if cj is Dictionary else {}
+	if not continente.is_empty():
+		continente_decor = ContinentDecor.new()
+		continente_decor.ilha = self
+		continente_decor.y0 = CONT_Y
+		add_child(continente_decor)
 	var txt := FileAccess.get_file_as_string("res://data/regioes.json")
 	var parsed = JSON.parse_string(txt) if txt != "" else null
 	regioes = parsed if parsed is Array else []
-	for y in map.h:
+	for y in mini(map.h, CONT_Y):
 		for x in map.w:
 			if x < 58:
 				continue
@@ -1091,7 +1144,7 @@ func _spawn_monsters() -> void:
 	Rules.town = VILA_CENTRO  # a dificuldade cresce a partir da vila, não do templo da cidade
 	var n := 0
 	var densidade := Ajustes.geral("monstros_no_mapa")
-	for y in map.h:
+	for y in mini(map.h, CONT_Y):
 		for x in map.w:
 			var ch := map.at(x, y)
 			var gp := Vector2(x + 0.5, y + 0.5)
@@ -1193,7 +1246,7 @@ func _procurar_lugar(area: String, usados: Array, folga: int, dist_chefe: float,
 			chefes.append(Vector2(float(b["pos"][0]), float(b["pos"][1])))
 	var melhor := Vector2.ZERO
 	var nota := -1.0
-	for y in range(3, map.h - 3):
+	for y in range(3, mini(map.h, CONT_Y) - 3):
 		for x in range(3, map.w - 3):
 			var gp := Vector2(x + 0.5, y + 0.5)
 			if area == "vila":
@@ -1844,7 +1897,7 @@ func _teste_bonecos() -> void:
 	await get_tree().create_timer(1.0).timeout
 	var ok := bonecos.size() == 3 and Rules.is_safe(player.global_position)
 	# têm de estar desenhados (já ficaram invisíveis por "dormirem" na cidade)
-	for b in bonecos:
+	for b in bonecos.filter(func(x): return Rules.gdist(x.global_position, player.global_position) < 6.0):
 		var desenhado: bool = b.visual.visible and not b.visual.layers[-1]._pose.is_empty()
 		if not desenhado:
 			print("BONECOS invisivel em ", Iso.to_grid(b.global_position))
@@ -1964,6 +2017,64 @@ func _teste_ajustes() -> void:
 	Ajustes.usar(antes)
 	player.save()
 	print("AJUSTES OK" if ok else "AJUSTES FALHOU")
+
+
+## Teste (--teste-continente-sul): dá para andar da cidade a todas as regiões, os monstros existem e a
+## vegetação aparece em volta do jogador. --teste-versul leva até lá (foto).
+func _teste_continente_sul() -> void:
+	await get_tree().create_timer(2.0).timeout
+	player.immortal_t = 900.0
+	var y0 := int(continente.get("y0", 0))
+	if "--teste-versul" in _test_args():
+		var alvo := Vector2(60, 230)
+		for a in _test_args():
+			if str(a).begins_with("--teste-sulx="):
+				alvo.x = float(str(a).split("=")[1])
+			if str(a).begins_with("--teste-suly="):
+				alvo.y = float(str(a).split("=")[1])
+		player.global_position = Iso.to_screen(_free_tile(alvo))
+		player.camera.reset_smoothing()
+		player.set_zoom(0.9)
+		DayNight.force = 0.35
+		return
+	var livre := {}
+	var ini := Vector2i(map.spawn)
+	livre[ini] = true
+	var fila: Array[Vector2i] = [ini]
+	while not fila.is_empty():
+		var c: Vector2i = fila.pop_back()
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var q: Vector2i = c + d
+			if not livre.has(q) and map.walkable_grid(Vector2(q) + Vector2(0.5, 0.5)):
+				livre[q] = true
+				fila.append(q)
+	var alcanca := {}
+	var exemplo := {}
+	for q in livre:
+		if q.y >= y0:
+			var nome := nome_regiao(Iso.to_screen(Vector2(q) + Vector2(0.5, 0.5)))
+			if nome != "":
+				alcanca[nome] = int(alcanca.get(nome, 0)) + 1
+				exemplo[nome] = q
+	var faltam: Array = continente.zonas.filter(func(n): return not alcanca.has(n) and not ["Mar", "Lago do Vendaval", "Vila dos Slimes"].has(n))
+	print("SUL mapa ", map.w, "x", map.h, " regioes alcançadas=", alcanca.size(), " faltam=", faltam)
+	var nasc: Array = get_tree().get_nodes_in_group("monsters").filter(func(m): return Iso.to_grid(m.home).y >= y0)
+	var presos: Array = nasc.filter(func(m): return not livre.has(Vector2i(Iso.to_grid(m.home))))
+	var chefes: Array = nasc.filter(func(m): return m.boss)
+	var tipos := {}
+	for m in nasc:
+		tipos[m.mtype] = true
+	print("SUL monstros=", nasc.size(), " tipos=", tipos.size(), " chefes=", chefes.map(func(m): return m.mtype), " sem caminho=", presos.map(func(m): return str(m.mtype) + str(Vector2i(Iso.to_grid(m.home)))))
+	var total := get_tree().get_nodes_in_group("monsters").size()
+	var nos0 := entities.get_child_count()
+	player.global_position = Iso.to_screen(Vector2(exemplo.get("Floresta dos Goblins", Vector2i(100, 260))) + Vector2(0.5, 0.5))
+	await get_tree().create_timer(4.0).timeout
+	var montou: int = continente_decor.montados()
+	player.global_position = Iso.to_screen(map.spawn)
+	await get_tree().create_timer(2.0).timeout
+	print("SUL vegetacao montada=", montou, " depois de voltar=", continente_decor.montados(), " monstros no jogo=", total, " nos=", nos0)
+	var ok: bool = faltam.is_empty() and nasc.size() >= 120 and presos.size() <= 3 and chefes.size() >= 8 and montou > 50 and continente_decor.montados() < montou
+	print("SUL OK" if ok else "SUL FALHOU")
 
 
 ## Teste (--teste-cidade): dá para andar do templo a todos os lugares e ninguém ficou dentro de

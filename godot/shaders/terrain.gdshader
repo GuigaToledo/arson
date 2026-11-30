@@ -5,6 +5,8 @@ shader_type canvas_item;
 uniform vec2 map_size = vec2(56.0, 56.0);
 uniform sampler2D w0 : filter_linear, repeat_disable;
 uniform sampler2D w1 : filter_linear, repeat_disable;
+// neve do continente: branco por cima do chão
+uniform sampler2D neve : filter_linear, repeat_disable, hint_default_black;
 // Poucas unidades de textura (celulares e muitas placas só têm 16 no total):
 // cores/normais = [grama_a, terra, areia, calçamento, floresta_a, rocha, grama_b, floresta_b, cemitério] (ambientCG CC0)
 // atlas 3x3 (célula = borda + textura); cell_* = (borda, textura) em fração do atlas
@@ -95,5 +97,7 @@ void fragment() {
 	col *= 1.0 - 0.35 * smoothstep(0.05, 0.5, b.b) * (1.0 - b.b);
 
 	COLOR = vec4(col, 1.0);
+	float nv = smoothstep(0.35, 0.65, texture(neve, wuv).r + (fract(sin(dot(floor(grid * 3.0), vec2(127.1, 311.7))) * 43758.5) - 0.5) * 0.16);
+	COLOR.rgb = mix(COLOR.rgb, vec3(0.74, 0.79, 0.87) * (0.92 + 0.16 * fract(sin(dot(floor(grid * 9.0), vec2(12.9, 78.2))) * 4375.8)), nv);
 	NORMAL_MAP = nm;
 }

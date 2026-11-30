@@ -2,11 +2,16 @@
 # junta os arquivos do mapa com a versão que está no GitHub, cria o envio num índice separado
 # e só depois tenta atualizar a pasta local.
 # Códigos de saída: 0 publicado, 2 nada para publicar, 1 erro, 3 conflito.
-param([Parameter(Mandatory = $true)][string]$Repo)
+param([Parameter(Mandatory = $true)][string]$Repo, [string]$Arquivos = "")
 $ErrorActionPreference = "Continue"
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $arquivos = @("maps/ilha.txt", "predios.json", "cidade.json", "regioes.json", "acampamentos.json", "falas.json", "monstros.json", "quests.json", "saque.json", "ajustes.json", "spawns.json") |
     ForEach-Object { "godot/data/$_" }
+# o editor informa o que ele mesmo gravou: nada além disso é enviado
+if ($Arquivos -ne "") {
+    $pedidos = $Arquivos.Split(";") | ForEach-Object { "godot/data/$_" }
+    $arquivos = @($arquivos | Where-Object { $pedidos -contains $_ })
+}
 $tmp = Join-Path ([System.IO.Path]::GetTempPath()) ("arson-publicar-" + [guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Force $tmp | Out-Null
 

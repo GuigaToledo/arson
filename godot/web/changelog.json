@@ -1,5 +1,17 @@
 [
  {
+  "versao": "0.19.52",
+  "data": "2026-11-30",
+  "titulo": "Continente do Sul",
+  "itens": [
+   "Um continente novo, inspirado no jogo do slime, ligado à cidade por uma ponte ao sul",
+   "27 regiões: selva, savana, planícies orc, labirinto, colinas, brejos, vulcões, geleiras com neve e floresta assombrada",
+   "23 monstros novos, com chefes: Lorde Orc, dragões Verde, Glacial, de Pedra, do Vendaval e Ancião (aparência provisória até os modelos 3D)",
+   "Monstros longe de todos descansam, para o mundo maior não pesar",
+   "O editor não grava por cima de arquivos mudados por fora e só publica o que ele mesmo salvou"
+  ]
+ },
+ {
   "versao": "0.19.51",
   "data": "2026-11-30",
   "titulo": "Editor do jogo inteiro",

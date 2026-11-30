@@ -13,7 +13,7 @@ const TERRENOS := [
 	["#", "Calçamento", Color(0.55, 0.53, 0.5)], ["~", "Água", Color(0.12, 0.3, 0.52)], ["=", "Ponte / píer", Color(0.5, 0.36, 0.18)],
 	["f", "Floresta", Color(0.1, 0.28, 0.1)], ["r", "Rocha (andável)", Color(0.4, 0.4, 0.42)], ["R", "Parede de pedra", Color(0.2, 0.18, 0.18)],
 	["M", "Muralha da cidade", Color(0.72, 0.7, 0.62)], ["Q", "Torre (bloco 3×3)", Color(0.85, 0.8, 0.66)], ["I", "Piso de prédio", Color(0.62, 0.42, 0.3)],
-	["g", "Cemitério", Color(0.3, 0.33, 0.3)], ["j", "Selva", Color(0.07, 0.36, 0.2)], ["k", "Chão de caverna", Color(0.3, 0.26, 0.24)],
+	["g", "Cemitério", Color(0.3, 0.33, 0.3)], ["n", "Neve", Color(0.82, 0.86, 0.92)], ["j", "Selva", Color(0.07, 0.36, 0.2)], ["k", "Chão de caverna", Color(0.3, 0.26, 0.24)],
 	["v", "Cinzas do vulcão", Color(0.28, 0.2, 0.2)], ["w", "Cinzas escuras", Color(0.18, 0.13, 0.13)], ["z", "Arena do dragão", Color(0.42, 0.18, 0.14)],
 	["l", "Lava", Color(0.95, 0.42, 0.08)], ["b", "Acampamento (bandidos)", Color(0.46, 0.38, 0.2)], ["o", "Acampamento (orcs)", Color(0.4, 0.28, 0.16)],
 	["y", "Chão dos ciclopes", Color(0.55, 0.46, 0.26)],
@@ -41,6 +41,10 @@ var quests: Array = []
 var falas := {}
 var ajustes := {}
 var spawns: Array = []
+## Impressão de cada arquivo no disco ao carregar: se outra pessoa mudar, o editor não grava por cima.
+var _carimbo := {}
+## Arquivos que o editor gravou e ainda não publicou (só estes vão no Publicar).
+const PENDENTES := "user://editor_pendentes.json"
 ## Como cada arquivo estava ao carregar (só o que mudou é regravado).
 var _original := {}
 var spawn_novo := "rato"
@@ -116,6 +120,9 @@ func carregar() -> void:
 	ajustes = _json("ajustes.json", {})
 	spawns = _json("spawns.json", [])
 	_original = _fotos_dados()
+	_carimbo = {}
+	for a in ARQUIVOS:
+		_carimbo[a] = FileAccess.get_md5(base + "/" + a)
 	recarregar_itens()
 	sel = {}
 	_desfazer.clear()
@@ -128,7 +135,34 @@ func _gravar_texto(nome: String, texto: String) -> bool:
 	if f == null:
 		return false
 	f.store_string(texto.replace("\n", "\r\n") if _crlf.get(nome, false) else texto)
+	f.close()
+	_carimbo[nome] = FileAccess.get_md5(base + "/" + nome)
+	if base == "res://data":
+		var p := pendentes()
+		if not p.has(nome):
+			p.append(nome)
+			_gravar_pendentes(p)
 	return true
+
+
+func pendentes() -> Array:
+	var j = JSON.parse_string(FileAccess.get_file_as_string(PENDENTES)) if FileAccess.file_exists(PENDENTES) else []
+	return j if j is Array else []
+
+
+func _gravar_pendentes(p: Array) -> void:
+	var f := FileAccess.open(PENDENTES, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify(p))
+
+
+## Arquivos que mudaram no disco desde que o editor os carregou.
+func mudaram_fora() -> PackedStringArray:
+	var r := PackedStringArray()
+	for a in _carimbo:
+		if FileAccess.get_md5(base + "/" + a) != _carimbo[a]:
+			r.append(a)
+	return r
 
 
 ## JSON legível: uma linha por item das listas.
@@ -189,6 +223,11 @@ func salvar() -> bool:
 	get_viewport().gui_release_focus()  # campo de texto ainda aberto entra na gravação
 	var agora := _fotos_dados()
 	var ok := true
+	var fora := mudaram_fora()
+	for nome in fora:
+		if agora.get(nome, "") != _original.get(nome, ""):
+			_popup("Nada foi salvo", "Estes arquivos mudaram fora do editor depois que você abriu:\n%s\n\nClique em Recarregar (suas mudanças não salvas neles serão perdidas) e refaça." % "\n".join(fora))
+			return false
 	for nome in agora:
 		if agora[nome] != _original.get(nome, ""):
 			ok = _gravar_texto(nome, _texto_de(nome)) and ok
@@ -1204,11 +1243,17 @@ func _publicar() -> void:
 	if not salvar():
 		_diz("Não consegui gravar os arquivos.")
 		return
+	var lista := pendentes()
+	if lista.is_empty():
+		_popup("Nada para publicar", "Não há mudanças salvas por este editor.")
+		return
 	_diz("Publicando…")
 	var repo := ProjectSettings.globalize_path("res://").path_join("..").simplify_path()
 	var saida: Array = []
-	var r := OS.execute("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", repo.path_join("ferramentas/editor/publicar.ps1"), "-Repo", repo], saida, true)
+	var r := OS.execute("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", repo.path_join("ferramentas/editor/publicar.ps1"), "-Repo", repo, "-Arquivos", ";".join(PackedStringArray(lista))], saida, true)
 	var log := "".join(saida).strip_edges()
+	if r == 0 or r == 2:
+		_gravar_pendentes([])
 	if r == 0:
 		carregar()  # pode ter juntado mudanças feitas por outra pessoa
 		_montar_painel()
@@ -1466,6 +1511,15 @@ func _teste_dados() -> bool:
 	spawns[-1].tipo = "nao_existe"
 	ok = ok and verificar().size() > erros.size()
 	desfazer()
+	carregar()
+	var outro := FileAccess.get_file_as_string(base + "/quests.json") + " "
+	var fq := FileAccess.open(base + "/quests.json", FileAccess.WRITE)
+	fq.store_string(outro)
+	fq.close()
+	quests[0].xp = 12345
+	var recusou: bool = not salvar() and FileAccess.get_file_as_string(base + "/quests.json") == outro
+	print("EDITOR recusa gravar por cima=", recusou)
+	ok = ok and recusou
 	print("EDITOR dados=", ok)
 	carregar()
 	return ok

@@ -85,6 +85,7 @@ func walkable(screen_pos: Vector2) -> bool:
 func weight_textures() -> Array:
 	var i0 := Image.create(w, h, false, Image.FORMAT_RGBA8)
 	var i1 := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	var i2 := Image.create(w, h, false, Image.FORMAT_RGBA8)
 	for y in h:
 		for x in w:
 			var c := at(x, y)
@@ -92,6 +93,7 @@ func weight_textures() -> Array:
 			var b := Color(0, 0, 0, 0)
 			match c:
 				".", "@": a.r = 1
+				"n": a.r = 1  # neve: grama por baixo, coberta pela terceira textura
 				":", "b", "o", "y": a.g = 1
 				",": a.b = 1
 				"#", "=", "H", "T", "M", "Q", "I": a.a = 1
@@ -101,7 +103,11 @@ func weight_textures() -> Array:
 				_: b.b = 1
 			i0.set_pixel(x, y, a)
 			i1.set_pixel(x, y, b)
-	return [ImageTexture.create_from_image(i0), ImageTexture.create_from_image(i1)]
+	for y in h:
+		for x in w:
+			if at(x, y) == "n":
+				i2.set_pixel(x, y, Color(1, 0, 0, 1))
+	return [ImageTexture.create_from_image(i0), ImageTexture.create_from_image(i1), ImageTexture.create_from_image(i2)]
 
 
 ## Retângulos de construções (componentes conectados de um caractere).
