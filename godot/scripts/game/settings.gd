@@ -25,7 +25,7 @@ static var level_now := 6
 ## Fração da resolução da tela usada em cada nível (1 a 6).
 const LEVELS := [0.0, 0.4, 0.5, 0.6, 0.72, 0.85, 1.0]
 const LEVEL_NAMES := ["Automática", "1 · muito leve", "2 · leve", "3 · média", "4 · boa", "5 · alta", "6 · máxima"]
-const ZOOM_MIN := 1.1
+const ZOOM_MIN := 0.55
 const ZOOM_MAX := 3.0
 
 static var _loaded := false

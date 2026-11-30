@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.19.39",
+  "data": "2026-11-30",
+  "titulo": "Câmera mais distante",
+  "itens": [
+   "O zoom agora afasta o dobro: roda do mouse, teclas - e + ou Menu → Gráficos",
+   "Afastar mostra mais mapa e pesa um pouco mais em aparelhos fracos"
+  ]
+ },
+ {
   "versao": "0.19.38",
   "data": "2026-11-30",
   "titulo": "Treino dentro da cidade",
