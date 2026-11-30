@@ -20,7 +20,7 @@
 <script>
 const SLOT = ['Cabeça', 'Peito', 'Ombros', 'Luvas', 'Pernas', 'Botas', 'Capa', 'Arma', 'Mão secundária', 'Acessório'];
 let W = null, cur = 'classes';
-const TABS = { classes: 'Classes e magias', monstros: 'Monstros', regioes: 'Regiões', itens: 'Itens', npcs: 'NPCs', regras: 'Como jogar' };
+const TABS = { classes: 'Classes e magias', combate: 'Combate', equipamentos: 'Conjuntos e trocas', cidade: 'Cidade e amigos', monstros: 'Monstros', regioes: 'Regiões', itens: 'Itens', npcs: 'NPCs', regras: 'Como jogar' };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function tabs() {
   const t = document.getElementById('tabs'); t.innerHTML = '';
@@ -30,6 +30,20 @@ function tabs() {
   }
 }
 function match(obj) { const q = document.getElementById('q').value.trim().toLowerCase(); return !q || JSON.stringify(obj).toLowerCase().includes(q); }
+// seções de texto, lista e tabela (mecânicas do jogo)
+function secoes(lista) {
+  let h = '';
+  for (const s of lista || []) {
+    if (!match(s)) continue;
+    h += '<h2>' + esc(s.titulo) + '</h2>';
+    if (s.texto) h += '<p class="muted">' + esc(s.texto) + '</p>';
+    if (s.itens) h += '<div class="card"><ul>' + s.itens.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul></div>';
+    if (s.tabela) h += '<div class="card" style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;text-align:left"><thead><tr>' +
+      s.tabela.cab.map(c => '<th style="padding:6px 10px 6px 0;border-bottom:1px solid #6b4a26">' + esc(c) + '</th>').join('') + '</tr></thead><tbody>' +
+      s.tabela.linhas.map(l => '<tr>' + l.map(c => '<td style="padding:6px 10px 6px 0;vertical-align:top;border-bottom:1px solid rgba(107,74,38,.35)">' + esc(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
+  }
+  return h;
+}
 function render() {
   tabs();
   const p = document.getElementById('page');
@@ -62,11 +76,15 @@ function render() {
       }
       h += '</div>';
     }
+  } else if (cur === 'combate' || cur === 'equipamentos' || cur === 'cidade') {
+    h += secoes((W.paginas || {})[cur]);
   } else if (cur === 'regioes') {
     h += '<div class="grid">';
     for (const r of W.regioes) { if (!match(r)) continue; h += '<div class="card"><h3>' + esc(r.nome) + '</h3><div>' + esc(r.desc) + '</div>' + (r.monstros && r.monstros.length ? '<div style="margin-top:6px">' + r.monstros.map(x => '<span class="pill">' + esc(x) + '</span>').join('') + '</div>' : '') + '</div>'; }
     h += '</div>';
+    h += secoes((W.paginas || {}).acampamentos);
   } else if (cur === 'itens') {
+    h += '<p class="muted">Itens base. Conjuntos, cajados únicos e recompensas com raridade estão na aba Conjuntos e trocas.</p>';
     const bySlot = {};
     for (const it of W.itens) { if (!match(it)) continue; (bySlot[it.slot] = bySlot[it.slot] || []).push(it); }
     for (const s of Object.keys(bySlot).sort((a, b) => a - b)) {
