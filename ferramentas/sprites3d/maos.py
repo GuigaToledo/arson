@@ -155,25 +155,25 @@ class Maos:
             tab = CAST6 if n == 6 else CAST8
             g = tab[min(len(tab) - 1, int(k * len(tab) / max(1, n)))]
         # ---- mão direita (cajado)
-        punho = _v(-0.13, -0.23, -0.30 + 0.008 * s)
+        punho = _v(-0.035, -0.26, -0.29 + 0.008 * s)
         eixo = _v(-0.16, -0.20, 1.0)
         if jogo in ("walk", "cast_walk"):
-            punho = _v(-0.14, -0.23 - 0.06 * s, -0.29 + 0.012 * abs(c))
+            punho = _v(-0.04, -0.26 - 0.06 * s, -0.28 + 0.012 * abs(c))
             eixo = _v(-0.16, -0.24 - 0.10 * s, 1.0)
         elif jogo in ("run", "cast_run"):
-            punho = _v(-0.16, -0.22 - 0.09 * s, -0.25 + 0.02 * abs(c))
+            punho = _v(-0.06, -0.25 - 0.09 * s, -0.25 + 0.02 * abs(c))
             eixo = _v(-0.20, -0.38 - 0.12 * s, 1.0)
         elif jogo == "damage":
-            punho = _v(-0.15, -0.18 + 0.04 * s, -0.28)
+            punho = _v(-0.06, -0.21 + 0.04 * s, -0.28)
         if g > 0.0:
             # ergue o braço e aponta a ponta do cajado para o alvo
-            punho = punho.lerp(_v(-0.03, -0.52, -0.06), g)
+            punho = punho.lerp(_v(0.02, -0.52, -0.06), g)
             eixo = eixo.normalized().lerp(_v(-0.05, -math.sin(math.radians(66)), math.cos(math.radians(66))), g)
         eixo.normalize()
         frente = _v(0, -1, 0) - eixo * eixo.dot(_v(0, -1, 0))
         frente.normalize()
         palma = eixo.cross(frente)
-        W, dq, pq = self.braco("r", Q, punho, _v(-0.7, 0.45, -0.55), frente, palma)
+        W, dq, pq = self.braco("r", Q, punho, _v(-0.28, 0.82, -0.5), frente, palma)
         self.dedos("r", (62, 78, 55), (14, 30, 30))
         if self.haste:
             comp, base0, base1 = HASTES[self.estilo]
@@ -183,16 +183,16 @@ class Maos:
             rot = d.to_track_quat("Z", "Y").to_matrix().to_4x4()
             self.haste.matrix_world = Matrix.Translation(punhada + d * (comp * 0.5 - segura)) @ rot
         # ---- mão esquerda (livro / escudo)
-        punho = _v(0.17, -0.25, -0.22 + 0.01 * c)
+        punho = _v(0.045, -0.28, -0.23 + 0.01 * c)
         if jogo in ("walk", "cast_walk"):
-            punho = _v(0.18, -0.24 + 0.04 * s, -0.22)
+            punho = _v(0.05, -0.27 + 0.04 * s, -0.23)
         elif jogo in ("run", "cast_run"):
-            punho = _v(0.19, -0.22 + 0.07 * s, -0.19)
+            punho = _v(0.07, -0.25 + 0.07 * s, -0.20)
         elif jogo == "damage":
-            punho = _v(0.2, -0.18, -0.2)
+            punho = _v(0.08, -0.21, -0.21)
         if g > 0.0:
-            punho = punho.lerp(_v(0.33, -0.24, -0.09), g)
-        W, dq, pq = self.braco("l", Q, punho, _v(0.7, 0.45, -0.55), _v(0.42, -0.9, 0.06), _v(0.05, 0.0, 1.0))
+            punho = punho.lerp(_v(0.17, -0.34, -0.10), g)
+        W, dq, pq = self.braco("l", Q, punho, _v(0.28, 0.82, -0.5), _v(0.08, -1.0, 0.05), _v(0.05, 0.0, 1.0))
         self.dedos("l", (10, 18, 14), (0, 8, 8))
         if self.livro:
             palm = W + dq * 0.07
