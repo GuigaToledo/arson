@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.19.67",
+  "data": "2026-11-30",
+  "titulo": "Luz automática",
+  "itens": [
+   "Com o ataque automático ligado, o mago usa todas as magias de Luz: cura quando precisa e renova bênção, espírito e aura quando acabam",
+   "Em perigo, o automático usa a Ascensão ou o Véu de Luz"
+  ]
+ },
+ {
   "versao": "0.19.66",
   "data": "2026-11-30",
   "titulo": "Asas da Ascensão e informações das magias",

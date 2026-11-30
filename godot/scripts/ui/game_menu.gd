@@ -398,7 +398,7 @@ func _page_auto() -> Control:
 	v.add_child(grid)
 	for w in [
 		_toggle("alvo", "Alvo automático", "Mira sozinho o inimigo mais próximo (até 12 quadrados).", Color(1, 0.82, 0.23)),
-		_toggle("ataque", "Magias de ataque automáticas", "Lança as magias de ataque no alvo assim que recarregam.", Color(1, 0.54, 0.23)),
+		_toggle("ataque", "Magias de ataque automáticas", "Lança as magias de ataque no alvo assim que recarregam e usa todas as magias de Luz: cura, renova as bênçãos quando acabam e protege você.", Color(1, 0.54, 0.23)),
 		_pct("cura", "Cura automática", "quando a vida chegar a", Color(0.36, 1, 0.48)),
 		_pct("pocao_vida", "Poção de vida automática", "quando a vida chegar a", Color(1, 0.42, 0.35)),
 		_pct("pocao_mana", "Poção de mana automática", "quando a mana chegar a", Color(0.42, 0.66, 1)),

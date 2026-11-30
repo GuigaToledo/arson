@@ -1748,8 +1748,13 @@ func _auto_play(delta: float) -> void:
 				foe = near
 	if A.get("summon_auto", true) and not na_cidade:
 		_auto_summon()
+	# no ataque automático, as magias de Luz entram sozinhas (cura, bênçãos e proteções)
+	if A.ataque and not na_cidade and _action_time <= 0.0 and _auto_luz():
+		return
 	if not A.ataque or not _alive_foe() or _action_time > 0.0:
 		return
+	if invis and hp < max_hp * 0.5:
+		return  # escondido para se recuperar: atacar quebraria a invisibilidade
 	var dd := Rules.gdist(global_position, foe.global_position)
 	# da última casa da barra para a primeira: a primeira magia de ataque pronta que alcançar
 	for i in range(bar.size() - 1, -1, -1):
@@ -1765,6 +1770,56 @@ func _auto_play(delta: float) -> void:
 				continue
 		cast_spell(str(bar[i]))
 		return
+
+
+## Ataque automático: usa todas as magias de Luz liberadas (estejam ou não na barra).
+## Bênção, espírito e aura são renovados quando acabam; as curas entram quando alguém está
+## ferido; o véu esconde na hora do aperto; a Ascensão vai quando há luta. Devolve true se lançou.
+func _auto_luz() -> bool:
+	var A := Settings.auto
+	var vida := hp * 100.0 / max_hp
+	var limite := float(A.get("cura_pct", 60))
+	var lutando := _alive_foe()
+	var ferido_perto := false
+	for sm in summons.values():
+		if is_instance_valid(sm) and not sm.dead and sm.hp < sm.max_hp * 0.7:
+			ferido_perto = true
+	for rp in _allies(8.0):
+		if rp.hp_pct < 70:
+			ferido_perto = true
+	var querer: Array = []
+	if vida <= 25.0:
+		querer.append_array([8, 7])  # aperto: imortalidade ou esconder
+	if vida <= limite:
+		querer.append_array([4, 1, 3])
+	elif ferido_perto:
+		querer.append(3)
+	# renovar o que acabou
+	if hot_t <= 0.5:
+		querer.append(2)
+	if buff_t <= 0.5:
+		querer.append(6)
+	if spirit_t <= 0.5:
+		querer.append(5)
+	if lutando and immortal_t <= 0.0:
+		querer.append(8)
+	for n in querer:
+		var id := "luz:%d" % n
+		var s := magia_variada(id)
+		if s.is_empty() or not spell_unlocked(id) or float(cds.get(id, 0.0)) > 0.0:
+			continue
+		if n == 7 and (invis or immortal_t > 0.0):
+			continue
+		if mp < float(s.mana):
+			if A.pocao_mana and _pot_cd <= 0.0:
+				use_pot("mp")
+			if mp < float(s.mana):
+				continue
+		var antes := float(cds.get(id, 0.0))
+		cast_spell(id)
+		if float(cds.get(id, 0.0)) > antes:
+			return true
+	return false
 
 
 func _process(delta: float) -> void:

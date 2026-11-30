@@ -348,6 +348,8 @@ func start_game(slot: int) -> void:
 		_teste_verasas()
 	if "--teste-vitrine" in _test_args() or "--teste-vermapa" in _test_args():
 		_teste_vitrine()
+	if "--teste-autoluz" in _test_args():
+		_teste_autoluz()
 	if "--teste-controles" in _test_args():
 		_teste_controles()
 	if "--teste-fantoche" in _test_args():
@@ -2155,6 +2157,60 @@ func _teste_vitrine() -> void:
 		for m in alvos:
 			m.take_damage(int(m.max_hp * 0.06), player)
 		player.fala_ate = Time.get_ticks_msec() + 15000
+
+
+## Teste (--teste-autoluz): com o ataque automático, as magias de Luz entram e as bênçãos
+## são renovadas quando acabam.
+func _teste_autoluz() -> void:
+	await get_tree().create_timer(2.0).timeout
+	for k in player.skills:
+		player.skills[k] = [80, 0.0]
+	player._recalc()
+	player.global_position = Iso.to_screen(_free_tile(Vector2(100, 215)))
+	for m in get_tree().get_nodes_in_group("monsters"):
+		m.queue_free()
+	var alvo := Monster.new().configure("ogro", player.global_position + Vector2(120, 0))
+	entities.add_child(alvo)
+	alvo.max_hp = 1e9
+	alvo.hp = 1e9
+	player.immortal_t = 0.0
+	player.bar = ["fogo:1", "fogo:2", "", "", "", "", "", ""]
+	var antes: bool = Settings.auto.ataque
+	Settings.auto.ataque = true
+	Settings.auto.pocao_mana = true
+	Settings.auto.infinitas = true
+	player.foe = alvo
+	var vistos := {}
+	var curou := false
+	for volta in 120:
+		player.mp = player.max_mp
+		if volta == 40:
+			player.hp = player.max_hp * 0.4
+		if volta == 60:
+			curou = player.hp > player.max_hp * 0.5 or player.immortal_t > 0.0
+		if volta == 70:
+			vistos.erase("bencao")
+			vistos.erase("aura")
+			vistos.erase("espirito")
+			player.hot_t = 0.0
+			player.buff_t = 0.0
+			player.spirit_t = 0.0
+			for k in ["luz:2", "luz:5", "luz:6"]:
+				player.cds[k] = 0.0
+		if player.hot_t > 0.5:
+			vistos["bencao"] = true
+		if player.buff_t > 0.5:
+			vistos["aura"] = true
+		if player.spirit_t > 0.5:
+			vistos["espirito"] = true
+		if player.immortal_t > 0.5:
+			vistos["ascensao"] = true
+		player.foe = alvo
+		await get_tree().create_timer(0.25).timeout
+	Settings.auto.ataque = antes
+	var ok := curou and vistos.has("bencao") and vistos.has("aura") and vistos.has("espirito") and vistos.has("ascensao")
+	print("AUTOLUZ renovadas=", vistos.keys(), " curou=", curou)
+	print("AUTOLUZ OK" if ok else "AUTOLUZ FALHOU")
 
 
 ## Teste (--teste-controles): teclas, mapa com névoa, fala sobre a cabeça e escudo.
