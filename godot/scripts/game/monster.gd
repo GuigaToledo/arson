@@ -297,7 +297,7 @@ func _physics_inner(delta: float) -> void:
 			# sempre vira para quem estiver mais perto (jogador, amigo ou invocação)
 			if Rules.gdist(global_position, p.global_position) + 0.25 < Rules.gdist(global_position, foe.global_position):
 				foe = p
-	if foe == null and _far:
+	if foe == null and _far and not info.get("dummy", false):
 		return  # longe de todos: dorme (mapa grande, muitos monstros)
 	var d := Vector2.ZERO
 	var running := false
