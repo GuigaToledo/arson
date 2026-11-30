@@ -92,6 +92,35 @@ def ler_json(caminho, padrao):
     return json.load(open(f'{G}/{caminho}', encoding='utf-8')) if os.path.exists(f'{G}/{caminho}') else padrao
 
 
+# ---- regiões do Continente do Sul: quem nasce em cada zona e os níveis, pelos pontos de nascimento
+cont = ler_json('data/continente.json', {})
+if cont:
+    letras = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghij'
+    por_zona = {}
+    for s in ler_json('data/spawns.json', []):
+        x, y = int(s['pos'][0]), int(s['pos'][1]) - cont['y0']
+        if 0 <= y < len(cont['grade']) and 0 <= x < len(cont['grade'][y]) and s['tipo'] in mons_raw:
+            z = letras.find(cont['grade'][y][x])
+            if 0 <= z < len(cont['zonas']):
+                por_zona.setdefault(z, set()).add(s['tipo'])
+    ja = {r['nome'] for r in regioes}
+    novas = []
+    for z, tipos_z in por_zona.items():
+        nome = cont['zonas'][z]
+        if nome in ja:
+            continue
+        niveis = [mons_raw[t].get('nivel', 1) for t in tipos_z]
+        faixa = 'nível %d' % min(niveis) if min(niveis) == max(niveis) else 'níveis %d a %d' % (min(niveis), max(niveis))
+        lista = sorted(tipos_z, key=lambda t: (mons_raw[t].get('nivel', 1), mons_raw[t]['name']))
+        novas.append((min(niveis), nome, {'nome': nome, 'desc': 'Continente do Sul, %s.' % faixa,
+                                          'monstros': [mons_raw[t]['name'] for t in lista]}))
+    if novas:
+        regioes.append({'nome': 'Continente do Sul', 'monstros': [],
+                        'desc': 'Terra grande ao sul: saia pela passagem sul da cidade e atravesse a ponte a partir do píer. '
+                                'As regiões abaixo estão em ordem de dificuldade.'})
+        regioes += [n[2] for n in sorted(novas, key=lambda n: n[:2])]
+
+
 NOME_ATR = {'vida': 'vida', 'mana': 'mana', 'defesa': 'defesa', 'magia': 'magias', 'ataque': 'ataque', 'velocidade': 'velocidade'}
 
 
