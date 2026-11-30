@@ -344,6 +344,10 @@ func start_game(slot: int) -> void:
 		_teste_cidade()
 	if "--teste-msgrede" in _test_args():
 		_teste_msg_rede()
+	if "--teste-vitrine" in _test_args() or "--teste-vermapa" in _test_args():
+		_teste_vitrine()
+	if "--teste-controles" in _test_args():
+		_teste_controles()
 	if "--teste-fantoche" in _test_args():
 		_teste_fantoche()
 	if "--teste-retorno-upd" in _test_args():
@@ -1841,6 +1845,7 @@ func _teste_variantes() -> void:
 	var h1: float = alvos[1].hp
 	lancar.call(1)
 	await get_tree().create_timer(1.5).timeout
+	print("VARIANTES dupla razao=", snappedf(player.ultimo_poder / normal, 0.001), " feriu=", alvos[0].hp < h0, ",", alvos[1].hp < h1)
 	var ok: bool = alvos[0].hp < h0 and alvos[1].hp < h1 and absf(player.ultimo_poder / normal - 0.75) < 0.01
 	print("VARIANTES dupla acertou dois=", ok, " antes=", vida, " depois=", [alvos[0].hp, alvos[1].hp])
 	player.escolher_variante("%s:1" % ea, "concentrada")
@@ -1857,7 +1862,12 @@ func _teste_variantes() -> void:
 	player.escolher_variante("%s:3" % ea, "reforcado")
 	lancar.call(3)
 	print("VARIANTES escudo reforcado=", snappedf(player.shield_hp / player.max_hp, 0.01))
-	ok = ok and player.shield_hp > player.max_hp * 0.65
+	ok = ok and absf(player.shield_hp - player.max_hp * player.fracao_escudo(player.shield_els) * 1.2) < 1.0
+	var ea2: String = player.elem_a()
+	var eb2: String = player.elem_b()
+	var fr := [player.fracao_escudo([ea2]), player.fracao_escudo([eb2]), player.fracao_escudo([ea2, eb2])]
+	print("VARIANTES fracoes do escudo=", fr)
+	ok = ok and fr == [0.3, 0.6, 1.0]
 	player.escolher_variante("%s:3" % ea, "explosivo")
 	lancar.call(3)
 	var perto: Monster = alvos[0]
@@ -2059,6 +2069,101 @@ func _teste_ajustes() -> void:
 	Ajustes.usar(antes)
 	player.save()
 	print("AJUSTES OK" if ok else "AJUSTES FALHOU")
+
+
+## Foto (--teste-vitrine: fala e sangue; --teste-vermapa: mapa grande depois de andar).
+func _teste_vitrine() -> void:
+	await get_tree().create_timer(1.5).timeout
+	player.immortal_t = 900.0
+	DayNight.force = 0.1
+	var hud: Node = find_children("*", "CanvasLayer", true, false).filter(func(n): return n.has_method("mapa_grande"))[0]
+	if "--teste-vermapa" in _test_args():
+		for p in [Vector2(20, 105), Vector2(35, 100), Vector2(40, 125), Vector2(30, 150), Vector2(45, 175), Vector2(60, 200), Vector2(90, 215), Vector2(100, 215)]:
+			player.global_position = Iso.to_screen(_free_tile(p))
+			await get_tree().create_timer(0.5).timeout
+		hud.mapa_grande()
+		return
+	player.global_position = Iso.to_screen(_free_tile(Vector2(100, 215)))
+	player.camera.reset_smoothing()
+	player.set_zoom(1.0)
+	hud.net.say("Vamos caçar o dragão do vendaval antes que anoiteça, pessoal!")
+	var alvos: Array = []
+	for i in 3:
+		var m := Monster.new().configure("orc", player.global_position + Vector2(-140 + i * 140, 60))
+		entities.add_child(m)
+		m.carregar_corpo()
+		m.max_hp = 1e7
+		m.hp = 1e7
+		alvos.append(m)
+	for volta in 60:
+		await get_tree().create_timer(0.35).timeout
+		for m in alvos:
+			m.take_damage(int(m.max_hp * 0.06), player)
+		player.fala_ate = Time.get_ticks_msec() + 15000
+
+
+## Teste (--teste-controles): teclas, mapa com névoa, fala sobre a cabeça e escudo.
+func _teste_controles() -> void:
+	await get_tree().create_timer(2.0).timeout
+	player.immortal_t = 0.0
+	var hud: Node = find_children("*", "CanvasLayer", true, false).filter(func(n): return n.has_method("mapa_grande"))[0]
+	var tecla := func(kc: Key):
+		var e := InputEventKey.new()
+		e.keycode = kc
+		e.physical_keycode = kc
+		e.pressed = true
+		Input.parse_input_event(e)
+		var s := e.duplicate()
+		s.pressed = false
+		Input.parse_input_event(s)
+	var ok := true
+	var corre := player.run_toggle
+	tecla.call(KEY_SHIFT)
+	await get_tree().create_timer(0.3).timeout
+	print("CONTROLES shift alterna=", player.run_toggle != corre)
+	ok = ok and player.run_toggle != corre
+	tecla.call(KEY_M)
+	await get_tree().create_timer(0.5).timeout
+	var abriu: bool = hud._mapa_g != null
+	tecla.call(KEY_M)
+	await get_tree().create_timer(0.3).timeout
+	print("CONTROLES mapa abre=", abriu, " fecha=", hud._mapa_g == null)
+	ok = ok and abriu and hud._mapa_g == null
+	var nb = hud.minimap.neblina
+	var aqui := Iso.to_grid(player.global_position)
+	print("CONTROLES nevoa aqui=", nb.visto(aqui), " longe=", nb.visto(aqui + Vector2(60, 60)))
+	ok = ok and nb.visto(aqui) and not nb.visto(aqui + Vector2(60, 60))
+	for kc in [KEY_B, KEY_B, KEY_I, KEY_I]:
+		tecla.call(kc)
+		await get_tree().create_timer(0.3).timeout
+	tecla.call(KEY_P)
+	await get_tree().create_timer(0.3).timeout
+	var ficha: bool = hud.game_menu.visible and hud.game_menu._cur == 0
+	tecla.call(KEY_P)
+	await get_tree().create_timer(0.3).timeout
+	print("CONTROLES P ficha=", ficha, " fecha=", not hud.game_menu.visible)
+	ok = ok and ficha and not hud.game_menu.visible
+	player.global_position = Iso.to_screen(_free_tile(Vector2(100, 215)))
+	nb.revelar(Iso.to_grid(player.global_position))
+	tecla.call(KEY_T)
+	await get_tree().create_timer(4.5).timeout
+	print("CONTROLES T templo=", Rules.gdist(player.global_position, player.ponto_de_volta(true)) < 3.0)
+	ok = ok and Rules.gdist(player.global_position, player.ponto_de_volta(true)) < 3.0
+	hud.net.say("teste de fala")
+	await get_tree().create_timer(0.5).timeout
+	print("CONTROLES fala=", player.fala, " resta=", (player.fala_ate - Time.get_ticks_msec()) / 1000)
+	ok = ok and player.fala == "teste de fala" and player.fala_ate - Time.get_ticks_msec() > 13000
+	player.global_position = Iso.to_screen(_free_tile(Vector2(100, 215)))  # fora da área segura
+	player.shield_hp = 100.0
+	player.shield_max = 100.0
+	player.shield_els = [player.elem_a()]
+	var vida := player.hp
+	player.take_damage(40, "Rato")
+	print("CONTROLES escudo segura o golpe inteiro=", player.hp == vida and player.shield_hp < 100.0)
+	ok = ok and player.hp == vida and player.shield_hp < 100.0
+	nb.salvar()
+	print("CONTROLES mapa salvo=", FileAccess.file_exists("user://arson_mapa_p%d.bin" % Chars.slot))
+	print("CONTROLES OK" if ok else "CONTROLES FALHOU")
 
 
 ## Teste (--teste-fantoche), no jogador CONVIDADO: ao lado de um monstro longe do anfitrião,

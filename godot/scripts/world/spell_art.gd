@@ -106,7 +106,10 @@ static func parts(parent: Node, pos: Vector2, amount: int, speed: float, life: f
 	p.z_index = 5
 	parent.add_child(p)
 	p.emitting = true
-	p.get_tree().create_timer(life + 0.3).timeout.connect(p.queue_free)
+	if p.is_inside_tree():
+		p.get_tree().create_timer(life + 0.3).timeout.connect(p.queue_free)
+	else:
+		p.queue_free()  # o lugar onde ia aparecer está saindo de cena
 	return p
 
 
@@ -1095,20 +1098,37 @@ static func _fall(parent: Node, p: Vector2, col: Color, dur: float, el: String) 
 # ------------------------------------------------------------ sangue
 ## Sangue ao levar dano: gotas com gravidade e uma mancha no chão que some devagar.
 ## kind: "sangue", "osso" (esqueleto: lascas), "pedra" (golem), "palha" (boneco) ou um elemento (invocação).
+static var _pocas := 0
+## No máximo tantas poças de sangue ao mesmo tempo (para não pesar em lutas grandes).
+const MAX_POCAS := 36
+
+
 static func blood(parent: Node, pos: Vector2, dmg_frac: float, kind := "sangue", h := 44.0) -> void:
-	var n := int(clampf(6 + dmg_frac * 60.0, 6, 26))
+	var n := int(clampf(14 + dmg_frac * 140.0, 14, 60))
 	match kind:
 		"sangue":
-			parts(parent, pos + Vector2(0, -h), n, 130.0, 0.7, 0.035, Color(0.6, 0.02, 0.02), Color(0.3, 0.0, 0.0), 620.0, 70.0, Vector2.UP, false)
+			# esguicho grosso, névoa fina e gotas pesadas
+			parts(parent, pos + Vector2(0, -h), n, 190.0, 0.75, 0.045, Color(0.65, 0.02, 0.02), Color(0.28, 0.0, 0.0), 720.0, 80.0, Vector2.UP, false)
+			parts(parent, pos + Vector2(0, -h * 0.85), int(n * 0.7), 120.0, 0.45, 0.022, Color(0.8, 0.05, 0.03), Color(0.4, 0.0, 0.0), 380.0, 180.0, Vector2.UP, false)
+			var lado := Vector2(-1.0 if randf() < 0.5 else 1.0, -0.45).normalized()
+			parts(parent, pos + Vector2(0, -h), int(n * 0.5), 280.0, 0.55, 0.032, Color(0.55, 0.0, 0.0), Color(0.22, 0.0, 0.0), 820.0, 22.0, lado, false)
+			if _pocas >= MAX_POCAS and dmg_frac < 0.25:
+				return
+			_pocas += 1
 			var sd := randi()
-			var big := clampf(dmg_frac * 3.0, 0.4, 1.4)
-			fxg(parent, pos + Vector2(randf_range(-6, 6), randf_range(-2, 2)), 7.0, func(nn: DrawFx, k: float):
-				var a := (1.0 - maxf(0.0, k - 0.6) / 0.4) * 0.75
-				var g := minf(1.0, k * 12.0)
-				for i in 5:
+			var big := clampf(0.7 + dmg_frac * 4.0, 0.8, 2.2)
+			var poca := fxg(parent, pos + Vector2(randf_range(-8, 8), randf_range(-3, 3)), 20.0, func(nn: DrawFx, k: float):
+				var al := (1.0 - maxf(0.0, k - 0.75) / 0.25) * 0.82
+				var g := minf(1.0, k * 40.0)
+				for i in 9:
 					var hh := fposmod(sin(float(sd) * 1.7 + i * 3.1) * 999.0, 1.0)
-					var p := Vector2(cos(i * 2.4 + sd) * 7.0, sin(i * 2.4 + sd) * 3.0) * hh * big
-					ellipse(nn, p, (3.0 + hh * 5.0) * big * g, Color(0.32, 0.01, 0.01, a)))
+					var dist := 6.0 + (16.0 if i > 4 else 0.0) * hh
+					var p := Vector2(cos(i * 2.4 + sd) * dist, sin(i * 2.4 + sd) * dist * 0.45) * big
+					var r := (2.0 + hh * (7.0 if i <= 4 else 3.0)) * big * g
+					ellipse(nn, p, r, Color(0.26, 0.005, 0.005, al))
+					if i < 3:
+						ellipse(nn, p + Vector2(-r * 0.2, -r * 0.1), r * 0.45, Color(0.5, 0.02, 0.02, al * 0.8)))
+			poca.tree_exited.connect(func(): _pocas = maxi(0, _pocas - 1))
 		"osso":
 			parts(parent, pos + Vector2(0, -h), n, 120.0, 0.6, 0.03, Color(0.85, 0.82, 0.72), Color(0.5, 0.48, 0.4), 600.0, 70.0, Vector2.UP, false)
 		"pedra":

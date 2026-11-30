@@ -219,7 +219,7 @@ paginas = {
             'Raridades: Comum (verde), Raro (azul, com um bônus extra) e Épico (laranja, com dois); às vezes aparece uma peça de conjunto',
             'A oferta fica guardada até você escolher; antes disso a Elyra não dá missão nova']},
         {'titulo': 'Troca entre jogadores', 'itens': [
-            'Perto de outro jogador aparece o botão Trocar (tecla T no PC)',
+            'Perto de outro jogador aparece o botão Trocar (tecla G no PC)',
             'Cada um oferece itens da bolsa que não estejam vestidos, saque e ouro; qualquer mudança desfaz o Pronto dos dois',
             'A troca só acontece quando os dois marcam Pronto e Confirmar; afastar-se ou cair cancela']},
     ],
@@ -229,7 +229,7 @@ paginas = {
             'É área segura: ninguém ataca você lá dentro, e de dentro não se atinge monstros do lado de fora',
             'Bonecos de treino ficam no cruzamento entre a guilda e o templo: dá para atacar à vontade']},
         {'titulo': 'Voltar para a cidade', 'itens': [
-            'Botão Voltar (tecla B): fique parado 3 segundos e vá para o templo, ou para a sua casa se você mora numa',
+            'Botão Voltar: fique parado 3 segundos e vá para a sua casa (ou o templo). A tecla T leva sempre ao templo',
             'Andar, levar golpe, esquivar ou lançar magia cancela']},
         {'titulo': 'Casa própria', 'texto': 'Entre na casa à venda e toque no baú para comprar. O baú guarda itens, saque e ouro, vale para todos os personagens do mesmo aparelho e você pode escolher acordar ali.',
          'tabela': {'cab': ['Casa', 'Preço', 'Baú'], 'linhas': casas}},
@@ -248,7 +248,9 @@ paginas = {
 
 regras = [
     'Toque no chão ou use o joystick para andar; no PC, WASD, setas ou clique. Shift corre.',
-    'Teclas no PC: magias 1 a 8, C esquiva, Espaço escolhe o alvo, Q e E poções, B volta à cidade, F reanima, R desiste, T troca. Enter abre o chat.',
+    'Teclas no PC: magias 1 a 8, C esquiva, Espaço escolhe o alvo, Q e E poções, T teleporta ao templo, B ou I abre o inventário, P a ficha do personagem, M o mapa, Shift liga e desliga a corrida, F reanima, R desiste, G troca. Enter abre o chat (a fala aparece sobre a cabeça por 15 segundos). Alt+Enter alterna a tela cheia.',
+    'O mapa começa escuro e abre por onde você passa; só aparecem nele os monstros que estão na sua tela.',
+    'Escudo mágico: o do primeiro elemento protege o equivalente a 30% da sua vida, o do segundo 60% e o escudo fundido 100%.',
     'Zoom: roda do mouse, teclas - e +, ou Menu → Gráficos.',
     'Há um só nível mágico, que sobe com o uso das magias e aumenta dano e cura; o nível do personagem aumenta a vida e a mana.',
     'No começo você tem a 1ª magia do primeiro elemento e a 1ª da Luz. As seguintes liberam nos níveis mágicos 6, 11, 16, 21 e 26, e cada magia ganha até 5 melhorias conforme o nível sobe.',

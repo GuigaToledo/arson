@@ -48,11 +48,19 @@ static func create(n: int, classe: String, nm: String) -> void:
 	c.set_value("jogador", "nome", nm)
 	c.set_value("jogador", "xp", 0)
 	c.save(path(n))
+	_apagar_mapa(n)
 
 
 static func delete(n: int) -> void:
 	if FileAccess.file_exists(path(n)):
 		DirAccess.remove_absolute(path(n))
+	_apagar_mapa(n)
+
+
+static func _apagar_mapa(n: int) -> void:
+	var m := "user://arson_mapa_p%d.bin" % n
+	if FileAccess.file_exists(m):
+		DirAccess.remove_absolute(m)
 
 
 ## Escolhe a vaga para jogar.

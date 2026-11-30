@@ -22,7 +22,7 @@ const LISTA := {
 	"focada": {"nome": "Focada", "texto": "Mais curta e estreita, com 45% mais dano.", "alcance": 0.8, "angulo": 0.65, "dano": 1.45},
 	"tripla": {"nome": "Tripla", "texto": "Três explosões menores lado a lado; cada uma com 55% do dano.", "raio": 0.65, "dano": 0.55, "mana": 1.15},
 	"colossal": {"nome": "Colossal", "texto": "Uma só, 45% maior e com +25% de dano; custa mais mana e recarga.", "raio": 1.45, "dano": 1.25, "mana": 1.4, "cd": 1.5},
-	"reforcado": {"nome": "Reforçado", "texto": "O escudo aguenta 70% da sua vida (em vez de 50%) e custa mais mana.", "mana": 1.5},
+	"reforcado": {"nome": "Reforçado", "texto": "O escudo protege 20% a mais e custa mais mana.", "mana": 1.5},
 	"explosivo": {"nome": "Explosivo", "texto": "Quando quebra, o escudo explode e fere os inimigos em volta.", "mana": 1.2},
 }
 

@@ -1,5 +1,17 @@
 [
  {
+  "versao": "0.19.65",
+  "data": "2026-11-30",
+  "titulo": "Controles, mapa, escudo e sangue",
+  "itens": [
+   "Teclas: T templo, B ou I inventário, P ficha, M mapa, Shift liga a corrida, Espaço escolhe o alvo (a troca passou para G)",
+   "O mapa abre só por onde você passa e mostra apenas os monstros que estão na tela",
+   "O que se escreve no chat aparece acima da cabeça por 15 segundos",
+   "Escudo mágico protege 30% da vida (1º elemento), 60% (2º) e 100% (fundido)",
+   "Golpes fazem jorrar muito mais sangue"
+  ]
+ },
+ {
   "versao": "0.19.64",
   "data": "2026-11-30",
   "titulo": "Monstros e tela inicial",

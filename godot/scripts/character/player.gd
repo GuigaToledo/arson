@@ -31,6 +31,7 @@ var _rev_espera := 0.0
 const RET_TEMPO := 3.0
 var ret_t := 0.0  # segundos que faltam (0 = não está retornando)
 var _ret_anel: ReturnRing
+var _ret_templo := false
 ## Variante escolhida de cada magia (id -> chave em Variantes.LISTA).
 var variantes := {}
 ## Poder da explosão quando o escudo "explosivo" quebrar (0 = escudo comum).
@@ -483,9 +484,8 @@ func take_damage(n: int, src: String) -> void:
 		n = maxi(1, int(round(n / maxf(0.05, Ajustes.classe(classe, "defesa")))))
 	cancelar_retorno("Retorno interrompido pelo golpe")
 	if shield_hp > 0.0:
-		# escudo comum segura metade de cada golpe; o fundido segura tudo
-		var part := float(n) * (1.0 if shield_els.size() > 1 else 0.5)
-		var ab := minf(shield_hp, part)
+		# o escudo segura o golpe inteiro até acabar a proteção dele
+		var ab := minf(shield_hp, float(n))
 		shield_hp -= ab
 		n -= int(round(ab))
 		CombatText.add(global_position + Vector2(0, -78), "escudo -%d" % int(ab), shield_col)
@@ -756,13 +756,14 @@ func combo_vale(id: String) -> bool:
 
 # ------------------------------------------------------------ retorno
 ## Começa (ou cancela, se já estiver canalizando) a volta para o templo ou para casa.
-func retornar() -> void:
+func retornar(so_templo := false) -> void:
 	if dead:
 		return
 	if ret_t > 0.0:
 		cancelar_retorno("Retorno cancelado")
 		return
-	if Rules.gdist(global_position, ponto_de_volta()) < 4.0:
+	_ret_templo = so_templo
+	if Rules.gdist(global_position, ponto_de_volta(so_templo)) < 4.0:
 		_msg("Você já está no ponto de retorno")
 		return
 	ret_t = RET_TEMPO
@@ -772,7 +773,7 @@ func retornar() -> void:
 	_ret_anel = ReturnRing.new()
 	_ret_anel.cor = Spellbook.ELEMENTS[elem_a()].cor
 	add_child(_ret_anel)
-	_msg("Voltando %s... fique parado" % ("para casa" if casa != "" and HouseStore.tem(casa) else "ao templo"), Color(0.75, 0.9, 1.0))
+	_msg("Voltando %s... fique parado" % ("para casa" if not so_templo and casa != "" and HouseStore.tem(casa) else "ao templo"), Color(0.75, 0.9, 1.0))
 
 
 func cancelar_retorno(motivo := "") -> void:
@@ -802,7 +803,7 @@ func _tick_retorno(delta: float) -> void:
 	var col: Color = Spellbook.ELEMENTS[elem_a()].cor
 	SpellFx.level_up(get_parent(), global_position, col)
 	foe = null
-	global_position = ponto_de_volta()
+	global_position = ponto_de_volta(_ret_templo)
 	if camera:
 		camera.reset_smoothing()
 	# as invocações vêm junto
@@ -816,8 +817,8 @@ func _tick_retorno(delta: float) -> void:
 
 
 ## Onde acordar depois de morrer: na casa escolhida, senão no ponto inicial.
-func ponto_de_volta() -> Vector2:
-	if casa != "" and HouseStore.tem(casa):
+func ponto_de_volta(so_templo := false) -> Vector2:
+	if not so_templo and casa != "" and HouseStore.tem(casa):
 		for h in get_tree().get_nodes_in_group("casas"):
 			if h.id == casa:
 				return h.acordar
@@ -1323,8 +1324,8 @@ func cast_spell(id: String, world_pos = null) -> void:
 				pw = spell_power(Spells.get_spell("fus:3", classe))
 				col = (Spellbook.ELEMENTS[elem_a()].cor as Color).lerp(Spellbook.ELEMENTS[elem_b()].cor, 0.5)
 				_msg("Escudos fundidos: %s" % Spellbook.FUSOES[classe][0], col)
-			# aguenta até 50% da vida máxima (o poder da magia só conta até esse teto)
-			shield_hp = max_hp * (0.7 if vk == "reforcado" else 0.5)
+			# protege o equivalente a 30% da vida (1º elemento), 60% (2º) ou 100% (fundido)
+			shield_hp = max_hp * fracao_escudo(els) * (1.2 if vk == "reforcado" else 1.0)
 			shield_max = shield_hp
 			shield_boom = pw if vk == "explosivo" else 0.0
 			shield_t = float(s.dur)
@@ -1551,6 +1552,13 @@ func _explodir_escudo() -> void:
 	var pw := shield_boom * 1.2
 	shield_boom = 0.0
 	_onda(shield_els.duplicate(), pw, 2.5)
+
+
+## Quanto da vida máxima o escudo segura.
+func fracao_escudo(els: Array) -> float:
+	if els.size() > 1:
+		return 1.0
+	return 0.6 if str(els[0]) == elem_b() else 0.3
 
 
 ## Escudo zerado: quebra em cacos com a cor do elemento.
@@ -1834,8 +1842,11 @@ func _unhandled_input(ev: InputEvent) -> void:
 			Settings.save()
 		elif kc == KEY_C:
 			esquivar()
-		elif kc == KEY_B:
-			retornar()
+		elif kc == KEY_T:
+			retornar(true)  # teleporta para o templo
+		elif kc == KEY_SHIFT:
+			run_toggle = not run_toggle
+			_msg("Corrida automática %s" % ("ligada" if run_toggle else "desligada"), Color(0.8, 0.95, 0.8))
 		elif kc == KEY_Q:
 			use_pot("hp")
 		elif kc == KEY_E:
@@ -1873,7 +1884,7 @@ func _physics_process(delta: float) -> void:
 	if debuffs.has("lento"):
 		walk_speed *= 0.55
 		run_speed *= 0.55
-	move(d, run_toggle or Input.is_physical_key_pressed(KEY_SHIFT), delta)
+	move(d, run_toggle, delta)
 	walk_speed = ws
 	run_speed = rs
 	if target != null and velocity == Vector2.ZERO:

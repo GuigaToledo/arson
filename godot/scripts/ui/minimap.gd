@@ -8,6 +8,11 @@ var map
 var player: Node2D
 
 var _tex: ImageTexture
+## Névoa (o que já foi percorrido); a mesma para o minimapa e o mapa grande.
+var neblina: RefCounted
+var slot := 1
+## Mapa grande: mostra o mundo inteiro (só o explorado).
+var inteiro := false
 var _ex := Vector2.ZERO
 var _ey := Vector2.ZERO
 var _origem := Vector2.ZERO
@@ -78,7 +83,12 @@ func _montar() -> void:
 		for x in mw:
 			var ch: String = str(map.at(x, y))
 			img.set_pixel(x, y, _cor(ch))
-	_tex = ImageTexture.create_from_image(img)
+	if neblina != null:
+		if neblina.textura == null:
+			neblina.montar(img, slot)
+		_tex = neblina.textura
+	else:
+		_tex = ImageTexture.create_from_image(img)
 
 
 func _cor(ch: String) -> Color:
@@ -134,7 +144,14 @@ func _process(delta: float) -> void:
 	if _acc < INTERVALO:
 		return
 	_acc = 0.0
+	if neblina != null and not inteiro and player != null and is_instance_valid(player):
+		neblina.revelar(Iso.to_grid(player.global_position))
 	queue_redraw()
+
+
+func _exit_tree() -> void:
+	if neblina != null:
+		neblina.salvar()
 
 
 func _draw() -> void:
@@ -150,15 +167,24 @@ func _draw() -> void:
 		_marcadores()
 		_seta()
 	_moldura()
+	if inteiro:
+		var fonte := ThemeDB.fallback_font
+		draw_string_outline(fonte, Vector2(14, 24), "Mapa — só aparece o que você já percorreu (M fecha)", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, Color.BLACK)
+		draw_string(fonte, Vector2(14, 24), "Mapa — só aparece o que você já percorreu (M fecha)", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, MOLDURA)
 
 
 ## k deixa uns 45 tiles de raio na horizontal, seja qual for o size do Control.
 func _projecao() -> void:
 	var meio: float = minf(size.x, size.y) * 0.5
 	var k: float = meio / (RAIO_TILES * sqrt(2.0))
+	var g: Vector2 = Iso.to_grid(player.global_position)
+	if inteiro:
+		# o losango do mundo inteiro cabe na área
+		var lado := float(map.w) + float(map.h)
+		k = minf(size.x / lado, size.y * 2.0 / lado) * 0.98
+		g = Vector2(map.w, map.h) * 0.5
 	_ex = Vector2(1.0, 0.5) * k
 	_ey = Vector2(-1.0, 0.5) * k
-	var g: Vector2 = Iso.to_grid(player.global_position)
 	_origem = size * 0.5 - _ex * g.x - _ey * g.y
 
 
@@ -177,16 +203,20 @@ func _marcadores() -> void:
 	if arvore == null:
 		return
 	_monstros(arvore)
-	_pontos(arvore, "npcs", Color(0.95, 0.95, 0.92), 1.8)
+	_pontos(arvore, "npcs", Color(0.95, 0.95, 0.92), 1.8, true)
 	_pontos(arvore, "remote_players", Color(0.30, 0.74, 0.32), 2.1)
 	for b in arvore.get_nodes_in_group("baus"):
 		var q: Vector2 = _no_mapa(b.global_position)
-		if _dentro(q):
+		if _dentro(q) and (neblina == null or neblina.visto(Iso.to_grid(b.global_position))):
 			draw_rect(Rect2(q - Vector2(3, 2.5), Vector2(6, 5)), Color(0.2, 0.12, 0.02), true)
 			draw_rect(Rect2(q - Vector2(2, 1.5), Vector2(4, 3)), Color(1.0, 0.82, 0.3) if not b.aberto else Color(0.45, 0.4, 0.3), true)
 
 
+var _na_tela := Rect2()
+
+
 func _monstros(arvore: SceneTree) -> void:
+	_na_tela = player.view_world_rect()
 	var lista := arvore.get_nodes_in_group("monsters")
 	for i in lista.size():
 		var n: Node = lista[i]
@@ -195,6 +225,9 @@ func _monstros(arvore: SceneTree) -> void:
 		if bool(n.get("dead")):
 			continue
 		var corpo := n as Node2D
+		# só os monstros que estão aparecendo na tela do jogador
+		if not corpo.visible or not _na_tela.has_point(corpo.global_position):
+			continue
 		var p: Vector2 = _no_mapa(corpo.global_position)
 		if not _dentro(p):
 			continue
@@ -206,7 +239,7 @@ func _monstros(arvore: SceneTree) -> void:
 			ElemArt.circle(self, p, 1.7, Color(0.75, 0.16, 0.12))
 
 
-func _pontos(arvore: SceneTree, grupo: String, cor: Color, raio: float) -> void:
+func _pontos(arvore: SceneTree, grupo: String, cor: Color, raio: float, so_visto := false) -> void:
 	var lista := arvore.get_nodes_in_group(grupo)
 	for i in lista.size():
 		var n: Node = lista[i]
@@ -214,7 +247,7 @@ func _pontos(arvore: SceneTree, grupo: String, cor: Color, raio: float) -> void:
 			continue
 		var corpo := n as Node2D
 		var p: Vector2 = _no_mapa(corpo.global_position)
-		if not _dentro(p):
+		if not _dentro(p) or (so_visto and neblina != null and not neblina.visto(Iso.to_grid(corpo.global_position))):
 			continue
 		ElemArt.circle(self, p, raio, cor)
 
@@ -228,7 +261,7 @@ func _seta() -> void:
 	if dir.length_squared() < 0.01:
 		dir = Vector2.DOWN
 	dir = dir.normalized()
-	var c := size * 0.5
+	var c := _no_mapa(player.global_position) if inteiro else size * 0.5
 	var lado := Vector2(-dir.y, dir.x)
 	var sombra := PackedVector2Array([
 		c + dir * 8.2,

@@ -52,8 +52,39 @@ func set_map(m) -> void:
 		return
 	minimap = load("res://scripts/ui/minimap.gd").new()
 	minimap.size = Vector2(MINIMAP, MINIMAP)
+	minimap.neblina = preload("res://scripts/ui/neblina.gd").new()
+	minimap.slot = Chars.slot
 	minimap_box.add_child(minimap)
 	minimap.setup(m, player)
+
+
+var _mapa_g: Control = null
+
+
+## Mapa grande (tecla M ou toque no minimapa): tudo o que já foi explorado.
+func mapa_grande() -> void:
+	if _mapa_g != null:
+		_mapa_g.queue_free()
+		_mapa_g = null
+		return
+	if minimap == null:
+		return
+	var fundo := ColorRect.new()
+	fundo.color = Color(0, 0, 0, 0.75)
+	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	fundo.gui_input.connect(func(e):
+		if (e is InputEventMouseButton or e is InputEventScreenTouch) and e.pressed:
+			mapa_grande())
+	minimap_box.get_parent().add_child(fundo)
+	var tela := get_viewport().get_visible_rect().size
+	var m: Control = load("res://scripts/ui/minimap.gd").new()
+	m.inteiro = true
+	m.neblina = minimap.neblina
+	m.position = Vector2(tela.x * 0.04, tela.y * 0.05)
+	m.size = Vector2(tela.x * 0.92, tela.y * 0.9)
+	fundo.add_child(m)
+	m.setup(minimap.map, player)
+	_mapa_g = fundo
 var game_menu: GameMenu
 var _joy_idx := -1
 var _lines: PackedStringArray = PackedStringArray()
@@ -120,7 +151,11 @@ func _build() -> void:
 	minimap_box.offset_right = -8
 	minimap_box.offset_top = 8
 	minimap_box.offset_bottom = 8 + MINIMAP
-	minimap_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# tocar no minimapa abre o mapa grande
+	minimap_box.mouse_filter = Control.MOUSE_FILTER_STOP
+	minimap_box.gui_input.connect(func(e):
+		if (e is InputEventMouseButton or e is InputEventScreenTouch) and e.pressed:
+			mapa_grande())
 	root.add_child(minimap_box)
 	var menu := VBoxContainer.new()
 	menu.set_anchors_preset(Control.PRESET_TOP_RIGHT)
@@ -140,7 +175,7 @@ func _build() -> void:
 	ret_btn = _menu_btn("Voltar", func(): player.retornar())
 	ret_btn.custom_minimum_size = Vector2(62, 30)
 	ret_btn.add_theme_font_size_override("font_size", 12)
-	ret_btn.tooltip_text = "Voltar ao templo ou à sua casa (B)"
+	ret_btn.tooltip_text = "Voltar à sua casa ou ao templo (T vai direto ao templo)"
 	menu.add_child(ret_btn)
 
 	joystick = Joystick.new()
@@ -294,6 +329,9 @@ func _botao_centro(texto: String, cor: Color, dy: float, lado: float) -> RoundBu
 
 ## Esquiva, reanimação, aviso de caído e nome da região.
 func _tick_extras(delta: float) -> void:
+	if run_btn.active != player.run_toggle:
+		run_btn.active = player.run_toggle
+		run_btn.queue_redraw()
 	var rt := "Voltar" if player.ret_t <= 0.0 else "%d s..." % int(ceil(player.ret_t))
 	if ret_btn.text != rt:
 		ret_btn.text = rt
@@ -346,7 +384,7 @@ func _set_mobile(on: bool) -> void:
 	wheel.visible = on
 	spellbar.visible = not on
 	if troca_btn:
-		troca_btn.text = "Trocar" if on else "Trocar\nT"
+		troca_btn.text = "Trocar" if on else "Trocar\nG"
 		troca_btn.queue_redraw()
 
 
@@ -577,7 +615,22 @@ func _unhandled_input(ev: InputEvent) -> void:
 	if k and k.pressed and not k.echo and (k.keycode == KEY_ENTER or k.keycode == KEY_KP_ENTER) and not chat_input.visible:
 		_open_chat()
 		get_viewport().set_input_as_handled()
-	if k and k.pressed and not k.echo and k.physical_keycode == KEY_T and not chat_input.visible and not NpcDialog.talking and not (game_menu and game_menu.visible):
+	if k and k.pressed and not k.echo and not chat_input.visible and not NpcDialog.talking and get_viewport().gui_get_focus_owner() == null:
+		if k.physical_keycode == KEY_M:
+			mapa_grande()
+			get_viewport().set_input_as_handled()
+		elif k.physical_keycode == KEY_ESCAPE and _mapa_g != null:
+			mapa_grande()
+			get_viewport().set_input_as_handled()
+		elif k.physical_keycode == KEY_P and game_menu:
+			if game_menu.visible and game_menu._cur == 0:
+				game_menu.toggle()
+			else:
+				if not game_menu.visible:
+					game_menu.toggle()
+				game_menu._show(0)
+			get_viewport().set_input_as_handled()
+	if k and k.pressed and not k.echo and k.physical_keycode == KEY_G and not chat_input.visible and not NpcDialog.talking and not (game_menu and game_menu.visible):
 		if troca_btn and troca_btn.visible and troca_painel:
 			troca_painel.pedir()
 			get_viewport().set_input_as_handled()
@@ -603,6 +656,12 @@ func _on_submit(text: String) -> void:
 
 
 func _on_chat(who: String, text: String) -> void:
+	# a fala aparece também em cima da cabeça de quem falou, por 15 segundos
+	for a in get_tree().get_nodes_in_group("player") + get_tree().get_nodes_in_group("remote_players"):
+		var nm := str(a.display_name).get_slice(" · ", 0)
+		if nm == who:
+			a.fala = text
+			a.fala_ate = Time.get_ticks_msec() + 15000
 	_lines.append("%s: %s" % [who, text])
 	while _lines.size() > 5:
 		_lines.remove_at(0)
@@ -1055,6 +1114,18 @@ class NameTags:
 	var foe: Node2D = null
 	var player: Node2D = null
 
+	## Balão de fala acima do nome (some aos poucos no último segundo).
+	func _balao(font: Font, base: Vector2, texto: String, resta: int) -> void:
+		var a := clampf(resta / 1000.0, 0.0, 1.0)
+		var larg := 220.0
+		var med := font.get_multiline_string_size(texto, HORIZONTAL_ALIGNMENT_CENTER, larg, 13)
+		var w := minf(larg, med.x) + 16.0
+		var r := Rect2(base + Vector2(-w * 0.5, -med.y - 12.0), Vector2(w, med.y + 10.0))
+		draw_rect(r, Color(0.07, 0.05, 0.035, 0.86 * a))
+		draw_rect(r, Color(0.75, 0.58, 0.32, 0.9 * a), false, 1.0)
+		draw_colored_polygon(PackedVector2Array([base + Vector2(-5, -2), base + Vector2(5, -2), base + Vector2(0, 5)]), Color(0.75, 0.58, 0.32, 0.9 * a))
+		draw_multiline_string(font, r.position + Vector2(8, 18), texto, HORIZONTAL_ALIGNMENT_CENTER, w - 16.0, 13, -1, Color(1.0, 0.95, 0.85, a))
+
 	func _draw() -> void:
 		var t0 := Prof.t()
 		_draw_tags()
@@ -1103,6 +1174,8 @@ class NameTags:
 			var at := pos + Vector2(-w * 0.5, 0)
 			draw_string_outline(font, at, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color(0, 0, 0, 0.9))
 			draw_string(font, at, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
+			if mon == null and actor.fala != "" and Time.get_ticks_msec() < actor.fala_ate:
+				_balao(font, pos + Vector2(0, -20), actor.fala, actor.fala_ate - Time.get_ticks_msec())
 			if mon:
 				var f := clampf(mon.hp / mon.max_hp, 0, 1)
 				var bc := Color(0.25, 0.85, 0.25) if f > 0.6 else (Color(0.9, 0.75, 0.2) if f > 0.3 else Color(0.9, 0.2, 0.15))

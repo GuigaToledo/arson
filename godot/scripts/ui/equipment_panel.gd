@@ -336,7 +336,7 @@ func _ctext(c: Control, font: Font, p: Vector2, s: String, fs: int, col: Color) 
 
 func _unhandled_input(ev: InputEvent) -> void:
 	var k := ev as InputEventKey
-	if k and k.pressed and not k.echo and k.physical_keycode == KEY_I:
+	if k and k.pressed and not k.echo and (k.physical_keycode == KEY_I or k.physical_keycode == KEY_B) and get_viewport().gui_get_focus_owner() == null:
 		toggle()
 
 

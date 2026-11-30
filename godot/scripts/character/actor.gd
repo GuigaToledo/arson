@@ -10,6 +10,9 @@ extends CharacterBody2D
 static var walkable: Callable = Callable()
 
 var display_name := ""
+## Última fala no chat e até quando ela aparece acima da cabeça.
+var fala := ""
+var fala_ate := 0
 var body_colors: Dictionary = {}
 var start_items: Array = []
 ## Caminho de um corpo renderizado (assets/personagens/<nome>/corpo.tres), se existir.
