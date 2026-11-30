@@ -77,13 +77,13 @@ static func pc_trocar_pacote(sig: String) -> bool:
 	return true
 
 
-## Apaga pacotes antigos (nunca o atual).
-static func _limpar_pacotes(atual: String) -> void:
+## Apaga pacotes antigos (nunca o atual nem o que está em uso).
+static func _limpar_pacotes(atual: String, em_uso := "") -> void:
 	var d := DirAccess.open(PC_PASTA)
 	if d == null:
 		return
 	for nm in d.get_files():
-		if PC_PASTA + "/" + nm != atual:
+		if PC_PASTA + "/" + nm != atual and PC_PASTA + "/" + nm != em_uso:
 			d.remove(nm)
 
 
@@ -365,6 +365,9 @@ func _on_pack(result: int, code: int, _h: PackedStringArray, _b: PackedByteArray
 	var base := Boot._read("res://app/jogo.txt")
 	if no_pc() and OS.get_cmdline_user_args().has("--pacote"):
 		base = str(_info().get("base", ""))
+	if no_pc():
+		# guarda só o que está em uso e o novo (cada pacote ocupa ~60 MB)
+		_limpar_pacotes(destino, str(_info().get("arquivo", "")))
 	var inf := FileAccess.open(Boot.INFO, FileAccess.WRITE)
 	inf.store_string(JSON.stringify({"jogo": _remote.get("jogo", ""), "assinatura": _remote.get("assinatura", ""), "base": base, "arquivo": destino}))
 	inf = null
