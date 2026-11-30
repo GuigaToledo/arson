@@ -22,7 +22,8 @@ window/size/viewport_width=960
 window/size/viewport_height=540
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
-window/size/mode.arsonpc=2
+window/size/mode.arsonpc=3
+window/size/initial_position_type.arsonpc=1
 window/handheld/orientation=4
 
 [debug]

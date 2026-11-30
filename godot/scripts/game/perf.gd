@@ -26,8 +26,9 @@ static var force_full := false
 func _ready() -> void:
 	Settings.load_all()
 	if Settings.quality == 0:
-		# automática: sempre começa no mais leve e sobe enquanto o FPS aguentar
-		Settings.level_now = 1
+		# automática: no navegador e no celular começa no mais leve e sobe enquanto o FPS aguentar;
+		# no computador começa alto e baixa se engasgar
+		Settings.level_now = 5 if no_computador() else 1
 		if Settings.safe_mode():
 			_ceil = 2
 			_ceil_t = 600.0
@@ -37,6 +38,11 @@ func _ready() -> void:
 	else:
 		Settings.level_now = Settings.quality
 	apply()
+
+
+## Jogo instalado ou rodando direto no computador (nem navegador, nem celular).
+static func no_computador() -> bool:
+	return not OS.has_feature("web") and not OS.has_feature("mobile")
 
 
 ## Teto da qualidade automática. No celular para no nível 2 (acima disso o FPS cai pela metade).
@@ -54,12 +60,10 @@ func apply() -> void:
 	# efeitos acompanham o nível real (não o do menu aberto)
 	if is_inside_tree():
 		get_tree().call_group("qualidade", "on_quality", clampi(Settings.level_now, 1, 6))
-	# bordas suaves (antisserrilhamento 4x) do nível 4 para cima; no celular e nos níveis baixos, desligado
-	# (no navegador o Godot não tem MSAA 2D: lá a suavidade vem da resolução dobrada no index.html)
-	if not OS.has_feature("web"):
-		win.msaa_2d = Viewport.MSAA_4X if lv >= 4 and not Settings.is_mobile() else Viewport.MSAA_DISABLED
 	_win = win.size
-	if lv >= 6:
+	# no computador o mundo é sempre desenhado na resolução da tela: o modo de resolução reduzida
+	# deixava a tela toda preta em janelas grandes (os níveis mudam só luzes e efeitos)
+	if lv >= 6 or no_computador():
 		win.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 		win.content_scale_size = Vector2i(BASE)
 		win.content_scale_factor = 1.0
