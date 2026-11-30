@@ -303,6 +303,8 @@ func start_game(slot: int) -> void:
 		get_tree().create_timer(2.0).timeout.connect(func():
 			rotina.aplicar("praca", true)
 			player.global_position = Iso.to_screen(CityLife.PRACA + Vector2(2.2, 2.2)))
+	if "--teste-variantes" in _test_args():
+		_teste_variantes()
 	if "--teste-combos" in _test_args():
 		_teste_combos()
 	if "--teste-retorno" in _test_args():
@@ -1437,6 +1439,77 @@ func _teste_rotina() -> void:
 	Engine.time_scale = 1.0
 	DayNight.force = -1.0
 	print("ROTINA OK" if ok else "ROTINA FALHOU")
+
+
+## Teste (--teste-variantes): cada variante muda números e comportamento; fica salva.
+func _teste_variantes() -> void:
+	await get_tree().create_timer(2.0).timeout
+	player.immortal_t = 600.0
+	player.skills.magia = [70, 0.0]
+	var antes: Dictionary = player.variantes.duplicate()
+	player.variantes = {}
+	for m in get_tree().get_nodes_in_group("monsters"):
+		m.queue_free()
+	player.global_position = Iso.to_screen(VILA_CENTRO)
+	player.camera.reset_smoothing()
+	var ea: String = player.elem_a()
+	var alvos := []
+	for k in 2:
+		var a := Monster.new().configure("rato", player.global_position + Vector2(130, -30 + 80 * k), false, 5)
+		entities.add_child(a)
+		a.max_hp = 1.0e9
+		a.hp = 1.0e9
+		a.set_physics_process(false)
+		alvos.append(a)
+	await get_tree().create_timer(1.0).timeout
+	var lancar := func(t: int):
+		player.mp = player.max_mp
+		player.cds.clear()
+		player.combo_t = 0.0
+		player.foe = alvos[0]
+		player.cast_spell("%s:%d" % [ea, t])
+	lancar.call(1)
+	var normal := player.ultimo_poder
+	var vida := [alvos[0].hp, alvos[1].hp]
+	await get_tree().create_timer(1.5).timeout
+	player.escolher_variante("%s:1" % ea, "dupla")
+	var h0: float = alvos[0].hp
+	var h1: float = alvos[1].hp
+	lancar.call(1)
+	await get_tree().create_timer(1.5).timeout
+	var ok: bool = alvos[0].hp < h0 and alvos[1].hp < h1 and absf(player.ultimo_poder / normal - 0.75) < 0.01
+	print("VARIANTES dupla acertou dois=", ok, " antes=", vida, " depois=", [alvos[0].hp, alvos[1].hp])
+	player.escolher_variante("%s:1" % ea, "concentrada")
+	var s := player.magia_variada("%s:1" % ea)
+	var base := Spells.get_spell("%s:1" % ea, player.classe)
+	print("VARIANTES concentrada mana=", base.mana, "->", s.mana, " cd=", base.cd, "->", s.cd)
+	ok = ok and int(s.mana) > int(base.mana) and float(s.cd) > float(base.cd)
+	for v in [["tripla", 6], ["colossal", 6], ["ampla", 2], ["pesada", 2], ["focada", 4]]:
+		player.escolher_variante("%s:%d" % [ea, v[1]], v[0])
+		lancar.call(v[1])
+		print("VARIANTES ", v[0], " poder=", int(player.ultimo_poder), " dados=", player.magia_variada("%s:%d" % [ea, v[1]]).get("var", "?"))
+		ok = ok and player.magia_variada("%s:%d" % [ea, v[1]]).get("var", "") == v[0]
+		await get_tree().create_timer(1.2).timeout
+	player.escolher_variante("%s:3" % ea, "reforcado")
+	lancar.call(3)
+	print("VARIANTES escudo reforcado=", snappedf(player.shield_hp / player.max_hp, 0.01))
+	ok = ok and player.shield_hp > player.max_hp * 0.65
+	player.escolher_variante("%s:3" % ea, "explosivo")
+	lancar.call(3)
+	var perto: Monster = alvos[0]
+	perto.global_position = player.global_position + Vector2(70, 10)
+	await get_tree().create_timer(0.3).timeout
+	var hp0 := perto.hp
+	player._break_shield()
+	print("VARIANTES explosivo feriu=", perto.hp < hp0)
+	ok = ok and perto.hp < hp0
+	player.save()
+	player.reload()
+	print("VARIANTES salvas=", player.variantes.size())
+	ok = ok and player.variantes.size() >= 5
+	player.variantes = antes
+	player.save()
+	print("VARIANTES OK" if ok else "VARIANTES FALHOU")
 
 
 ## Teste (--teste-combos): quem prepara o quê, bônus aplicado e gasto.

@@ -12,6 +12,8 @@ var _nodes: Array = []  # [Rect2, info]
 var _hover := -1
 ## Magia escolhida (toque/clique) para colocar na barra.
 var _sel_id := ""
+## Botões de variante desenhados no quadro de descrição: [Rect2, chave].
+var _chips: Array = []
 var _slots: Array = []  # Rect2 das 8 casas da barra
 var _t := 0.0
 var _canvas: Control
@@ -103,6 +105,10 @@ func _gui_input(e: InputEvent) -> void:
 			if click:
 				_sel_id = str(_nodes[i][1].id)
 	if click:
+		for ch in _chips:
+			if (ch[0] as Rect2).grow(3).has_point(p) and _sel_id != "":
+				player.escolher_variante(_sel_id, str(ch[1]))
+				return
 		for j in _slots.size():
 			if (_slots[j] as Rect2).has_point(p) and _sel_id != "":
 				player.set_bar(j, _sel_id)
@@ -386,6 +392,7 @@ func _draw_desc(c: Control, font: Font) -> void:
 				_hover = k
 	c.draw_rect(box, Color(0.04, 0.03, 0.02, 0.9))
 	c.draw_rect(box, Color(0.45, 0.34, 0.2, 0.8), false, 1.0)
+	_chips.clear()
 	if _hover < 0 or _hover >= _nodes.size():
 		c.draw_string(font, box.position + Vector2(10, 22), "Toque numa magia para ver o que ela faz; depois toque numa casa da barra para colocá-la.", HORIZONTAL_ALIGNMENT_LEFT, size.x - 20, 14, Color(0.72, 0.66, 0.58))
 		c.draw_string(font, box.position + Vector2(10, 43), "As fusões, entre os dois elementos, juntam as duas magias ligadas a elas.", HORIZONTAL_ALIGNMENT_LEFT, size.x - 20, 13, Color(0.6, 0.55, 0.48))
@@ -404,13 +411,39 @@ func _draw_desc(c: Control, font: Font) -> void:
 		desc = Spellbook.spell_desc(n.el, n.t)
 		desc += "   ·   Melhoria %d/5" % player.spell_up(str(n.id))
 	var col := Color(0.5, 1, 0.55) if n.ok else Color(1, 0.55, 0.4)
-	c.draw_string(font, box.position + Vector2(10, 21), title, HORIZONTAL_ALIGNMENT_LEFT, size.x * 0.6, 15, Color(1, 0.88, 0.6))
-	c.draw_string(font, box.position + Vector2(size.x * 0.62, 21), ("Liberada" if n.ok else "Requer: " + n.req), HORIZONTAL_ALIGNMENT_LEFT, size.x * 0.38 - 8, 13, col)
+	var sid := str(n.id)
+	var sp := Spells.get_spell(sid, player.classe)
+	var ops: Array = Variantes.opcoes(str(sp.get("type", "")))
+	var up := player.spell_up(sid)
+	var com_botoes: bool = n.ok and sid == _sel_id and not ops.is_empty() and up >= Variantes.MELHORIA
+	c.draw_string(font, box.position + Vector2(10, 21), title, HORIZONTAL_ALIGNMENT_LEFT, size.x * (0.46 if com_botoes else 0.6), 15, Color(1, 0.88, 0.6))
+	if com_botoes:
+		var atual := player.variante_de(sid)
+		var chaves: Array = [""] + ops
+		var w := minf(112.0, size.x * 0.52 / chaves.size())
+		for i in chaves.size():
+			var k: String = chaves[i]
+			var r := Rect2(box.position.x + size.x - 6 - w * (chaves.size() - i) + 2, box.position.y + 4, w - 4, 23)
+			_chips.append([r, k])
+			c.draw_rect(r, Color(0.34, 0.24, 0.08) if k == atual else Color(0.09, 0.07, 0.05))
+			c.draw_rect(r, Color(1, 0.82, 0.35) if k == atual else Color(0.5, 0.38, 0.22), false, 2.0 if k == atual else 1.0)
+			_ctext(c, font, r.get_center() + Vector2(0, 5), "Normal" if k == "" else str(Variantes.LISTA[k].nome), 12, Color(1, 0.94, 0.8))
+	else:
+		var estado := "Requer: " + str(n.req)
+		if n.ok:
+			estado = "Liberada"
+			if not ops.is_empty():
+				estado = "Toque para escolher a variante" if up >= Variantes.MELHORIA else "Liberada · variantes na melhoria %d" % Variantes.MELHORIA
+		c.draw_string(font, box.position + Vector2(size.x * 0.62, 21), estado, HORIZONTAL_ALIGNMENT_LEFT, size.x * 0.38 - 8, 13, col)
 	c.draw_string(font, box.position + Vector2(10, 43), desc, HORIZONTAL_ALIGNMENT_LEFT, size.x - 20, 13, Color(0.85, 0.8, 0.72))
-	var sp := Spells.get_spell(str(n.id), player.classe)
 	var cb := Combos.descricao(str(sp.get("type", "")))
+	var corcb := Color(1.0, 0.82, 0.4)
+	var vk := player.variante_de(sid)
+	if vk != "":
+		cb = "Variante %s: %s" % [Variantes.LISTA[vk].nome, Variantes.LISTA[vk].texto]
+		corcb = Color(0.6, 0.95, 1.0)
 	if cb != "":
-		c.draw_string(font, box.position + Vector2(10, 65), cb, HORIZONTAL_ALIGNMENT_LEFT, size.x - 20, 12, Color(1.0, 0.82, 0.4))
+		c.draw_string(font, box.position + Vector2(10, 65), cb, HORIZONTAL_ALIGNMENT_LEFT, size.x - 20, 12, corcb)
 
 
 # ------------------------------------------------------------ ícones (também usados fora da árvore)

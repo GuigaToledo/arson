@@ -31,6 +31,10 @@ var _rev_espera := 0.0
 const RET_TEMPO := 3.0
 var ret_t := 0.0  # segundos que faltam (0 = não está retornando)
 var _ret_anel: ReturnRing
+## Variante escolhida de cada magia (id -> chave em Variantes.LISTA).
+var variantes := {}
+## Poder da explosão quando o escudo "explosivo" quebrar (0 = escudo comum).
+var shield_boom := 0.0
 ## Combo preparado (ver Combos) e quanto tempo ainda vale.
 var combo := {}
 var combo_t := 0.0
@@ -233,6 +237,8 @@ func _load() -> void:
 		mp_pot = int(c.get_value("jogador", "pocao_mana", 5))
 		saved_pos = c.get_value("jogador", "posicao", Vector2(-1, -1))
 		saved_map = int(c.get_value("jogador", "mapa", 0))
+		var vr = c.get_value("jogador", "variantes", {})
+		variantes = vr if vr is Dictionary else {}
 		var spn = c.get_value("jogador", "magias_nivel", {})
 		if spn is Dictionary:
 			spell_pts = spn
@@ -308,6 +314,7 @@ func save() -> void:
 	c.set_value("jogador", "tarefa", task)
 	c.set_value("jogador", "missoes", quests_done)
 	c.set_value("jogador", "magias_nivel", spell_pts)
+	c.set_value("jogador", "variantes", variantes)
 	c.set_value("jogador", "bolsa", bag)
 	c.set_value("jogador", "saque", loot)
 	c.set_value("jogador", "equip", equipment.to_ids())
@@ -652,6 +659,26 @@ func target_nearest() -> void:
 	foe = list[1][1] if list[0][1] == foe and list.size() > 1 else list[0][1]
 
 
+# ------------------------------------------------------------ variantes
+## A variante em uso ("" = normal). Só vale a partir da melhoria 3 da magia.
+func variante_de(id: String) -> String:
+	var v := str(variantes.get(id, ""))
+	return v if v != "" and spell_up(id) >= Variantes.MELHORIA else ""
+
+
+func escolher_variante(id: String, v: String) -> void:
+	if v == "":
+		variantes.erase(id)
+	else:
+		variantes[id] = v
+	save()
+
+
+## A magia já com a variante escolhida (mana, recarga, alcance e área).
+func magia_variada(id: String) -> Dictionary:
+	return Variantes.aplicar(Spells.get_spell(id, classe), variante_de(id))
+
+
 # ------------------------------------------------------------ combos
 func preparar_combo(origem: String) -> void:
 	if not Combos.LISTA.has(origem):
@@ -956,7 +983,7 @@ func magic_mult(s: Dictionary) -> float:
 func bar_spell(i: int) -> Dictionary:
 	if i < 0 or i >= bar.size():
 		return {}
-	return Spells.get_spell(str(bar[i]), classe)
+	return magia_variada(str(bar[i]))
 
 
 func set_bar(i: int, id: String) -> void:
@@ -1076,6 +1103,8 @@ func cast_spell(id: String, world_pos = null) -> void:
 	if not spell_unlocked(id):
 		_msg("%s: requer %s" % [s.nome, spell_req(id)])
 		return
+	var vk := variante_de(id)
+	s = Variantes.aplicar(s, vk)
 	# invocação já viva: o mesmo botão a desfaz
 	if s.type == "summon":
 		var key := "fus" if id.begins_with("fus:") else str(s.els[0])
@@ -1103,6 +1132,7 @@ func cast_spell(id: String, world_pos = null) -> void:
 	var col: Color = s.color
 	var els: Array = s.els
 	var pw := spell_power(s)
+	pw *= Variantes.dano(vk)
 	var usou := {}
 	var raio_mult := 1.0
 	if combo_vale(id):
@@ -1117,7 +1147,7 @@ func cast_spell(id: String, world_pos = null) -> void:
 	var hard := int(s.tier) >= 2
 	var ok := true
 	# visual da magia para os outros jogadores (só o desenho; o dano é calculado no anfitrião)
-	var fxd := {"t": "sp", "id": id, "c": classe, "up": SpellArt.boost, "f": facing, "rm": raio_mult}
+	var fxd := {"t": "sp", "id": id, "c": classe, "up": SpellArt.boost, "f": facing, "rm": raio_mult, "v": vk}
 	match s.type:
 		"single":
 			var tgt: Node2D = foe if _alive_foe() and Rules.gdist(global_position, foe.global_position) <= float(s.range) + 0.5 else _nearest_to(aim, 3.0, {})
@@ -1137,13 +1167,17 @@ func cast_spell(id: String, world_pos = null) -> void:
 				# visual do nome: Pedrada = pedra em arco, Espinho = espinhos, Faísca = raio...
 				var pel: String = els[els.size() - 1] if big else els[0]
 				facing = Iso.dir_from_vector(tgt.global_position - global_position)
-				SpellArt.projectile(get_parent(), staff_tip(), tgt, pel, big, els, func():
-					if is_instance_valid(tgt) and not tgt.dead:
-						tgt.take_damage(Rules.roll(pw, float(tgt.info.def)), self, false, els)
-						for e in els:
-							tgt.apply_effect(e, pw, self, big)
-							SpellArt.impact(tgt.get_parent(), tgt.global_position, e, big)
-						ElemZone.atingir(tgt.get_parent(), tgt.global_position, 1.2 if big else 0.9, els, pw, self))
+				_atirar(tgt, pel, big, els, pw)
+				if vk == "dupla":
+					var outro := _nearest_to(tgt.global_position, 5.0, {tgt: true})
+					if outro != null and Rules.gdist(global_position, outro.global_position) <= float(s.range) + 1.5:
+						_atirar(outro, pel, big, els, pw)
+						if NetSync.inst:
+							var f2 := fxd.duplicate()
+							f2["ax"] = snappedf(outro.global_position.x, 0.1)
+							f2["ay"] = snappedf(outro.global_position.y, 0.1)
+							f2["ti"] = int(outro.get("idx")) if outro.get("idx") != null else -1
+							NetSync.inst.send(f2)
 		"cc":
 			var c2 := Iso.to_grid(aim)
 			var gp := Iso.to_grid(global_position)
@@ -1199,14 +1233,29 @@ func cast_spell(id: String, world_pos = null) -> void:
 			fxd["ax"] = snappedf(center2.x, 0.1)
 			fxd["ay"] = snappedf(center2.y, 0.1)
 			var rad := float(s.radius)
-			var boom := func():
-				for m2 in _monsters():
-					if Iso.to_grid(m2.global_position).distance_to(cg) <= rad + 0.3:
-						m2.take_damage(Rules.roll(pw, float(m2.info.def)), self, false, els)
-						for e in els:
-							m2.apply_effect(e, pw, self, true)
-				ElemZone.atingir(get_parent(), center2, rad * 0.85, els, pw, self)
-			SpellArt.area(get_parent(), center2, rad, els[0], boom, els)
+			var centros := [cg]
+			if vk == "tripla":
+				var lado := (cg - Iso.to_grid(global_position)).orthogonal().normalized()
+				if lado == Vector2.ZERO:
+					lado = Vector2(1, -1).normalized()
+				centros = [cg, cg + lado * rad * 1.25, cg - lado * rad * 1.25]
+			for k in centros.size():
+				var onde: Vector2 = centros[k]
+				var tela := Iso.to_screen(onde)
+				var boom := func():
+					for m2 in _monsters():
+						if Iso.to_grid(m2.global_position).distance_to(onde) <= rad + 0.3:
+							m2.take_damage(Rules.roll(pw, float(m2.info.def)), self, false, els)
+							for e in els:
+								m2.apply_effect(e, pw, self, true)
+					ElemZone.atingir(get_parent(), tela, rad * 0.85, els, pw, self)
+				SpellArt.area(get_parent(), tela, rad, els[0], boom, els)
+				# a primeira explosão vai na mensagem principal; as outras, em mensagens próprias
+				if k > 0 and NetSync.inst:
+					var f3 := fxd.duplicate()
+					f3["ax"] = snappedf(tela.x, 0.1)
+					f3["ay"] = snappedf(tela.y, 0.1)
+					NetSync.inst.send(f3)
 		"summon":
 			ok = _summon(id, s)
 		"shield":
@@ -1217,8 +1266,9 @@ func cast_spell(id: String, world_pos = null) -> void:
 				col = (Spellbook.ELEMENTS[elem_a()].cor as Color).lerp(Spellbook.ELEMENTS[elem_b()].cor, 0.5)
 				_msg("Escudos fundidos: %s" % Spellbook.FUSOES[classe][0], col)
 			# aguenta até 50% da vida máxima (o poder da magia só conta até esse teto)
-			shield_hp = max_hp * 0.5
+			shield_hp = max_hp * (0.7 if vk == "reforcado" else 0.5)
 			shield_max = shield_hp
+			shield_boom = pw if vk == "explosivo" else 0.0
 			shield_t = float(s.dur)
 			shield_col = col
 			shield_els = els.duplicate()
@@ -1387,12 +1437,46 @@ func summons_state() -> Array:
 	return out
 
 
+## Projétil de alvo único num monstro.
+func _atirar(tgt: Node2D, pel: String, big: bool, els: Array, pw: float) -> void:
+	SpellArt.projectile(get_parent(), staff_tip(), tgt, pel, big, els, func():
+		if is_instance_valid(tgt) and not tgt.dead:
+			tgt.take_damage(Rules.roll(pw, float(tgt.info.def)), self, false, els)
+			for e in els:
+				tgt.apply_effect(e, pw, self, big)
+				SpellArt.impact(tgt.get_parent(), tgt.global_position, e, big)
+			ElemZone.atingir(tgt.get_parent(), tgt.global_position, 1.2 if big else 0.9, els, pw, self))
+
+
+## Escudo explosivo: fere quem estiver a até 2,5 quadrados.
+func _explodir_escudo() -> void:
+	var pw := shield_boom * 1.2
+	shield_boom = 0.0
+	var els: Array = shield_els.duplicate()
+	if els.is_empty():
+		return
+	for e in els:
+		SpellArt.cc(get_parent(), global_position, 2.5, e)
+	if NetSync.inst:
+		NetSync.inst.send({"t": "sp", "id": "%s:2" % els[0], "c": classe, "up": 0, "f": facing,
+			"ax": snappedf(global_position.x, 0.1), "ay": snappedf(global_position.y, 0.1), "rm": 1.25})
+	if Rules.is_safe(global_position):
+		return
+	for m in _monsters():
+		if Rules.gdist(global_position, m.global_position) <= 2.8:
+			m.take_damage(Rules.roll(pw, float(m.info.def)), self, false, els)
+			for e in els:
+				m.apply_effect(e, pw, self, true)
+
+
 ## Escudo zerado: quebra em cacos com a cor do elemento.
 func _break_shield() -> void:
 	shield_hp = 0.0
 	shield_t = 0.0
 	CombatText.add(global_position + Vector2(0, -110), "Escudo quebrou!", shield_col.lightened(0.3), true)
 	SpellArt.shield_break(get_parent(), global_position, shield_col, shield_els)
+	if shield_boom > 0.0:
+		_explodir_escudo()
 
 
 ## Estados da Luz e do escudo (contagem e efeitos por segundo).
@@ -1401,6 +1485,7 @@ func _tick_states(delta: float) -> void:
 		shield_t -= delta
 		if shield_t <= 0.0:
 			shield_hp = 0.0
+			shield_boom = 0.0
 	if hot_t > 0.0:
 		hot_t -= delta
 		hp = minf(max_hp, hp + max_hp * 0.05 * delta)
@@ -1545,7 +1630,7 @@ func _auto_play(delta: float) -> void:
 	# escudo na barra: ativa sozinho e de novo sempre que quebra ou acaba
 	if A.get("escudo_auto", true) and shield_hp <= 0.0 and _action_time <= 0.0:
 		for id in bar:
-			var sh := Spells.get_spell(str(id), classe)
+			var sh := magia_variada(str(id))
 			if not sh.is_empty() and sh.type == "shield" and spell_unlocked(str(id)) and float(cds.get(str(id), 0.0)) <= 0.0 and mp >= float(sh.mana):
 				cast_spell(str(id))
 				return
@@ -1573,7 +1658,7 @@ func _auto_play(delta: float) -> void:
 	var dd := Rules.gdist(global_position, foe.global_position)
 	# da última casa da barra para a primeira: a primeira magia de ataque pronta que alcançar
 	for i in range(bar.size() - 1, -1, -1):
-		var sp := Spells.get_spell(str(bar[i]), classe)
+		var sp := magia_variada(str(bar[i]))
 		if sp.is_empty() or not Spells.is_attack(sp) or not spell_unlocked(str(bar[i])) or float(cds.get(str(bar[i]), 0.0)) > 0.0:
 			continue
 		if dd > float(sp.get("range", 7.0)) + 0.3:

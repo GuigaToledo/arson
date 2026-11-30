@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.19.32",
+  "data": "2026-11-30",
+  "titulo": "Variantes de magia",
+  "itens": [
+   "A partir da melhoria 3, cada magia de ataque ou escudo ganha duas variantes: abra o grimório, toque na magia e escolha",
+   "Alvo único: Dupla ou Concentrada. Controle: Ampla ou Pesada. Cone ou linha: Aberta/Longa ou Focada",
+   "Área: Tripla ou Colossal. Escudo: Reforçado ou Explosivo"
+  ]
+ },
+ {
   "versao": "0.19.31",
   "data": "2026-11-30",
   "titulo": "Combos entre magias",
