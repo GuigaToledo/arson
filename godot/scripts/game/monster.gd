@@ -258,7 +258,7 @@ func _physics_inner(delta: float) -> void:
 		BossPhases.tick(self, delta)
 	_scan -= delta
 	# dormindo longe de todos: só confere de vez em quando se alguém chegou perto
-	if _far and foe == null and hurt_t <= 0.0 and _dot_t <= 0.0 and _st_t <= 0.0:
+	if _far and not info.get("dummy", false) and foe == null and hurt_t <= 0.0 and _dot_t <= 0.0 and _st_t <= 0.0:
 		if _scan > 0.0:
 			return
 		_scan = 0.6 + randf() * 0.3

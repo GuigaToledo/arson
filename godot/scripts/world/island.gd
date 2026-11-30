@@ -1800,13 +1800,19 @@ func _teste_bonecos() -> void:
 	if alvo == null:
 		print("BONECOS FALHOU")
 		return
-	player.global_position = alvo.global_position + Vector2(120, 50)
+	player.global_position = alvo.global_position + Vector2(-70, 80)
 	player.camera.reset_smoothing()
 	if "--teste-verbonecos" in _test_args():
 		player.foe = alvo
 		return
 	await get_tree().create_timer(1.0).timeout
 	var ok := bonecos.size() == 3 and Rules.is_safe(player.global_position)
+	# têm de estar desenhados (já ficaram invisíveis por "dormirem" na cidade)
+	for b in bonecos:
+		var desenhado: bool = b.visual.visible and not b.visual.layers[-1]._pose.is_empty()
+		if not desenhado:
+			print("BONECOS invisivel em ", Iso.to_grid(b.global_position))
+		ok = ok and desenhado
 	var numeros := func() -> int: return CombatText.items.filter(func(x): return str(x.get("text", "")).is_valid_int()).size()
 	CombatText.items.clear()
 	player.foe = alvo

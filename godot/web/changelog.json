@@ -1,5 +1,13 @@
 [
  {
+  "versao": "0.19.46",
+  "data": "2026-11-30",
+  "titulo": "Bonecos de treino aparecem",
+  "itens": [
+   "Os bonecos da cidade estavam sem desenho (só o nome aparecia); agora aparecem"
+  ]
+ },
+ {
   "versao": "0.19.45",
   "data": "2026-11-30",
   "titulo": "Bonecos de treino à vista",
