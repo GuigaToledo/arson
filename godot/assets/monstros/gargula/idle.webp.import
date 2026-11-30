@@ -17,7 +17,7 @@ dest_files=["res://.godot/imported/idle.webp-43e6082fb5b909963f525043872f766c.ct
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.85
+compress/lossy_quality=0.75
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0

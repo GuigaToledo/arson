@@ -222,6 +222,15 @@ func _safety() -> void:
 
 func start_game(slot: int) -> void:
 	Boot.step("entrando no jogo")
+	if AppUpdate.no_pc() or "--teste-relatorio" in OS.get_cmdline_user_args():
+		var rel = preload("res://scripts/app/relatorio.gd").new()
+		rel.name = "Relatorio"
+		add_child(rel)
+	if "--teste-relatorio" in OS.get_cmdline_user_args():
+		get_tree().create_timer(2.0).timeout.connect(func(): push_error("erro de teste do relatorio"))
+		get_tree().create_timer(8.0).timeout.connect(func():
+			var d := DirAccess.open("user://relatorios")
+			print("RELATORIO arquivos=", d.get_files().size() if d else 0))
 	# app (celular e Windows): confere atualização a cada minuto e se atualiza sozinho
 	if AppUpdate.nativo():
 		var up := AppUpdate.new()
@@ -538,7 +547,16 @@ func _descansar_longe() -> void:
 	var gente: Array = [Iso.to_grid(player.global_position)]
 	for r in get_tree().get_nodes_in_group("remote_players"):
 		gente.append(Iso.to_grid(r.global_position))
+	var carregados := 0
 	for m in get_tree().get_nodes_in_group("monsters"):
+		if m.corpo_depois:
+			var gm := Iso.to_grid(m.global_position)
+			for p: Vector2 in gente:
+				# poucos por vez, para não dar engasgo
+				if carregados < 3 and gm.distance_squared_to(p) < 30.0 * 30.0:
+					m.carregar_corpo()
+					carregados += 1
+					break
 		var perto: bool = m.dead or m.info.get("dummy", false)
 		if not perto:
 			var g := Iso.to_grid(m.global_position)
@@ -2057,6 +2075,7 @@ func _teste_modelos() -> void:
 			var onde := player.global_position + Vector2((i % 5 - 2) * 190.0, (i / 5 - 1) * 175.0 + 70.0)
 			var m := Monster.new().configure(lista[i], onde)
 			entities.add_child(m)
+			m.carregar_corpo()
 			m.process_mode = Node.PROCESS_MODE_DISABLED
 			mostra.append(m)
 		for volta in 200:
@@ -2070,6 +2089,7 @@ func _teste_modelos() -> void:
 	for t in ids:
 		var m := Monster.new().configure(t, player.global_position + Vector2(300, 0))
 		entities.add_child(m)
+		m.carregar_corpo()
 		var it = m.visual.body_item
 		if it == null:
 			falhas.append(t + " sem corpo")

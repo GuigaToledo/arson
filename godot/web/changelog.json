@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.19.58",
+  "data": "2026-11-30",
+  "titulo": "Correções de tela preta e carregamento",
+  "itens": [
+   "Windows: a atualização não troca mais o arquivo em uso (causava tela preta), baixa bem mais rápido e não reinicia o jogo no meio da partida",
+   "O jogo abre bem mais rápido no navegador: os monstros são carregados só quando você chega perto, e o download ficou menor",
+   "Windows: relatório automático de erros (F12 grava um na hora)"
+  ]
+ },
+ {
   "versao": "0.19.57",
   "data": "2026-11-30",
   "titulo": "Jogo no iPhone",

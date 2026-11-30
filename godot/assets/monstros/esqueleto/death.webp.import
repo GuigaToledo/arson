@@ -17,7 +17,7 @@ dest_files=["res://.godot/imported/death.webp-cad9b1aeea9a445f53bd308f73e2ee4d.c
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.85
+compress/lossy_quality=0.75
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0

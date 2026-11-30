@@ -146,6 +146,7 @@ func configure(t: String, at: Vector2, is_elite := false, cap := 999) -> Monster
 	body_path = str(info.get("sprite", ""))
 	# corpo renderizado já traz armas e roupas no desenho: nada de itens por cima
 	start_items = info.items if body_path == "" else []
+	corpo_depois = body_path.ends_with(".json")
 	max_hp = info.hp
 	hp = max_hp
 	home = at
@@ -196,6 +197,10 @@ func _make_visual() -> CharacterVisual:
 
 
 func _ready() -> void:
+	# já nasce ao lado de alguém: carrega o corpo na hora
+	for p in get_tree().get_nodes_in_group("player"):
+		if Rules.gdist(position, p.global_position) < 24.0:
+			corpo_depois = false
 	super()
 	add_to_group("monsters")
 	for i in info.get("habilidades", []).size():

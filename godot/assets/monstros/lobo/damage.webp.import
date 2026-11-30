@@ -17,7 +17,7 @@ dest_files=["res://.godot/imported/damage.webp-78437d0c7c48b2d44e4328ebb7854fcc.
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.85
+compress/lossy_quality=0.75
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0

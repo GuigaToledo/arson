@@ -14,6 +14,8 @@ var body_colors: Dictionary = {}
 var start_items: Array = []
 ## Caminho de um corpo renderizado (assets/personagens/<nome>/corpo.tres), se existir.
 var body_path := ""
+## Corpo em sprite que só é carregado quando um jogador chega perto (monstros).
+var corpo_depois := false
 var equipment: EquipmentComponent
 var visual: CharacterVisual
 var facing := "S"
@@ -40,15 +42,36 @@ func _ready() -> void:
 	visual.name = "Visual"
 	visual.body_colors = body_colors
 	if body_path.ends_with(".json"):
-		visual.body_item = sprite_body(body_path)
+		if corpo_depois:
+			# sem luzes de olhos/núcleo do desenho provisório enquanto o corpo não chega
+			visual.body_colors = body_colors.duplicate()
+			visual.body_colors.erase("glow_eyes")
+			visual.body_colors.erase("core")
+		else:
+			visual.body_item = sprite_body(body_path)
 	elif body_path != "" and ResourceLoader.exists(body_path):
 		visual.body_item = load(body_path)
 	add_child(visual)
 	visual.setup(equipment)
-	# tinta do corpo em sprite (variações de cor do mesmo modelo, ex.: dragões do vulcão)
+	_tingir()
+	if corpo_depois:
+		visual.visible = false
+
+
+## Tinta do corpo em sprite (variações de cor do mesmo modelo, ex.: dragões do vulcão).
+func _tingir() -> void:
 	if body_colors.has("tinta") and visual.layers.has(-1):
 		var tn = body_colors["tinta"]
 		visual.layers[-1].modulate = Color(tn[0], tn[1], tn[2]) if tn is Array else Color(str(tn))
+
+
+## Carrega o corpo que ficou para depois.
+func carregar_corpo() -> void:
+	if not corpo_depois or visual == null:
+		return
+	corpo_depois = false
+	visual.set_body(sprite_body(body_path))
+	visual.visible = true
 
 
 ## Corpo visual (criaturas trocam por outro desenho).
