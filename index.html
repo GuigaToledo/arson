@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
 <meta name="theme-color" content="#0b0706">
+<!-- iPhone: aberto pelo ícone da tela de início, roda em tela cheia como um app -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Arson">
+<link rel="manifest" href="manifest.webmanifest">
 <title>Arson — RPG de fantasia sombria</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
@@ -43,11 +49,19 @@ html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: 
   background: #0b0706; font-family: 'Cinzel', serif; color: #e0c48f; letter-spacing: .15em; }
 #bar { width: min(360px, 70vw); height: 8px; border: 1px solid #6b4a26; border-radius: 6px; overflow: hidden; background: #1a0e08; }
 #bar div { height: 100%; width: 0; background: linear-gradient(90deg, #a8430f, #ffcf73); transition: width .2s; }
+.dica { position: fixed; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center; padding: 22px;
+  background: rgba(5, 2, 1, .88); font-family: 'Crimson Text', Georgia, serif; }
+.dica .card { max-width: 440px; text-align: left; }
+.dica ol { margin: 8px 0 14px 20px; padding: 0; } .dica li { margin: 6px 0; font-size: 17px; color: #e8d9bd; }
+.dica button { font-family: 'Cinzel', serif; font-size: 15px; padding: 9px 26px; color: #1b0b03; background: #e0913a; border: none; border-radius: 6px; }
+#girar { position: fixed; inset: 0; z-index: 30; display: none; align-items: center; justify-content: center; text-align: center; padding: 30px;
+  background: #0b0706; color: #e0c48f; font-family: 'Cinzel', serif; font-size: 20px; letter-spacing: .1em; }
+@media (orientation: portrait) { body.app-ios.jogando #girar { display: flex; } }
 #err { color: #ff8a6a; font-family: 'Crimson Text', serif; letter-spacing: 0; max-width: 80vw; text-align: center; }
 </style>
 <link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-<script>(function(){var m=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent));if(m)return;var r=window.devicePixelRatio||1;Object.defineProperty(window,'devicePixelRatio',{get:function(){return Math.min(4,r*2);}});})();</script><script src="arson_net.js?v=c725dda"></script>
+<script>(function(){var m=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent));if(m)return;var r=window.devicePixelRatio||1;Object.defineProperty(window,'devicePixelRatio',{get:function(){return Math.min(4,r*2);}});})();</script><script src="arson_net.js?v=3cf2483"></script>
 </head>
 <body>
 <canvas id="canvas" tabindex="-1">Seu navegador não suporta o jogo (precisa de WebGL 2).</canvas>
@@ -64,6 +78,7 @@ html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: 
       <a href="wiki.html">Wiki do jogo</a>
       <a href="https://github.com/guigatoledo/arson/releases/download/app/arson.apk" class="app">📱 Baixar app Android</a>
       <a href="https://github.com/guigatoledo/arson/releases/download/pc/Arson-Instalador.exe" class="app">💻 Baixar para Windows</a>
+      <a href="#" class="app" id="ios">🍎 Instalar no iPhone</a>
     </div>
     <div class="grid">
       <div class="card"><h3>Mundo online</h3><p>Todos no mesmo mundo, no navegador do celular ou do PC. Chame os amigos e cacem juntos.</p></div>
@@ -77,9 +92,21 @@ html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: 
     <div class="foot">Arson · feito com Godot · <span id="build"></span></div>
   </div>
 </div>
+<div class="dica" id="dica"><div class="card">
+  <h3>Arson no iPhone</h3>
+  <ol>
+    <li>Abra esta página no <b>Safari</b>.</li>
+    <li>Toque no botão <b>Compartilhar</b> (quadrado com a seta para cima).</li>
+    <li>Escolha <b>Adicionar à Tela de Início</b> e confirme em <b>Adicionar</b>.</li>
+    <li>Abra o jogo pelo ícone novo e deite o celular.</li>
+  </ol>
+  <p>O app do ícone guarda os próprios personagens, separados dos criados no Safari.</p><br>
+  <button id="fecharDica">Entendi</button>
+</div></div>
+<div id="girar">Deite o celular para jogar</div>
 <script src="index.js"></script>
 <script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","mainPack":"index-c725dda.pck","experimentalVK":true,"fileSizes":{"index-c725dda.pck":76645872,"index.wasm":43699190},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","mainPack":"index-3cf2483.pck","experimentalVK":true,"fileSizes":{"index-3cf2483.pck":62436256,"index.wasm":43699190},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(Object.assign({}, GODOT_CONFIG, { canvas: document.getElementById('canvas') }));
 const home = document.getElementById('home');
@@ -133,9 +160,17 @@ for (const ev of ['pointerup', 'touchend']) {
   document.addEventListener(ev, () => { if (started) { goFull(); keepAwake(); } }, { passive: true });
 }
 
+// iPhone/iPad: instruções para instalar; dentro do app instalado o botão some
+const IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+const APP = navigator.standalone === true || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
+if (IOS && APP) { document.body.classList.add('app-ios'); document.getElementById('ios').style.display = 'none'; }
+document.getElementById('ios').addEventListener('click', (e) => { e.preventDefault(); document.getElementById('dica').style.display = 'flex'; });
+document.getElementById('fecharDica').addEventListener('click', () => { document.getElementById('dica').style.display = 'none'; });
+
 function startGame() {
   if (started) return;
   started = true;
+  document.body.classList.add('jogando');
   home.style.display = 'none';
   loading.style.display = 'flex';
   goFull();
