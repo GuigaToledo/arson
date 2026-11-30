@@ -34,6 +34,8 @@ static func montar(base: EquipmentItem, id: String) -> EquipmentItem:
 		return null
 	if ItemSets.de(id) != "":
 		return ItemSets.montar(base, id)
+	if ItemRewards.raridade(id) != 0:
+		return ItemRewards.montar(base, id)
 	var partes := id.get_slice("#", 1).split(".")
 	if partes.size() != 3:
 		return null

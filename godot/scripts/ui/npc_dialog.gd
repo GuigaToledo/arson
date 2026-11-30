@@ -165,6 +165,11 @@ func _render(say: String) -> void:
 	elif npc.role == "elfa":
 		_col.add_child(_lbl("Bem-vindo à Guilda dos Aventureiros, %s! Eu sou a Elyra, cuido do balcão." % nm, 15))
 		_col.add_child(_row([_btn("Conversar", _conversar_elfa), _btn("Sobre a guilda", func(): _render(SOBRE_GUILDA)), _btn(_rotulo_tarefa("Pedir missão"), _task)]))
+		if not player.premios.is_empty():
+			_premios_page()
+		else:
+			var falta := ItemRewards.A_CADA - player.quests_done % ItemRewards.A_CADA
+			_col.add_child(_lbl("Recompensa à escolha em %d missão(ões)." % falta, 13, DIM))
 	else:
 		_col.add_child(_lbl("Que a luz te guarde, %s. As missões de caça ficam com a Elyra, na Guilda." % nm))
 		_col.add_child(_row([_btn("Curar", _cure)]))
@@ -302,6 +307,36 @@ func _equip_row(item: EquipmentItem) -> HBoxContainer:
 	return row
 
 
+## As três recompensas à escolha, com raridade e atributos.
+func _premios_page() -> void:
+	_col.add_child(_lbl("Escolha UMA recompensa:", 15, Color(1, 0.82, 0.4)))
+	for x in player.premios:
+		var id := str(x)
+		var it := ItemDB.get_item(id)
+		if it == null:
+			continue
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 8)
+		var ic := ItemSlot.new()
+		ic.custom_minimum_size = Vector2(40, 40)
+		ic.set_item(it, it.slot)
+		ic.disabled = true
+		ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h.add_child(ic)
+		var r := ItemRewards.raridade(id)
+		var cor: Color = ItemRewards.RARIDADES[r][3] if r > 0 else Color(0.35, 0.95, 0.45)
+		var l := UiKit.label("%s  (nv %d)\n%s\n%s" % [it.display_name, it.level_req, _stats_short(it.stats), EquipSlot.slot_name(it.slot) if r > 0 else it.detalhes + " · " + EquipSlot.slot_name(it.slot)], 13, cor)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.add_child(l)
+		var b := UiKit.button("Escolher", func():
+			if player.escolher_premio(id):
+				_render("É seu. Equipe no painel de equipamento."), 13)
+		b.custom_minimum_size = Vector2(90, 38)
+		h.add_child(b)
+		_col.add_child(h)
+
+
 func _sell_page() -> void:
 	var keys := player.loot.keys()
 	if keys.is_empty():
@@ -397,6 +432,9 @@ func _cure() -> void:
 
 func _task() -> void:
 	var tk: Dictionary = player.task
+	if tk.is_empty() and not player.premios.is_empty():
+		_render("Antes de um novo pedido, escolha a sua recompensa.")
+		return
 	if tk.is_empty():
 		var q := Quests.proxima(player.quests_done)
 		if q.is_empty():
@@ -428,8 +466,11 @@ func _task() -> void:
 		player.task = {}
 		player.quests_done += 1
 		player.gain_xp(xp, g, "Elyra")
+		var premio := player.quests_done % ItemRewards.A_CADA == 0
+		if premio:
+			player.premios = ItemRewards.ofertas(player)
 		player.save()
-		_render("Muito bem! Tome %d de experiência e %d de ouro." % [xp, g])
+		_render("Muito bem! Tome %d de experiência e %d de ouro.%s" % [xp, g, " E escolha uma recompensa especial." if premio else ""])
 	else:
 		_render("Progresso: %s\n%s" % [Quests.hud(tk), Quests.briefing(tk)])
 

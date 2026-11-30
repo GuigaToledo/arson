@@ -303,6 +303,8 @@ func start_game(slot: int) -> void:
 		get_tree().create_timer(2.0).timeout.connect(func():
 			rotina.aplicar("praca", true)
 			player.global_position = Iso.to_screen(CityLife.PRACA + Vector2(2.2, 2.2)))
+	if "--teste-premios" in _test_args():
+		_teste_premios(dlg)
 	if "--teste-conjuntos" in _test_args():
 		_teste_conjuntos(hud)
 	if "--teste-variantes" in _test_args():
@@ -1441,6 +1443,59 @@ func _teste_rotina() -> void:
 	Engine.time_scale = 1.0
 	DayNight.force = -1.0
 	print("ROTINA OK" if ok else "ROTINA FALHOU")
+
+
+## Teste (--teste-premios): 4ª missão oferece 3 itens, a oferta fica salva e vale uma vez.
+func _teste_premios(dlg: NpcDialog) -> void:
+	await get_tree().create_timer(2.0).timeout
+	player.immortal_t = 600.0
+	player.level = 25
+	var bolsa: Array = player.bag.duplicate()
+	var feitas := player.quests_done
+	var tarefa: Dictionary = player.task
+	var premios_antes: Array = player.premios
+	var elyra: Npc = null
+	for n in get_tree().get_nodes_in_group("npcs"):
+		if n.role == "elfa":
+			elyra = n
+	var ok := elyra != null
+	player.premios = []
+	player.quests_done = 3
+	player.task = {"kind": "matar", "type": "rato", "item": "", "need": 1, "count": 1, "xp": 5, "ouro": 1, "titulo": "teste"}
+	dlg.open(elyra, player)
+	dlg._task()
+	await get_tree().create_timer(0.5).timeout
+	var slots := {}
+	for x in player.premios:
+		var it := ItemDB.get_item(x)
+		ok = ok and it != null and it.level_req <= 28 and ItemSlot.icon_tex(str(x)) != null
+		if it:
+			slots[it.slot] = true
+			print("PREMIOS ", it.display_name, " nv", it.level_req, " ", it.stats)
+	ok = ok and player.premios.size() == 3 and slots.size() == 3
+	var salvos: Array = player.premios.duplicate()
+	player.save()
+	player.premios = []
+	player.reload()
+	print("PREMIOS oferta salva=", player.premios == salvos)
+	ok = ok and player.premios == salvos
+	dlg._task()
+	ok = ok and player.task.is_empty()
+	var escolhido := str(salvos[1])
+	var a := player.escolher_premio(escolhido)
+	var b := player.escolher_premio(str(salvos[0]))
+	print("PREMIOS escolheu=", a, " segunda=", b, " na bolsa=", player.bag.has(escolhido))
+	ok = ok and a and not b and player.bag.has(escolhido)
+	for r in [1, 2, 3]:
+		var it2 := ItemDB.get_item("manto_arquimago#r.%d.7" % r)
+		print("PREMIOS ", it2.display_name, " ", it2.stats, " | ", it2.detalhes)
+	dlg.close()
+	player.bag = bolsa
+	player.quests_done = feitas
+	player.task = tarefa
+	player.premios = premios_antes
+	player.save()
+	print("PREMIOS OK" if ok else "PREMIOS FALHOU")
 
 
 ## Teste (--teste-conjuntos): peças, bônus de 2 e o efeito de cada conjunto completo.

@@ -68,6 +68,8 @@ var _save_t := 10.0
 var task := {}
 ## Missões da Elyra já entregues (define a próxima da cadeia).
 var quests_done := 0
+## Recompensas esperando escolha no balcão da Elyra (ids dos itens oferecidos).
+var premios: Array = []
 ## Versão do mapa (o mapa mudou numa atualização = volta para o início da vila).
 static var map_hash := 0
 ## Onde estava ao sair (grade) e em qual versão do mapa.
@@ -267,6 +269,7 @@ func _load() -> void:
 		var tk = c.get_value("jogador", "tarefa", {})
 		task = tk if tk is Dictionary and tk.has("type") and Monster.TYPES.has(str(tk.type)) else {}
 		quests_done = int(c.get_value("jogador", "missoes", 0))
+		premios = Array(c.get_value("jogador", "premios", [])).map(func(x): return str(x))
 		var bb = c.get_value("jogador", "barra", [])
 		if bb is Array and bb.size() == 8:
 			bar = bb.map(func(x): return str(x))
@@ -324,6 +327,7 @@ func save() -> void:
 	c.set_value("jogador", "barra", bar)
 	c.set_value("jogador", "tarefa", task)
 	c.set_value("jogador", "missoes", quests_done)
+	c.set_value("jogador", "premios", premios)
 	c.set_value("jogador", "magias_nivel", spell_pts)
 	c.set_value("jogador", "variantes", variantes)
 	c.set_value("jogador", "bolsa", bag)
@@ -368,6 +372,16 @@ func _roll_drop(src: String) -> void:
 			pool.append(String(id))
 	if not pool.is_empty():
 		give_item(ItemVariants.sortear(pool[randi() % pool.size()]))
+
+
+## Fica com uma das recompensas oferecidas (uma só vez).
+func escolher_premio(id: String) -> bool:
+	if not premios.has(id) or ItemDB.get_item(id) == null:
+		return false
+	premios = []
+	give_item(id)
+	save()
+	return true
 
 
 ## Chance de cair uma peça de conjunto que ainda falta.
