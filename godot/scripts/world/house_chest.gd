@@ -60,7 +60,7 @@ func _draw() -> void:
 func _desenhar_placa() -> void:
 	if player == null or jogador_dentro() or Rules.gdist(_placa.global_position, player.global_position) > 9.0:
 		return
-	var c: Array = HouseStore.CASAS[id]
+	var c: Array = HouseStore.dados(id)
 	if HouseStore.tem(id):
 		_texto(_placa, -118.0, "Sua casa · %s" % c[0], Color(0.65, 1.0, 0.65))
 	else:
@@ -137,7 +137,7 @@ func _render() -> void:
 		return
 	for f in _col.get_children():
 		f.queue_free()
-	var c: Array = HouseStore.CASAS[id]
+	var c: Array = HouseStore.dados(id)
 	_col.add_child(UiKit.title(str(c[0]), 22))
 	if _aviso != "":
 		_col.add_child(UiKit.label(_aviso, 13, UiKit.EMBER))

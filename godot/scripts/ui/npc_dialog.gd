@@ -4,7 +4,9 @@ extends CanvasLayer
 
 const GOLD := Color(0.92, 0.82, 0.6)
 const DIM := Color(0.72, 0.66, 0.58)
-const POTION_PRICE := 20
+static func preco_pocao() -> int:
+	return int(Ajustes.geral("preco_pocao"))
+
 ## Preço fixo de alguns itens do Brann: [id, preço]. O resto sai de item_price().
 const SHOP := [["varinha_aprendiz", 30], ["livro_feiticos", 40], ["chapeu_aprendiz", 40], ["sandalias", 20], ["manto_estudioso", 60], ["saia_linho", 30], ["colar_protecao", 150], ["turbante_mistico", 300], ["botas_ligeiras", 350], ["amuleto_mana", 400]]
 
@@ -152,7 +154,7 @@ func _render(say: String) -> void:
 		_col.add_child(_lbl("Seu ouro: %d" % player.gold, 14, Color(1, 0.85, 0.35)))
 		match _tab:
 			"pocoes":
-				_col.add_child(_lbl("%d de ouro cada  ·  você tem %d de vida e %d de mana" % [POTION_PRICE, player.hp_pot, player.mp_pot], 13, DIM))
+				_col.add_child(_lbl("%d de ouro cada  ·  você tem %d de vida e %d de mana" % [preco_pocao(), player.hp_pot, player.mp_pot], 13, DIM))
 				_col.add_child(_row([_btn("Vida ×1", func(): _buy("hp", 1)), _btn("Vida ×5", func(): _buy("hp", 5)), _btn("Vida ×20", func(): _buy("hp", 20))]))
 				_col.add_child(_row([_btn("Mana ×1", func(): _buy("mp", 1)), _btn("Mana ×5", func(): _buy("mp", 5)), _btn("Mana ×20", func(): _buy("mp", 20))]))
 			"itens":
@@ -181,6 +183,9 @@ func _render(say: String) -> void:
 
 ## Preço de um equipamento: o da tabela SHOP, ou nível e atributos. Chefe custa o triplo.
 static func item_price(id: String) -> int:
+	var o = Ajustes.secao("itens").get(id.get_slice("#", 0), {})
+	if o.has("preco"):
+		return int(o.preco)
 	for linha in SHOP:
 		if String(linha[0]) == id:
 			return int(linha[1])
@@ -393,7 +398,7 @@ func _sell_all() -> void:
 
 
 func _buy(kind: String, q: int) -> void:
-	var cost := q * POTION_PRICE
+	var cost := q * preco_pocao()
 	if player.gold < cost:
 		_render("Isso custa %d de ouro, e você só tem %d." % [cost, player.gold])
 		return

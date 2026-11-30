@@ -59,7 +59,6 @@ var _death_tw: Tween
 
 
 ## Elite: versão mais forte de qualquer monstro comum (aura dourada, mais vida, dano e saque).
-const ELITE_CHANCE := 0.07
 var elite := false
 var boss := false
 ## Fase do chefe (1 a 3). Líder de acampamento, elite e boneco não usam isto.
@@ -107,10 +106,10 @@ func configure(t: String, at: Vector2, is_elite := false, cap := 999) -> Monster
 	if elite:
 		info = info.duplicate(true)
 		info["name"] = str(info.name) + " Elite"
-		info["hp"] = float(info.hp) * 2.6
-		info["atk"] = float(info.atk) * 1.45
+		info["hp"] = float(info.hp) * Ajustes.geral("elite_vida")
+		info["atk"] = float(info.atk) * Ajustes.geral("elite_dano")
 		info["def"] = float(info.def) + 2.0
-		info["xp"] = int(float(info.xp) * 3.0)
+		info["xp"] = int(float(info.xp) * Ajustes.geral("elite_xp"))
 		info["gold"] = [int(info.gold[0]) * 3, int(info.gold[1]) * 3 + 2]
 		info["scale"] = float(info.scale) * 1.2
 		info["aggro"] = float(info.aggro) + 1.0
@@ -129,6 +128,17 @@ func configure(t: String, at: Vector2, is_elite := false, cap := 999) -> Monster
 		info["def"] = float(info.def) * float(l1) / float(l0)
 		var gk := Rules.mon_xp(l1) / Rules.mon_xp(l0)
 		info["gold"] = [int(float(info.gold[0]) * gk), maxi(1, int(float(info.gold[1]) * gk))]
+	# multiplicadores gerais do editor
+	var kv := Ajustes.geral("vida_monstros")
+	var ka := Ajustes.geral("dano_monstros")
+	var kx := Ajustes.geral("xp")
+	var ko := Ajustes.geral("ouro")
+	if not info.get("dummy", false) and (kv != 1.0 or ka != 1.0 or kx != 1.0 or ko != 1.0):
+		info = info.duplicate(true)
+		info["hp"] = float(info.hp) * kv
+		info["atk"] = float(info.atk) * ka
+		info["xp"] = int(round(float(info.xp) * kx))
+		info["gold"] = [int(round(float(info.gold[0]) * ko)), int(round(float(info.gold[1]) * ko))]
 	level = int(info.get("nivel", 1))
 	display_name = info.name
 	body_colors = info.colors
@@ -878,6 +888,7 @@ func _die(by: Node2D) -> void:
 	_respawn = float(info.get("respawn", 30.0)) * randf_range(0.85, 1.25) if boss else randf_range(25.0, 40.0) * (2.0 if elite else 1.0)
 	if respawn_fixo > 0.0:
 		_respawn = respawn_fixo
+	_respawn *= Ajustes.geral("respawn")
 	_die_visual()
 	if by != null and is_instance_valid(by) and by.has_method("gain_xp"):
 		# quem matou (a invocação conta como o dono)

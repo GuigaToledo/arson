@@ -9,6 +9,13 @@ const CASAS := {
 	"casa_13": ["Sobrado do Sul", 6000, 100],
 }
 
+## [nome, preço, espaços] de uma casa, com o que o editor mudou.
+static func dados(id: String) -> Array:
+	var b: Array = CASAS[id]
+	var o = Ajustes.secao("casas").get(id, {})
+	return [str(o.get("nome", b[0])), int(o.get("preco", b[1])), int(o.get("espacos", b[2]))]
+
+
 static var arquivo := "user://arson_casa.cfg"
 static var donas: Array = []
 static var itens: Array = []
@@ -56,7 +63,7 @@ static func capacidade() -> int:
 	var n := 0
 	for id in donas:
 		if CASAS.has(id):
-			n = maxi(n, int(CASAS[id][2]))
+			n = maxi(n, int(dados(id)[2]))
 	return n
 
 
@@ -76,7 +83,7 @@ static func comprar(p: Player, id: String) -> String:
 	carregar()
 	if donas.has(id):
 		return "Esta casa já é sua."
-	var preco := int(CASAS[id][1])
+	var preco := int(dados(id)[1])
 	if p.gold + ouro < preco:
 		return "Faltam %d de ouro." % (preco - p.gold - ouro)
 	var da_bolsa := mini(p.gold, preco)

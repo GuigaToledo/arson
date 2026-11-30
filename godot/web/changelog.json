@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.19.50",
+  "data": "2026-11-30",
+  "titulo": "Base para o editor do jogo",
+  "itens": [
+   "Números de classes, magias, itens, regras, combos, variantes, conjuntos e casas podem ser mudados por arquivo",
+   "Monstros podem soltar itens extras com chance própria e ser postos em lugares escolhidos"
+  ]
+ },
+ {
   "versao": "0.19.49",
   "data": "2026-11-30",
   "titulo": "Braços alinhados",

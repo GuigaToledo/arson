@@ -18,6 +18,31 @@ func _ready() -> void:
 		var res = load(ITEMS_DIR + "/" + file)
 		if res is EquipmentItem:
 			items[res.id] = res
+	_aplicar_ajustes()
+
+
+## Mudanças do editor nos itens; um id novo com "base" cria um item a partir de outro.
+func _aplicar_ajustes() -> void:
+	var mud := Ajustes.secao("itens")
+	for id in mud:
+		var o: Dictionary = mud[id]
+		var it: EquipmentItem = items.get(StringName(str(id)))
+		if it == null:
+			it = items.get(StringName(str(o.get("base", ""))))
+		if it == null:
+			continue
+		it = it.duplicate()
+		it.id = StringName(str(id))
+		if o.has("display_name"):
+			it.display_name = str(o.display_name)
+		if o.has("level_req"):
+			it.level_req = int(o.level_req)
+		if o.has("stats"):
+			var st := {}
+			for k in o.stats:
+				st[k] = int(o.stats[k])
+			it.stats = st
+		items[it.id] = it
 
 
 func get_item(id) -> EquipmentItem:

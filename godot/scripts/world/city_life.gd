@@ -201,7 +201,7 @@ func _process(delta: float) -> void:
 	var linhas := FOFOCAS.duplicate()
 	HouseStore.carregar()
 	for id in HouseStore.donas:
-		linhas.append("Souberam? A %s foi comprada!" % HouseStore.CASAS[id][0])
+		linhas.append("Souberam? A %s foi comprada!" % HouseStore.dados(id)[0])
 	CombatText.add(quem.global_position + Vector2(0, -100), str(linhas[randi() % linhas.size()]), Color(0.9, 0.92, 1.0))
 
 

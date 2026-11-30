@@ -26,6 +26,10 @@ const LISTA := {
 const COMPLETO := 4
 
 
+static func dados(k: String) -> Dictionary:
+	return Ajustes.sobre("conjuntos", k, LISTA[k])
+
+
 static func peca_id(chave: String, i: int) -> String:
 	return "%s#set.%s" % [LISTA[chave].pecas[i][0], chave]
 
@@ -42,7 +46,7 @@ static func montar(base: EquipmentItem, id: String) -> EquipmentItem:
 	var k := de(id)
 	if base == null or k == "":
 		return null
-	var c: Dictionary = LISTA[k]
+	var c: Dictionary = dados(k)
 	var nome := ""
 	for p in c.pecas:
 		if str(p[0]) == String(base.id):
@@ -77,8 +81,9 @@ static func bonus(eq: EquipmentComponent) -> Dictionary:
 	var n := contar(eq)
 	for k in n:
 		if int(n[k]) >= 2:
-			for a in LISTA[k].dois:
-				out[a] = out.get(a, 0) + LISTA[k].dois[a]
+			var dois: Dictionary = dados(k).dois
+			for a in dois:
+				out[a] = out.get(a, 0) + dois[a]
 	return out
 
 
@@ -86,7 +91,7 @@ static func texto(id: String, eq: EquipmentComponent) -> String:
 	var k := de(id)
 	if k == "":
 		return ""
-	var c: Dictionary = LISTA[k]
+	var c: Dictionary = dados(k)
 	var n := int(contar(eq).get(k, 0))
 	var partes := PackedStringArray()
 	for a in c.dois:
@@ -99,7 +104,7 @@ static func texto(id: String, eq: EquipmentComponent) -> String:
 static func sortear(p: Player, folga := 5) -> String:
 	var pool := []
 	for k in LISTA:
-		if int(LISTA[k].nivel) > p.level + folga:
+		if int(dados(k).nivel) > p.level + folga:
 			continue
 		for i in LISTA[k].pecas.size():
 			var id := peca_id(k, i)

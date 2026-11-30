@@ -49,6 +49,19 @@ for f in sorted(glob.glob(f'{G}/data/items/*.tres')):
     itens.append({'id': os.path.basename(f)[:-5], 'nome': get('display_name').strip('"'), 'tipo': get('item_type', '"armadura"').strip('"'),
                   'slot': int(get('slot', '1')), 'nivel': int(get('level_req', '1')), 'atributos': stats})
 
+ajustes = json.load(open(f'{G}/data/ajustes.json', encoding='utf-8')) if os.path.exists(f'{G}/data/ajustes.json') else {}
+for chave, mud in ajustes.get('itens', {}).items():
+    alvo = next((i for i in itens if i['id'] == chave), None)
+    if alvo is None:
+        base = next((i for i in itens if i['id'] == mud.get('base')), None)
+        if base is None:
+            continue
+        alvo = dict(base, id=chave)
+        itens.append(alvo)
+    alvo['nome'] = mud.get('display_name', alvo['nome'])
+    alvo['nivel'] = int(mud.get('level_req', alvo['nivel']))
+    alvo['atributos'] = {k: int(v) for k, v in mud.get('stats', alvo['atributos']).items()}
+
 mons_raw = json.load(open(f'{G}/data/monstros.json', encoding='utf-8')) if os.path.exists(f'{G}/data/monstros.json') else {}
 saque_db = json.load(open(f'{G}/data/saque.json', encoding='utf-8')) if os.path.exists(f'{G}/data/saque.json') else {}
 monstros = []

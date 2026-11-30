@@ -18,6 +18,10 @@ const LISTA := {
 }
 
 
+static func dados(origem: String) -> Dictionary:
+	return Ajustes.sobre("combos", origem, LISTA[origem])
+
+
 ## Frase do grimório para uma magia do tipo dado ("" = não prepara nada).
 static func descricao(tipo: String) -> String:
 	if not LISTA.has(tipo):

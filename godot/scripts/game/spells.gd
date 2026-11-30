@@ -15,6 +15,16 @@ static func short(nome: String) -> String:
 
 
 static func get_spell(id: String, classe: String) -> Dictionary:
+	var s := _padrao(id, classe)
+	if s.is_empty():
+		return s
+	var r := Ajustes.sobre("magias", id, s)
+	if r.has("nome"):
+		r.curto = short(str(r.nome))
+	return r
+
+
+static func _padrao(id: String, classe: String) -> Dictionary:
 	var parts := id.split(":")
 	if parts.size() != 2:
 		return {}

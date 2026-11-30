@@ -78,7 +78,7 @@ func abrir() -> void:
 	player.mp_pot += pots
 	CombatText.add(global_position + Vector2(0, -112), "+%d poções de cada" % pots, Color(0.8, 0.95, 1.0))
 	_dar_item()
-	player._cair_conjunto(0.3)
+	player._cair_conjunto(Ajustes.geral("conjunto_bau"))
 	player.save()
 
 

@@ -35,7 +35,7 @@ static func opcoes(tipo: String) -> Array:
 static func aplicar(s: Dictionary, v: String) -> Dictionary:
 	if v == "" or s.is_empty() or not opcoes(str(s.get("type", ""))).has(v):
 		return s
-	var d: Dictionary = LISTA[v]
+	var d: Dictionary = dados(v)
 	var r := s.duplicate()
 	r["var"] = v
 	r["mana"] = int(round(float(s.mana) * float(d.get("mana", 1.0))))
@@ -50,5 +50,9 @@ static func aplicar(s: Dictionary, v: String) -> Dictionary:
 	return r
 
 
+static func dados(v: String) -> Dictionary:
+	return Ajustes.sobre("variantes", v, LISTA[v]) if LISTA.has(v) else {}
+
+
 static func dano(v: String) -> float:
-	return float(LISTA.get(v, {}).get("dano", 1.0))
+	return float(dados(v).get("dano", 1.0))

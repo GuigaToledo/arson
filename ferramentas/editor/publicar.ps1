@@ -5,7 +5,7 @@
 param([Parameter(Mandatory = $true)][string]$Repo)
 $ErrorActionPreference = "Continue"
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-$arquivos = @("maps/ilha.txt", "predios.json", "cidade.json", "regioes.json", "acampamentos.json", "falas.json", "monstros.json", "quests.json", "saque.json") |
+$arquivos = @("maps/ilha.txt", "predios.json", "cidade.json", "regioes.json", "acampamentos.json", "falas.json", "monstros.json", "quests.json", "saque.json", "ajustes.json", "spawns.json") |
     ForEach-Object { "godot/data/$_" }
 $tmp = Join-Path ([System.IO.Path]::GetTempPath()) ("arson-publicar-" + [guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Force $tmp | Out-Null

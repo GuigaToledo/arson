@@ -143,9 +143,9 @@ func _ready() -> void:
 # ------------------------------------------------------------ progresso
 func _recalc() -> void:
 	var g := gear()
-	max_hp = 100.0 + 10.0 * (level - 1) + float(g.get("vida", 0))
-	max_mp = 100.0 + 15.0 * (level - 1) + float(g.get("mana", 0))
-	var v := 1.0 + float(g.get("velocidade", 0)) / 100.0
+	max_hp = Ajustes.classe(classe, "vida_base") + Ajustes.classe(classe, "vida_nivel") * (level - 1) + float(g.get("vida", 0))
+	max_mp = Ajustes.classe(classe, "mana_base") + Ajustes.classe(classe, "mana_nivel") * (level - 1) + float(g.get("mana", 0))
+	var v := (1.0 + float(g.get("velocidade", 0)) / 100.0) * Ajustes.classe(classe, "velocidade")
 	walk_speed = 120.0 * v
 	run_speed = 210.0 * v
 	hp = minf(hp, max_hp)
@@ -350,8 +350,12 @@ func _roll_drop(src: String) -> void:
 	for pair in mt.get("saque", []):
 		if randf() < float(pair[1]) * (1.6 if el else 1.0):
 			add_loot(str(pair[0]), 2 if el and randf() < 0.4 else 1)
-	if mt.get("chefe", false) and mt.has("drop"):
-		_cair_conjunto(0.35)
+	# itens extras definidos no editor: [id, chance]
+	for par in mt.get("itens_caem", []):
+		if randf() < float(par[1]) and ItemDB.get_item(str(par[0])) != null:
+			give_item(ItemVariants.sortear(str(par[0])))
+	if mt.get("chefe", false) and str(mt.get("drop", "")) != "":
+		_cair_conjunto(Ajustes.geral("conjunto_chefe"))
 		if randf() < float(mt.get("drop_chance", 0.3)):
 			var did := str(mt.drop)
 			if bag.has(did):
@@ -362,8 +366,9 @@ func _roll_drop(src: String) -> void:
 				CombatText.add(global_position + Vector2(0, -170), "ITEM DE CHEFE!", Color(1, 0.4, 0.25), true)
 		return
 	if el:
-		_cair_conjunto(0.04)
-	if randf() > (0.25 if el else (0.35 if lk.t == "golem" else 0.1)):
+		_cair_conjunto(Ajustes.geral("conjunto_elite"))
+	var base_golem := 0.35 if lk.t == "golem" else 0.0
+	if randf() > (Ajustes.geral("drop_equip_elite") if el else maxf(base_golem, Ajustes.geral("drop_equip_comum"))):
 		return
 	var pool := []
 	for id in ItemDB.items:
@@ -475,6 +480,7 @@ func take_damage(n: int, src: String) -> void:
 	if src != "Boneco de Treino":
 		n = maxi(1, int(round(n / (1.0 + 0.04 * int(skills.defesa[0])) * (0.8 if buff_t > 0.0 else 1.0))))
 		n = maxi(1, n - int(float(gear().get("defesa", 0)) * 0.6))
+		n = maxi(1, int(round(n / maxf(0.05, Ajustes.classe(classe, "defesa")))))
 	cancelar_retorno("Retorno interrompido pelo golpe")
 	if shield_hp > 0.0:
 		# escudo comum segura metade de cada golpe; o fundido segura tudo
@@ -646,7 +652,7 @@ func _morrer(src: String) -> void:
 	hp = 0.0
 	foe = null
 	target = null
-	var lost := int(xp * 0.08)
+	var lost := int(xp * Ajustes.geral("perda_morte"))
 	xp -= lost
 	level = Rules.level_for(xp)
 	_apply_test_max()
@@ -729,7 +735,7 @@ func magia_variada(id: String) -> Dictionary:
 func preparar_combo(origem: String) -> void:
 	if not Combos.LISTA.has(origem):
 		return
-	var novo: Dictionary = Combos.LISTA[origem]
+	var novo: Dictionary = Combos.dados(origem)
 	# a esquiva não troca um combo melhor que já estava pronto
 	if combo_t > 0.0 and combo.alvo == novo.alvo and float(combo.dano) > float(novo.dano):
 		return
@@ -1073,6 +1079,10 @@ func spell_power(s: Dictionary) -> float:
 	for e in s.els:
 		bonus += float(g.get(e, 0))
 	p *= 1.0 + bonus / 100.0
+	# multiplicadores do editor: dano ou cura da classe e força do elemento
+	var el := str(s.els[0])
+	p *= Ajustes.classe(classe, "cura" if el == "luz" else "dano")
+	p *= float(Ajustes.secao("elementos").get(el, {}).get("forca", 1.0))
 	return p * (1.25 if buff_t > 0.0 else 1.0)
 
 
@@ -1665,7 +1675,7 @@ func _auto_attack(delta: float) -> void:
 	SpellArt.projectile(get_parent(), global_position, tgt, ea, false, [ea], func():
 		if is_instance_valid(tgt) and not tgt.dead:
 			var ml := float(elem_level(elem_a()))
-			tgt.take_damage(Rules.roll((9.0 + 1.3 * ml + float(gear().get("ataque", 0))) * (1.0 + 0.02 * ml) * (1.25 if buff_t > 0.0 else 1.0), float(tgt.info.def)), self, false, [ea]))
+			tgt.take_damage(Rules.roll((9.0 + 1.3 * ml + float(gear().get("ataque", 0))) * Ajustes.classe(classe, "dano") * (1.0 + 0.02 * ml) * (1.25 if buff_t > 0.0 else 1.0), float(tgt.info.def)), self, false, [ea]))
 
 
 ## Zoom da câmera (menu → Gráficos, roda do mouse, + e -).
@@ -1767,8 +1777,8 @@ func _process(delta: float) -> void:
 				_morrer(_caido_por)
 		return
 	_tick_reanimar(delta)
-	mp = minf(max_mp, mp + delta * 4.0)
-	hp = minf(max_hp, hp + delta * (3.0 if Rules.is_safe(global_position) else 1.0))
+	mp = minf(max_mp, mp + delta * Ajustes.classe(classe, "mana_seg"))
+	hp = minf(max_hp, hp + delta * Ajustes.classe(classe, "vida_seg") * (3.0 if Rules.is_safe(global_position) else 1.0))
 	for k in cds:
 		cds[k] = maxf(0.0, float(cds[k]) - delta)
 	_pot_cd -= delta

@@ -311,6 +311,8 @@ func start_game(slot: int) -> void:
 		_teste_bonecos()
 	if "--teste-sentados" in _test_args():
 		_teste_sentados()
+	if "--teste-ajustes" in _test_args():
+		_teste_ajustes()
 	if "--teste-cidade" in _test_args():
 		_teste_cidade()
 	if "--teste-girar" in _test_args():
@@ -905,6 +907,8 @@ func _build_glow() -> void:
 
 
 ## Regiões do continente (gerar_mapa.py): cemitério, caverna, selva e acampamentos.
+## Arquivo dos monstros postos à mão (os testes trocam).
+static var SPAWNS := "res://data/spawns.json"
 const VOLTA_ACAMPAMENTO := 240.0
 const CAMPS := {"b": Vector2(76.5, 66.5), "o": Vector2(124.5, 74.5), "y": Vector2(106.5, 104.5)}
 var regioes: Array = []
@@ -1086,6 +1090,7 @@ func _build_regions() -> void:
 func _spawn_monsters() -> void:
 	Rules.town = VILA_CENTRO  # a dificuldade cresce a partir da vila, não do templo da cidade
 	var n := 0
+	var densidade := Ajustes.geral("monstros_no_mapa")
 	for y in map.h:
 		for x in map.w:
 			var ch := map.at(x, y)
@@ -1099,21 +1104,21 @@ func _spawn_monsters() -> void:
 			if not reg.is_empty():
 				var dens: float = float(reg.get("dens", {}).get(ch, 0.0))
 				var tab: Array = reg.get("tabela", {}).get(ch, [])
-				if r < dens and not tab.is_empty():
+				if r < dens * densidade and not tab.is_empty():
 					t = str(tab[int(r2 * tab.size()) % tab.size()])
 			elif x >= 58 or y >= 54:
 				pass  # fora da ilha da vila (e a cidade murada, ao sul, não tem monstros)
-			elif ch == "f" and r < 0.04:
+			elif ch == "f" and r < 0.04 * densidade:
 				t = ["rato", "cobra", "aranha_jovem", "bandido_novato", "morcego", "aranha_jovem", "bandido"][int(r2 * 7.0)]
-			elif ch == "." and r < 0.026:
+			elif ch == "." and r < 0.026 * densidade:
 				t = ["rato", "rato", "cobra", "bandido_novato", "aranha_jovem"][int(r2 * 5.0)]
-			elif (ch == ":" or ch == "#") and r < 0.02:
+			elif (ch == ":" or ch == "#") and r < 0.02 * densidade:
 				t = ["rato", "rato", "bandido_novato", "cobra"][int(r2 * 4.0)]
-			elif ch == "r" and r < 0.03:
+			elif ch == "r" and r < 0.03 * densidade:
 				t = "golem" if r2 < 0.25 else "cultista"
 			if t == "":
 				continue
-			var m := Monster.new().configure(t, Iso.to_screen(gp), map.tile_rand(x, y, 31) < Monster.ELITE_CHANCE, Rules.level_cap(gp))
+			var m := Monster.new().configure(t, Iso.to_screen(gp), map.tile_rand(x, y, 31) < Ajustes.geral("chance_elite"), Rules.level_cap(gp))
 			m.name = "Monstro_%d" % n
 			m.idx = n
 			entities.add_child(m)
@@ -1149,6 +1154,26 @@ func _spawn_monsters() -> void:
 		dm.idx = n
 		entities.add_child(dm)
 		n += 1
+	n = _spawn_fixos(n)
+
+
+## Monstros postos à mão no editor (data/spawns.json): {tipo, pos, elite, respawn}.
+func _spawn_fixos(n: int) -> int:
+	var lista = JSON.parse_string(FileAccess.get_file_as_string(SPAWNS))
+	for s in (lista if lista is Array else []):
+		var t := str(s.get("tipo", ""))
+		if not Monster.TYPES.has(t):
+			continue
+		var gp := CityData.v(s.get("pos", [0, 0]))
+		if not map.walkable_grid(gp):
+			gp = _free_tile(gp)
+		var m := Monster.new().configure(t, Iso.to_screen(gp), bool(s.get("elite", false)))
+		m.respawn_fixo = float(s.get("respawn", 0.0))
+		m.name = "Fixo_%d" % n
+		m.idx = n
+		entities.add_child(m)
+		n += 1
+	return n
 
 
 ## Centro livre para um acampamento da área: chão caminhável em volta e longe dos chefes.
@@ -1885,6 +1910,62 @@ func _teste_sentados() -> void:
 	print("SENTADOS OK" if ok else "SENTADOS FALHOU")
 
 
+## Teste (--teste-ajustes): o que o editor muda vale no jogo; sem mudanças, nada muda.
+func _teste_ajustes() -> void:
+	await get_tree().create_timer(2.0).timeout
+	player.immortal_t = 600.0
+	player.skills.magia = [40, 0.0]
+	var ok := true
+	var antes := Ajustes.tudo().duplicate(true)
+	Ajustes.usar({})
+	player._recalc()
+	var vida := player.max_hp
+	var ea: String = player.elem_a()
+	var poder := player.spell_power(Spells.get_spell(ea + ":1", player.classe))
+	var rato := Monster.new().configure("rato", Vector2.ZERO)
+	var preco := NpcDialog.item_price("capuz_aprendiz")
+	Ajustes.usar({"classes": {player.classe: {"vida_base": 500, "dano": 2.0}}, "magias": {ea + ":1": {"mana": 99, "nome": "Teste"}},
+		"geral": {"vida_monstros": 3.0, "dano_monstros": 0.5, "preco_pocao": 7}, "itens": {"capuz_aprendiz": {"preco": 777},
+		"capuz_novo": {"base": "capuz_aprendiz", "display_name": "Capuz Novo", "stats": {"vida": 50}}},
+		"combos": {"shield": {"dano": 5.0}}, "variantes": {"dupla": {"dano": 0.9}}, "casas": {"casa_10": {"preco": 1}}})
+	ItemDB._aplicar_ajustes()
+	player._recalc()
+	var rato2 := Monster.new().configure("rato", Vector2.ZERO)
+	var s := Spells.get_spell(ea + ":1", player.classe)
+	var res := [player.max_hp - vida, snappedf(player.spell_power(s) / poder, 0.01), int(s.mana), s.nome, snappedf(rato2.max_hp / rato.max_hp, 0.01),
+		snappedf(float(rato2.info.atk) / float(rato.info.atk), 0.01), NpcDialog.preco_pocao(), NpcDialog.item_price("capuz_aprendiz"),
+		ItemDB.get_item("capuz_novo").stats, Combos.dados("shield").dano, Variantes.dano("dupla"), HouseStore.dados("casa_10")[1]]
+	print("AJUSTES ", res)
+	ok = res[0] == 400.0 and res[1] == 2.0 and res[2] == 99 and res[3] == "Teste" and res[4] == 3.0 and res[5] == 0.5 and res[6] == 7 and res[7] == 777 and res[9] == 5.0 and res[10] == 0.9 and res[11] == 1
+	# item extra caindo de um monstro
+	var tipo: Dictionary = Monster.TYPES["rato"]
+	tipo["itens_caem"] = [["capuz_novo", 1.0]]
+	player.bag.erase("capuz_novo")
+	player._roll_drop(str(tipo.name))
+	print("AJUSTES drop extra=", player.bag.has("capuz_novo"))
+	ok = ok and player.bag.has("capuz_novo")
+	tipo.erase("itens_caem")
+	player.bag.erase("capuz_novo")
+	rato.free()
+	rato2.free()
+	# monstro posto à mão
+	var f := FileAccess.open("user://spawns_teste.json", FileAccess.WRITE)
+	f.store_string(JSON.stringify([{"tipo": "golem", "pos": [20, 20], "elite": true, "respawn": 33}]))
+	f.close()
+	SPAWNS = "user://spawns_teste.json"
+	var total := get_tree().get_nodes_in_group("monsters").size()
+	_spawn_fixos(90000)
+	await get_tree().process_frame
+	var novo: Array = get_tree().get_nodes_in_group("monsters").filter(func(m): return m.idx == 90000)
+	SPAWNS = "res://data/spawns.json"
+	var okm: bool = novo.size() == 1 and novo[0].elite and novo[0].respawn_fixo == 33.0 and get_tree().get_nodes_in_group("monsters").size() == total + 1
+	print("AJUSTES monstro fixo=", okm)
+	ok = ok and okm
+	Ajustes.usar(antes)
+	player.save()
+	print("AJUSTES OK" if ok else "AJUSTES FALHOU")
+
+
 ## Teste (--teste-cidade): dá para andar do templo a todos os lugares e ninguém ficou dentro de
 ## parede. (Os portões são livres: o editor de mapa muda onde ficam.)
 func _teste_cidade() -> void:
@@ -2277,7 +2358,7 @@ func _spawn_characters(classe: String) -> void:
 		day_night.player = player
 	# skin da classe: peças, olhos e núcleo na cor do elemento
 	var ci := MageClass.info(classe)
-	player.start_items = ci.itens.duplicate()
+	player.start_items = Array(Ajustes.secao("classes").get(classe, {}).get("itens", ci.itens)).duplicate()
 	player.body_colors["eyes"] = ci.olhos
 	player.body_colors["core_col"] = ci.nucleo
 	player.name = "Jogador"
