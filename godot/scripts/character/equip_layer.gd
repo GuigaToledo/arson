@@ -49,12 +49,12 @@ func set_item(it: EquipmentItem) -> void:
 	if slot == -1 and item and item.sprite_frames:
 		body_colors["sprite_body"] = true
 	if slot >= 0 and slot != CharacterVisual.CAPE_FRONT and item and body_colors.get("sprite_body", false):
-		var lp := "res://assets/equip/%s/sprites.json" % String(item.placeholder_style)
-		if FileAccess.file_exists(lp):
-			_lay = Actor.sprite_body(lp)
-			_lay_ac = Actor.sprite_body(lp, "_ac")
-			_lay_spr = _layer_sprite(_lay, _tint(item.placeholder_color, 0.8))
-			_lay_ac_spr = _layer_sprite(_lay_ac, _tint(item.placeholder_accent, 0.85))
+		var c := camada(item)
+		if not c.is_empty():
+			_lay = Actor.sprite_body(c[0])
+			_lay_ac = Actor.sprite_body(c[0], "_ac")
+			_lay_spr = _layer_sprite(_lay, c[1])
+			_lay_ac_spr = _layer_sprite(_lay_ac, c[2])
 	if item and item.glow > 0.0 and slot != CharacterVisual.CAPE_FRONT:
 		_light = LightKit.make(item.placeholder_accent, item.glow, 0.35, false, 0.15)
 		add_child(_light)
@@ -62,8 +62,21 @@ func set_item(it: EquipmentItem) -> void:
 	queue_redraw()
 
 
-func _tint(c: Color, ref: float) -> Color:
+static func _tint(c: Color, ref: float) -> Color:
 	return Color(c.r / ref, c.g / ref, c.b / ref, 1.0)
+
+
+## Camada renderizada de um item: [arquivo, cor da parte principal, cor do detalhe]. Itens com
+## modelo próprio (pasta com o nome do item) têm as cores no desenho; os outros usam o desenho
+## do estilo, tingido com as cores do item. Vazio se não houver camada.
+static func camada(it: EquipmentItem) -> Array:
+	var proprio := "res://assets/equip/%s/sprites.json" % String(it.id).get_slice("#", 0)
+	if FileAccess.file_exists(proprio):
+		return [proprio, Color.WHITE, Color.WHITE]
+	var estilo := "res://assets/equip/%s/sprites.json" % String(it.placeholder_style)
+	if not FileAccess.file_exists(estilo):
+		return []
+	return [estilo, _tint(it.placeholder_color, 0.8), _tint(it.placeholder_accent, 0.85)]
 
 
 func _layer_sprite(it: EquipmentItem, col: Color) -> AnimatedSprite2D:

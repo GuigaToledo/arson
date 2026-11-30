@@ -144,7 +144,8 @@ func play_action(a: String, duration: float) -> void:
 static var _bodies := {}
 const SPRITE_DIRS := ["E", "SE", "S", "SW", "W", "NW", "N", "NE"]
 ## Animações do jogo que usam outra animação renderizada.
-const SPRITE_ALIAS := {"spell": "cast", "attack": "cast", "punch": "cast", "kick": "cast", "headbutt": "cast", "grab": "cast", "spin": "cast", "run": "walk", "cast_walk": "walk", "cast_run": "run"}
+## A primeira animação da lista que o corpo tiver é a usada.
+const SPRITE_ALIAS := {"punch": ["cast"], "kick": ["cast"], "spell": ["cast"], "attack": ["punch", "cast"], "headbutt": ["punch", "cast"], "grab": ["punch", "cast"], "spin": ["kick", "cast"], "run": ["walk"], "cast_walk": ["walk"], "cast_run": ["run"]}
 
 
 ## Corpo renderizado de uma classe: o corpo base (roupa de baixo, os itens vestidos aparecem por
@@ -211,8 +212,12 @@ static func sprite_body(json_path: String, sufixo := "") -> EquipmentItem:
 				sf.add_frame(nm, at)
 		anims.append(anim)
 	for a in SPRITE_ALIAS:
-		var src: String = SPRITE_ALIAS[a]
-		if anims.has(src) and not anims.has(a):
+		var src := ""
+		for op: String in SPRITE_ALIAS[a]:
+			if anims.has(op):
+				src = op
+				break
+		if src != "" and not anims.has(a):
 			for dd in SPRITE_DIRS:
 				var nm2 := "%s_%s" % [a, dd]
 				sf.add_animation(nm2)

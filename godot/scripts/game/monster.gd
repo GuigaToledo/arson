@@ -746,7 +746,8 @@ func _clear_status() -> void:
 
 ## Efeito do elemento (docs/magias.md). hard = controle de grupo (atordoar, congelar, raízes).
 ## Criaturas do mesmo elemento: só atordoar, raízes (sem dano) e afastar funcionam.
-func apply_effect(el: String, power: float, by: Node2D, hard: bool, from_net := false) -> void:
+## empurrao = quanto do afastamento do vento vale (as invocações empurram bem menos).
+func apply_effect(el: String, power: float, by: Node2D, hard: bool, from_net := false, empurrao := 1.0) -> void:
 	if dead or not Spellbook.ELEMENTS.has(el) or el == "luz":
 		return
 	if el == "agua":
@@ -755,7 +756,7 @@ func apply_effect(el: String, power: float, by: Node2D, hard: bool, from_net := 
 	_st_t = 3.0
 	_st_el = el
 	if fantoche() and not from_net:
-		NetSync.inst.send({"t": "fx", "i": idx, "el": el, "p": power, "h": hard})
+		NetSync.inst.send({"t": "fx", "i": idx, "el": el, "p": power, "h": hard, "k": empurrao})
 		return
 	var same := str(info.get("el", "")) == el
 	var tag := ""
@@ -774,7 +775,7 @@ func apply_effect(el: String, power: float, by: Node2D, hard: bool, from_net := 
 			if info.get("dummy", false):
 				return  # o boneco de treino nunca sai do lugar
 			var away := global_position - (by.global_position if by != null and is_instance_valid(by) else global_position + Vector2(0, -1))
-			_knock_v = away.normalized() * 260.0
+			_knock_v = away.normalized() * 260.0 * empurrao
 			_knock_t = 0.3
 			tag = "Afastado"
 		"raio":

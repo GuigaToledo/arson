@@ -6,13 +6,13 @@ extends Actor
 
 const LOOK := {
 	"fogo": {"nome": "Elemental de Fogo", "skin": Color(0.9, 0.35, 0.08), "under": Color(1, 0.6, 0.15), "hair": Color(1, 0.85, 0.3), "float": false, "scale": 1.05, "sprite": "res://assets/summons/fogo/sprites.json"},
-	"lava": {"nome": "Golem de Lava", "skin": Color(0.18, 0.08, 0.06), "under": Color(0.95, 0.3, 0.05), "hair": Color(0.25, 0.1, 0.06), "float": false, "scale": 1.45},
-	"agua": {"nome": "Elemental de Água", "skin": Color(0.2, 0.45, 0.85), "under": Color(0.35, 0.7, 1), "hair": Color(0.6, 0.9, 1), "float": false, "scale": 1.05},
-	"gelo": {"nome": "Golem de Gelo", "skin": Color(0.6, 0.8, 0.95), "under": Color(0.85, 0.95, 1), "hair": Color(0.5, 0.75, 0.95), "float": false, "scale": 1.45},
-	"vento": {"nome": "Elemental de Vento", "skin": Color(0.65, 0.9, 0.82), "under": Color(0.85, 1, 0.95), "hair": Color(0.9, 1, 1), "float": true, "scale": 1.0},
-	"raio": {"nome": "Elemental de Raio", "skin": Color(0.45, 0.4, 0.95), "under": Color(0.8, 0.8, 1), "hair": Color(1, 1, 0.7), "float": false, "scale": 0.95, "fast": true},
-	"terra": {"nome": "Golem de Terra", "skin": Color(0.4, 0.3, 0.2), "under": Color(0.3, 0.24, 0.16), "hair": Color(0.5, 0.42, 0.3), "float": false, "scale": 1.45},
-	"natureza": {"nome": "Guardião de Raízes", "skin": Color(0.32, 0.22, 0.12), "under": Color(0.3, 0.55, 0.2), "hair": Color(0.4, 0.75, 0.25), "float": false, "scale": 1.15},
+	"lava": {"nome": "Golem de Lava", "skin": Color(0.18, 0.08, 0.06), "under": Color(0.95, 0.3, 0.05), "hair": Color(0.25, 0.1, 0.06), "float": false, "scale": 1.25, "sprite": "res://assets/summons/lava/sprites.json"},
+	"agua": {"nome": "Elemental de Água", "skin": Color(0.2, 0.45, 0.85), "under": Color(0.35, 0.7, 1), "hair": Color(0.6, 0.9, 1), "float": false, "scale": 1.1, "sprite": "res://assets/summons/agua/sprites.json"},
+	"gelo": {"nome": "Golem de Gelo", "skin": Color(0.6, 0.8, 0.95), "under": Color(0.85, 0.95, 1), "hair": Color(0.5, 0.75, 0.95), "float": false, "scale": 1.25, "sprite": "res://assets/summons/gelo/sprites.json"},
+	"vento": {"nome": "Elemental de Vento", "skin": Color(0.65, 0.9, 0.82), "under": Color(0.85, 1, 0.95), "hair": Color(0.9, 1, 1), "float": true, "scale": 1.05, "sprite": "res://assets/summons/vento/sprites.json"},
+	"raio": {"nome": "Elemental de Raio", "skin": Color(0.45, 0.4, 0.95), "under": Color(0.8, 0.8, 1), "hair": Color(1, 1, 0.7), "float": false, "scale": 1.05, "fast": true, "sprite": "res://assets/summons/raio/sprites.json"},
+	"terra": {"nome": "Golem de Terra", "skin": Color(0.4, 0.3, 0.2), "under": Color(0.3, 0.24, 0.16), "hair": Color(0.5, 0.42, 0.3), "float": false, "scale": 1.25, "sprite": "res://assets/summons/terra/sprites.json"},
+	"natureza": {"nome": "Guardião de Raízes", "skin": Color(0.32, 0.22, 0.12), "under": Color(0.3, 0.55, 0.2), "hair": Color(0.4, 0.75, 0.25), "float": false, "scale": 1.15, "sprite": "res://assets/summons/natureza/sprites.json"},
 }
 
 var owner_p: Node2D
@@ -22,6 +22,8 @@ var hp := 100.0
 var max_hp := 100.0
 var dead := false
 var foe: Node2D = null
+## As magias da invocação afastam o monstro só 30% do que as do dono afastam.
+const EMPURRAO := 0.3
 ## Distância máxima (em quadrados) do dono até o alvo da invocação.
 const LEASH := 15.0
 var _scan_t := 0.0
@@ -55,9 +57,16 @@ static func make(owner: Node2D, elements: Array, is_fused: bool, fused_name := "
 		s.color = s.color.lerp(Spellbook.ELEMENTS[elements[1]].cor, 0.5)
 	# corpo feito do próprio elemento (SummonPainter): golem de blocos, chamas, raios, raízes...
 	s.body_colors = {"summon": elements[0], "summon2": elements[1] if is_fused and elements.size() > 1 else "", "eyes": s.color.lightened(0.5), "core_col": s.color}
-	# corpo renderizado do modelo 3D (ferramentas/sprites3d/estatuas.py), quando o elemento tiver
-	if lk.has("sprite"):
-		s.body_path = str(lk.sprite)
+	# corpo renderizado do modelo 3D (ferramentas/tripo/sprites_tripo.py); a fundida tem o dela
+	var corpo := str(lk.get("sprite", ""))
+	if is_fused:
+		for c in Spellbook.CLASS_ELEMENTS:
+			if Spellbook.CLASS_ELEMENTS[c].has(elements[0]):
+				var fundido := "res://assets/summons/fus_%s/sprites.json" % c
+				if FileAccess.file_exists(fundido):
+					corpo = fundido
+	if corpo != "":
+		s.body_path = corpo
 		s.body_colors = {}
 	# rápida: acompanha o dono correndo e alcança os monstros
 	s.walk_speed = 195.0 if lk.get("fast", false) else 165.0
@@ -82,7 +91,7 @@ func _ready() -> void:
 		if Spellbook.CLASS_ELEMENTS[c].has(els[0]):
 			cl = c
 	_aura.setup(cl)
-	if lk.has("sprite"):
+	if body_path != "":
 		var luz := LightKit.make(color, 0.8, 0.7, false, 0.25)
 		luz.position = Vector2(0, -40)
 		add_child(luz)
@@ -157,9 +166,15 @@ func _die() -> void:
 	hp = 0.0
 	CombatText.add(global_position + Vector2(0, -100), "%s caiu" % display_name, color)
 	SpellFx.burst(get_parent(), global_position + Vector2(0, -40), 40, 120.0, 0.8, 0.1, color.lightened(0.4), color)
+	# cai no chão antes de desaparecer (quando o corpo tem essa animação)
+	if visual.body_item != null and visual.body_item.animations.has("death"):
+		var queda := create_tween()
+		queda.tween_method(func(_v: float): visual.tick(get_process_delta_time(), facing, "death", 0.0), 0.0, 1.0, 1.0)
 	if is_instance_valid(owner_p) and owner_p.has_method("summon_died"):
 		owner_p.summon_died(self)
 	var tw := create_tween()
+	if visual.body_item != null and visual.body_item.animations.has("death"):
+		tw.tween_interval(1.1)
 	tw.tween_property(visual, "modulate", Color(1, 1, 1, 0), 0.8)
 	tw.tween_callback(queue_free)
 
@@ -313,17 +328,17 @@ func _strike() -> void:
 				if Rules.gdist(global_position, m.global_position) <= 1.8:
 					m.take_damage(Rules.roll(pw * 1.1, float(m.info.def)), self, false, els)
 					for e in els:
-						m.apply_effect(e, pw, owner_p, false)
+						m.apply_effect(e, pw, owner_p, false, false, EMPURRAO)
 		"Cabeçada":
 			tgt.take_damage(Rules.roll(pw * 1.2, float(tgt.info.def)), self, false, els)
-			tgt.apply_effect("vento", pw, self, false)  # empurrão
+			tgt.apply_effect("vento", pw, self, false, false, EMPURRAO)  # empurrão
 		"Agarrar e morder":
 			tgt.take_damage(Rules.roll(pw * 1.3, float(tgt.info.def)), self, false, els)
 			tgt.apply_effect("terra", pw, owner_p, true)  # preso nas garras: atordoado
 		_:
 			tgt.take_damage(Rules.roll(pw, float(tgt.info.def)), self, false, els)
 			for e in els:
-				tgt.apply_effect(e, pw, owner_p, false)
+				tgt.apply_effect(e, pw, owner_p, false, false, EMPURRAO)
 	if _combo % 5 >= 2:
 		CombatText.add(global_position + Vector2(0, -105), kind, color.lightened(0.3))
 	SpellFx.burst(get_parent(), tgt.global_position + Vector2(0, -36), 14, 80.0, 0.35, 0.06, color.lightened(0.5), color)

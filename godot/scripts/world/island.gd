@@ -381,6 +381,8 @@ func start_game(slot: int) -> void:
 					h.abrir(player))
 	if "--teste-elementos" in _test_args():
 		_teste_elementos()
+	if "--teste-arvores" in _test_args():
+		_teste_arvores()
 	if "--teste-acampamentos" in _test_args():
 		_teste_acampamentos()
 	if "--teste-socorro" in _test_args():
@@ -1416,6 +1418,60 @@ func _teste_acampamentos() -> void:
 	print("ACAMP depois de salvar: equipado=", eq.id if eq else "nada", " na bolsa=", player.bag.has(id))
 	ok = ok and eq != null and String(eq.id) == id and player.bag.has(id) and player.owns_base("cajado_brasa")
 	print("ACAMPAMENTOS OK" if ok else "ACAMPAMENTOS FALHOU")
+
+
+## Teste (--teste-arvores): fogo e raio acendem árvores, água não; a invocação empurra menos.
+## Na foto da web (?teste=arvores) o fogo é renovado perto do jogador.
+func _teste_arvores() -> void:
+	await get_tree().create_timer(2.0).timeout
+	player.immortal_t = 600.0
+	var arvores: Array = []
+	for n in entities.get_children():
+		if n is Prop and n.trunk_solid and n.tex != null:
+			arvores.append(n)
+	var meio := Iso.to_screen(VILA_CENTRO)
+	arvores.sort_custom(func(a, b): return a.global_position.distance_to(meio) < b.global_position.distance_to(meio))
+	var ok := arvores.size() > 3
+	var a: Prop = arvores[0]
+	var b: Prop = null
+	for q in arvores:
+		if Rules.gdist(q.global_position, a.global_position) > 6.0:
+			b = q
+			break
+	player.global_position = a.global_position + Vector2(-150, 90)
+	var pai := player.get_parent()
+	ElemZone.atingir(pai, a.global_position, 1.0, ["agua"], 1.0, null)
+	ok = ok and not a.has_meta("fogo")
+	ElemZone.atingir(pai, a.global_position, 1.0, ["fogo"], 1.0, null)
+	ElemZone.atingir(pai, b.global_position, 1.0, ["raio"], 1.0, null)
+	print("ARVORES total=", arvores.size(), " fogo=", a.has_meta("fogo"), " raio=", b.has_meta("fogo"))
+	ok = ok and a.has_meta("fogo") and b.has_meta("fogo")
+	await get_tree().create_timer(2.0).timeout
+	print("ARVORES tostando=", a.self_modulate.r < 0.95, " em chamas=", get_tree().get_nodes_in_group("arvores_em_chamas").size())
+	ok = ok and a.self_modulate.r < 0.95
+	var m: Monster = null
+	for q in get_tree().get_nodes_in_group("monsters"):
+		if not q.dead and not q.boss and not q.info.get("dummy", false) and str(q.info.get("el", "")) != "vento":
+			m = q
+			break
+	m.apply_effect("vento", 1.0, player, false)
+	var cheio: float = m._knock_v.length()
+	m.apply_effect("vento", 1.0, player, false, false, Summon.EMPURRAO)
+	print("ARVORES empurrao ", int(cheio), " -> invocacao ", int(m._knock_v.length()))
+	ok = ok and absf(m._knock_v.length() - cheio * 0.3) < 1.0
+	if "--teste-arvores" in OS.get_cmdline_user_args():
+		print("ARVORES OK" if ok else "ARVORES FALHOU")
+		return
+	player.camera.position_smoothing_enabled = false
+	var n := 0
+	while true:
+		player.foe = null
+		player.target = null
+		player.global_position = a.global_position + Vector2(-190, -70)
+		if n % 12 == 0:
+			ElemZone.atingir(pai, a.global_position, 2.5, ["fogo"], 1.0, null)
+		n += 1
+		await get_tree().create_timer(0.25).timeout
 
 
 ## Teste (--teste-elementos): marcas no chão, reações e efeito nos monstros. Na foto da web
@@ -3352,8 +3408,8 @@ func _teste_magias() -> void:
 func _teste_summon() -> void:
 	await get_tree().create_timer(0.3).timeout
 	for k in player.skills:
-		player.skills[k] = [6, 0.0]
-	player.level = 15
+		player.skills[k] = [150, 0.0]  # nível mágico alto: libera as invocações
+	player.level = 60
 	player._recalc()
 	var m: Monster = null
 	for c in get_tree().get_nodes_in_group("monsters"):
@@ -3379,6 +3435,9 @@ func _teste_summon() -> void:
 	player.cast_spell("fus:5")
 	await get_tree().create_timer(0.5).timeout
 	print("TESTE summon fundido=", player.summons.keys(), " rede=", player.summons_state())
+	for k in player.summons:
+		var f = player.summons[k]
+		print("TESTE summon corpo=", f.body_path.get_base_dir().get_file(), " anims=", f.visual.body_item.animations if f.visual.body_item else [])
 
 
 ## Anda de verdade (clique para mover) até cada prédio: fora → porta → dentro → fora, e tenta

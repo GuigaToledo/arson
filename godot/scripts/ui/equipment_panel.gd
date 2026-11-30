@@ -219,10 +219,11 @@ func _portrait_layers() -> void:
 		var it := player.equipment.get_item(s)
 		if it == null:
 			continue
-		var lp := "res://assets/equip/%s/sprites.json" % String(it.placeholder_style)
-		if not FileAccess.file_exists(lp):
+		var c := EquipLayer.camada(it)
+		if c.is_empty():
 			continue
-		for par in [["", it.placeholder_color, 0.8], ["_ac", it.placeholder_accent, 0.85]]:
+		var lp: String = c[0]
+		for par in [["", c[1]], ["_ac", c[2]]]:
 			var li := Actor.sprite_body(lp, par[0])
 			if li == null or not li.sprite_frames.has_animation("idle_S"):
 				continue
@@ -231,7 +232,7 @@ func _portrait_layers() -> void:
 			sp.animation = "idle_S"
 			sp.centered = true
 			var cc: Color = par[1]
-			sp.modulate = Color(cc.r / par[2], cc.g / par[2], cc.b / par[2])
+			sp.modulate = cc
 			_portrait.add_child(sp)
 			_pl.append(sp)
 

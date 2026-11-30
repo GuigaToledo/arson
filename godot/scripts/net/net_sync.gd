@@ -289,7 +289,7 @@ func _process(delta: float) -> void:
 			var who2: Node2D = player if from == uid else remotes.get(from)
 			for m in _monsters():
 				if m.idx == int(e.get("i", -1)):
-					m.apply_effect(str(e.get("el", "")), clampf(float(e.get("p", 0)), 0, 9999), who2, bool(e.get("h", false)), true)
+					m.apply_effect(str(e.get("el", "")), clampf(float(e.get("p", 0)), 0, 9999), who2, bool(e.get("h", false)), true, clampf(float(e.get("k", 1.0)), 0.0, 1.0))
 					break
 	# eventos para mim (experiência, dano dos monstros)
 	for e in d.get("events", []):

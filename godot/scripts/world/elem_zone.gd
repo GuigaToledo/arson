@@ -9,6 +9,7 @@ extends Node2D
 ## O dano e os efeitos são do jogador que criou a marca; as marcas dos outros jogadores
 ## aparecem sem dano, mas reagem com as suas magias (combos em dupla).
 
+const FogoArvore := preload("res://scripts/world/fogo_arvore.gd")
 const MAXIMO := 14
 const DURA := {"chamas": 4.5, "poca": 9.0, "gelo": 6.0, "vapor": 5.0, "choque": 3.5, "lama": 8.0, "incendio": 6.0}
 const NOMES := {"vapor": "VAPOR!", "choque": "ÁGUA ELETRIZADA!", "lama": "LODAÇAL!", "incendio": "INCÊNDIO!"}
@@ -31,6 +32,8 @@ static func atingir(parent: Node, pos: Vector2, r: float, els: Array, pw: float,
 		return
 	for el in els:
 		var e := str(el)
+		if e == "fogo" or e == "lava" or e == "raio":
+			FogoArvore.atingir(parent, pos, r, e == "raio")
 		var reagiu := false
 		for z in parent.get_tree().get_nodes_in_group("zonas"):
 			if z.is_queued_for_deletion() or Rules.gdist(pos, z.global_position) > r + z.raio * 0.8:

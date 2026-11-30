@@ -224,7 +224,8 @@ func _build() -> void:
 	desistir_btn = _botao_centro("Desistir", Color(0.45, 0.14, 0.1), -150.0, 76.0)
 	root.add_child(desistir_btn)
 	# à esquerda do Reanimar, para o toque não cair no mesmo lugar
-	troca_btn = _botao_centro("Trocar", Color(0.22, 0.32, 0.48), -150.0, 76.0)
+	troca_btn = _botao_centro("Trocar", Color(0.22, 0.32, 0.48), -140.0, 50.0)
+	troca_btn.fonte = 11
 	troca_btn.offset_left -= 150.0
 	troca_btn.offset_right -= 150.0
 	root.add_child(troca_btn)
@@ -714,6 +715,7 @@ class RoundButton:
 	var color := Color.RED
 	var active := false
 	var enabled := true
+	var fonte := 14
 	var _flash := 0.0
 
 	func _ready() -> void:
@@ -743,10 +745,10 @@ class RoundButton:
 		var font := ThemeDB.fallback_font
 		var lines := text.split("\n")
 		for i in lines.size():
-			var w := font.get_string_size(lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
-			var y := c.y + 5 + (i - (lines.size() - 1) * 0.5) * 16
-			draw_string_outline(font, Vector2(c.x - w * 0.5, y), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 4, Color.BLACK)
-			draw_string(font, Vector2(c.x - w * 0.5, y), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 0.95, 0.85))
+			var w := font.get_string_size(lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, fonte).x
+			var y := c.y + fonte * 0.36 + (i - (lines.size() - 1) * 0.5) * (fonte + 2)
+			draw_string_outline(font, Vector2(c.x - w * 0.5, y), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, fonte, 4, Color.BLACK)
+			draw_string(font, Vector2(c.x - w * 0.5, y), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, fonte, Color(1, 0.95, 0.85))
 
 
 ## Celular: magias em leque em volta do botão principal (casa 1), poções no alto do leque.
@@ -1017,15 +1019,16 @@ class StatusBars:
 			var it := p.equipment.get_item(s)
 			if it == null:
 				continue
-			var lp := "res://assets/equip/%s/sprites.json" % String(it.placeholder_style)
-			if not FileAccess.file_exists(lp):
+			var c := EquipLayer.camada(it)
+			if c.is_empty():
 				continue
-			for par in [["", it.placeholder_color, 0.8], ["_ac", it.placeholder_accent, 0.85]]:
+			var lp: String = c[0]
+			for par in [["", c[1]], ["_ac", c[2]]]:
 				var li := Actor.sprite_body(lp, par[0])
 				if li == null or not li.sprite_frames.has_animation("idle_S"):
 					continue
 				var cc: Color = par[1]
-				_av_layers.append(_avatar_sprite(li.sprite_frames, Color(cc.r / par[2], cc.g / par[2], cc.b / par[2])))
+				_av_layers.append(_avatar_sprite(li.sprite_frames, cc))
 	var hp := 1.0
 	var mp := 1.0
 	var title := ""

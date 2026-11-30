@@ -99,6 +99,21 @@ static func _cell(p: Vector2) -> Vector2i:
 	return Vector2i(floori(p.x / CELL), floori(p.y / CELL))
 
 
+## Árvores (de pé, com imagem) a até `tiles` quadrados do ponto.
+static func arvores_perto(pos: Vector2, tiles: float) -> Array:
+	var res: Array = []
+	var c := _cell(pos)
+	for dy in range(-1, 2):
+		for dx in range(-1, 2):
+			var arr = _cells.get(c + Vector2i(dx, dy))
+			if arr == null:
+				continue
+			for pr in arr:
+				if is_instance_valid(pr) and pr.trunk_solid and pr.tex != null and pr.is_inside_tree() and Rules.gdist(pos, pr.global_position) <= tiles:
+					res.append(pr)
+	return res
+
+
 static func update_fades(pl: Node2D, delta: float) -> void:
 	if pl == null or not is_instance_valid(pl):
 		return

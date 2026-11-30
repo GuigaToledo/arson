@@ -740,11 +740,8 @@ func preparar_combo(origem: String) -> void:
 	# a esquiva não troca um combo melhor que já estava pronto
 	if combo_t > 0.0 and combo.alvo == novo.alvo and float(combo.dano) > float(novo.dano):
 		return
-	var mudou: bool = combo_t <= 0.0 or combo.nome != novo.nome
 	combo = novo
-	combo_t = Combos.JANELA
-	if mudou:
-		CombatText.add(global_position + Vector2(0, -128), "Combo pronto: %s" % novo.nome, Color(1.0, 0.86, 0.4))
+	combo_t = Combos.JANELA  # sem aviso na tela: o botão que ganha o bônus pisca em dourado
 
 
 ## Esta magia (id) ganharia o bônus do combo se fosse lançada agora?
@@ -1390,7 +1387,6 @@ func cast_spell(id: String, world_pos = null) -> void:
 		return
 	cancelar_retorno("Retorno cancelado: você lançou uma magia")
 	if not usou.is_empty():
-		CombatText.add(global_position + Vector2(0, -146), "COMBO! %s" % usou.nome, Color(1.0, 0.82, 0.3), true)
 		combo = {}
 		combo_t = 0.0
 	preparar_combo(str(s.type))

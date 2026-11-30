@@ -1,5 +1,18 @@
 [
  {
+  "versao": "0.19.68",
+  "data": "2026-11-30",
+  "titulo": "Invocações realistas",
+  "itens": [
+   "As invocações ganharam modelos 3D realistas e animados: golens de lava, gelo e terra, elementais de água, vento e raio, guardião de raízes",
+   "Cada invocação fundida tem um corpo próprio: Titã de Magma, Colosso Glacial, Avatar da Tempestade e Guardião Ancestral",
+   "Elas socam, chutam, conjuram, sentem os golpes e caem quando derrotadas",
+   "Magias de fogo, lava e raio agora ateiam fogo nas árvores: elas queimam, ficam tostadas e depois se recuperam",
+   "As magias das invocações afastam os monstros 70% menos",
+   "O botão Trocar ficou menor e as mensagens de combo saíram da tela"
+  ]
+ },
+ {
   "versao": "0.19.67",
   "data": "2026-11-30",
   "titulo": "Luz automática",

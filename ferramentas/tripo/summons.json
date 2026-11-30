@@ -1,0 +1,17 @@
+{
+ "estilo": "realistic dark fantasy game creature, highly detailed PBR textures, menacing, adult proportions, small head, full body, standing upright in a symmetrical T-pose with arms stretched out to the sides and legs apart, single character, no base",
+ "negativo": "cartoon, cute, chibi, big head, toy, pedestal, base, ground, weapon, wings",
+ "itens": {
+  "summon_lava": "Colossal lava golem with a hunched powerful body of cracked black volcanic rock, glowing molten orange lava inside deep fissures, huge stone fists, burning eyes",
+  "summon_agua": "Water elemental warrior, muscular humanoid body made of churning deep blue translucent water with white foam, coral and barnacle armor plates, glowing pale eyes",
+  "summon_gelo": "Frost colossus, hulking humanoid of jagged clear blue glacier ice and frozen rock, sharp ice spikes on shoulders and forearms, cold glowing cyan eyes",
+  "summon_vento": "Air elemental guardian, lean tall humanoid formed of pale swirling storm clouds and torn white cloth wraps, thin silver armor pieces, hollow glowing eyes",
+  "summon_raio": "Storm lightning elemental, athletic humanoid of dark storm stone with violet-white electric veins crackling across the body, jagged crystal crown, bright eyes",
+  "summon_terra": "Ancient earth golem, massive humanoid of mossy brown boulders and packed soil, thick stone arms, amber crystal growths on the back, deep set amber eyes",
+  "summon_natureza": "Ancient forest treant warrior, tall humanoid of twisted dark wood and roots, bark armor, moss and thorns, glowing green eyes in a skull-like wooden face",
+  "summon_fus_fogo": "Magma titan, enormous humanoid fusion of obsidian rock and living flame, horns of black glass, white-hot molten core in the chest, heavy plated shoulders",
+  "summon_fus_agua": "Glacial colossus, enormous humanoid fusion of dark ocean water and razor ice armor, tall ice crown, frost chains, intense cyan glowing core",
+  "summon_fus_vento": "Storm avatar, tall majestic humanoid fusion of thundercloud and silver armor, lightning arcs, tattered long sash, blinding white-violet eyes",
+  "summon_fus_terra": "Primordial guardian, gigantic humanoid fusion of stone slabs and ancient living wood with roots and green crystals, antlers of petrified branches"
+ }
+}

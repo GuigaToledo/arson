@@ -1,0 +1,17 @@
+{
+ "estilo": "realistic dark fantasy game prop, highly detailed PBR textures, single object, centered, no hands, no character, no base",
+ "negativo": "cartoon, toy, person, hand, character, pedestal, stand, ground, multiple objects",
+ "itens": {
+  "cajado_brasa": "Tall straight wizard staff standing perfectly vertical, charred black wood shaft wrapped in red leather, top crowned by iron claws holding a glowing orange ember crystal with cracks of fire",
+  "cajado_mare": "Tall straight wizard staff standing perfectly vertical, dark driftwood shaft with silver bands, top shaped like curling ocean waves holding a deep blue glowing pearl, coral details",
+  "cajado_raiz": "Tall straight wizard staff standing perfectly vertical, twisted living brown root wood shaft with moss, top of intertwined branches cradling a glowing green seed crystal, small leaves",
+  "cajado_tempestade": "Tall straight wizard staff standing perfectly vertical, pale ash wood shaft with silver spiral inlay, top with a swept silver crescent holding a violet-white crackling storm crystal",
+  "chefe_cajado_lich": "Tall straight necromancer staff standing perfectly vertical, shaft of fused bones and black iron, top with a horned human skull with glowing green eyes and a floating green soul gem",
+  "grimorio_chamas": "Open magic grimoire book spread flat open, thick red leather covers with black iron corners and ember runes, aged parchment pages with glowing orange fire sigils",
+  "grimorio_mares": "Open magic grimoire book spread flat open, deep blue scaled leather covers with silver shell clasps, pale parchment pages with glowing cyan water runes",
+  "grimorio_raizes": "Open magic grimoire book spread flat open, covers of bark and green leather bound with roots and moss, yellowed pages with glowing green nature sigils",
+  "grimorio_tempestade": "Open magic grimoire book spread flat open, grey slate leather covers with silver lightning bolt clasps, pages with glowing violet storm runes",
+  "livro_feiticos": "Open old spellbook spread flat open, worn brown leather covers with brass corners, aged parchment pages filled with faded arcane diagrams",
+  "tomo_ancestral": "Open ancient tome spread flat open, massive black cracked leather covers with tarnished gold ornaments and a skull clasp, dark pages with glowing golden ancient runes"
+ }
+}

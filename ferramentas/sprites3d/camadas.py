@@ -12,6 +12,7 @@ args = sys.argv[sys.argv.index("--") + 1:]
 OUT, ESTILO, SPEC = args[0], args[1], args[2]
 AMOSTRAS = int(args[3]) if len(args) > 3 else 24
 MOTOR = args[4] if len(args) > 4 else "CYCLES"
+MODELO = args[5] if len(args) > 5 else ""  # .glb com o modelo próprio do item
 DIRS = ["E", "SE", "S", "SW", "W", "NW", "N", "NE"]
 SIZE = 256
 
@@ -44,6 +45,10 @@ else:
     antes = set(bpy.data.objects.keys())
     itens3d.construir(arm, body, "x", it)
     pecas = [bpy.data.objects[n] for n in set(bpy.data.objects.keys()) - antes]
+    if MODELO:
+        # peça com modelo 3D próprio (Tripo): troca o desenho provisório, mantendo o encaixe na mão
+        import modelo_item
+        pecas = modelo_item.trocar(pecas, ESTILO, MODELO)
     for o in pecas:
         o.is_holdout = False  # cascas copiadas do corpo herdam o recorte
     # AOV "acc" = 1 nos materiais de detalhe
