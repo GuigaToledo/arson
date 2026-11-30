@@ -1,5 +1,13 @@
 [
  {
+  "versao": "0.19.54",
+  "data": "2026-11-30",
+  "titulo": "Wiki com o Continente do Sul",
+  "itens": [
+   "A página Regiões mostra as regiões do novo continente, com os monstros e níveis de cada uma"
+  ]
+ },
+ {
   "versao": "0.19.53",
   "data": "2026-11-30",
   "titulo": "Dragão do Vendaval no nível certo",
