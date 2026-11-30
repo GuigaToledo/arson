@@ -1,5 +1,26 @@
 [
  {
+  "versao": "0.19.34",
+  "data": "2026-11-30",
+  "titulo": "Recompensa à escolha",
+  "itens": [
+   "A cada 4 missões entregues, a Elyra oferece 3 equipamentos e você fica com um",
+   "Cada oferta tem raridade: Comum, Raro ou Épico (com bônus extras); às vezes aparece uma peça de conjunto",
+   "A oferta fica guardada até você escolher"
+  ]
+ },
+ {
+  "versao": "0.19.33",
+  "data": "2026-11-30",
+  "titulo": "Conjuntos de equipamento",
+  "itens": [
+   "Quatro conjuntos com quatro peças cada (moldura verde na bolsa): 2 peças dão um bônus e 4 mudam o jeito de lutar",
+   "Andarilho (nível 10): esquiva mais rápida e explosiva. Arcanista (15): alvo único ricocheteia",
+   "Guardião (20): o escudo solta uma onda. Cataclismo (30): as áreas ecoam",
+   "As peças caem de chefes, baús de acampamento e, raramente, de elites"
+  ]
+ },
+ {
   "versao": "0.19.32",
   "data": "2026-11-30",
   "titulo": "Variantes de magia",
