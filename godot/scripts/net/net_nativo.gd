@@ -314,7 +314,7 @@ func _process(delta: float) -> void:
 		if _relay <= 0.0:
 			_relay = 0.1
 			_host_tick()
-	elif _ready and Time.get_ticks_msec() - _last_rx > 6000:
+	elif _ready and Time.get_ticks_msec() - _last_rx > 15000:
 		_retry("O anfitrião parou de responder.", 1.2)
 	elif not _is_host and not _ready and _retry_t < 0.0 and _my_id != "" and _my_id != _host_id():
 		_visto += delta

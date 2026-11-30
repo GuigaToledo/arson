@@ -134,6 +134,41 @@ func _monsters() -> Array:
 	return get_tree().get_nodes_in_group("monsters")
 
 
+## O navegador recusa mensagem de 16.300 bytes ou mais (e derruba o jogador). Com o mundo grande,
+## o anfitrião manda só os monstros perto dos outros jogadores, os mais próximos primeiro.
+const RAIO_REDE := 30.0
+const LIMITE_MSG := 13000
+
+
+func monstros_para_os_outros() -> Array:
+	var gente: Array = []
+	for r in get_tree().get_nodes_in_group("remote_players"):
+		gente.append(Iso.to_grid(r.global_position))
+	if gente.is_empty():
+		return []
+	var perto: Array = []
+	for m in _monsters():
+		var g := Iso.to_grid(m.global_position)
+		var d := 1e9
+		for p: Vector2 in gente:
+			d = minf(d, g.distance_squared_to(p))
+		if d < RAIO_REDE * RAIO_REDE:
+			perto.append([d, [m.idx, roundi(m.global_position.x), roundi(m.global_position.y), m.facing, m.anim,
+				int(round(100.0 * m.hp / m.max_hp)), 1 if m.dead else 0]])
+	perto.sort_custom(func(a, b): return a[0] < b[0])
+	# o que os jogadores ocupam na mensagem sai da cota dos monstros
+	var cota := maxi(2500, LIMITE_MSG - 650 * (gente.size() + 1))
+	var out: Array = []
+	var bytes := 0
+	for it in perto:
+		var n := JSON.stringify(it[1]).length() + 1
+		if bytes + n > cota:
+			break
+		bytes += n
+		out.append(it[1])
+	return out
+
+
 func _process(delta: float) -> void:
 	if not enabled:
 		return
@@ -153,11 +188,7 @@ func _process(delta: float) -> void:
 			"d": player.dead, "k": int(ceil(player.caido_t)) if player.caido_t > 0.0 else 0, "sf": Rules.is_safe(player.global_position), "l": player.level, "c": player.classe, "hp": int(round(player.hp * 100.0 / player.max_hp)), "sm": player.summons_state(),
 		}))
 		if is_host and net_ready:
-			var ms := []
-			for m in _monsters():
-				ms.append([m.idx, snappedf(m.global_position.x, 0.1), snappedf(m.global_position.y, 0.1), m.facing, m.anim,
-					int(round(100.0 * m.hp / m.max_hp)), 1 if m.dead else 0])
-			_net.setWorld(JSON.stringify(ms))
+			_net.setWorld(JSON.stringify(monstros_para_os_outros()))
 	if debug:
 		_dbg_t += delta
 		if _dbg_t >= 5.0:
