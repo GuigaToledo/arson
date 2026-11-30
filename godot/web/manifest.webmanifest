@@ -1,0 +1,19 @@
+{
+ "name": "Arson",
+ "short_name": "Arson",
+ "description": "RPG online de fantasia sombria",
+ "lang": "pt-BR",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "orientation": "landscape",
+ "background_color": "#0b0706",
+ "theme_color": "#0b0706",
+ "icons": [
+  {
+   "src": "index.apple-touch-icon.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  }
+ ]
+}
