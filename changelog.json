@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.19.60",
+  "data": "2026-11-30",
+  "titulo": "Windows: fim da tela preta e tela cheia",
+  "itens": [
+   "Corrigida a tela preta no app do Windows quando a janela era grande ou estava em tela cheia",
+   "O app do Windows já abre em tela cheia (Alt+Enter ou F11 volta para janela) e desenha na resolução nativa"
+  ]
+ },
+ {
   "versao": "0.19.59",
   "data": "2026-11-30",
   "titulo": "Tela cheia no Windows",
