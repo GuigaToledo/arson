@@ -1,5 +1,13 @@
 [
  {
+  "versao": "0.19.53",
+  "data": "2026-11-30",
+  "titulo": "Dragão do Vendaval no nível certo",
+  "itens": [
+   "O Dragão do Vendaval passa a ser nível 90, à altura da ilha onde vive"
+  ]
+ },
+ {
   "versao": "0.19.52",
   "data": "2026-11-30",
   "titulo": "Continente do Sul",
