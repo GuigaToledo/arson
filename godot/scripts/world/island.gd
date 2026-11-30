@@ -317,6 +317,8 @@ func start_game(slot: int) -> void:
 		_teste_continente_sul()
 	if "--teste-cidade" in _test_args():
 		_teste_cidade()
+	if "--teste-modelos" in _test_args() or "--teste-vermodelos" in _test_args():
+		_teste_modelos()
 	if "--teste-girar" in _test_args():
 		get_tree().create_timer(2.0).timeout.connect(func():
 			DayNight.force = 0.35
@@ -670,10 +672,10 @@ func piece(nm: String, og: Vector2, fpos: Vector2, fsize: Vector2, flip := false
 	# imagens desenhadas em resolução dupla: escala 0.5 no jogo
 	p.with_image(OBJ + nm + ".png", 0.5 * sc, Iso.to_screen(og) - center, flip, an)
 	p.casts_shadow = shadow
-	p.trunk_solid = nm.begins_with("arvore") or nm == "pinheiro"
+	p.trunk_solid = nm.begins_with("arvore") or nm.begins_with("pinheiro")
 	entities.add_child(p)
 	# variação natural (ART_DIRECTION: tom ±8%) para árvores, pedras e plantas não repetirem
-	if nm.begins_with("arvore") or nm.begins_with("pedra") or nm.begins_with("rochedo") or nm == "pinheiro" or nm == "samambaia" or nm == "pedregulho":
+	if nm.begins_with("arvore") or nm.begins_with("pedra") or nm.begins_with("rochedo") or nm.begins_with("pinheiro") or nm == "samambaia" or nm == "pedregulho":
 		var hsh := absi(int(og.x * 73.0) ^ int(og.y * 151.0))
 		var v := 0.92 + float(hsh % 17) / 100.0
 		var w := float((hsh / 17) % 9) / 100.0
@@ -2017,6 +2019,64 @@ func _teste_ajustes() -> void:
 	Ajustes.usar(antes)
 	player.save()
 	print("AJUSTES OK" if ok else "AJUSTES FALHOU")
+
+
+## Teste (--teste-modelos): todo monstro tem corpo renderizado com as animações em 8 direções.
+## --teste-vermodelos (+ --teste-pag=N) põe 15 deles em fila perto do jogador (foto).
+func _teste_modelos() -> void:
+	await get_tree().create_timer(2.0).timeout
+	player.immortal_t = 900.0
+	var ids: Array = Monster.TYPES.keys().filter(func(k): return not Monster.TYPES[k].get("dummy", false))
+	if "--teste-vermodelos" in _test_args():
+		var pag := 0
+		for a in _test_args():
+			if str(a).begins_with("--teste-pag="):
+				pag = int(str(a).split("=")[1])
+		for m in get_tree().get_nodes_in_group("monsters"):
+			m.queue_free()
+		var centro := _free_tile(Vector2(100, 215))
+		player.global_position = Iso.to_screen(centro)
+		player.camera.reset_smoothing()
+		player.set_zoom(0.75)
+		DayNight.force = 0.1
+		await get_tree().create_timer(2.5).timeout
+		for p in entities.get_children():
+			if p is Prop and Rules.gdist(p.global_position, player.global_position) < 14.0:
+				p.visible = false
+		var mostra: Array = []
+		var lista: Array = ids.slice(pag * 15, pag * 15 + 15)
+		for i in lista.size():
+			var onde := player.global_position + Vector2((i % 5 - 2) * 190.0, (i / 5 - 1) * 175.0 + 70.0)
+			var m := Monster.new().configure(lista[i], onde)
+			entities.add_child(m)
+			m.process_mode = Node.PROCESS_MODE_DISABLED
+			mostra.append(m)
+		for volta in 200:
+			await get_tree().create_timer(0.1).timeout
+			for m in mostra:
+				m.process_mode = Node.PROCESS_MODE_DISABLED
+				m.visual.tick(0.1, "SE", "idle", 0.0)
+		return
+	var falhas: Array = []
+	var corpos := {}
+	for t in ids:
+		var m := Monster.new().configure(t, player.global_position + Vector2(300, 0))
+		entities.add_child(m)
+		var it = m.visual.body_item
+		if it == null:
+			falhas.append(t + " sem corpo")
+		else:
+			corpos[m.body_path] = true
+			for anim in ["idle", "walk", "cast", "damage", "death"]:
+				for d in Actor.SPRITE_DIRS:
+					var nm := "%s_%s" % [anim, d]
+					if not it.sprite_frames.has_animation(nm) or it.sprite_frames.get_frame_count(nm) == 0:
+						falhas.append(t + " sem " + nm)
+		m.visual.tick(0.1, "S", "walk", 50.0)
+		m._die(player)
+		m.queue_free()
+	print("MODELOS monstros=", ids.size(), " corpos diferentes=", corpos.size(), " falhas=", falhas.slice(0, 12))
+	print("MODELOS OK" if falhas.is_empty() else "MODELOS FALHOU")
 
 
 ## Teste (--teste-continente-sul): dá para andar da cidade a todas as regiões, os monstros existem e a

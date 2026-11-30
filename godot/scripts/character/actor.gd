@@ -160,6 +160,8 @@ static func sprite_body(json_path: String, sufixo := "") -> EquipmentItem:
 		var fh := float(info.quadro[1])
 		var tp: String = dir + "/" + anim + sufixo + ".png"
 		if not ResourceLoader.exists(tp):
+			tp = dir + "/" + anim + sufixo + ".webp"  # folhas dos monstros (menores)
+		if not ResourceLoader.exists(tp):
 			continue
 		var tex: Texture2D = load(tp)
 		if tex == null:
@@ -201,6 +203,9 @@ static func sprite_body(json_path: String, sufixo := "") -> EquipmentItem:
 	it.anchor = Vector2(VW * 0.5 - PX, VH * 0.5 - PY) * k_res
 	if d.has("sombra"):
 		it.set_meta("sombra", Vector2(float(d.sombra[0]), float(d.sombra[1])))
+	# altura do desenho acima dos pés (o nome e a barra de vida ficam logo acima)
+	if d.anims.has("idle"):
+		it.set_meta("topo", float(d.anims.idle.pe[1]) * float(d.get("escala", 0.47)))
 	if anims.is_empty():
 		it = null
 	_bodies[chave] = it

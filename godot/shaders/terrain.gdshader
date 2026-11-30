@@ -97,7 +97,15 @@ void fragment() {
 	col *= 1.0 - 0.35 * smoothstep(0.05, 0.5, b.b) * (1.0 - b.b);
 
 	COLOR = vec4(col, 1.0);
-	float nv = smoothstep(0.35, 0.65, texture(neve, wuv).r + (fract(sin(dot(floor(grid * 3.0), vec2(127.1, 311.7))) * 43758.5) - 0.5) * 0.16);
-	COLOR.rgb = mix(COLOR.rgb, vec3(0.74, 0.79, 0.87) * (0.92 + 0.16 * fract(sin(dot(floor(grid * 9.0), vec2(12.9, 78.2))) * 4375.8)), nv);
+	float nv = texture(neve, wuv).r;
+	if (nv > 0.01) {
+		float monte = vnoise(g * 0.55 + 3.7) * 0.65 + vnoise(g * 1.9 + 8.1) * 0.35;
+		nv = smoothstep(0.32, 0.68, nv + (vnoise(g * 2.3) - 0.5) * 0.5);
+		vec3 branco = mix(vec3(0.66, 0.74, 0.87), vec3(0.9, 0.93, 0.97), smoothstep(0.2, 0.8, monte));
+		branco *= 0.97 + 0.06 * vnoise(g * 9.0);
+		branco += vec3(0.1) * smoothstep(0.86, 0.97, vnoise(g * 21.0 + 4.0));
+		COLOR.rgb = mix(COLOR.rgb, branco, nv * 0.97);
+		nm = mix(nm, vec3(0.5, 0.5, 1.0), nv * 0.75);
+	}
 	NORMAL_MAP = nm;
 }

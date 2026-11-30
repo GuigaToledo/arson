@@ -20,6 +20,6 @@ void fragment() {
 		+ vec3(0.38, 0.36, 0.33) * a.a + vec3(0.16, 0.22, 0.12) * b.r + vec3(0.32, 0.31, 0.3) * b.g
 		+ vec3(0.06, 0.15, 0.17) * b.b + vec3(0.2, 0.2, 0.17) * b.a;
 	COLOR = vec4(col / s, 1.0);
-	float nv = smoothstep(0.35, 0.65, texture(neve, wuv).r + (fract(sin(dot(floor(grid * 3.0), vec2(127.1, 311.7))) * 43758.5) - 0.5) * 0.16);
-	COLOR.rgb = mix(COLOR.rgb, vec3(0.74, 0.79, 0.87) * (0.92 + 0.16 * fract(sin(dot(floor(grid * 9.0), vec2(12.9, 78.2))) * 4375.8)), nv);
+	float nv = smoothstep(0.32, 0.68, texture(neve, wuv).r);
+	COLOR.rgb = mix(COLOR.rgb, vec3(0.82, 0.86, 0.93), nv);
 }

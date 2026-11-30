@@ -47,7 +47,8 @@
   "resiste": [
    "gelo",
    "raio"
-  ]
+  ],
+  "sprite": "res://assets/monstros/esqueleto/sprites.json"
  },
  "carnical": {
   "name": "Carniçal",
@@ -69,7 +70,12 @@
    "under": "#383329",
    "hair": "#26241a",
    "eyes": "#e6d94c",
-   "glow_eyes": true
+   "glow_eyes": true,
+   "tinta": [
+    0.75,
+    0.68,
+    0.66
+   ]
   },
   "items": [
    "calca_tecido"
@@ -96,7 +102,8 @@
   "resiste": [
    "gelo",
    "natureza"
-  ]
+  ],
+  "sprite": "res://assets/monstros/zumbi/sprites.json"
  },
  "bandido": {
   "name": "Bandido",
@@ -140,7 +147,8 @@
   ],
   "nivel": 9,
   "hp_base": 90,
-  "atk_base": 12
+  "atk_base": 12,
+  "sprite": "res://assets/monstros/bandido/sprites.json"
  },
  "cultista": {
   "name": "Cultista das Chamas",
@@ -193,7 +201,8 @@
   "resiste": [
    "fogo",
    "lava"
-  ]
+  ],
+  "sprite": "res://assets/monstros/cultista/sprites.json"
  },
  "boneco": {
   "name": "Boneco de Treino",
@@ -274,7 +283,8 @@
    "terra",
    "fogo",
    "natureza"
-  ]
+  ],
+  "sprite": "res://assets/monstros/golem/sprites.json"
  },
  "slime_verde": {
   "name": "Slime Verde",
@@ -297,7 +307,12 @@
    "main": "#5fbf4a",
    "dark": "#2f6b25",
    "belly": "#9fe08a",
-   "eyes": "#101010"
+   "eyes": "#101010",
+   "tinta": [
+    0.45,
+    0.95,
+    0.35
+   ]
   },
   "body": "slime",
   "items": [],
@@ -327,7 +342,8 @@
   "resiste": [
    "natureza",
    "terra"
-  ]
+  ],
+  "sprite": "res://assets/monstros/slime/sprites.json"
  },
  "slime_agua": {
   "name": "Slime d'Água",
@@ -350,7 +366,12 @@
    "main": "#4a8fd6",
    "dark": "#244b7a",
    "belly": "#9cc9f5",
-   "eyes": "#101010"
+   "eyes": "#101010",
+   "tinta": [
+    0.4,
+    0.7,
+    1.15
+   ]
   },
   "body": "slime",
   "items": [],
@@ -386,7 +407,8 @@
   ],
   "resiste": [
    "agua"
-  ]
+  ],
+  "sprite": "res://assets/monstros/slime/sprites.json"
  },
  "slime_magma": {
   "name": "Slime de Magma",
@@ -452,7 +474,8 @@
   "resiste": [
    "fogo",
    "lava"
-  ]
+  ],
+  "sprite": "res://assets/monstros/slime_magma/sprites.json"
  },
  "goblin": {
   "name": "Goblin",
@@ -477,7 +500,12 @@
    "hair": "#2a2010",
    "eyes": "#ffcc33",
    "orelhas": true,
-   "bulk": 0.85
+   "bulk": 0.85,
+   "tinta": [
+    1.05,
+    1.1,
+    0.75
+   ]
   },
   "body": "humano",
   "items": [
@@ -510,7 +538,8 @@
   ],
   "resiste": [
    "natureza"
-  ]
+  ],
+  "sprite": "res://assets/monstros/orc/sprites.json"
  },
  "goblin_xama": {
   "name": "Goblin Xamã",
@@ -587,7 +616,8 @@
   ],
   "resiste": [
    "natureza"
-  ]
+  ],
+  "sprite": "res://assets/monstros/tribal/sprites.json"
  },
  "troll_jovem": {
   "name": "Troll Jovem",
@@ -612,7 +642,12 @@
    "hair": "#2a2f1f",
    "eyes": "#ff8a2a",
    "presas": true,
-   "bulk": 1.4
+   "bulk": 1.4,
+   "tinta": [
+    0.6,
+    0.74,
+    0.45
+   ]
   },
   "body": "humano",
   "items": [
@@ -654,7 +689,8 @@
   "resiste": [
    "terra",
    "natureza"
-  ]
+  ],
+  "sprite": "res://assets/monstros/yeti/sprites.json"
  },
  "esqueleto_arqueiro": {
   "name": "Esqueleto Arqueiro",
@@ -716,7 +752,8 @@
   "resiste": [
    "gelo",
    "raio"
-  ]
+  ],
+  "sprite": "res://assets/monstros/esqueleto_arqueiro/sprites.json"
  },
  "zumbi": {
   "name": "Zumbi",
@@ -773,7 +810,8 @@
   "resiste": [
    "gelo",
    "natureza"
-  ]
+  ],
+  "sprite": "res://assets/monstros/zumbi/sprites.json"
  },
  "esqueleto_guerreiro": {
   "name": "Esqueleto Guerreiro",
@@ -837,7 +875,8 @@
   "resiste": [
    "gelo",
    "raio"
-  ]
+  ],
+  "sprite": "res://assets/monstros/esqueleto_guerreiro/sprites.json"
  },
  "fantasma": {
   "name": "Fantasma",
@@ -905,7 +944,8 @@
   "resiste": [
    "terra",
    "gelo"
-  ]
+  ],
+  "sprite": "res://assets/monstros/fantasma/sprites.json"
  },
  "necromante": {
   "name": "Necromante",
@@ -929,7 +969,12 @@
    "under": "#2a1a3a",
    "hair": "#1a1a1a",
    "eyes": "#b07aff",
-   "glow_eyes": true
+   "glow_eyes": true,
+   "tinta": [
+    0.75,
+    0.65,
+    0.95
+   ]
   },
   "body": "humano",
   "items": [
@@ -987,7 +1032,8 @@
   ],
   "resiste": [
    "gelo"
-  ]
+  ],
+  "sprite": "res://assets/monstros/mago_negro/sprites.json"
  },
  "morcego": {
   "name": "Morcego",
@@ -1010,7 +1056,12 @@
    "main": "#3a3036",
    "dark": "#1a1418",
    "belly": "#5a4a50",
-   "eyes": "#ff3020"
+   "eyes": "#ff3020",
+   "tinta": [
+    0.7,
+    0.66,
+    0.72
+   ]
   },
   "body": "morcego",
   "items": [],
@@ -1040,7 +1091,8 @@
   ],
   "resiste": [
    "vento"
-  ]
+  ],
+  "sprite": "res://assets/monstros/morcego/sprites.json"
  },
  "morcego_vampiro": {
   "name": "Morcego Vampiro",
@@ -1063,7 +1115,12 @@
    "main": "#4a2028",
    "dark": "#1e0a0e",
    "belly": "#7a3a44",
-   "eyes": "#ff2030"
+   "eyes": "#ff2030",
+   "tinta": [
+    1,
+    0.45,
+    0.5
+   ]
   },
   "body": "morcego",
   "items": [],
@@ -1098,7 +1155,8 @@
   "resiste": [
    "vento",
    "gelo"
-  ]
+  ],
+  "sprite": "res://assets/monstros/morcego/sprites.json"
  },
  "lobo": {
   "name": "Lobo",
@@ -1121,7 +1179,12 @@
    "main": "#6a655e",
    "dark": "#3a3632",
    "belly": "#a8a298",
-   "eyes": "#ffcc40"
+   "eyes": "#ffcc40",
+   "tinta": [
+    0.7,
+    0.66,
+    0.6
+   ]
   },
   "body": "quadrupede",
   "items": [],
@@ -1164,7 +1227,8 @@
   ],
   "resiste": [
    "gelo"
-  ]
+  ],
+  "sprite": "res://assets/monstros/lobo/sprites.json"
  },
  "lobo_caverna": {
   "name": "Lobo das Cavernas",
@@ -1187,7 +1251,12 @@
    "main": "#2a2628",
    "dark": "#121012",
    "belly": "#4a4446",
-   "eyes": "#ff3020"
+   "eyes": "#ff3020",
+   "tinta": [
+    0.34,
+    0.31,
+    0.33
+   ]
   },
   "body": "quadrupede",
   "items": [],
@@ -1234,7 +1303,8 @@
   ],
   "resiste": [
    "gelo"
-  ]
+  ],
+  "sprite": "res://assets/monstros/lobo/sprites.json"
  },
  "troll_caverna": {
   "name": "Troll das Cavernas",
@@ -1260,7 +1330,12 @@
    "eyes": "#ff6a1a",
    "presas": true,
    "glow_eyes": true,
-   "bulk": 1.4
+   "bulk": 1.4,
+   "tinta": [
+    0.45,
+    0.56,
+    0.45
+   ]
   },
   "body": "humano",
   "items": [
@@ -1314,7 +1389,8 @@
   "resiste": [
    "terra",
    "natureza"
-  ]
+  ],
+  "sprite": "res://assets/monstros/yeti/sprites.json"
  },
  "urso": {
   "name": "Urso Pardo",
@@ -1386,7 +1462,8 @@
   "resiste": [
    "gelo",
    "natureza"
-  ]
+  ],
+  "sprite": "res://assets/monstros/urso/sprites.json"
  },
  "pantera": {
   "name": "Pantera",
@@ -1409,7 +1486,12 @@
    "main": "#1e1c22",
    "dark": "#0e0c10",
    "belly": "#3a3640",
-   "eyes": "#9fff3a"
+   "eyes": "#9fff3a",
+   "tinta": [
+    0.2,
+    0.2,
+    0.27
+   ]
   },
   "body": "quadrupede",
   "items": [],
@@ -1445,7 +1527,8 @@
   "resiste": [
    "natureza",
    "vento"
-  ]
+  ],
+  "sprite": "res://assets/monstros/felino/sprites.json"
  },
  "onca": {
   "name": "Onça-pintada",
@@ -1510,7 +1593,8 @@
   "resiste": [
    "natureza",
    "vento"
-  ]
+  ],
+  "sprite": "res://assets/monstros/felino/sprites.json"
  },
  "aranha": {
   "name": "Aranha da Selva",
@@ -1534,7 +1618,12 @@
    "dark": "#1a140e",
    "belly": "#5a4a3a",
    "eyes": "#ff2a1a",
-   "mark": "#c83a10"
+   "mark": "#c83a10",
+   "tinta": [
+    0.62,
+    0.48,
+    0.36
+   ]
   },
   "body": "aranha",
   "items": [],
@@ -1579,7 +1668,8 @@
   "resiste": [
    "natureza",
    "terra"
-  ]
+  ],
+  "sprite": "res://assets/monstros/aranha/sprites.json"
  },
  "aranha_gigante": {
   "name": "Aranha Gigante",
@@ -1603,7 +1693,12 @@
    "dark": "#120a14",
    "belly": "#4a3a50",
    "eyes": "#ff3a2a",
-   "mark": "#ff5a1a"
+   "mark": "#ff5a1a",
+   "tinta": [
+    0.55,
+    0.38,
+    0.62
+   ]
   },
   "body": "aranha",
   "items": [],
@@ -1667,7 +1762,8 @@
   "resiste": [
    "natureza",
    "gelo"
-  ]
+  ],
+  "sprite": "res://assets/monstros/aranha/sprites.json"
  },
  "goblin_lanceiro": {
   "name": "Goblin Lanceiro",
@@ -1692,7 +1788,12 @@
    "hair": "#2a2010",
    "eyes": "#ffcc33",
    "orelhas": true,
-   "bulk": 0.85
+   "bulk": 0.85,
+   "tinta": [
+    1.2,
+    1,
+    0.7
+   ]
   },
   "body": "humano",
   "items": [
@@ -1729,7 +1830,8 @@
   ],
   "resiste": [
    "natureza"
-  ]
+  ],
+  "sprite": "res://assets/monstros/orc/sprites.json"
  },
  "rei_goblin": {
   "name": "Rei Goblin",
@@ -1814,7 +1916,8 @@
   "resiste": [
    "natureza",
    "terra"
-  ]
+  ],
+  "sprite": "res://assets/monstros/rei_goblin/sprites.json"
  },
  "orc": {
   "name": "Orc Guerreiro",
@@ -1840,7 +1943,12 @@
    "eyes": "#ff5a1a",
    "orelhas": true,
    "presas": true,
-   "bulk": 1.4
+   "bulk": 1.4,
+   "tinta": [
+    0.65,
+    0.75,
+    0.5
+   ]
   },
   "body": "humano",
   "items": [
@@ -1879,7 +1987,8 @@
   ],
   "resiste": [
    "terra"
-  ]
+  ],
+  "sprite": "res://assets/monstros/orc/sprites.json"
  },
  "orc_xama": {
   "name": "Orc Xamã",
@@ -1906,7 +2015,12 @@
    "orelhas": true,
    "presas": true,
    "glow_eyes": true,
-   "bulk": 1.4
+   "bulk": 1.4,
+   "tinta": [
+    1.15,
+    0.72,
+    0.55
+   ]
   },
   "body": "humano",
   "items": [
@@ -1962,7 +2076,8 @@
   "resiste": [
    "fogo",
    "lava"
-  ]
+  ],
+  "sprite": "res://assets/monstros/tribal/sprites.json"
  },
  "chefe_orc": {
   "name": "Chefe Orc",
@@ -1989,7 +2104,12 @@
    "orelhas": true,
    "presas": true,
    "glow_eyes": true,
-   "bulk": 1.4
+   "bulk": 1.4,
+   "tinta": [
+    0.55,
+    0.6,
+    0.42
+   ]
   },
   "body": "humano",
   "items": [
@@ -2054,7 +2174,8 @@
   "resiste": [
    "terra",
    "fogo"
-  ]
+  ],
+  "sprite": "res://assets/monstros/orc/sprites.json"
  },
  "ciclope_jovem": {
   "name": "Ciclope Jovem",
@@ -2079,7 +2200,12 @@
    "hair": "#3a2a1a",
    "eyes": "#3a7aff",
    "olho_unico": true,
-   "bulk": 1.4
+   "bulk": 1.4,
+   "tinta": [
+    1.08,
+    1.02,
+    0.9
+   ]
   },
   "body": "humano",
   "items": [
@@ -2119,7 +2245,8 @@
   "resiste": [
    "fogo",
    "lava"
-  ]
+  ],
+  "sprite": "res://assets/monstros/ciclope/sprites.json"
  },
  "ciclope": {
   "name": "Ciclope",
@@ -2198,7 +2325,8 @@
   "resiste": [
    "fogo",
    "lava"
-  ]
+  ],
+  "sprite": "res://assets/monstros/ciclope/sprites.json"
  },
  "capitao_korvo": {
   "name": "Capitão Korvo",
@@ -2278,7 +2406,8 @@
   ],
   "resiste": [
    "agua"
-  ]
+  ],
+  "sprite": "res://assets/monstros/capitao/sprites.json"
  },
  "golem_ancestral": {
   "name": "Golem Ancestral",
@@ -2304,7 +2433,12 @@
    "eyes": "#ff9926",
    "glow_eyes": true,
    "core": true,
-   "bulk": 1.4
+   "bulk": 1.4,
+   "tinta": [
+    0.75,
+    0.65,
+    0.55
+   ]
   },
   "items": [],
   "regiao": "Morros de Pedra",
@@ -2366,7 +2500,8 @@
    "terra",
    "fogo",
    "natureza"
-  ]
+  ],
+  "sprite": "res://assets/monstros/golem/sprites.json"
  },
  "slime_rei": {
   "name": "Slime Rei",
@@ -2453,7 +2588,8 @@
   ],
   "resiste": [
    "natureza"
-  ]
+  ],
+  "sprite": "res://assets/monstros/slime_rei/sprites.json"
  },
  "lich_mortecinza": {
   "name": "Lich Mortecinza",
@@ -2562,7 +2698,8 @@
   "resiste": [
    "gelo",
    "raio"
-  ]
+  ],
+  "sprite": "res://assets/monstros/lich/sprites.json"
  },
  "matriarca_uivante": {
   "name": "Matriarca Uivante",
@@ -2587,7 +2724,12 @@
    "belly": "#e8eaf0",
    "eyes": "#5ac8ff",
    "glow": true,
-   "glow_col": "#5ac8ff"
+   "glow_col": "#5ac8ff",
+   "tinta": [
+    1.05,
+    1.12,
+    1.28
+   ]
   },
   "body": "quadrupede",
   "items": [],
@@ -2657,7 +2799,8 @@
   "resiste": [
    "gelo",
    "raio"
-  ]
+  ],
+  "sprite": "res://assets/monstros/lobo/sprites.json"
  },
  "rainha_aracnidea": {
   "name": "Rainha Aracnídea",
@@ -2681,7 +2824,12 @@
    "dark": "#14081a",
    "belly": "#5a2a60",
    "eyes": "#ff3a8a",
-   "mark": "#ff3a8a"
+   "mark": "#ff3a8a",
+   "tinta": [
+    0.82,
+    0.35,
+    0.88
+   ]
   },
   "body": "aranha",
   "items": [],
@@ -2759,7 +2907,8 @@
    "natureza",
    "gelo",
    "terra"
-  ]
+  ],
+  "sprite": "res://assets/monstros/aranha/sprites.json"
  },
  "polifemo": {
   "name": "Polifemo, o Ancião",
@@ -2785,7 +2934,12 @@
    "eyes": "#ffb03a",
    "olho_unico": true,
    "glow_eyes": true,
-   "bulk": 1.4
+   "bulk": 1.4,
+   "tinta": [
+    0.8,
+    0.75,
+    0.72
+   ]
   },
   "body": "humano",
   "items": [
@@ -2856,7 +3010,8 @@
    "fogo",
    "lava",
    "terra"
-  ]
+  ],
+  "sprite": "res://assets/monstros/ciclope/sprites.json"
  },
  "dragao_rubro": {
   "name": "Dragão Rubro",
@@ -2996,7 +3151,8 @@
   ],
   "resiste": [
    "natureza"
-  ]
+  ],
+  "sprite": "res://assets/monstros/rato/sprites.json"
  },
  "cobra": {
   "name": "Cobra Verde",
@@ -3060,7 +3216,8 @@
   "resiste": [
    "natureza",
    "terra"
-  ]
+  ],
+  "sprite": "res://assets/monstros/cobra/sprites.json"
  },
  "aranha_jovem": {
   "name": "Aranha Jovem",
@@ -3084,7 +3241,12 @@
    "dark": "#2a2018",
    "belly": "#7a6a5a",
    "eyes": "#ff4a2a",
-   "mark": "#a8480e"
+   "mark": "#a8480e",
+   "tinta": [
+    0.85,
+    0.68,
+    0.5
+   ]
   },
   "body": "aranha",
   "items": [],
@@ -3113,7 +3275,8 @@
   ],
   "resiste": [
    "natureza"
-  ]
+  ],
+  "sprite": "res://assets/monstros/aranha/sprites.json"
  },
  "bandido_novato": {
   "name": "Bandido Novato",
@@ -3159,7 +3322,8 @@
   ],
   "nivel": 5,
   "hp_base": 44,
-  "atk_base": 7
+  "atk_base": 7,
+  "sprite": "res://assets/monstros/bandido_novato/sprites.json"
  },
  "dragao_filhote": {
   "name": "Filhote de Dragão",
@@ -3681,7 +3845,12 @@
    "main": "#6a1020",
    "dark": "#2a0610",
    "belly": "#9a3040",
-   "eyes": "#ff2030"
+   "eyes": "#ff2030",
+   "tinta": [
+    1.15,
+    0.3,
+    0.3
+   ]
   },
   "body": "morcego",
   "items": [],
@@ -3717,7 +3886,8 @@
   "resiste": [
    "vento",
    "gelo"
-  ]
+  ],
+  "sprite": "res://assets/monstros/morcego/sprites.json"
  },
  "lobo_sombrio": {
   "name": "Lobo Sombrio",
@@ -3740,7 +3910,12 @@
    "main": "#1a1a24",
    "dark": "#08080c",
    "belly": "#34344a",
-   "eyes": "#ff5030"
+   "eyes": "#ff5030",
+   "tinta": [
+    0.22,
+    0.22,
+    0.34
+   ]
   },
   "body": "quadrupede",
   "items": [],
@@ -3789,7 +3964,8 @@
   "resiste": [
    "gelo",
    "raio"
-  ]
+  ],
+  "sprite": "res://assets/monstros/lobo/sprites.json"
  },
  "aranha_cavernosa": {
   "name": "Aranha Cavernosa",
@@ -3813,7 +3989,12 @@
    "dark": "#14181c",
    "belly": "#5a6470",
    "eyes": "#ff3a2a",
-   "mark": "#9ad8ff"
+   "mark": "#9ad8ff",
+   "tinta": [
+    0.55,
+    0.66,
+    0.82
+   ]
   },
   "body": "aranha",
   "items": [],
@@ -3878,7 +4059,8 @@
   "resiste": [
    "natureza",
    "terra"
-  ]
+  ],
+  "sprite": "res://assets/monstros/aranha/sprites.json"
  },
  "troll_das_pedras": {
   "name": "Troll das Pedras",
@@ -3904,7 +4086,12 @@
    "eyes": "#ffb030",
    "presas": true,
    "glow_eyes": true,
-   "bulk": 1.4
+   "bulk": 1.4,
+   "tinta": [
+    0.8,
+    0.85,
+    1.05
+   ]
   },
   "body": "humano",
   "items": [
@@ -3959,7 +4146,8 @@
   "resiste": [
    "terra",
    "vento"
-  ]
+  ],
+  "sprite": "res://assets/monstros/golem/sprites.json"
  },
  "lagarta_carniceira": {
   "items": [],
@@ -4037,7 +4225,8 @@
    "eyes": "#2a1a08"
   },
   "body": "cobra",
-  "sem_teto": true
+  "sem_teto": true,
+  "sprite": "res://assets/monstros/lagarta/sprites.json"
  },
  "ankheg": {
   "items": [],
@@ -4119,11 +4308,17 @@
    "skin": "#b08a3a",
    "under": "#6a5020",
    "hair": "#e0c070",
-   "eyes": "#1a0a04"
+   "eyes": "#1a0a04",
+   "tinta": [
+    1.15,
+    0.85,
+    0.35
+   ]
   },
   "body": "aranha",
   "el": "terra",
-  "sem_teto": true
+  "sem_teto": true,
+  "sprite": "res://assets/monstros/aranha/sprites.json"
  },
  "lobo_chifre": {
   "items": [],
@@ -4207,7 +4402,8 @@
   },
   "body": "quadrupede",
   "variant": "lobo",
-  "sem_teto": true
+  "sem_teto": true,
+  "sprite": "res://assets/monstros/lobo_chifre/sprites.json"
  },
  "cao_infernal": {
   "items": [],
@@ -4287,7 +4483,8 @@
   "variant": "lobo",
   "el": "fogo",
   "proj": "#ff661a",
-  "sem_teto": true
+  "sem_teto": true,
+  "sprite": "res://assets/monstros/cao_infernal/sprites.json"
  },
  "lobo_invernal": {
   "items": [],
@@ -4368,13 +4565,19 @@
    "under": "#a8c4d8",
    "hair": "#ffffff",
    "eyes": "#4ab0ff",
-   "glow_eyes": true
+   "glow_eyes": true,
+   "tinta": [
+    0.95,
+    1.18,
+    1.4
+   ]
   },
   "body": "quadrupede",
   "variant": "lobo",
   "el": "agua",
   "proj": "#9fe0ff",
-  "sem_teto": true
+  "sem_teto": true,
+  "sprite": "res://assets/monstros/lobo/sprites.json"
  },
  "ogro": {
   "items": [],
@@ -4444,10 +4647,16 @@
    "skin": "#a8804a",
    "under": "#5a4028",
    "hair": "#2a1c10",
-   "eyes": "#ffb020"
+   "eyes": "#ffb020",
+   "tinta": [
+    1,
+    0.74,
+    0.45
+   ]
   },
   "body": "humano",
-  "sem_teto": true
+  "sem_teto": true,
+  "sprite": "res://assets/monstros/yeti/sprites.json"
  },
  "minotauro": {
   "items": [],
@@ -4523,7 +4732,8 @@
    "glow_eyes": true
   },
   "body": "humano",
-  "sem_teto": true
+  "sem_teto": true,
+  "sprite": "res://assets/monstros/minotauro/sprites.json"
  },
  "basilisco": {
   "items": [],
@@ -4600,11 +4810,17 @@
    "under": "#2a4a34",
    "hair": "#c8e070",
    "eyes": "#ffe040",
-   "glow_eyes": true
+   "glow_eyes": true,
+   "tinta": [
+    0.7,
+    1.05,
+    1
+   ]
   },
   "body": "cobra",
   "proj": "#9cff5a",
-  "sem_teto": true
+  "sem_teto": true,
+  "sprite": "res://assets/monstros/cobra/sprites.json"
  },
  "gigante_colinas": {
   "items": [],
@@ -4676,11 +4892,17 @@
    "skin": "#b89070",
    "under": "#6a5438",
    "hair": "#6a4a2a",
-   "eyes": "#2a1a10"
+   "eyes": "#2a1a10",
+   "tinta": [
+    0.95,
+    0.72,
+    0.55
+   ]
   },
   "body": "humano",
   "el": "terra",
-  "sem_teto": true
+  "sem_teto": true,
+  "sprite": "res://assets/monstros/yeti/sprites.json"
  },
  "lorde_orc": {
   "items": [],
@@ -4750,12 +4972,18 @@
    "under": "#2a1a10",
    "hair": "#1a1208",
    "eyes": "#ff2a1a",
-   "glow_eyes": true
+   "glow_eyes": true,
+   "tinta": [
+    0.78,
+    0.55,
+    0.42
+   ]
   },
   "body": "humano",
   "chefe": true,
   "respawn": 300,
-  "sem_teto": true
+  "sem_teto": true,
+  "sprite": "res://assets/monstros/orc/sprites.json"
  },
  "dragao_vendaval": {
   "name": "Dragão do Vendaval",
@@ -5294,10 +5522,16 @@
    "under": "#14141a",
    "hair": "#4a4a56",
    "eyes": "#ff2a40",
-   "glow_eyes": true
+   "glow_eyes": true,
+   "tinta": [
+    0.34,
+    0.31,
+    0.38
+   ]
   },
   "body": "humano",
-  "sem_teto": true
+  "sem_teto": true,
+  "sprite": "res://assets/monstros/cavaleiro/sprites.json"
  },
  "mago_sombrio": {
   "items": [],
@@ -5372,7 +5606,8 @@
   },
   "body": "humano",
   "proj": "#a86aff",
-  "sem_teto": true
+  "sem_teto": true,
+  "sprite": "res://assets/monstros/mago_negro/sprites.json"
  },
  "demonio_menor": {
   "items": [],
@@ -5451,7 +5686,8 @@
   "body": "humano",
   "el": "fogo",
   "proj": "#ff661a",
-  "sem_teto": true
+  "sem_teto": true,
+  "sprite": "res://assets/monstros/demonio/sprites.json"
  },
  "guerreiro_gelo": {
   "items": [],
@@ -5532,11 +5768,17 @@
    "under": "#5a8aa8",
    "hair": "#ffffff",
    "eyes": "#2a8aff",
-   "glow_eyes": true
+   "glow_eyes": true,
+   "tinta": [
+    0.7,
+    1,
+    1.35
+   ]
   },
   "body": "humano",
   "el": "agua",
-  "sem_teto": true
+  "sem_teto": true,
+  "sprite": "res://assets/monstros/cavaleiro/sprites.json"
  },
  "gigante_musgoso": {
   "items": [],
@@ -5610,11 +5852,17 @@
    "under": "#3a4a24",
    "hair": "#9ac060",
    "eyes": "#d8ff70",
-   "glow_eyes": true
+   "glow_eyes": true,
+   "tinta": [
+    0.62,
+    0.92,
+    0.45
+   ]
   },
   "body": "humano",
   "el": "terra",
-  "sem_teto": true
+  "sem_teto": true,
+  "sprite": "res://assets/monstros/golem/sprites.json"
  },
  "druida_sombrio": {
   "items": [],
@@ -5700,7 +5948,8 @@
   },
   "body": "humano",
   "proj": "#7aff9a",
-  "sem_teto": true
+  "sem_teto": true,
+  "sprite": "res://assets/monstros/druida/sprites.json"
  },
  "gargula_pedra": {
   "items": [],
@@ -5778,7 +6027,8 @@
   },
   "body": "morcego",
   "el": "terra",
-  "sem_teto": true
+  "sem_teto": true,
+  "sprite": "res://assets/monstros/gargula/sprites.json"
  },
  "golem_lava": {
   "items": [],
@@ -5857,6 +6107,7 @@
   },
   "body": "humano",
   "el": "fogo",
-  "sem_teto": true
+  "sem_teto": true,
+  "sprite": "res://assets/monstros/golem_lava/sprites.json"
  }
 }

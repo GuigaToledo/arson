@@ -144,7 +144,8 @@ func configure(t: String, at: Vector2, is_elite := false, cap := 999) -> Monster
 	body_colors = info.colors
 	# corpo renderizado em 3D (ferramentas/sprites3d), ex.: o dragão
 	body_path = str(info.get("sprite", ""))
-	start_items = info.items
+	# corpo renderizado já traz armas e roupas no desenho: nada de itens por cima
+	start_items = info.items if body_path == "" else []
 	max_hp = info.hp
 	hp = max_hp
 	home = at
@@ -186,7 +187,7 @@ const CREATURES := ["slime", "quadrupede", "morcego", "aranha", "fantasma", "cob
 
 func _make_visual() -> CharacterVisual:
 	var b := str(info.get("body", "humano"))
-	if b in CREATURES:
+	if b in CREATURES and body_path == "":
 		var v := CreatureVisual.new()
 		v.body = b
 		v.variant = str(info.get("variant", ""))

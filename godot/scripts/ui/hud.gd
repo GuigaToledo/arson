@@ -1080,6 +1080,8 @@ class NameTags:
 			if mon != null and mon.dead:
 				continue
 			var h := 92.0 * (float(mon.info.scale) if mon else 1.0)
+			if mon and mon.visual.body_item != null and mon.visual.body_item.has_meta("topo"):
+				h = maxf(34.0, float(mon.visual.body_item.get_meta("topo")) + 6.0) * float(mon.info.scale)
 			var pos := actor.get_global_transform_with_canvas() * Vector2(0, -h)
 			# fora da tela: nem calcula o nome
 			if pos.x < -80.0 or pos.y < -40.0 or pos.x > size.x + 80.0 or pos.y > size.y + 140.0:

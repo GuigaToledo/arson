@@ -112,7 +112,7 @@ func _tile(map: WorldMap, x: int, y: int) -> void:
 				GlowProps.crystal(ents_(), Iso.to_screen(og), x * 17 + y * 3)
 		"n":
 			if r1 < 0.07:
-				_arvore("pinheiro", og, flip, sc, Color(1.25, 1.35, 1.5))
+				_arvore("pinheiro_neve", og, flip, sc)
 			elif r1 > 0.985:
 				ilha.piece("pedra2", og, og - Vector2(0.25, 0.25), Vector2(0.5, 0.5), flip, false, 0.9)
 		"g":
