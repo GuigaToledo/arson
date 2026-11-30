@@ -790,7 +790,7 @@ func _build_cidade() -> void:
 		var tam := Vector2(float(o.w), float(o.h))
 		if not map.walkable_grid(col + tam * 0.5):
 			continue
-		piece(str(o.nome), Vector2(float(o.x), float(o.y)), col, tam, bool(o.get("flip", false)), bool(o.get("solido", true)), float(o.get("escala", 1.0)))
+		piece(str(o.nome), Vector2(float(o.x), float(o.y)), col, tam, bool(o.get("flip", false)), bool(o.get("sombra", true)), float(o.get("escala", 1.0)))
 
 
 ## Portões da muralha (vãos de 4 tiles, abrem para dentro).
@@ -1195,7 +1195,7 @@ func _spawn_acampamentos(n: int) -> int:
 	var usados: Array = []
 	for c in lista:
 		var area := str(c.get("area", ""))
-		var centro := _lugar_acampamento(area, usados)
+		var centro: Vector2 = CityData.v(c.pos) if c.has("pos") else _lugar_acampamento(area, usados)
 		if centro == Vector2.ZERO:
 			push_warning("sem lugar para o acampamento " + str(c.get("nome", "")))
 			continue
@@ -1260,9 +1260,9 @@ func _teste_acampamentos() -> void:
 	var a: Camp = camps[0]
 	var antes_ouro: int = player.gold
 	var antes_itens: int = player.bag.size()
-	a.lider.take_damage(9999999, player)
 	player.immortal_t = 30.0
-	player.global_position = a.global_position + Vector2(40, 10)
+	player.global_position = a.global_position + Vector2(40, 10)  # fora da cidade: de dentro não se atinge ninguém
+	a.lider.take_damage(9999999, player)
 	await get_tree().create_timer(1.0).timeout
 	print("ACAMP lider morto=", a.lider.dead, " aberto=", a.aberto, " ouro +", player.gold - antes_ouro, " itens +", player.bag.size() - antes_itens)
 	ok = ok and a.aberto and player.gold > antes_ouro

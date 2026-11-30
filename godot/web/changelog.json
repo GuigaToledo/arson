@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.19.44",
+  "data": "2026-11-30",
+  "titulo": "Editor de mapa",
+  "itens": [
+   "Programa para o computador que edita terreno, prédios, objetos, portões, lampiões, bonecos, moradores, guardas, chefes e acampamentos",
+   "Salva, verifica caminhos, abre o jogo para testar e publica para todos"
+  ]
+ },
+ {
   "versao": "0.19.43",
   "data": "2026-11-30",
   "titulo": "A cidade foi invertida",

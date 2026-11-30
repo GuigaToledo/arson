@@ -39,8 +39,8 @@ fs.writeFileSync(MAPA, linhas.map(l => l.join('')).join(crlf ? '\r\n' : '\n') + 
 fs.writeFileSync(PRED, JSON.stringify(predios, null, 1) + '\n');
 
 // ---- objetos e pessoas (posições antigas, espelhadas aqui)
-const obj = (nome, x, y, cx, cy, w, h, flip = false, solido = true, escala = 1) =>
-  ({ nome, x, y: r1(espelha(cy + h) + (y - cy)), cx, cy: r1(espelha(cy + h)), w, h, flip, solido, escala });
+const obj = (nome, x, y, cx, cy, w, h, flip = false, sombra = true, escala = 1) =>
+  ({ nome, x, y: r1(espelha(cy + h) + (y - cy)), cx, cy: r1(espelha(cy + h)), w, h, flip, sombra, escala });
 const objetos = [
   obj('poco', 41.5, 91.0, 41.0, 90.5, 1.03, 1.03),
   obj('tenda', 33.2, 90.4, 33.2, 90.4, 1.5, 1.1),
