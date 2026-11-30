@@ -1,5 +1,13 @@
 [
  {
+  "versao": "0.19.69",
+  "data": "2026-11-30",
+  "titulo": "Cajados e livros realistas",
+  "itens": [
+   "Os 5 cajados e os 6 livros ganharam modelos 3D próprios: cada um aparece diferente na mão do personagem, no retrato e no inventário"
+  ]
+ },
+ {
   "versao": "0.19.68",
   "data": "2026-11-30",
   "titulo": "Invocações realistas",
