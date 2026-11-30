@@ -258,6 +258,13 @@
   // anfitrião: envia o mundo 10x por segundo e limpa quem sumiu
   function tique() {
     if (!S.running) return;
+    // sou anfitrião mas o meu jogo parou: os monstros congelariam para todos. Solto o mundo
+    // (outro jogador assume) e volto como convidado quando o jogo andar de novo.
+    if (S.isHost && S.ready && S.conns.size > 0 && S.vivo && now() - S.vivo > 4000) {
+      S.parado = true; S.ready = false; S.isHost = false; ++S.gen; clearTimeout(S.timer); kill();
+      diag('Jogo em segundo plano: outro jogador assume o mundo.');
+      return;
+    }
     if (S.isHost && S.ready) {
       const t = now();
       for (const k of Object.keys(S.players)) if (k !== uid && t - (S.players[k].seen || 0) > 6000) delete S.players[k];
@@ -306,6 +313,8 @@
       else if (S.hostConn && S.hostConn.open) { S.hostConn.send({ t: 'say', text }); }
     },
     poll() {
+      S.vivo = now();
+      if (S.parado) { S.parado = false; setTimeout(() => retry('Voltando ao jogo.', true), 1500); }
       const others = {};
       for (const k of Object.keys(S.players)) if (k !== uid) others[k] = S.players[k];
       const chat = S.chat; S.chat = [];

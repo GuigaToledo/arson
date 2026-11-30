@@ -79,6 +79,7 @@ jobs:
         if: github.event_name != 'schedule'
         run: |
           echo "${GITHUB_SHA::7}" > godot/app/jogo.txt
+          cp godot/web/changelog.json godot/app/changelog.json
           python3 ferramentas/app/assinatura.py godot ${GODOT_VERSION}
           sed -i "s/^version\/code=.*/version\/code=${GITHUB_RUN_NUMBER}/; s/^version\/name=.*/version\/name=\"1.${GITHUB_RUN_NUMBER}\"/" godot/export_presets.cfg
 

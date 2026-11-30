@@ -73,6 +73,8 @@ func setup(p: Player, w: Node2D) -> void:
 		add_child(_net)
 		if args.has("--teste-reserva"):
 			_net._reserva = true
+		if args.has("--teste-congela"):
+			get_tree().create_timer(20.0).timeout.connect(func(): _congela = true)
 		enabled = true
 		var nm0 := player.display_name if player.display_name != "" else str(_net.savedName())
 		if nm0 == "":
@@ -98,6 +100,8 @@ func setup(p: Player, w: Node2D) -> void:
 
 
 var _upd_t := 5.0
+## Teste (--teste-congela): o anfitrião para de calcular os monstros depois de 20 s.
+var _congela := false
 
 
 func _check_update(delta: float) -> void:
@@ -146,6 +150,7 @@ func _monsters() -> Array:
 ## o anfitrião manda só os monstros perto dos outros jogadores, os mais próximos primeiro.
 const RAIO_REDE := 30.0
 const LIMITE_MSG := 13000
+var _quadro := 0
 
 
 func monstros_para_os_outros() -> Array:
@@ -166,9 +171,11 @@ func monstros_para_os_outros() -> Array:
 	perto.sort_custom(func(a, b): return a[0] < b[0])
 	# o que os jogadores ocupam na mensagem sai da cota dos monstros
 	var cota := maxi(2500, LIMITE_MSG - 650 * (gente.size() + 1))
+	_quadro += 1
 	var out: Array = []
 	var bytes := 0
 	for it in perto:
+		it[1].append(_quadro)  # contador: o convidado percebe se o anfitrião parou
 		var n := JSON.stringify(it[1]).length() + 1
 		if bytes + n > cota:
 			break
@@ -196,7 +203,8 @@ func _process(delta: float) -> void:
 			"d": player.dead, "k": int(ceil(player.caido_t)) if player.caido_t > 0.0 else 0, "sf": Rules.is_safe(player.global_position), "l": player.level, "c": player.classe, "hp": int(round(player.hp * 100.0 / player.max_hp)), "sm": player.summons_state(),
 		}))
 		if is_host and net_ready:
-			_net.setWorld(JSON.stringify(monstros_para_os_outros()))
+			if not _congela:
+				_net.setWorld(JSON.stringify(monstros_para_os_outros()))
 	if debug:
 		_dbg_t += delta
 		if _dbg_t >= 5.0:

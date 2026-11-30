@@ -41,6 +41,9 @@ jobs:
           mkdir -p $HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable
           mv templates/* $HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable/
 
+      - name: Novidades dentro do jogo
+        run: mkdir -p godot/app && cp godot/web/changelog.json godot/app/changelog.json
+
       - name: Importar recursos
         run: $HOME/godot --headless --path godot --import 2>&1 | tee import.log || true
 

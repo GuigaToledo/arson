@@ -162,9 +162,13 @@ func poll() -> String:
 	return JSON.stringify(out)
 
 
+var _world_t := 0
+
+
 func setWorld(json: String) -> void:
 	if _is_host:
 		_world = JSON.parse_string(json)
+		_world_t = Time.get_ticks_msec()
 
 
 func send(json: String) -> void:
@@ -671,7 +675,7 @@ func _host_tick() -> void:
 		var eu: Dictionary = (_me as Dictionary).duplicate()
 		eu["seen"] = agora
 		_players[uid] = eu
-	var msg := {"t": "w", "p": _players, "m": _world}
+	var msg := {"t": "w", "p": _players, "m": _world if agora - _world_t < 2000 else null}
 	for cid in _conns:
 		var c: Dictionary = _conns[cid]
 		if c.uid != "" and c.open:

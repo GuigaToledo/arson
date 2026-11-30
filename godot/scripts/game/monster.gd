@@ -33,6 +33,9 @@ var mtype := ""
 ## Número fixo do monstro (igual em todos os jogadores: o mapa espalha sempre igual).
 var idx := -1
 var _rpos := Vector2.ZERO
+## Última notícia nova do anfitrião sobre este monstro (convidado).
+var _rseen := -100000
+var _rquadro := -1
 ## Acampamentos: tempo fixo até renascer (0 = o normal).
 var respawn_fixo := 0.0
 var info: Dictionary = {}
@@ -259,7 +262,7 @@ func _physics_inner(delta: float) -> void:
 		# corpo em sprite: toca a queda até o último quadro (depois fica parado nele)
 		_death_t -= delta
 		visual.tick(delta, facing, "death", 0.0)
-	if NetSync.is_puppet():
+	if fantoche():
 		_puppet(delta)
 		return
 	if dead:
@@ -656,7 +659,18 @@ func _bolt_hit(tgt, s: Dictionary, col: Color) -> void:
 
 
 ## Estado vindo do anfitrião: [idx, x, y, direção, animação, vida %, morto].
+## Este monstro está sendo conduzido pelo anfitrião? Sem notícia nova há 3 s (anfitrião parado
+## ou monstro fora do que ele envia), ele age normalmente aqui, para o jogo nunca congelar.
+func fantoche() -> bool:
+	return NetSync.is_puppet() and Time.get_ticks_msec() - _rseen < 3000
+
+
 func apply_remote(row: Array) -> void:
+	var q := int(row[7]) if row.size() > 7 else -1
+	if q >= 0 and q == _rquadro:
+		return  # a mesma mensagem repetida: o anfitrião não andou
+	_rquadro = q
+	_rseen = Time.get_ticks_msec()
 	_rpos = Vector2(float(row[1]), float(row[2]))
 	var f := str(row[3])
 	if Iso.DIRS.has(f):
@@ -740,7 +754,7 @@ func apply_effect(el: String, power: float, by: Node2D, hard: bool, from_net := 
 	_st_col = Spellbook.ELEMENTS[el].cor
 	_st_t = 3.0
 	_st_el = el
-	if NetSync.is_puppet() and not from_net:
+	if fantoche() and not from_net:
 		NetSync.inst.send({"t": "fx", "i": idx, "el": el, "p": power, "h": hard})
 		return
 	var same := str(info.get("el", "")) == el
@@ -852,7 +866,7 @@ func take_damage(n: int, by: Node2D, from_net := false, els: Array = []) -> void
 	if tag != 0:
 		n = maxi(1, int(round(n * em)))
 	# espelho: mostra o número na hora e manda o dano para quem hospeda
-	if NetSync.is_puppet() and not from_net:
+	if fantoche() and not from_net:
 		hurt_t = 0.25
 		CombatText.add(global_position + Vector2(0, -80 * float(info.scale)), _dano_txt(n, tag), _dano_cor(tag))
 		SpellArt.blood(get_parent(), global_position, float(n) / max_hp, str(info.get("sangue", "sangue")), 44.0 * float(info.scale))

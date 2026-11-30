@@ -104,7 +104,7 @@ func _ready() -> void:
 		get_tree().root.add_child.call_deferred(preload("res://scripts/app/tela.gd").new())
 	Chars.migrate()
 	var testing: bool = Array(OS.get_cmdline_user_args()).any(func(a): return str(a).begins_with("--teste")) or DisplayServer.get_name() == "headless"
-	if "--teste-titulo" in OS.get_cmdline_user_args():
+	if "--teste-titulo" in OS.get_cmdline_user_args() or "--teste-inicio-app" in OS.get_cmdline_user_args():
 		testing = false
 	if testing:
 		if not Chars.info(1).existe:
@@ -152,6 +152,7 @@ func _ready() -> void:
 				player.cast_spell("luz:2"))
 			return
 	var ts := TitleScreen.new()
+	ts.inicio_app = AppUpdate.nativo() or "--teste-inicio-app" in _test_args()
 	add_child(ts)
 	ts.setup()
 	Boot.step("tela inicial montada")
@@ -343,6 +344,8 @@ func start_game(slot: int) -> void:
 		_teste_cidade()
 	if "--teste-msgrede" in _test_args():
 		_teste_msg_rede()
+	if "--teste-fantoche" in _test_args():
+		_teste_fantoche()
 	if "--teste-retorno-upd" in _test_args():
 		_teste_retorno_upd()
 	if "--teste-modelos" in _test_args() or "--teste-vermodelos" in _test_args():
@@ -2056,6 +2059,33 @@ func _teste_ajustes() -> void:
 	Ajustes.usar(antes)
 	player.save()
 	print("AJUSTES OK" if ok else "AJUSTES FALHOU")
+
+
+## Teste (--teste-fantoche), no jogador CONVIDADO: ao lado de um monstro longe do anfitrião,
+## ele precisa andar/atacar e perder vida quando leva dano.
+func _teste_fantoche() -> void:
+	player.immortal_t = 900.0
+	await get_tree().create_timer(18.0).timeout
+	var sync := NetSync.inst
+	print("FANTOCHE conectado=", sync.net_ready, " convidado=", NetSync.is_puppet(), " online=", sync.online_count)
+	var falhas := 0
+	for tipo in ["goblin", "ogro", "zumbi"]:
+		var alvos: Array = get_tree().get_nodes_in_group("monsters").filter(func(m): return m.mtype == tipo and not m.dead)
+		if alvos.is_empty():
+			continue
+		var m: Monster = alvos[0]
+		player.global_position = m.global_position + Vector2(90, 10)
+		await get_tree().create_timer(3.0).timeout
+		var p0: Vector2 = m.global_position
+		var h0 := m.hp
+		for k in 4:
+			m.take_damage(7, player)
+			await get_tree().create_timer(0.7).timeout
+		var ok := m.hp < h0 or m.dead
+		print("FANTOCHE ", tipo, " vida ", int(h0), "->", int(m.hp), " andou=", int(m.global_position.distance_to(p0)), " anim=", m.anim, " processo=", m.process_mode, " ", "OK" if ok else "FALHA")
+		if not ok:
+			falhas += 1
+	print("FANTOCHE falhas=", falhas)
 
 
 ## Teste (--teste-retorno-upd): anota o lugar, muda tudo e confere que volta igual.
