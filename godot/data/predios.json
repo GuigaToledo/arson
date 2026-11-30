@@ -1,170 +1,23 @@
 [
- {
-  "id": "guilda",
-  "tipo": "guilda",
-  "x": 8,
-  "y": 97,
-  "w": 12,
-  "h": 8
- },
- {
-  "id": "templo",
-  "tipo": "templo",
-  "x": 30,
-  "y": 97,
-  "w": 11,
-  "h": 7
- },
- {
-  "id": "casa_elyra",
-  "tipo": "casa_a",
-  "x": 42,
-  "y": 97,
-  "w": 7,
-  "h": 6
- },
- {
-  "id": "loja",
-  "tipo": "loja",
-  "x": 8,
-  "y": 86,
-  "w": 9,
-  "h": 7
- },
- {
-  "id": "ferraria",
-  "tipo": "ferraria",
-  "x": 18,
-  "y": 86,
-  "w": 9,
-  "h": 7
- },
- {
-  "id": "casa_lira",
-  "tipo": "casa_a",
-  "x": 31,
-  "y": 87,
-  "w": 7,
-  "h": 6
- },
- {
-  "id": "casa_zaira",
-  "tipo": "casa_b",
-  "x": 39,
-  "y": 87,
-  "w": 8,
-  "h": 6
- },
- {
-  "id": "casa_nadira",
-  "tipo": "casa_a",
-  "x": 8,
-  "y": 76,
-  "w": 7,
-  "h": 6
- },
- {
-  "id": "casa_samira",
-  "tipo": "casa_b",
-  "x": 16,
-  "y": 76,
-  "w": 8,
-  "h": 6
- },
- {
-  "id": "casa_tarek",
-  "tipo": "casa_a",
-  "x": 32,
-  "y": 76,
-  "w": 7,
-  "h": 6
- },
- {
-  "id": "casa_9",
-  "tipo": "casa_b",
-  "x": 40,
-  "y": 76,
-  "w": 8,
-  "h": 6
- },
- {
-  "id": "casa_10",
-  "tipo": "casa_a",
-  "x": 8,
-  "y": 66,
-  "w": 7,
-  "h": 6
- },
- {
-  "id": "casa_11",
-  "tipo": "casa_b",
-  "x": 16,
-  "y": 66,
-  "w": 8,
-  "h": 6
- },
- {
-  "id": "casa_12",
-  "tipo": "casa_a",
-  "x": 32,
-  "y": 66,
-  "w": 7,
-  "h": 6
- },
- {
-  "id": "casa_13",
-  "tipo": "casa_b",
-  "x": 40,
-  "y": 66,
-  "w": 8,
-  "h": 6
- },
- {
-  "id": "salao",
-  "tipo": "salao",
-  "x": 20,
-  "y": 112,
-  "w": 16,
-  "h": 11
- },
- {
-  "id": "vila_templo",
-  "tipo": "capela",
-  "x": 25,
-  "y": 17,
-  "w": 7,
-  "h": 5
- },
- {
-  "id": "vila_casa1",
-  "tipo": "casinha_a",
-  "x": 7,
-  "y": 22,
-  "w": 5,
-  "h": 4
- },
- {
-  "id": "vila_casa2",
-  "tipo": "casinha_b",
-  "x": 15,
-  "y": 22,
-  "w": 6,
-  "h": 4
- },
- {
-  "id": "vila_casa3",
-  "tipo": "casinha_a",
-  "x": 10,
-  "y": 30,
-  "w": 5,
-  "h": 4
- },
- {
-  "id": "vila_casa4",
-  "tipo": "casinha_b",
-  "x": 17,
-  "y": 38,
-  "w": 6,
-  "h": 4
- }
+ {"id":"guilda","tipo":"guilda","x":8,"y":97,"w":12,"h":8},
+ {"id":"templo","tipo":"templo","x":30,"y":97,"w":11,"h":7},
+ {"id":"casa_elyra","tipo":"casa_a","x":42,"y":97,"w":7,"h":6},
+ {"id":"loja","tipo":"loja","x":8,"y":86,"w":9,"h":7},
+ {"id":"ferraria","tipo":"ferraria","x":18,"y":86,"w":9,"h":7},
+ {"id":"casa_lira","tipo":"casa_a","x":31,"y":87,"w":7,"h":6},
+ {"id":"casa_zaira","tipo":"casa_b","x":39,"y":87,"w":8,"h":6},
+ {"id":"casa_nadira","tipo":"casa_a","x":8,"y":76,"w":7,"h":6},
+ {"id":"casa_samira","tipo":"casa_b","x":16,"y":76,"w":8,"h":6},
+ {"id":"casa_tarek","tipo":"casa_a","x":32,"y":76,"w":7,"h":6},
+ {"id":"casa_9","tipo":"casa_b","x":40,"y":76,"w":8,"h":6},
+ {"id":"casa_10","tipo":"casa_a","x":8,"y":66,"w":7,"h":6},
+ {"id":"casa_11","tipo":"casa_b","x":16,"y":66,"w":8,"h":6},
+ {"id":"casa_12","tipo":"casa_a","x":32,"y":66,"w":7,"h":6},
+ {"id":"casa_13","tipo":"casa_b","x":40,"y":66,"w":8,"h":6},
+ {"id":"salao","tipo":"salao","x":20,"y":112,"w":16,"h":11},
+ {"id":"vila_templo","tipo":"capela","x":25,"y":17,"w":7,"h":5},
+ {"id":"vila_casa1","tipo":"casinha_a","x":7,"y":22,"w":5,"h":4},
+ {"id":"vila_casa2","tipo":"casinha_b","x":15,"y":22,"w":6,"h":4},
+ {"id":"vila_casa3","tipo":"casinha_a","x":10,"y":30,"w":5,"h":4},
+ {"id":"vila_casa4","tipo":"casinha_b","x":17,"y":38,"w":6,"h":4}
 ]
