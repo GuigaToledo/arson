@@ -1,5 +1,24 @@
 [
  {
+  "versao": "0.19.44",
+  "data": "2026-11-30",
+  "titulo": "Editor de mapa",
+  "itens": [
+   "Programa para o computador que edita terreno, prédios, objetos, portões, lampiões, bonecos, moradores, guardas, chefes e acampamentos",
+   "Salva, verifica caminhos, abre o jogo para testar e publica para todos"
+  ]
+ },
+ {
+  "versao": "0.19.43",
+  "data": "2026-11-30",
+  "titulo": "A cidade foi invertida",
+  "itens": [
+   "As casas ficam do lado da entrada (à direita) e o castelo no fundo (à esquerda): é a última parte a visitar",
+   "A cidade tem um só portão, o das casas; a passagem do castelo ganhou dois guardas",
+   "A praça do fim da tarde fica no pátio dos fundos, atrás do salão do trono"
+  ]
+ },
+ {
   "versao": "0.19.42",
   "data": "2026-11-30",
   "titulo": "A coroa do Regente",
