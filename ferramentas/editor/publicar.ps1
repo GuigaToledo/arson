@@ -28,23 +28,23 @@ function Extrair([string]$hash, [string]$destino) {
 }
 
 for ($tentativa = 1; $tentativa -le 3; $tentativa++) {
-    & git -C $Repo fetch -q origin main
+    & git -C $Repo -c fetch.unpackLimit=1 fetch -q origin main
     if ($LASTEXITCODE -ne 0) { Sair 1 "Não consegui falar com o GitHub. Confira a internet e tente de novo." }
     $remoto = "$(& git -C $Repo rev-parse origin/main)".Trim()
     $base = "$(& git -C $Repo merge-base HEAD $remoto)".Trim()
     $novos = @{}
     foreach ($f in $arquivos) {
         if (-not (Test-Path (Join-Path $Repo $f))) { continue }
-        $meu = "$(& git -C $Repo hash-object -w "--path=$f" (Join-Path $Repo $f))".Trim()
+        $meu = "$(& git -C $Repo hash-object -w "--path=$f" (Join-Path $Repo $f) 2>$null)".Trim()
         $antes = Blob $base $f
         $deles = Blob $remoto $f
         if ($meu -eq $antes -or $meu -eq $deles) { continue }
         if ($deles -eq $antes) { $novos[$f] = $meu; continue }
         # mudou nos dois lados: junta linha a linha
         Extrair $meu "$tmp\meu"; Extrair $antes "$tmp\base"; Extrair $deles "$tmp\deles"
-        & git -C $Repo merge-file -q "$tmp\meu" "$tmp\base" "$tmp\deles"
+        & git -C $Repo merge-file -q "$tmp\meu" "$tmp\base" "$tmp\deles" 2>$null
         if ($LASTEXITCODE -ne 0) { Sair 3 "O arquivo $f foi mudado aqui e também por fora, no mesmo trecho. Nada foi enviado e as suas mudanças continuam salvas neste computador. Peça ajuda para juntar." }
-        $novos[$f] = "$(& git -C $Repo hash-object -w "$tmp\meu")".Trim()
+        $novos[$f] = "$(& git -C $Repo hash-object -w "$tmp\meu" 2>$null)".Trim()
     }
     if ($novos.Count -eq 0) { Sair 2 "O mapa publicado já está igual ao deste computador." }
 
