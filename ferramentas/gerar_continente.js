@@ -197,7 +197,7 @@ function magias(i) {
   }
   return out;
 }
-const regiaoDe = i => { const z = zonas.findIndex(q => q.t === i || (q.ts || []).includes(i) || q.boss === i || (i === 13 && q.queen)); return z >= 0 ? zonas[z] : null; };
+const regiaoDe = i => { if (i === 18) return zonas[27];  /* o Vendaval é o chefe da ilha dele */ const z = zonas.findIndex(q => q.t === i || (q.ts || []).includes(i) || q.boss === i || (i === 13 && q.queen)); return z >= 0 ? zonas[z] : null; };
 for (const [idx, id] of Object.entries(ID)) {
   const i = +idx, def = NOVOS[id];
   if (!def) continue;

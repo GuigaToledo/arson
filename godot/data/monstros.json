@@ -4761,13 +4761,13 @@
   "name": "Dragão do Vendaval",
   "regiao": "Continente do Sul",
   "desc": "Dragão do Vendaval, de continente do sul.",
-  "hp": 16968,
-  "atk": 57,
-  "def": 5.4,
-  "xp": 6665,
+  "hp": 129948,
+  "atk": 164.6,
+  "def": 18,
+  "xp": 62760,
   "gold": [
-   675,
-   1620
+   2250,
+   5400
   ],
   "speed": 120,
   "range": 5.5,
@@ -4835,10 +4835,10 @@
   ],
   "chefe": true,
   "respawn": 300,
-  "nivel": 27,
+  "nivel": 90,
   "sem_teto": true,
-  "hp_base": 2424,
-  "atk_base": 36.7,
+  "hp_base": 18564,
+  "atk_base": 106,
   "fraco": [
    "terra"
   ],
