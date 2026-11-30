@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.19.51",
+  "data": "2026-11-30",
+  "titulo": "Editor do jogo inteiro",
+  "itens": [
+   "Novo botão no editor: Monstros, personagens e jogo — atributos, magias dos monstros, drops com porcentagem, classes, magias, itens, saque, missões, regiões, regras, combos, variantes, conjuntos, casas e falas",
+   "Nova ferramenta no mapa para escolher onde cada monstro nasce",
+   "Salvar grava só o que mudou"
+  ]
+ },
+ {
   "versao": "0.19.50",
   "data": "2026-11-30",
   "titulo": "Base para o editor do jogo",

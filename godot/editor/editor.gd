@@ -18,14 +18,15 @@ const TERRENOS := [
 	["l", "Lava", Color(0.95, 0.42, 0.08)], ["b", "Acampamento (bandidos)", Color(0.46, 0.38, 0.2)], ["o", "Acampamento (orcs)", Color(0.4, 0.28, 0.16)],
 	["y", "Chão dos ciclopes", Color(0.55, 0.46, 0.26)],
 ]
-const FERRAMENTAS := [["terreno", "Terreno"], ["objeto", "Objetos"], ["predio", "Prédios"], ["portao", "Portões e portas"], ["ponto", "Pontos"], ["pessoa", "Pessoas"], ["chefe", "Chefes e acampamentos"]]
+const FERRAMENTAS := [["terreno", "Terreno"], ["objeto", "Objetos"], ["predio", "Prédios"], ["portao", "Portões e portas"], ["ponto", "Pontos"], ["pessoa", "Pessoas"], ["spawn", "Monstros (onde nascem)"], ["chefe", "Chefes e acampamentos"]]
 const PONTOS := [["lampioes", "Lampião"], ["bonecos", "Boneco de treino"], ["praca", "Praça (roda da noite)"], ["pescador", "Pescador"]]
 ## Larguras dos vãos que podem ser abertos numa muralha: [tiles, nome].
 const VAOS := [["4", "Portão grande (4 tiles)"], ["3", "Portão médio (3 tiles)"], ["2", "Porta (2 tiles)"]]
 const MODELOS := ["taverneira", "vendedora", "carregador", "aguadeira", "anfora", "sacerdotisa", "fregues", "mercador", "ferreiro", "viajante", "guarda"]
 ## Arquivos que o editor grava.
-const ARQUIVOS := ["maps/ilha.txt", "predios.json", "cidade.json", "regioes.json", "acampamentos.json"]
-const TEXTOS := ["regioes.json", "acampamentos.json", "cidade.json", "predios.json", "falas.json", "monstros.json", "quests.json", "saque.json"]
+const ARQUIVOS := ["maps/ilha.txt", "predios.json", "cidade.json", "regioes.json", "acampamentos.json", "monstros.json", "saque.json", "quests.json", "falas.json", "ajustes.json", "spawns.json"]
+const EditorDados := preload("res://editor/editor_dados.gd")
+const TEXTOS := ["ajustes.json", "spawns.json", "regioes.json", "acampamentos.json", "cidade.json", "predios.json", "falas.json", "monstros.json", "quests.json", "saque.json"]
 
 var base := "res://data"
 var linhas: PackedStringArray = PackedStringArray()
@@ -35,6 +36,20 @@ var regioes: Array = []
 var acampamentos: Array = []
 var tipos := {}
 var monstros := {}
+var saque := {}
+var quests: Array = []
+var falas := {}
+var ajustes := {}
+var spawns: Array = []
+## Como cada arquivo estava ao carregar (só o que mudou é regravado).
+var _original := {}
+var spawn_novo := "rato"
+var spawn_elite := false
+var spawn_volta := 0.0
+## Tela de dados (monstros, personagens...) e a área do mapa.
+var dados: Control
+var _meio: HBoxContainer
+var _btn_modo: Button
 var _crlf := {}
 var _w := 0
 
@@ -95,6 +110,13 @@ func carregar() -> void:
 	acampamentos = _json("acampamentos.json", [])
 	tipos = _json("tipos_predio.json", {}).get("tipos", {})
 	monstros = _json("monstros.json", {})
+	saque = _json("saque.json", {})
+	quests = _json("quests.json", [])
+	falas = _json("falas.json", {})
+	ajustes = _json("ajustes.json", {})
+	spawns = _json("spawns.json", [])
+	_original = _fotos_dados()
+	recarregar_itens()
 	sel = {}
 	_desfazer.clear()
 	sujo = false
@@ -139,20 +161,54 @@ func _inteiros(v):
 	return v
 
 
+## O conteúdo atual de cada arquivo, em forma comparável.
+func _fotos_dados() -> Dictionary:
+	return {"maps/ilha.txt": "\n".join(linhas), "predios.json": JSON.stringify(predios), "cidade.json": JSON.stringify(cidade),
+		"regioes.json": JSON.stringify(regioes), "acampamentos.json": JSON.stringify(acampamentos), "monstros.json": JSON.stringify(monstros),
+		"saque.json": JSON.stringify(saque), "quests.json": JSON.stringify(quests), "falas.json": JSON.stringify(falas),
+		"ajustes.json": JSON.stringify(ajustes), "spawns.json": JSON.stringify(spawns)}
+
+
+func _texto_de(nome: String) -> String:
+	match nome:
+		"maps/ilha.txt": return "\n".join(linhas) + "\n"
+		"predios.json": return _bonito(predios) + "\n"
+		"cidade.json": return _bonito(cidade) + "\n"
+		"acampamentos.json": return _bonito(acampamentos) + "\n"
+		"spawns.json": return _bonito(spawns) + "\n"
+		"regioes.json": return JSON.stringify(_inteiros(regioes), " ", false) + "\n"
+		"monstros.json": return JSON.stringify(_inteiros(monstros), " ", false) + "\n"
+		"saque.json": return JSON.stringify(_inteiros(saque), " ", false) + "\n"
+		"quests.json": return JSON.stringify(_inteiros(quests), " ", false) + "\n"
+		"falas.json": return JSON.stringify(falas, " ", false) + "\n"
+		_: return JSON.stringify(_inteiros(ajustes), " ", false) + "\n"
+
+
+## Grava só os arquivos que mudaram.
 func salvar() -> bool:
-	var ok := _gravar_texto("maps/ilha.txt", "\n".join(linhas) + "\n")
-	ok = _gravar_texto("predios.json", _bonito(predios) + "\n") and ok
-	ok = _gravar_texto("cidade.json", _bonito(cidade) + "\n") and ok
-	ok = _gravar_texto("regioes.json", JSON.stringify(_inteiros(regioes), " ", false) + "\n") and ok
-	ok = _gravar_texto("acampamentos.json", _bonito(acampamentos) + "\n") and ok
+	get_viewport().gui_release_focus()  # campo de texto ainda aberto entra na gravação
+	var agora := _fotos_dados()
+	var ok := true
+	for nome in agora:
+		if agora[nome] != _original.get(nome, ""):
+			ok = _gravar_texto(nome, _texto_de(nome)) and ok
 	if ok:
+		_original = agora
 		sujo = false
 	return ok
 
 
+## Atualiza o catálogo de itens do editor com o que foi mudado (nomes e atributos).
+func recarregar_itens() -> void:
+	Ajustes.usar(ajustes)
+	ItemDB.items.clear()
+	ItemDB._ready()
+
+
 # ------------------------------------------------------------ desfazer
 func marcar() -> void:
-	_desfazer.append({"l": linhas.duplicate(), "p": predios.duplicate(true), "c": cidade.duplicate(true), "r": regioes.duplicate(true), "a": acampamentos.duplicate(true)})
+	_desfazer.append({"l": linhas.duplicate(), "p": predios.duplicate(true), "c": cidade.duplicate(true), "r": regioes.duplicate(true), "a": acampamentos.duplicate(true),
+		"m": monstros.duplicate(true), "s": saque.duplicate(true), "q": quests.duplicate(true), "f": falas.duplicate(true), "j": ajustes.duplicate(true), "sp": spawns.duplicate(true)})
 	if _desfazer.size() > 80:
 		_desfazer.pop_front()
 	sujo = true
@@ -168,6 +224,15 @@ func desfazer() -> void:
 	cidade = s.c
 	regioes = s.r
 	acampamentos = s.a
+	monstros = s.m
+	saque = s.s
+	quests = s.q
+	falas = s.f
+	ajustes = s.j
+	spawns = s.sp
+	recarregar_itens()
+	if dados:
+		dados.atualizar()
 	sel = {}
 	sujo = true
 	_refazer_textura()
@@ -294,6 +359,10 @@ func itens() -> Array:
 			var v: Array = cidade.get("viajante", [])
 			for k in v.size():
 				out.append({"tipo": "viajante", "i": 0, "k": k, "pos": _v(v[k]), "nome": "viajante %d" % (k + 1)})
+		"spawn":
+			for i in spawns.size():
+				var sp: Dictionary = spawns[i]
+				out.append({"tipo": "spawn", "i": i, "k": 0, "pos": _v(sp.pos), "nome": _nome_monstro(str(sp.tipo)) + (" (elite)" if sp.get("elite", false) else "")})
 		"chefe":
 			for i in regioes.size():
 				var cs: Array = regioes[i].get("chefes", [])
@@ -378,6 +447,8 @@ func mover_sel(g: Vector2) -> void:
 				cidade[sel.tipo][i].rota[sel.k] = _a(g)
 		"viajante":
 			cidade.viajante[sel.k] = _a(g)
+		"spawn":
+			spawns[i].pos = _a(g)
 		"chefe":
 			regioes[i].chefes[sel.k].pos = _a(g)
 		"acampamento":
@@ -574,6 +645,9 @@ func criar(g: Vector2) -> void:
 			else:
 				cidade.moradores.append({"nome": nome, "modelo": modelo_novo, "rota": [_a(g), _a(g + Vector2(3, 0))]})
 				sel = {"tipo": "moradores", "i": cidade.moradores.size() - 1, "k": 0}
+		"spawn":
+			spawns.append({"tipo": spawn_novo, "pos": _a(g), "elite": spawn_elite, "respawn": spawn_volta})
+			sel = {"tipo": "spawn", "i": spawns.size() - 1, "k": 0}
 		"chefe":
 			if chefe_novo == "acampamento":
 				acampamentos.append({"nome": "Acampamento %d" % (acampamentos.size() + 1), "area": "vila", "pos": _a(g),
@@ -640,6 +714,8 @@ func apagar() -> void:
 		"praca":
 			if i >= 0:
 				cidade.praca.caminho.remove_at(i)
+		"spawn":
+			spawns.remove_at(i)
 		"chefe":
 			regioes[i].chefes.remove_at(sel.k)
 		"acampamento":
@@ -665,6 +741,25 @@ func verificar() -> PackedStringArray:
 	for m in cidade.get("moradores", []):
 		if m.has("casa") and not ids.has(str(m.casa)):
 			erros.append("%s mora em \"%s\", que não existe." % [m.nome, m.casa])
+	for r0 in regioes:
+		for ch in r0.get("tabela", {}):
+			for t0 in r0.tabela[ch]:
+				if not monstros.has(str(t0)):
+					erros.append("A região %s sorteia um monstro que não existe: \"%s\"." % [r0.nome, t0])
+	for sp in spawns:
+		if not monstros.has(str(sp.tipo)):
+			erros.append("Há um monstro posto no mapa que não existe: \"%s\"." % sp.tipo)
+		elif WorldMap.BLOCKED.contains(letra(int(sp.pos[0]), int(sp.pos[1]))):
+			erros.append("%s foi posto dentro de parede ou água." % _nome_monstro(str(sp.tipo)))
+	for q0 in quests:
+		if not monstros.has(str(q0.monstro)):
+			erros.append("A missão \"%s\" pede um monstro que não existe." % q0.titulo)
+		if str(q0.tipo) == "coletar" and not saque.has(str(q0.get("item", ""))):
+			erros.append("A missão \"%s\" pede um material que não existe." % q0.titulo)
+	for k0 in monstros:
+		for par in monstros[k0].get("saque", []):
+			if not saque.has(str(par[0])):
+				erros.append("%s deixa cair um material que não existe: \"%s\"." % [monstros[k0].name, par[0]])
 	if templo.is_empty():
 		return erros
 	var ini := Vector2i(_porta_de(templo, -1.5))
@@ -710,14 +805,18 @@ func _ready() -> void:
 	var topo := HBoxContainer.new()
 	topo.add_theme_constant_override("separation", 8)
 	raiz.add_child(topo)
+	_btn_modo = _botao("▶ Monstros, personagens e jogo", func(): modo_dados(not dados.visible))
+	_btn_modo.add_theme_color_override("font_color", Color(1, 0.85, 0.4))
+	topo.add_child(_btn_modo)
 	for b in [["Salvar", func(): _salvar_com_aviso()], ["Desfazer", func(): desfazer()], ["Verificar", func(): _mostrar_verificacao()],
 			["Trocar visão", func(): _trocar_visao()], ["Ir para a cidade", func(): centrar(Vector2(28, 98))], ["Dados (texto)", func(): _janela_texto()],
-			["Testar no jogo", func(): _testar()], ["Publicar", func(): _confirmar_publicar()], ["Recarregar", func(): carregar(); _montar_painel(); tela.queue_redraw()]]:
+			["Testar no jogo", func(): _testar()], ["Publicar", func(): _confirmar_publicar()], ["Recarregar", func(): carregar(); _montar_painel(); tela.queue_redraw(); if dados.visible: dados.atualizar()]]:
 		topo.add_child(_botao(b[0], b[1]))
 	aviso = Label.new()
 	aviso.add_theme_color_override("font_color", Color(1, 0.85, 0.4))
 	topo.add_child(aviso)
 	var meio := HBoxContainer.new()
+	_meio = meio
 	meio.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	raiz.add_child(meio)
 	var rol := ScrollContainer.new()
@@ -734,6 +833,10 @@ func _ready() -> void:
 	tela.draw.connect(_desenhar)
 	tela.gui_input.connect(_entrada)
 	meio.add_child(tela)
+	dados = EditorDados.new()
+	dados.ed = self
+	dados.visible = false
+	raiz.add_child(dados)
 	status = Label.new()
 	status.text = AJUDA
 	raiz.add_child(status)
@@ -743,6 +846,20 @@ func _ready() -> void:
 	centrar(Vector2(28, 98))
 	if args.has("--teste-editor"):
 		_teste()
+
+
+## Alterna entre o mapa e as telas de dados.
+func modo_dados(ligar: bool) -> void:
+	get_viewport().gui_release_focus()
+	dados.visible = ligar
+	_meio.visible = not ligar
+	_btn_modo.text = "◀ Voltar ao mapa" if ligar else "▶ Monstros, personagens e jogo"
+	if ligar:
+		dados.atualizar()
+	else:
+		sel = {}
+		_montar_painel()
+		tela.queue_redraw()
 
 
 func _botao(t: String, cb: Callable) -> Button:
@@ -861,6 +978,25 @@ func _montar_painel() -> void:
 		"ponto":
 			painel.add_child(_rotulo("Clique no vazio para colocar o item escolhido; arraste para mover."))
 			painel.add_child(_escolha(PONTOS, ponto_novo, func(v): ponto_novo = v))
+		"spawn":
+			painel.add_child(_rotulo("Clique no mapa para pôr um monstro que sempre nasce ali; arraste para mover. Ele usa o nível e os números da aba de dados."))
+			var ops2: Array = []
+			for k2 in monstros:
+				if k2 != "boneco":
+					ops2.append([k2, "%s (nv %d)" % [_nome_monstro(k2), int(monstros[k2].get("nivel", 1))]])
+			painel.add_child(_escolha(ops2, spawn_novo, func(v): spawn_novo = v))
+			var ce := CheckBox.new()
+			ce.text = "Nasce como Elite"
+			ce.button_pressed = spawn_elite
+			ce.toggled.connect(func(v): spawn_elite = v)
+			painel.add_child(ce)
+			painel.add_child(_rotulo("Segundos para voltar (0 = normal)"))
+			var sv := SpinBox.new()
+			sv.max_value = 100000
+			sv.value = spawn_volta
+			sv.value_changed.connect(func(v): spawn_volta = v)
+			painel.add_child(sv)
+			painel.add_child(_rotulo("Para ter menos monstros sorteados, mude \"Quantidade de monstros sorteados\" em Regras gerais ou a chance em cada região."))
 		"pessoa":
 			painel.add_child(_rotulo("Clique no vazio para criar; arraste os pontos da rota."))
 			painel.add_child(_escolha(MODELOS.map(func(n): return [n, n]), modelo_novo, func(v): modelo_novo = v))
@@ -948,6 +1084,18 @@ func _painel_sel() -> void:
 			painel.add_child(_botao("Abrir para o outro lado", func():
 				marcar()
 				pt.dentro = [-pt.dentro[0], -pt.dentro[1]]))
+		"spawn":
+			var sp2: Dictionary = spawns[i]
+			var ops3: Array = []
+			for k3 in monstros:
+				ops3.append([k3, _nome_monstro(k3)])
+			painel.add_child(_escolha(ops3, str(sp2.tipo), func(v): marcar(); sp2.tipo = v; tela.queue_redraw()))
+			var ce2 := CheckBox.new()
+			ce2.text = "Elite"
+			ce2.button_pressed = bool(sp2.get("elite", false))
+			ce2.toggled.connect(func(v): marcar(); sp2["elite"] = v; tela.queue_redraw())
+			painel.add_child(ce2)
+			_campo("Segundos para voltar (0 = normal)", str(sp2.get("respawn", 0)), func(t): sp2["respawn"] = maxf(0.0, t.to_float()))
 		"chefe":
 			painel.add_child(_rotulo("%s (região %s)" % [_nome_monstro(str(regioes[i].chefes[sel.k].tipo)), regioes[i].nome]))
 		"acampamento":
@@ -1148,6 +1296,8 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 		desfazer()
 	elif k.ctrl_pressed and k.keycode == KEY_S:
 		_salvar_com_aviso()
+	elif dados.visible:
+		return
 	elif k.keycode == KEY_DELETE:
 		apagar()
 	elif k.keycode == KEY_V:
@@ -1158,7 +1308,7 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
-	if tela == null or get_viewport().gui_get_focus_owner() != null:
+	if tela == null or dados.visible or get_viewport().gui_get_focus_owner() != null:
 		return
 	var d := Vector2.ZERO
 	if Input.is_physical_key_pressed(KEY_A): d.x -= 1
@@ -1258,7 +1408,7 @@ func _desenhar() -> void:
 	for it in itens():
 		var p2 := na_tela(it.pos)
 		var marcado2: bool = not sel.is_empty() and it.tipo == sel.tipo and it.i == sel.i and it.k == sel.get("k", 0)
-		var cor := Color(1, 0.35, 0.3) if str(it.tipo) in ["chefe", "acampamento"] else Color(0.35, 0.9, 1.0)
+		var cor := Color(1, 0.35, 0.3) if str(it.tipo) in ["chefe", "acampamento"] else (Color(1.0, 0.55, 0.15) if str(it.tipo) == "spawn" else Color(0.35, 0.9, 1.0))
 		if it.tipo != "predio":
 			tela.draw_circle(p2, 7.0 if marcado2 else 4.5, Color.BLACK)
 			tela.draw_circle(p2, 5.5 if marcado2 else 3.2, Color(1, 0.95, 0.2) if marcado2 else cor)
@@ -1271,11 +1421,61 @@ func _desenhar() -> void:
 
 
 # ------------------------------------------------------------ teste sem janela
+## Teste das telas de dados: só grava o que mudou; monstro, magia, item, drop e nascimento.
+func _teste_dados() -> bool:
+	carregar()
+	var ler := func(n: String) -> String: return FileAccess.get_file_as_string(base + "/" + n)
+	var intactos := {}
+	for n in ARQUIVOS:
+		intactos[n] = ler.call(n)
+	var ok := salvar()
+	for n in ARQUIVOS:
+		ok = ok and ler.call(n) == intactos[n]
+	print("EDITOR salvar sem mudar nao toca nos arquivos=", ok)
+	modo_dados(true)
+	dados.categoria = "monstros"
+	dados.atual = "rato"
+	dados.atualizar()
+	var criou: bool = dados.duplicar("rato gigante")
+	ok = ok and criou and monstros.has("rato_gigante")
+	var m: Dictionary = monstros.rato_gigante
+	m.hp = 999
+	m["habilidades"] = [dados._catalogo()[0][2].duplicate(true)]
+	m["itens_caem"] = [["capuz_aprendiz", 0.5]]
+	dados.atual = "rato"
+	var travou: bool = not dados.apagar()
+	dados._gravar_ajuste("magias", "fogo:1", "mana", 55.0, 12.0)
+	dados._gravar_ajuste("classes", "fogo", "dano", 1.5, 1.0)
+	dados._gravar_ajuste("classes", "agua", "dano", 1.0, 1.0)
+	dados.categoria = "itens"
+	dados.atual = "capuz_aprendiz"
+	var item: bool = dados.duplicar("capuz_real")
+	ok = ok and item and travou and ajustes.itens.capuz_real.base == "capuz_aprendiz" and not ajustes.classes.has("agua") and ItemDB.get_item("capuz_real") != null
+	modo_dados(false)
+	ferramenta = "spawn"
+	spawn_novo = "rato_gigante"
+	spawn_elite = true
+	criar(Vector2(82.5, 40.5))
+	ok = ok and salvar()
+	carregar()
+	ok = ok and int(monstros.rato_gigante.hp) == 999 and monstros.rato_gigante.itens_caem.size() == 1 and float(ajustes.magias["fogo:1"].mana) == 55.0
+	ok = ok and spawns.size() >= 1 and str(spawns[-1].tipo) == "rato_gigante" and bool(spawns[-1].elite)
+	ok = ok and ler.call("quests.json") == intactos["quests.json"] and ler.call("saque.json") == intactos["saque.json"]
+	var erros := verificar()
+	print("EDITOR dados: verificacao=", erros, " ajustes=", JSON.stringify(ajustes).left(200))
+	spawns[-1].tipo = "nao_existe"
+	ok = ok and verificar().size() > erros.size()
+	desfazer()
+	print("EDITOR dados=", ok)
+	carregar()
+	return ok
+
+
 ## --teste-editor: trabalha numa CÓPIA dos dados (user://editor_teste), nunca nos de verdade.
 func _teste() -> void:
 	var destino := "user://editor_teste"
 	DirAccess.make_dir_recursive_absolute(destino + "/maps")
-	for a in ARQUIVOS + ["tipos_predio.json", "monstros.json", "falas.json"]:
+	for a in ARQUIVOS + ["tipos_predio.json"]:
 		DirAccess.copy_absolute("res://data/" + a, destino + "/" + a)
 	base = destino
 	carregar()
@@ -1375,5 +1575,19 @@ func _teste() -> void:
 	carregar()
 	ok = ok and cidade.objetos.size() == n + 1 and acampamentos[-1].has("pos")
 	print("EDITOR salvo e relido: objetos=", cidade.objetos.size(), " acampamentos=", acampamentos.size())
+	ok = _teste_dados() and ok
+	await get_tree().process_frame
+	for c in dados.CATEGORIAS:
+		dados.categoria = c[0]
+		dados.atual = ""
+		dados.atualizar()
+		var ents: Array = dados._entradas()
+		for k in [0, ents.size() / 2, ents.size() - 1]:
+			if k >= 0 and k < ents.size():
+				dados.atual = str(ents[k][0])
+				dados._montar()
+				await get_tree().process_frame
+		print("EDITOR tela ", c[0], " entradas=", ents.size(), " campos=", dados._form.get_child_count())
+		ok = ok and not ents.is_empty() and dados._form.get_child_count() > 1
 	print("EDITOR OK" if ok else "EDITOR FALHOU")
 	get_tree().quit()
