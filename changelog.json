@@ -1,5 +1,35 @@
 [
  {
+  "versao": "0.19.32",
+  "data": "2026-11-30",
+  "titulo": "Variantes de magia",
+  "itens": [
+   "A partir da melhoria 3, cada magia de ataque ou escudo ganha duas variantes: abra o grimório, toque na magia e escolha",
+   "Alvo único: Dupla ou Concentrada. Controle: Ampla ou Pesada. Cone ou linha: Aberta/Longa ou Focada",
+   "Área: Tripla ou Colossal. Escudo: Reforçado ou Explosivo"
+  ]
+ },
+ {
+  "versao": "0.19.31",
+  "data": "2026-11-30",
+  "titulo": "Combos entre magias",
+  "itens": [
+   "Uma magia prepara a próxima por 6 segundos, e o botão beneficiado pisca em dourado",
+   "Escudo → alvo único com o dobro de dano; esquiva → alvo único +40%",
+   "Controle → cone ou linha +50% de dano",
+   "Cone ou linha → área 30% maior e +25% de dano"
+  ]
+ },
+ {
+  "versao": "0.19.30",
+  "data": "2026-11-30",
+  "titulo": "Voltar para a cidade",
+  "itens": [
+   "Botão Voltar (tecla B): fique parado 3 segundos e vá para o templo, ou para a sua casa se você mora numa",
+   "Andar, levar golpe, esquivar ou lançar magia cancela"
+  ]
+ },
+ {
   "versao": "0.19.29",
   "data": "2026-11-29",
   "titulo": "A cidade tem rotina",
