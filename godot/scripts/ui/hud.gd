@@ -30,6 +30,7 @@ var _regiao := ""
 var _regiao_vista := ""
 var _regiao_t := 0.0
 var _rev_idx := -99
+var _ui_t := 0.0
 var chat_log: Label
 var chat_input: LineEdit
 var rotate_msg: Label
@@ -525,14 +526,22 @@ func _process_hud(_d: float) -> void:
 		task_lbl.text = Quests.hud(tk)
 	names.foe = player.foe
 	names.player = player
-	spellbar.queue_redraw()
-	skill_panel.queue_redraw()
-	bars.queue_redraw()
+	# barra, retrato e magias são desenhos caros: 12 vezes por segundo bastam (os nomes sobre as
+	# cabeças seguem a câmera e continuam a cada quadro)
+	_ui_t -= _d
+	var redesenhar := _ui_t <= 0.0
+	if redesenhar:
+		_ui_t = 1.0 / 12.0
+		spellbar.queue_redraw()
+		if skill_panel.visible:
+			skill_panel.queue_redraw()
+		bars.queue_redraw()
 	if mobile:
 		# poções em cima dos botões de magia
 		var wr := wheel.get_global_rect()
 		wheel.pot_pos = [wr.position + Vector2(150, -22), wr.position + Vector2(222, -22)]
-		wheel.queue_redraw()
+		if redesenhar or not wheel._flash.is_empty():
+			wheel.queue_redraw()
 	var vs := get_viewport().get_visible_rect().size
 	rotate_msg.visible = vs.y > vs.x * 1.1
 	names.queue_redraw()

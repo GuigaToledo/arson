@@ -303,6 +303,8 @@ func start_game(slot: int) -> void:
 		get_tree().create_timer(2.0).timeout.connect(func():
 			rotina.aplicar("praca", true)
 			player.global_position = Iso.to_screen(CityLife.PRACA + Vector2(2.2, 2.2)))
+	if "--teste-fps" in _test_args():
+		_teste_fps()
 	if "--teste-premios" in _test_args():
 		_teste_premios(dlg)
 	if "--teste-conjuntos" in _test_args():
@@ -1443,6 +1445,99 @@ func _teste_rotina() -> void:
 	Engine.time_scale = 1.0
 	DayNight.force = -1.0
 	print("ROTINA OK" if ok else "ROTINA FALHOU")
+
+
+## Medição de desempenho (--teste-fps, também no navegador com ?teste=fps): tempo de cada quadro
+## em pontos do mapa e, na cidade, desligando uma parte de cada vez para achar o que pesa.
+func _teste_fps() -> void:
+	await get_tree().create_timer(6.0).timeout
+	player.immortal_t = 900.0
+	Settings.quality = 3
+	Settings.level_now = 3
+	var rua := Vector2(27.5, 118)
+	for p in [["vila", VILA_CENTRO], ["rua", rua], ["praca_mercado", Vector2(27.5, 100)], ["castelo", Vector2(28, 80)]]:
+		player.global_position = Iso.to_screen(p[1])
+		player.camera.reset_smoothing()
+		await get_tree().create_timer(3.0).timeout
+		await _medir(str(p[0]))
+	player.global_position = Iso.to_screen(rua)
+	player.camera.reset_smoothing()
+	await get_tree().create_timer(3.0).timeout
+	var perf: Node = null
+	for n in get_tree().root.find_children("*", "", true, false):
+		if n is Perf:
+			perf = n
+	# sem luzes
+	if perf:
+		perf.process_mode = Node.PROCESS_MODE_DISABLED
+	var luzes := get_tree().root.find_children("*", "PointLight2D", true, false).filter(func(l): return l.enabled)
+	for l in luzes:
+		l.enabled = false
+	await get_tree().create_timer(1.0).timeout
+	await _medir("rua_sem_luzes")
+	for l in luzes:
+		l.enabled = true
+	var npcs := get_tree().get_nodes_in_group("npcs")
+	for n in npcs:
+		n.process_mode = Node.PROCESS_MODE_DISABLED
+		n.visible = false
+	await get_tree().create_timer(1.0).timeout
+	await _medir("rua_sem_moradores")
+	for n in npcs:
+		n.process_mode = Node.PROCESS_MODE_INHERIT
+		n.visible = true
+	var mons := get_tree().get_nodes_in_group("monsters")
+	for m in mons:
+		m.process_mode = Node.PROCESS_MODE_DISABLED
+	await get_tree().create_timer(1.0).timeout
+	await _medir("rua_sem_monstros")
+	for m in mons:
+		m.process_mode = Node.PROCESS_MODE_INHERIT
+	var hud_n := get_tree().root.find_children("*", "", true, false).filter(func(n): return n is Hud)
+	for h in hud_n:
+		h.visible = false
+		h.process_mode = Node.PROCESS_MODE_DISABLED
+	await get_tree().create_timer(1.0).timeout
+	await _medir("rua_sem_tela")
+	for h in hud_n:
+		h.visible = true
+		h.process_mode = Node.PROCESS_MODE_INHERIT
+	for b in predios.values():
+		b.process_mode = Node.PROCESS_MODE_DISABLED
+	await get_tree().create_timer(1.0).timeout
+	await _medir("rua_sem_predios_proc")
+	var t0 := Time.get_ticks_usec()
+	player.save()
+	print("FPS salvar=", (Time.get_ticks_usec() - t0) / 1000.0, "ms")
+	print("FPS fim")
+
+
+func _medir(nome: String) -> void:
+	var quadros: Array[float] = []
+	var antes := Time.get_ticks_usec()
+	var proc := 0.0
+	var fis := 0.0
+	var fim := antes + 6000000
+	while Time.get_ticks_usec() < fim:
+		await get_tree().process_frame
+		var agora := Time.get_ticks_usec()
+		quadros.append((agora - antes) / 1000.0)
+		antes = agora
+		proc += Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
+		fis += Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0
+	var n := quadros.size()
+	var total := 0.0
+	var longos := 0
+	for q in quadros:
+		total += q
+		if q > 50.0:
+			longos += 1
+	quadros.sort()
+	var luzes := get_tree().root.find_children("*", "PointLight2D", true, false).filter(func(l): return l.visible and l.enabled).size()
+	print("FPS %s: fps=%.1f p95=%.0fms pior=%.0fms longos=%d proc=%.1fms fis=%.1fms desenhos=%d objs=%d luzes=%d nos=%d" % [nome, n * 1000.0 / total,
+		quadros[int(n * 0.95)], quadros[n - 1], longos, proc / n, fis / n,
+		int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)), int(Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)), luzes,
+		int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))])
 
 
 ## Teste (--teste-premios): 4ª missão oferece 3 itens, a oferta fica salva e vale uma vez.

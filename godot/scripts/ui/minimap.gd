@@ -14,7 +14,7 @@ var _origem := Vector2.ZERO
 var _acc := 0.0
 
 ## No máximo 10 redesenhos por segundo.
-const INTERVALO := 0.1
+const INTERVALO := 0.25
 ## Tiles de grade até a borda esquerda/direita (em cima e embaixo cabe cerca do dobro, pelo 2:1).
 const RAIO_TILES := 45.0
 const MOLDURA := Color(0.7, 0.55, 0.32)

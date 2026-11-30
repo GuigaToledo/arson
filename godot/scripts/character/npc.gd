@@ -120,6 +120,25 @@ func parar_caminho() -> void:
 	_ao_chegar = Callable()
 
 
+## Longe da tela o morador anda sem conferir colisão (a cidade tem muita gente e muita parede;
+## o caminho já segue chão livre).
+var _vel_solta := -1.0
+
+
+func _deslizar(delta: float) -> void:
+	var vr: Rect2 = CharacterVisual.view_rect
+	if not guarda and vr.size.x > 0.0 and not vr.grow(260.0).has_point(global_position):
+		global_position += velocity * delta
+		_vel_solta = velocity.length()
+		return
+	_vel_solta = -1.0
+	super(delta)
+
+
+func _vel_real() -> float:
+	return _vel_solta if _vel_solta >= 0.0 else get_real_velocity().length()
+
+
 func andando() -> bool:
 	return not _caminho.is_empty()
 
@@ -136,7 +155,7 @@ func _seguir_caminho(delta: float) -> void:
 				_ao_chegar.call()
 		return
 	move(falta, false, delta)
-	_preso = _preso + delta if get_real_velocity().length() < 12.0 else 0.0
+	_preso = _preso + delta if _vel_real() < 12.0 else 0.0
 	if _preso > 1.5:
 		global_position = alvo  # enroscou num canto: passa para o próximo ponto
 		_preso = 0.0
@@ -165,7 +184,7 @@ func _physics_process(delta: float) -> void:
 		move(Vector2.ZERO, false, delta)
 	else:
 		move(to, false, delta)
-		_stuck = _stuck + delta if get_real_velocity().length() < 10.0 else 0.0
+		_stuck = _stuck + delta if _vel_real() < 10.0 else 0.0
 		if _stuck > 1.2:
 			_stuck = 0.0
 			_wp = (_wp + 1) % waypoints.size()

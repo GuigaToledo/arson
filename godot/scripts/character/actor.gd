@@ -74,12 +74,18 @@ func move(d: Vector2, running: bool, delta: float) -> void:
 		velocity = Vector2.ZERO
 		if _action_time <= 0.0:
 			anim = "idle"
-	move_and_slide()
+	_deslizar(delta)
 	if _action_time > 0.0:
 		_action_time -= delta
 		if _action_time <= 0.0:
 			anim = "idle"
 	visual.tick(delta, facing, moving_anim(anim, velocity.length() > 1.0, running), velocity.length())
+
+
+## Aplica a velocidade com colisão. Quem está parado não precisa conferir colisão.
+func _deslizar(_delta: float) -> void:
+	if velocity != Vector2.ZERO or not get_real_velocity().is_zero_approx():
+		move_and_slide()
 
 
 ## Magia lançada andando ou correndo: as pernas continuam (animação mista, se o corpo tiver).

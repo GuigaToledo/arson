@@ -17,6 +17,7 @@ var _ceil := 6
 ## Primeiros segundos: sobe de nível mais rápido (começa no mais leve).
 var _warm := 45.0
 var _ceil_t := 0.0
+var _espera := 300.0
 static var fps := 60.0
 ## Menu aberto: desenha tudo em resolução máxima (texto nítido).
 static var force_full := false
@@ -148,7 +149,9 @@ func _process(delta: float) -> void:
 		print("ARSONQ fps=%.1f nivel=%d bom=%d ruim=%d teto=%d" % [fps, Settings.level_now, _good, _bad, _ceil])
 	if _bad >= 2 and Settings.level_now > 1:
 		_ceil = mini(Settings.level_now - 1, _teto())
-		_ceil_t = 30.0  # tenta de novo em 30 s
+		# tenta de novo em 5 minutos; cada nova queda dobra a espera (sem ficar oscilando)
+		_ceil_t = _espera
+		_espera = minf(_espera * 2.0, 1800.0)
 		Settings.level_now -= 1
 		_bad = 0
 		apply()
