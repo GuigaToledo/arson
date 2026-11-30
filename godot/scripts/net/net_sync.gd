@@ -71,6 +71,8 @@ func setup(p: Player, w: Node2D) -> void:
 			if str(a).begins_with("--sala="):
 				_net.sala = str(a).split("=")[1]
 		add_child(_net)
+		if args.has("--teste-reserva"):
+			_net._reserva = true
 		enabled = true
 		var nm0 := player.display_name if player.display_name != "" else str(_net.savedName())
 		if nm0 == "":

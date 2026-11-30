@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.19.63",
+  "data": "2026-11-30",
+  "titulo": "Todos juntos",
+  "itens": [
+   "O jogo não desiste: se alguém estiver online em outro mundo, ele continua tentando até juntar todos no mesmo",
+   "Quem cai num mundo reserva volta sozinho para o principal assim que a ligação funcionar"
+  ]
+ },
+ {
   "versao": "0.19.62",
   "data": "2026-11-30",
   "titulo": "Atualização totalmente automática",

@@ -45,7 +45,7 @@
   // Mundo reserva: se o dono da sala principal não deixa entrar (app em segundo plano, aba
   // travada, rede dele fechada), depois de algumas tentativas o jogo usa a sala reserva em vez
   // de ficar offline. Se a reserva também falhar, volta para a principal.
-  const FALHAS_ATE_RESERVA = 3;
+  const FALHAS_ATE_RESERVA = 6;
   let HOST_ID = BASE_ID, falhasEntrada = 0;
   function falhouEntrar() {
     if (++falhasEntrada < FALHAS_ATE_RESERVA) return;
@@ -123,7 +123,8 @@
     p.on('disconnected', () => { if (gen === S.gen && S.isHost && !p.destroyed) setTimeout(() => { try { p.reconnect(); } catch (e) { } }, 1500); });
     p.on('error', e => {
       if (gen !== S.gen) return;
-      if (!decided && e.type === 'unavailable-id') { decided = true; clearTimeout(to); join(); }
+      if (decided && S.isHost && e.type === 'unavailable-id') retry('Outro jogador assumiu o mundo; juntando.', true);
+      else if (!decided && e.type === 'unavailable-id') { decided = true; clearTimeout(to); join(); }
       else if (!decided) { decided = true; clearTimeout(to); retry('Falha no servidor de salas (' + e.type + ').'); }
     });
   }
@@ -203,6 +204,30 @@
       else { if (!S.ready) falhouEntrar(); retry('Falha na conexão (' + e.type + ').'); }
     });
   }
+
+  // Ninguém fica separado: quem está no mundo reserva (porque não conseguiu entrar no principal)
+  // continua tentando o principal sem sair de onde está e, quando consegue, vai para lá.
+  let sonda = null;
+  function sondar() {
+    if (!S.running || !S.ready || !naReserva() || sonda) return;
+    let p;
+    try { p = new Peer(undefined, { debug: 0, config: ICE[Math.min(S.level, ICE.length - 1)].cfg }); } catch (e) { return; }
+    sonda = p;
+    let t = 0;
+    const fim = () => { clearTimeout(t); if (sonda === p) sonda = null; try { p.destroy(); } catch (e) { } };
+    const voltar = porque => { fim(); if (!S.running || !naReserva()) return; HOST_ID = BASE_ID; falhasEntrada = 0; retry(porque, true); };
+    t = setTimeout(fim, 10000);
+    p.on('open', () => {
+      const c = p.connect(BASE_ID, { reliable: true, serialization: 'json' });
+      c.on('open', () => voltar('Achei os outros jogadores, juntando todos.'));
+    });
+    p.on('error', e => {
+      // principal vazio e eu sozinho na reserva: volto para lá, onde quem chegar me encontra
+      if (e.type === 'peer-unavailable' && S.isHost && S.conns.size === 0) voltar('Voltando ao mundo principal.');
+      else fim();
+    });
+  }
+  setInterval(sondar, 25000);
 
   // só aceita campos conhecidos, com tamanho limitado
   function clean(s) {

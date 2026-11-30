@@ -47,7 +47,15 @@ var _ws_open := false
 var _connect_t := 0.0
 var _visto := 0.0
 ## Mundo reserva (igual ao navegador): usado depois de várias tentativas sem conseguir entrar.
-const FALHAS_ATE_RESERVA := 3
+const FALHAS_ATE_RESERVA := 6
+## No mundo reserva, de tempos em tempos uma "sonda" (outra ligação, sem sair de onde está) tenta
+## o mundo principal; conseguindo, vamos todos para lá.
+const SONDA_CADA := 25.0
+signal achou
+signal sumiu(vazio: bool)
+var sonda := false
+var _sonda_t := SONDA_CADA
+var _sonda: Node = null
 var _falhas := 0
 var _reserva := false
 
@@ -252,7 +260,48 @@ func _join() -> void:
 	_open_ws("arsonapp" + _rnd(10))
 
 
+func _sondar() -> void:
+	var s: Node = get_script().new()
+	s.sonda = true
+	s.sala = sala
+	_sonda = s
+	s.achou.connect(_ao_achar, CONNECT_DEFERRED)
+	s.sumiu.connect(_ao_sumir, CONNECT_DEFERRED)
+	add_child(s)
+	s._running = true
+	s._join()
+	get_tree().create_timer(10.0).timeout.connect(_fim_sonda.bind(s))
+
+
+func _fim_sonda(s) -> void:
+	if is_instance_valid(s):
+		s._kill()
+		s.queue_free()
+		if _sonda == s:
+			_sonda = null
+
+
+func _ao_achar() -> void:
+	_fim_sonda(_sonda)
+	if _reserva:
+		_reserva = false
+		_falhas = 0
+		_retry("Achei os outros jogadores, juntando todos.", 0.5)
+
+
+## Principal vazio e eu sozinho na reserva: volto para lá, onde quem chegar me encontra.
+func _ao_sumir(vazio: bool) -> void:
+	_fim_sonda(_sonda)
+	if vazio and _reserva and _is_host and _conns.is_empty():
+		_reserva = false
+		_retry("Voltando ao mundo principal.", 0.5)
+
+
 func _retry(why: String, segundos := 3.0) -> void:
+	if sonda:
+		_running = false
+		sumiu.emit(why.begins_with("O anfitrião saiu"))
+		return
 	# estava tentando entrar e não chegou a conectar
 	if not _ready and _my_id.begins_with("arsonapp"):
 		_falhas += 1
@@ -280,6 +329,11 @@ func _process(delta: float) -> void:
 		if _retry_t < 0.0:
 			_try_host()
 		return
+	if _reserva and _ready and not sonda and _sonda == null:
+		_sonda_t -= delta
+		if _sonda_t <= 0.0:
+			_sonda_t = SONDA_CADA
+			_sondar()
 	if _ws:
 		_ws.poll()
 		# lê tudo o que chegou, mesmo se o servidor já fechou (ID-TAKEN chega e ele fecha em seguida)
@@ -341,7 +395,7 @@ func _on_server(m) -> void:
 				_connect_to_host()
 		"ID-TAKEN":
 			_ws_open = true
-			_join()
+			_join()  # outro jogador é o anfitrião: entro no mundo dele
 		"ERROR", "INVALID-KEY":
 			_retry("Falha no servidor de salas.")
 		"EXPIRE":
@@ -555,6 +609,10 @@ func _poll_conn(cid: String) -> void:
 				_ready = true
 				_last_rx = Time.get_ticks_msec()
 				_diag("Online — conectado ao mundo.")
+				if sonda:
+					_running = false
+					achou.emit()
+					return
 		elif Time.get_ticks_msec() - int(c.t0) > 15000:
 			var porque3 := _falha_rota(st, c)
 			_drop(cid)
