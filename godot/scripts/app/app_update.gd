@@ -1,13 +1,16 @@
 class_name AppUpdate
 extends CanvasLayer
-## App Android: ao abrir, confere se tem versão nova do jogo. Se tiver, mostra um aviso no topo
+## App (Android e Windows): ao abrir, confere se tem versão nova do jogo. Se tiver, mostra um aviso no topo
 ## com o botão "Atualizar", que baixa só o pacote do jogo e reinicia. Se a mudança exigir o app
 ## novo (APK), o botão abre o download do app.
 
 ## Terminou: sem novidade, sem internet ou o jogador tocou em "Depois".
 signal done
 
-const BASE := "https://github.com/guigatoledo/arson/releases/download/app/"
+const BASE_CEL := "https://github.com/guigatoledo/arson/releases/download/app/"
+const BASE_PC := "https://github.com/guigatoledo/arson/releases/download/pc/"
+## Windows: marca que o jogo está abrindo com o pacote baixado (apagada quando abre bem).
+const PC_ABRINDO := "user://pc_abrindo.txt"
 const GOLD := Color(0.95, 0.8, 0.5)
 
 var _http: HTTPRequest
@@ -22,6 +25,54 @@ var _baixando := false
 var em_jogo := false
 const RETOMAR := "user://retomar.txt"
 var _aviso_apk := false
+
+
+static func no_pc() -> bool:
+	return OS.has_feature("pc")
+
+
+## App instalado (celular ou Windows): rede própria e atualização pelo pacote.
+static func nativo() -> bool:
+	return OS.has_feature("android") or no_pc()
+
+
+static func base_url() -> String:
+	return BASE_PC if no_pc() else BASE_CEL
+
+
+## Argumentos para o Windows reabrir o jogo usando o pacote baixado.
+static func args_pc() -> PackedStringArray:
+	return PackedStringArray(["--main-pack", ProjectSettings.globalize_path(Boot.PACK), "--", "--pacote"])
+
+
+## Windows, na abertura: se há um pacote baixado válido, reabre o jogo com ele (devolve true).
+## Pacote de outra instalação, de outra assinatura ou que não conseguiu abrir é apagado.
+static func pc_trocar_pacote(sig: String) -> bool:
+	if not no_pc() or OS.get_cmdline_user_args().has("--pacote"):
+		return false
+	var falhou := FileAccess.file_exists(PC_ABRINDO)
+	if falhou:
+		DirAccess.remove_absolute(PC_ABRINDO)
+	if not FileAccess.file_exists(Boot.PACK):
+		return false
+	var info = JSON.parse_string(Boot._read(Boot.INFO))
+	var instalado := Boot._read("res://app/jogo.txt")
+	if falhou or typeof(info) != TYPE_DICTIONARY or str(info.get("assinatura", "")) != sig or str(info.get("base", "")) != instalado:
+		DirAccess.remove_absolute(Boot.PACK)
+		DirAccess.remove_absolute(Boot.INFO)
+		return false
+	var f := FileAccess.open(PC_ABRINDO, FileAccess.WRITE)
+	if f:
+		f.store_string("1")
+		f = null
+	OS.set_restart_on_exit(true, args_pc())
+	return true
+
+
+## O jogo abriu bem.
+static func pc_ok() -> void:
+	if no_pc() and FileAccess.file_exists(PC_ABRINDO):
+		DirAccess.remove_absolute(PC_ABRINDO)
 
 
 func _ready() -> void:
@@ -43,7 +94,7 @@ func _checar() -> void:
 	if _baixando or _box != null:
 		return
 	_http.request_completed.connect(_on_versao)
-	_http.request(BASE + "versao.json?t=%d" % Time.get_unix_time_from_system())
+	_http.request(base_url() + "versao.json?t=%d" % Time.get_unix_time_from_system())
 
 
 func _process(_d: float) -> void:
@@ -89,10 +140,10 @@ func _on_versao(result: int, code: int, _h: PackedStringArray, body: PackedByteA
 		if not _aviso_apk:
 			_aviso_apk = true
 			_show("Saiu uma versão nova do app. Baixe e instale por cima (seu progresso continua).", "Baixar app", func():
-				OS.shell_open(BASE + str(_remote.get("apk", "arson.apk"))))
+				OS.shell_open(base_url() + str(_remote.get("apk", "arson.apk"))))
 	else:
 		_show("Saiu uma versão nova do app. Baixe e instale por cima (seu progresso continua).", "Baixar app", func():
-			OS.shell_open(BASE + str(d.get("apk", "arson.apk"))))
+			OS.shell_open(base_url() + str(d.get("apk", "arson.apk"))))
 
 
 func _show(text: String, label: String, cb: Callable) -> void:
@@ -167,7 +218,7 @@ func _baixar() -> void:
 	_http.download_file = "user://jogo_novo.pck"
 	_http.timeout = 0.0
 	_http.request_completed.connect(_on_pack)
-	_http.request(BASE + "jogo.pck?t=%d" % Time.get_unix_time_from_system())
+	_http.request(base_url() + "jogo.pck?t=%d" % Time.get_unix_time_from_system())
 
 
 func _on_pack(result: int, code: int, _h: PackedStringArray, _b: PackedByteArray) -> void:
@@ -187,8 +238,13 @@ func _on_pack(result: int, code: int, _h: PackedStringArray, _b: PackedByteArray
 		return
 	DirAccess.remove_absolute(Boot.PACK)
 	DirAccess.rename_absolute(novo, Boot.PACK)
+	# "base": a versão que veio instalada (no Windows, reinstalar descarta o pacote baixado)
+	var base := Boot._read("res://app/jogo.txt")
+	if no_pc() and OS.get_cmdline_user_args().has("--pacote"):
+		var ant = JSON.parse_string(Boot._read(Boot.INFO))
+		base = str(ant.get("base", "")) if typeof(ant) == TYPE_DICTIONARY else ""
 	var inf := FileAccess.open(Boot.INFO, FileAccess.WRITE)
-	inf.store_string(JSON.stringify({"jogo": _remote.get("jogo", ""), "assinatura": _remote.get("assinatura", "")}))
+	inf.store_string(JSON.stringify({"jogo": _remote.get("jogo", ""), "assinatura": _remote.get("assinatura", ""), "base": base}))
 	inf = null
 	_msg.text = "Atualizado! Reiniciando o jogo… (se ele fechar, é só abrir de novo)"
 	if em_jogo:
@@ -206,5 +262,8 @@ func _on_pack(result: int, code: int, _h: PackedStringArray, _b: PackedByteArray
 	var bt := get_node_or_null("/root/Boot")
 	if bt:
 		bt.step("ok")
-	OS.set_restart_on_exit(true)
+	if no_pc():
+		OS.set_restart_on_exit(true, args_pc())
+	else:
+		OS.set_restart_on_exit(true)
 	get_tree().quit()

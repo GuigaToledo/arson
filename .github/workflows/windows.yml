@@ -1,0 +1,86 @@
+name: App Windows
+
+# A cada push no jogo: exporta a versão de Windows, monta o instalador e publica no lançamento "pc"
+# (Arson-Instalador.exe, jogo.pck e versao.json). O jogo instalado baixa só o pacote.
+on:
+  push:
+    branches: [main]
+    paths: ["godot/**", "arte/**", "ferramentas/**", ".github/workflows/windows.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows
+  cancel-in-progress: true
+
+jobs:
+  pc:
+    runs-on: ubuntu-latest
+    env:
+      GODOT_VERSION: "4.4.1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Peças de cenário
+        run: |
+          pip install --quiet pillow numpy
+          python3 ferramentas/desenhar_pecas.py
+          python3 ferramentas/processar_objetos.py arte/objetos godot/assets/objetos
+
+      - name: Ferramentas do instalador
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq nsis imagemagick > /dev/null
+
+      - name: Baixar Godot e modelos de exportação
+        run: |
+          base=https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable
+          wget -q $base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip
+          wget -q $base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz
+          unzip -q Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip
+          mv Godot_v${GODOT_VERSION}-stable_linux.x86_64 $HOME/godot
+          unzip -q Godot_v${GODOT_VERSION}-stable_export_templates.tpz
+          mkdir -p $HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          mv templates/* $HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable/
+
+      - name: Versão e assinatura
+        run: |
+          echo "${GITHUB_SHA::7}" > godot/app/jogo.txt
+          python3 ferramentas/app/assinatura.py godot ${GODOT_VERSION}
+
+      - name: Importar
+        run: $HOME/godot --headless --path godot --import 2>&1 | tail -5 || true
+
+      - name: Exportar jogo e pacote
+        run: |
+          mkdir -p saida/jogo
+          $HOME/godot --headless --path godot --export-release "Windows" "$GITHUB_WORKSPACE/saida/jogo/Arson.exe" 2>&1 | tee export.log
+          $HOME/godot --headless --path godot --export-pack "Windows" "$GITHUB_WORKSPACE/saida/jogo.pck" 2>&1 | tee -a export.log
+          test -s saida/jogo/Arson.exe && test -s saida/jogo/Arson.pck && test -s saida/jogo.pck || { echo "::error::exportação incompleta"; exit 1; }
+          timeout 120 $HOME/godot --headless --main-pack saida/jogo.pck --quit-after 300 2>&1 | tee pack.log || true
+          if grep -qE "SCRIPT ERROR|Parse Error|Failed to load script" export.log pack.log; then echo "::error::erro de script"; exit 1; fi
+          convert godot/icon.png -define icon:auto-resize=256,128,64,48,32,16 saida/jogo/arson.ico
+          ls -la saida saida/jogo
+
+      - name: Montar instalador
+        run: |
+          makensis -V2 -DORIGEM="$GITHUB_WORKSPACE/saida/jogo" -DSAIDA="$GITHUB_WORKSPACE/saida/Arson-Instalador.exe" \
+            -DVERSAO="$(cat godot/app/jogo.txt)" ferramentas/pc/instalador.nsi
+          python3 - <<'PY'
+          import json, os
+          json.dump({"jogo": open("godot/app/jogo.txt").read().strip(),
+                     "assinatura": open("godot/app/assinatura.txt").read().strip(),
+                     "tam": os.path.getsize("saida/jogo.pck"),
+                     "apk": "Arson-Instalador.exe"}, open("saida/versao.json", "w"))
+          PY
+          cat saida/versao.json
+          ls -la saida
+
+      - name: Publicar no lançamento "pc"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view pc >/dev/null 2>&1 || gh release create pc --title "Arson para Windows" \
+            --notes "Baixe o Arson-Instalador.exe e instale. O jogo se atualiza sozinho." --latest=false
+          gh release upload pc saida/Arson-Instalador.exe saida/jogo.pck --clobber
+          gh release upload pc saida/versao.json --clobber

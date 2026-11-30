@@ -188,6 +188,14 @@ func _mark_ok() -> void:
 		if i == 0 or i == 2 or i == 8:
 			Boot.step("quadro %d" % (i + 1))
 	Boot.step("ok")
+	AppUpdate.pc_ok()
+
+
+## App instalado no Windows: F11 alterna entre janela e tela cheia.
+func _unhandled_key_input(ev: InputEvent) -> void:
+	if AppUpdate.no_pc() and ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_F11:
+		var cheia := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MAXIMIZED if cheia else DisplayServer.WINDOW_MODE_FULLSCREEN)
 
 
 ## App Android que fechou sozinho várias vezes seguidas: desliga uma camada a mais a cada vez,
@@ -214,8 +222,8 @@ func _safety() -> void:
 
 func start_game(slot: int) -> void:
 	Boot.step("entrando no jogo")
-	# app de celular: confere atualização a cada minuto e se atualiza sozinho (como o navegador)
-	if OS.has_feature("android"):
+	# app (celular e Windows): confere atualização a cada minuto e se atualiza sozinho
+	if AppUpdate.nativo():
 		var up := AppUpdate.new()
 		up.em_jogo = true
 		add_child(up)

@@ -1,5 +1,5 @@
 extends Control
-## App Android: primeira tela. Confere atualização e, se o app fechou sozinho da última vez,
+## App (Android e Windows): primeira tela. Confere atualização e, se o app fechou sozinho da última vez,
 ## mostra onde parou (para mandar print) antes de abrir o jogo em modo leve.
 
 const GAME := "res://scenes/island.tscn"
@@ -12,6 +12,10 @@ var _hold := false
 
 
 func _ready() -> void:
+	# Windows com atualização já baixada: reabre direto com ela
+	if AppUpdate.pc_trocar_pacote(Boot._read("res://app/assinatura.txt")):
+		get_tree().quit()
+		return
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var bg := ColorRect.new()
 	bg.color = Color(0.04, 0.025, 0.02)

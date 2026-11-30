@@ -100,37 +100,24 @@ func _show_menu() -> void:
 	var sp := Control.new()
 	sp.custom_minimum_size = Vector2(0, 14)
 	col.add_child(sp)
-	for b in [["Jogar", _show_slots, true], ["Atualizar o jogo", _atualizar, false], ["Atualizações", _show_updates, false]]:
+	for b in [["Jogar", _show_slots, true], ["Wiki do jogo", _wiki, false], ["Atualizações", _show_updates, false]]:
 		var bt := _button(b[0], b[1], b[2], 22)
 		bt.custom_minimum_size = Vector2(340, 56)
 		col.add_child(bt)
-	_status = _lbl("", 14, GOLD)
-	_status.custom_minimum_size = Vector2(340, 0)
-	col.add_child(_status)
 	var v := _versao()
 	if v != "":
 		col.add_child(_lbl("versão " + v, 13, DIM))
 
 
-var _status: Label
+const WIKI := "https://guigatoledo.github.io/arson/wiki.html"
 
 
-## Procura a versão nova: no navegador recarrega a página sem usar o cache; no app Android confere o
-## pacote do jogo (o aviso de atualização aparece por cima); no computador não há o que atualizar.
-func _atualizar() -> void:
+func _wiki() -> void:
 	if OS.has_feature("web"):
-		_status.text = "Atualizando…"
-		JavaScriptBridge.eval("(function(){var u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString());})()")
-	elif OS.has_feature("android"):
-		_status.text = "Procurando atualização…"
-		var up := AppUpdate.new()
-		add_child(up)
-		up.done.connect(func():
-			if is_instance_valid(_status):
-				_status.text = "Seu jogo já está na versão mais recente."
-			up.queue_free())
+		# no navegador abre em outra aba, sem sair do jogo
+		JavaScriptBridge.eval("window.open('%s', '_blank') || location.assign('%s')" % [WIKI, WIKI])
 	else:
-		_status.text = "As atualizações automáticas funcionam no navegador e no app do celular."
+		OS.shell_open(WIKI)
 
 
 ## Página com tudo o que já foi feito, da versão mais recente para a mais antiga.

@@ -61,7 +61,7 @@ func setup(p: Player, w: Node2D) -> void:
 		# app (celular): mesma rede do navegador, em GDScript com WebRTC nativo. No computador só
 		# com --rede (testes), e --sala=x usa uma sala separada.
 		var args := OS.get_cmdline_user_args()
-		var quer: bool = OS.has_feature("android") or args.has("--rede")
+		var quer: bool = AppUpdate.nativo() or args.has("--rede")
 		var NN = load("res://scripts/net/net_nativo.gd")
 		if not quer or not NN.disponivel():
 			status = "offline" if not quer else "offline (rede indisponível)"

@@ -350,7 +350,7 @@ func _refresh_diag() -> void:
 			if is_instance_valid(rp):
 				nomes.append("%s (nv %d)" % [rp.display_name, int(rp.level)])
 		t.append("outros jogadores: %s" % (", ".join(nomes) if nomes.size() > 0 else "nenhum"))
-	if OS.has_feature("android") or OS.get_cmdline_user_args().has("--rede"):
+	if AppUpdate.nativo() or OS.get_cmdline_user_args().has("--rede"):
 		t.append(load("res://scripts/net/net_nativo.gd").teste_webrtc())
 	var rede := Array(NetSync.diag_lines)
 	t.append("-- registro da rede (%d linhas) --" % rede.size())
