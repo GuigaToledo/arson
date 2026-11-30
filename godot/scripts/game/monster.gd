@@ -814,7 +814,14 @@ func _tick_status(delta: float) -> bool:
 	return false
 
 
+## De dentro da cidade só dá para atingir os bonecos de treino (ninguém caça protegido pelo muro).
+func _protegido(by: Node2D) -> bool:
+	return by != null and is_instance_valid(by) and not info.get("dummy", false) and Rules.is_safe(by.global_position)
+
+
 func take_damage(n: int, by: Node2D, from_net := false, els: Array = []) -> void:
+	if _protegido(by):
+		return
 	if dead:
 		return
 	# fraqueza / resistência a elementos mágicos

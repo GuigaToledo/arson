@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.19.38",
+  "data": "2026-11-30",
+  "titulo": "Treino dentro da cidade",
+  "itens": [
+   "Agora dá para atacar os bonecos de treino dentro da cidade, com golpe básico e magias",
+   "Os três bonecos foram para o cruzamento em frente ao templo, bem à vista",
+   "De dentro da cidade os monstros de verdade continuam fora de alcance"
+  ]
+ },
+ {
   "versao": "0.19.37",
   "data": "2026-11-30",
   "titulo": "Chefes em fases",

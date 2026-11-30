@@ -27,7 +27,7 @@ var _seed := 0.0
 
 ## Uma magia caiu em `pos`: reage com as marcas que houver ali e, se for o caso, deixa a sua.
 static func atingir(parent: Node, pos: Vector2, r: float, els: Array, pw: float, quem: Node2D) -> void:
-	if parent == null or Rules.is_safe(pos):
+	if parent == null:
 		return
 	for el in els:
 		var e := str(el)

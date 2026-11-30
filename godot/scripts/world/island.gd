@@ -9,6 +9,8 @@ const CHUNK := 8
 const MARGIN := 10
 ## Cidade murada ao sul da vila (ferramentas/gerar_cidade.py): área de dentro das muralhas, em tiles.
 const CIDADE := Rect2i(6, 60, 45, 77)
+## Onde ficam os bonecos de treino (em tiles).
+const BONECOS := [Vector2(20.6, 101.6), Vector2(22.4, 101.6), Vector2(24.2, 101.6)]
 const TEX := "res://assets/textures/"
 
 var map: WorldMap
@@ -315,6 +317,8 @@ func start_game(slot: int) -> void:
 		_teste_combos()
 	if "--teste-fases" in _test_args():
 		_teste_fases()
+	if "--teste-bonecos" in _test_args() or "--teste-verbonecos" in _test_args():
+		_teste_bonecos()
 	if "--teste-retorno" in _test_args():
 		_teste_retorno(hud)
 	if "--teste-casa" in _test_args():
@@ -1132,35 +1136,14 @@ func _spawn_monsters() -> void:
 			n += 1
 			n = _spawn_reservas_chefe(bm, reg, bp, n)
 	n = _spawn_acampamentos(n)
-	# bonecos de treino logo fora da vila (três lado a lado, fixos no lugar) (fora do calçamento, chão livre)
-	var placed: Array = []
-	for rr in range(8, 13):
-		for y in map.h:
-			for x in map.w:
-				if placed.size() >= 1:
-					break
-				var gp2 := Vector2(x + 0.5, y + 0.5)
-				var dd := gp2.distance_to(map.spawn)
-				if dd < rr or dd >= rr + 1 or not ".:".contains(map.at(x, y)) or not map.walkable_grid(gp2):
-					continue
-				if placed.any(func(q): return q.distance_to(gp2) < 2.5):
-					continue
-				# três bonecos lado a lado (para testar magia em área)
-				var row := [gp2]
-				for dirv in [Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0), Vector2(0, -1)]:
-					var cand := [gp2 + dirv * 1.4, gp2 + dirv * 2.8]
-					if cand.all(func(q): return map.walkable_grid(q) and ".:".contains(map.at(int(q.x), int(q.y)))):
-						row += cand
-						break
-				if row.size() < 3:
-					continue
-				placed.append(gp2)
-				for q in row:
-					var dm := Monster.new().configure("boneco", Iso.to_screen(q))
-					dm.name = "Boneco_%d" % n
-					dm.idx = n
-					entities.add_child(dm)
-					n += 1
+	# bonecos de treino: dentro da cidade, no cruzamento em frente ao templo, bem à vista
+	for q: Vector2 in BONECOS:
+		var gq := q if map.walkable_grid(q) else _free_tile(q)
+		var dm := Monster.new().configure("boneco", Iso.to_screen(gq))
+		dm.name = "Boneco_%d" % n
+		dm.idx = n
+		entities.add_child(dm)
+		n += 1
 
 
 ## Centro livre para um acampamento da área: chão caminhável em volta e longe dos chefes.
@@ -1811,6 +1794,51 @@ func _teste_combos() -> void:
 	print("COMBOS expira=", player.combo_t <= 0.0)
 	ok = ok and player.combo_t <= 0.0
 	print("COMBOS OK" if ok else "COMBOS FALHOU")
+
+
+## Teste (--teste-bonecos): dá para atacar os bonecos dentro da cidade, e só eles.
+## --teste-verbonecos para ao lado deles (foto).
+func _teste_bonecos() -> void:
+	await get_tree().create_timer(2.0).timeout
+	var bonecos: Array = get_tree().get_nodes_in_group("monsters").filter(func(m): return m.info.get("dummy", false))
+	print("BONECOS ", bonecos.size(), " em ", bonecos.map(func(m): return Iso.to_grid(m.global_position)), " cidade=", bonecos.map(func(m): return Rules.is_safe(m.global_position)))
+	var alvo: Monster = bonecos[1] if bonecos.size() > 1 else null
+	if alvo == null:
+		print("BONECOS FALHOU")
+		return
+	player.global_position = alvo.global_position + Vector2(120, 50)
+	player.camera.reset_smoothing()
+	if "--teste-verbonecos" in _test_args():
+		player.foe = alvo
+		return
+	await get_tree().create_timer(1.0).timeout
+	var ok := bonecos.size() == 3 and Rules.is_safe(player.global_position)
+	var numeros := func() -> int: return CombatText.items.filter(func(x): return str(x.get("text", "")).is_valid_int()).size()
+	CombatText.items.clear()
+	player.foe = alvo
+	var basico := 0
+	for i in 20:
+		await get_tree().create_timer(0.15).timeout
+		basico = maxi(basico, numeros.call())
+	CombatText.items.clear()
+	player.mp = player.max_mp
+	player.cds.clear()
+	player.foe = alvo
+	var mana := player.mp
+	player.cast_spell("%s:1" % player.elem_a())
+	await get_tree().create_timer(1.5).timeout
+	var magia: int = numeros.call()
+	print("BONECOS golpe basico=", basico, " magia=", magia, " gastou mana=", player.mp < mana)
+	ok = ok and basico > 0 and magia > 0
+	# um monstro comum não leva dano de quem está dentro da cidade
+	var rato := Monster.new().configure("rato", player.global_position + Vector2(60, 0), false, 3)
+	entities.add_child(rato)
+	var h0 := rato.hp
+	rato.take_damage(5, player)
+	print("BONECOS rato protegido=", rato.hp == h0)
+	ok = ok and rato.hp == h0
+	rato.queue_free()
+	print("BONECOS OK" if ok else "BONECOS FALHOU")
 
 
 ## Teste (--teste-retorno): volta ao templo depois de 3 s; andar e levar golpe cancelam.

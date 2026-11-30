@@ -669,6 +669,11 @@ func _respawn() -> void:
 
 
 # ------------------------------------------------------------ alvo e ataques
+## É um boneco de treino?
+func _boneco(m: Node2D) -> bool:
+	return m is Monster and bool(m.info.get("dummy", false))
+
+
 func _alive_foe() -> bool:
 	return foe != null and is_instance_valid(foe) and not foe.dead and on_screen(foe)
 
@@ -1162,9 +1167,6 @@ func cast_spell(id: String, world_pos = null) -> void:
 		_msg("Mana insuficiente", Color(0.5, 0.7, 1))
 		return
 	var attack := Spells.is_attack(s)
-	if attack and Rules.is_safe(global_position):
-		_msg("Não dá para atacar na vila")
-		return
 	var aim: Vector2 = global_position + Iso.dir_vector(facing) * 120.0
 	if _alive_foe():
 		aim = foe.global_position
@@ -1514,8 +1516,6 @@ func _onda(els: Array, pw: float, raio: float) -> void:
 	if NetSync.inst:
 		NetSync.inst.send({"t": "sp", "id": "%s:2" % els[0], "c": classe, "up": 0, "f": facing,
 			"ax": snappedf(global_position.x, 0.1), "ay": snappedf(global_position.y, 0.1), "rm": raio / 2.0})
-	if Rules.is_safe(global_position):
-		return
 	for m in _monsters():
 		if Rules.gdist(global_position, m.global_position) <= raio + 0.3:
 			m.take_damage(Rules.roll(pw, float(m.info.def)), self, false, els)
@@ -1654,7 +1654,7 @@ func _auto_attack(delta: float) -> void:
 	if dist > 12.0:
 		foe = null
 		return
-	if _atk_cd > 0.0 or _action_time > 0.0 or ret_t > 0.0 or Rules.is_safe(global_position) or dist > ATTACK_RANGE:
+	if _atk_cd > 0.0 or _action_time > 0.0 or ret_t > 0.0 or (Rules.is_safe(global_position) and not _boneco(foe)) or dist > ATTACK_RANGE:
 		return
 	_atk_cd = 1.2
 	facing = Iso.dir_from_vector(foe.global_position - global_position)
@@ -1717,15 +1717,17 @@ func _auto_play(delta: float) -> void:
 			return
 	if A.pocao_mana and mp * 100.0 / max_mp <= float(A.pocao_mana_pct) and _pot_cd <= 0.0:
 		use_pot("mp")
-	if Rules.is_safe(global_position):
+	# na cidade a automação só treina no boneco que você escolheu
+	var na_cidade := Rules.is_safe(global_position)
+	if na_cidade and not (_alive_foe() and _boneco(foe)):
 		return
-	if A.alvo:
+	if A.alvo and not na_cidade:
 		# sempre o inimigo mais próximo; só troca se o novo estiver claramente mais perto (evita ficar pulando)
 		var near := _nearest_to(global_position, 12.0, {})
 		if near and near != foe:
 			if not _alive_foe() or Rules.gdist(global_position, near.global_position) + 0.6 < Rules.gdist(global_position, foe.global_position):
 				foe = near
-	if A.get("summon_auto", true):
+	if A.get("summon_auto", true) and not na_cidade:
 		_auto_summon()
 	if not A.ataque or not _alive_foe() or _action_time > 0.0:
 		return
