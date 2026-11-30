@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.19.47",
+  "data": "2026-11-30",
+  "titulo": "Wiki atualizada",
+  "itens": [
+   "Novas abas: Combate (combos, variantes, elementos, chefes), Conjuntos e trocas, e Cidade e amigos",
+   "Acampamentos na aba Regiões; NPCs e regras de acordo com o jogo atual"
+  ]
+ },
+ {
   "versao": "0.19.46",
   "data": "2026-11-30",
   "titulo": "Bonecos de treino aparecem",

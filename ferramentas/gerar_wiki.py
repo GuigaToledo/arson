@@ -71,32 +71,158 @@ for m in monstros:
 regioes = json.load(open(f'{G}/data/regioes.json', encoding='utf-8')) if os.path.exists(f'{G}/data/regioes.json') else []
 regioes = [{'nome': r['nome'], 'desc': r['desc'], 'monstros': [m['nome'] for m in monstros if m['regiao'] == r['nome']]} for r in regioes]
 
+def ler(caminho):
+    return open(f'{G}/{caminho}', encoding='utf-8').read()
+
+
+def ler_json(caminho, padrao):
+    return json.load(open(f'{G}/{caminho}', encoding='utf-8')) if os.path.exists(f'{G}/{caminho}') else padrao
+
+
+NOME_ATR = {'vida': 'vida', 'mana': 'mana', 'defesa': 'defesa', 'magia': 'magias', 'ataque': 'ataque', 'velocidade': 'velocidade'}
+
+
+def atributos(txt):
+    return ', '.join('+%s %s' % (v, NOME_ATR.get(k, k)) for k, v in re.findall(r'"(\w+)": (\d+)', txt))
+
+
+cidade = ler_json('data/cidade.json', {})
 npcs = [
-    {'nome': 'Guarda do Templo', 'local': 'Templo da vila', 'desc': 'Vigia a entrada do templo, onde todo aventureiro começa.'},
-    {'nome': 'Brann, o Mercador', 'local': 'Beco ao lado do templo', 'desc': 'Vende poções de vida e de mana e equipamentos de mago.'},
-    {'nome': 'Lira, a Sacerdotisa', 'local': 'Beco ao lado do templo', 'desc': 'Cura os feridos e dá tarefas de caça com recompensa.'},
-    {'nome': 'Viajante', 'local': 'Estradas da ilha', 'desc': 'Anda pelas estradas da ilha contando o que viu pelo caminho.'},
+    {'nome': 'Brann, o Mercador', 'local': 'Loja, na Cidade Murada', 'desc': 'Vende poções e equipamentos de mago e compra o saque das criaturas.'},
+    {'nome': 'Lira, a Sacerdotisa', 'local': 'Templo', 'desc': 'Cura os feridos. É no templo que todo aventureiro começa.'},
+    {'nome': 'Elyra, a Recepcionista', 'local': 'Guilda dos Aventureiros', 'desc': 'Dá as missões de caça e de coleta e entrega a recompensa à escolha.'},
+    {'nome': 'Irmã Cecília', 'local': 'Templo', 'desc': 'Ajuda Lira no templo.'},
+    {'nome': 'Lorde Aldric, o Regente', 'local': 'Salão do trono, no castelo', 'desc': 'Governa a Cidade Murada. O castelo fica no fundo da cidade.'},
+    {'nome': 'Bento, o Bardo', 'local': 'Praça nos fundos do castelo (18h às 23h30)', 'desc': 'Toca ao lado da fogueira enquanto os moradores conversam.'},
+    {'nome': 'Marlon, o Pescador', 'local': 'Píer, ao sul da cidade', 'desc': 'Passa o dia pescando na ponta do píer.'},
+    {'nome': 'Guardas', 'local': 'Portão, templo, avenida, castelo e salão do trono', 'desc': 'Protegem a cidade e atacam monstros que chegam perto.'},
+    {'nome': 'Viajante', 'local': 'Ruas da cidade', 'desc': 'Anda pelas ruas contando o que viu pelo caminho.'},
 ]
+for mor in cidade.get('moradores', []):
+    npcs.append({'nome': mor['nome'], 'local': 'Em casa, na cidade' if 'casa' in mor else 'Ruas da cidade',
+                 'desc': 'Morador da cidade: de dia cuida dos afazeres, no fim da tarde vai à praça e de madrugada dorme.'})
+
+# ---- combos, variantes, conjuntos, casas e acampamentos, lidos do próprio jogo
+TIPO = {'single': 'Alvo único', 'cc': 'Controle', 'cone': 'Cone', 'line': 'Linha', 'area': 'Área', 'shield': 'Escudo', 'esquiva': 'Esquiva'}
+combos = []
+vistos = set()
+for m in re.finditer(r'"(\w+)": \{"alvo": \[([^\]]*)\], "nome": "([^"]+)".*?"texto": "([^"]+)"', ler('scripts/game/combos.gd'), re.S):
+    nome = m.group(3)
+    if nome in vistos:
+        continue
+    vistos.add(nome)
+    prepara = 'Cone ou linha' if m.group(1) in ('cone', 'line') else TIPO.get(m.group(1), m.group(1))
+    combos.append([nome, prepara, m.group(4)[0].upper() + m.group(4)[1:]])
+
+vg = ler('scripts/game/variantes.gd')
+var_info = {m.group(1): (m.group(2), m.group(3)) for m in re.finditer(r'"(\w+)": \{"nome": "([^"]+)", "texto": "([^"]+)"', vg)}
+bloco = re.search(r'const POR_TIPO := \{(.*?)\}', vg, re.S).group(1)
+variantes = []
+for m in re.finditer(r'"(\w+)": \[([^\]]*)\]', bloco):
+    for v in gd_strings(m.group(2)):
+        variantes.append([TIPO.get(m.group(1), m.group(1)), var_info[v][0], var_info[v][1]])
+
+conjuntos = []
+for m in re.finditer(r'"(\w+)": \{"nome": "([^"]+)", "nivel": (\d+),.*?"pecas": \[(.*?)\],\s*"atributos": (\{.*?\}), "dois": (\{.*?\}),\s*"quatro": "([^"]+)"', ler('scripts/equipment/item_sets.gd'), re.S):
+    pecas = []
+    for _, rotulo in re.findall(r'\["(\w+)", "([^"]+)"\]', m.group(4)):
+        pecas.append(rotulo)
+    conjuntos.append({'titulo': '%s (nível %s)' % (m.group(2), m.group(3)), 'itens': [
+        'Peças: ' + ', '.join(pecas), 'Cada peça: ' + atributos(m.group(5)),
+        '2 peças vestidas: ' + atributos(m.group(6)), '4 peças vestidas: ' + m.group(7)]})
+
+casas = [[n, p + ' de ouro', e + ' espaços'] for n, p, e in re.findall(r'"casa_\d+": \["([^"]+)", (\d+), (\d+)\]', ler('scripts/game/house_store.gd'))]
+
+iv = ler('scripts/equipment/item_variants.gd')
+
+
+def sorteios(nome):
+    bl = re.search(r'const %s := \[(.*?)\]\]' % nome, iv, re.S).group(1) + ']'
+    return ', '.join('%s (+%s %s)' % (a, c, NOME_ATR.get(b, b)) for a, b, c in re.findall(r'\["([^"]+)", "(\w+)", (\d+)\]', bl))
+
+
+a_cada = re.search(r'const A_CADA := (\d+)', ler('scripts/equipment/item_rewards.gd')).group(1)
+acamps = [[a['nome'], a.get('titulo', ''), 'Vila Abandonada' if a.get('area') == 'vila' else a.get('area', '')]
+          for a in ler_json('data/acampamentos.json', [])]
+
+paginas = {
+    'combate': [
+        {'titulo': 'Combos entre magias', 'texto': 'Uma magia (ou a esquiva) prepara a próxima por 6 segundos. O botão que ganha o bônus pisca em dourado; o bônus é gasto na primeira magia certa.',
+         'tabela': {'cab': ['Combo', 'Prepara', 'Efeito'], 'linhas': combos}},
+        {'titulo': 'Variantes de magia', 'texto': 'A partir da melhoria 3, cada magia de ataque ou escudo pode ser usada de um jeito diferente: abra o grimório, toque na magia e escolha. Dá para voltar ao Normal quando quiser.',
+         'tabela': {'cab': ['Tipo de magia', 'Variante', 'O que muda'], 'linhas': variantes}},
+        {'titulo': 'Elementos no cenário', 'texto': 'Fogo deixa o chão em chamas, água deixa poças e gelo congela o chão. Juntando elementos vêm as reações, também entre as suas magias e as de um amigo:', 'itens': [
+            'Fogo na poça ou no gelo (ou água nas chamas): VAPOR, que atordoa',
+            'Raio na poça: ÁGUA ELETRIZADA, com choques e paralisia',
+            'Terra ou Natureza na poça: LODAÇAL, que prende e atrasa',
+            'Vento nas chamas: INCÊNDIO, chamas maiores e mais fortes',
+            'Monstro molhado leva 50% a mais de dano de raio']},
+        {'titulo': 'Esquiva', 'itens': ['Tecla C ou botão Esquiva: um passo rápido, sem levar dano no começo (recarga de 1,2 segundo)', 'Depois de esquivar, o próximo alvo único causa mais dano (combo Contra-ataque)']},
+        {'titulo': 'Chefes em fases', 'itens': [
+            'Abaixo de 66% de vida o chefe fica furioso: mais rápido, e marca o chão em vermelho antes de um golpe em área. Saia do círculo',
+            'Abaixo de 33% ele chama 2 ou 3 reforços e marca três círculos de uma vez',
+            'Se o chefe recuperar toda a vida, morrer ou renascer, volta à primeira fase']},
+        {'titulo': 'Cair e reanimar', 'itens': [
+            'Com outros jogadores no mundo, quem cai fica 30 segundos no chão',
+            'Um aliado ao lado segura F (ou o botão Reanimar) por 3 segundos e você levanta com 35% da vida',
+            'Desistir (tecla R) ou o tempo acabar: morte normal. Jogando sozinho, a morte é imediata']},
+    ],
+    'equipamentos': [
+        {'titulo': 'Conjuntos', 'texto': 'Itens de moldura verde. Caem de chefes, baús de acampamento e, raramente, de elites, e podem aparecer nas recompensas de missões. Nenhum é vendido.'},
+    ] + conjuntos + [
+        {'titulo': 'Cajados, varinhas e cetros únicos', 'texto': 'Cada um que cai, sai de um baú ou é comprado sorteia madeira, núcleo e temperamento. Os bônus são sempre a favor.', 'itens': [
+            'Madeiras: ' + sorteios('MADEIRAS'), 'Núcleos: ' + sorteios('NUCLEOS'), 'Temperamentos: ' + sorteios('TEMPERAMENTOS')]},
+        {'titulo': 'Recompensa à escolha', 'itens': [
+            'A cada %s missões entregues, a Elyra oferece 3 equipamentos e você fica com um' % a_cada,
+            'Raridades: Comum (verde), Raro (azul, com um bônus extra) e Épico (laranja, com dois); às vezes aparece uma peça de conjunto',
+            'A oferta fica guardada até você escolher; antes disso a Elyra não dá missão nova']},
+        {'titulo': 'Troca entre jogadores', 'itens': [
+            'Perto de outro jogador aparece o botão Trocar (tecla T no PC)',
+            'Cada um oferece itens da bolsa que não estejam vestidos, saque e ouro; qualquer mudança desfaz o Pronto dos dois',
+            'A troca só acontece quando os dois marcam Pronto e Confirmar; afastar-se ou cair cancela']},
+    ],
+    'cidade': [
+        {'titulo': 'Cidade Murada', 'itens': [
+            'Entra-se por um único portão, o das casas; depois vêm a loja, a ferraria, o templo e a guilda, e por último o castelo',
+            'É área segura: ninguém ataca você lá dentro, e de dentro não se atinge monstros do lado de fora',
+            'Bonecos de treino ficam no cruzamento entre a guilda e o templo: dá para atacar à vontade']},
+        {'titulo': 'Voltar para a cidade', 'itens': [
+            'Botão Voltar (tecla B): fique parado 3 segundos e vá para o templo, ou para a sua casa se você mora numa',
+            'Andar, levar golpe, esquivar ou lançar magia cancela']},
+        {'titulo': 'Casa própria', 'texto': 'Entre na casa à venda e toque no baú para comprar. O baú guarda itens, saque e ouro, vale para todos os personagens do mesmo aparelho e você pode escolher acordar ali.',
+         'tabela': {'cab': ['Casa', 'Preço', 'Baú'], 'linhas': casas}},
+        {'titulo': 'A rotina da cidade', 'itens': [
+            'De dia os moradores cuidam dos afazeres', 'Das 18h às 23h30 se reúnem na praça dos fundos do castelo, com Bento, o Bardo, e conversam', 'De madrugada cada um volta para casa; quem estava sentado levanta para andar']},
+        {'titulo': 'Jogando com amigos', 'itens': [
+            'Todos entram no mesmo mundo, no navegador ou no app',
+            'Se o dono do mundo não deixar entrar, depois de 3 tentativas o jogo usa um mundo reserva',
+            'Se ficar sem conexão, o motivo aparece embaixo da barra de vida; o registro completo está em Menu → Diagnóstico']},
+    ],
+    'acampamentos': [
+        {'titulo': 'Acampamentos de monstros', 'texto': 'Grupos fixos com um líder e um baú (quadrado no minimapa). Derrote o líder e chegue perto do baú: ouro, materiais, poções, muitas vezes um cajado único e chance de peça de conjunto. Cada jogador recebe o seu; o grupo volta em 4 minutos.',
+         'tabela': {'cab': ['Acampamento', 'Líder', 'Onde'], 'linhas': acamps}},
+    ],
+}
 
 regras = [
-    'Toque no chão ou use o joystick para andar; no PC, WASD ou clique. Shift corre.',
-    'O alvo é escolhido sozinho: o inimigo mais próximo. As magias ficam na barra (1 a 8 no PC).',
-    'Cada elemento tem o próprio nível de magia, que sobe com o uso. É o nível de magia que aumenta o dano e a cura; o nível do personagem aumenta a vida e a mana.',
-    'No começo você tem só a 1ª magia do primeiro elemento (ataque) e a 1ª da Luz (cura). Cada magia tem 5 melhorias: nasce na 1ª e ganha uma a cada nível do elemento. Com as 5 feitas, o nível seguinte libera a próxima magia: 1, 6, 11, 16, 21 e 26. No nível 30 o primeiro lado está completo.',
-    'No nível 31 do primeiro elemento começa o segundo, do nível 1 e com a mesma escada de 5 em 5. As magias do segundo elemento são as mais fortes.',
-    'As misturas dos dois elementos são as magias supremas: escudo fundido no nível 11 do segundo elemento, invocação fundida no 21, ataque supremo no 26 e área suprema no 30.',
+    'Toque no chão ou use o joystick para andar; no PC, WASD, setas ou clique. Shift corre.',
+    'Teclas no PC: magias 1 a 8, C esquiva, Espaço escolhe o alvo, Q e E poções, B volta à cidade, F reanima, R desiste, T troca. Enter abre o chat.',
+    'Zoom: roda do mouse, teclas - e +, ou Menu → Gráficos.',
+    'Há um só nível mágico, que sobe com o uso das magias e aumenta dano e cura; o nível do personagem aumenta a vida e a mana.',
+    'No começo você tem a 1ª magia do primeiro elemento e a 1ª da Luz. As seguintes liberam nos níveis mágicos 6, 11, 16, 21 e 26, e cada magia ganha até 5 melhorias conforme o nível sobe.',
+    'No nível mágico 31 desperta o segundo elemento, com a mesma escada (31 a 56) e magias mais fortes.',
+    'As misturas dos dois elementos são as magias supremas: escudo fundido, invocação fundida, ataque supremo e área suprema, liberadas com o segundo elemento avançado.',
     'A Defesa sobe quando você leva golpes.',
     'Monstros dão experiência e ouro e podem deixar itens. Cada região tem os seus monstros.',
     'Cada monstro tem um nível. Nome verde: até 4 níveis acima do seu (normal). Laranja: 5 a 9 acima, bate 2x mais e dá 50% mais experiência. Vermelho: 10 ou mais acima, bate 5x mais e dá o dobro de experiência.',
     'Qualquer monstro comum pode nascer Elite (aura dourada): 2,6x vida, mais dano, 3x experiência e ouro e mais saque.',
-    'Cada região tem um chefe (aura vermelha). Ele demora alguns minutos para voltar, deixa um troféu valioso e pode deixar um equipamento único.',
-    'O saque das criaturas (peles, ossos, gosmas...) vai para a bolsa de saque e é vendido ao Brann, na vila.',
-    'A vila e o templo são áreas seguras: lá ninguém ataca você.',
-    'Morrer faz perder um pouco da experiência e voltar ao templo.',
-    'Jogue com amigos: todos que abrem o jogo entram no mesmo mundo.',
+    'Cada região tem um chefe (aura vermelha). Ele luta em três fases, demora alguns minutos para voltar, deixa um troféu valioso e pode deixar um equipamento único.',
+    'O saque das criaturas (peles, ossos, gosmas...) vai para a bolsa de saque e é vendido ao Brann.',
+    'Só a Cidade Murada é área segura: a antiga vila agora é terra de monstros.',
+    'Morrer faz perder um pouco da experiência e voltar ao templo ou à sua casa.',
 ]
 
 json.dump({'tipos': tipos, 'elementos': elementos, 'luz_desc': luz_desc, 'classes': classes, 'itens': itens,
-           'monstros': monstros, 'regioes': regioes, 'npcs': npcs, 'regras': regras},
+           'monstros': monstros, 'regioes': regioes, 'npcs': npcs, 'regras': regras, 'paginas': paginas},
           open(out, 'w', encoding='utf-8'), ensure_ascii=False)
 print('wiki:', len(classes), 'classes,', len(elementos), 'elementos,', len(monstros), 'monstros,', len(itens), 'itens')
