@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.19.56",
+  "data": "2026-11-30",
+  "titulo": "Jogo para Windows",
+  "itens": [
+   "Instalador para Windows na página inicial do jogo; o app se atualiza sozinho",
+   "F11 alterna tela cheia",
+   "Na tela inicial, o botão de atualizar deu lugar ao botão Wiki do jogo"
+  ]
+ },
+ {
   "versao": "0.19.55",
   "data": "2026-11-30",
   "titulo": "Monstros em 3D e neve nova",
