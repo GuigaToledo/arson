@@ -215,18 +215,27 @@
   }
 
   // anfitrião: envia o mundo 10x por segundo e limpa quem sumiu
-  setInterval(() => {
+  function tique() {
     if (!S.running) return;
     if (S.isHost && S.ready) {
       const t = now();
       for (const k of Object.keys(S.players)) if (k !== uid && t - (S.players[k].seen || 0) > 6000) delete S.players[k];
       if (S.me) S.players[uid] = Object.assign({}, S.me, { seen: t });
-      const msg = { t: 'w', p: S.players, m: S.world };
+      let msg = { t: 'w', p: S.players, m: S.world };
+      // a biblioteca recusa mensagem de 16300 bytes ou mais e derruba o jogador
+      if (new TextEncoder().encode(JSON.stringify(msg)).length >= 16000) msg = { t: 'w', p: S.players, m: null };
       for (const e of S.conns.values()) if (e.uid && e.c.open) { try { e.c.send(msg); } catch (err) { } }
-    } else if (S.ready && now() - S.lastRx > 6000) {
+    } else if (S.ready && now() - S.lastRx > 15000) {
       retry('O anfitrião parou de responder.', true);
     }
-  }, 100);
+  }
+  // o relógio vem de um trabalhador à parte: numa aba em segundo plano o navegador atrasa os
+  // temporizadores da página (até 1 por minuto) e o anfitrião parava de responder
+  let relogio = null;
+  try {
+    relogio = new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 100);'], { type: 'text/javascript' })));
+    relogio.onmessage = tique;
+  } catch (e) { setInterval(tique, 100); }
 
   // fechar a página libera a sala na hora, para outro jogador assumir
   window.addEventListener('pagehide', () => { if (S.running) kill(); });

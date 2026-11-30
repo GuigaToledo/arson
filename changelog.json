@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.19.61",
+  "data": "2026-11-30",
+  "titulo": "Jogar com amigos",
+  "itens": [
+   "Corrigida a queda de conexão: com o mapa grande, o anfitrião mandava dados demais e o navegador desligava o outro jogador",
+   "O anfitrião continua respondendo mesmo com a aba em segundo plano, e o jogo espera mais antes de desistir",
+   "Editor de mapa: o botão Publicar volta a enviar as mudanças"
+  ]
+ },
+ {
   "versao": "0.19.60",
   "data": "2026-11-30",
   "titulo": "Windows: fim da tela preta e tela cheia",
