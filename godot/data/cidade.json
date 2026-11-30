@@ -1,0 +1,86 @@
+{
+ "portoes": [
+  {"vao":[26,60,4,1],"dentro":[0,1]}
+ ],
+ "castelo": [11,108,35,27],
+ "lampioes": [
+  [25.4,134],
+  [30.6,134],
+  [14,130],
+  [42,130],
+  [14,111],
+  [42,111],
+  [25.4,106],
+  [30.6,106],
+  [25.4,99],
+  [30.6,99],
+  [25.4,90],
+  [30.6,90],
+  [25.4,79],
+  [30.6,79],
+  [25.4,68],
+  [30.6,68],
+  [9,107],
+  [47,107]
+ ],
+ "objetos": [
+  {"nome":"poco","x":41.5,"y":105.97,"cx":41,"cy":105.47,"w":1.03,"h":1.03,"flip":false,"solido":true,"escala":1},
+  {"nome":"tenda","x":33.2,"y":105.5,"cx":33.2,"cy":105.5,"w":1.5,"h":1.1,"flip":false,"solido":true,"escala":1},
+  {"nome":"tenda","x":36.6,"y":105.1,"cx":36.6,"cy":105.1,"w":1.1,"h":1.5,"flip":true,"solido":true,"escala":1},
+  {"nome":"npc_cesto_banana","x":34.6,"y":105.2,"cx":34.44,"cy":105.04,"w":0.32,"h":0.32,"flip":false,"solido":true,"escala":0.94},
+  {"nome":"npc_cesto_batata","x":35.2,"y":105,"cx":35.04,"cy":104.84,"w":0.32,"h":0.32,"flip":false,"solido":true,"escala":0.94},
+  {"nome":"npc_caixote","x":38,"y":105.6,"cx":37.84,"cy":105.44,"w":0.32,"h":0.32,"flip":false,"solido":true,"escala":0.94},
+  {"nome":"npc_anfora","x":32.4,"y":105.2,"cx":32.24,"cy":105.04,"w":0.32,"h":0.32,"flip":false,"solido":true,"escala":0.94},
+  {"nome":"npc_cesto","x":21.8,"y":105.8,"cx":21.64,"cy":105.64,"w":0.32,"h":0.32,"flip":false,"solido":true,"escala":0.94},
+  {"nome":"npc_balde","x":20.8,"y":106.6,"cx":20.64,"cy":106.44,"w":0.32,"h":0.32,"flip":false,"solido":true,"escala":0.94},
+  {"nome":"npc_anfora","x":45.4,"y":107,"cx":45.24,"cy":106.84,"w":0.32,"h":0.32,"flip":false,"solido":true,"escala":0.94},
+  {"nome":"banco","x":15.5,"y":124.73,"cx":15.45,"cy":124.73,"w":1.16,"h":0.27,"flip":false,"solido":true,"escala":1},
+  {"nome":"banco","x":40.5,"y":124.73,"cx":40.45,"cy":124.73,"w":1.16,"h":0.27,"flip":false,"solido":true,"escala":1},
+  {"nome":"banco","x":15.5,"y":114.73,"cx":15.45,"cy":114.73,"w":1.16,"h":0.27,"flip":false,"solido":true,"escala":1},
+  {"nome":"banco","x":40.5,"y":114.73,"cx":40.45,"cy":114.73,"w":1.16,"h":0.27,"flip":false,"solido":true,"escala":1}
+ ],
+ "guardas": [
+  {"nome":"Guarda do Templo","rota":[[31.5,95],[40.5,95],[40.5,98.5],[31.5,98.5]],"face":"S"},
+  {"nome":"Guarda da Praça","rota":[[33,91]],"face":"N"},
+  {"nome":"Guarda do Portão Norte","rota":[[25.3,62.5]],"face":"S"},
+  {"nome":"Guarda do Portão Norte","rota":[[30.7,62.5]],"face":"S"},
+  {"nome":"Guarda da Avenida","rota":[[27.5,104],[27.5,79],[27.5,67],[27.5,79]],"face":"S"},
+  {"nome":"Guarda do Castelo","rota":[[24.8,107.4]],"face":"N"},
+  {"nome":"Guarda do Castelo","rota":[[31.2,107.4]],"face":"N"}
+ ],
+ "viajante": [
+  [27.5,101],
+  [27.5,79],
+  [27.5,67],
+  [27.5,79],
+  [14,94.5],
+  [27.5,94.5],
+  [45,94.5],
+  [27.5,94.5]
+ ],
+ "pescador": [28,147.3],
+ "moradores": [
+  {"nome":"Dona Berta, a Padeira","modelo":"taverneira","rota":[[12.5,95],[23,95]]},
+  {"nome":"Joana, a Tecelã","modelo":"vendedora","rota":[[10.5,85],[22,85]]},
+  {"nome":"Caio, o Lenhador","modelo":"carregador","rota":[[30.5,75],[40,75]]},
+  {"nome":"Zaira, a Aguadeira","modelo":"aguadeira","casa":"casa_zaira"},
+  {"nome":"Nadira, a Vendedora","modelo":"vendedora","casa":"casa_nadira"},
+  {"nome":"Samira, a Oleira","modelo":"anfora","casa":"casa_samira"},
+  {"nome":"Tarek, o Carregador","modelo":"carregador","casa":"casa_tarek"},
+  {"nome":"Borin, o Ferreiro","modelo":"ferreiro","casa":"ferraria"},
+  {"nome":"Aveline, a Noviça","modelo":"sacerdotisa","casa":"casa_lira"},
+  {"nome":"Corvin, o Escriba","modelo":"fregues","casa":"casa_elyra"},
+  {"nome":"Dona Hilda, a Cozinheira","modelo":"taverneira","casa":"casa_9"},
+  {"nome":"Tobias, o Mensageiro","modelo":"viajante","casa":"casa_12"},
+  {"nome":"Rufus, o Lenhador","modelo":"fregues","rota":[[15.5,64],[26,64]]},
+  {"nome":"Mara, a Costureira","modelo":"vendedora","rota":[[27.5,84.5],[27.5,69]]},
+  {"nome":"Ilsa, a Lavadeira","modelo":"aguadeira","rota":[[30,64],[46,64]]}
+ ],
+ "dorme": {"Dona Berta, a Padeira":"casa_nadira","Joana, a Tecelã":"casa_tarek","Caio, o Lenhador":"casa_12","Zaira, a Aguadeira":"casa_zaira","Nadira, a Vendedora":"casa_nadira","Samira, a Oleira":"casa_samira","Tarek, o Carregador":"casa_tarek","Borin, o Ferreiro":"ferraria","Aveline, a Noviça":"casa_lira","Corvin, o Escriba":"casa_elyra","Dona Hilda, a Cozinheira":"casa_9","Tobias, o Mensageiro":"casa_12","Rufus, o Lenhador":"casa_9","Mara, a Costureira":"casa_zaira","Ilsa, a Lavadeira":"casa_samira"},
+ "bonecos": [
+  [22.4,99.6],
+  [24.2,99.6],
+  [26,99.6]
+ ],
+ "praca": {"centro":[28,128],"avenida":28,"caminho":[[28,107],[28,110.5],[17,110.5],[17,126]]}
+}

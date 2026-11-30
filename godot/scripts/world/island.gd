@@ -9,8 +9,6 @@ const CHUNK := 8
 const MARGIN := 10
 ## Cidade murada ao sul da vila (ferramentas/gerar_cidade.py): área de dentro das muralhas, em tiles.
 const CIDADE := Rect2i(6, 60, 45, 77)
-## Onde ficam os bonecos de treino (em tiles).
-const BONECOS := [Vector2(20.6, 101.6), Vector2(22.4, 101.6), Vector2(24.2, 101.6)]
 const TEX := "res://assets/textures/"
 
 var map: WorldMap
@@ -23,14 +21,6 @@ const VILA_CENTRO := Vector2(27.5, 26.5)
 var predios := {}
 ## Rotina dos moradores pela hora do jogo.
 var rotina: CityLife
-## Onde cada morador da cidade dorme.
-const CASA_DE := {
-	"Dona Berta, a Padeira": "casa_nadira", "Joana, a Tecelã": "casa_tarek", "Caio, o Lenhador": "casa_12",
-	"Zaira, a Aguadeira": "casa_zaira", "Nadira, a Vendedora": "casa_nadira", "Samira, a Oleira": "casa_samira",
-	"Tarek, o Carregador": "casa_tarek", "Borin, o Ferreiro": "ferraria", "Aveline, a Noviça": "casa_lira",
-	"Corvin, o Escriba": "casa_elyra", "Dona Hilda, a Cozinheira": "casa_9", "Tobias, o Mensageiro": "casa_12",
-	"Rufus, o Lenhador": "casa_9", "Mara, a Costureira": "casa_zaira", "Ilsa, a Lavadeira": "casa_samira",
-}
 var player: Player
 
 
@@ -304,7 +294,7 @@ func start_game(slot: int) -> void:
 		DayNight.force = 0.64
 		get_tree().create_timer(2.0).timeout.connect(func():
 			rotina.aplicar("praca", true)
-			player.global_position = Iso.to_screen(CityLife.PRACA + Vector2(2.2, 2.2)))
+			player.global_position = Iso.to_screen(CityData.praca() + Vector2(2.2, 2.2)))
 	if "--teste-fps" in _test_args():
 		_teste_fps()
 	if "--teste-premios" in _test_args():
@@ -321,6 +311,8 @@ func start_game(slot: int) -> void:
 		_teste_bonecos()
 	if "--teste-sentados" in _test_args():
 		_teste_sentados()
+	if "--teste-cidade" in _test_args():
+		_teste_cidade()
 	if "--teste-retorno" in _test_args():
 		_teste_retorno(hud)
 	if "--teste-casa" in _test_args():
@@ -783,10 +775,8 @@ func _build_cidade() -> void:
 	_build_muralhas()
 	_build_portoes()
 	_build_casas()
-	# lampiões nas avenidas, na praça e no pátio do castelo
-	for c in [Vector2(25.4, 63.0), Vector2(30.6, 63.0), Vector2(14.0, 67.0), Vector2(42.0, 67.0), Vector2(14.0, 86.0), Vector2(42.0, 86.0),
-			Vector2(25.4, 91.0), Vector2(30.6, 91.0), Vector2(25.4, 98.0), Vector2(30.6, 98.0), Vector2(25.4, 107.0), Vector2(30.6, 107.0),
-			Vector2(25.4, 118.0), Vector2(30.6, 118.0), Vector2(25.4, 129.0), Vector2(30.6, 129.0), Vector2(9.0, 90.0), Vector2(47.0, 90.0)]:
+	# lampiões
+	for c: Vector2 in CityData.pontos(CityData.lista("lampioes")):
 		if not map.walkable_grid(c):
 			continue
 		var post := piece("lampiao", c, c - Vector2(0.07, 0.07), Vector2(0.14, 0.14), false, false)
@@ -794,26 +784,22 @@ func _build_cidade() -> void:
 		l.range_item_cull_mask = 3
 		l.position = post.tex_foot + Vector2(23, -96)
 		post.add_child(l)
-	# poço, feira e bancos na praça (entre o castelo e a guilda)
-	piece("poco", Vector2(41.5, 91.0), Vector2(41.0, 90.5), Vector2(1.03, 1.03))
-	piece("tenda", Vector2(33.2, 90.4), Vector2(33.2, 90.4), Vector2(1.5, 1.1))
-	piece("tenda", Vector2(36.6, 90.4), Vector2(36.6, 90.4), Vector2(1.1, 1.5), true)
-	for e in [["npc_cesto_banana", 34.6, 91.8], ["npc_cesto_batata", 35.2, 92.0], ["npc_caixote", 38.0, 91.4], ["npc_anfora", 32.4, 91.8],
-			["npc_cesto", 21.8, 91.2], ["npc_balde", 20.8, 90.4], ["npc_anfora", 45.4, 90.0]]:
-		var op := Vector2(float(e[1]), float(e[2]))
-		if map.walkable_grid(op):
-			piece(str(e[0]), op, op - Vector2(0.16, 0.16), Vector2(0.32, 0.32), false, false, 0.94)
-	for bp in [Vector2(15.5, 72.0), Vector2(40.5, 72.0), Vector2(15.5, 82.0), Vector2(40.5, 82.0)]:
-		piece("banco", bp, bp - Vector2(0.05, 0.0), Vector2(1.16, 0.27))
+	# poços, tendas, bancos e enfeites
+	for o: Dictionary in CityData.lista("objetos"):
+		var col := Vector2(float(o.cx), float(o.cy))
+		var tam := Vector2(float(o.w), float(o.h))
+		if not map.walkable_grid(col + tam * 0.5):
+			continue
+		piece(str(o.nome), Vector2(float(o.x), float(o.y)), col, tam, bool(o.get("flip", false)), bool(o.get("solido", true)), float(o.get("escala", 1.0)))
 
 
-## Portões nos quatro lados da muralha da cidade (vão de 4 tiles, abrem para dentro).
+## Portões da muralha (vãos de 4 tiles, abrem para dentro).
 func _build_portoes() -> void:
-	for d in [[Rect2(26, 60, 4, 1), Vector2(0, 1)], [Rect2(26, 136, 4, 1), Vector2(0, -1)],
-			[Rect2(6, 100, 1, 4), Vector2(1, 0)], [Rect2(50, 100, 1, 4), Vector2(-1, 0)]]:
+	for d: Dictionary in CityData.lista("portoes"):
 		var gt := Gate.new()
-		gt.rect = d[0]
-		gt.inward = d[1]
+		var r: Array = d.vao
+		gt.rect = Rect2(float(r[0]), float(r[1]), float(r[2]), float(r[3]))
+		gt.inward = CityData.v(d.dentro)
 		gt.build(self, entities)
 
 
@@ -847,7 +833,8 @@ func _build_muralhas() -> void:
 					j += 2
 	# torres por último (aparecem na frente das muralhas que encostam nelas)
 	for r: Rect2 in map.blocks("Q"):
-		var castelo := r.position.x >= 11 and r.position.x <= 45 and r.position.y >= 63 and r.position.y <= 89
+		var area: Array = CityData.tudo().get("castelo", [0, 0, 0, 0])
+		var castelo := Rect2(float(area[0]), float(area[1]), float(area[2]), float(area[3])).has_point(r.position)
 		var t := piece("torre_castelo" if castelo else "torre_cidade", r.position, r.position, r.size, false, false)
 		t.name = "Torre"
 
@@ -934,7 +921,7 @@ func nome_regiao(pos: Vector2) -> String:
 func _teste_socorro(hud: Hud) -> void:
 	await get_tree().create_timer(2.0).timeout
 	var ok := true
-	for g in [Vector2(27, 26), Vector2(27, 7), Vector2(28, 98), Vector2(82, 37), Vector2(86, 11), Vector2(132, 22)]:
+	for g in [Vector2(27, 26), Vector2(27, 7), Vector2(28, 99), Vector2(82, 37), Vector2(86, 11), Vector2(132, 22)]:
 		print("SOCORRO regiao ", g, " = '", nome_regiao(Iso.to_screen(g)), "'")
 	player.global_position = Iso.to_screen(VILA_CENTRO)
 	var p0 := player.global_position
@@ -1144,7 +1131,7 @@ func _spawn_monsters() -> void:
 			n = _spawn_reservas_chefe(bm, reg, bp, n)
 	n = _spawn_acampamentos(n)
 	# bonecos de treino: dentro da cidade, no cruzamento em frente ao templo, bem à vista
-	for q: Vector2 in BONECOS:
+	for q: Vector2 in CityData.pontos(CityData.lista("bonecos")):
 		var gq := q if map.walkable_grid(q) else _free_tile(q)
 		var dm := Monster.new().configure("boneco", Iso.to_screen(gq))
 		dm.name = "Boneco_%d" % n
@@ -1405,7 +1392,7 @@ func _teste_rotina() -> void:
 	await get_tree().create_timer(2.0).timeout
 	player.immortal_t = 600.0
 	var ok := rotina.moradores.size() >= 14
-	var p := CityLife.PRACA
+	var p := CityData.praca()
 	for dy in range(-4, 6):
 		var linha := ""
 		for dx in range(-5, 6):
@@ -1423,7 +1410,7 @@ func _teste_rotina() -> void:
 			var g := Iso.to_grid(n.global_position)
 			var certo := false
 			if passo[1] == "praca":
-				certo = g.distance_to(CityLife.PRACA) < 4.6
+				certo = g.distance_to(CityData.praca()) < 4.6
 			elif passo[1] == "casa":
 				var b: Building = predios.get(str(m.casa))
 				certo = Rect2(b.og, b.rect.size).has_point(g)
@@ -1447,8 +1434,8 @@ func _teste_fps() -> void:
 	player.immortal_t = 900.0
 	Settings.quality = 3
 	Settings.level_now = 3
-	var rua := Vector2(27.5, 118)
-	for p in [["vila", VILA_CENTRO], ["rua", rua], ["praca_mercado", Vector2(27.5, 100)], ["castelo", Vector2(28, 80)]]:
+	var rua := Vector2(27.5, 79)
+	for p in [["vila", VILA_CENTRO], ["rua", rua], ["praca_mercado", Vector2(27.5, 96)], ["castelo", Vector2(28, 127)]]:
 		player.global_position = Iso.to_screen(p[1])
 		player.camera.reset_smoothing()
 		await get_tree().create_timer(3.0).timeout
@@ -1850,6 +1837,7 @@ func _teste_bonecos() -> void:
 
 ## Teste (--teste-sentados): quem senta levanta para andar, volta a sentar em casa; quem tem rota anda em pé.
 func _teste_sentados() -> void:
+	DayNight.force = 0.3  # de dia, para a rotina deixar cada um em casa
 	await get_tree().create_timer(2.0).timeout
 	var achar := func(nome: String) -> Npc:
 		for m in rotina.moradores:
@@ -1878,6 +1866,51 @@ func _teste_sentados() -> void:
 	ok = ok and andando_pe and voltou and borin.visual.body_item.animations.has("walk")
 	rotina.set_process(true)
 	print("SENTADOS OK" if ok else "SENTADOS FALHOU")
+
+
+## Teste (--teste-cidade): dá para andar do templo a todos os lugares, a entrada é só pelo portão
+## das casas e ninguém ficou dentro de parede.
+func _teste_cidade() -> void:
+	await get_tree().create_timer(2.0).timeout
+	var livre := {}
+	var ini := Vector2i(map.spawn)
+	livre[ini] = true
+	var fila: Array[Vector2i] = [ini]
+	while not fila.is_empty():
+		var c: Vector2i = fila.pop_back()
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var q: Vector2i = c + d
+			if not livre.has(q) and map.walkable_grid(Vector2(q) + Vector2(0.5, 0.5)):
+				livre[q] = true
+				fila.append(q)
+	var ok := true
+	var alvos := {"vila": VILA_CENTRO, "campos": Vector2(82, 30), "pier": Vector2(28, 146), "praca": CityData.praca() + Vector2(2, 2), "portao": Vector2(27.5, 58)}
+	for id in predios:
+		if not str(id).begins_with("vila_"):
+			alvos[str(id)] = predios[id].npc_spot()
+	for nome in alvos:
+		if not livre.has(Vector2i(alvos[nome])):
+			print("CIDADE sem caminho: ", nome, " ", alvos[nome])
+			ok = false
+	# portões fechados: sul e lados
+	for q in [Vector2(27.5, 136.5), Vector2(6.5, 95.5), Vector2(50.5, 95.5)]:
+		if map.walkable_grid(q):
+			print("CIDADE passagem aberta em ", q)
+			ok = false
+	# a muralha só se atravessa pelo portão norte
+	var entradas := []
+	for x in range(7, 50):  # entre as muralhas dos lados
+		if livre.has(Vector2i(x, 60)):
+			entradas.append(x)
+	print("CIDADE entrada pelas colunas ", entradas)
+	ok = ok and entradas == [26, 27, 28, 29]
+	for n in get_tree().get_nodes_in_group("actors"):
+		var gp := Iso.to_grid(n.global_position)
+		if n is Npc and CIDADE.has_point(Vector2i(gp)) and not map.walkable_grid(gp):
+			print("CIDADE preso: ", n.display_name, " ", gp)
+			ok = false
+	print("CIDADE casas y=", predios["casa_10"].og.y, " castelo y=", predios["salao"].og.y, " tiles alcançados=", livre.size())
+	print("CIDADE OK" if ok else "CIDADE FALHOU")
 
 
 ## Teste (--teste-retorno): volta ao templo depois de 3 s; andar e levar golpe cancelam.
@@ -2249,13 +2282,8 @@ func _spawn_characters(classe: String) -> void:
 	if player.saved_map == Player.map_hash and player.saved_pos.x >= 0 and map.walkable_grid(player.saved_pos):
 		player.global_position = Iso.to_screen(player.saved_pos)
 
-	# guardas do templo da cidade (a vila agora é terra de monstros)
-	_guarda_cidade("Guarda do Templo", [Vector2(31.5, 102.0), Vector2(40.5, 102.0), Vector2(40.5, 98.5), Vector2(31.5, 98.5)], "S")
-	_guarda_cidade("Guarda da Praça", [Vector2(33.0, 106.0)], "N")
-
 	var pts := []
-	for p in [Vector2(27.5, 96), Vector2(27.5, 118), Vector2(27.5, 130), Vector2(27.5, 118), Vector2(14, 102.5),
-			Vector2(27.5, 102.5), Vector2(45, 102.5), Vector2(27.5, 102.5)]:
+	for p: Vector2 in CityData.pontos(CityData.lista("viajante")):
 		pts.append(g(p.x, p.y))
 	# NPCs de conversa (como na versão 3D): mercador de poções e sacerdotisa
 	var brann := Npc.new().configure("Brann, o Mercador",
@@ -2285,13 +2313,9 @@ func _spawn_characters(classe: String) -> void:
 	elfa.position = Iso.to_screen(_spot("guilda"))  # atrás do balcão da guilda
 	elfa.add_to_group("npcs")
 	entities.add_child(elfa)
-	# guardas da cidade: portões, avenida e salão do trono
-	# portões: um guarda de cada lado da passagem (aberturas de 4 tiles)
-	for g in [["Norte", 25.3, 62.5, "S", 30.7, 62.5], ["Sul", 25.3, 134.6, "N", 30.7, 134.6],
-			["Oeste", 7.6, 99.2, "E", 7.6, 104.8], ["Leste", 49.4, 99.2, "W", 49.4, 104.8]]:
-		_guarda_cidade("Guarda do Portão " + g[0], [Vector2(g[1], g[2])], g[3])
-		_guarda_cidade("Guarda do Portão " + g[0], [Vector2(g[4], g[5])], g[3])
-	_guarda_cidade("Guarda da Avenida", [Vector2(27.5, 93.0), Vector2(27.5, 118.0), Vector2(27.5, 130.0), Vector2(27.5, 118.0)], "S")
+	# guardas da cidade (portão, templo, avenida, castelo) e a Guarda Real no salão do trono
+	for gd: Dictionary in CityData.lista("guardas"):
+		_guarda_cidade(str(gd.nome), CityData.pontos(gd.rota), str(gd.get("face", "S")))
 	var salao: Building = predios.get("salao")
 	var trono := salao.og + Vector2(8.0, 1.25) if salao else _spot("salao")
 	_guarda_cidade("Guarda Real", [trono + Vector2(-3.2, 1.2)], "S")
@@ -2316,16 +2340,12 @@ func _spawn_characters(classe: String) -> void:
 	var pesc := Npc.new().configure("Marlon, o Pescador", {}, [], "S")
 	pesc.body_path = _corpo_npc("viajante")
 	pesc.pescando = true
-	pesc.position = Iso.to_screen(Vector2(28.0, 147.3))  # ponta do píer, parado
+	pesc.position = Iso.to_screen(CityData.v(CityData.tudo().get("pescador", [28.0, 147.3])))  # ponta do píer, parado
 	entities.add_child(pesc)
 	_dar_falas(pesc)
 	rotina = CityLife.new()
 	rotina.mapa = self
 	add_child(rotina)
-	_morador("Dona Berta, a Padeira", "taverneira", [Vector2(12.5, 102.0), Vector2(23.0, 102.0)])
-	_morador("Joana, a Tecelã", "vendedora", [Vector2(10.5, 112.0), Vector2(22.0, 112.0)])
-	_morador("Caio, o Lenhador", "carregador", [Vector2(30.5, 122.0), Vector2(40.0, 122.0)])
-
 	var walker := Npc.new().configure("Viajante",
 		{"skin": Color(0.5, 0.38, 0.3), "under": Color(0.2, 0.17, 0.14), "hair": Color(0.15, 0.1, 0.07), "eyes": Color(0.2, 0.15, 0.1)},
 		["gibao_verde", "calca_tecido", "botas_couro", "capa_viagem"], "S", pts)
@@ -2334,17 +2354,12 @@ func _spawn_characters(classe: String) -> void:
 	walker.position = pts[0]
 	entities.add_child(walker)
 	_dar_falas(walker)
-	# moradores da cidade (modelos 3D renderizados em assets/npcs), cada um dentro da própria casa
-	for m in [["casa_zaira", "Zaira, a Aguadeira", "aguadeira"], ["casa_nadira", "Nadira, a Vendedora", "vendedora"],
-			["casa_samira", "Samira, a Oleira", "anfora"], ["casa_tarek", "Tarek, o Carregador", "carregador"],
-			["ferraria", "Borin, o Ferreiro", "ferreiro"], ["casa_lira", "Aveline, a Noviça", "sacerdotisa"],
-			["casa_elyra", "Corvin, o Escriba", "fregues"], ["casa_9", "Dona Hilda, a Cozinheira", "taverneira"],
-			["casa_12", "Tobias, o Mensageiro", "viajante"]]:
-		_morador(m[1], m[2], [_spot(m[0])], true)
-	# as casas 10, 11 e 13 estão à venda: quem morava nelas passeia pela rua de baixo
-	_morador("Rufus, o Lenhador", "fregues", [Vector2(15.5, 133.0), Vector2(26.0, 133.0)])
-	_morador("Mara, a Costureira", "vendedora", [Vector2(27.5, 112.5), Vector2(27.5, 128.0)])
-	_morador("Ilsa, a Lavadeira", "aguadeira", [Vector2(30.0, 133.0), Vector2(46.0, 133.0)])
+	# moradores (modelos 3D em assets/npcs): com rota na rua, ou dentro de um prédio ("casa")
+	for m: Dictionary in CityData.lista("moradores"):
+		if m.has("casa"):
+			_morador(str(m.nome), str(m.modelo), [_spot(str(m.casa))], true)
+		else:
+			_morador(str(m.nome), str(m.modelo), CityData.pontos(m.rota))
 
 
 ## Ponto (em tiles) do morador de um prédio da cidade.
@@ -2402,15 +2417,15 @@ func _morador(nome: String, modelo: String, pontos: Array, exato := false) -> vo
 	n.position = rota[0]
 	entities.add_child(n)
 	_dar_falas(n)
-	if CASA_DE.has(nome) and rotina != null:
-		rotina.registrar(n, str(CASA_DE[nome]))
+	if CityData.casa_de(nome) != "" and rotina != null:
+		rotina.registrar(n, CityData.casa_de(nome))
 
 
 ## Casa de chão livre mais perto de um ponto da grade (procura em volta).
 ## Inspeção visual (Visual Factory): leva o jogador a cenas fixas, de dia e de noite,
 ## e salva um PNG de cada uma (com e sem a interface) na pasta pedida.
 const FOTO_CENAS := [["vila", Vector2(27, 26)], ["vila_casas", Vector2(22, 22)], ["floresta_ilha", Vector2(12, 36)],
-	["cidade", Vector2(28, 100)], ["castelo", Vector2(28, 80)], ["guilda_dentro", Vector2(14, 96)], ["templo_dentro", Vector2(35, 97)], ["campos", Vector2(82, 30)], ["cemiterio", Vector2(86, 12)], ["caverna", Vector2(116, 22)],
+	["cidade", Vector2(28, 80)], ["castelo", Vector2(28, 127)], ["guilda_dentro", Vector2(14, 101)], ["templo_dentro", Vector2(35, 100)], ["campos", Vector2(82, 30)], ["cemiterio", Vector2(86, 12)], ["caverna", Vector2(116, 22)],
 	["selva", Vector2(96, 84)], ["acampamento_orc", Vector2(124, 77)], ["ciclopes_lava", Vector2(104, 100)]]
 
 

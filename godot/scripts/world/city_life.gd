@@ -6,13 +6,6 @@ extends Node
 ##   madrugada (23h30–06h): cada um em casa
 ## O caminho segue as ruas: porta de casa → rua → avenida → praça.
 
-## A roda fica no pátio do castelo, longe o bastante do muro de baixo para não ser encoberta.
-const PRACA := Vector2(28.0, 83.0)
-const AVENIDA := 28.0
-## Passagem no muro entre a avenida e o pátio: pontos de fora e de dentro.
-const FORA_Y := 91.0
-const DENTRO_Y := 86.0
-
 const FOFOCAS := [
 	"Viu os acampamentos lá fora? Dizem que tem baú cheio.",
 	"O Brann aumentou o preço da poção de novo, aposto.",
@@ -58,7 +51,7 @@ func registrar(n: Npc, casa: String) -> void:
 
 
 func _ready() -> void:
-	var fogo_em := PRACA
+	var fogo_em := CityData.praca()
 	mapa.piece("fogueira", fogo_em, fogo_em - Vector2(0.4, 0.4), Vector2(0.8, 0.8))
 	_luz = LightKit.make(Color(1.0, 0.58, 0.22), 0.0, 1.8, false, 0.25)
 	_luz.position = Iso.to_screen(fogo_em) + Vector2(0, -24)
@@ -78,7 +71,7 @@ func _casa_pontos(i: int) -> Dictionary:
 func _lugar_praca(i: int) -> Vector2:
 	var ang := TAU * i / maxi(1, moradores.size()) + 0.25
 	var r := 2.3 if i % 2 == 0 else 3.3
-	return PRACA + Vector2(cos(ang), sin(ang)) * r
+	return CityData.praca() + Vector2(cos(ang), sin(ang)) * r
 
 
 ## Caminho (em tiles) de onde o morador está até o destino do período.
@@ -95,34 +88,37 @@ func _caminho(i: int, destino: String) -> Array:
 		pts.append(c.porta_in)
 		pts.append(c.porta_out)
 		onde = c.porta_out
-	var no_patio := onde.y < 88.0
+	# o pátio do castelo fica depois da passagem (último ponto de fora para dentro é a praça)
+	var cam := CityData.caminho_praca()
+	var ave := CityData.avenida()
+	var no_patio: bool = cam.size() > 1 and onde.y > (cam[0].y + cam[1].y) * 0.5
 	if no_patio and destino != "praca":
-		pts.append(Vector2(AVENIDA, DENTRO_Y))
-		pts.append(Vector2(AVENIDA, FORA_Y))
+		for k in range(cam.size() - 1, -1, -1):
+			if cam[k].y <= onde.y + 1.0:
+				pts.append(cam[k])
 	elif not no_patio:
 		# até a avenida, pela rua mais perto
-		pts.append(Vector2(AVENIDA, onde.y))
+		pts.append(Vector2(ave, onde.y))
 	match destino:
 		"praca":
 			if not no_patio:
-				pts.append(Vector2(AVENIDA, FORA_Y))
-				pts.append(Vector2(AVENIDA, DENTRO_Y))
+				pts.append_array(cam)
 			pts.append(_lugar_praca(i))
 		"casa":
 			if c.is_empty():
 				return []
-			pts.append(Vector2(AVENIDA, c.porta_out.y))
+			pts.append(Vector2(ave, c.porta_out.y))
 			pts.append(c.porta_out)
 			pts.append(c.porta_in)
 			pts.append(c.dentro)
 		_:
 			var fim := Iso.to_grid(m.pos)
 			if not c.is_empty() and Rect2(c.predio.og, c.predio.rect.size).has_point(fim):
-				pts.append(Vector2(AVENIDA, c.porta_out.y))
+				pts.append(Vector2(ave, c.porta_out.y))
 				pts.append(c.porta_out)
 				pts.append(c.porta_in)
 			else:
-				pts.append(Vector2(AVENIDA, fim.y))
+				pts.append(Vector2(ave, fim.y))
 			pts.append(fim)
 	return pts
 
@@ -145,7 +141,7 @@ func aplicar(per: String, instantaneo: bool) -> void:
 				n.idle_facing = m.face
 				n._wp = 0
 			elif per == "praca":
-				n.idle_facing = Iso.dir_from_vector(Iso.to_screen(PRACA) - n.global_position)
+				n.idle_facing = Iso.dir_from_vector(Iso.to_screen(CityData.praca()) - n.global_position)
 			else:
 				n.idle_facing = "S"
 		if instantaneo:
@@ -165,7 +161,7 @@ func _bardo(tocando: bool) -> void:
 	if tocando and bardo == null:
 		bardo = Npc.new().configure("Bento, o Bardo", {}, [], "S")
 		bardo.body_path = "res://assets/npcs/viajante/sprites.json"
-		bardo.position = Iso.to_screen(PRACA + Vector2(-1.5, -0.2))
+		bardo.position = Iso.to_screen(CityData.praca() + Vector2(-1.5, -0.2))
 		bardo.idle_facing = "E"
 		bardo.facing = "E"
 		bardo.falas = ["Música é a única magia que não gasta mana.", "Toda noite eu canto aqui, ao lado da fogueira. Fique um pouco.",
@@ -194,13 +190,13 @@ func _process(delta: float) -> void:
 		return
 	_fala_t = randf_range(3.5, 6.0)
 	var p: Vector2 = mapa.player.global_position
-	if Rules.gdist(p, Iso.to_screen(PRACA)) > 13.0:
+	if Rules.gdist(p, Iso.to_screen(CityData.praca())) > 13.0:
 		return
 	if bardo != null and randf() < 0.5:
 		CombatText.add(bardo.global_position + Vector2(0, -105), CANCAO[_verso % CANCAO.size()], Color(1.0, 0.85, 0.5), true)
 		_verso += 1
 		return
-	var perto: Array = moradores.filter(func(m): return is_instance_valid(m.npc) and not m.npc.andando() and Rules.gdist(m.npc.global_position, Iso.to_screen(PRACA)) < 6.0)
+	var perto: Array = moradores.filter(func(m): return is_instance_valid(m.npc) and not m.npc.andando() and Rules.gdist(m.npc.global_position, Iso.to_screen(CityData.praca())) < 6.0)
 	if perto.is_empty():
 		return
 	var quem: Npc = perto[randi() % perto.size()].npc
