@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.19.37",
+  "data": "2026-11-30",
+  "titulo": "Chefes em fases",
+  "itens": [
+   "Abaixo de 66% de vida o chefe fica furioso, mais rápido, e marca o chão em vermelho antes de um golpe em área: saia do círculo",
+   "Abaixo de 33% chama 2 ou 3 reforços e passa a marcar três círculos",
+   "Se o chefe se recuperar, morrer ou renascer, volta à primeira fase"
+  ]
+ },
+ {
   "versao": "0.19.36",
   "data": "2026-11-30",
   "titulo": "Menos travamentos",

@@ -4,6 +4,8 @@ extends Actor
 ## ataca (corpo a corpo ou à distância), morre, dá experiência e renasce.
 ## Arte provisória (mesmo boneco em camadas dos personagens).
 
+const BossPhases := preload("res://scripts/game/boss_phases.gd")
+
 ## Tipos de monstro: lidos de data/monstros.json (a wiki do site usa o mesmo arquivo).
 static var TYPES := _load_types()
 
@@ -53,12 +55,22 @@ var _busy := 0.0
 var _buff_t := 0.0
 ## Tempo restante da animação de morte (só corpos em sprite).
 var _death_t := 0.0
+var _death_tw: Tween
 
 
 ## Elite: versão mais forte de qualquer monstro comum (aura dourada, mais vida, dano e saque).
 const ELITE_CHANCE := 0.07
 var elite := false
 var boss := false
+## Fase do chefe (1 a 3). Líder de acampamento, elite e boneco não usam isto.
+var fase := 1
+var _fase_cd := 0.0
+var _fase_vista := 1
+var _ajudantes_chamados := false
+## Reservas criadas no início (escondidas). O índice delas é o mesmo em todo jogo.
+var reservas: Array = []
+var reserva := false
+var reserva_ativa := false
 ## Nível do monstro (data/monstros.json "nivel"; elite +3).
 var level := 1
 
@@ -147,6 +159,16 @@ func virar_lider(nome: String) -> void:
 	display_name = nome
 	max_hp = info.hp
 	hp = max_hp
+	boss = false
+
+
+## Reserva de um chefe: nasce morta e invisível. Só acorda quando o chefe chama.
+func preparar_reserva() -> void:
+	reserva = true
+	reserva_ativa = false
+	boss = false
+	dead = true
+	hp = 0.0
 
 
 const CREATURES := ["slime", "quadrupede", "morcego", "aranha", "fantasma", "cobra"]
@@ -178,6 +200,11 @@ func _ready() -> void:
 	for c in get_children():
 		if c is CollisionShape2D:
 			_col = c
+	if reserva and not reserva_ativa:
+		visible = false
+		dead = true
+		if _col:
+			_col.disabled = true
 
 
 ## Jogador mais próximo (o meu e, no anfitrião, os dos amigos).
@@ -212,7 +239,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _physics_inner(delta: float) -> void:
-	if dead and _death_t > 0.0:
+	if dead and _death_t > 0.0 and not reserva:
 		# corpo em sprite: toca a queda até o último quadro (depois fica parado nele)
 		_death_t -= delta
 		visual.tick(delta, facing, "death", 0.0)
@@ -220,10 +247,15 @@ func _physics_inner(delta: float) -> void:
 		_puppet(delta)
 		return
 	if dead:
+		# ajudante não renasce sozinho: só quando o chefe chama de novo
+		if reserva:
+			return
 		_respawn -= delta
 		if _respawn <= 0.0:
 			_revive()
 		return
+	if boss:
+		BossPhases.tick(self, delta)
 	_scan -= delta
 	# dormindo longe de todos: só confere de vez em quando se alguém chegou perto
 	if _far and foe == null and hurt_t <= 0.0 and _dot_t <= 0.0 and _st_t <= 0.0:
@@ -284,7 +316,7 @@ func _physics_inner(delta: float) -> void:
 		elif dist <= reach and (float(info.range) <= 2.0 or Rules.has_sight(global_position, foe.global_position)):
 			facing = Iso.dir_from_vector(foe.global_position - global_position)
 			if _atk_cd <= 0.0:
-				_atk_cd = float(info.aspd)
+				_atk_cd = float(info.aspd) * (BossPhases.mult_golpe(fase) if boss else 1.0)
 				_attack()
 			if float(info.range) > 2.0 and dist < 1.8:
 				d = global_position - foe.global_position
@@ -308,8 +340,11 @@ func _physics_inner(delta: float) -> void:
 	if _root_t > 0.0:
 		d = Vector2.ZERO
 	var ws := walk_speed
+	var extra := BossPhases.mult_andar(fase) if boss and fase >= 2 else 1.0
 	if _buff_t > 0.0:
-		walk_speed *= 1.3
+		extra *= 1.3
+	if extra != 1.0:
+		walk_speed *= extra
 		run_speed = _chase_speed(walk_speed)
 	move(d, running, delta)
 	walk_speed = ws
@@ -448,6 +483,8 @@ func _do_skill(s: Dictionary) -> void:
 			_hit(tgt, float(s.get("poder", 1.0)), s)
 			var heal := float(info.atk) * float(s.get("poder", 1.0)) * 0.7
 			hp = minf(max_hp, hp + heal)
+			if boss:
+				BossPhases.atualizar(self)
 			CombatText.add(global_position + Vector2(0, -80 * sc), "+%d" % int(heal), Color(0.4, 1, 0.4))
 		"cura":
 			var al := _hurt_ally()
@@ -456,6 +493,8 @@ func _do_skill(s: Dictionary) -> void:
 			if al != null:
 				var n := al.max_hp * float(s.get("poder", 0.25))
 				al.hp = minf(al.max_hp, al.hp + n)
+				if al.boss:
+					BossPhases.atualizar(al)
 				SpellArt.light(get_parent(), "heal", al.global_position)
 				CombatText.add(al.global_position + Vector2(0, -80), "+%d" % int(n), Color(0.4, 1, 0.4))
 		"uivo":
@@ -612,11 +651,22 @@ func apply_remote(row: Array) -> void:
 	if now_dead and not dead:
 		dead = true
 		foe = null
-		_die_visual()
+		if reserva:
+			reserva_ativa = false
+			visible = false
+			_death_t = 0.0
+			if _col:
+				_col.set_deferred("disabled", true)
+		else:
+			_die_visual()
 	elif not now_dead and dead:
 		dead = false
 		global_position = _rpos
+		if reserva:
+			reserva_ativa = true
 		_revive_visual()
+	if boss:
+		BossPhases.espelhar(self)
 
 
 func _puppet(delta: float) -> void:
@@ -796,6 +846,9 @@ func take_damage(n: int, by: Node2D, from_net := false, els: Array = []) -> void
 		return
 	if hp <= 0.0:
 		_die(by)
+		return
+	if boss:
+		BossPhases.atualizar(self)
 
 
 func _dano_txt(n: int, tag: int) -> String:
@@ -813,6 +866,8 @@ const XP_SHARE_RANGE := 15.0
 func _die(by: Node2D) -> void:
 	dead = true
 	foe = null
+	if boss:
+		BossPhases.reiniciar(self)
 	_respawn = float(info.get("respawn", 30.0)) * randf_range(0.85, 1.25) if boss else randf_range(25.0, 40.0) * (2.0 if elite else 1.0)
 	if respawn_fixo > 0.0:
 		_respawn = respawn_fixo
@@ -840,7 +895,10 @@ func _die(by: Node2D) -> void:
 func _die_visual() -> void:
 	if _col:
 		_col.set_deferred("disabled", true)
+	if _death_tw != null and is_instance_valid(_death_tw) and _death_tw.is_valid():
+		_death_tw.kill()
 	var tw := create_tween()
+	_death_tw = tw
 	if body_path.ends_with(".json"):
 		_death_t = 0.78
 		if boss and str(info.get("el", "")) == "fogo":
@@ -912,6 +970,9 @@ class DeathEmbers:
 
 
 func _revive_visual() -> void:
+	if _death_tw != null and is_instance_valid(_death_tw) and _death_tw.is_valid():
+		_death_tw.kill()
+	_death_tw = null
 	visible = true
 	visual.modulate = Color.WHITE
 	if _col:
@@ -924,6 +985,18 @@ func _revive() -> void:
 	hp = max_hp
 	global_position = home
 	_revive_visual()
+	if boss:
+		BossPhases.reiniciar(self)
+
+
+## Estouro do círculo de aviso: fere quem ainda está dentro. O anfitrião calcula;
+## no amigo o dano chega pelo mesmo caminho dos outros golpes.
+func _atingir_aviso(at: Vector2, r: float) -> void:
+	if dead:
+		return
+	var sk := {"tipo": "aviso"}
+	for p in _foes_near(at, r):
+		_hit(p, 1.2, sk)
 
 
 ## Estado do monstro desenhado no próprio corpo: chamas saindo de várias partes (cabeça,

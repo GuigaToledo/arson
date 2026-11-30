@@ -313,6 +313,8 @@ func start_game(slot: int) -> void:
 		_teste_variantes()
 	if "--teste-combos" in _test_args():
 		_teste_combos()
+	if "--teste-fases" in _test_args():
+		_teste_fases()
 	if "--teste-retorno" in _test_args():
 		_teste_retorno(hud)
 	if "--teste-casa" in _test_args():
@@ -1128,6 +1130,7 @@ func _spawn_monsters() -> void:
 			bm.idx = n
 			entities.add_child(bm)
 			n += 1
+			n = _spawn_reservas_chefe(bm, reg, bp, n)
 	n = _spawn_acampamentos(n)
 	# bonecos de treino logo fora da vila (três lado a lado, fixos no lugar) (fora do calçamento, chão livre)
 	var placed: Array = []
@@ -1844,6 +1847,274 @@ func _teste_retorno(hud: Hud) -> void:
 	ok = ok and chegou
 	player.casa = casa_antes
 	print("RETORNO OK" if ok else "RETORNO FALHOU")
+
+
+## Ajudantes do chefe: já nascem (índice fixo, igual em todo jogo), escondidos.
+## A fase 3 só acorda 2 ou 3 deles. Não renascem sozinhos.
+func _spawn_reservas_chefe(chefe: Monster, reg: Dictionary, origem: Vector2, n: int) -> int:
+	if not chefe.boss:
+		return n
+	var tipos := _tipos_reserva(reg, chefe)
+	if tipos.is_empty():
+		return n
+	for i in 3:
+		var ang := TAU * float(i) / 3.0
+		var gp := origem + Vector2(cos(ang), sin(ang)) * 2.3
+		if not map.walkable_grid(gp):
+			gp = _free_tile(gp)
+		var id: String = str(tipos[i % tipos.size()])
+		var hm := Monster.new().configure(id, Iso.to_screen(gp), false, Rules.level_cap(gp))
+		hm.preparar_reserva()
+		hm.name = "Ajudante_%d" % n
+		hm.idx = n
+		entities.add_child(hm)
+		chefe.reservas.append(hm)
+		n += 1
+	return n
+
+
+## Criaturas comuns da região, perto do nível do chefe (nunca outro chefe nem boneco).
+func _tipos_reserva(reg: Dictionary, chefe: Monster) -> Array:
+	var lista: Array = []
+	var vistos := {}
+	var tab: Dictionary = reg.get("tabela", {})
+	for chave in tab.keys():
+		var arr: Array = tab[chave]
+		for t in arr:
+			var id := str(t)
+			if vistos.has(id) or not Monster.TYPES.has(id):
+				continue
+			vistos[id] = true
+			var inf: Dictionary = Monster.TYPES[id]
+			if bool(inf.get("chefe", false)) or bool(inf.get("dummy", false)):
+				continue
+			lista.append(id)
+	if lista.is_empty():
+		var nome := str(reg.get("nome", ""))
+		if nome == "Vila Abandonada":
+			lista = ["bandido", "bandido_novato", "aranha_jovem"]
+		elif nome == "Morros de Pedra":
+			lista = ["golem", "cultista"]
+	var nv := chefe.level
+	var rankeados: Array = []
+	for id in lista:
+		var sid := str(id)
+		if not Monster.TYPES.has(sid):
+			continue
+		var lv := int(Monster.TYPES[sid].get("nivel", 1))
+		var dist := absi(lv - nv) + (20 if lv > nv else 0)
+		rankeados.append({"id": sid, "d": dist})
+	rankeados.sort_custom(func(a, b):
+		var da: int = int(a["d"])
+		var db: int = int(b["d"])
+		if da == db:
+			return str(a["id"]) < str(b["id"])
+		return da < db)
+	var out: Array = []
+	for item in rankeados:
+		if out.size() >= 3:
+			break
+		out.append(str(item["id"]))
+	if out.is_empty():
+		return []
+	while out.size() < 3:
+		out.append(str(out[0]))
+	return out
+
+
+func _n_avisos() -> int:
+	var n := 0
+	for c in get_tree().get_nodes_in_group("aviso_chefe"):
+		if is_instance_valid(c) and not c.is_queued_for_deletion():
+			n += 1
+	return n
+
+
+func _txt_combate(pedaco: String) -> int:
+	var n := 0
+	for it in CombatText.items:
+		if str(it.get("text", "")).find(pedaco) >= 0:
+			n += 1
+	return n
+
+
+func _ativos_chefe(chefe: Monster) -> int:
+	var n := 0
+	for h in chefe.reservas:
+		if is_instance_valid(h) and h.reserva_ativa and not h.dead and h.visible:
+			n += 1
+	return n
+
+
+## Teste (--teste-fases): fases do chefe, círculos de aviso, ajudantes e a volta ao reaparecer.
+func _teste_fases() -> void:
+	var fases = load("res://scripts/game/boss_phases.gd")
+	var erros: Array = []
+	var boss: Monster = null
+	var boneco: Monster = null
+	var lider: Monster = null
+	var elite: Monster = null
+	var comum: Monster = null
+	for c in get_tree().get_nodes_in_group("monsters"):
+		if c.boss and boss == null:
+			boss = c
+		elif c.mtype == "boneco" and boneco == null:
+			boneco = c
+		elif str(c.name).begins_with("Lider_") and lider == null:
+			lider = c
+		elif c.elite and elite == null:
+			elite = c
+		elif not c.boss and not c.reserva and not c.elite and c.mtype != "boneco" and comum == null:
+			comum = c
+	if boss == null:
+		print("FASES FALHOU nao achei chefe")
+		return
+	player.immortal_t = 99999.0
+	var posto := boss.global_position + Vector2(64, 18)
+	if Actor.walkable.is_valid() and not Actor.walkable.call(posto):
+		posto = boss.global_position + Vector2(-48, 28)
+	player.global_position = posto
+	player.camera.position_smoothing_enabled = false
+	boss.foe = player
+	var vida0: float = boss.max_hp
+	if boss.fase != 1 or boss.hp < vida0 - 0.5:
+		erros.append("nao comecou na fase 1")
+	if boss.reservas.size() != 3:
+		erros.append("reservas=%d" % boss.reservas.size())
+	var tipos := ""
+	for h in boss.reservas:
+		tipos += str(h.mtype) + "/%d " % h.level
+		if h.boss or h.reserva_ativa or h.visible or not h.dead or bool(h.info.get("chefe", false)) or bool(h.info.get("dummy", false)):
+			erros.append("reserva ruim " + str(h.display_name))
+		if h.level > boss.level + 1:
+			erros.append("reserva forte %s nv %d" % [h.display_name, h.level])
+	for extra in [boneco, lider, elite, comum]:
+		if extra == null:
+			continue
+		var hp_extra: float = extra.hp
+		extra.hp = extra.max_hp * 0.3
+		fases.tick(extra, 1.0)
+		if extra.boss or extra.fase != 1 or extra._ajudantes_chamados or not extra.reservas.is_empty():
+			erros.append("fase em " + str(extra.display_name))
+		extra.hp = hp_extra
+	if boneco == null:
+		erros.append("sem boneco")
+	if lider == null:
+		erros.append("sem lider")
+	if comum == null:
+		erros.append("sem comum")
+	if float(fases.mult_andar(2)) <= 1.05 or float(fases.mult_golpe(2)) >= 0.95:
+		erros.append("ritmo fase 2")
+	if float(fases.mult_andar(3)) < float(fases.mult_andar(2)) or float(fases.mult_golpe(3)) > float(fases.mult_golpe(2)):
+		erros.append("ritmo fase 3")
+	var cor_terra: Color = fases.cor_de("terra")
+	if cor_terra != Spellbook.ELEMENTS["terra"].cor:
+		erros.append("cor do elemento")
+	var avisos0 := _n_avisos()
+	boss.hp = boss.max_hp * 0.60
+	fases.tick(boss, 0.5)
+	var fase2: int = boss.fase
+	var avisos2 := _n_avisos() - avisos0
+	var furioso := _txt_combate("furioso")
+	var perto := 0
+	var cor_ok := false
+	for c in get_tree().get_nodes_in_group("aviso_chefe"):
+		if not is_instance_valid(c) or c.is_queued_for_deletion():
+			continue
+		var r: float = float(c.raio)
+		var d: float = float(c.dur)
+		if r < 1.0 or r > 2.2 or d < 1.0 or d > 1.4:
+			erros.append("aviso medida")
+		if c.global_position.distance_to(player.global_position) < 8.0:
+			perto += 1
+		if not c.so_visual and c.cor.r > 0.7 and c.cor.g < 0.35:
+			cor_ok = true
+	if fase2 != 2:
+		erros.append("fase2=%d pct=%d" % [fase2, int(fases.pct(boss.hp, boss.max_hp))])
+	if avisos2 != 1:
+		erros.append("circulos2=%d" % avisos2)
+	if perto < 1:
+		erros.append("circulo longe do jogador")
+	if not cor_ok:
+		erros.append("circulo sem cor")
+	if furioso < 1:
+		erros.append("sem anuncio furioso")
+	var big := false
+	for it in CombatText.items:
+		if str(it.get("text", "")).find("furioso") >= 0 and bool(it.get("big", false)):
+			big = true
+	if not big:
+		erros.append("anuncio pequeno")
+	boss.hp = boss.max_hp * 0.30
+	fases.tick(boss, 0.5)
+	var fase3: int = boss.fase
+	var avisos3 := _n_avisos() - avisos0 - avisos2
+	var ativos := _ativos_chefe(boss)
+	var espera := 2 + (boss.idx % 2)
+	if fase3 != 3:
+		erros.append("fase3=%d pct=%d" % [fase3, int(fases.pct(boss.hp, boss.max_hp))])
+	if avisos3 != 3:
+		erros.append("circulos3=%d" % avisos3)
+	if ativos != espera:
+		erros.append("ajudantes=%d espera=%d" % [ativos, espera])
+	if _txt_combate("reforços") < 1:
+		erros.append("sem anuncio de reforcos")
+	var guardados := 0
+	for h in boss.reservas:
+		if h.dead or not h.visible:
+			guardados += 1
+	if guardados != 3 - espera:
+		erros.append("reserva parada=%d" % guardados)
+	var imune0 := _txt_combate("imune")
+	var centro = null
+	for c in get_tree().get_nodes_in_group("aviso_chefe"):
+		if is_instance_valid(c) and not c.is_queued_for_deletion() and not c.so_visual and c.global_position.distance_to(player.global_position) < 8.0:
+			centro = c
+			break
+	if centro == null:
+		erros.append("sem circulo para estourar")
+	else:
+		centro._process(2.0)
+		if _txt_combate("imune") <= imune0:
+			erros.append("estouro nao feriu seguro=%s" % Rules.is_safe(player.global_position))
+	var imune1 := _txt_combate("imune")
+	fases.avisos_rede(entities, {"x": [player.global_position.x + 30.0], "y": [player.global_position.y], "el": "terra"})
+	var visual = null
+	for c in get_tree().get_nodes_in_group("aviso_chefe"):
+		if is_instance_valid(c) and not c.is_queued_for_deletion() and c.so_visual:
+			visual = c
+			break
+	if visual == null or visual.cor != Spellbook.ELEMENTS["terra"].cor:
+		erros.append("convidado nao viu o aviso")
+	else:
+		visual._process(2.0)
+		if _txt_combate("imune") != imune1:
+			erros.append("aviso do convidado deu dano")
+	boss.hp = 0.0
+	boss._die(player)
+	if boss.fase != 1 or _ativos_chefe(boss) != 0:
+		erros.append("morte nao zerou fase=%d ativos=%d" % [boss.fase, _ativos_chefe(boss)])
+	for h in boss.reservas:
+		h._respawn = 0.0
+		h._physics_inner(5.0)
+		if not h.dead or h.visible or h.reserva_ativa:
+			erros.append("ajudante renasceu sozinho " + str(h.display_name))
+	boss._respawn = 0.05
+	boss._physics_inner(0.1)
+	if boss.dead or boss.fase != 1 or boss.hp < boss.max_hp - 0.5 or _ativos_chefe(boss) != 0:
+		erros.append("reapareceu fase=%d morto=%s vida=%d ativos=%d" % [boss.fase, boss.dead, int(boss.hp), _ativos_chefe(boss)])
+	player.global_position = boss.global_position + Vector2(64, 18)
+	boss.foe = player
+	CombatText.items.clear()
+	boss.hp = boss.max_hp * 0.30
+	fases.tick(boss, 0.5)
+	if boss.fase != 3 or _ativos_chefe(boss) != espera or _txt_combate("furioso") < 1:
+		erros.append("segunda luta fase=%d ativos=%d furioso=%d" % [boss.fase, _ativos_chefe(boss), _txt_combate("furioso")])
+	print("FASES chefe=%s nv=%d fase2=%d circulos2=%d fase3=%d ajudantes=%d/%d tipos=%s renasce_fase=%d" % [boss.display_name, boss.level, fase2, avisos2, fase3, ativos, espera, tipos.strip_edges(), 1 if not boss.dead else -1])
+	if erros.is_empty():
+		print("FASES OK")
+	else:
+		print("FASES FALHOU ", ", ".join(erros))
 
 
 ## Só para testes automáticos (godot ... -- --teste-combate): leva o jogador até
