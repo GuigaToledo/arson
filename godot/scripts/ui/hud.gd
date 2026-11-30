@@ -744,6 +744,9 @@ class SpellWheel:
 			if dim > 0.0:
 				ElemArt.circle(self, c, r, Color(0, 0, 0, dim))
 			ElemArt.arc(self, c, r, 0, TAU, 40, Color(0.95, 0.8, 0.5, 0.9) if i == 0 else Color(col.lightened(0.3), 0.8), 3.0 if i == 0 else 2.0)
+			if sid != "" and player.combo_vale(sid):
+				var puls := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 110.0)
+				ElemArt.arc(self, c, r + 5.0, 0, TAU, 40, Color(1.0, 0.85, 0.2, 0.55 + 0.45 * puls), 4.0)
 			var fs := 14 if i == 0 else 10
 			var w := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 			var ly := c.y + (r * 0.5 + 4 if i == 0 else r + 12)
@@ -821,6 +824,9 @@ class SpellBar:
 				key = "Q" if hpk else "E"
 				label = str(player.hp_pot if hpk else player.mp_pot)
 			draw_rect(r, Color(0.6, 0.46, 0.27), false, 1.5)
+			if i < n and i < player.bar.size() and player.combo_vale(str(player.bar[i])):
+				var puls := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 110.0)
+				draw_rect(r.grow(2.0), Color(1.0, 0.85, 0.2, 0.55 + 0.45 * puls), false, 3.0)
 			draw_string_outline(font, r.position + Vector2(3, 11), key, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 3, Color.BLACK)
 			draw_string(font, r.position + Vector2(3, 11), key, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(1, 0.9, 0.6))
 			var lw := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x

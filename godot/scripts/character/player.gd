@@ -31,6 +31,11 @@ var _rev_espera := 0.0
 const RET_TEMPO := 3.0
 var ret_t := 0.0  # segundos que faltam (0 = não está retornando)
 var _ret_anel: ReturnRing
+## Combo preparado (ver Combos) e quanto tempo ainda vale.
+var combo := {}
+var combo_t := 0.0
+## Poder da última magia lançada (usado pelos testes).
+var ultimo_poder := 0.0
 ## Direção do joystick virtual (o HUD preenche).
 var joy := Vector2.ZERO
 var marker: TapMarker
@@ -540,6 +545,7 @@ func esquivar() -> void:
 	_esq_t = ESQ_TEMPO
 	_esq_imune = ESQ_IMUNE
 	_esq_sombra = 0.0
+	preparar_combo("esquiva")
 	target = null
 	_talk = null
 	_action_time = 0.0
@@ -580,6 +586,7 @@ func _mover_esquiva(delta: float) -> void:
 
 func _die(src: String) -> void:
 	cancelar_retorno()
+	combo_t = 0.0
 	if _tem_socorro():
 		_cair(src)
 	else:
@@ -643,6 +650,29 @@ func target_nearest() -> void:
 		return
 	list.sort_custom(func(a, b): return a[0] < b[0])
 	foe = list[1][1] if list[0][1] == foe and list.size() > 1 else list[0][1]
+
+
+# ------------------------------------------------------------ combos
+func preparar_combo(origem: String) -> void:
+	if not Combos.LISTA.has(origem):
+		return
+	var novo: Dictionary = Combos.LISTA[origem]
+	# a esquiva não troca um combo melhor que já estava pronto
+	if combo_t > 0.0 and combo.alvo == novo.alvo and float(combo.dano) > float(novo.dano):
+		return
+	var mudou: bool = combo_t <= 0.0 or combo.nome != novo.nome
+	combo = novo
+	combo_t = Combos.JANELA
+	if mudou:
+		CombatText.add(global_position + Vector2(0, -128), "Combo pronto: %s" % novo.nome, Color(1.0, 0.86, 0.4))
+
+
+## Esta magia (id) ganharia o bônus do combo se fosse lançada agora?
+func combo_vale(id: String) -> bool:
+	if combo_t <= 0.0:
+		return false
+	var s := Spells.get_spell(id, classe)
+	return not s.is_empty() and combo.alvo.has(s.type)
 
 
 # ------------------------------------------------------------ retorno
@@ -1073,11 +1103,21 @@ func cast_spell(id: String, world_pos = null) -> void:
 	var col: Color = s.color
 	var els: Array = s.els
 	var pw := spell_power(s)
+	var usou := {}
+	var raio_mult := 1.0
+	if combo_vale(id):
+		usou = combo
+		pw *= float(usou.dano)
+		raio_mult = float(usou.raio)
+		if raio_mult != 1.0 and s.has("radius"):
+			s = s.duplicate()
+			s.radius = float(s.radius) * raio_mult
+	ultimo_poder = pw
 	SpellArt.boost = maxi(0, spell_up(id) - 1)
 	var hard := int(s.tier) >= 2
 	var ok := true
 	# visual da magia para os outros jogadores (só o desenho; o dano é calculado no anfitrião)
-	var fxd := {"t": "sp", "id": id, "c": classe, "up": SpellArt.boost, "f": facing}
+	var fxd := {"t": "sp", "id": id, "c": classe, "up": SpellArt.boost, "f": facing, "rm": raio_mult}
 	match s.type:
 		"single":
 			var tgt: Node2D = foe if _alive_foe() and Rules.gdist(global_position, foe.global_position) <= float(s.range) + 0.5 else _nearest_to(aim, 3.0, {})
@@ -1237,6 +1277,11 @@ func cast_spell(id: String, world_pos = null) -> void:
 	if not ok:
 		return
 	cancelar_retorno("Retorno cancelado: você lançou uma magia")
+	if not usou.is_empty():
+		CombatText.add(global_position + Vector2(0, -146), "COMBO! %s" % usou.nome, Color(1.0, 0.82, 0.3), true)
+		combo = {}
+		combo_t = 0.0
+	preparar_combo(str(s.type))
 	if NetSync.inst and s.type != "summon":
 		NetSync.inst.send(fxd)
 	if up > 0:
@@ -1567,6 +1612,7 @@ func _process(delta: float) -> void:
 		cds[k] = maxf(0.0, float(cds[k]) - delta)
 	_pot_cd -= delta
 	_tick_retorno(delta)
+	combo_t = maxf(0.0, combo_t - delta)
 	_auto_attack(delta)
 	_auto_play(delta)
 	_tick_states(delta)

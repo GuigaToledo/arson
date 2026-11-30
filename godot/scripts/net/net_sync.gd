@@ -260,6 +260,8 @@ func _show_spell(caster, e: Dictionary) -> void:
 	var sp := Spells.get_spell(str(e.get("id", "")), str(e.get("c", "")))
 	if sp.is_empty():
 		return
+	if sp.has("radius") and e.has("rm"):
+		sp.radius = float(sp.radius) * clampf(float(e.rm), 0.3, 3.0)
 	var parent: Node = world
 	var pos: Vector2 = caster.global_position
 	var els: Array = sp.els

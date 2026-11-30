@@ -303,6 +303,8 @@ func start_game(slot: int) -> void:
 		get_tree().create_timer(2.0).timeout.connect(func():
 			rotina.aplicar("praca", true)
 			player.global_position = Iso.to_screen(CityLife.PRACA + Vector2(2.2, 2.2)))
+	if "--teste-combos" in _test_args():
+		_teste_combos()
 	if "--teste-retorno" in _test_args():
 		_teste_retorno(hud)
 	if "--teste-casa" in _test_args():
@@ -1435,6 +1437,51 @@ func _teste_rotina() -> void:
 	Engine.time_scale = 1.0
 	DayNight.force = -1.0
 	print("ROTINA OK" if ok else "ROTINA FALHOU")
+
+
+## Teste (--teste-combos): quem prepara o quê, bônus aplicado e gasto.
+func _teste_combos() -> void:
+	await get_tree().create_timer(2.0).timeout
+	player.immortal_t = 600.0
+	player.skills.magia = [70, 0.0]
+	for m in get_tree().get_nodes_in_group("monsters"):
+		m.queue_free()
+	player.global_position = Iso.to_screen(VILA_CENTRO)
+	var ea: String = player.elem_a()
+	var alvo := Monster.new().configure("boneco", player.global_position + Vector2(120, 20), false, 5)
+	entities.add_child(alvo)
+	var lancar := func(t: int):
+		player.mp = player.max_mp
+		player.cds.clear()
+		player.foe = alvo
+		player.cast_spell("%s:%d" % [ea, t])
+	player.camera.reset_smoothing()
+	await get_tree().create_timer(1.0).timeout
+	player.combo_t = 0.0
+	lancar.call(1)
+	var normal := player.ultimo_poder
+	lancar.call(3)
+	var ok := player.combo_vale("%s:1" % ea) and not player.combo_vale("%s:6" % ea)
+	print("COMBOS escudo preparou=", ok)
+	lancar.call(1)
+	print("COMBOS dobrado=", snappedf(player.ultimo_poder / normal, 0.01), " gasto=", player.combo_t <= 0.0)
+	ok = ok and absf(player.ultimo_poder / normal - 2.0) < 0.01 and player.combo_t <= 0.0
+	lancar.call(2)
+	print("COMBOS controle->linha/cone=", player.combo_vale("%s:4" % ea))
+	ok = ok and player.combo_vale("%s:4" % ea)
+	lancar.call(4)
+	print("COMBOS cone->area=", player.combo_vale("%s:6" % ea))
+	ok = ok and player.combo_vale("%s:6" % ea)
+	lancar.call(6)
+	ok = ok and player.combo_t <= 0.0
+	player.esq_cd = 0.0
+	player.esquivar()
+	print("COMBOS esquiva=", player.combo.get("nome", ""))
+	ok = ok and player.combo_vale("%s:1" % ea)
+	await get_tree().create_timer(Combos.JANELA + 0.5).timeout
+	print("COMBOS expira=", player.combo_t <= 0.0)
+	ok = ok and player.combo_t <= 0.0
+	print("COMBOS OK" if ok else "COMBOS FALHOU")
 
 
 ## Teste (--teste-retorno): volta ao templo depois de 3 s; andar e levar golpe cancelam.

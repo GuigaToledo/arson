@@ -17,7 +17,7 @@ var _t := 0.0
 var _canvas: Control
 var _bgs: Array = []  # ColorRect com o fundo pintado de cada painel
 
-const BOTTOM := 106.0
+const BOTTOM := 126.0
 const HEAD := 38.0
 ## Coluna (0, 1, 2) de cada magia dentro do painel. No elemento A a coluna 2 encosta na costura
 ## das fusões (escudo e invocação ficam ali); no B é espelhado.
@@ -379,7 +379,7 @@ func _draw_bar(c: Control, font: Font) -> void:
 
 
 func _draw_desc(c: Control, font: Font) -> void:
-	var box := Rect2(0, size.y - BOTTOM + 2, size.x, 56)
+	var box := Rect2(0, size.y - BOTTOM + 2, size.x, 76)
 	if _hover < 0 and _sel_id != "":
 		for k in _nodes.size():
 			if str(_nodes[k][1].id) == _sel_id:
@@ -407,6 +407,10 @@ func _draw_desc(c: Control, font: Font) -> void:
 	c.draw_string(font, box.position + Vector2(10, 21), title, HORIZONTAL_ALIGNMENT_LEFT, size.x * 0.6, 15, Color(1, 0.88, 0.6))
 	c.draw_string(font, box.position + Vector2(size.x * 0.62, 21), ("Liberada" if n.ok else "Requer: " + n.req), HORIZONTAL_ALIGNMENT_LEFT, size.x * 0.38 - 8, 13, col)
 	c.draw_string(font, box.position + Vector2(10, 43), desc, HORIZONTAL_ALIGNMENT_LEFT, size.x - 20, 13, Color(0.85, 0.8, 0.72))
+	var sp := Spells.get_spell(str(n.id), player.classe)
+	var cb := Combos.descricao(str(sp.get("type", "")))
+	if cb != "":
+		c.draw_string(font, box.position + Vector2(10, 65), cb, HORIZONTAL_ALIGNMENT_LEFT, size.x - 20, 12, Color(1.0, 0.82, 0.4))
 
 
 # ------------------------------------------------------------ ícones (também usados fora da árvore)

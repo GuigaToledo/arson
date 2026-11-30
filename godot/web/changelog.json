@@ -1,5 +1,16 @@
 [
  {
+  "versao": "0.19.31",
+  "data": "2026-11-30",
+  "titulo": "Combos entre magias",
+  "itens": [
+   "Uma magia prepara a próxima por 6 segundos, e o botão beneficiado pisca em dourado",
+   "Escudo → alvo único com o dobro de dano; esquiva → alvo único +40%",
+   "Controle → cone ou linha +50% de dano",
+   "Cone ou linha → área 30% maior e +25% de dano"
+  ]
+ },
+ {
   "versao": "0.19.30",
   "data": "2026-11-30",
   "titulo": "Voltar para a cidade",
