@@ -303,6 +303,8 @@ func start_game(slot: int) -> void:
 		get_tree().create_timer(2.0).timeout.connect(func():
 			rotina.aplicar("praca", true)
 			player.global_position = Iso.to_screen(CityLife.PRACA + Vector2(2.2, 2.2)))
+	if "--teste-retorno" in _test_args():
+		_teste_retorno(hud)
 	if "--teste-casa" in _test_args():
 		_teste_casa()
 	if "--teste-vercasa" in _test_args():
@@ -1433,6 +1435,42 @@ func _teste_rotina() -> void:
 	Engine.time_scale = 1.0
 	DayNight.force = -1.0
 	print("ROTINA OK" if ok else "ROTINA FALHOU")
+
+
+## Teste (--teste-retorno): volta ao templo depois de 3 s; andar e levar golpe cancelam.
+func _teste_retorno(hud: Hud) -> void:
+	await get_tree().create_timer(2.0).timeout
+	var longe := Iso.to_screen(VILA_CENTRO)
+	var casa_antes := player.casa
+	player.casa = ""
+	player.immortal_t = 0.0
+	player.shield_hp = 0.0
+	for m in get_tree().get_nodes_in_group("monsters"):
+		m.queue_free()
+	player.global_position = longe
+	await get_tree().create_timer(0.3).timeout
+	hud.ret_btn.pressed.emit()
+	await get_tree().create_timer(1.0).timeout
+	var ok := player.ret_t > 0.0 and hud.ret_btn.text != "Voltar"
+	print("RETORNO canalizando=", player.ret_t > 0.0, " botao=", hud.ret_btn.text)
+	player.take_damage(5, "teste")
+	print("RETORNO golpe cancela=", player.ret_t <= 0.0)
+	ok = ok and player.ret_t <= 0.0
+	player.retornar()
+	await get_tree().create_timer(0.5).timeout
+	player.target = player.global_position + Vector2(200, 0)
+	await get_tree().create_timer(0.5).timeout
+	print("RETORNO andar cancela=", player.ret_t <= 0.0)
+	ok = ok and player.ret_t <= 0.0
+	player.target = null
+	await get_tree().create_timer(0.5).timeout
+	player.retornar()
+	await get_tree().create_timer(3.6).timeout
+	var chegou := player.global_position.distance_to(player.spawn_pos) < 20.0
+	print("RETORNO chegou ao templo=", chegou, " regiao=", nome_regiao(player.global_position))
+	ok = ok and chegou
+	player.casa = casa_antes
+	print("RETORNO OK" if ok else "RETORNO FALHOU")
 
 
 ## Só para testes automáticos (godot ... -- --teste-combate): leva o jogador até

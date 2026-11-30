@@ -19,6 +19,7 @@ var wheel: SpellWheel
 var mobile := false
 var run_btn: RoundButton
 var esq_btn: RoundButton
+var ret_btn: Button
 var rev_btn: RoundButton
 var desistir_btn: RoundButton
 var caido_lbl: Label
@@ -133,6 +134,11 @@ func _build() -> void:
 	bb.custom_minimum_size = Vector2(62, 30)
 	bb.add_theme_font_size_override("font_size", 12)
 	menu.add_child(bb)
+	ret_btn = _menu_btn("Voltar", func(): player.retornar())
+	ret_btn.custom_minimum_size = Vector2(62, 30)
+	ret_btn.add_theme_font_size_override("font_size", 12)
+	ret_btn.tooltip_text = "Voltar ao templo ou à sua casa (B)"
+	menu.add_child(ret_btn)
 
 	joystick = Joystick.new()
 	joystick.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
@@ -275,6 +281,9 @@ func _botao_centro(texto: String, cor: Color, dy: float, lado: float) -> RoundBu
 
 ## Esquiva, reanimação, aviso de caído e nome da região.
 func _tick_extras(delta: float) -> void:
+	var rt := "Voltar" if player.ret_t <= 0.0 else "%d s..." % int(ceil(player.ret_t))
+	if ret_btn.text != rt:
+		ret_btn.text = rt
 	var caiu := player.caido_t > 0.0
 	desistir_btn.visible = caiu
 	caido_lbl.visible = caiu

@@ -27,6 +27,10 @@ var rev_alvo: Node2D = null
 var rev_prog := 0.0
 var rev_segura := false
 var _rev_espera := 0.0
+## Retorno: canaliza 3 s parado e volta para o templo (ou para a casa onde mora).
+const RET_TEMPO := 3.0
+var ret_t := 0.0  # segundos que faltam (0 = não está retornando)
+var _ret_anel: ReturnRing
 ## Direção do joystick virtual (o HUD preenche).
 var joy := Vector2.ZERO
 var marker: TapMarker
@@ -421,6 +425,7 @@ func take_damage(n: int, src: String) -> void:
 	if src != "Boneco de Treino":
 		n = maxi(1, int(round(n / (1.0 + 0.04 * int(skills.defesa[0])) * (0.8 if buff_t > 0.0 else 1.0))))
 		n = maxi(1, n - int(float(gear().get("defesa", 0)) * 0.6))
+	cancelar_retorno("Retorno interrompido pelo golpe")
 	if shield_hp > 0.0:
 		# escudo comum segura metade de cada golpe; o fundido segura tudo
 		var part := float(n) * (1.0 if shield_els.size() > 1 else 0.5)
@@ -525,6 +530,7 @@ func _tick_reanimar(delta: float) -> void:
 func esquivar() -> void:
 	if dead or esq_cd > 0.0 or debuffs.has("preso") or debuffs.has("atordoado"):
 		return
+	cancelar_retorno("Retorno cancelado")
 	var d := _direcao_entrada()
 	if d.length() < 0.2:
 		d = velocity if velocity.length() > 1.0 else Iso.dir_vector(facing)
@@ -573,6 +579,7 @@ func _mover_esquiva(delta: float) -> void:
 
 
 func _die(src: String) -> void:
+	cancelar_retorno()
 	if _tem_socorro():
 		_cair(src)
 	else:
@@ -636,6 +643,67 @@ func target_nearest() -> void:
 		return
 	list.sort_custom(func(a, b): return a[0] < b[0])
 	foe = list[1][1] if list[0][1] == foe and list.size() > 1 else list[0][1]
+
+
+# ------------------------------------------------------------ retorno
+## Começa (ou cancela, se já estiver canalizando) a volta para o templo ou para casa.
+func retornar() -> void:
+	if dead:
+		return
+	if ret_t > 0.0:
+		cancelar_retorno("Retorno cancelado")
+		return
+	if Rules.gdist(global_position, ponto_de_volta()) < 4.0:
+		_msg("Você já está no ponto de retorno")
+		return
+	ret_t = RET_TEMPO
+	target = null
+	_talk = null
+	velocity = Vector2.ZERO
+	_ret_anel = ReturnRing.new()
+	_ret_anel.cor = Spellbook.ELEMENTS[elem_a()].cor
+	add_child(_ret_anel)
+	_msg("Voltando %s... fique parado" % ("para casa" if casa != "" and HouseStore.tem(casa) else "ao templo"), Color(0.75, 0.9, 1.0))
+
+
+func cancelar_retorno(motivo := "") -> void:
+	if ret_t <= 0.0:
+		return
+	ret_t = 0.0
+	if is_instance_valid(_ret_anel):
+		_ret_anel.queue_free()
+	if motivo != "":
+		_msg(motivo, Color(1.0, 0.7, 0.55))
+
+
+func _tick_retorno(delta: float) -> void:
+	if ret_t <= 0.0:
+		return
+	if velocity.length() > 1.0 or target != null or _direcao_entrada() != Vector2.ZERO:
+		cancelar_retorno("Retorno cancelado: você andou")
+		return
+	ret_t -= delta
+	if is_instance_valid(_ret_anel):
+		_ret_anel.progresso = 1.0 - ret_t / RET_TEMPO
+	if ret_t > 0.0:
+		return
+	ret_t = 0.0
+	if is_instance_valid(_ret_anel):
+		_ret_anel.queue_free()
+	var col: Color = Spellbook.ELEMENTS[elem_a()].cor
+	SpellFx.level_up(get_parent(), global_position, col)
+	foe = null
+	global_position = ponto_de_volta()
+	if camera:
+		camera.reset_smoothing()
+	# as invocações vêm junto
+	var i := 0
+	for sm in summons.values():
+		if is_instance_valid(sm) and not sm.dead:
+			sm.global_position = global_position + Vector2(-40 + 80 * (i % 2), 14 + 14 * i)
+			i += 1
+	SpellFx.level_up(get_parent(), global_position, col)
+	save()
 
 
 ## Onde acordar depois de morrer: na casa escolhida, senão no ponto inicial.
@@ -1168,6 +1236,7 @@ func cast_spell(id: String, world_pos = null) -> void:
 	SpellArt.boost = 0
 	if not ok:
 		return
+	cancelar_retorno("Retorno cancelado: você lançou uma magia")
 	if NetSync.inst and s.type != "summon":
 		NetSync.inst.send(fxd)
 	if up > 0:
@@ -1381,7 +1450,7 @@ func _auto_attack(delta: float) -> void:
 	if dist > 12.0:
 		foe = null
 		return
-	if _atk_cd > 0.0 or _action_time > 0.0 or Rules.is_safe(global_position) or dist > ATTACK_RANGE:
+	if _atk_cd > 0.0 or _action_time > 0.0 or ret_t > 0.0 or Rules.is_safe(global_position) or dist > ATTACK_RANGE:
 		return
 	_atk_cd = 1.2
 	facing = Iso.dir_from_vector(foe.global_position - global_position)
@@ -1419,6 +1488,8 @@ func _auto_play(delta: float) -> void:
 			break
 	if A.pocao_vida and hp_pct <= float(A.pocao_vida_pct) and _pot_cd <= 0.0:
 		use_pot("hp")
+	if ret_t > 0.0:
+		return  # a automação não interrompe o retorno
 	# treino de magia: mana cheia -> lança a magia escolhida
 	if A.get("treino", false) and _action_time <= 0.0 and mp >= max_mp - 0.5:
 		var tid := str(A.get("treino_id", ""))
@@ -1495,6 +1566,7 @@ func _process(delta: float) -> void:
 	for k in cds:
 		cds[k] = maxf(0.0, float(cds[k]) - delta)
 	_pot_cd -= delta
+	_tick_retorno(delta)
 	_auto_attack(delta)
 	_auto_play(delta)
 	_tick_states(delta)
@@ -1545,6 +1617,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 			Settings.save()
 		elif kc == KEY_C:
 			esquivar()
+		elif kc == KEY_B:
+			retornar()
 		elif kc == KEY_Q:
 			use_pot("hp")
 		elif kc == KEY_E:
@@ -1587,6 +1661,32 @@ func _physics_process(delta: float) -> void:
 	run_speed = rs
 	if target != null and velocity == Vector2.ZERO:
 		target = null
+
+
+## Círculo no chão que se fecha enquanto o retorno é canalizado.
+class ReturnRing:
+	extends Node2D
+	var cor := Color.WHITE
+	var progresso := 0.0
+	var _t := 0.0
+
+	func _ready() -> void:
+		z_index = -4
+
+	func _process(d: float) -> void:
+		_t += d
+		queue_redraw()
+
+	func _draw() -> void:
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
+		var c := cor.lightened(0.35)
+		ElemArt.circle(self, Vector2.ZERO, 46.0, Color(c, 0.12 + 0.18 * progresso))
+		ElemArt.arc(self, Vector2.ZERO, 46.0, 0, TAU, 40, Color(c, 0.35), 2.0)
+		ElemArt.arc(self, Vector2.ZERO, 46.0, -PI / 2, -PI / 2 + TAU * progresso, 40, Color(c, 0.95), 5.0)
+		for i in 6:
+			var a := _t * 2.4 + TAU * i / 6.0
+			ElemArt.circle(self, Vector2(cos(a), sin(a)) * lerpf(52.0, 16.0, progresso), 3.5, Color(1, 1, 0.9, 0.9))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 ## Marcador no chão onde você tocou para andar.
