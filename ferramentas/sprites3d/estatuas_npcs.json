@@ -286,6 +286,38 @@
     "colete": "6b1f3a"
    },
    "passo": 0.32
+  },
+  "rei": {
+   "blend": "M_11",
+   "altura": 1.15,
+   "cores": {
+    "pele": "c08a62",
+    "tronco": "3b1650",
+    "manga": "3b1650",
+    "cinto": "c9a23a",
+    "calca": "231436",
+    "bota": "2a1a10",
+    "cabelo": "9a948a",
+    "barba": "b8b2a8",
+    "colete": "3b1650"
+   },
+   "sentado": true,
+   "braco_x": 0.42,
+   "cabeca_h": 0.74,
+   "cabelo_h": 0.9,
+   "pescoco_h": 0.7,
+   "cinto_h": [
+    0.34,
+    0.375
+   ],
+   "bota_h": 0.12,
+   "mao_h": 0.45,
+   "anims": {
+    "idle": 8
+   },
+   "real": true,
+   "manto_h": 0.66,
+   "manto_l": 0.16
   }
  }
 }

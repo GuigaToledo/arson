@@ -118,6 +118,126 @@ def mat_pintado(me, rest, c, H):
     return mat, None
 
 
+def enfeites_reais(me, c):
+    """Coroa encaixada na cabeça e manto nas costas, como parte da própria malha (acompanham a
+    animação). Devolve [(primeiro vértice, fim, cor, metálico, aspereza)]."""
+    import bmesh
+    n = len(me.vertices)
+    co = np.zeros(n * 3)
+    me.vertices.foreach_get("co", co)
+    co = co.reshape(-1, 3)
+    H = float(co[:, 2].max())
+    partes = []
+    verts, faces = [], []
+
+    def parte(vs, fs, cor, metal, asp):
+        ini = n + len(verts)
+        verts.extend(vs)
+        faces.extend([[ini + i for i in f] for f in fs])
+        partes.append((ini, ini + len(vs), cor, metal, asp))
+
+    # contorno da cabeça na altura em que a coroa assenta (um pouco abaixo do topo)
+    z0 = H * c.get("coroa_h", 0.945)
+    fatia = co[(np.abs(co[:, 2] - z0) < H * 0.012) & (np.hypot(co[:, 0], co[:, 1] - np.median(co[co[:, 2] > H * 0.9][:, 1])) < H * 0.12)]
+    cx = (fatia[:, 0].max() + fatia[:, 0].min()) / 2
+    cy = (fatia[:, 1].max() + fatia[:, 1].min()) / 2
+    rx = (fatia[:, 0].max() - fatia[:, 0].min()) / 2 * 1.05
+    ry = (fatia[:, 1].max() - fatia[:, 1].min()) / 2 * 1.05
+    S = 48
+    alt = H * 0.03
+
+    def anel(raio, z):
+        return [(cx + math.cos(2 * math.pi * i / S) * rx * raio, cy + math.sin(2 * math.pi * i / S) * ry * raio, z) for i in range(S)]
+    # aro: parede externa e interna, fechadas em cima e embaixo
+    vs = anel(1.04, z0) + anel(1.10, z0 + alt) + anel(0.96, z0 + alt) + anel(0.94, z0)
+    fs = []
+    for a, b in ((0, 1), (1, 2), (2, 3), (3, 0)):
+        for i in range(S):
+            j = (i + 1) % S
+            fs.append([a * S + i, a * S + j, b * S + j, b * S + i])
+    parte(vs, fs, "e9b43a", 0.85, 0.32)
+    # oito pontas, cada uma com uma conta no alto
+    for k in range(8):
+        a = 2 * math.pi * (k + 0.5) / 8 - math.pi / 2 + math.pi / 8
+        meia = math.pi / 11
+
+        def p(ang, raio, z):
+            return (cx + math.cos(ang) * rx * raio, cy + math.sin(ang) * ry * raio, z)
+        ponta = H * (0.052 if k % 2 == 0 else 0.036)
+        vs = [p(a - meia, 1.10, z0 + alt * 0.8), p(a + meia, 1.10, z0 + alt * 0.8), p(a, 1.17, z0 + alt + ponta),
+              p(a - meia, 0.98, z0 + alt * 0.8), p(a + meia, 0.98, z0 + alt * 0.8), p(a, 1.06, z0 + alt + ponta)]
+        fs = [[0, 1, 2], [4, 3, 5], [0, 2, 5, 3], [1, 4, 5, 2], [0, 3, 4, 1]]
+        parte(vs, fs, "e9b43a", 0.85, 0.32)
+        for (centro, raio, cor, metal) in ((p(a, 1.14, z0 + alt + ponta), H * 0.008, "f4d27a", 0.8),
+                                           (p(a, 1.11, z0 + alt * 0.5), H * 0.0085, "b0101c" if k % 2 == 0 else "1b4fb0", 0.1)):
+            bm = bmesh.new()
+            bmesh.ops.create_icosphere(bm, subdivisions=2, radius=raio)
+            bm.verts.ensure_lookup_table()
+            idx = {v: i for i, v in enumerate(bm.verts)}
+            vs = [(v.co.x + centro[0], v.co.y + centro[1], v.co.z + centro[2]) for v in bm.verts]
+            fs = [[idx[v] for v in f.verts] for f in bm.faces]
+            bm.free()
+            parte(vs, fs, cor, metal, 0.2)
+    # manto: dos ombros até o chão, logo atrás das costas, abrindo para baixo
+    NU, NV = 28, 24
+    topo = H * c.get("manto_h", 0.70)
+    larg = H * c.get("manto_l", 0.17)
+    vs, fs = [], []
+    ys = []
+    for j in range(NV):
+        v = j / (NV - 1)
+        z = topo * (1 - v) + H * 0.015 * v
+        m = (np.abs(co[:, 2] - z) < H * 0.03) & (np.abs(co[:, 0]) < larg)
+        ys.append(float(np.percentile(co[m][:, 1], 97)) if m.any() else (ys[-1] if ys else 0.0))
+    ys = np.maximum.accumulate(np.array(ys))  # o pano não volta para dentro do corpo
+    for j in range(NV):
+        v = j / (NV - 1)
+        z = topo * (1 - v) + H * 0.015 * v
+        for i in range(NU):
+            u = i / (NU - 1) * 2 - 1
+            x = u * larg * (1.0 + 0.75 * v)
+            y = ys[j] + H * 0.018 + H * 0.05 * v - H * 0.035 * u * u * (1 - v) + H * 0.012 * math.sin(u * 11.0) * (0.3 + v)
+            vs.append((x, y, z))
+    for j in range(NV - 1):
+        for i in range(NU - 1):
+            a = j * NU + i
+            fs.append([a, a + NU, a + NU + 1, a + 1])
+    parte(vs, fs, "7d0b14", 0.0, 0.85)
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    novos = [bm.verts.new(v) for v in verts]
+    bm.verts.ensure_lookup_table()
+    bm.verts.index_update()
+    for f in faces:
+        face = bm.faces.new([bm.verts[i] for i in f])
+        face.smooth = False
+    bm.to_mesh(me)
+    bm.free()
+    return partes
+
+
+def materiais_reais(me, partes):
+    """Um material por cor dos enfeites (ouro metálico, gemas, tecido)."""
+    mats = {}
+    dono = {}
+    for ini, fim, cor, metal, asp in partes:
+        chave = (cor, metal, asp)
+        if chave not in mats:
+            m = bpy.data.materials.new("real_" + cor)
+            m.use_nodes = True
+            b = m.node_tree.nodes["Principled BSDF"]
+            b.inputs["Base Color"].default_value = tuple(cor_lin(cor)) + (1,)
+            b.inputs["Metallic"].default_value = metal
+            b.inputs["Roughness"].default_value = asp
+            me.materials.append(m)
+            mats[chave] = len(me.materials) - 1
+        for i in range(ini, fim):
+            dono[i] = mats[chave]
+    for pol in me.polygons:
+        if pol.vertices[0] in dono:
+            pol.material_index = dono[pol.vertices[0]]
+
+
 def mat_fogo():
     """Corpo em chamas: emissao com ruido que sobe em ciclo; pontas amarelas, fendas vermelho-escuras."""
     mat = bpy.data.materials.new("fogo")
@@ -285,6 +405,7 @@ for nome, c in CFG["modelos"].items():
             v.co.z -= zc
         bm.to_mesh(me)
         bm.free()
+    reais = enfeites_reais(me, c) if c.get("real") else []
     N = len(me.vertices)
     rest = np.zeros(N * 3)
     me.vertices.foreach_get("co", rest)
@@ -304,6 +425,10 @@ for nome, c in CFG["modelos"].items():
     mat, anima_mat = mat_fogo() if c.get("tipo") == "fogo" else mat_pintado(me, rest, c, corpo_h)
     me.materials.clear()
     me.materials.append(mat)
+    for pol in me.polygons:
+        pol.material_index = 0
+    if reais:
+        materiais_reais(me, reais)
     escala = c["altura"] / corpo_h if "altura" in c else c.get("escala", 1.0)
     o.scale = (escala, escala, escala)
     sc, cam = cena(c)

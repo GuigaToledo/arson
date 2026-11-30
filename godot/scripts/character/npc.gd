@@ -32,8 +32,6 @@ var pescando := false
 var espada := false
 var _esp: Node2D
 var _esp_dir := ""
-## Rei: capa vermelha e coroa desenhadas por cima do corpo.
-var realeza := false
 
 
 ## Corpos sentados: quando a pessoa anda (ou sai do lugar dela) usa o corpo em pé.
@@ -60,17 +58,6 @@ func _ready() -> void:
 		_esp = Node2D.new()
 		_esp.draw.connect(_desenha_espada)
 		add_child(_esp)
-	if realeza:
-		# capa vermelha atrás dos ombros e coroa dourada na cabeça (o corpo é sprite pronto)
-		var capa := Polygon2D.new()
-		capa.polygon = PackedVector2Array([Vector2(-15, -17), Vector2(15, -17), Vector2(23, 22), Vector2(-23, 22)])
-		capa.color = Color(0.5, 0.04, 0.07)
-		capa.z_index = -1
-		add_child(capa)
-		var coroa := Polygon2D.new()
-		coroa.polygon = PackedVector2Array([Vector2(-6, -26), Vector2(-6, -34), Vector2(-3, -30), Vector2(0, -36), Vector2(3, -30), Vector2(6, -34), Vector2(6, -26)])
-		coroa.color = Color(0.98, 0.8, 0.2)
-		add_child(coroa)
 	if pescando:
 		var vara := Line2D.new()
 		vara.points = PackedVector2Array([Vector2(-6, -48), Vector2(-30, -78), Vector2(-50, -92)])

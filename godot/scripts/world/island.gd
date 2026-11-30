@@ -2297,9 +2297,8 @@ func _spawn_characters(classe: String) -> void:
 	_guarda_cidade("Guarda Real", [trono + Vector2(-3.2, 1.2)], "S")
 	_guarda_cidade("Guarda Real", [trono + Vector2(3.2, 1.2)], "S")
 	var rei := Npc.new().configure("Lorde Aldric, o Regente", {}, [], "S")
-	rei.body_path = _corpo_npc("fregues")
+	rei.body_path = _corpo_npc("rei")  # coroa e manto vêm no próprio desenho
 	rei.sentado = true
-	rei.realeza = true
 	rei.position = Iso.to_screen(trono)
 	entities.add_child(rei)
 	_dar_falas(rei)
