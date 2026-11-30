@@ -504,8 +504,10 @@ func _process_hud(_d: float) -> void:
 	bars.gold = player.gold
 	# a linha de status é curta (o registro completo fica na aba Diagnóstico do menu)
 	var stt: String = net.status
-	if stt.length() > 30:
-		stt = stt.substr(0, 29) + "…"
+	# sem conexão, mostra o motivo mais por extenso
+	var limite := 30 if net.net_ready or not net.enabled else 70
+	if stt.length() > limite:
+		stt = stt.substr(0, limite - 1) + "…"
 	bars.sub = "%s %s" % [stt, online]
 	bars.fps = int(Engine.get_frames_per_second())
 	var inv: Array = []

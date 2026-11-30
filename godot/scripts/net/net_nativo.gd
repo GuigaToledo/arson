@@ -46,6 +46,10 @@ var _last_rx := 0
 var _ws_open := false
 var _connect_t := 0.0
 var _visto := 0.0
+## Mundo reserva (igual ao navegador): usado depois de várias tentativas sem conseguir entrar.
+const FALHAS_ATE_RESERVA := 3
+var _falhas := 0
+var _reserva := false
 
 
 ## Texto do teste do WebRTC nativo (aba Diagnóstico): diz se a extensão carregou e se cria canal de dados.
@@ -93,6 +97,19 @@ func _log(m: String) -> void:
 func _diag(m: String) -> void:
 	_status = m
 	_log(m)
+
+
+## App em segundo plano: solta a sala (senão o mundo fica preso num celular parado e os outros
+## não conseguem entrar). Ao voltar, conecta de novo.
+func _notification(what: int) -> void:
+	if not _running:
+		return
+	if what == NOTIFICATION_APPLICATION_PAUSED:
+		_kill()
+		_retry_t = -1.0
+		_diag("Jogo em segundo plano.")
+	elif what == NOTIFICATION_APPLICATION_RESUMED:
+		_retry_t = 0.8
 
 
 # ------------------------------------------------------------ API (igual ao ArsonNet do navegador)
@@ -220,7 +237,7 @@ func _open_ws(id: String) -> void:
 
 
 func _host_id() -> String:
-	return HOST_ID + ("-" + sala if sala != "" else "")
+	return HOST_ID + ("-" + sala if sala != "" else "") + ("-reserva" if _reserva else "")
 
 
 func _try_host() -> void:
@@ -236,6 +253,14 @@ func _join() -> void:
 
 
 func _retry(why: String, segundos := 3.0) -> void:
+	# estava tentando entrar e não chegou a conectar
+	if not _ready and _my_id.begins_with("arsonapp"):
+		_falhas += 1
+		if _falhas >= FALHAS_ATE_RESERVA:
+			_falhas = 0
+			_reserva = not _reserva
+	elif _ready:
+		_falhas = 0
 	_kill()
 	_diag(why + " Tentando de novo…")
 	_retry_t = segundos + randf()
@@ -309,7 +334,8 @@ func _on_server(m) -> void:
 				_is_host = true
 				_ready = true
 				_players = {}
-				_diag("Online — você está hospedando o mundo.")
+				_falhas = 0
+				_diag("Online — mundo reserva, você hospeda." if _reserva else "Online — você está hospedando o mundo.")
 			else:
 				_ws_open = true
 				_connect_to_host()

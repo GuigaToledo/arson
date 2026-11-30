@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.19.35",
+  "data": "2026-11-30",
+  "titulo": "Conexão mais resistente",
+  "itens": [
+   "Se o dono do mundo não deixar entrar, depois de 3 tentativas o jogo usa um mundo reserva em vez de ficar offline",
+   "O app solta o mundo quando vai para segundo plano; fechar a página libera na hora",
+   "Quando está sem conexão, a barra mostra o motivo por extenso"
+  ]
+ },
+ {
   "versao": "0.19.34",
   "data": "2026-11-30",
   "titulo": "Recompensa à escolha",

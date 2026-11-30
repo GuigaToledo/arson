@@ -25,7 +25,18 @@
   setInterval(checkVersion, 60000);
   setTimeout(checkVersion, 15000);
   const SALA = (new URLSearchParams(location.search).get('sala') || '').replace(/[^a-z0-9-]/gi, '').slice(0, 24);
-  const HOST_ID = 'arson-godot-taverna-v1-q9w4z' + (SALA ? '-' + SALA : '');
+  const BASE_ID = 'arson-godot-taverna-v1-q9w4z' + (SALA ? '-' + SALA : '');
+  // Mundo reserva: se o dono da sala principal não deixa entrar (app em segundo plano, aba
+  // travada, rede dele fechada), depois de algumas tentativas o jogo usa a sala reserva em vez
+  // de ficar offline. Se a reserva também falhar, volta para a principal.
+  const FALHAS_ATE_RESERVA = 3;
+  let HOST_ID = BASE_ID, falhasEntrada = 0;
+  function falhouEntrar() {
+    if (++falhasEntrada < FALHAS_ATE_RESERVA) return;
+    falhasEntrada = 0;
+    HOST_ID = HOST_ID === BASE_ID ? BASE_ID + '-reserva' : BASE_ID;
+  }
+  const naReserva = () => HOST_ID !== BASE_ID;
   const MAX_PLAYERS = 20;
   const STUN = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: 'stun:global.stun.twilio.com:3478' }];
   // openrelay.metered.ca e freestun.net estão fora do ar. Incluir esse TURN faz o
@@ -104,7 +115,8 @@
   function becomeHost() {
     S.isHost = true; S.ready = true; S.fails = 0; S.backoff = 0;
     S.players = {};
-    diag('Online — você está hospedando o mundo.');
+    falhasEntrada = 0;
+    diag(naReserva() ? 'Online — mundo reserva, você hospeda.' : 'Online — você está hospedando o mundo.');
   }
 
   function accept(c) {
@@ -148,6 +160,7 @@
       const to = setTimeout(() => {
         if (gen !== S.gen || c.open) return;
         escalate();
+        falhouEntrar();
         retry('A conexão com o anfitrião demorou demais.');
       }, 10000);
       c.on('open', () => {
@@ -155,7 +168,8 @@
         clearTimeout(to);
         S.isHost = false; S.ready = true; S.fails = 0; S.backoff = 0; S.lastRx = now();
         try { localStorage.setItem('arson-g-net-level', String(S.level)); } catch (e) { }
-        diag('Online — conectado ao mundo.');
+        falhasEntrada = 0;
+        diag(naReserva() ? 'Online — conectado ao mundo reserva.' : 'Online — conectado ao mundo.');
       });
       c.on('data', d => {
         if (gen !== S.gen || !d) return;
@@ -165,12 +179,12 @@
         else if (d.t === 'ev2' && d.e && S.events.length < 200) S.events.push(d.e);
       });
       c.on('close', () => { if (gen === S.gen) retry('O anfitrião saiu.', true); });
-      c.on('error', () => { if (gen === S.gen) retry('Conexão com o anfitrião perdida.', true); });
+      c.on('error', () => { if (gen !== S.gen) return; if (!S.ready) falhouEntrar(); retry('Conexão com o anfitrião perdida.', true); });
     });
     p.on('error', e => {
       if (gen !== S.gen) return;
       if (e.type === 'peer-unavailable') retry('O anfitrião saiu; assumindo o mundo…', true);
-      else retry('Falha na conexão (' + e.type + ').');
+      else { if (!S.ready) falhouEntrar(); retry('Falha na conexão (' + e.type + ').'); }
     });
   }
 
@@ -213,6 +227,10 @@
       retry('O anfitrião parou de responder.', true);
     }
   }, 100);
+
+  // fechar a página libera a sala na hora, para outro jogador assumir
+  window.addEventListener('pagehide', () => { if (S.running) kill(); });
+  window.addEventListener('pageshow', e => { if (e.persisted && S.running) retry('Voltando ao jogo.', true); });
 
   window.ArsonNet = {
     start(name) {
