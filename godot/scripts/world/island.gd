@@ -345,6 +345,11 @@ func start_game(slot: int) -> void:
 	for arg2 in _test_args():
 		if str(arg2).begins_with("--teste-dupla="):
 			_teste_dupla(str(arg2).split("=")[1])
+	if "--teste-troca" in _test_args():
+		preload("res://scripts/ui/trade_panel.gd").testar()
+	for arg3 in _test_args():
+		if str(arg3).begins_with("--teste-troca-dupla="):
+			preload("res://scripts/ui/trade_panel.gd").testar_dupla(str(arg3).split("=")[1])
 	hud.game_menu = gm
 	gm.on_chat = hud._open_chat
 	gm.on_equip = hud._toggle_panel

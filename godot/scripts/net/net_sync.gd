@@ -11,6 +11,8 @@ const BossPhases := preload("res://scripts/game/boss_phases.gd")
 
 signal chat_received(who: String, text: String)
 
+const PAINEL_TROCA = preload("res://scripts/ui/trade_panel.gd")
+
 static var inst: NetSync = null
 
 var enabled := false
@@ -222,6 +224,12 @@ func _process(delta: float) -> void:
 		elif str(e.get("t", "")) == "ally":
 			# magia de Luz de um jogador para outro: o anfitrião repassa
 			send_to(str(e.get("to", "")), e)
+		elif str(e.get("t", "")) == "troca":
+			# troca: o anfitrião carimba quem mandou e repassa (também entre dois convidados)
+			e["from"] = from
+			var destino := str(e.get("to", ""))
+			if destino != "":
+				send_to(destino, e)
 		elif str(e.get("t", "")) == "sp":
 			# magia lançada: o anfitrião mostra (se não foi ele) e repassa a todos os outros
 			e["from"] = from
@@ -257,6 +265,9 @@ func _process(delta: float) -> void:
 			"ally":
 				_dbg["aliado"] = int(_dbg.get("aliado", 0)) + 1
 				player.receive_ally(e)
+			"troca":
+				if PAINEL_TROCA.inst:
+					PAINEL_TROCA.inst.receber(e)
 
 
 ## Desenha a magia que outro jogador lançou (só o visual: o dano é do anfitrião).

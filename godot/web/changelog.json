@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.19.41",
+  "data": "2026-11-30",
+  "titulo": "Troca entre jogadores",
+  "itens": [
+   "Perto de outro jogador aparece o botão Trocar (tecla T no PC)",
+   "Cada um oferece itens da bolsa (não vestidos), saque e ouro; qualquer mudança desfaz o Pronto dos dois",
+   "A troca só acontece depois que os dois marcam Pronto e Confirmar; afastar-se ou cair cancela"
+  ]
+ },
+ {
   "versao": "0.19.40",
   "data": "2026-11-30",
   "titulo": "Moradores levantam para andar",

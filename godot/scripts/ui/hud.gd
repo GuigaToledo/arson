@@ -22,6 +22,8 @@ var esq_btn: RoundButton
 var ret_btn: Button
 var rev_btn: RoundButton
 var desistir_btn: RoundButton
+var troca_btn: RoundButton
+var troca_painel
 var caido_lbl: Label
 var regiao_lbl: Label
 ## Nome da região numa posição do mundo (o mapa preenche).
@@ -186,6 +188,16 @@ func _build() -> void:
 	root.add_child(rev_btn)
 	desistir_btn = _botao_centro("Desistir", Color(0.45, 0.14, 0.1), -150.0, 76.0)
 	root.add_child(desistir_btn)
+	# à esquerda do Reanimar, para o toque não cair no mesmo lugar
+	troca_btn = _botao_centro("Trocar", Color(0.22, 0.32, 0.48), -150.0, 76.0)
+	troca_btn.offset_left -= 150.0
+	troca_btn.offset_right -= 150.0
+	root.add_child(troca_btn)
+	troca_painel = preload("res://scripts/ui/trade_panel.gd").new()
+	troca_painel.player = player
+	troca_painel.botao = troca_btn
+	troca_painel.name = "Troca"
+	add_child(troca_painel)
 
 	caido_lbl = _label(22, Color(1, 0.6, 0.45))
 	caido_lbl.set_anchors_preset(Control.PRESET_CENTER)
@@ -333,6 +345,9 @@ func _set_mobile(on: bool) -> void:
 	esq_btn.visible = on
 	wheel.visible = on
 	spellbar.visible = not on
+	if troca_btn:
+		troca_btn.text = "Trocar" if on else "Trocar\nT"
+		troca_btn.queue_redraw()
 
 
 # ------------------------------------------------------------ toque e mouse
@@ -404,6 +419,8 @@ func _soltar_reanimar() -> void:
 func _over_controls(pos: Vector2) -> bool:
 	if (rev_btn.visible and rev_btn.hit(pos)) or (desistir_btn.visible and desistir_btn.hit(pos)):
 		return true
+	if troca_btn and troca_btn.visible and troca_btn.hit(pos):
+		return true
 	if mobile and esq_btn.hit(pos):
 		return true
 	if not mobile:
@@ -422,6 +439,11 @@ func _start(pos: Vector2, idx: int) -> bool:
 		return true
 	if desistir_btn.visible and desistir_btn.hit(pos):
 		player.desistir()
+		return true
+	if troca_btn and troca_btn.visible and troca_btn.hit(pos):
+		troca_btn.flash()
+		if troca_painel:
+			troca_painel.pedir()
 		return true
 	if mobile and esq_btn.hit(pos):
 		esq_btn.flash()
@@ -555,6 +577,10 @@ func _unhandled_input(ev: InputEvent) -> void:
 	if k and k.pressed and not k.echo and (k.keycode == KEY_ENTER or k.keycode == KEY_KP_ENTER) and not chat_input.visible:
 		_open_chat()
 		get_viewport().set_input_as_handled()
+	if k and k.pressed and not k.echo and k.physical_keycode == KEY_T and not chat_input.visible and not NpcDialog.talking and not (game_menu and game_menu.visible):
+		if troca_btn and troca_btn.visible and troca_painel:
+			troca_painel.pedir()
+			get_viewport().set_input_as_handled()
 
 
 func _toggle_panel() -> void:
