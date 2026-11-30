@@ -78,9 +78,9 @@
  ],
  "dorme": {"Dona Berta, a Padeira":"casa_nadira","Joana, a Tecelã":"casa_tarek","Caio, o Lenhador":"casa_12","Zaira, a Aguadeira":"casa_zaira","Nadira, a Vendedora":"casa_nadira","Samira, a Oleira":"casa_samira","Tarek, o Carregador":"casa_tarek","Borin, o Ferreiro":"ferraria","Aveline, a Noviça":"casa_lira","Corvin, o Escriba":"casa_elyra","Dona Hilda, a Cozinheira":"casa_9","Tobias, o Mensageiro":"casa_12","Rufus, o Lenhador":"casa_9","Mara, a Costureira":"casa_zaira","Ilsa, a Lavadeira":"casa_samira"},
  "bonecos": [
-  [22.4,99.6],
-  [24.2,99.6],
-  [26,99.6]
+  [24.5,102.5],
+  [26.3,102.5],
+  [28.1,102.5]
  ],
  "praca": {"centro":[28,128],"avenida":28,"caminho":[[28,107],[28,110.5],[17,110.5],[17,126]]}
 }

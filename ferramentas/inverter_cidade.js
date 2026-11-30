@@ -95,7 +95,7 @@ const cidade = {
     'Corvin, o Escriba': 'casa_elyra', 'Dona Hilda, a Cozinheira': 'casa_9', 'Tobias, o Mensageiro': 'casa_12',
     'Rufus, o Lenhador': 'casa_9', 'Mara, a Costureira': 'casa_zaira', 'Ilsa, a Lavadeira': 'casa_samira',
   },
-  bonecos: [[22.4, 99.6], [24.2, 99.6], [26.0, 99.6]],
+  bonecos: [[24.5, 102.5], [26.3, 102.5], [28.1, 102.5]],
   // roda do fim da tarde, no fundo do pátio do castelo; "caminho" vai da avenida até lá
   praca: { centro: [28.0, 128.0], avenida: 28.0, caminho: [[28.0, 107.0], [28.0, 110.5], [17.0, 110.5], [17.0, 126.0]] },
 };
