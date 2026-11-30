@@ -102,6 +102,7 @@ func _ready() -> void:
 	super()
 	visual.is_main = true
 	add_to_group("player")
+	_criar_asas.call_deferred()
 	spawn_pos = position
 	_load()
 	camera = Camera2D.new()
@@ -1801,6 +1802,15 @@ func _process(delta: float) -> void:
 		save()
 
 
+## Asas da Ascensão: uma camada atrás e outra na frente do corpo (ver scripts/world/asas.gd).
+func _criar_asas() -> void:
+	for na_frente in [false, true]:
+		var asas = preload("res://scripts/world/asas.gd").new()
+		asas.pl = self
+		asas.frente = na_frente
+		add_child(asas)
+
+
 func _unhandled_input(ev: InputEvent) -> void:
 	if dead:
 		return
@@ -2049,16 +2059,6 @@ class StatusAura:
 			var p := Vector2(16 + sin(_t * 2.0) * 4, -78 + cos(_t * 3.0) * 4)
 			ElemArt.circle(self, p, 9, Color(1, 0.95, 0.65, 0.25))
 			ElemArt.circle(self, p, 4, Color(1, 0.98, 0.85))
-		if immortal:
-			var fl := 0.8 + 0.2 * sin(_t * 4.0)
-			for wi in 2:
-				var sgn := -1 if wi == 0 else 1
-				var wc: Color = wing_cols[wi]
-				var pts := PackedVector2Array([Vector2(0, -52), Vector2(sgn * 38 * fl, -88), Vector2(sgn * 52 * fl, -64), Vector2(sgn * 30 * fl, -48)])
-				SpellArt.poly(self, pts, Color(wc, 0.5))
-				for f in 3:
-					draw_line(Vector2(0, -52), Vector2(sgn * (30 + f * 9) * fl, -84 + f * 10), Color(wc.lightened(0.5), 0.7), 1.5)
-
 
 
 ## Efeitos ruins no corpo do jogador: veneno (bolhas verdes estourando e pingando de partes

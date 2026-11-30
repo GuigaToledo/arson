@@ -344,6 +344,8 @@ func start_game(slot: int) -> void:
 		_teste_cidade()
 	if "--teste-msgrede" in _test_args():
 		_teste_msg_rede()
+	if "--teste-verasas" in _test_args() or "--teste-verinfo" in _test_args():
+		_teste_verasas()
 	if "--teste-vitrine" in _test_args() or "--teste-vermapa" in _test_args():
 		_teste_vitrine()
 	if "--teste-controles" in _test_args():
@@ -2069,6 +2071,59 @@ func _teste_ajustes() -> void:
 	Ajustes.usar(antes)
 	player.save()
 	print("AJUSTES OK" if ok else "AJUSTES FALHOU")
+
+
+## Foto (--teste-verasas: 8 magos virados para os 8 lados com a Ascensão; --teste-verinfo:
+## o menu de magias com as informações).
+func _teste_verasas() -> void:
+	await get_tree().create_timer(1.5).timeout
+	player.immortal_t = 900.0
+	DayNight.force = 0.15
+	if "--teste-verinfo" in _test_args():
+		for k in player.skills:
+			player.skills[k] = [60, 0.0]
+		var hud: Node = find_children("*", "CanvasLayer", true, false).filter(func(n): return n.has_method("mapa_grande"))[0]
+		hud.game_menu.toggle()
+		hud.game_menu._show(1)
+		await get_tree().create_timer(0.5).timeout
+		var arvore: Node = hud.game_menu.find_children("*", "", true, false).filter(func(n): return n.has_method("_draw_desc"))[0]
+		arvore._sel_id = "%s:1" % player.elem_a()
+		arvore.queue_redraw()
+		for c in arvore.get_children():
+			if c is CanvasItem:
+				c.queue_redraw()
+		return
+	for m in get_tree().get_nodes_in_group("monsters"):
+		m.queue_free()
+	player.global_position = Iso.to_screen(_free_tile(Vector2(100, 215)))
+	player.camera.reset_smoothing()
+	player.set_zoom(1.15)
+	await get_tree().create_timer(1.5).timeout
+	for p in entities.get_children():
+		if p is Prop and Rules.gdist(p.global_position, player.global_position) < 12.0:
+			p.visible = false
+	var dirs := ["S", "SW", "W", "NW", "N", "NE", "E", "SE"]
+	var copias: Array = []
+	for i in 8:
+		var c := Player.new()
+		c.classe = player.classe
+		c.body_path = player.body_path
+		c.start_items = player.start_items
+		c.position = player.position + Vector2((i % 4 - 1.5) * 190.0, -90.0 if i < 4 else 120.0)
+		entities.add_child(c)
+		c.remove_from_group("player")
+		c.set_process(false)
+		c.set_physics_process(false)
+		c.camera.enabled = false
+		c.facing = dirs[i]
+		c.immortal_t = 900.0
+		copias.append(c)
+	player.camera.make_current()
+	player.visible = false
+	for volta in 200:
+		await get_tree().create_timer(0.1).timeout
+		for c in copias:
+			c.visual.tick(0.1, c.facing, "idle", 0.0)
 
 
 ## Foto (--teste-vitrine: fala e sangue; --teste-vermapa: mapa grande depois de andar).

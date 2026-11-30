@@ -19,7 +19,8 @@ var _t := 0.0
 var _canvas: Control
 var _bgs: Array = []  # ColorRect com o fundo pintado de cada painel
 
-const BOTTOM := 126.0
+const BOTTOM := 166.0
+const CAIXA := 116.0
 const HEAD := 38.0
 ## Coluna (0, 1, 2) de cada magia dentro do painel. No elemento A a coluna 2 encosta na costura
 ## das fusões (escudo e invocação ficam ali); no B é espelhado.
@@ -385,7 +386,7 @@ func _draw_bar(c: Control, font: Font) -> void:
 
 
 func _draw_desc(c: Control, font: Font) -> void:
-	var box := Rect2(0, size.y - BOTTOM + 2, size.x, 76)
+	var box := Rect2(0, size.y - BOTTOM + 2, size.x, CAIXA)
 	if _hover < 0 and _sel_id != "":
 		for k in _nodes.size():
 			if str(_nodes[k][1].id) == _sel_id:
@@ -442,8 +443,68 @@ func _draw_desc(c: Control, font: Font) -> void:
 	if vk != "":
 		cb = "Variante %s: %s" % [Variantes.LISTA[vk].nome, Variantes.LISTA[vk].texto]
 		corcb = Color(0.6, 0.95, 1.0)
+	c.draw_string(font, box.position + Vector2(10, 63), _numeros(sid, sp), HORIZONTAL_ALIGNMENT_LEFT, size.x - 20, 13, Color(1.0, 0.9, 0.62))
+	var comp := _contra(sp)
+	c.draw_string(font, box.position + Vector2(10, 83), comp[0], HORIZONTAL_ALIGNMENT_LEFT, size.x * 0.5 - 12, 12, Color(0.55, 1.0, 0.6))
+	c.draw_string(font, box.position + Vector2(10 + size.x * 0.5, 83), comp[1], HORIZONTAL_ALIGNMENT_LEFT, size.x * 0.5 - 18, 12, Color(1.0, 0.62, 0.5))
 	if cb != "":
-		c.draw_string(font, box.position + Vector2(10, 65), cb, HORIZONTAL_ALIGNMENT_LEFT, size.x - 20, 12, corcb)
+		c.draw_string(font, box.position + Vector2(10, 104), cb, HORIZONTAL_ALIGNMENT_LEFT, size.x - 20, 12, corcb)
+
+
+## Linha com os números da magia para este personagem agora.
+func _numeros(sid: String, sp: Dictionary) -> String:
+	if sp.is_empty():
+		return ""
+	var v: Dictionary = player.magia_variada(sid)
+	var partes := PackedStringArray()
+	var tipo := str(v.get("type", ""))
+	var poder: float = player.spell_power(v)
+	if tipo == "shield":
+		var els: Array = v.els
+		if els.size() == 1 and player.spell_unlocked("fus:3"):
+			els = [player.elem_a(), player.elem_b()]
+		var fr: float = player.fracao_escudo(els)
+		partes.append("Protege %d de dano (%d%% da vida)" % [int(player.max_hp * fr), int(round(fr * 100.0))])
+	elif tipo == "heal":
+		partes.append("Cura %d a %d" % [int(poder * 0.75), int(poder)])
+	elif float(v.get("base", 0.0)) > 0.0:
+		partes.append("Dano %d a %d" % [int(poder * 0.75), int(poder)])
+	partes.append("Mana %d" % int(v.get("mana", 0)))
+	partes.append("Recarga %s s" % str(snappedf(float(v.get("cd", 0.0)), 0.1)))
+	if v.has("range"):
+		partes.append("Alcance %s" % str(v.range))
+	if v.has("radius"):
+		partes.append("Área %s" % str(v.radius))
+	if v.has("dur"):
+		partes.append("Dura %s s" % str(v.dur))
+	return "   ·   ".join(partes)
+
+
+## Contra quais monstros o elemento da magia é forte e contra quais é fraco.
+func _contra(sp: Dictionary) -> Array:
+	var els: Array = (sp.get("els", []) as Array).filter(func(e): return e != "luz")
+	if els.is_empty():
+		return ["", ""]
+	var forte: Array = []
+	var fraco: Array = []
+	for k in Monster.TYPES:
+		var info: Dictionary = Monster.TYPES[k]
+		if info.get("dummy", false):
+			continue
+		var m := Rules.elem_mult(info, els)
+		if m > 1.05:
+			forte.append(info)
+		elif m < 0.95:
+			fraco.append(info)
+	var nomes := func(lista: Array) -> String:
+		if lista.is_empty():
+			return "nenhum"
+		lista.sort_custom(func(a, b): return int(a.get("nivel", 1)) < int(b.get("nivel", 1)))
+		var out := PackedStringArray()
+		for i in lista.slice(0, 2):
+			out.append(str(i.name))
+		return ", ".join(out) + (" +%d" % (lista.size() - 2) if lista.size() > 2 else "")
+	return ["Forte (+40%): " + nomes.call(forte), "Fraco (−45%): " + nomes.call(fraco)]
 
 
 # ------------------------------------------------------------ ícones (também usados fora da árvore)
