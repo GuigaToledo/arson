@@ -5,12 +5,14 @@
 param([Parameter(Mandatory = $true)][string]$Repo, [string]$Arquivos = "")
 $ErrorActionPreference = "Continue"
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-$arquivos = @("maps/ilha.txt", "predios.json", "cidade.json", "regioes.json", "acampamentos.json", "falas.json", "monstros.json", "quests.json", "saque.json", "ajustes.json", "spawns.json") |
+# atenção: não usar o nome do parâmetro (o PowerShell não diferencia maiúsculas)
+$alvos = @("maps/ilha.txt", "predios.json", "cidade.json", "regioes.json", "acampamentos.json", "falas.json", "monstros.json", "quests.json", "saque.json", "ajustes.json", "spawns.json") |
     ForEach-Object { "godot/data/$_" }
 # o editor informa o que ele mesmo gravou: nada além disso é enviado
 if ($Arquivos -ne "") {
     $pedidos = $Arquivos.Split(";") | ForEach-Object { "godot/data/$_" }
-    $arquivos = @($arquivos | Where-Object { $pedidos -contains $_ })
+    $alvos = @($alvos | Where-Object { $pedidos -contains $_ })
+    if ($alvos.Count -eq 0) { Write-Output "Nenhum arquivo conhecido para publicar: $Arquivos"; exit 1 }
 }
 $tmp = Join-Path ([System.IO.Path]::GetTempPath()) ("arson-publicar-" + [guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Force $tmp | Out-Null
@@ -38,11 +40,12 @@ for ($tentativa = 1; $tentativa -le 3; $tentativa++) {
     $remoto = "$(& git -C $Repo rev-parse origin/main)".Trim()
     $base = "$(& git -C $Repo merge-base HEAD $remoto)".Trim()
     $novos = @{}
-    foreach ($f in $arquivos) {
+    foreach ($f in $alvos) {
         if (-not (Test-Path (Join-Path $Repo $f))) { continue }
         $meu = "$(& git -C $Repo hash-object -w "--path=$f" (Join-Path $Repo $f) 2>$null)".Trim()
         $antes = Blob $base $f
         $deles = Blob $remoto $f
+        if ($meu -eq "") { Sair 1 "Não consegui ler o arquivo $f." }
         if ($meu -eq $antes -or $meu -eq $deles) { continue }
         if ($deles -eq $antes) { $novos[$f] = $meu; continue }
         # mudou nos dois lados: junta linha a linha
@@ -58,6 +61,8 @@ for ($tentativa = 1; $tentativa -le 3; $tentativa++) {
     foreach ($f in $novos.Keys) { & git -C $Repo update-index --add --cacheinfo "100644,$($novos[$f]),$f" }
     $arvore = "$(& git -C $Repo write-tree)".Trim()
     $env:GIT_INDEX_FILE = $null
+    # nunca dizer que enviou se o resultado é igual ao que já está publicado
+    if ($arvore -eq "$(& git -C $Repo rev-parse "${remoto}^{tree}")".Trim()) { Sair 1 "O envio sairia vazio. Nada foi publicado; peça ajuda." }
     [System.IO.File]::WriteAllText("$tmp\msg", "Mapa: mudanças feitas pelo editor`n", (New-Object System.Text.UTF8Encoding($false)))
     $commit = "$(& git -C $Repo commit-tree $arvore -p $remoto -F "$tmp\msg")".Trim()
     if (-not $commit) { Sair 1 "Não consegui preparar o envio (confira o nome e e-mail configurados no git)." }
@@ -74,7 +79,7 @@ $emDia = $false
 if (-not $ocupado -and $ramo -eq "main") {
     & git -C $Repo merge-base --is-ancestor HEAD $commit
     if ($LASTEXITCODE -eq 0) {
-        foreach ($f in $arquivos) { if (Blob "HEAD" $f) { & git -C $Repo checkout -q HEAD -- $f 2>$null } }
+        foreach ($f in $alvos) { if (Blob "HEAD" $f) { & git -C $Repo checkout -q HEAD -- $f 2>$null } }
         & git -C $Repo merge -q --ff-only --autostash $commit 2>$null | Out-Null
         $emDia = ($LASTEXITCODE -eq 0)
     }
