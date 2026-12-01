@@ -1,5 +1,23 @@
 [
  {
+  "versao": "0.19.85",
+  "data": "2026-12-01",
+  "titulo": "Editor de mapa não trava mais ao publicar",
+  "itens": [
+   "Se a internet falhar durante a publicação, o editor avisa em vez de congelar",
+   "Novas florestas e monstros colocados pelo editor"
+  ]
+ },
+ {
+  "versao": "0.19.84",
+  "data": "2026-12-01",
+  "titulo": "Escudo no braço",
+  "itens": [
+   "Com o Escudo Mímico (e os escudos parecidos) o mago fecha a mão na alça e o escudo fica deitado no antebraço, sem a mão atravessar",
+   "As luvas acompanham a mão fechada"
+  ]
+ },
+ {
   "versao": "0.19.83",
   "data": "2026-12-01",
   "titulo": "Equipar melhores exato",
