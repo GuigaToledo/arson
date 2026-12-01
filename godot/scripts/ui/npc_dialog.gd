@@ -159,6 +159,8 @@ func _render(say: String) -> void:
 		_col.add_child(_lbl(str(Lojas.SAUDACAO[loja]) % nm, 15))
 		var tabs := []
 		var abas := [["pocoes", "Poções"], ["itens", "Itens de chefe"], ["vender", "Vender"]] if loja == "mercador" else [["itens", "Comprar"], ["vender", "Vender"]]
+		if loja == "padaria":
+			abas = [["itens", "Comprar"]]
 		for tb in abas:
 			var key: String = tb[0]
 			var bt := UiKit.button(tb[1], func():
@@ -174,7 +176,10 @@ func _render(say: String) -> void:
 				_col.add_child(_row([_btn("Vida ×1", func(): _buy("hp", 1)), _btn("Vida ×5", func(): _buy("hp", 5)), _btn("Vida ×20", func(): _buy("hp", 20))]))
 				_col.add_child(_row([_btn("Mana ×1", func(): _buy("mp", 1)), _btn("Mana ×5", func(): _buy("mp", 5)), _btn("Mana ×20", func(): _buy("mp", 20))]))
 			"itens":
-				_equip_shop()
+				if loja == "padaria":
+					_padaria()
+				else:
+					_equip_shop()
 			"vender":
 				_sell_page()
 		if not npc.falas.is_empty():
@@ -229,6 +234,51 @@ func _stats_short(d: Dictionary) -> String:
 		var nm: String = nomes.get(chave, Rules.skill_name(chave).to_lower())
 		partes.append("+%d %s" % [int(d[k]), nm])
 	return ", ".join(partes)
+
+
+## Padaria: comida que enche a barriga (ver game/comida.gd).
+func _padaria() -> void:
+	var Co = player.Comida
+	_col.add_child(_lbl("Você está %s%s." % ["alimentado, restam %d min" % int(ceil(player.saciedade / 60.0)) if player.alimentado() else "com fome", "" if player.alimentado() else " (sem o bônus de vida e mana)"], 13, DIM))
+	for par in Co.PADARIA:
+		var id := str(par[0])
+		var preco := int(par[1])
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 8)
+		var ic := ItemSlot.new()
+		ic.custom_minimum_size = Vector2(40, 40)
+		ic.set_loot(id, int(player.loot.get(id, 0)))
+		ic.disabled = true
+		h.add_child(ic)
+		var l := UiKit.label("%s\n%d min de barriga cheia  ·  %d ouro" % [Loot.nome(id), Co.segundos(id) / 60, preco], 13)
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.add_child(l)
+		var b1 := UiKit.button("Comer", func(): _comer_aqui(id, preco), 13)
+		b1.custom_minimum_size = Vector2(84, 36)
+		h.add_child(b1)
+		var b2 := UiKit.button("Levar", func(): _comprar_comida(id, preco), 13)
+		b2.custom_minimum_size = Vector2(84, 36)
+		h.add_child(b2)
+		_col.add_child(h)
+
+
+func _comprar_comida(id: String, preco: int) -> bool:
+	if player.gold < preco:
+		_render("Isso custa %d de ouro, e você só tem %d." % [preco, player.gold])
+		return false
+	if not player.add_loot(id):
+		_render("Sua mochila está cheia. Venda alguma coisa antes.")
+		return false
+	player.gold -= preco
+	player.save()
+	_render("Aqui está: %s. Para comer, toque no item na mochila." % Loot.nome(id))
+	return true
+
+
+func _comer_aqui(id: String, preco: int) -> void:
+	if _comprar_comida(id, preco):
+		player.comer(id)
+		_render("Que delícia! Barriga cheia por %d min: vida e mana em dobro." % int(ceil(player.saciedade / 60.0)))
 
 
 func _equip_shop() -> void:

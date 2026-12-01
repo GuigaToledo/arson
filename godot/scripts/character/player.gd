@@ -428,6 +428,7 @@ func _load() -> void:
 		var mm = c.get_value("jogador", "mochila_missao", {})
 		mochila_missao = mm if mm is Dictionary and int(mm.get("ordem", 0)) == mochila + 1 else {}
 		premios = Array(c.get_value("jogador", "premios", [])).map(func(x): return str(x))
+		saciedade = clampf(float(c.get_value("jogador", "saciedade", 0.0)), 0.0, Comida.MAXIMO)
 		var bb = c.get_value("jogador", "barra", [])
 		if bb is Array and bb.size() == 8:
 			bar = bb.map(func(x): return str(x))
@@ -488,6 +489,7 @@ func save() -> void:
 	c.set_value("jogador", "mochila", mochila)
 	c.set_value("jogador", "mochila_missao", mochila_missao)
 	c.set_value("jogador", "premios", premios)
+	c.set_value("jogador", "saciedade", saciedade)
 	c.set_value("jogador", "magias_nivel", spell_pts)
 	c.set_value("jogador", "variantes", variantes)
 	c.set_value("jogador", "bolsa", bag)
@@ -501,12 +503,39 @@ func save() -> void:
 
 ## Saque ao matar: materiais da criatura (mais no elite) e chance de equipamento.
 ## Chefes deixam o troféu e podem deixar o equipamento único deles.
+## Fome: segundos de barriga cheia que restam (veja game/comida.gd).
+var saciedade := 0.0
+const Comida := preload("res://scripts/game/comida.gd")
+
+
+func alimentado() -> bool:
+	return saciedade > 0.0
+
+
+## Come um alimento do saque. Devolve falso se não tem ou não é comida.
+func comer(id: String) -> bool:
+	var s := Comida.segundos(id)
+	if s <= 0 or int(loot.get(id, 0)) <= 0:
+		return false
+	loot[id] = int(loot[id]) - 1
+	if int(loot[id]) <= 0:
+		loot.erase(id)
+	saciedade = minf(Comida.MAXIMO, saciedade + s)
+	CombatText.add(global_position + Vector2(0, -136), "Alimentado!", Color(1, 0.85, 0.5), true)
+	Registro.add("aviso", "Você comeu: %s. Recupera vida e mana em dobro por %d min." % [Loot.nome(id), int(ceil(saciedade / 60.0))])
+	save()
+	return true
+
+
 func _roll_drop(src: String) -> void:
 	var lk := Monster.lookup(src)
 	if lk.is_empty() or lk.t == "boneco":
 		return
 	var mt: Dictionary = Monster.TYPES[lk.t]
 	var el: bool = lk.elite
+	var comida: Array = Comida.queda(str(lk.t), str(mt.get("body", "humano")), el) if not mt.get("chefe", false) else []
+	if not comida.is_empty() and randf() < float(comida[1]):
+		add_loot(str(comida[0]))
 	for pair in mt.get("saque", []):
 		if randf() < float(pair[1]) * (1.6 if el else 1.0):
 			add_loot(str(pair[0]), 2 if el and randf() < 0.4 else 1)
@@ -2092,8 +2121,10 @@ func _process(delta: float) -> void:
 				_morrer(_caido_por)
 		return
 	_tick_reanimar(delta)
-	mp = minf(max_mp, mp + delta * Ajustes.classe(classe, "mana_seg"))
-	hp = minf(max_hp, hp + delta * Ajustes.classe(classe, "vida_seg") * (3.0 if Rules.is_safe(global_position) else 1.0))
+	var fome_x := Comida.REGEN if saciedade > 0.0 else 1.0
+	saciedade = maxf(0.0, saciedade - delta)
+	mp = minf(max_mp, mp + delta * Ajustes.classe(classe, "mana_seg") * fome_x)
+	hp = minf(max_hp, hp + delta * Ajustes.classe(classe, "vida_seg") * (3.0 if Rules.is_safe(global_position) else 1.0) * fome_x)
 	for k in cds:
 		cds[k] = maxf(0.0, float(cds[k]) - delta)
 	_pot_cd -= delta

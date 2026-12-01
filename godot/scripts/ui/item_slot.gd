@@ -224,6 +224,34 @@ func _loot_icon(c: Vector2, u: float, a: Color, f: String) -> void:
 			ElemArt.circle(self, c + Vector2(-2, 0) * u, 11.0 * u, a)
 			ElemArt.circle(self, c + Vector2(-2, 0) * u, 6.0 * u, a.lightened(0.2))
 			draw_line(c + Vector2(6, 6) * u, c + Vector2(15, 14) * u, Color(0.9, 0.88, 0.8), 4.0 * u)
+		"pao":
+			ElemArt.circle(self, c + Vector2(0, 3) * u, 13.0 * u, a.darkened(0.4))
+			ElemArt.circle(self, c + Vector2(0, 1) * u, 12.0 * u, a)
+			ElemArt.circle(self, c + Vector2(-4, -3) * u, 4.0 * u, a.lightened(0.3))
+			for k in 3:
+				draw_line(c + Vector2(-6 + k * 6, -6) * u, c + Vector2(-9 + k * 6, 4) * u, a.darkened(0.35), 1.6 * u)
+		"biscoito":
+			ElemArt.circle(self, c, 12.0 * u, a.darkened(0.3))
+			ElemArt.circle(self, c, 10.5 * u, a)
+			for p in [Vector2(-4, -4), Vector2(4, -2), Vector2(-1, 5), Vector2(5, 6)]:
+				ElemArt.circle(self, c + p * u, 1.8 * u, a.darkened(0.55))
+		"queijo":
+			_poly([c + Vector2(-14, 8) * u, c + Vector2(14, 8) * u, c + Vector2(14, 14) * u, c + Vector2(-14, 14) * u], a.darkened(0.3))
+			_poly([c + Vector2(-14, 8) * u, c + Vector2(14, -10) * u, c + Vector2(14, 8) * u], a)
+			ElemArt.circle(self, c + Vector2(6, 2) * u, 2.4 * u, a.darkened(0.45))
+			ElemArt.circle(self, c + Vector2(-2, 5) * u, 1.8 * u, a.darkened(0.45))
+		"torta":
+			ElemArt.circle(self, c + Vector2(0, 3) * u, 14.0 * u, a.darkened(0.45))
+			ElemArt.circle(self, c, 13.0 * u, a)
+			ElemArt.circle(self, c, 9.0 * u, a.lightened(0.18))
+			draw_line(c + Vector2(-8, -3) * u, c + Vector2(8, 3) * u, a.darkened(0.4), 1.6 * u)
+			draw_line(c + Vector2(-8, 3) * u, c + Vector2(8, -3) * u, a.darkened(0.4), 1.6 * u)
+		"ensopado":
+			draw_arc(c + Vector2(0, -2) * u, 13.0 * u, 0.0, PI, 16, a.darkened(0.55), 7.0 * u, true)
+			_poly([c + Vector2(-14, -2) * u, c + Vector2(14, -2) * u, c + Vector2(9, 12) * u, c + Vector2(-9, 12) * u], a.darkened(0.55))
+			ElemArt.circle(self, c + Vector2(0, -2) * u, 8.0 * u, a.lightened(0.15))
+			draw_line(c + Vector2(-4, -12) * u, c + Vector2(-2, -18) * u, Color(1, 1, 1, 0.45), 1.5 * u)
+			draw_line(c + Vector2(4, -12) * u, c + Vector2(6, -18) * u, Color(1, 1, 1, 0.45), 1.5 * u)
 		"pano":
 			_poly([c + Vector2(-14, -10) * u, c + Vector2(12, -14) * u, c + Vector2(14, 8) * u, c + Vector2(4, 14) * u, c + Vector2(-12, 12) * u], a)
 			draw_line(c + Vector2(-8, -4) * u, c + Vector2(8, 2) * u, dk, 1.5 * u)

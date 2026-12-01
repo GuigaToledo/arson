@@ -203,6 +203,13 @@ func _build() -> void:
 	wheel.offset_bottom = -8
 	root.add_child(wheel)
 
+	fome = FomeMedidor.new()
+	fome.player = player
+	fome.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	fome.tooltip_text = "Fome: tocar come. Barriga cheia = vida e mana em dobro."
+	root.add_child(fome)
+	_ajustar_fome()
+
 	run_btn = RoundButton.new()
 	run_btn.text = "Correr"
 	run_btn.color = Color(0.35, 0.3, 0.22)
@@ -295,6 +302,10 @@ func _build() -> void:
 	root.add_child(spellbar)
 
 	Registro.limpar()
+	# diz qual versão está rodando (o app atualiza sozinho e reinicia: assim dá para conferir)
+	var versoes = JSON.parse_string(FileAccess.get_file_as_string("res://app/changelog.json" if FileAccess.file_exists("res://app/changelog.json") else "res://web/changelog.json"))
+	if versoes is Array and not versoes.is_empty():
+		Registro.add("aviso", "Versão %s: %s" % [versoes[0].get("versao", "?"), versoes[0].get("titulo", "")])
 	chat = preload("res://scripts/ui/chat_box.gd").new()
 	# sem botões: Enter escreve; no celular basta tocar no quadro
 	chat.tocado.connect(func():
@@ -442,9 +453,25 @@ func _tick_extras(delta: float) -> void:
 	_regiao_vista = r
 
 
+const FomeMedidor := preload("res://scripts/ui/fome_medidor.gd")
+var fome: Control
+
+
+## No celular o medidor fica em cima do leque de magias; no PC, no canto.
+func _ajustar_fome() -> void:
+	if fome == null:
+		return
+	var baixo := -316.0 if mobile else -14.0
+	fome.offset_right = -10.0
+	fome.offset_left = -50.0
+	fome.offset_bottom = baixo
+	fome.offset_top = baixo - 132.0
+
+
 ## Troca os controles: celular = joystick, correr e leque de magias; PC = só a barra (teclado).
 func _set_mobile(on: bool) -> void:
 	mobile = on
+	_ajustar_fome()
 	joystick.visible = on
 	run_btn.visible = on
 	esq_btn.visible = on

@@ -3,12 +3,13 @@ extends RefCounted
 ## Brann (e Nadira) vendem poções e itens de chefe e compram de tudo; Borin cuida do que é de
 ## metal, mais armas e a mão do escudo; Joana (e Mara) cuidam das roupas de tecido.
 
-const DONOS := {"Brann": "mercador", "Nadira": "mercador", "Borin": "ferreiro", "Joana": "tecelagem", "Mara": "tecelagem"}
+const DONOS := {"Brann": "mercador", "Nadira": "mercador", "Borin": "ferreiro", "Joana": "tecelagem", "Mara": "tecelagem", "Dona Berta": "padaria"}
 ## Formas desenhadas que são de tecido.
 const TECIDO := ["hood", "wizardhat", "turban", "robe", "kilt", "wolfskirt", "pants", "cape", "wolfcape", "sandals", "apron"]
 const SAUDACAO := {
 	"mercador": "Olá, %s! Compro de tudo. Vendo poções e, para quem tem ouro de sobra, relíquias dos chefes.",
 	"ferreiro": "Bem-vindo à forja, %s. Vendo e compro armas, escudos, joias e armaduras de metal.",
+	"padaria": "Bom dia, %s! Pão quentinho, biscoito, queijo, torta e ensopado. Quem está de barriga cheia recupera vida e mana em dobro.",
 	"tecelagem": "Olá, %s! Chapéus, turbantes, mantos, saias, calças e capas: vendo e compro tecidos.",
 }
 ## Menor preço de um item de chefe no Brann.
@@ -16,7 +17,7 @@ const PRECO_CHEFE := 100000
 
 
 static func loja_de(nome: String) -> String:
-	return str(DONOS.get(nome.get_slice(",", 0).get_slice(" ", 0), ""))
+	return str(DONOS.get(nome.get_slice(",", 0), ""))
 
 
 ## "tecido" ou "metal" (metal junta tudo o que não é pano: armas, livros, joias e couro).

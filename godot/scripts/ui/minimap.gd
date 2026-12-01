@@ -231,8 +231,6 @@ const SERVICOS := {
 static func servico(n: Node) -> String:
 	if n.has_meta("loja"):
 		return str(n.get_meta("loja"))
-	if str(n.display_name).begins_with("Dona Berta"):
-		return "padaria"
 	var r := str(n.get("role"))
 	return r if SERVICOS.has(r) else ""
 

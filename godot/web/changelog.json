@@ -1,5 +1,17 @@
 [
  {
+  "versao": "0.19.100",
+  "data": "2026-12-01",
+  "titulo": "Comida e fome",
+  "itens": [
+   "Dona Berta, a Padeira, vende biscoito, pão, queijo, torta e ensopado",
+   "Quem está alimentado recupera vida e mana em dobro; a barriga cheia dura de 2 a 15 minutos conforme a comida",
+   "Medidor de fome no canto de baixo, à direita: tocar nele come a comida mais simples da mochila (na mochila, toque duas vezes no alimento)",
+   "Animais deixam carne, humanoides podem deixar pão ou biscoito e ratos deixam queijo",
+   "O chat mostra a versão do jogo ao entrar (para conferir se a atualização chegou)"
+  ]
+ },
+ {
   "versao": "0.19.99",
   "data": "2026-12-01",
   "titulo": "Lojas decoradas e marcadas no minimapa",

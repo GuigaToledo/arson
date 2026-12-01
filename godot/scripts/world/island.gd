@@ -353,6 +353,8 @@ func start_game(slot: int) -> void:
 		_teste_aneis()
 	if _test_args().any(func(a): return str(a) == "--teste-lojas" or str(a).begins_with("--teste-verloja")):
 		_teste_lojas()
+	if "--teste-comida" in _test_args() or "--teste-vercomida" in _test_args():
+		_teste_comida()
 	if "--teste-orcs" in _test_args():
 		_teste_orcs()
 	if "--teste-autoluz" in _test_args():
@@ -3666,7 +3668,7 @@ func _teste_lojas() -> void:
 		if donos.has(quem):
 			dlg.open(donos[quem], player)
 		return
-	var ok := donos.size() == 6 - 1
+	var ok := donos.size() == 6
 	print("LOJAS donos=", donos.keys())
 	for nome in donos:
 		var n: Npc = donos[nome]
@@ -3674,7 +3676,7 @@ func _teste_lojas() -> void:
 		var dentro := Rect2(b.og, b.rect.size).has_point(Iso.to_grid(n.global_position))
 		var vende: Array = ItemDB.items.values().filter(func(i): return Lojas.vende(n.get_meta("loja", "mercador"), i))
 		print("LOJAS ", nome, " na casa=", dentro, " itens=", vende.size(), " papel=", n.role)
-		ok = ok and dentro and not vende.is_empty()
+		ok = ok and dentro and (not vende.is_empty() or n.get_meta("loja", "") == "padaria")
 	var barato := ItemDB.items.values().filter(func(i): return Lojas.de_chefe(i) and NpcDialog.item_price(String(i.id)) < 100000)
 	print("LOJAS chefe barato=", barato.size())
 	ok = ok and barato.is_empty()
@@ -3710,6 +3712,78 @@ func _teste_lojas() -> void:
 	print("LOJAS marcas=", marcas.keys(), " placas=", placas, " enfeites=", enfeites)
 	ok = ok and marcas.size() == 6 and placas == 6 and enfeites >= 8
 	print("LOJAS OK" if ok else "LOJAS FALHOU")
+
+
+## Teste (--teste-comida): fome, comida, regeneração em dobro, queda dos monstros e a padaria.
+func _teste_comida() -> void:
+	await get_tree().create_timer(2.0).timeout
+	var Co = load("res://scripts/game/comida.gd")
+	player.immortal_t = 9999.0
+	player.saciedade = 0.0
+	player.loot.clear()
+	var ok := true
+	# regeneração: com e sem comida, longe da cidade (sem o bônus do lugar seguro)
+	player.global_position = Iso.to_screen(_free_tile(Vector2(100, 215)))
+	player.max_hp = 1000.0
+	var medir := func() -> float:
+		player.hp = 100.0
+		await get_tree().create_timer(1.0).timeout
+		return player.hp - 100.0
+	var sem: float = await medir.call()
+	player.add_loot("pao", 2)
+	var comeu: bool = player.comer("pao")
+	var com: float = await medir.call()
+	print("COMIDA regen sem=", snappedf(sem, 0.01), " com=", snappedf(com, 0.01), " saciedade=", int(player.saciedade), " sobrou=", player.loot.get("pao", 0))
+	ok = ok and comeu and com > sem * 1.7 and int(player.loot.get("pao", 0)) == 1 and player.alimentado()
+	# salvar e reabrir guarda a fome
+	player.save()
+	var antes := player.saciedade
+	player.saciedade = 0.0
+	player.reload()
+	print("COMIDA salva=", int(antes), " voltou=", int(player.saciedade))
+	ok = ok and absf(player.saciedade - antes) < 5.0
+	# o medidor come o alimento mais simples
+	var hud: Node = find_children("*", "CanvasLayer", true, false).filter(func(n): return n.has_method("mapa_grande"))[0]
+	player.loot.clear()
+	player.add_loot("torta")
+	player.add_loot("biscoito")
+	player.saciedade = 0.0
+	var comido: String = hud.fome.comer_algo()
+	print("COMIDA medidor comeu=", comido, " restou=", player.loot.keys())
+	ok = ok and comido == "biscoito" and player.loot.has("torta")
+	# o que cai de cada bicho
+	var cai := {}
+	for bicho in ["lobo", "rato", "goblin", "esqueleto_guerreiro", "slime_verde", "aranha"]:
+		var mt: Dictionary = Monster.TYPES.get(bicho, {})
+		var qs: Array = Co.queda(bicho, str(mt.get("body", "humano")), false)
+		cai[bicho] = qs[0] if not qs.is_empty() else "-"
+	print("COMIDA queda=", cai)
+	ok = ok and cai.lobo == "carne" and cai.rato == "queijo" and cai.esqueleto_guerreiro == "-" and cai.slime_verde == "-" and (cai.goblin == "pao" or cai.goblin == "biscoito")
+	# padaria
+	var berta: Npc = null
+	for n in get_tree().get_nodes_in_group("npcs"):
+		if n.display_name.begins_with("Dona Berta"):
+			berta = n
+	player.loot.clear()
+	player.gold = 100
+	var dlg := NpcDialog.inst
+	dlg.open(berta, player)
+	dlg._comprar_comida("pao", 30)
+	dlg._comer_aqui("queijo", 45)
+	dlg._comprar_comida("ensopado", 220)
+	print("COMIDA padaria ouro=", player.gold, " bolsa=", player.loot, " saciedade=", int(player.saciedade))
+	ok = ok and player.gold == 25 and player.loot.get("pao", 0) == 1 and not player.loot.has("ensopado") and player.alimentado()
+	if "--teste-vercomida" in _test_args():
+		player.gold = 5000
+		player.add_loot("pao", 3)
+		player.add_loot("carne", 2)
+		player.saciedade = 700.0
+		var painel: Node = find_children("*", "CanvasLayer", true, false).filter(func(n): return n is EquipmentPanel)[0]
+		dlg.close()
+		painel.toggle()
+		return
+	dlg.close()
+	print("COMIDA OK" if ok else "COMIDA FALHOU")
 
 
 ## Teste (--teste-autoluz): com o ataque automático, as magias de Luz entram e as bênçãos

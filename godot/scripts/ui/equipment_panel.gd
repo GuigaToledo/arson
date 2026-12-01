@@ -497,9 +497,20 @@ func _pick_loot(i: int) -> void:
 		_sel_loot = ""
 		info_label.text = "Espaço livre. Materiais caem das criaturas (elites e chefes deixam mais)."
 	else:
-		_sel_loot = ids[i][0]
+		var id: String = ids[i][0]
+		if player.Comida.eh(id) and _sel_loot == id:
+			# segundo toque: come
+			player.comer(id)
+			info_label.text = "Você comeu: %s. Vida e mana em dobro por %d min." % [Loot.nome(id), int(ceil(player.saciedade / 60.0))]
+			if int(player.loot.get(id, 0)) <= 0:
+				_sel_loot = ""
+			_refresh()
+			return
+		_sel_loot = id
 		var q := int(player.loot.get(_sel_loot, 0))
 		info_label.text = "%s  ·  %d unid.  ·  %d ouro cada no Brann (total %d)" % [Loot.nome(_sel_loot), q, Loot.preco(_sel_loot), q * Loot.preco(_sel_loot)]
+		if player.Comida.eh(id):
+			info_label.text += "\nToque de novo para comer: %d min de vida e mana em dobro." % int(player.Comida.segundos(id) / 60)
 	_refresh()
 
 

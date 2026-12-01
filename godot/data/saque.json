@@ -322,5 +322,47 @@
   "preco": 900,
   "cor": "#ff3a10",
   "forma": "gota"
+ },
+ "biscoito": {
+  "nome": "Biscoito",
+  "preco": 6,
+  "cor": "#d9a45c",
+  "forma": "biscoito",
+  "comer": 120
+ },
+ "pao": {
+  "nome": "Pão",
+  "preco": 10,
+  "cor": "#c98a3c",
+  "forma": "pao",
+  "comer": 240
+ },
+ "queijo": {
+  "nome": "Queijo",
+  "preco": 14,
+  "cor": "#f2c744",
+  "forma": "queijo",
+  "comer": 180
+ },
+ "carne": {
+  "nome": "Carne",
+  "preco": 8,
+  "cor": "#b34a3a",
+  "forma": "carne",
+  "comer": 300
+ },
+ "torta": {
+  "nome": "Torta de Carne",
+  "preco": 35,
+  "cor": "#a8672e",
+  "forma": "torta",
+  "comer": 600
+ },
+ "ensopado": {
+  "nome": "Ensopado",
+  "preco": 70,
+  "cor": "#8a5a30",
+  "forma": "ensopado",
+  "comer": 900
  }
 }
