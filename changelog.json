@@ -1,5 +1,16 @@
 [
  {
+  "versao": "0.19.91",
+  "data": "2026-12-01",
+  "titulo": "Chat ajustável",
+  "itens": [
+   "O chat ficou com metade do tamanho e bem mais transparente, sem botões",
+   "Arraste a borda de cima, a lateral ou o canto para mudar o tamanho; ele fica salvo",
+   "Enter abre o campo para escrever; Enter de novo envia e fecha. No celular, toque no chat para escrever",
+   "A rodinha do mouse sobre o chat mostra as mensagens antigas"
+  ]
+ },
+ {
   "versao": "0.19.90",
   "data": "2026-12-01",
   "titulo": "Monstros grandes empurram",
