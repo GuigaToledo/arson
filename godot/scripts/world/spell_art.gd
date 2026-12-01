@@ -4,6 +4,7 @@ extends RefCounted
 ## espinhos, Raízes brotam do chão, Tornado gira, Tempestade de Raios cai do céu, etc.
 ## Tudo desenhado por código (sem imagens), com gravidade nas partículas.
 
+const MagiaFx := preload("res://scripts/world/magia_fx.gd")
 const RX := 90.5  # raio de 1 tile na tela (semieixo x da elipse isométrica)
 ## Melhorias da magia sendo lançada (0 a 5): mais partículas e efeitos extras.
 static var boost := 0
@@ -352,39 +353,42 @@ static func lava(n: CanvasItem, c: Vector2, rx: float, t: float, sd: int, a := 1
 	var edge := PackedVector2Array()
 	var molten := PackedVector2Array()
 	var ph := rng.randf() * TAU
-	for i in 22:
-		var ang := TAU * i / 22.0
-		var wob := 1.0 + 0.12 * sin(ang * 3.0 + ph) + 0.06 * sin(ang * 7.0 + ph * 2.0)
+	# poças grandes: mais recortadas e com mais detalhes (sem virar uma placa lisa)
+	var grande := clampf(rx / 60.0, 1.0, 3.2)
+	var lados := clampi(int(rx / 4.0), 22, 54)
+	for i in lados:
+		var ang := TAU * i / lados
+		var wob := 1.0 + 0.1 * sin(ang * 3.0 + ph) + 0.06 * sin(ang * 7.0 + ph * 2.0) + (0.05 * sin(ang * 13.0 + ph * 3.0) if lados > 30 else 0.0)
 		edge.append(c + Vector2(cos(ang), sin(ang) * ry_k) * rx * wob)
-		var mw := wob * (0.8 + 0.05 * sin(t * 2.0 + ang * 4.0))
+		var mw := wob * (0.82 + 0.05 * sin(t * 2.0 + ang * 4.0) + 0.03 * sin(ang * 11.0 - t))
 		molten.append(c + Vector2(cos(ang), sin(ang) * ry_k) * rx * mw)
-	ElemArt.poly(n, edge, Color(0.16, 0.05, 0.03, 0.95 * a))
-	ElemArt.poly(n, molten, Color(0.95, 0.28, 0.03, a))
-	# manchas de magma mais quente deslizando
-	for i in 6:
+	ElemArt.poly(n, edge, Color(0.13, 0.04, 0.025, 0.92 * a))
+	ElemArt.poly(n, molten, Color(0.72, 0.15, 0.015, 0.95 * a))
+	# manchas de magma mais quente deslizando (luz macia, sem contorno duro)
+	var macio := LightKit.radial()
+	for i in int(7 * grande):
 		var ang := rng.randf() * TAU + t * (0.25 + rng.randf() * 0.3)
-		var r := rng.randf_range(0.1, 0.55) * rx
+		var r := sqrt(rng.randf()) * 0.62 * rx
 		var p := c + Vector2(cos(ang) * r, sin(ang) * r * ry_k)
-		n.draw_set_transform(p, 0.0, Vector2(1, ry_k))
-		ElemArt.circle(n, Vector2.ZERO, rx * rng.randf_range(0.12, 0.22), Color(1, 0.62 + 0.15 * sin(t * 3.0 + i), 0.12, 0.85 * a))
-		n.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		var rr := rx * rng.randf_range(0.2, 0.34) / sqrt(grande)
+		n.draw_texture_rect(macio, Rect2(p - Vector2(rr, rr * ry_k), Vector2(rr, rr * ry_k) * 2.0), false, Color(1, 0.55 + 0.2 * sin(t * 3.0 + i), 0.08, 0.95 * a))
 	# placas de crosta boiando
-	for i in 5:
+	for i in int(5 * grande * 1.8):
 		var ang := rng.randf() * TAU + t * 0.15
-		var r := rng.randf_range(0.2, 0.6) * rx
+		var r := sqrt(rng.randf()) * 0.74 * rx
 		var p := c + Vector2(cos(ang) * r, sin(ang) * r * ry_k)
-		var sz := rx * rng.randf_range(0.08, 0.15)
+		var sz := rx * rng.randf_range(0.07, 0.15) / sqrt(grande)
 		var pl := PackedVector2Array()
 		for j in 5:
 			var b := TAU * j / 5.0 + rng.randf() * 0.6
 			pl.append(p + Vector2(cos(b), sin(b) * ry_k) * sz * rng.randf_range(0.7, 1.2))
 		ElemArt.poly(n, pl, Color(0.22, 0.07, 0.04, 0.9 * a))
 	# veios brilhando
-	for i in 4:
+	for i in int(4 * grande * 1.5):
 		var p0 := c + Vector2(rng.randf_range(-0.6, 0.6) * rx, rng.randf_range(-0.25, 0.25) * rx)
 		var pts := PackedVector2Array([p0])
 		for j in 3:
-			p0 += Vector2(rng.randf_range(-0.25, 0.25) * rx, rng.randf_range(-0.1, 0.1) * rx)
+			p0 += Vector2(rng.randf_range(-0.25, 0.25) * rx, rng.randf_range(-0.1, 0.1) * rx) / sqrt(grande)
 			pts.append(p0)
 		ElemArt.polyline(n, pts, Color(1, 0.9, 0.45, (0.5 + 0.5 * sin(t * 4.0 + i)) * a), 2.0)
 	# bolhas que incham e estouram
@@ -451,6 +455,7 @@ class Proj:
 	var _dist := 1.0
 	var _trail := []
 	var _light: PointLight2D
+	var _halo: Node2D
 	## pedacinhos soltos: [pos global, vel, vida, vida_max, rot, giro]
 	var _bits := []
 	var _spawn := 0.0
@@ -462,8 +467,32 @@ class Proj:
 		_last = target.global_position
 		_dist = maxf(1.0, _from.distance_to(_last))
 		_light = LightKit.make(SpellArt.cor(el), 0.8 if not big else 1.4, 0.7, false, 0.2)
-		_light.visible = el == "fogo" or el == "lava"
+		_light.visible = el == "fogo" or el == "lava" or (Spellbook.ELEMENTS.has(el) and not SpellArt.MOBILE)
 		add_child(_light)
+		if Spellbook.ELEMENTS.has(el):
+			_halo = Node2D.new()
+			_halo.material = SpellFx._add_mat()
+			_halo.draw.connect(_desenhar_halo)
+			add_child(_halo)
+
+	## Halo em volta do projétil, rastro de luz e, nas magias fundidas, o segundo elemento em órbita.
+	func _desenhar_halo() -> void:
+		var s := 1.8 if big else 1.0
+		var c := SpellArt.MagiaFx.cor(el)
+		var cabeca: Vector2 = _trail[0] - global_position if _trail.size() > 0 else Vector2(0, -44)
+		for i in range(_trail.size() - 1, -1, -1):
+			var q: Vector2 = _trail[i] - global_position
+			SpellArt.MagiaFx.brilho(_halo, q, (24.0 - i * 4.0) * s, Color(c, 0.34 - i * 0.07))
+		SpellArt.MagiaFx.brilho(_halo, cabeca, (13.0 + 2.0 * sin(_t * 30.0)) * s, Color(c.lerp(Color.WHITE, 0.5), 0.6))
+		if els.size() > 1:
+			var c2 := SpellArt.MagiaFx.cor(str(els[1] if str(els[0]) == el else els[0]))
+			var dir := (_last - _from).normalized()
+			var lado := Vector2(-dir.y, dir.x)
+			for i in 8:
+				var a := _t * 17.0 - i * 0.55
+				var q := cabeca - dir * i * 6.0 * s + lado * sin(a) * 15.0 * s + dir * cos(a) * 5.0
+				SpellArt.MagiaFx.brilho(_halo, q, (8.0 - i * 0.7) * s, Color(c2, 0.9 - i * 0.1))
+				SpellArt.MagiaFx.brilho(_halo, cabeca * 2.0 - q - dir * i * 12.0 * s, (6.0 - i * 0.55) * s, Color(c2, 0.7 - i * 0.08))
 
 	func _process(delta: float) -> void:
 		_t += delta
@@ -515,6 +544,8 @@ class Proj:
 			bt[4] += float(bt[5]) * delta
 		_bits = _bits.filter(func(bt): return bt[2] > 0.0)
 		queue_redraw()
+		if _halo != null:
+			_halo.queue_redraw()
 		if k >= 1.0:
 			if on_hit.is_valid() and is_instance_valid(target):
 				on_hit.call()
@@ -670,6 +701,8 @@ static func bit(n: CanvasItem, el: String, p: Vector2, rot: float, a: float) -> 
 
 
 static func projectile(parent: Node, from: Vector2, target: Node2D, el: String, big: bool, els: Array, on_hit: Callable, spd := 0.0) -> void:
+	if not els.is_empty() and Spellbook.ELEMENTS.has(el):
+		MagiaFx.carga(parent, from, els, 1.7 if big else 1.0)
 	if el == "raio":
 		fx(parent, Vector2.ZERO, 0.32, func(n: DrawFx, k: float):
 			if is_instance_valid(target):
@@ -1247,6 +1280,10 @@ static func cloud(parent: Node, pos: Vector2, rx: float, col: Color, count := 7,
 
 static func impact(parent: Node, pos: Vector2, el: String, big := false) -> void:
 	var s := 1.6 if big else 1.0
+	if Spellbook.ELEMENTS.has(el):
+		MagiaFx.clarao(parent, pos, el, 1.45 if big else 0.8)
+		if big:
+			MagiaFx.marca(parent, pos, el, 52.0, 4.0)
 	match el:
 		"fogo", "lava":
 			_impact_old(parent, pos, el, big)
@@ -1290,6 +1327,9 @@ static func impact(parent: Node, pos: Vector2, el: String, big := false) -> void
 
 static func cc(parent: Node, center: Vector2, radius: float, el: String) -> void:
 	var rx := radius * RX
+	MagiaFx.circulo(parent, center, rx, [el], 1.4)
+	MagiaFx.marca(parent, center, el, rx * 0.75, 4.5)
+	MagiaFx.clarao(parent, center, el, 1.2, 10.0)
 	match el:
 		"fogo", "lava":
 			_cc_old(parent, center, radius, el)
@@ -1401,7 +1441,18 @@ static func cc(parent: Node, center: Vector2, radius: float, el: String) -> void
 			_cc_old(parent, center, radius, el)
 
 
+## Clarões e marcas correndo pelo caminho de um cone ou de uma linha.
+static func _rastro(parent: Node, de: Vector2, v: Vector2, el: String, passos: Array) -> void:
+	MagiaFx.clarao(parent, de, el, 0.7, 40.0)
+	for f: float in passos:
+		var p := de + v * f
+		parent.get_tree().create_timer(0.08 + f * 0.35).timeout.connect(func():
+			MagiaFx.clarao(parent, p, el, 0.55 + f * 0.4, 16.0)
+			MagiaFx.marca(parent, p, el, 26.0 + 26.0 * f, 3.8))
+
+
 static func cone(parent: Node, pos: Vector2, dir: Vector2, length_px: float, half_ang: float, el: String) -> void:
+	_rastro(parent, pos, Vector2(dir.x, dir.y * 0.55) * length_px, el, [0.45, 0.85])
 	match el:
 		"fogo", "lava":
 			_cone_old(parent, pos, dir, length_px, half_ang, el)
@@ -1462,6 +1513,7 @@ static func cone(parent: Node, pos: Vector2, dir: Vector2, length_px: float, hal
 
 static func line(parent: Node, a: Vector2, b: Vector2, el: String) -> void:
 	var d := b - a
+	_rastro(parent, a, d, el, [0.3, 0.55, 0.8, 1.0])
 	match el:
 		"raio":  # Corrente Elétrica: raio principal com galhos e um segundo raio tremendo
 			fx(parent, Vector2.ZERO, 0.45, func(n: DrawFx, k: float):
@@ -1499,6 +1551,7 @@ static func area(parent: Node, center: Vector2, radius: float, el: String, on_im
 	var rx := radius * RX
 	var tree := parent.get_tree()
 	var fused := els.size() > 1
+	MagiaFx.area(parent, center, rx, els if not els.is_empty() else [el], boost)
 	var key: String = el if not fused else "fus_" + str(els[0])
 	match key:
 		"agua":  # Dilúvio: chuva pesada de pingos variados e respingos por todo lado
@@ -1604,6 +1657,10 @@ static func area(parent: Node, center: Vector2, radius: float, el: String, on_im
 
 
 static func light(parent: Node, kind: String, pos: Vector2) -> void:
+	if kind in ["heal", "ring", "bless", "brave"]:
+		MagiaFx.circulo(parent, pos, RX * 2.6 if kind == "ring" else 62.0, ["luz"], 1.3)
+	if kind in ["bless", "brave"]:
+		MagiaFx.coluna(parent, pos, "luz", 110.0, 20.0, 0.9)
 	match kind:
 		"heal":  # raios de luz descendo e brilhos subindo pelo corpo
 			fx(parent, pos, 1.0, func(n: DrawFx, k: float):

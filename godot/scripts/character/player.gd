@@ -1403,7 +1403,18 @@ func cast_spell(id: String, world_pos = null) -> void:
 		skill_gain(e, float(s.mana) / els.size())
 	if attack:
 		facing = Iso.dir_from_vector(aim - global_position) if (aim - global_position).length() > 4.0 else facing
+	conjurar_fx(get_parent(), global_position, id, int(s.tier), els)
 	play_action("cast", 0.45)
+
+
+## Círculo no chão em volta de quem conjura: maior quanto mais alta a magia.
+static func conjurar_fx(pai: Node, pos: Vector2, id: String, tier: int, els: Array) -> void:
+	var fundida := id.begins_with("fus:")
+	if tier < 2 and not fundida:
+		return
+	SpellArt.MagiaFx.circulo(pai, pos, 40.0 + tier * 5.0 + (22.0 if fundida else 0.0), els, 0.9, 0.9)
+	if tier >= 6 or fundida:
+		SpellArt.MagiaFx.carga(pai, pos + Vector2(0, -40), els, 2.2)
 
 
 ## Invoca (ou cura, se já estiver viva). A fundida desfaz as separadas e vice-versa.

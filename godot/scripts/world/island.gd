@@ -381,6 +381,8 @@ func start_game(slot: int) -> void:
 					h.abrir(player))
 	if "--teste-elementos" in _test_args():
 		_teste_elementos()
+	if "--teste-efeitos" in _test_args():
+		_teste_efeitos()
 	if "--teste-voo" in _test_args():
 		_teste_voo()
 	if "--teste-arvores" in _test_args():
@@ -1420,6 +1422,40 @@ func _teste_acampamentos() -> void:
 	print("ACAMP depois de salvar: equipado=", eq.id if eq else "nada", " na bolsa=", player.bag.has(id))
 	ok = ok and eq != null and String(eq.id) == id and player.bag.has(id) and player.owns_base("cajado_brasa")
 	print("ACAMPAMENTOS OK" if ok else "ACAMPAMENTOS FALHOU")
+
+
+## Teste (--teste-efeitos): desenha todos os efeitos de magia (cada elemento e as fusões) para
+## achar erros; na foto da web (?teste=efeitos) ficam repetindo em volta do jogador.
+func _teste_efeitos() -> void:
+	await get_tree().create_timer(2.0).timeout
+	player.immortal_t = 999.0
+	player.global_position = Iso.to_screen(_free_tile(Vector2(100, 215)))
+	var pai := player.get_parent()
+	var alvo := Node2D.new()
+	pai.add_child(alvo)
+	var els := ["fogo", "lava", "agua", "gelo", "vento", "raio", "terra", "natureza"]
+	var rodada := 0
+	while true:
+		var c := player.global_position
+		var e: String = els[rodada % els.size()]
+		var f: Array = Spellbook.CLASS_ELEMENTS[["fogo", "agua", "vento", "terra"][rodada % 4]]
+		alvo.global_position = c + Vector2(330, 40)
+		Player.conjurar_fx(pai, c, "fus:8", 8, f)
+		SpellArt.area(pai, c + Vector2(-300, 20), 2.6, str(f[0]), func(): pass, f)
+		SpellArt.projectile(pai, player.staff_tip(), alvo, str(f[1]), true, f, func(): SpellArt.impact(pai, alvo.global_position, str(f[1]), true))
+		SpellArt.cc(pai, c + Vector2(260, -150), 1.6, e)
+		SpellArt.line(pai, c, c + Vector2(180, 190), e)
+		SpellArt.cone(pai, c, Vector2(-0.4, -0.9).normalized(), 220.0, 0.6, e)
+		SpellArt.light(pai, "bless", c)
+		rodada += 1
+		if "--teste-efeitos" in OS.get_cmdline_user_args():
+			await get_tree().create_timer(0.6).timeout
+			if rodada >= 8:
+				await get_tree().create_timer(4.0).timeout
+				print("EFEITOS OK rodadas=", rodada, " marcas=", SpellArt.MagiaFx._marcas, " claroes=", SpellArt.MagiaFx._claroes)
+				return
+		else:
+			await get_tree().create_timer(1.1).timeout
 
 
 ## Teste (--teste-voo): o dragão dorme, acorda quando o jogador chega, voa em rasante ferindo

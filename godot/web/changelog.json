@@ -1,5 +1,17 @@
 [
  {
+  "versao": "0.19.73",
+  "data": "2026-12-01",
+  "titulo": "Magias mais elaboradas",
+  "itens": [
+   "Círculo rúnico de cada elemento ao conjurar e energia juntando na ponta do cajado",
+   "Projéteis com brilho próprio; nas fundidas, o segundo elemento gira em volta",
+   "Impactos com clarão, onda de choque e marcas no chão: queimado, geada, rachaduras e raízes",
+   "Magias em área e supremas fazem colunas do elemento brotarem em anel, com uma gigante no centro",
+   "Poças de lava com crosta e magma em movimento"
+  ]
+ },
+ {
   "versao": "0.19.72",
   "data": "2026-11-30",
   "titulo": "Dragões vivos",
