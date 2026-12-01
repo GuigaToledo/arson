@@ -18,12 +18,17 @@ ANIMS = {"idle": 8, "walk": 8, "cast": 8, "damage": 3, "death": 8}
 
 bpy.ops.wm.open_mainfile(filepath=BLEND)
 o = bpy.data.objects["Dragao"]
+if o.get("tripo"):
+    # quadro maior (asas abertas na queda), com a mesma quantidade de pixels por metro
+    ORTHO, SIZE = ORTHO * 456 / SIZE, 456
 me = o.data
 N = len(me.vertices)
 rest = np.zeros(N * 3)
 me.vertices.foreach_get("co", rest)
 rest = rest.reshape(-1, 3)
-rest[:, 1] += 0.3     # origem no meio do corpo (a cauda fica para trás)
+TRIPO = bool(o.get("tripo"))   # modelo do Tripo (dragao_tripo_prep.py): de pé, com textura própria
+if not TRIPO:
+    rest[:, 1] += 0.3     # origem no meio do corpo (a cauda fica para trás)
 X, Y, Z = rest[:, 0], rest[:, 1], rest[:, 2]
 nrm = np.zeros(N * 3)
 me.vertices.foreach_get("normal", nrm)
@@ -48,6 +53,19 @@ cauda1 = np.clip(cauda - cauda2, 0, 1)
 perna = sm(-Z, -0.5, -0.32) * (1 - sm(Y, 0.2, 0.4)) * livre * (1 - cauda)
 perna_l = perna * sm(X, 0.04, 0.14)
 perna_r = perna * sm(-X, 0.04, 0.14)
+if TRIPO:
+    asa = sm(np.abs(X), 0.2, 0.34) * sm(Z, 0.78, 0.94)
+    asa_l = asa * (X > 0)
+    asa_r = asa * (X < 0)
+    livre = 1.0 - asa
+    cab = sm(Z, 1.48, 1.64) * livre
+    pesc = np.clip(sm(Z, 1.12, 1.38) * livre - cab, 0, 1)
+    cauda = sm(Y, -0.2, 0.08) * (1 - sm(Z, 0.85, 1.05)) * livre
+    cauda2 = sm(Y, 0.35, 0.62) * livre
+    cauda1 = np.clip(cauda - cauda2, 0, 1)
+    perna = sm(-Z, -0.74, -0.5) * (1 - sm(Y, -0.22, -0.02)) * livre * (1 - cauda)
+    perna_l = perna * sm(X, 0.02, 0.1)
+    perna_r = perna * sm(-X, 0.02, 0.1)
 W = {"asa_l": asa_l, "asa_r": asa_r, "cab": cab, "pesc": pesc, "cauda1": cauda1, "cauda2": cauda2,
      "perna_l": perna_l, "perna_r": perna_r}
 tronco = np.clip(1.0 - sum(W.values()), 0, 1)
@@ -62,6 +80,12 @@ PIV = {"raiz": (0, 0, 0), "tronco": (0, -0.05, 0.45), "pesc": (0, -0.1, 1.05), "
        "cauda2": (0, 0.85, 0.12), "perna_l": (0.24, -0.1, 0.5), "perna_r": (-0.24, -0.1, 0.5), "queda": (0.36, 0, 0)}
 PAI = {"raiz": "queda", "tronco": "raiz", "pesc": "tronco", "cab": "pesc", "asa_l": "tronco", "asa_r": "tronco",
        "cauda1": "raiz", "cauda2": "cauda1", "perna_l": "raiz", "perna_r": "raiz"}
+
+
+if TRIPO:
+    PIV.update({"tronco": (0, -0.35, 0.75), "pesc": (0, -0.45, 1.22), "cab": (0, -0.55, 1.58),
+                "asa_l": (0.24, -0.3, 1.2), "asa_r": (-0.24, -0.3, 1.2), "cauda1": (0, -0.15, 0.62),
+                "cauda2": (0, 0.45, 0.22), "perna_l": (0.2, -0.38, 0.68), "perna_r": (-0.2, -0.38, 0.68)})
 
 
 def junta(p, rx=0.0, ry=0.0, rz=0.0, t=(0, 0, 0)):
@@ -149,60 +173,80 @@ def pose_death(k, n):
             "perna_l": {"rx": 0.3 * q}, "perna_r": {"rx": -0.2 * q}}
 
 
+def pose_death_tripo(k, n):
+    """de pé: ergue-se num último urro, desaba para a frente e fica esparramado de barriga"""
+    u = k / (n - 1)
+    q = max(0.0, (u - 0.2) / 0.8)
+    q = q * q * (3 - 2 * q)
+    ergue = math.sin(min(1, u / 0.35) * math.pi) if u < 0.35 else 0.0
+    return {"raiz": {"t": (0, 0, -0.42 * q)},
+            "tronco": {"rx": -0.22 * ergue + 1.42 * q, "rz": 0.12 * q},
+            "pesc": {"rx": -0.45 * ergue + 0.28 * q, "rz": 0.35 * q},
+            "cab": {"rx": -0.35 * ergue - 0.25 * q, "rz": 0.25 * q},
+            "asa_l": {"ry": -0.3 * ergue + 0.75 * q, "rx": -0.9 * q}, "asa_r": {"ry": 0.3 * ergue - 0.75 * q, "rx": -0.9 * q},
+            "cauda1": {"rz": 0.25 * q, "t": (0, 0, 0.4 * q)}, "cauda2": {"rz": 0.45 * q},  # a cauda já está no chão
+            "perna_l": {"rx": 1.15 * q, "ry": -0.35 * q}, "perna_r": {"rx": 1.0 * q, "ry": 0.35 * q}}
+
+
+if TRIPO:
+    pose_death = pose_death_tripo
+
 POSES = {"idle": pose_idle, "walk": pose_walk, "cast": pose_cast, "damage": pose_damage, "death": pose_death}
 
+# (o modelo do Tripo mantém a textura dele)
 # ---------------------------------------------------------------- material: escamas vermelho-escuras,
 # ventre cor de bronze, membrana das asas mais clara, pontas (chifres, espinhos, garras) cor de osso
-cor = np.zeros((N, 4), dtype=np.float32)
-costas = np.array([0.11, 0.022, 0.016])
-ventre = np.array([0.36, 0.17, 0.06])
-membrana = np.array([0.2, 0.04, 0.03])
-frente = sm(-nrm[:, 1], 0.2, 0.7) * sm(0.32 - np.abs(X), 0.0, 0.12) * sm(Z, 0.25, 0.4) * (1 - sm(Z, 1.35, 1.5))
-c = costas[None, :] * (1 - frente[:, None]) + ventre[None, :] * frente[:, None]
-c = c * (1 - asa[:, None]) + membrana[None, :] * asa[:, None]
-cor[:, :3] = c
-cor[:, 3] = 1
-at = me.color_attributes.get("cor") or me.color_attributes.new("cor", "FLOAT_COLOR", "POINT")
-at.data.foreach_set("color", cor.ravel())
+if not TRIPO:
+    cor = np.zeros((N, 4), dtype=np.float32)
+    costas = np.array([0.11, 0.022, 0.016])
+    ventre = np.array([0.36, 0.17, 0.06])
+    membrana = np.array([0.2, 0.04, 0.03])
+    frente = sm(-nrm[:, 1], 0.2, 0.7) * sm(0.32 - np.abs(X), 0.0, 0.12) * sm(Z, 0.25, 0.4) * (1 - sm(Z, 1.35, 1.5))
+    c = costas[None, :] * (1 - frente[:, None]) + ventre[None, :] * frente[:, None]
+    c = c * (1 - asa[:, None]) + membrana[None, :] * asa[:, None]
+    cor[:, :3] = c
+    cor[:, 3] = 1
+    at = me.color_attributes.get("cor") or me.color_attributes.new("cor", "FLOAT_COLOR", "POINT")
+    at.data.foreach_set("color", cor.ravel())
 
-mat = bpy.data.materials.new("dragao")
-mat.use_nodes = True
-nt = mat.node_tree
-bsdf = nt.nodes["Principled BSDF"]
-A = nt.nodes.new("ShaderNodeVertexColor")
-A.layer_name = "cor"
-geo = nt.nodes.new("ShaderNodeNewGeometry")
-# pontas (pontiagudo = convexo) ficam cor de osso
-pr = nt.nodes.new("ShaderNodeValToRGB")
-pr.color_ramp.elements[0].position = 0.53
-pr.color_ramp.elements[0].color = (0, 0, 0, 1)
-pr.color_ramp.elements[1].position = 0.62
-pr.color_ramp.elements[1].color = (1, 1, 1, 1)
-nt.links.new(geo.outputs["Pointiness"], pr.inputs[0])
-osso = nt.nodes.new("ShaderNodeMix")
-osso.data_type = "RGBA"
-osso.inputs[7].default_value = (0.55, 0.45, 0.32, 1)
-nt.links.new(pr.outputs[0], osso.inputs[0])
-nt.links.new(A.outputs["Color"], osso.inputs[6])
-# fendas entre escamas (côncavo) mais escuras
-fd = nt.nodes.new("ShaderNodeValToRGB")
-fd.color_ramp.elements[0].position = 0.42
-fd.color_ramp.elements[0].color = (0.35, 0.35, 0.35, 1)
-fd.color_ramp.elements[1].position = 0.5
-fd.color_ramp.elements[1].color = (1, 1, 1, 1)
-nt.links.new(geo.outputs["Pointiness"], fd.inputs[0])
-mul = nt.nodes.new("ShaderNodeMix")
-mul.data_type = "RGBA"
-mul.blend_type = "MULTIPLY"
-mul.inputs[0].default_value = 1.0
-nt.links.new(osso.outputs[2], mul.inputs[6])
-nt.links.new(fd.outputs[0], mul.inputs[7])
-nt.links.new(mul.outputs[2], bsdf.inputs["Base Color"])
-bsdf.inputs["Roughness"].default_value = 0.42
-bsdf.inputs["Specular IOR Level"].default_value = 0.6
-bsdf.inputs["Coat Weight"].default_value = 0.15
-me.materials.clear()
-me.materials.append(mat)
+    mat = bpy.data.materials.new("dragao")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    bsdf = nt.nodes["Principled BSDF"]
+    A = nt.nodes.new("ShaderNodeVertexColor")
+    A.layer_name = "cor"
+    geo = nt.nodes.new("ShaderNodeNewGeometry")
+    # pontas (pontiagudo = convexo) ficam cor de osso
+    pr = nt.nodes.new("ShaderNodeValToRGB")
+    pr.color_ramp.elements[0].position = 0.53
+    pr.color_ramp.elements[0].color = (0, 0, 0, 1)
+    pr.color_ramp.elements[1].position = 0.62
+    pr.color_ramp.elements[1].color = (1, 1, 1, 1)
+    nt.links.new(geo.outputs["Pointiness"], pr.inputs[0])
+    osso = nt.nodes.new("ShaderNodeMix")
+    osso.data_type = "RGBA"
+    osso.inputs[7].default_value = (0.55, 0.45, 0.32, 1)
+    nt.links.new(pr.outputs[0], osso.inputs[0])
+    nt.links.new(A.outputs["Color"], osso.inputs[6])
+    # fendas entre escamas (côncavo) mais escuras
+    fd = nt.nodes.new("ShaderNodeValToRGB")
+    fd.color_ramp.elements[0].position = 0.42
+    fd.color_ramp.elements[0].color = (0.35, 0.35, 0.35, 1)
+    fd.color_ramp.elements[1].position = 0.5
+    fd.color_ramp.elements[1].color = (1, 1, 1, 1)
+    nt.links.new(geo.outputs["Pointiness"], fd.inputs[0])
+    mul = nt.nodes.new("ShaderNodeMix")
+    mul.data_type = "RGBA"
+    mul.blend_type = "MULTIPLY"
+    mul.inputs[0].default_value = 1.0
+    nt.links.new(osso.outputs[2], mul.inputs[6])
+    nt.links.new(fd.outputs[0], mul.inputs[7])
+    nt.links.new(mul.outputs[2], bsdf.inputs["Base Color"])
+    bsdf.inputs["Roughness"].default_value = 0.42
+    bsdf.inputs["Specular IOR Level"].default_value = 0.6
+    bsdf.inputs["Coat Weight"].default_value = 0.15
+    me.materials.clear()
+    me.materials.append(mat)
 o.scale = (ESCALA, ESCALA, ESCALA)
 
 # ---------------------------------------------------------------- cena (igual a render.py)
@@ -220,6 +264,8 @@ sc.render.image_settings.file_format = "PNG"
 sc.render.image_settings.color_mode = "RGBA"
 sc.view_settings.view_transform = "Filmic" if "Filmic" in [i.name for i in bpy.types.ColorManagedViewSettings.bl_rna.properties["view_transform"].enum_items] else "AgX"
 sc.view_settings.look = "None"
+if TRIPO:
+    sc.view_settings.exposure = 0.45  # a textura é escura; as tintas de cada dragão precisam de luz
 cd = bpy.data.cameras.new("cam")
 cd.type = "ORTHO"
 cd.ortho_scale = ORTHO
@@ -267,6 +313,9 @@ for anim, n in ANIMS.items():
     meta["anims"][anim] = n
     for k in range(n):
         co = deformar(POSES[anim](k, n))
+        if TRIPO and anim == "death":
+            u = k / (n - 1)
+            co[:, 2] = np.maximum(co[:, 2], 0.04 * u)  # esparramado no chão, sem atravessar
         me.vertices.foreach_set("co", co.ravel())
         me.update()
         for di, d in enumerate(DIRS):
