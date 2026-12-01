@@ -1,5 +1,16 @@
 [
  {
+  "versao": "0.19.75",
+  "data": "2026-11-30",
+  "titulo": "Continente até o nível 250",
+  "itens": [
+   "As 25 áreas do continente do sul têm faixas de nível próprias, da Floresta dos Goblins (8 a 12) à Ilha do Vendaval (até 250)",
+   "Vida, dano, experiência e ouro dos monstros ajustados para o ritmo ficar parecido em todas as faixas",
+   "O saque de equipamentos acompanha o nível da área, e a recompensa das missões acompanha o seu nível",
+   "Morcego e morcego vampiro, que nunca apareciam, agora vivem nos Campos de Brumavale e no Cemitério"
+  ]
+ },
+ {
   "versao": "0.19.74",
   "data": "2026-11-30",
   "titulo": "Equipamentos até o nível 250",
