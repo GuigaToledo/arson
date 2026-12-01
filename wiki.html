@@ -20,7 +20,7 @@
 <script>
 const SLOT = ['Cabeça', 'Peito', 'Ombros', 'Luvas', 'Pernas', 'Botas', 'Capa', 'Arma', 'Mão secundária', 'Acessório'];
 let W = null, cur = 'classes';
-const TABS = { classes: 'Classes e magias', combate: 'Combate', equipamentos: 'Conjuntos e trocas', cidade: 'Cidade e amigos', monstros: 'Monstros', regioes: 'Regiões', itens: 'Itens', npcs: 'NPCs', regras: 'Como jogar' };
+const TABS = { classes: 'Classes e magias', combate: 'Combate', equipamentos: 'Conjuntos, venda e trocas', cidade: 'Cidade e amigos', monstros: 'Monstros', regioes: 'Regiões', itens: 'Itens', npcs: 'NPCs', regras: 'Como jogar' };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function tabs() {
   const t = document.getElementById('tabs'); t.innerHTML = '';
@@ -70,6 +70,7 @@ function render() {
         h += '<div><span class="stat">Nível <b>' + (m.nivel || 1) + '</b></span><span class="stat">Vida <b>' + m.hp + '</b></span><span class="stat">Ataque <b>' + m.atk + '</b></span><span class="stat">Defesa <b>' + m.def + '</b></span><span class="stat">XP <b>' + m.xp + '</b></span><span class="stat">Ouro <b>' + m.gold + '</b></span></div>';
         h += '<div>' + (m.chefe ? '<span class="pill" style="background:#5a1a10;color:#ffb08a">CHEFE</span>' : '') + (m.distancia ? '<span class="pill">ataca de longe</span>' : '<span class="pill">corpo a corpo</span>') + (m.elemento ? '<span class="pill">' + esc(m.elemento) + '</span>' : '') + '</div>';
         if (m.habilidades && m.habilidades.length) { h += '<ul>' + m.habilidades.map(s => '<li><b>' + esc(s.nome) + ':</b> ' + esc(s.desc) + '</li>').join('') + '</ul>'; }
+        if (m.continente) { h += '<div class="muted" style="margin-top:4px">No continente (mais forte que os números acima nas áreas de nível alto): ' + esc(m.continente) + '</div>'; }
         if (m.saque && m.saque.length) { h += '<div class="muted" style="margin-top:4px">Saque: ' + m.saque.map(esc).join(' · ') + '</div>'; }
         if (m.drop) { h += '<div style="margin-top:4px;color:#ff8a5a"><b>Equipamento de chefe:</b> ' + esc(m.drop) + '</div>'; }
         h += '</div>';
@@ -84,7 +85,7 @@ function render() {
     h += '</div>';
     h += secoes((W.paginas || {}).acampamentos);
   } else if (cur === 'itens') {
-    h += '<p class="muted">Itens base. Conjuntos, cajados únicos e recompensas com raridade estão na aba Conjuntos e trocas.</p>';
+    h += '<p class="muted">Itens base. Conjuntos, cajados únicos e recompensas com raridade estão na aba Conjuntos, venda e trocas.</p>';
     const bySlot = {};
     for (const it of W.itens) { if (!match(it)) continue; (bySlot[it.slot] = bySlot[it.slot] || []).push(it); }
     for (const s of Object.keys(bySlot).sort((a, b) => a - b)) {
