@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.19.92",
+  "data": "2026-12-01",
+  "titulo": "Summon de Raio luta kung fu",
+  "itens": [
+   "Piloto das invocações marciais: o Elemental de Raio ganhou soco direto, gancho, cotovelada, joelhada, chute circular, rasteira, chute giratório, voadora, borboleta e esquiva",
+   "Os golpes se encadeiam em combos, com salto quando o alvo está um pouco longe e contra-ataque depois da esquiva",
+   "O dano acontece no momento do contato e só em quem está na área do golpe"
+  ]
+ },
+ {
   "versao": "0.19.91",
   "data": "2026-12-01",
   "titulo": "Chat ajustável",
