@@ -561,6 +561,8 @@ func start_game(slot: int) -> void:
 			add_child(tm)
 		if str(arg) == "--teste-mimico":
 			_teste_escudo(ui)
+		if str(arg) == "--teste-chat":
+			_teste_chat()
 		if str(arg) == "--teste-ficha":
 			_teste_ficha(ui)
 		if str(arg) == "--teste-organizar":
@@ -1937,6 +1939,59 @@ func _teste_ficha(ui: EquipmentPanel) -> void:
 	ok = ok and menu._char_box.find_children("*", "Label", true, false).size() > 60
 	menu.toggle()
 	print("FICHA OK" if ok else "FICHA FALHOU")
+
+
+## Teste (--teste-chat): o chat recebe jogadores, falas de NPC, itens, saque e experiência; os
+## botões de magia ficam menores e o chat não cobre nenhum deles.
+func _teste_chat() -> void:
+	await get_tree().create_timer(2.0).timeout
+	var hud: Hud = null
+	for n in find_children("*", "", true, false):
+		if n is Hud:
+			hud = n
+	var Rg = hud.Registro
+	player.mochila = 3
+	hud._on_chat("Amigo", "oi [b]teste")
+	player.add_loot("osso", 2)
+	player.give_item("capuz_aprendiz", true)
+	player.gain_xp(40, 5, "Goblin")
+	var npc: Npc = null
+	for n in get_tree().get_nodes_in_group("npcs"):
+		if n.role == "mercador":
+			npc = n
+	player.global_position = npc.global_position + Vector2(40, 30)
+	await get_tree().create_timer(0.5).timeout
+	hud._falar_npc()
+	await get_tree().create_timer(0.5).timeout
+	var tudo: String = hud.chat.texto.get_parsed_text()
+	var ok: bool = tudo.contains("Amigo: oi [b]teste") and tudo.contains("Saque: +2") and tudo.contains("Item: ") and tudo.contains("Goblin: +40 xp, +5 ouro")
+	var falou: bool = Rg.linhas.any(func(l): return str(l).contains("f2d9a0"))
+	var livre := true
+	for movel in [false, true]:
+		hud._set_mobile(movel)
+		await get_tree().create_timer(0.6).timeout
+		var r: Rect2 = hud.chat.get_global_rect()
+		if movel:
+			for i in 8:
+				if not Hud.slot_ready(player, i):
+					continue
+				var b: Array = hud.wheel._btn(i)
+				var q: Vector2 = hud.wheel.get_global_rect().position + b[0]
+				livre = livre and not r.grow(float(b[1])).has_point(q)
+			livre = livre and not r.intersects(hud.joystick.get_global_rect()) and not r.intersects(hud.esq_btn.get_global_rect())
+		else:
+			livre = livre and not r.intersects(hud.spellbar.get_global_rect())
+		print("CHAT movel=", movel, " quadro=", r, " livre=", livre)
+	ok = ok and falou and livre and float(hud.wheel._btn(0)[1]) < 40.0
+	print("CHAT falou=", falou, " linhas=", Rg.linhas.size())
+	if "--teste-chat" not in OS.get_cmdline_user_args():
+		if "chat-pc" in str(_test_args()):
+			hud._set_mobile(false)
+		return
+	hud.chat.alternar()
+	await get_tree().create_timer(0.3).timeout
+	ok = ok and hud.chat.size.y > 250.0
+	print("CHAT OK" if ok else "CHAT FALHOU")
 
 
 ## Teste (--teste-golpes): cada chefe se apresenta, solta o golpe dele (com avisos), fere quem

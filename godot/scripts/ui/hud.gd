@@ -33,7 +33,11 @@ var _regiao_vista := ""
 var _regiao_t := 0.0
 var _rev_idx := -99
 var _ui_t := 0.0
-var chat_log: Label
+## Chat da tela principal (jogadores, NPCs, itens e experiência).
+const Registro := preload("res://scripts/game/registro.gd")
+var chat: Control
+var _npc_fala_t := 6.0
+var _npc_fala_i := {}
 var chat_input: LineEdit
 var rotate_msg: Label
 var names: NameTags
@@ -90,7 +94,6 @@ func mapa_grande() -> void:
 	_mapa_g = fundo
 var game_menu: GameMenu
 var _joy_idx := -1
-var _lines: PackedStringArray = PackedStringArray()
 
 
 func bind(p: Player, n: NetSync, eq_panel: EquipmentPanel = null) -> void:
@@ -285,21 +288,16 @@ func _build() -> void:
 	spellbar = SpellBar.new()
 	spellbar.player = player
 	spellbar.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	spellbar.offset_left = -266
-	spellbar.offset_right = 266
-	spellbar.offset_top = -58
+	spellbar.offset_left = -220
+	spellbar.offset_right = 220
+	spellbar.offset_top = -48
 	spellbar.offset_bottom = -10
 	root.add_child(spellbar)
 
-	chat_log = _label(13, Color(0.95, 0.9, 0.6))
-	chat_log.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	chat_log.offset_left = -220
-	chat_log.offset_right = 220
-	chat_log.offset_top = -220
-	chat_log.offset_bottom = -110
-	chat_log.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	chat_log.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	root.add_child(chat_log)
+	Registro.limpar()
+	chat = preload("res://scripts/ui/chat_box.gd").new()
+	chat.bt_falar.pressed.connect(_open_chat)
+	root.add_child(chat)
 
 	chat_input = LineEdit.new()
 	chat_input.placeholder_text = "Escreva e aperte Enter"
@@ -341,6 +339,50 @@ func _botao_centro(texto: String, cor: Color, dy: float, lado: float) -> RoundBu
 	b.offset_bottom = dy + lado * 0.5
 	b.visible = false
 	return b
+
+
+func _posicionar_chat() -> void:
+	var vs := get_viewport().get_visible_rect().size
+	# à direita do joystick e da esquiva no celular; no canto no computador
+	var esq := 268.0 if mobile else 8.0
+	var limite := vs.x - 232.0 if mobile else vs.x * 0.5 - 228.0
+	var larg := clampf(limite - esq, 170.0, 380.0)
+	chat.anchor_left = 0.0
+	chat.anchor_right = 0.0
+	chat.anchor_top = 1.0
+	chat.anchor_bottom = 1.0
+	chat.offset_right = limite
+	chat.offset_left = limite - larg
+	chat.offset_bottom = -6.0 if limite - larg >= esq - 1.0 else -66.0
+	chat.offset_top = chat.offset_bottom - (chat.ALTO_MAIOR if chat.maior else chat.ALTO)
+
+
+const FALAS_SOLTAS := {
+	"mercador": ["Poções fresquinhas! Quem vai caçar leva duas.", "Compro couro, osso, gosma... o que a caçada der.", "Conjuntos novos na prateleira!"],
+	"sacerdotisa": ["Que a luz acompanhe quem sai pelos portões.", "O templo cura, mas a prudência cura antes.", "Rezei pelos caçadores desta manhã."],
+	"elfa": ["A guilda tem trabalho para quem tem coragem.", "Ouvi falar de um chefe rondando o continente.", "Quem completa missão carrega mochila maior."],
+}
+
+
+## De vez em quando alguém por perto solta uma frase: balão sobre a cabeça e linha no chat.
+func _falar_npc() -> void:
+	var perto := []
+	for n in get_tree().get_nodes_in_group("npcs"):
+		if not n.visible or Rules.gdist(player.global_position, n.global_position) > 12.0:
+			continue
+		var f: Array = n.falas if not n.falas.is_empty() else FALAS_SOLTAS.get(n.role, [])
+		if not f.is_empty():
+			perto.append([n, f])
+	if perto.is_empty():
+		return
+	var quem: Array = perto[randi() % perto.size()]
+	var n: Npc = quem[0]
+	var lista: Array = quem[1]
+	var i := (int(_npc_fala_i.get(n.display_name, randi() % lista.size())) + 1) % lista.size()
+	_npc_fala_i[n.display_name] = i
+	n.fala = str(lista[i])
+	n.fala_ate = Time.get_ticks_msec() + 6000
+	Registro.add("npc", "%s: %s" % [n.display_name, lista[i]])
 
 
 ## Esquiva, reanimação, aviso de caído e nome da região.
@@ -471,6 +513,8 @@ func _soltar_reanimar() -> void:
 
 
 func _over_controls(pos: Vector2) -> bool:
+	if chat != null and chat.hit(pos):
+		return true
 	if (rev_btn.visible and rev_btn.hit(pos)) or (desistir_btn.visible and desistir_btn.hit(pos)):
 		return true
 	if troca_btn and troca_btn.visible and troca_btn.hit(pos):
@@ -550,6 +594,12 @@ func _process_hud(_d: float) -> void:
 	if player == null:
 		return
 	_tick_extras(_d)
+	_npc_fala_t -= _d
+	if _npc_fala_t <= 0.0:
+		_npc_fala_t = randf_range(11.0, 20.0)
+		_falar_npc()
+	if Engine.get_process_frames() % 15 == 0:
+		_posicionar_chat()
 	# magias seguradas (dedo/mouse em cima do botão, ou teclas 1-8)
 	if (game_menu and game_menu.visible) or NpcDialog.talking:
 		_hold.clear()
@@ -617,7 +667,7 @@ func _process_hud(_d: float) -> void:
 	if mobile:
 		# poções em cima dos botões de magia
 		var wr := wheel.get_global_rect()
-		wheel.pot_pos = [wr.position + Vector2(42, 34), wr.position + Vector2(110, 34)]
+		wheel.pot_pos = [wr.position + Vector2(112, 78), wr.position + Vector2(158, 78)]
 		if redesenhar or not wheel._flash.is_empty():
 			wheel.queue_redraw()
 	var vs := get_viewport().get_visible_rect().size
@@ -680,10 +730,7 @@ func _on_chat(who: String, text: String) -> void:
 		if nm == who:
 			a.fala = text
 			a.fala_ate = Time.get_ticks_msec() + 15000
-	_lines.append("%s: %s" % [who, text])
-	while _lines.size() > 5:
-		_lines.remove_at(0)
-	chat_log.text = "\n".join(_lines)
+	Registro.add("jogador", "%s: %s" % [who, text])
 
 
 func _fullscreen() -> void:
@@ -773,7 +820,9 @@ class SpellWheel:
 	extends Control
 	var player: Player
 	var _flash := {}
-	const M := Vector2(248, 248)
+	const M := Vector2(262, 262)
+	## Tamanho do leque (1 = o antigo).
+	const K := 0.76
 	## As poções ficam à esquerda, acima do joystick (posição na tela, preenchida pelo HUD).
 	var pot_pos := [Vector2.ZERO, Vector2.ZERO]
 	## Jogando com controle: cada botão mostra a tecla dele.
@@ -785,12 +834,12 @@ class SpellWheel:
 	## Centro e raio de cada botão: 0 = principal; 1-4 anel de dentro; 5-7 anel de fora; 8/9 poções.
 	func _btn(i: int) -> Array:
 		if i == 0:
-			return [M, 50.0]
+			return [M, 50.0 * K]
 		if i <= 4:
-			return [M + Vector2.RIGHT.rotated(deg_to_rad(180 + (i - 1) * 30)) * 112, 25.0]
+			return [M + Vector2.RIGHT.rotated(deg_to_rad(180 + (i - 1) * 30)) * 112 * K, 25.0 * K]
 		if i <= 7:
-			return [M + Vector2.RIGHT.rotated(deg_to_rad(190 + (i - 5) * 35)) * 196, 25.0]
-		return [pot_pos[i - 8] - get_global_rect().position, 24.0]
+			return [M + Vector2.RIGHT.rotated(deg_to_rad(190 + (i - 5) * 35)) * 196 * K, 25.0 * K]
+		return [pot_pos[i - 8] - get_global_rect().position, 24.0 * K]
 
 	func slot_at(pos: Vector2) -> int:
 		if not visible:
@@ -864,7 +913,7 @@ class SpellWheel:
 			if sid != "" and player.combo_vale(sid):
 				var puls := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 110.0)
 				ElemArt.arc(self, c, r + 5.0, 0, TAU, 40, Color(1.0, 0.85, 0.2, 0.55 + 0.45 * puls), 4.0)
-			var fs := 14 if i == 0 else 10
+			var fs := 12 if i == 0 else 9
 			var w := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 			var ly := c.y + (r * 0.5 + 4 if i == 0 else r + 12)
 			if i >= 8:
@@ -883,8 +932,8 @@ class SpellWheel:
 ## Barra de atalhos: 6 magias + 2 poções. Mostra recarga, nível bloqueado e falta de mana.
 class SpellBar:
 	extends Control
-	const SZ := 46.0
-	const GAP := 6.0
+	const SZ := 38.0
+	const GAP := 5.0
 	## Casas de magia (as 2 últimas são as poções).
 	const N := 8
 	var player: Player

@@ -144,6 +144,7 @@ func _ready() -> void:
 
 # ------------------------------------------------------------ progresso
 const Series := preload("res://scripts/equipment/item_series.gd")
+const Registro := preload("res://scripts/game/registro.gd")
 
 func _recalc() -> void:
 	var g := gear()
@@ -218,6 +219,7 @@ func avisar_cheia() -> void:
 	if Time.get_ticks_msec() - _aviso_cheia < 6000:
 		return
 	_aviso_cheia = Time.get_ticks_msec()
+	Registro.add("aviso", "Mochila cheia!")
 	_msg("Mochila cheia! Venda no Brann ou faça a missão de mochila na guilda.")
 
 
@@ -260,6 +262,7 @@ func add_loot(id: String, q := 1) -> bool:
 		avisar_cheia()
 		return false
 	loot[id] = tem + q
+	Registro.add("saque", "Saque: +%d %s" % [q, Loot.nome(id)])
 	CombatText.add(global_position + Vector2(0, -136), "+%d %s" % [q, Loot.nome(id)], Loot.cor(id).lightened(0.3))
 	# missão de coleta da Elyra: conta os itens que caem depois de aceitar
 	if not task.is_empty() and str(task.get("kind", "matar")) == "coletar" and str(task.get("item", "")) == id and int(task.count) < int(task.need):
@@ -367,6 +370,7 @@ func give_item(id: String, forcar := false) -> bool:
 	bag.append(id)
 	var it := ItemDB.get_item(id)
 	CombatText.add(global_position + Vector2(0, -150), "Novo item: %s" % it.display_name, Color(1, 0.85, 0.35), true)
+	Registro.add("item", "Item: %s (nível %d)" % [it.display_name, it.level_req])
 	save()
 	return true
 
@@ -573,6 +577,7 @@ func gain_xp(n: int, g: int, _src: String) -> void:
 			CombatText.add(global_position + Vector2(0, -140), "Missão concluída! Volte até Elyra", Color(1, 0.9, 0.5), true)
 	xp += n
 	gold += g
+	Registro.add("xp", "%s: +%d xp%s" % [_src, n, ", +%d ouro" % g if g > 0 else ""])
 	CombatText.add(global_position + Vector2(0, -96), "+%d xp" % n, Color(1, 1, 1))
 	if g > 0:
 		CombatText.add(global_position + Vector2(0, -110), "+%d ouro" % g, Color(1, 0.85, 0.3))
@@ -583,6 +588,7 @@ func gain_xp(n: int, g: int, _src: String) -> void:
 		hp = max_hp
 		mp = max_mp
 		CombatText.add(global_position + Vector2(0, -126), "NÍVEL %d!" % level, Color(1, 0.82, 0.25), true)
+		Registro.add("aviso", "Você chegou ao nível %d!" % level)
 		SpellFx.level_up(get_parent(), global_position, Color(1, 0.78, 0.25))
 		save()
 
