@@ -1,5 +1,13 @@
 [
  {
+  "versao": "0.19.78",
+  "data": "2026-11-30",
+  "titulo": "Mais leve nas batalhas",
+  "itens": [
+   "Os efeitos de magia ficaram cerca de 3 vezes mais leves para o processador, com quase a mesma aparência: menos travamentos nas lutas cheias, principalmente no celular e no navegador"
+  ]
+ },
+ {
   "versao": "0.19.77",
   "data": "2026-11-30",
   "titulo": "Chefes com personalidade",
