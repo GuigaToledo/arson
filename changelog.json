@@ -1,5 +1,16 @@
 [
  {
+  "versao": "0.19.89",
+  "data": "2026-12-01",
+  "titulo": "Chat na tela principal",
+  "itens": [
+   "Botões de magia menores, no celular e no computador",
+   "Chat à esquerda das magias com as mensagens dos outros jogadores, falas dos moradores, itens, saque e experiência",
+   "Botão Falar para escrever e Maior para ver o que já passou",
+   "De vez em quando os moradores por perto soltam uma frase"
+  ]
+ },
+ {
   "versao": "0.19.88",
   "data": "2026-12-01",
   "titulo": "Ficha completa do personagem",
