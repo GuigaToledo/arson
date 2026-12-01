@@ -357,6 +357,8 @@ func start_game(slot: int) -> void:
 		_teste_comida()
 	if "--teste-barra2" in _test_args() or "--teste-verbarra" in _test_args():
 		_teste_barra2()
+	if "--teste-carga" in _test_args():
+		_teste_carga()
 	if "--teste-orcs" in _test_args():
 		_teste_orcs()
 	if "--teste-autoluz" in _test_args():
@@ -3880,6 +3882,51 @@ func _teste_barra2() -> void:
 		hud.chat.add_child(Control.new())
 		return
 	print("BARRA2 OK" if ok else "BARRA2 FALHOU")
+
+
+## Carga (--teste-carga --prof): luta pesada de verdade (muitos monstros, invocação, ataque automático
+## e magias o tempo todo) para medir onde o quadro gasta tempo. Imprime ARSONPERF a cada 5 s.
+func _teste_carga() -> void:
+	await get_tree().create_timer(3.0).timeout
+	Prof.on = true
+	player.immortal_t = 99999.0
+	player.skills.magia = [120, 0.0]
+	player.max_mp = 99999.0
+	player.mp = 99999.0
+	player.global_position = Iso.to_screen(_free_tile(Vector2(104, 100)))
+	player.camera.reset_smoothing()
+	Settings.auto["ataque"] = true
+	Settings.auto["summon_auto"] = true
+	Settings.auto["escudo_auto"] = true
+	var tipos := ["troll_das_pedras", "lobo_sombrio", "golem_lava", "cavaleiro_negro", "ciclope", "orc", "aranha_gigante", "morcego", "ogro", "yeti"]
+	var vivos: Array = []
+	for i in 24:
+		var t: String = tipos[i % tipos.size()]
+		if not Monster.TYPES.has(t):
+			t = "orc"
+		var ang := TAU * i / 24.0
+		var m := Monster.new().configure(t, player.global_position + Vector2(cos(ang), sin(ang) * 0.5) * (170.0 + 60.0 * (i % 3)))
+		entities.add_child(m)
+		m.carregar_corpo()
+		m.max_hp = 1.0e9
+		m.hp = 1.0e9
+		vivos.append(m)
+	var t0 := Time.get_ticks_msec()
+	var n := 0
+	var soma := 0.0
+	var pior := 0.0
+	while Time.get_ticks_msec() - t0 < 25000:
+		await get_tree().process_frame
+		n += 1
+		var dt := float(Performance.get_monitor(Performance.TIME_PROCESS)) * 1000.0
+		soma += dt
+		pior = maxf(pior, dt)
+		for m in vivos:
+			if is_instance_valid(m) and m.dead:
+				m.dead = false
+		if n % 30 == 0:
+			player.cast_slot((n / 30) % 8, vivos[(n / 30) % vivos.size()].global_position)
+	print("CARGA quadros=", n, " process medio=", snappedf(soma / n, 0.1), "ms pior=", snappedf(pior, 0.1), "ms nos=", int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)), " objetos=", int(Performance.get_monitor(Performance.OBJECT_COUNT)))
 
 
 ## Teste (--teste-autoluz): com o ataque automático, as magias de Luz entram e as bênçãos

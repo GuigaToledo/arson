@@ -78,6 +78,43 @@ func apply() -> void:
 
 var _cull_t := 0.0
 var _aura_lv := -1
+var _sono_t := 0.0
+## Distância (em tiles) a partir da qual um monstro parado e sem alvo deixa de ser processado.
+const DORME_A := 34.0
+
+
+## O mundo tem centenas de monstros; os que estão longe de todos e sem alvo dormem de vez (nada
+## de física nem de IA) e acordam quando alguém chega perto. Só o jogador local e os que se
+## veem de longe contam como "perto".
+func _dormir_monstros() -> void:
+	var gente: Array = []
+	for p in get_tree().get_nodes_in_group("player"):
+		gente.append(p.global_position)
+	for p in get_tree().get_nodes_in_group("remote_players"):
+		if is_instance_valid(p):
+			gente.append(p.global_position)
+	if gente.is_empty():
+		return
+	for m in get_tree().get_nodes_in_group("monsters"):
+		if not is_instance_valid(m):
+			continue
+		var dormindo: bool = m.has_meta("dormindo")
+		if m.boss or m.drag != null or m.dead or m.foe != null or m.info.get("dummy", false):
+			if dormindo:
+				m.remove_meta("dormindo")
+				m.set_physics_process(true)
+			continue
+		var perto := false
+		for g: Vector2 in gente:
+			if Rules.gdist(m.global_position, g) < DORME_A:
+				perto = true
+				break
+		if perto and dormindo:
+			m.remove_meta("dormindo")
+			m.set_physics_process(true)
+		elif not perto and not dormindo and m.is_physics_processing():
+			m.set_meta("dormindo", true)
+			m.set_physics_process(false)
 
 
 ## Só as luzes perto da tela ficam ligadas (a cidade tem centenas; cada uma pesa no desenho).
@@ -120,6 +157,10 @@ func _process(delta: float) -> void:
 	if _cull_t <= 0.0:
 		_cull_t = 0.25
 		_cull_lights()
+	_sono_t -= delta
+	if _sono_t <= 0.0:
+		_sono_t = 0.6
+		_dormir_monstros()
 	_acc += delta
 	_warm -= delta
 	_ceil_t -= delta
@@ -129,6 +170,7 @@ func _process(delta: float) -> void:
 	if _acc < 4.0:
 		return
 	fps = _frames / _acc
+	SpellArt.adaptar(fps)
 	_perf_log(_frames)
 	_acc = 0.0
 	_frames = 0

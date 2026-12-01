@@ -1,5 +1,16 @@
 [
  {
+  "versao": "0.19.103",
+  "data": "2026-12-01",
+  "titulo": "Mais FPS nas lutas grandes",
+  "itens": [
+   "Poças de sangue paradas no chão não são mais redesenhadas a cada quadro (eram a maior causa de lentidão em lutas com muitos monstros) e há menos poças ao mesmo tempo",
+   "Monstros longe de todos e sem alvo ficam dormindo e os que estão fora da tela pensam menos vezes",
+   "Quando o FPS cai, os efeitos de magia se redesenham com menos frequência, e as explosões de partículas têm um limite",
+   "Se o jogo engasga, ele não tenta mais recuperar todos os passos perdidos de uma vez (menos queda em cascata)"
+  ]
+ },
+ {
   "versao": "0.19.102",
   "data": "2026-12-01",
   "titulo": "Fome e sede automáticas, anéis por nível",

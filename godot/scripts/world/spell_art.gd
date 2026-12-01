@@ -13,7 +13,17 @@ static var MOBILE := Settings.is_mobile()
 ## Linhas suavizadas: na web a imagem já é desenhada com o dobro de pixels, então não precisa (e pesa).
 static var AA := not OS.has_feature("web")
 ## Intervalo normal entre redesenhos de um efeito.
-static var PASSO := 1.0 / 20.5 if MOBILE or OS.has_feature("web") else 1.0 / 30.5
+static var PASSO_BASE := 1.0 / 20.5 if MOBILE or OS.has_feature("web") else 1.0 / 30.5
+## Intervalo entre redesenhos dos efeitos; o Perf aumenta quando o FPS cai (menos desenho, mais fôlego).
+static var PASSO := PASSO_BASE
+## Quantas explosões de partículas existem agora (acima do limite as novas ficam bem menores).
+static var _emissores := 0
+const MAX_EMISSORES := 18
+
+
+## Chamado pelo Perf a cada medição: quanto mais lento o jogo, mais espaçado o redesenho.
+static func adaptar(fps: float) -> void:
+	PASSO = PASSO_BASE * (1.0 if fps >= 45.0 else (1.5 if fps >= 30.0 else (2.2 if fps >= 18.0 else 3.2)))
 
 
 ## Efeito extra das melhorias: 1 anel de brilho, 2 dois anéis, 3 faíscas subindo, 4 runa no chão, 5 onda de choque e clarão.
@@ -49,6 +59,12 @@ class DrawFx:
 	var passo := 0.0
 	var _espera := 0.0
 	var _desenhado := false
+	## Fase do efeito (0 a 1) em que o desenho não muda: o Godot guarda o último desenho e não
+	## precisa refazer (poça de sangue parada no chão, por exemplo). Vazio = sempre refaz.
+	var parado_de := 2.0
+	var parado_ate := -1.0
+	## Só no modo de medição: quem criou o efeito (mostra quais efeitos pesam mais).
+	var origem := ""
 
 	func _ready() -> void:
 		seed_v = randi()
@@ -63,6 +79,9 @@ class DrawFx:
 		_espera -= d
 		if _espera > 0.0:
 			return
+		var fase := t / life
+		if _desenhado and fase > parado_de and fase < parado_ate:
+			return
 		_espera = maxf(passo, SpellArt.PASSO) + _espera if _espera > -0.02 else maxf(passo, SpellArt.PASSO)
 		if _desenhado and position != Vector2.ZERO:
 			var tela: Rect2 = CharacterVisual.view_rect
@@ -75,6 +94,8 @@ class DrawFx:
 		fn.call(self, t / life)
 		_desenhado = true
 		Prof.add("efeitos", t0)
+		if Prof.on and origem != "":
+			Prof.add("fx:" + origem, t0)
 
 
 static func fx(parent: Node, pos: Vector2, life: float, f: Callable, add := true, z := 4) -> DrawFx:
@@ -83,6 +104,12 @@ static func fx(parent: Node, pos: Vector2, life: float, f: Callable, add := true
 	n.life = life
 	n.position = pos
 	n.z_index = z
+	if Prof.on:
+		var pilha := get_stack()
+		for k in range(1, pilha.size()):
+			if not ["fx", "fxn", "fxg"].has(str(pilha[k].function)):
+				n.origem = str(pilha[k].function) + ":" + str(pilha[k].line)
+				break
 	if add:
 		n.material = SpellFx._add_mat()
 	parent.add_child(n)
@@ -105,6 +132,10 @@ static func fxg(parent: Node, pos: Vector2, life: float, f: Callable) -> DrawFx:
 static func parts(parent: Node, pos: Vector2, amount: int, speed: float, life: float, size: float, a: Color, b: Color, g := 0.0, spread := 180.0, dir := Vector2.UP, add := true) -> CPUParticles2D:
 	var p := CPUParticles2D.new()
 	p.amount = maxi(1, int(amount * (1.0 + 0.25 * boost) * (0.6 if MOBILE else 1.0)))
+	if _emissores >= MAX_EMISSORES:
+		p.amount = maxi(2, p.amount / 4)  # luta enorme: as novas explosões são pequenas
+	_emissores += 1
+	p.tree_exited.connect(func(): _emissores = maxi(0, _emissores - 1))
 	p.lifetime = life
 	p.one_shot = true
 	p.explosiveness = 0.9
@@ -1149,7 +1180,7 @@ static func _fall(parent: Node, p: Vector2, col: Color, dur: float, el: String) 
 ## kind: "sangue", "osso" (esqueleto: lascas), "pedra" (golem), "palha" (boneco) ou um elemento (invocação).
 static var _pocas := 0
 ## No máximo tantas poças de sangue ao mesmo tempo (para não pesar em lutas grandes).
-const MAX_POCAS := 36
+const MAX_POCAS := 14
 
 
 static func blood(parent: Node, pos: Vector2, dmg_frac: float, kind := "sangue", h := 44.0) -> void:
@@ -1166,9 +1197,9 @@ static func blood(parent: Node, pos: Vector2, dmg_frac: float, kind := "sangue",
 			_pocas += 1
 			var sd := randi()
 			var big := clampf(0.7 + dmg_frac * 4.0, 0.8, 2.2)
-			var poca := fxg(parent, pos + Vector2(randf_range(-8, 8), randf_range(-3, 3)), 20.0, func(nn: DrawFx, k: float):
+			var poca := fxg(parent, pos + Vector2(randf_range(-8, 8), randf_range(-3, 3)), 14.0, func(nn: DrawFx, k: float):
 				var al := (1.0 - maxf(0.0, k - 0.75) / 0.25) * 0.82
-				var g := minf(1.0, k * 40.0)
+				var g := minf(1.0, k * 28.0)
 				for i in 9:
 					var hh := fposmod(sin(float(sd) * 1.7 + i * 3.1) * 999.0, 1.0)
 					var dist := 6.0 + (16.0 if i > 4 else 0.0) * hh
@@ -1177,6 +1208,9 @@ static func blood(parent: Node, pos: Vector2, dmg_frac: float, kind := "sangue",
 					ellipse(nn, p, r, Color(0.26, 0.005, 0.005, al))
 					if i < 3:
 						ellipse(nn, p + Vector2(-r * 0.2, -r * 0.1), r * 0.45, Color(0.5, 0.02, 0.02, al * 0.8)))
+			# a poça cresce no começo e some no fim; no meio é só uma imagem parada
+			poca.parado_de = 0.06
+			poca.parado_ate = 0.75
 			poca.tree_exited.connect(func(): _pocas = maxi(0, _pocas - 1))
 		"osso":
 			parts(parent, pos + Vector2(0, -h), n, 120.0, 0.6, 0.03, Color(0.85, 0.82, 0.72), Color(0.5, 0.48, 0.4), 600.0, 70.0, Vector2.UP, false)
