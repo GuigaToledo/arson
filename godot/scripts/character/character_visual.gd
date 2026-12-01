@@ -55,7 +55,7 @@ func set_body(it: EquipmentItem) -> void:
 		return
 	body_item = it
 	if layers.has(-1):
-		layers[-1].set_item(it)
+		layers[-1].set_item(corpo_atual())
 	# os itens passam a usar as camadas 3D do corpo renderizado
 	for s2 in layers:
 		if s2 != -1:
@@ -80,6 +80,8 @@ func setup(eq: EquipmentComponent) -> void:
 		else:
 			l.set_item(body_item)
 	eq.equipment_changed.connect(_on_equipment_changed)
+	if com_escudo():
+		_ajustar_escudo()
 	_atualizar_aura()
 	if body_colors.get("core", false) and body_item == null:
 		_core_light = LightKit.make(body_colors.get("core_col", Color(1, 0.45, 0.1)), 0.6, 0.2, false, 0.2)
@@ -102,8 +104,31 @@ func set_glow(core_col: Color, eye_col: Color) -> void:
 		l.queue_redraw()
 
 
+func com_escudo() -> bool:
+	return equipment != null and EquipLayer.eh_escudo(equipment.get_item(S.OFF_HAND))
+
+
+## Corpo desenhado agora: o corpo base ganha a mão esquerda fechada quando há escudo.
+func corpo_atual() -> EquipmentItem:
+	if body_item != null and com_escudo() and body_item == Actor.sprite_body(Actor.CORPO_BASE):
+		var outro := Actor.sprite_body(EquipLayer.CORPO_ESCUDO)
+		if outro != null:
+			return outro
+	return body_item
+
+
+func _ajustar_escudo() -> void:
+	if layers.has(-1) and layers[-1].item != corpo_atual():
+		layers[-1].set_item(corpo_atual())
+	if layers.has(S.HANDS):
+		layers[S.HANDS].set_item(layers[S.HANDS].item)
+	_reorder(true)
+
+
 func _on_equipment_changed(slot: int, item: EquipmentItem) -> void:
 	layers[slot].set_item(item)
+	if slot == S.OFF_HAND:
+		_ajustar_escudo()
 	if slot == S.CAPE:
 		layers[CAPE_FRONT].set_item(item)
 	_atualizar_aura()

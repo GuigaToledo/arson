@@ -150,10 +150,12 @@ const SPRITE_ALIAS := {"punch": ["cast"], "kick": ["cast"], "spell": ["cast"], "
 
 ## Corpo renderizado de uma classe: o corpo base (roupa de baixo, os itens vestidos aparecem por
 ## cima em camadas) ou, se ainda não existir, o mago da classe com a roupa fixa.
+const CORPO_BASE := "res://assets/personagens/base/sprites.json"
+
+
 static func class_body(classe: String) -> String:
-	var b := "res://assets/personagens/base/sprites.json"
-	if FileAccess.file_exists(b):
-		return b
+	if FileAccess.file_exists(CORPO_BASE):
+		return CORPO_BASE
 	return "res://assets/personagens/mago_%s/sprites.json" % classe
 
 

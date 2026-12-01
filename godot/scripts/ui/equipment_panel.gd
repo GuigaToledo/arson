@@ -206,7 +206,7 @@ func _lay_show() -> void:
 func _fit_portrait() -> void:
 	if player == null or _show == null:
 		return
-	var it: EquipmentItem = player.visual.body_item if player.visual else null
+	var it: EquipmentItem = player.visual.corpo_atual() if player.visual else null
 	if it == null or it.sprite_frames == null or not it.sprite_frames.has_animation("idle_S"):
 		_portrait.visible = false
 		return
@@ -238,7 +238,7 @@ func _portrait_layers() -> void:
 		var it := player.equipment.get_item(s)
 		if it == null:
 			continue
-		var c := EquipLayer.camada(it)
+		var c := EquipLayer.camada(it, player.visual.com_escudo())
 		if c.is_empty():
 			continue
 		var lp: String = c[0]

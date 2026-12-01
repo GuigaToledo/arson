@@ -559,6 +559,8 @@ func start_game(slot: int) -> void:
 			tm.autostart = true
 			tm.timeout.connect(func(): print("TESTE rede status=", net.status, " anfitriao=", net.is_host, " online=", net.online_count, " remotos=", net.remotes.size(), " monstros_rede=", net._dbg.mundo))
 			add_child(tm)
+		if str(arg) == "--teste-escudo":
+			_teste_escudo(ui)
 		if str(arg) == "--teste-quests":
 			_teste_quests()
 		if str(arg) == "--teste-mochila":
@@ -1665,6 +1667,38 @@ func _teste_quests() -> void:
 	ok = ok and not q.botoes.caca.visible and not q.botoes.mochila.visible and not cartao.visible
 	print("QUESTS perto=", perto, " elyra=", elyra)
 	print("QUESTS OK" if ok else "QUESTS FALHOU")
+
+
+## Teste (--teste-escudo): com o escudo mímico o corpo e as luvas usam a mão fechada; com um
+## livro voltam ao normal.
+func _teste_escudo(ui: EquipmentPanel) -> void:
+	await get_tree().create_timer(2.0).timeout
+	var v: CharacterVisual = player.visual
+	player.try_equip(ItemDB.get_item("luvas_couro"))
+	player.try_equip(ItemDB.get_item("livro_feiticos"))
+	await get_tree().create_timer(0.2).timeout
+	var base := Actor.sprite_body(Actor.CORPO_BASE)
+	var camada_luva := func() -> EquipmentItem: return v.layers[EquipSlot.Slot.HANDS]._lay
+	var ok: bool = not v.com_escudo() and v.layers[-1].item == base and camada_luva.call() != null
+	var luva_livro: EquipmentItem = camada_luva.call()
+	player.try_equip(ItemDB.get_item("escudo_mimico"))
+	await get_tree().create_timer(0.2).timeout
+	var corpo: EquipmentItem = v.layers[-1].item
+	ok = ok and v.com_escudo() and corpo != base and corpo == Actor.sprite_body(EquipLayer.CORPO_ESCUDO) and camada_luva.call() != luva_livro
+	# as mesmas animações, com os mesmos quadros
+	for nome in base.sprite_frames.get_animation_names():
+		ok = ok and corpo.sprite_frames.has_animation(nome) and corpo.sprite_frames.get_frame_count(nome) == base.sprite_frames.get_frame_count(nome)
+	print("ESCUDO animacoes=", corpo.sprite_frames.get_animation_names().size(), " ", "OK" if ok else "FALHA")
+	if "--teste-escudo" not in OS.get_cmdline_user_args():
+		ui.toggle()
+		return
+	for u in ["escudo_mimico#r.3.1", "serie.4.fogo.livro"]:
+		var it := ItemDB.get_item(u)
+		print("ESCUDO ", u, " estilo=", it.placeholder_style, " escudo=", EquipLayer.eh_escudo(it))
+	player.equipment.unequip(EquipSlot.Slot.OFF_HAND)
+	await get_tree().create_timer(0.2).timeout
+	ok = ok and v.layers[-1].item == base and camada_luva.call() == luva_livro
+	print("ESCUDO OK" if ok else "ESCUDO FALHOU")
 
 
 ## Teste (--teste-golpes): cada chefe se apresenta, solta o golpe dele (com avisos), fere quem

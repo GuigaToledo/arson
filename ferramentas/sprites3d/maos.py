@@ -27,7 +27,9 @@ def _base(eixo, ref):
 
 
 class Maos:
-    def __init__(self, R, pecas, estilo):
+    def __init__(self, R, pecas, estilo, escudo=False):
+        # com o escudo mímico a mão esquerda fecha na alça, por trás dele
+        self.com_escudo = escudo or estilo == "mimic"
         self.R = R
         self.arm = R.arm
         self.estilo = estilo
@@ -192,8 +194,13 @@ class Maos:
             punho = _v(0.08, -0.21, -0.21)
         if g > 0.0:
             punho = punho.lerp(_v(0.17, -0.34, -0.10), g)
-        W, dq, pq = self.braco("l", Q, punho, _v(0.28, 0.82, -0.5), _v(0.08, -1.0, 0.05), _v(0.05, 0.0, 1.0))
-        self.dedos("l", (10, 18, 14), (0, 8, 8))
+        if self.com_escudo:
+            # punho fechado, palma virada para dentro (o dorso encosta no escudo)
+            W, dq, pq = self.braco("l", Q, punho, _v(0.28, 0.82, -0.5), _v(0.08, -1.0, 0.05), _v(-0.9, 0.2, 0.3))
+            self.dedos("l", (68, 82, 60), (18, 34, 34))
+        else:
+            W, dq, pq = self.braco("l", Q, punho, _v(0.28, 0.82, -0.5), _v(0.08, -1.0, 0.05), _v(0.05, 0.0, 1.0))
+            self.dedos("l", (10, 18, 14), (0, 8, 8))
         if self.livro:
             palm = W + dq * 0.07
             alto = 0.19 + 0.022 * s + 0.05 * g
@@ -201,8 +208,12 @@ class Maos:
             self.livro.matrix_world = Matrix.Translation(palm + _v(0, 0, alto)) @ rot.to_4x4()
         if self.escudo:
             la = self.arm.pose.bones["lowerarm_l"].head
-            meio = la.lerp(W, 0.62) + Q @ _v(0.07, -0.05, -0.02)
-            normal = (Q @ _v(0.6, -0.8, 0.06)).normalized()
+            # deitado ao longo do antebraço, do lado de fora: a face fica paralela ao braço,
+            # então nem o braço nem a mão atravessam o escudo
+            braco = (W - la).normalized()
+            fora = Q @ _v(1.0, -0.35, 0.12)
+            normal = (fora - braco * fora.dot(braco)).normalized()
+            meio = la.lerp(W, 0.80) + normal * 0.078
             alto = _v(0, 0, 1) - normal * normal.z
             alto.normalize()
             rot = Matrix((alto, normal.cross(alto), normal)).transposed()
@@ -225,6 +236,8 @@ class Maos:
             d = _v(chao.x, chao.y, 0) * math.sqrt(max(0.0, 1.0 - z * z)) + _v(0, 0, z) if z != d.z else d
             rot = d.to_track_quat("Z", "Y").to_matrix().to_4x4()
             self.haste.matrix_world = Matrix.Translation(G + d * (comp * 0.5 - segura)) @ rot
+        if self.com_escudo:
+            self.dedos("l", (68, 82, 60), (18, 34, 34))
         if self.escudo:
             self.escudo.matrix_world = self._osso("lowerarm_l") @ self.rel["escudo"]
         if self.livro:

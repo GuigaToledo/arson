@@ -1041,7 +1041,7 @@ class StatusBars:
 	func update_avatar(p: Player) -> void:
 		if p == null or p.visual == null or p.visual.body_item == null or p.visual.body_item.sprite_frames == null:
 			return
-		var key := str(p.equipment.to_ids()) + str(p.visual.body_item.get_instance_id())
+		var key := str(p.equipment.to_ids()) + str(p.visual.corpo_atual().get_instance_id())
 		if key != _av_key:
 			_av_key = key
 			_build_avatar(p)
@@ -1073,7 +1073,7 @@ class StatusBars:
 		for ch in _av.get_children():
 			ch.queue_free()
 		_av_layers.clear()
-		var sf := p.visual.body_item.sprite_frames
+		var sf := p.visual.corpo_atual().sprite_frames
 		if not sf.has_animation("idle_S"):
 			return
 		_av_body = _avatar_sprite(sf, Color.WHITE)
@@ -1085,7 +1085,7 @@ class StatusBars:
 			var it := p.equipment.get_item(s)
 			if it == null:
 				continue
-			var c := EquipLayer.camada(it)
+			var c := EquipLayer.camada(it, p.visual.com_escudo())
 			if c.is_empty():
 				continue
 			var lp: String = c[0]

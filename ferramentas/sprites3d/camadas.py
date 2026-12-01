@@ -10,6 +10,8 @@ from mathutils import Vector
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 args = sys.argv[sys.argv.index("--") + 1:]
 OUT, ESTILO, SPEC = args[0], args[1], args[2]
+# "base+escudo" / "gloves+escudo": o mesmo desenho com a mão esquerda fechada na alça do escudo
+ESTILO, ESCUDO = ESTILO.split("+")[0], ESTILO.endswith("+escudo")
 AMOSTRAS = int(args[3]) if len(args) > 3 else 24
 MOTOR = args[4] if len(args) > 4 else "CYCLES"
 MODELO = args[5] if len(args) > 5 else ""  # .glb com o modelo próprio do item
@@ -160,7 +162,7 @@ bpy.context.view_layer.update()
 pe = world_to_camera_view(sc, cam, Vector((0, 0, 0)))
 meta = {"tamanho": SIZE, "pe": [round(pe.x * SIZE, 1), round((1 - pe.y) * SIZE, 1)], "anims": {}}
 # animação mista "Pernas+Braços" (ex.: Walk_Loop+Spell_Simple_Shoot): pernas e quadril de uma, tronco e braços da outra
-MAOS = maos.Maos(R, pecas, ESTILO)
+MAOS = maos.Maos(R, pecas, ESTILO, ESCUDO)
 CIMA = [b.name for b in arm.data.bones if b.name == "spine_01" or "spine_01" in [p.name for p in b.parent_recursive]]
 for item in SPEC.split(","):
     jogo, resto = item.split("=")

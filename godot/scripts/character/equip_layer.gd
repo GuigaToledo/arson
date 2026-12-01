@@ -49,7 +49,8 @@ func set_item(it: EquipmentItem) -> void:
 	if slot == -1 and item and item.sprite_frames:
 		body_colors["sprite_body"] = true
 	if slot >= 0 and slot != CharacterVisual.CAPE_FRONT and item and body_colors.get("sprite_body", false):
-		var c := camada(item)
+		var dono := get_parent() as CharacterVisual
+		var c := camada(item, dono != null and dono.com_escudo())
 		if not c.is_empty():
 			_lay = Actor.sprite_body(c[0])
 			_lay_ac = Actor.sprite_body(c[0], "_ac")
@@ -62,6 +63,15 @@ func set_item(it: EquipmentItem) -> void:
 	queue_redraw()
 
 
+const LUVAS_ESCUDO := "res://assets/equip/gloves_escudo/sprites.json"
+const CORPO_ESCUDO := "res://assets/personagens/base_escudo/sprites.json"
+
+
+## O item da mão secundária é um escudo mímico (e não um livro com modelo próprio)?
+static func eh_escudo(it: EquipmentItem) -> bool:
+	return it != null and String(it.placeholder_style) == "mimic" and not it.has_meta("modelo")
+
+
 static func _tint(c: Color, ref: float) -> Color:
 	return Color(c.r / ref, c.g / ref, c.b / ref, 1.0)
 
@@ -69,7 +79,10 @@ static func _tint(c: Color, ref: float) -> Color:
 ## Camada renderizada de um item: [arquivo, cor da parte principal, cor do detalhe]. Itens com
 ## modelo próprio (pasta com o nome do item) têm as cores no desenho; os outros usam o desenho
 ## do estilo, tingido com as cores do item. Vazio se não houver camada.
-static func camada(it: EquipmentItem) -> Array:
+static func camada(it: EquipmentItem, com_escudo := false) -> Array:
+	# com o escudo mímico vestido, as luvas são as da mão fechada na alça
+	if com_escudo and String(it.placeholder_style) == "gloves" and FileAccess.file_exists(LUVAS_ESCUDO):
+		return [LUVAS_ESCUDO, _tint(it.placeholder_color, 0.8), _tint(it.placeholder_accent, 0.85)]
 	if it.has_meta("modelo"):
 		# arma de nível alto: usa o desenho 3D de outro item, com um leve tom
 		var emprestado := "res://assets/equip/%s/sprites.json" % str(it.get_meta("modelo"))
