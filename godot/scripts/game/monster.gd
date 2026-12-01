@@ -5,6 +5,9 @@ extends Actor
 ## Arte provisória (mesmo boneco em camadas dos personagens).
 
 const BossPhases := preload("res://scripts/game/boss_phases.gd")
+const Dragao := preload("res://scripts/game/dragao.gd")
+## Dragões: sono, asas, voo rasante (scripts/game/dragao.gd). Nulo nos outros monstros.
+var drag = null
 
 ## Tipos de monstro: lidos de data/monstros.json (a wiki do site usa o mesmo arquivo).
 static var TYPES := _load_types()
@@ -147,6 +150,8 @@ func configure(t: String, at: Vector2, is_elite := false, cap := 999) -> Monster
 	body_colors = info.colors
 	# corpo renderizado em 3D (ferramentas/sprites3d), ex.: o dragão
 	body_path = str(info.get("sprite", ""))
+	if body_path.ends_with("/dragao/sprites.json"):
+		body_colors = body_colors.duplicate()  # o voo mexe na sombra deste dragão, não na de todos
 	# corpo renderizado já traz armas e roupas no desenho: nada de itens por cima
 	start_items = info.items if body_path == "" else []
 	corpo_depois = body_path.ends_with(".json")
@@ -224,6 +229,16 @@ func _ready() -> void:
 		dead = true
 		if _col:
 			_col.disabled = true
+	if not reserva and Dragao.eh_dragao(self):
+		drag = Dragao.new()
+		drag.iniciar(self)
+
+
+func play_action(a: String, duration: float) -> void:
+	# o dragão precisa de tempo para abrir e recolher as asas
+	if drag != null and a in ["attack", "punch", "kick", "cast"]:
+		duration = maxf(duration, 0.8)
+	super(a, duration)
 
 
 ## Jogador mais próximo (o meu e, no anfitrião, os dos amigos).
@@ -277,7 +292,9 @@ func _physics_inner(delta: float) -> void:
 		BossPhases.tick(self, delta)
 	_scan -= delta
 	# dormindo longe de todos: só confere de vez em quando se alguém chegou perto
-	if _far and not info.get("dummy", false) and foe == null and hurt_t <= 0.0 and _dot_t <= 0.0 and _st_t <= 0.0:
+	if _far and not info.get("dummy", false) and foe == null and hurt_t <= 0.0 and _dot_t <= 0.0 and _st_t <= 0.0 and not (drag != null and drag.voando()):
+		if drag != null and drag.estado == "chao":
+			drag.adormecer(self)
 		if _scan > 0.0:
 			return
 		_scan = 0.6 + randf() * 0.3
@@ -292,7 +309,11 @@ func _physics_inner(delta: float) -> void:
 	_tint(delta)
 	if info.get("dummy", false):
 		global_position = home  # nada empurra o boneco
-	if _tick_status(delta):
+	var preso := _tick_status(delta)
+	if drag != null and drag.voando() and not dead:
+		drag.voo(self, delta)  # no ar nada segura: a passada segue até o pouso
+		return
+	if preso:
 		return
 	for k in _scd:
 		_scd[k] -= delta
@@ -310,12 +331,17 @@ func _physics_inner(delta: float) -> void:
 		var p := _player()
 		_far = p == null or Rules.gdist(global_position, p.global_position) > 24.0
 		if foe == null:
-			if _valid_foe(p) and Rules.gdist(global_position, p.global_position) < float(info.aggro):
+			var ver := float(info.aggro)
+			if drag != null and drag.estado == "sono":
+				ver = minf(ver, Dragao.ACORDA)  # dormindo, só nota quem chega perto
+			if _valid_foe(p) and Rules.gdist(global_position, p.global_position) < ver:
 				foe = p
 		elif p != null and p != foe and not info.get("dummy", false):
 			# sempre vira para quem estiver mais perto (jogador, amigo ou invocação)
 			if Rules.gdist(global_position, p.global_position) + 0.25 < Rules.gdist(global_position, foe.global_position):
 				foe = p
+	if drag != null and drag.descanso(self, delta):
+		return
 	if foe == null and _far and not info.get("dummy", false):
 		return  # longe de todos: dorme (mapa grande, muitos monstros)
 	var d := Vector2.ZERO
@@ -711,6 +737,8 @@ func _puppet(delta: float) -> void:
 		hurt_t -= delta
 		visual.modulate = Color(1, 0.45, 0.4).lerp(Color.WHITE, 1.0 - hurt_t / 0.25)
 	_tint(delta)
+	if drag != null:
+		drag.espelho(self, delta)
 	var spd := walk_speed * 1.5 if anim == "run" else (walk_speed if anim == "walk" else 0.0)
 	visual.tick(delta, facing, anim, spd)
 
@@ -875,6 +903,8 @@ func take_damage(n: int, by: Node2D, from_net := false, els: Array = []) -> void
 		return
 	hp -= n
 	hurt_t = 0.25
+	if drag != null:
+		drag.acordar(self)
 	CombatText.add(global_position + Vector2(0, -80 * float(info.scale)), _dano_txt(n, tag), _dano_cor(tag))
 	SpellArt.blood(get_parent(), global_position, float(n) / max_hp, str(info.get("sangue", "sangue")), 44.0 * float(info.scale))
 	if foe == null and _valid_foe(by):
@@ -932,6 +962,8 @@ func _die(by: Node2D) -> void:
 
 
 func _die_visual() -> void:
+	if drag != null:
+		drag.cair(self)
 	if _col:
 		_col.set_deferred("disabled", true)
 	if _death_tw != null and is_instance_valid(_death_tw) and _death_tw.is_valid():
@@ -1016,6 +1048,8 @@ func _revive_visual() -> void:
 	visual.modulate = Color.WHITE
 	if _col:
 		_col.set_deferred("disabled", false)
+	if drag != null:
+		drag.adormecer(self)
 
 
 func _revive() -> void:

@@ -94,6 +94,27 @@ def junta(p, rx=0.0, ry=0.0, rz=0.0, t=(0, 0, 0)):
     return Matrix.Translation(Vector(t)) @ P @ R @ P.inverted()
 
 
+def dobrar(fecha, dobra):
+    """dobra as asas (só no modelo de pé): a ponta gira para baixo no "pulso" e, ao recolher, a asa
+    encurta e vai para trás, junto das costas"""
+    out = rest.copy()
+    for s, w in ((1.0, asa_l), (-1.0, asa_r)):
+        sx = s * X
+        ponta = sm(sx, 0.46, 0.86)
+        ang = (fecha * 2.25 + dobra) * ponta
+        dx, dz = sx - 0.66, Z - 1.70
+        nx = 0.66 + dx * np.cos(ang) + dz * np.sin(ang)
+        nz = 1.70 - dx * np.sin(ang) + dz * np.cos(ang)
+        rx = (nx - 0.22) * (1.0 - 0.38 * fecha)
+        ry = Y + 0.3
+        t = 1.15 * fecha
+        qx = 0.22 + rx * math.cos(t) - ry * math.sin(t) * (1.0 - 0.6 * fecha)
+        qy = -0.3 + rx * math.sin(t) + ry * math.cos(t)
+        q = np.stack([s * qx, qy, nz - 0.14 * fecha], 1)
+        out += w[:, None] * (q - rest)
+    return out
+
+
 def deformar(pose):
     """pose: osso -> dict(rx, ry, rz, t). Devolve as posições dos vértices."""
     mundo = {}
@@ -105,11 +126,12 @@ def deformar(pose):
         m = (M(PAI[b]) @ loc) if b in PAI else loc
         mundo[b] = m
         return m
+    asas = pose.get("asas")
+    base = dobrar(asas.get("fecha", 0.0), asas.get("dobra", 0.0)) if TRIPO and asas else rest
     out = np.zeros_like(rest)
-    raiz = np.array(M("raiz"))
     for b, w in W.items():
         m = np.array(M(b))
-        out += w[:, None] * (rest @ m[:3, :3].T + m[:3, 3])
+        out += w[:, None] * (base @ m[:3, :3].T + m[:3, 3])
     return out
 
 
@@ -188,10 +210,111 @@ def pose_death_tripo(k, n):
             "perna_l": {"rx": 1.15 * q, "ry": -0.35 * q}, "perna_r": {"rx": 1.0 * q, "ry": 0.35 * q}}
 
 
-if TRIPO:
-    pose_death = pose_death_tripo
+def suave(a, b, x):
+    t = min(1.0, max(0.0, (x - a) / (b - a)))
+    return t * t * (3 - 2 * t)
+
+
+def com_asas(pose, fecha, dobra=0.0, mexe=True):
+    """junta o quanto a asa está recolhida; recolhida, ela não bate"""
+    if mexe:
+        for b in ("asa_l", "asa_r"):
+            if b in pose:
+                pose[b] = {k: v * (1.0 - fecha) for k, v in pose[b].items()}
+    pose["asas"] = {"fecha": fecha, "dobra": dobra}
+    return pose
+
+
+def idle_t(k, n):
+    return com_asas(pose_idle(k, n), 0.96 + 0.04 * math.sin(ciclo(k, n)))
+
+
+def walk_t(k, n):
+    return com_asas(pose_walk(k, n), 0.9 + 0.05 * math.cos(2 * ciclo(k, n)))
+
+
+def cast_t(k, n):
+    # abre as asas enquanto solta a magia e recolhe no fim
+    u = k / (n - 1)
+    fecha = 1.0 - suave(0.0, 0.3, u) + suave(0.78, 1.0, u)
+    return com_asas(pose_cast(k, n), fecha)
+
+
+def damage_t(k, n):
+    return com_asas(pose_damage(k, n), [0.75, 0.55, 0.85][k])
+
+
+def death_t(k, n):
+    u = k / (n - 1)
+    q = suave(0.2, 1.0, u)
+    return com_asas(pose_death_tripo(k, n), max(0.0, 1.0 - u / 0.2) + 0.4 * q, 0.0, False)
+
+
+def deitado(ar):
+    """encolhido no chão: barriga embaixo, pescoço e cauda curvados para o mesmo lado"""
+    return {"raiz": {"t": (0, 0, -0.5)},
+            "tronco": {"rx": 1.4 + 0.025 * ar, "t": (0, 0, 0.022 * ar)},
+            "pesc": {"rx": 0.42, "ry": 0.62, "rz": 0.75},
+            "cab": {"rx": 0.2, "ry": 0.35, "rz": 0.85},
+            "cauda1": {"rz": -1.15, "t": (0, 0, 0.42)}, "cauda2": {"rz": -1.75},
+            "perna_l": {"rx": -1.2, "ry": -0.18}, "perna_r": {"rx": -1.2, "ry": 0.18},
+            "asa_l": {"rx": -2.45, "ry": 0.42}, "asa_r": {"rx": -2.45, "ry": -0.42},
+            "asas": {"fecha": 1.0, "dobra": 0.0}}
+
+
+def mistura(a, b, u):
+    r = {}
+    for nome in set(a) | set(b):
+        x, y = a.get(nome, {}), b.get(nome, {})
+        d = {}
+        for c in set(x) | set(y):
+            zero = (0, 0, 0) if c == "t" else 0.0
+            p, q = x.get(c, zero), y.get(c, zero)
+            d[c] = tuple(m + (v - m) * u for m, v in zip(p, q)) if c == "t" else p + (q - p) * u
+        r[nome] = d
+    return r
+
+
+def sleep_t(k, n):
+    return deitado(math.sin(ciclo(k, n)))
+
+
+def wake_t(k, n):
+    u = suave(0.0, 1.0, k / (n - 1))
+    p = mistura(deitado(0.0), idle_t(0, 8), u)
+    p["asas"] = {"fecha": 1.0 - 0.6 * math.sin(math.pi * u), "dobra": 0.0}  # sacode as asas ao levantar
+    return p
+
+
+def fly_t(k, n):
+    a = ciclo(k, n)
+    bate = math.sin(a)
+    return {"raiz": {"t": (0, 0, 0.12 - 0.09 * bate)},
+            "tronco": {"rx": 0.9 + 0.05 * math.cos(a)},
+            "pesc": {"rx": -0.5}, "cab": {"rx": -0.32},
+            "asa_l": {"ry": 0.62 * bate, "rx": -0.35}, "asa_r": {"ry": -0.62 * bate, "rx": -0.35},
+            "cauda1": {"rx": 0.16 * math.sin(a - 1.0), "rz": 0.1 * math.sin(a)}, "cauda2": {"rx": 0.22 * math.sin(a - 2.0)},
+            "perna_l": {"rx": 1.05}, "perna_r": {"rx": 0.92},
+            "asas": {"fecha": 0.0, "dobra": 0.65 * max(0.0, -math.cos(a))}}
+
+
+def dive_t(k, n):
+    a = ciclo(k, n)
+    tremor = math.sin(a)
+    return {"raiz": {"t": (0, 0, 0.02 * tremor)},
+            "tronco": {"rx": 1.18},
+            "pesc": {"rx": -0.38}, "cab": {"rx": -0.55 + 0.05 * tremor},
+            "asa_l": {"ry": -0.08 + 0.1 * tremor, "rz": 0.35, "rx": -0.5}, "asa_r": {"ry": 0.08 - 0.1 * tremor, "rz": -0.35, "rx": -0.5},
+            "cauda1": {"rz": 0.12 * tremor}, "cauda2": {"rz": 0.2 * math.sin(a - 1.0)},
+            "perna_l": {"rx": 1.2}, "perna_r": {"rx": 1.2},
+            "asas": {"fecha": 0.0, "dobra": 0.22}}
+
 
 POSES = {"idle": pose_idle, "walk": pose_walk, "cast": pose_cast, "damage": pose_damage, "death": pose_death}
+if TRIPO:
+    POSES = {"idle": idle_t, "walk": walk_t, "cast": cast_t, "damage": damage_t, "death": death_t,
+             "sleep": sleep_t, "wake": wake_t, "fly": fly_t, "dive": dive_t}
+    ANIMS.update({"sleep": 4, "wake": 5, "fly": 8, "dive": 4})
 
 # (o modelo do Tripo mantém a textura dele)
 # ---------------------------------------------------------------- material: escamas vermelho-escuras,

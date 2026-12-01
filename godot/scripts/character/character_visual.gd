@@ -5,6 +5,8 @@ extends Node2D
 ## conforme a direção (capa atrás ou na frente, escudo do lado certo...).
 
 const FPS := 10.0
+## Animações com ritmo próprio (quadros por segundo).
+const RITMO := {"sleep": 2.2, "wake": 5.5, "dive": 12.0}
 ## Camada extra desenhada na frente (capuz/manto da capa).
 const CAPE_FRONT := 100
 const S := EquipSlot.Slot
@@ -120,13 +122,13 @@ func _tick_inner(delta: float, new_dir: String, new_anim: String, speed: float) 
 		_phase += delta * speed * 0.085
 	else:
 		_phase = lerpf(_phase, roundf(_phase / PI) * PI, delta * 8.0)
-	_frame_acc += delta * FPS
+	_frame_acc += delta * float(RITMO.get(anim, FPS))
 	while _frame_acc >= 1.0:
 		_frame_acc -= 1.0
 		_frame += 1
 	# a queda acontece uma vez só: fica no último quadro (caído no chão)
-	if anim == "death" and body_item != null and body_item.sprite_frames != null:
-		var nm := "death_%s" % dir
+	if (anim == "death" or anim == "wake") and body_item != null and body_item.sprite_frames != null:
+		var nm := "%s_%s" % [anim, dir]
 		if body_item.sprite_frames.has_animation(nm):
 			_frame = mini(_frame, body_item.sprite_frames.get_frame_count(nm) - 1)
 	# otimização: fora da tela não desenha; na tela, atualiza o desenho no máximo 30x por segundo

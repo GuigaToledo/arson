@@ -139,6 +139,8 @@ func _draw() -> void:
 
 func _draw_inner() -> void:
 	if _sprite and slot == -1:
+		if body_colors.get("sem_sombra", false):
+			return  # voando: a sombra fica no chão, desenhada à parte
 		# corpo renderizado: sombra no chão (o desenho por código fazia a dele)
 		var sb: Vector2 = item.get_meta("sombra", Vector2(16, 6.5)) if item else Vector2(16, 6.5)
 		PlaceholderPainter.ellipse(self, Vector2(2, 0), sb.x, sb.y, Color(0, 0, 0, 0.45))

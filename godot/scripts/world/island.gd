@@ -381,6 +381,8 @@ func start_game(slot: int) -> void:
 					h.abrir(player))
 	if "--teste-elementos" in _test_args():
 		_teste_elementos()
+	if "--teste-voo" in _test_args():
+		_teste_voo()
 	if "--teste-arvores" in _test_args():
 		_teste_arvores()
 	if "--teste-acampamentos" in _test_args():
@@ -1418,6 +1420,73 @@ func _teste_acampamentos() -> void:
 	print("ACAMP depois de salvar: equipado=", eq.id if eq else "nada", " na bolsa=", player.bag.has(id))
 	ok = ok and eq != null and String(eq.id) == id and player.bag.has(id) and player.owns_base("cajado_brasa")
 	print("ACAMPAMENTOS OK" if ok else "ACAMPAMENTOS FALHOU")
+
+
+## Teste (--teste-voo): o dragão dorme, acorda quando o jogador chega, voa em rasante ferindo
+## e pousa em chão livre. Na foto da web (?teste=voo) ele repete os voos perto do jogador.
+func _teste_voo() -> void:
+	await get_tree().create_timer(2.0).timeout
+	player.immortal_t = 999.0
+	Settings.auto["summon_auto"] = false  # invocação por perto também acorda o dragão
+	for sm in player.summons.values():
+		sm.queue_free()
+	player.summons.clear()
+	var base := Iso.to_screen(_free_tile(Vector2(100, 215)))
+	player.global_position = base + Vector2(-700, 0)
+	var d := Monster.new().configure("dragao_rubro", base, false, 999)
+	entities.add_child(d)
+	await get_tree().create_timer(1.0).timeout
+	var ok: bool = d.drag != null and d.drag.estado == "sono" and d.anim == "sleep"
+	print("VOO longe: estado=", d.drag.estado, " anim=", d.anim)
+	player.global_position = base + Vector2(-230, 40)
+	await get_tree().create_timer(0.5).timeout
+	print("VOO chegou perto: estado=", d.drag.estado, " anim=", d.anim)
+	ok = ok and d.drag.estado != "sono"
+	await get_tree().create_timer(1.2).timeout
+	d.drag._voo = 0.0
+	d._busy = 0.0
+	var vistos := {}
+	var alto := 0.0
+	var vida := float(player.hp)
+	var rajadas := 0
+	player.immortal_t = 0.0
+	for k in 70:
+		player.hp = player.max_hp
+		await get_tree().create_timer(0.1).timeout
+		vistos[d.drag.estado] = true
+		alto = maxf(alto, d.drag.altura)
+		rajadas = maxi(rajadas, d.drag._atingidos.size())
+		if vistos.has("volta") and d.drag.estado == "chao":
+			break
+	player.immortal_t = 999.0
+	var livre := not Actor.walkable.is_valid() or bool(Actor.walkable.call(d.global_position))
+	print("VOO fases=", vistos.keys(), " altura=", int(alto), " atingidos=", rajadas, " pousou_livre=", livre, " altura_final=", int(d.drag.altura))
+	ok = ok and vistos.has("rasante") and vistos.has("volta") and d.drag.estado == "chao" and livre and d.drag.altura < 1.0
+	if "--teste-voo" in OS.get_cmdline_user_args():
+		player.global_position = base + Vector2(-2200, 0)
+		d.foe = null
+		d._clear_status()  # queimadura ou chão em chamas de antes também acordariam
+		for z in get_tree().get_nodes_in_group("zonas"):
+			z.queue_free()
+		d.drag._quieto = 100.0
+		d.global_position = d.home
+		await get_tree().create_timer(1.5).timeout
+		print("VOO sozinho de novo: estado=", d.drag.estado)
+		ok = ok and d.drag.estado == "sono"
+		d.take_damage(5, player, true)
+		await get_tree().create_timer(0.2).timeout
+		d._die(player)
+		await get_tree().create_timer(0.5).timeout
+		ok = ok and d.dead and d.drag.altura < 1.0
+		print("VOO OK" if ok else "VOO FALHOU")
+		return
+	while true:
+		player.global_position = base + Vector2(-260, 60)
+		player.immortal_t = 999.0
+		if d.drag.estado == "chao":
+			d.drag._voo = 0.0
+			d._busy = 0.0
+		await get_tree().create_timer(0.5).timeout
 
 
 ## Teste (--teste-arvores): fogo e raio acendem árvores, água não; a invocação empurra menos.
@@ -3524,7 +3593,7 @@ func _teste_dragoes() -> void:
 	await get_tree().create_timer(0.5).timeout
 	var falhas := 0
 	for t in ["dragao_filhote", "dragao_cinzento", "dragao_rubro", "dragao_magma", "dragao_obsidiana", "ignarion"]:
-		var base := player.global_position + Vector2(400, 0)
+		var base := Iso.to_screen(_free_tile(Vector2(100, 215)))  # fora da área segura
 		var d := Monster.new().configure(t, base, false, 999)
 		entities.add_child(d)
 		await get_tree().create_timer(0.3).timeout
