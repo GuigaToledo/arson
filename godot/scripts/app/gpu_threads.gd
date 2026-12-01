@@ -1,0 +1,63 @@
+extends RefCounted
+## Renderização em outro núcleo (só no app do Windows, opcional). O jogo gasta quase todo o tempo
+## numa thread só (a principal) enquanto a placa de vídeo fica quase parada; com a renderização em
+## outra thread, os desenhos vão para a placa em paralelo. É um teste: o Godot lê o arquivo
+## override.cfg (ao lado do Arson.exe) ao abrir. Se o jogo não abrir direito com ela ligada, na
+## abertura seguinte ela é desligada sozinha. Sem class_name: quem usa faz preload.
+
+const TENTANDO := "user://render_thread_tentando.txt"
+const FALHOU := "user://render_thread_falhou.txt"
+const CONTEUDO := "[rendering]\n\ndriver/threads/thread_model=2\n"
+
+
+static func disponivel() -> bool:
+	return OS.has_feature("arsonpc")
+
+
+static func _arquivo() -> String:
+	return OS.get_executable_path().get_base_dir().path_join("override.cfg")
+
+
+static func ligada() -> bool:
+	return FileAccess.file_exists(_arquivo())
+
+
+## Primeiro passo de cada abertura: se a abertura anterior com a renderização separada não terminou
+## (o jogo não chegou a entrar), desliga e avisa.
+static func verificar() -> void:
+	if not disponivel():
+		return
+	if FileAccess.file_exists(TENTANDO):
+		DirAccess.remove_absolute(TENTANDO)
+		if ligada():
+			DirAccess.remove_absolute(_arquivo())
+			var f := FileAccess.open(FALHOU, FileAccess.WRITE)
+			if f:
+				f.store_string("1")
+	elif ligada():
+		var g := FileAccess.open(TENTANDO, FileAccess.WRITE)
+		if g:
+			g.store_string("1")
+
+
+## O jogo entrou direitinho: a tentativa deu certo.
+static func deu_certo() -> void:
+	if FileAccess.file_exists(TENTANDO):
+		DirAccess.remove_absolute(TENTANDO)
+
+
+static func falhou_antes() -> bool:
+	return FileAccess.file_exists(FALHOU)
+
+
+## Liga ou desliga (vale na próxima abertura). Devolve verdadeiro se conseguiu.
+static func alternar() -> bool:
+	if ligada():
+		return DirAccess.remove_absolute(_arquivo()) == OK
+	if FileAccess.file_exists(FALHOU):
+		DirAccess.remove_absolute(FALHOU)
+	var f := FileAccess.open(_arquivo(), FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_string(CONTEUDO)
+	return true

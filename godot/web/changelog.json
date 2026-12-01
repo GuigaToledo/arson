@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.19.111",
+  "data": "2026-12-01",
+  "titulo": "Teste de renderização em outro núcleo",
+  "itens": [
+   "Menu > Gráficos (só no app do Windows): \"Renderização em outro núcleo (teste)\". O jogo gasta quase tudo numa thread só e a placa de vídeo fica parada; ligando, os desenhos vão para a placa em paralelo. Vale na próxima abertura e desliga sozinho se o jogo não abrir com ela",
+   "Mais medidas de desempenho no registro do app (física e personagens)"
+  ]
+ },
+ {
   "versao": "0.19.110",
   "data": "2026-12-01",
   "titulo": "Menu de magias numa tela só",

@@ -208,6 +208,7 @@ func _mark_ok() -> void:
 		await get_tree().process_frame
 		if i == 0 or i == 2 or i == 8:
 			Boot.step("quadro %d" % (i + 1))
+	(load("res://scripts/app/gpu_threads.gd") as GDScript).deu_certo()
 	Boot.step("ok")
 	AppUpdate.pc_ok()
 
@@ -369,6 +370,8 @@ func start_game(slot: int) -> void:
 		_teste_fisica()
 	if "--teste-vermagias" in _test_args():
 		_teste_vermagias()
+	if "--teste-fisica2" in _test_args():
+		_teste_fisica2()
 	if "--teste-orcs" in _test_args():
 		_teste_orcs()
 	if "--teste-autoluz" in _test_args():
@@ -4205,6 +4208,61 @@ func _teste_vermagias() -> void:
 		for nodo in t._nodes:
 			if str(nodo[1].id) == "prim:ruina" or str(nodo[1].id) == "prim:escudo":
 				t._hover = t._nodes.find(nodo)
+
+
+## Medida (--teste-fisica --fis=servidor|estaticos|personagens|layer): custo da física por passo.
+func _teste_fisica2() -> void:
+	await get_tree().create_timer(4.0).timeout
+	player.immortal_t = 99999.0
+	player.global_position = Iso.to_screen(Vector2(27.5, 96))
+	player.camera.reset_smoothing()
+	await get_tree().create_timer(3.0).timeout
+	var med := func(nome: String) -> void:
+		await get_tree().create_timer(1.5).timeout
+		var soma := 0.0
+		var n := 0
+		var t0 := Time.get_ticks_msec()
+		while Time.get_ticks_msec() - t0 < 4000:
+			await get_tree().physics_frame
+			soma += Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0
+			n += 1
+		print("FISICA ", nome, ": ", snappedf(soma / n, 0.1), " ms por passo")
+	await med.call("tudo ligado")
+	var qual := ""
+	for a2 in OS.get_cmdline_user_args():
+		if str(a2).begins_with("--fis="):
+			qual = str(a2).split("=")[1]
+	match qual:
+		"servidor":
+			PhysicsServer2D.set_active(false)
+		"estaticos":
+			for p in get_tree().root.find_children("*", "StaticBody2D", true, false):
+				p.process_mode = Node.PROCESS_MODE_DISABLED
+		"personagens":
+			for p in get_tree().root.find_children("*", "CharacterBody2D", true, false):
+				p.process_mode = Node.PROCESS_MODE_DISABLED
+		"layer":
+			for p in get_tree().root.find_children("*", "StaticBody2D", true, false):
+				p.collision_layer = 0
+		"monstros":
+			for p in get_tree().get_nodes_in_group("monsters"):
+				p.process_mode = Node.PROCESS_MODE_DISABLED
+		"mascara":
+			for p in get_tree().root.find_children("*", "CharacterBody2D", true, false):
+				if p != player:
+					p.collision_mask = 0
+		"semslide":
+			for p in get_tree().get_nodes_in_group("npcs"):
+				p.set_physics_process(false)
+		"npcs":
+			for p in get_tree().get_nodes_in_group("npcs"):
+				p.process_mode = Node.PROCESS_MODE_DISABLED
+		"outros":
+			for p in get_tree().root.find_children("*", "CharacterBody2D", true, false):
+				if not p.is_in_group("monsters") and not p.is_in_group("npcs"):
+					print("FISICA outro: ", p.name, " ", p.get_script().resource_path if p.get_script() else "")
+					p.process_mode = Node.PROCESS_MODE_DISABLED
+	await med.call("depois: " + qual)
 
 
 ## Teste (--teste-autoluz): com o ataque automático, as magias de Luz entram e as bênçãos

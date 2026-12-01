@@ -123,7 +123,9 @@ func move(d: Vector2, running: bool, delta: float) -> void:
 		velocity = Vector2.ZERO
 		if _action_time <= 0.0:
 			anim = "idle"
+	var t2 := Prof.t()
 	_deslizar(delta)
+	Prof.add("slide", t2)
 	if _action_time > 0.0:
 		_action_time -= delta
 		if _action_time <= 0.0:

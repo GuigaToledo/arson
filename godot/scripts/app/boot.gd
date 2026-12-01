@@ -69,6 +69,7 @@ func step(name: String) -> void:
 
 
 func _ready() -> void:
+	(load("res://scripts/app/gpu_threads.gd") as GDScript).verificar()
 	step("autoloads")
 	if OS.has_feature("mobile"):
 		DisplayServer.screen_set_keep_on(true)

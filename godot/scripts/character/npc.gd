@@ -178,7 +178,15 @@ func _levantar_ou_sentar(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	var t0 := Prof.t()
+	_fis_inner(delta)
+	Prof.add("npc_fis", t0)
+
+
+func _fis_inner(delta: float) -> void:
+	var t1 := Prof.t()
 	_levantar_ou_sentar(delta)
+	Prof.add("npc_sentar", t1)
 	if guarda and _guarda_combate(delta):
 		return
 	# para de andar enquanto conversa com o jogador
