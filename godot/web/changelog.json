@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.19.85",
+  "data": "2026-12-01",
+  "titulo": "Editor de mapa não trava mais ao publicar",
+  "itens": [
+   "Se a internet falhar durante a publicação, o editor avisa em vez de congelar",
+   "Novas florestas e monstros colocados pelo editor"
+  ]
+ },
+ {
   "versao": "0.19.84",
   "data": "2026-12-01",
   "titulo": "Escudo no braço",

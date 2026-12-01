@@ -1240,6 +1240,9 @@ func _confirmar_publicar() -> void:
 
 
 func _publicar() -> void:
+	if _envio != null:
+		_diz("Já estou publicando…")
+		return
 	if not salvar():
 		_diz("Não consegui gravar os arquivos.")
 		return
@@ -1249,8 +1252,34 @@ func _publicar() -> void:
 		return
 	_diz("Publicando…")
 	var repo := ProjectSettings.globalize_path("res://").path_join("..").simplify_path()
-	var saida: Array = []
-	var r := OS.execute("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", repo.path_join("ferramentas/editor/publicar.ps1"), "-Repo", repo, "-Arquivos", ";".join(PackedStringArray(lista))], saida, true)
+	var args := ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", repo.path_join("ferramentas/editor/publicar.ps1"), "-Repo", repo, "-Arquivos", ";".join(PackedStringArray(lista))]
+	# janela de espera: impede mexer no mapa enquanto envia, mas o programa continua vivo
+	_espera = AcceptDialog.new()
+	_espera.title = "Publicando"
+	_espera.dialog_text = "Enviando o mapa para o GitHub…
+Pode levar alguns minutos. Se a internet falhar, aparece um aviso."
+	_espera.get_ok_button().visible = false
+	_espera.exclusive = true
+	_espera.canceled.connect(func(): if _envio != null: _espera.popup_centered.call_deferred())
+	add_child(_espera)
+	_espera.popup_centered()
+	_envio = Thread.new()
+	_envio.start(func():
+		var saida: Array = []
+		var r := OS.execute("powershell", args, saida, true)
+		_fim_publicar.call_deferred(r, saida))
+
+
+var _envio: Thread
+var _espera: AcceptDialog
+
+
+func _fim_publicar(r: int, saida: Array) -> void:
+	_envio.wait_to_finish()
+	_envio = null
+	if _espera != null:
+		_espera.queue_free()
+		_espera = null
 	var log := "".join(saida).strip_edges()
 	if r == 0 or r == 2:
 		_gravar_pendentes([])

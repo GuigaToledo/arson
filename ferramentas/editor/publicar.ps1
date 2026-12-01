@@ -2,7 +2,8 @@
 # junta os arquivos do mapa com a versão que está no GitHub, cria o envio num índice separado
 # e só depois tenta atualizar a pasta local.
 # Códigos de saída: 0 publicado, 2 nada para publicar, 1 erro, 3 conflito.
-param([Parameter(Mandatory = $true)][string]$Repo, [string]$Arquivos = "")
+# $Limite: segundos que cada conversa com o GitHub pode durar antes de ser cancelada.
+param([Parameter(Mandatory = $true)][string]$Repo, [string]$Arquivos = "", [int]$Limite = 240)
 $ErrorActionPreference = "Continue"
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 # atenção: não usar o nome do parâmetro (o PowerShell não diferencia maiúsculas)
@@ -23,6 +24,23 @@ function Sair([int]$codigo, [string]$msg) {
     Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
     exit $codigo
 }
+# git que fala com a internet: se ficar parado ou passar do limite, é encerrado (um download
+# preso sem conexão já deixou o editor congelado). Devolve o código de saída, ou -1 se estourou.
+function GitRede([string]$argumentos) {
+    $psi = New-Object System.Diagnostics.ProcessStartInfo
+    $psi.FileName = "git"
+    $psi.Arguments = "-C `"$Repo`" -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 $argumentos"
+    $psi.UseShellExecute = $false
+    $psi.CreateNoWindow = $true
+    $psi.RedirectStandardError = $true
+    $p = [System.Diagnostics.Process]::Start($psi)
+    $null = $p.StandardError.ReadToEndAsync()
+    if (-not $p.WaitForExit($Limite * 1000)) {
+        & taskkill /T /F /PID $p.Id 2>$null | Out-Null
+        return -1
+    }
+    return $p.ExitCode
+}
 function Blob([string]$ref, [string]$f) {
     $h = & git -C $Repo rev-parse --verify --quiet "${ref}:$f"
     if ($h) { return "$h".Trim() }
@@ -35,8 +53,12 @@ function Extrair([string]$hash, [string]$destino) {
 }
 
 for ($tentativa = 1; $tentativa -le 3; $tentativa++) {
-    & git -C $Repo -c fetch.unpackLimit=1 fetch -q origin main
-    if ($LASTEXITCODE -ne 0) { Sair 1 "Não consegui falar com o GitHub. Confira a internet e tente de novo." }
+    # a conexão pode cair no meio: tenta até 3 vezes
+    $baixou = $false
+    foreach ($vez in 1..3) {
+        if ((GitRede "-c fetch.unpackLimit=1 fetch -q origin main") -eq 0) { $baixou = $true; break }
+    }
+    if (-not $baixou) { Sair 1 "Não consegui falar com o GitHub (a conexão falhou ou demorou demais). Suas mudanças continuam salvas neste computador. Confira a internet e clique em Publicar de novo." }
     $remoto = "$(& git -C $Repo rev-parse origin/main)".Trim()
     $base = "$(& git -C $Repo merge-base HEAD $remoto)".Trim()
     $novos = @{}
@@ -66,8 +88,7 @@ for ($tentativa = 1; $tentativa -le 3; $tentativa++) {
     [System.IO.File]::WriteAllText("$tmp\msg", "Mapa: mudanças feitas pelo editor`n", (New-Object System.Text.UTF8Encoding($false)))
     $commit = "$(& git -C $Repo commit-tree $arvore -p $remoto -F "$tmp\msg")".Trim()
     if (-not $commit) { Sair 1 "Não consegui preparar o envio (confira o nome e e-mail configurados no git)." }
-    & git -C $Repo push -q origin "${commit}:refs/heads/main" 2>$null
-    if ($LASTEXITCODE -eq 0) { break }
+    if ((GitRede "push -q origin ${commit}:refs/heads/main") -eq 0) { break }
     if ($tentativa -eq 3) { Sair 1 "O GitHub recusou o envio. As mudanças continuam salvas neste computador; tente de novo em alguns minutos." }
 }
 
