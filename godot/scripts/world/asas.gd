@@ -17,7 +17,7 @@ func _ready() -> void:
 
 func _process(d: float) -> void:
 	_t += d
-	visible = pl != null and pl.immortal_t > 0.0 and not pl.dead and not pl.get("sem_asas")
+	visible = pl != null and (pl.immortal_t > 0.0 or pl.voando) and not pl.dead and not pl.get("sem_asas")
 	if visible:
 		queue_redraw()
 

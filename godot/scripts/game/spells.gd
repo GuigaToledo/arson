@@ -29,6 +29,8 @@ static func _padrao(id: String, classe: String) -> Dictionary:
 	if parts.size() != 2:
 		return {}
 	var el := parts[0]
+	if el == "prim":
+		return load("res://scripts/game/primordiais.gd").spell(id, classe)
 	var t := int(parts[1])
 	var s := {"id": id, "tier": t}
 	if el == "fus":

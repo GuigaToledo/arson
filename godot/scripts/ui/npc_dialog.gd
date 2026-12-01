@@ -3,6 +3,7 @@ extends CanvasLayer
 ## Conversa com os NPCs da vila: lojas (scripts/game/lojas.gd), Lira (cura) e Elyra (missões).
 
 const Lojas := preload("res://scripts/game/lojas.gd")
+const Registro := preload("res://scripts/game/registro.gd")
 const Aneis := preload("res://scripts/equipment/aneis.gd")
 const GOLD := Color(0.92, 0.82, 0.6)
 const DIM := Color(0.72, 0.66, 0.58)
@@ -185,6 +186,8 @@ func _render(say: String) -> void:
 				_sell_page()
 		if not npc.falas.is_empty():
 			_col.add_child(_row([_btn("Conversar", _conversar_morador)]))
+	elif npc.role == "rei":
+		_rei_page(nm)
 	elif npc.role == "morador":
 		_col.add_child(_lbl("Olá, %s." % nm, 15))
 		_col.add_child(_row([_btn("Conversar", _conversar_morador)]))
@@ -235,6 +238,24 @@ func _stats_short(d: Dictionary) -> String:
 		var nm: String = nomes.get(chave, Rules.skill_name(chave).to_lower())
 		partes.append("+%d %s" % [int(d[k]), nm])
 	return ", ".join(partes)
+
+
+## O regente: promoção a Mago Real (nível 60), que dobra a regeneração e abre as magias primordiais.
+func _rei_page(nm: String) -> void:
+	if player.mago_real:
+		_col.add_child(_lbl("Mago Real %s, as magias primordiais respondem a você. Use-as com sabedoria." % nm, 15))
+	elif player.level >= 60:
+		_col.add_child(_lbl("%s, a Corte reconhece o seu poder. Aceita o título de Mago Real?" % nm, 15))
+		_col.add_child(_btn("Aceitar a promoção a Mago Real", func():
+			player.mago_real = true
+			player.save()
+			SpellFx.level_up(player.get_parent(), player.global_position, Color(0.8, 0.6, 1.0))
+			Registro.add("aviso", "Você é agora Mago Real: regeneração em dobro e magias primordiais.")
+			_render("Levante-se, Mago Real. A regeneração de vida e de mana dobra, e as magias primordiais se abrem: uma nova a cada 15 níveis.")))
+	else:
+		_col.add_child(_lbl("Volte quando for nível 60, %s: então a Corte pode lhe dar o título de Mago Real. (Você está no nível %d.)" % [nm, player.level], 15))
+	if not npc.falas.is_empty():
+		_col.add_child(_row([_btn("Conversar", _conversar_morador)]))
 
 
 ## Padaria: comida que enche a barriga (ver game/comida.gd).

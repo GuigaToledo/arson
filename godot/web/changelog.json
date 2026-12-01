@@ -1,5 +1,18 @@
 [
  {
+  "versao": "0.19.104",
+  "data": "2026-12-01",
+  "titulo": "Mago Real e as Magias Primordiais",
+  "itens": [
+   "No nível 60 o rei (Lorde Aldric, no castelo) promove você a Mago Real: a regeneração de vida e de mana dobra e abrem-se as magias primordiais",
+   "Uma magia nova a cada 15 níveis (60 a 180): 3 de todos (Fenda Dimensional, Escudo Primordial, Voar), 3 de Luz (Refração Infinita, Domínio da Morte, Silêncio Absoluto) e 3 da classe",
+   "Fogo e Lava: Marca da Ruína, Ruptura Temporal, Ascensão Primordial. Vento e Raio: Colapso Primordial, Caos Original, Aceleração Ancestral",
+   "Terra e Natureza: Singularidade, Lei da Matéria, Gênese. Água e Gelo: Eco da Eternidade, Transposição, Dízimo da Morte",
+   "No menu de magias, o botão \"Magias Primordiais\" mostra as nove e deixa colocá-las na barra",
+   "Corrigido: o escudo dos summons passava da vida total (agora no máximo 30% da vida)"
+  ]
+ },
+ {
   "versao": "0.19.103",
   "data": "2026-12-01",
   "titulo": "Mais FPS nas lutas grandes",

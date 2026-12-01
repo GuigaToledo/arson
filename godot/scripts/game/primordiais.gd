@@ -1,0 +1,74 @@
+extends RefCounted
+## Magias Primordiais do Mago Real. Quem vira Mago Real (promoção com o rei, a partir do nível 60)
+## ganha uma magia nova a cada 15 níveis: 3 de todos, 3 de Luz e 3 da classe.
+## Id: "prim:<nome>". Sem class_name: quem usa faz preload.
+
+## Nível em que cada posição da lista abre (60, 75, ... 180).
+const NIVEIS := [60, 75, 90, 105, 120, 135, 150, 165, 180]
+## Ordem de liberação: c = magias da classe, l = de Luz.
+const ORDEM := ["fenda", "escudo", "c1", "l1", "c2", "l2", "c3", "l3", "voar"]
+const LUZ := ["refracao", "morte", "silencio"]
+const CLASSE := {
+	"fogo": ["ruina", "ruptura", "ascensao"],
+	"vento": ["colapso", "caos", "aceleracao"],
+	"terra": ["singularidade", "materia", "genese"],
+	"agua": ["eco", "transposicao", "dizimo"],
+}
+## nome, tipo curto, descrição, mana, recarga, cor, base, por nível mágico
+const DADOS := {
+	"fenda": ["Fenda Dimensional", "Espaço", "Teletransporta você para o lado em que está andando.", 40, 6.0, Color(0.6, 0.45, 1.0), 0.0, 0.0],
+	"escudo": ["Escudo Primordial", "Proteção", "Escudo mágico que protege 200% da sua vida. Ao ser destruído, solta fragmentos dos seus dois elementos nos inimigos próximos.", 90, 40.0, Color(0.85, 0.9, 1.0), 60.0, 9.0],
+	"voar": ["Voar", "Mobilidade", "Você passa a voar enquanto ela estiver ativa, gastando 10 de mana por segundo. Usar de novo desliga.", 0, 2.0, Color(0.75, 0.9, 1.0), 0.0, 0.0],
+	"refracao": ["Refração Infinita", "Luz", "12 prismas giram em volta de você por 30 s. Cada ataque mágico seu é capturado e reproduzido por eles em várias direções, atingindo vários inimigos.", 100, 60.0, Color(1.0, 0.95, 0.7), 40.0, 6.0],
+	"morte": ["Domínio da Morte", "Morte", "Onda de energia necrótica que enfraquece os inimigos atingidos. Quem morrer durante o efeito deixa fragmentos de essência que, depois de 2 s no chão, voam até você e devolvem mana.", 110, 45.0, Color(0.55, 0.25, 0.7), 50.0, 7.0],
+	"silencio": ["Silêncio Absoluto", "Anulação", "Zona de anulação mágica: interrompe as conjurações dos inimigos e neutraliza efeitos mágicos dentro da área.", 90, 40.0, Color(0.75, 0.85, 1.0), 0.0, 0.0],
+	"ruina": ["Marca da Ruína", "Entropia · alvo único", "Marca um inimigo: todos os ataques que ele recebe causam dano adicional e a marca guarda o dano. Ao terminar, libera uma explosão enorme. Os golpes físicos dos seus summons também alimentam a marca.", 100, 30.0, Color(1.0, 0.4, 0.15), 60.0, 8.0],
+	"ruptura": ["Ruptura Temporal", "Tempo · área", "Cria uma zona de lava onde os inimigos ficam extremamente lentos, enquanto você e seus aliados andam normalmente. Eles queimam (100 de dano por segundo) e o dano dobra a cada passo que dão na lava.", 120, 50.0, Color(1.0, 0.3, 0.1), 0.0, 0.0],
+	"ascensao": ["Ascensão Primordial", "Invocação", "Desperta o potencial do seu summon ativo por 20 s: ele cresce, bate muito mais forte nos golpes físicos e também lança magias à distância.", 130, 60.0, Color(1.0, 0.75, 0.3), 40.0, 7.0],
+	"colapso": ["Colapso Primordial", "Onda de choque", "Concentra energia e libera uma onda de choque devastadora: quanto mais tempo carregada, maior o alcance e o estrago. Clique para carregar e de novo para lançar (máximo 10 s, depois lança sozinha; no modo automático carrega 5 s).", 140, 45.0, Color(0.7, 0.8, 1.0), 70.0, 10.0],
+	"caos": ["Caos Original", "Caos · área", "Esfera de caos que muda ao acaso o estado de quem for atingido (movimento distorcido, direção invertida, incapacidade mágica) e causa várias explosões de energia na área.", 110, 40.0, Color(0.9, 0.4, 1.0), 35.0, 5.0],
+	"aceleracao": ["Aceleração Ancestral", "Tempo · aprimoramento", "Aura que aumenta a velocidade de conjuração (x5) e reduz o tempo de recarga das magias (x5) por 20 s. Seus summons atacam 10x mais rápido.", 100, 90.0, Color(1.0, 0.9, 0.4), 0.0, 0.0],
+	"singularidade": ["Singularidade", "Gravidade · controle", "Pequeno núcleo gravitacional que atrai os inimigos e os mantém agrupados. No fim, o núcleo implode e causa dano colossal.", 130, 50.0, Color(0.5, 0.35, 0.8), 80.0, 11.0],
+	"materia": ["Lei da Matéria", "Terreno", "Transforma o terreno em estruturas minerais: muralha de pilares e lanças que ferem os inimigos e bloqueiam o caminho por 10 s.", 110, 45.0, Color(0.7, 0.6, 0.45), 45.0, 6.0],
+	"genese": ["Gênese", "Natureza · drenagem", "Raízes de energia primordial prendem os inimigos por 5 s e absorvem 10% da vida total de cada um por segundo, curando você e seus aliados.", 120, 45.0, Color(0.4, 0.9, 0.35), 0.0, 0.0],
+	"eco": ["Eco da Eternidade", "Tempo", "Por 30 s, toda magia que você lançar é repetida por uma reprodução espectral com 50% do dano.", 120, 90.0, Color(0.55, 0.85, 1.0), 0.0, 0.0],
+	"transposicao": ["Transposição", "Espaço · mobilidade", "Troca de lugar com o summon ativo ou com o inimigo alvo. A chegada libera uma grande onda de impacto.", 80, 25.0, Color(0.5, 0.95, 1.0), 70.0, 9.0],
+	"dizimo": ["Dízimo da Morte", "Morte · drenagem", "Cria um vínculo de drenagem com um inimigo, roubando 5% da vida total dele por segundo. Se ele morrer, toda a vida drenada vai para você. Continua enquanto o alvo viver, e você pode lançar outras magias.", 100, 30.0, Color(0.7, 0.2, 0.45), 0.0, 0.0],
+}
+
+
+## Ids ("prim:...") em ordem de liberação para uma classe.
+static func ids(classe: String) -> Array:
+	var out := []
+	var c: Array = CLASSE.get(classe, CLASSE["fogo"])
+	var ci := 0
+	var li := 0
+	for o in ORDEM:
+		if o == "c1" or o == "c2" or o == "c3":
+			out.append("prim:" + str(c[ci]))
+			ci += 1
+		elif o == "l1" or o == "l2" or o == "l3":
+			out.append("prim:" + str(LUZ[li]))
+			li += 1
+		else:
+			out.append("prim:" + o)
+	return out
+
+
+## Nível de personagem que abre a magia (0 se não for desta classe).
+static func nivel(id: String, classe: String) -> int:
+	var i := ids(classe).find(id)
+	return NIVEIS[i] if i >= 0 else 0
+
+
+## A magia no formato do catálogo de magias (ver game/spells.gd).
+static func spell(id: String, classe: String) -> Dictionary:
+	var nome := id.get_slice(":", 1)
+	if not DADOS.has(nome) or nivel(id, classe) == 0:
+		return {}
+	var d: Array = DADOS[nome]
+	var els := Spellbook.elements_of(classe)
+	var s := {"id": id, "tier": 7, "nome": d[0], "type": "prim", "kind": d[1], "desc": d[2], "mana": d[3], "cd": d[4], "color": d[5],
+		"els": els, "base": d[6], "perL": d[7]}
+	s.curto = Spells.short(str(d[0]))
+	return s

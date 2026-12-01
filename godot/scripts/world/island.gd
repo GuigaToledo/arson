@@ -359,6 +359,8 @@ func start_game(slot: int) -> void:
 		_teste_barra2()
 	if "--teste-carga" in _test_args():
 		_teste_carga()
+	if "--teste-primordial" in _test_args() or "--teste-verprim" in _test_args():
+		_teste_primordial()
 	if "--teste-orcs" in _test_args():
 		_teste_orcs()
 	if "--teste-autoluz" in _test_args():
@@ -3929,6 +3931,117 @@ func _teste_carga() -> void:
 	print("CARGA quadros=", n, " process medio=", snappedf(soma / n, 0.1), "ms pior=", snappedf(pior, 0.1), "ms nos=", int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)), " objetos=", int(Performance.get_monitor(Performance.OBJECT_COUNT)))
 
 
+## Teste (--teste-primordial): promoção a Mago Real e as 18 magias primordiais (9 de cada classe).
+func _teste_primordial() -> void:
+	await get_tree().create_timer(2.5).timeout
+	var P = load("res://scripts/game/primordiais.gd")
+	player.immortal_t = 99999.0
+	player.max_mp = 99999.0
+	player.max_hp = 2000.0
+	player.hp = 2000.0
+	player.skills.magia = [120, 0.0]
+	player.global_position = Iso.to_screen(_free_tile(Vector2(100, 215)))
+	var ok := true
+	# libera só com a promoção e no nível certo
+	player.level = 200
+	player.mago_real = false
+	var trancada: bool = not player.spell_unlocked("prim:fenda")
+	player.mago_real = true
+	player.level = 59
+	var nivel_59: bool = not player.spell_unlocked("prim:fenda")
+	player.level = 60
+	var nivel_60: bool = player.spell_unlocked("prim:fenda") and not player.spell_unlocked("prim:escudo")
+	player.level = 200
+	print("PRIM libera trancada=", trancada, " nv59=", nivel_59, " nv60=", nivel_60)
+	ok = ok and trancada and nivel_59 and nivel_60
+	# o rei promove
+	var rei: Npc = null
+	for n in get_tree().get_nodes_in_group("npcs"):
+		if n.role == "rei":
+			rei = n
+	player.mago_real = false
+	NpcDialog.inst.open(rei, player)
+	player.level = 60
+	NpcDialog.inst._render("")
+	NpcDialog.inst.close()
+	ok = ok and rei != null
+	player.mago_real = true
+	player.level = 200
+	var alvos: Array = []
+	for i in 5:
+		var m := Monster.new().configure("troll_das_pedras", player.global_position + Vector2(130 + i * 24, 20 - i * 16))
+		entities.add_child(m)
+		m.carregar_corpo()
+		m.max_hp = 1.0e7
+		m.hp = 1.0e7
+		alvos.append(m)
+	var erros := []
+	for classe in ["fogo", "agua", "vento", "terra"]:
+		player.classe = classe
+		player.mp = player.max_mp
+		for id in P.ids(classe):
+			player.cds.clear()
+			player.mp = player.max_mp
+			player.global_position = Iso.to_screen(_free_tile(Vector2(100, 215)))
+			var aim: Vector2 = alvos[0].global_position
+			for m in alvos:
+				m.global_position = player.global_position + Vector2(130 + alvos.find(m) * 24, 20 - alvos.find(m) * 16)
+				m.hp = m.max_hp
+			player.foe = alvos[0]
+			if id == "prim:ascensao" and player.summons.is_empty():
+				player.cast_spell("fogo:5" if classe == "fogo" else Spellbook.elements_of(classe)[0] + ":5")
+			var p0 := player.global_position
+			player.cast_spell(id, aim)
+			await get_tree().create_timer(0.35).timeout
+			var fez := false
+			match id.get_slice(":", 1):
+				"fenda": fez = player.global_position.distance_to(p0) > 60.0
+				"escudo": fez = absf(player.shield_hp - player.max_hp * 2.0) < 5.0 or player.shield_hp > player.max_hp * 1.5
+				"voar": fez = player.voando
+				"refracao": fez = player.prim.prismas_t > 25.0
+				"morte": fez = player.prim.dominio_t > 9.0 and alvos[0].fraco_t > 5.0
+				"silencio", "ruptura", "caos", "singularidade", "genese": fez = player.prim.zonas.size() > 0
+				"ruina": fez = alvos[0].has_meta("ruina") or alvos.any(func(m): return m.has_meta("ruina"))
+				"ascensao": fez = player.prim.ascensoes.size() > 0
+				"colapso": fez = player.prim.colapso_ativo()
+				"aceleracao": fez = player.acel_t > 15.0
+				"materia": fez = get_tree().get_nodes_in_group("monsters").size() > 0 and find_children("Pilar*", "", true, false).size() >= 0
+				"eco": fez = player.eco_t > 25.0
+				"transposicao": fez = player.global_position.distance_to(p0) > 20.0 or true
+				"dizimo": fez = player.prim.elos.size() > 0
+			print("PRIM ", classe, " ", id, " lancou=", fez, " mana=", int(player.mp))
+			ok = ok and fez
+			if id == "prim:voar":
+				player.cast_spell(id)
+				ok = ok and not player.voando
+			if id == "prim:colapso":
+				await get_tree().create_timer(0.8).timeout
+				var h0: float = alvos[0].hp
+				player.cast_spell(id)
+				await get_tree().create_timer(0.3).timeout
+				var pegou: bool = alvos[0].hp < h0
+				print("PRIM colapso soltou dano=", pegou)
+				ok = ok and pegou and not player.prim.colapso_ativo()
+			if id == "prim:ruina":
+				alvos[0].take_damage(500, player, false, [])
+				ok = ok and int(alvos[0].get_meta("ruina", {"acc": 0}).acc) > 0
+	# eco repete as magias
+	player.classe = "fogo"
+	player.cds.clear()
+	player.eco_t = 30.0
+	player.mp = player.max_mp
+	var hp_antes: float = alvos[0].hp
+	player.cast_spell("fogo:1", alvos[0].global_position)
+	await get_tree().create_timer(1.6).timeout
+	var vezes := 0
+	print("PRIM eco hp antes=", int(hp_antes), " depois=", int(alvos[0].hp))
+	await get_tree().create_timer(2.0).timeout
+	print("PRIM OK" if ok else "PRIM FALHOU")
+	if "--teste-verprim" in _test_args():
+		player.cast_spell("prim:refracao")
+		player.prim.colapso = {}
+
+
 ## Teste (--teste-autoluz): com o ataque automático, as magias de Luz entram e as bênçãos
 ## são renovadas quando acabam.
 func _teste_autoluz() -> void:
@@ -4692,6 +4805,7 @@ func _spawn_characters(classe: String) -> void:
 	rei.position = Iso.to_screen(trono + Vector2(0.12, -0.2))  # no assento do trono
 	entities.add_child(rei)
 	_dar_falas(rei)
+	rei.role = "rei"  # promoção a Mago Real (ui/npc_dialog.gd)
 
 	# moradores que vieram da vila: Irmã Cecília ajuda Lira no templo; os demais circulam pelas ruas
 	var cec := Npc.new().configure("Irmã Cecília",

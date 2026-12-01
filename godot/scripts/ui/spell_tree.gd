@@ -10,6 +10,10 @@ extends Control
 var player: Player
 var _nodes: Array = []  # [Rect2, info]
 var _hover := -1
+## Mostrando as Magias Primordiais do Mago Real em vez da árvore.
+var _prim := false
+var _btn_prim := Rect2()
+const Primordiais := preload("res://scripts/game/primordiais.gd")
 ## Magia escolhida (toque/clique) para colocar na barra.
 var _sel_id := ""
 ## Botões de variante desenhados no quadro de descrição: [Rect2, chave].
@@ -99,6 +103,10 @@ func _gui_input(e: InputEvent) -> void:
 	if p.x < 0:
 		return
 	var click: bool = (e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT) or e is InputEventScreenTouch
+	if click and _btn_prim.has_point(p):
+		_prim = not _prim
+		_sel_id = ""
+		return
 	_hover = -1
 	for i in _nodes.size():
 		if (_nodes[i][0] as Rect2).grow(5).has_point(p):
@@ -160,6 +168,9 @@ func _paint() -> void:
 	_nodes.clear()
 	var c := _canvas
 	var font := ThemeDB.fallback_font
+	if _prim:
+		_paint_prim(c, font)
+		return
 	var els := Spellbook.elements_of(player.classe)
 	var ea: String = els[0]
 	var eb: String = els[1]
@@ -245,6 +256,51 @@ func _paint() -> void:
 
 	_draw_bar(c, font)
 	_draw_desc(c, font)
+	_botao_prim(c, font)
+
+
+## Botão que alterna entre a árvore e as Magias Primordiais (canto de cima, à direita).
+func _botao_prim(c: Control, font: Font) -> void:
+	_btn_prim = Rect2(size.x - 176, 5, 172, 26)
+	c.draw_rect(_btn_prim, Color(0.2, 0.1, 0.3, 0.95))
+	c.draw_rect(_btn_prim, Color(0.8, 0.6, 1.0), false, 1.5)
+	_ctext(c, font, _btn_prim.get_center() + Vector2(0, 5), "Árvore de magias" if _prim else "Magias Primordiais", 13, Color(1, 0.95, 1))
+
+
+## As 9 magias do Mago Real: 3 de todos, 3 de Luz e 3 da classe (a ordem é a de liberação).
+func _paint_prim(c: Control, font: Font) -> void:
+	var ids: Array = Primordiais.ids(player.classe)
+	var grupos := [[0, 1, 8], [3, 5, 7], [2, 4, 6]]
+	var nomes := ["Todos", "Luz", Spellbook.ELEMENTS[Spellbook.elements_of(player.classe)[0]].nome + " e " + Spellbook.ELEMENTS[Spellbook.elements_of(player.classe)[1]].nome]
+	var cores := [Color(0.7, 0.55, 1.0), Spellbook.ELEMENTS.luz.cor, (Spellbook.ELEMENTS[Spellbook.elements_of(player.classe)[0]].cor as Color)]
+	for i in 3:
+		var m: ShaderMaterial = (_bgs[i] as ColorRect).material
+		m.set_shader_parameter("glow", cores[i])
+		m.set_shader_parameter("base", Color(0.08, 0.06, 0.12))
+		m.set_shader_parameter("locked", 0.0 if player.mago_real else 0.7)
+		var pr := Rect2(_px[i], 0, _pw, _treeh)
+		c.draw_rect(pr, Color(0, 0, 0, 0.9), false, 3.0)
+		c.draw_rect(pr.grow(-2), Color(0.5, 0.38, 0.2, 0.9), false, 1.0)
+		var tr := Rect2(_px[i] + 4, 4, _pw - 8, HEAD - 6)
+		c.draw_rect(tr, Color(0.06, 0.04, 0.03, 0.94))
+		c.draw_rect(tr, Color(0.72, 0.55, 0.3), false, 1.5)
+		_ctext(c, font, tr.get_center() + Vector2(0, 5), nomes[i], 15, (cores[i] as Color).lightened(0.35))
+		for j in 3:
+			var idx: int = grupos[i][j]
+			var id: String = ids[idx]
+			var sp := Spells.get_spell(id, player.classe)
+			var p := Vector2(_cx(i, 1), _ry(2 + j * 2.5))
+			var info := {"id": id, "fus": 1, "nome": sp.nome, "kind": "%s · nível %d" % [sp.kind, Primordiais.nivel(id, player.classe)], "desc": sp.desc, "req": player.spell_req(id)}
+			_node(c, font, p, id, false, info)
+			_ctext(c, font, p + Vector2(0, _icon * 0.5 + 16), str(sp.nome), 13, Color(0.95, 0.9, 0.8))
+	if not player.mago_real:
+		var rr := Rect2(size.x * 0.5 - 230, _treeh - 40, 460, 30)
+		c.draw_rect(rr, Color(0.05, 0.03, 0.08, 0.92))
+		c.draw_rect(rr, Color(0.8, 0.6, 1.0), false, 1.5)
+		_ctext(c, font, rr.get_center() + Vector2(0, 5), "Peça a promoção a Mago Real ao rei, no castelo (nível 60).", 14, Color(1, 0.92, 0.8))
+	_draw_bar(c, font)
+	_draw_desc(c, font)
+	_botao_prim(c, font)
 
 
 func _spos(side: int, t: int) -> Vector2:
@@ -359,6 +415,8 @@ func _node(c: Control, font: Font, p: Vector2, id: String, round: bool, info: Di
 
 
 func _req_lv(id: String) -> String:
+	if id.begins_with("prim:"):
+		return str(Primordiais.nivel(id, player.classe))
 	return str(player.magic_req(id))
 
 
@@ -531,6 +589,12 @@ static func icon(n: CanvasItem, r: Rect2, id: String, classe: String, ok: bool, 
 	if el == "fus":
 		medal(n, r.get_center(), r.size.x * 0.5, id, classe, ok, t)
 		return
+	if el == "prim":
+		_gray = not ok
+		_prim_icone(n, r, parts[1], classe, t)
+		_frame(n, r, ok)
+		_gray = false
+		return
 	_gray = not ok
 	var col: Color = Spellbook.ELEMENTS[el].cor if Spellbook.ELEMENTS.has(el) else Color.WHITE
 	var p := r.get_center()
@@ -546,6 +610,64 @@ static func icon(n: CanvasItem, r: Rect2, id: String, classe: String, ok: bool, 
 	_gray = false
 
 
+## Ícone de uma magia primordial: fundo da cor dela e um símbolo simples.
+static func _prim_icone(n: CanvasItem, r: Rect2, nome: String, classe: String, t: float) -> void:
+	var sp := Spells.get_spell("prim:" + nome, classe)
+	var col: Color = sp.get("color", Color.WHITE)
+	var p := r.get_center()
+	var s := r.size.x
+	n.draw_rect(r, _g(col.darkened(0.82)))
+	ElemArt.circle(n, p + Vector2(0, s * 0.06), s * 0.48, _g(Color(col.darkened(0.45), 0.55)))
+	var a := _g(col.lightened(0.35))
+	var w := maxf(1.5, s * 0.07)
+	var u := s * 0.3
+	match nome:
+		"fenda", "transposicao":
+			n.draw_arc(p + Vector2(-u * 0.6, 0), u * 0.55, 0, TAU, 16, a, w)
+			n.draw_arc(p + Vector2(u * 0.6, 0), u * 0.55, 0, TAU, 16, a, w)
+			n.draw_line(p + Vector2(-u * 0.3, 0), p + Vector2(u * 0.3, 0), a, w)
+		"escudo":
+			n.draw_colored_polygon(PackedVector2Array([p + Vector2(-u, -u), p + Vector2(u, -u), p + Vector2(u, 0), p + Vector2(0, u * 1.3), p + Vector2(-u, 0)]), a)
+		"voar":
+			n.draw_arc(p + Vector2(-u * 0.6, 0), u, PI * 0.9, PI * 1.9, 12, a, w)
+			n.draw_arc(p + Vector2(u * 0.6, 0), u, PI * 1.1, PI * 2.1, 12, a, w)
+		"refracao":
+			n.draw_colored_polygon(PackedVector2Array([p + Vector2(0, -u), p + Vector2(u * 0.7, 0), p + Vector2(0, u), p + Vector2(-u * 0.7, 0)]), a)
+			for k in 3:
+				n.draw_line(p, p + Vector2.from_angle(-0.6 + k * 0.6) * u * 1.4, Color(a, 0.7), w * 0.7)
+		"morte", "dizimo":
+			n.draw_circle(p + Vector2(0, -u * 0.2), u * 0.8, a)
+			n.draw_circle(p + Vector2(-u * 0.3, -u * 0.3), u * 0.2, Color.BLACK)
+			n.draw_circle(p + Vector2(u * 0.3, -u * 0.3), u * 0.2, Color.BLACK)
+		"silencio":
+			n.draw_arc(p, u, 0, TAU, 20, a, w)
+			n.draw_line(p + Vector2(-u * 0.7, -u * 0.7), p + Vector2(u * 0.7, u * 0.7), a, w)
+		"ruina":
+			n.draw_arc(p, u, 0, TAU, 20, a, w)
+			n.draw_line(p + Vector2(-u * 1.2, 0), p + Vector2(u * 1.2, 0), a, w * 0.7)
+			n.draw_line(p + Vector2(0, -u * 1.2), p + Vector2(0, u * 1.2), a, w * 0.7)
+		"ruptura", "eco":
+			n.draw_colored_polygon(PackedVector2Array([p + Vector2(-u, -u), p + Vector2(u, -u), p, p + Vector2(u, u), p + Vector2(-u, u), p]), a)
+		"ascensao":
+			n.draw_colored_polygon(PackedVector2Array([p + Vector2(0, -u * 1.2), p + Vector2(u, u * 0.4), p + Vector2(0, 0), p + Vector2(-u, u * 0.4)]), a)
+		"colapso", "singularidade":
+			for k in 3:
+				n.draw_arc(p, u * (0.4 + 0.35 * k), 0, TAU, 18, Color(a, 1.0 - 0.25 * k), w)
+		"caos":
+			for k in 7:
+				n.draw_circle(p + Vector2.from_angle(t * 2.0 + k * 0.9) * u * (0.2 + k * 0.12), s * 0.05, a)
+		"aceleracao":
+			n.draw_colored_polygon(PackedVector2Array([p + Vector2(-u, -u), p + Vector2(0, 0), p + Vector2(-u, u)]), a)
+			n.draw_colored_polygon(PackedVector2Array([p + Vector2(0, -u), p + Vector2(u, 0), p + Vector2(0, u)]), a)
+		"materia":
+			n.draw_colored_polygon(PackedVector2Array([p + Vector2(-u * 0.5, u), p + Vector2(-u * 0.4, -u * 0.6), p + Vector2(0, -u * 1.2), p + Vector2(u * 0.4, -u * 0.6), p + Vector2(u * 0.5, u)]), a)
+		"genese":
+			for k in 4:
+				n.draw_line(p + Vector2(0, u), p + Vector2((k - 1.5) * u * 0.6, -u), a, w)
+		_:
+			n.draw_circle(p, u, a)
+
+
 ## Ícone redondo (roda de magias do celular): fundo em círculo e o mesmo símbolo, sem moldura quadrada.
 static func icon_round(n: CanvasItem, p: Vector2, rad: float, id: String, classe: String, ok: bool, t := 0.0) -> void:
 	var parts := id.split(":")
@@ -555,6 +677,11 @@ static func icon_round(n: CanvasItem, p: Vector2, rad: float, id: String, classe
 	var tier := int(parts[1])
 	if el == "fus":
 		medal(n, p, rad, id, classe, ok, t)
+		return
+	if el == "prim":
+		_gray = not ok
+		_prim_icone(n, Rect2(p - Vector2(rad, rad) * 0.81, Vector2(rad, rad) * 1.62), parts[1], classe, t)
+		_gray = false
 		return
 	_gray = not ok
 	var col: Color = Spellbook.ELEMENTS[el].cor if Spellbook.ELEMENTS.has(el) else Color.WHITE

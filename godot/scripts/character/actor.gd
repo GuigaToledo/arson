@@ -102,10 +102,14 @@ func _tick_empurrao(delta: float) -> void:
 		global_position = np
 
 
+## Voando (magia Voar): passa por cima de água, paredes e obstáculos.
+var voando := false
+
+
 func move(d: Vector2, running: bool, delta: float) -> void:
 	if d.length_squared() > 0.0001:
 		velocity = Iso.ground_velocity(d, run_speed if running else walk_speed)
-		if walkable.is_valid() and not walkable.call(global_position + velocity * delta * 3.0):
+		if not voando and walkable.is_valid() and not walkable.call(global_position + velocity * delta * 3.0):
 			if walkable.call(global_position + Vector2(velocity.x, 0) * delta * 3.0):
 				velocity.y = 0.0
 			elif walkable.call(global_position + Vector2(0, velocity.y) * delta * 3.0):

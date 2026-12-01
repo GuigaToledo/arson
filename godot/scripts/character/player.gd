@@ -430,6 +430,7 @@ func _load() -> void:
 		premios = Array(c.get_value("jogador", "premios", [])).map(func(x): return str(x))
 		saciedade = clampf(float(c.get_value("jogador", "saciedade", 0.0)), 0.0, Comida.MAXIMO)
 		sede = clampf(float(c.get_value("jogador", "sede", 100.0)), 0.0, 100.0)
+		mago_real = bool(c.get_value("jogador", "mago_real", false))
 		var bb = c.get_value("jogador", "barra", [])
 		if bb is Array and (bb.size() == 8 or bb.size() == 16):
 			bar = bb.map(func(x): return str(x))
@@ -494,6 +495,7 @@ func save() -> void:
 	c.set_value("jogador", "premios", premios)
 	c.set_value("jogador", "saciedade", saciedade)
 	c.set_value("jogador", "sede", sede)
+	c.set_value("jogador", "mago_real", mago_real)
 	c.set_value("jogador", "magias_nivel", spell_pts)
 	c.set_value("jogador", "variantes", variantes)
 	c.set_value("jogador", "bolsa", bag)
@@ -507,6 +509,43 @@ func save() -> void:
 
 ## Saque ao matar: materiais da criatura (mais no elite) e chance de equipamento.
 ## Chefes deixam o troféu e podem deixar o equipamento único deles.
+## Magias primordiais (game/prim_ctl.gd): voo, aceleração, eco e a carga do Colapso no modo automático.
+var acel_t := 0.0
+var eco_t := 0.0
+var auto_cast := false
+var prim: Node2D
+var _eco_replay := false
+var _eco_x := 1.0
+
+
+func _prim() -> Node2D:
+	if prim == null or not is_instance_valid(prim):
+		prim = (load("res://scripts/game/prim_ctl.gd") as GDScript).new()
+		prim.pl = self
+		add_child(prim)
+	return prim
+
+
+## Repete uma magia (Eco da Eternidade): sem custo e com metade do dano.
+func _eco_magia(id: String, aim: Vector2) -> void:
+	if dead or eco_t <= 0.0 or float(cds.get("eco_ocupado", 0.0)) > 0.0:
+		return
+	var mp0 := mp
+	var cd0 := float(cds.get(id, 0.0))
+	mp = max_mp
+	cds[id] = 0.0
+	_eco_replay = true
+	_eco_x = 0.5
+	cast_spell(id, aim)
+	_eco_replay = false
+	_eco_x = 1.0
+	mp = mp0
+	cds[id] = cd0
+
+
+## Mago Real: a promoção com o rei (nível 60) dobra a regeneração e abre as magias primordiais.
+var mago_real := false
+const Primordiais := preload("res://scripts/game/primordiais.gd")
 ## Fome: segundos de barriga cheia que restam (veja game/comida.gd).
 var saciedade := 0.0
 ## Sede: de 0 a 100 (%). O cantil é infinito por enquanto: aos 10% o personagem bebe e volta a 100.
@@ -1150,6 +1189,8 @@ func spell_up(id: String) -> int:
 	var s := Spells.get_spell(id, classe)
 	if s.is_empty() or not spell_unlocked(id):
 		return 0
+	if id.begins_with("prim:"):
+		return 1
 	var t := int(s.tier)
 	var lv: int
 	var req: int
@@ -1265,6 +1306,8 @@ func spell_unlocked(id: String) -> bool:
 	var s := Spells.get_spell(id, classe)
 	if s.is_empty():
 		return false
+	if id.begins_with("prim:"):
+		return mago_real and level >= Primordiais.nivel(id, classe)
 	return magia() >= magic_req(id)
 
 
@@ -1273,6 +1316,8 @@ func spell_req(id: String) -> String:
 	var s := Spells.get_spell(id, classe)
 	if s.is_empty():
 		return ""
+	if id.begins_with("prim:"):
+		return "Mago Real, nível %d" % Primordiais.nivel(id, classe) if mago_real else "ser promovido a Mago Real (rei, nível 60)"
 	var nb: String = Spellbook.ELEMENTS[elem_b()].nome
 	if id.begins_with("fus:"):
 		return "nível mágico %d (magia suprema)" % magic_req(id)
@@ -1431,6 +1476,12 @@ func cast_spell(id: String, world_pos = null) -> void:
 	if not spell_unlocked(id):
 		_msg("%s: requer %s" % [s.nome, spell_req(id)])
 		return
+	if id == "prim:voar" and voando:
+		_prim().pousar()
+		return
+	if id == "prim:colapso" and prim != null and is_instance_valid(prim) and prim.colapso_ativo():
+		prim.colapso_solta()
+		return
 	var vk := variante_de(id)
 	s = Variantes.aplicar(s, vk)
 	# invocação já viva: o mesmo botão a desfaz
@@ -1457,7 +1508,7 @@ func cast_spell(id: String, world_pos = null) -> void:
 	var col: Color = s.color
 	var els: Array = s.els
 	var pw := spell_power(s)
-	pw *= Variantes.dano(vk)
+	pw *= Variantes.dano(vk) * _eco_x
 	var usou := {}
 	var raio_mult := 1.0
 	if combo_vale(id):
@@ -1588,6 +1639,8 @@ func cast_spell(id: String, world_pos = null) -> void:
 					NetSync.inst.send(f3)
 		"summon":
 			ok = _summon(id, s)
+		"prim":
+			ok = _prim().lancar(id, s, aim, pw)
 		"shield":
 			if els.size() == 1 and els[0] != "luz" and spell_unlocked("fus:3"):
 				# os dois elementos no mesmo nível: os escudos se fundem e ficam mais fortes
@@ -1663,7 +1716,7 @@ func cast_spell(id: String, world_pos = null) -> void:
 		combo = {}
 		combo_t = 0.0
 	preparar_combo(str(s.type))
-	if NetSync.inst and s.type != "summon":
+	if NetSync.inst and s.type != "summon" and s.type != "prim":
 		NetSync.inst.send(fxd)
 	if up > 0:
 		SpellArt.upgrade_fx(get_parent(), aim if attack else global_position, col, up)
@@ -1671,13 +1724,21 @@ func cast_spell(id: String, world_pos = null) -> void:
 		invis = false
 	mp -= float(s.mana)
 	cds[id] = float(s.cd)
+	if id == "prim:colapso":
+		cds[id] = 0.4  # a recarga de verdade começa quando a onda é lançada
+	if prim != null and is_instance_valid(prim) and not _eco_replay:
+		prim.ao_lancar(s, pw)
+	if eco_t > 0.0 and not _eco_replay and s.type != "prim" and s.type != "summon":
+		var id_e := id
+		var aim_e := aim
+		get_tree().create_timer(0.7).timeout.connect(func(): _eco_magia(id_e, aim_e))
 	# só sobe o elemento usado (as fusões sobem os dois, metade cada)
 	for e in els:
 		skill_gain(e, float(s.mana) / els.size())
 	if attack:
 		facing = Iso.dir_from_vector(aim - global_position) if (aim - global_position).length() > 4.0 else facing
 	conjurar_fx(get_parent(), global_position, id, int(s.tier), els)
-	play_action("cast", 0.45)
+	play_action("cast", 0.45 / (5.0 if acel_t > 0.0 else 1.0))
 
 
 ## Círculo no chão em volta de quem conjura: maior quanto mais alta a magia.
@@ -2031,6 +2092,8 @@ func _auto_play(delta: float) -> void:
 	# no ataque automático, as magias de Luz entram sozinhas (cura, bênçãos e proteções)
 	if A.ataque and not na_cidade and _action_time <= 0.0 and _auto_luz():
 		return
+	if A.ataque and not na_cidade and _alive_foe() and _action_time <= 0.0 and _auto_prim():
+		return
 	if not A.ataque or not _alive_foe() or _action_time > 0.0:
 		return
 	if invis and hp < max_hp * 0.5:
@@ -2043,6 +2106,29 @@ func _auto_play(delta: float) -> void:
 		escolha = escolher_ataque(dd)
 	if escolha != "":
 		cast_spell(escolha)
+
+
+## No ataque automático, as magias primordiais da barra entram quando há inimigo por perto.
+func _auto_prim() -> bool:
+	var dd := Rules.gdist(global_position, foe.global_position)
+	for casa in bar:
+		var id := str(casa)
+		if not id.begins_with("prim:") or ["prim:fenda", "prim:voar", "prim:transposicao"].has(id) or not spell_unlocked(id):
+			continue
+		var s := Spells.get_spell(id, classe)
+		if float(cds.get(id, 0.0)) > 0.0 or mp < float(s.mana) or dd > 9.0:
+			continue
+		if id == "prim:colapso" and prim != null and is_instance_valid(prim) and prim.colapso_ativo():
+			continue
+		if id == "prim:escudo" and shield_hp > 0.0:
+			continue
+		if id == "prim:ascensao" and summons.is_empty():
+			continue
+		auto_cast = true
+		cast_spell(id)
+		auto_cast = false
+		return true
+	return false
 
 
 ## Magias de ataque da barra prontas e ao alcance: [{id, tipo, forca, mana, recarga}].
@@ -2181,7 +2267,7 @@ func _process(delta: float) -> void:
 				_morrer(_caido_por)
 		return
 	_tick_reanimar(delta)
-	var fome_x := Comida.REGEN if saciedade > 0.0 else 1.0
+	var fome_x := (Comida.REGEN if saciedade > 0.0 else 1.0) * (2.0 if mago_real else 1.0)
 	saciedade = maxf(0.0, saciedade - delta)
 	_tick_fome(delta)
 	mp = minf(max_mp, mp + delta * Ajustes.classe(classe, "mana_seg") * fome_x)

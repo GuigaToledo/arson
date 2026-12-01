@@ -16,6 +16,9 @@ const LOOK := {
 }
 
 var owner_p: Node2D
+## Ascensão Primordial: forma aprimorada (golpes físicos 2x) e ritmo de ataque (Aceleração Ancestral).
+var asc := false
+var ritmo_x := 1.0
 var els: Array = []
 var fused := false
 var hp := 100.0
@@ -227,7 +230,9 @@ func _contato(g: Dictionary) -> void:
 		SpellFx.ring(get_parent(), global_position, float(g.alcance) * 0.9, color, 0.35)
 	if acertou != null and _buff_cd <= 0.0 and is_instance_valid(owner_p) and owner_p.get("shield_hp") != null:
 		_buff_cd = 15.0
-		owner_p.shield_hp = maxf(float(owner_p.shield_hp), pw * 2.0)
+		# proteção pequena: nunca passa de 30% da vida do dono (antes crescia sem limite)
+		owner_p.shield_hp = maxf(float(owner_p.shield_hp), minf(pw * 2.0, float(owner_p.max_hp) * 0.3))
+		owner_p.shield_max = maxf(float(owner_p.shield_max), float(owner_p.shield_hp))
 		owner_p.shield_t = maxf(float(owner_p.shield_t), 8.0)
 		owner_p.shield_col = color
 		CombatText.add(owner_p.global_position + Vector2(0, -110), "Proteção de %s" % display_name, color)
@@ -272,7 +277,7 @@ func power() -> float:
 	# força pelo nível de magia do elemento (a vida acompanha o nível do dono)
 	if fused and is_instance_valid(owner_p) and owner_p.has_method("elem_level"):
 		el_lv = float(owner_p.elem_level(els[0]) + owner_p.elem_level(els[els.size() - 1]))
-	return (9.0 + 2.4 * el_lv) * (1.0 + 0.02 * el_lv) * (1.6 if fused else 1.0)
+	return (9.0 + 2.4 * el_lv) * (1.0 + 0.02 * el_lv) * (1.6 if fused else 1.0) * (2.0 if asc else 1.0)
 
 
 func heal(v: float) -> void:
@@ -343,6 +348,7 @@ func _ok(m) -> bool:
 
 
 func _physics_process(delta: float) -> void:
+	delta *= ritmo_x
 	if puppet:
 		_t += delta
 		if puppet_target != Vector2.ZERO:
@@ -521,7 +527,9 @@ func _strike() -> void:
 	# buff no dono: escudo pequeno do elemento
 	if _buff_cd <= 0.0 and is_instance_valid(owner_p) and owner_p.get("shield_hp") != null:
 		_buff_cd = 15.0
-		owner_p.shield_hp = maxf(float(owner_p.shield_hp), pw * 2.0)
+		# proteção pequena: nunca passa de 30% da vida do dono (antes crescia sem limite)
+		owner_p.shield_hp = maxf(float(owner_p.shield_hp), minf(pw * 2.0, float(owner_p.max_hp) * 0.3))
+		owner_p.shield_max = maxf(float(owner_p.shield_max), float(owner_p.shield_hp))
 		owner_p.shield_t = maxf(float(owner_p.shield_t), 8.0)
 		owner_p.shield_col = color
 		CombatText.add(owner_p.global_position + Vector2(0, -110), "Proteção de %s" % display_name, color)

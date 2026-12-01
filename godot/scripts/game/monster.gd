@@ -429,6 +429,11 @@ func _physics_inner(delta: float) -> void:
 	if extra != 1.0:
 		walk_speed *= extra
 		run_speed = _chase_speed(walk_speed)
+	if caos_t > 0.0:
+		if caos_modo == 1:
+			d = Vector2.from_angle(randf() * TAU) * (d.length() + 1.0)  # distorção: anda sem rumo
+		elif caos_modo == 2:
+			d = -d  # direção invertida
 	move(d, running, delta)
 	walk_speed = ws
 	run_speed = _chase_speed(ws)
@@ -499,7 +504,7 @@ func _hit(tgt, mult := 1.0, sk: Dictionary = {}) -> void:
 		tgt.take_damage(maxi(1, int(round(float(mh if mh != null else 100.0) * 0.05))), display_name)
 		return
 	var dg := Rules.danger(level, level_of(tgt))
-	tgt.take_damage(Rules.roll(float(info.atk) * mult * bonus * Rules.danger_dmg(dg)), display_name)
+	tgt.take_damage(Rules.roll(float(info.atk) * mult * bonus * Rules.danger_dmg(dg) * (0.6 if fraco_t > 0.0 else 1.0)), display_name)
 	var ef: Dictionary = sk.get("efeito", {}) if not sk.is_empty() else info.get("efeito_ataque", {})
 	if not ef.is_empty() and tgt.has_method("apply_debuff") and randf() < float(ef.get("chance", 1.0)):
 		tgt.apply_debuff(str(ef.tipo), float(ef.get("dur", 3.0)), float(ef.get("poder", 0.0)), display_name)
@@ -507,6 +512,8 @@ func _hit(tgt, mult := 1.0, sk: Dictionary = {}) -> void:
 
 # ------------------------------------------------------------ habilidades dos monstros
 func _skill(dist: float) -> bool:
+	if silencio_t > 0.0:
+		return false  # silenciado: não conjura
 	var list: Array = info.get("habilidades", [])
 	for i in list.size():
 		if _scd.get(i, 0.0) > 0.0:
@@ -819,6 +826,14 @@ var _dot_by: Node2D = null
 var _stun_t := 0.0
 var _slow_t := 0.0
 var _root_t := 0.0
+## Magias primordiais (game/prim_ctl.gd): silêncio, lentidão extrema, caos e fraqueza.
+var silencio_t := 0.0
+var lento_x := 1.0
+var lento_t := 0.0
+var caos_modo := 0
+var caos_t := 0.0
+var fraco_t := 0.0
+const Prim := preload("res://scripts/game/prim_ctl.gd")
 var _knock_v := Vector2.ZERO
 var _knock_t := 0.0
 var _st_col := Color.WHITE
@@ -926,7 +941,11 @@ func _tick_status(delta: float) -> bool:
 				return true
 	_slow_t -= delta
 	_root_t -= delta
-	walk_speed = float(info.speed) * (0.5 if _slow_t > 0.0 else 1.0)
+	silencio_t -= delta
+	lento_t -= delta
+	caos_t -= delta
+	fraco_t -= delta
+	walk_speed = float(info.speed) * (0.5 if _slow_t > 0.0 else 1.0) * (lento_x if lento_t > 0.0 else 1.0)
 	run_speed = _chase_speed(walk_speed)
 	if _knock_t > 0.0:
 		_knock_t -= delta
@@ -951,6 +970,10 @@ func take_damage(n: int, by: Node2D, from_net := false, els: Array = []) -> void
 		return
 	if dead:
 		return
+	if has_meta("ruina"):
+		n = Prim.ruina_golpe(self, n)
+	if fraco_t > 0.0:
+		n = int(n * 1.25)
 	# fraqueza / resistência a elementos mágicos
 	var em := Rules.elem_mult(info, els)
 	if molhado_t > 0.0 and els.has("raio"):
@@ -1002,6 +1025,7 @@ const XP_SHARE_RANGE := 15.0
 func _die(by: Node2D) -> void:
 	dead = true
 	foe = null
+	get_tree().call_group("prim_morte", "monstro_morreu", self)
 	if boss:
 		BossPhases.reiniciar(self)
 	_respawn = float(info.get("respawn", 30.0)) * randf_range(0.85, 1.25) if boss else randf_range(25.0, 40.0) * (2.0 if elite else 1.0)
