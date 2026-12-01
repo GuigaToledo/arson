@@ -72,14 +72,71 @@ func _manequim() -> void:
 	draw_circle(Vector2(0, -68), 5.5, Color(0.7, 0.55, 0.38))
 
 
+## Direção da parede na tela (a placa é desenhada deitada nela, em perspectiva isométrica).
+var eixo := Vector2(1, 0.5)
+
+
+## Placa grande presa à parede, com o símbolo do estabelecimento (sem letras).
 func _placa() -> void:
-	var fonte := ThemeDB.fallback_font
-	var larg := fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 24.0
-	var r := Rect2(-larg * 0.5, -13, larg, 24)
-	for x in [r.position.x + 8, r.end.x - 8]:
-		draw_line(Vector2(x, r.position.y - 9), Vector2(x, r.position.y), Color(0.12, 0.1, 0.08), 2.0, true)
-	draw_line(Vector2(r.position.x, r.position.y - 9), Vector2(r.end.x, r.position.y - 9), Color(0.12, 0.1, 0.08), 3.0, true)
-	draw_rect(r.grow(2), Color(0.12, 0.07, 0.03))
-	draw_rect(r, Color(0.38, 0.23, 0.1))
-	draw_rect(r.grow(-2), Color(0.9, 0.72, 0.36), false, 1.0)
-	draw_string(fonte, Vector2(r.position.x + 12, 5), texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1.0, 0.9, 0.65))
+	var u := eixo.normalized() * 1.0
+	if u.x < 0.0:
+		u = -u
+	draw_set_transform_matrix(Transform2D(u, Vector2(0, 1), Vector2.ZERO))
+	var L := 74.0
+	var A := 74.0
+	var r := Rect2(-L * 0.5, -A * 0.5, L, A)
+	var madeira := Color(0.36, 0.21, 0.09)
+	draw_rect(r.grow(5), Color(0.1, 0.06, 0.03))
+	draw_rect(r.grow(3), madeira)
+	draw_rect(r, Color(0.13, 0.09, 0.07))
+	draw_rect(r.grow(-3), Color(0.9, 0.72, 0.36, 0.7), false, 1.5)
+	for q in [r.position + Vector2(5, 5), Vector2(r.end.x - 5, r.position.y + 5), Vector2(r.position.x + 5, r.end.y - 5), r.end - Vector2(5, 5)]:
+		draw_circle(q, 2.2, Color(0.8, 0.65, 0.3))
+	_simbolo(texto, Vector2.ZERO, 26.0)
+	draw_set_transform_matrix(Transform2D())
+
+
+## Desenha o símbolo de um estabelecimento (moeda, bigorna, carretel, pão, espadas, cruz, livro).
+func _simbolo(qual: String, c: Vector2, s: float) -> void:
+	var ouro := Color(1.0, 0.82, 0.3)
+	match qual:
+		"Mercador":
+			draw_circle(c, s, Color(0.45, 0.3, 0.05))
+			draw_circle(c, s * 0.92, ouro)
+			draw_arc(c, s * 0.66, 0, TAU, 24, Color(0.62, 0.42, 0.08), 2.5)
+			draw_line(c + Vector2(0, -s * 0.4), c + Vector2(0, s * 0.4), Color(0.62, 0.42, 0.08), 3.0)
+			draw_circle(c + Vector2(-s * 0.3, -s * 0.3), s * 0.12, Color(1, 1, 0.8, 0.8))
+		"Ferreiro":
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-s, -s * 0.15), c + Vector2(s * 0.55, -s * 0.15), c + Vector2(s, -s * 0.5), c + Vector2(s * 0.55, s * 0.05), c + Vector2(s * 0.35, s * 0.05), c + Vector2(s * 0.3, s * 0.45), c + Vector2(s * 0.7, s * 0.7), c + Vector2(-s * 0.7, s * 0.7), c + Vector2(-s * 0.3, s * 0.45), c + Vector2(-s * 0.35, s * 0.05), c + Vector2(-s, s * 0.05)]), Color(0.7, 0.72, 0.78))
+			draw_line(c + Vector2(-s * 0.2, -s * 0.9), c + Vector2(s * 0.5, -s * 0.35), Color(0.55, 0.35, 0.15), 4.0)
+			draw_rect(Rect2(c + Vector2(-s * 0.45, -s * 1.0), Vector2(s * 0.5, s * 0.3)), Color(0.6, 0.62, 0.68))
+		"Tecelagem":
+			draw_rect(Rect2(c + Vector2(-s * 0.7, -s * 0.8), Vector2(s * 1.4, s * 0.25)), Color(0.55, 0.38, 0.2))
+			draw_rect(Rect2(c + Vector2(-s * 0.7, s * 0.55), Vector2(s * 1.4, s * 0.25)), Color(0.55, 0.38, 0.2))
+			draw_rect(Rect2(c + Vector2(-s * 0.55, -s * 0.55), Vector2(s * 1.1, s * 1.1)), Color(0.75, 0.25, 0.35))
+			for k in 4:
+				draw_line(c + Vector2(-s * 0.55, -s * 0.4 + k * s * 0.27), c + Vector2(s * 0.55, -s * 0.3 + k * s * 0.27), Color(1, 0.7, 0.75, 0.8), 1.6)
+			draw_line(c + Vector2(s * 0.5, -s * 0.9), c + Vector2(s * 0.9, s * 0.6), Color(0.85, 0.85, 0.9), 2.4)
+		"Padaria":
+			draw_circle(c + Vector2(0, s * 0.15), s * 1.05, Color(0.4, 0.22, 0.08))
+			draw_circle(c, s, Color(0.85, 0.58, 0.25))
+			draw_circle(c + Vector2(-s * 0.3, -s * 0.35), s * 0.35, Color(1, 0.8, 0.5, 0.7))
+			for k in 3:
+				draw_line(c + Vector2(-s * 0.5 + k * s * 0.5, -s * 0.5), c + Vector2(-s * 0.7 + k * s * 0.5, s * 0.35), Color(0.5, 0.28, 0.1), 2.6)
+		"Guilda":
+			for sx in [-1, 1]:
+				draw_line(c + Vector2(-sx * s * 0.8, -s * 0.9), c + Vector2(sx * s * 0.8, s * 0.7), Color(0.85, 0.87, 0.92), 4.0)
+				draw_line(c + Vector2(sx * s * 0.55, s * 0.45), c + Vector2(sx * s * 1.0, s * 0.2), Color(0.8, 0.6, 0.2), 4.0)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-s * 0.45, -s * 0.5), c + Vector2(s * 0.45, -s * 0.5), c + Vector2(s * 0.4, s * 0.25), c + Vector2(0, s * 0.7), c + Vector2(-s * 0.4, s * 0.25)]), Color(0.2, 0.55, 0.3))
+		"Templo":
+			draw_rect(Rect2(c + Vector2(-s * 0.18, -s), Vector2(s * 0.36, s * 2.0)), Color(0.95, 0.88, 0.6))
+			draw_rect(Rect2(c + Vector2(-s * 0.7, -s * 0.5), Vector2(s * 1.4, s * 0.34)), Color(0.95, 0.88, 0.6))
+			draw_arc(c + Vector2(0, -s * 0.33), s * 0.95, 0, TAU, 24, Color(1, 0.95, 0.7, 0.5), 2.0)
+		"Biblioteca":
+			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -s * 0.5), c + Vector2(-s, -s * 0.7), c + Vector2(-s, s * 0.6), c + Vector2(0, s * 0.8)]), Color(0.45, 0.25, 0.12))
+			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -s * 0.5), c + Vector2(s, -s * 0.7), c + Vector2(s, s * 0.6), c + Vector2(0, s * 0.8)]), Color(0.55, 0.32, 0.15))
+			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -s * 0.4), c + Vector2(-s * 0.88, -s * 0.58), c + Vector2(-s * 0.88, s * 0.5), c + Vector2(0, s * 0.68)]), Color(0.93, 0.87, 0.7))
+			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -s * 0.4), c + Vector2(s * 0.88, -s * 0.58), c + Vector2(s * 0.88, s * 0.5), c + Vector2(0, s * 0.68)]), Color(0.97, 0.92, 0.78))
+			draw_line(c + Vector2(0, -s * 0.4), c + Vector2(0, s * 0.68), Color(0.4, 0.22, 0.1), 2.0)
+		_:
+			draw_circle(c, s, ouro)

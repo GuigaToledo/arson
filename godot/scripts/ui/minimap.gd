@@ -222,6 +222,7 @@ const SERVICOS := {
 	"ferreiro": ["F", Color(1.0, 0.5, 0.2), "Ferreiro"],
 	"tecelagem": ["T", Color(0.65, 0.5, 1.0), "Tecelagem"],
 	"padaria": ["P", Color(0.95, 0.75, 0.5), "Padaria"],
+	"biblioteca": ["B", Color(0.55, 0.75, 1.0), "Biblioteca"],
 	"elfa": ["G", Color(0.45, 0.9, 0.55), "Guilda"],
 	"sacerdotisa": ["+", Color(0.6, 0.9, 1.0), "Templo"],
 }
@@ -233,6 +234,35 @@ static func servico(n: Node) -> String:
 		return str(n.get_meta("loja"))
 	var r := str(n.get("role"))
 	return r if SERVICOS.has(r) else ""
+
+
+## Símbolo escuro dentro da marca (sem letras): moeda, bigorna, carretel, pão, espadas, cruz.
+func _simbolo_mapa(p: Vector2, r: float, s: String) -> void:
+	var c := Color(0.08, 0.05, 0.02)
+	match s:
+		"mercador":
+			draw_arc(p, r * 0.6, 0, TAU, 12, c, 1.0)
+			draw_line(p + Vector2(0, -r * 0.5), p + Vector2(0, r * 0.5), c, 1.0)
+		"ferreiro":
+			draw_rect(Rect2(p + Vector2(-r, -r * 0.5), Vector2(r * 2.0, r * 0.7)), c)
+			draw_rect(Rect2(p + Vector2(-r * 0.4, r * 0.2), Vector2(r * 0.8, r * 0.6)), c)
+		"tecelagem":
+			draw_line(p + Vector2(-r, -r * 0.5), p + Vector2(r, -r * 0.5), c, 1.0)
+			draw_line(p + Vector2(-r, r * 0.5), p + Vector2(r, r * 0.5), c, 1.0)
+			draw_line(p + Vector2(-r * 0.6, 0), p + Vector2(r * 0.6, 0), c, 1.4)
+		"padaria":
+			draw_circle(p, r * 0.8, c)
+		"biblioteca":
+			draw_rect(Rect2(p + Vector2(-r, -r * 0.6), Vector2(r * 2.0, r * 1.2)), c)
+			draw_line(p + Vector2(0, -r * 0.6), p + Vector2(0, r * 0.6), Color(0.55, 0.75, 1.0), 1.0)
+		"elfa":
+			draw_line(p + Vector2(-r, -r), p + Vector2(r, r), c, 1.2)
+			draw_line(p + Vector2(r, -r), p + Vector2(-r, r), c, 1.2)
+		"sacerdotisa":
+			draw_line(p + Vector2(0, -r), p + Vector2(0, r), c, 1.4)
+			draw_line(p + Vector2(-r * 0.7, -r * 0.2), p + Vector2(r * 0.7, -r * 0.2), c, 1.4)
+		_:
+			draw_circle(p, r * 0.5, c)
 
 
 ## Aparecem sempre (mesmo em lugar não explorado); os ajudantes dividem a marca do dono.
@@ -253,15 +283,13 @@ func _lojas() -> void:
 		if not _dentro(p):
 			continue
 		var info: Array = SERVICOS[s]
-		var r := 8.0 if inteiro else 5.5
-		var corpo := 12 if inteiro else 9
-		ElemArt.circle(self, p, r + 1.4, Color(0.05, 0.03, 0.02))
+		var r := 4.0 if inteiro else 2.8
+		ElemArt.circle(self, p, r + 0.8, Color(0.05, 0.03, 0.02))
 		ElemArt.circle(self, p, r, info[1])
-		var larg := fonte.get_string_size(info[0], HORIZONTAL_ALIGNMENT_LEFT, -1, corpo).x
-		draw_string(fonte, p + Vector2(-larg * 0.5, corpo * 0.36), info[0], HORIZONTAL_ALIGNMENT_LEFT, -1, corpo, Color(0.08, 0.05, 0.02))
+		_simbolo_mapa(p, r * 0.75, s)
 		if inteiro:
-			draw_string_outline(fonte, p + Vector2(r + 3, 4), info[2], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 4, Color.BLACK)
-			draw_string(fonte, p + Vector2(r + 3, 4), info[2], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, info[1])
+			draw_string_outline(fonte, p + Vector2(r + 3, 4), info[2], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 4, Color.BLACK)
+			draw_string(fonte, p + Vector2(r + 3, 4), info[2], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, info[1])
 
 
 var _na_tela := Rect2()

@@ -297,7 +297,8 @@ func _build_loja(ents: Node2D, loja: Dictionary) -> void:
 		var p: Node2D = Enfeite.new()
 		p.tipo = "placa"
 		p.texto = str(loja.placa)
-		p.position = Vector2(0, -150)
+		p.eixo = Iso.to_screen(og + local(Vector2(1, 0))) - Iso.to_screen(og + local(Vector2.ZERO))
+		p.position = Vector2(0, -140)
 		base.add_child(p)
 		ents.add_child(base)
 

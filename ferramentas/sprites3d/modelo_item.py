@@ -94,7 +94,7 @@ def trocar(pecas, estilo, arq):
                 except ReferenceError:
                     pass
         # inclinado para a frente, para as páginas aparecerem
-        me.transform(Matrix.Rotation(0.4, 4, "X"))
+        me.transform(Matrix.Rotation(0.0, 4, "X"))
         novo.parent = raiz
         novo.matrix_parent_inverse = Matrix()
         novo.matrix_basis = Matrix.Translation((0, 0, 0.02))

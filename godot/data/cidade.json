@@ -75,7 +75,7 @@
   {"nome":"Mara, a Costureira","modelo":"vendedora","casa":"casa_tarek","desvio":[2.0,0.8]},
   {"nome":"Ilsa, a Lavadeira","modelo":"aguadeira","rota":[[30,64],[46,64]]}
  ],
- "dorme": {"Caio, o Lenhador":"casa_12","Zaira, a Aguadeira":"casa_zaira","Samira, a Oleira":"casa_samira","Tarek, o Carregador":"casa_9","Aveline, a Noviça":"casa_lira","Corvin, o Escriba":"casa_elyra","Dona Hilda, a Cozinheira":"casa_9","Tobias, o Mensageiro":"casa_12","Rufus, o Lenhador":"casa_9","Ilsa, a Lavadeira":"casa_samira"},
+ "dorme": {"Caio, o Lenhador":"casa_12","Zaira, a Aguadeira":"casa_zaira","Samira, a Oleira":"casa_samira","Tarek, o Carregador":"casa_9","Aveline, a Noviça":"casa_lira","Dona Hilda, a Cozinheira":"casa_9","Tobias, o Mensageiro":"casa_12","Rufus, o Lenhador":"casa_9","Ilsa, a Lavadeira":"casa_samira"},
  "bonecos": [
   [21.6,103],
   [47.2,120.4],

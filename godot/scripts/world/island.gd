@@ -363,6 +363,8 @@ func start_game(slot: int) -> void:
 		_teste_primordial()
 	if "--teste-grupo" in _test_args():
 		_teste_grupo()
+	if "--teste-verlava" in _test_args():
+		_teste_verlava()
 	if "--teste-orcs" in _test_args():
 		_teste_orcs()
 	if "--teste-autoluz" in _test_args():
@@ -1026,8 +1028,7 @@ func _build_glow() -> void:
 						GlowProps.crystal(entities, Iso.to_screen(gp), x * 17 + y * 3)
 						n[1] += 1
 				"l":
-					GlowProps.lava_pool(entities, Iso.to_screen(Vector2(x + 0.5, y + 0.5)), x * 7 + y * 13, 52.0 + r * 40.0)
-					n[2] += 1
+					pass  # a lava do mapa é um rio só (scripts/world/lava_campo.gd), montado depois do laço
 				"r":
 					# lava só nas colinas de pedra do continente (longe da vila)
 					if r < 0.3 and (x >= 58 or y >= 58):
@@ -1038,6 +1039,9 @@ func _build_glow() -> void:
 						if rn >= 3:
 							GlowProps.lava_pool(entities, Iso.to_screen(Vector2(x + 0.5, y + 0.5)), x * 7 + y * 13, 44.0 + r * 120.0)
 							n[2] += 1
+	# lava do mapa: tiles juntos viram um rio contínuo
+	n[2] += load("res://scripts/world/lava_campo.gd").construir(entities, map.w, mini(map.h, CONT_Y), func(lx: int, ly: int) -> bool:
+		return lx >= 0 and ly >= 0 and lx < map.w and ly < map.h and map.at(lx, ly) == "l")
 	print("brilhos: %d cogumelos, %d cristais, %d poças de lava" % n)
 
 
@@ -3684,7 +3688,7 @@ func _teste_lojas() -> void:
 		var loja: String = Lojas.loja_de(n.display_name)
 		if loja != "":
 			donos[n.display_name.get_slice(",", 0)] = n
-	var casas := {"Brann": "loja", "Nadira": "loja", "Borin": "ferraria", "Joana": "casa_tarek", "Mara": "casa_tarek", "Dona Berta": "casa_nadira"}
+	var casas := {"Brann": "loja", "Nadira": "loja", "Borin": "ferraria", "Joana": "casa_tarek", "Mara": "casa_tarek", "Dona Berta": "casa_nadira", "Corvin": "casa_elyra"}
 	var qual := ""
 	var quem := ""
 	for a in _test_args():
@@ -3702,7 +3706,7 @@ func _teste_lojas() -> void:
 		if donos.has(quem):
 			dlg.open(donos[quem], player)
 		return
-	var ok := donos.size() == 6
+	var ok := donos.size() == 7
 	print("LOJAS donos=", donos.keys())
 	for nome in donos:
 		var n: Npc = donos[nome]
@@ -3744,7 +3748,7 @@ func _teste_lojas() -> void:
 	var placas := find_children("Placa_*", "", true, false).size()
 	var enfeites := get_tree().get_nodes_in_group("enfeites").size()
 	print("LOJAS marcas=", marcas.keys(), " placas=", placas, " enfeites=", enfeites)
-	ok = ok and marcas.size() == 6 and placas == 6 and enfeites >= 8
+	ok = ok and marcas.size() == 7 and placas == 7 and enfeites >= 8
 	print("LOJAS OK" if ok else "LOJAS FALHOU")
 
 
@@ -4078,6 +4082,31 @@ func _teste_grupo() -> void:
 	print("GRUPO chat=", linha != "")
 	ok = ok and linha != "" and player.xp == xp0 + 50
 	print("GRUPO OK" if ok else "GRUPO FALHOU")
+
+
+## Foto (?teste=verlava): leva o jogador até a maior mancha de lava do mapa.
+func _teste_verlava() -> void:
+	await get_tree().create_timer(2.5).timeout
+	player.immortal_t = 99999.0
+	var melhor := Vector2i(-1, -1)
+	var viz := 0
+	for y in range(2, mini(map.h, CONT_Y) - 2):
+		for x in range(2, map.w - 2):
+			if map.at(x, y) != "l":
+				continue
+			var q := 0
+			for dy in range(-3, 4):
+				for dx in range(-3, 4):
+					if map.at(x + dx, y + dy) == "l":
+						q += 1
+			if q > viz:
+				viz = q
+				melhor = Vector2i(x, y)
+	print("VERLAVA maior mancha em ", melhor, " vizinhos=", viz)
+	player.global_position = Iso.to_screen(Vector2(melhor.x, melhor.y + 5))
+	player.camera.reset_smoothing()
+	player.set_zoom(1.5)
+	DayNight.force = 0.3
 
 
 ## Teste (--teste-autoluz): com o ataque automático, as magias de Luz entram e as bênçãos

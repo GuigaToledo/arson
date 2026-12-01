@@ -204,7 +204,7 @@ class Maos:
         if self.livro:
             palm = W + dq * 0.07
             alto = 0.19 + 0.022 * s + 0.05 * g
-            rot = Q @ Matrix.Rotation(math.radians(14 + 3 * c), 3, "X") @ Matrix.Rotation(math.radians(4 * s), 3, "Y")
+            rot = Q @ Matrix.Rotation(math.radians(-68 + 3 * c), 3, "X") @ Matrix.Rotation(math.radians(4 * s), 3, "Y")
             self.livro.matrix_world = Matrix.Translation(palm + _v(0, 0, alto)) @ rot.to_4x4()
         if self.escudo:
             la = self.arm.pose.bones["lowerarm_l"].head

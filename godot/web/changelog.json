@@ -1,5 +1,18 @@
 [
  {
+  "versao": "0.19.107",
+  "data": "2026-12-01",
+  "titulo": "Biblioteca, lava de rio e livro virado",
+  "itens": [
+   "Corvin, o Escriba, agora tem a biblioteca: compra e vende livros, grimórios e tomos (o Borin não mexe mais com livros)",
+   "Lava do mapa: tiles de lava juntos viram um rio contínuo e fluido, sem emendas, com contorno irregular",
+   "O livro mágico agora fica virado para o dono: as páginas para você e a capa para os monstros",
+   "Placas das lojas maiores, coladas na parede e só com o símbolo (moeda, bigorna, carretel, pão, espadas, cruz, livro)",
+   "Ícones das lojas e dos NPCs no minimapa 50% menores e com símbolos no lugar de letras",
+   "O turbante é um só com a cabeça (não balança mais solto)"
+  ]
+ },
+ {
   "versao": "0.19.106",
   "data": "2026-12-01",
   "titulo": "Grupo, XP no chat e teclas novas",
