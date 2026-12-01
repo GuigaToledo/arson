@@ -3913,6 +3913,9 @@ func _teste_carga() -> void:
 		m.max_hp = 1.0e9
 		m.hp = 1.0e9
 		vivos.append(m)
+	if "--com-fogo" in OS.get_cmdline_user_args():
+		for k in 4:
+			load("res://scripts/world/fogo_arvore.gd").atingir(entities, player.global_position + Vector2(-200 + k * 120, 140 - k * 30), 9.0, false)
 	var t0 := Time.get_ticks_msec()
 	var n := 0
 	var soma := 0.0

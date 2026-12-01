@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.19.105",
+  "data": "2026-12-01",
+  "titulo": "Menos peso com árvores pegando fogo",
+  "itens": [
+   "Árvores em chamas ficaram bem mais leves: menos chamas por árvore (maiores) e no máximo 7 queimando ao mesmo tempo",
+   "Os relatórios de \"jogo lento\" do app do Windows agora trazem onde o quadro gasta tempo (para achar o que ainda pesa)"
+  ]
+ },
+ {
   "versao": "0.19.104",
   "data": "2026-12-01",
   "titulo": "Mago Real e as Magias Primordiais",

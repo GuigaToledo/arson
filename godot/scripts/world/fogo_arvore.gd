@@ -3,7 +3,7 @@ extends Node2D
 ## fica tostada por um tempo e depois se recupera (o mapa nunca perde árvores). É só visual.
 ## Filho da própria árvore (Prop). Usado com preload (sem class_name).
 
-const MAXIMO := 12  # árvores queimando ao mesmo tempo (celular e navegador)
+const MAXIMO := 7  # árvores queimando ao mesmo tempo (cada uma custa centenas de desenhos por quadro)
 const LUZES := 4
 const PEGA := 0.7
 const ARDE := 9.0
@@ -104,6 +104,13 @@ func _ready() -> void:
 			_topo = p
 		_chamas.append([p, k * randf_range(0.7, 1.25), i * 1.7 + randf() * 3.0])
 		i += 1
+	# poucas chamas, maiores: a árvore pega fogo do mesmo jeito e pesa 3x menos
+	var poucas: Array = []
+	for j in _chamas.size():
+		if j % 3 == 0:
+			_chamas[j][1] = float(_chamas[j][1]) * 1.45
+			poucas.append(_chamas[j])
+	_chamas = poucas
 	# as de baixo por último, para ficarem na frente
 	_chamas.sort_custom(func(a, b): return a[0].y < b[0].y)
 	_fogo = Node2D.new()
@@ -151,7 +158,7 @@ func _process(delta: float) -> void:
 		return
 	_desenho -= delta
 	if _desenho <= 0.0:
-		_desenho = 0.05
+		_desenho = 0.08
 		queue_redraw()
 		_fogo.queue_redraw()
 
@@ -181,6 +188,12 @@ func _draw() -> void:
 
 ## Chamas: manchas de luz que nascem na copa, sobem afinando e passam do amarelo ao vermelho.
 func _desenhar_chamas() -> void:
+	var t0 := Prof.t()
+	_desenhar_chamas_inner()
+	Prof.add("arvores_fogo", t0)
+
+
+func _desenhar_chamas_inner() -> void:
 	var f := forca()
 	if f <= 0.0:
 		return

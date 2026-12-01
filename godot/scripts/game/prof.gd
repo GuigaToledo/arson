@@ -6,7 +6,8 @@ extends RefCounted
 
 static var acc := {}
 static var count := {}
-static var on := OS.has_feature("android") or OS.has_feature("editor") or "--prof" in OS.get_cmdline_user_args()
+## Também no app do Windows: o registro (e os relatórios de "jogo lento") passam a trazer onde o quadro gasta tempo.
+static var on := OS.has_feature("android") or OS.has_feature("editor") or OS.has_feature("arsonpc") or "--prof" in OS.get_cmdline_user_args()
 
 
 static func t() -> int:
