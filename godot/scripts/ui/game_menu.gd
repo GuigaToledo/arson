@@ -232,27 +232,12 @@ func _refresh_char() -> void:
 		c.queue_free()
 	var cd := MageClass.info(player.classe)
 	_char_box.add_child(_lbl("%s — %s" % [player.display_name if player.display_name != "" else Chars.nome, cd.nome], 20, cd.cor.lightened(0.15)))
-	var xl := Rules.level_for(player.xp)
-	var a := Rules.xp_to_reach(xl)
-	var b := Rules.xp_to_reach(xl + 1)
-	_char_box.add_child(_bar_row("Nível", player.level, float(player.xp - a) / maxf(1, b - a),
-		"%d / %d xp — sobe matando criaturas; aumenta vida, mana e dano (sem limite)" % [player.xp - a, b - a], Color(1, 0.62, 0.18)))
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 18)
-	grid.add_theme_constant_override("v_separation", 10)
-	_char_box.add_child(grid)
-	for k in player.skills:
-		var sk: Array = player.skills[k]
-		var need := Rules.skill_need(k, int(sk[0]))
-		var col: Color = Spellbook.ELEMENTS[k].cor if Spellbook.ELEMENTS.has(k) else Color(0.7, 0.75, 0.8)
-		var tip := "sobe apanhando; diminui o dano recebido" if k == "defesa" else "sobe usando qualquer magia; libera as magias dos dois elementos e da Luz"
-		var r := _bar_row(Rules.skill_name(k), int(sk[0]), float(sk[1]) / need, "%d / %d — %s" % [int(sk[1]), need, tip], col)
-		r.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		r.custom_minimum_size = Vector2(340, 0)
-		grid.add_child(r)
-	_char_box.add_child(_lbl("Ouro: %d   ·   Poções: %d de vida, %d de mana" % [player.gold, player.hp_pot, player.mp_pot], 14, GOLD))
-	_char_box.add_child(_lbl("Dica: os bonecos de treino logo fora da vila sobem as habilidades sem risco. A aba Magias mostra a árvore completa.", 13, DIM))
+	var f := preload("res://scripts/ui/ficha.gd").new()
+	f.player = player
+	var alto := (_box.custom_minimum_size.y if _box != null else 420.0) - 90.0
+	f.custom_minimum_size = Vector2(0, maxf(260.0, alto))
+	_char_box.add_child(f)
+	f.atualizar()
 
 
 func _bar_row(name: String, lv: int, f: float, txt: String, col: Color) -> Control:

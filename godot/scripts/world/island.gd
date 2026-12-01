@@ -561,6 +561,8 @@ func start_game(slot: int) -> void:
 			add_child(tm)
 		if str(arg) == "--teste-mimico":
 			_teste_escudo(ui)
+		if str(arg) == "--teste-ficha":
+			_teste_ficha(ui)
 		if str(arg) == "--teste-organizar":
 			_teste_organizar(ui)
 		if str(arg) == "--teste-controle":
@@ -1871,6 +1873,70 @@ func _teste_organizar(ui: EquipmentPanel) -> void:
 	ui._organizar()
 	ok = ok and str(player.bag[0]) == S.id_de(25, c, "peito")
 	print("ORGANIZAR OK" if ok else "ORGANIZAR FALHOU")
+
+
+## Teste (--teste-ficha): a ficha mostra os valores do jogo e o que mudou ao equipar e subir.
+func _teste_ficha(ui: EquipmentPanel) -> void:
+	await get_tree().create_timer(2.0).timeout
+	var F = ui.Ficha
+	for sl in EquipSlot.all():
+		player.equipment.unequip(sl)
+	player.level = 100
+	player.buff_t = 0.0
+	player._recalc()
+	await get_tree().create_timer(0.3).timeout
+	ui.toggle()
+	ui.ver_ficha()
+	await get_tree().create_timer(0.8).timeout
+	var vida0 := player.max_hp
+	player.try_equip(ItemDB.get_item(player.Series.id_de(10, player.classe, "peito")))
+	player.try_equip(ItemDB.get_item(player.Series.id_de(10, player.classe, "cajado")))
+	await get_tree().create_timer(0.8).timeout
+	var linhas: Array = F.dados(player)
+	var valor := func(secao: String, nome: String) -> String:
+		for r in linhas:
+			if r.s == secao and r.n == nome:
+				return str(r.v)
+		return ""
+	var secoes := {}
+	for r in linhas:
+		secoes[r.s] = true
+	var dv: float = F.variacao("Vida e mana", "Vida máxima")
+	var dm: float = F.variacao("Dano", "Bônus de magia")
+	var ok: bool = ui.ficha.visible and secoes.size() >= 8 and valor.call("Vida e mana", "Vida máxima") == str(int(player.max_hp)) and absf(dv - (player.max_hp - vida0)) < 0.5 and dv > 0.0 and dm > 0.0
+	# a conta de dano recebido bate com a do jogo
+	var previsto: int = F.sofre(player, 500)
+	# fora da cidade, onde se leva dano
+	var casa := player.global_position
+	player.global_position = Iso.to_screen(_free_tile(Vector2(100, 215)))
+	player.shield_hp = 0.0
+	player.immortal_t = 0.0
+	player.hp = player.max_hp
+	player.take_damage(500, "teste")
+	var perdeu := int(round(player.max_hp - player.hp))
+	player.global_position = casa
+	ok = ok and perdeu == previsto
+	print("FICHA perdeu=", perdeu, " parcial=", ok)
+	player.immortal_t = 999.0
+	print("FICHA linhas=", linhas.size(), " secoes=", secoes.keys(), " vida +", dv, " magia +", dm, " dano previsto=", previsto)
+	if "--teste-ficha" not in OS.get_cmdline_user_args():
+		return
+	player.level = 101
+	player._recalc()
+	await get_tree().create_timer(0.8).timeout
+	ok = ok and F.variacao("Personagem", "Nível") == 1.0
+	ui.ver_ficha()
+	ui.toggle()
+	var menu: GameMenu = null
+	for n in find_children("*", "", true, false):
+		if n is GameMenu:
+			menu = n
+	menu.toggle()
+	menu._show(0)
+	await get_tree().create_timer(0.8).timeout
+	ok = ok and menu._char_box.find_children("*", "Label", true, false).size() > 60
+	menu.toggle()
+	print("FICHA OK" if ok else "FICHA FALHOU")
 
 
 ## Teste (--teste-golpes): cada chefe se apresenta, solta o golpe dele (com avisos), fere quem

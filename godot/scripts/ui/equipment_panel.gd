@@ -21,6 +21,11 @@ var loot_slots: Array[ItemSlot] = []
 var bag_slots: Array[ItemSlot] = []
 var _grade: GridContainer
 var _bt_mochila: ItemSlot
+const Ficha := preload("res://scripts/ui/ficha.gd")
+var ficha: ScrollContainer
+var _bt_ficha: Button
+## O que some quando a ficha completa está aberta.
+var _normais: Array[Control] = []
 var info_label: Label
 var gold_label: Label
 var _sel_loot := ""
@@ -45,6 +50,8 @@ func bind(p: Player) -> void:
 	layer = 6
 	_build()
 	player.equipment.equipment_changed.connect(func(_s, _i): _refresh())
+	# a ficha compara com o que havia antes da troca (várias peças de uma vez contam juntas)
+	player.equipment.equipment_changed.connect(func(_s, _i): _registrar_depois())
 	get_viewport().size_changed.connect(_place)
 	_refresh()
 
@@ -67,6 +74,12 @@ func _build() -> void:
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(10, 0)
 	top.add_child(gap)
+	_bt_ficha = UiKit.button("Ficha completa", ver_ficha, 12, true)
+	_bt_ficha.custom_minimum_size = Vector2(112, 30)
+	top.add_child(_bt_ficha)
+	var gap2 := Control.new()
+	gap2.custom_minimum_size = Vector2(8, 0)
+	top.add_child(gap2)
 	var close := UiKit.button("X", toggle, 16, true)
 	close.custom_minimum_size = Vector2(38, 30)
 	top.add_child(close)
@@ -148,6 +161,13 @@ func _build() -> void:
 	info_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	info_label.custom_minimum_size = Vector2(0, 34)
 	vb.add_child(info_label)
+	_normais = [body, tabs, pages, info_label]
+	ficha = Ficha.new()
+	ficha.player = player
+	ficha.custom_minimum_size = Vector2(0, 6 * 40 + 4 + 2 * (CELL + 3) + 80)
+	ficha.visible = false
+	vb.add_child(ficha)
+	Ficha.registrar.call_deferred(player)
 	panel.visible = false
 	_place()
 
@@ -506,6 +526,32 @@ func _organizar() -> void:
 	if rolagem != null:
 		rolagem.scroll_vertical = 0
 	_refresh()
+
+
+var _vai_registrar := false
+
+
+func _registrar_depois() -> void:
+	if _vai_registrar:
+		return
+	_vai_registrar = true
+	(func():
+		_vai_registrar = false
+		player._recalc()
+		Ficha.registrar(player)).call_deferred()
+
+
+## Alterna entre a bolsa e a ficha com todos os valores.
+func ver_ficha() -> void:
+	var abrir := not ficha.visible
+	ficha.visible = abrir
+	for c in _normais:
+		c.visible = not abrir
+	_bt_ficha.text = "Voltar à mochila" if abrir else "Ficha completa"
+	if abrir:
+		ficha.atualizar()
+	else:
+		_refresh()
 
 
 ## Veste a melhor combinação do rank (dano, defesa, velocidade, mana, vida).
