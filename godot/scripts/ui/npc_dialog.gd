@@ -224,8 +224,16 @@ func _equip_shop() -> void:
 	lista.add_child(box)
 	var itens: Array[EquipmentItem] = []
 	for it in ItemDB.items.values():
-		if it is EquipmentItem and not String(it.id).contains("#"):
+		if it is EquipmentItem and not String(it.id).contains("#") and not String(it.id).begins_with("serie."):
 			itens.append(it)
+	# conjuntos por nível da classe: o que o jogador já alcança e o próximo
+	var atual := clampi(player.level / 10, 1, player.Series.QUANTOS)
+	var ordens := [atual]
+	if atual < player.Series.QUANTOS:
+		ordens.append(atual + 1)
+	for ordem in ordens:
+		for peca in player.Series.PECAS:
+			itens.append(ItemDB.get_item(player.Series.id_de(ordem, player.classe, peca)))
 	if itens.is_empty():
 		var vazio := UiKit.label("Não há equipamentos à venda.", 14, DIM)
 		vazio.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

@@ -383,6 +383,8 @@ func start_game(slot: int) -> void:
 		_teste_elementos()
 	if "--teste-efeitos" in _test_args():
 		_teste_efeitos()
+	if "--teste-series" in _test_args():
+		_teste_series()
 	if "--teste-voo" in _test_args():
 		_teste_voo()
 	if "--teste-arvores" in _test_args():
@@ -1458,12 +1460,90 @@ func _teste_efeitos() -> void:
 			await get_tree().create_timer(1.1).timeout
 
 
+## Teste (--teste-series): os 900 itens montam, têm camada e ícone, crescem com o nível, dá
+## para vestir, o bônus entra e eles aparecem no saque. Na foto (?teste=series) oito magos
+## vestem conjuntos de níveis diferentes.
+func _teste_series() -> void:
+	await get_tree().create_timer(2.0).timeout
+	var S = player.Series
+	var ok := true
+	var total := 0
+	var sem := []
+	var antes := {}
+	var nomes := {}
+	for classe in S.CLASSES:
+		for ordem in range(1, S.QUANTOS + 1):
+			for peca in S.PECAS:
+				var it := ItemDB.get_item(S.id_de(ordem, classe, peca))
+				if it == null:
+					sem.append([classe, ordem, peca])
+					continue
+				total += 1
+				nomes[it.display_name] = true
+				if EquipLayer.camada(it).is_empty() or ItemSlot.icon_tex(str(it.get_meta("icone"))) == null:
+					sem.append([it.id, it.placeholder_style, it.get_meta("icone")])
+				var soma := 0
+				for k in it.stats:
+					soma += int(it.stats[k])
+				var chave: String = classe + peca
+				ok = ok and soma > int(antes.get(chave, 0))
+				antes[chave] = soma
+	print("SERIES itens=", total, " nomes diferentes=", nomes.size(), " sem camada ou icone=", sem.slice(0, 4), " crescem=", ok)
+	ok = ok and total == 900 and sem.is_empty()
+	player.level = 250
+	for sl in EquipSlot.all():
+		player.equipment.unequip(sl)  # o perfil de teste pode ter ficado vestido
+	player._recalc()
+	var vida0: float = player.max_hp
+	for peca in S.PECAS:
+		var id: String = S.id_de(25, player.classe, peca)
+		player.give_item(id)
+		var vestiu: bool = player.try_equip(ItemDB.get_item(id))
+		ok = ok and vestiu
+	player._recalc()
+	var g := player.gear()
+	print("SERIES nivel 250 vestido: vida ", int(vida0), " -> ", int(player.max_hp), " atributos=", g, " completos=", S.completos(player.equipment))
+	ok = ok and player.max_hp > vida0 and S.completos(player.equipment).size() == 1 and player.visual._aura_serie != null
+	var variante := ItemVariants.sortear(S.id_de(3, "fogo", "cajado"))
+	ok = ok and ItemDB.get_item(variante) != null
+	player.bag.clear()
+	for i in 4000:
+		player._roll_drop(str(Monster.TYPES["dragao_vendaval"].name))
+	var caiu := player.bag.filter(func(b): return String(b).begins_with("serie."))
+	print("SERIES variante=", variante, " saque do dragao: ", caiu.size(), " pecas, ex ", caiu.slice(0, 2))
+	ok = ok and caiu.size() >= 9
+	if "--teste-series" in OS.get_cmdline_user_args():
+		print("SERIES OK" if ok else "SERIES FALHOU")
+		return
+	var base := Iso.to_screen(VILA_CENTRO + Vector2(0, 3))
+	var k := 0
+	for ordem in [1, 5, 9, 13, 16, 19, 23, 25]:
+		var classe: String = S.CLASSES[k % 4]
+		var eq := {}
+		for peca in S.PECAS:
+			var it := ItemDB.get_item(S.id_de(ordem, classe, peca))
+			eq[it.slot] = String(it.id)
+		var rp := RemotePlayer.new()
+		rp.position = base + Vector2(-210 + (k % 4) * 140, -40 + (k / 4) * 130)
+		entities.add_child(rp)
+		rp.apply_state({"x": rp.position.x, "y": rp.position.y, "c": classe, "n": "nivel %d" % (ordem * 10), "f": "S" if k % 2 == 0 else "SE", "a": "idle", "eq": eq})
+		k += 1
+	player.camera.position_smoothing_enabled = false
+	while true:
+		player.global_position = base + Vector2(-900, 0)
+		player.camera.offset = Vector2(900, -30)
+		await get_tree().create_timer(0.1).timeout
+
+
 ## Teste (--teste-voo): o dragão dorme, acorda quando o jogador chega, voa em rasante ferindo
 ## e pousa em chão livre. Na foto da web (?teste=voo) ele repete os voos perto do jogador.
 func _teste_voo() -> void:
 	await get_tree().create_timer(2.0).timeout
 	player.immortal_t = 999.0
 	Settings.auto["summon_auto"] = false  # invocação por perto também acorda o dragão
+	player.level = maxi(player.level, 150)  # um novato morreria no meio do teste
+	player._recalc()
+	player.hp = player.max_hp
 	for sm in player.summons.values():
 		sm.queue_free()
 	player.summons.clear()
@@ -1471,6 +1551,8 @@ func _teste_voo() -> void:
 	player.global_position = base + Vector2(-700, 0)
 	var d := Monster.new().configure("dragao_rubro", base, false, 999)
 	entities.add_child(d)
+	d.max_hp = 1.0e9  # o perfil de teste pode ser forte o bastante para matar o dragão
+	d.hp = d.max_hp
 	await get_tree().create_timer(1.0).timeout
 	var ok: bool = d.drag != null and d.drag.estado == "sono" and d.anim == "sleep"
 	print("VOO longe: estado=", d.drag.estado, " anim=", d.anim)
@@ -1488,6 +1570,9 @@ func _teste_voo() -> void:
 	player.immortal_t = 0.0
 	for k in 70:
 		player.hp = player.max_hp
+		player.invis = false  # o autoteste conjura o véu, que faz o dragão perder o alvo
+		if d.drag.estado in ["sobe", "ida"]:
+			d.foe = player
 		await get_tree().create_timer(0.1).timeout
 		vistos[d.drag.estado] = true
 		alto = maxf(alto, d.drag.altura)
@@ -1500,14 +1585,20 @@ func _teste_voo() -> void:
 	ok = ok and vistos.has("rasante") and vistos.has("volta") and d.drag.estado == "chao" and livre and d.drag.altura < 1.0
 	if "--teste-voo" in OS.get_cmdline_user_args():
 		player.global_position = base + Vector2(-2200, 0)
+		for sm in player.summons.values():
+			sm.queue_free()
+		player.summons.clear()
+		await get_tree().create_timer(0.3).timeout
 		d.foe = null
 		d._clear_status()  # queimadura ou chão em chamas de antes também acordariam
 		for z in get_tree().get_nodes_in_group("zonas"):
 			z.queue_free()
 		d.drag._quieto = 100.0
 		d.global_position = d.home
-		await get_tree().create_timer(1.5).timeout
-		print("VOO sozinho de novo: estado=", d.drag.estado)
+		d._busy = 0.0
+		await get_tree().create_timer(2.5).timeout
+		var pp = d._player()
+		print("VOO sozinho de novo: estado=", d.drag.estado, " foe=", d.foe, " perto=", pp, " a ", -1.0 if pp == null else Rules.gdist(pp.global_position, d.global_position), " longe=", d._far, " casa=", Rules.gdist(d.global_position, d.home), " quieto=", d.drag._quieto, " ocupado=", d._busy, " ferido=", d.hurt_t, " st=", d._st_t, " morto=", d.dead)
 		ok = ok and d.drag.estado == "sono"
 		d.take_damage(5, player, true)
 		await get_tree().create_timer(0.2).timeout

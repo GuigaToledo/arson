@@ -46,6 +46,8 @@ func set_loot(id: String, n: int) -> void:
 
 func _rarity() -> Color:
 	if item:
+		if item.has_meta("cor_serie") and ItemRewards.raridade(String(item.id)) == 0:
+			return item.get_meta("cor_serie")
 		var raro := ItemRewards.raridade(String(item.id))
 		if raro > 0:
 			return ItemRewards.RARIDADES[raro][3]
@@ -76,9 +78,20 @@ func _draw() -> void:
 	var c := size * 0.5
 	var u := size.x / 52.0
 	if item:
-		var tex := icon_tex(String(item.id))
+		var tex := icon_tex(String(item.get_meta("icone", item.id)))
 		if tex:
-			draw_texture_rect(tex, r.grow(-2), false)
+			var tom := Color.WHITE
+			if item.has_meta("tinta"):
+				# conjunto por nível: o ícone da forma, pintado com a cor do material
+				var t: Color = item.get_meta("tinta")
+				var m := maxf(0.05, maxf(t.r, maxf(t.g, t.b)))
+				tom = Color.WHITE.lerp(Color(t.r / m, t.g / m, t.b / m), 0.8)
+			draw_texture_rect(tex, r.grow(-2), false, tom)
+			if item.has_meta("tinta"):
+				var f := get_theme_default_font()
+				var txt := str(item.level_req)
+				draw_string_outline(f, Vector2(3, size.y - 4), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 4, Color.BLACK)
+				draw_string(f, Vector2(3, size.y - 4), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, item.get_meta("cor_serie"))
 		else:
 			_equip_icon(c, u, item.placeholder_color.lightened(0.15), item.placeholder_accent)
 	elif loot_id != "" or pot != "":

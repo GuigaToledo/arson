@@ -55,8 +55,13 @@ static func ofertas(p: Player) -> Array:
 	for id in ItemDB.items:
 		var s := String(id)
 		var it: EquipmentItem = ItemDB.items[id]
-		if not s.contains("#") and not s.begins_with("chefe_") and it.level_req <= p.level + 3 and not it.stats.is_empty():
+		if not s.contains("#") and not s.begins_with("chefe_") and not s.begins_with("serie.") and it.level_req <= p.level + 3 and not it.stats.is_empty():
 			pool.append(it)
+	# peças do conjunto por nível que o jogador alcança
+	var ordem := mini((p.level + 3) / 10, p.Series.QUANTOS)
+	if ordem >= 1:
+		for peca in p.Series.PECAS:
+			pool.append(ItemDB.get_item(p.Series.id_de(ordem, p.classe, peca)))
 	pool.shuffle()
 	# primeiro os itens mais próximos do nível (com um pouco de sorte no meio)
 	var nota := {}

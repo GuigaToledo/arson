@@ -83,11 +83,15 @@ func abrir() -> void:
 
 
 func _dar_item() -> void:
+	var da_serie: String = player.Series.sortear(player.bag, player.Series.ordem_para(nivel, player.level), player.classe)
+	if da_serie != "" and randf() < 0.5:
+		player.give_item(ItemVariants.sortear(da_serie))
+		return
 	var armas := []
 	var outros := []
 	for id in ItemDB.items:
 		var s := String(id)
-		if s.contains("#") or s.begins_with("chefe_"):
+		if s.contains("#") or s.begins_with("chefe_") or s.begins_with("serie."):
 			continue
 		var it: EquipmentItem = ItemDB.items[id]
 		if it.level_req > maxi(7, nivel + 3):

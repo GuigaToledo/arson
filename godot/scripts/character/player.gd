@@ -143,6 +143,8 @@ func _ready() -> void:
 
 
 # ------------------------------------------------------------ progresso
+const Series := preload("res://scripts/equipment/item_series.gd")
+
 func _recalc() -> void:
 	var g := gear()
 	max_hp = Ajustes.classe(classe, "vida_base") + Ajustes.classe(classe, "vida_nivel") * (level - 1) + float(g.get("vida", 0))
@@ -159,9 +161,9 @@ func gear() -> Dictionary:
 	if equipment == null:
 		return {}
 	var g := equipment.total_stats()
-	var extra := ItemSets.bonus(equipment)
-	for k in extra:
-		g[k] = g.get(k, 0) + extra[k]
+	for extra: Dictionary in [ItemSets.bonus(equipment), Series.bonus(equipment)]:
+		for k in extra:
+			g[k] = g.get(k, 0) + extra[k]
 	return g
 
 
@@ -356,6 +358,11 @@ func _roll_drop(src: String) -> void:
 	for par in mt.get("itens_caem", []):
 		if randf() < float(par[1]) and ItemDB.get_item(str(par[0])) != null:
 			give_item(ItemVariants.sortear(str(par[0])))
+	var ordem := Series.ordem_para(int(mt.get("nivel", 1)), level)
+	if mt.get("chefe", false):
+		_cair_serie(ordem, 1.0)  # chefe sempre deixa uma peça do conjunto do nível dele
+	else:
+		_cair_serie(ordem, 0.16 if el else 0.022)
 	if mt.get("chefe", false) and str(mt.get("drop", "")) != "":
 		_cair_conjunto(Ajustes.geral("conjunto_chefe"))
 		if randf() < float(mt.get("drop_chance", 0.3)):
@@ -375,7 +382,7 @@ func _roll_drop(src: String) -> void:
 	var pool := []
 	for id in ItemDB.items:
 		var it: EquipmentItem = ItemDB.items[id]
-		if it.level_req > 1 and it.level_req <= level + 5 and not bag.has(String(id)) and not String(id).begins_with("chefe_") and not String(id).contains("#"):
+		if it.level_req > 1 and it.level_req <= level + 5 and not bag.has(String(id)) and not String(id).begins_with("chefe_") and not String(id).begins_with("serie.") and not String(id).contains("#"):
 			pool.append(String(id))
 	if not pool.is_empty():
 		give_item(ItemVariants.sortear(pool[randi() % pool.size()]))
@@ -389,6 +396,16 @@ func escolher_premio(id: String) -> bool:
 	give_item(id)
 	save()
 	return true
+
+
+## Chance de cair uma peça do conjunto por nível (da própria classe) que ainda falta.
+func _cair_serie(ordem: int, chance: float) -> void:
+	if randf() >= chance:
+		return
+	var id := Series.sortear(bag, ordem, classe)
+	if id != "":
+		give_item(ItemVariants.sortear(id))
+		CombatText.add(global_position + Vector2(0, -205), "PEÇA DE NÍVEL %d!" % Series.nivel(ordem), Series.CLASSE[classe].cor, true)
 
 
 ## Chance de cair uma peça de conjunto que ainda falta.

@@ -2,6 +2,7 @@ extends Node
 ## Catálogo de itens (autoload "ItemDB"). Lê todos os .tres de res://data/items/.
 
 const ITEMS_DIR := "res://data/items"
+const Series := preload("res://scripts/equipment/item_series.gd")
 
 var items: Dictionary = {}
 
@@ -50,7 +51,11 @@ func get_item(id) -> EquipmentItem:
 	var it: EquipmentItem = items.get(StringName(s))
 	if it == null and s.contains("#"):
 		# item único: montado a partir do item base na primeira vez que aparece
-		it = ItemVariants.montar(items.get(StringName(ItemVariants.base_id(s))), s)
+		it = ItemVariants.montar(get_item(ItemVariants.base_id(s)), s)
+		if it != null:
+			items[it.id] = it
+	elif it == null and s.begins_with("serie."):
+		it = Series.montar(s)  # conjunto por nível: montado pelo id
 		if it != null:
 			items[it.id] = it
 	return it

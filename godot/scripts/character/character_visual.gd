@@ -5,6 +5,9 @@ extends Node2D
 ## conforme a direção (capa atrás ou na frente, escudo do lado certo...).
 
 const FPS := 10.0
+const Series := preload("res://scripts/equipment/item_series.gd")
+const AuraSerie := preload("res://scripts/character/aura_serie.gd")
+var _aura_serie: Node2D
 ## Animações com ritmo próprio (quadros por segundo).
 const RITMO := {"sleep": 2.2, "wake": 5.5, "dive": 12.0}
 ## Camada extra desenhada na frente (capuz/manto da capa).
@@ -77,6 +80,7 @@ func setup(eq: EquipmentComponent) -> void:
 		else:
 			l.set_item(body_item)
 	eq.equipment_changed.connect(_on_equipment_changed)
+	_atualizar_aura()
 	if body_colors.get("core", false) and body_item == null:
 		_core_light = LightKit.make(body_colors.get("core_col", Color(1, 0.45, 0.1)), 0.6, 0.2, false, 0.2)
 		add_child(_core_light)
@@ -102,6 +106,25 @@ func _on_equipment_changed(slot: int, item: EquipmentItem) -> void:
 	layers[slot].set_item(item)
 	if slot == S.CAPE:
 		layers[CAPE_FRONT].set_item(item)
+	_atualizar_aura()
+
+
+## Aura de quem veste um conjunto por nível alto (a do maior conjunto completo).
+func _atualizar_aura() -> void:
+	var melhor := []
+	for c in Series.completos(equipment):
+		if melhor.is_empty() or c[0] > melhor[0]:
+			melhor = c
+	if melhor.is_empty() or melhor[0] < AuraSerie.MINIMA:
+		if _aura_serie != null:
+			_aura_serie.queue_free()
+			_aura_serie = null
+		return
+	if _aura_serie == null:
+		_aura_serie = AuraSerie.new()
+		_aura_serie.show_behind_parent = true
+		add_child(_aura_serie)
+	_aura_serie.definir(melhor[0], melhor[1])
 
 
 func tick(delta: float, new_dir: String, new_anim: String, speed: float) -> void:
