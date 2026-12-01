@@ -178,6 +178,11 @@ static func class_body(classe: String) -> String:
 	return "res://assets/personagens/mago_%s/sprites.json" % classe
 
 
+## Solta um corpo carregado (a memória das folhas volta quando ninguém mais usa).
+static func soltar_corpo(json_path: String) -> void:
+	_bodies.erase(json_path)
+
+
 ## sufixo "_ac": folhas de detalhe das camadas de equipamento (<anim>_ac.png).
 static func sprite_body(json_path: String, sufixo := "") -> EquipmentItem:
 	var chave := json_path + sufixo

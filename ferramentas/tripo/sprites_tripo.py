@@ -350,7 +350,7 @@ def fazer(nome, spec):
         im = bpy.data.images.new(anim, w_, h_, alpha=True)
         im.pixels.foreach_set(atlas[::-1].ravel())
         im.file_format = "WEBP"
-        im.save(filepath=os.path.join(dst, anim + ".webp"), quality=88)
+        im.save(filepath=os.path.join(dst, anim + ".webp"), quality=int(spec.get("qualidade", 88)))
         bpy.data.images.remove(im)
         saida["anims"][anim] = {"n": n, "quadro": [fw, fh], "pe": [round(pe[0] - int(x0), 1), round(pe[1] - int(y0), 1)]}
     json.dump(saida, open(os.path.join(dst, "sprites.json"), "w"))

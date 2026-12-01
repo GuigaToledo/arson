@@ -4,6 +4,7 @@
 # As animações "doadoras" do serviço cruzavam as pernas e abriam os braços nestes esqueletos.
 import bpy, math
 from mathutils import Matrix, Vector
+import golpes
 
 CIMA = Vector((0, 0, 1))
 BAIXO = Vector((0, 0, -1))
@@ -74,7 +75,7 @@ class Corpo:
         ante = (1.0, -0.35, 0.05) if self.sentado else (0.22, -1.0, a * 0.35)
         coxa = (0.05, -1.0, 0.09)
         canela = (-0.04, -1.0, 0.03)
-        pose = {"inclina": 0.0, "torce": 0.0, "cabeca": 0.0, "tombo": 0.0}
+        pose = {"inclina": 0.0, "torce": 0.0, "cabeca": 0.0, "tombo": 0.0, "giro": 0.0, "altura": 0.0, "rola": 0.0}
         for s in ("L_", "R_"):
             pose[s + "braco"], pose[s + "ante"] = braco, ante
             pose[s + "coxa"], pose[s + "canela"] = coxa, canela
@@ -103,6 +104,11 @@ class Corpo:
             for s in ("L_", "R_"):
                 self.girar(s + "Thigh", self.eixo, math.radians(80))
                 self.girar(s + "Calf", self.eixo, math.radians(-76))
+        # golpes marciais: corpo inteiro tombando para o lado e girando em volta do quadril
+        if pose.get("rola"):
+            self.girar("Hip", self.F, math.radians(pose["rola"]) * -self.torce)
+        if pose.get("giro"):
+            self.girar("Hip", CIMA, math.radians(pose["giro"]) * self.torce)
         if pose["tombo"]:
             self.girar("Root", self.eixo, math.radians(-pose["tombo"]))
             baixo = self.medir(self.meshes)[:, 2].min()
@@ -110,6 +116,13 @@ class Corpo:
         else:
             # o pé que está embaixo continua encostado no chão
             self.norm.location.z = self.posto.z + self.chao - min(self.p("L_Foot").z, self.p("R_Foot").z)
+            if pose.get("altura") or pose.get("rola") or pose.get("giro"):
+                # nada abaixo do chão (mãos e joelhos também contam nos golpes baixos)
+                bpy.context.view_layer.update()
+                fundo = self.medir(self.meshes)[:, 2].min()
+                if fundo < self.fundo - 0.02:
+                    self.norm.location.z += self.fundo - 0.02 - fundo
+            self.norm.location.z += pose.get("altura", 0.0)
         bpy.context.view_layer.update()
 
     def mistura(self, chaves, u):
@@ -136,7 +149,10 @@ class Corpo:
 
     # ---------------------------------------------------------------- animações
     def quadro(self, anim, u):
-        getattr(self, "a_" + anim)(u)
+        if anim in golpes.QUADROS:
+            self.aplicar(self.mistura(golpes.poses(self, anim), u))
+        else:
+            getattr(self, "a_" + anim)(u)
 
     def a_idle(self, u):
         ar = math.sin(u * 2 * math.pi)

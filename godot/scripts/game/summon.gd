@@ -22,6 +22,19 @@ var hp := 100.0
 var max_hp := 100.0
 var dead := false
 var foe: Node2D = null
+const Golpes := preload("res://scripts/game/golpes_summon.gd")
+## Estilo marcial ("" = luta no ciclo simples antigo).
+var estilo := ""
+var golpes_path := ""
+## Golpe em andamento: {nome, g, t, feitos, alvo}.
+var golpe := {}
+var _fila: Array = []
+var _pausa := 0.0
+var _contra := 0.0
+## Arena de teste: desenha a área de cada golpe.
+static var mostrar_area := false
+## quantos summons usam cada folha de golpes (para soltar a memória)
+static var _usos := {}
 ## As magias da invocação afastam o monstro só 30% do que as do dono afastam.
 const EMPURRAO := 0.3
 ## Distância máxima (em quadrados) do dono até o alvo da invocação.
@@ -95,10 +108,145 @@ func _ready() -> void:
 		var luz := LightKit.make(color, 0.8, 0.7, false, 0.25)
 		luz.position = Vector2(0, -40)
 		add_child(luz)
+	_carregar_golpes()
 	if not puppet:
 		_recalc()
 		hp = max_hp
 	SpellFx.level_up(get_parent(), global_position, color)
+
+
+## Quem tem golpes marciais carrega as folhas dele agora (só enquanto a invocação existir).
+func _carregar_golpes() -> void:
+	if fused or body_path == "":
+		return
+	var est := str(Golpes.dados().quem.get(els[0], ""))
+	var p := body_path.get_base_dir() + "/golpes/sprites.json"
+	if est == "" or not FileAccess.file_exists(p):
+		return
+	var corpo := Actor.sprite_body(p)
+	if corpo == null:
+		return
+	estilo = est
+	golpes_path = p
+	_usos[p] = int(_usos.get(p, 0)) + 1
+	visual.corpo_extra = corpo
+	for nome in Golpes.dados().golpes:
+		if corpo.animations.has(nome):
+			var g: Dictionary = Golpes.golpe(nome)
+			visual.ritmo_extra[nome] = float(g.quadros) / float(g.dur)
+
+
+func _exit_tree() -> void:
+	if golpes_path != "":
+		_usos[golpes_path] = int(_usos.get(golpes_path, 1)) - 1
+		if int(_usos[golpes_path]) <= 0:
+			_usos.erase(golpes_path)
+			Actor.soltar_corpo(golpes_path)
+		golpes_path = ""
+
+
+## Escolhe a próxima sequência pela distância do alvo.
+func _nova_sequencia(dist: float) -> void:
+	var e: Dictionary = Golpes.dados().estilos[estilo]
+	var opcoes: Array = e.longe if dist > 1.5 else e.perto
+	if _contra > 0.0:
+		opcoes = [e.contra]
+		_contra = 0.0
+	_fila = (opcoes[randi() % opcoes.size()] as Array).duplicate()
+
+
+## Começa um golpe contra o alvo (a arena de teste chama direto).
+func dar_golpe(nome: String, alvo: Node2D) -> void:
+	var g := Golpes.golpe(nome)
+	if g.is_empty():
+		return
+	golpe = {"nome": nome, "g": g, "t": 0.0, "feitos": 0, "alvo": alvo}
+	if alvo != null and is_instance_valid(alvo):
+		facing = Iso.dir_from_vector(alvo.global_position - global_position)
+		golpe["frente"] = (alvo.global_position - global_position).normalized()
+	else:
+		golpe["frente"] = Iso.dir_vector(facing)
+	anim = "idle"
+	visual.tick(0.0, facing, anim, 0.0)  # recomeça a animação mesmo repetindo o golpe
+	play_action(nome, float(g.dur))
+	if nome in ["giro", "voadora", "borboleta", "joelhada"]:
+		CombatText.add(global_position + Vector2(0, -105), str(g.nome), color.lightened(0.3))
+	queue_redraw()
+
+
+## Anda o golpe: avanço, contato nos quadros certos e fim.
+func _tick_golpe(delta: float) -> void:
+	var g: Dictionary = golpe.g
+	golpe.t = float(golpe.t) + delta
+	var alvo = golpe.alvo
+	var impactos: Array = g.impacto
+	var primeiro: float = Golpes.instante(g, float(impactos[0])) if not impactos.is_empty() else 0.0
+	# avança até chegar à distância do golpe
+	if g.has("avanco") and golpe.t < primeiro and _ok(alvo):
+		var falta := Rules.gdist(global_position, alvo.global_position) - 0.9
+		if falta > 0.05:
+			var passo := minf(falta, float(g.avanco) / maxf(0.1, primeiro) * delta)
+			var d: Vector2 = (alvo.global_position - global_position)
+			var np: Vector2 = Iso.to_screen(Iso.to_grid(global_position) + (Iso.to_grid(alvo.global_position) - Iso.to_grid(global_position)).normalized() * passo)
+			if not walkable.is_valid() or walkable.call(np):
+				global_position = np
+				golpe["frente"] = d.normalized()
+	while int(golpe.feitos) < impactos.size() and golpe.t >= Golpes.instante(g, float(impactos[golpe.feitos])):
+		golpe.feitos = int(golpe.feitos) + 1
+		_contato(g)
+		if dead:
+			return
+	if golpe.t >= float(g.dur):
+		golpe = {}
+		queue_redraw()
+
+
+## O instante do contato: fere quem está na área, com o efeito do elemento.
+func _contato(g: Dictionary) -> void:
+	if puppet:
+		return
+	var pw := power()
+	var acertou: Node2D = null
+	for m in _monsters():
+		if Rules.is_safe(m.global_position):
+			continue
+		var raio := maxf(0.0, float(m.info.get("scale", 1.0)) - 1.0) * 0.35
+		if not Golpes.atinge(g, global_position, golpe.frente, m.global_position, raio):
+			continue
+		acertou = m
+		m.take_damage(Rules.roll(pw * float(g.dano), float(m.info.def)), self, false, els)
+		var emp := EMPURRAO * float(g.empurrao)
+		for e in els:
+			m.apply_effect(e, pw, owner_p, false, false, emp)
+		if float(g.empurrao) > 0.0 and not els.has("vento"):
+			m.apply_effect("vento", pw, self, false, false, emp)
+		if g.has("atordoa") and randf() < float(g.atordoa):
+			m.apply_effect("terra", pw, owner_p, true)
+		SpellFx.burst(get_parent(), m.global_position + Vector2(0, -36), 10, 80.0, 0.3, 0.05, color.lightened(0.5), color)
+	if float(g.arco) >= 360.0:
+		SpellFx.ring(get_parent(), global_position, float(g.alcance) * 0.9, color, 0.35)
+	if acertou != null and _buff_cd <= 0.0 and is_instance_valid(owner_p) and owner_p.get("shield_hp") != null:
+		_buff_cd = 15.0
+		owner_p.shield_hp = maxf(float(owner_p.shield_hp), pw * 2.0)
+		owner_p.shield_t = maxf(float(owner_p.shield_t), 8.0)
+		owner_p.shield_col = color
+		CombatText.add(owner_p.global_position + Vector2(0, -110), "Proteção de %s" % display_name, color)
+
+
+func _draw() -> void:
+	if not mostrar_area or golpe.is_empty() or float(golpe.g.alcance) <= 0.0:
+		return
+	var g: Dictionary = golpe.g
+	var f: Vector2 = Iso.to_grid(global_position + (golpe.frente as Vector2) * 64.0) - Iso.to_grid(global_position)
+	var meio := f.angle()
+	var abre := deg_to_rad(minf(360.0, float(g.arco))) * 0.5
+	var pts := PackedVector2Array([Vector2.ZERO])
+	for i in 25:
+		var a := meio - abre + abre * 2.0 * i / 24.0
+		pts.append(Iso.to_screen(Iso.to_grid(global_position) + Vector2.from_angle(a) * float(g.alcance)) - global_position)
+	var perto := Golpes.instante(g, float(g.impacto[mini(int(golpe.feitos), g.impacto.size() - 1)]))
+	var cor := Color(1.0, 0.3, 0.2, 0.35) if absf(float(golpe.t) - perto) < 0.08 else Color(0.4, 0.8, 1.0, 0.18)
+	draw_colored_polygon(pts, cor)
 
 
 ## Vida e força acompanham o nível do dono e do elemento (fundida = mais forte).
@@ -146,6 +294,12 @@ func take_damage(n: int, src) -> void:
 	# acrobacia: esquiva de alguns golpes físicos e à distância
 	if randf() < 0.2:
 		CombatText.add(global_position + Vector2(0, -90), "esquivou!", color.lightened(0.4))
+		if estilo != "":
+			if golpe.is_empty() and not puppet:
+				_fila.clear()
+				dar_golpe("esquiva", foe)
+				_contra = 1.2  # o próximo ataque é o contra-ataque
+			return
 		var tw := create_tween()
 		tw.tween_property(visual, "position:y", -26.0, 0.15)
 		tw.tween_property(visual, "position:y", 0.0, 0.2)
@@ -201,6 +355,18 @@ func _physics_process(delta: float) -> void:
 		return
 	if dead or not is_instance_valid(owner_p):
 		return
+	if not golpe.is_empty():
+		# no meio de um golpe: termina o movimento antes de pensar em outra coisa
+		_t += delta
+		_buff_cd -= delta
+		_tick_empurrao(delta)
+		_tick_golpe(delta)
+		if mostrar_area:
+			queue_redraw()
+		move(Vector2.ZERO, false, delta)
+		return
+	_pausa -= delta
+	_contra -= delta
 	_tick_empurrao(delta)
 	_t += delta
 	_atk_cd -= delta
@@ -248,9 +414,18 @@ func _physics_process(delta: float) -> void:
 	var running := false
 	if foe != null:
 		var dist := Rules.gdist(global_position, foe.global_position)
-		if dist > 1.3:
+		var salta := estilo != "" and _fila.is_empty() and _pausa <= 0.0 and dist > 1.8 and dist < 3.4 and Rules.has_sight(global_position, foe.global_position)
+		if dist > 1.3 and not salta:
 			d = foe.global_position - global_position
 			running = true
+		elif estilo != "":
+			facing = Iso.dir_from_vector(foe.global_position - global_position)
+			if _pausa <= 0.0:
+				if _fila.is_empty():
+					_nova_sequencia(dist)
+				dar_golpe(str(_fila.pop_front()), foe)
+				if _fila.is_empty():
+					_pausa = float(golpe.g.dur) + 0.3
 		else:
 			facing = Iso.dir_from_vector(foe.global_position - global_position)
 			if _atk_cd <= 0.0:

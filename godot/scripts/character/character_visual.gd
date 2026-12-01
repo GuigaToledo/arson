@@ -108,6 +108,12 @@ func com_escudo() -> bool:
 	return equipment != null and EquipLayer.eh_escudo(equipment.get_item(S.OFF_HAND))
 
 
+## Segundo conjunto de folhas (golpes marciais): usado quando a animação pedida está nele.
+var corpo_extra: EquipmentItem
+## animação do corpo extra -> quadros por segundo (tocam uma vez e param no último quadro)
+var ritmo_extra := {}
+
+
 ## Corpo desenhado agora: o corpo base ganha a mão esquerda fechada quando há escudo.
 func corpo_atual() -> EquipmentItem:
 	if body_item != null and com_escudo() and body_item == Actor.sprite_body(Actor.CORPO_BASE):
@@ -170,10 +176,18 @@ func _tick_inner(delta: float, new_dir: String, new_anim: String, speed: float) 
 		_phase += delta * speed * 0.085
 	else:
 		_phase = lerpf(_phase, roundf(_phase / PI) * PI, delta * 8.0)
-	_frame_acc += delta * float(RITMO.get(anim, FPS))
+	var extra := corpo_extra != null and ritmo_extra.has(anim)
+	_frame_acc += delta * float(ritmo_extra[anim] if extra else RITMO.get(anim, FPS))
 	while _frame_acc >= 1.0:
 		_frame_acc -= 1.0
 		_frame += 1
+	if extra:
+		_frame = mini(_frame, corpo_extra.sprite_frames.get_frame_count("%s_%s" % [anim, dir]) - 1)
+	if corpo_extra != null and layers.has(-1):
+		var quer: EquipmentItem = corpo_extra if extra else body_item
+		if layers[-1].item != quer and quer != null:
+			layers[-1].set_item(quer)
+			_draw_acc = 1.0
 	# a queda acontece uma vez só: fica no último quadro (caído no chão)
 	if (anim == "death" or anim == "wake") and body_item != null and body_item.sprite_frames != null:
 		var nm := "%s_%s" % [anim, dir]

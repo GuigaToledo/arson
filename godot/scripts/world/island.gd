@@ -563,6 +563,8 @@ func start_game(slot: int) -> void:
 			_teste_escudo(ui)
 		if str(arg) == "--teste-empurrao":
 			_teste_empurrao()
+		if str(arg) == "--teste-arena":
+			_teste_arena()
 		if str(arg) == "--teste-chat":
 			_teste_chat()
 		if str(arg) == "--teste-ficha":
@@ -2080,6 +2082,123 @@ func _teste_empurrao() -> void:
 	var ok: bool = dois < 2.0 and tres > 12.0 and enorme > tres and enorme < 60.0 and pequeno < 2.0 and esquivando < 2.0
 	print("EMPURRAO 2 golpes=", int(dois), " 3 golpes=", int(tres), " gigante=", int(enorme), " pequeno=", int(pequeno), " esquivando=", int(esquivando))
 	print("EMPURRAO OK" if ok else "EMPURRAO FALHOU")
+
+
+## Arena das invocações (--teste-arena, ou ?teste=arena na página): cada golpe contra um alvo,
+## com a área desenhada. O teste confere que o dano sai no contato, só na área, e que a memória
+## dos golpes é solta quando a invocação sai.
+func _teste_arena() -> void:
+	await get_tree().create_timer(2.0).timeout
+	Settings.auto["summon_auto"] = false
+	Settings.auto["ataque"] = false
+	for sm in player.summons.values():
+		sm.queue_free()
+	player.summons.clear()
+	player.immortal_t = 999.0
+	var chao := Iso.to_screen(_free_tile(Vector2(100, 215)))
+	player.global_position = chao + Vector2(-150, 40)
+	var sm := Summon.make(player, ["raio"], false)
+	sm.global_position = chao
+	entities.add_child(sm)
+	sm.set_meta("arena", true)
+	var G = Summon.Golpes
+	var foto := "--teste-arena" not in OS.get_cmdline_user_args()
+	Summon.mostrar_area = true
+	var alvo := Monster.new().configure("boneco", chao + Vector2(70, 12))
+	alvo.info = alvo.info.duplicate()
+	alvo.info.erase("dummy")
+	entities.add_child(alvo)
+	alvo.set_physics_process(false)
+	alvo.max_hp = 1.0e9
+	alvo.hp = alvo.max_hp
+	await get_tree().create_timer(0.5).timeout
+	var ok: bool = sm.estilo == "raio" and sm.visual.corpo_extra != null
+	print("ARENA estilo=", sm.estilo, " folhas=", sm.visual.corpo_extra.animations.size() if sm.visual.corpo_extra else 0)
+	sm.set_physics_process(false)
+	var passo := func(t: float):
+		var n := int(ceil(t / (1.0 / 60.0)))
+		for i in n:
+			if not sm.golpe.is_empty():
+				sm._tick_golpe(1.0 / 60.0)
+			sm.move(Vector2.ZERO, false, 1.0 / 60.0)
+			sm.queue_redraw()
+			await get_tree().process_frame
+	if foto:
+		# câmera na luta (na praça da cidade, sem bichos em volta) e o mago fora do quadro
+		chao = Iso.to_screen(_free_tile(Vector2(28, 104)))
+		player.global_position = chao + Vector2(-520, 0)
+		player.camera.offset = chao - player.global_position + Vector2(30, -30)
+		player.camera.zoom = Vector2(3.0, 3.0)
+		Settings.auto["escudo_auto"] = false
+		var lista: Array = G.dados().golpes.keys()
+		var k := 0
+		while true:
+			sm.global_position = chao
+			alvo.global_position = chao + Vector2(80, 14)
+			alvo.hp = alvo.max_hp
+			player.global_position = chao + Vector2(-520, 0)
+			sm.dar_golpe(lista[k % lista.size()], alvo)
+			# para a foto: congela perto do contato
+			var g: Dictionary = sm.golpe.g
+			await passo.call(G.instante(g, float(g.impacto[0])) - 0.02 if not g.impacto.is_empty() else float(g.dur) * 0.5)
+			print("ARENA foto ", sm.golpe.get("nome", ""))
+			await get_tree().create_timer(2.5).timeout
+			await passo.call(float(g.dur))
+			k += 1
+	for nome in G.dados().golpes:
+		var g: Dictionary = G.golpe(nome)
+		sm.golpe = {}
+		sm.global_position = chao
+		alvo.global_position = chao + Vector2(70, 12)
+		alvo.hp = alvo.max_hp
+		sm.dar_golpe(nome, alvo)
+		var cedo := true
+		if not g.impacto.is_empty():
+			await passo.call(maxf(0.0, G.instante(g, float(g.impacto[0])) - 0.05))
+			cedo = alvo.hp >= alvo.max_hp - 0.5
+		var quadro_max := 0
+		var trocou := false
+		while not sm.golpe.is_empty():
+			await passo.call(1.0 / 60.0)
+			trocou = trocou or sm.visual.layers[-1].item == sm.visual.corpo_extra
+			quadro_max = maxi(quadro_max, sm.visual._frame)
+		var dano: float = alvo.max_hp - alvo.hp
+		# longe da área: nada
+		alvo.global_position = chao + Vector2(420, 0)
+		sm.global_position = chao
+		alvo.hp = alvo.max_hp
+		var gl := g.duplicate()
+		gl.erase("avanco")
+		sm.golpe = {"nome": nome, "g": gl, "t": 0.0, "feitos": 0, "alvo": null, "frente": Vector2.RIGHT}
+		await passo.call(float(g.dur) + 0.05)
+		var fora: bool = alvo.hp >= alvo.max_hp - 0.5
+		var certo: bool = cedo and fora and trocou and quadro_max >= int(g.quadros) - 2 and (dano > 0.0) == (not g.impacto.is_empty())
+		print("ARENA ", nome, " dano=", int(dano), " antes do contato limpo=", cedo, " fora da area=", fora, " quadros=", quadro_max + 1, "/", g.quadros, " ", "OK" if certo else "FALHA")
+		ok = ok and certo
+	# solta sozinho: sequências completas contra o alvo
+	sm.golpe = {}
+	sm.set_physics_process(true)
+	sm.global_position = chao
+	alvo.global_position = chao + Vector2(200, 30)
+	alvo.hp = alvo.max_hp
+	sm.foe = alvo
+	player.foe = alvo
+	var vistos := {}
+	for i in 90:
+		await get_tree().create_timer(0.1).timeout
+		if not sm.golpe.is_empty():
+			vistos[sm.golpe.nome] = true
+	print("ARENA sozinho golpes=", vistos.keys(), " dano=", int(alvo.max_hp - alvo.hp))
+	ok = ok and vistos.size() >= 3 and alvo.hp < alvo.max_hp
+	# ao sair, a memória dos golpes é solta
+	var p := sm.golpes_path
+	sm.queue_free()
+	await get_tree().create_timer(0.3).timeout
+	ok = ok and not Actor._bodies.has(p)
+	Summon.mostrar_area = false
+	alvo.queue_free()
+	print("ARENA memoria solta=", not Actor._bodies.has(p))
+	print("ARENA OK" if ok else "ARENA FALHOU")
 
 
 ## Teste (--teste-golpes): cada chefe se apresenta, solta o golpe dele (com avisos), fere quem

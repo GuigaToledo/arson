@@ -1,0 +1,28 @@
+{
+ "px_por_metro": 80,
+ "gira": -90,
+ "quadros": {
+  "soco": 8,
+  "gancho": 8,
+  "cotovelada": 8,
+  "joelhada": 8,
+  "circular": 9,
+  "rasteira": 9,
+  "giro": 10,
+  "voadora": 10,
+  "borboleta": 10,
+  "esquiva": 7
+ },
+ "modelos": {
+  "raio": {
+   "quadro": 372,
+   "modelo": "summon_raio_rig.glb",
+   "alt": 1.95,
+   "brilho": 3,
+   "abre": 0.2,
+   "passo": 25,
+   "pasta": "raio/golpes",
+   "qualidade": 84
+  }
+ }
+}
