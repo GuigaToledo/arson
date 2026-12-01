@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.19.77",
+  "data": "2026-11-30",
+  "titulo": "Chefes com personalidade",
+  "itens": [
+   "Cada chefe tem um golpe só dele, avisado no chão para você desviar: bote das sombras, salto esmagador, chuva de bombas, onda sísmica, círculo da morte, investidas, casulos de teia, uivo da alcateia e olhar do ciclope",
+   "Os golpes ficam mais frequentes e fortes conforme o chefe perde vida",
+   "Ao entrar na luta o chefe se apresenta, e a queda dele agora é um espetáculo"
+  ]
+ },
+ {
   "versao": "0.19.76",
   "data": "2026-11-30",
   "titulo": "Vender tudo e armas mais bonitas",

@@ -384,6 +384,8 @@ func start_game(slot: int) -> void:
 		_teste_elementos()
 	if "--teste-efeitos" in _test_args():
 		_teste_efeitos()
+	if "--teste-golpes" in _test_args():
+		_teste_golpes()
 	if "--teste-venda" in _test_args():
 		_teste_venda()
 	if "--teste-balanco" in _test_args():
@@ -1491,6 +1493,70 @@ func _teste_efeitos() -> void:
 				return
 		else:
 			await get_tree().create_timer(1.1).timeout
+
+
+## Teste (--teste-golpes): cada chefe se apresenta, solta o golpe dele (com avisos), fere quem
+## fica parado e cai sem erro. Na foto (?teste=golpes) um chefe repete o golpe perto do jogador.
+func _teste_golpes() -> void:
+	await get_tree().create_timer(2.0).timeout
+	var G = Monster.Golpes
+	player.immortal_t = 999.0
+	Settings.auto["summon_auto"] = false
+	for sm in player.summons.values():
+		sm.queue_free()
+	player.summons.clear()
+	player.level = maxi(player.level, 150)
+	player._recalc()
+	var base := Iso.to_screen(_free_tile(Vector2(100, 215)))
+	var chefes := Monster.TYPES.keys().filter(func(t): return Monster.TYPES[t].get("chefe", false))
+	var semgolpe := chefes.filter(func(t): return not G.GOLPES.has(t) and str(Monster.TYPES[t].get("body", "")) != "dragao")
+	var ok := semgolpe.is_empty()
+	print("GOLPES chefes=", chefes.size(), " com golpe proprio=", G.GOLPES.size(), " sem=", semgolpe)
+	if "--teste-golpes" not in OS.get_cmdline_user_args():
+		var d := Monster.new().configure("golem_ancestral", base, false, 999)
+		entities.add_child(d)
+		d.max_hp = 1.0e9
+		d.hp = d.max_hp
+		var k := 0
+		var tipos: Array = G.GOLPES.keys()
+		while true:
+			player.global_position = base + Vector2(-240, 70)
+			player.hp = player.max_hp
+			d.foe = player
+			if d._busy <= 0.0:
+				d.global_position = base
+				G.usar(d, G.GOLPES["golem_ancestral"], player)
+			await get_tree().create_timer(2.2).timeout
+	for t in G.GOLPES:
+		var m := Monster.new().configure(t, base, false, 999)
+		entities.add_child(m)
+		m.max_hp = 1.0e9
+		m.hp = m.max_hp
+		player.global_position = base + Vector2(-170, 40)
+		player.immortal_t = 0.0
+		var feriu := false
+		var avisos := 0
+		m.foe = player
+		m.golpe_estado = {"apresentado": true, "cd": 0.0}
+		m._busy = 0.0
+		await get_tree().create_timer(0.1).timeout
+		for i in 36:
+			player.invis = false
+			player.hp = player.max_hp
+			var antes := player.hp
+			await get_tree().create_timer(0.1).timeout
+			avisos = maxi(avisos, get_tree().get_nodes_in_group("aviso_chefe").size())
+			feriu = feriu or player.hp < antes - 0.5
+		var livre := not Actor.walkable.is_valid() or bool(Actor.walkable.call(m.global_position))
+		player.immortal_t = 999.0
+		m._die(player)
+		await get_tree().create_timer(0.3).timeout
+		var bom := avisos > 0 and livre and m.dead and absf(m.visual.position.y) < 1.0
+		print("GOLPES ", t, " avisos=", avisos, " feriu=", feriu, " pos_livre=", livre, " ", "OK" if bom else "FALHA")
+		ok = ok and bom
+		m.queue_free()
+		await get_tree().create_timer(0.2).timeout
+	print("GOLPES OK" if ok else "GOLPES FALHOU")
 
 
 ## Teste (--teste-venda): o "vender tudo" leva o que é fraco ou de outro elemento e guarda o

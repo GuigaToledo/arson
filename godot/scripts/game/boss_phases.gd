@@ -98,6 +98,7 @@ static func reiniciar(m) -> void:
 	m.fase = 1
 	m._fase_vista = 1
 	m._fase_cd = 0.0
+	m.golpe_estado = {}
 	m._ajudantes_chamados = false
 	for h in m.reservas:
 		guardar(h)
@@ -193,8 +194,8 @@ static func soltar(m) -> void:
 		m.play_action("attack", 0.35)
 	for p in pontos:
 		var q: Vector2 = p
-		_por(pai, q, el, m, false)
-	_avisar_rede(pontos, el)
+		por(pai, q, el, m, false)
+	avisar_rede(pontos, el)
 
 
 ## Desenho que o convidado recebe. Não fere ninguém: o dano já foi no anfitrião.
@@ -204,18 +205,23 @@ static func avisos_rede(world: Node, e: Dictionary) -> void:
 	var xs: Array = e.get("x", [])
 	var ys: Array = e.get("y", [])
 	var el := str(e.get("el", ""))
-	var n := mini(xs.size(), ys.size())
+	var n := mini(mini(xs.size(), ys.size()), 24)
+	var raio := clampf(float(e.get("r", RAIO)), 0.3, 6.0)
+	var dur := clampf(float(e.get("d", AVISO)), 0.2, 4.0)
+	var cor := Color.from_string(str(e.get("c", "")), Color(0, 0, 0, 0))
 	for i in n:
 		var x: float = float(xs[i])
 		var y: float = float(ys[i])
-		_por(world, Vector2(x, y), el, null, true)
+		por(world, Vector2(x, y), el, null, true, raio, dur, cor)
 
 
-static func _por(pai: Node, pos: Vector2, el: String, dono, so_visual: bool) -> void:
+## Círculo de aviso com tamanho, tempo, cor e efeito próprios (golpes dos chefes).
+static func por(pai: Node, pos: Vector2, el: String, dono, so_visual: bool, raio := RAIO, dur := AVISO, cor := Color(0, 0, 0, 0), sk: Dictionary = {}) -> void:
 	var n := Aviso.new()
-	n.raio = RAIO
-	n.dur = AVISO
-	n.cor = cor_de(el)
+	n.raio = raio
+	n.dur = dur
+	n.cor = cor if cor.a > 0.0 else cor_de(el)
+	n.sk = sk
 	n.el = el
 	n.dono = dono
 	n.so_visual = so_visual
@@ -223,7 +229,7 @@ static func _por(pai: Node, pos: Vector2, el: String, dono, so_visual: bool) -> 
 	n.global_position = pos
 
 
-static func _avisar_rede(pontos: Array, el: String) -> void:
+static func avisar_rede(pontos: Array, el: String, raio := RAIO, dur := AVISO, cor := Color(0, 0, 0, 0)) -> void:
 	var net := NetSync.inst
 	if net == null or not net.enabled or not net.is_host or not net.net_ready:
 		return
@@ -233,7 +239,9 @@ static func _avisar_rede(pontos: Array, el: String) -> void:
 		var q: Vector2 = p
 		xs.append(snappedf(q.x, 0.1))
 		ys.append(snappedf(q.y, 0.1))
-	var msg := {"t": "bao", "x": xs, "y": ys, "el": el}
+	var msg := {"t": "bao", "x": xs, "y": ys, "el": el, "r": raio, "d": dur}
+	if cor.a > 0.0:
+		msg["c"] = cor.to_html()
 	for id in net.remotes:
 		net.send_to(str(id), msg)
 
@@ -247,6 +255,7 @@ class Aviso:
 	var cor := Color(0.9, 0.12, 0.1)
 	var el := ""
 	var so_visual := false
+	var sk: Dictionary = {}
 	var _t := 0.0
 	var _feito := false
 
@@ -274,7 +283,7 @@ class Aviso:
 		if so_visual or dono == null or not is_instance_valid(dono) or dono.dead:
 			return
 		if dono.has_method("_atingir_aviso"):
-			dono._atingir_aviso(global_position, raio)
+			dono._atingir_aviso(global_position, raio, sk)
 
 	func _elipse(dist: float) -> PackedVector2Array:
 		var pts := PackedVector2Array()

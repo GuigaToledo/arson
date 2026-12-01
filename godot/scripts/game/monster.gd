@@ -6,6 +6,9 @@ extends Actor
 
 const BossPhases := preload("res://scripts/game/boss_phases.gd")
 const Dragao := preload("res://scripts/game/dragao.gd")
+const Golpes := preload("res://scripts/game/boss_golpes.gd")
+## Golpe próprio do chefe: apresentação feita e tempo até o próximo.
+var golpe_estado := {}
 ## Dragões: sono, asas, voo rasante (scripts/game/dragao.gd). Nulo nos outros monstros.
 var drag = null
 
@@ -309,6 +312,7 @@ func _physics_inner(delta: float) -> void:
 		return
 	if boss:
 		BossPhases.tick(self, delta)
+		Golpes.tick(self, delta)
 	_scan -= delta
 	# dormindo longe de todos: só confere de vez em quando se alguém chegou perto
 	if _far and not info.get("dummy", false) and foe == null and hurt_t <= 0.0 and _dot_t <= 0.0 and _st_t <= 0.0 and not (drag != null and drag.voando()):
@@ -981,6 +985,10 @@ func _die(by: Node2D) -> void:
 
 
 func _die_visual() -> void:
+	if boss and not reserva:
+		Golpes.queda(self)
+	golpe_estado = {}
+	visual.position.y = 0.0
 	if drag != null:
 		drag.cair(self)
 	if _col:
@@ -1083,12 +1091,12 @@ func _revive() -> void:
 
 ## Estouro do círculo de aviso: fere quem ainda está dentro. O anfitrião calcula;
 ## no amigo o dano chega pelo mesmo caminho dos outros golpes.
-func _atingir_aviso(at: Vector2, r: float) -> void:
+func _atingir_aviso(at: Vector2, r: float, golpe: Dictionary = {}) -> void:
 	if dead:
 		return
-	var sk := {"tipo": "aviso"}
+	var sk := golpe if not golpe.is_empty() else {"tipo": "aviso"}
 	for p in _foes_near(at, r):
-		_hit(p, 1.2, sk)
+		_hit(p, float(sk.get("poder", 1.2)), sk)
 
 
 ## Estado do monstro desenhado no próprio corpo: chamas saindo de várias partes (cabeça,
