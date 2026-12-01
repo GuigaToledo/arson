@@ -1,5 +1,26 @@
 [
  {
+  "versao": "0.19.87",
+  "data": "2026-12-01",
+  "titulo": "Organizar a mochila",
+  "itens": [
+   "Novo botão Organizar ao lado do Equipar melhores: poções primeiro, depois os equipamentos do melhor para o pior e por último o saque das criaturas",
+   "Itens de outra classe ficam no fim dos equipamentos",
+   "Fora do botão, os itens ficam na ordem em que você os conseguiu"
+  ]
+ },
+ {
+  "versao": "0.19.86",
+  "data": "2026-12-01",
+  "titulo": "Controle Xbox e combos automáticos",
+  "itens": [
+   "No computador, ao usar o controle o jogo mostra os botões como no celular; ao usar teclado ou mouse volta ao visual de PC",
+   "Controle: analógico anda; A, X, Y, B, RB e RT+A/X/Y lançam as magias; LB esquiva; LT mira; direcional para os lados usa poções, para cima abre o mapa e para baixo volta; Back bolsa; Start menu",
+   "Nas telas abertas, o analógico move um cursor, A clica, B fecha e o analógico direito rola",
+   "O ataque automático agora faz combos; sem mana para o combo, usa a magia de maior dano que a mana pagar"
+  ]
+ },
+ {
   "versao": "0.19.85",
   "data": "2026-12-01",
   "titulo": "Editor de mapa não trava mais ao publicar",
