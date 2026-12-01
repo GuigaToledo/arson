@@ -349,6 +349,8 @@ func start_game(slot: int) -> void:
 		_teste_verasas()
 	if "--teste-vitrine" in _test_args() or "--teste-vermapa" in _test_args():
 		_teste_vitrine()
+	if "--teste-orcs" in _test_args():
+		_teste_orcs()
 	if "--teste-autoluz" in _test_args():
 		_teste_autoluz()
 	if "--teste-controles" in _test_args():
@@ -3529,6 +3531,50 @@ func _teste_vitrine() -> void:
 		for m in alvos:
 			m.take_damage(int(m.max_hp * 0.06), player)
 		player.fala_ate = Time.get_ticks_msec() + 15000
+
+
+## Foto (?teste=orcs): os monstros que usam o desenho do orc, parados lado a lado,
+## um deles atacando. No terminal, confere que as animações existem.
+func _teste_orcs() -> void:
+	await get_tree().create_timer(1.5).timeout
+	player.immortal_t = 900.0
+	DayNight.force = 0.1
+	Settings.auto["ataque"] = false
+	Settings.auto["summon_auto"] = false
+	Settings.auto["escudo_auto"] = false
+	for sm in player.summons.values():
+		sm.queue_free()
+	player.summons.clear()
+	var chao := Iso.to_screen(_free_tile(Vector2(28, 104)))
+	player.global_position = chao + Vector2(-520, 0)
+	player.camera.offset = chao - player.global_position + Vector2(0, -30)
+	player.camera.zoom = Vector2(2.6, 2.6)
+	for m in get_tree().get_nodes_in_group("monsters"):
+		m.queue_free()
+	var lista := ["goblin", "goblin_lanceiro", "orc", "capitao_grumak", "chefe_orc", "lorde_orc"]
+	var bichos: Array = []
+	var x := [-210.0, -140.0, -65.0, 25.0, 125.0, 235.0]
+	for i in lista.size():
+		var m := Monster.new().configure(lista[i], chao + Vector2(x[i], 20))
+		entities.add_child(m)
+		m.carregar_corpo()
+		m.set_physics_process(false)
+		bichos.append(m)
+	await get_tree().create_timer(0.5).timeout
+	var corpo = bichos[2].visual.body_item
+	print("MODELOS anims=", corpo.animations if corpo else [])
+	var volta := 0
+	while is_instance_valid(bichos[0]) and volta < 600:
+		for i in bichos.size():
+			var m = bichos[i]
+			m.global_position = chao + Vector2(x[i], 20)
+			if volta % 3 == i % 3:
+				m.play_action("punch" if i % 2 == 0 else "kick", 0.45)
+		for k in 30:
+			for m in bichos:
+				m.move(Vector2.ZERO, false, 1.0 / 60.0)
+			await get_tree().process_frame
+		volta += 1
 
 
 ## Teste (--teste-autoluz): com o ataque automático, as magias de Luz entram e as bênçãos

@@ -1,0 +1,8 @@
+{
+ "px_por_metro": 84,
+ "gira": 0,
+ "quadros": {"idle": 6, "walk": 8, "punch": 7, "kick": 7, "cast": 6, "damage": 2, "death": 5},
+ "modelos": {
+  "orc": {"modelo": "orc_rig.glb", "alt": 1.8, "abre": 0.34, "passo": 22, "quadro": 400, "qualidade": 86, "sombra": [30, 13]}
+ }
+}

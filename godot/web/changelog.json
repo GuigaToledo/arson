@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.19.94",
+  "data": "2026-12-01",
+  "titulo": "Orc novo em 3D",
+  "itens": [
+   "Orc Guerreiro, Grumak, Chefe Orc, Lorde Orc e os goblins ganharam um modelo novo, mais detalhado e com texturas",
+   "Os orcs agora dão socos e chutes ao atacar",
+   "Modelo criado com ajuda de inteligência artificial (Hunyuan 3D)"
+  ]
+ },
+ {
   "versao": "0.19.93",
   "data": "2026-12-01",
   "titulo": "Todos os summons lutam kung fu",
