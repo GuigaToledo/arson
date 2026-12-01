@@ -384,6 +384,8 @@ func start_game(slot: int) -> void:
 		_teste_elementos()
 	if "--teste-efeitos" in _test_args():
 		_teste_efeitos()
+	if "--teste-venda" in _test_args():
+		_teste_venda()
 	if "--teste-balanco" in _test_args():
 		_teste_balanco()
 	if "--teste-series" in _test_args():
@@ -1489,6 +1491,52 @@ func _teste_efeitos() -> void:
 				return
 		else:
 			await get_tree().create_timer(1.1).timeout
+
+
+## Teste (--teste-venda): o "vender tudo" leva o que é fraco ou de outro elemento e guarda o
+## vestido, o mais forte e o de nível maior; as armas altas usam os modelos novos.
+func _teste_venda() -> void:
+	await get_tree().create_timer(2.0).timeout
+	var S = player.Series
+	var meu: String = player.classe
+	var outro := "agua" if meu != "agua" else "fogo"
+	player.level = 120
+	for sl in EquipSlot.all():
+		player.equipment.unequip(sl)
+	var vestido: String = S.id_de(8, meu, "peito")
+	var fraco: String = S.id_de(3, meu, "peito")
+	var forte: String = S.id_de(11, meu, "peito")
+	var alheio_alto: String = S.id_de(12, outro, "peito")
+	var alheio_fraco: String = S.id_de(2, outro, "cabeca")
+	var sem_par: String = S.id_de(2, meu, "livro")
+	var alheio_item := "cajado_mare" if outro == "agua" else "cajado_brasa"
+	player.bag = [vestido, fraco, forte, alheio_alto, alheio_fraco, sem_par, alheio_item]
+	player.try_equip(ItemDB.get_item(vestido))
+	var lista := player.equipamentos_para_vender()
+	var ok := lista.has(fraco) and lista.has(alheio_alto) and lista.has(alheio_fraco) and lista.has(alheio_item) and not lista.has(vestido) and not lista.has(forte) and not lista.has(sem_par)
+	print("VENDA leva=", lista)
+	var ouro0: int = player.gold
+	var brann: Npc = null
+	for n in get_tree().get_nodes_in_group("npcs"):
+		if n.role == "mercador":
+			brann = n
+	var dlg := NpcDialog.inst
+	dlg.open(brann, player)
+	dlg._confirmando = true
+	dlg._sell_all()
+	dlg.close()
+	print("VENDA sobrou=", player.bag, " ouro +", player.gold - ouro0)
+	ok = ok and player.bag.size() == 3 and player.bag.has(vestido) and player.bag.has(forte) and player.bag.has(sem_par) and player.gold > ouro0
+	# armas altas com os modelos novos
+	for classe in S.CLASSES:
+		for ordem in [4, 5, 18, 22, 25]:
+			for peca in ["cajado", "livro"]:
+				var it := ItemDB.get_item(S.id_de(ordem, classe, peca))
+				var c := EquipLayer.camada(it)
+				var usa: bool = it.has_meta("modelo") and str(c[0]).contains("/" + str(it.get_meta("modelo")) + "/")
+				ok = ok and not c.is_empty() and ItemSlot.icon_tex(str(it.get_meta("icone"))) != null and usa == (ordem >= 5)
+	print("VENDA armas 250: ", ItemDB.get_item(S.id_de(25, "fogo", "cajado")).get_meta("modelo"), " / ", ItemDB.get_item(S.id_de(25, "fogo", "livro")).get_meta("modelo"))
+	print("VENDA OK" if ok else "VENDA FALHOU")
 
 
 ## Teste (--teste-balanco): todo monstro aparece no mapa, o continente vai até o 250 e, em cada

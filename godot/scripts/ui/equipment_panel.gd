@@ -464,23 +464,6 @@ func _texto_item(it: EquipmentItem) -> String:
 	return s if it.detalhes == "" else s + "\n" + it.detalhes
 
 
-## Valor de um item para o mago: bônus de magia e dos elementos da classe pesam mais.
-func _item_score(it: EquipmentItem) -> float:
-	var els := Spellbook.elements_of(player.classe) + ["luz"]
-	var v := 0.0
-	for k in it.stats:
-		var q := float(it.stats[k])
-		match str(k):
-			"magia": v += q * 3.0
-			"defesa": v += q * 2.0
-			"velocidade": v += q * 1.5
-			"ataque": v += q * 1.0
-			"vida": v += q * 0.4
-			"mana": v += q * 0.3
-			_: v += q * (2.5 if els.has(str(k)) else 0.5)
-	return v + it.level_req * 0.01
-
-
 ## Veste o melhor item que você tem (e pode usar no seu nível) em cada espaço.
 func _equip_best() -> void:
 	var trocas := 0
@@ -490,7 +473,7 @@ func _equip_best() -> void:
 		for it in ItemDB.for_slot(s):
 			if not player.owns(String(it.id)) or player.level < it.level_req:
 				continue
-			var v := _item_score(it)
+			var v := player.valor_item(it)
 			if v > bv:
 				bv = v
 				best = it

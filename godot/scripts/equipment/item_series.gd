@@ -59,6 +59,24 @@ const ESTILOS := {
 }
 
 
+## A partir deste conjunto (nível 50) cajados e livros usam os modelos 3D realistas.
+const COM_MODELO := 5
+const MODELOS := {
+	"fogo": ["cajado_brasa", "grimorio_chamas"], "agua": ["cajado_mare", "grimorio_mares"],
+	"vento": ["cajado_tempestade", "grimorio_tempestade"], "terra": ["cajado_raiz", "grimorio_raizes"],
+}
+
+
+## Modelo 3D próprio de um cajado ou livro de nível alto ("" = desenho da forma, tingido).
+## Os últimos conjuntos usam o Cajado do Lich e o Tomo Ancestral.
+static func modelo(ordem: int, classe: String, peca: String) -> String:
+	if ordem < COM_MODELO or (peca != "cajado" and peca != "livro"):
+		return ""
+	if peca == "cajado":
+		return "chefe_cajado_lich" if ordem >= 22 else str(MODELOS[classe][0])
+	return "tomo_ancestral" if ordem >= 18 else str(MODELOS[classe][1])
+
+
 static func nivel(ordem: int) -> int:
 	return ordem * 10
 
@@ -158,6 +176,17 @@ static func montar(id: String) -> EquipmentItem:
 	it.set_meta("icone", str(ESTILOS[est][1]))
 	it.set_meta("tinta", (mat[1] as Color).lerp(cl.cor, 0.35))
 	it.set_meta("cor_serie", ac)
+	var m3d := modelo(ordem, classe, peca)
+	if m3d != "":
+		# o modelo tem as cores dele; o material só dá um tom, para um nível não parecer o outro
+		var c: Color = (mat[2] as Color).lerp(cl.cor, 0.3)
+		var maior := maxf(0.05, maxf(c.r, maxf(c.g, c.b)))
+		var tom := Color.WHITE.lerp(Color(c.r / maior, c.g / maior, c.b / maior), 0.45)
+		it.display_name = "%s %s %s" % ["Cajado" if peca == "cajado" else ("Tomo" if m3d == "tomo_ancestral" else "Grimório"), mat[0], cl.sufixo]
+		it.set_meta("modelo", m3d)
+		it.set_meta("tom", tom)
+		it.set_meta("icone", m3d)
+		it.set_meta("tinta", tom)
 	return it
 
 

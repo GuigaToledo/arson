@@ -70,6 +70,11 @@ static func _tint(c: Color, ref: float) -> Color:
 ## modelo próprio (pasta com o nome do item) têm as cores no desenho; os outros usam o desenho
 ## do estilo, tingido com as cores do item. Vazio se não houver camada.
 static func camada(it: EquipmentItem) -> Array:
+	if it.has_meta("modelo"):
+		# arma de nível alto: usa o desenho 3D de outro item, com um leve tom
+		var emprestado := "res://assets/equip/%s/sprites.json" % str(it.get_meta("modelo"))
+		if FileAccess.file_exists(emprestado):
+			return [emprestado, it.get_meta("tom"), it.get_meta("tom")]
 	var proprio := "res://assets/equip/%s/sprites.json" % String(it.id).get_slice("#", 0)
 	if FileAccess.file_exists(proprio):
 		return [proprio, Color.WHITE, Color.WHITE]

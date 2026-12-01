@@ -87,7 +87,12 @@ func _conversar_elfa() -> void:
 static var talking := false
 
 
+func _esquecer_venda() -> void:
+	_confirmando = false
+
+
 func open(n: Npc, p: Player) -> void:
+	_esquecer_venda()
 	talking = true
 	npc = n
 	player = p
@@ -350,16 +355,46 @@ func _premios_page() -> void:
 		_col.add_child(h)
 
 
+## Esperando o "sim" para vender os equipamentos junto com o saque.
+var _confirmando := false
+
+
 func _sell_page() -> void:
 	var keys := player.loot.keys()
-	if keys.is_empty():
-		_col.add_child(_lbl("Sua bolsa de saque está vazia. Cace criaturas: elas deixam peles, ossos, gosmas e mais.", 14, DIM))
+	var equips := player.equipamentos_para_vender()
+	if keys.is_empty() and equips.is_empty():
+		_col.add_child(_lbl("Não há nada para vender. Cace criaturas: elas deixam peles, ossos, gosmas e mais.", 14, DIM))
 		return
 	keys.sort_custom(func(a, b): return Loot.preco(str(a)) > Loot.preco(str(b)))
 	var total := 0
 	for k in keys:
 		total += int(player.loot[k]) * Loot.preco(str(k))
-	_col.add_child(UiKit.button("Vender todo o saque  (+%d ouro)" % total, _sell_all, 15, true))
+	var dos_equips := 0
+	for id in equips:
+		dos_equips += player.preco_de_venda(ItemDB.get_item(id))
+	if _confirmando and not equips.is_empty():
+		# venda de equipamento não tem volta: mostra a lista antes
+		_col.add_child(_lbl("Estes %d equipamentos também serão vendidos (+%d ouro):" % [equips.size(), dos_equips], 14, Color(1, 0.82, 0.4)))
+		for id in equips:
+			var it := ItemDB.get_item(id)
+			var motivo := "outro elemento" if player.de_outro_elemento(it) else "mais fraco"
+			_col.add_child(_lbl("• %s (nv %d, %s) +%d" % [it.display_name, it.level_req, motivo, player.preco_de_venda(it)], 13, DIM))
+		_col.add_child(_row([
+			_btn("Confirmar venda  (+%d ouro)" % (total + dos_equips), _sell_all),
+			_btn("Cancelar", func():
+				_confirmando = false
+				_render(""))]))
+		return
+	var texto := "Vender todo o saque  (+%d ouro)" % (total + dos_equips)
+	if not equips.is_empty():
+		texto = "Vender saque e %d equipamentos  (+%d ouro)" % [equips.size(), total + dos_equips]
+	var pedir := func():
+		if equips.is_empty():
+			_sell_all()
+		else:
+			_confirmando = true
+			_render("")
+	_col.add_child(UiKit.button(texto, pedir, 15, true))
 	for k in keys:
 		var id := str(k)
 		var q := int(player.loot[k])
@@ -400,9 +435,16 @@ func _sell_all() -> void:
 	for k in player.loot:
 		g += int(player.loot[k]) * Loot.preco(str(k))
 	player.loot.clear()
+	var quantos := 0
+	if _confirmando:
+		for id in player.equipamentos_para_vender():
+			g += player.preco_de_venda(ItemDB.get_item(id))
+			player.bag.erase(id)
+			quantos += 1
+	_confirmando = false
 	player.gold += g
 	player.save()
-	_render("Levo tudo! Aqui estão %d de ouro." % g)
+	_render("Levo tudo%s! Aqui estão %d de ouro." % ["" if quantos == 0 else " e mais %d equipamentos" % quantos, g])
 
 
 func _buy(kind: String, q: int) -> void:

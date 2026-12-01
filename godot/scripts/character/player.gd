@@ -218,6 +218,75 @@ func owns(id: String) -> bool:
 	return bag.has(id)
 
 
+## Valor de um item para este mago: bônus de magia e dos elementos da classe pesam mais.
+func valor_item(it: EquipmentItem) -> float:
+	var els := Spellbook.elements_of(classe) + ["luz"]
+	var v := 0.0
+	for k in it.stats:
+		var q := float(it.stats[k])
+		match str(k):
+			"magia": v += q * 3.0
+			"defesa": v += q * 2.0
+			"velocidade": v += q * 1.5
+			"ataque": v += q * 1.0
+			"vida": v += q * 0.4
+			"mana": v += q * 0.3
+			_: v += q * (2.5 if els.has(str(k)) else 0.5)
+	return v + it.level_req * 0.01
+
+
+## Item feito para outra classe: conjunto por nível dela, ou só com bônus de elementos alheios.
+func de_outro_elemento(it: EquipmentItem) -> bool:
+	var p := Series.partes(String(it.id))
+	if not p.is_empty():
+		return p[1] != classe
+	# as peças do conjunto inicial de outra classe (cajado, capuz, manto...)
+	var base := String(it.id).get_slice("#", 0)
+	if not (MageClass.info(classe).itens as Array).has(base):
+		for c in MageClass.ORDER:
+			if c != classe and (MageClass.info(c).itens as Array).has(base):
+				return true
+	var meus := Spellbook.elements_of(classe)
+	var tem_outro := false
+	for k in it.stats:
+		var e := str(k)
+		if e == "luz" or not Spellbook.ELEMENTS.has(e):
+			continue
+		if meus.has(e):
+			return false
+		tem_outro = true
+	return tem_outro
+
+
+## Equipamentos que o vendedor leva no "vender tudo": nunca o que está vestido; os de outro
+## elemento vão em qualquer nível; os demais só quando são mais fracos que o vestido no mesmo
+## espaço e não pedem um nível maior que o dele. Espaço vazio: guarda.
+func equipamentos_para_vender() -> Array:
+	var vestidos := {}
+	for it: EquipmentItem in equipment.all().values():
+		vestidos[String(it.id)] = true
+	var res := []
+	for id in bag:
+		var it := ItemDB.get_item(str(id))
+		if it == null or vestidos.has(str(id)):
+			continue
+		if de_outro_elemento(it):
+			res.append(str(id))
+			continue
+		var meu: EquipmentItem = equipment.get_item(it.slot)
+		if meu != null and it.level_req <= meu.level_req and valor_item(it) < valor_item(meu):
+			res.append(str(id))
+	return res
+
+
+## Quanto o vendedor paga por um equipamento (bem menos do que cobra).
+static func preco_de_venda(it: EquipmentItem) -> int:
+	var soma := 0
+	for k in it.stats:
+		soma += int(it.stats[k])
+	return maxi(5, int(round((5.0 + it.level_req * it.level_req * 0.3 + soma) / 5.0)) * 5)
+
+
 ## Tem o item, ou uma versão única dele?
 func owns_base(id: String) -> bool:
 	return bag.any(func(x): return ItemVariants.base_id(str(x)) == id)

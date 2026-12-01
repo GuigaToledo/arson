@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.19.76",
+  "data": "2026-11-30",
+  "titulo": "Vender tudo e armas mais bonitas",
+  "itens": [
+   "O botão de vender tudo do Brann agora leva também os equipamentos mais fracos que os vestidos e os de outro elemento, mostrando a lista para você confirmar",
+   "O que está vestido, o que é mais forte e o que pede nível maior (do seu elemento) fica com você",
+   "Cajados e livros do nível 50 em diante usam os modelos 3D realistas; os mais altos usam o Cajado do Lich e o Tomo Ancestral"
+  ]
+ },
+ {
   "versao": "0.19.75",
   "data": "2026-11-30",
   "titulo": "Continente até o nível 250",
