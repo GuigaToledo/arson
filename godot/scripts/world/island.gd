@@ -355,6 +355,8 @@ func start_game(slot: int) -> void:
 		_teste_lojas()
 	if "--teste-comida" in _test_args() or "--teste-vercomida" in _test_args():
 		_teste_comida()
+	if "--teste-barra2" in _test_args() or "--teste-verbarra" in _test_args():
+		_teste_barra2()
 	if "--teste-orcs" in _test_args():
 		_teste_orcs()
 	if "--teste-autoluz" in _test_args():
@@ -3784,6 +3786,56 @@ func _teste_comida() -> void:
 		return
 	dlg.close()
 	print("COMIDA OK" if ok else "COMIDA FALHOU")
+
+
+## Teste (--teste-barra2): duas fileiras de magias (salvar, abrir, teclas Alt + número) e chat esticado.
+func _teste_barra2() -> void:
+	await get_tree().create_timer(2.0).timeout
+	player.immortal_t = 9999.0
+	var el: String = player.elem_a()
+	player.skills.magia = [60, 0.0]
+	player.set_bar(8, el + ":1")
+	player.set_bar(9, "luz:1")
+	var ok: bool = player.bar.size() == 16 and str(player.bar[8]) == el + ":1" and str(player.bar[9]) == "luz:1"
+	print("BARRA2 tamanho=", player.bar.size(), " cima=", player.bar.slice(8, 10))
+	# a mesma magia não fica nas duas fileiras
+	player.set_bar(10, el + ":1")
+	ok = ok and str(player.bar[8]) == "" and str(player.bar[10]) == el + ":1"
+	player.set_bar(8, el + ":1")
+	player.save()
+	var antes: Array = player.bar.duplicate()
+	player.bar = Spells.default_bar(player.classe)
+	player.reload()
+	print("BARRA2 salva e aberta=", player.bar == antes, " tamanho=", player.bar.size())
+	ok = ok and player.bar == antes
+	var hud: Node = find_children("*", "CanvasLayer", true, false).filter(func(n): return n.has_method("mapa_grande"))[0]
+	var chat_r: Rect2 = hud.chat.get_global_rect()
+	var barra_r: Rect2 = hud.spellbar.get_global_rect()
+	var folga := barra_r.position.x - chat_r.end.x
+	print("BARRA2 chat termina a ", snappedf(folga, 1.0), "px da barra; barra=", barra_r.size)
+	ok = ok and folga > 0.0 and folga < 60.0 and barra_r.size.y < 80.0
+	# Alt + 1 lança a magia da casa 9
+	player.mp = player.max_mp
+	player.cds.clear()
+	var mon := Monster.new().configure("boneco", player.global_position + Vector2(90, 20))
+	entities.add_child(mon)
+	player.target = mon.global_position
+	player.foe = mon
+	var ev := InputEventKey.new()
+	ev.pressed = true
+	ev.physical_keycode = KEY_1
+	ev.alt_pressed = true
+	var cd0 := float(player.cds.get(el + ":1", 0.0))
+	player.cast_slot(8, mon.global_position)
+	var lancou: bool = float(player.cds.get(el + ":1", 0.0)) > cd0
+	print("BARRA2 casa 9 lancou=", lancou)
+	ok = ok and lancou
+	if "--teste-verbarra" in _test_args():
+		player.set_bar(11, "luz:2")
+		player.set_bar(12, el + ":3")
+		hud.chat.add_child(Control.new())
+		return
+	print("BARRA2 OK" if ok else "BARRA2 FALHOU")
 
 
 ## Teste (--teste-autoluz): com o ataque automático, as magias de Luz entram e as bênçãos

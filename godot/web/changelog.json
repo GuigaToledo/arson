@@ -1,5 +1,16 @@
 [
  {
+  "versao": "0.19.101",
+  "data": "2026-12-01",
+  "titulo": "Barra de magias menor, com duas fileiras",
+  "itens": [
+   "A barra de magias ficou menor e ganhou uma segunda fileira em cima (as casas 9 a 16)",
+   "Fileira de baixo: teclas 1 a 8. Fileira de cima: Alt + 1 a 8",
+   "No menu de magias dá para colocar magia nas duas fileiras",
+   "O chat do computador se estica até quase encostar na primeira casa de magia"
+  ]
+ },
+ {
   "versao": "0.19.100",
   "data": "2026-12-01",
   "titulo": "Comida e fome",

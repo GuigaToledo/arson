@@ -430,8 +430,10 @@ func _load() -> void:
 		premios = Array(c.get_value("jogador", "premios", [])).map(func(x): return str(x))
 		saciedade = clampf(float(c.get_value("jogador", "saciedade", 0.0)), 0.0, Comida.MAXIMO)
 		var bb = c.get_value("jogador", "barra", [])
-		if bb is Array and bb.size() == 8:
+		if bb is Array and (bb.size() == 8 or bb.size() == 16):
 			bar = bb.map(func(x): return str(x))
+			while bar.size() < BARRA:
+				bar.append("")  # a segunda fileira de magias começa vazia
 		var sk = c.get_value("jogador", "habilidades", {})
 		var mv := int(c.get_value("jogador", "magias_v", 1))
 		if sk is Dictionary:
@@ -1250,10 +1252,14 @@ func bar_spell(i: int) -> Dictionary:
 	return magia_variada(str(bar[i]))
 
 
+## Casas da barra de magias: 8 na fileira de baixo (teclas 1 a 8) e 8 na de cima (Alt + 1 a 8).
+const BARRA := 16
+
+
 func set_bar(i: int, id: String) -> void:
-	if i < 0 or i >= 8:
+	if i < 0 or i >= BARRA:
 		return
-	while bar.size() < 8:
+	while bar.size() < BARRA:
 		bar.append("")
 	# a mesma magia não fica em duas casas: troca de lugar
 	var j := bar.find(id)
@@ -2181,9 +2187,9 @@ func _unhandled_input(ev: InputEvent) -> void:
 	if get_viewport().gui_get_focus_owner() == null and k and k.pressed and not k.echo:
 		var kc := k.physical_keycode
 		if kc >= KEY_1 and kc <= KEY_8:
-			cast_slot(kc - KEY_1, get_global_mouse_position())
+			cast_slot(kc - KEY_1 + (8 if k.alt_pressed else 0), get_global_mouse_position())
 		elif kc >= KEY_KP_1 and kc <= KEY_KP_8:
-			cast_slot(kc - KEY_KP_1, get_global_mouse_position())
+			cast_slot(kc - KEY_KP_1 + (8 if k.alt_pressed else 0), get_global_mouse_position())
 		elif kc == KEY_EQUAL or kc == KEY_KP_ADD or kc == KEY_MINUS or kc == KEY_KP_SUBTRACT:
 			set_zoom(Settings.zoom * (1.1 if kc == KEY_EQUAL or kc == KEY_KP_ADD else 1.0 / 1.1))
 			Settings.save()

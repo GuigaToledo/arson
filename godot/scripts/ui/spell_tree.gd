@@ -14,12 +14,12 @@ var _hover := -1
 var _sel_id := ""
 ## Botões de variante desenhados no quadro de descrição: [Rect2, chave].
 var _chips: Array = []
-var _slots: Array = []  # Rect2 das 8 casas da barra
+var _slots: Array = []  # Rect2 das 16 casas da barra (8 de baixo e 8 de cima)
 var _t := 0.0
 var _canvas: Control
 var _bgs: Array = []  # ColorRect com o fundo pintado de cada painel
 
-const BOTTOM := 166.0
+const BOTTOM := 212.0
 const CAIXA := 116.0
 const HEAD := 38.0
 ## Coluna (0, 1, 2) de cada magia dentro do painel. No elemento A a coluna 2 encosta na costura
@@ -362,17 +362,20 @@ func _req_lv(id: String) -> String:
 	return str(player.magic_req(id))
 
 
-## Barra de magias (8 casas) embaixo da árvore, com os ícones.
+## Barra de magias (2 fileiras de 8 casas) embaixo da árvore, com os ícones.
+## A de baixo usa as teclas 1 a 8; a de cima, Alt + 1 a 8.
 func _draw_bar(c: Control, font: Font) -> void:
 	_slots.clear()
 	var y := size.y - 44
 	var lab := "Escolha a casa:" if _sel_id != "" else "Sua barra:"
-	c.draw_string(font, Vector2(0, y + 26), lab, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 0.85, 0.5) if _sel_id != "" else Color(0.72, 0.66, 0.58))
+	c.draw_string(font, Vector2(0, y - 20), lab, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 0.85, 0.5) if _sel_id != "" else Color(0.72, 0.66, 0.58))
 	var x0 := 120.0 if _sel_id != "" else 90.0
 	var w := (size.x - x0) / 8.0
-	for i in 8:
-		var r := Rect2(x0 + i * w + 2, y, w - 4, 42)
-		_slots.append(r)
+	_slots.resize(16)
+	for i in 16:
+		var cima := i >= 8
+		var r := Rect2(x0 + (i - 8 if cima else i) * w + 2, y - 46 if cima else y, w - 4, 42)
+		_slots[i] = r
 		var sp := player.bar_spell(i)
 		c.draw_rect(r, Color(0.05, 0.04, 0.03, 0.92))
 		var bc := Color(1, 0.8, 0.4) if _sel_id != "" else Color(0.5, 0.38, 0.22)
@@ -382,7 +385,7 @@ func _draw_bar(c: Control, font: Font) -> void:
 			var bid := str(player.bar[i])
 			icon(c, ir, bid, player.classe, player.spell_unlocked(bid), _t)
 			c.draw_string(font, Vector2(ir.end.x + 4, r.position.y + 26), str(sp.curto), HORIZONTAL_ALIGNMENT_LEFT, r.end.x - ir.end.x - 6, 12, Color(0.95, 0.9, 0.8))
-		c.draw_string(font, r.position + Vector2(3, 13), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1, 0.9, 0.6))
+		c.draw_string(font, r.position + Vector2(3, 13), str(i + 1) if not cima else "A%d" % (i - 7), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1, 0.9, 0.6))
 
 
 func _draw_desc(c: Control, font: Font) -> void:

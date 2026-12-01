@@ -295,9 +295,9 @@ func _build() -> void:
 	spellbar = SpellBar.new()
 	spellbar.player = player
 	spellbar.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	spellbar.offset_left = -220
-	spellbar.offset_right = 220
-	spellbar.offset_top = -48
+	spellbar.offset_left = -SpellBar.METADE
+	spellbar.offset_right = SpellBar.METADE
+	spellbar.offset_top = -(SpellBar.SZ * 2.0 + SpellBar.GAP + 10.0)
 	spellbar.offset_bottom = -10
 	root.add_child(spellbar)
 
@@ -359,14 +359,17 @@ func _posicionar_chat() -> void:
 	var vs := get_viewport().get_visible_rect().size
 	chat.borda_esquerda = mobile
 	var tam := Vector2(minf(Settings.chat.x, vs.x * 0.65), minf(Settings.chat.y, vs.y * 0.65))
+	if not mobile:
+		# no computador o chat se estica até quase encostar na primeira casa de magia
+		tam.x = maxf(Settings.chat.x, vs.x * 0.5 - SpellBar.METADE - 22.0)
 	# no computador fica no canto; no celular encosta no leque de magias
 	var esq := 8.0
 	var baixo := -6.0
 	if mobile:
 		var limite := vs.x - 232.0
 		esq = limite - tam.x
-	elif tam.x > vs.x * 0.5 - 236.0:
-		baixo = -60.0  # largo demais: sobe para não cobrir a barra
+	elif tam.x > vs.x * 0.5 - SpellBar.METADE - 8.0:
+		tam.x = vs.x * 0.5 - SpellBar.METADE - 22.0  # nunca por cima da barra
 	chat.anchor_left = 0.0
 	chat.anchor_right = 0.0
 	chat.anchor_top = 1.0
@@ -540,7 +543,7 @@ func _input(ev: InputEvent) -> void:
 
 ## Casa da barra com magia liberada? (casas vazias ou bloqueadas nem aparecem)
 static func slot_ready(pl: Player, i: int) -> bool:
-	return pl != null and i < pl.bar.size() and str(pl.bar[i]) != "" and pl.spell_unlocked(str(pl.bar[i]))
+	return pl != null and i >= 0 and i < pl.bar.size() and str(pl.bar[i]) != "" and pl.spell_unlocked(str(pl.bar[i]))
 
 
 func _soltar_reanimar() -> void:
@@ -587,7 +590,11 @@ func _start(pos: Vector2, idx: int) -> bool:
 	if si >= 0:
 		if mobile:
 			wheel.flash(si)
-		if si < SpellBar.N:
+		if si >= SpellBar.FILA2:
+			# fileira de cima: casas 9 a 16 da barra
+			player.cast_slot(si - SpellBar.FILA2 + SpellBar.N)
+			_hold[idx] = si - SpellBar.FILA2 + SpellBar.N
+		elif si < SpellBar.N:
 			player.cast_slot(si)
 			_hold[idx] = si
 		elif si == SpellBar.N:
@@ -642,7 +649,7 @@ func _process_hud(_d: float) -> void:
 	if not mobile:
 		for k in 8:
 			if Input.is_physical_key_pressed(KEY_1 + k) and not (game_menu and game_menu.visible):
-				held.append(k)
+				held.append(k + (8 if Input.is_physical_key_pressed(KEY_ALT) else 0))
 	for si in held:
 		var sid: String = str(player.bar[si]) if si < player.bar.size() else ""
 		if sid != "" and float(player.cds.get(sid, 0.0)) <= 0.0 and player._action_time <= 0.0 and player.spell_unlocked(sid) and player.mp >= float(Spells.get_spell(sid, player.classe).get("mana", 0)):
@@ -977,25 +984,40 @@ class SpellWheel:
 ## Barra de atalhos: 6 magias + 2 poções. Mostra recarga, nível bloqueado e falta de mana.
 class SpellBar:
 	extends Control
-	const SZ := 38.0
-	const GAP := 5.0
-	## Casas de magia (as 2 últimas são as poções).
+	const SZ := 31.0
+	const GAP := 4.0
+	## Casas de magia da fileira de baixo (depois delas, as 2 poções).
 	const N := 8
+	## Os números das casas da fileira de cima começam aqui (casa da barra = número - FILA2 + N).
+	const FILA2 := 10
+	## Meia largura da barra (da fileira de baixo com as poções).
+	const METADE := ((N + 2) * (SZ + GAP) + 10.0) * 0.5
 	var player: Player
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
+	## Casa da barra do jogador de um número de casa (-1 = poção).
+	func _casa(i: int) -> int:
+		if i < N:
+			return i
+		return i - FILA2 + N if i >= FILA2 else -1
+
 	func _rect(i: int) -> Rect2:
-		var x := i * (SZ + GAP) + (12.0 if i >= N else 0.0)
-		return Rect2(Vector2(x, 0), Vector2(SZ, SZ))
+		var fila2 := i >= FILA2
+		var col := (i - FILA2) if fila2 else i
+		var x := col * (SZ + GAP) + (10.0 if (i >= N and not fila2) else 0.0)
+		return Rect2(Vector2(x, 0.0 if fila2 else SZ + GAP), Vector2(SZ, SZ))
 
 	func slot_at(pos: Vector2) -> int:
 		if not visible:
 			return -1
 		var lp := pos - get_global_rect().position
-		for i in N + 2:
-			if i < N and not Hud.slot_ready(player, i):
+		for i in FILA2 + N:
+			if i < FILA2 and i >= N + 2:
+				continue
+			var c := _casa(i)
+			if c >= 0 and not Hud.slot_ready(player, c):
 				continue
 			if _rect(i).has_point(lp):
 				return i
@@ -1006,27 +1028,30 @@ class SpellBar:
 			return
 		var font := ThemeDB.fallback_font
 		var n := N
-		for i in n + 2:
-			if i < n and not Hud.slot_ready(player, i):
+		for i in FILA2 + N:
+			if i >= n + 2 and i < FILA2:
+				continue
+			var cb := _casa(i)
+			if cb >= 0 and not Hud.slot_ready(player, cb):
 				continue
 			var r := _rect(i)
 			draw_rect(r, Color(0.06, 0.05, 0.04, 0.88))
 			var c := r.get_center() + Vector2(0, -5)
 			var key := ""
 			var label := ""
-			if i < n:
-				var s: Dictionary = player.bar_spell(i)
-				key = str(i + 1)
+			if cb >= 0:
+				var s: Dictionary = player.bar_spell(cb)
+				key = str(cb + 1) if cb < N else "A%d" % (cb - N + 1)
 				if s.is_empty():
 					label = "vazio"
 				else:
-					var bid := str(player.bar[i])
-					SpellTree.icon(self, Rect2(r.position + Vector2(4, 3), Vector2(SZ - 8, SZ - 8)), bid, player.classe, player.spell_unlocked(bid), Time.get_ticks_msec() / 1000.0)
+					var bid := str(player.bar[cb])
+					SpellTree.icon(self, Rect2(r.position + Vector2(3, 2), Vector2(SZ - 6, SZ - 6)), bid, player.classe, player.spell_unlocked(bid), Time.get_ticks_msec() / 1000.0)
 					label = s.curto
-				var cd := float(player.cds.get(str(player.bar[i]) if i < player.bar.size() else "", 0.0))
+				var cd := float(player.cds.get(str(player.bar[cb]) if cb < player.bar.size() else "", 0.0))
 				if s.is_empty():
 					pass
-				elif not player.spell_unlocked(str(player.bar[i])):
+				elif not player.spell_unlocked(str(player.bar[cb])):
 					draw_rect(r, Color(0, 0, 0, 0.35))
 				elif cd > 0.0:
 					var f := cd / float(s.cd)
@@ -1042,7 +1067,7 @@ class SpellBar:
 				key = "Q" if hpk else "E"
 				label = str(player.hp_pot if hpk else player.mp_pot)
 			draw_rect(r, Color(0.6, 0.46, 0.27), false, 1.5)
-			if i < n and i < player.bar.size() and player.combo_vale(str(player.bar[i])):
+			if cb >= 0 and cb < player.bar.size() and player.combo_vale(str(player.bar[cb])):
 				var puls := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 110.0)
 				draw_rect(r.grow(2.0), Color(1.0, 0.85, 0.2, 0.55 + 0.45 * puls), false, 3.0)
 			draw_string_outline(font, r.position + Vector2(3, 11), key, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 3, Color.BLACK)
