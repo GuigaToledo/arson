@@ -5,6 +5,8 @@
  "modelos": {
   "orc": {"modelo": "orc_rig.glb", "alt": 1.8, "abre": 0.34, "passo": 22, "quadro": 400, "qualidade": 86, "sombra": [30, 13]},
   "yeti": {"modelo": "yeti_rig.glb", "alt": 1.92, "abre": 0.42, "passo": 20, "quadro": 480, "qualidade": 86, "sombra": [37, 16]},
-  "cavaleiro": {"modelo": "cavaleiro_rig.glb", "alt": 1.92, "abre": 0.32, "passo": 22, "quadro": 440, "qualidade": 86, "sombra": [27, 11]}
+  "cavaleiro": {"modelo": "cavaleiro_rig.glb", "alt": 1.92, "abre": 0.32, "passo": 22, "quadro": 440, "qualidade": 86, "sombra": [27, 11]},
+  "ciclope": {"modelo": "ciclope_rig.glb", "alt": 1.95, "abre": 0.38, "passo": 21, "quadro": 480, "qualidade": 86, "sombra": [38, 16]},
+  "golem": {"modelo": "golem_rig.glb", "alt": 2.0, "abre": 0.42, "passo": 18, "quadro": 480, "qualidade": 86, "sombra": [34, 14]}
  }
 }

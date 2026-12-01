@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.19.96",
+  "data": "2026-12-01",
+  "titulo": "Golens e ciclopes em 3D",
+  "itens": [
+   "Golem, Troll das Pedras, Gigante Musgoso e os ciclopes ganharam modelos novos, mais detalhados",
+   "Eles agora dão socos e chutes ao atacar",
+   "Modelos criados com ajuda de inteligência artificial (Hunyuan 3D)"
+  ]
+ },
+ {
   "versao": "0.19.95",
   "data": "2026-12-01",
   "titulo": "Trolls, gigantes e cavaleiros em 3D",
