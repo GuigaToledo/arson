@@ -103,13 +103,20 @@ if cont:
             z = letras.find(cont['grade'][y][x])
             if 0 <= z < len(cont['zonas']):
                 por_zona.setdefault(z, set()).add(s['tipo'])
+    faixas = ler_json('data/niveis_zonas.json', {})
+    no_continente = {}
     ja = {r['nome'] for r in regioes}
     novas = []
     for z, tipos_z in por_zona.items():
         nome = cont['zonas'][z]
+        niveis = faixas.get(nome) or [mons_raw[t].get('nivel', 1) for t in tipos_z]
+        for t in tipos_z:
+            # chefe fica 3 níveis acima do topo da área
+            chefe = mons_raw[t].get('chefe') and nome in faixas
+            a, b = (min(250, max(niveis) + 3),) * 2 if chefe else (min(niveis), max(niveis))
+            no_continente.setdefault(t, []).append((a, b, nome))
         if nome in ja:
             continue
-        niveis = [mons_raw[t].get('nivel', 1) for t in tipos_z]
         faixa = 'nível %d' % min(niveis) if min(niveis) == max(niveis) else 'níveis %d a %d' % (min(niveis), max(niveis))
         lista = sorted(tipos_z, key=lambda t: (mons_raw[t].get('nivel', 1), mons_raw[t]['name']))
         novas.append((min(niveis), nome, {'nome': nome, 'desc': 'Continente do Sul, %s.' % faixa,
@@ -119,6 +126,11 @@ if cont:
                         'desc': 'Terra grande ao sul: saia pela passagem sul da cidade e atravesse a ponte a partir do píer. '
                                 'As regiões abaixo estão em ordem de dificuldade.'})
         regioes += [n[2] for n in sorted(novas, key=lambda n: n[:2])]
+    ids = {m['id']: m for m in monstros}
+    for t, areas in no_continente.items():
+        if t in ids:
+            ids[t]['continente'] = '; '.join(
+                '%s (%s)' % (n, 'nível %d' % a if a == b else 'níveis %d a %d' % (a, b)) for a, b, n in sorted(areas))
 
 
 NOME_ATR = {'vida': 'vida', 'mana': 'mana', 'defesa': 'defesa', 'magia': 'magias', 'ataque': 'ataque', 'velocidade': 'velocidade'}
@@ -187,8 +199,41 @@ a_cada = re.search(r'const A_CADA := (\d+)', ler('scripts/equipment/item_rewards
 acamps = [[a['nome'], a.get('titulo', ''), 'Vila Abandonada' if a.get('area') == 'vila' else a.get('area', '')]
           for a in ler_json('data/acampamentos.json', [])]
 
+se = ler('scripts/equipment/item_series.gd')
+materiais = gd_strings(re.search(r'const MATERIAIS := \[(.*?)\n\]', se, re.S).group(1))
+serie_linhas = [[str(i * 10), 'Conjunto ' + n, '+%d vida e +%d%% magias' % (i * 10, 2 + int(i * 10 * 0.08))]
+                for i, n in enumerate(materiais, 1)]
+
+COMO_ESCAPAR = {
+    'sombra': 'Some na fumaça e surge atrás do alvo, marcando o chão em volta. Saia de onde está',
+    'salto': 'Pula em cima do alvo; quem for atingido fica lento. Saia do círculo antes da queda',
+    'bombas': 'Lança vários projéteis em arco. Fique fora dos círculos',
+    'aneis': 'Três ondas saem do chefe e atordoam. Fique entre uma e outra, ou longe',
+    'ceifa': 'Fecha um anel em volta do alvo (o meio é seguro), depois estoura o meio e foge. Fique no meio até o anel estourar e saia logo em seguida',
+    'investida': 'Corre em linha reta. Ande para o lado',
+    'uivo': 'Onda em volta do chefe que deixa lento; fortalece o chefe e os reforços. Afaste-se',
+    'raio_olho': 'O olho carrega e queima uma linha inteira. Ande para o lado',
+}
+bg = ler('scripts/game/boss_golpes.gd')
+golpe_linhas = []
+for m in re.finditer(r'"(\w+)": \{"nome": "([^"]+)", "tipo": "(\w+)"(.*?)(?=\n\t"|\n\})', bg, re.S):
+    como = COMO_ESCAPAR.get(m.group(3), '')
+    if m.group(1) == 'rainha_aracnidea':
+        como = 'Lança casulos de teia que prendem. Fique fora dos círculos'
+    vezes = re.search(r'"vezes": (\d+)', m.group(4))
+    if vezes and int(vezes.group(1)) > 1:
+        como = 'Corre em linha reta %s vezes seguidas. Ande para o lado a cada vez' % vezes.group(1)
+    if m.group(1) in mons_raw:
+        golpe_linhas.append([mons_raw[m.group(1)]['name'], m.group(2), como])
+
 paginas = {
     'combate': [
+        {'titulo': 'Golpes dos chefes', 'texto': 'Cada chefe tem um golpe próprio, sempre avisado no chão. Ele fica mais frequente e mais forte conforme o chefe perde vida.',
+         'tabela': {'cab': ['Chefe', 'Golpe', 'Como escapar'], 'linhas': golpe_linhas}},
+        {'titulo': 'Dragões', 'itens': [
+            'Dormem encolhidos enquanto ninguém está por perto e acordam quando alguém chega a cerca de 6 passos',
+            'Abrem as asas ao lançar magia',
+            'De tempos em tempos levantam voo e dão rasantes soltando rajadas do elemento deles. Saia do caminho']},
         {'titulo': 'Combos entre magias', 'texto': 'Uma magia (ou a esquiva) prepara a próxima por 6 segundos. O botão que ganha o bônus pisca em dourado; o bônus é gasto na primeira magia certa.',
          'tabela': {'cab': ['Combo', 'Prepara', 'Efeito'], 'linhas': combos}},
         {'titulo': 'Variantes de magia', 'texto': 'A partir da melhoria 3, cada magia de ataque ou escudo pode ser usada de um jeito diferente: abra o grimório, toque na magia e escolha. Dá para voltar ao Normal quando quiser.',
@@ -198,7 +243,8 @@ paginas = {
             'Raio na poça: ÁGUA ELETRIZADA, com choques e paralisia',
             'Terra ou Natureza na poça: LODAÇAL, que prende e atrasa',
             'Vento nas chamas: INCÊNDIO, chamas maiores e mais fortes',
-            'Monstro molhado leva 50% a mais de dano de raio']},
+            'Monstro molhado leva 50% a mais de dano de raio',
+            'Fogo, lava e raio põem fogo nas árvores']},
         {'titulo': 'Esquiva', 'itens': ['Tecla C ou botão Esquiva: um passo rápido, sem levar dano no começo (recarga de 1,2 segundo)', 'Depois de esquivar, o próximo alvo único causa mais dano (combo Contra-ataque)']},
         {'titulo': 'Chefes em fases', 'itens': [
             'Abaixo de 66% de vida o chefe fica furioso: mais rápido, e marca o chão em vermelho antes de um golpe em área. Saia do círculo',
@@ -210,6 +256,19 @@ paginas = {
             'Desistir (tecla R) ou o tempo acabar: morte normal. Jogando sozinho, a morte é imediata']},
     ],
     'equipamentos': [
+        {'titulo': 'Conjuntos por nível', 'texto': 'Um conjunto para cada classe a cada 10 níveis, do 10 ao 250, com 9 peças: cabeça, peito, ombros, luvas, pernas, botas, capa, cajado e livro. Vestindo 4 peças do mesmo conjunto você ganha o bônus da tabela.',
+         'tabela': {'cab': ['Nível', 'Conjunto', 'Bônus com 4 peças'], 'linhas': serie_linhas}},
+        {'titulo': 'Como conseguir os conjuntos por nível', 'itens': [
+            'Monstros deixam peças da sua classe perto do nível deles, sem passar muito do seu: chance pequena nos comuns, maior nos elites e certa nos chefes',
+            'Também saem de baús de acampamento e das recompensas de missões',
+            'Brann vende as peças da sua classe do conjunto atual e do próximo',
+            'A partir do conjunto de nível 50, vestir 4 peças envolve o mago numa aura',
+            'A partir do nível 50 cajados e livros usam modelos mais detalhados']},
+        {'titulo': 'Vender tudo', 'texto': 'O botão Vender todo o saque, na loja, também leva os equipamentos que não servem mais. Ele mostra a lista e pede confirmação.', 'itens': [
+            'Nunca vende o que está vestido',
+            'Equipamentos de outro elemento são vendidos em qualquer nível',
+            'Os demais só quando são mais fracos que o vestido no mesmo espaço e não pedem um nível maior',
+            'Se o espaço estiver vazio, o item fica com você']},
         {'titulo': 'Conjuntos', 'texto': 'Itens de moldura verde. Caem de chefes, baús de acampamento e, raramente, de elites, e podem aparecer nas recompensas de missões. Nenhum é vendido.'},
     ] + conjuntos + [
         {'titulo': 'Cajados, varinhas e cetros únicos', 'texto': 'Cada um que cai, sai de um baú ou é comprado sorteia madeira, núcleo e temperamento. Os bônus são sempre a favor.', 'itens': [
@@ -257,6 +316,7 @@ regras = [
     'No nível mágico 31 desperta o segundo elemento, com a mesma escada (31 a 56) e magias mais fortes.',
     'As misturas dos dois elementos são as magias supremas: escudo fundido, invocação fundida, ataque supremo e área suprema, liberadas com o segundo elemento avançado.',
     'A Defesa sobe quando você leva golpes.',
+    'O Continente do Sul tem 25 áreas, do nível 8 ao 250. O mesmo tipo de monstro é mais forte nas áreas mais avançadas.',
     'Monstros dão experiência e ouro e podem deixar itens. Cada região tem os seus monstros.',
     'Cada monstro tem um nível. Nome verde: até 4 níveis acima do seu (normal). Laranja: 5 a 9 acima, bate 2x mais e dá 50% mais experiência. Vermelho: 10 ou mais acima, bate 5x mais e dá o dobro de experiência.',
     'Qualquer monstro comum pode nascer Elite (aura dourada): 2,6x vida, mais dano, 3x experiência e ouro e mais saque.',
