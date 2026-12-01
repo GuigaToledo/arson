@@ -563,6 +563,8 @@ func start_game(slot: int) -> void:
 			_teste_escudo(ui)
 		if str(arg) == "--teste-empurrao":
 			_teste_empurrao()
+		if str(arg) == "--teste-marcial":
+			_teste_marcial()
 		if str(arg) == "--teste-arena":
 			_teste_arena()
 		if str(arg) == "--teste-chat":
@@ -2082,6 +2084,72 @@ func _teste_empurrao() -> void:
 	var ok: bool = dois < 2.0 and tres > 12.0 and enorme > tres and enorme < 60.0 and pequeno < 2.0 and esquivando < 2.0
 	print("EMPURRAO 2 golpes=", int(dois), " 3 golpes=", int(tres), " gigante=", int(enorme), " pequeno=", int(pequeno), " esquivando=", int(esquivando))
 	print("EMPURRAO OK" if ok else "EMPURRAO FALHOU")
+
+
+## Teste (--teste-marcial): as 12 invocações (puras e híbridas) têm todos os golpes das suas
+## sequências desenhados, lutam sozinhas com vários golpes diferentes e soltam a memória.
+func _teste_marcial() -> void:
+	await get_tree().create_timer(2.0).timeout
+	Settings.auto["summon_auto"] = false
+	Settings.auto["ataque"] = false
+	for sm in player.summons.values():
+		sm.queue_free()
+	player.summons.clear()
+	player.immortal_t = 999.0
+	var chao := Iso.to_screen(_free_tile(Vector2(100, 215)))
+	player.global_position = chao + Vector2(-150, 40)
+	var G = Summon.Golpes
+	var quais: Array = []
+	for el in ["fogo", "lava", "agua", "gelo", "vento", "raio", "terra", "natureza"]:
+		quais.append([[el], false])
+	for c in Spellbook.CLASS_ELEMENTS:
+		quais.append([Spellbook.CLASS_ELEMENTS[c], true])
+	var ok := true
+	var estilos := {}
+	for q in quais:
+		var sm := Summon.make(player, q[0], q[1], "Híbrida")
+		sm.global_position = chao
+		entities.add_child(sm)
+		var alvo := Monster.new().configure("boneco", chao + Vector2(200, 30))
+		alvo.info = alvo.info.duplicate()
+		alvo.info.erase("dummy")
+		entities.add_child(alvo)
+		alvo.set_physics_process(false)
+		alvo.max_hp = 1.0e9
+		alvo.hp = alvo.max_hp
+		await get_tree().create_timer(0.3).timeout
+		var falta := []
+		var usados := {}
+		if sm.estilo != "":
+			var e: Dictionary = G.dados().estilos[sm.estilo]
+			for s in e.perto + e.longe + [e.contra, ["esquiva"]]:
+				for x in s:
+					usados[x] = true
+					if not sm.visual.corpo_extra.animations.has(x) or G.golpe(x).is_empty():
+						falta.append(x)
+		sm.foe = alvo
+		player.foe = alvo
+		var vistos := {}
+		for i in 140:
+			await get_tree().create_timer(0.1).timeout
+			if not sm.golpe.is_empty():
+				vistos[sm.golpe.nome] = true
+			if i >= 70 and vistos.size() >= 3:
+				break
+		var dano := int(alvo.max_hp - alvo.hp)
+		var p := sm.golpes_path
+		var chave := sm.body_path.get_base_dir().get_file()
+		sm.queue_free()
+		player.foe = null
+		alvo.queue_free()
+		await get_tree().create_timer(0.3).timeout
+		var certo: bool = p != "" and falta.is_empty() and vistos.size() >= 3 and dano > 0 and not Actor._bodies.has(p)
+		estilos[str(usados.keys())] = true
+		print("MARCIAL ", chave, " golpes=", usados.size(), " faltando=", falta, " usados na luta=", vistos.keys(), " dano=", dano, " ", "OK" if certo else "FALHA")
+		ok = ok and certo
+	ok = ok and estilos.size() == 12
+	print("MARCIAL repertorios diferentes=", estilos.size())
+	print("MARCIAL OK" if ok else "MARCIAL FALHOU")
 
 
 ## Arena das invocações (--teste-arena, ou ?teste=arena na página): cada golpe contra um alvo,

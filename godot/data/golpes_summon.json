@@ -124,6 +124,126 @@
    "arco": 0,
    "dano": 0,
    "empurrao": 0
+  },
+  "chute_duplo": {
+   "nome": "Chute duplo",
+   "quadros": 10,
+   "dur": 0.8,
+   "impacto": [
+    0.4,
+    0.65
+   ],
+   "alcance": 1.8,
+   "arco": 110,
+   "dano": 0.7,
+   "empurrao": 0.6,
+   "avanco": 1.8
+  },
+  "machado": {
+   "nome": "Chute machado",
+   "quadros": 9,
+   "dur": 0.75,
+   "impacto": [
+    0.63
+   ],
+   "alcance": 1.7,
+   "arco": 100,
+   "dano": 1.2,
+   "empurrao": 0.5,
+   "atordoa": 0.5,
+   "avanco": 0.3
+  },
+  "palmas": {
+   "nome": "Palmas gêmeas",
+   "quadros": 8,
+   "dur": 0.65,
+   "impacto": [
+    0.56
+   ],
+   "alcance": 2.2,
+   "arco": 80,
+   "dano": 1,
+   "empurrao": 1.8
+  },
+  "redemoinho": {
+   "nome": "Redemoinho",
+   "quadros": 10,
+   "dur": 0.95,
+   "impacto": [
+    0.38,
+    0.58,
+    0.78
+   ],
+   "alcance": 1.9,
+   "arco": 360,
+   "dano": 0.5,
+   "empurrao": 0.4,
+   "avanco": 0.5
+  },
+  "chicote": {
+   "nome": "Chicotada",
+   "quadros": 9,
+   "dur": 0.7,
+   "impacto": [
+    0.6
+   ],
+   "alcance": 2.5,
+   "arco": 90,
+   "dano": 1,
+   "empurrao": 0.8
+  },
+  "marretada": {
+   "nome": "Marretada",
+   "quadros": 9,
+   "dur": 0.9,
+   "impacto": [
+    0.62
+   ],
+   "alcance": 1.8,
+   "arco": 150,
+   "dano": 1.45,
+   "empurrao": 1.2,
+   "atordoa": 0.5
+  },
+  "pisao": {
+   "nome": "Pisão sísmico",
+   "quadros": 9,
+   "dur": 0.9,
+   "impacto": [
+    0.6
+   ],
+   "alcance": 2.1,
+   "arco": 360,
+   "dano": 1.15,
+   "empurrao": 1,
+   "atordoa": 0.35
+  },
+  "ombrada": {
+   "nome": "Investida de ombro",
+   "quadros": 8,
+   "dur": 0.7,
+   "impacto": [
+    0.58
+   ],
+   "alcance": 1.6,
+   "arco": 110,
+   "dano": 1.05,
+   "empurrao": 2,
+   "avanco": 2.2
+  },
+  "cabecada": {
+   "nome": "Cabeçada",
+   "quadros": 8,
+   "dur": 0.6,
+   "impacto": [
+    0.56
+   ],
+   "alcance": 1.35,
+   "arco": 90,
+   "dano": 0.95,
+   "empurrao": 1,
+   "avanco": 0.4,
+   "atordoa": 0.3
   }
  },
  "estilos": {
@@ -166,9 +286,403 @@
     "gancho",
     "circular"
    ]
+  },
+  "fogo": {
+   "perto": [
+    [
+     "soco",
+     "cotovelada",
+     "circular"
+    ],
+    [
+     "chute_duplo",
+     "machado"
+    ],
+    [
+     "soco",
+     "soco",
+     "giro"
+    ],
+    [
+     "joelhada",
+     "chute_duplo"
+    ]
+   ],
+   "longe": [
+    [
+     "voadora",
+     "chute_duplo"
+    ],
+    [
+     "chute_duplo",
+     "soco",
+     "machado"
+    ]
+   ],
+   "contra": [
+    "machado"
+   ]
+  },
+  "vento": {
+   "perto": [
+    [
+     "palmas",
+     "borboleta"
+    ],
+    [
+     "rasteira",
+     "giro",
+     "borboleta"
+    ],
+    [
+     "gancho",
+     "redemoinho"
+    ],
+    [
+     "circular",
+     "giro"
+    ]
+   ],
+   "longe": [
+    [
+     "borboleta",
+     "palmas"
+    ],
+    [
+     "voadora",
+     "redemoinho"
+    ]
+   ],
+   "contra": [
+    "rasteira",
+    "palmas"
+   ]
+  },
+  "agua": {
+   "perto": [
+    [
+     "redemoinho",
+     "palmas"
+    ],
+    [
+     "gancho",
+     "circular",
+     "redemoinho"
+    ],
+    [
+     "rasteira",
+     "redemoinho"
+    ],
+    [
+     "palmas",
+     "gancho",
+     "rasteira"
+    ]
+   ],
+   "longe": [
+    [
+     "redemoinho",
+     "palmas"
+    ],
+    [
+     "voadora",
+     "gancho"
+    ]
+   ],
+   "contra": [
+    "palmas"
+   ]
+  },
+  "planta": {
+   "perto": [
+    [
+     "chicote",
+     "rasteira"
+    ],
+    [
+     "soco",
+     "chicote",
+     "chicote"
+    ],
+    [
+     "rasteira",
+     "circular"
+    ],
+    [
+     "gancho",
+     "joelhada",
+     "chicote"
+    ]
+   ],
+   "longe": [
+    [
+     "chicote",
+     "chicote"
+    ],
+    [
+     "voadora",
+     "rasteira"
+    ]
+   ],
+   "contra": [
+    "rasteira",
+    "chicote"
+   ]
+  },
+  "lava": {
+   "perto": [
+    [
+     "soco",
+     "gancho",
+     "marretada"
+    ],
+    [
+     "machado",
+     "pisao"
+    ],
+    [
+     "joelhada",
+     "cotovelada",
+     "marretada"
+    ],
+    [
+     "cabecada",
+     "pisao"
+    ]
+   ],
+   "longe": [
+    [
+     "ombrada",
+     "marretada"
+    ],
+    [
+     "ombrada",
+     "pisao"
+    ]
+   ],
+   "contra": [
+    "marretada"
+   ]
+  },
+  "gelo": {
+   "perto": [
+    [
+     "soco",
+     "cotovelada",
+     "cabecada"
+    ],
+    [
+     "gancho",
+     "palmas"
+    ],
+    [
+     "joelhada",
+     "machado"
+    ],
+    [
+     "soco",
+     "soco",
+     "marretada"
+    ]
+   ],
+   "longe": [
+    [
+     "ombrada",
+     "cotovelada"
+    ],
+    [
+     "palmas",
+     "gancho"
+    ]
+   ],
+   "contra": [
+    "cotovelada",
+    "palmas"
+   ]
+  },
+  "terra": {
+   "perto": [
+    [
+     "soco",
+     "marretada"
+    ],
+    [
+     "pisao",
+     "gancho",
+     "marretada"
+    ],
+    [
+     "cabecada",
+     "cabecada",
+     "pisao"
+    ],
+    [
+     "gancho",
+     "cotovelada",
+     "pisao"
+    ]
+   ],
+   "longe": [
+    [
+     "ombrada",
+     "marretada"
+    ],
+    [
+     "ombrada",
+     "cabecada",
+     "pisao"
+    ]
+   ],
+   "contra": [
+    "cabecada"
+   ]
+  },
+  "fus_fogo": {
+   "perto": [
+    [
+     "chute_duplo",
+     "marretada"
+    ],
+    [
+     "giro",
+     "machado",
+     "pisao"
+    ],
+    [
+     "soco",
+     "gancho",
+     "chute_duplo",
+     "marretada"
+    ]
+   ],
+   "longe": [
+    [
+     "voadora",
+     "marretada"
+    ],
+    [
+     "ombrada",
+     "giro"
+    ]
+   ],
+   "contra": [
+    "machado",
+    "marretada"
+   ]
+  },
+  "fus_agua": {
+   "perto": [
+    [
+     "redemoinho",
+     "palmas",
+     "machado"
+    ],
+    [
+     "gancho",
+     "redemoinho",
+     "cabecada"
+    ],
+    [
+     "rasteira",
+     "redemoinho",
+     "marretada"
+    ]
+   ],
+   "longe": [
+    [
+     "redemoinho",
+     "palmas"
+    ],
+    [
+     "voadora",
+     "redemoinho",
+     "cotovelada"
+    ]
+   ],
+   "contra": [
+    "redemoinho"
+   ]
+  },
+  "fus_vento": {
+   "perto": [
+    [
+     "borboleta",
+     "chute_duplo",
+     "giro"
+    ],
+    [
+     "soco",
+     "soco",
+     "redemoinho",
+     "borboleta"
+    ],
+    [
+     "rasteira",
+     "chute_duplo"
+    ]
+   ],
+   "longe": [
+    [
+     "voadora",
+     "borboleta",
+     "giro"
+    ],
+    [
+     "chute_duplo",
+     "redemoinho"
+    ]
+   ],
+   "contra": [
+    "giro",
+    "palmas"
+   ]
+  },
+  "fus_terra": {
+   "perto": [
+    [
+     "chicote",
+     "pisao",
+     "marretada"
+    ],
+    [
+     "rasteira",
+     "chicote",
+     "ombrada"
+    ],
+    [
+     "cabecada",
+     "chicote",
+     "pisao"
+    ]
+   ],
+   "longe": [
+    [
+     "ombrada",
+     "chicote"
+    ],
+    [
+     "chicote",
+     "pisao"
+    ]
+   ],
+   "contra": [
+    "pisao",
+    "chicote"
+   ]
   }
  },
  "quem": {
-  "raio": "raio"
+  "raio": "raio",
+  "fogo": "fogo",
+  "vento": "vento",
+  "agua": "agua",
+  "natureza": "planta",
+  "lava": "lava",
+  "gelo": "gelo",
+  "terra": "terra",
+  "fus_fogo": "fus_fogo",
+  "fus_agua": "fus_agua",
+  "fus_vento": "fus_vento",
+  "fus_terra": "fus_terra"
  }
 }

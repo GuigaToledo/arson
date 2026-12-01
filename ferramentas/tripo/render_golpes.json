@@ -1,28 +1,283 @@
 {
  "px_por_metro": 80,
  "gira": -90,
- "quadros": {
-  "soco": 8,
-  "gancho": 8,
-  "cotovelada": 8,
-  "joelhada": 8,
-  "circular": 9,
-  "rasteira": 9,
-  "giro": 10,
-  "voadora": 10,
-  "borboleta": 10,
-  "esquiva": 7
- },
+ "quadros": {},
  "modelos": {
   "raio": {
-   "quadro": 372,
    "modelo": "summon_raio_rig.glb",
    "alt": 1.95,
    "brilho": 3,
    "abre": 0.2,
    "passo": 25,
    "pasta": "raio/golpes",
-   "qualidade": 84
+   "quadro": 372,
+   "qualidade": 84,
+   "quadros": {
+    "esquiva": 7,
+    "gancho": 8,
+    "circular": 9,
+    "soco": 8,
+    "cotovelada": 8,
+    "joelhada": 8,
+    "giro": 10,
+    "rasteira": 9,
+    "borboleta": 10,
+    "voadora": 10
+   }
+  },
+  "fogo": {
+   "modelo": "summon_raio_rig.glb",
+   "alt": 1.9,
+   "fogo": true,
+   "abre": 0.22,
+   "passo": 24,
+   "pasta": "fogo/golpes",
+   "quadro": 372,
+   "qualidade": 84,
+   "quadros": {
+    "esquiva": 7,
+    "machado": 9,
+    "soco": 8,
+    "cotovelada": 8,
+    "circular": 9,
+    "chute_duplo": 10,
+    "giro": 10,
+    "joelhada": 8,
+    "voadora": 10
+   }
+  },
+  "vento": {
+   "modelo": "summon_vento_rig.glb",
+   "alt": 1.95,
+   "brilho": 1,
+   "voa": 0.18,
+   "abre": 0.2,
+   "passo": 25,
+   "pasta": "vento/golpes",
+   "quadro": 372,
+   "qualidade": 84,
+   "quadros": {
+    "esquiva": 7,
+    "rasteira": 9,
+    "palmas": 8,
+    "borboleta": 10,
+    "giro": 10,
+    "gancho": 8,
+    "redemoinho": 10,
+    "circular": 9,
+    "voadora": 10
+   }
+  },
+  "agua": {
+   "modelo": "summon_agua_rig.glb",
+   "alt": 1.9,
+   "brilho": 1.2,
+   "abre": 0.2,
+   "passo": 25,
+   "pasta": "agua/golpes",
+   "quadro": 372,
+   "qualidade": 84,
+   "quadros": {
+    "esquiva": 7,
+    "palmas": 8,
+    "redemoinho": 10,
+    "gancho": 8,
+    "circular": 9,
+    "rasteira": 9,
+    "voadora": 10
+   }
+  },
+  "natureza": {
+   "modelo": "summon_natureza_rig.glb",
+   "alt": 2,
+   "brilho": 1.5,
+   "abre": 0.2,
+   "passo": 25,
+   "pasta": "natureza/golpes",
+   "quadro": 372,
+   "qualidade": 84,
+   "quadros": {
+    "esquiva": 7,
+    "rasteira": 9,
+    "chicote": 9,
+    "soco": 8,
+    "circular": 9,
+    "gancho": 8,
+    "joelhada": 8,
+    "voadora": 10
+   }
+  },
+  "lava": {
+   "modelo": "summon_lava_rig.glb",
+   "alt": 1.85,
+   "brilho": 1.8,
+   "sombra": [
+    30,
+    12
+   ],
+   "abre": 0.34,
+   "passo": 20,
+   "pasta": "lava/golpes",
+   "quadro": 372,
+   "qualidade": 84,
+   "quadros": {
+    "esquiva": 7,
+    "marretada": 9,
+    "soco": 8,
+    "gancho": 8,
+    "machado": 9,
+    "pisao": 9,
+    "joelhada": 8,
+    "cotovelada": 8,
+    "cabecada": 8,
+    "ombrada": 8
+   }
+  },
+  "gelo": {
+   "modelo": "summon_gelo_rig.glb",
+   "alt": 1.9,
+   "brilho": 1.4,
+   "sombra": [
+    30,
+    12
+   ],
+   "abre": 0.34,
+   "passo": 20,
+   "pasta": "gelo/golpes",
+   "quadro": 372,
+   "qualidade": 84,
+   "quadros": {
+    "esquiva": 7,
+    "cotovelada": 8,
+    "palmas": 8,
+    "soco": 8,
+    "cabecada": 8,
+    "gancho": 8,
+    "joelhada": 8,
+    "machado": 9,
+    "marretada": 9,
+    "ombrada": 8
+   }
+  },
+  "terra": {
+   "modelo": "summon_terra_rig.glb",
+   "alt": 1.85,
+   "brilho": 1.5,
+   "sombra": [
+    30,
+    12
+   ],
+   "abre": 0.34,
+   "passo": 20,
+   "pasta": "terra/golpes",
+   "quadro": 372,
+   "qualidade": 84,
+   "quadros": {
+    "esquiva": 7,
+    "cabecada": 8,
+    "soco": 8,
+    "marretada": 9,
+    "pisao": 9,
+    "gancho": 8,
+    "cotovelada": 8,
+    "ombrada": 8
+   }
+  },
+  "fus_fogo": {
+   "modelo": "summon_fus_fogo_rig.glb",
+   "alt": 1.95,
+   "brilho": 4,
+   "sombra": [
+    32,
+    13
+   ],
+   "abre": 0.34,
+   "passo": 20,
+   "pasta": "fus_fogo/golpes",
+   "quadro": 372,
+   "qualidade": 84,
+   "quadros": {
+    "esquiva": 7,
+    "machado": 9,
+    "marretada": 9,
+    "chute_duplo": 10,
+    "giro": 10,
+    "pisao": 9,
+    "soco": 8,
+    "gancho": 8,
+    "voadora": 10,
+    "ombrada": 8
+   }
+  },
+  "fus_agua": {
+   "modelo": "summon_fus_agua_rig.glb",
+   "alt": 1.95,
+   "brilho": 2,
+   "sombra": [
+    32,
+    13
+   ],
+   "abre": 0.34,
+   "passo": 20,
+   "pasta": "fus_agua/golpes",
+   "quadro": 372,
+   "qualidade": 84,
+   "quadros": {
+    "esquiva": 7,
+    "redemoinho": 10,
+    "palmas": 8,
+    "machado": 9,
+    "gancho": 8,
+    "cabecada": 8,
+    "rasteira": 9,
+    "marretada": 9,
+    "voadora": 10,
+    "cotovelada": 8
+   }
+  },
+  "fus_vento": {
+   "modelo": "summon_fus_vento_rig.glb",
+   "alt": 2,
+   "brilho": 2,
+   "abre": 0.2,
+   "passo": 25,
+   "pasta": "fus_vento/golpes",
+   "quadro": 372,
+   "qualidade": 84,
+   "quadros": {
+    "esquiva": 7,
+    "giro": 10,
+    "palmas": 8,
+    "borboleta": 10,
+    "chute_duplo": 10,
+    "soco": 8,
+    "redemoinho": 10,
+    "rasteira": 9,
+    "voadora": 10
+   }
+  },
+  "fus_terra": {
+   "modelo": "summon_fus_terra_rig.glb",
+   "alt": 1.95,
+   "brilho": 1.5,
+   "sombra": [
+    32,
+    13
+   ],
+   "abre": 0.34,
+   "passo": 20,
+   "pasta": "fus_terra/golpes",
+   "quadro": 372,
+   "qualidade": 84,
+   "quadros": {
+    "esquiva": 7,
+    "pisao": 9,
+    "chicote": 9,
+    "marretada": 9,
+    "rasteira": 9,
+    "ombrada": 8,
+    "cabecada": 8
+   }
   }
  }
 }

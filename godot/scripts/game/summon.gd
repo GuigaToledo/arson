@@ -117,9 +117,9 @@ func _ready() -> void:
 
 ## Quem tem golpes marciais carrega as folhas dele agora (só enquanto a invocação existir).
 func _carregar_golpes() -> void:
-	if fused or body_path == "":
+	if body_path == "":
 		return
-	var est := str(Golpes.dados().quem.get(els[0], ""))
+	var est := str(Golpes.dados().quem.get(body_path.get_base_dir().get_file(), ""))
 	var p := body_path.get_base_dir() + "/golpes/sprites.json"
 	if est == "" or not FileAccess.file_exists(p):
 		return
@@ -169,7 +169,7 @@ func dar_golpe(nome: String, alvo: Node2D) -> void:
 	anim = "idle"
 	visual.tick(0.0, facing, anim, 0.0)  # recomeça a animação mesmo repetindo o golpe
 	play_action(nome, float(g.dur))
-	if nome in ["giro", "voadora", "borboleta", "joelhada"]:
+	if nome in ["giro", "voadora", "borboleta", "joelhada", "chute_duplo", "machado", "redemoinho", "marretada", "pisao", "ombrada", "chicote", "palmas"]:
 		CombatText.add(global_position + Vector2(0, -105), str(g.nome), color.lightened(0.3))
 	queue_redraw()
 

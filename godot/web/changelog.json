@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.19.93",
+  "data": "2026-12-01",
+  "titulo": "Todos os summons lutam kung fu",
+  "itens": [
+   "As 12 invocações ganharam golpes e combos próprios, inclusive as 4 híbridas",
+   "Golpes novos: chute duplo, chute machado, palmas gêmeas, redemoinho, chicotada, marretada, pisão sísmico, investida de ombro e cabeçada",
+   "Fogo é explosivo, Vento acrobático, Água circular, Planta chicoteia, Lava, Gelo e Terra batem pesado"
+  ]
+ },
+ {
   "versao": "0.19.92",
   "data": "2026-12-01",
   "titulo": "Summon de Raio luta kung fu",
