@@ -27,11 +27,11 @@ static func _oval(r: float, a: float) -> Vector2:
 	return Vector2(cos(a) * r, sin(a) * r * 0.5)
 
 
-static func _anel(n: CanvasItem, r: float, c: Color, w: float, de := 0.0, ate := TAU, segs := 40) -> void:
+static func _anel(n: CanvasItem, r: float, c: Color, w: float, de := 0.0, ate := TAU, segs := 28) -> void:
 	var pts := PackedVector2Array()
 	for i in segs + 1:
 		pts.append(_oval(r, lerpf(de, ate, float(i) / segs)))
-	n.draw_polyline(pts, c, w, SpellArt.AA)
+	n.draw_polyline(pts, c, w, false)
 
 
 ## Desenho do elemento dentro do círculo (uma "runa" em volta do ponto p).
@@ -43,7 +43,7 @@ static func _runa(n: CanvasItem, el: String, p: Vector2, s: float, giro: float, 
 		"gelo":
 			for i in 3:
 				var d := _oval(s, giro + i * PI / 3.0)
-				n.draw_line(p - d, p + d, c, 1.4, SpellArt.AA)
+				n.draw_line(p - d, p + d, c, 1.4, false)
 			return
 		"raio":
 			pts = [p + Vector2(-s * 0.4, -s), p + Vector2(s * 0.3, -s * 0.2), p + Vector2(-s * 0.3, s * 0.1), p + Vector2(s * 0.4, s)]
@@ -64,7 +64,7 @@ static func _runa(n: CanvasItem, el: String, p: Vector2, s: float, giro: float, 
 		_:
 			for i in 9:
 				pts.append(p + Vector2.from_angle(giro + i * TAU / 8.0) * s * (1.0 if i % 2 == 0 else 0.45))
-	n.draw_polyline(pts, c, 1.5, SpellArt.AA)
+	n.draw_polyline(pts, c, 1.5, false)
 
 
 ## Círculo rúnico no chão: abre, gira e se apaga. Com dois elementos, os anéis alternam as cores.
@@ -95,7 +95,7 @@ static func circulo(parent: Node, pos: Vector2, r: float, els: Array, dur: float
 		var estrela := PackedVector2Array()
 		for i in 8:
 			estrela.append(_oval(rr * 0.55, giro * 0.5 + i * TAU * 3.0 / 7.0))
-		n.draw_polyline(estrela, Color(c1, a * 0.55), 1.0, SpellArt.AA), true, -1)
+		n.draw_polyline(estrela, Color(c1, a * 0.55), 1.0, false), true, -1)
 
 
 ## Energia correndo para a ponta do cajado antes do disparo.
@@ -110,7 +110,7 @@ static func carga(parent: Node, at: Vector2, els: Array, s := 1.0) -> void:
 			var ang: float = i * 2.39 + n.t * 5.0
 			var d := Vector2.from_angle(ang) * (34.0 * s * (1.0 - k)) * (0.6 + 0.4 * fmod(i * 0.37, 1.0))
 			var c := Color(cor(e1 if i % 2 == 0 else e2), 0.9 * (1.0 - k * 0.5))
-			n.draw_line(d, d * 0.55, c, 1.8, SpellArt.AA)
+			n.draw_line(d, d * 0.55, c, 1.8, false)
 		brilho(n, Vector2.ZERO, (10.0 + 22.0 * k) * s, Color(cor(e1), 0.85 * sin(k * PI))))
 
 
@@ -170,7 +170,7 @@ static func marca(parent: Node, pos: Vector2, el: String, r: float, dur := 4.0) 
 					var ang: float = i * TAU / 8.0 + rng.randf() * 0.4
 					for j in range(1, 6):
 						lp.append(_oval(r * j / 5.0, ang + sin(j * 1.7 + i) * 0.18))
-					n.draw_polyline(lp, Color(0.28, 0.5, 0.14, a), 2.2, SpellArt.AA)
+					n.draw_polyline(lp, Color(0.28, 0.5, 0.14, a), 2.2, false)
 					ElemArt.leaf(n, lp[5], Vector2.from_angle(ang), 4.0, Color(0.42, 0.7, 0.22, a))
 			"vento":
 				for i in 3:
@@ -191,8 +191,9 @@ static func marca(parent: Node, pos: Vector2, el: String, r: float, dur := 4.0) 
 						linha = Color(1.0, 0.32 + 0.2 * sin(n.t * 6.0 + i), 0.03, a * (1.0 - k * 0.6))
 					elif el == "raio":
 						linha = Color(0.75, 0.68, 1.0, a * (0.35 + 0.65 * float(int(n.t * 12.0 + i) % 3 == 0)))
-					n.draw_polyline(lp, linha, 2.0, SpellArt.AA)
+					n.draw_polyline(lp, linha, 2.0, false)
 	var m := SpellArt.fx(parent, pos, dur, desenho, false, -1)
+	m.passo = 1.0 / 10.5  # marca no chão: quase parada
 	m.tree_exited.connect(func(): _marcas = maxi(0, _marcas - 1))
 
 
@@ -265,7 +266,7 @@ static func coluna(parent: Node, pos: Vector2, el: String, h: float, r: float, d
 					var lp := PackedVector2Array()
 					for j in 9:
 						lp.append(Vector2(cos(t0 + j * 0.42) * rr, y + sin(t0 + j * 0.42) * rr * 0.3))
-					n.draw_polyline(lp, Color(cor(el), 0.65 * a), 2.2, SpellArt.AA)
+					n.draw_polyline(lp, Color(cor(el), 0.65 * a), 2.2, false)
 				brilho(n, Vector2(0, -alt * 0.4), r * 1.8, Color(cor(el), 0.3 * a))
 	SpellArt.fx(parent, pos, dur, desenho, soma)
 

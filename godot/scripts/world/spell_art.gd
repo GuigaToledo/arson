@@ -12,6 +12,8 @@ static var boost := 0
 static var MOBILE := Settings.is_mobile()
 ## Linhas suavizadas: na web a imagem já é desenhada com o dobro de pixels, então não precisa (e pesa).
 static var AA := not OS.has_feature("web")
+## Intervalo normal entre redesenhos de um efeito.
+static var PASSO := 1.0 / 20.5 if MOBILE or OS.has_feature("web") else 1.0 / 30.5
 
 
 ## Efeito extra das melhorias: 1 anel de brilho, 2 dois anéis, 3 faíscas subindo, 4 runa no chão, 5 onda de choque e clarão.
@@ -43,6 +45,10 @@ class DrawFx:
 	var life := 1.0
 	var t := 0.0
 	var seed_v := 0
+	## Intervalo mínimo entre redesenhos (0 = o normal). Efeitos parados no chão usam mais.
+	var passo := 0.0
+	var _espera := 0.0
+	var _desenhado := false
 
 	func _ready() -> void:
 		seed_v = randi()
@@ -52,14 +58,22 @@ class DrawFx:
 		if t >= life:
 			queue_free()
 			return
-		# celular: redesenha 30x por segundo (o efeito continua igual, só menos trabalho)
-		if SpellArt.MOBILE and Engine.get_process_frames() % 2 == 1:
+		# redesenhar custa: 30x por segundo bastam (20 no celular e no navegador), e menos ainda
+		# para marcas e poças; o que está fora da tela espera entrar
+		_espera -= d
+		if _espera > 0.0:
 			return
+		_espera = maxf(passo, SpellArt.PASSO) + _espera if _espera > -0.02 else maxf(passo, SpellArt.PASSO)
+		if _desenhado and position != Vector2.ZERO:
+			var tela: Rect2 = CharacterVisual.view_rect
+			if tela.size.x > 0.0 and not tela.grow(280.0).has_point(global_position):
+				return
 		queue_redraw()
 
 	func _draw() -> void:
 		var t0 := Prof.t()
 		fn.call(self, t / life)
+		_desenhado = true
 		Prof.add("efeitos", t0)
 
 
@@ -82,7 +96,9 @@ static func fxn(parent: Node, pos: Vector2, life: float, f: Callable) -> DrawFx:
 
 ## No chão, atrás dos personagens (poça, rachadura, rio de lava).
 static func fxg(parent: Node, pos: Vector2, life: float, f: Callable) -> DrawFx:
-	return fx(parent, pos, life, f, false, -1)
+	var n := fx(parent, pos, life, f, false, -1)
+	n.passo = 1.0 / 15.5  # desenho no chão: muda devagar
+	return n
 
 
 ## Partículas com gravidade (g > 0 cai).
@@ -354,8 +370,8 @@ static func lava(n: CanvasItem, c: Vector2, rx: float, t: float, sd: int, a := 1
 	var molten := PackedVector2Array()
 	var ph := rng.randf() * TAU
 	# poças grandes: mais recortadas e com mais detalhes (sem virar uma placa lisa)
-	var grande := clampf(rx / 60.0, 1.0, 3.2)
-	var lados := clampi(int(rx / 4.0), 22, 54)
+	var grande := clampf(rx / 60.0, 1.0, 1.6 if MOBILE else 2.1)
+	var lados := clampi(int(rx / 6.0), 20, 34)
 	for i in lados:
 		var ang := TAU * i / lados
 		var wob := 1.0 + 0.1 * sin(ang * 3.0 + ph) + 0.06 * sin(ang * 7.0 + ph * 2.0) + (0.05 * sin(ang * 13.0 + ph * 3.0) if lados > 30 else 0.0)

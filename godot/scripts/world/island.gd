@@ -384,6 +384,8 @@ func start_game(slot: int) -> void:
 		_teste_elementos()
 	if "--teste-efeitos" in _test_args():
 		_teste_efeitos()
+	if "--teste-peso" in _test_args():
+		_teste_peso()
 	if "--teste-golpes" in _test_args():
 		_teste_golpes()
 	if "--teste-venda" in _test_args():
@@ -1493,6 +1495,42 @@ func _teste_efeitos() -> void:
 				return
 		else:
 			await get_tree().create_timer(1.1).timeout
+
+
+## Medida (--teste-peso): a mesma sequência de magias por 12 s, em ritmo de jogo (60 quadros
+## fixos), e quanto de processador os efeitos gastam por segundo de jogo.
+func _teste_peso() -> void:
+	await get_tree().create_timer(2.0).timeout
+	Prof.on = true
+	player.immortal_t = 999.0
+	player.global_position = Iso.to_screen(_free_tile(Vector2(100, 215)))
+	var pai := player.get_parent()
+	var alvo := Node2D.new()
+	pai.add_child(alvo)
+	var els := ["fogo", "lava", "agua", "gelo", "vento", "raio", "terra", "natureza"]
+	var gasto := 0
+	var desenhos := 0
+	var quadros := 0
+	var pior := 0
+	for rodada in 8:
+		var c := player.global_position
+		var e: String = els[rodada]
+		var f: Array = Spellbook.CLASS_ELEMENTS[["fogo", "agua", "vento", "terra"][rodada % 4]]
+		alvo.global_position = c + Vector2(330, 40)
+		SpellArt.area(pai, c + Vector2(-250, 20), 2.6, str(f[0]), func(): pass, f)
+		SpellArt.projectile(pai, player.staff_tip(), alvo, str(f[1]), true, f, func(): SpellArt.impact(pai, alvo.global_position, str(f[1]), true))
+		SpellArt.cc(pai, c + Vector2(220, -130), 1.6, e)
+		SpellArt.line(pai, c, c + Vector2(180, 170), e)
+		for q in 90:
+			Prof.acc.erase("efeitos")
+			Prof.count.erase("efeitos")
+			await get_tree().process_frame
+			var us := int(Prof.acc.get("efeitos", 0))
+			gasto += us
+			pior = maxi(pior, us)
+			desenhos += int(Prof.count.get("efeitos", 0))
+			quadros += 1
+	print("PESO efeitos: ", snappedf(gasto / 1000.0 / (quadros / 60.0), 0.1), " ms por segundo de jogo | media ", snappedf(gasto / 1000.0 / quadros, 0.01), " ms/quadro | pior ", snappedf(pior / 1000.0, 0.1), " ms | desenhos ", desenhos)
 
 
 ## Teste (--teste-golpes): cada chefe se apresenta, solta o golpe dele (com avisos), fere quem
