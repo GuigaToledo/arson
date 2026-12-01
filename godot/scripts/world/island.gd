@@ -3669,6 +3669,10 @@ func _teste_aneis() -> void:
 	var copias: int = player.bag.filter(func(x): return String(x).begins_with("anel.6")).size()
 	var pr: int = NpcDialog.item_price("anel.6")
 	print("ANEIS compra repetida copias=", copias, " preco=", pr, " nome=", ItemDB.get_item("anel.6").display_name, " stats=", ItemDB.get_item("anel.6").stats)
+	var Amu = load("res://scripts/equipment/amuletos.gd")
+	var amu := ItemDB.get_item("amu.7")
+	print("ANEIS amuleto nome=", amu.display_name if amu else "-", " nv", amu.level_req if amu else 0, " slot=", amu.slot if amu else -1, " stats=", amu.stats if amu else {})
+	ok = ok and amu != null and amu.slot == EquipSlot.Slot.ACCESSORIES and amu.level_req == 70 and Amu.ordem("amu.25") == 25 and Amu.ordem("amu.26") == 0
 	ok = ok and iguais and dois_iguais and copias == 2 and Ane.ordem("anel.25#9") == 25 and Ane.ordem("anel.26") == 0
 	if "--teste-veraneis" in _test_args():
 		eq.equip(ItemDB.get_item("turbante_mistico"))

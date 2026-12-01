@@ -6,6 +6,7 @@ const Lojas := preload("res://scripts/game/lojas.gd")
 const Registro := preload("res://scripts/game/registro.gd")
 const Aneis := preload("res://scripts/equipment/aneis.gd")
 const Comida := preload("res://scripts/game/comida.gd")
+const Amuletos := preload("res://scripts/equipment/amuletos.gd")
 const GOLD := Color(0.92, 0.82, 0.6)
 const DIM := Color(0.72, 0.66, 0.58)
 static func preco_pocao() -> int:
@@ -328,6 +329,7 @@ func _equip_shop() -> void:
 		for peca in player.Series.PECAS:
 			itens.append(ItemDB.get_item(player.Series.id_de(ordem, player.classe, peca)))
 		itens.append(ItemDB.get_item(Aneis.id_de(ordem)))
+		itens.append(ItemDB.get_item(Amuletos.id_de(ordem)))
 	var loja := _loja()
 	itens.assign(itens.filter(func(x): return Lojas.vende(loja, x)))
 	if itens.is_empty():

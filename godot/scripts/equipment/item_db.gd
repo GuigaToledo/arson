@@ -4,6 +4,7 @@ extends Node
 const ITEMS_DIR := "res://data/items"
 const Series := preload("res://scripts/equipment/item_series.gd")
 const Aneis := preload("res://scripts/equipment/aneis.gd")
+const Amuletos := preload("res://scripts/equipment/amuletos.gd")
 
 var items: Dictionary = {}
 
@@ -52,6 +53,10 @@ func get_item(id) -> EquipmentItem:
 	var it: EquipmentItem = items.get(StringName(s))
 	if it == null and s.begins_with("anel."):
 		it = Aneis.montar(s)  # anel por nível (pode ter cópias: "anel.3#123")
+		if it != null:
+			items[it.id] = it
+	elif it == null and s.begins_with("amu."):
+		it = Amuletos.montar(s)  # amuleto por nível
 		if it != null:
 			items[it.id] = it
 	elif it == null and s.contains("#"):

@@ -557,6 +557,7 @@ var sede := 100.0
 const SEDE_SEG := 1800.0
 const Comida := preload("res://scripts/game/comida.gd")
 const Aneis := preload("res://scripts/equipment/aneis.gd")
+const Amuletos := preload("res://scripts/equipment/amuletos.gd")
 const ComerFx := preload("res://scripts/game/comer_fx.gd")
 var _come_cd := 0.0
 
@@ -637,9 +638,11 @@ func _roll_drop(src: String) -> void:
 	if mt.get("chefe", false):
 		_cair_serie(ordem, 1.0, true)  # chefe sempre deixa uma peça do conjunto do nível dele
 		_cair_anel(ordem, 0.5)
+		_cair_amuleto(ordem, 0.5)
 	else:
 		_cair_serie(ordem, 0.16 if el else 0.022)
 		_cair_anel(ordem, 0.08 if el else 0.012)
+		_cair_amuleto(ordem, 0.06 if el else 0.01)
 	if mt.get("chefe", false) and str(mt.get("drop", "")) != "":
 		_cair_conjunto(Ajustes.geral("conjunto_chefe"), true)
 		if randf() < float(mt.get("drop_chance", 0.3)):
@@ -683,6 +686,15 @@ func _cair_anel(ordem: int, chance: float) -> void:
 	var o := mini(ordem, Aneis.QUANTOS)
 	if give_item(Aneis.copia(o)):
 		CombatText.add(global_position + Vector2(0, -225), "ANEL DE NÍVEL %d!" % (o * 10), Color(1, 0.85, 0.4), true)
+
+
+## Amuleto do nível do monstro.
+func _cair_amuleto(ordem: int, chance: float) -> void:
+	if ordem < 1 or randf() >= chance:
+		return
+	var id := Amuletos.id_de(mini(ordem, Amuletos.QUANTOS))
+	if not bag.has(id) and give_item(id):
+		CombatText.add(global_position + Vector2(0, -245), "AMULETO DE NÍVEL %d!" % (mini(ordem, Amuletos.QUANTOS) * 10), Color(0.8, 0.9, 1.0), true)
 
 
 func _cair_serie(ordem: int, chance: float, forcar := false) -> void:

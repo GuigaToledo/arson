@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.19.108",
+  "data": "2026-12-01",
+  "titulo": "Amuletos por nível",
+  "itens": [
+   "Amuletos novos a cada 10 níveis (do 10 ao 250): à venda no Borin e podem cair dos monstros e chefes",
+   "O \"Equipar melhores\" já escolhe o melhor amuleto"
+  ]
+ },
+ {
   "versao": "0.19.107",
   "data": "2026-12-01",
   "titulo": "Biblioteca, lava de rio e livro virado",
