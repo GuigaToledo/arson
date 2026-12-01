@@ -1415,12 +1415,14 @@ class NameTags:
 					draw_rect(Rect2(pos + Vector2(-bw * 0.5, 4), Vector2(bw, 5)), edge, false, 1.0)
 		# números de dano, cura e experiência
 		for it in CombatText.items:
+			if it.t < 0.0:
+				continue  # esperando a vez na cascata
 			var life := 1.6 if it.big else 1.0
 			var k: float = it.t / life
 			var p: Vector2 = ct * it.p + Vector2(0, -k * 36.0)
-			var sz := 18 if it.big else 14
+			var sz := 9 if it.big else 7
 			var tw := font.get_string_size(it.text, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
 			var c2: Color = it.c
 			c2.a = 1.0 - k * k
-			draw_string_outline(font, p + Vector2(-tw * 0.5, 0), it.text, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, 4, Color(0, 0, 0, c2.a))
+			draw_string_outline(font, p + Vector2(-tw * 0.5, 0), it.text, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, 2, Color(0, 0, 0, c2.a))
 			draw_string(font, p + Vector2(-tw * 0.5, 0), it.text, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, c2)

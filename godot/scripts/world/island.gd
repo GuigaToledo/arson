@@ -372,6 +372,8 @@ func start_game(slot: int) -> void:
 		_teste_vermagias()
 	if "--teste-fisica2" in _test_args():
 		_teste_fisica2()
+	if "--teste-textos" in _test_args() or "--teste-vertextos" in _test_args():
+		_teste_textos()
 	if "--teste-orcs" in _test_args():
 		_teste_orcs()
 	if "--teste-autoluz" in _test_args():
@@ -4263,6 +4265,32 @@ func _teste_fisica2() -> void:
 					print("FISICA outro: ", p.name, " ", p.get_script().resource_path if p.get_script() else "")
 					p.process_mode = Node.PROCESS_MODE_DISABLED
 	await med.call("depois: " + qual)
+
+
+## Teste (--teste-textos): mensagens do mesmo lugar saem em cascata, uma depois da outra.
+func _teste_textos() -> void:
+	await get_tree().create_timer(2.5).timeout
+	player.immortal_t = 99999.0
+	CombatText.items.clear()
+	for i in 6:
+		CombatText.add(player.global_position + Vector2(0, -100), "mensagem %d" % i, Color(1, 1, 0.6), i == 3)
+	var esperas: Array = CombatText.items.map(func(it): return snappedf(-float(it.t), 0.01))
+	print("TEXTOS esperas=", esperas)
+	var ok: bool = esperas[0] == 0.0 and esperas[5] > esperas[1] and esperas[1] > 0.0
+	# dano e cura não esperam nem fazem esperar
+	for s in ["123", "45!", "9 (resiste)", "escudo -30", "+80"]:
+		CombatText.add(player.global_position + Vector2(0, -100), s, Color.RED)
+		ok = ok and CombatText.items[-1].t == 0.0 and CombatText.items[-1].num
+	CombatText.add(player.global_position + Vector2(0, -100), "Item: Anel", Color.WHITE)
+	ok = ok and CombatText.items[-1].t < 0.0 and not CombatText.items[-1].num
+	CombatText.add(player.global_position + Vector2(900, 0), "longe", Color.WHITE)
+	ok = ok and CombatText.items[-1].t == 0.0
+	await get_tree().create_timer(1.5).timeout
+	if "--teste-vertextos" in _test_args():
+		for i in 6:
+			CombatText.add(player.global_position + Vector2(0, -100), "Troll: +%d xp" % (i * 100), Color(1, 1, 1))
+		return
+	print("TEXTOS OK" if ok else "TEXTOS FALHOU")
 
 
 ## Teste (--teste-autoluz): com o ataque automático, as magias de Luz entram e as bênçãos

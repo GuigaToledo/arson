@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.19.112",
+  "data": "2026-12-01",
+  "titulo": "Mensagens na tela menores e em cascata",
+  "itens": [
+   "As mensagens que sobem na tela (itens, XP, avisos) ficaram 50% menores e aparecem em cascata, uma depois da outra, sem se sobrepor",
+   "Dano e cura continuam podendo se sobrepor"
+  ]
+ },
+ {
   "versao": "0.19.111",
   "data": "2026-12-01",
   "titulo": "Teste de renderização em outro núcleo",
