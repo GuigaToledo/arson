@@ -1,5 +1,13 @@
 [
  {
+  "versao": "0.19.109",
+  "data": "2026-12-01",
+  "titulo": "Diagnóstico de desempenho",
+  "itens": [
+   "O registro do app do Windows passa a listar quais nós de desenho e efeitos estão ativos (para achar o que ainda pesa)"
+  ]
+ },
+ {
   "versao": "0.19.108",
   "data": "2026-12-01",
   "titulo": "Amuletos por nível",

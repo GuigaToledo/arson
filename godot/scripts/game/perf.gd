@@ -215,7 +215,7 @@ func _perf_log(frames: int) -> void:
 	if not Prof.on:
 		return
 	_log_n += 1
-	if _log_n == 2:
+	if _log_n == 2 or _log_n % 12 == 0:
 		_census()
 	var vis := 0
 	for a in get_tree().get_nodes_in_group("actors"):
@@ -245,7 +245,11 @@ func _census() -> void:
 		var k := n.get_class()
 		var sc = n.get_script()
 		if sc:
-			k = str(sc.resource_path).get_file().get_basename() + ":" + k
+			var arq := str(sc.resource_path).get_file().get_basename()
+			if arq == "":
+				# classe interna: identifica pelo script e pelo pai (ex.: Mushrooms, Crystal, DrawFx)
+				arq = "interna#%d@%s" % [int(sc.get_instance_id()) % 100000, n.get_parent().name.get_slice("@", 0) if n.get_parent() else "?"]
+			k = arq + ":" + k
 		tot[k] = int(tot.get(k, 0)) + 1
 		if n is CanvasItem and n.is_visible_in_tree():
 			vis[k] = int(vis.get(k, 0)) + 1
