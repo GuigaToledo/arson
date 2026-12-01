@@ -3700,6 +3700,15 @@ func _teste_lojas() -> void:
 			dlg._render("")
 	dlg.close()
 	ok = ok and recusou and pediu and vendeu
+	var Mini = load("res://scripts/ui/minimap.gd")
+	var marcas := {}
+	for n in get_tree().get_nodes_in_group("npcs"):
+		if Mini.servico(n) != "":
+			marcas[Mini.servico(n)] = true
+	var placas := find_children("Placa_*", "", true, false).size()
+	var enfeites := get_tree().get_nodes_in_group("enfeites").size()
+	print("LOJAS marcas=", marcas.keys(), " placas=", placas, " enfeites=", enfeites)
+	ok = ok and marcas.size() == 6 and placas == 6 and enfeites >= 8
 	print("LOJAS OK" if ok else "LOJAS FALHOU")
 
 
@@ -4563,6 +4572,8 @@ func _morador(nome: String, modelo: String, pontos: Array, exato := false) -> vo
 	if loja != "":
 		n.set_meta("loja", loja)
 		n.role = "mercador" if loja == "mercador" else "loja"
+		n.add_to_group("npcs")
+	if nome.begins_with("Dona Berta"):
 		n.add_to_group("npcs")
 	if CityData.casa_de(nome) != "" and rotina != null:
 		rotina.registrar(n, CityData.casa_de(nome))

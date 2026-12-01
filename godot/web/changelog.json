@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.19.99",
+  "data": "2026-12-01",
+  "titulo": "Lojas decoradas e marcadas no minimapa",
+  "itens": [
+   "Cada loja tem uma placa na porta: Mercador, Ferreiro, Tecelagem, Padaria, Guilda e Templo",
+   "A Padaria da Dona Berta e a Tecelagem da Joana ganharam móveis e enfeites (pães, rolos de tecido, manequins)",
+   "O minimapa e o mapa grande marcam as lojas e os NPCs com função: $ mercador, F ferreiro, T tecelagem, P padaria, G guilda, + templo"
+  ]
+ },
+ {
   "versao": "0.19.98",
   "data": "2026-12-01",
   "titulo": "Lojas na cidade",

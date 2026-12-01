@@ -1,0 +1,181 @@
+{
+ "_": "Lojas: placa de cada prédio e, nas casas que viraram loja, os móveis e enfeites [tipo, x, y, altura, x do apoio, y do apoio].",
+ "casa_nadira": {
+  "placa": "Padaria",
+  "moveis": [
+   [
+    "mov_lareira",
+    0.386,
+    0.289,
+    1.286,
+    0.514,
+    1
+   ],
+   [
+    "mov_fogao",
+    1.99,
+    0.289,
+    0.772,
+    0.514,
+    1
+   ],
+   [
+    "mov_prateleira",
+    3.2,
+    0.289,
+    2,
+    0.4,
+    1
+   ],
+   [
+    "mov_mesa",
+    5.2,
+    1.4,
+    0.965,
+    0.579,
+    1
+   ],
+   [
+    "mov_mesa",
+    5.2,
+    3.2,
+    0.965,
+    0.579,
+    1
+   ],
+   [
+    "mov_balcao_x",
+    0.55,
+    4.15,
+    3.4,
+    0.9,
+    1
+   ],
+   [
+    "mov_bau",
+    6,
+    0.35,
+    0.6,
+    0.5,
+    1
+   ]
+  ],
+  "enfeites": [
+   [
+    "paes",
+    2.25,
+    4.6,
+    38,
+    2.3,
+    4.65
+   ],
+   [
+    "paes",
+    5.68,
+    1.69,
+    30,
+    5.72,
+    1.73
+   ],
+   [
+    "paes",
+    5.68,
+    3.49,
+    30,
+    5.72,
+    3.53
+   ]
+  ]
+ },
+ "casa_tarek": {
+  "placa": "Tecelagem",
+  "moveis": [
+   [
+    "mov_prateleira",
+    0.45,
+    0.289,
+    2,
+    0.4,
+    1
+   ],
+   [
+    "mov_armario",
+    5.4,
+    0.289,
+    0.9,
+    0.386,
+    1
+   ],
+   [
+    "mov_balcao_x",
+    0.55,
+    4.15,
+    3.4,
+    0.9,
+    1
+   ],
+   [
+    "mov_mesa",
+    5.2,
+    3.2,
+    0.965,
+    0.579,
+    1
+   ],
+   [
+    "mov_bau",
+    6,
+    1.2,
+    0.6,
+    0.5,
+    1
+   ]
+  ],
+  "enfeites": [
+   [
+    "rolos",
+    3.25,
+    0.75
+   ],
+   [
+    "rolos",
+    4.45,
+    0.75
+   ],
+   [
+    "rolos",
+    0.65,
+    2.1
+   ],
+   [
+    "manequim",
+    5.5,
+    2.2,
+    "#8c1f2e"
+   ],
+   [
+    "manequim",
+    4.9,
+    4.9,
+    "#1b3f8a"
+   ],
+   [
+    "rolos",
+    5.68,
+    3.5
+   ]
+  ]
+ },
+ "loja": {
+  "placa": "Mercador"
+ },
+ "ferraria": {
+  "placa": "Ferreiro"
+ },
+ "guilda": {
+  "placa": "Guilda"
+ },
+ "templo": {
+  "placa": "Templo"
+ }
+}

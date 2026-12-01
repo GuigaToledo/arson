@@ -167,6 +167,7 @@ func _draw() -> void:
 		draw_texture(_tex, Vector2.ZERO)
 		draw_set_transform_matrix(Transform2D())
 		_marcadores()
+		_lojas()
 		_seta()
 		_objetivo()
 	_moldura()
@@ -213,6 +214,56 @@ func _marcadores() -> void:
 		if _dentro(q) and (neblina == null or neblina.visto(Iso.to_grid(b.global_position))):
 			draw_rect(Rect2(q - Vector2(3, 2.5), Vector2(6, 5)), Color(0.2, 0.12, 0.02), true)
 			draw_rect(Rect2(q - Vector2(2, 1.5), Vector2(4, 3)), Color(1.0, 0.82, 0.3) if not b.aberto else Color(0.45, 0.4, 0.3), true)
+
+
+## Marcas das lojas e dos NPCs com função: letra, cor e nome (o nome só no mapa grande).
+const SERVICOS := {
+	"mercador": ["$", Color(1.0, 0.82, 0.25), "Mercador"],
+	"ferreiro": ["F", Color(1.0, 0.5, 0.2), "Ferreiro"],
+	"tecelagem": ["T", Color(0.65, 0.5, 1.0), "Tecelagem"],
+	"padaria": ["P", Color(0.95, 0.75, 0.5), "Padaria"],
+	"elfa": ["G", Color(0.45, 0.9, 0.55), "Guilda"],
+	"sacerdotisa": ["+", Color(0.6, 0.9, 1.0), "Templo"],
+}
+
+
+## Chave de SERVICOS de um NPC ("" = não tem função).
+static func servico(n: Node) -> String:
+	if n.has_meta("loja"):
+		return str(n.get_meta("loja"))
+	if str(n.display_name).begins_with("Dona Berta"):
+		return "padaria"
+	var r := str(n.get("role"))
+	return r if SERVICOS.has(r) else ""
+
+
+## Aparecem sempre (mesmo em lugar não explorado); os ajudantes dividem a marca do dono.
+func _lojas() -> void:
+	var arvore := get_tree()
+	if arvore == null:
+		return
+	var feitos := {}
+	var fonte := ThemeDB.fallback_font
+	for n in arvore.get_nodes_in_group("npcs"):
+		if not (n is Node2D):
+			continue
+		var s := servico(n)
+		if s == "" or feitos.has(s):
+			continue
+		feitos[s] = true
+		var p: Vector2 = _no_mapa((n as Node2D).global_position)
+		if not _dentro(p):
+			continue
+		var info: Array = SERVICOS[s]
+		var r := 8.0 if inteiro else 5.5
+		var corpo := 12 if inteiro else 9
+		ElemArt.circle(self, p, r + 1.4, Color(0.05, 0.03, 0.02))
+		ElemArt.circle(self, p, r, info[1])
+		var larg := fonte.get_string_size(info[0], HORIZONTAL_ALIGNMENT_LEFT, -1, corpo).x
+		draw_string(fonte, p + Vector2(-larg * 0.5, corpo * 0.36), info[0], HORIZONTAL_ALIGNMENT_LEFT, -1, corpo, Color(0.08, 0.05, 0.02))
+		if inteiro:
+			draw_string_outline(fonte, p + Vector2(r + 3, 4), info[2], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 4, Color.BLACK)
+			draw_string(fonte, p + Vector2(r + 3, 4), info[2], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, info[1])
 
 
 var _na_tela := Rect2()

@@ -258,9 +258,55 @@ func _build_door(ents: Node2D) -> void:
 	ents.add_child(d)
 
 
+const Enfeite := preload("res://scripts/world/decor_loja.gd")
+static var _lojas := {}
+
+
+## O que as lojas mudam neste prédio (data/lojas_interior.json).
+static func loja_de(id_: String) -> Dictionary:
+	if _lojas.is_empty():
+		var p = JSON.parse_string(FileAccess.get_file_as_string("res://data/lojas_interior.json"))
+		_lojas = p if p is Dictionary else {"_": ""}
+	var l = _lojas.get(id_)
+	return l if l is Dictionary else {}
+
+
+## Enfeites das lojas e a placa ao lado da porta.
+func _build_loja(ents: Node2D, loja: Dictionary) -> void:
+	for e: Array in loja.get("enfeites", []):
+		var onde := Vector2(float(e[1]), float(e[2]))
+		var apoio := Vector2(float(e[4]), float(e[5])) if e.size() > 5 else onde
+		var base := Node2D.new()
+		base.name = "Enfeite_" + str(e[0])
+		base.position = Iso.to_screen(og + local(apoio))
+		var d: Node2D = Enfeite.new()
+		d.tipo = str(e[0])
+		d.position = Iso.to_screen(og + local(onde)) - base.position
+		if e.size() > 3:
+			if e[3] is String:
+				d.cor = Color.html(e[3])
+			else:
+				d.alto = float(e[3])
+		base.add_child(d)
+		base.add_to_group("enfeites")
+		ents.add_child(base)
+	if loja.has("placa") and not sem_porta:
+		var base := Node2D.new()
+		base.name = "Placa_" + id
+		base.position = Iso.to_screen(porta(0.35))
+		var p: Node2D = Enfeite.new()
+		p.tipo = "placa"
+		p.texto = str(loja.placa)
+		p.position = Vector2(0, -150)
+		base.add_child(p)
+		ents.add_child(base)
+
+
 func _build_decor(ents: Node2D) -> void:
 	var lay := layout(tipo)
-	for m in lay.get("moveis", []):
+	var loja := loja_de(id)
+	_build_loja(ents, loja)
+	for m in loja.get("moveis", lay.get("moveis", [])):
 		var nm: String = m[0]
 		var tex: Texture2D = load(OBJ + nm + ".png")
 		if tex == null:
