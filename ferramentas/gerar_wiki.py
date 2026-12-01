@@ -321,6 +321,7 @@ paginas = {
 
 regras = [
     'Toque no chão ou use o joystick para andar; no PC, WASD, setas ou clique. Shift corre.',
+    'Controle (Xbox): analógico anda; A, X, Y, B, RB e RT+A, RT+X, RT+Y são as 8 magias; LB esquiva; LT escolhe o alvo; direcional para os lados usa poções, para cima abre o mapa, para baixo volta; Back abre a bolsa e Start o menu. A perto de um morador conversa. Nas telas, o analógico move o cursor, A clica e B fecha.',
     'Teclas no PC: magias 1 a 8, C esquiva, Espaço escolhe o alvo, Q e E poções, T teleporta ao templo, B ou I abre o inventário, P a ficha do personagem, M o mapa, Shift liga e desliga a corrida, F reanima, R desiste, G troca. Enter abre o chat (a fala aparece sobre a cabeça por 15 segundos). Alt+Enter alterna a tela cheia.',
     'O mapa começa escuro e abre por onde você passa; só aparecem nele os monstros que estão na sua tela.',
     'Escudo mágico: o do primeiro elemento protege o equivalente a 30% da sua vida, o do segundo 60% e o escudo fundido 100%.',

@@ -559,8 +559,10 @@ func start_game(slot: int) -> void:
 			tm.autostart = true
 			tm.timeout.connect(func(): print("TESTE rede status=", net.status, " anfitriao=", net.is_host, " online=", net.online_count, " remotos=", net.remotes.size(), " monstros_rede=", net._dbg.mundo))
 			add_child(tm)
-		if str(arg) == "--teste-escudo":
+		if str(arg) == "--teste-mimico":
 			_teste_escudo(ui)
+		if str(arg) == "--teste-controle":
+			_teste_controle(ui)
 		if str(arg) == "--teste-quests":
 			_teste_quests()
 		if str(arg) == "--teste-mochila":
@@ -1669,7 +1671,7 @@ func _teste_quests() -> void:
 	print("QUESTS OK" if ok else "QUESTS FALHOU")
 
 
-## Teste (--teste-escudo): com o escudo mímico o corpo e as luvas usam a mão fechada; com um
+## Teste (--teste-mimico): com o escudo mímico o corpo e as luvas usam a mão fechada; com um
 ## livro voltam ao normal.
 func _teste_escudo(ui: EquipmentPanel) -> void:
 	await get_tree().create_timer(2.0).timeout
@@ -1689,7 +1691,7 @@ func _teste_escudo(ui: EquipmentPanel) -> void:
 	for nome in base.sprite_frames.get_animation_names():
 		ok = ok and corpo.sprite_frames.has_animation(nome) and corpo.sprite_frames.get_frame_count(nome) == base.sprite_frames.get_frame_count(nome)
 	print("ESCUDO animacoes=", corpo.sprite_frames.get_animation_names().size(), " ", "OK" if ok else "FALHA")
-	if "--teste-escudo" not in OS.get_cmdline_user_args():
+	if "--teste-mimico" not in OS.get_cmdline_user_args():
 		ui.toggle()
 		return
 	for u in ["escudo_mimico#r.3.1", "serie.4.fogo.livro"]:
@@ -1699,6 +1701,134 @@ func _teste_escudo(ui: EquipmentPanel) -> void:
 	await get_tree().create_timer(0.2).timeout
 	ok = ok and v.layers[-1].item == base and camada_luva.call() == luva_livro
 	print("ESCUDO OK" if ok else "ESCUDO FALHOU")
+
+
+## Teste (--teste-controle): o controle troca o visual, anda, lança magias e navega nas telas;
+## o teclado volta ao visual de PC. E o ataque automático faz combo antes de tudo.
+func _teste_controle(ui: EquipmentPanel) -> void:
+	await get_tree().create_timer(2.0).timeout
+	var hud: Hud = null
+	for n in find_children("*", "", true, false):
+		if n is Hud:
+			hud = n
+	for k in Settings.auto:
+		if Settings.auto[k] is bool:
+			Settings.auto[k] = false
+	player.immortal_t = 999.0
+	var botao := func(b: int, apertado: bool):
+		var e := InputEventJoypadButton.new()
+		e.button_index = b
+		e.pressed = apertado
+		Input.parse_input_event(e)
+	var eixo := func(a: int, v: float):
+		var e := InputEventJoypadMotion.new()
+		e.axis = a
+		e.axis_value = v
+		Input.parse_input_event(e)
+	var tecla := func():
+		var e := InputEventKey.new()
+		e.keycode = KEY_F12
+		e.physical_keycode = KEY_F12
+		e.pressed = true
+		Input.parse_input_event(e)
+	var pc: bool = not hud.mobile
+	var de := player.global_position
+	eixo.call(JOY_AXIS_LEFT_X, 1.0)
+	await get_tree().create_timer(0.8).timeout
+	var andou := player.global_position.distance_to(de)
+	var ok: bool = pc and hud.mobile and hud.wheel.visible and not hud.spellbar.visible and andou > 20.0
+	eixo.call(JOY_AXIS_LEFT_X, 0.0)
+	await get_tree().create_timer(0.3).timeout
+	ok = ok and player.joy == Vector2.ZERO
+	print("CONTROLE visual=", hud.mobile, " andou=", int(andou), " ", "OK" if ok else "FALHA")
+	if "--teste-controle" not in OS.get_cmdline_user_args():
+		return
+	# A lança a primeira magia
+	player.mp = player.max_mp
+	player.cds.clear()
+	player.foe = null
+	player.global_position = Iso.to_screen(_free_tile(Vector2(100, 215)))
+	var primeira := str(player.bar[0])
+	# a câmera precisa alcançar o jogador antes de haver alvo na tela
+	await get_tree().create_timer(2.5).timeout
+	var bicho := Monster.new().configure("boneco", player.global_position + Vector2(70, 10))
+	entities.add_child(bicho)
+	await get_tree().create_timer(0.3).timeout
+	player.foe = bicho
+	botao.call(JOY_BUTTON_A, true)
+	await get_tree().create_timer(0.15).timeout
+	botao.call(JOY_BUTTON_A, false)
+	var lancou := float(player.cds.get(primeira, 0.0)) > 0.0
+	print("CONTROLE alvo na tela=", player.on_screen(bicho))
+	player.foe = null
+	bicho.queue_free()
+	# bolsa: Back abre, o cursor clica no X e fecha
+	await get_tree().create_timer(1.0).timeout
+	botao.call(JOY_BUTTON_BACK, true)
+	botao.call(JOY_BUTTON_BACK, false)
+	await get_tree().create_timer(0.4).timeout
+	var abriu: bool = ui.panel.visible
+	var fechar: Button = null
+	for n in ui.panel.find_children("*", "Button", true, false):
+		if (n as Button).text == "X":
+			fechar = n
+	hud.controle.cursor = fechar.get_global_rect().get_center()
+	botao.call(JOY_BUTTON_A, true)
+	await get_tree().create_timer(0.1).timeout
+	botao.call(JOY_BUTTON_A, false)
+	await get_tree().create_timer(0.3).timeout
+	var clicou: bool = not ui.panel.visible
+	# menu: Start abre, B fecha
+	botao.call(JOY_BUTTON_START, true)
+	await get_tree().create_timer(0.3).timeout
+	var menu: bool = hud.game_menu.visible
+	botao.call(JOY_BUTTON_B, true)
+	await get_tree().create_timer(0.3).timeout
+	menu = menu and not hud.game_menu.visible
+	var ainda := hud.mobile
+	tecla.call()
+	await get_tree().create_timer(0.3).timeout
+	ok = ok and lancou and abriu and clicou and menu and ainda and not hud.mobile and hud.spellbar.visible
+	print("CONTROLE magia=", lancou, " bolsa=", abriu, " clique=", clicou, " menu=", menu, " volta ao pc=", not hud.mobile)
+	# ataque automático
+	player.level = 150
+	player.skills.magia = [120, 0.0]
+	player._recalc()
+	var el := player.elem_a()
+	player.bar = [el + ":1", el + ":2", el + ":4", el + ":6", "luz:1", "luz:2", "luz:3", "luz:4"]
+	player.cds.clear()
+	player.combo_t = 0.0
+	player.mp = player.max_mp
+	var passos := []
+	for i in 3:
+		var x := player.escolher_ataque(3.0)
+		passos.append(x)
+		var s := player.magia_variada(x)
+		player.cds[x] = float(s.cd)
+		player.mp -= float(s.mana)
+		if player.combo_vale(x):
+			player.combo_t = 0.0
+		player.preparar_combo(str(s.type))
+	var t0: String = player.magia_variada(passos[0]).type
+	var t1: String = player.magia_variada(passos[1]).type
+	var combo_certo: bool = Combos.LISTA.has(t0) and (Combos.dados(t0).alvo as Array).has(t1)
+	# pouca mana: nada de combo, só a mais forte que ela paga
+	player.cds.clear()
+	player.combo_t = 0.0
+	player.mp = 35.0
+	var pouca := player.escolher_ataque(3.0)
+	var esperada := ""
+	var forca := 0.0
+	for casa in player.bar:
+		var s := player.magia_variada(str(casa))
+		if Spells.is_attack(s) and float(s.mana) <= 35.0 and player.spell_unlocked(str(casa)) and player.spell_power(s) > forca:
+			forca = player.spell_power(s)
+			esperada = str(casa)
+	player.mp = 5.0
+	var nada := player.escolher_ataque(3.0)
+	ok = ok and combo_certo and pouca == esperada and nada == ""
+	print("CONTROLE combo=", passos, " tipos=", t0, " > ", t1, " pouca mana=", pouca, " (esperada ", esperada, ") sem mana='", nada, "'")
+	print("CONTROLE OK" if ok else "CONTROLE FALHOU")
 
 
 ## Teste (--teste-golpes): cada chefe se apresenta, solta o golpe dele (com avisos), fere quem

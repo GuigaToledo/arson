@@ -42,6 +42,7 @@ var skill_panel: SkillPanel
 ## Missões abertas, embaixo do minimapa.
 const QuestsHud := preload("res://scripts/ui/quests_hud.gd")
 var quests: VBoxContainer
+var controle: Control
 var clock_lbl: Label
 ## Minimapa (lado de cima à direita): o script vem de ui/minimap.gd.
 const MINIMAP := 132.0
@@ -313,6 +314,13 @@ func _build() -> void:
 	root.add_child(chat_input)
 
 	_set_mobile(Settings.is_mobile())
+	# o cursor do controle fica acima de todas as telas
+	var topo := CanvasLayer.new()
+	topo.layer = 50
+	add_child(topo)
+	controle = preload("res://scripts/ui/controle.gd").new()
+	controle.hud = self
+	topo.add_child(controle)
 
 	rotate_msg = _label(26, Color(1, 0.75, 0.4))
 	rotate_msg.text = "Vire o celular\npara a horizontal"
@@ -609,7 +617,7 @@ func _process_hud(_d: float) -> void:
 	if mobile:
 		# poções em cima dos botões de magia
 		var wr := wheel.get_global_rect()
-		wheel.pot_pos = [wr.position + Vector2(150, -22), wr.position + Vector2(222, -22)]
+		wheel.pot_pos = [wr.position + Vector2(42, 34), wr.position + Vector2(110, 34)]
 		if redesenhar or not wheel._flash.is_empty():
 			wheel.queue_redraw()
 	var vs := get_viewport().get_visible_rect().size
@@ -768,6 +776,8 @@ class SpellWheel:
 	const M := Vector2(248, 248)
 	## As poções ficam à esquerda, acima do joystick (posição na tela, preenchida pelo HUD).
 	var pot_pos := [Vector2.ZERO, Vector2.ZERO]
+	## Jogando com controle: cada botão mostra a tecla dele.
+	var controle := false
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -861,6 +871,13 @@ class SpellWheel:
 				ly = c.y + 4
 			draw_string_outline(font, Vector2(c.x - w * 0.5, ly), label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color.BLACK)
 			draw_string(font, Vector2(c.x - w * 0.5, ly), label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(1, 0.95, 0.85))
+			if controle:
+				var t: String = preload("res://scripts/ui/controle.gd").ROTULOS[i]
+				var tw := font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+				var at := c + Vector2(r * 0.72, -r * 0.72)
+				draw_rect(Rect2(at - Vector2(tw * 0.5 + 4, 8), Vector2(tw + 8, 16)), Color(0.05, 0.04, 0.03, 0.92))
+				draw_rect(Rect2(at - Vector2(tw * 0.5 + 4, 8), Vector2(tw + 8, 16)), Color(1.0, 0.82, 0.4), false, 1.0)
+				draw_string(font, at + Vector2(-tw * 0.5, 4), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1.0, 0.95, 0.8))
 
 
 ## Barra de atalhos: 6 magias + 2 poções. Mostra recarga, nível bloqueado e falta de mana.

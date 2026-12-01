@@ -740,11 +740,10 @@ func esquivar() -> void:
 func _direcao_entrada() -> Vector2:
 	var d := Vector2.ZERO
 	if get_viewport().gui_get_focus_owner() == null:
-		d = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
-		if Input.is_physical_key_pressed(KEY_A): d.x -= 1
-		if Input.is_physical_key_pressed(KEY_D): d.x += 1
-		if Input.is_physical_key_pressed(KEY_W): d.y -= 1
-		if Input.is_physical_key_pressed(KEY_S): d.y += 1
+		if Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT): d.x -= 1
+		if Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT): d.x += 1
+		if Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP): d.y -= 1
+		if Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN): d.y += 1
 	if joy.length() > 0.15:
 		d = joy
 	return d
@@ -1894,20 +1893,80 @@ func _auto_play(delta: float) -> void:
 	if invis and hp < max_hp * 0.5:
 		return  # escondido para se recuperar: atacar quebraria a invisibilidade
 	var dd := Rules.gdist(global_position, foe.global_position)
-	# da última casa da barra para a primeira: a primeira magia de ataque pronta que alcançar
-	for i in range(bar.size() - 1, -1, -1):
-		var sp := magia_variada(str(bar[i]))
-		if sp.is_empty() or not Spells.is_attack(sp) or not spell_unlocked(str(bar[i])) or float(cds.get(str(bar[i]), 0.0)) > 0.0:
+	var escolha := escolher_ataque(dd)
+	# falta mana para a melhor magia pronta: bebe a poção (se a automação deixar)
+	if A.pocao_mana and _pot_cd <= 0.0 and mp < mana_do_melhor(dd):
+		use_pot("mp")
+		escolha = escolher_ataque(dd)
+	if escolha != "":
+		cast_spell(escolha)
+
+
+## Magias de ataque da barra prontas e ao alcance: [{id, tipo, forca, mana, recarga}].
+## "folga" aceita as que ficam prontas dentro desse tempo.
+func _ataques(dd: float, folga := 0.0) -> Array:
+	var res := []
+	for casa in bar:
+		var id := str(casa)
+		var s := magia_variada(id)
+		if s.is_empty() or not Spells.is_attack(s) or not spell_unlocked(id):
 			continue
-		if dd > float(sp.get("range", 7.0)) + 0.3:
+		var recarga := float(cds.get(id, 0.0))
+		if recarga > folga or dd > float(s.get("range", 7.0)) + 0.3:
 			continue
-		if mp < float(sp.mana):
-			if A.pocao_mana and _pot_cd <= 0.0:
-				use_pot("mp")
-			if mp < float(sp.mana):
+		res.append({"id": id, "tipo": str(s.type), "mana": float(s.mana), "recarga": recarga,
+			"forca": spell_power(s) * Variantes.dano(variante_de(id))})
+	return res
+
+
+## Mana da magia pronta mais forte (0 se não há nenhuma).
+func mana_do_melhor(dd: float) -> float:
+	var melhor := {}
+	for x in _ataques(dd):
+		var valor: float = x.forca * (float(combo.dano) if combo_vale(x.id) else 1.0)
+		if melhor.is_empty() or valor > melhor.valor:
+			melhor = {"valor": valor, "mana": x.mana}
+	return float(melhor.get("mana", 0.0))
+
+
+## O que o ataque automático lança agora ("" = nada). Primeiro fecha um combo; senão prepara o
+## melhor combo que a mana paga inteiro; senão, a magia mais forte que a mana permitir.
+func escolher_ataque(dd: float) -> String:
+	var pagas := _ataques(dd).filter(func(x): return mp >= x.mana)
+	if pagas.is_empty():
+		return ""
+	var melhor := ""
+	var valor := 0.0
+	# 1) combo pronto: a magia que aproveita o bônus
+	for x in pagas:
+		if combo_vale(x.id) and x.forca * float(combo.dano) > valor:
+			valor = x.forca * float(combo.dano)
+			melhor = x.id
+	if melhor != "":
+		return melhor
+	# 2) começar um combo: quem prepara + quem aproveita (pronta já ou logo em seguida)
+	if combo_t <= 0.0:
+		var depois := _ataques(dd, 1.2)
+		for p in pagas:
+			if not Combos.LISTA.has(p.tipo):
 				continue
-		cast_spell(str(bar[i]))
-		return
+			var c: Dictionary = Combos.dados(p.tipo)
+			for q in depois:
+				if q.id == p.id or not (c.alvo as Array).has(q.tipo) or mp < p.mana + q.mana:
+					continue
+				var soma: float = p.forca + q.forca * float(c.dano)
+				if soma > valor:
+					valor = soma
+					melhor = p.id
+		if melhor != "":
+			return melhor
+	# 3) o maior dano que a mana paga; com um combo esperando, evita trocá-lo por outro
+	var sem_trocar := pagas.filter(func(x): return combo_t <= 0.0 or not Combos.LISTA.has(x.tipo))
+	for x in (sem_trocar if not sem_trocar.is_empty() else pagas):
+		if x.forca > valor:
+			valor = x.forca
+			melhor = x.id
+	return melhor
 
 
 ## Ataque automático: usa todas as magias de Luz liberadas (estejam ou não na barra).
