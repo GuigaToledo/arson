@@ -1,5 +1,16 @@
 [
  {
+  "versao": "0.19.95",
+  "data": "2026-12-01",
+  "titulo": "Trolls, gigantes e cavaleiros em 3D",
+  "itens": [
+   "Trolls, ogros e gigantes ganharam o modelo novo de yeti, com pelagem detalhada",
+   "Cavaleiro Negro, Guerreiro de Gelo e os chefes cavaleiros ganharam uma armadura nova",
+   "Eles agora dão socos e chutes ao atacar",
+   "Modelos criados com ajuda de inteligência artificial (Hunyuan 3D)"
+  ]
+ },
+ {
   "versao": "0.19.94",
   "data": "2026-12-01",
   "titulo": "Orc novo em 3D",

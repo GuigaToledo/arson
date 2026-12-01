@@ -191,6 +191,20 @@ if sem:
     corpo.vertex_groups.get("Spine01").add(sem, 1.0, "REPLACE")
 print("CORPO sem peso", len(sem), "de", len(corpo.data.vertices))
 bpy.data.objects.remove(proxy)
+# peças duras (espada na cintura etc.): o que cai dentro do polígono (pixels da foto) segue um só osso
+for r in juntas.get("rigidos", []):
+    pol = r["poligono"]
+    px = co[:, 0] * ppm - centro.x * ppm + LARG / 2
+    py = ALT / 2 - (co[:, 2] - centro.z) * ppm
+    dentro = np.zeros(len(co), bool)
+    for (x1, y1), (x2, y2) in zip(pol, pol[1:] + pol[:1]):
+        if y1 != y2:
+            dentro ^= ((y1 > py) != (y2 > py)) & (px < (x2 - x1) * (py - y1) / (y2 - y1) + x1)
+    ids = [int(i) for i in np.nonzero(dentro)[0]]
+    for g in corpo.vertex_groups:
+        g.remove(ids)
+    corpo.vertex_groups.get(r["osso"]).add(ids, 1.0, "REPLACE")
+    print("RIGIDO", r["osso"], len(ids))
 md = corpo.modifiers.new("osso", "ARMATURE")
 md.object = arm
 corpo.parent = arm

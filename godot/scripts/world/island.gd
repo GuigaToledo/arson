@@ -3533,8 +3533,8 @@ func _teste_vitrine() -> void:
 		player.fala_ate = Time.get_ticks_msec() + 15000
 
 
-## Foto (?teste=orcs): os monstros que usam o desenho do orc, parados lado a lado,
-## um deles atacando. No terminal, confere que as animações existem.
+## Foto (?teste=orcs ou ?teste=orcs,lista=ogro.yeti): monstros parados lado a lado,
+## atacando em revezamento. No terminal, confere que as animações existem.
 func _teste_orcs() -> void:
 	await get_tree().create_timer(1.5).timeout
 	player.immortal_t = 900.0
@@ -3554,6 +3554,9 @@ func _teste_orcs() -> void:
 	var lista := ["goblin", "goblin_lanceiro", "orc", "capitao_grumak", "chefe_orc", "lorde_orc"]
 	var bichos: Array = []
 	var x := [-210.0, -140.0, -65.0, 25.0, 125.0, 235.0]
+	for a in _test_args():
+		if str(a).begins_with("--teste-lista="):
+			lista = Array(str(a).split("=")[1].split("."))
 	for i in lista.size():
 		var m := Monster.new().configure(lista[i], chao + Vector2(x[i], 20))
 		entities.add_child(m)
@@ -3561,7 +3564,7 @@ func _teste_orcs() -> void:
 		m.set_physics_process(false)
 		bichos.append(m)
 	await get_tree().create_timer(0.5).timeout
-	var corpo = bichos[2].visual.body_item
+	var corpo = bichos[mini(2, bichos.size() - 1)].visual.body_item
 	print("MODELOS anims=", corpo.animations if corpo else [])
 	var volta := 0
 	while is_instance_valid(bichos[0]) and volta < 600:
