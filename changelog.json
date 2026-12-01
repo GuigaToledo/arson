@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.19.71",
+  "data": "2026-11-30",
+  "titulo": "Novos dragões",
+  "itens": [
+   "Todos os dragões ganharam um modelo 3D realista, com escamas, chifres, asas abertas e cauda longa, cada um na sua cor",
+   "Ao morrer, o dragão ergue-se num último urro e desaba no chão"
+  ]
+ },
+ {
   "versao": "0.19.70",
   "data": "2026-11-30",
   "titulo": "Novos rostos na cidade",
