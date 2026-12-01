@@ -3634,6 +3634,32 @@ func _teste_aneis() -> void:
 	painel._cycle(R2)
 	print("ANEIS painel=", vestiu, " dedo2=", eq.get_item(R2).display_name if eq.get_item(R2) else "vazio")
 	painel._equip_best()
+	# anéis por nível: dois iguais, compra repetida e o "equipar melhores"
+	for s in EquipSlot.all():
+		eq.unequip(s)
+	player.bag.assign(["anel.3#11", "anel.3#22", "anel.2#33", "anel_energia"])
+	player.level = 60
+	var m2 := player.melhores_equipamentos()
+	var iguais: bool = m2.has(R1) and m2.has(R2) and String(m2[R1].id).begins_with("anel.3") and String(m2[R2].id).begins_with("anel.3") and m2[R1] != m2[R2]
+	painel._equip_best()
+	var dois_iguais: bool = eq.get_item(R1) != null and eq.get_item(R2) != null and String(eq.get_item(R1).id).begins_with("anel.3") and String(eq.get_item(R2).id).begins_with("anel.3")
+	print("ANEIS iguais melhores=", iguais, " vestidos=", dois_iguais, " ", eq.get_item(R1).display_name if eq.get_item(R1) else "-", " nv", eq.get_item(R1).level_req if eq.get_item(R1) else 0)
+	var Ane = load("res://scripts/equipment/aneis.gd")
+	var ferreiro: Npc = null
+	for n in get_tree().get_nodes_in_group("npcs"):
+		if n.display_name.begins_with("Borin"):
+			ferreiro = n
+	player.bag.clear()
+	player.gold = 100000
+	var dlg := NpcDialog.inst
+	dlg.open(ferreiro, player)
+	dlg._buy_item("anel.6", NpcDialog.item_price("anel.6"))
+	dlg._buy_item("anel.6", NpcDialog.item_price("anel.6"))
+	dlg.close()
+	var copias: int = player.bag.filter(func(x): return String(x).begins_with("anel.6")).size()
+	var pr: int = NpcDialog.item_price("anel.6")
+	print("ANEIS compra repetida copias=", copias, " preco=", pr, " nome=", ItemDB.get_item("anel.6").display_name, " stats=", ItemDB.get_item("anel.6").stats)
+	ok = ok and iguais and dois_iguais and copias == 2 and Ane.ordem("anel.25#9") == 25 and Ane.ordem("anel.26") == 0
 	if "--teste-veraneis" in _test_args():
 		eq.equip(ItemDB.get_item("turbante_mistico"))
 	if ok and dois and sem_copia and volta and melhores and vestiu:
@@ -3732,11 +3758,28 @@ func _teste_comida() -> void:
 		await get_tree().create_timer(1.0).timeout
 		return player.hp - 100.0
 	var sem: float = await medir.call()
+	player.saciedade = 600.0
 	player.add_loot("pao", 2)
 	var comeu: bool = player.comer("pao")
 	var com: float = await medir.call()
 	print("COMIDA regen sem=", snappedf(sem, 0.01), " com=", snappedf(com, 0.01), " saciedade=", int(player.saciedade), " sobrou=", player.loot.get("pao", 0))
 	ok = ok and comeu and com > sem * 1.7 and int(player.loot.get("pao", 0)) == 1 and player.alimentado()
+	# aos 10% come e bebe sozinho (a comida só precisa estar na mochila; o cantil é infinito)
+	player._come_cd = 0.0
+	player.saciedade = 100.0
+	player.sede = 8.0
+	await get_tree().create_timer(0.5).timeout
+	var bebeu: bool = player.sede > 99.0
+	var tem_fx: bool = player.get_children().any(func(n): return n.has_meta("comer_fx"))
+	player._come_cd = 0.0
+	await get_tree().create_timer(2.0).timeout
+	var comeu_so: bool = player.saciedade > 200.0 and int(player.loot.get("pao", 0)) == 0
+	print("COMIDA sozinho bebeu=", bebeu, " animacao=", tem_fx, " comeu=", comeu_so, " saciedade=", int(player.saciedade))
+	ok = ok and bebeu and tem_fx and comeu_so
+	player.loot.clear()
+	player.saciedade = 0.0
+	await get_tree().create_timer(0.3).timeout
+	ok = ok and player.saciedade == 0.0  # sem comida na mochila: não há o que comer
 	# salvar e reabrir guarda a fome
 	player.save()
 	var antes := player.saciedade
@@ -3773,6 +3816,7 @@ func _teste_comida() -> void:
 	dlg._comprar_comida("pao", 30)
 	dlg._comer_aqui("queijo", 45)
 	dlg._comprar_comida("ensopado", 220)
+	player._come_cd = 0.0
 	print("COMIDA padaria ouro=", player.gold, " bolsa=", player.loot, " saciedade=", int(player.saciedade))
 	ok = ok and player.gold == 25 and player.loot.get("pao", 0) == 1 and not player.loot.has("ensopado") and player.alimentado()
 	if "--teste-vercomida" in _test_args():

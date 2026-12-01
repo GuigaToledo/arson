@@ -1,5 +1,17 @@
 [
  {
+  "versao": "0.19.102",
+  "data": "2026-12-01",
+  "titulo": "Fome e sede automáticas, anéis por nível",
+  "itens": [
+   "Medidores de fome (biscoito) e de sede (gota) viraram duas caixinhas do tamanho das poções, com a porcentagem",
+   "Aos 10% o personagem come sozinho (a comida só precisa estar na mochila) e bebe sozinho do cantil, que é infinito por enquanto",
+   "Animação de comer e de beber em cima do personagem",
+   "Anéis novos a cada 10 níveis (do 10 ao 250), à venda no Borin e à venda no drop dos monstros e chefes",
+   "Dá para usar dois anéis iguais; o \"Equipar melhores\" já conta com eles"
+  ]
+ },
+ {
   "versao": "0.19.101",
   "data": "2026-12-01",
   "titulo": "Barra de magias menor, com duas fileiras",

@@ -206,8 +206,14 @@ func _build() -> void:
 	fome = FomeMedidor.new()
 	fome.player = player
 	fome.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	fome.tooltip_text = "Fome: tocar come. Barriga cheia = vida e mana em dobro."
+	fome.tooltip_text = "Fome: come sozinho aos 10% (a comida fica na mochila). Barriga cheia = vida e mana em dobro."
 	root.add_child(fome)
+	sede = FomeMedidor.new()
+	sede.tipo = "sede"
+	sede.player = player
+	sede.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	sede.tooltip_text = "Sede: bebe do cantil sozinho aos 10%."
+	root.add_child(sede)
 	_ajustar_fome()
 
 	run_btn = RoundButton.new()
@@ -458,17 +464,23 @@ func _tick_extras(delta: float) -> void:
 
 const FomeMedidor := preload("res://scripts/ui/fome_medidor.gd")
 var fome: Control
+var sede: Control
 
 
-## No celular o medidor fica em cima do leque de magias; no PC, no canto.
+## No celular as caixinhas ficam em cima do leque de magias; no PC, no canto de baixo.
 func _ajustar_fome() -> void:
 	if fome == null:
 		return
 	var baixo := -316.0 if mobile else -14.0
+	var lado := FomeMedidor.LADO
 	fome.offset_right = -10.0
-	fome.offset_left = -50.0
+	fome.offset_left = -10.0 - lado
 	fome.offset_bottom = baixo
-	fome.offset_top = baixo - 132.0
+	fome.offset_top = baixo - lado
+	sede.offset_right = -10.0 - lado - 4.0
+	sede.offset_left = -10.0 - lado * 2.0 - 4.0
+	sede.offset_bottom = baixo
+	sede.offset_top = baixo - lado
 
 
 ## Troca os controles: celular = joystick, correr e leque de magias; PC = só a barra (teclado).

@@ -3,6 +3,7 @@ extends Node
 
 const ITEMS_DIR := "res://data/items"
 const Series := preload("res://scripts/equipment/item_series.gd")
+const Aneis := preload("res://scripts/equipment/aneis.gd")
 
 var items: Dictionary = {}
 
@@ -49,7 +50,11 @@ func _aplicar_ajustes() -> void:
 func get_item(id) -> EquipmentItem:
 	var s := str(id)
 	var it: EquipmentItem = items.get(StringName(s))
-	if it == null and s.contains("#"):
+	if it == null and s.begins_with("anel."):
+		it = Aneis.montar(s)  # anel por nível (pode ter cópias: "anel.3#123")
+		if it != null:
+			items[it.id] = it
+	elif it == null and s.contains("#"):
 		# item único: montado a partir do item base na primeira vez que aparece
 		it = ItemVariants.montar(get_item(ItemVariants.base_id(s)), s)
 		if it != null:

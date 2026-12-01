@@ -429,6 +429,7 @@ func _load() -> void:
 		mochila_missao = mm if mm is Dictionary and int(mm.get("ordem", 0)) == mochila + 1 else {}
 		premios = Array(c.get_value("jogador", "premios", [])).map(func(x): return str(x))
 		saciedade = clampf(float(c.get_value("jogador", "saciedade", 0.0)), 0.0, Comida.MAXIMO)
+		sede = clampf(float(c.get_value("jogador", "sede", 100.0)), 0.0, 100.0)
 		var bb = c.get_value("jogador", "barra", [])
 		if bb is Array and (bb.size() == 8 or bb.size() == 16):
 			bar = bb.map(func(x): return str(x))
@@ -492,6 +493,7 @@ func save() -> void:
 	c.set_value("jogador", "mochila_missao", mochila_missao)
 	c.set_value("jogador", "premios", premios)
 	c.set_value("jogador", "saciedade", saciedade)
+	c.set_value("jogador", "sede", sede)
 	c.set_value("jogador", "magias_nivel", spell_pts)
 	c.set_value("jogador", "variantes", variantes)
 	c.set_value("jogador", "bolsa", bag)
@@ -507,7 +509,46 @@ func save() -> void:
 ## Chefes deixam o troféu e podem deixar o equipamento único deles.
 ## Fome: segundos de barriga cheia que restam (veja game/comida.gd).
 var saciedade := 0.0
+## Sede: de 0 a 100 (%). O cantil é infinito por enquanto: aos 10% o personagem bebe e volta a 100.
+var sede := 100.0
+const SEDE_SEG := 1800.0
 const Comida := preload("res://scripts/game/comida.gd")
+const Aneis := preload("res://scripts/equipment/aneis.gd")
+const ComerFx := preload("res://scripts/game/comer_fx.gd")
+var _come_cd := 0.0
+
+
+## O alimento da mochila que dá menos barriga ("" = nenhum): é o primeiro a ser comido.
+func melhor_comida() -> String:
+	var melhor := ""
+	for id in loot:
+		if Comida.eh(str(id)) and (melhor == "" or Comida.segundos(str(id)) < Comida.segundos(melhor)):
+			melhor = str(id)
+	return melhor
+
+
+func beber() -> void:
+	if sede >= 99.0 or _come_cd > 0.0:
+		return
+	sede = 100.0
+	_come_cd = ComerFx.DURACAO
+	ComerFx.tocar(self, "bebida")
+	CombatText.add(global_position + Vector2(0, -136), "Hidratado!", Color(0.5, 0.8, 1.0), true)
+	Registro.add("aviso", "Você bebeu do cantil e matou a sede.")
+
+
+## Aos 10% de fome ou de sede o personagem cuida disso sozinho (parado ou não).
+func _tick_fome(delta: float) -> void:
+	_come_cd = maxf(0.0, _come_cd - delta)
+	sede = maxf(0.0, sede - delta * 100.0 / SEDE_SEG)
+	if _come_cd > 0.0 or dead:
+		return
+	if sede <= 10.0:
+		beber()
+	elif saciedade <= Comida.MAXIMO * 0.10:
+		var id := melhor_comida()
+		if id != "":
+			comer(id)
 
 
 func alimentado() -> bool:
@@ -523,6 +564,8 @@ func comer(id: String) -> bool:
 	if int(loot[id]) <= 0:
 		loot.erase(id)
 	saciedade = minf(Comida.MAXIMO, saciedade + s)
+	_come_cd = ComerFx.DURACAO
+	ComerFx.tocar(self, "comida")
 	CombatText.add(global_position + Vector2(0, -136), "Alimentado!", Color(1, 0.85, 0.5), true)
 	Registro.add("aviso", "Você comeu: %s. Recupera vida e mana em dobro por %d min." % [Loot.nome(id), int(ceil(saciedade / 60.0))])
 	save()
@@ -550,8 +593,10 @@ func _roll_drop(src: String) -> void:
 	var ordem := Series.ordem_para(nm, level)
 	if mt.get("chefe", false):
 		_cair_serie(ordem, 1.0, true)  # chefe sempre deixa uma peça do conjunto do nível dele
+		_cair_anel(ordem, 0.5)
 	else:
 		_cair_serie(ordem, 0.16 if el else 0.022)
+		_cair_anel(ordem, 0.08 if el else 0.012)
 	if mt.get("chefe", false) and str(mt.get("drop", "")) != "":
 		_cair_conjunto(Ajustes.geral("conjunto_chefe"), true)
 		if randf() < float(mt.get("drop_chance", 0.3)):
@@ -588,6 +633,15 @@ func escolher_premio(id: String) -> bool:
 
 
 ## Chance de cair uma peça do conjunto por nível (da própria classe) que ainda falta.
+## Anel do nível do monstro (pode cair repetido: dá para usar dois iguais).
+func _cair_anel(ordem: int, chance: float) -> void:
+	if ordem < 1 or randf() >= chance:
+		return
+	var o := mini(ordem, Aneis.QUANTOS)
+	if give_item(Aneis.copia(o)):
+		CombatText.add(global_position + Vector2(0, -225), "ANEL DE NÍVEL %d!" % (o * 10), Color(1, 0.85, 0.4), true)
+
+
 func _cair_serie(ordem: int, chance: float, forcar := false) -> void:
 	if randf() >= chance:
 		return
@@ -2129,6 +2183,7 @@ func _process(delta: float) -> void:
 	_tick_reanimar(delta)
 	var fome_x := Comida.REGEN if saciedade > 0.0 else 1.0
 	saciedade = maxf(0.0, saciedade - delta)
+	_tick_fome(delta)
 	mp = minf(max_mp, mp + delta * Ajustes.classe(classe, "mana_seg") * fome_x)
 	hp = minf(max_hp, hp + delta * Ajustes.classe(classe, "vida_seg") * (3.0 if Rules.is_safe(global_position) else 1.0) * fome_x)
 	for k in cds:

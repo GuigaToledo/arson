@@ -3,6 +3,7 @@ extends CanvasLayer
 ## Conversa com os NPCs da vila: lojas (scripts/game/lojas.gd), Lira (cura) e Elyra (missões).
 
 const Lojas := preload("res://scripts/game/lojas.gd")
+const Aneis := preload("res://scripts/equipment/aneis.gd")
 const GOLD := Color(0.92, 0.82, 0.6)
 const DIM := Color(0.72, 0.66, 0.58)
 static func preco_pocao() -> int:
@@ -304,6 +305,7 @@ func _equip_shop() -> void:
 	for ordem in ordens:
 		for peca in player.Series.PECAS:
 			itens.append(ItemDB.get_item(player.Series.id_de(ordem, player.classe, peca)))
+		itens.append(ItemDB.get_item(Aneis.id_de(ordem)))
 	var loja := _loja()
 	itens.assign(itens.filter(func(x): return Lojas.vende(loja, x)))
 	if itens.is_empty():
@@ -337,7 +339,7 @@ func _equip_shop() -> void:
 func _equip_row(item: EquipmentItem) -> HBoxContainer:
 	var id := String(item.id)
 	var preco := item_price(id)
-	var ja_tem := player.owns_base(id)
+	var ja_tem := player.owns_base(id) and not Aneis.eh(id)  # anel: pode ter vários
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	row.custom_minimum_size.y = 36
@@ -595,7 +597,7 @@ func _buy_item(id: String, price: int) -> void:
 		_render("Sua mochila está cheia. Venda alguma coisa antes.")
 		return
 	player.gold -= price
-	player.give_item(ItemVariants.sortear(id))
+	player.give_item(Aneis.copia(Aneis.ordem(id)) if Aneis.eh(id) else ItemVariants.sortear(id))
 	_render("Bom uso! Equipe no painel de equipamento (tecla I ou Menu → Equipamento).")
 
 
