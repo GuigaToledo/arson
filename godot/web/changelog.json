@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.19.83",
+  "data": "2026-12-01",
+  "titulo": "Equipar melhores exato",
+  "itens": [
+   "O Equipar melhores agora calcula a melhor combinação possível na ordem dano, defesa, velocidade, mana e vida, contando os conjuntos",
+   "Entre peças iguais, ele escolhe a da sua classe",
+   "Depois de equipar, mostra quanto cada atributo mudou"
+  ]
+ },
+ {
   "versao": "0.19.82",
   "data": "2026-12-01",
   "titulo": "Missões no mapa e avatar da invocação",

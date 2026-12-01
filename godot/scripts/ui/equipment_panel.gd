@@ -505,6 +505,7 @@ func _texto_item(it: EquipmentItem) -> String:
 ## Veste a melhor combinação do rank (dano, defesa, velocidade, mana, vida).
 func _equip_best() -> void:
 	var trocas := 0
+	var antes: Array = player.Ranking.notas(player.Ranking.total(player.equipment.all()), player.classe)
 	var escolha := player.melhores_equipamentos()
 	for s in escolha:
 		if player.equipment.get_item(s) != escolha[s]:
@@ -512,7 +513,14 @@ func _equip_best() -> void:
 			trocas += 1
 	_sel_loot = ""
 	info_label.text = ("Equipados os melhores itens (%d troca(s))." % trocas) if trocas > 0 else "Você já está com os melhores itens que tem."
-	info_label.text += "\nPrioridade: dano, defesa, velocidade, mana e vida."
+	# o que mudou, na ordem da prioridade
+	var agora: Array = player.Ranking.notas(player.Ranking.total(player.equipment.all()), player.classe)
+	var partes := PackedStringArray()
+	var nomes := ["dano", "defesa", "velocidade", "mana", "vida"]
+	for k in nomes.size():
+		var d := int(round(agora[k] - antes[k]))
+		partes.append(nomes[k] + (" %+d" % d if trocas > 0 else " %d" % int(round(agora[k]))))
+	info_label.text += "\n" + " > ".join(partes)
 	_refresh()
 
 

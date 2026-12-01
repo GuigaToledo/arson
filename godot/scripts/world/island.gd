@@ -1801,6 +1801,76 @@ func _teste_melhores() -> void:
 				furos.append("%s(%d) < %s(%d)" % [x.id, x.level_req, y.id, y.level_req])
 	print("MELHORES itens comparados=", todos.size(), " fora de ordem=", furos.size(), " ", furos.slice(0, 8))
 	ok = ok and furos.is_empty()
+	# sorteios pequenos conferidos contra todas as combinações possíveis
+	var erros := 0
+	var sorte := RandomNumberGenerator.new()
+	sorte.seed = 7
+	var poco := []
+	for id in ItemDB.items.keys():
+		var s := String(id)
+		if not s.contains("#") and not s.begins_with("serie."):
+			poco.append(ItemDB.get_item(s))
+			for k in ItemSets.LISTA:
+				for peca in ItemSets.LISTA[k].pecas.size():
+					if ItemSets.LISTA[k].pecas[peca][0] == s:
+						poco.append(ItemDB.get_item(ItemSets.peca_id(k, peca)))
+	for rodada in 14:
+		var itens := []
+		var baixo := 1 + sorte.randi_range(0, 3)
+		for o in [baixo, baixo + 1, baixo + 2]:
+			for peca in S.PECAS:
+				if sorte.randf() < 0.55:
+					itens.append(ItemDB.get_item(S.id_de(o, c if sorte.randf() < 0.8 else outro, peca)))
+		for k in 30:
+			itens.append(poco[sorte.randi() % poco.size()])
+		var por_slot := {}
+		for it: EquipmentItem in itens:
+			if not por_slot.has(it.slot):
+				por_slot[it.slot] = []
+			if not por_slot[it.slot].has(it) and por_slot[it.slot].size() < (3 if it.slot < 7 else 2):
+				por_slot[it.slot].append(it)
+		itens = []
+		var combos := [{}]
+		for sl in por_slot:
+			itens.append_array(por_slot[sl])
+			var mais := []
+			for base_c: Dictionary in combos:
+				for it in por_slot[sl]:
+					var d := base_c.duplicate()
+					d[sl] = it
+					mais.append(d)
+			combos = mais
+			if combos.size() > 4000:
+				combos.shuffle()
+				combos.resize(4000)
+		var achado: Array = R.notas(R.total(R.escolher(itens, {}, c)), c)
+		for d: Dictionary in combos:
+			if R.comparar(R.notas(R.total(d), c), achado) > 0:
+				erros += 1
+				break
+	print("MELHORES sorteios com combinacao melhor que a escolhida=", erros)
+	ok = ok and erros == 0
+	# nada de peça de outra classe quando a própria é igual
+	player.bag = []
+	for sl in EquipSlot.all():
+		player.equipment.unequip(sl)
+	for peca in S.PECAS:
+		player.bag.append(S.id_de(25, outro, peca))
+		player.bag.append(S.id_de(25, c, peca))
+	ui_melhores()
+	var alheias := player.equipment.all().values().filter(func(x): return player.de_outro_elemento(x))
+	print("MELHORES pecas de outra classe vestidas=", alheias.size())
+	ok = ok and alheias.is_empty()
+	# tempo do cálculo com a mochila enorme
+	player.bag = []
+	for o in range(1, 26):
+		for peca in S.PECAS:
+			player.bag.append(S.id_de(o, c, peca))
+	var t0 := Time.get_ticks_msec()
+	player.melhores_equipamentos()
+	var gasto := Time.get_ticks_msec() - t0
+	print("MELHORES tempo com ", player.bag.size(), " itens: ", gasto, " ms")
+	ok = ok and gasto < 1500
 	# conjunto: quatro peças um pouco piores ganham pelo bônus
 	player.bag = []
 	for sl in EquipSlot.all():

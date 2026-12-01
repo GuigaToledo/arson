@@ -288,25 +288,7 @@ func melhores_equipamentos() -> Dictionary:
 
 ## Item feito para outra classe: conjunto por nível dela, ou só com bônus de elementos alheios.
 func de_outro_elemento(it: EquipmentItem) -> bool:
-	var p := Series.partes(String(it.id))
-	if not p.is_empty():
-		return p[1] != classe
-	# as peças do conjunto inicial de outra classe (cajado, capuz, manto...)
-	var base := String(it.id).get_slice("#", 0)
-	if not (MageClass.info(classe).itens as Array).has(base):
-		for c in MageClass.ORDER:
-			if c != classe and (MageClass.info(c).itens as Array).has(base):
-				return true
-	var meus := Spellbook.elements_of(classe)
-	var tem_outro := false
-	for k in it.stats:
-		var e := str(k)
-		if e == "luz" or not Spellbook.ELEMENTS.has(e):
-			continue
-		if meus.has(e):
-			return false
-		tem_outro = true
-	return tem_outro
+	return Ranking.alheio(it, classe)
 
 
 ## Equipamentos que o vendedor leva no "vender tudo": nunca o que está vestido; os de outro
