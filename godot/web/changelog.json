@@ -1,5 +1,17 @@
 [
  {
+  "versao": "0.19.110",
+  "data": "2026-12-01",
+  "titulo": "Menu de magias numa tela só",
+  "itens": [
+   "As magias primordiais agora abrem pelo nível mágico: a primeira no 61 e uma nova a cada 5 níveis (com as melhorias 1 a 5 nesses 5 níveis), como as outras magias",
+   "Menu de magias reorganizado: árvore completa mais as magias do Mago Real na mesma tela, sem trocar de página",
+   "A descrição agora aparece numa caixa ao colocar o mouse (ou tocar) em cima da magia, e não mais escrita embaixo",
+   "Os slots da barra no menu ficaram menores e sem o nome ao lado",
+   "Celular: com o menu ou a bolsa aberta o chat fica desativado (não abre mais por engano ao tocar nos slots da direita) e o chat fica centralizado na tela"
+  ]
+ },
+ {
   "versao": "0.19.109",
   "data": "2026-12-01",
   "titulo": "Diagnóstico de desempenho",

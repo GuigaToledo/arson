@@ -381,8 +381,8 @@ func _posicionar_chat() -> void:
 	var esq := 8.0
 	var baixo := -6.0
 	if mobile:
-		var limite := vs.x - 232.0
-		esq = limite - tam.x
+		# no celular o chat fica no meio da tela (na direita ficava feio, em cima do leque de magias)
+		esq = (vs.x - tam.x) * 0.5
 	elif tam.x > vs.x * 0.5 - SpellBar.METADE - 8.0:
 		tam.x = vs.x * 0.5 - SpellBar.METADE - 22.0  # nunca por cima da barra
 	chat.anchor_left = 0.0
@@ -659,6 +659,8 @@ func _process_hud(_d: float) -> void:
 	if player == null:
 		return
 	_tick_extras(_d)
+	if chat != null:
+		chat.bloqueado = (game_menu != null and game_menu.visible) or (panel != null and panel.panel != null and panel.panel.visible)
 	_npc_fala_t -= _d
 	if _npc_fala_t <= 0.0:
 		_npc_fala_t = randf_range(11.0, 20.0)

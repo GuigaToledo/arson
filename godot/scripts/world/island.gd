@@ -365,6 +365,10 @@ func start_game(slot: int) -> void:
 		_teste_grupo()
 	if "--teste-verlava" in _test_args():
 		_teste_verlava()
+	if "--teste-fisica" in _test_args():
+		_teste_fisica()
+	if "--teste-vermagias" in _test_args():
+		_teste_vermagias()
 	if "--teste-orcs" in _test_args():
 		_teste_orcs()
 	if "--teste-autoluz" in _test_args():
@@ -3957,14 +3961,18 @@ func _teste_primordial() -> void:
 	var ok := true
 	# libera só com a promoção e no nível certo
 	player.level = 200
+	player.skills.magia = [120, 0.0]
 	player.mago_real = false
 	var trancada: bool = not player.spell_unlocked("prim:fenda")
 	player.mago_real = true
-	player.level = 59
+	player.skills.magia = [60, 0.0]
 	var nivel_59: bool = not player.spell_unlocked("prim:fenda")
-	player.level = 60
-	var nivel_60: bool = player.spell_unlocked("prim:fenda") and not player.spell_unlocked("prim:escudo")
+	player.skills.magia = [61, 0.0]
+	var nivel_60: bool = player.spell_unlocked("prim:fenda") and not player.spell_unlocked("prim:escudo") and player.spell_up("prim:fenda") == 1
+	player.skills.magia = [66, 0.0]
+	nivel_60 = nivel_60 and player.spell_unlocked("prim:escudo") and player.spell_up("prim:fenda") == 5
 	player.level = 200
+	player.skills.magia = [120, 0.0]
 	print("PRIM libera trancada=", trancada, " nv59=", nivel_59, " nv60=", nivel_60)
 	ok = ok and trancada and nivel_59 and nivel_60
 	# o rei promove
@@ -4111,6 +4119,92 @@ func _teste_verlava() -> void:
 	player.camera.reset_smoothing()
 	player.set_zoom(1.5)
 	DayNight.force = 0.3
+
+
+## Medida (--teste-fisica): de onde vem o custo da física por quadro (corpos, monstros, colisões).
+func _teste_fisica() -> void:
+	await get_tree().create_timer(4.0).timeout
+	player.immortal_t = 99999.0
+	player.global_position = Iso.to_screen(Vector2(27.5, 96))
+	player.camera.reset_smoothing()
+	await get_tree().create_timer(3.0).timeout
+	var med := func(nome: String) -> void:
+		var soma := 0.0
+		var n := 0
+		var t0 := Time.get_ticks_msec()
+		while Time.get_ticks_msec() - t0 < 4000:
+			await get_tree().physics_frame
+			soma += Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0
+			n += 1
+		print("FISICA ", nome, ": ", snappedf(soma / n, 0.1), " ms por passo (", n, " passos) ativos=", int(Performance.get_monitor(Performance.PHYSICS_2D_ACTIVE_OBJECTS)), " pares=", int(Performance.get_monitor(Performance.PHYSICS_2D_COLLISION_PAIRS)), " ilhas=", int(Performance.get_monitor(Performance.PHYSICS_2D_ISLAND_COUNT)))
+	var com_mask := 0
+	for sb in get_tree().root.find_children("*", "StaticBody2D", true, false):
+		if sb.collision_mask != 0:
+			com_mask += 1
+	print("FISICA corpos estaticos ainda com mascara=", com_mask)
+	await med.call("antes")
+	var qual := "A"
+	for a in OS.get_cmdline_user_args():
+		if str(a).begins_with("--fis="):
+			qual = str(a).split("=")[1]
+	var sbs := get_tree().root.find_children("*", "StaticBody2D", true, false)
+	print("FISICA variante ", qual, " em ", sbs.size(), " corpos")
+	for sb in sbs:
+		match qual:
+			"A": sb.set_physics_process_internal(false)
+			"B": sb.set_process_internal(false)
+			"C": sb.process_mode = Node.PROCESS_MODE_DISABLED
+			"D": sb.set_notify_transform(false)
+			"E": sb.set_physics_process(false)
+	await med.call("depois da variante " + qual)
+	await med.call("de novo " + qual)
+	await med.call("tudo ligado")
+	var mons := get_tree().get_nodes_in_group("monsters")
+	for m in mons:
+		m.set_physics_process(false)
+	await med.call("sem IA dos monstros")
+	var corpos := get_tree().root.find_children("*", "CharacterBody2D", true, false)
+	for c in corpos:
+		c.process_mode = Node.PROCESS_MODE_DISABLED
+	await med.call("sem nenhum personagem (CharacterBody2D)")
+	var props := get_tree().root.find_children("*", "StaticBody2D", true, false)
+	print("FISICA corpos estaticos=", props.size(), " personagens=", corpos.size())
+	for p in props:
+		p.set_physics_process(false)
+		p.set_process(false)
+		p.set_physics_process_internal(false)
+		p.set_process_internal(false)
+	await med.call("props sem process nenhum")
+	for p in props:
+		p.collision_mask = 0
+	await med.call("props só com camada (mask 0)")
+	var teste_ok := true
+	for p in props:
+		p.collision_layer = 0
+	await med.call("props sem camada também")
+	for p in props:
+		p.process_mode = Node.PROCESS_MODE_DISABLED
+	await med.call("sem corpos estáticos")
+
+
+## Foto (?teste=vermagias): abre o menu de magias com o mouse em cima de uma magia primordial.
+func _teste_vermagias() -> void:
+	await get_tree().create_timer(2.5).timeout
+	player.immortal_t = 99999.0
+	player.mago_real = true
+	player.skills.magia = [74, 0.0]
+	player.level = 80
+	var hud: Node = find_children("*", "CanvasLayer", true, false).filter(func(n): return n.has_method("mapa_grande"))[0]
+	hud.game_menu.toggle()
+	hud.game_menu._show(1)
+	await get_tree().create_timer(1.0).timeout
+	var arv = hud.game_menu.find_children("*", "Control", true, false).filter(func(n): return n is SpellTree)
+	if not arv.is_empty():
+		var t: SpellTree = arv[0]
+		await get_tree().create_timer(0.3).timeout
+		for nodo in t._nodes:
+			if str(nodo[1].id) == "prim:ruina" or str(nodo[1].id) == "prim:escudo":
+				t._hover = t._nodes.find(nodo)
 
 
 ## Teste (--teste-autoluz): com o ataque automático, as magias de Luz entram e as bênçãos

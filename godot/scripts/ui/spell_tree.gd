@@ -23,8 +23,8 @@ var _t := 0.0
 var _canvas: Control
 var _bgs: Array = []  # ColorRect com o fundo pintado de cada painel
 
-const BOTTOM := 212.0
-const CAIXA := 116.0
+const BOTTOM := 82.0
+const CAIXA := 152.0
 const HEAD := 38.0
 ## Coluna (0, 1, 2) de cada magia dentro do painel. No elemento A a coluna 2 encosta na costura
 ## das fusões (escudo e invocação ficam ali); no B é espelhado.
@@ -72,7 +72,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var sh := Shader.new()
 	sh.code = BG_SHADER
-	for i in 3:
+	for i in 4:
 		var r := ColorRect.new()
 		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var m := ShaderMaterial.new()
@@ -103,10 +103,6 @@ func _gui_input(e: InputEvent) -> void:
 	if p.x < 0:
 		return
 	var click: bool = (e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT) or e is InputEventScreenTouch
-	if click and _btn_prim.has_point(p):
-		_prim = not _prim
-		_sel_id = ""
-		return
 	_hover = -1
 	for i in _nodes.size():
 		if (_nodes[i][0] as Rect2).grow(5).has_point(p):
@@ -130,6 +126,8 @@ var _rowh := 40.0
 var _pw := 200.0
 var _seam := 46.0
 var _px := [0.0, 0.0, 0.0]
+var _ppx := 0.0
+var _ppw := 200.0
 var _treeh := 300.0
 
 
@@ -140,12 +138,19 @@ func _layout() -> void:
 	_icon = clampf(_rowh * 0.8, 22.0, 46.0)
 	_seam = _icon * 1.45
 	var gap := 8.0
-	_pw = (w - _seam - gap) / 3.0
+	# quarto painel (Primordiais do Mago Real) à direita: tudo cabe numa tela só
+	_ppw = clampf(w * 0.2, 150.0, 230.0)
+	_ppx = w - _ppw
+	var w3 := w - _ppw - gap
+	_pw = (w3 - _seam - gap) / 3.0
 	_px = [0.0, _pw + _seam, 2.0 * _pw + _seam + gap]
 	for i in 3:
 		var r: ColorRect = _bgs[i]
 		r.position = Vector2(_px[i], 0)
 		r.size = Vector2(_pw, _treeh)
+	var r4: ColorRect = _bgs[3]
+	r4.position = Vector2(_ppx, 0)
+	r4.size = Vector2(_ppw, _treeh)
 
 
 func _cx(panel: int, col: int) -> float:
@@ -168,9 +173,6 @@ func _paint() -> void:
 	_nodes.clear()
 	var c := _canvas
 	var font := ThemeDB.fallback_font
-	if _prim:
-		_paint_prim(c, font)
-		return
 	var els := Spellbook.elements_of(player.classe)
 	var ea: String = els[0]
 	var eb: String = els[1]
@@ -254,53 +256,40 @@ func _paint() -> void:
 		c.draw_rect(br, Color(0, 0, 0, 0.8))
 		c.draw_rect(Rect2(br.position, Vector2(br.size.x * f, 4)), Spellbook.ELEMENTS[ea].cor)
 
+	_paint_primordiais(c, font)
 	_draw_bar(c, font)
-	_draw_desc(c, font)
-	_botao_prim(c, font)
+	_draw_tip(c, font)
 
 
-## Botão que alterna entre a árvore e as Magias Primordiais (canto de cima, à direita).
-func _botao_prim(c: Control, font: Font) -> void:
-	_btn_prim = Rect2(size.x - 176, 5, 172, 26)
-	c.draw_rect(_btn_prim, Color(0.2, 0.1, 0.3, 0.95))
-	c.draw_rect(_btn_prim, Color(0.8, 0.6, 1.0), false, 1.5)
-	_ctext(c, font, _btn_prim.get_center() + Vector2(0, 5), "Árvore de magias" if _prim else "Magias Primordiais", 13, Color(1, 0.95, 1))
-
-
-## As 9 magias do Mago Real: 3 de todos, 3 de Luz e 3 da classe (a ordem é a de liberação).
-func _paint_prim(c: Control, font: Font) -> void:
+## Quarto painel, à direita: as 9 Magias Primordiais do Mago Real (3 de todos, 3 de Luz e 3 da
+## classe, na ordem em que abrem: nível mágico 61 e depois a cada 5).
+func _paint_primordiais(c: Control, font: Font) -> void:
 	var ids: Array = Primordiais.ids(player.classe)
-	var grupos := [[0, 1, 8], [3, 5, 7], [2, 4, 6]]
-	var nomes := ["Todos", "Luz", Spellbook.ELEMENTS[Spellbook.elements_of(player.classe)[0]].nome + " e " + Spellbook.ELEMENTS[Spellbook.elements_of(player.classe)[1]].nome]
-	var cores := [Color(0.7, 0.55, 1.0), Spellbook.ELEMENTS.luz.cor, (Spellbook.ELEMENTS[Spellbook.elements_of(player.classe)[0]].cor as Color)]
-	for i in 3:
-		var m: ShaderMaterial = (_bgs[i] as ColorRect).material
-		m.set_shader_parameter("glow", cores[i])
-		m.set_shader_parameter("base", Color(0.08, 0.06, 0.12))
-		m.set_shader_parameter("locked", 0.0 if player.mago_real else 0.7)
-		var pr := Rect2(_px[i], 0, _pw, _treeh)
-		c.draw_rect(pr, Color(0, 0, 0, 0.9), false, 3.0)
-		c.draw_rect(pr.grow(-2), Color(0.5, 0.38, 0.2, 0.9), false, 1.0)
-		var tr := Rect2(_px[i] + 4, 4, _pw - 8, HEAD - 6)
-		c.draw_rect(tr, Color(0.06, 0.04, 0.03, 0.94))
-		c.draw_rect(tr, Color(0.72, 0.55, 0.3), false, 1.5)
-		_ctext(c, font, tr.get_center() + Vector2(0, 5), nomes[i], 15, (cores[i] as Color).lightened(0.35))
-		for j in 3:
-			var idx: int = grupos[i][j]
-			var id: String = ids[idx]
-			var sp := Spells.get_spell(id, player.classe)
-			var p := Vector2(_cx(i, 1), _ry(2 + j * 2.5))
-			var info := {"id": id, "fus": 1, "nome": sp.nome, "kind": "%s · nível %d" % [sp.kind, Primordiais.nivel(id, player.classe)], "desc": sp.desc, "req": player.spell_req(id)}
-			_node(c, font, p, id, false, info)
-			_ctext(c, font, p + Vector2(0, _icon * 0.5 + 16), str(sp.nome), 13, Color(0.95, 0.9, 0.8))
+	var m: ShaderMaterial = (_bgs[3] as ColorRect).material
+	m.set_shader_parameter("glow", Color(0.75, 0.55, 1.0))
+	m.set_shader_parameter("base", Color(0.08, 0.06, 0.12))
+	m.set_shader_parameter("locked", 0.0 if player.mago_real else 0.7)
+	var pr := Rect2(_ppx, 0, _ppw, _treeh)
+	c.draw_rect(pr, Color(0, 0, 0, 0.9), false, 3.0)
+	c.draw_rect(pr.grow(-2), Color(0.5, 0.38, 0.2, 0.9), false, 1.0)
+	var tr := Rect2(_ppx + 4, 4, _ppw - 8, HEAD - 6)
+	c.draw_rect(tr, Color(0.06, 0.04, 0.03, 0.94))
+	c.draw_rect(tr, Color(0.72, 0.55, 0.3), false, 1.5)
+	_ctext(c, font, tr.get_center() + Vector2(0, 5), "Mago Real", 15, Color(0.85, 0.7, 1.0))
+	for i in 9:
+		var id: String = ids[i]
+		var sp := Spells.get_spell(id, player.classe)
+		var col := i % 3
+		var row := i / 3
+		var p := Vector2(_ppx + _ppw * (0.22 + 0.28 * col), HEAD + 6 + (_treeh - HEAD - 12) * (0.14 + 0.36 * row))
+		var info := {"id": id, "fus": 1, "nome": sp.nome, "kind": "Mago Real", "desc": "%s · nível mágico %d. %s" % [sp.kind, Primordiais.nivel(id, player.classe), sp.desc], "req": player.spell_req(id)}
+		_node(c, font, p, id, false, info)
 	if not player.mago_real:
-		var rr := Rect2(size.x * 0.5 - 230, _treeh - 40, 460, 30)
+		var rr := Rect2(_ppx + 6, _treeh - 56, _ppw - 12, 48)
 		c.draw_rect(rr, Color(0.05, 0.03, 0.08, 0.92))
 		c.draw_rect(rr, Color(0.8, 0.6, 1.0), false, 1.5)
-		_ctext(c, font, rr.get_center() + Vector2(0, 5), "Peça a promoção a Mago Real ao rei, no castelo (nível 60).", 14, Color(1, 0.92, 0.8))
-	_draw_bar(c, font)
-	_draw_desc(c, font)
-	_botao_prim(c, font)
+		c.draw_string(font, rr.position + Vector2(6, 18), "Peça ao rei a promoção a", HORIZONTAL_ALIGNMENT_LEFT, rr.size.x - 10, 12, Color(1, 0.92, 0.8))
+		c.draw_string(font, rr.position + Vector2(6, 35), "Mago Real (nível 60).", HORIZONTAL_ALIGNMENT_LEFT, rr.size.x - 10, 12, Color(1, 0.92, 0.8))
 
 
 func _spos(side: int, t: int) -> Vector2:
@@ -420,45 +409,47 @@ func _req_lv(id: String) -> String:
 	return str(player.magic_req(id))
 
 
-## Barra de magias (2 fileiras de 8 casas) embaixo da árvore, com os ícones.
+## Barra de magias (2 fileiras de 8 casas) embaixo da árvore, só com os ícones.
 ## A de baixo usa as teclas 1 a 8; a de cima, Alt + 1 a 8.
 func _draw_bar(c: Control, font: Font) -> void:
 	_slots.clear()
-	var y := size.y - 44
+	var y := size.y - 34.0
 	var lab := "Escolha a casa:" if _sel_id != "" else "Sua barra:"
-	c.draw_string(font, Vector2(0, y - 20), lab, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 0.85, 0.5) if _sel_id != "" else Color(0.72, 0.66, 0.58))
-	var x0 := 120.0 if _sel_id != "" else 90.0
-	var w := (size.x - x0) / 8.0
+	c.draw_string(font, Vector2(2, y + 4), lab, HORIZONTAL_ALIGNMENT_LEFT, 96, 12, Color(1, 0.85, 0.5) if _sel_id != "" else Color(0.72, 0.66, 0.58))
+	var x0 := 104.0
+	var w := minf(46.0, (size.x - x0) / 8.0)
 	_slots.resize(16)
 	for i in 16:
 		var cima := i >= 8
-		var r := Rect2(x0 + (i - 8 if cima else i) * w + 2, y - 46 if cima else y, w - 4, 42)
+		var r := Rect2(x0 + (i - 8 if cima else i) * w + 1, y - 34.0 if cima else y, w - 3, 30)
 		_slots[i] = r
 		var sp := player.bar_spell(i)
 		c.draw_rect(r, Color(0.05, 0.04, 0.03, 0.92))
 		var bc := Color(1, 0.8, 0.4) if _sel_id != "" else Color(0.5, 0.38, 0.22)
 		c.draw_rect(r, bc, false, 2.0 if _sel_id != "" else 1.0)
-		var ir := Rect2(r.position + Vector2(3, 3), Vector2(36, 36))
 		if not sp.is_empty():
 			var bid := str(player.bar[i])
-			icon(c, ir, bid, player.classe, player.spell_unlocked(bid), _t)
-			c.draw_string(font, Vector2(ir.end.x + 4, r.position.y + 26), str(sp.curto), HORIZONTAL_ALIGNMENT_LEFT, r.end.x - ir.end.x - 6, 12, Color(0.95, 0.9, 0.8))
-		c.draw_string(font, r.position + Vector2(3, 13), str(i + 1) if not cima else "A%d" % (i - 7), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1, 0.9, 0.6))
+			icon(c, Rect2(r.position + Vector2(3, 3), Vector2(24, 24)), bid, player.classe, player.spell_unlocked(bid), _t)
+		c.draw_string(font, r.position + Vector2(2, 9), str(i + 1) if not cima else "A%d" % (i - 7), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(1, 0.9, 0.6))
 
 
-func _draw_desc(c: Control, font: Font) -> void:
-	var box := Rect2(0, size.y - BOTTOM + 2, size.x, CAIXA)
+## A descrição aparece numa caixa ao lado da magia quando o mouse está em cima (ou ela está escolhida).
+func _draw_tip(c: Control, font: Font) -> void:
+	_chips.clear()
 	if _hover < 0 and _sel_id != "":
 		for k in _nodes.size():
 			if str(_nodes[k][1].id) == _sel_id:
 				_hover = k
-	c.draw_rect(box, Color(0.04, 0.03, 0.02, 0.9))
-	c.draw_rect(box, Color(0.45, 0.34, 0.2, 0.8), false, 1.0)
-	_chips.clear()
 	if _hover < 0 or _hover >= _nodes.size():
-		c.draw_string(font, box.position + Vector2(10, 22), "Toque numa magia para ver o que ela faz; depois toque numa casa da barra para colocá-la.", HORIZONTAL_ALIGNMENT_LEFT, size.x - 20, 14, Color(0.72, 0.66, 0.58))
-		c.draw_string(font, box.position + Vector2(10, 43), "As fusões, entre os dois elementos, juntam as duas magias ligadas a elas.", HORIZONTAL_ALIGNMENT_LEFT, size.x - 20, 13, Color(0.6, 0.55, 0.48))
 		return
+	var alvo: Rect2 = _nodes[_hover][0]
+	var bw := minf(400.0, size.x - 12.0)
+	var lado := alvo.end.x + 10.0
+	if lado + bw > size.x - 4.0:
+		lado = alvo.position.x - bw - 10.0
+	var box := Rect2(maxf(4.0, lado), clampf(alvo.position.y - 20.0, 4.0, _treeh - CAIXA - 4.0), bw, CAIXA)
+	c.draw_rect(box, Color(0.04, 0.03, 0.02, 0.96))
+	c.draw_rect(box, Color(0.75, 0.58, 0.3, 0.95), false, 1.5)
 	var n: Dictionary = _nodes[_hover][1]
 	var title := ""
 	var desc := ""
@@ -478,14 +469,14 @@ func _draw_desc(c: Control, font: Font) -> void:
 	var ops: Array = Variantes.opcoes(str(sp.get("type", "")))
 	var up := player.spell_up(sid)
 	var com_botoes: bool = n.ok and sid == _sel_id and not ops.is_empty() and up >= Variantes.MELHORIA
-	c.draw_string(font, box.position + Vector2(10, 21), title, HORIZONTAL_ALIGNMENT_LEFT, size.x * (0.46 if com_botoes else 0.6), 15, Color(1, 0.88, 0.6))
+	c.draw_string(font, box.position + Vector2(10, 21), title, HORIZONTAL_ALIGNMENT_LEFT, bw * (0.46 if com_botoes else 0.6), 15, Color(1, 0.88, 0.6))
 	if com_botoes:
 		var atual := player.variante_de(sid)
 		var chaves: Array = [""] + ops
-		var w := minf(112.0, size.x * 0.52 / chaves.size())
+		var w := minf(112.0, bw * 0.52 / chaves.size())
 		for i in chaves.size():
 			var k: String = chaves[i]
-			var r := Rect2(box.position.x + size.x - 6 - w * (chaves.size() - i) + 2, box.position.y + 4, w - 4, 23)
+			var r := Rect2(box.position.x + bw - 6 - w * (chaves.size() - i) + 2, box.position.y + 4, w - 4, 23)
 			_chips.append([r, k])
 			c.draw_rect(r, Color(0.34, 0.24, 0.08) if k == atual else Color(0.09, 0.07, 0.05))
 			c.draw_rect(r, Color(1, 0.82, 0.35) if k == atual else Color(0.5, 0.38, 0.22), false, 2.0 if k == atual else 1.0)
@@ -496,20 +487,20 @@ func _draw_desc(c: Control, font: Font) -> void:
 			estado = "Liberada"
 			if not ops.is_empty():
 				estado = "Toque para escolher a variante" if up >= Variantes.MELHORIA else "Liberada · variantes na melhoria %d" % Variantes.MELHORIA
-		c.draw_string(font, box.position + Vector2(size.x * 0.62, 21), estado, HORIZONTAL_ALIGNMENT_LEFT, size.x * 0.38 - 8, 13, col)
-	c.draw_string(font, box.position + Vector2(10, 43), desc, HORIZONTAL_ALIGNMENT_LEFT, size.x - 20, 13, Color(0.85, 0.8, 0.72))
+		c.draw_string(font, box.position + Vector2(bw * 0.62, 21), estado, HORIZONTAL_ALIGNMENT_LEFT, bw * 0.38 - 8, 13, col)
+	c.draw_multiline_string(font, box.position + Vector2(10, 43), desc, HORIZONTAL_ALIGNMENT_LEFT, bw - 20, 13, 3, Color(0.85, 0.8, 0.72))
 	var cb := Combos.descricao(str(sp.get("type", "")))
 	var corcb := Color(1.0, 0.82, 0.4)
 	var vk := player.variante_de(sid)
 	if vk != "":
 		cb = "Variante %s: %s" % [Variantes.LISTA[vk].nome, Variantes.LISTA[vk].texto]
 		corcb = Color(0.6, 0.95, 1.0)
-	c.draw_string(font, box.position + Vector2(10, 63), _numeros(sid, sp), HORIZONTAL_ALIGNMENT_LEFT, size.x - 20, 13, Color(1.0, 0.9, 0.62))
+	c.draw_string(font, box.position + Vector2(10, 106), _numeros(sid, sp), HORIZONTAL_ALIGNMENT_LEFT, bw - 20, 13, Color(1.0, 0.9, 0.62))
 	var comp := _contra(sp)
-	c.draw_string(font, box.position + Vector2(10, 83), comp[0], HORIZONTAL_ALIGNMENT_LEFT, size.x * 0.5 - 12, 12, Color(0.55, 1.0, 0.6))
-	c.draw_string(font, box.position + Vector2(10 + size.x * 0.5, 83), comp[1], HORIZONTAL_ALIGNMENT_LEFT, size.x * 0.5 - 18, 12, Color(1.0, 0.62, 0.5))
+	c.draw_string(font, box.position + Vector2(10, 126), comp[0], HORIZONTAL_ALIGNMENT_LEFT, bw * 0.5 - 12, 12, Color(0.55, 1.0, 0.6))
+	c.draw_string(font, box.position + Vector2(10 + bw * 0.5, 126), comp[1], HORIZONTAL_ALIGNMENT_LEFT, bw * 0.5 - 18, 12, Color(1.0, 0.62, 0.5))
 	if cb != "":
-		c.draw_string(font, box.position + Vector2(10, 104), cb, HORIZONTAL_ALIGNMENT_LEFT, size.x - 20, 12, corcb)
+		c.draw_string(font, box.position + Vector2(10, 145), cb, HORIZONTAL_ALIGNMENT_LEFT, bw - 20, 12, corcb)
 
 
 ## Linha com os números da magia para este personagem agora.

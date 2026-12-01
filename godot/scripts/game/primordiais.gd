@@ -1,10 +1,11 @@
 extends RefCounted
-## Magias Primordiais do Mago Real. Quem vira Mago Real (promoção com o rei, a partir do nível 60)
-## ganha uma magia nova a cada 15 níveis: 3 de todos, 3 de Luz e 3 da classe.
+## Magias Primordiais do Mago Real. Quem vira Mago Real (promoção com o rei, nível 60) ganha uma
+## magia nova a cada 5 NÍVEIS MÁGICOS, a partir do 61 (cada uma recebe as melhorias 1 a 5 nesses 5
+## níveis, como as outras magias): 3 de todos, 3 de Luz e 3 da classe.
 ## Id: "prim:<nome>". Sem class_name: quem usa faz preload.
 
-## Nível em que cada posição da lista abre (60, 75, ... 180).
-const NIVEIS := [60, 75, 90, 105, 120, 135, 150, 165, 180]
+## Nível mágico em que cada posição da lista abre (61, 66, ... 101).
+const NIVEIS := [61, 66, 71, 76, 81, 86, 91, 96, 101]
 ## Ordem de liberação: c = magias da classe, l = de Luz.
 const ORDEM := ["fenda", "escudo", "c1", "l1", "c2", "l2", "c3", "l3", "voar"]
 const LUZ := ["refracao", "morte", "silencio"]

@@ -992,6 +992,7 @@ func _morrer(src: String) -> void:
 func _respawn() -> void:
 	anim = "idle"
 	global_position = ponto_de_volta()
+	reset_physics_interpolation()
 	hp = max_hp
 	mp = max_mp
 	dead = false
@@ -1126,6 +1127,7 @@ func _tick_retorno(delta: float) -> void:
 	SpellFx.level_up(get_parent(), global_position, col)
 	foe = null
 	global_position = ponto_de_volta(_ret_templo)
+	reset_physics_interpolation()
 	if camera:
 		camera.reset_smoothing()
 	# as invocações vêm junto
@@ -1206,7 +1208,7 @@ func spell_up(id: String) -> int:
 	if s.is_empty() or not spell_unlocked(id):
 		return 0
 	if id.begins_with("prim:"):
-		return 1
+		return clampi(magia() - Primordiais.nivel(id, classe) + 1, 1, 5)
 	var t := int(s.tier)
 	var lv: int
 	var req: int
@@ -1323,7 +1325,7 @@ func spell_unlocked(id: String) -> bool:
 	if s.is_empty():
 		return false
 	if id.begins_with("prim:"):
-		return mago_real and level >= Primordiais.nivel(id, classe)
+		return mago_real and magia() >= Primordiais.nivel(id, classe)
 	return magia() >= magic_req(id)
 
 
@@ -1333,7 +1335,7 @@ func spell_req(id: String) -> String:
 	if s.is_empty():
 		return ""
 	if id.begins_with("prim:"):
-		return "Mago Real, nível %d" % Primordiais.nivel(id, classe) if mago_real else "ser promovido a Mago Real (rei, nível 60)"
+		return "nível mágico %d (Mago Real)" % Primordiais.nivel(id, classe) if mago_real else "ser promovido a Mago Real (rei, nível 60)"
 	var nb: String = Spellbook.ELEMENTS[elem_b()].nome
 	if id.begins_with("fus:"):
 		return "nível mágico %d (magia suprema)" % magic_req(id)

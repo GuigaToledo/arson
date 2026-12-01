@@ -79,6 +79,15 @@ func apply() -> void:
 var _cull_t := 0.0
 var _aura_lv := -1
 var _sono_t := 0.0
+var _esta_t := 3.0
+
+
+## Todo corpo estático do mundo (paredes, móveis, pilares) fica sem máscara: ele só precisa ser
+## encontrado por quem anda (camada), não procurar nada. Tira ~12 ms de cada passo de física.
+func _estaticos_sem_mascara() -> void:
+	for sb in get_tree().root.find_children("*", "StaticBody2D", true, false):
+		if sb.collision_mask != 0:
+			sb.collision_mask = 0
 ## Distância (em tiles) a partir da qual um monstro parado e sem alvo deixa de ser processado.
 const DORME_A := 34.0
 
@@ -157,6 +166,10 @@ func _process(delta: float) -> void:
 	if _cull_t <= 0.0:
 		_cull_t = 0.25
 		_cull_lights()
+	_esta_t -= delta
+	if _esta_t <= 0.0:
+		_esta_t = 45.0
+		_estaticos_sem_mascara()
 	_sono_t -= delta
 	if _sono_t <= 0.0:
 		_sono_t = 0.6

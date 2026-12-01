@@ -125,6 +125,7 @@ func _fenda() -> bool:
 	pl.global_position = dest
 	SpellFx.ring(pl.get_parent(), dest, 1.8, c, 0.5)
 	SpellFx.burst(pl.get_parent(), dest + Vector2(0, -40), 26, 150.0, 0.6, 0.06, Color(1, 1, 1), c)
+	pl.reset_physics_interpolation()
 	pl.camera.reset_smoothing()
 	return true
 
@@ -334,6 +335,7 @@ func _transposicao(aim: Vector2, pw: float, s: Dictionary) -> bool:
 	SpellFx.burst(par, a + Vector2(0, -36), 20, 120.0, 0.5, 0.06, Color(1, 1, 1), s.color)
 	pl.global_position = b
 	alvo.global_position = a
+	pl.reset_physics_interpolation()
 	pl.camera.reset_smoothing()
 	SpellFx.explosion(par, b, 3.5)
 	SpellFx.ring(par, b, 3.5, s.color, 0.6)

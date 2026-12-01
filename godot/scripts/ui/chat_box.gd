@@ -72,8 +72,12 @@ func bordas(pos: Vector2) -> Vector2i:
 	return b
 
 
+## Com o menu (ou a bolsa) aberto o chat fica desativado: não recebe toque nem abre o campo de texto.
+var bloqueado := false
+
+
 func hit(pos: Vector2) -> bool:
-	return visible and (bordas(pos) != Vector2i.ZERO or get_global_rect().has_point(pos))
+	return visible and not bloqueado and (bordas(pos) != Vector2i.ZERO or get_global_rect().has_point(pos))
 
 
 ## Guarda o tamanho pedido, dentro do que cabe na tela.
@@ -121,7 +125,7 @@ func _soltou(pos: Vector2, dedo: int) -> bool:
 
 
 func _input(ev: InputEvent) -> void:
-	if not is_visible_in_tree() or NpcDialog.talking:
+	if not is_visible_in_tree() or NpcDialog.talking or bloqueado:
 		return
 	var usado := false
 	if ev is InputEventScreenTouch:
