@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://2uxwisx3beo0"
-path="res://.godot/imported/idle.png-dacc4d5e39694c62eed261e54b6e7dcc.ctex"
+uid="uid://cp77ltckhvkxw"
+path="res://.godot/imported/kick.webp-40e654965aa34f18c457dc8caf6a2d81.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/npcs/sacerdotisa/idle.png"
-dest_files=["res://.godot/imported/idle.png-dacc4d5e39694c62eed261e54b6e7dcc.ctex"]
+source_file="res://assets/summons/fogo/kick.webp"
+dest_files=["res://.godot/imported/kick.webp-40e654965aa34f18c457dc8caf6a2d81.ctex"]
 
 [params]
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.88
+compress/lossy_quality=0.85
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0

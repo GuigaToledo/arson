@@ -1,8 +1,9 @@
 # Modelos do Tripo com esqueleto -> folhas de sprites do jogo (8 direções, mesma câmera isométrica).
-# As animações vêm de um modelo "doador" (anim_a.glb, anim_b.glb) e servem para todos os outros,
-# porque o esqueleto do Tripo tem os mesmos ossos.
+# As animações são próprias (animacoes.py) e servem para todos, porque o esqueleto é o mesmo.
 # uso: blender -b --factory-startup --python sprites_tripo.py -- <modelos> <config.json> <saida> <temp> [nomes] [--previa]
 import bpy, sys, os, math, json, time
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+import animacoes
 import numpy as np
 from mathutils import Matrix, Vector
 
@@ -68,6 +69,94 @@ def brilho(meshes, forca):
                 nt.links.remove(l)
             nt.links.new(r.outputs["Result"], b.inputs["Emission Strength"])
             nt.links.new(cor, b.inputs["Emission Color"])
+
+
+def em_chamas(meshes):
+    """troca a pele do modelo por fogo vivo (luz própria, bordas rasgadas); devolve o ajuste que
+    faz as chamas se moverem a cada quadro"""
+    m = bpy.data.materials.new("fogo")
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+
+    def no(tipo, **entradas):
+        n = nt.nodes.new(tipo)
+        for k, v in entradas.items():
+            n.inputs[k.replace("_", " ")].default_value = v
+        return n
+    pos = no("ShaderNodeNewGeometry")
+    mapa = no("ShaderNodeMapping")
+    mapa.inputs["Scale"].default_value = (5.5, 5.5, 2.6)  # línguas de fogo compridas na vertical
+    nt.links.new(pos.outputs["Position"], mapa.inputs["Vector"])
+    ruido = no("ShaderNodeTexNoise", Scale=1.0, Detail=5.0, Distortion=0.9)
+    nt.links.new(mapa.outputs["Vector"], ruido.inputs["Vector"])
+    rampa = nt.nodes.new("ShaderNodeValToRGB")
+    cr = rampa.color_ramp
+    cr.elements[0].position, cr.elements[0].color = 0.36, (0.16, 0.006, 0.0, 1)
+    cr.elements[1].position, cr.elements[1].color = 0.74, (1.0, 0.82, 0.2, 1)
+    for p, c in ((0.47, (0.6, 0.035, 0.0, 1)), (0.57, (1.0, 0.22, 0.0, 1))):
+        cr.elements.new(p).color = c
+    # miolo claro e contorno escuro dão volume (braços, pernas e cabeça continuam legíveis)
+    volume = no("ShaderNodeLayerWeight", Blend=0.5)
+    forma = no("ShaderNodeMath")
+    forma.operation = "MULTIPLY_ADD"
+    nt.links.new(volume.outputs["Facing"], forma.inputs[0])
+    forma.inputs[1].default_value = -0.3
+    forma.inputs[2].default_value = 0.13
+    tom = no("ShaderNodeMath")
+    tom.operation = "ADD"
+    nt.links.new(ruido.outputs["Fac"], tom.inputs[0])
+    nt.links.new(forma.outputs[0], tom.inputs[1])
+    nt.links.new(tom.outputs[0], rampa.inputs["Fac"])
+    luz = no("ShaderNodeEmission", Strength=1.0)
+    nt.links.new(rampa.outputs["Color"], luz.inputs["Color"])
+    # bordas: onde a superfície foge do olhar, o fogo se rasga em transparência
+    borda = no("ShaderNodeLayerWeight", Blend=0.35)
+    soma = no("ShaderNodeMath")
+    soma.operation = "SUBTRACT"
+    nt.links.new(borda.outputs["Facing"], soma.inputs[0])
+    nt.links.new(ruido.outputs["Fac"], soma.inputs[1])
+    corte = no("ShaderNodeMapRange")
+    corte.inputs["From Min"].default_value = 0.25
+    corte.inputs["From Max"].default_value = 0.55
+    nt.links.new(soma.outputs[0], corte.inputs["Value"])
+    vazio = no("ShaderNodeBsdfTransparent")
+    mix = no("ShaderNodeMixShader")
+    nt.links.new(corte.outputs["Result"], mix.inputs[0])
+    nt.links.new(luz.outputs[0], mix.inputs[1])
+    nt.links.new(vazio.outputs[0], mix.inputs[2])
+    saida = no("ShaderNodeOutputMaterial")
+    nt.links.new(mix.outputs[0], saida.inputs["Surface"])
+    # a malha ondula, como labaredas
+    tex = bpy.data.textures.new("ondas", "CLOUDS")
+    tex.noise_scale = 0.09
+    vazio_obj = bpy.data.objects.new("ondas_pos", None)
+    bpy.context.scene.collection.objects.link(vazio_obj)
+    for o in meshes:
+        o.data.materials.clear()
+        o.data.materials.append(m)
+        d = o.modifiers.new("labaredas", "DISPLACE")
+        d.texture = tex
+        d.mid_level = 0.42
+        d.strength = 0.035 / max(1e-3, o.matrix_world.to_scale().x)
+        d.texture_coords = "OBJECT"
+        d.texture_coords_object = vazio_obj
+        # pontas que sobem
+        d2 = o.modifiers.new("pontas", "DISPLACE")
+        d2.texture = tex
+        d2.direction = "Z"
+        d2.space = "GLOBAL"
+        d2.mid_level = 0.6
+        d2.strength = 0.15
+        d2.texture_coords = "OBJECT"
+        d2.texture_coords_object = vazio_obj
+
+    def mover(u):
+        a = u * 2 * math.pi
+        mapa.inputs["Location"].default_value = (0.35 * math.cos(a), 0.35 * math.sin(a), -1.1 * u)
+        vazio_obj.location = (0.03 * math.cos(a), 0.03 * math.sin(a), 0.09 * u)
+    mover(0.0)
+    return mover
 
 
 def montar_cena(S):
@@ -137,15 +226,6 @@ def fazer(nome, spec):
     t0 = time.time()
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
-    # animações do doador (importa, guarda as ações e apaga os objetos)
-    acoes = {}
-    for arq in CFG["doadores"]:
-        objs = importar(os.path.join(MODELOS, arq))
-        for o in objs:
-            bpy.data.objects.remove(o)
-    for a in bpy.data.actions:
-        a.use_fake_user = True
-        acoes[a.name.split(".")[0]] = a
     objs = importar(os.path.join(MODELOS, spec["modelo"]))
     for o in list(objs):
         if o.type == "MESH" and o.name.startswith("Icosphere"):
@@ -156,28 +236,10 @@ def fazer(nome, spec):
     ossos = {b.name for b in arm.pose.bones}
     if "Hip" not in ossos:
         raise RuntimeError("esqueleto diferente: %s" % sorted(ossos)[:8])
-    ad = arm.animation_data or arm.animation_data_create()
-    base = {}
-    ad.action = None
-    for pb in arm.pose.bones:
-        base[pb.name] = Matrix()
-        pb.matrix_basis = Matrix()
-
-    def pose(acao, f):
-        ad.action = None
-        for pb in arm.pose.bones:
-            pb.matrix_basis = base[pb.name]
-        ad.action = acoes[acao]
-        if hasattr(ad, "action_slot") and len(acoes[acao].slots):
-            ad.action_slot = acoes[acao].slots[0]
-        sc.frame_set(int(f) + 3)  # sair e voltar força a animação a ser recalculada
-        sc.frame_set(int(f), subframe=f - int(f))
-        bpy.context.view_layer.update()
+    bpy.context.view_layer.update()
 
     if spec.get("brilho"):
         brilho(meshes, float(spec["brilho"]))
-    anims = spec.get("anims") or CFG["anims"]
-    pose(anims["idle"][0], anims["idle"][1])
     p = pontos(meshes)
     lo, hi = p.min(0), p.max(0)
     k = spec.get("alt", 1.9) / (hi[2] - lo[2])
@@ -206,34 +268,45 @@ def fazer(nome, spec):
     norm.location.y -= h.y
     bpy.context.view_layer.update()
     posto = norm.location.copy()
+    dirs_previa = spec.get("previa_dirs", ["S", "E"])
+
+    corpo = animacoes.Corpo(arm, norm, posto, meshes, pontos, spec)
+    chamas = em_chamas(meshes) if spec.get("fogo") else None
 
     def quadro(anim, kk, n):
-        acao, ini, fim = anims[anim]
         u = kk / n if anim in LACO else kk / max(1, n - 1)
         piv.rotation_euler = (0, 0, 0)
-        norm.location = posto
         bpy.context.view_layer.update()
-        pose(acao, ini + (fim - ini) * u)
+        corpo.quadro(anim, u)
+        if chamas:
+            chamas(u)
         # sem andar para fora do lugar (o jogo é quem move)
-        h = quadril()
-        norm.location.x = posto.x - h.x
-        norm.location.y = posto.y - h.y
+        base_x, base_y = norm.location.x, norm.location.y
+        if anim != "death":
+            h = quadril()
+            norm.location.x = base_x - h.x
+            norm.location.y = base_y - h.y
         bpy.context.view_layer.update()
 
     S = int(spec.get("quadro", 448))
     cam = montar_cena(S)
+    if spec.get("fogo"):
+        sc.view_settings.view_transform = "Standard"  # cores do fogo sem desbotar
+        sc.view_settings.exposure = 0.0
     from bpy_extras.object_utils import world_to_camera_view
     bpy.context.view_layer.update()
     pe = world_to_camera_view(sc, cam, Vector((0, 0, 0)))
     pe = [round(pe.x * S, 1), round((1 - pe.y) * S, 1)]
     tmp = os.path.join(TEMP, nome)
     os.makedirs(tmp, exist_ok=True)
-    quantos = {"idle": 1, "punch": 1} if PREVIA else CFG["quadros"]
-    dirs = ["SE", "SW"] if PREVIA else DIRS
+    quantos = spec.get("quadros") or CFG["quadros"]
+    if PREVIA:
+        quantos = {a: 1 for a in quantos}
+    dirs = dirs_previa if PREVIA else DIRS
     arqs = {}
     for anim, n in quantos.items():
         for kk in range(n):
-            quadro(anim, kk if not PREVIA else (0 if anim == "idle" else 3), n if not PREVIA else 8)
+            quadro(anim, kk if not PREVIA else {"idle": 0, "walk": 2, "punch": 4, "kick": 4, "cast": 3, "damage": 0, "death": 4}[anim], n if not PREVIA else CFG["quadros"].get(anim, 8))
             for d in dirs:
                 a = DIRS.index(d) * math.pi / 4.0
                 gx, gy = math.cos(a), math.sin(a) * 2.0

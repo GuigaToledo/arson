@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c2jkyopabrraq"
-path="res://.godot/imported/walk.png-ec04ac1d8b26446aa12cf253759db72b.ctex"
+uid="uid://5tfxw30kg77"
+path="res://.godot/imported/walk.webp-ba8f857ff0874445f8e77636a631600e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/npcs/sacerdotisa/walk.png"
-dest_files=["res://.godot/imported/walk.png-ec04ac1d8b26446aa12cf253759db72b.ctex"]
+source_file="res://assets/npcs/sacerdotisa/walk.webp"
+dest_files=["res://.godot/imported/walk.webp-ba8f857ff0874445f8e77636a631600e.ctex"]
 
 [params]
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.88
+compress/lossy_quality=0.85
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0

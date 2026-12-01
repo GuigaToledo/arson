@@ -1,28 +1,124 @@
 {
  "px_por_metro": 98,
  "gira": -90,
- "doadores": ["anim_a.glb", "anim_b.glb"],
- "anims": {
-  "idle": ["idle", 1, 90],
-  "walk": ["walk", 1, 57],
-  "punch": ["box_01", 1, 54],
-  "kick": ["front_kick_01", 1, 61],
-  "cast": ["cast_a_spell", 25, 105],
-  "damage": ["hurt", 1, 60],
-  "death": ["fall", 1, 73]
+ "quadros": {
+  "idle": 6,
+  "walk": 8,
+  "punch": 7,
+  "kick": 7,
+  "cast": 6,
+  "damage": 2,
+  "death": 5
  },
- "quadros": {"idle": 6, "walk": 8, "punch": 7, "kick": 7, "cast": 6, "damage": 2, "death": 5},
  "modelos": {
-  "lava": {"modelo": "summon_lava_rig.glb", "alt": 1.85, "brilho": 1.8, "sombra": [30, 12]},
-  "agua": {"modelo": "summon_agua_rig.glb", "alt": 1.9, "brilho": 1.2},
-  "gelo": {"modelo": "summon_gelo_rig.glb", "alt": 1.9, "brilho": 1.4, "sombra": [30, 12]},
-  "vento": {"modelo": "summon_vento_rig.glb", "alt": 1.95, "brilho": 1.0, "voa": 0.18},
-  "raio": {"modelo": "summon_raio_rig.glb", "alt": 1.95, "brilho": 3.0},
-  "terra": {"modelo": "summon_terra_rig.glb", "alt": 1.85, "brilho": 1.5, "sombra": [30, 12]},
-  "natureza": {"modelo": "summon_natureza_rig.glb", "alt": 2.0, "brilho": 1.5},
-  "fus_fogo": {"modelo": "summon_fus_fogo_rig.glb", "alt": 1.95, "brilho": 4.0, "sombra": [32, 13]},
-  "fus_agua": {"modelo": "summon_fus_agua_rig.glb", "alt": 1.95, "brilho": 2.0, "sombra": [32, 13]},
-  "fus_vento": {"modelo": "summon_fus_vento_rig.glb", "alt": 2.0, "brilho": 2.0},
-  "fus_terra": {"modelo": "summon_fus_terra_rig.glb", "alt": 1.95, "brilho": 1.5, "sombra": [32, 13]}
+  "fogo": {
+   "modelo": "summon_raio_rig.glb",
+   "alt": 1.9,
+   "fogo": true,
+   "abre": 0.22,
+   "passo": 24
+  },
+  "lava": {
+   "modelo": "summon_lava_rig.glb",
+   "alt": 1.85,
+   "brilho": 1.8,
+   "sombra": [
+    30,
+    12
+   ],
+   "abre": 0.34,
+   "passo": 20
+  },
+  "agua": {
+   "modelo": "summon_agua_rig.glb",
+   "alt": 1.9,
+   "brilho": 1.2,
+   "abre": 0.2,
+   "passo": 25
+  },
+  "gelo": {
+   "modelo": "summon_gelo_rig.glb",
+   "alt": 1.9,
+   "brilho": 1.4,
+   "sombra": [
+    30,
+    12
+   ],
+   "abre": 0.34,
+   "passo": 20
+  },
+  "vento": {
+   "modelo": "summon_vento_rig.glb",
+   "alt": 1.95,
+   "brilho": 1,
+   "voa": 0.18,
+   "abre": 0.2,
+   "passo": 25
+  },
+  "raio": {
+   "modelo": "summon_raio_rig.glb",
+   "alt": 1.95,
+   "brilho": 3,
+   "abre": 0.2,
+   "passo": 25
+  },
+  "terra": {
+   "modelo": "summon_terra_rig.glb",
+   "alt": 1.85,
+   "brilho": 1.5,
+   "sombra": [
+    30,
+    12
+   ],
+   "abre": 0.34,
+   "passo": 20
+  },
+  "natureza": {
+   "modelo": "summon_natureza_rig.glb",
+   "alt": 2,
+   "brilho": 1.5,
+   "abre": 0.2,
+   "passo": 25
+  },
+  "fus_fogo": {
+   "modelo": "summon_fus_fogo_rig.glb",
+   "alt": 1.95,
+   "brilho": 4,
+   "sombra": [
+    32,
+    13
+   ],
+   "abre": 0.34,
+   "passo": 20
+  },
+  "fus_agua": {
+   "modelo": "summon_fus_agua_rig.glb",
+   "alt": 1.95,
+   "brilho": 2,
+   "sombra": [
+    32,
+    13
+   ],
+   "abre": 0.34,
+   "passo": 20
+  },
+  "fus_vento": {
+   "modelo": "summon_fus_vento_rig.glb",
+   "alt": 2,
+   "brilho": 2,
+   "abre": 0.2,
+   "passo": 25
+  },
+  "fus_terra": {
+   "modelo": "summon_fus_terra_rig.glb",
+   "alt": 1.95,
+   "brilho": 1.5,
+   "sombra": [
+    32,
+    13
+   ],
+   "abre": 0.34,
+   "passo": 20
+  }
  }
 }

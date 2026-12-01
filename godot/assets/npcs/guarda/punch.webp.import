@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bwd3xh2uwyx1k"
-path="res://.godot/imported/cast.png-2151abf34467396250deef57a6e3f6a9.ctex"
+uid="uid://dc6adrjrpxn7c"
+path="res://.godot/imported/punch.webp-dd635354569e9f4f46ec66a92c87c363.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/npcs/guarda/cast.png"
-dest_files=["res://.godot/imported/cast.png-2151abf34467396250deef57a6e3f6a9.ctex"]
+source_file="res://assets/npcs/guarda/punch.webp"
+dest_files=["res://.godot/imported/punch.webp-dd635354569e9f4f46ec66a92c87c363.ctex"]
 
 [params]
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.88
+compress/lossy_quality=0.85
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0

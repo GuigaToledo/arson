@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c61os64154m3r"
-path="res://.godot/imported/idle.png-40df2b70fd39369fc56ed2e60b9390c8.ctex"
+uid="uid://c7ocywqu50a0q"
+path="res://.godot/imported/idle.webp-d94efd49d806e22fba4e9f3f302b6131.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/npcs/guarda/idle.png"
-dest_files=["res://.godot/imported/idle.png-40df2b70fd39369fc56ed2e60b9390c8.ctex"]
+source_file="res://assets/npcs/elfa/idle.webp"
+dest_files=["res://.godot/imported/idle.webp-d94efd49d806e22fba4e9f3f302b6131.ctex"]
 
 [params]
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.88
+compress/lossy_quality=0.85
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0

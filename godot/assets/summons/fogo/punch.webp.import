@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://di22jhswcixsy"
-path="res://.godot/imported/walk.png-11dc93b870e5ea29921fd5282a49529e.ctex"
+uid="uid://bquh5ljvehcvf"
+path="res://.godot/imported/punch.webp-0a26a1df87a8584fa3e6062b848fd6b5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/summons/fogo/walk.png"
-dest_files=["res://.godot/imported/walk.png-11dc93b870e5ea29921fd5282a49529e.ctex"]
+source_file="res://assets/summons/fogo/punch.webp"
+dest_files=["res://.godot/imported/punch.webp-0a26a1df87a8584fa3e6062b848fd6b5.ctex"]
 
 [params]
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.88
+compress/lossy_quality=0.85
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0

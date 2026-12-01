@@ -1,0 +1,10 @@
+{
+ "estilo": "realistic medieval fantasy game character, highly detailed PBR textures, adult realistic proportions, small head, full body, standing upright in a symmetrical T-pose with arms stretched straight out to the sides, empty open hands, legs slightly apart, single character, no base",
+ "negativo": "cartoon, anime, cute, chibi, big head, toy, pedestal, base, ground, weapon, shield, wings, multiple characters, long cape",
+ "itens": {
+  "npc_guilda": "Beautiful adult elf woman, adventurers guild receptionist, long platinum blonde hair, pointed ears, dark green leather vest with gold embroidery over a white long sleeved blouse, brown leather belt with pouches, fitted dark trousers and tall brown boots",
+  "npc_templo": "Adult human priestess of light, golden blonde hair under a white hood, ivory and gold temple vestments with a long robe split at the front showing boots, golden sun amulet, wide golden sash",
+  "npc_rei": "Elderly noble human king, full grey beard, golden crown set with red rubies, rich crimson velvet royal tunic with gold trim, white ermine fur collar over the shoulders, black trousers and black leather boots, gold rings",
+  "npc_guarda": "Strong medieval city guard soldier, polished steel plate armor with chainmail, steel helmet with open face, dark blue tabard with a golden emblem, steel gauntlets and greaves, brown leather belt"
+ }
+}

@@ -2957,9 +2957,9 @@ func _spawn_characters(classe: String) -> void:
 	lira.add_to_group("npcs")
 	entities.add_child(lira)
 	# Elyra, recepcionista da Guilda dos Aventureiros: fica no balcão, na porta da guilda
-	# (sprites renderizados do modelo 3D em assets/personagens/elfa)
+	# (sprites renderizados do modelo 3D em assets/npcs/elfa)
 	var elfa := Npc.new().configure("Elyra, a Recepcionista", {}, [], "S")
-	elfa.body_path = "res://assets/personagens/elfa/sprites.json"
+	elfa.body_path = _corpo_npc("elfa")
 	elfa.role = "elfa"
 	elfa.walk_speed = 55.0
 	elfa.position = Iso.to_screen(_spot("guilda"))  # atrás do balcão da guilda
@@ -2972,10 +2972,10 @@ func _spawn_characters(classe: String) -> void:
 	var trono := salao.og + Vector2(8.0, 1.25) if salao else _spot("salao")
 	_guarda_cidade("Guarda Real", [trono + Vector2(-3.2, 1.2)], "S")
 	_guarda_cidade("Guarda Real", [trono + Vector2(3.2, 1.2)], "S")
-	var rei := Npc.new().configure("Lorde Aldric, o Regente", {}, [], "S")
+	var rei := Npc.new().configure("Lorde Aldric, o Regente", {}, [], "SW")  # de frente para o salão, como o trono
 	rei.body_path = _corpo_npc("rei")  # coroa e manto vêm no próprio desenho
 	rei.sentado = true
-	rei.position = Iso.to_screen(trono)
+	rei.position = Iso.to_screen(trono + Vector2(0.12, -0.2))  # no assento do trono
 	entities.add_child(rei)
 	_dar_falas(rei)
 
@@ -3024,8 +3024,8 @@ func _spot(id: String) -> Vector2:
 func _guarda_cidade(nome: String, pontos: Array, dir: String) -> void:
 	var gd := Npc.new().configure(nome,
 		{"skin": Color(0.55, 0.42, 0.33), "under": Color(0.2, 0.18, 0.16), "hair": Color(0.1, 0.08, 0.06), "eyes": Color(0.2, 0.15, 0.1)},
-		["elmo_ferro", "cota_cavaleiro", "ombreiras_ferro", "manoplas_cavaleiro", "grevas_cavaleiro", "botas_cavaleiro"], dir)
-	gd.body_path = Actor.class_body("fogo")  # corpo-base: a armadura de cavaleiro aparece por cima, em camadas
+		[], dir)
+	gd.body_path = _corpo_npc("guarda")  # a armadura vem no próprio desenho
 	gd.espada = true
 	gd.guarda = true
 	gd.run_speed = 150.0

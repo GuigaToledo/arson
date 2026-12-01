@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://1bqlt38kk0ba"
-path="res://.godot/imported/idle.png-fc41e787e2aff5e2e9287845904a2199.ctex"
+uid="uid://dh1kbykkqgqn8"
+path="res://.godot/imported/walk.webp-7f2215b51d505e9c47f4da69d32d8285.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/personagens/elfa/idle.png"
-dest_files=["res://.godot/imported/idle.png-fc41e787e2aff5e2e9287845904a2199.ctex"]
+source_file="res://assets/summons/fogo/walk.webp"
+dest_files=["res://.godot/imported/walk.webp-7f2215b51d505e9c47f4da69d32d8285.ctex"]
 
 [params]
 

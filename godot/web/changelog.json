@@ -1,5 +1,16 @@
 [
  {
+  "versao": "0.19.70",
+  "data": "2026-11-30",
+  "titulo": "Novos rostos na cidade",
+  "itens": [
+   "Invocações corrigidas: joelhos e braços no lugar, com novos movimentos de parar, andar, socar, chutar, conjurar e cair",
+   "O Elemental de Fogo ganhou um corpo novo, todo feito de chamas",
+   "Elyra da Guilda, as sacerdotisas do templo, o Rei e os guardas ganharam modelos 3D realistas",
+   "O Rei agora se senta no trono, com coroa e manto; os guardas vestem armadura completa e brasão"
+  ]
+ },
+ {
   "versao": "0.19.69",
   "data": "2026-11-30",
   "titulo": "Cajados e livros realistas",

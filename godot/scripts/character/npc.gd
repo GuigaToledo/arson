@@ -53,7 +53,7 @@ func _ready() -> void:
 		if _corpo_sentado == null:
 			visual.set_body(_corpo_pe)
 	if sentado and visual:
-		visual.position.y += 9.0
+		visual.position.y -= 3.0
 	if espada:
 		_esp = Node2D.new()
 		_esp.draw.connect(_desenha_espada)

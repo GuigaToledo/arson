@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ds3vaukixmr4l"
-path="res://.godot/imported/walk.png-fbc44bd7233bdcc5805295946f29f58d.ctex"
+uid="uid://djc2oub152kta"
+path="res://.godot/imported/walk.webp-fc14e8ecf63b3a1410cb48708ac890fc.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/personagens/elfa/walk.png"
-dest_files=["res://.godot/imported/walk.png-fbc44bd7233bdcc5805295946f29f58d.ctex"]
+source_file="res://assets/npcs/guarda/walk.webp"
+dest_files=["res://.godot/imported/walk.webp-fc14e8ecf63b3a1410cb48708ac890fc.ctex"]
 
 [params]
 

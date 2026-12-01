@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cwe5plbuu04gl"
-path="res://.godot/imported/walk.png-b43c494a70a2b4511715128f99bb2978.ctex"
+uid="uid://ctdxtvbcmhdpb"
+path="res://.godot/imported/idle.webp-83ca2960d8062fa85c8eb2879dc2ee7b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/npcs/guarda/walk.png"
-dest_files=["res://.godot/imported/walk.png-b43c494a70a2b4511715128f99bb2978.ctex"]
+source_file="res://assets/npcs/rei/idle.webp"
+dest_files=["res://.godot/imported/idle.webp-83ca2960d8062fa85c8eb2879dc2ee7b.ctex"]
 
 [params]
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.88
+compress/lossy_quality=0.85
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
