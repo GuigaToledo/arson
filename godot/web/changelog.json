@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.19.82",
+  "data": "2026-12-01",
+  "titulo": "Missões no mapa e avatar da invocação",
+  "itens": [
+   "As missões agora ficam embaixo do minimapa",
+   "Toque numa missão para ver uma seta no minimapa (e no mapa grande) apontando o objetivo; toque de novo para desligar",
+   "A invocação ganhou um avatar animado embaixo do seu, com a barra de vida dela"
+  ]
+ },
+ {
   "versao": "0.19.81",
   "data": "2026-12-01",
   "titulo": "Nível manda nos itens",

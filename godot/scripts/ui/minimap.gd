@@ -13,6 +13,8 @@ var neblina: RefCounted
 var slot := 1
 ## Mapa grande: mostra o mundo inteiro (só o explorado).
 var inteiro := false
+## Objetivo da missão seguida (posição no mundo); Vector2.INF = sem seta.
+var alvo := Vector2.INF
 var _ex := Vector2.ZERO
 var _ey := Vector2.ZERO
 var _origem := Vector2.ZERO
@@ -166,6 +168,7 @@ func _draw() -> void:
 		draw_set_transform_matrix(Transform2D())
 		_marcadores()
 		_seta()
+		_objetivo()
 	_moldura()
 	if inteiro:
 		var fonte := ThemeDB.fallback_font
@@ -275,6 +278,32 @@ func _seta() -> void:
 	])
 	ElemArt.poly(self, sombra, Color(0.08, 0.05, 0.02))
 	ElemArt.poly(self, pts, Color(1.0, 0.91, 0.48))
+
+
+## Objetivo da missão: marcado com um alvo; fora do minimapa, uma seta na borda aponta o rumo.
+func _objetivo() -> void:
+	if alvo == Vector2.INF:
+		return
+	var cor := Color(0.35, 0.95, 1.0)
+	var escuro := Color(0.02, 0.08, 0.1)
+	var p := _no_mapa(alvo)
+	var pulso := 1.0 + 0.2 * sin(Time.get_ticks_msec() / 160.0)
+	var dentro := Rect2(Vector2(10, 10), size - Vector2(20, 20))
+	var dir := Vector2.DOWN
+	var ponta := p - Vector2(0, 7)
+	if dentro.has_point(p):
+		ElemArt.arc(self, p, 6.0 * pulso, 0, TAU, 20, escuro, 4.0)
+		ElemArt.arc(self, p, 6.0 * pulso, 0, TAU, 20, cor, 2.0)
+	else:
+		var c := size * 0.5 if inteiro else _no_mapa(player.global_position)
+		dir = (p - c).normalized()
+		var meio := size * 0.5 - Vector2(7, 7)
+		var k := minf(meio.x / maxf(0.001, absf(dir.x)), meio.y / maxf(0.001, absf(dir.y)))
+		ponta = size * 0.5 + dir * k
+	var lado := Vector2(-dir.y, dir.x)
+	var base := ponta - dir * 13.0
+	ElemArt.poly(self, PackedVector2Array([ponta + dir * 2.0, base + lado * 8.5 - dir, base - lado * 8.5 - dir]), escuro)
+	ElemArt.poly(self, PackedVector2Array([ponta, base + lado * 6.5, base - lado * 6.5]), cor)
 
 
 func _moldura() -> void:

@@ -39,7 +39,9 @@ var rotate_msg: Label
 var names: NameTags
 var spellbar: SpellBar
 var skill_panel: SkillPanel
-var task_lbl: Label
+## Missões abertas, embaixo do minimapa.
+const QuestsHud := preload("res://scripts/ui/quests_hud.gd")
+var quests: VBoxContainer
 var clock_lbl: Label
 ## Minimapa (lado de cima à direita): o script vem de ui/minimap.gd.
 const MINIMAP := 132.0
@@ -262,9 +264,14 @@ func _build() -> void:
 	clock_lbl.offset_top = 6
 	clock_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	root.add_child(clock_lbl)
-	task_lbl = _label(13, Color(1, 0.85, 0.5))
-	task_lbl.position = Vector2(10, 98)
-	root.add_child(task_lbl)
+	quests = QuestsHud.new()
+	quests.player = player
+	quests.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	quests.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	quests.offset_left = -214
+	quests.offset_right = -8
+	quests.offset_top = 8 + MINIMAP + 5
+	root.add_child(quests)
 
 	skill_panel = SkillPanel.new()
 	skill_panel.player = player
@@ -576,18 +583,11 @@ func _process_hud(_d: float) -> void:
 	for sm in player.summons.values():
 		if is_instance_valid(sm) and not sm.dead:
 			var lk: Dictionary = Summon.LOOK[sm.els[0]]
-			inv.append([lk.under, sm.hp / maxf(1.0, sm.max_hp), lk.hair])
+			inv.append([lk.under, sm.hp / maxf(1.0, sm.max_hp), lk.hair, sm])
 	bars.invoc = inv
+	bars.update_summons()
 	bars.update_avatar(player)
 	CombatText.step(get_process_delta_time())
-	var tk: Dictionary = player.task
-	var linhas := PackedStringArray()
-	if not tk.is_empty():
-		linhas.append(Quests.hud(tk))
-	var mm: Dictionary = player.mochila_missao
-	if not mm.is_empty():
-		linhas.append("Mochila: volte até Elyra" if bool(mm.feito) else "Mochila: derrote %s" % player.Mochilas.nome_chefe(int(mm.ordem)))
-	task_lbl.text = "\n".join(linhas)
 	names.foe = player.foe
 	names.player = player
 	# barra, retrato e magias são desenhos caros: 12 vezes por segundo bastam (os nomes sobre as
@@ -596,6 +596,12 @@ func _process_hud(_d: float) -> void:
 	var redesenhar := _ui_t <= 0.0
 	if redesenhar:
 		_ui_t = 1.0 / 12.0
+		quests.atualizar()
+		var alvo: Vector2 = quests.alvo()
+		if minimap != null:
+			minimap.alvo = alvo
+		if _mapa_g != null and _mapa_g.get_child_count() > 0:
+			_mapa_g.get_child(0).alvo = alvo
 		spellbar.queue_redraw()
 		if skill_panel.visible:
 			skill_panel.queue_redraw()
@@ -969,6 +975,63 @@ class StatusBars:
 	var fps := 0
 	## Invocações vivas: [cor, vida (0-1), cor do detalhe]. Vazio = nada é desenhado.
 	var invoc: Array = []
+	## Avatares das invocações: um por invocação viva, com o corpo dela se mexendo.
+	var _inv_av: Array = []
+	var _enquadre := {}
+	const INV_LADO := 44.0
+
+	func update_summons() -> void:
+		while _inv_av.size() < invoc.size():
+			var caixa := Control.new()
+			caixa.size = Vector2(INV_LADO - 4, INV_LADO - 4)
+			caixa.position = Vector2(4.0 + _inv_av.size() * (INV_LADO + 4.0), 88)
+			caixa.clip_contents = true
+			caixa.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var sp := AnimatedSprite2D.new()
+			caixa.add_child(sp)
+			add_child(caixa)
+			_inv_av.append(caixa)
+		for i in _inv_av.size():
+			var caixa: Control = _inv_av[i]
+			var sp: AnimatedSprite2D = caixa.get_child(0)
+			var sm = invoc[i][3] if i < invoc.size() else null
+			var sf: SpriteFrames = null
+			if sm != null and sm.visual != null and sm.visual.body_item != null:
+				sf = sm.visual.body_item.sprite_frames
+			caixa.visible = sf != null and sf.has_animation("idle_S")
+			if not caixa.visible or sp.sprite_frames == sf:
+				continue
+			sp.sprite_frames = sf
+			sp.play("idle_S")
+			var q := _quadro(sf)
+			sp.scale = Vector2.ONE * q[0]
+			sp.position = q[1]
+
+	## [escala, posição] para enquadrar do peito para cima, seja qual for o tamanho do boneco.
+	func _quadro(sf: SpriteFrames) -> Array:
+		var chave := sf.get_instance_id()
+		if not _enquadre.has(chave):
+			var tex := sf.get_frame_texture("idle_S", 0)
+			var tam := tex.get_size()
+			# onde o boneco está dentro do quadro (o quadro costuma ser um recorte de uma folha)
+			var usado := Rect2()
+			var recorte := tex as AtlasTexture
+			var img: Image = (recorte.atlas if recorte != null else tex).get_image()
+			if img != null:
+				if img.is_compressed():
+					img.decompress()
+				if recorte != null:
+					img = img.get_region(Rect2i(recorte.region))
+				usado = Rect2(img.get_used_rect())
+				if recorte != null:
+					usado.position += recorte.margin.position
+			if usado.size.x < 1.0 or usado.size.y < 1.0:
+				usado = Rect2(Vector2.ZERO, tam)
+			var lado := INV_LADO - 4.0
+			var s := minf(lado / (usado.size.y * 0.62), lado / (usado.size.x * 0.75))
+			var topo := Vector2(usado.get_center().x, usado.position.y) - tam * 0.5
+			_enquadre[chave] = [s, Vector2(lado * 0.5, 2.0) - topo * s]
+		return _enquadre[chave]
 	## Avatar: o personagem renderizado (corpo + itens vestidos) do peito para cima.
 	var _av: Control
 	var _av_body: AnimatedSprite2D
@@ -1076,20 +1139,16 @@ class StatusBars:
 		var fw := font.get_string_size(ft, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
 		draw_string_outline(font, Vector2(32 - fw * 0.5, 78), ft, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 3, Color.BLACK)
 		draw_string(font, Vector2(32 - fw * 0.5, 78), ft, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, fc)
-		# retratos das invocações, abaixo do FPS (somem quando não há nenhuma)
-		var ix := 2.0
-		for iv in invoc:
-			var ic: Color = iv[0]
-			var ic2: Color = iv[2]
-			var hf: float = iv[1]
-			draw_rect(Rect2(ix, 86, 26, 26), Color(0, 0, 0, 0.65))
-			ElemArt.circle(self, Vector2(ix + 13, 99), 10, ic2.darkened(0.2))
-			ElemArt.circle(self, Vector2(ix + 13, 101), 7, ic)
-			ElemArt.circle(self, Vector2(ix + 10, 97), 2.5, Color(1, 1, 1, 0.6))
-			draw_rect(Rect2(ix, 86, 26, 26), Color(0.7, 0.55, 0.32), false, 1.5)
-			draw_rect(Rect2(ix, 114, 26, 5), Color(0, 0, 0, 0.7))
-			draw_rect(Rect2(ix + 1, 115, 24.0 * clampf(hf, 0, 1), 3), Color(0.35, 0.85, 0.3) if hf > 0.35 else Color(0.9, 0.25, 0.2))
-			ix += 30.0
+		# invocações abaixo do FPS: moldura, o boneco (nos filhos) e a vida
+		for i in invoc.size():
+			var ic: Color = invoc[i][0]
+			var hf: float = invoc[i][1]
+			var ix := 2.0 + i * (INV_LADO + 4.0)
+			draw_rect(Rect2(ix, 86, INV_LADO, INV_LADO), Color(0.08, 0.06, 0.05, 0.9))
+			ElemArt.circle(self, Vector2(ix + INV_LADO * 0.5, 86 + INV_LADO * 0.8), INV_LADO * 0.45, Color(ic, 0.22))
+			draw_rect(Rect2(ix, 86, INV_LADO, INV_LADO), Color(0.7, 0.55, 0.32), false, 1.5)
+			draw_rect(Rect2(ix, 87 + INV_LADO, INV_LADO, 5), Color(0, 0, 0, 0.7))
+			draw_rect(Rect2(ix + 1, 88 + INV_LADO, (INV_LADO - 2) * clampf(hf, 0, 1), 3), Color(0.35, 0.85, 0.3) if hf > 0.35 else Color(0.9, 0.25, 0.2))
 		draw_string_outline(font, Vector2(72, 13), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color.BLACK)
 		draw_string(font, Vector2(72, 13), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.4, 0.95, 0.4))
 		_bar(Vector2(72, 19), 190, hp, Color(0.72, 0.08, 0.06), "Vida " + hp_txt)

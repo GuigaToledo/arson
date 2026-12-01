@@ -1,0 +1,128 @@
+extends VBoxContainer
+## Missões embaixo do minimapa. Tocar numa delas liga uma seta no minimapa (e no mapa grande)
+## apontando para o objetivo; tocar de novo desliga.
+## Sem class_name: quem usa faz preload.
+
+var player: Player
+## "caca", "mochila" ou "" (nenhuma seguida).
+var seguindo := ""
+var botoes := {}
+
+
+func _init() -> void:
+	add_theme_constant_override("separation", 4)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func _botao(chave: String) -> Button:
+	var b := Button.new()
+	b.focus_mode = Control.FOCUS_NONE
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.custom_minimum_size = Vector2(206, 30)
+	b.size_flags_horizontal = Control.SIZE_SHRINK_END
+	b.add_theme_font_size_override("font_size", 12)
+	b.pressed.connect(seguir.bind(chave))
+	add_child(b)
+	botoes[chave] = b
+	return b
+
+
+func _vestir(b: Button, ativa: bool) -> void:
+	var borda := Color(0.35, 0.95, 1.0) if ativa else Color(0.5, 0.38, 0.22)
+	for st in ["normal", "hover", "pressed"]:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.08, 0.06, 0.05, 0.8) if not ativa else Color(0.05, 0.14, 0.16, 0.9)
+		sb.border_color = borda
+		sb.set_border_width_all(2 if ativa else 1)
+		sb.set_corner_radius_all(6)
+		sb.content_margin_left = 7
+		sb.content_margin_right = 7
+		sb.content_margin_top = 3
+		sb.content_margin_bottom = 3
+		b.add_theme_stylebox_override(st, sb)
+	var cor := Color(1, 0.85, 0.5) if not ativa else Color(0.85, 1.0, 1.0)
+	for c in ["font_color", "font_hover_color", "font_pressed_color"]:
+		b.add_theme_color_override(c, cor)
+	b.set_meta("ativa", ativa)
+
+
+func seguir(chave: String) -> void:
+	seguindo = "" if seguindo == chave else chave
+	atualizar()
+
+
+## As missões abertas: chave -> texto.
+func _textos() -> Dictionary:
+	var out := {}
+	if not player.task.is_empty():
+		out["caca"] = Quests.hud(player.task)
+	var mm: Dictionary = player.mochila_missao
+	if not mm.is_empty():
+		out["mochila"] = "Mochila: volte até Elyra" if bool(mm.feito) else "Mochila: derrote %s" % player.Mochilas.nome_chefe(int(mm.ordem))
+	return out
+
+
+func atualizar() -> void:
+	if player == null:
+		return
+	var textos := _textos()
+	if not textos.has(seguindo):
+		seguindo = ""
+	for chave in ["caca", "mochila"]:
+		var b: Button = botoes.get(chave)
+		if not textos.has(chave):
+			if b != null:
+				b.visible = false
+			continue
+		if b == null:
+			b = _botao(chave)
+		var t: String = ("» " if seguindo == chave else "") + str(textos[chave])
+		if b.text != t:
+			b.text = t
+			b.size = Vector2.ZERO
+		b.visible = true
+		if not b.has_meta("ativa") or bool(b.get_meta("ativa")) != (seguindo == chave):
+			_vestir(b, seguindo == chave)
+
+
+## Posição no mundo do objetivo seguido (Vector2.INF = nada a mostrar).
+func alvo() -> Vector2:
+	if player == null or seguindo == "":
+		return Vector2.INF
+	var feito := false
+	var tipo := ""
+	if seguindo == "caca":
+		if player.task.is_empty():
+			return Vector2.INF
+		feito = int(player.task.count) >= int(player.task.need)
+		tipo = str(player.task.type)
+	else:
+		if player.mochila_missao.is_empty():
+			return Vector2.INF
+		feito = bool(player.mochila_missao.feito)
+		tipo = str(player.Mochilas.missao(int(player.mochila_missao.ordem)).get("chefe", ""))
+	if feito:
+		for n in get_tree().get_nodes_in_group("npcs"):
+			if n.role == "elfa":
+				return n.global_position
+		return Vector2.INF
+	# o bicho vivo mais perto; se todos caíram, onde ele renasce
+	var vivo := Vector2.INF
+	var casa := Vector2.INF
+	var d_vivo := INF
+	var d_casa := INF
+	var eu := player.global_position
+	for m in get_tree().get_nodes_in_group("monsters"):
+		if m.mtype != tipo or m.reserva:
+			continue
+		if not m.dead:
+			var d: float = eu.distance_squared_to(m.global_position)
+			if d < d_vivo:
+				d_vivo = d
+				vivo = m.global_position
+		var dc: float = eu.distance_squared_to(m.home)
+		if dc < d_casa:
+			d_casa = dc
+			casa = m.home
+	return vivo if vivo != Vector2.INF else casa

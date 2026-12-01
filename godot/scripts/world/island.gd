@@ -559,6 +559,8 @@ func start_game(slot: int) -> void:
 			tm.autostart = true
 			tm.timeout.connect(func(): print("TESTE rede status=", net.status, " anfitriao=", net.is_host, " online=", net.online_count, " remotos=", net.remotes.size(), " monstros_rede=", net._dbg.mundo))
 			add_child(tm)
+		if str(arg) == "--teste-quests":
+			_teste_quests()
 		if str(arg) == "--teste-mochila":
 			_teste_mochila(ui)
 		if str(arg) == "--teste-bolsa":
@@ -1595,6 +1597,74 @@ func _teste_mochila(ui: EquipmentPanel) -> void:
 	player.reload()
 	ok = ok and player.mochila == 25 and player.espacos() == 650 and player.aceitar_mochila() != ""
 	print("MOCHILA OK" if ok else "MOCHILA FALHOU")
+
+
+## Teste (--teste-quests): as missões aparecem embaixo do minimapa, a escolhida aponta o
+## objetivo certo, e a invocação ganha o avatar dela.
+func _teste_quests() -> void:
+	await get_tree().create_timer(2.0).timeout
+	var hud: Hud = null
+	for n in find_children("*", "", true, false):
+		if n is Hud:
+			hud = n
+	player.immortal_t = 999.0
+	player.level = maxi(player.level, 60)
+	player._recalc()
+	var sm := Summon.make(player, ["fogo"], false)
+	sm.global_position = player.global_position + Vector2(60, 20)
+	entities.add_child(sm)
+	player.summons["fogo"] = sm
+	player.task = {"kind": "matar", "type": "goblin", "need": 5, "count": 1, "xp": 1, "ouro": 1, "titulo": "t"}
+	player.mochila = 1
+	player.mochila_missao = {"ordem": 2, "feito": false}
+	await get_tree().create_timer(0.6).timeout
+	var q = hud.quests
+	var ok: bool = q.botoes.size() == 2 and q.botoes.caca.visible and q.botoes.mochila.visible and q.alvo() == Vector2.INF
+	ok = ok and q.botoes.caca.get_global_rect().position.y >= hud.minimap_box.get_global_rect().end.y
+	q.botoes.mochila.pressed.emit()
+	await get_tree().create_timer(0.4).timeout
+	var chefe: Monster = null
+	for m in get_tree().get_nodes_in_group("monsters"):
+		if m.mtype == "rainha_ankheg":
+			chefe = m
+	ok = ok and chefe != null and hud.minimap.alvo.distance_to(chefe.global_position) < 40.0
+	var cartao: Control = hud.bars._inv_av[0] if not hud.bars._inv_av.is_empty() else null
+	ok = ok and cartao != null and cartao.visible and (cartao.get_child(0) as AnimatedSprite2D).is_playing()
+	if cartao != null:
+		# o meio do quadro do boneco precisa cair perto da moldura
+		var sp: AnimatedSprite2D = cartao.get_child(0)
+		ok = ok and Rect2(Vector2(-20, -20), cartao.size + Vector2(40, 60)).has_point(sp.position)
+		print("QUESTS avatar escala=", sp.scale.x, " pos=", sp.position)
+	print("QUESTS botoes=", q.botoes.size(), " alvo mochila=", hud.minimap.alvo, " avatar=", cartao != null and cartao.visible, " ", "OK" if ok else "FALHA")
+	if "--teste-quests" not in OS.get_cmdline_user_args():
+		# foto: mantém uma invocação viva ao lado
+		while true:
+			if not player.summons.values().any(func(x): return is_instance_valid(x) and not x.dead):
+				var outro := Summon.make(player, ["fogo"], false)
+				outro.global_position = player.global_position + Vector2(70, 20)
+				entities.add_child(outro)
+				player.summons["fogo"] = outro
+			print("QUESTS foto invocacoes=", hud.bars.invoc.size(), " cartoes=", hud.bars._inv_av.map(func(c): return [c.visible, c.get_child(0).scale, c.get_child(0).position]))
+			await get_tree().create_timer(10.0).timeout
+	q.botoes.caca.pressed.emit()
+	await get_tree().create_timer(0.4).timeout
+	var perto: bool = get_tree().get_nodes_in_group("monsters").any(func(m): return m.mtype == "goblin" and m.global_position.distance_to(hud.minimap.alvo) < 40.0)
+	ok = ok and perto
+	# concluída: a seta aponta para a Elyra
+	player.task.count = 5
+	await get_tree().create_timer(0.4).timeout
+	var elyra: bool = get_tree().get_nodes_in_group("npcs").any(func(n): return n.role == "elfa" and n.global_position == hud.minimap.alvo)
+	q.botoes.caca.pressed.emit()
+	await get_tree().create_timer(0.4).timeout
+	ok = ok and elyra and hud.minimap.alvo == Vector2.INF
+	player.task = {}
+	player.mochila_missao = {}
+	sm.queue_free()
+	player.summons.clear()
+	await get_tree().create_timer(0.6).timeout
+	ok = ok and not q.botoes.caca.visible and not q.botoes.mochila.visible and not cartao.visible
+	print("QUESTS perto=", perto, " elyra=", elyra)
+	print("QUESTS OK" if ok else "QUESTS FALHOU")
 
 
 ## Teste (--teste-golpes): cada chefe se apresenta, solta o golpe dele (com avisos), fere quem
