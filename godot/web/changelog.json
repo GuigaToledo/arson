@@ -1,5 +1,17 @@
 [
  {
+  "versao": "0.19.106",
+  "data": "2026-12-01",
+  "titulo": "Grupo, XP no chat e teclas novas",
+  "itens": [
+   "Sistema de Grupo (party): tecla J ou botão \"Grupo\" para convidar quem está perto, aceitar convites e sair. A experiência só é dividida entre os membros do mesmo grupo (sem grupo, cada um fica com o que mata)",
+   "O chat mostra quando a experiência foi dividida e entre quantos jogadores",
+   "Teclas: R liga e desliga a corrida e Shift dá o dash",
+   "Comida só se compra e se vende na padaria (Dona Berta): o Brann e os outros vendedores não compram mais comida",
+   "Magia de outro jogador só faz a sua tela tremer se você estiver vendo ele"
+  ]
+ },
+ {
   "versao": "0.19.105",
   "data": "2026-12-01",
   "titulo": "Menos peso com árvores pegando fogo",

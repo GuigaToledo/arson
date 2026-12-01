@@ -361,6 +361,8 @@ func start_game(slot: int) -> void:
 		_teste_carga()
 	if "--teste-primordial" in _test_args() or "--teste-verprim" in _test_args():
 		_teste_primordial()
+	if "--teste-grupo" in _test_args():
+		_teste_grupo()
 	if "--teste-orcs" in _test_args():
 		_teste_orcs()
 	if "--teste-autoluz" in _test_args():
@@ -4045,6 +4047,39 @@ func _teste_primordial() -> void:
 		player.prim.colapso = {}
 
 
+## Teste (--teste-grupo): a experiência só se divide entre quem está no mesmo grupo.
+func _teste_grupo() -> void:
+	await get_tree().create_timer(2.5).timeout
+	var G = load("res://scripts/game/grupo.gd")
+	var Rp = load("res://scripts/net/remote_player.gd")
+	player.grupo = ""
+	var amigo: Node2D = Rp.new()
+	amigo.position = player.global_position + Vector2(60, 0)
+	entities.add_child(amigo)
+	var estranho: Node2D = Rp.new()
+	estranho.position = player.global_position + Vector2(-60, 0)
+	entities.add_child(estranho)
+	var todos: Array = [player, amigo, estranho]
+	var sozinho: Array = G.dividem(player, player.global_position, todos)
+	player.grupo = "g1"
+	amigo.grupo = "g1"
+	var junto: Array = G.dividem(player, player.global_position, todos)
+	amigo.global_position = player.global_position + Vector2(5000, 0)
+	var longe: Array = G.dividem(player, player.global_position, todos)
+	print("GRUPO sozinho=", sozinho.size(), " no grupo=", junto.size(), " amigo longe=", longe.size())
+	var ok: bool = sozinho.size() == 1 and junto.size() == 2 and longe.size() == 1
+	# mensagem no chat
+	var xp0 := player.xp
+	player.gain_xp(50, 0, "Teste", 3)
+	var linha := ""
+	for l in load("res://scripts/game/registro.gd").linhas:
+		if str(l).contains("dividido entre 3"):
+			linha = str(l)
+	print("GRUPO chat=", linha != "")
+	ok = ok and linha != "" and player.xp == xp0 + 50
+	print("GRUPO OK" if ok else "GRUPO FALHOU")
+
+
 ## Teste (--teste-autoluz): com o ataque automático, as magias de Luz entram e as bênçãos
 ## são renovadas quando acabam.
 func _teste_autoluz() -> void:
@@ -4115,9 +4150,9 @@ func _teste_controles() -> void:
 		Input.parse_input_event(s)
 	var ok := true
 	var corre := player.run_toggle
-	tecla.call(KEY_SHIFT)
+	tecla.call(KEY_R)
 	await get_tree().create_timer(0.3).timeout
-	print("CONTROLES shift alterna=", player.run_toggle != corre)
+	print("CONTROLES R alterna=", player.run_toggle != corre)
 	ok = ok and player.run_toggle != corre
 	tecla.call(KEY_M)
 	await get_tree().create_timer(0.5).timeout

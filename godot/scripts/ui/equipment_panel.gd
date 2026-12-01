@@ -509,6 +509,8 @@ func _pick_loot(i: int) -> void:
 		_sel_loot = id
 		var q := int(player.loot.get(_sel_loot, 0))
 		info_label.text = "%s  ·  %d unid.  ·  %d ouro cada no Brann (total %d)" % [Loot.nome(_sel_loot), q, Loot.preco(_sel_loot), q * Loot.preco(_sel_loot)]
+		if player.Comida.eh(_sel_loot):
+			info_label.text = "%s  ·  %d unid.  ·  só a Dona Berta (padaria) compra comida" % [Loot.nome(_sel_loot), q]
 		if player.Comida.eh(id):
 			info_label.text += "\nToque de novo para comer: %d min de vida e mana em dobro." % int(player.Comida.segundos(id) / 60)
 	_refresh()
@@ -608,7 +610,8 @@ func _refresh() -> void:
 	var ids := _loot_list()
 	var total := 0
 	for k in player.loot:
-		total += int(player.loot[k]) * Loot.preco(str(k))
+		if not player.Comida.eh(str(k)):
+			total += int(player.loot[k]) * Loot.preco(str(k))
 	_bag = []
 	if player.hp_pot > 0:
 		_bag.append(["pocao", "hp", player.hp_pot])

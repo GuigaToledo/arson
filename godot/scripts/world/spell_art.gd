@@ -287,7 +287,13 @@ static func cor(el: String) -> Color:
 	return Spellbook.ELEMENTS[el].cor if Spellbook.ELEMENTS.has(el) else Color.WHITE
 
 
+## Verdadeiro enquanto se mostra uma magia de outro jogador que está fora da sua tela: não treme.
+static var sem_tremor := false
+
+
 static func shake(node: Node, amount: float, dur: float) -> void:
+	if sem_tremor:
+		return
 	var cam := node.get_viewport().get_camera_2d()
 	if cam == null:
 		return

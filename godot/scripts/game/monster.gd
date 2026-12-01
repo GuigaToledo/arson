@@ -834,6 +834,7 @@ var caos_modo := 0
 var caos_t := 0.0
 var fraco_t := 0.0
 const Prim := preload("res://scripts/game/prim_ctl.gd")
+const Grupo := preload("res://scripts/game/grupo.gd")
 var _knock_v := Vector2.ZERO
 var _knock_t := 0.0
 var _st_col := Color.WHITE
@@ -1039,18 +1040,14 @@ func _die(by: Node2D) -> void:
 		if by.get("owner_p") != null and is_instance_valid(by.owner_p):
 			killer = by.owner_p
 		# experiência dividida entre os jogadores que estão jogando juntos (vivos e perto do monstro)
-		var grupo: Array = [killer]
-		for p in get_tree().get_nodes_in_group("player") + get_tree().get_nodes_in_group("remote_players"):
-			if p == killer or not is_instance_valid(p) or bool(p.get("dead")) or not p.has_method("gain_xp"):
-				continue
-			if Rules.gdist(global_position, p.global_position) <= XP_SHARE_RANGE:
-				grupo.append(p)
+		# só quem está no mesmo grupo (party) divide; sem grupo cada um fica com o que mata
+		var grupo: Array = Grupo.dividem(killer, global_position, get_tree().get_nodes_in_group("player") + get_tree().get_nodes_in_group("remote_players"))
 		var g: Array = info.gold
 		var ouro := randi_range(int(g[0]), int(g[1]))
 		for p in grupo:
 			var xm := Rules.danger_xp(Rules.danger(level, level_of(p)))
 			var parte := int(round(float(info.xp) * xm / float(grupo.size())))
-			p.gain_xp(maxi(1, parte), ouro if p == killer else 0, display_name)
+			p.gain_xp(maxi(1, parte), ouro if p == killer else 0, display_name, grupo.size())
 
 
 func _die_visual() -> void:

@@ -1,7 +1,7 @@
 class_name Player
 extends Actor
 ## Jogador: clique/toque para andar (segurar = seguir o dedo), botão direito ou 1 = bola de fogo,
-## WASD/setas também andam, Shift corre. Espaço mira o monstro mais próximo; clicar num
+## WASD/setas também andam, R liga e desliga a corrida, Shift dá um dash. Espaço mira o monstro mais próximo; clicar num
 ## monstro também o seleciona. O ataque básico sai sozinho quando o alvo está ao alcance.
 
 var target = null
@@ -543,6 +543,10 @@ func _eco_magia(id: String, aim: Vector2) -> void:
 	cds[id] = cd0
 
 
+## Grupo (party): id do grupo ("" = sem grupo). Ver game/grupo.gd e ui/grupo_panel.gd.
+var grupo := ""
+
+
 ## Mago Real: a promoção com o rei (nível 60) dobra a regeneração e abre as magias primordiais.
 var mago_real := false
 const Primordiais := preload("res://scripts/game/primordiais.gd")
@@ -698,7 +702,7 @@ func _cair_conjunto(chance: float, forcar := false) -> void:
 		CombatText.add(global_position + Vector2(0, -190), "PEÇA DE CONJUNTO!", Color(0.45, 1.0, 0.55), true)
 
 
-func gain_xp(n: int, g: int, _src: String) -> void:
+func gain_xp(n: int, g: int, _src: String, dividido := 1) -> void:
 	_roll_drop(_src)
 	_contar_chefe_mochila(str(Monster.lookup(_src).get("t", "")))
 	# conta a morte para a tarefa da sacerdotisa
@@ -708,7 +712,7 @@ func gain_xp(n: int, g: int, _src: String) -> void:
 			CombatText.add(global_position + Vector2(0, -140), "Missão concluída! Volte até Elyra", Color(1, 0.9, 0.5), true)
 	xp += n
 	gold += g
-	Registro.add("xp", "%s: +%d xp%s" % [_src, n, ", +%d ouro" % g if g > 0 else ""])
+	Registro.add("xp", "%s: +%d xp%s%s" % [_src, n, ", +%d ouro" % g if g > 0 else "", " (XP dividido entre %d jogadores)" % dividido if dividido > 1 else ""])
 	CombatText.add(global_position + Vector2(0, -96), "+%d xp" % n, Color(1, 1, 1))
 	if g > 0:
 		CombatText.add(global_position + Vector2(0, -110), "+%d ouro" % g, Color(1, 0.85, 0.3))
@@ -2339,6 +2343,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 		elif kc == KEY_T:
 			retornar(true)  # teleporta para o templo
 		elif kc == KEY_SHIFT:
+			esquivar()  # dash
+		elif kc == KEY_R and caido_t <= 0.0:
 			run_toggle = not run_toggle
 			_msg("Corrida automática %s" % ("ligada" if run_toggle else "desligada"), Color(0.8, 0.95, 0.8))
 		elif kc == KEY_Q:

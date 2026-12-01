@@ -5,6 +5,7 @@ extends CanvasLayer
 const Lojas := preload("res://scripts/game/lojas.gd")
 const Registro := preload("res://scripts/game/registro.gd")
 const Aneis := preload("res://scripts/equipment/aneis.gd")
+const Comida := preload("res://scripts/game/comida.gd")
 const GOLD := Color(0.92, 0.82, 0.6)
 const DIM := Color(0.72, 0.66, 0.58)
 static func preco_pocao() -> int:
@@ -162,7 +163,7 @@ func _render(say: String) -> void:
 		var tabs := []
 		var abas := [["pocoes", "Poções"], ["itens", "Itens de chefe"], ["vender", "Vender"]] if loja == "mercador" else [["itens", "Comprar"], ["vender", "Vender"]]
 		if loja == "padaria":
-			abas = [["itens", "Comprar"]]
+			abas = [["itens", "Comprar"], ["vender", "Vender comida"]]
 		for tb in abas:
 			var key: String = tb[0]
 			var bt := UiKit.button(tb[1], func():
@@ -451,6 +452,37 @@ var _confirmando := false
 var _confirmar_item := ""
 
 
+## Padaria: compra só comida.
+func _vender_comida() -> void:
+	var achou := false
+	for k in player.loot.keys():
+		var id := str(k)
+		if not Comida.eh(id):
+			continue
+		achou = true
+		var q := int(player.loot[k])
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 8)
+		var ic := ItemSlot.new()
+		ic.custom_minimum_size = Vector2(40, 40)
+		ic.set_loot(id, q)
+		ic.disabled = true
+		h.add_child(ic)
+		var l := UiKit.label("%s ×%d
+%d ouro cada" % [Loot.nome(id), q, Loot.preco(id)], 13)
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.add_child(l)
+		var b1 := UiKit.button("Vender 1", func(): _sell(id, 1), 13)
+		b1.custom_minimum_size = Vector2(86, 36)
+		h.add_child(b1)
+		var b2 := UiKit.button("Todos", func(): _sell(id, int(player.loot.get(id, 0))), 13)
+		b2.custom_minimum_size = Vector2(70, 36)
+		h.add_child(b2)
+		_col.add_child(h)
+	if not achou:
+		_col.add_child(_lbl("Você não tem comida para vender.", 14, DIM))
+
+
 ## O que esta loja leva no "vender tudo": só o mercador leva o saque.
 func _equips_do_lote() -> Array:
 	var loja := _loja()
@@ -506,7 +538,11 @@ func _sell_item(id: String) -> void:
 
 func _sell_page() -> void:
 	var mercador := _loja() == "mercador"
-	var keys := player.loot.keys() if mercador else []
+	if _loja() == "padaria":
+		_vender_comida()
+		return
+	# comida só se compra e se vende na padaria (Dona Berta)
+	var keys := player.loot.keys().filter(func(k): return not Comida.eh(str(k))) if mercador else []
 	var equips := _equips_do_lote()
 	if keys.is_empty() and equips.is_empty():
 		_col.add_child(_lbl("Não há nada para vender em lote. Cace criaturas: elas deixam peles, ossos, gosmas e mais." if mercador else "Nada fraco ou de outro elemento para vender em lote.", 14, DIM))
@@ -581,9 +617,12 @@ func _sell(id: String, q: int) -> void:
 func _sell_all() -> void:
 	var g := 0
 	if _loja() == "mercador":
-		for k in player.loot:
+		# a comida fica na mochila: só a padaria compra
+		for k in player.loot.keys():
+			if Comida.eh(str(k)):
+				continue
 			g += int(player.loot[k]) * Loot.preco(str(k))
-		player.loot.clear()
+			player.loot.erase(k)
 	var quantos := 0
 	if _confirmando:
 		for id in _equips_do_lote():

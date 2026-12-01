@@ -15,7 +15,7 @@ var panel: EquipmentPanel
 var bars: StatusBars
 var joystick: Joystick
 var wheel: SpellWheel
-## Celular (joystick + leque de magias) ou PC (teclado: barra 1-8, Shift corre).
+## Celular (joystick + leque de magias) ou PC (teclado: barra 1-8, R corre, Shift dash).
 var mobile := false
 var run_btn: RoundButton
 var esq_btn: RoundButton
@@ -178,6 +178,11 @@ func _build() -> void:
 	bb.custom_minimum_size = Vector2(62, 30)
 	bb.add_theme_font_size_override("font_size", 12)
 	menu.add_child(bb)
+	var gb := _menu_btn("Grupo", func(): if grupo_painel: grupo_painel.toggle())
+	gb.custom_minimum_size = Vector2(62, 30)
+	gb.add_theme_font_size_override("font_size", 12)
+	gb.tooltip_text = "Grupo: convidar jogadores e dividir a experiência (tecla J)"
+	menu.add_child(gb)
 	ret_btn = _menu_btn("Voltar", func(): player.retornar())
 	ret_btn.custom_minimum_size = Vector2(62, 30)
 	ret_btn.add_theme_font_size_override("font_size", 12)
@@ -253,6 +258,10 @@ func _build() -> void:
 	troca_painel.botao = troca_btn
 	troca_painel.name = "Troca"
 	add_child(troca_painel)
+	grupo_painel = preload("res://scripts/ui/grupo_panel.gd").new()
+	grupo_painel.player = player
+	grupo_painel.name = "Grupo"
+	add_child(grupo_painel)
 
 	caido_lbl = _label(22, Color(1, 0.6, 0.45))
 	caido_lbl.set_anchors_preset(Control.PRESET_CENTER)
@@ -465,6 +474,7 @@ func _tick_extras(delta: float) -> void:
 const FomeMedidor := preload("res://scripts/ui/fome_medidor.gd")
 var fome: Control
 var sede: Control
+var grupo_painel: Node
 
 
 ## No celular as caixinhas ficam em cima do leque de magias; no PC, no canto de baixo.
@@ -752,6 +762,9 @@ func _unhandled_input(ev: InputEvent) -> void:
 					game_menu.toggle()
 				game_menu._show(0)
 			get_viewport().set_input_as_handled()
+	if k and k.pressed and not k.echo and k.physical_keycode == KEY_J and not chat_input.visible and not NpcDialog.talking and grupo_painel:
+		grupo_painel.toggle()
+		get_viewport().set_input_as_handled()
 	if k and k.pressed and not k.echo and k.physical_keycode == KEY_G and not chat_input.visible and not NpcDialog.talking and not (game_menu and game_menu.visible):
 		if troca_btn and troca_btn.visible and troca_painel:
 			troca_painel.pedir()

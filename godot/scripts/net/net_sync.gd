@@ -12,6 +12,7 @@ const BossPhases := preload("res://scripts/game/boss_phases.gd")
 signal chat_received(who: String, text: String)
 
 const PAINEL_TROCA = preload("res://scripts/ui/trade_panel.gd")
+const GRUPO_PAINEL = preload("res://scripts/ui/grupo_panel.gd")
 
 static var inst: NetSync = null
 
@@ -200,7 +201,7 @@ func _process(delta: float) -> void:
 			"vx": snappedf(player.velocity.x, 1.0), "vy": snappedf(player.velocity.y, 1.0),
 			"sh": player.shield_els if player.shield_hp > 0.0 else [], "shf": snappedf(player.shield_hp / maxf(1.0, player.shield_max), 0.01) if player.shield_hp > 0.0 else 0.0,
 			"f": player.facing, "a": player.anim, "n": player.display_name, "eq": eq,
-			"d": player.dead, "k": int(ceil(player.caido_t)) if player.caido_t > 0.0 else 0, "sf": Rules.is_safe(player.global_position), "l": player.level, "c": player.classe, "hp": int(round(player.hp * 100.0 / player.max_hp)), "sm": player.summons_state(),
+			"d": player.dead, "k": int(ceil(player.caido_t)) if player.caido_t > 0.0 else 0, "sf": Rules.is_safe(player.global_position), "l": player.level, "c": player.classe, "hp": int(round(player.hp * 100.0 / player.max_hp)), "sm": player.summons_state(), "pt": player.grupo,
 		}))
 		if is_host and net_ready:
 			if not _congela:
@@ -271,6 +272,14 @@ func _process(delta: float) -> void:
 		elif str(e.get("t", "")) == "ally":
 			# magia de Luz de um jogador para outro: o anfitrião repassa
 			send_to(str(e.get("to", "")), e)
+		elif str(e.get("t", "")) == "pinv":
+			# convite de grupo: o anfitrião carimba quem mandou e repassa
+			e["from"] = from
+			if str(e.get("to", "")) == uid:
+				if GRUPO_PAINEL.inst:
+					GRUPO_PAINEL.inst.receber(e)
+			else:
+				send_to(str(e.get("to", "")), e)
 		elif str(e.get("t", "")) == "troca":
 			# troca: o anfitrião carimba quem mandou e repassa (também entre dois convidados)
 			e["from"] = from
@@ -301,7 +310,10 @@ func _process(delta: float) -> void:
 					_show_spell(remotes.get(str(e.get("from", ""))), e)
 			"xp":
 				_dbg.xp += 1
-				player.gain_xp(int(e.get("n", 0)), int(e.get("g", 0)), str(e.get("src", "")))
+				player.gain_xp(int(e.get("n", 0)), int(e.get("g", 0)), str(e.get("src", "")), int(e.get("k", 1)))
+			"pinv":
+				if GRUPO_PAINEL.inst:
+					GRUPO_PAINEL.inst.receber(e)
 			"hit":
 				_dbg.hit += 1
 				player.take_damage(int(e.get("n", 0)), str(e.get("src", "monstro")))
@@ -321,6 +333,13 @@ func _process(delta: float) -> void:
 
 ## Desenha a magia que outro jogador lançou (só o visual: o dano é do anfitrião).
 func _show_spell(caster, e: Dictionary) -> void:
+	# a magia de outro jogador só faz a SUA tela tremer se você a estiver vendo
+	SpellArt.sem_tremor = caster != null and is_instance_valid(caster) and player != null and not player.view_world_rect().grow(160.0).has_point(caster.global_position)
+	_show_spell_inner(caster, e)
+	SpellArt.sem_tremor = false
+
+
+func _show_spell_inner(caster, e: Dictionary) -> void:
 	if caster == null or not is_instance_valid(caster) or world == null:
 		return
 	var sp := Spells.get_spell(str(e.get("id", "")), str(e.get("c", "")))

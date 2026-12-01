@@ -27,9 +27,9 @@ func empurrar(v: Vector2, t := 0.3) -> void:
 		NetSync.inst.send_to(uid, {"t": "emp", "x": snappedf(v.x, 0.1), "y": snappedf(v.y, 0.1), "d": t})
 
 
-func gain_xp(n: int, g: int, src: String) -> void:
+func gain_xp(n: int, g: int, src: String, dividido := 1) -> void:
 	if NetSync.inst:
-		NetSync.inst.send_to(uid, {"t": "xp", "n": n, "g": g, "src": src})
+		NetSync.inst.send_to(uid, {"t": "xp", "n": n, "g": g, "src": src, "k": dividido})
 
 var _target := Vector2.ZERO
 ## Velocidade informada e tempo desde o último estado: prevê onde o jogador está agora
@@ -61,7 +61,12 @@ func _ready() -> void:
 	add_to_group("remote_players")
 
 
+## Grupo em que o outro jogador está (vem no estado dele).
+var grupo := ""
+
+
 func apply_state(s: Dictionary) -> void:
+	grupo = str(s.get("pt", ""))
 	_target = Vector2(float(s.get("x", position.x)), float(s.get("y", position.y)))
 	_vel = Vector2(float(s.get("vx", 0.0)), float(s.get("vy", 0.0)))
 	# escudo mágico do outro jogador: a mesma aura do jogador
