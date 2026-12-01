@@ -276,6 +276,38 @@ func owns(id: String) -> bool:
 const Ranking := preload("res://scripts/equipment/ranking.gd")
 
 
+## Arruma a mochila (a ordem fica salva): equipamentos do melhor para o pior (os da sua classe
+## antes; nível maior primeiro e o rank desempata) e o saque do mais valioso para o menos.
+## As poções ficam sempre na frente.
+func organizar_mochila() -> void:
+	var chaves := {}
+	for id in bag:
+		var it := ItemDB.get_item(str(id))
+		if it != null:
+			chaves[id] = {"meu": not de_outro_elemento(it), "nivel": it.level_req, "nota": Ranking.notas(it.stats, classe)}
+		else:
+			chaves[id] = {"meu": false, "nivel": -1, "nota": [0.0, 0.0, 0.0, 0.0, 0.0]}
+	bag.sort_custom(func(a, b):
+		var x: Dictionary = chaves[a]
+		var y: Dictionary = chaves[b]
+		if x.meu != y.meu:
+			return x.meu
+		if x.nivel != y.nivel:
+			return x.nivel > y.nivel
+		var c: int = Ranking.comparar(x.nota, y.nota)
+		return c > 0 if c != 0 else str(a) < str(b))
+	var saques := loot.keys()
+	saques.sort_custom(func(a, b):
+		var pa := Loot.preco(str(a))
+		var pb := Loot.preco(str(b))
+		return pa > pb if pa != pb else Loot.nome(str(a)) < Loot.nome(str(b)))
+	var novo := {}
+	for k in saques:
+		novo[k] = loot[k]
+	loot = novo
+	save()
+
+
 ## O que o "Equipar melhores" vestiria agora: {espaço: item}.
 func melhores_equipamentos() -> Dictionary:
 	var itens := []

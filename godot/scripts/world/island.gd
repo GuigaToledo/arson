@@ -561,6 +561,8 @@ func start_game(slot: int) -> void:
 			add_child(tm)
 		if str(arg) == "--teste-mimico":
 			_teste_escudo(ui)
+		if str(arg) == "--teste-organizar":
+			_teste_organizar(ui)
 		if str(arg) == "--teste-controle":
 			_teste_controle(ui)
 		if str(arg) == "--teste-quests":
@@ -1829,6 +1831,46 @@ func _teste_controle(ui: EquipmentPanel) -> void:
 	ok = ok and combo_certo and pouca == esperada and nada == ""
 	print("CONTROLE combo=", passos, " tipos=", t0, " > ", t1, " pouca mana=", pouca, " (esperada ", esperada, ") sem mana='", nada, "'")
 	print("CONTROLE OK" if ok else "CONTROLE FALHOU")
+
+
+## Teste (--teste-organizar): o botão põe poções, equipamentos (melhor para pior) e saque, a
+## ordem fica salva e um item novo entra no fim dos equipamentos.
+func _teste_organizar(ui: EquipmentPanel) -> void:
+	await get_tree().create_timer(2.0).timeout
+	var S = player.Series
+	var c: String = player.classe
+	var outro := "agua" if c != "agua" else "fogo"
+	player.mochila = 2
+	for sl in EquipSlot.all():
+		player.equipment.unequip(sl)
+	player.bag = [S.id_de(2, c, "peito"), S.id_de(20, outro, "capa"), "capuz_aprendiz", S.id_de(9, c, "pernas"), S.id_de(5, c, "cajado")]
+	player.loot = {"osso": 4, "gosma_verde": 2}
+	player.hp_pot = 3
+	player.mp_pot = 2
+	ui.toggle()
+	await get_tree().create_timer(0.5).timeout
+	var botao: Button = null
+	for n in ui.panel.find_children("*", "Button", true, false):
+		if (n as Button).text == "Organizar":
+			botao = n
+	botao.pressed.emit()
+	await get_tree().create_timer(0.3).timeout
+	var certo := [S.id_de(9, c, "pernas"), S.id_de(5, c, "cajado"), S.id_de(2, c, "peito"), "capuz_aprendiz", S.id_de(20, outro, "capa")]
+	var tipos: Array = ui._bag.map(func(e): return e[0])
+	var ok: bool = player.bag == certo and tipos == ["pocao", "pocao", "item", "item", "item", "item", "item", "saque", "saque"]
+	var precos: Array = ui._bag.filter(func(e): return e[0] == "saque").map(func(e): return Loot.preco(str(e[1])))
+	ok = ok and precos[0] >= precos[1]
+	print("ORGANIZAR ordem=", player.bag)
+	if "--teste-organizar" not in OS.get_cmdline_user_args():
+		return
+	player.reload()
+	ok = ok and player.bag == certo
+	player.give_item(S.id_de(25, c, "peito"), true)
+	await get_tree().create_timer(0.8).timeout
+	ok = ok and str(ui._bag[7][1]) == S.id_de(25, c, "peito")
+	ui._organizar()
+	ok = ok and str(player.bag[0]) == S.id_de(25, c, "peito")
+	print("ORGANIZAR OK" if ok else "ORGANIZAR FALHOU")
 
 
 ## Teste (--teste-golpes): cada chefe se apresenta, solta o golpe dele (com avisos), fere quem

@@ -129,6 +129,10 @@ func _build() -> void:
 	_bag_title = UiKit.label("Bolsa", 14, UiKit.GOLD)
 	_bag_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tabs.add_child(_bag_title)
+	var org := UiKit.button("Organizar", _organizar, 12, true)
+	org.custom_minimum_size = Vector2(88, 28)
+	org.tooltip_text = "Poções, equipamentos do melhor para o pior e por último o saque"
+	tabs.add_child(org)
 	var off := UiKit.button("Equipar melhores", _equip_best, 12, true)
 	off.custom_minimum_size = Vector2(118, 28)
 	tabs.add_child(off)
@@ -410,13 +414,6 @@ func _bag_list() -> Array:
 	for id in player.bag:
 		if not worn.has(str(id)) and ItemDB.get_item(str(id)):
 			out.append(str(id))
-	# na bolsa, os melhores primeiro (mesmo rank do "Equipar melhores")
-	var notas := {}
-	for id in out:
-		notas[id] = player.Ranking.notas(ItemDB.get_item(id).stats, player.classe)
-	out.sort_custom(func(a, b):
-		var c: int = player.Ranking.comparar(notas[a], notas[b])
-		return c > 0 if c != 0 else a < b)
 	return out
 
 
@@ -479,9 +476,7 @@ func _pick_loot(i: int) -> void:
 ## Pilhas do saque em ordem (uma pilha por espaço, até 100 cada).
 func _loot_list() -> Array:
 	var out := []
-	var keys := player.loot.keys()
-	keys.sort_custom(func(a, b): return Loot.preco(str(a)) > Loot.preco(str(b)))
-	for k in keys:
+	for k in player.loot.keys():
 		var q := int(player.loot[k])
 		while q > 0:
 			out.append([str(k), mini(q, Loot.STACK)])
@@ -500,6 +495,17 @@ func _texto_item(it: EquipmentItem) -> String:
 	if ItemSets.de(String(it.id)) != "":
 		return s + "\n" + ItemSets.texto(String(it.id), player.equipment)
 	return s if it.detalhes == "" else s + "\n" + it.detalhes
+
+
+func _organizar() -> void:
+	player.organizar_mochila()
+	_sel_loot = ""
+	info_label.text = "Mochila organizada: poções, equipamentos do melhor para o pior e o saque."
+	# volta para o começo da lista
+	var rolagem := _grade.get_parent() as ScrollContainer
+	if rolagem != null:
+		rolagem.scroll_vertical = 0
+	_refresh()
 
 
 ## Veste a melhor combinação do rank (dano, defesa, velocidade, mana, vida).

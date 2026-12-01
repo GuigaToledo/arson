@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.19.87",
+  "data": "2026-12-01",
+  "titulo": "Organizar a mochila",
+  "itens": [
+   "Novo botão Organizar ao lado do Equipar melhores: poções primeiro, depois os equipamentos do melhor para o pior e por último o saque das criaturas",
+   "Itens de outra classe ficam no fim dos equipamentos",
+   "Fora do botão, os itens ficam na ordem em que você os conseguiu"
+  ]
+ },
+ {
   "versao": "0.19.86",
   "data": "2026-12-01",
   "titulo": "Controle Xbox e combos automáticos",
