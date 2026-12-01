@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.19.88",
+  "data": "2026-12-01",
+  "titulo": "Ficha completa do personagem",
+  "itens": [
+   "Nova Ficha completa na tela da Bolsa e na aba Personagem do menu: vida, mana, dano de cada magia, defesa, velocidade, escudos, conjuntos e atributos de cada peça",
+   "Cada valor explica de onde vem",
+   "Em verde ou vermelho aparece o que mudou na última troca de equipamento ou subida de nível"
+  ]
+ },
+ {
   "versao": "0.19.87",
   "data": "2026-12-01",
   "titulo": "Organizar a mochila",
