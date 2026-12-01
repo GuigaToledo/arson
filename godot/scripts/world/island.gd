@@ -351,6 +351,8 @@ func start_game(slot: int) -> void:
 		_teste_vitrine()
 	if "--teste-aneis" in _test_args() or "--teste-veraneis" in _test_args():
 		_teste_aneis()
+	if _test_args().any(func(a): return str(a) == "--teste-lojas" or str(a).begins_with("--teste-verloja")):
+		_teste_lojas()
 	if "--teste-orcs" in _test_args():
 		_teste_orcs()
 	if "--teste-autoluz" in _test_args():
@@ -3373,7 +3375,11 @@ func _teste_sentados() -> void:
 		return null
 	var corvin: Npc = achar.call("Corvin")
 	var rufus: Npc = achar.call("Rufus")
-	var borin: Npc = achar.call("Borin")
+	# Borin fica o dia todo na forja (é loja): não está na rotina
+	var borin: Npc = null
+	for n in get_tree().get_nodes_in_group("npcs"):
+		if n.display_name.begins_with("Borin"):
+			borin = n
 	var corpo := func(n: Npc) -> EquipmentItem: return n.visual.body_item
 	var ok := corvin != null and rufus != null and borin != null
 	rotina.set_process(false)
@@ -3630,6 +3636,71 @@ func _teste_aneis() -> void:
 		print("ANEIS OK")
 	else:
 		print("ANEIS FALHOU")
+
+
+## Teste (--teste-lojas; ?teste=verloja,qual=casa_tarek,quem=Joana abre a loja para a foto).
+func _teste_lojas() -> void:
+	await get_tree().create_timer(2.0).timeout
+	DayNight.force = 0.3
+	var dlg := NpcDialog.inst
+	var donos := {}
+	for n in get_tree().get_nodes_in_group("npcs"):
+		var loja: String = Lojas.loja_de(n.display_name)
+		if loja != "":
+			donos[n.display_name.get_slice(",", 0)] = n
+	var casas := {"Brann": "loja", "Nadira": "loja", "Borin": "ferraria", "Joana": "casa_tarek", "Mara": "casa_tarek", "Dona Berta": "casa_nadira"}
+	var qual := ""
+	var quem := ""
+	for a in _test_args():
+		if str(a).begins_with("--teste-qual="):
+			qual = str(a).split("=")[1]
+		if str(a).begins_with("--teste-quem="):
+			quem = str(a).split("=")[1]
+	if qual != "":
+		var b: Building = predios[qual]
+		player.global_position = Iso.to_screen(b.npc_spot() + b.local(Vector2(0.5, 2.0)))
+		player.camera.reset_smoothing()
+		player.gold = 2000000
+		player.level = 60
+		await get_tree().create_timer(1.0).timeout
+		if donos.has(quem):
+			dlg.open(donos[quem], player)
+		return
+	var ok := donos.size() == 6 - 1
+	print("LOJAS donos=", donos.keys())
+	for nome in donos:
+		var n: Npc = donos[nome]
+		var b: Building = predios[casas[nome]]
+		var dentro := Rect2(b.og, b.rect.size).has_point(Iso.to_grid(n.global_position))
+		var vende: Array = ItemDB.items.values().filter(func(i): return Lojas.vende(n.get_meta("loja", "mercador"), i))
+		print("LOJAS ", nome, " na casa=", dentro, " itens=", vende.size(), " papel=", n.role)
+		ok = ok and dentro and not vende.is_empty()
+	var barato := ItemDB.items.values().filter(func(i): return Lojas.de_chefe(i) and NpcDialog.item_price(String(i.id)) < 100000)
+	print("LOJAS chefe barato=", barato.size())
+	ok = ok and barato.is_empty()
+	# cada loja só compra o que é dela
+	player.level = 60
+	player.gold = 0
+	for s in EquipSlot.all():
+		player.equipment.unequip(s)
+	player.bag.assign(["chapeu_aprendiz", "elmo_ferro"])
+	dlg.open(donos["Joana"], player)
+	dlg._sell_item("elmo_ferro")
+	dlg._sell_item("elmo_ferro")
+	var recusou := player.bag.has("elmo_ferro")
+	dlg._sell_item("chapeu_aprendiz")
+	var pediu := player.bag.has("chapeu_aprendiz")
+	dlg._sell_item("chapeu_aprendiz")
+	var vendeu := not player.bag.has("chapeu_aprendiz") and player.gold > 0
+	print("LOJAS tecelagem recusa metal=", recusou, " confirma=", pediu, " vende=", vendeu)
+	for t in ["itens", "vender"]:
+		for nome in donos:
+			dlg.open(donos[nome], player)
+			dlg._tab = t
+			dlg._render("")
+	dlg.close()
+	ok = ok and recusou and pediu and vendeu
+	print("LOJAS OK" if ok else "LOJAS FALHOU")
 
 
 ## Teste (--teste-autoluz): com o ataque automático, as magias de Luz entram e as bênçãos
@@ -4426,7 +4497,8 @@ func _spawn_characters(classe: String) -> void:
 	# moradores (modelos 3D em assets/npcs): com rota na rua, ou dentro de um prédio ("casa")
 	for m: Dictionary in CityData.lista("moradores"):
 		if m.has("casa"):
-			_morador(str(m.nome), str(m.modelo), [_spot(str(m.casa))], true)
+			var desvio: Array = m.get("desvio", [0.0, 0.0])
+			_morador(str(m.nome), str(m.modelo), [_spot(str(m.casa)) + Vector2(float(desvio[0]), float(desvio[1]))], true)
 		else:
 			_morador(str(m.nome), str(m.modelo), CityData.pontos(m.rota))
 
@@ -4457,6 +4529,7 @@ func _guarda_cidade(nome: String, pontos: Array, dir: String) -> void:
 
 
 static var _falas_db := {}
+const Lojas := preload("res://scripts/game/lojas.gd")
 
 
 ## Dá conversa a moradores e guardas (data/falas.json, pelo nome).
@@ -4486,6 +4559,11 @@ func _morador(nome: String, modelo: String, pontos: Array, exato := false) -> vo
 	n.position = rota[0]
 	entities.add_child(n)
 	_dar_falas(n)
+	var loja: String = Lojas.loja_de(nome)
+	if loja != "":
+		n.set_meta("loja", loja)
+		n.role = "mercador" if loja == "mercador" else "loja"
+		n.add_to_group("npcs")
 	if CityData.casa_de(nome) != "" and rotina != null:
 		rotina.registrar(n, CityData.casa_de(nome))
 

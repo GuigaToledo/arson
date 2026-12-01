@@ -405,7 +405,7 @@ func _cycle(slot: int) -> void:
 		var locked := ItemDB.for_slot(slot).filter(func(it): return player.owns(String(it.id)))
 		_sel_loot = ""
 		if locked.is_empty():
-			info_label.text = "%s: você ainda não tem item para este espaço (compre no Brann ou cace)." % EquipSlot.slot_name(slot)
+			info_label.text = "%s: você ainda não tem item para este espaço (compre nas lojas ou cace)." % EquipSlot.slot_name(slot)
 		else:
 			var parts := PackedStringArray()
 			for it in locked:

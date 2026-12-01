@@ -1,5 +1,18 @@
 [
  {
+  "versao": "0.19.98",
+  "data": "2026-12-01",
+  "titulo": "Lojas na cidade",
+  "itens": [
+   "Borin, o Ferreiro, compra e vende armas, escudos e livros, joias e armaduras que não são de tecido",
+   "Joana, a Tecelã, e Mara compram e vendem chapéus, turbantes, mantos, saias, calças, capas e outras roupas de tecido",
+   "Brann e Nadira compram de tudo e vendem poções e os itens de chefe, a partir de 100 mil de ouro",
+   "Cada vendedor agora fica na própria loja o dia todo (a Padaria da Dona Berta ganhou casa; a comida chega depois)",
+   "Nas lojas dá para vender um equipamento de cada vez, com confirmação",
+   "Corrigido um erro na tela de escolha de recompensa da guilda"
+  ]
+ },
+ {
   "versao": "0.19.97",
   "data": "2026-12-01",
   "titulo": "Dois anéis e turbante novo",

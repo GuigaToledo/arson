@@ -1,13 +1,14 @@
 class_name NpcDialog
 extends CanvasLayer
-## Conversa com os NPCs da vila: Brann (poções) e Lira (cura e tarefas). Como na versão 3D.
+## Conversa com os NPCs da vila: lojas (scripts/game/lojas.gd), Lira (cura) e Elyra (missões).
 
+const Lojas := preload("res://scripts/game/lojas.gd")
 const GOLD := Color(0.92, 0.82, 0.6)
 const DIM := Color(0.72, 0.66, 0.58)
 static func preco_pocao() -> int:
 	return int(Ajustes.geral("preco_pocao"))
 
-## Preço fixo de alguns itens do Brann: [id, preço]. O resto sai de item_price().
+## Preço fixo de alguns itens das lojas: [id, preço]. O resto sai de item_price().
 const SHOP := [["varinha_aprendiz", 30], ["livro_feiticos", 40], ["chapeu_aprendiz", 40], ["sandalias", 20], ["manto_estudioso", 60], ["saia_linho", 30], ["colar_protecao", 150], ["turbante_mistico", 300], ["botas_ligeiras", 350], ["amuleto_mana", 400]]
 
 
@@ -116,8 +117,16 @@ func open(n: Npc, p: Player) -> void:
 	_col.add_theme_constant_override("separation", 8)
 	_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_scroll.add_child(_col)
-	_tab = "pocoes"
+	_tab = "pocoes" if _loja() == "mercador" else "itens"
+	_confirmar_item = ""
 	_render("")
+
+
+## Loja de quem está conversando ("" = não vende nada).
+func _loja() -> String:
+	if npc == null:
+		return ""
+	return str(npc.get_meta("loja", "mercador" if npc.role == "mercador" else ""))
 
 
 func close() -> void:
@@ -145,10 +154,12 @@ func _render(say: String) -> void:
 		c.queue_free()
 	_col.add_child(UiKit.title(npc.display_name, 22))
 	var nm := player.display_name if player.display_name != "" else Chars.nome
-	if npc.role == "mercador":
-		_col.add_child(_lbl("Olá, %s! Compro o saque das criaturas e vendo poções e itens de mago." % nm, 15))
+	var loja := _loja()
+	if loja != "":
+		_col.add_child(_lbl(str(Lojas.SAUDACAO[loja]) % nm, 15))
 		var tabs := []
-		for tb in [["pocoes", "Poções"], ["itens", "Equipamentos"], ["vender", "Vender saque"]]:
+		var abas := [["pocoes", "Poções"], ["itens", "Itens de chefe"], ["vender", "Vender"]] if loja == "mercador" else [["itens", "Comprar"], ["vender", "Vender"]]
+		for tb in abas:
 			var key: String = tb[0]
 			var bt := UiKit.button(tb[1], func():
 				_tab = key
@@ -166,6 +177,8 @@ func _render(say: String) -> void:
 				_equip_shop()
 			"vender":
 				_sell_page()
+		if not npc.falas.is_empty():
+			_col.add_child(_row([_btn("Conversar", _conversar_morador)]))
 	elif npc.role == "morador":
 		_col.add_child(_lbl("Olá, %s." % nm, 15))
 		_col.add_child(_row([_btn("Conversar", _conversar_morador)]))
@@ -200,13 +213,12 @@ static func item_price(id: String) -> int:
 	var it := ItemDB.get_item(id)
 	if it == null:
 		return 0
+	if id.begins_with("chefe_"):
+		return Lojas.preco_chefe(it)
 	var soma := 0
 	for k in it.stats:
 		soma += int(it.stats[k])
-	var preco := int(round(float(40 + it.level_req * it.level_req * 6 + soma * 10) / 5.0)) * 5
-	if id.begins_with("chefe_"):
-		preco *= 3
-	return preco
+	return int(round(float(40 + it.level_req * it.level_req * 6 + soma * 10) / 5.0)) * 5
 
 
 func _stats_short(d: Dictionary) -> String:
@@ -242,6 +254,8 @@ func _equip_shop() -> void:
 	for ordem in ordens:
 		for peca in player.Series.PECAS:
 			itens.append(ItemDB.get_item(player.Series.id_de(ordem, player.classe, peca)))
+	var loja := _loja()
+	itens.assign(itens.filter(func(x): return Lojas.vende(loja, x)))
 	if itens.is_empty():
 		var vazio := UiKit.label("Não há equipamentos à venda.", 14, DIM)
 		vazio.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -345,7 +359,7 @@ func _premios_page() -> void:
 		ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		h.add_child(ic)
 		var r := ItemRewards.raridade(id)
-		var cor: Color = ItemRewards.RARIDADES[r][3] if r > 0 else Color(0.35, 0.95, 0.45)
+		var cor: Color = ItemRewards.RARIDADES[r][2] if r > 0 else Color(0.35, 0.95, 0.45)
 		var l := UiKit.label("%s  (nv %d)\n%s\n%s" % [it.display_name, it.level_req, _stats_short(it.stats), EquipSlot.slot_name(it.slot) if r > 0 else it.detalhes + " · " + EquipSlot.slot_name(it.slot)], 13, cor)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -360,13 +374,70 @@ func _premios_page() -> void:
 
 ## Esperando o "sim" para vender os equipamentos junto com o saque.
 var _confirmando := false
+## Item da venda avulsa esperando o segundo toque.
+var _confirmar_item := ""
+
+
+## O que esta loja leva no "vender tudo": só o mercador leva o saque.
+func _equips_do_lote() -> Array:
+	var loja := _loja()
+	return player.equipamentos_para_vender().filter(func(id): return Lojas.compra(loja, ItemDB.get_item(id)))
+
+
+## Equipamentos guardados que a loja aceita, um por um (com confirmação no segundo toque).
+func _venda_avulsa() -> void:
+	var loja := _loja()
+	var vestidos := player.equipment.to_ids().values()
+	var lista := []
+	for id in player.bag:
+		var it := ItemDB.get_item(str(id))
+		if it != null and not vestidos.has(str(id)) and Lojas.compra(loja, it):
+			lista.append(str(id))
+	if lista.is_empty():
+		return
+	_col.add_child(_lbl("Equipamentos guardados:", 14, Color(1, 0.82, 0.4)))
+	for id in lista:
+		var it := ItemDB.get_item(id)
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 8)
+		var ic := ItemSlot.new()
+		ic.custom_minimum_size = Vector2(40, 40)
+		ic.set_item(it, it.slot)
+		ic.disabled = true
+		h.add_child(ic)
+		var l := UiKit.label("%s  (nv %d)\n%d ouro" % [it.display_name, it.level_req, player.preco_de_venda(it)], 13)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.add_child(l)
+		var b := UiKit.button("Confirmar?" if _confirmar_item == id else "Vender", _sell_item.bind(id), 13, _confirmar_item == id)
+		b.custom_minimum_size = Vector2(96, 36)
+		h.add_child(b)
+		_col.add_child(h)
+
+
+func _sell_item(id: String) -> void:
+	if _confirmar_item != id:
+		_confirmar_item = id
+		_render("")
+		return
+	_confirmar_item = ""
+	var it := ItemDB.get_item(id)
+	if it == null or not player.bag.has(id) or player.equipment.to_ids().values().has(id) or not Lojas.compra(_loja(), it):
+		return
+	var g: int = player.preco_de_venda(it)
+	player.bag.erase(id)
+	player.gold += g
+	player.save()
+	_render("Fico com %s por %d de ouro." % [it.display_name, g])
 
 
 func _sell_page() -> void:
-	var keys := player.loot.keys()
-	var equips := player.equipamentos_para_vender()
+	var mercador := _loja() == "mercador"
+	var keys := player.loot.keys() if mercador else []
+	var equips := _equips_do_lote()
 	if keys.is_empty() and equips.is_empty():
-		_col.add_child(_lbl("Não há nada para vender. Cace criaturas: elas deixam peles, ossos, gosmas e mais.", 14, DIM))
+		_col.add_child(_lbl("Não há nada para vender em lote. Cace criaturas: elas deixam peles, ossos, gosmas e mais." if mercador else "Nada fraco ou de outro elemento para vender em lote.", 14, DIM))
+		_venda_avulsa()
 		return
 	keys.sort_custom(func(a, b): return Loot.preco(str(a)) > Loot.preco(str(b)))
 	var total := 0
@@ -390,7 +461,7 @@ func _sell_page() -> void:
 		return
 	var texto := "Vender todo o saque  (+%d ouro)" % (total + dos_equips)
 	if not equips.is_empty():
-		texto = "Vender saque e %d equipamentos  (+%d ouro)" % [equips.size(), total + dos_equips]
+		texto = ("Vender saque e %d equipamentos  (+%d ouro)" if mercador else "Vender %d equipamentos fracos  (+%d ouro)") % [equips.size(), total + dos_equips]
 	var pedir := func():
 		if equips.is_empty():
 			_sell_all()
@@ -418,6 +489,7 @@ func _sell_page() -> void:
 		b2.custom_minimum_size = Vector2(70, 36)
 		h.add_child(b2)
 		_col.add_child(h)
+	_venda_avulsa()
 
 
 func _sell(id: String, q: int) -> void:
@@ -435,12 +507,13 @@ func _sell(id: String, q: int) -> void:
 
 func _sell_all() -> void:
 	var g := 0
-	for k in player.loot:
-		g += int(player.loot[k]) * Loot.preco(str(k))
-	player.loot.clear()
+	if _loja() == "mercador":
+		for k in player.loot:
+			g += int(player.loot[k]) * Loot.preco(str(k))
+		player.loot.clear()
 	var quantos := 0
 	if _confirmando:
-		for id in player.equipamentos_para_vender():
+		for id in _equips_do_lote():
 			g += player.preco_de_venda(ItemDB.get_item(id))
 			player.bag.erase(id)
 			quantos += 1
