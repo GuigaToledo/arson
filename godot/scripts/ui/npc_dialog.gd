@@ -469,6 +469,10 @@ func _task() -> void:
 			var mt: Dictionary = Monster.TYPES[tk.type]
 			xp = int(round(float(mt.xp) * int(tk.need) * 1.5))
 			g = int(tk.need) * int(mt.gold[1])
+		# missões de monstros que no continente aparecem em níveis altos acompanham quem entrega
+		var ref := mini(player.level, int(Monster.TYPES.get(str(tk.type), {}).get("nivel", 1)) * 3)
+		xp = maxi(xp, int(Rules.mon_xp(ref) * int(tk.need) * 0.6))
+		g = maxi(g, ref * int(tk.need))
 		if str(tk.get("kind", "matar")) == "coletar":
 			var id := str(tk.item)
 			var resto := int(player.loot.get(id, 0)) - int(tk.need)

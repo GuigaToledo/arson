@@ -31,6 +31,7 @@ func g(x: float, y: float) -> Vector2:
 func _exit_tree() -> void:
 	# solta referências estáticas para a ilha (evita travar ao fechar o jogo)
 	Rules.safe_check = Callable()
+	Rules.nivel_local = Callable()
 	Actor.walkable = Callable()
 	CombatText.items.clear()
 
@@ -383,6 +384,8 @@ func start_game(slot: int) -> void:
 		_teste_elementos()
 	if "--teste-efeitos" in _test_args():
 		_teste_efeitos()
+	if "--teste-balanco" in _test_args():
+		_teste_balanco()
 	if "--teste-series" in _test_args():
 		_teste_series()
 	if "--teste-voo" in _test_args():
@@ -1200,6 +1203,9 @@ func _build_regions() -> void:
 ## cultistas e golens nos morros de rocha ao norte. Posições fixas por tile.
 func _spawn_monsters() -> void:
 	Rules.town = VILA_CENTRO  # a dificuldade cresce a partir da vila, não do templo da cidade
+	Rules.nivel_local = func(p: Vector2) -> int:
+		var f := faixa_de_nivel(p)
+		return 0 if f.is_empty() else int(f[1])
 	var n := 0
 	var densidade := Ajustes.geral("monstros_no_mapa")
 	for y in mini(map.h, CONT_Y):
@@ -1268,6 +1274,30 @@ func _spawn_monsters() -> void:
 	n = _spawn_fixos(n)
 
 
+## Faixa de nível de cada área do continente (data/niveis_zonas.json).
+static var _faixas := {}
+
+
+func faixa_de_nivel(pos: Vector2) -> Array:
+	if _faixas.is_empty():
+		var d = JSON.parse_string(FileAccess.get_file_as_string("res://data/niveis_zonas.json"))
+		_faixas = d if d is Dictionary else {"_": [0, 0]}
+	return _faixas.get(nome_regiao(pos), [])
+
+
+## Nível de um monstro posto no mapa: o escrito no posto; senão, um da faixa da área (sempre o
+## mesmo para o mesmo lugar, em todos os jogos). Chefe fica no topo da faixa. 0 = o do tipo.
+func nivel_do_posto(t: String, pos: Vector2, gp: Vector2, escrito := 0) -> int:
+	if escrito > 0:
+		return mini(escrito, 250)
+	var f := faixa_de_nivel(pos)
+	if f.is_empty():
+		return 0
+	if bool(Monster.TYPES[t].get("chefe", false)):
+		return mini(250, int(f[1]) + 3)
+	return int(f[0]) + posmod(int(gp.x) * 73 + int(gp.y) * 151, int(f[1]) - int(f[0]) + 1)
+
+
 ## Monstros postos à mão no editor (data/spawns.json): {tipo, pos, elite, respawn}.
 func _spawn_fixos(n: int) -> int:
 	var lista = JSON.parse_string(FileAccess.get_file_as_string(SPAWNS))
@@ -1278,7 +1308,8 @@ func _spawn_fixos(n: int) -> int:
 		var gp := CityData.v(s.get("pos", [0, 0]))
 		if not map.walkable_grid(gp):
 			gp = _free_tile(gp)
-		var m := Monster.new().configure(t, Iso.to_screen(gp), bool(s.get("elite", false)))
+		var tela := Iso.to_screen(gp)
+		var m := Monster.new().configure(t, tela, bool(s.get("elite", false)), 999, nivel_do_posto(t, tela, gp, int(s.get("nivel", 0))))
 		m.respawn_fixo = float(s.get("respawn", 0.0))
 		m.name = "Fixo_%d" % n
 		m.idx = n
@@ -1458,6 +1489,50 @@ func _teste_efeitos() -> void:
 				return
 		else:
 			await get_tree().create_timer(1.1).timeout
+
+
+## Teste (--teste-balanco): todo monstro aparece no mapa, o continente vai até o 250 e, em cada
+## faixa de nível, um mago com o equipamento daquela faixa mata e aguenta num ritmo parecido.
+func _teste_balanco() -> void:
+	await get_tree().create_timer(2.0).timeout
+	var ok := true
+	var vistos := {}
+	var maior := 0
+	var por_area := {}
+	for m in get_tree().get_nodes_in_group("monsters"):
+		vistos[m.mtype] = true
+		maior = maxi(maior, m.level)
+		var r := nome_regiao(m.home)
+		if _faixas.has(r):
+			var a: Array = por_area.get(r, [999, 0, 0])
+			por_area[r] = [mini(a[0], m.level), maxi(a[1], m.level), a[2] + 1]
+	var faltam := Monster.TYPES.keys().filter(func(t): return not vistos.has(t))
+	print("BALANCO tipos no mapa=", vistos.size(), "/", Monster.TYPES.size(), " fora=", faltam, " maior nivel=", maior)
+	for r in _faixas:
+		print("BALANCO area ", r, " faixa=", _faixas[r], " real=", por_area.get(r, "sem monstros"))
+		ok = ok and por_area.has(r)
+	ok = ok and faltam.is_empty() and maior == 250
+	var S = player.Series
+	for l in [10, 20, 40, 60, 90, 120, 150, 180, 210, 250]:
+		player.level = l
+		for sl in EquipSlot.all():
+			player.equipment.unequip(sl)
+		var ordem := clampi(l / 10, 1, 25)
+		for peca in S.PECAS:
+			player.equipment.equip(ItemDB.get_item(S.id_de(ordem, player.classe, peca)))
+		player.skills.magia = [int(l * 0.5) + 5, 0.0]
+		player.skills.defesa = [int(l * 0.12) + 1, 0.0]
+		player._recalc()
+		var alvo := Monster.em_nivel(Monster.TYPES["demonio_menor"], l)
+		var golpe := float(player.spell_power(Spells.get_spell(player.elem_a() + ":1", player.classe))) * 0.875 - float(alvo.def)
+		var lancar := float(alvo.hp) / maxf(1.0, golpe)
+		var g := player.gear()
+		var dano := float(alvo.atk) * 0.875 / (1.0 + 0.04 * int(player.skills.defesa[0]))
+		dano = maxf(1.0, dano - int(float(g.get("defesa", 0)) * 0.6))
+		var aguenta := float(player.max_hp) / dano
+		var mortes := float(Rules.xp_to_reach(l + 1) - Rules.xp_to_reach(l)) / float(alvo.xp)
+		print("BALANCO nv ", l, ": monstro vida=", int(alvo.hp), " atk=", int(alvo.atk), " | magia 1 tira ", int(golpe), " -> ", snappedf(lancar, 0.1), " lancamentos | mago vida=", int(player.max_hp), " leva ", int(dano), " -> aguenta ", snappedf(aguenta, 0.1), " golpes | ", int(mortes), " mortes por nivel")
+	print("BALANCO OK" if ok else "BALANCO FALHOU")
 
 
 ## Teste (--teste-series): os 900 itens montam, têm camada e ícone, crescem com o nível, dá
@@ -3724,6 +3799,9 @@ func _teste_dragoes() -> void:
 		var d := Monster.new().configure(t, base, false, 999)
 		entities.add_child(d)
 		await get_tree().create_timer(0.3).timeout
+		if d.drag != null:
+			d.drag._voo = 1.0e9  # este teste é das magias no chão; o voo tem o teste dele
+			d.drag.estado = "chao"
 		var tinta = d.body_colors.get("tinta", null)
 		player.immortal_t = 999.0
 		player.global_position = base + Vector2(-150, 0)
@@ -3731,7 +3809,7 @@ func _teste_dragoes() -> void:
 		var cd0: Dictionary = d._scd.duplicate()
 		var usou := false
 		var ant: Dictionary = cd0
-		for k in 32:
+		for k in 48:
 			await get_tree().create_timer(0.25).timeout
 			for i in ant:
 				if float(d._scd[i]) > float(ant[i]) + 0.5:

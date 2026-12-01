@@ -49,7 +49,7 @@
     "troll_jovem"
    ],
    "f": [
-    "lobo",
+    "lobo", "morcego",
     "goblin",
     "goblin_lanceiro",
     "troll_jovem",
@@ -75,7 +75,7 @@
   },
   "tabela": {
    "g": [
-    "zumbi",
+    "zumbi", "morcego_vampiro", "morcego",
     "zumbi",
     "esqueleto_guerreiro",
     "fantasma",

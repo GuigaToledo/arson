@@ -1,0 +1,102 @@
+{
+ "Floresta dos Goblins": [
+  8,
+  12
+ ],
+ "Selva Tropical": [
+  12,
+  18
+ ],
+ "Savana dos Ankhegs": [
+  18,
+  24
+ ],
+ "Acampamento Xamã": [
+  24,
+  30
+ ],
+ "Planícies Orc": [
+  30,
+  36
+ ],
+ "Colinas dos Ogros": [
+  36,
+  44
+ ],
+ "Colinas dos Gigantes": [
+  44,
+  52
+ ],
+ "Penhascos do Trovão": [
+  52,
+  60
+ ],
+ "Brejo dos Basiliscos": [
+  60,
+  68
+ ],
+ "Labirinto do Minotauro": [
+  68,
+  76
+ ],
+ "Bosque Sombrio": [
+  76,
+  86
+ ],
+ "Fortaleza do Lorde": [
+  86,
+  92
+ ],
+ "Campos Vulcânicos": [
+  92,
+  102
+ ],
+ "Tundra Gelada": [
+  102,
+  112
+ ],
+ "Montanhas do Dragão de Pedra": [
+  112,
+  122
+ ],
+ "Picos do Dragão Vermelho": [
+  122,
+  132
+ ],
+ "Pântano do Dragão Verde": [
+  132,
+  142
+ ],
+ "Abismo do Dragão Negro": [
+  142,
+  154
+ ],
+ "Bosque Carmesim": [
+  154,
+  166
+ ],
+ "Geleira do Dragão Glacial": [
+  166,
+  178
+ ],
+ "Floresta Assombrada": [
+  178,
+  192
+ ],
+ "Picos Gelados": [
+  192,
+  206
+ ],
+ "Caldeira Infernal": [
+  206,
+  222
+ ],
+ "Covil do Dragão Ancião": [
+  222,
+  236
+ ],
+ "Ilha do Vendaval": [
+  236,
+  247
+ ]
+}

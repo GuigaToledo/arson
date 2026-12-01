@@ -358,7 +358,9 @@ func _roll_drop(src: String) -> void:
 	for par in mt.get("itens_caem", []):
 		if randf() < float(par[1]) and ItemDB.get_item(str(par[0])) != null:
 			give_item(ItemVariants.sortear(str(par[0])))
-	var ordem := Series.ordem_para(int(mt.get("nivel", 1)), level)
+	# no continente o mesmo bicho tem o nível da área
+	var nm := maxi(int(mt.get("nivel", 1)), int(Rules.nivel_local.call(global_position)) if Rules.nivel_local.is_valid() else 0)
+	var ordem := Series.ordem_para(nm, level)
 	if mt.get("chefe", false):
 		_cair_serie(ordem, 1.0)  # chefe sempre deixa uma peça do conjunto do nível dele
 	else:

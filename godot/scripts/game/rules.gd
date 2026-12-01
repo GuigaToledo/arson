@@ -128,3 +128,17 @@ static func mon_atk(l: float) -> float:
 
 static func mon_xp(l: float) -> float:
 	return 10.0 + 4.0 * l + 0.6 * l * l
+
+
+## Continente (até o nível 250): os golpes crescem mais que na ilha, para acompanhar a defesa
+## do equipamento, e a experiência dos níveis altos sobe um pouco mais devagar.
+static func zona_atk(l: float) -> float:
+	return mon_atk(l) * (1.0 + maxf(0.0, l - 10.0) / 110.0)
+
+
+static func zona_xp(l: float) -> float:
+	return mon_xp(l) / (1.0 + maxf(0.0, l - 90.0) / 320.0)
+
+
+## Nível da área onde um ponto fica (definido pelo mapa; 0 fora do continente).
+static var nivel_local: Callable = Callable()

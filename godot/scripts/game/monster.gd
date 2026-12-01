@@ -104,9 +104,28 @@ static func lookup(nome: String) -> Dictionary:
 	return {"t": _by_name[base], "elite": el}
 
 
-func configure(t: String, at: Vector2, is_elite := false, cap := 999) -> Monster:
+## O mesmo bicho num nível diferente do original (áreas do continente). Mantém o jeito dele
+## (mais duro, mais forte ou mais frágil que a média), dentro de limites.
+static func em_nivel(base: Dictionary, nivel: int) -> Dictionary:
+	var d := base.duplicate(true)
+	var l0 := float(maxi(1, int(base.get("nivel", 1))))
+	var l1 := float(nivel)
+	var chefe := bool(base.get("chefe", false))
+	d["nivel"] = nivel
+	d["hp"] = Rules.mon_hp(l1) * clampf(float(base.hp) / Rules.mon_hp(l0), 0.7, 9.0 if chefe else 2.2)
+	d["atk"] = Rules.zona_atk(l1) * clampf(float(base.atk) / Rules.mon_atk(l0), 0.75, 1.5 if chefe else 1.3)
+	d["xp"] = int(round(Rules.zona_xp(l1) * clampf(float(base.xp) / Rules.mon_xp(l0), 0.8, 12.0 if chefe else 2.2)))
+	d["def"] = l1 * clampf(float(base.def) / l0, 0.08, 0.28)
+	var k := pow(l1 / l0, 1.2)
+	d["gold"] = [int(float(base.gold[0]) * k), maxi(1, int(float(base.gold[1]) * k))]
+	return d
+
+
+func configure(t: String, at: Vector2, is_elite := false, cap := 999, nivel := 0) -> Monster:
 	mtype = t
 	info = TYPES[t]
+	if nivel > 0 and not info.get("dummy", false):
+		info = em_nivel(info, nivel)
 	boss = bool(info.get("chefe", false))
 	elite = is_elite and not boss and not info.get("dummy", false)
 	if elite:
