@@ -231,20 +231,22 @@ def construir(arm, body, item_id, it):
             _no_osso(p, arm, "Head", p.location)
             pecas.append(p)
     elif e == "turban":
-        o = _grosso(casca(body, tag + "_turbante", {"Head"}, 0.5, 0.06, m_pano, corta=lambda co: co.z < 1.74,
-            alarga=lambda co: 0.025 * max(0.0, co.z - 1.8) * 10.0))
-        dobras(o, 0.012, 0.05)
-        pecas.append(o)
-        hz = _osso_pos(arm, "Head").z + 0.06
-        for k in range(2):
-            t = _toro(tag + "_volta%d" % k, 0.115 - k * 0.01, 0.022, (0, 0.012, hz + k * 0.045), m_pano, esc=(1, 1.1, 1), rot=(0.15 * (k - 0.5), 0, 0))
+        # turbante indiano: só o alto da cabeça (acima das sobrancelhas), com faixas cruzadas,
+        # copa arredondada, broche e pena na frente; o rosto fica todo à mostra
+        z0 = _osso_pos(arm, "Head").z + 0.145
+        partes = [_esfera(tag + "_copa", 0.108, (0, 0.016, z0 + 0.022), m_pano, (1.02, 1.14, 0.78))]
+        # (raio, grossura, altura, inclinação para o lado, inclinação para trás)
+        for k, (r, g_, dz, lado, tras) in enumerate([(0.100, 0.021, 0.002, 0.0, -0.10), (0.099, 0.019, 0.024, 0.30, 0.0),
+                (0.099, 0.019, 0.024, -0.30, 0.0), (0.084, 0.018, 0.055, 0.16, 0.12), (0.080, 0.017, 0.060, -0.18, 0.08),
+                (0.052, 0.016, 0.088, 0.0, 0.18)]):
+            partes.append(_toro(tag + "_faixa%d" % k, r, g_, (0, 0.016, z0 + dz), m_pano, esc=(1.03, 1.14, 1), rot=(tras, lado, 0)))
+        partes.append(_toro(tag + "_friso", 0.103, 0.006, (0, 0.016, z0 - 0.013), m_ouro, esc=(1.04, 1.15, 1), rot=(-0.10, 0, 0)))
+        partes.append(_esfera(tag + "_gema", 0.021, (0, -0.128, z0 + 0.03), m_gema, (1, 0.6, 1.25)))
+        partes.append(_esfera(tag + "_pena", 0.02, (0, -0.108, z0 + 0.095), m_ouro, (0.7, 0.45, 2.4)))
+        for o in partes:
             bpy.context.view_layer.update()
-            _no_osso(t, arm, "Head", t.location)
-            pecas.append(t)
-        g = _esfera(tag + "_gema", 0.02, (0, -0.125, hz + 0.03), m_gema)
-        bpy.context.view_layer.update()
-        _no_osso(g, arm, "Head", g.location)
-        pecas.append(g)
+            _no_osso(o, arm, "Head", o.location)
+            pecas.append(o)
     elif e in ("robe",):
         o = _grosso(casca(body, tag + "_tunica", {"pelvis", "spine_01", "spine_02", "spine_03", "clavicle_l", "clavicle_r",
             "upperarm_l", "upperarm_r", "lowerarm_l", "lowerarm_r", "neck_01"}, 0.4, 0.02, m_pano,

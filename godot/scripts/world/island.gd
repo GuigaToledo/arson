@@ -349,6 +349,8 @@ func start_game(slot: int) -> void:
 		_teste_verasas()
 	if "--teste-vitrine" in _test_args() or "--teste-vermapa" in _test_args():
 		_teste_vitrine()
+	if "--teste-aneis" in _test_args() or "--teste-veraneis" in _test_args():
+		_teste_aneis()
 	if "--teste-orcs" in _test_args():
 		_teste_orcs()
 	if "--teste-autoluz" in _test_args():
@@ -3580,6 +3582,56 @@ func _teste_orcs() -> void:
 		volta += 1
 
 
+## Teste (--teste-aneis): os dois espaços de anel (troca, personagem antigo, melhores e venda).
+func _teste_aneis() -> void:
+	await get_tree().create_timer(1.5).timeout
+	player.level = 60
+	var R1 := EquipSlot.Slot.RING_1
+	var R2 := EquipSlot.Slot.RING_2
+	var eq := player.equipment
+	for s in EquipSlot.all():
+		eq.unequip(s)
+	var a := "anel_energia"
+	var b := "chefe_anel_aracnideo"
+	for id in [a, b]:
+		if not player.bag.has(id):
+			player.bag.append(id)
+	# personagem salvo antes: o anel estava no espaço das luvas
+	eq.load_ids({EquipSlot.Slot.HANDS: a})
+	var ok: bool = eq.get_item(EquipSlot.Slot.HANDS) == null and eq.get_item(R1) != null
+	print("ANEIS antigo no espaco novo=", ok)
+	player.try_equip(ItemDB.get_item(b))
+	var dois: bool = eq.get_item(R1) != null and eq.get_item(R2) != null and eq.get_item(R1) != eq.get_item(R2)
+	print("ANEIS dois dedos=", dois)
+	eq.equip_to(R2, ItemDB.get_item(a))
+	var sem_copia: bool = eq.get_item(R1) == null and String(eq.get_item(R2).id) == a
+	print("ANEIS sem copia=", sem_copia)
+	var salvo := eq.to_ids()
+	eq.load_ids({})
+	eq.load_ids({R1: b, R2: a})
+	var volta: bool = String(eq.get_item(R1).id) == b and String(eq.get_item(R2).id) == a
+	print("ANEIS salvar e abrir=", volta, " antes=", salvo)
+	eq.unequip(R1)
+	eq.unequip(R2)
+	var m := player.melhores_equipamentos()
+	var melhores: bool = m.has(R1) and m.has(R2) and m[R1] != m[R2]
+	print("ANEIS melhores=", melhores)
+	var painel: Node = find_children("*", "CanvasLayer", true, false).filter(func(n): return n is EquipmentPanel)[0]
+	painel.toggle()
+	painel._equip_best()
+	var vestiu: bool = eq.get_item(R1) != null and eq.get_item(R2) != null
+	painel._cycle(R2)
+	painel._cycle(R2)
+	print("ANEIS painel=", vestiu, " dedo2=", eq.get_item(R2).display_name if eq.get_item(R2) else "vazio")
+	painel._equip_best()
+	if "--teste-veraneis" in _test_args():
+		eq.equip(ItemDB.get_item("turbante_mistico"))
+	if ok and dois and sem_copia and volta and melhores and vestiu:
+		print("ANEIS OK")
+	else:
+		print("ANEIS FALHOU")
+
+
 ## Teste (--teste-autoluz): com o ataque automático, as magias de Luz entram e as bênçãos
 ## são renovadas quando acabam.
 func _teste_autoluz() -> void:
@@ -4571,9 +4623,9 @@ func _teste_ui(ui: EquipmentPanel, dlg: NpcDialog, gm: GameMenu) -> void:
 	print("TESTE colar nivel baixo: ", ui.info_label.text)
 	player.level = 15
 	ui._cycle(EquipSlot.Slot.ACCESSORIES)
-	ui._cycle(EquipSlot.Slot.HANDS)
+	ui._cycle(EquipSlot.Slot.RING_1)
 	var eqa := player.equipment.get_item(EquipSlot.Slot.ACCESSORIES)
-	var eqh := player.equipment.get_item(EquipSlot.Slot.HANDS)
+	var eqh := player.equipment.get_item(EquipSlot.Slot.RING_1)
 	print("TESTE colar/anel equipados: ", eqa.display_name if eqa else "nada", " / ", eqh.display_name if eqh else "nada")
 	player.level = lv0
 	player.shield_hp = 10.0

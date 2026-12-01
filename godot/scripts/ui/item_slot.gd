@@ -193,6 +193,10 @@ func _equip_icon(c: Vector2, u: float, a: Color, b: Color) -> void:
 		EquipSlot.Slot.OFF_HAND:
 			_poly([c + Vector2(-13, -15) * u, c + Vector2(13, -15) * u, c + Vector2(13, 15) * u, c + Vector2(-13, 15) * u], a)
 			draw_rect(Rect2(c + Vector2(-9, -11) * u, Vector2(18, 22) * u), b, false, 2.0 * u)
+		EquipSlot.Slot.RING_1, EquipSlot.Slot.RING_2:
+			draw_arc(c + Vector2(0, 3) * u, 11 * u, 0, TAU, 24, a, 4.0 * u, true)
+			ElemArt.circle(self, c + Vector2(0, -9) * u, 5.0 * u, b)
+			ElemArt.circle(self, c + Vector2(-1.5, -10.5) * u, 1.5 * u, Color(1, 1, 1, 0.6))
 		EquipSlot.Slot.ACCESSORIES:
 			draw_arc(c + Vector2(0, -6) * u, 11 * u, PI * 0.1, PI * 0.9, 16, a, 2.0 * u, true)
 			draw_arc(c + Vector2(0, -6) * u, 11 * u, PI * 1.1, PI * 1.9, 16, a, 2.0 * u, true)

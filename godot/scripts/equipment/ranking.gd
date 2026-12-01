@@ -139,6 +139,14 @@ static func escolher(itens: Array, vestidos: Dictionary, classe: String) -> Dict
 		if melhor_total.is_empty() or _vence(soma, melhor_total):
 			melhor_total = soma
 			resposta = cand.escolha
+	# o segundo dedo leva o melhor anel que sobrou
+	var dedo := EquipSlot.Slot.RING_1
+	var segundo: EquipmentItem = null
+	for it: EquipmentItem in todos:
+		if it.slot == dedo and it != resposta.get(dedo) and (segundo == null or melhor(it, segundo, classe)):
+			segundo = it
+	if segundo != null:
+		resposta[EquipSlot.Slot.RING_2] = segundo
 	return resposta
 
 

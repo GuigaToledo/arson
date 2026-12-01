@@ -342,6 +342,13 @@ func equipamentos_para_vender() -> Array:
 			res.append(str(id))
 			continue
 		var meu: EquipmentItem = equipment.get_item(it.slot)
+		if it.slot == EquipSlot.Slot.RING_1:
+			# anel: só vende o que perde para os dois que estão nos dedos
+			var outro: EquipmentItem = equipment.get_item(EquipSlot.Slot.RING_2)
+			if outro == null:
+				continue
+			if meu != null and Ranking.melhor(meu, outro, classe):
+				meu = outro
 		if meu != null and it.level_req <= meu.level_req and Ranking.melhor(meu, it, classe):
 			res.append(str(id))
 	return res

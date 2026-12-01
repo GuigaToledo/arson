@@ -64,7 +64,7 @@ func get_item(id) -> EquipmentItem:
 func for_slot(slot: int) -> Array:
 	var out: Array = []
 	for it: EquipmentItem in items.values():
-		if it.slot == slot:
+		if EquipSlot.cabe(it.slot, slot):
 			out.append(it)
 	out.sort_custom(func(a, b): return String(a.id) < String(b.id))
 	return out

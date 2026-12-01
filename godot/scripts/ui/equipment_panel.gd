@@ -10,7 +10,9 @@ extends CanvasLayer
 ## Espaços: coluna da esquerda, coluna da direita e as duas mãos embaixo.
 const LEFT := [EquipSlot.Slot.HEAD, EquipSlot.Slot.CHEST, EquipSlot.Slot.HANDS, EquipSlot.Slot.LEGS, EquipSlot.Slot.FEET]
 const RIGHT := [EquipSlot.Slot.ACCESSORIES, EquipSlot.Slot.SHOULDERS, EquipSlot.Slot.CAPE]
-const HINTS := {0: "elmo", 1: "peito", 2: "ombros", 3: "luvas", 4: "calça", 5: "botas", 6: "capa", 7: "arma", 8: "mão", 9: "colar"}
+## Os dois anéis, lado a lado, logo abaixo do amuleto.
+const ANEIS := [EquipSlot.Slot.RING_1, EquipSlot.Slot.RING_2]
+const HINTS := {0: "elmo", 1: "peito", 2: "ombros", 3: "luvas", 4: "calça", 5: "botas", 6: "capa", 7: "arma", 8: "mão", 9: "colar", 10: "anel", 11: "anel"}
 const GRID_COLS := 9
 const CELL := 36.0
 
@@ -113,7 +115,7 @@ func _build() -> void:
 	_portrait = AnimatedSprite2D.new()
 	_portrait.centered = true
 	_show.add_child(_portrait)
-	for slot in LEFT + RIGHT + [EquipSlot.Slot.MAIN_HAND, EquipSlot.Slot.OFF_HAND]:
+	for slot in LEFT + RIGHT + ANEIS + [EquipSlot.Slot.MAIN_HAND, EquipSlot.Slot.OFF_HAND]:
 		var b := ItemSlot.new()
 		b.slot = slot
 		b.hint = HINTS.get(slot, "")
@@ -211,7 +213,8 @@ func _place() -> void:
 	panel.custom_minimum_size = Vector2(r.size.x, 0)
 
 
-## Espaços em volta do mago: 5 à esquerda, 3 à direita, as mãos nos cantos de baixo.
+## Espaços em volta do mago: 5 à esquerda; à direita a mochila, o amuleto, os dois anéis, os
+## ombros e a capa; as mãos nos cantos de baixo.
 func _lay_show() -> void:
 	var w := _show.size.x
 	var h := _show.size.y
@@ -219,7 +222,10 @@ func _lay_show() -> void:
 	for i in LEFT.size():
 		(buttons[LEFT[i]] as Control).position = Vector2(5, 2 + i * step)
 	for i in RIGHT.size():
-		(buttons[RIGHT[i]] as Control).position = Vector2(w - 44, 2 + (i + 1) * step)
+		# amuleto na segunda linha; ombros e capa descem uma por causa dos anéis
+		(buttons[RIGHT[i]] as Control).position = Vector2(w - 44, 2 + (i + 1 if i == 0 else i + 2) * step)
+	for i in ANEIS.size():
+		(buttons[ANEIS[i]] as Control).position = Vector2(w - 84 + i * 40, 2 + 2 * step)
 	(buttons[EquipSlot.Slot.MAIN_HAND] as Control).position = Vector2(5, 2 + 5 * step)
 	(buttons[EquipSlot.Slot.OFF_HAND] as Control).position = Vector2(w - 44, 2 + 5 * step)
 	# em cima do amuleto
@@ -408,9 +414,13 @@ func _cycle(slot: int) -> void:
 		_refresh()
 		return
 	var cur := player.equipment.get_item(slot)
+	# o anel que está no outro dedo não entra na troca
+	if slot in ANEIS:
+		var outro := player.equipment.get_item(ANEIS[0] if slot == ANEIS[1] else ANEIS[1])
+		options.erase(outro)
 	var idx := options.find(cur)
 	if idx + 1 < options.size():
-		player.try_equip(options[idx + 1])
+		player.equipment.equip_to(slot, options[idx + 1])
 	else:
 		player.equipment.unequip(slot)
 	var it := player.equipment.get_item(slot)
@@ -561,7 +571,7 @@ func _equip_best() -> void:
 	var escolha := player.melhores_equipamentos()
 	for s in escolha:
 		if player.equipment.get_item(s) != escolha[s]:
-			player.try_equip(escolha[s])
+			player.equipment.equip_to(s, escolha[s])
 			trocas += 1
 	_sel_loot = ""
 	info_label.text = ("Equipados os melhores itens (%d troca(s))." % trocas) if trocas > 0 else "Você já está com os melhores itens que tem."

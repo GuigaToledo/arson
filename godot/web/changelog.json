@@ -1,5 +1,16 @@
 [
  {
+  "versao": "0.19.97",
+  "data": "2026-12-01",
+  "titulo": "Dois anéis e turbante novo",
+  "itens": [
+   "Dois espaços de anel, lado a lado, logo abaixo do amuleto",
+   "O anel agora tem espaço próprio e não ocupa mais o lugar das luvas",
+   "\"Equipar melhores\" escolhe os dois melhores anéis",
+   "Turbante refeito: cobre só o alto da cabeça e deixa o rosto à mostra"
+  ]
+ },
+ {
   "versao": "0.19.96",
   "data": "2026-12-01",
   "titulo": "Golens e ciclopes em 3D",
