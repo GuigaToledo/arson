@@ -410,7 +410,13 @@ func _bag_list() -> Array:
 	for id in player.bag:
 		if not worn.has(str(id)) and ItemDB.get_item(str(id)):
 			out.append(str(id))
-	out.sort_custom(func(a, b): return ItemDB.get_item(a).level_req < ItemDB.get_item(b).level_req)
+	# na bolsa, os melhores primeiro (mesmo rank do "Equipar melhores")
+	var notas := {}
+	for id in out:
+		notas[id] = player.Ranking.notas(ItemDB.get_item(id).stats, player.classe)
+	out.sort_custom(func(a, b):
+		var c: int = player.Ranking.comparar(notas[a], notas[b])
+		return c > 0 if c != 0 else a < b)
 	return out
 
 
@@ -496,24 +502,17 @@ func _texto_item(it: EquipmentItem) -> String:
 	return s if it.detalhes == "" else s + "\n" + it.detalhes
 
 
-## Veste o melhor item que você tem (e pode usar no seu nível) em cada espaço.
+## Veste a melhor combinação do rank (dano, defesa, velocidade, mana, vida).
 func _equip_best() -> void:
 	var trocas := 0
-	for s in EquipSlot.all():
-		var best: EquipmentItem = null
-		var bv := -1.0
-		for it in ItemDB.for_slot(s):
-			if not player.owns(String(it.id)) or player.level < it.level_req:
-				continue
-			var v := player.valor_item(it)
-			if v > bv:
-				bv = v
-				best = it
-		if best != null and player.equipment.get_item(s) != best:
-			player.try_equip(best)
+	var escolha := player.melhores_equipamentos()
+	for s in escolha:
+		if player.equipment.get_item(s) != escolha[s]:
+			player.try_equip(escolha[s])
 			trocas += 1
 	_sel_loot = ""
 	info_label.text = ("Equipados os melhores itens (%d troca(s))." % trocas) if trocas > 0 else "Você já está com os melhores itens que tem."
+	info_label.text += "\nPrioridade: dano, defesa, velocidade, mana e vida."
 	_refresh()
 
 

@@ -261,6 +261,9 @@ paginas = {
     'equipamentos': [
         {'titulo': 'Mochilas', 'texto': 'Você começa com 25 espaços. A cada 10 níveis, a Elyra dá uma missão de mochila: derrote o chefe daquele nível e volte para ganhar mais 25. As missões são feitas em ordem e valem junto com a missão de caça.',
          'tabela': {'cab': ['Nível', 'Chefe', 'Onde', 'Espaços'], 'linhas': moch_linhas}},
+        {'titulo': 'Equipar melhores', 'texto': 'O botão da mochila segue uma ordem de prioridade. Um item com mais do critério de cima ganha, e o de baixo só desempata.', 'itens': [
+            '1º Dano: bônus de magia, dos elementos da sua classe e ataque', '2º Defesa', '3º Velocidade', '4º Mana', '5º Vida',
+            'Os bônus de conjunto entram na conta', 'Os itens na mochila aparecem nessa mesma ordem, dos melhores para os piores']},
         {'titulo': 'Mochila cheia', 'itens': [
             'Saque e equipamentos de monstros comuns ficam no chão (não entram)',
             'Prêmios de chefe, baú de acampamento e missão entram mesmo assim e aparecem em vermelho']},

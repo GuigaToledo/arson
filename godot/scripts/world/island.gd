@@ -388,6 +388,8 @@ func start_game(slot: int) -> void:
 		_teste_peso()
 	if "--teste-golpes" in _test_args():
 		_teste_golpes()
+	if "--teste-melhores" in _test_args():
+		_teste_melhores()
 	if "--teste-venda" in _test_args():
 		_teste_venda()
 	if "--teste-balanco" in _test_args():
@@ -1657,6 +1659,68 @@ func _teste_golpes() -> void:
 		m.queue_free()
 		await get_tree().create_timer(0.2).timeout
 	print("GOLPES OK" if ok else "GOLPES FALHOU")
+
+
+## Teste (--teste-melhores): o rank respeita a prioridade e o "Equipar melhores" não deixa
+## nada melhor guardado.
+func _teste_melhores() -> void:
+	await get_tree().create_timer(2.0).timeout
+	var R = player.Ranking
+	var S = player.Series
+	var c: String = player.classe
+	var n := func(d: Dictionary) -> Array: return R.notas(d, c)
+	var ok: bool = R.comparar(n.call({"magia": 1}), n.call({"defesa": 999, "vida": 999})) > 0
+	ok = ok and R.comparar(n.call({"ataque": 4}), n.call({"defesa": 999})) > 0
+	ok = ok and R.comparar(n.call({Spellbook.elements_of(c)[0]: 2}), n.call({"defesa": 999})) > 0
+	ok = ok and R.comparar(n.call({"defesa": 1}), n.call({"velocidade": 99, "mana": 999})) > 0
+	ok = ok and R.comparar(n.call({"velocidade": 1}), n.call({"mana": 999, "vida": 999})) > 0
+	ok = ok and R.comparar(n.call({"mana": 1}), n.call({"vida": 999})) > 0
+	print("MELHORES prioridade ", "OK" if ok else "FALHA")
+	# mochila com de tudo: conjuntos da própria classe e de outra, itens soltos e únicos
+	player.level = 250
+	for sl in EquipSlot.all():
+		player.equipment.unequip(sl)
+	player.bag = []
+	var outro := "agua" if c != "agua" else "fogo"
+	for o in [3, 9, 17, 25]:
+		for peca in S.PECAS:
+			player.bag.append(S.id_de(o, c, peca))
+			player.bag.append(S.id_de(o, outro, peca))
+	for id in ItemDB.items.keys():
+		if not String(id).begins_with("serie.") and not player.bag.has(String(id)):
+			player.bag.append(String(id))
+	ui_melhores()
+	await get_tree().create_timer(0.5).timeout
+	var vestidos: Dictionary = player.equipment.all().duplicate()
+	var base: Array = R.notas(R.total(vestidos), c)
+	var sobra := []
+	for id in player.bag:
+		var it := ItemDB.get_item(str(id))
+		var t := vestidos.duplicate()
+		t[it.slot] = it
+		if R.comparar(R.notas(R.total(t), c), base) > 0:
+			sobra.append(str(id))
+	ok = ok and sobra.is_empty() and vestidos.size() >= 9
+	for s in vestidos:
+		print("MELHORES ", EquipSlot.slot_name(s), ": ", vestidos[s].display_name, " ", vestidos[s].stats)
+	print("MELHORES total ", base, " trocas que melhorariam=", sobra)
+	# de novo não troca nada
+	ok = ok and player.melhores_equipamentos() == vestidos
+	# conjunto: quatro peças um pouco piores ganham pelo bônus
+	player.bag = []
+	for sl in EquipSlot.all():
+		player.equipment.unequip(sl)
+	for peca in S.PECAS:
+		player.bag.append(S.id_de(25, c, peca))
+	ui_melhores()
+	ok = ok and S.completos(player.equipment).size() == 1 and player.equipment.all().size() == S.PECAS.size()
+	print("MELHORES OK" if ok else "MELHORES FALHOU")
+
+
+func ui_melhores() -> void:
+	var esc: Dictionary = player.melhores_equipamentos()
+	for s in esc:
+		player.try_equip(esc[s])
 
 
 ## Teste (--teste-venda): o "vender tudo" leva o que é fraco ou de outro elemento e guarda o

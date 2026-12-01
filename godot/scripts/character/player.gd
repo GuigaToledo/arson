@@ -273,21 +273,17 @@ func owns(id: String) -> bool:
 	return bag.has(id)
 
 
-## Valor de um item para este mago: bônus de magia e dos elementos da classe pesam mais.
-func valor_item(it: EquipmentItem) -> float:
-	var els := Spellbook.elements_of(classe) + ["luz"]
-	var v := 0.0
-	for k in it.stats:
-		var q := float(it.stats[k])
-		match str(k):
-			"magia": v += q * 3.0
-			"defesa": v += q * 2.0
-			"velocidade": v += q * 1.5
-			"ataque": v += q * 1.0
-			"vida": v += q * 0.4
-			"mana": v += q * 0.3
-			_: v += q * (2.5 if els.has(str(k)) else 0.5)
-	return v + it.level_req * 0.01
+const Ranking := preload("res://scripts/equipment/ranking.gd")
+
+
+## O que o "Equipar melhores" vestiria agora: {espaço: item}.
+func melhores_equipamentos() -> Dictionary:
+	var itens := []
+	for id in bag:
+		var it := ItemDB.get_item(str(id))
+		if it != null and level >= it.level_req:
+			itens.append(it)
+	return Ranking.escolher(itens, equipment.all().duplicate(), classe)
 
 
 ## Item feito para outra classe: conjunto por nível dela, ou só com bônus de elementos alheios.
@@ -329,7 +325,7 @@ func equipamentos_para_vender() -> Array:
 			res.append(str(id))
 			continue
 		var meu: EquipmentItem = equipment.get_item(it.slot)
-		if meu != null and it.level_req <= meu.level_req and valor_item(it) < valor_item(meu):
+		if meu != null and it.level_req <= meu.level_req and Ranking.melhor(meu, it, classe):
 			res.append(str(id))
 	return res
 
