@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.19.80",
+  "data": "2026-12-01",
+  "titulo": "Equipar melhores",
+  "itens": [
+   "O botão Equipar melhores agora segue a prioridade: dano (magia, elementos e ataque), defesa, velocidade, mana e vida",
+   "Os bônus de conjunto entram na conta",
+   "Os itens na mochila aparecem dos melhores para os piores, e o vender tudo usa o mesmo critério"
+  ]
+ },
+ {
   "versao": "0.19.79",
   "data": "2026-12-01",
   "titulo": "Mochilas",
