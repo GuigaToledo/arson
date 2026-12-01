@@ -182,7 +182,7 @@ for m in re.finditer(r'"(\w+)": \{"nome": "([^"]+)", "nivel": (\d+),.*?"pecas": 
     for _, rotulo in re.findall(r'\["(\w+)", "([^"]+)"\]', m.group(4)):
         pecas.append(rotulo)
     conjuntos.append({'titulo': '%s (nível %s)' % (m.group(2), m.group(3)), 'itens': [
-        'Peças: ' + ', '.join(pecas), 'Cada peça: ' + atributos(m.group(5)),
+        'Peças: ' + ', '.join(pecas), 'Cada peça: atributos do seu espaço no nível %d' % (int(m.group(3)) + 3),
         '2 peças vestidas: ' + atributos(m.group(6)), '4 peças vestidas: ' + m.group(7)]})
 
 casas = [[n, p + ' de ouro', e + ' espaços'] for n, p, e in re.findall(r'"casa_\d+": \["([^"]+)", (\d+), (\d+)\]', ler('scripts/game/house_store.gd'))]
@@ -282,11 +282,14 @@ paginas = {
             'Se o espaço estiver vazio, o item fica com você']},
         {'titulo': 'Conjuntos', 'texto': 'Itens de moldura verde. Caem de chefes, baús de acampamento e, raramente, de elites, e podem aparecer nas recompensas de missões. Nenhum é vendido.'},
     ] + conjuntos + [
-        {'titulo': 'Cajados, varinhas e cetros únicos', 'texto': 'Cada um que cai, sai de um baú ou é comprado sorteia madeira, núcleo e temperamento. Os bônus são sempre a favor.', 'itens': [
-            'Madeiras: ' + sorteios('MADEIRAS'), 'Núcleos: ' + sorteios('NUCLEOS'), 'Temperamentos: ' + sorteios('TEMPERAMENTOS')]},
+        {'titulo': 'Atributos e nível', 'itens': [
+            'Os atributos saem do espaço e do nível do item: quanto maior o nível, maiores os atributos',
+            'Itens especiais valem alguns níveis a mais: chefe e conjunto verde 3, únicos 1 a 3, recompensa Comum 2, Rara 4 e Épica 6',
+            'Como o reforço é sempre menor que 10, um item 10 níveis acima nunca fica atrás']},
+        {'titulo': 'Cajados, varinhas e cetros únicos', 'texto': 'Cada um que cai, sai de um baú ou é comprado sorteia madeira, núcleo e temperamento, e vem com atributos de 1 a 3 níveis acima.'},
         {'titulo': 'Recompensa à escolha', 'itens': [
             'A cada %s missões entregues, a Elyra oferece 3 equipamentos e você fica com um' % a_cada,
-            'Raridades: Comum (verde), Raro (azul, com um bônus extra) e Épico (laranja, com dois); às vezes aparece uma peça de conjunto',
+            'Raridades: Comum (verde), Raro (azul) e Épico (laranja), com atributos 2, 4 e 6 níveis acima; às vezes aparece uma peça de conjunto',
             'A oferta fica guardada até você escolher; antes disso a Elyra não dá missão nova']},
         {'titulo': 'Troca entre jogadores', 'itens': [
             'Perto de outro jogador aparece o botão Trocar (tecla G no PC)',

@@ -11,7 +11,7 @@ const LISTA := {
 		"quatro": "A esquiva recarrega na metade do tempo e solta uma explosão do seu elemento no ponto de partida."},
 	"arcanista": {"nome": "Arcanista", "nivel": 15, "cor": Color(0.55, 0.7, 1.0),
 		"pecas": [["chapeu_feiticeiro", "Chapéu"], ["manto_estudioso", "Manto"], ["luvas_couro", "Luvas"], ["capa_estelar", "Capa"]],
-		"atributos": {"mana": 35, "magia": 3, "defesa": 1}, "dois": {"magia": 6},
+		"atributos": {"mana": 35, "magia": 3, "defesa": 1}, "dois": {"magia": 3},
 		"quatro": "Magias de alvo único ricocheteiam em até dois inimigos próximos, com metade do dano."},
 	"guardiao": {"nome": "Guardião", "nivel": 20, "cor": Color(1.0, 0.85, 0.45),
 		"pecas": [["elmo_ferro", "Elmo"], ["ombreiras_ferro", "Ombreiras"], ["calca_tecido", "Grevas"], ["botas_ligeiras", "Botas"]],
@@ -19,9 +19,10 @@ const LISTA := {
 		"quatro": "Erguer o escudo solta uma onda que fere e controla os inimigos em volta."},
 	"cataclismo": {"nome": "Cataclismo", "nivel": 30, "cor": Color(1.0, 0.45, 0.3),
 		"pecas": [["diadema_arcano", "Diadema"], ["manto_mistico", "Manto"], ["ombreiras_pedra", "Ombreiras"], ["saia_lobo_infernal", "Saia"]],
-		"atributos": {"mana": 40, "magia": 5, "vida": 35, "defesa": 3}, "dois": {"magia": 8},
+		"atributos": {"mana": 40, "magia": 5, "vida": 35, "defesa": 3}, "dois": {"magia": 4},
 		"quatro": "Magias em área ecoam: explodem de novo um instante depois, com metade do dano."},
 }
+const Curva := preload("res://scripts/equipment/item_curva.gd")
 ## Quantas peças fazem o conjunto completo.
 const COMPLETO := 4
 
@@ -57,7 +58,8 @@ static func montar(base: EquipmentItem, id: String) -> EquipmentItem:
 	it.id = StringName(id)
 	it.display_name = nome
 	it.level_req = int(c.nivel)
-	it.stats = (c.atributos as Dictionary).duplicate()
+	if not base.stats.is_empty():
+		it.stats = Curva.atributos(base.slot, int(c.nivel) + Curva.EXTRA_CHEFE, Curva.elementos_de(base.stats))
 	it.placeholder_accent = c.cor
 	it.detalhes = "Conjunto %s" % c.nome
 	return it

@@ -5,6 +5,7 @@ extends RefCounted
 ## ("serie.<ordem>.<classe>.<peça>"), então bolsa, save, troca e multiplayer funcionam iguais.
 ## Sem class_name: quem usa faz preload.
 
+const Curva := preload("res://scripts/equipment/item_curva.gd")
 const QUANTOS := 25
 const PECAS := ["cabeca", "peito", "ombros", "maos", "pernas", "pes", "capa", "cajado", "livro"]
 const CLASSES := ["fogo", "agua", "vento", "terra"]
@@ -113,23 +114,10 @@ static func estilo(ordem: int, classe: String, peca: String) -> String:
 	return "mimic" if i % 5 == 3 else "book"
 
 
-## Atributos de uma peça no nível do conjunto (somados, o conjunto inteiro cresce em linha).
+## Atributos de uma peça no nível do conjunto (a curva de item_curva.gd).
 static func atributos(ordem: int, classe: String, peca: String) -> Dictionary:
-	var l := float(nivel(ordem))
-	var st := {}
-	var parte := func(nome: String, total: float, pesos: Dictionary):
-		if pesos.has(peca):
-			st[nome] = maxi(1, int(round(total * float(pesos[peca]))))
-	parte.call("defesa", 10.0 + 0.8 * l, {"cabeca": 0.14, "peito": 0.27, "ombros": 0.12, "maos": 0.08, "pernas": 0.15, "pes": 0.08, "capa": 0.1, "livro": 0.06})
-	parte.call("vida", 30.0 + 6.0 * l, {"peito": 0.4, "ombros": 0.17, "pernas": 0.23, "capa": 0.15, "pes": 0.05})
-	parte.call("mana", 30.0 + 4.0 * l, {"cabeca": 0.45, "maos": 0.25, "livro": 0.3})
-	parte.call("magia", 6.0 + 0.5 * l, {"cajado": 0.45, "livro": 0.22, "cabeca": 0.15, "maos": 0.1, "capa": 0.08})
-	parte.call("ataque", 10.0 + 1.2 * l, {"cajado": 1.0})
-	for e in Spellbook.CLASS_ELEMENTS[classe]:
-		parte.call(str(e), 4.0 + 0.2 * l, {"cajado": 0.55, "livro": 0.45})
-	if peca == "pes":
-		st["velocidade"] = mini(18, 4 + int(l / 15.0))
-	return st
+	var els: Array = Spellbook.CLASS_ELEMENTS[classe] if peca == "cajado" or peca == "livro" else []
+	return Curva.atributos(SLOTS[peca], nivel(ordem), els)
 
 
 static func montar(id: String) -> EquipmentItem:

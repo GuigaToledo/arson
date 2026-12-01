@@ -1,7 +1,8 @@
 class_name ItemVariants
 ## Cajados, varinhas e cetros únicos: cada um sorteia madeira, núcleo e temperamento, com
-## bônus pequenos (sempre a favor). O sorteio fica no próprio id ("cajado_brasa#4.0.2"), então
+## um reforço pequeno (sempre a favor). O sorteio fica no próprio id ("cajado_brasa#4.0.2"), então
 ## bolsa, save, exportação e multiplayer funcionam sem formato novo.
+const Curva := preload("res://scripts/equipment/item_curva.gd")
 
 ## [nome, atributo, valor]
 const MADEIRAS := [["Teixo", "ataque", 3], ["Azevinho", "vida", 18], ["Carvalho", "defesa", 2],
@@ -45,9 +46,7 @@ static func montar(base: EquipmentItem, id: String) -> EquipmentItem:
 	var it: EquipmentItem = base.duplicate()
 	it.id = StringName(id)
 	it.display_name = "%s · %s" % [base.display_name, m[0]]
-	var st: Dictionary = base.stats.duplicate()
-	for b in [m, n, t]:
-		st[b[1]] = st.get(b[1], 0) + b[2]
-	it.stats = st
-	it.detalhes = "Madeira: %s · Núcleo: %s · Temperamento: %s" % [m[0], n[0], t[0]]
+	var extra := 1 + posmod(int(partes[0]) + int(partes[1]) + int(partes[2]), 3)
+	Curva.reforcar(it, base, extra)
+	it.detalhes = "Madeira: %s · Núcleo: %s · Temperamento: %s\nÚnico: atributos %d nível(is) acima" % [m[0], n[0], t[0], extra]
 	return it

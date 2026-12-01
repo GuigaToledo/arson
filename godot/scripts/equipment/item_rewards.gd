@@ -5,13 +5,13 @@ class_name ItemRewards
 
 const A_CADA := 4
 const OPCOES := 3
-## raridade -> [nome, multiplicador dos atributos, quantos bônus extras, cor]
+## raridade -> [nome, quantos níveis acima são os atributos, cor]
 const RARIDADES := {
-	1: ["Comum", 1.1, 0, Color(0.45, 0.9, 0.45)],
-	2: ["Raro", 1.3, 1, Color(0.35, 0.65, 1.0)],
-	3: ["Épico", 1.6, 2, Color(1.0, 0.6, 0.15)],
+	1: ["Comum", 2, Color(0.45, 0.9, 0.45)],
+	2: ["Raro", 4, Color(0.35, 0.65, 1.0)],
+	3: ["Épico", 6, Color(1.0, 0.6, 0.15)],
 }
-const BONUS := [["vida", 25], ["mana", 30], ["defesa", 3], ["magia", 2], ["ataque", 4], ["velocidade", 3]]
+const Curva := preload("res://scripts/equipment/item_curva.gd")
 
 
 static func raridade(id: String) -> int:
@@ -26,21 +26,11 @@ static func montar(base: EquipmentItem, id: String) -> EquipmentItem:
 	if base == null or r == 0:
 		return null
 	var d: Array = RARIDADES[r]
-	var semente := absi(int(id.get_slice("#r.", 1).get_slice(".", 1)))
 	var it: EquipmentItem = base.duplicate()
 	it.id = StringName(id)
 	it.display_name = "%s · %s" % [base.display_name, d[0]]
-	var st := {}
-	for k in base.stats:
-		st[k] = int(ceil(float(base.stats[k]) * float(d[1])))
-	var extras := PackedStringArray()
-	for i in int(d[2]):
-		var b: Array = BONUS[(semente + i * 5) % BONUS.size()]
-		var v := int(b[1]) + int(base.level_req / 10.0)
-		st[b[0]] = st.get(b[0], 0) + v
-		extras.append("+%d %s" % [v, "magias" if b[0] == "magia" else b[0]])
-	it.stats = st
-	it.detalhes = "Recompensa da guilda (%s)%s" % [d[0], "" if extras.is_empty() else ": " + ", ".join(extras)]
+	Curva.reforcar(it, base, int(d[1]))
+	it.detalhes = "Recompensa da guilda (%s): atributos %d níveis acima" % [d[0], int(d[1])]
 	return it
 
 

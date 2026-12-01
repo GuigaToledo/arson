@@ -1706,6 +1706,31 @@ func _teste_melhores() -> void:
 	print("MELHORES total ", base, " trocas que melhorariam=", sobra)
 	# de novo não troca nada
 	ok = ok and player.melhores_equipamentos() == vestidos
+	# em cada espaço, 10 níveis a mais (ou qualquer nível a mais entre itens comuns) nunca perde
+	var todos := []
+	for id in ItemDB.items.keys():
+		var nome_id := String(id)
+		if nome_id.contains("#") or nome_id.begins_with("serie."):
+			continue
+		todos.append(ItemDB.get_item(nome_id))
+		for sufixo in ["#r.1.1", "#r.3.2", "#5.0.1", "#1.4.3"]:
+			var u := ItemDB.get_item(nome_id + sufixo)
+			if u != null and not nome_id.begins_with("chefe_"):
+				todos.append(u)
+	for o in range(1, 26):
+		for peca in S.PECAS:
+			todos.append(ItemDB.get_item(S.id_de(o, c, peca)))
+			todos.append(ItemDB.get_item(S.id_de(o, c, peca) + "#r.3.4"))
+	var furos := []
+	for x: EquipmentItem in todos:
+		for y: EquipmentItem in todos:
+			if x == null or y == null or x.slot != y.slot or x.stats.is_empty() or y.stats.is_empty() or player.de_outro_elemento(x) or player.de_outro_elemento(y):
+				continue
+			# itens de nível 1 de arquivo podem empatar; a folga de 10 cobre os especiais
+			if x.level_req >= y.level_req + 10 and R.comparar(R.notas(x.stats, c), R.notas(y.stats, c)) < 0:
+				furos.append("%s(%d) < %s(%d)" % [x.id, x.level_req, y.id, y.level_req])
+	print("MELHORES itens comparados=", todos.size(), " fora de ordem=", furos.size(), " ", furos.slice(0, 8))
+	ok = ok and furos.is_empty()
 	# conjunto: quatro peças um pouco piores ganham pelo bônus
 	player.bag = []
 	for sl in EquipSlot.all():

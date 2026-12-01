@@ -1,5 +1,16 @@
 [
  {
+  "versao": "0.19.81",
+  "data": "2026-12-01",
+  "titulo": "Nível manda nos itens",
+  "itens": [
+   "Todos os equipamentos tiveram os atributos refeitos: quanto maior o nível, maiores os atributos, em cada espaço",
+   "Todas as peças agora dão um pouco de dano (magia), então o \"Equipar melhores\" escolhe os itens de nível mais alto",
+   "Itens de chefe, conjuntos verdes, únicos e recompensas valem alguns níveis a mais, sempre menos de 10",
+   "Cuidado ao comparar com antes: os números dos seus itens mudaram"
+  ]
+ },
+ {
   "versao": "0.19.80",
   "data": "2026-12-01",
   "titulo": "Equipar melhores",
