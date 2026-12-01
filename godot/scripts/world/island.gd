@@ -1990,9 +1990,61 @@ func _teste_chat() -> void:
 		if "chat-pc" in str(_test_args()):
 			hud._set_mobile(false)
 		return
-	hud.chat.alternar()
+	# arrastar as bordas muda o tamanho (computador e celular) e fica salvo; sem botões
+	ok = ok and hud.chat.find_children("*", "Button", true, false).is_empty()
+	var mouse := func(pos: Vector2, apertado: bool):
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = apertado
+		e.position = pos
+		e.global_position = pos
+		get_viewport().push_input(e, true)
+	var mover := func(pos: Vector2):
+		var e := InputEventMouseMotion.new()
+		e.position = pos
+		e.global_position = pos
+		get_viewport().push_input(e, true)
+	for movel in [false, true]:
+		hud._set_mobile(movel)
+		Settings.chat = Vector2(190, 66)
+		await get_tree().create_timer(0.3).timeout
+		var r: Rect2 = hud.chat.get_global_rect()
+		var canto := Vector2(r.position.x if movel else r.end.x, r.position.y)
+		var para := canto + Vector2(-90 if movel else 90, -70)
+		player.target = null
+		mouse.call(canto, true)
+		mover.call(para)
+		mouse.call(para, false)
+		await get_tree().create_timer(0.3).timeout
+		var n: Vector2 = hud.chat.size
+		print("CHAT arrasto movel=", movel, " de ", r.size, " para ", n, " andou=", player.target != null)
+		ok = ok and absf(n.x - 280.0) < 3.0 and absf(n.y - 136.0) < 3.0 and player.target == null
+	Settings.chat = Vector2.ZERO
+	Settings._loaded = false
+	Settings.load_all()
+	ok = ok and Settings.chat.distance_to(Vector2(280, 136)) < 4.0
+	# Enter abre o campo; Enter de novo envia e fecha
+	hud._set_mobile(false)
 	await get_tree().create_timer(0.3).timeout
-	ok = ok and hud.chat.size.y > 250.0
+	var enter := func():
+		for ap in [true, false]:
+			var e := InputEventKey.new()
+			e.keycode = KEY_ENTER
+			e.physical_keycode = KEY_ENTER
+			e.pressed = ap
+			Input.parse_input_event(e)
+	enter.call()
+	await get_tree().create_timer(0.3).timeout
+	var abriu: bool = hud.chat_input.visible and hud.chat_input.has_focus()
+	hud.chat_input.text = "mensagem de teste"
+	enter.call()
+	await get_tree().create_timer(0.5).timeout
+	var fechou: bool = not hud.chat_input.visible
+	var enviou: bool = hud.chat.texto.get_parsed_text().contains("mensagem de teste")
+	print("CHAT enter abriu=", abriu, " fechou=", fechou, " enviou=", enviou)
+	ok = ok and abriu and fechou and enviou
+	Settings.chat = Vector2(190, 66)
+	Settings.save()
 	print("CHAT OK" if ok else "CHAT FALHOU")
 
 

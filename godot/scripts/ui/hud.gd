@@ -296,7 +296,10 @@ func _build() -> void:
 
 	Registro.limpar()
 	chat = preload("res://scripts/ui/chat_box.gd").new()
-	chat.bt_falar.pressed.connect(_open_chat)
+	# sem botões: Enter escreve; no celular basta tocar no quadro
+	chat.tocado.connect(func():
+		if mobile:
+			_open_chat())
 	root.add_child(chat)
 
 	chat_input = LineEdit.new()
@@ -343,18 +346,24 @@ func _botao_centro(texto: String, cor: Color, dy: float, lado: float) -> RoundBu
 
 func _posicionar_chat() -> void:
 	var vs := get_viewport().get_visible_rect().size
-	# à direita do joystick e da esquiva no celular; no canto no computador
-	var esq := 268.0 if mobile else 8.0
-	var limite := vs.x - 232.0 if mobile else vs.x * 0.5 - 228.0
-	var larg := clampf(limite - esq, 170.0, 380.0)
+	chat.borda_esquerda = mobile
+	var tam := Vector2(minf(Settings.chat.x, vs.x * 0.65), minf(Settings.chat.y, vs.y * 0.65))
+	# no computador fica no canto; no celular encosta no leque de magias
+	var esq := 8.0
+	var baixo := -6.0
+	if mobile:
+		var limite := vs.x - 232.0
+		esq = limite - tam.x
+	elif tam.x > vs.x * 0.5 - 236.0:
+		baixo = -60.0  # largo demais: sobe para não cobrir a barra
 	chat.anchor_left = 0.0
 	chat.anchor_right = 0.0
 	chat.anchor_top = 1.0
 	chat.anchor_bottom = 1.0
-	chat.offset_right = limite
-	chat.offset_left = limite - larg
-	chat.offset_bottom = -6.0 if limite - larg >= esq - 1.0 else -66.0
-	chat.offset_top = chat.offset_bottom - (chat.ALTO_MAIOR if chat.maior else chat.ALTO)
+	chat.offset_left = esq
+	chat.offset_right = esq + tam.x
+	chat.offset_bottom = baixo
+	chat.offset_top = baixo - tam.y
 
 
 const FALAS_SOLTAS := {
@@ -598,8 +607,7 @@ func _process_hud(_d: float) -> void:
 	if _npc_fala_t <= 0.0:
 		_npc_fala_t = randf_range(11.0, 20.0)
 		_falar_npc()
-	if Engine.get_process_frames() % 15 == 0:
-		_posicionar_chat()
+	_posicionar_chat()
 	# magias seguradas (dedo/mouse em cima do botão, ou teclas 1-8)
 	if (game_menu and game_menu.visible) or NpcDialog.talking:
 		_hold.clear()
@@ -710,6 +718,16 @@ func _toggle_panel() -> void:
 
 
 func _open_chat() -> void:
+	# o campo aparece junto do chat, logo acima dele
+	var r := chat.get_global_rect()
+	var vs := get_viewport().get_visible_rect().size
+	var larg := maxf(r.size.x, 300.0)
+	chat_input.anchor_left = 0.0
+	chat_input.anchor_right = 0.0
+	chat_input.anchor_top = 0.0
+	chat_input.anchor_bottom = 0.0
+	chat_input.position = Vector2(clampf(r.position.x, 4.0, vs.x - larg - 4.0), r.position.y - 38.0)
+	chat_input.size = Vector2(larg, 34.0)
 	chat_input.visible = true
 	chat_input.grab_focus()
 

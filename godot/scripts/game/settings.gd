@@ -17,6 +17,8 @@ static var auto := {
 	"treino": false, "treino_id": "luz:1",
 }
 static var zoom := 1.9
+## Tamanho do chat da tela (arrastando a borda).
+static var chat := Vector2(190, 66)
 ## 0 = automática; 1 (mais leve) a 6 (resolução total).
 static var quality := 0
 ## Nível em uso agora (na automática, muda sozinho conforme o desempenho).
@@ -45,6 +47,9 @@ static func load_all() -> void:
 				auto[k] = a[k]
 	zoom = clampf(float(c.get_value("config", "zoom", zoom)), ZOOM_MIN, ZOOM_MAX)
 	quality = clampi(int(c.get_value("config", "qualidade", 0)), 0, 6)
+	var tc = c.get_value("config", "chat", chat)
+	if tc is Vector2:
+		chat = Vector2(clampf(tc.x, 120.0, 1400.0), clampf(tc.y, 40.0, 900.0))
 
 
 static func save() -> void:
@@ -52,6 +57,7 @@ static func save() -> void:
 	c.set_value("config", "auto", auto)
 	c.set_value("config", "zoom", zoom)
 	c.set_value("config", "qualidade", quality)
+	c.set_value("config", "chat", chat)
 	c.save(PATH)
 
 
