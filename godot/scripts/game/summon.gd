@@ -201,6 +201,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if dead or not is_instance_valid(owner_p):
 		return
+	_tick_empurrao(delta)
 	_t += delta
 	_atk_cd -= delta
 	_buff_cd -= delta

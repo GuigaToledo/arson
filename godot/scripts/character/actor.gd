@@ -83,6 +83,25 @@ func _make_visual() -> CharacterVisual:
 
 
 ## d = direção desejada na tela (não precisa ser normalizada).
+## Afastamento por um golpe (monstro grande): desliza um pouco, sem atravessar parede.
+var _emp_v := Vector2.ZERO
+var _emp_t := 0.0
+
+
+func empurrar(v: Vector2, t := 0.3) -> void:
+	_emp_v = v.limit_length(160.0)
+	_emp_t = clampf(t, 0.0, 0.5)
+
+
+func _tick_empurrao(delta: float) -> void:
+	if _emp_t <= 0.0:
+		return
+	_emp_t -= delta
+	var np := global_position + _emp_v * delta
+	if not walkable.is_valid() or walkable.call(np):
+		global_position = np
+
+
 func move(d: Vector2, running: bool, delta: float) -> void:
 	if d.length_squared() > 0.0001:
 		velocity = Iso.ground_velocity(d, run_speed if running else walk_speed)

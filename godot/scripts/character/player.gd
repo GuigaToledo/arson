@@ -602,6 +602,15 @@ const DEBUFF_TXT := {"veneno": ["envenenado", Color(0.5, 0.95, 0.3)], "lento": [
 	"preso": ["preso", Color(0.85, 0.85, 0.8)], "atordoado": ["atordoado", Color(1, 0.9, 0.4)]}
 
 
+## Esquivando, imortal ou na cidade ninguém é empurrado.
+func empurrar(v: Vector2, t := 0.3) -> void:
+	if dead or _esq_imune > 0.0 or immortal_t > 0.0 or Rules.is_safe(global_position):
+		return
+	cancelar_retorno("Retorno interrompido pelo golpe")
+	super.empurrar(v, t)
+	_msg("empurrado", Color(1.0, 0.8, 0.55))
+
+
 func apply_debuff(tipo: String, dur: float, power: float, src: String) -> void:
 	if dead or Rules.is_safe(global_position) or immortal_t > 0.0:
 		return
@@ -2160,6 +2169,7 @@ func _physics_process(delta: float) -> void:
 	if dead:
 		velocity = Vector2.ZERO
 		return
+	_tick_empurrao(delta)
 	if _talk != null and is_instance_valid(_talk) and Rules.gdist(global_position, _talk.global_position) <= 2.2:
 		_open_npc(_talk)
 	if _esq_t > 0.0:

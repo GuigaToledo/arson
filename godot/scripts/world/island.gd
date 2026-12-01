@@ -561,6 +561,8 @@ func start_game(slot: int) -> void:
 			add_child(tm)
 		if str(arg) == "--teste-mimico":
 			_teste_escudo(ui)
+		if str(arg) == "--teste-empurrao":
+			_teste_empurrao()
 		if str(arg) == "--teste-chat":
 			_teste_chat()
 		if str(arg) == "--teste-ficha":
@@ -1992,6 +1994,40 @@ func _teste_chat() -> void:
 	await get_tree().create_timer(0.3).timeout
 	ok = ok and hud.chat.size.y > 250.0
 	print("CHAT OK" if ok else "CHAT FALHOU")
+
+
+## Teste (--teste-empurrao): monstro grande empurra a cada terceiro golpe; pequeno e atirador
+## não; esquivando ninguém sai do lugar.
+func _teste_empurrao() -> void:
+	await get_tree().create_timer(2.0).timeout
+	Settings.auto["summon_auto"] = false
+	for sm in player.summons.values():
+		sm.queue_free()
+	player.summons.clear()
+	var base := Iso.to_screen(_free_tile(Vector2(100, 215)))
+	var medir := func(tipo: String, golpes: int, esquiva: bool) -> float:
+		var m := Monster.new().configure(tipo, base + Vector2(-60, 0), false, 999)
+		entities.add_child(m)
+		m.set_physics_process(false)
+		player.global_position = base
+		player.immortal_t = 0.0
+		player._esq_imune = 5.0 if esquiva else 0.0
+		for i in golpes:
+			player.hp = player.max_hp
+			m._contar_empurrao(player)
+		await get_tree().create_timer(0.6).timeout
+		var d := player.global_position.distance_to(base)
+		player.immortal_t = 999.0
+		m.queue_free()
+		return d
+	var dois: float = await medir.call("troll_das_pedras", 2, false)
+	var tres: float = await medir.call("troll_das_pedras", 3, false)
+	var enorme: float = await medir.call("brontar_gigante", 3, false)
+	var pequeno: float = await medir.call("rato", 6, false)
+	var esquivando: float = await medir.call("troll_das_pedras", 3, true)
+	var ok: bool = dois < 2.0 and tres > 12.0 and enorme > tres and enorme < 60.0 and pequeno < 2.0 and esquivando < 2.0
+	print("EMPURRAO 2 golpes=", int(dois), " 3 golpes=", int(tres), " gigante=", int(enorme), " pequeno=", int(pequeno), " esquivando=", int(esquivando))
+	print("EMPURRAO OK" if ok else "EMPURRAO FALHOU")
 
 
 ## Teste (--teste-golpes): cada chefe se apresenta, solta o golpe dele (com avisos), fere quem

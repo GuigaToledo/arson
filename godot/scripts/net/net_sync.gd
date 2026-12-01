@@ -305,6 +305,8 @@ func _process(delta: float) -> void:
 			"hit":
 				_dbg.hit += 1
 				player.take_damage(int(e.get("n", 0)), str(e.get("src", "monstro")))
+			"emp":
+				player.empurrar(Vector2(float(e.get("x", 0)), float(e.get("y", 0))), float(e.get("d", 0.3)))
 			"bao":
 				# aviso no chão do chefe (só o desenho; o dano sai no anfitrião)
 				if world != null:

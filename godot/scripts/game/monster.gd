@@ -440,6 +440,35 @@ func _attack() -> void:
 		SpellArt.projectile(get_parent(), global_position, tgt, _shot_kind(), false, [], func(): _hit(tgt), 380.0)
 	else:
 		_hit(tgt)
+		_contar_empurrao(tgt)
+
+
+## Monstros grandes de corpo a corpo empurram, como a invocação: a cada terceiro golpe.
+const GRANDE := 1.5
+## O mesmo afastamento da invocação (260 do vento x 30%); os maiores um pouco mais.
+const EMPURRAO_BASE := 78.0
+var _golpes_perto := 0
+
+
+func grande() -> bool:
+	return float(info.get("scale", 1.0)) >= GRANDE and not info.has("proj") and not info.get("dummy", false)
+
+
+func _contar_empurrao(tgt) -> void:
+	if not grande():
+		return
+	_golpes_perto += 1
+	if _golpes_perto % 3 == 0:
+		_empurrar(tgt)
+
+
+func _empurrar(tgt) -> void:
+	if dead or not grande() or not _valid_foe(tgt) or not tgt.has_method("empurrar"):
+		return
+	var longe: Vector2 = tgt.global_position - global_position
+	if longe.length() < 1.0:
+		longe = Vector2(0, 1)
+	tgt.empurrar(longe.normalized() * EMPURRAO_BASE * clampf(float(info.scale) / GRANDE, 1.0, 1.5), 0.3)
 
 
 func _hit(tgt, mult := 1.0, sk: Dictionary = {}) -> void:
@@ -681,6 +710,7 @@ func _land(s: Dictionary, col: Color) -> void:
 	SpellArt.cloud(get_parent(), global_position, 34.0 * float(info.scale), Color(0.55, 0.47, 0.38, 0.4), 6, 0.9)
 	if foe != null and _valid_foe(foe) and Rules.gdist(global_position, foe.global_position) <= 1.6:
 		_hit(foe, float(s.get("poder", 1.5)), s)
+		_empurrar(foe)
 
 
 func _wave(s: Dictionary, col: Color) -> void:

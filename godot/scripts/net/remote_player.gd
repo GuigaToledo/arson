@@ -21,6 +21,12 @@ func take_damage(n: int, src: String) -> void:
 		NetSync.inst.send_to(uid, {"t": "hit", "n": n, "src": src})
 
 
+## Jogador de outro aparelho: quem desliza é o jogo dele.
+func empurrar(v: Vector2, t := 0.3) -> void:
+	if NetSync.inst:
+		NetSync.inst.send_to(uid, {"t": "emp", "x": snappedf(v.x, 0.1), "y": snappedf(v.y, 0.1), "d": t})
+
+
 func gain_xp(n: int, g: int, src: String) -> void:
 	if NetSync.inst:
 		NetSync.inst.send_to(uid, {"t": "xp", "n": n, "g": g, "src": src})

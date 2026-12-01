@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.19.90",
+  "data": "2026-12-01",
+  "titulo": "Monstros grandes empurram",
+  "itens": [
+   "Monstros grandes que lutam de perto agora empurram você e a sua invocação a cada terceiro golpe e quando saltam",
+   "Esquivando você não sai do lugar"
+  ]
+ },
+ {
   "versao": "0.19.89",
   "data": "2026-12-01",
   "titulo": "Chat na tela principal",
