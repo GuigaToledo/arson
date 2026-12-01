@@ -208,5 +208,20 @@
  {"tipo":"gigante_musgoso","pos":[62.5,262.5],"elite":false,"respawn":0,"origem":"continente"},
  {"tipo":"gigante_musgoso","pos":[68.5,271.5],"elite":false,"respawn":0,"origem":"continente"},
  {"tipo":"gargula_pedra","pos":[76.5,261.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"gargula_pedra","pos":[64.5,268.5],"elite":false,"respawn":0,"origem":"continente"}
+ {"tipo":"gargula_pedra","pos":[64.5,268.5],"elite":false,"respawn":0,"origem":"continente"},
+ {"tipo":"guardiao_labirinto","pos":[152.5,192.5],"elite":false,"respawn":0,"origem":"continente","nivel":70},
+ {"tipo":"fenrir_sombrio","pos":[185.5,281.5],"elite":false,"respawn":0,"origem":"continente","nivel":80},
+ {"tipo":"capitao_grumak","pos":[184.5,180.5],"elite":false,"respawn":0,"origem":"continente","nivel":90},
+ {"tipo":"skoll_inverno","pos":[110.5,191.5],"elite":false,"respawn":0,"origem":"continente","nivel":110},
+ {"tipo":"morwen_carmesim","pos":[29.5,308.5],"elite":false,"respawn":0,"origem":"continente","nivel":160},
+ {"tipo":"hrimnir_geleira","pos":[94.5,174.5],"elite":false,"respawn":0,"origem":"continente","nivel":170},
+ {"tipo":"malakar_caido","pos":[14.5,257.5],"elite":false,"respawn":0,"origem":"continente","nivel":190},
+ {"tipo":"jotun_picos","pos":[33.5,220.5],"elite":false,"respawn":0,"origem":"continente","nivel":200},
+ {"tipo":"azghul_caldeira","pos":[24.5,290.5],"elite":false,"respawn":0,"origem":"continente","nivel":210},
+ {"tipo":"colosso_magma","pos":[18.5,288.5],"elite":false,"respawn":0,"origem":"continente","nivel":220},
+ {"tipo":"vorash_arauto","pos":[70.5,309.5],"elite":false,"respawn":0,"origem":"continente","nivel":230},
+ {"tipo":"rainha_ankheg","pos":[141.5,244.5],"elite":false,"respawn":0,"origem":"continente","nivel":20},
+ {"tipo":"zugra_xama","pos":[155.5,216.5],"elite":false,"respawn":0,"origem":"continente","nivel":30},
+ {"tipo":"gorr_ogro","pos":[185.5,243.5],"elite":false,"respawn":0,"origem":"continente","nivel":40},
+ {"tipo":"brontar_gigante","pos":[128.5,217.5],"elite":false,"respawn":0,"origem":"continente","nivel":50}
 ]

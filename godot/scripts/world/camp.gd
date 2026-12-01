@@ -78,14 +78,14 @@ func abrir() -> void:
 	player.mp_pot += pots
 	CombatText.add(global_position + Vector2(0, -112), "+%d poções de cada" % pots, Color(0.8, 0.95, 1.0))
 	_dar_item()
-	player._cair_conjunto(Ajustes.geral("conjunto_bau"))
+	player._cair_conjunto(Ajustes.geral("conjunto_bau"), true)
 	player.save()
 
 
 func _dar_item() -> void:
 	var da_serie: String = player.Series.sortear(player.bag, player.Series.ordem_para(nivel, player.level), player.classe)
 	if da_serie != "" and randf() < 0.5:
-		player.give_item(ItemVariants.sortear(da_serie))
+		player.give_item(ItemVariants.sortear(da_serie), true)
 		return
 	var armas := []
 	var outros := []
@@ -104,9 +104,9 @@ func _dar_item() -> void:
 		# prefere as armas mais fortes que o nível do acampamento permite
 		armas.sort_custom(func(a, b): return a.level_req > b.level_req)
 		var base: EquipmentItem = armas[randi() % mini(5, armas.size())]
-		player.give_item(ItemVariants.sortear(String(base.id)))
+		player.give_item(ItemVariants.sortear(String(base.id)), true)
 	elif not outros.is_empty():
-		player.give_item(outros[randi() % outros.size()])
+		player.give_item(outros[randi() % outros.size()], true)
 
 
 func _draw() -> void:

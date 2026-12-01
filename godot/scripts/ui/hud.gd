@@ -581,10 +581,13 @@ func _process_hud(_d: float) -> void:
 	bars.update_avatar(player)
 	CombatText.step(get_process_delta_time())
 	var tk: Dictionary = player.task
-	if tk.is_empty():
-		task_lbl.text = ""
-	else:
-		task_lbl.text = Quests.hud(tk)
+	var linhas := PackedStringArray()
+	if not tk.is_empty():
+		linhas.append(Quests.hud(tk))
+	var mm: Dictionary = player.mochila_missao
+	if not mm.is_empty():
+		linhas.append("Mochila: volte até Elyra" if bool(mm.feito) else "Mochila: derrote %s" % player.Mochilas.nome_chefe(int(mm.ordem)))
+	task_lbl.text = "\n".join(linhas)
 	names.foe = player.foe
 	names.player = player
 	# barra, retrato e magias são desenhos caros: 12 vezes por segundo bastam (os nomes sobre as

@@ -12,6 +12,9 @@ var selected := false
 var hint := ""
 ## Poção na bolsa: "hp" ou "mp" (com a quantidade em count).
 var pot := ""
+## Espaço da mochila: a ordem dela (-1 = este espaço não é o da mochila).
+var mochila := -1
+const Mochilas := preload("res://scripts/game/mochilas.gd")
 
 
 func _init() -> void:
@@ -26,6 +29,29 @@ func set_item(it: EquipmentItem, s: int) -> void:
 	slot = s
 	loot_id = ""
 	queue_redraw()
+
+
+func set_mochila(ordem: int) -> void:
+	mochila = ordem
+	queue_redraw()
+
+
+func _desenhar_mochila() -> void:
+	var c := size * 0.5
+	var u := size.x / 52.0
+	var a := Mochilas.cor(mochila).lightened(0.12)
+	var b := Mochilas.detalhe(mochila)
+	draw_style_box(UiKit.inner(Color(0.05, 0.035, 0.03), b, 6, 0), Rect2(Vector2.ZERO, size))
+	draw_arc(c + Vector2(0, -11) * u, 7 * u, PI, TAU, 12, b, 2.5 * u, true)
+	_poly([c + Vector2(-13, -8) * u, c + Vector2(-9, -13) * u, c + Vector2(9, -13) * u, c + Vector2(13, -8) * u, c + Vector2(15, 15) * u, c + Vector2(-15, 15) * u], a)
+	_poly([c + Vector2(-13, -8) * u, c + Vector2(-9, -13) * u, c + Vector2(9, -13) * u, c + Vector2(13, -8) * u, c + Vector2(0, -1) * u], a.darkened(0.25))
+	draw_rect(Rect2(c + Vector2(-8, 4) * u, Vector2(16, 8) * u), a.darkened(0.35))
+	draw_rect(Rect2(c + Vector2(-2, -3) * u, Vector2(4, 5) * u), b)
+	if mochila > 0:
+		var f := get_theme_default_font()
+		var t := str(mochila * 10)
+		draw_string_outline(f, Vector2(3, size.y - 4), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 4, Color.BLACK)
+		draw_string(f, Vector2(3, size.y - 4), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, b.lightened(0.2))
 
 
 func set_potion(kind: String, n: int) -> void:
@@ -66,6 +92,9 @@ func _rarity() -> Color:
 
 
 func _draw() -> void:
+	if mochila >= 0:
+		_desenhar_mochila()
+		return
 	var r := Rect2(Vector2.ZERO, size)
 	var rc := _rarity()
 	var sb := UiKit.inner(Color(0.05, 0.035, 0.03), rc if not selected else Color(1, 0.85, 0.45), 6, 0)

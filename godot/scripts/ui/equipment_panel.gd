@@ -19,6 +19,8 @@ var panel: PanelContainer
 var buttons: Dictionary = {}
 var loot_slots: Array[ItemSlot] = []
 var bag_slots: Array[ItemSlot] = []
+var _grade: GridContainer
+var _bt_mochila: ItemSlot
 var info_label: Label
 var gold_label: Label
 var _sel_loot := ""
@@ -107,6 +109,11 @@ func _build() -> void:
 		b.pressed.connect(_cycle.bind(slot))
 		_show.add_child(b)
 		buttons[slot] = b
+	_bt_mochila = ItemSlot.new()
+	_bt_mochila.custom_minimum_size = Vector2(38, 38)
+	_bt_mochila.size = Vector2(38, 38)
+	_bt_mochila.pressed.connect(_ver_mochila)
+	_show.add_child(_bt_mochila)
 	_show.resized.connect(_lay_show)
 
 	_stats = Control.new()
@@ -131,13 +138,7 @@ func _build() -> void:
 	var stack := Control.new()
 	stack.custom_minimum_size = Vector2(0, 2 * (CELL + 3) + 2)
 	pages.add_child(stack)
-	var sc1 := _grid_page(stack)
-	for i in Loot.SLOTS:
-		var s := ItemSlot.new()
-		s.custom_minimum_size = Vector2(CELL, CELL)
-		s.pressed.connect(_pick.bind(i))
-		sc1.get_child(0).add_child(s)
-		bag_slots.append(s)
+	_grade = _grid_page(stack).get_child(0)
 
 	info_label = UiKit.label("", 13, Color(1, 0.92, 0.75))
 	info_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -145,6 +146,22 @@ func _build() -> void:
 	vb.add_child(info_label)
 	panel.visible = false
 	_place()
+
+
+## A grade tem os espaços da mochila (e os que passarem do limite, para nada sumir).
+func _ajustar_espacos(n: int) -> void:
+	while bag_slots.size() < n:
+		var s := ItemSlot.new()
+		s.custom_minimum_size = Vector2(CELL, CELL)
+		# deixa o arrasto passar para a rolagem no toque
+		s.mouse_filter = Control.MOUSE_FILTER_PASS
+		s.pressed.connect(_pick.bind(bag_slots.size()))
+		_grade.add_child(s)
+		bag_slots.append(s)
+	while bag_slots.size() > n:
+		var fora: ItemSlot = bag_slots.pop_back()
+		_grade.remove_child(fora)
+		fora.queue_free()
 
 
 func _grid_page(stack: Control) -> ScrollContainer:
@@ -181,6 +198,8 @@ func _lay_show() -> void:
 		(buttons[RIGHT[i]] as Control).position = Vector2(w - 44, 2 + (i + 1) * step)
 	(buttons[EquipSlot.Slot.MAIN_HAND] as Control).position = Vector2(5, 2 + 5 * step)
 	(buttons[EquipSlot.Slot.OFF_HAND] as Control).position = Vector2(w - 44, 2 + 5 * step)
+	# em cima do amuleto
+	_bt_mochila.position = Vector2(w - 44, 2)
 	_fit_portrait()
 
 
@@ -395,11 +414,24 @@ func _bag_list() -> Array:
 	return out
 
 
+func _ver_mochila() -> void:
+	var Mo = player.Mochilas
+	var t := "%s  ·  %d espaços" % [Mo.nome(player.mochila), player.espacos()]
+	if player.mochila >= Mo.QUANTAS:
+		t += "\nÉ a maior mochila que existe."
+	else:
+		var o: int = player.mochila + 1
+		t += "\nPróxima (+%d): missão da guilda no nível %d, derrotar %s." % [Mo.POR_MOCHILA, int(Mo.missao(o).nivel), Mo.nome_chefe(o)]
+	_sel_loot = ""
+	info_label.text = t
+	_refresh()
+
+
 ## Toque num espaço da bolsa.
 func _pick(i: int) -> void:
 	if i >= _bag.size():
 		_sel_loot = ""
-		info_label.text = "Espaço livre. Saque, itens e poções dividem os %d espaços." % Loot.SLOTS
+		info_label.text = "Espaço livre. Saque, itens e poções dividem os %d espaços da mochila." % player.espacos()
 		_refresh()
 		return
 	var e: Array = _bag[i]
@@ -506,15 +538,30 @@ func _refresh() -> void:
 		_bag.append(["item", id])
 	for l in ids:
 		_bag.append(["saque", l[0], l[1]])
+	_ajustar_espacos(maxi(player.espacos(), _bag.size()))
+	_bt_mochila.set_mochila(player.mochila)
+	_bt_mochila.tooltip_text = "%s (%d espaços)" % [player.Mochilas.nome(player.mochila), player.espacos()]
 	for i in bag_slots.size():
 		var bs := bag_slots[i]
+		var e: Array = _bag[i] if i < _bag.size() else []
+		# com muitos itens, só redesenha o espaço que mudou
+		var passou := i >= player.espacos()
+		var marca := str(e) + str(passou)
+		if not e.is_empty() and str(e[0]) == "item":
+			marca += str(player.level >= ItemDB.get_item(str(e[1])).level_req)
+		elif not e.is_empty() and str(e[0]) == "saque":
+			marca += str(str(e[1]) == _sel_loot)
+		if str(bs.get_meta("marca", "?")) == marca:
+			continue
+		bs.set_meta("marca", marca)
 		bs.modulate = Color.WHITE
+		# além do limite: fica avermelhado até sobrar espaço
+		bs.self_modulate = Color(1.0, 0.5, 0.45) if passou else Color.WHITE
 		bs.selected = false
-		if i >= _bag.size():
+		if e.is_empty():
 			bs.set_item(null, -1)
 			bs.tooltip_text = ""
 			continue
-		var e: Array = _bag[i]
 		match str(e[0]):
 			"pocao":
 				bs.set_potion(str(e[1]), int(e[2]))
@@ -529,7 +576,8 @@ func _refresh() -> void:
 				bs.selected = str(e[1]) == _sel_loot
 				bs.tooltip_text = Loot.nome(str(e[1]))
 		bs.queue_redraw()
-	_bag_title.text = "Bolsa  %d/%d  ·  o saque vale %d ouro no Brann" % [_bag.size(), Loot.SLOTS, total]
+	_bag_title.text = "Mochila  %d/%d  ·  o saque vale %d ouro no Brann" % [_bag.size(), player.espacos(), total]
+	_bag_title.add_theme_color_override("font_color", Color(1, 0.45, 0.35) if _bag.size() > player.espacos() else UiKit.GOLD)
 	gold_label.text = "%d ouro" % player.gold
 	if info_label.text == "":
 		info_label.text = "Toque num espaço para trocar de item, ou num item da bolsa para vestir."

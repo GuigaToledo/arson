@@ -226,6 +226,9 @@ for m in re.finditer(r'"(\w+)": \{"nome": "([^"]+)", "tipo": "(\w+)"(.*?)(?=\n\t
     if m.group(1) in mons_raw:
         golpe_linhas.append([mons_raw[m.group(1)]['name'], m.group(2), como])
 
+moch = ler_json('data/mochilas.json', [])
+moch_linhas = [[str(m['nivel']), mons_raw[m['chefe']]['name'], m['onde'], str(25 * (i + 1))] for i, m in enumerate(moch, 1)]
+
 paginas = {
     'combate': [
         {'titulo': 'Golpes dos chefes', 'texto': 'Cada chefe tem um golpe próprio, sempre avisado no chão. Ele fica mais frequente e mais forte conforme o chefe perde vida.',
@@ -256,6 +259,11 @@ paginas = {
             'Desistir (tecla R) ou o tempo acabar: morte normal. Jogando sozinho, a morte é imediata']},
     ],
     'equipamentos': [
+        {'titulo': 'Mochilas', 'texto': 'Você começa com 25 espaços. A cada 10 níveis, a Elyra dá uma missão de mochila: derrote o chefe daquele nível e volte para ganhar mais 25. As missões são feitas em ordem e valem junto com a missão de caça.',
+         'tabela': {'cab': ['Nível', 'Chefe', 'Onde', 'Espaços'], 'linhas': moch_linhas}},
+        {'titulo': 'Mochila cheia', 'itens': [
+            'Saque e equipamentos de monstros comuns ficam no chão (não entram)',
+            'Prêmios de chefe, baú de acampamento e missão entram mesmo assim e aparecem em vermelho']},
         {'titulo': 'Conjuntos por nível', 'texto': 'Um conjunto para cada classe a cada 10 níveis, do 10 ao 250, com 9 peças: cabeça, peito, ombros, luvas, pernas, botas, capa, cajado e livro. Vestindo 4 peças do mesmo conjunto você ganha o bônus da tabela.',
          'tabela': {'cab': ['Nível', 'Conjunto', 'Bônus com 4 peças'], 'linhas': serie_linhas}},
         {'titulo': 'Como conseguir os conjuntos por nível', 'itens': [

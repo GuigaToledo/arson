@@ -709,22 +709,10 @@ func _simular() -> Dictionary:
 			return {"erro": "bolsa"}
 		loot[idl] = int(loot.get(idl, 0)) + q2
 	gold = gold - dar_ouro + rec_ouro
-	if gold < 0 or _espaco(bag, loot) > Loot.SLOTS:
+	# quem já está acima do limite pode trocar, desde que não ocupe ainda mais
+	if gold < 0 or player.usados_de(bag, loot) > maxi(player.espacos(), player.usados()):
 		return {"erro": "bolsa"}
 	return {"bag": bag, "loot": loot, "gold": gold}
-
-
-func _espaco(bag: Array, loot: Dictionary) -> int:
-	var n := 0
-	for id in bag:
-		if not _vestido(str(id)):
-			n += 1
-	n += (1 if player.hp_pot > 0 else 0) + (1 if player.mp_pot > 0 else 0)
-	for k in loot:
-		var q: int = int(loot[k])
-		if q > 0:
-			n += int(ceil(float(q) / float(Loot.STACK)))
-	return n
 
 
 func _mutar() -> bool:
@@ -1234,7 +1222,7 @@ func _testes() -> bool:
 		print("TROCA passo falhou: revisao antiga")
 		return false
 	_cancelar("teste", false)
-	# bolsa cheia: coordenador recusa e não tira nada
+	# mochila cheia: coordenador recusa e não tira nada
 	player.loot = {"osso": 10000, "gosma_verde": 3}
 	var cheia := _foto()
 	enviados.clear()

@@ -172,6 +172,9 @@ func _render(say: String) -> void:
 	elif npc.role == "elfa":
 		_col.add_child(_lbl("Bem-vindo à Guilda dos Aventureiros, %s! Eu sou a Elyra, cuido do balcão." % nm, 15))
 		_col.add_child(_row([_btn("Conversar", _conversar_elfa), _btn("Sobre a guilda", func(): _render(SOBRE_GUILDA)), _btn(_rotulo_tarefa("Pedir missão"), _task)]))
+		if player.mochila < player.Mochilas.QUANTAS:
+			var rot := "Missão de mochila" if player.mochila_missao.is_empty() else ("Receber mochila" if bool(player.mochila_missao.feito) else "Ver missão de mochila")
+			_col.add_child(_row([_btn(rot, _missao_mochila)]))
 		if not player.premios.is_empty():
 			_premios_page()
 		else:
@@ -465,6 +468,9 @@ func _buy_item(id: String, price: int) -> void:
 	if player.gold < price:
 		_render("Isso custa %d de ouro, e você só tem %d." % [price, player.gold])
 		return
+	if player.cheia():
+		_render("Sua mochila está cheia. Venda alguma coisa antes.")
+		return
 	player.gold -= price
 	player.give_item(ItemVariants.sortear(id))
 	_render("Bom uso! Equipe no painel de equipamento (tecla I ou Menu → Equipamento).")
@@ -483,6 +489,22 @@ func _cure() -> void:
 	player.mp = player.max_mp
 	SpellFx.heal(player.get_parent(), player.global_position)
 	_render("Suas feridas se fecham e sua mente clareia.")
+
+
+## Missão de mochila: separada das de caça, uma por vez, na ordem.
+func _missao_mochila() -> void:
+	var Mo = player.Mochilas
+	if player.entregar_mochila():
+		_render("Merecida! %s: agora você carrega %d espaços." % [Mo.nome(player.mochila), player.espacos()])
+		return
+	if player.mochila_missao.is_empty():
+		var motivo: String = player.aceitar_mochila()
+		if motivo != "":
+			_render(motivo)
+			return
+	var o: int = player.mochila_missao.ordem
+	var m: Dictionary = Mo.missao(o)
+	_render("Para ganhar a %s (%d espaços), derrote %s em %s e volte aqui." % [Mo.nome(o), Mo.espacos(o), Mo.nome_chefe(o), str(m.onde)])
 
 
 func _task() -> void:

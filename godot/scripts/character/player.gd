@@ -181,20 +181,85 @@ const START_BAG := ["varinha_aprendiz", "livro_feiticos", "chapeu_aprendiz", "sa
 var loot: Dictionary = {}
 
 
-func loot_slots_used() -> int:
-	var n := 0
-	for k in loot:
-		n += int(ceil(float(loot[k]) / Loot.STACK))
+# ------------------------------------------------------------ mochila (espaços da bolsa)
+const Mochilas := preload("res://scripts/game/mochilas.gd")
+## Ordem da mochila vestida: 0 é a de partida.
+var mochila := 0
+## Missão de mochila aceita na guilda: {"ordem": n, "feito": bool}.
+var mochila_missao := {}
+var _aviso_cheia := -100000
+
+
+func espacos() -> int:
+	return Mochilas.espacos(mochila)
+
+
+## Espaços ocupados: equipamentos guardados, pilhas de poção e pilhas de saque.
+func usados() -> int:
+	return usados_de(bag, loot)
+
+
+func usados_de(itens: Array, saque: Dictionary) -> int:
+	var n := (1 if hp_pot > 0 else 0) + (1 if mp_pot > 0 else 0)
+	var vestidos := equipment.to_ids().values() if equipment else []
+	for id in itens:
+		if not vestidos.has(str(id)):
+			n += 1
+	for k in saque:
+		n += int(ceil(float(saque[k]) / Loot.STACK))
 	return n
 
 
-func add_loot(id: String, q := 1) -> bool:
-	var have := int(loot.get(id, 0))
-	var need := int(ceil(float(have + q) / Loot.STACK)) - int(ceil(float(have) / Loot.STACK))
-	if loot_slots_used() + bag_extra() + need > Loot.SLOTS:
-		_msg("Bolsa de saque cheia! Venda no Brann.")
+func cheia() -> bool:
+	return usados() >= espacos()
+
+
+func avisar_cheia() -> void:
+	if Time.get_ticks_msec() - _aviso_cheia < 6000:
+		return
+	_aviso_cheia = Time.get_ticks_msec()
+	_msg("Mochila cheia! Venda no Brann ou faça a missão de mochila na guilda.")
+
+
+## Pede à guilda a missão da próxima mochila. "" = aceita; senão o motivo.
+func aceitar_mochila() -> String:
+	if mochila >= Mochilas.QUANTAS:
+		return "Você já tem a maior mochila que existe."
+	if not mochila_missao.is_empty():
+		return "Você já está com essa missão."
+	var m := Mochilas.missao(mochila + 1)
+	if level < int(m.nivel):
+		return "A próxima mochila é para o nível %d (você está no %d)." % [int(m.nivel), level]
+	mochila_missao = {"ordem": mochila + 1, "feito": false}
+	save()
+	return ""
+
+
+func entregar_mochila() -> bool:
+	if not bool(mochila_missao.get("feito", false)):
 		return false
-	loot[id] = have + q
+	mochila = int(mochila_missao.ordem)
+	mochila_missao = {}
+	save()
+	return true
+
+
+func _contar_chefe_mochila(tipo: String) -> void:
+	if mochila_missao.is_empty() or bool(mochila_missao.feito):
+		return
+	if tipo == str(Mochilas.missao(int(mochila_missao.ordem)).get("chefe", "")):
+		mochila_missao.feito = true
+		CombatText.add(global_position + Vector2(0, -175), "Chefe derrotado! Busque sua mochila com Elyra", Color(1, 0.9, 0.5), true)
+		save()
+
+
+func add_loot(id: String, q := 1) -> bool:
+	var tem := int(loot.get(id, 0))
+	var novas := int(ceil(float(tem + q) / Loot.STACK)) - int(ceil(float(tem) / Loot.STACK))
+	if novas > 0 and usados() + novas > espacos():
+		avisar_cheia()
+		return false
+	loot[id] = tem + q
 	CombatText.add(global_position + Vector2(0, -136), "+%d %s" % [q, Loot.nome(id)], Loot.cor(id).lightened(0.3))
 	# missão de coleta da Elyra: conta os itens que caem depois de aceitar
 	if not task.is_empty() and str(task.get("kind", "matar")) == "coletar" and str(task.get("item", "")) == id and int(task.count) < int(task.need):
@@ -202,16 +267,6 @@ func add_loot(id: String, q := 1) -> bool:
 		if int(task.count) >= int(task.need):
 			CombatText.add(global_position + Vector2(0, -156), "Coleta concluída! Volte até Elyra", Color(1, 0.9, 0.5), true)
 	return true
-
-
-## Espaços da bolsa ocupados por equipamentos guardados (não vestidos) e pelas pilhas de poções.
-func bag_extra() -> int:
-	var n := 0
-	var worn := equipment.to_ids().values() if equipment else []
-	for id in bag:
-		if not worn.has(str(id)):
-			n += 1
-	return n + (1 if hp_pot > 0 else 0) + (1 if mp_pot > 0 else 0)
 
 
 func owns(id: String) -> bool:
@@ -292,12 +347,18 @@ func owns_base(id: String) -> bool:
 	return bag.any(func(x): return ItemVariants.base_id(str(x)) == id)
 
 
-func give_item(id: String) -> void:
-	if not bag.has(id) and ItemDB.get_item(id):
-		bag.append(id)
-		var it := ItemDB.get_item(id)
-		CombatText.add(global_position + Vector2(0, -150), "Novo item: %s" % it.display_name, Color(1, 0.85, 0.35), true)
-		save()
+## "forcar": prêmios garantidos (chefe, baú, missão) entram mesmo com a mochila cheia.
+func give_item(id: String, forcar := false) -> bool:
+	if bag.has(id) or ItemDB.get_item(id) == null:
+		return false
+	if not forcar and cheia():
+		avisar_cheia()
+		return false
+	bag.append(id)
+	var it := ItemDB.get_item(id)
+	CombatText.add(global_position + Vector2(0, -150), "Novo item: %s" % it.display_name, Color(1, 0.85, 0.35), true)
+	save()
+	return true
 
 
 func try_equip(it: EquipmentItem) -> bool:
@@ -342,6 +403,9 @@ func _load() -> void:
 		var tk = c.get_value("jogador", "tarefa", {})
 		task = tk if tk is Dictionary and tk.has("type") and Monster.TYPES.has(str(tk.type)) else {}
 		quests_done = int(c.get_value("jogador", "missoes", 0))
+		mochila = clampi(int(c.get_value("jogador", "mochila", 0)), 0, Mochilas.QUANTAS)
+		var mm = c.get_value("jogador", "mochila_missao", {})
+		mochila_missao = mm if mm is Dictionary and int(mm.get("ordem", 0)) == mochila + 1 else {}
 		premios = Array(c.get_value("jogador", "premios", [])).map(func(x): return str(x))
 		var bb = c.get_value("jogador", "barra", [])
 		if bb is Array and bb.size() == 8:
@@ -400,6 +464,8 @@ func save() -> void:
 	c.set_value("jogador", "barra", bar)
 	c.set_value("jogador", "tarefa", task)
 	c.set_value("jogador", "missoes", quests_done)
+	c.set_value("jogador", "mochila", mochila)
+	c.set_value("jogador", "mochila_missao", mochila_missao)
 	c.set_value("jogador", "premios", premios)
 	c.set_value("jogador", "magias_nivel", spell_pts)
 	c.set_value("jogador", "variantes", variantes)
@@ -431,18 +497,18 @@ func _roll_drop(src: String) -> void:
 	var nm := maxi(int(mt.get("nivel", 1)), int(Rules.nivel_local.call(global_position)) if Rules.nivel_local.is_valid() else 0)
 	var ordem := Series.ordem_para(nm, level)
 	if mt.get("chefe", false):
-		_cair_serie(ordem, 1.0)  # chefe sempre deixa uma peça do conjunto do nível dele
+		_cair_serie(ordem, 1.0, true)  # chefe sempre deixa uma peça do conjunto do nível dele
 	else:
 		_cair_serie(ordem, 0.16 if el else 0.022)
 	if mt.get("chefe", false) and str(mt.get("drop", "")) != "":
-		_cair_conjunto(Ajustes.geral("conjunto_chefe"))
+		_cair_conjunto(Ajustes.geral("conjunto_chefe"), true)
 		if randf() < float(mt.get("drop_chance", 0.3)):
 			var did := str(mt.drop)
 			if bag.has(did):
 				gold += 150
 				_msg("Já tem %s: +150 ouro" % ItemDB.get_item(did).display_name)
 			else:
-				give_item(did)
+				give_item(did, true)
 				CombatText.add(global_position + Vector2(0, -170), "ITEM DE CHEFE!", Color(1, 0.4, 0.25), true)
 		return
 	if el:
@@ -464,33 +530,32 @@ func escolher_premio(id: String) -> bool:
 	if not premios.has(id) or ItemDB.get_item(id) == null:
 		return false
 	premios = []
-	give_item(id)
+	give_item(id, true)
 	save()
 	return true
 
 
 ## Chance de cair uma peça do conjunto por nível (da própria classe) que ainda falta.
-func _cair_serie(ordem: int, chance: float) -> void:
+func _cair_serie(ordem: int, chance: float, forcar := false) -> void:
 	if randf() >= chance:
 		return
 	var id := Series.sortear(bag, ordem, classe)
-	if id != "":
-		give_item(ItemVariants.sortear(id))
+	if id != "" and give_item(ItemVariants.sortear(id), forcar):
 		CombatText.add(global_position + Vector2(0, -205), "PEÇA DE NÍVEL %d!" % Series.nivel(ordem), Series.CLASSE[classe].cor, true)
 
 
 ## Chance de cair uma peça de conjunto que ainda falta.
-func _cair_conjunto(chance: float) -> void:
+func _cair_conjunto(chance: float, forcar := false) -> void:
 	if randf() >= chance:
 		return
 	var id := ItemSets.sortear(self)
-	if id != "":
-		give_item(id)
+	if id != "" and give_item(id, forcar):
 		CombatText.add(global_position + Vector2(0, -190), "PEÇA DE CONJUNTO!", Color(0.45, 1.0, 0.55), true)
 
 
 func gain_xp(n: int, g: int, _src: String) -> void:
 	_roll_drop(_src)
+	_contar_chefe_mochila(str(Monster.lookup(_src).get("t", "")))
 	# conta a morte para a tarefa da sacerdotisa
 	if not task.is_empty() and str(task.get("kind", "matar")) == "matar" and int(task.count) < int(task.need) and Monster.lookup(_src).get("t", "") == str(task.type):
 		task.count = int(task.count) + 1

@@ -112,8 +112,8 @@ static func pegar_item(p: Player, id: String) -> String:
 		return "Esse item não está no baú."
 	if p.bag.has(id):
 		return "Você já carrega um igual."
-	if p.loot_slots_used() + p.bag_extra() >= Loot.SLOTS:
-		return "Sua bolsa está cheia."
+	if p.cheia():
+		return "Sua mochila está cheia."
 	itens.erase(id)
 	p.bag.append(id)
 	ItemDB.get_item(id)
@@ -143,8 +143,8 @@ static func pegar_saque(p: Player, id: String) -> String:
 		return "Isso não está no baú."
 	var tem_q := int(p.loot.get(id, 0))
 	var novas := int(ceil(float(tem_q + q) / Loot.STACK)) - int(ceil(float(tem_q) / Loot.STACK))
-	if p.loot_slots_used() + p.bag_extra() + novas > Loot.SLOTS:
-		return "Sua bolsa está cheia."
+	if novas > 0 and p.usados() + novas > p.espacos():
+		return "Sua mochila está cheia."
 	# direto na bolsa: o que sai do baú não conta para missões de coleta
 	p.loot[id] = tem_q + q
 	saque.erase(id)

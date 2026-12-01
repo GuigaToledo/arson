@@ -1,5 +1,16 @@
 [
  {
+  "versao": "0.19.79",
+  "data": "2026-12-01",
+  "titulo": "Mochilas",
+  "itens": [
+   "Novo espaço de mochila acima do amuleto: você começa com 25 espaços",
+   "A cada 10 níveis, até o 250, a Elyra dá uma missão para derrotar um chefe e ganhar uma mochila com mais 25 espaços",
+   "15 chefes novos no Continente do Sul, e o Dragão de Obsidiana agora é chefe",
+   "Se você já carrega mais do que cabe, nada se perde: o excesso aparece em vermelho"
+  ]
+ },
+ {
   "versao": "0.19.78",
   "data": "2026-11-30",
   "titulo": "Mais leve nas batalhas",

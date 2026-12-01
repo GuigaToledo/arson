@@ -38,13 +38,18 @@ static func tick(m, delta: float) -> void:
 		m.golpe_estado = {"apresentado": true, "cd": PRIMEIRO}
 		apresentar(m)
 	m.golpe_estado.cd -= delta
-	var g: Dictionary = GOLPES.get(m.mtype, {})
+	var g: Dictionary = golpe_de(m.mtype)
 	if g.is_empty() or m.golpe_estado.cd > 0.0 or m._busy > 0.0 or m._stun_t > 0.0:
 		return
 	if Rules.gdist(m.global_position, alvo.global_position) > ALCANCE or Rules.is_safe(alvo.global_position):
 		return
 	m.golpe_estado.cd = float(ESPERA[clampi(m.fase - 1, 0, 2)])
 	usar(m, g, alvo)
+
+
+## O golpe de um chefe: o próprio ou o emprestado (campo "golpe" em monstros.json).
+static func golpe_de(t: String) -> Dictionary:
+	return GOLPES.get(t, GOLPES.get(str(Monster.TYPES.get(t, {}).get("golpe", "")), {}))
 
 
 ## Entrada na luta: o nome em destaque, urro, poeira e tremor.

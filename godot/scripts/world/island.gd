@@ -557,6 +557,8 @@ func start_game(slot: int) -> void:
 			tm.autostart = true
 			tm.timeout.connect(func(): print("TESTE rede status=", net.status, " anfitriao=", net.is_host, " online=", net.online_count, " remotos=", net.remotes.size(), " monstros_rede=", net._dbg.mundo))
 			add_child(tm)
+		if str(arg) == "--teste-mochila":
+			_teste_mochila(ui)
 		if str(arg) == "--teste-bolsa":
 			ui.toggle()
 		if str(arg).begins_with("--teste-vermenu="):
@@ -1533,6 +1535,66 @@ func _teste_peso() -> void:
 	print("PESO efeitos: ", snappedf(gasto / 1000.0 / (quadros / 60.0), 0.1), " ms por segundo de jogo | media ", snappedf(gasto / 1000.0 / quadros, 0.01), " ms/quadro | pior ", snappedf(pior / 1000.0, 0.1), " ms | desenhos ", desenhos)
 
 
+## Teste (--teste-mochila): a mochila começa com 25 espaços e respeita o limite; as 25 missões
+## de chefe, na ordem, chegam a 650; o progresso fica salvo e nada some acima do limite.
+func _teste_mochila(ui: EquipmentPanel) -> void:
+	await get_tree().create_timer(2.0).timeout
+	var S = player.Series
+	var Mo = player.Mochilas
+	player.immortal_t = 999.0
+	player.mochila = 0
+	player.mochila_missao = {}
+	player.bag = player.START_BAG.duplicate()
+	player.loot = {}
+	ui.toggle()
+	for peca in S.PECAS:
+		player.give_item(S.id_de(1, player.classe, peca))
+	for o in range(2, 6):
+		for peca in S.PECAS:
+			player.give_item(S.id_de(o, player.classe, peca))
+	var ok: bool = player.espacos() == 25 and player.usados() == 25 and not player.add_loot("osso", 1)
+	print("MOCHILA partida usados=", player.usados(), "/", player.espacos())
+	await get_tree().create_timer(0.8).timeout
+	ok = ok and ui.bag_slots.size() == 25
+	if "--teste-mochila" not in OS.get_cmdline_user_args():
+		# foto: missão aceita e o espaço da mochila selecionado
+		player.mochila = 4
+		player.level = 60
+		player.aceitar_mochila()
+		ui._ver_mochila()
+		return
+	# acima do limite nada some
+	player.give_item(S.id_de(7, player.classe, "peito"), true)
+	await get_tree().create_timer(0.8).timeout
+	ok = ok and player.usados() == 26 and ui.bag_slots.size() == 26
+	player.level = 5
+	ok = ok and player.aceitar_mochila() != ""
+	for o in range(1, Mo.QUANTAS + 1):
+		var m: Dictionary = Mo.missao(o)
+		player.level = int(m.nivel)
+		var bicho: Monster = null
+		for x in get_tree().get_nodes_in_group("monsters"):
+			if x.mtype == str(m.chefe) and not x.reserva:
+				bicho = x
+		var certo: bool = bicho != null and bicho.boss and player.aceitar_mochila() == "" and not player.entregar_mochila()
+		var nv := -1
+		if bicho != null:
+			nv = bicho.level
+			if not bicho.dead:
+				bicho._die(player)
+			else:
+				player.gain_xp(1, 0, bicho.display_name)
+			await get_tree().process_frame
+		certo = certo and player.entregar_mochila() and player.mochila == o and player.espacos() == 25 * (o + 1)
+		print("MOCHILA ", o, " nv ", m.nivel, " chefe=", m.chefe, " nivel dele=", nv, " em ", nome_regiao(bicho.home) if bicho != null else "?", " espacos=", player.espacos(), " ", "OK" if certo else "FALHA")
+		ok = ok and certo
+	player.save()
+	player.mochila = 0
+	player.reload()
+	ok = ok and player.mochila == 25 and player.espacos() == 650 and player.aceitar_mochila() != ""
+	print("MOCHILA OK" if ok else "MOCHILA FALHOU")
+
+
 ## Teste (--teste-golpes): cada chefe se apresenta, solta o golpe dele (com avisos), fere quem
 ## fica parado e cai sem erro. Na foto (?teste=golpes) um chefe repete o golpe perto do jogador.
 func _teste_golpes() -> void:
@@ -1547,7 +1609,7 @@ func _teste_golpes() -> void:
 	player._recalc()
 	var base := Iso.to_screen(_free_tile(Vector2(100, 215)))
 	var chefes := Monster.TYPES.keys().filter(func(t): return Monster.TYPES[t].get("chefe", false))
-	var semgolpe := chefes.filter(func(t): return not G.GOLPES.has(t) and str(Monster.TYPES[t].get("body", "")) != "dragao")
+	var semgolpe := chefes.filter(func(t): return G.golpe_de(t).is_empty() and str(Monster.TYPES[t].get("body", "")) != "dragao")
 	var ok := semgolpe.is_empty()
 	print("GOLPES chefes=", chefes.size(), " com golpe proprio=", G.GOLPES.size(), " sem=", semgolpe)
 	if "--teste-golpes" not in OS.get_cmdline_user_args():
