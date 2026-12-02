@@ -34,6 +34,19 @@ const LOCAIS := [["Vila inicial", Vector2(27, 26)], ["Casas da vila", Vector2(22
 const FAV := "user://gm_favoritos.json"
 
 
+## Cria um item do catálogo real na mochila (ignora o limite de espaço) e, se pedido, equipa.
+func criar_item(id: String, equipar: bool) -> bool:
+	var it := ItemDB.get_item(id)
+	if it == null:
+		return false
+	if not p.bag.has(id) and not p.give_item(id, true):
+		return false
+	if equipar:
+		p.equipment.equip(it)
+		p.bag.erase(id)
+	return true
+
+
 func definir_invisivel(b: bool) -> void:
 	invisivel = b
 	p.invis = b

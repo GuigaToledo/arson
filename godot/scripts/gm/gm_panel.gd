@@ -41,10 +41,12 @@ func _ready() -> void:
 	abas.set_tab_title(0, "Jogadores")
 	abas.add_child(_aba_poderes())
 	abas.set_tab_title(1, "Poderes")
+	abas.add_child(_aba_itens())
+	abas.set_tab_title(2, "Itens")
 	abas.add_child(_aba_teleporte())
-	abas.set_tab_title(2, "Teleporte")
+	abas.set_tab_title(3, "Teleporte")
 	abas.add_child(_aba_sistema())
-	abas.set_tab_title(3, "Sistema")
+	abas.set_tab_title(4, "Sistema")
 	v.add_child(_txt("F2 fecha este painel", 11, Color(0.6, 0.55, 0.7), true))
 	_atualizar()
 
@@ -84,6 +86,108 @@ func _interruptor(v: VBoxContainer, nome: String, inicial: bool, ao_mudar: Calla
 	c.toggled.connect(ao_mudar)
 	v.add_child(c)
 	return c
+
+
+## Aba Itens: cria qualquer item do catálogo (ItemDB) e materiais (Loot) na mochila do GM, no catálogo real.
+func _aba_itens() -> Control:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4)
+	var topo := HBoxContainer.new()
+	var busca := LineEdit.new()
+	busca.placeholder_text = "Pesquisar item ou material..."
+	busca.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	topo.add_child(busca)
+	var raro := OptionButton.new()
+	for r in ["Normal", "Comum", "Raro", "Épico"]:
+		raro.add_item(r)
+	topo.add_child(raro)
+	var qtd := SpinBox.new()
+	qtd.min_value = 1
+	qtd.max_value = 9999
+	qtd.value = 10
+	qtd.tooltip_text = "Quantidade (materiais)"
+	topo.add_child(qtd)
+	var equipar := CheckBox.new()
+	equipar.text = "Equipar"
+	topo.add_child(equipar)
+	v.add_child(topo)
+	var msg := _txt("", 12, Color(0.6, 1, 0.7))
+	var sc := ScrollContainer.new()
+	sc.custom_minimum_size = Vector2(0, 150)
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var lista := VBoxContainer.new()
+	lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(lista)
+	v.add_child(sc)
+	v.add_child(msg)
+	var ouro := HBoxContainer.new()
+	var sg := SpinBox.new()
+	sg.min_value = 1
+	sg.max_value = 100000000
+	sg.value = 10000
+	ouro.add_child(_txt("Ouro: ", 13, OURO))
+	ouro.add_child(sg)
+	var bg := Button.new()
+	bg.text = "Dar ouro a mim"
+	bg.pressed.connect(func():
+		gm.p.gold += int(sg.value)
+		msg.text = "+%d ouro" % int(sg.value))
+	ouro.add_child(bg)
+	var bl := Button.new()
+	bl.text = "Esvaziar a mochila"
+	bl.pressed.connect(func():
+		gm.p.bag.clear()
+		gm.p.loot.clear()
+		msg.text = "Mochila esvaziada")
+	ouro.add_child(bl)
+	v.add_child(ouro)
+	var atualizar := func() -> void:
+		for c in lista.get_children():
+			c.queue_free()
+		var f := busca.text.strip_edges().to_lower()
+		var achados: Array = []
+		for id in ItemDB.items:
+			var s := String(id)
+			if s.contains("#"):
+				continue
+			var it: EquipmentItem = ItemDB.items[id]
+			if f == "" or it.display_name.to_lower().contains(f) or s.to_lower().contains(f):
+				achados.append(it)
+		achados.sort_custom(func(a, b): return a.level_req < b.level_req)
+		var n := 0
+		for it in achados:
+			if n >= 40:
+				break
+			n += 1
+			var b := Button.new()
+			b.text = "%s  (nv %d)" % [it.display_name, it.level_req]
+			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			var iid := String(it.id)
+			b.pressed.connect(func():
+				var id2 := iid if raro.selected == 0 else "%s#r.%d.%d" % [iid, raro.selected, randi() % 900 + 100]
+				if gm.criar_item(id2, equipar.button_pressed):
+					msg.text = "Criado: %s" % ItemDB.get_item(id2).display_name
+				else:
+					msg.text = "Não foi possível criar (já existe na mochila?)")
+			lista.add_child(b)
+		n = 0
+		for mid in Loot.DATA:
+			if n >= 15:
+				break
+			if f != "" and not Loot.nome(String(mid)).to_lower().contains(f) and not String(mid).contains(f):
+				continue
+			n += 1
+			var bm := Button.new()
+			bm.text = "[material] %s" % Loot.nome(String(mid))
+			bm.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			var m2 := String(mid)
+			bm.pressed.connect(func():
+				gm.p.add_loot(m2, int(qtd.value))
+				msg.text = "+%d %s" % [int(qtd.value), Loot.nome(m2)])
+			lista.add_child(bm)
+	busca.text_changed.connect(func(_t): atualizar.call())
+	atualizar.call()
+	return v
 
 
 func _aba_poderes() -> Control:

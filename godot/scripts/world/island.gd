@@ -4170,11 +4170,20 @@ func _teste_gm() -> void:
 	gm.definir_noclip(false)
 	gm.definir_dano_infinito(false)
 	gm.definir_invisivel(false)
+	# itens e ouro (etapa 3)
+	var n_bolsa: int = player.bag.size()
+	var criou: bool = gm.criar_item("elmo_ferro", false)
+	var criou_raro: bool = gm.criar_item("elmo_ferro#r.3.123", false)
+	player.add_loot(Loot.DATA.keys()[0], 7)
+	var ouro0: int = player.gold
+	player.gold += 5000
+	print("GM itens criou=", criou, " raro=", criou_raro, " bolsa +", player.bag.size() - n_bolsa, " loot=", player.loot.get(Loot.DATA.keys()[0], 0), " ouro +", player.gold - ouro0)
+	ok = ok and criou and criou_raro and player.bag.has("elmo_ferro#r.3.123") and player.bag.has("elmo_ferro") and int(player.loot.get(Loot.DATA.keys()[0], 0)) >= 7
 	# painel F2
 	gm._alternar_painel()
 	await get_tree().create_timer(0.8).timeout
-	var abas_ok := gm._painel.find_children("*", "TabContainer", true, false).size() == 1 and (gm._painel.find_children("*", "TabContainer", true, false)[0] as TabContainer).get_tab_count() == 4
-	print("GM abas=4:", abas_ok)
+	var abas_ok := gm._painel.find_children("*", "TabContainer", true, false).size() == 1 and (gm._painel.find_children("*", "TabContainer", true, false)[0] as TabContainer).get_tab_count() == 5
+	print("GM abas=5:", abas_ok)
 	ok = ok and abas_ok
 	var painel_ok: bool = gm._painel != null and is_instance_valid(gm._painel)
 	print("GM painel aberto=", painel_ok)

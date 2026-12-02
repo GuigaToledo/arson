@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.19.140",
+  "data": "2026-11-30",
+  "titulo": "Game Master (etapa 3): itens, materiais e ouro",
+  "itens": [
+   "Aba Itens: pesquisa e cria qualquer item do catálogo na mochila (normal, comum, raro ou épico), cria materiais em qualquer quantidade, equipa ao criar, dá ouro e esvazia a mochila",
+   "Doar itens ou ouro a outros jogadores depende do servidor (sem servidor com autoridade qualquer um poderia forjar o pedido) e fica para a etapa 8"
+  ]
+ },
+ {
   "versao": "0.19.139",
   "data": "2026-11-30",
   "titulo": "Game Master (etapa 2): poderes e teleporte",
