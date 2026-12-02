@@ -1375,6 +1375,8 @@ class NameTags:
 			var actor := a as Actor
 			if actor == null or actor.display_name == "" or not actor.visible:
 				continue
+			if CharacterVisual.view_rect.size.x > 0.0 and not CharacterVisual.view_rect.grow(120.0).has_point(actor.global_position):
+				continue  # longe da tela: nada de nome (barato, antes das contas de transformação)
 			var mon := actor as Monster
 			if mon != null and mon.dead:
 				continue
