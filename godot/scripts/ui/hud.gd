@@ -807,6 +807,8 @@ func _open_chat() -> void:
 
 func _on_submit(text: String) -> void:
 	text = text.strip_edges()
+	if GameMaster.tentar(text, player):
+		text = ""  # comando do Game Master: não vai para o chat
 	if text != "":
 		net.say(text)
 	chat_input.text = ""

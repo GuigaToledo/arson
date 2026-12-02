@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.19.138",
+  "data": "2026-11-30",
+  "titulo": "Game Master (etapa 1)",
+  "itens": [
+   "Comando secreto no chat ativa o modo GM (não aparece no chat): nome GM, nível e nível mágico 1000, vida e mana infinitas, imunidade a dano, morte e efeitos negativos, aura e animação de transformação",
+   "F2 abre o painel (aba Jogadores e aba Sistema); /gm off desativa e restaura o personagem exatamente como estava",
+   "O GM não é salvo no personagem. Limite: sem contas nem servidor com autoridade, a proteção é só o comando secreto neste aparelho"
+  ]
+ },
+ {
   "versao": "0.19.137",
   "data": "2026-11-30",
   "titulo": "HUD do grupo, avatar menor e missões de Chefe",

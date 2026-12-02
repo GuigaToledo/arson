@@ -366,6 +366,8 @@ func start_game(slot: int) -> void:
 		_teste_grupo()
 	if "--teste-grupo-rede" in _test_args():
 		_teste_grupo_rede()
+	if "--teste-gm" in _test_args() or "--teste-gm-ver" in _test_args():
+		_teste_gm()
 	if "--teste-verlava" in _test_args():
 		_teste_verlava()
 	if "--teste-fisica" in _test_args():
@@ -4088,6 +4090,61 @@ func _teste_primordial() -> void:
 
 ## Teste (--teste-grupo): a experiência só se divide entre quem está no mesmo grupo.
 ## Teste (--rede --sala=x --teste-grupo-rede, em duas instâncias): o convidado convida o anfitrião, que aceita.
+## Teste (--teste-gm): ativação secreta, transformação, imunidade, o arquivo não guarda nada do GM e a
+## restauração devolve o personagem como estava.
+func _teste_gm() -> void:
+	await get_tree().create_timer(2.5).timeout
+	if "--teste-gm-ver" in _test_args():
+		GameMaster.tentar("guigamestredojogo", player)
+		await get_tree().create_timer(1.2).timeout
+		GameMaster.inst._alternar_painel()
+		return
+	var ok := true
+	var nome0 := player.display_name
+	var nivel0 := player.level
+	var mago0 := player.mago_real
+	var magia0 := player.magia()
+	var xp0 := player.xp
+	# comando errado não faz nada e vai para o chat
+	var errado := GameMaster.tentar("guigamestre", player)
+	ok = ok and not errado and not GameMaster.ativo()
+	# comando secreto: consumido (não vai para o chat) e ativa
+	var feito := GameMaster.tentar("guigamestredojogo", player)
+	await get_tree().create_timer(0.5).timeout
+	print("GM ativo=", GameMaster.ativo(), " consumido=", feito, " nome=", player.display_name, " nivel=", player.level, " magia=", player.magia())
+	ok = ok and feito and GameMaster.ativo() and player.display_name == "GM" and player.level == 1000 and player.magia() == 1000
+	# imunidade: dano enorme não tira vida; veneno some; morte impossível
+	player.take_damage(999999, "teste")
+	player.apply_debuff("veneno", 5.0, 50.0, "teste")
+	await get_tree().create_timer(0.4).timeout
+	print("GM vida=", int(player.hp), "/", int(player.max_hp), " morto=", player.dead, " debuffs=", player.debuffs.size())
+	ok = ok and player.hp >= player.max_hp - 0.5 and not player.dead and player.debuffs.is_empty() and player.mp >= player.max_mp - 0.5
+	# o arquivo salvo continua com o progresso real
+	player.save()
+	var c := ConfigFile.new()
+	c.load(Chars.path())
+	var salvo_nivel := int(c.get_value("jogador", "nivel", 0))
+	var salvo_mago := bool(c.get_value("jogador", "mago_real", false))
+	var hab = c.get_value("jogador", "habilidades", {})
+	var salvo_magia := int((hab as Dictionary).get("magia", [0])[0]) if hab is Dictionary else 0
+	print("GM salvo nivel=", salvo_nivel, " mago=", salvo_mago, " magia=", salvo_magia)
+	ok = ok and salvo_nivel < 1000 and salvo_magia < 1000 and salvo_mago == mago0
+	# painel F2
+	var gm := GameMaster.inst
+	gm._alternar_painel()
+	await get_tree().create_timer(0.8).timeout
+	var painel_ok: bool = gm._painel != null and is_instance_valid(gm._painel)
+	print("GM painel aberto=", painel_ok)
+	ok = ok and painel_ok
+	gm._alternar_painel()
+	# desligar restaura
+	var off := GameMaster.tentar("/gm off", player)
+	await get_tree().create_timer(0.5).timeout
+	print("GM desligado=", not GameMaster.ativo(), " nome=", player.display_name, " nivel=", player.level, " magia=", player.magia(), " mago=", player.mago_real)
+	ok = ok and off and not GameMaster.ativo() and player.display_name == nome0 and player.level == nivel0 and player.magia() == magia0 and player.mago_real == mago0 and player.xp == xp0
+	print("GM OK" if ok else "GM FALHOU")
+
+
 func _teste_grupo_rede() -> void:
 	var painel = null
 	var net = NetSync.inst
