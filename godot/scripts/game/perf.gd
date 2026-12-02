@@ -154,6 +154,22 @@ func _dormir_monstros() -> void:
 			m.set_physics_process(false)
 
 
+## O mundo tem milhares de peças de cenário (árvores, móveis, paredes): as que estão longe da tela
+## ficam escondidas (a colisão continua). Menos itens para o motor percorrer a cada quadro.
+const CENARIO_FOLGA := 700.0
+
+
+func _cull_cenario() -> void:
+	var vr: Rect2 = CharacterVisual.view_rect
+	if vr.size.x <= 0.0:
+		return
+	var r := vr.grow(CENARIO_FOLGA)
+	for p in get_tree().get_nodes_in_group("cenario"):
+		var ver: bool = r.has_point(p.global_position)
+		if p.visible != ver:
+			p.visible = ver
+
+
 ## Só as luzes perto da tela ficam ligadas (a cidade tem centenas; cada uma pesa no desenho).
 ## Usa `enabled`, que não mexe na regra de quantas luzes decorativas ficam acesas por nível (`visible`).
 func _cull_lights() -> void:
@@ -194,6 +210,7 @@ func _process(delta: float) -> void:
 	if _cull_t <= 0.0:
 		_cull_t = 0.25
 		_cull_lights()
+		_cull_cenario()
 	_esta_t -= delta
 	if _esta_t <= 0.0:
 		_esta_t = 45.0

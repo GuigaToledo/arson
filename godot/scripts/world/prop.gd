@@ -57,6 +57,7 @@ func setup(k: String, gp: Vector2, gs: Vector2, h: float, col: Color) -> Prop:
 
 
 func _ready() -> void:
+	add_to_group("cenario")  # o Perf esconde as peças longe da tela
 	# corpo estático: só serve para ser atingido (camada 1); com a máscara ligada, milhares de
 	# props pareavam entre si e custavam ~12 ms por passo de física
 	collision_mask = 0
