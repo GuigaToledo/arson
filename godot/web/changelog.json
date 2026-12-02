@@ -1,5 +1,21 @@
 [
  {
+  "versao": "0.19.145",
+  "data": "2026-11-30",
+  "titulo": "Chain Lightning no lugar da Faísca",
+  "itens": [
+   "A magia de raio do nível 31 virou Chain Lightning: o primeiro raio vai até o alcance máximo de magia (8) e salta de monstro em monstro (2/3 desse alcance), sem repetir, até não haver mais ninguém; mesma recarga, mana e dano da Faísca"
+  ]
+ },
+ {
+  "versao": "0.19.144",
+  "data": "2026-11-30",
+  "titulo": "Game Master (etapa 7): laboratório",
+  "itens": [
+   "Aba Laboratório: FPS, nós e criaturas, coordenadas e região, hitboxes, executar qualquer magia ignorando mana e recarga e medidor de DPS com boneco de treino"
+  ]
+ },
+ {
   "versao": "0.19.143",
   "data": "2026-11-30",
   "titulo": "Game Master (etapa 6): controle do mundo",

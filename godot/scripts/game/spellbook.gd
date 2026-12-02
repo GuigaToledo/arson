@@ -18,7 +18,7 @@ const ELEMENTS := {
 	"vento": {"nome": "Vento", "cor": Color(0.7, 0.95, 0.8), "efeito": "afasta o alvo",
 		"magias": ["Lâmina de Vento", "Rajada", "Escudo de Vento", "Vendaval", "Elemental de Vento", "Tornado"]},
 	"raio": {"nome": "Raio", "cor": Color(0.7, 0.65, 1.0), "efeito": "eletrizado: choques contínuos + paralisia",
-		"magias": ["Faísca", "Paralisia", "Escudo Elétrico", "Corrente Elétrica", "Elemental de Raio", "Tempestade de Raios"]},
+		"magias": ["Chain Lightning", "Paralisia", "Escudo Elétrico", "Corrente Elétrica", "Elemental de Raio", "Tempestade de Raios"]},
 	"terra": {"nome": "Terra", "cor": Color(0.78, 0.58, 0.32), "efeito": "atordoamento",
 		"magias": ["Pedrada", "Tremor", "Pele de Pedra", "Fenda", "Golem de Terra", "Terremoto"]},
 	"natureza": {"nome": "Natureza", "cor": Color(0.4, 0.85, 0.3), "efeito": "raízes com espinhos prendem e ferem",
@@ -66,7 +66,7 @@ static func spell_desc(el: String, tier: int) -> String:
 		return LUZ_DESC[tier - 1]
 	var e: Dictionary = ELEMENTS[el]
 	match tier:
-		1: return "Ataque num alvo; fica mais forte com o nível. Efeito: %s." % e.efeito
+		1: return "Ataque num alvo; fica mais forte com o nível. Efeito: %s." % e.efeito if el != "raio" else "Raio em cadeia: acerta o primeiro alvo (alcance máximo de magia) e salta de monstro em monstro (2/3 desse alcance), sem repetir, até não haver mais ninguém perto. Efeito: %s." % e.efeito
 		2: return "Controle de grupo e enfraquecimento: %s em vários inimigos." % e.efeito
 		3: return "Escudo mágico de %s que absorve dano." % e.nome
 		4: return "Ataque em cone ou em linha com %s." % e.efeito

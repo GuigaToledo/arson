@@ -361,7 +361,7 @@ func _show_spell_inner(caster, e: Dictionary) -> void:
 	SpellArt.boost = clampi(int(e.get("up", 0)), 0, 4)
 	Player.conjurar_fx(parent, pos, str(e.get("id", "")), int(sp.get("tier", 1)), els)
 	match str(sp.type):
-		"single":
+		"single", "chain":
 			var tgt: Node2D = null
 			var ti := int(e.get("ti", -1))
 			for m in _monsters():

@@ -200,6 +200,95 @@ func reiniciar_regiao(tiles: float) -> int:
 	return n
 
 
+## Laboratório e diagnóstico.
+var diag_fps := false
+var diag_coords := false
+var diag_hitboxes := false
+var _diag: CanvasLayer
+var _diag_lbl: Label
+var _diag_t := 0.0
+var dps := {}
+
+
+func ids_magias() -> Array:
+	var out: Array = []
+	var els := Spellbook.elements_of(p.classe)
+	for e in [els[0], els[1], "luz"]:
+		for t in range(1, 9):
+			var id := "%s:%d" % [e, t]
+			if not Spells.get_spell(id, p.classe).is_empty():
+				out.append(id)
+	for t in range(1, 9):
+		var f := "fus:%d" % t
+		if not Spells.get_spell(f, p.classe).is_empty():
+			out.append(f)
+	out.append_array(Primordiais.ids(p.classe))
+	return out
+
+
+## Executa qualquer magia ignorando custo de mana e recarga, na direção do mouse.
+func executar_magia(id: String) -> void:
+	p.mp = p.max_mp
+	p.cds.clear()
+	p.cast_spell(id, p.get_global_mouse_position())
+
+
+func definir_diag() -> void:
+	if _diag == null:
+		_diag = CanvasLayer.new()
+		_diag.layer = 25
+		_diag_lbl = Label.new()
+		_diag_lbl.position = Vector2(10, 110)
+		_diag_lbl.add_theme_font_size_override("font_size", 12)
+		_diag_lbl.add_theme_color_override("font_outline_color", Color.BLACK)
+		_diag_lbl.add_theme_constant_override("outline_size", 4)
+		_diag.add_child(_diag_lbl)
+		add_child(_diag)
+	_diag.visible = diag_fps or diag_coords
+
+
+func _atualizar_diag(delta: float) -> void:
+	_diag_t -= delta
+	if _diag_t > 0.0 or _diag == null or not _diag.visible:
+		return
+	_diag_t = 0.3
+	var txt := ""
+	if diag_fps:
+		txt += "FPS %d · nós %d · criaturas %d\n" % [Engine.get_frames_per_second(), get_tree().get_node_count(), get_tree().get_nodes_in_group("monsters").size()]
+	if diag_coords:
+		var g := Iso.to_grid(p.global_position)
+		txt += "posição (%.1f, %.1f) · região %s\n" % [g.x, g.y, str(p.get_parent().nome_regiao(p.global_position)) if p.get_parent().has_method("nome_regiao") else "?"]
+	_diag_lbl.text = txt
+
+
+## Medidor de DPS: cria um boneco de treino com vida enorme e mede o dano que ele recebe por 10 s.
+func iniciar_dps() -> bool:
+	for m in get_tree().get_nodes_in_group("monsters"):
+		if is_instance_valid(m) and m.has_meta("gm_dps"):
+			m.queue_free()
+	var feitas := invocar("boneco", 1, 0, 1.0e12, 0.0, 1.0, "passiva", 4.0)
+	if feitas.is_empty():
+		return false
+	var m: Monster = feitas[0]
+	m.set_meta("gm_dps", true)
+	m.gm_unico = false
+	dps = {"alvo": m, "hp0": m.hp, "t0": Time.get_ticks_msec(), "fim": 0.0, "resultado": -1.0}
+	return true
+
+
+func _tick_dps() -> void:
+	if dps.is_empty() or float(dps.resultado) >= 0.0:
+		return
+	var m = dps.alvo
+	if not is_instance_valid(m):
+		dps = {}
+		return
+	var seg := float(Time.get_ticks_msec() - int(dps.t0)) / 1000.0
+	if seg >= 10.0:
+		dps["resultado"] = (float(dps.hp0) - m.hp) / seg
+		m.hp = m.max_hp
+
+
 func definir_invisivel(b: bool) -> void:
 	invisivel = b
 	p.invis = b
@@ -403,6 +492,7 @@ func _physics_process(_delta: float) -> void:
 	p.debuffs.clear()
 	p.dead = false
 	_reconhecer(_delta)
+	_tick_dps()
 	if paralisar_criaturas:
 		for m in get_tree().get_nodes_in_group("monsters"):
 			if is_instance_valid(m):
@@ -415,6 +505,7 @@ func _physics_process(_delta: float) -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	_atualizar_diag(delta)
 	queue_redraw()
 
 
@@ -429,6 +520,11 @@ func _draw() -> void:
 	for i in 6:
 		var a := _t * 1.4 + i * TAU / 6.0
 		draw_circle(Vector2(cos(a) * 26.0, -30.0 + sin(a * 1.7) * 24.0), 1.8, Color(1.0, 0.9, 0.6, 0.85))
+	if diag_hitboxes:
+		for m in get_tree().get_nodes_in_group("monsters"):
+			if is_instance_valid(m) and not m.dead and Rules.gdist(p.global_position, m.global_position) < 25.0:
+				draw_arc(m.global_position - p.global_position, 14.0, 0.0, TAU, 20, Color(1, 0.4, 0.3, 0.9), 1.2)
+		draw_arc(Vector2.ZERO, 14.0, 0.0, TAU, 20, Color(0.4, 1, 0.5, 0.9), 1.2)
 	if visao:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1, 0.5))
 		draw_arc(Vector2.ZERO, RAIO_NPC * 64.0 * 0.7, 0.0, TAU, 60, Color(0.5, 0.9, 1.0, 0.35), 1.5)
@@ -465,3 +561,4 @@ func _alternar_painel() -> void:
 
 
 const Registro := preload("res://scripts/game/registro.gd")
+const Primordiais := preload("res://scripts/game/primordiais.gd")

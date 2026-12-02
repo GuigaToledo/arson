@@ -67,7 +67,11 @@ static func _padrao(id: String, classe: String) -> Dictionary:
 			8: s.merge({"type": "immortal", "mana": 120, "cd": 300.0, "dur": 30.0})
 		return s
 	match t:
-		1: s.merge({"type": "single", "mana": 12, "cd": 0.9, "base": 26.0, "perL": 4.0, "range": 7.0})
+		1:
+			if el == "raio":  # Chain Lightning: mesma recarga, mana e dano da antiga Faísca
+				s.merge({"type": "chain", "mana": 12, "cd": 0.9, "base": 26.0, "perL": 4.0, "range": 8.0})
+			else:
+				s.merge({"type": "single", "mana": 12, "cd": 0.9, "base": 26.0, "perL": 4.0, "range": 7.0})
 		2: s.merge({"type": "cc", "mana": 30, "cd": 7.0, "base": 14.0, "perL": 2.0, "range": 7.0, "radius": 2.0})
 		3: s.merge({"type": "shield", "mana": 35, "cd": 8.0, "base": 40.0, "perL": 8.0, "dur": 60.0})
 		4:
@@ -82,7 +86,7 @@ static func _padrao(id: String, classe: String) -> Dictionary:
 
 ## Ataque? (para a automação: cura, escudos e bênçãos ficam de fora)
 static func is_attack(s: Dictionary) -> bool:
-	return ["single", "cc", "cone", "line", "area"].has(s.get("type", ""))
+	return ["single", "chain", "cc", "cone", "line", "area"].has(s.get("type", ""))
 
 
 ## Barra inicial de cada classe.

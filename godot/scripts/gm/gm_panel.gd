@@ -49,10 +49,12 @@ func _ready() -> void:
 	abas.set_tab_title(4, "NPCs")
 	abas.add_child(_aba_mundo())
 	abas.set_tab_title(5, "Mundo")
+	abas.add_child(_aba_lab())
+	abas.set_tab_title(6, "Laboratório")
 	abas.add_child(_aba_teleporte())
-	abas.set_tab_title(6, "Teleporte")
+	abas.set_tab_title(7, "Teleporte")
 	abas.add_child(_aba_sistema())
-	abas.set_tab_title(7, "Sistema")
+	abas.set_tab_title(8, "Sistema")
 	v.add_child(_txt("F2 fecha este painel", 11, Color(0.6, 0.55, 0.7), true))
 	_atualizar()
 
@@ -404,6 +406,61 @@ func _aba_mundo() -> Control:
 	v.add_child(h3)
 	v.add_child(msg)
 	return v
+
+
+func _aba_lab() -> Control:
+	var sc := ScrollContainer.new()
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(v)
+	v.add_child(_txt("Diagnóstico", 13, OURO))
+	_interruptor(v, "Mostrar FPS, nós e criaturas", gm.diag_fps, func(b):
+		gm.diag_fps = b
+		gm.definir_diag())
+	_interruptor(v, "Mostrar coordenadas e região", gm.diag_coords, func(b):
+		gm.diag_coords = b
+		gm.definir_diag())
+	_interruptor(v, "Mostrar hitboxes (criaturas e jogador)", gm.diag_hitboxes, func(b): gm.diag_hitboxes = b)
+	v.add_child(_txt("Magias (ignoram mana e recarga; a magia sai na direção do mouse)", 13, OURO))
+	var h := HBoxContainer.new()
+	var op := OptionButton.new()
+	var ids: Array = gm.ids_magias()
+	for id in ids:
+		op.add_item("%s — %s" % [str(id), str(Spells.get_spell(str(id), gm.p.classe).get("nome", id))])
+	h.add_child(op)
+	var bm := Button.new()
+	bm.text = "Executar"
+	bm.pressed.connect(func():
+		if op.selected >= 0 and op.selected < ids.size():
+			_fechar_e(func(): gm.executar_magia(str(ids[op.selected]))))
+	h.add_child(bm)
+	v.add_child(h)
+	v.add_child(_txt("Medidor de DPS", 13, OURO))
+	var msg := _txt("Cria um boneco de treino e mede o dano por 10 s.", 12, Color(0.6, 1, 0.7))
+	var hd := HBoxContainer.new()
+	var bd := Button.new()
+	bd.text = "Criar boneco e medir 10 s"
+	bd.pressed.connect(func():
+		msg.text = "Medindo... ataque o boneco" if gm.iniciar_dps() else "Não foi possível criar o boneco")
+	hd.add_child(bd)
+	v.add_child(hd)
+	v.add_child(msg)
+	var timer := Timer.new()
+	timer.wait_time = 0.5
+	timer.autostart = true
+	timer.timeout.connect(func():
+		if not gm.dps.is_empty() and float(gm.dps.resultado) >= 0.0:
+			msg.text = "DPS medido: %d por segundo" % int(gm.dps.resultado))
+	v.add_child(timer)
+	return sc
+
+
+func _fechar_e(acao: Callable) -> void:
+	# a magia precisa do mouse sobre o mundo: fecha o painel, executa e deixa F2 para reabrir
+	var gm_ref := gm
+	queue_free()
+	gm_ref._painel = null
+	acao.call()
 
 
 func _aba_poderes() -> Control:

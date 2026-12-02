@@ -1587,6 +1587,24 @@ func cast_spell(id: String, world_pos = null) -> void:
 							f2["ay"] = snappedf(outro.global_position.y, 0.1)
 							f2["ti"] = int(outro.get("idx")) if outro.get("idx") != null else -1
 							NetSync.inst.send(f2)
+		"chain":
+			# Chain Lightning: o primeiro tiro vai até o alcance máximo de magia; depois salta de
+			# monstro em monstro (2/3 desse alcance), sem repetir, até não haver mais ninguém
+			var tgt_c: Node2D = foe if _alive_foe() and Rules.gdist(global_position, foe.global_position) <= float(s.range) + 0.5 else _nearest_to(aim, 3.0, {})
+			if tgt_c == null or Rules.gdist(global_position, tgt_c.global_position) > float(s.range) + 0.5:
+				tgt_c = _nearest_to(global_position, float(s.range), {})
+			if tgt_c == null:
+				_msg("Nenhum alvo ao alcance")
+				ok = false
+			else:
+				if not _alive_foe():
+					foe = tgt_c
+				aim = tgt_c.global_position
+				fxd["ax"] = snappedf(aim.x, 0.1)
+				fxd["ay"] = snappedf(aim.y, 0.1)
+				fxd["ti"] = int(tgt_c.get("idx")) if tgt_c.get("idx") != null else -1
+				facing = Iso.dir_from_vector(tgt_c.global_position - global_position)
+				_cadeia(tgt_c, pw, els, float(s.range))
 		"cc":
 			var c2 := Iso.to_grid(aim)
 			var gp := Iso.to_grid(global_position)
@@ -1891,6 +1909,34 @@ func _atirar(tgt: Node2D, pel: String, big: bool, els: Array, pw: float, origem 
 				tgt.apply_effect(e, pw, self, big)
 				SpellArt.impact(tgt.get_parent(), tgt.global_position, e, big)
 			ElemZone.atingir(tgt.get_parent(), tgt.global_position, 1.2 if big else 0.9, els, pw, self))
+
+
+## Chain Lightning: raio que salta de alvo em alvo (cada salto até 2/3 do alcance do primeiro tiro,
+## nunca no mesmo monstro duas vezes) até não achar mais nenhum. Cada monstro leva o dano cheio.
+func _cadeia(primeiro: Node2D, pw: float, els: Array, alcance: float) -> void:
+	var salto := alcance * 2.0 / 3.0
+	var vistos := {}
+	var atual: Node2D = primeiro
+	var de := staff_tip()
+	var n := 0
+	while atual != null and is_instance_valid(atual) and n < 30:
+		vistos[atual] = true
+		var para := atual.global_position + Vector2(0, -30)
+		var origem := de
+		SpellArt.fx(get_parent(), origem, 0.28, func(nd, k: float):
+			var f := 1.0 - k
+			SpellArt.jag(nd, Vector2.ZERO, para - origem, Color(0.7, 0.8, 1.0, f), 2.4, 8, 10.0))
+		if not atual.dead:
+			atual.take_damage(Rules.roll(pw, float(atual.info.def)), self, false, els)
+			for e in els:
+				atual.apply_effect(e, pw, self, false)
+				SpellArt.impact(atual.get_parent(), atual.global_position, e, false)
+		de = para
+		n += 1
+		await get_tree().create_timer(0.1).timeout
+		if not is_instance_valid(atual):
+			break
+		atual = _nearest_to(atual.global_position, salto, vistos)
 
 
 ## Onda em volta do personagem: dano e controle (conjuntos e escudo explosivo).

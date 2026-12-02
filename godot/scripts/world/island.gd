@@ -366,6 +366,8 @@ func start_game(slot: int) -> void:
 		_teste_grupo()
 	if "--teste-grupo-rede" in _test_args():
 		_teste_grupo_rede()
+	if "--teste-chain" in _test_args():
+		_teste_chain()
 	if "--teste-gm" in _test_args() or "--teste-gm-ver" in _test_args():
 		_teste_gm()
 	if "--teste-verlava" in _test_args():
@@ -4220,10 +4222,25 @@ func _teste_gm() -> void:
 	print("GM mundo noite=", noite, " limpou=", limpou, " rato morto=", morto, " forcou respawn=", ressuscitou)
 	ok = ok and noite and limpou >= 1 and morto and ressuscitou >= 1
 	m_teste.queue_free()
+	# laboratório (etapa 7)
+	var ids_m: Array = gm.ids_magias()
+	gm.diag_fps = true
+	gm.diag_coords = true
+	gm.definir_diag()
+	await get_tree().create_timer(0.5).timeout
+	var diag_ok: bool = gm._diag_lbl.text.contains("FPS") and gm._diag_lbl.text.contains("posição")
+	var mp0 := player.mp
+	gm.executar_magia("%s:1" % player.elem_a())
+	var dps_ok: bool = gm.iniciar_dps()
+	print("GM lab magias=", ids_m.size(), " diag=", diag_ok, " dps criado=", dps_ok)
+	ok = ok and ids_m.size() > 15 and diag_ok and dps_ok
+	gm.diag_fps = false
+	gm.diag_coords = false
+	gm.definir_diag()
 	# painel F2
 	gm._alternar_painel()
 	await get_tree().create_timer(0.8).timeout
-	var abas_ok := gm._painel.find_children("*", "TabContainer", true, false).size() == 1 and (gm._painel.find_children("*", "TabContainer", true, false)[0] as TabContainer).get_tab_count() == 8
+	var abas_ok := gm._painel.find_children("*", "TabContainer", true, false).size() == 1 and (gm._painel.find_children("*", "TabContainer", true, false)[0] as TabContainer).get_tab_count() == 9
 	print("GM abas=5:", abas_ok)
 	ok = ok and abas_ok
 	var painel_ok: bool = gm._painel != null and is_instance_valid(gm._painel)
@@ -4236,6 +4253,50 @@ func _teste_gm() -> void:
 	print("GM desligado=", not GameMaster.ativo(), " nome=", player.display_name, " nivel=", player.level, " magia=", player.magia(), " mago=", player.mago_real)
 	ok = ok and off and not GameMaster.ativo() and player.display_name == nome0 and player.level == nivel0 and player.magia() == magia0 and player.mago_real == mago0 and player.xp == xp0
 	print("GM OK" if ok else "GM FALHOU")
+
+
+## Teste (--teste-chain): o Chain Lightning acerta o primeiro alvo e salta de monstro em monstro (2/3 do
+## alcance) sem repetir, e não chega ao monstro que está longe demais da cadeia.
+func _teste_chain() -> void:
+	await get_tree().create_timer(2.5).timeout
+	player.immortal_t = 99999.0
+	player.classe = "vento"
+	player.level = 120
+	player.skills.magia = [120, 0.0]
+	for k in player.skills:
+		player.skills[k] = [120, 0.0]
+	player._recalc()
+	player.mp = player.max_mp
+	var s := Spells.get_spell("raio:1", "vento")
+	print("CHAIN magia=", s.nome, " tipo=", s.type, " cd=", s.cd, " alcance=", s.range, " desbloqueada=", player.spell_unlocked("raio:1"))
+	var ok: bool = s.type == "chain" and is_equal_approx(float(s.cd), 0.9) and player.spell_unlocked("raio:1")
+	for m in get_tree().get_nodes_in_group("monsters"):
+		m.queue_free()
+	await get_tree().create_timer(0.3).timeout
+	var base := player.global_position
+	var gp := Iso.to_grid(base)
+	var pos := [gp + Vector2(5, 0), gp + Vector2(7.5, 0), gp + Vector2(10, 0), gp + Vector2(12.5, 0), gp + Vector2(5, 14)]
+	var alvos: Array = []
+	for q in pos:
+		var m := Monster.new().configure("golem", Iso.to_screen(q), false, 999, 10)
+		m.info = m.info.duplicate(true)
+		m.max_hp = 1.0e7
+		m.hp = 1.0e7
+		m.info["atk"] = 0.0
+		m.info["aggro"] = 0.0
+		m.gm_unico = true
+		entities.add_child(m)
+		alvos.append(m)
+	player.foe = alvos[0]
+	player.cds.clear()
+	player.cast_spell("raio:1", alvos[0].global_position)
+	await get_tree().create_timer(1.5).timeout
+	var acertou := alvos.map(func(m): return m.hp < m.max_hp)
+	print("CHAIN acertou=", acertou)
+	# o isolado (14 tiles de lado) não leva; os quatro da fila levam
+	ok = ok and acertou[0] and acertou[1] and acertou[2] and acertou[3] and not acertou[4]
+	# cooldown igual ao da antiga Faísca
+	print("CHAIN OK" if ok else "CHAIN FALHOU")
 
 
 func _teste_grupo_rede() -> void:
