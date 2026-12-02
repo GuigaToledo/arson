@@ -7,8 +7,9 @@ extends Control
 const FECHADO := 30.0
 const ABERTO := 154.0
 const BOTAO := 30.0
-## Folga entre a última linha e as caixas dos botões.
-const FOLGA := 4.0
+## A última linha entra um pouco na faixa dos botões: embaixo da letra só tem
+## a descida, que estas palavras não usam. O desenho fica quase encostado na caixa.
+const ENCOSTAR := 7.0
 ## Vão mínimo entre o número da esquerda e o "max" da direita, mesmo com 10 milhões.
 const VAO := 32.0
 const DEZ_MILHOES := "10.000.000"
@@ -57,7 +58,8 @@ func _ready() -> void:
 	_corpo.offset_left = 2
 	_corpo.offset_top = 0
 	_corpo.offset_right = -2
-	_corpo.offset_bottom = -(BOTAO + FOLGA)
+	_corpo.offset_bottom = -(BOTAO - ENCOSTAR)
+	_corpo.alignment = BoxContainer.ALIGNMENT_END
 	_corpo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_corpo.add_theme_constant_override("separation", 0)
 	add_child(_corpo)
