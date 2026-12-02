@@ -1,5 +1,304 @@
 [
  {
+  "versao": "0.19.122",
+  "data": "2026-11-30",
+  "titulo": "Site atualizado de novo",
+  "itens": [
+   "O site estava parado numa versão antiga (o pacote passou de 100 MB, limite do GitHub); agora o jogo vem em dois pacotes e o site volta a receber todas as novidades"
+  ]
+ },
+ {
+  "versao": "0.19.121",
+  "data": "2026-11-30",
+  "titulo": "Correção: o jogo não abria no Windows",
+  "itens": [
+   "A renderização em outra thread deixou de ligar sozinha (em alguns PCs o jogo fechava ao abrir); continua disponível no menu de gráficos"
+  ]
+ },
+ {
+  "versao": "0.19.120",
+  "data": "2026-11-30",
+  "titulo": "Servidor próprio do multiplayer",
+  "itens": [
+   "O multiplayer agora usa um servidor próprio (Cloudflare) para os jogadores se encontrarem, em vez do servidor público do PeerJS",
+   "Atualize o site e o app juntos para se conectarem entre si"
+  ]
+ },
+ {
+  "versao": "0.19.119",
+  "data": "2026-11-30",
+  "titulo": "Nomes mais leves",
+  "itens": [
+   "Nomes e barras de vida só são calculados para quem está perto da tela"
+  ]
+ },
+ {
+  "versao": "0.19.118",
+  "data": "2026-11-30",
+  "titulo": "Menos lag: moradores fora da tela dormem",
+  "itens": [
+   "Moradores e guardas fora da tela ficam parados até você chegar perto (a física caiu de ~22 ms para ~4 ms por passo na cidade)",
+   "Monstros e guardas em luta continuam normais; funciona igual no multiplayer"
+  ]
+ },
+ {
+  "versao": "0.19.117",
+  "data": "2026-11-30",
+  "titulo": "Todas as armaduras no estilo Sauron",
+  "itens": [
+   "Todos os 25 conjuntos (cabeça, peito, mãos, pernas e pés) agora usam a armadura de guerra espinhosa, cada um com a cor do seu material"
+  ]
+ },
+ {
+  "versao": "0.19.116",
+  "data": "2026-11-30",
+  "titulo": "Armadura de metal estilo Sauron",
+  "itens": [
+   "Elmo de metal novo: coroa de espinhos, chifres e olho brilhante, parecido com o do Sauron",
+   "Todo o set de metal (peitoral, ombreiras, grevas, manoplas e botas) no mesmo estilo escuro e espinhoso"
+  ]
+ },
+ {
+  "versao": "0.19.115",
+  "data": "2026-12-01",
+  "titulo": "Física em outro núcleo",
+  "itens": [
+   "No app do Windows, além da renderização, a física 2D agora também roda em outra thread (mais um núcleo do processador). Liga junto com a opção de Menu > Gráficos e desliga sozinha se o jogo não abrir"
+  ]
+ },
+ {
+  "versao": "0.19.114",
+  "data": "2026-12-01",
+  "titulo": "Renderização em outro núcleo ligada",
+  "itens": [
+   "No app do Windows a renderização em outro núcleo agora vem ligada: os desenhos passam para uma thread própria e a placa de vídeo trabalha em paralelo com o resto do jogo. Vale na segunda abertura depois desta atualização",
+   "Se o jogo não abrir com ela, desliga sozinha; dá para ligar e desligar em Menu > Gráficos"
+  ]
+ },
+ {
+  "versao": "0.19.113",
+  "data": "2026-12-01",
+  "titulo": "Nomes menores",
+  "itens": [
+   "Os nomes dos monstros e dos jogadores sobre a cabeça ficaram 35% menores"
+  ]
+ },
+ {
+  "versao": "0.19.112",
+  "data": "2026-12-01",
+  "titulo": "Mensagens na tela menores e em cascata",
+  "itens": [
+   "As mensagens que sobem na tela (itens, XP, avisos) ficaram 50% menores e aparecem em cascata, uma depois da outra, sem se sobrepor",
+   "Dano e cura continuam podendo se sobrepor"
+  ]
+ },
+ {
+  "versao": "0.19.111",
+  "data": "2026-12-01",
+  "titulo": "Teste de renderização em outro núcleo",
+  "itens": [
+   "Menu > Gráficos (só no app do Windows): \"Renderização em outro núcleo (teste)\". O jogo gasta quase tudo numa thread só e a placa de vídeo fica parada; ligando, os desenhos vão para a placa em paralelo. Vale na próxima abertura e desliga sozinho se o jogo não abrir com ela",
+   "Mais medidas de desempenho no registro do app (física e personagens)"
+  ]
+ },
+ {
+  "versao": "0.19.110",
+  "data": "2026-12-01",
+  "titulo": "Menu de magias numa tela só",
+  "itens": [
+   "As magias primordiais agora abrem pelo nível mágico: a primeira no 61 e uma nova a cada 5 níveis (com as melhorias 1 a 5 nesses 5 níveis), como as outras magias",
+   "Menu de magias reorganizado: árvore completa mais as magias do Mago Real na mesma tela, sem trocar de página",
+   "A descrição agora aparece numa caixa ao colocar o mouse (ou tocar) em cima da magia, e não mais escrita embaixo",
+   "Os slots da barra no menu ficaram menores e sem o nome ao lado",
+   "Celular: com o menu ou a bolsa aberta o chat fica desativado (não abre mais por engano ao tocar nos slots da direita) e o chat fica centralizado na tela"
+  ]
+ },
+ {
+  "versao": "0.19.109",
+  "data": "2026-12-01",
+  "titulo": "Diagnóstico de desempenho",
+  "itens": [
+   "O registro do app do Windows passa a listar quais nós de desenho e efeitos estão ativos (para achar o que ainda pesa)"
+  ]
+ },
+ {
+  "versao": "0.19.108",
+  "data": "2026-12-01",
+  "titulo": "Amuletos por nível",
+  "itens": [
+   "Amuletos novos a cada 10 níveis (do 10 ao 250): à venda no Borin e podem cair dos monstros e chefes",
+   "O \"Equipar melhores\" já escolhe o melhor amuleto"
+  ]
+ },
+ {
+  "versao": "0.19.107",
+  "data": "2026-12-01",
+  "titulo": "Biblioteca, lava de rio e livro virado",
+  "itens": [
+   "Corvin, o Escriba, agora tem a biblioteca: compra e vende livros, grimórios e tomos (o Borin não mexe mais com livros)",
+   "Lava do mapa: tiles de lava juntos viram um rio contínuo e fluido, sem emendas, com contorno irregular",
+   "O livro mágico agora fica virado para o dono: as páginas para você e a capa para os monstros",
+   "Placas das lojas maiores, coladas na parede e só com o símbolo (moeda, bigorna, carretel, pão, espadas, cruz, livro)",
+   "Ícones das lojas e dos NPCs no minimapa 50% menores e com símbolos no lugar de letras",
+   "O turbante é um só com a cabeça (não balança mais solto)"
+  ]
+ },
+ {
+  "versao": "0.19.106",
+  "data": "2026-12-01",
+  "titulo": "Grupo, XP no chat e teclas novas",
+  "itens": [
+   "Sistema de Grupo (party): tecla J ou botão \"Grupo\" para convidar quem está perto, aceitar convites e sair. A experiência só é dividida entre os membros do mesmo grupo (sem grupo, cada um fica com o que mata)",
+   "O chat mostra quando a experiência foi dividida e entre quantos jogadores",
+   "Teclas: R liga e desliga a corrida e Shift dá o dash",
+   "Comida só se compra e se vende na padaria (Dona Berta): o Brann e os outros vendedores não compram mais comida",
+   "Magia de outro jogador só faz a sua tela tremer se você estiver vendo ele"
+  ]
+ },
+ {
+  "versao": "0.19.105",
+  "data": "2026-12-01",
+  "titulo": "Menos peso com árvores pegando fogo",
+  "itens": [
+   "Árvores em chamas ficaram bem mais leves: menos chamas por árvore (maiores) e no máximo 7 queimando ao mesmo tempo",
+   "Os relatórios de \"jogo lento\" do app do Windows agora trazem onde o quadro gasta tempo (para achar o que ainda pesa)"
+  ]
+ },
+ {
+  "versao": "0.19.104",
+  "data": "2026-12-01",
+  "titulo": "Mago Real e as Magias Primordiais",
+  "itens": [
+   "No nível 60 o rei (Lorde Aldric, no castelo) promove você a Mago Real: a regeneração de vida e de mana dobra e abrem-se as magias primordiais",
+   "Uma magia nova a cada 15 níveis (60 a 180): 3 de todos (Fenda Dimensional, Escudo Primordial, Voar), 3 de Luz (Refração Infinita, Domínio da Morte, Silêncio Absoluto) e 3 da classe",
+   "Fogo e Lava: Marca da Ruína, Ruptura Temporal, Ascensão Primordial. Vento e Raio: Colapso Primordial, Caos Original, Aceleração Ancestral",
+   "Terra e Natureza: Singularidade, Lei da Matéria, Gênese. Água e Gelo: Eco da Eternidade, Transposição, Dízimo da Morte",
+   "No menu de magias, o botão \"Magias Primordiais\" mostra as nove e deixa colocá-las na barra",
+   "Corrigido: o escudo dos summons passava da vida total (agora no máximo 30% da vida)"
+  ]
+ },
+ {
+  "versao": "0.19.103",
+  "data": "2026-12-01",
+  "titulo": "Mais FPS nas lutas grandes",
+  "itens": [
+   "Poças de sangue paradas no chão não são mais redesenhadas a cada quadro (eram a maior causa de lentidão em lutas com muitos monstros) e há menos poças ao mesmo tempo",
+   "Monstros longe de todos e sem alvo ficam dormindo e os que estão fora da tela pensam menos vezes",
+   "Quando o FPS cai, os efeitos de magia se redesenham com menos frequência, e as explosões de partículas têm um limite",
+   "Se o jogo engasga, ele não tenta mais recuperar todos os passos perdidos de uma vez (menos queda em cascata)"
+  ]
+ },
+ {
+  "versao": "0.19.102",
+  "data": "2026-12-01",
+  "titulo": "Fome e sede automáticas, anéis por nível",
+  "itens": [
+   "Medidores de fome (biscoito) e de sede (gota) viraram duas caixinhas do tamanho das poções, com a porcentagem",
+   "Aos 10% o personagem come sozinho (a comida só precisa estar na mochila) e bebe sozinho do cantil, que é infinito por enquanto",
+   "Animação de comer e de beber em cima do personagem",
+   "Anéis novos a cada 10 níveis (do 10 ao 250), à venda no Borin e à venda no drop dos monstros e chefes",
+   "Dá para usar dois anéis iguais; o \"Equipar melhores\" já conta com eles"
+  ]
+ },
+ {
+  "versao": "0.19.101",
+  "data": "2026-12-01",
+  "titulo": "Barra de magias menor, com duas fileiras",
+  "itens": [
+   "A barra de magias ficou menor e ganhou uma segunda fileira em cima (as casas 9 a 16)",
+   "Fileira de baixo: teclas 1 a 8. Fileira de cima: Alt + 1 a 8",
+   "No menu de magias dá para colocar magia nas duas fileiras",
+   "O chat do computador se estica até quase encostar na primeira casa de magia"
+  ]
+ },
+ {
+  "versao": "0.19.100",
+  "data": "2026-12-01",
+  "titulo": "Comida e fome",
+  "itens": [
+   "Dona Berta, a Padeira, vende biscoito, pão, queijo, torta e ensopado",
+   "Quem está alimentado recupera vida e mana em dobro; a barriga cheia dura de 2 a 15 minutos conforme a comida",
+   "Medidor de fome no canto de baixo, à direita: tocar nele come a comida mais simples da mochila (na mochila, toque duas vezes no alimento)",
+   "Animais deixam carne, humanoides podem deixar pão ou biscoito e ratos deixam queijo",
+   "O chat mostra a versão do jogo ao entrar (para conferir se a atualização chegou)"
+  ]
+ },
+ {
+  "versao": "0.19.99",
+  "data": "2026-12-01",
+  "titulo": "Lojas decoradas e marcadas no minimapa",
+  "itens": [
+   "Cada loja tem uma placa na porta: Mercador, Ferreiro, Tecelagem, Padaria, Guilda e Templo",
+   "A Padaria da Dona Berta e a Tecelagem da Joana ganharam móveis e enfeites (pães, rolos de tecido, manequins)",
+   "O minimapa e o mapa grande marcam as lojas e os NPCs com função: $ mercador, F ferreiro, T tecelagem, P padaria, G guilda, + templo"
+  ]
+ },
+ {
+  "versao": "0.19.98",
+  "data": "2026-12-01",
+  "titulo": "Lojas na cidade",
+  "itens": [
+   "Borin, o Ferreiro, compra e vende armas, escudos e livros, joias e armaduras que não são de tecido",
+   "Joana, a Tecelã, e Mara compram e vendem chapéus, turbantes, mantos, saias, calças, capas e outras roupas de tecido",
+   "Brann e Nadira compram de tudo e vendem poções e os itens de chefe, a partir de 100 mil de ouro",
+   "Cada vendedor agora fica na própria loja o dia todo (a Padaria da Dona Berta ganhou casa; a comida chega depois)",
+   "Nas lojas dá para vender um equipamento de cada vez, com confirmação",
+   "Corrigido um erro na tela de escolha de recompensa da guilda"
+  ]
+ },
+ {
+  "versao": "0.19.97",
+  "data": "2026-12-01",
+  "titulo": "Dois anéis e turbante novo",
+  "itens": [
+   "Dois espaços de anel, lado a lado, logo abaixo do amuleto",
+   "O anel agora tem espaço próprio e não ocupa mais o lugar das luvas",
+   "\"Equipar melhores\" escolhe os dois melhores anéis",
+   "Turbante refeito: cobre só o alto da cabeça e deixa o rosto à mostra"
+  ]
+ },
+ {
+  "versao": "0.19.96",
+  "data": "2026-12-01",
+  "titulo": "Golens e ciclopes em 3D",
+  "itens": [
+   "Golem, Troll das Pedras, Gigante Musgoso e os ciclopes ganharam modelos novos, mais detalhados",
+   "Eles agora dão socos e chutes ao atacar",
+   "Modelos criados com ajuda de inteligência artificial (Hunyuan 3D)"
+  ]
+ },
+ {
+  "versao": "0.19.95",
+  "data": "2026-12-01",
+  "titulo": "Trolls, gigantes e cavaleiros em 3D",
+  "itens": [
+   "Trolls, ogros e gigantes ganharam o modelo novo de yeti, com pelagem detalhada",
+   "Cavaleiro Negro, Guerreiro de Gelo e os chefes cavaleiros ganharam uma armadura nova",
+   "Eles agora dão socos e chutes ao atacar",
+   "Modelos criados com ajuda de inteligência artificial (Hunyuan 3D)"
+  ]
+ },
+ {
+  "versao": "0.19.94",
+  "data": "2026-12-01",
+  "titulo": "Orc novo em 3D",
+  "itens": [
+   "Orc Guerreiro, Grumak, Chefe Orc, Lorde Orc e os goblins ganharam um modelo novo, mais detalhado e com texturas",
+   "Os orcs agora dão socos e chutes ao atacar",
+   "Modelo criado com ajuda de inteligência artificial (Hunyuan 3D)"
+  ]
+ },
+ {
+  "versao": "0.19.93",
+  "data": "2026-12-01",
+  "titulo": "Todos os summons lutam kung fu",
+  "itens": [
+   "As 12 invocações ganharam golpes e combos próprios, inclusive as 4 híbridas",
+   "Golpes novos: chute duplo, chute machado, palmas gêmeas, redemoinho, chicotada, marretada, pisão sísmico, investida de ombro e cabeçada",
+   "Fogo é explosivo, Vento acrobático, Água circular, Planta chicoteia, Lava, Gelo e Terra batem pesado"
+  ]
+ },
+ {
   "versao": "0.19.92",
   "data": "2026-12-01",
   "titulo": "Summon de Raio luta kung fu",

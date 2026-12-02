@@ -59,6 +59,8 @@
   // anfitrião (e o celular) esperar um servidor morto e a oferta não completa.
   // Sem credencial nova, só STUN. Um nível só: o valor salvo antigo (1 ou 2) não pode
   // cair em "só retransmissão".
+  // servidor de sinalização próprio (Cloudflare Worker); só apresenta os jogadores, os dados vão direto
+  const SINAL = { host: 'arson-sinal.arson-rpg.workers.dev', port: 443, secure: true, path: '/', key: 'peerjs' };
   const ICE = [
     { nome: 'conexão direta', cfg: { iceServers: STUN } },
   ];
@@ -114,7 +116,7 @@
     S.attempt++;
     diag('Procurando o mundo…');
     let p;
-    try { p = new Peer(HOST_ID, { debug: 0, config: ICE[Math.min(S.level, ICE.length - 1)].cfg }); } catch (e) { retry('Erro ao iniciar a rede.'); return; }
+    try { p = new Peer(HOST_ID, { debug: 0, ...SINAL, config: ICE[Math.min(S.level, ICE.length - 1)].cfg }); } catch (e) { retry('Erro ao iniciar a rede.'); return; }
     S.peer = p;
     let decided = false;
     const to = setTimeout(() => { if (gen === S.gen && !decided) { decided = true; retry('O servidor de salas não respondeu.'); } }, 12000);
@@ -168,7 +170,7 @@
     kill();
     diag('Mundo encontrado. Entrando (' + ICE[S.level].nome + ')…');
     let p;
-    try { p = new Peer(undefined, { debug: 0, config: ICE[S.level].cfg }); } catch (e) { retry('Erro ao iniciar a rede.'); return; }
+    try { p = new Peer(undefined, { debug: 0, ...SINAL, config: ICE[S.level].cfg }); } catch (e) { retry('Erro ao iniciar a rede.'); return; }
     S.peer = p;
     p.on('open', () => {
       if (gen !== S.gen) return;
@@ -211,7 +213,7 @@
   function sondar() {
     if (!S.running || !S.ready || !naReserva() || sonda) return;
     let p;
-    try { p = new Peer(undefined, { debug: 0, config: ICE[Math.min(S.level, ICE.length - 1)].cfg }); } catch (e) { return; }
+    try { p = new Peer(undefined, { debug: 0, ...SINAL, config: ICE[Math.min(S.level, ICE.length - 1)].cfg }); } catch (e) { return; }
     sonda = p;
     let t = 0;
     const fim = () => { clearTimeout(t); if (sonda === p) sonda = null; try { p.destroy(); } catch (e) { } };
