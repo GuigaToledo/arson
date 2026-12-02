@@ -1,7 +1,7 @@
 extends RefCounted
 ## Renderização em outro núcleo (só no app do Windows, opcional). O jogo gasta quase todo o tempo
 ## numa thread só (a principal) enquanto a placa de vídeo fica quase parada; com a renderização em
-## outra thread, os desenhos vão para a placa em paralelo. É um teste: o Godot lê o arquivo
+## outra thread, os desenhos vão para a placa em paralelo; a física 2D também roda em outra thread. É um teste: o Godot lê o arquivo
 ## override.cfg (ao lado do Arson.exe) ao abrir. Se o jogo não abrir direito com ela ligada, na
 ## abertura seguinte ela é desligada sozinha. Sem class_name: quem usa faz preload.
 
@@ -9,7 +9,14 @@ const TENTANDO := "user://render_thread_tentando.txt"
 const FALHOU := "user://render_thread_falhou.txt"
 ## O usuário já escolheu (ligar ou desligar): daí em diante o jogo não decide mais sozinho.
 const DECIDIDO := "user://render_thread_decidido.txt"
-const CONTEUDO := "[rendering]\n\ndriver/threads/thread_model=2\n"
+const CONTEUDO := "[rendering]
+
+driver/threads/thread_model=2
+
+[physics]
+
+2d/run_on_separate_thread=true
+"
 
 
 static func disponivel() -> bool:
@@ -40,6 +47,12 @@ static func verificar() -> void:
 			var o := FileAccess.open(_arquivo(), FileAccess.WRITE)
 			if o:
 				o.store_string(CONTEUDO)
+	# versão nova do arquivo (agora também com a física em outra thread): atualiza o que já existe
+	if ligada() and not FileAccess.file_exists(TENTANDO) and FileAccess.get_file_as_string(_arquivo()) != CONTEUDO:
+		var n := FileAccess.open(_arquivo(), FileAccess.WRITE)
+		if n:
+			n.store_string(CONTEUDO)
+			n = null
 	if FileAccess.file_exists(TENTANDO):
 		DirAccess.remove_absolute(TENTANDO)
 		if ligada():

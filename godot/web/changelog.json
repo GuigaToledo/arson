@@ -1,5 +1,13 @@
 [
  {
+  "versao": "0.19.115",
+  "data": "2026-12-01",
+  "titulo": "Física em outro núcleo",
+  "itens": [
+   "No app do Windows, além da renderização, a física 2D agora também roda em outra thread (mais um núcleo do processador). Liga junto com a opção de Menu > Gráficos e desliga sozinha se o jogo não abrir"
+  ]
+ },
+ {
   "versao": "0.19.114",
   "data": "2026-12-01",
   "titulo": "Renderização em outro núcleo ligada",
