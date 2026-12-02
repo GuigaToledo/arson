@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.19.118",
+  "data": "2026-11-30",
+  "titulo": "Menos lag: moradores fora da tela dormem",
+  "itens": [
+   "Moradores e guardas fora da tela ficam parados até você chegar perto (a física caiu de ~22 ms para ~4 ms por passo na cidade)",
+   "Monstros e guardas em luta continuam normais; funciona igual no multiplayer"
+  ]
+ },
+ {
   "versao": "0.19.117",
   "data": "2026-11-30",
   "titulo": "Todas as armaduras no estilo Sauron",

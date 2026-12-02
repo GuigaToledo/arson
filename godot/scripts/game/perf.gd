@@ -90,6 +90,9 @@ func _estaticos_sem_mascara() -> void:
 			sb.collision_mask = 0
 ## Distância (em tiles) a partir da qual um monstro parado e sem alvo deixa de ser processado.
 const DORME_A := 34.0
+## Moradores e guardas dormem fora da tela (mais esta folga em pixels) e longe de qualquer jogador.
+const NPC_FOLGA := 360.0
+const NPC_DORME_A := 10.0
 
 
 ## O mundo tem centenas de monstros; os que estão longe de todos e sem alvo dormem de vez (nada
@@ -104,6 +107,31 @@ func _dormir_monstros() -> void:
 			gente.append(p.global_position)
 	if gente.is_empty():
 		return
+	# moradores e guardas longe de todos os jogadores (local e remotos) também dormem
+	for n in get_tree().get_nodes_in_group("npc_corpos"):
+		if not is_instance_valid(n):
+			continue
+		var n_dorme: bool = n.has_meta("dormindo")
+		var n_perto := false
+		if (n.guarda and n._foe != null) or (NpcDialog.talking and NpcDialog.inst and NpcDialog.inst.npc == n):
+			n_perto = true
+		else:
+			# os moradores existem só neste jogo (não são sincronizados): contam a tela daqui
+			# e uma folga em volta, para acordarem antes de aparecer
+			var vr: Rect2 = CharacterVisual.view_rect
+			if vr.size.x <= 0.0 or vr.grow(NPC_FOLGA).has_point(n.global_position):
+				n_perto = true
+			else:
+				for g2: Vector2 in gente:
+					if Rules.gdist(n.global_position, g2) < NPC_DORME_A:
+						n_perto = true
+						break
+		if n_perto and n_dorme:
+			n.remove_meta("dormindo")
+			n.set_physics_process(true)
+		elif not n_perto and not n_dorme:
+			n.set_meta("dormindo", true)
+			n.set_physics_process(false)
 	for m in get_tree().get_nodes_in_group("monsters"):
 		if not is_instance_valid(m):
 			continue

@@ -44,6 +44,7 @@ var _parado_t := 1.0
 
 func _ready() -> void:
 	super._ready()
+	add_to_group("npc_corpos")  # perf.gd põe para dormir os que estão longe de todos os jogadores
 	var modelo := body_path.get_base_dir().get_file()
 	# quem tem rota fixa de caminhada nunca senta
 	if EM_PE.has(modelo) and visual:
