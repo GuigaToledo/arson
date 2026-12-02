@@ -53,9 +53,7 @@ está confirmada; o valor exato precisa ser medido no jogo com o simulador (fase
 4. **Mana nunca limita.** Em todos os níveis testados a mana dura de 78 s a 1.738 s de magia contínua sem
    regeneração extra; a regeneração base (4/s) quase cobre o gasto de 13,3/s da magia tier 1. Não há escolha de
    recursos.
-5. **Extrapolação para 800 quebra por contas simples.** XP por nível chega a ~3,6 bilhões; `zona_xp` só começa a
-   reduzir XP depois do nível 90 e muito devagar (divisor `1 + (l−90)/320`), então o número de monstros para subir
-   no nível 800 fica em torno de milhares. A coluna `Monstros_para_subir` do CSV mostra por nível.
+5. **Extrapolação para 800: o ritmo de XP fica plano.** XP acumulado no 800 ≈ 2,17 bilhões (6,8 milhões por nível); o XP médio por monstro sobe junto, então o número de monstros para subir um nível fica quase constante (47 no nível 110 e 250; 57 no 800, coluna `Monstros_para_subir` do CSV). Ou seja: a curva atual não cria um "grind" crescente; quem sobe de nível rápido ou devagar depende só da velocidade de matar (item 3), e como o tempo para matar é estável (7 a 14 s) o jogador leva ~10 min por nível em qualquer faixa. Isso precisa ser revisto junto com as metas de tempo por faixa (fase 4 do plano).
 6. **Itens de nível maior sempre vencem.** `item_curva.gd` dá atributos estritamente crescentes com o nível;
    somado ao "Equipar melhores" por maior nível, atributos especiais (elemento, velocidade) deixam de entrar na
    escolha.
