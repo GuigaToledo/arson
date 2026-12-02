@@ -4,6 +4,21 @@ extends CanvasLayer
 ## este jogo conhece) e aba Sistema (desativar). As outras abas chegam nas próximas etapas, sem botões vazios.
 
 var gm: GameMaster
+var _paginas: Array = []
+
+
+var _botoes: Array = []
+
+
+func _mostrar(i: int) -> void:
+	for k in _paginas.size():
+		(_paginas[k] as Control).visible = k == i
+		if k < _botoes.size():
+			(_botoes[k] as Button).set_pressed_no_signal(k == i)
+
+
+func abas_total() -> int:
+	return _paginas.size()
 var _caixa: PanelContainer
 var _lista: VBoxContainer
 var _busca: LineEdit
@@ -26,39 +41,59 @@ func _ready() -> void:
 	_caixa.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_caixa.grow_vertical = Control.GROW_DIRECTION_BOTH
 	add_child(_caixa)
+	# letra 25% menor em todo o painel (o tema vale para tudo que não define o próprio tamanho)
+	var th := Theme.new()
+	th.default_font_size = 12
+	_caixa.theme = th
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)
-	v.custom_minimum_size = Vector2(560, 0)
 	_caixa.add_child(v)
 	v.add_child(_txt("GAME MASTER", 24, OURO, true))
 	v.add_child(_txt("GM — DEUS SUPREMO DA DESTRUIÇÃO", 14, ROXO.lightened(0.3), true))
-	v.add_child(_txt("LEVEL %d | MAGIC LEVEL %d" % [GameMaster.NIVEL, GameMaster.NIVEL], 13, Color(0.9, 0.85, 1.0), true))
-	v.add_child(_txt("STATUS: GOD MODE", 13, Color(0.5, 1.0, 0.6), true))
-	var abas := TabContainer.new()
-	abas.custom_minimum_size = Vector2(560, 300)
-	v.add_child(abas)
-	abas.add_child(_aba_jogadores())
-	abas.set_tab_title(0, "Jogadores")
-	abas.add_child(_aba_poderes())
-	abas.set_tab_title(1, "Poderes")
-	abas.add_child(_aba_itens())
-	abas.set_tab_title(2, "Itens")
-	abas.add_child(_aba_criaturas())
-	abas.set_tab_title(3, "Criaturas")
-	abas.add_child(_aba_npcs())
-	abas.set_tab_title(4, "NPCs")
-	abas.add_child(_aba_mundo())
-	abas.set_tab_title(5, "Mundo")
-	abas.add_child(_aba_lab())
-	abas.set_tab_title(6, "Laboratório")
-	abas.add_child(_aba_teleporte())
-	abas.set_tab_title(7, "Teleporte")
-	abas.add_child(_aba_sandbox())
-	abas.set_tab_title(8, "Sandbox")
-	abas.add_child(_aba_moderacao())
-	abas.set_tab_title(9, "Moderação")
-	abas.add_child(_aba_sistema())
-	abas.set_tab_title(10, "Sistema")
+	v.add_child(_txt("LEVEL %d | MAGIC LEVEL %d     STATUS: GOD MODE" % [GameMaster.NIVEL, GameMaster.NIVEL], 13, Color(0.7, 1.0, 0.75), true))
+	# menu lateral com as abas (com 11 abas a barra de cima não cabia) e a página ao lado
+	var corpo := HBoxContainer.new()
+	corpo.add_theme_constant_override("separation", 8)
+	v.add_child(corpo)
+	var menu := VBoxContainer.new()
+	menu.custom_minimum_size = Vector2(112, 0)
+	menu.add_theme_constant_override("separation", 3)
+	corpo.add_child(menu)
+	var pagina := Control.new()
+	pagina.custom_minimum_size = Vector2(640, 380)
+	pagina.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	corpo.add_child(pagina)
+	var abas := [["Jogadores", _aba_jogadores()], ["Poderes", _aba_poderes()], ["Itens", _aba_itens()], ["Criaturas", _aba_criaturas()],
+		["NPCs", _aba_npcs()], ["Mundo", _aba_mundo()], ["Laboratório", _aba_lab()], ["Teleporte", _aba_teleporte()],
+		["Sandbox", _aba_sandbox()], ["Moderação", _aba_moderacao()], ["Sistema", _aba_sistema()]]
+	var grupo := ButtonGroup.new()
+	_paginas.clear()
+	for i in abas.size():
+		var pg: Control = abas[i][1]
+		var sc: ScrollContainer
+		if pg is ScrollContainer:
+			sc = pg
+		else:
+			sc = ScrollContainer.new()
+			sc.add_child(pg)
+		sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		sc.set_anchors_preset(Control.PRESET_FULL_RECT)
+		var conteudo := sc.get_child(0) as Control
+		conteudo.custom_minimum_size.x = 600
+		conteudo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sc.visible = i == 0
+		pagina.add_child(sc)
+		_paginas.append(sc)
+		var b := Button.new()
+		b.text = str(abas[i][0])
+		b.toggle_mode = true
+		b.button_group = grupo
+		b.button_pressed = i == 0
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var idx := i
+		b.pressed.connect(func(): _mostrar(idx))
+		menu.add_child(b)
+		_botoes.append(b)
 	v.add_child(_txt("F2 fecha este painel", 11, Color(0.6, 0.55, 0.7), true))
 	_atualizar()
 
@@ -66,9 +101,11 @@ func _ready() -> void:
 func _txt(t: String, fs: int, c: Color, centro := false) -> Label:
 	var l := Label.new()
 	l.text = t
-	l.add_theme_font_size_override("font_size", fs)
+	l.add_theme_font_size_override("font_size", maxi(8, int(round(fs * 0.75))))  # letra 25% menor
 	l.add_theme_color_override("font_color", c)
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if t.length() > 70 else TextServer.AUTOWRAP_OFF  # texto curto nunca quebra
+	if not centro and t.length() > 70:
+		l.custom_minimum_size = Vector2(540, 0)  # textos longos: sem isto ficavam numa coluna estreita
 	if centro:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	return l
@@ -94,6 +131,7 @@ func _aba_jogadores() -> Control:
 func _interruptor(v: VBoxContainer, nome: String, inicial: bool, ao_mudar: Callable) -> CheckButton:
 	var c := CheckButton.new()
 	c.text = nome
+	c.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN  # o interruptor fica colado ao texto
 	c.button_pressed = inicial
 	c.toggled.connect(ao_mudar)
 	v.add_child(c)

@@ -378,7 +378,7 @@ func _botao_centro(texto: String, cor: Color, dy: float, lado: float) -> RoundBu
 func _posicionar_chat() -> void:
 	var vs := get_viewport().get_visible_rect().size
 	chat.borda_esquerda = mobile
-	var tam := Vector2(minf(Settings.chat.x, vs.x * 0.65), minf(Settings.chat.y, vs.y * 0.65))
+	var tam := Vector2(minf(Settings.chat.x * (2.0 if mobile else 1.0), vs.x * 0.65), minf(Settings.chat.y, vs.y * 0.65))  # celular: chat com o dobro da largura
 	if not mobile:
 		# no computador o chat se estica até quase encostar na primeira casa de magia
 		tam.x = maxf(Settings.chat.x, vs.x * 0.5 - SpellBar.METADE - 22.0)
@@ -502,6 +502,8 @@ func _ajustar_fome() -> void:
 func _set_mobile(on: bool) -> void:
 	mobile = on
 	_ajustar_fome()
+	if bars != null:
+		bars.scale = Vector2.ONE * (0.75 * (1.15 if on else 1.0))  # celular: avatar com vida e mana 15% maior
 	joystick.visible = on
 	run_btn.visible = on
 	esq_btn.visible = on
@@ -745,7 +747,8 @@ func _process_hud(_d: float) -> void:
 	if mobile:
 		# poções em cima dos botões de magia
 		var wr := wheel.get_global_rect()
-		wheel.pot_pos = [wr.position + Vector2(112, 78), wr.position + Vector2(158, 78)]
+		# poções no canto direito da tela (antes ficavam no meio do leque)
+		wheel.pot_pos = [wr.position + Vector2(238, 112), wr.position + Vector2(238, 170)]
 		if redesenhar or not wheel._flash.is_empty():
 			wheel.queue_redraw()
 	var vs := get_viewport().get_visible_rect().size
@@ -937,7 +940,7 @@ class SpellWheel:
 			return [M + Vector2.RIGHT.rotated(deg_to_rad(180 + (i - 1) * 30)) * 112 * K, 25.0 * K]
 		if i <= 7:
 			return [M + Vector2.RIGHT.rotated(deg_to_rad(190 + (i - 5) * 35)) * 196 * K, 25.0 * K]
-		return [pot_pos[i - 8] - get_global_rect().position, 24.0 * K]
+		return [pot_pos[i - 8] - get_global_rect().position, 24.0 * K * 1.15]  # botões das poções 15% maiores
 
 	func slot_at(pos: Vector2) -> int:
 		if not visible:
@@ -1118,9 +1121,11 @@ class SpellBar:
 				draw_rect(r.grow(2.0), Color(1.0, 0.85, 0.2, 0.55 + 0.45 * puls), false, 3.0)
 			draw_string_outline(font, r.position + Vector2(3, 11), key, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 3, Color.BLACK)
 			draw_string(font, r.position + Vector2(3, 11), key, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(1, 0.9, 0.6))
-			var lw := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
-			draw_string_outline(font, Vector2(r.get_center().x - lw * 0.5, r.end.y - 3), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 3, Color.BLACK)
-			draw_string(font, Vector2(r.get_center().x - lw * 0.5, r.end.y - 3), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.95, 0.9, 0.82))
+			# as magias da barra mostram só a imagem; só as poções mostram a quantidade
+			if cb < 0:
+				var lw := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+				draw_string_outline(font, Vector2(r.get_center().x - lw * 0.5, r.end.y - 3), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 3, Color.BLACK)
+				draw_string(font, Vector2(r.get_center().x - lw * 0.5, r.end.y - 3), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.95, 0.9, 0.82))
 
 
 ## Habilidades (Magia, Defesa) com nível e barra de progresso. K esconde/mostra.

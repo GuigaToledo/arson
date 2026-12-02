@@ -1,5 +1,16 @@
 [
  {
+  "versao": "0.19.152",
+  "data": "2026-11-30",
+  "titulo": "Painel do GM legível, barra só com ícones e ajustes do celular",
+  "itens": [
+   "Painel do Game Master refeito: menu de abas na lateral, letra 25% menor e textos que não quebram em colunas estreitas (Poderes, Criaturas e Mundo estavam ilegíveis); digitar o código secreto de novo desliga o modo GM",
+   "Magias da barra principal mostram só a imagem (sem nome)",
+   "Treinando num boneco, se um monstro aparece no alcance você vira e o mata; sem monstros à vista, volta ao boneco",
+   "Celular: chat com o dobro da largura, avatar com vida e mana 15% maior e botões de poção no canto direito, 15% maiores"
+  ]
+ },
+ {
   "versao": "0.19.151",
   "data": "2026-11-30",
   "titulo": "Aranhas 4x, nível ao passar o mouse e equipar melhores por nível",

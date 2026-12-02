@@ -380,9 +380,15 @@ func start_game(slot: int) -> void:
 		_teste_grupo_rede()
 	if "--teste-chain" in _test_args():
 		_teste_chain()
+	if "--teste-treino" in _test_args():
+		_teste_treino()
 	if "--teste-identidade" in _test_args():
 		_teste_identidade()
-	if "--teste-gm" in _test_args() or "--teste-gm-ver" in _test_args():
+	var gm_ver := -1
+	for a in _test_args():
+		if str(a).begins_with("--teste-gm-ver"):
+			gm_ver = int(str(a).trim_prefix("--teste-gm-ver"))
+	if "--teste-gm" in _test_args() or gm_ver >= 0:
 		_teste_gm()
 
 
@@ -4117,10 +4123,17 @@ func _teste_primordial() -> void:
 ## restauração devolve o personagem como estava.
 func _teste_gm() -> void:
 	await get_tree().create_timer(2.5).timeout
-	if "--teste-gm-ver" in _test_args():
+	var ver_aba := -1
+	for a in _test_args():
+		if str(a).begins_with("--teste-gm-ver"):
+			ver_aba = int(str(a).trim_prefix("--teste-gm-ver"))
+	if ver_aba >= 0:
 		GameMaster.tentar("guigamestredojogo", player)
 		await get_tree().create_timer(1.2).timeout
 		GameMaster.inst._alternar_painel()
+		await get_tree().create_timer(0.8).timeout
+		GameMaster.inst._painel._mostrar(ver_aba)
+		await get_tree().create_timer(0.5).timeout
 		return
 	var ok := true
 	var nome0 := player.display_name
@@ -4273,7 +4286,7 @@ func _teste_gm() -> void:
 	# painel F2
 	gm._alternar_painel()
 	await get_tree().create_timer(0.8).timeout
-	var abas_ok := gm._painel.find_children("*", "TabContainer", true, false).size() == 1 and (gm._painel.find_children("*", "TabContainer", true, false)[0] as TabContainer).get_tab_count() == 11
+	var abas_ok: bool = gm._painel.abas_total() == 11
 	print("GM abas=5:", abas_ok)
 	ok = ok and abas_ok
 	var painel_ok: bool = gm._painel != null and is_instance_valid(gm._painel)
@@ -4281,7 +4294,7 @@ func _teste_gm() -> void:
 	ok = ok and painel_ok
 	gm._alternar_painel()
 	# desligar restaura
-	var off := GameMaster.tentar("/gm off", player)
+	var off := GameMaster.tentar("guigamestredojogo", player)  # o mesmo código desliga
 	await get_tree().create_timer(0.5).timeout
 	print("GM desligado=", not GameMaster.ativo(), " nome=", player.display_name, " nivel=", player.level, " magia=", player.magia(), " mago=", player.mago_real)
 	ok = ok and off and not GameMaster.ativo() and player.display_name == nome0 and player.level == nivel0 and player.magia() == magia0 and player.mago_real == mago0 and player.xp == xp0
@@ -4508,6 +4521,35 @@ func _teste_identidade() -> void:
 	print("IDENT desbanir http=", rd[0])
 	ok = ok and rd[0] == 200
 	print("IDENT OK" if ok else "IDENT FALHOU")
+
+
+## Teste (--teste-treino): treinando num boneco, um monstro real que aparece vira o alvo; depois de morto,
+## o ataque automático volta ao boneco.
+func _teste_treino() -> void:
+	await get_tree().create_timer(2.5).timeout
+	player.immortal_t = 99999.0
+	for m in get_tree().get_nodes_in_group("monsters"):
+		m.queue_free()
+	await get_tree().create_timer(0.3).timeout
+	var gp := Iso.to_grid(player.global_position)
+	var boneco := Monster.new().configure("boneco", Iso.to_screen(gp + Vector2(5, 0)), false, 999, 0)
+	entities.add_child(boneco)
+	var Settings_ataque: bool = Settings.auto.ataque
+	Settings.auto.ataque = true
+	player.foe = boneco
+	await get_tree().create_timer(0.6).timeout
+	var no_boneco: bool = player.foe == boneco
+	var rato := Monster.new().configure("rato", Iso.to_screen(gp + Vector2(6, 2)), false, 999, 0)
+	rato.gm_unico = true
+	entities.add_child(rato)
+	await get_tree().create_timer(1.0).timeout
+	var virou: bool = player.foe == rato
+	rato.take_damage(99999999, player)
+	await get_tree().create_timer(1.2).timeout
+	var voltou: bool = player.foe == boneco
+	print("TREINO no boneco=", no_boneco, " virou para o monstro=", virou, " voltou ao boneco=", voltou)
+	Settings.auto.ataque = Settings_ataque
+	print("TREINO OK" if no_boneco and virou and voltou else "TREINO FALHOU")
 
 
 func _teste_grupo_rede() -> void:

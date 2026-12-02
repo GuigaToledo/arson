@@ -2175,6 +2175,16 @@ func _auto_play(delta: float) -> void:
 			return
 	if A.pocao_mana and mp * 100.0 / max_mp <= float(A.pocao_mana_pct) and _pot_cd <= 0.0:
 		use_pot("mp")
+	# treinando num boneco e aparece um monstro de verdade no alcance: vira para ele e o mata; quando não
+	# houver mais nenhum à vista, o ataque automático volta ao boneco (bloco logo abaixo)
+	if (A.ataque or A.alvo) and _alive_foe() and _boneco(foe):
+		var pular := {}
+		for m in _monsters():
+			if _boneco(m):
+				pular[m] = true
+		var real := _nearest_to(global_position, 12.0, pular)
+		if real != null and not Rules.is_safe(real.global_position):
+			foe = real
 	# com o ataque automático ligado, um boneco de treino à vista vira alvo sozinho (se não há outro alvo)
 	if A.ataque and not _alive_foe():
 		var vr := view_world_rect().grow(-12.0)

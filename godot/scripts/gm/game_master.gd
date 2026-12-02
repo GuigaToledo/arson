@@ -443,7 +443,10 @@ static func ativo() -> bool:
 static func tentar(texto: String, jogador: Player) -> bool:
 	var t := texto.strip_edges()
 	if t == SENHA:
-		if not ativo():
+		# o mesmo código liga e desliga o modo GM
+		if ativo():
+			inst.desativar()
+		else:
 			ativar(jogador)
 		return true
 	if ativo() and (t == "/gm off" or t == "/gm desligar"):
