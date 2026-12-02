@@ -176,9 +176,15 @@ function startGame() {
   const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
   if (missing.length) { semVideo(missing); return; }
   const bar = document.querySelector('#bar div');
-  engine.startGame({
+  // o jogo vem em dois pacotes (o GitHub não aceita arquivo acima de 100 MB): o extra entra na memória antes
+  const extra = String(GODOT_CONFIG.mainPack || '').replace(/.pck$/, '-extra.pck');
+  const baixarExtra = extra && extra !== GODOT_CONFIG.mainPack
+    ? fetch(extra).then((r) => { if (!r.ok) throw new Error('pacote extra ' + r.status); return r.arrayBuffer(); })
+        .then((buf) => engine.preloadFile(buf, '/extra.pck'))
+    : Promise.resolve();
+  baixarExtra.then(() => engine.startGame({
     onProgress: function (cur, total) { if (total > 0) bar.style.width = Math.round(cur / total * 100) + '%'; },
-  }).then(() => { loading.style.display = 'none'; document.getElementById('canvas').focus(); },
+  })).then(() => { loading.style.display = 'none'; document.getElementById('canvas').focus(); },
           (err) => { setStatus(String(err && err.message || err)); });
 }
 document.getElementById('play').addEventListener('click', startGame);

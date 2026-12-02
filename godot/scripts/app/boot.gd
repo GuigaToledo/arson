@@ -22,6 +22,9 @@ const STEPS := "user://etapas.txt"
 
 func _init() -> void:
 	app_sig = _read("res://app/assinatura.txt")
+	# site: a página baixa o pacote extra (summons e monstros) e o deixa em /extra.pck
+	if OS.has_feature("web") and FileAccess.file_exists("/extra.pck"):
+		ProjectSettings.load_resource_pack("/extra.pck", true)
 	if not OS.has_feature("android"):
 		return
 	var prev := _read(STEPS).split("\n", false)
