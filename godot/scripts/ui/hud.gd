@@ -36,6 +36,8 @@ var _ui_t := 0.0
 ## Chat da tela principal (jogadores, NPCs, itens e experiência).
 const Registro := preload("res://scripts/game/registro.gd")
 var chat: Control
+## DPS, cura por segundo, maior golpe e maior cura. Fica acima do chat.
+var medidor: Control
 var _npc_fala_t := 6.0
 var _npc_fala_i := {}
 var chat_input: LineEdit
@@ -97,6 +99,7 @@ var _joy_idx := -1
 
 
 func bind(p: Player, n: NetSync, eq_panel: EquipmentPanel = null) -> void:
+	Medidor.zerar()
 	layer = 2  # acima do pós-processamento
 	player = p
 	net = n
@@ -332,6 +335,12 @@ func _build() -> void:
 		if mobile:
 			_open_chat())
 	root.add_child(chat)
+	medidor = preload("res://scripts/ui/medidor_painel.gd").new()
+	medidor.alternar.connect(func(aberto: bool):
+		Settings.medidor_aberto = aberto
+		Settings.save())
+	medidor.abrir(Settings.medidor_aberto)
+	root.add_child(medidor)
 
 	chat_input = LineEdit.new()
 	chat_input.placeholder_text = "Escreva e aperte Enter"
@@ -398,6 +407,23 @@ func _posicionar_chat() -> void:
 	chat.offset_right = esq + tam.x
 	chat.offset_bottom = baixo
 	chat.offset_top = baixo - tam.y
+	if medidor != null and medidor.has_method("altura"):
+		var alt: float = medidor.altura()
+		var largura := maxf(tam.x, 170.0)
+		var esquerda := esq + (tam.x - largura) * 0.5
+		medidor.anchor_left = 0.0
+		medidor.anchor_right = 0.0
+		medidor.anchor_top = 1.0
+		medidor.anchor_bottom = 1.0
+		medidor.offset_left = esquerda
+		medidor.offset_right = esquerda + largura
+		var base := chat.offset_top - 14.0
+		var topo := base - alt
+		if topo < -vs.y + 8.0:
+			topo = -vs.y + 8.0
+			base = topo + alt
+		medidor.offset_top = topo
+		medidor.offset_bottom = base
 
 
 const FALAS_SOLTAS := {

@@ -1526,10 +1526,12 @@ func cast_slot(i: int, world_pos = null) -> void:
 		cast_spell(str(bar[i]), world_pos)
 
 
-func _heal(v: float, col := Color(0.4, 1, 0.5)) -> void:
+func _heal(v: float, col := Color(0.4, 1, 0.5), contar := true) -> void:
 	var n := int(round(v))
 	hp = minf(max_hp, hp + n)
 	CombatText.add(global_position + Vector2(0, -92), "+%d" % n, col)
+	if contar and n > 0:
+		Medidor.cura(n)
 
 
 ## Lança uma magia pelo id. Mira: no alvo se houver; senão na posição indicada; senão à frente.
@@ -1859,6 +1861,8 @@ func _allies(r: float) -> Array:
 ## Manda uma magia de Luz para um amigo (pela rede) e mostra o brilho nele.
 func _ally(rp: Node2D, e: Dictionary) -> void:
 	SpellFx.heal(get_parent(), rp.global_position)
+	if str(e.get("k", "")) == "heal":
+		Medidor.cura(int(e.get("n", 0)))
 	if NetSync.inst:
 		e["t"] = "ally"
 		e["to"] = rp.uid
@@ -1877,7 +1881,7 @@ func receive_ally(e: Dictionary) -> void:
 		return
 	match str(e.get("k", "")):
 		"heal":
-			_heal(clampf(float(e.get("n", 0)), 0, 99999))
+			_heal(clampf(float(e.get("n", 0)), 0, 99999), Color(0.4, 1, 0.5), false)
 			SpellFx.heal(get_parent(), global_position)
 		"hot":
 			hot_t = maxf(hot_t, clampf(float(e.get("d", 0)), 0, 60))
@@ -2034,7 +2038,10 @@ func _tick_states(delta: float) -> void:
 			shield_boom = 0.0
 	if hot_t > 0.0:
 		hot_t -= delta
-		hp = minf(max_hp, hp + max_hp * 0.05 * delta)
+		var ganho := minf(maxf(0.0, max_hp - hp), max_hp * 0.05 * delta)
+		if ganho > 0.0:
+			hp += ganho
+			Medidor.cura_continua(ganho)
 	if spirit_t > 0.0:
 		spirit_t -= delta
 		_spirit_acc += delta
@@ -2104,6 +2111,7 @@ func use_pot(kind: String) -> void:
 		var v := 90 + 3 * level
 		hp = minf(max_hp, hp + v)
 		CombatText.add(global_position + Vector2(0, -92), "+%d" % v, Color(0.4, 1, 0.5))
+		Medidor.cura(v)
 		SpellFx.heal(get_parent(), global_position)
 	else:
 		if mp_pot <= 0 and not Settings.auto.infinitas:

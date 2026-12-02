@@ -345,7 +345,10 @@ func heal(v: float) -> void:
 	if dead:
 		return
 	hp = minf(max_hp, hp + v)
-	CombatText.add(global_position + Vector2(0, -90), "+%d" % int(v), Color(0.4, 1, 0.5))
+	var n := int(v)
+	CombatText.add(global_position + Vector2(0, -90), "+%d" % n, Color(0.4, 1, 0.5))
+	if n > 0 and is_instance_valid(owner_p) and owner_p.is_in_group("player"):
+		Medidor.cura(n)
 
 
 ## A experiência das mortes vai para o dono.

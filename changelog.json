@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.19.156",
+  "data": "2026-12-02",
+  "titulo": "Medidor de DPS e cura",
+  "itens": [
+   "Um botão DPS acima do chat abre o medidor e ele fica aberto até você fechar. O mesmo painel vale no aplicativo e no navegador",
+   "Mostra o dano por segundo e a cura por segundo dos últimos 5 s, a média de dano por segundo do último minuto (magias, poções, bênção e invocações) e o maior golpe e a maior cura desta entrada no mundo. Zerar limpa os recordes"
+  ]
+ },
+ {
   "versao": "0.19.155",
   "data": "2026-12-02",
   "titulo": "Defesa híbrida e diferença de nível contínua",
