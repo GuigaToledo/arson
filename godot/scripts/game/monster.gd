@@ -181,10 +181,10 @@ func configure(t: String, at: Vector2, is_elite := false, cap := 999, nivel := 0
 	hp = max_hp
 	home = at
 	position = at
-	# caverna: o chão e as pedras seguram quem anda; quem voa não sente (3x) e os de quatro patas ganham 2x
+	# caverna: o chão e as pedras seguram quem anda; quem voa não sente (3x), os de quatro patas ganham 2x e as aranhas (oito patas) 4x
 	if str(info.get("regiao", "")) == "Caverna Uivante":
 		var corpo := str(info.get("body", "humano"))
-		_vel_cave = 3.0 if corpo == "morcego" else (2.0 if corpo == "quadrupede" or corpo == "aranha" else 1.0)
+		_vel_cave = 3.0 if corpo == "morcego" else (4.0 if corpo == "aranha" else (2.0 if corpo == "quadrupede" else 1.0))
 		info["speed"] = float(info.speed) * _vel_cave
 	walk_speed = info.speed
 	run_speed = _chase_speed(float(info.speed))

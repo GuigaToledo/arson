@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.19.151",
+  "data": "2026-11-30",
+  "titulo": "Aranhas 4x, nível ao passar o mouse e equipar melhores por nível",
+  "itens": [
+   "Caverna: as aranhas (oito patas) agora são 4x mais rápidas",
+   "Passar o mouse sobre um equipamento mostra o nome e o nível dele",
+   "\"Equipar melhores\" agora escolhe sempre o item de maior nível que a mochila tem para cada espaço (no empate, o melhor pelos atributos)"
+  ]
+ },
+ {
   "versao": "0.19.150",
   "data": "2026-11-30",
   "titulo": "10 níveis de qualidade e clima otimizado",

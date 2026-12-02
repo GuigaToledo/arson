@@ -323,12 +323,31 @@ func organizar_mochila() -> void:
 
 ## O que o "Equipar melhores" vestiria agora: {espaço: item}.
 func melhores_equipamentos() -> Dictionary:
-	var itens := []
+	# sempre o item de MAIOR NÍVEL que a mochila tem para cada espaço (e que você pode vestir);
+	# no empate, o melhor pelo rank de atributos. O que já está vestido também concorre.
+	var cand: Array = []
 	for id in bag:
 		var it := ItemDB.get_item(str(id))
-		if it != null and level >= it.level_req:
-			itens.append(it)
-	return Ranking.escolher(itens, equipment.all().duplicate(), classe)
+		if it != null and level >= it.level_req and not de_outro_elemento(it):
+			cand.append(it)
+	for it: EquipmentItem in equipment.all().values():
+		if not cand.has(it):
+			cand.append(it)
+	cand.sort_custom(func(a: EquipmentItem, b: EquipmentItem) -> bool:
+		if a.level_req != b.level_req:
+			return a.level_req > b.level_req
+		return Ranking.melhor(a, b, classe))
+	var res := {}
+	for it: EquipmentItem in cand:
+		var s: int = it.slot
+		if s == EquipSlot.Slot.RING_1 or s == EquipSlot.Slot.RING_2:
+			if not res.has(EquipSlot.Slot.RING_1):
+				res[EquipSlot.Slot.RING_1] = it
+			elif not res.has(EquipSlot.Slot.RING_2):
+				res[EquipSlot.Slot.RING_2] = it
+		elif not res.has(s):
+			res[s] = it
+	return res
 
 
 ## Item feito para outra classe: conjunto por nível dela, ou só com bônus de elementos alheios.
