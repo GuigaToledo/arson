@@ -36,6 +36,7 @@ const FAV := "user://gm_favoritos.json"
 
 ## Cria um item do catálogo real na mochila (ignora o limite de espaço) e, se pedido, equipa.
 func criar_item(id: String, equipar: bool) -> bool:
+	_reg("item criado: %s%s" % [id, " (equipado)" if equipar else ""])
 	var it := ItemDB.get_item(id)
 	if it == null:
 		return false
@@ -53,6 +54,7 @@ var _seq := 0
 
 
 func invocar(tipo: String, qtd: int, nivel: int, vida: float, dano_x: float, vel_x: float, comportamento: String, dist: float) -> Array:
+	_reg("invocou %d x %s (nível %d, %s)" % [qtd, tipo, nivel, comportamento])
 	var feitas: Array = []
 	if not Monster.TYPES.has(tipo):
 		return feitas
@@ -165,10 +167,12 @@ func npc_falar(n: Node, texto: String) -> void:
 
 ## Controle do mundo (só o que o jogo já tem: hora do dia, respawn e limpeza de criaturas).
 func hora_fase(f: float) -> void:
+	_reg("hora do dia: fase %.2f" % f)
 	DayNight.force = clampf(f, 0.0, 0.999)
 
 
 func forcar_respawn() -> int:
+	_reg("forçou o respawn das criaturas mortas")
 	var n := 0
 	for m in get_tree().get_nodes_in_group("monsters"):
 		if is_instance_valid(m) and m.dead and not m.gm_unico:
@@ -178,6 +182,7 @@ func forcar_respawn() -> int:
 
 
 func limpar_raio(tiles: float) -> int:
+	_reg("limpou criaturas num raio de %d tiles" % int(tiles))
 	var n := 0
 	for m in get_tree().get_nodes_in_group("monsters"):
 		if is_instance_valid(m) and not m.dead and not m.gm_unico and Rules.gdist(p.global_position, m.global_position) <= tiles:
@@ -187,6 +192,7 @@ func limpar_raio(tiles: float) -> int:
 
 
 func reiniciar_regiao(tiles: float) -> int:
+	_reg("reiniciou a região (raio %d)" % int(tiles))
 	var n := 0
 	for m in get_tree().get_nodes_in_group("monsters"):
 		if is_instance_valid(m) and not m.gm_unico and Rules.gdist(p.global_position, m.global_position) <= tiles:
@@ -228,6 +234,7 @@ func ids_magias() -> Array:
 
 ## Executa qualquer magia ignorando custo de mana e recarga, na direção do mouse.
 func executar_magia(id: String) -> void:
+	_reg("executou a magia %s" % id)
 	p.mp = p.max_mp
 	p.cds.clear()
 	p.cast_spell(id, p.get_global_mouse_position())
@@ -289,12 +296,48 @@ func _tick_dps() -> void:
 		m.hp = m.max_hp
 
 
+## Sandbox: registro das alterações feitas pelo GM e pontos de restauração do personagem.
+var historico: Array = []
+var pontos: Dictionary = {}
+
+
+func _reg(txt: String) -> void:
+	historico.append("%s  %s" % [Time.get_time_string_from_system(), txt])
+	if historico.size() > 200:
+		historico.pop_front()
+
+
+## Guarda posição, vida, mochila, saque, ouro e equipamento num ponto de restauração.
+func criar_ponto(nome: String) -> void:
+	pontos[nome] = {"pos": p.global_position, "hp": p.hp, "mp": p.mp, "bag": p.bag.duplicate(), "loot": p.loot.duplicate(true), "ouro": p.gold,
+		"equip": p.equipment.to_ids().duplicate(true), "hora": DayNight.force}
+	_reg("ponto de restauração: %s" % nome)
+
+
+func restaurar_ponto(nome: String) -> bool:
+	if not pontos.has(nome):
+		return false
+	var d: Dictionary = pontos[nome]
+	p.global_position = d.pos
+	p.reset_physics_interpolation()
+	p.bag = (d.bag as Array).duplicate()
+	p.loot = (d.loot as Dictionary).duplicate(true)
+	p.gold = int(d.ouro)
+	p.equipment.load_ids(d.equip)
+	DayNight.force = float(d.hora)
+	remover_criaturas(true)
+	_reg("restaurou o ponto: %s" % nome)
+	return true
+
+
 func definir_invisivel(b: bool) -> void:
+	_reg("invisibilidade %s" % ("ligada" if b else "desligada"))
 	invisivel = b
 	p.invis = b
 
 
 func definir_velocidade(m: float) -> void:
+	_reg("velocidade x%.1f" % m)
 	vel_mult = clampf(m, 1.0, 10.0)
 	p.gm_vel = vel_mult
 	p._recalc()
@@ -310,12 +353,14 @@ func definir_voo(b: bool) -> void:
 
 
 func definir_noclip(b: bool) -> void:
+	_reg("no clip %s" % ("ligado" if b else "desligado"))
 	noclip = b
 	# só o corpo deste personagem deixa de colidir; as colisões do mapa não são alteradas
 	p.collision_mask = 0 if b else _mask_orig
 
 
 func definir_dano_infinito(b: bool) -> void:
+	_reg("dano infinito %s" % ("ligado" if b else "desligado"))
 	dano_infinito = b
 	p.gm_dano = 1000000.0 if b else 1.0
 
@@ -335,6 +380,7 @@ func definir_paralisar(criaturas: bool, npcs: bool) -> void:
 
 ## Teleporta para uma posição do mapa (em tiles). Guarda a posição de antes para "voltar".
 func teleportar(tile: Vector2) -> bool:
+	_reg("teleporte para (%d, %d)" % [int(tile.x), int(tile.y)])
 	var destino := Iso.to_screen(tile)
 	if not noclip and not voo and Actor.walkable.is_valid() and not Actor.walkable.call(destino):
 		var achou := false

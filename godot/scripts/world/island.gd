@@ -4237,10 +4237,22 @@ func _teste_gm() -> void:
 	gm.diag_fps = false
 	gm.diag_coords = false
 	gm.definir_diag()
+	# sandbox (etapa 10): ponto de restauração e registro
+	gm.criar_ponto("t1")
+	var bolsa_antes: int = player.bag.size()
+	var ouro_antes: int = player.gold
+	var pos_antes: Vector2 = player.global_position
+	player.gold += 777
+	player.global_position += Vector2(300, 100)
+	player.bag.append("x_fake")
+	var restaurou: bool = gm.restaurar_ponto("t1")
+	var sand_ok: bool = restaurou and player.gold == ouro_antes and player.bag.size() == bolsa_antes and player.global_position.distance_to(pos_antes) < 2.0 and gm.historico.size() > 5
+	print("GM sandbox restaurou=", restaurou, " tudo igual=", sand_ok, " registros=", gm.historico.size())
+	ok = ok and sand_ok
 	# painel F2
 	gm._alternar_painel()
 	await get_tree().create_timer(0.8).timeout
-	var abas_ok := gm._painel.find_children("*", "TabContainer", true, false).size() == 1 and (gm._painel.find_children("*", "TabContainer", true, false)[0] as TabContainer).get_tab_count() == 9
+	var abas_ok := gm._painel.find_children("*", "TabContainer", true, false).size() == 1 and (gm._painel.find_children("*", "TabContainer", true, false)[0] as TabContainer).get_tab_count() == 10
 	print("GM abas=5:", abas_ok)
 	ok = ok and abas_ok
 	var painel_ok: bool = gm._painel != null and is_instance_valid(gm._painel)

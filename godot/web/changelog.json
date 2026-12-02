@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.19.146",
+  "data": "2026-11-30",
+  "titulo": "Game Master (etapa 10): sandbox",
+  "itens": [
+   "Aba Sandbox: pontos de restauração (posição, mochila, saque, ouro, equipamento e hora), limpar as criaturas do GM e registro de tudo que o GM fez",
+   "Faltam as etapas 8 e 9 (identificação por instalação e banimentos): dependem de um servidor com autoridade e aguardam decisão"
+  ]
+ },
+ {
   "versao": "0.19.145",
   "data": "2026-11-30",
   "titulo": "Chain Lightning no lugar da Faísca",

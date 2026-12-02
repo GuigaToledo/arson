@@ -53,8 +53,10 @@ func _ready() -> void:
 	abas.set_tab_title(6, "Laboratório")
 	abas.add_child(_aba_teleporte())
 	abas.set_tab_title(7, "Teleporte")
+	abas.add_child(_aba_sandbox())
+	abas.set_tab_title(8, "Sandbox")
 	abas.add_child(_aba_sistema())
-	abas.set_tab_title(8, "Sistema")
+	abas.set_tab_title(9, "Sistema")
 	v.add_child(_txt("F2 fecha este painel", 11, Color(0.6, 0.55, 0.7), true))
 	_atualizar()
 
@@ -461,6 +463,58 @@ func _fechar_e(acao: Callable) -> void:
 	queue_free()
 	gm_ref._painel = null
 	acao.call()
+
+
+func _aba_sandbox() -> Control:
+	var sc := ScrollContainer.new()
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(v)
+	v.add_child(_txt("Pontos de restauração guardam posição, mochila, saque, ouro, equipamento e hora do dia. Restaurar também remove as criaturas do GM. Limites: não desfaz criaturas mortas (elas renascem sozinhas), NPCs removidos (voltam ao reabrir o jogo) nem nada que dependa do servidor. O personagem real nunca é alterado pelo GM.", 12, Color(0.85, 0.7, 0.55)))
+	var h := HBoxContainer.new()
+	var nome := LineEdit.new()
+	nome.placeholder_text = "Nome do ponto"
+	nome.custom_minimum_size = Vector2(200, 0)
+	h.add_child(nome)
+	var criar := Button.new()
+	criar.text = "Criar ponto de restauração"
+	h.add_child(criar)
+	v.add_child(h)
+	var pts := VBoxContainer.new()
+	v.add_child(pts)
+	var msg := _txt("", 12, Color(0.6, 1, 0.7))
+	v.add_child(msg)
+	var montar := func() -> void:
+		for c in pts.get_children():
+			c.queue_free()
+		for k in gm.pontos:
+			var b := Button.new()
+			b.text = "Restaurar: %s" % str(k)
+			var kk: String = str(k)
+			b.pressed.connect(func(): msg.text = "Restaurado: %s" % kk if gm.restaurar_ponto(kk) else "Ponto não existe")
+			pts.add_child(b)
+	criar.pressed.connect(func():
+		gm.criar_ponto(nome.text.strip_edges() if nome.text.strip_edges() != "" else "Ponto %d" % (gm.pontos.size() + 1))
+		nome.text = ""
+		montar.call())
+	montar.call()
+	var lim := Button.new()
+	lim.text = "Limpar entidades criadas pelo GM"
+	lim.pressed.connect(func(): msg.text = "%d criatura(s) removida(s)" % gm.remover_criaturas(true))
+	v.add_child(lim)
+	v.add_child(_txt("Registro das alterações do GM", 13, OURO))
+	var reg := _txt("", 11, Color(0.9, 0.88, 1.0))
+	v.add_child(reg)
+	var timer := Timer.new()
+	timer.wait_time = 0.7
+	timer.autostart = true
+	timer.timeout.connect(func():
+		var ult: Array = gm.historico.slice(maxi(0, gm.historico.size() - 25))
+		ult.reverse()
+		reg.text = "
+".join(ult) if not ult.is_empty() else "(nada registrado ainda)")
+	v.add_child(timer)
+	return sc
 
 
 func _aba_poderes() -> Control:
