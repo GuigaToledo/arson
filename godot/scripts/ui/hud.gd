@@ -409,7 +409,7 @@ func _posicionar_chat() -> void:
 	chat.offset_top = baixo - tam.y
 	if medidor != null and medidor.has_method("altura"):
 		var alt: float = medidor.altura()
-		var largura := maxf(tam.x, 170.0)
+		var largura := maxf(tam.x, 170.0) * 0.7
 		var esquerda := esq + (tam.x - largura) * 0.5
 		medidor.anchor_left = 0.0
 		medidor.anchor_right = 0.0

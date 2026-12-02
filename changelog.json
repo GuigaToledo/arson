@@ -1,5 +1,13 @@
 [
  {
+  "versao": "0.19.157",
+  "data": "2026-12-02",
+  "titulo": "Medidor de DPS menor e sem fundo",
+  "itens": [
+   "A janela de DPS ficou 30% menor, sem fundo: só o texto flutua. Com ela aberta, os botões DPS e Zerar ficam embaixo"
+  ]
+ },
+ {
   "versao": "0.19.156",
   "data": "2026-12-02",
   "titulo": "Medidor de DPS e cura",
