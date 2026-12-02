@@ -194,6 +194,7 @@ func _tick_golpe(delta: float) -> void:
 			if not walkable.is_valid() or walkable.call(np):
 				global_position = np
 				golpe["frente"] = d.normalized()
+	_rastro(delta, g)
 	while int(golpe.feitos) < impactos.size() and golpe.t >= Golpes.instante(g, float(impactos[golpe.feitos])):
 		golpe.feitos = int(golpe.feitos) + 1
 		_contato(g)
@@ -202,6 +203,54 @@ func _tick_golpe(delta: float) -> void:
 	if golpe.t >= float(g.dur):
 		golpe = {}
 		queue_redraw()
+
+
+## Chamas, gelo, faíscas... acompanham o punho ou o pé durante o golpe (altura: chutes baixos, socos altos).
+var _rastro_t := 0.0
+const CHUTES := ["chute", "voadora", "rasteira", "borboleta", "giro", "circular", "pisao", "redemoinho"]
+
+
+func _rastro(delta: float, g: Dictionary) -> void:
+	if puppet or not visible or CharacterVisual.lod:
+		return
+	_rastro_t -= delta
+	if _rastro_t > 0.0:
+		return
+	_rastro_t = 0.05
+	var pe := false
+	for c in CHUTES:
+		if str(golpe.nome).contains(c):
+			pe = true
+	var alt := -14.0 if pe else -46.0
+	var frente: Vector2 = golpe.frente
+	var p := global_position + frente * 36.0 + Vector2(0, alt)
+	var el: String = str(els[0]) if not els.is_empty() else ""
+	var c1 := color.lightened(0.55)
+	match el:
+		"fogo", "lava":
+			SpellFx.burst(get_parent(), p, 4, 26.0, 0.32, 0.05, Color(1.0, 0.85, 0.3), Color(1.0, 0.3, 0.05), 40.0)
+		"gelo", "agua":
+			SpellFx.burst(get_parent(), p, 3, 22.0, 0.3, 0.05, Color(0.85, 0.97, 1.0), color)
+		"raio", "vento":
+			SpellFx.burst(get_parent(), p, 3, 60.0, 0.12, 0.04, Color(1, 1, 0.8), c1)
+		"terra", "natureza":
+			SpellFx.burst(get_parent(), p, 3, 30.0, 0.35, 0.05, color.darkened(0.2), c1, -20.0)
+		_:
+			SpellFx.burst(get_parent(), p, 3, 24.0, 0.3, 0.05, c1, color)
+
+
+## Marca de impacto de cada elemento (maior que o respingo comum).
+func _impacto_elemental(el: String, pos: Vector2) -> void:
+	var par := get_parent()
+	match el:
+		"fogo", "lava":
+			SpellFx.burst(par, pos + Vector2(0, -30), 12, 110.0, 0.45, 0.07, Color(1.0, 0.8, 0.25), Color(1.0, 0.25, 0.05), 70.0)
+		"gelo", "agua":
+			SpellFx.burst(par, pos + Vector2(0, -30), 14, 130.0, 0.4, 0.05, Color(0.9, 1.0, 1.0), Color(0.4, 0.75, 1.0))
+		"raio", "vento":
+			SpellFx.burst(par, pos + Vector2(0, -34), 16, 170.0, 0.2, 0.04, Color(1, 1, 0.7), Color(0.7, 0.85, 1.0))
+		"terra", "natureza":
+			SpellFx.burst(par, pos + Vector2(0, -8), 12, 90.0, 0.5, 0.07, Color(0.55, 0.4, 0.22), Color(0.4, 0.7, 0.25), -50.0)
 
 
 ## O instante do contato: fere quem está na área, com o efeito do elemento.
@@ -226,6 +275,8 @@ func _contato(g: Dictionary) -> void:
 		if g.has("atordoa") and randf() < float(g.atordoa):
 			m.apply_effect("terra", pw, owner_p, true)
 		SpellFx.burst(get_parent(), m.global_position + Vector2(0, -36), 10, 80.0, 0.3, 0.05, color.lightened(0.5), color)
+		if not els.is_empty() and not CharacterVisual.lod:
+			_impacto_elemental(str(els[0]), m.global_position)
 	if float(g.arco) >= 360.0:
 		SpellFx.ring(get_parent(), global_position, float(g.alcance) * 0.9, color, 0.35)
 	if acertou != null and _buff_cd <= 0.0 and is_instance_valid(owner_p) and owner_p.get("shield_hp") != null:

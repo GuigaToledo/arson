@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.19.124",
+  "data": "2026-11-30",
+  "titulo": "Summons marciais com efeito do elemento nos golpes",
+  "itens": [
+   "Durante socos e chutes o summon solta chamas, gelo, faíscas ou terra no punho ou no pé, e o impacto tem uma marca própria de cada elemento",
+   "Os efeitos somem sozinhos quando o FPS está baixo"
+  ]
+ },
+ {
   "versao": "0.19.123",
   "data": "2026-11-30",
   "titulo": "Menos desenhos quando o FPS cai",
