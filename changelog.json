@@ -1,5 +1,23 @@
 [
  {
+  "versao": "0.19.129",
+  "data": "2026-11-30",
+  "titulo": "Velocidade sobe 1% por nível",
+  "itens": [
+   "A velocidade total do personagem (andar e correr) aumenta 1% a cada nível"
+  ]
+ },
+ {
+  "versao": "0.19.128",
+  "data": "2026-11-30",
+  "titulo": "Missões de caçar e coletar viraram uma só",
+  "itens": [
+   "Cada monstro agora tem uma missão só: matar N e trazer os itens dele; a recompensa soma as duas antigas (31 missões na cadeia)",
+   "Quem já tinha progresso continua no mesmo ponto da cadeia",
+   "Correção: itens raros na bolsa davam erro ao desenhar a cor de raridade"
+  ]
+ },
+ {
   "versao": "0.19.127",
   "data": "2026-11-30",
   "titulo": "Grupo funcionando e respawn dobrado",
