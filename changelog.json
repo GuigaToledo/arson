@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.19.133",
+  "data": "2026-11-30",
+  "titulo": "Alvo automático no boneco e Alt+M",
+  "itens": [
+   "Com o ataque automático ligado, o boneco de treino que aparecer na tela vira alvo sozinho (se você não tem outro alvo)",
+   "Alt + M minimiza o jogo (no computador)"
+  ]
+ },
+ {
   "versao": "0.19.132",
   "data": "2026-11-30",
   "titulo": "Cataclismo Primordial (10ª magia do Mago Real)",
