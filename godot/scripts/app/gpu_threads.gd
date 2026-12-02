@@ -9,14 +9,7 @@ const TENTANDO := "user://render_thread_tentando.txt"
 const FALHOU := "user://render_thread_falhou.txt"
 ## O usuário já escolheu (ligar ou desligar): daí em diante o jogo não decide mais sozinho.
 const DECIDIDO := "user://render_thread_decidido.txt"
-const CONTEUDO := "[rendering]
-
-driver/threads/thread_model=2
-
-[physics]
-
-2d/run_on_separate_thread=true
-"
+const CONTEUDO := "[rendering]\n\ndriver/threads/thread_model=2\n\n[physics]\n\n2d/run_on_separate_thread=true\n"
 
 
 static func disponivel() -> bool:
