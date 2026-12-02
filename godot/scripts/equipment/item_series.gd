@@ -108,7 +108,7 @@ const METAL := [2, 4, 6, 7, 9, 14, 16, 17, 20, 23]
 
 
 static func estilo(ordem: int, classe: String, peca: String) -> String:
-	if METAL.has(ordem - 1):
+	if true:  # todos os conjuntos usam a armadura de guerra; a cor vem do material
 		match peca:
 			"cabeca": return "helm"
 			"peito": return "plate"

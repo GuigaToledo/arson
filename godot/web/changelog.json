@@ -1,5 +1,13 @@
 [
  {
+  "versao": "0.19.117",
+  "data": "2026-11-30",
+  "titulo": "Todas as armaduras no estilo Sauron",
+  "itens": [
+   "Todos os 25 conjuntos (cabeça, peito, mãos, pernas e pés) agora usam a armadura de guerra espinhosa, cada um com a cor do seu material"
+  ]
+ },
+ {
   "versao": "0.19.116",
   "data": "2026-11-30",
   "titulo": "Armadura de metal estilo Sauron",
