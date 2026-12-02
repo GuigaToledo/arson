@@ -151,6 +151,7 @@ func _recalc() -> void:
 	max_hp = Ajustes.classe(classe, "vida_base") + Ajustes.classe(classe, "vida_nivel") * (level - 1) + float(g.get("vida", 0))
 	max_mp = Ajustes.classe(classe, "mana_base") + Ajustes.classe(classe, "mana_nivel") * (level - 1) + float(g.get("mana", 0))
 	var v := (1.0 + float(g.get("velocidade", 0)) / 100.0) * Ajustes.classe(classe, "velocidade")
+	v *= 1.0 + 0.01 * float(level - 1)  # pedido: a velocidade total sobe 1% a cada nível
 	walk_speed = 120.0 * v
 	run_speed = 210.0 * v
 	hp = minf(hp, max_hp)
