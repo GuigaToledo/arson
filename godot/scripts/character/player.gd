@@ -2100,6 +2100,19 @@ func _auto_play(delta: float) -> void:
 			return
 	if A.pocao_mana and mp * 100.0 / max_mp <= float(A.pocao_mana_pct) and _pot_cd <= 0.0:
 		use_pot("mp")
+	# com o ataque automático ligado, um boneco de treino à vista vira alvo sozinho (se não há outro alvo)
+	if A.ataque and not _alive_foe():
+		var vr := view_world_rect().grow(-12.0)
+		var melhor: Node2D = null
+		var bd := 12.0
+		for m in _monsters():
+			if _boneco(m) and not m.dead and vr.has_point(m.global_position + Vector2(0, -24)):
+				var dm := Rules.gdist(global_position, m.global_position)
+				if dm < bd:
+					bd = dm
+					melhor = m
+		if melhor != null:
+			foe = melhor
 	# na cidade a automação só treina no boneco que você escolheu
 	var na_cidade := Rules.is_safe(global_position)
 	if na_cidade and not (_alive_foe() and _boneco(foe)):

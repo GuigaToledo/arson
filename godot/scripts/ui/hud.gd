@@ -749,6 +749,11 @@ func _unhandled_input(ev: InputEvent) -> void:
 	if k and k.pressed and not k.echo and (k.keycode == KEY_ENTER or k.keycode == KEY_KP_ENTER) and not chat_input.visible:
 		_open_chat()
 		get_viewport().set_input_as_handled()
+	# Alt + M: minimiza o jogo (só no computador)
+	if k and k.pressed and not k.echo and k.alt_pressed and k.physical_keycode == KEY_M and not OS.has_feature("web") and not OS.has_feature("mobile"):
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MINIMIZED)
+		get_viewport().set_input_as_handled()
+		return
 	if k and k.pressed and not k.echo and not chat_input.visible and not NpcDialog.talking and get_viewport().gui_get_focus_owner() == null:
 		if k.physical_keycode == KEY_M:
 			mapa_grande()
