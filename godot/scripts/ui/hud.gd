@@ -1387,7 +1387,7 @@ class NameTags:
 			if pos.x < -80.0 or pos.y < -40.0 or pos.x > size.x + 80.0 or pos.y > size.y + 140.0:
 				continue
 			var col := Color(0.92, 0.88, 0.78) if actor is Npc else Color(0.35, 0.95, 0.35)
-			var fs := 13
+			var fs := 8  # nomes 35% menores (eram 13)
 			var txt := actor.display_name
 			var edge := col
 			if mon:
@@ -1398,10 +1398,10 @@ class NameTags:
 					txt = "%s  Nv %d" % [actor.display_name, mon.level]
 				edge = Color(1, 0.35, 0.25) if mon.boss else (Color(1, 0.82, 0.3) if mon.elite else col)
 				if mon.boss:
-					fs = 15
+					fs = 10
 			var w := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 			var at := pos + Vector2(-w * 0.5, 0)
-			draw_string_outline(font, at, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color(0, 0, 0, 0.9))
+			draw_string_outline(font, at, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 3, Color(0, 0, 0, 0.9))
 			draw_string(font, at, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
 			if mon == null and actor.fala != "" and Time.get_ticks_msec() < actor.fala_ate:
 				_balao(font, pos + Vector2(0, -20), actor.fala, actor.fala_ate - Time.get_ticks_msec())
