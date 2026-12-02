@@ -1,5 +1,13 @@
 [
  {
+  "versao": "0.19.153",
+  "data": "2026-11-30",
+  "titulo": "24 casas de magia (12 em cada fileira)",
+  "itens": [
+   "A barra de magias agora tem 12 casas em cada fileira, 24 no total: teclas 1 a 9 e 0 (as casas 11 e 12 só com o mouse ou toque) e Alt + as mesmas teclas para a fileira de cima; barras salvas antes são convertidas sozinhas"
+  ]
+ },
+ {
   "versao": "0.19.152",
   "data": "2026-11-30",
   "titulo": "Painel do GM legível, barra só com ícones e ajustes do celular",
