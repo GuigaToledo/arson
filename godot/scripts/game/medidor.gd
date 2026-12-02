@@ -1,13 +1,16 @@
 class_name Medidor
 extends RefCounted
 ## Dano e cura do personagem (e das invocações): por segundo nos últimos 5 s,
-## média de dano no último minuto, e o maior golpe e a maior cura desde que entrou no mundo.
+## média de dano no último minuto, o maior DPS já atingido em cada janela,
+## e o maior golpe e a maior cura desde que entrou no mundo.
 
 const JANELA := 5.0
 const MINUTO := 60.0
 
 static var maior_hit := 0
 static var maior_cura := 0
+static var max_dps := 0
+static var max_minuto := 0
 static var _dano: Array = []
 static var _cura: Array = []
 static var _frac := 0.0
@@ -53,12 +56,18 @@ static func cura_continua(v: float) -> void:
 
 
 static func dps() -> int:
-	return _soma(_dano, JANELA, MINUTO)
+	var n := _soma(_dano, JANELA, MINUTO)
+	if n > max_dps:
+		max_dps = n
+	return n
 
 
 ## Dano por segundo contando o minuto inteiro (o total dos últimos 60 s dividido por 60).
 static func dps_minuto() -> int:
-	return _soma(_dano, MINUTO, MINUTO)
+	var n := _soma(_dano, MINUTO, MINUTO)
+	if n > max_minuto:
+		max_minuto = n
+	return n
 
 
 static func hps() -> int:
@@ -88,6 +97,8 @@ static func _soma(lista: Array, janela: float, guardar: float) -> int:
 static func zerar() -> void:
 	maior_hit = 0
 	maior_cura = 0
+	max_dps = 0
+	max_minuto = 0
 	_dano.clear()
 	_cura.clear()
 	_frac = 0.0
@@ -124,6 +135,14 @@ static func teste() -> bool:
 	cura(-3)
 	ok = ok and maior_hit == 100 and maior_cura == 25
 	ok = ok and texto(1234567) == "1.234.567" and texto(0) == "0"
+	ok = ok and max_dps == int(round(140.0 / JANELA))
+	ok = ok and max_minuto == int(round(10139.0 / MINUTO))
+	var pico5 := max_dps
+	var pico60 := max_minuto
+	for e in _dano:
+		e[0] = Time.get_ticks_msec() - 80000
+	ok = ok and dps() == 0 and dps_minuto() == 0 and max_dps == pico5 and max_minuto == pico60
 	zerar()
-	ok = ok and maior_hit == 0 and maior_cura == 0 and dps() == 0 and hps() == 0 and dps_minuto() == 0 and _frac == 0.0
+	ok = ok and maior_hit == 0 and maior_cura == 0 and max_dps == 0 and max_minuto == 0
+	ok = ok and dps() == 0 and hps() == 0 and dps_minuto() == 0 and _frac == 0.0
 	return ok

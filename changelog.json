@@ -1,5 +1,13 @@
 [
  {
+  "versao": "0.19.158",
+  "data": "2026-12-02",
+  "titulo": "DPS máximo ao lado",
+  "itens": [
+   "À direita do DPS de 5 s e da média de 1 minuto aparece o máximo já atingido nesta entrada no mundo. A linha cabe 10 milhões dos dois lados sem um número em cima do outro"
+  ]
+ },
+ {
   "versao": "0.19.157",
   "data": "2026-12-02",
   "titulo": "Medidor de DPS menor e sem fundo",

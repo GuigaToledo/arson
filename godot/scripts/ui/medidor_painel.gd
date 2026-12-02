@@ -1,26 +1,39 @@
 extends Control
 ## Texto solto acima do chat. Um clique em DPS abre os números e o painel fica
 ## aberto até outro clique. Os botões ficam embaixo. Sem fundo. Sem class_name.
+## À direita do DPS de 5 s e do de 1 min fica o máximo já atingido. A largura
+## cabe "10.000.000" dos dois lados, com um vão no meio.
 
 const FECHADO := 18.0
 const ABERTO := 91.0
-const FONTE := 8
 const BOTAO := 14.0
+## Vão mínimo entre o número da esquerda e o "max" da direita, mesmo com 10 milhões.
+const VAO := 32.0
+const DEZ_MILHOES := "10.000.000"
 
 var _aberto := false
 var _corpo: Control
 var _zerar: Button
 var _dps: Label
+var _dps_max: Label
 var _minuto: Label
+var _minuto_max: Label
 var _hps: Label
 var _hit: Label
 var _cura: Label
+var _fonte := 8
+var _largura := 0.0
 
 signal alternar(aberto: bool)
 
 
 func altura() -> float:
 	return ABERTO if _aberto else FECHADO
+
+
+## Largura para os dois números de 10 milhões não se encostarem.
+func largura_minima() -> float:
+	return _largura
 
 
 ## Não avisa o HUD: serve para abrir já no estado salvo, antes do primeiro clique.
@@ -35,6 +48,7 @@ func abrir(b: bool) -> void:
 func _ready() -> void:
 	# o vazio e o texto não bloqueiam o jogo; só os botões recebem o clique
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_escolher_fonte()
 
 	_corpo = VBoxContainer.new()
 	_corpo.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -45,8 +59,12 @@ func _ready() -> void:
 	_corpo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_corpo.add_theme_constant_override("separation", 0)
 	add_child(_corpo)
-	_dps = _linha(Color(1, 0.55, 0.35))
-	_minuto = _linha(Color(1, 0.72, 0.4))
+	var par_dps := _par(Color(1, 0.55, 0.35))
+	_dps = par_dps[0]
+	_dps_max = par_dps[1]
+	var par_min := _par(Color(1, 0.72, 0.4))
+	_minuto = par_min[0]
+	_minuto_max = par_min[1]
 	_hps = _linha(Color(0.45, 1, 0.55))
 	_hit = _linha(Color(1, 0.85, 0.45))
 	_cura = _linha(Color(0.7, 1, 0.75))
@@ -64,7 +82,7 @@ func _ready() -> void:
 	aba.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	aba.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	aba.custom_minimum_size = Vector2(0, BOTAO)
-	aba.tooltip_text = "Dano e cura por segundo dos últimos 5 s, média de dano do último minuto, maior golpe e maior cura. Fica aberto acima do chat."
+	aba.tooltip_text = "Dano e cura por segundo dos últimos 5 s, média de 1 minuto, e o máximo já atingido em cada um. Fica aberto acima do chat."
 	_estilar(aba)
 	aba.pressed.connect(_clicar)
 	botoes.add_child(aba)
@@ -73,11 +91,33 @@ func _ready() -> void:
 	_zerar.focus_mode = Control.FOCUS_NONE
 	_zerar.alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_zerar.custom_minimum_size = Vector2(36, BOTAO)
-	_zerar.tooltip_text = "Limpa o maior golpe e a maior cura"
+	_zerar.tooltip_text = "Limpa o maior golpe, a maior cura e o DPS máximo"
 	_estilar(_zerar)
 	_zerar.pressed.connect(func(): Medidor.zerar())
 	botoes.add_child(_zerar)
 	abrir(_aberto)
+
+
+## Desce a letra só se 10 milhões dos dois lados não couber na tela.
+func _escolher_fonte() -> void:
+	var tela := get_viewport_rect().size.x
+	# sem tela ainda (ou tela minúscula): fica na letra normal e a janela cresce
+	var limite := tela - 16.0 if tela > 64.0 else 10000.0
+	_fonte = 8
+	while _fonte > 6 and _precisa(_fonte) > limite:
+		_fonte -= 1
+	_largura = _precisa(_fonte)
+
+
+func _precisa(fonte: int) -> float:
+	var esq := maxf(_px("DPS  " + DEZ_MILHOES, fonte), _px("1 min  " + DEZ_MILHOES, fonte))
+	var dir := _px("max  " + DEZ_MILHOES, fonte)
+	return esq + VAO + dir + 4.0
+
+
+func _px(texto: String, fonte: int) -> float:
+	# a borda preta desenha fora da letra
+	return ThemeDB.fallback_font.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, fonte).x + 6.0
 
 
 func _clicar() -> void:
@@ -86,28 +126,56 @@ func _clicar() -> void:
 
 
 func _process(_d: float) -> void:
+	# conta mesmo fechado, para o máximo não perder o que aconteceu com o painel recolhido
+	var agora := Medidor.dps()
+	var minuto := Medidor.dps_minuto()
 	if not _aberto or _dps == null:
 		return
-	_dps.text = "DPS  %s" % Medidor.texto(Medidor.dps())
-	_minuto.text = "1 min  %s" % Medidor.texto(Medidor.dps_minuto())
+	_dps.text = "DPS  %s" % Medidor.texto(agora)
+	_dps_max.text = "max  %s" % Medidor.texto(Medidor.max_dps)
+	_minuto.text = "1 min  %s" % Medidor.texto(minuto)
+	_minuto_max.text = "max  %s" % Medidor.texto(Medidor.max_minuto)
 	_hps.text = "Cura/s  %s" % Medidor.texto(Medidor.hps())
 	_hit.text = "Maior hit  %s" % Medidor.texto(Medidor.maior_hit)
 	_cura.text = "Maior cura  %s" % Medidor.texto(Medidor.maior_cura)
 
 
+func _par(cor: Color) -> Array:
+	var box := HBoxContainer.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_theme_constant_override("separation", int(VAO))
+	_corpo.add_child(box)
+	var esq := _rotulo(cor)
+	esq.custom_minimum_size.x = maxf(_px("DPS  " + DEZ_MILHOES, _fonte), _px("1 min  " + DEZ_MILHOES, _fonte))
+	box.add_child(esq)
+	var dir := _rotulo(cor)
+	dir.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	dir.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	dir.custom_minimum_size.x = _px("max  " + DEZ_MILHOES, _fonte)
+	box.add_child(dir)
+	return [esq, dir]
+
+
 func _linha(cor: Color) -> Label:
-	var l := Label.new()
-	l.add_theme_font_size_override("font_size", FONTE)
-	l.add_theme_color_override("font_color", cor)
-	l.add_theme_color_override("font_outline_color", Color.BLACK)
-	l.add_theme_constant_override("outline_size", 2)
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var l := _rotulo(cor)
 	_corpo.add_child(l)
 	return l
 
 
+func _rotulo(cor: Color) -> Label:
+	var l := Label.new()
+	l.add_theme_font_size_override("font_size", _fonte)
+	l.add_theme_color_override("font_color", cor)
+	l.add_theme_color_override("font_outline_color", Color.BLACK)
+	l.add_theme_constant_override("outline_size", 2)
+	l.autowrap_mode = TextServer.AUTOWRAP_OFF
+	l.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+
 func _estilar(b: Button) -> void:
-	b.add_theme_font_size_override("font_size", FONTE)
+	b.add_theme_font_size_override("font_size", _fonte)
 	b.add_theme_color_override("font_color", Color(0.92, 0.82, 0.6))
 	b.add_theme_color_override("font_hover_color", Color(1, 0.95, 0.75))
 	b.add_theme_color_override("font_pressed_color", Color(1, 0.8, 0.45))
