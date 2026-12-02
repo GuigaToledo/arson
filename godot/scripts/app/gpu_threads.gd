@@ -36,10 +36,9 @@ static func verificar() -> void:
 		if d:
 			d.store_string("1")
 			d = null
-		if not ligada() and not FileAccess.file_exists(FALHOU):
-			var o := FileAccess.open(_arquivo(), FileAccess.WRITE)
-			if o:
-				o.store_string(CONTEUDO)
+		# (a v0.19.121 deixou de ligar sozinha: no PC do usuário o jogo parou de abrir com ela)
+		if ligada():
+			DirAccess.remove_absolute(_arquivo())
 	# versão nova do arquivo (agora também com a física em outra thread): atualiza o que já existe
 	if ligada() and not FileAccess.file_exists(TENTANDO) and FileAccess.get_file_as_string(_arquivo()) != CONTEUDO:
 		var n := FileAccess.open(_arquivo(), FileAccess.WRITE)

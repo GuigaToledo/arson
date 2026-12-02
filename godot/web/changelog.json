@@ -1,5 +1,13 @@
 [
  {
+  "versao": "0.19.121",
+  "data": "2026-11-30",
+  "titulo": "Correção: o jogo não abria no Windows",
+  "itens": [
+   "A renderização em outra thread deixou de ligar sozinha (em alguns PCs o jogo fechava ao abrir); continua disponível no menu de gráficos"
+  ]
+ },
+ {
   "versao": "0.19.120",
   "data": "2026-11-30",
   "titulo": "Servidor próprio do multiplayer",
