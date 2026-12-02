@@ -78,7 +78,7 @@
  "dorme": {"Caio, o Lenhador":"casa_12","Zaira, a Aguadeira":"casa_zaira","Samira, a Oleira":"casa_samira","Tarek, o Carregador":"casa_9","Aveline, a Noviça":"casa_lira","Dona Hilda, a Cozinheira":"casa_9","Tobias, o Mensageiro":"casa_12","Rufus, o Lenhador":"casa_9","Ilsa, a Lavadeira":"casa_samira"},
  "bonecos": [
   [21.6,103],
-  [27.7,31],
+  [18.9,31.9],
   [29.9,148.9]
  ],
  "praca": {"centro":[28,128],"avenida":28,"caminho":[[28,107],[28,110.5],[17,110.5],[17,126]]}
