@@ -43,10 +43,12 @@ func _ready() -> void:
 	abas.set_tab_title(1, "Poderes")
 	abas.add_child(_aba_itens())
 	abas.set_tab_title(2, "Itens")
+	abas.add_child(_aba_criaturas())
+	abas.set_tab_title(3, "Criaturas")
 	abas.add_child(_aba_teleporte())
-	abas.set_tab_title(3, "Teleporte")
+	abas.set_tab_title(4, "Teleporte")
 	abas.add_child(_aba_sistema())
-	abas.set_tab_title(4, "Sistema")
+	abas.set_tab_title(5, "Sistema")
 	v.add_child(_txt("F2 fecha este painel", 11, Color(0.6, 0.55, 0.7), true))
 	_atualizar()
 
@@ -185,6 +187,91 @@ func _aba_itens() -> Control:
 				gm.p.add_loot(m2, int(qtd.value))
 				msg.text = "+%d %s" % [int(qtd.value), Loot.nome(m2)])
 			lista.add_child(bm)
+	busca.text_changed.connect(func(_t): atualizar.call())
+	atualizar.call()
+	return v
+
+
+func _aba_criaturas() -> Control:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4)
+	var busca := LineEdit.new()
+	busca.placeholder_text = "Pesquisar criatura..."
+	v.add_child(busca)
+	var sel := _txt("Selecionada: (nenhuma)", 13, OURO)
+	v.add_child(sel)
+	var escolhida := [""]
+	var sc := ScrollContainer.new()
+	sc.custom_minimum_size = Vector2(0, 90)
+	var lista := VBoxContainer.new()
+	lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(lista)
+	v.add_child(sc)
+	var gr := GridContainer.new()
+	gr.columns = 4
+	var campos := {}
+	for par in [["Quantidade", 1.0, 1.0, 50.0], ["Nível (0 = padrão)", 0.0, 0.0, 250.0], ["Vida (0 = padrão)", 0.0, 0.0, 99999999.0], ["Dano x", 1.0, 0.0, 1000.0], ["Velocidade x", 1.0, 0.1, 5.0], ["Distância (tiles)", 4.0, 1.5, 30.0]]:
+		gr.add_child(_txt(str(par[0]), 11, Color(0.85, 0.82, 0.95)))
+		var sb := SpinBox.new()
+		sb.min_value = float(par[2])
+		sb.max_value = float(par[3])
+		sb.value = float(par[1])
+		sb.step = 0.1 if float(par[3]) <= 1000.0 and float(par[2]) < 1.0 else 1.0
+		gr.add_child(sb)
+		campos[str(par[0])] = sb
+	v.add_child(gr)
+	var comp := OptionButton.new()
+	for c in ["Agressiva", "Neutra (só reage se atacada)", "Passiva (nunca ataca)"]:
+		comp.add_item(c)
+	v.add_child(comp)
+	var msg := _txt("", 12, Color(0.6, 1, 0.7))
+	var h := HBoxContainer.new()
+	var bi := Button.new()
+	bi.text = "Invocar"
+	bi.pressed.connect(func():
+		if escolhida[0] == "":
+			msg.text = "Escolha uma criatura na lista."
+			return
+		var modo: String = ["agressiva", "neutra", "passiva"][comp.selected]
+		var feitas: Array = gm.invocar(escolhida[0], int(campos["Quantidade"].value), int(campos["Nível (0 = padrão)"].value), float(campos["Vida (0 = padrão)"].value),
+			float(campos["Dano x"].value), float(campos["Velocidade x"].value), modo, float(campos["Distância (tiles)"].value))
+		msg.text = "%d invocada(s): %s" % [feitas.size(), Monster.TYPES[escolhida[0]].name])
+	h.add_child(bi)
+	var br := Button.new()
+	br.text = "Remover a mais próxima"
+	br.pressed.connect(func(): msg.text = "%d removida(s)" % gm.remover_criaturas(false))
+	h.add_child(br)
+	var bt := Button.new()
+	bt.text = "Remover todas do GM"
+	bt.pressed.connect(func(): msg.text = "%d removida(s)" % gm.remover_criaturas(true))
+	h.add_child(bt)
+	v.add_child(h)
+	v.add_child(msg)
+	v.add_child(_txt("As criaturas do GM existem só neste jogo (os monstros do mundo pertencem a quem hospeda). Aliadas não estão disponíveis: nenhuma criatura do jogo luta ao lado do jogador.", 11, Color(0.85, 0.7, 0.55)))
+	var atualizar := func() -> void:
+		for c in lista.get_children():
+			c.queue_free()
+		var f := busca.text.strip_edges().to_lower()
+		var n := 0
+		var ids: Array = Monster.TYPES.keys()
+		ids.sort_custom(func(a, b): return int(Monster.TYPES[a].get("nivel", 1)) < int(Monster.TYPES[b].get("nivel", 1)))
+		for id in ids:
+			var t: Dictionary = Monster.TYPES[id]
+			if t.get("dummy", false) and f == "":
+				continue
+			if f != "" and not str(t.name).to_lower().contains(f) and not str(id).contains(f):
+				continue
+			if n >= 60:
+				break
+			n += 1
+			var b := Button.new()
+			b.text = "%s%s  (nv %d)" % [str(t.name), " [CHEFE]" if t.get("chefe", false) else "", int(t.get("nivel", 1))]
+			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			var tid := str(id)
+			b.pressed.connect(func():
+				escolhida[0] = tid
+				sel.text = "Selecionada: %s" % str(Monster.TYPES[tid].name))
+			lista.add_child(b)
 	busca.text_changed.connect(func(_t): atualizar.call())
 	atualizar.call()
 	return v

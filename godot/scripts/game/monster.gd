@@ -285,6 +285,8 @@ func _player() -> Node2D:
 ## Velocidade correndo atrás de alguém: os de 4 patas (e morcegos) são mais rápidos, mas
 ## ninguém alcança o jogador correndo (210); andando (120) só os rápidos alcançam.
 var _vel_cave := 1.0
+## Criada pelo Game Master: não renasce; some alguns segundos depois de morrer.
+var gm_unico := false
 
 
 func _chase_speed(ws: float) -> float:
@@ -1041,6 +1043,8 @@ func _die(by: Node2D) -> void:
 	if respawn_fixo > 0.0:
 		_respawn = respawn_fixo
 	_respawn *= Ajustes.geral("respawn") * 2.0  # pedido: o dobro do tempo para renascer
+	if gm_unico:
+		get_tree().create_timer(4.0).timeout.connect(queue_free)
 	_die_visual()
 	if by != null and is_instance_valid(by) and by.has_method("gain_xp"):
 		# quem matou (a invocação conta como o dono)

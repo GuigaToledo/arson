@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.19.141",
+  "data": "2026-11-30",
+  "titulo": "Game Master (etapa 4): criaturas",
+  "itens": [
+   "Aba Criaturas: lista todas as criaturas (e chefes) com pesquisa; invoca de 1 a 50 com nível, vida, dano, velocidade, distância e comportamento (agressiva, neutra ou passiva); remove a mais próxima ou todas as do GM",
+   "As criaturas do GM existem só no jogo de quem as criou e não renascem; aliadas não existem porque nenhuma criatura do jogo luta ao lado do jogador"
+  ]
+ },
+ {
   "versao": "0.19.140",
   "data": "2026-11-30",
   "titulo": "Game Master (etapa 3): itens, materiais e ouro",

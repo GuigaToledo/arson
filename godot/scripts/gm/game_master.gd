@@ -47,6 +47,58 @@ func criar_item(id: String, equipar: bool) -> bool:
 	return true
 
 
+## Criaturas invocadas pelo GM (só existem neste jogo: o servidor de monstros é de quem hospeda o mundo).
+var criaturas: Array = []
+var _seq := 0
+
+
+func invocar(tipo: String, qtd: int, nivel: int, vida: float, dano_x: float, vel_x: float, comportamento: String, dist: float) -> Array:
+	var feitas: Array = []
+	if not Monster.TYPES.has(tipo):
+		return feitas
+	var g0 := Iso.to_grid(p.global_position)
+	for i in clampi(qtd, 1, 50):
+		var gp := g0 + Vector2.from_angle(TAU * float(i) / maxf(1.0, float(qtd)) + randf() * 0.6) * maxf(1.5, dist) + Vector2(0.01, 0.01)
+		var m := Monster.new().configure(tipo, Iso.to_screen(gp), false, 999, nivel)
+		m.info = m.info.duplicate(true)
+		if vida > 0.0:
+			m.max_hp = vida
+			m.hp = vida
+		m.info["atk"] = float(m.info.atk) * dano_x
+		if vel_x != 1.0:
+			m.info["speed"] = float(m.info.speed) * vel_x
+			m.walk_speed = float(m.info.speed)
+			m.run_speed = m._chase_speed(m.walk_speed)
+		match comportamento:
+			"passiva":
+				m.info["aggro"] = 0.0
+				m.info["atk"] = 0.0
+			"neutra":
+				m.info["aggro"] = 0.0
+		m.gm_unico = true
+		_seq += 1
+		m.name = "GM_Criatura_%d" % _seq
+		m.idx = 900000 + _seq
+		p.get_parent().add_child(m)
+		criaturas.append(m)
+		feitas.append(m)
+		SpellFx.ring(p.get_parent(), m.global_position, 1.2, Color(0.7, 0.45, 1.0), 0.4)
+	return feitas
+
+
+func remover_criaturas(todas: bool) -> int:
+	var n := 0
+	var viva: Array = criaturas.filter(func(m): return is_instance_valid(m))
+	if not todas:
+		viva.sort_custom(func(a, b): return Rules.gdist(p.global_position, a.global_position) < Rules.gdist(p.global_position, b.global_position))
+		viva = viva.slice(0, 1)
+	for m in viva:
+		m.queue_free()
+		criaturas.erase(m)
+		n += 1
+	return n
+
+
 func definir_invisivel(b: bool) -> void:
 	invisivel = b
 	p.invis = b
@@ -204,6 +256,7 @@ func desativar() -> void:
 	definir_noclip(false)
 	definir_dano_infinito(false)
 	definir_paralisar(false, false)
+	remover_criaturas(true)
 	if p.voando:
 		p.cast_spell("prim:voar")
 	tempo("normal")

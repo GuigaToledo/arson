@@ -4179,10 +4179,22 @@ func _teste_gm() -> void:
 	player.gold += 5000
 	print("GM itens criou=", criou, " raro=", criou_raro, " bolsa +", player.bag.size() - n_bolsa, " loot=", player.loot.get(Loot.DATA.keys()[0], 0), " ouro +", player.gold - ouro0)
 	ok = ok and criou and criou_raro and player.bag.has("elmo_ferro#r.3.123") and player.bag.has("elmo_ferro") and int(player.loot.get(Loot.DATA.keys()[0], 0)) >= 7
+	# criaturas (etapa 4)
+	var feitas: Array = gm.invocar("rato", 3, 0, 500.0, 2.0, 1.0, "passiva", 4.0)
+	var boss: Array = gm.invocar("ignarion", 1, 0, 0.0, 1.0, 1.0, "agressiva", 8.0)
+	await get_tree().create_timer(0.5).timeout
+	var vida_ok: bool = feitas.size() == 3 and is_equal_approx(float(feitas[0].max_hp), 500.0) and float(feitas[0].info.atk) == 0.0
+	var viva := get_tree().get_nodes_in_group("monsters").filter(func(m): return str(m.name).begins_with("GM_Criatura")).size()
+	var removidas: int = gm.remover_criaturas(false)
+	var resto: int = gm.remover_criaturas(true)
+	await get_tree().create_timer(0.3).timeout
+	var sobrou := get_tree().get_nodes_in_group("monsters").filter(func(m): return str(m.name).begins_with("GM_Criatura") and not m.is_queued_for_deletion()).size()
+	print("GM criaturas feitas=", feitas.size(), " boss=", boss.size(), " vivas=", viva, " vida/atk ok=", vida_ok, " removida 1=", removidas, " resto=", resto, " sobrou=", sobrou)
+	ok = ok and vida_ok and boss.size() == 1 and viva == 4 and removidas == 1 and resto == 3 and sobrou == 0
 	# painel F2
 	gm._alternar_painel()
 	await get_tree().create_timer(0.8).timeout
-	var abas_ok := gm._painel.find_children("*", "TabContainer", true, false).size() == 1 and (gm._painel.find_children("*", "TabContainer", true, false)[0] as TabContainer).get_tab_count() == 5
+	var abas_ok := gm._painel.find_children("*", "TabContainer", true, false).size() == 1 and (gm._painel.find_children("*", "TabContainer", true, false)[0] as TabContainer).get_tab_count() == 6
 	print("GM abas=5:", abas_ok)
 	ok = ok and abas_ok
 	var painel_ok: bool = gm._painel != null and is_instance_valid(gm._painel)
