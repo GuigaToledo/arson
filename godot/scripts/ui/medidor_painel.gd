@@ -4,9 +4,11 @@ extends Control
 ## À direita do DPS de 5 s e do de 1 min fica o máximo já atingido. A largura
 ## cabe "10.000.000" dos dois lados, com um vão no meio.
 
-const FECHADO := 18.0
-const ABERTO := 91.0
-const BOTAO := 14.0
+const FECHADO := 30.0
+const ABERTO := 154.0
+const BOTAO := 30.0
+## Folga entre a última linha e as caixas dos botões.
+const FOLGA := 4.0
 ## Vão mínimo entre o número da esquerda e o "max" da direita, mesmo com 10 milhões.
 const VAO := 32.0
 const DEZ_MILHOES := "10.000.000"
@@ -55,7 +57,7 @@ func _ready() -> void:
 	_corpo.offset_left = 2
 	_corpo.offset_top = 0
 	_corpo.offset_right = -2
-	_corpo.offset_bottom = -BOTAO
+	_corpo.offset_bottom = -(BOTAO + FOLGA)
 	_corpo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_corpo.add_theme_constant_override("separation", 0)
 	add_child(_corpo)
@@ -79,18 +81,23 @@ func _ready() -> void:
 	var aba := Button.new()
 	aba.text = "DPS"
 	aba.focus_mode = Control.FOCUS_NONE
-	aba.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	aba.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	aba.custom_minimum_size = Vector2(0, BOTAO)
+	aba.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	aba.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	aba.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	aba.tooltip_text = "Dano e cura por segundo dos últimos 5 s, média de 1 minuto, e o máximo já atingido em cada um. Fica aberto acima do chat."
 	_estilar(aba)
 	aba.pressed.connect(_clicar)
 	botoes.add_child(aba)
+	var empurra := Control.new()
+	empurra.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	empurra.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	botoes.add_child(empurra)
 	_zerar = Button.new()
 	_zerar.text = "Zerar"
 	_zerar.focus_mode = Control.FOCUS_NONE
-	_zerar.alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_zerar.custom_minimum_size = Vector2(36, BOTAO)
+	_zerar.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_zerar.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_zerar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_zerar.tooltip_text = "Limpa o maior golpe, a maior cura e o DPS máximo"
 	_estilar(_zerar)
 	_zerar.pressed.connect(func(): Medidor.zerar())
@@ -176,11 +183,28 @@ func _rotulo(cor: Color) -> Label:
 
 func _estilar(b: Button) -> void:
 	b.add_theme_font_size_override("font_size", _fonte)
-	b.add_theme_color_override("font_color", Color(0.92, 0.82, 0.6))
-	b.add_theme_color_override("font_hover_color", Color(1, 0.95, 0.75))
-	b.add_theme_color_override("font_pressed_color", Color(1, 0.8, 0.45))
+	b.add_theme_color_override("font_color", Color(0.95, 0.88, 0.7))
+	b.add_theme_color_override("font_hover_color", Color(1, 0.95, 0.8))
+	b.add_theme_color_override("font_pressed_color", Color(1, 0.86, 0.55))
 	b.add_theme_color_override("font_outline_color", Color.BLACK)
 	b.add_theme_constant_override("outline_size", 2)
-	var vazio := StyleBoxEmpty.new()
-	for st in ["normal", "hover", "pressed", "focus"]:
-		b.add_theme_stylebox_override(st, vazio)
+	b.add_theme_stylebox_override("normal", _caixa(Color(0.1, 0.07, 0.04, 0.88), Color(0.72, 0.56, 0.3)))
+	b.add_theme_stylebox_override("hover", _caixa(Color(0.2, 0.13, 0.06, 0.94), Color(0.9, 0.72, 0.4)))
+	b.add_theme_stylebox_override("pressed", _caixa(Color(0.32, 0.16, 0.06, 0.96), Color(1, 0.78, 0.4)))
+	b.add_theme_stylebox_override("focus", _caixa(Color(0.1, 0.07, 0.04, 0.88), Color(0.72, 0.56, 0.3)))
+	# a caixa acompanha a palavra: uma margem curta, sem esticar na linha
+	var medida := ThemeDB.fallback_font.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _fonte)
+	b.custom_minimum_size = Vector2(medida.x + 16.0, medida.y)
+
+
+func _caixa(fundo: Color, borda: Color) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = fundo
+	s.border_color = borda
+	s.set_border_width_all(1)
+	s.set_corner_radius_all(2)
+	s.content_margin_left = 4
+	s.content_margin_right = 4
+	s.content_margin_top = 2
+	s.content_margin_bottom = 2
+	return s

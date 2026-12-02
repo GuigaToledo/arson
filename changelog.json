@@ -1,5 +1,13 @@
 [
  {
+  "versao": "0.19.159",
+  "data": "2026-12-02",
+  "titulo": "Caixa nos botões do medidor",
+  "itens": [
+   "DPS e Zerar ganharam uma caixa em volta do texto. Ela acompanha a palavra e não cobre os números"
+  ]
+ },
+ {
   "versao": "0.19.158",
   "data": "2026-12-02",
   "titulo": "DPS máximo ao lado",
