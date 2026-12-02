@@ -205,44 +205,81 @@ def construir(arm, body, item_id, it):
         dobras(g, 0.01)
         pecas.append(g)
     elif e in ("helm",):
-        # elmo de guerra sombrio (inspirado no de Sauron): casco fechado, só uma fenda para os
-        # olhos, coroa de espetos altos em volta (os de trás maiores), dois cornos grandes e gola
+        # elmo de guerra sombrio: cúpula ALTA e pontuda (facetada, nada redonda), máscara de cavaleiro
+        # na frente (placa reta com fendas dos olhos e do respiro), bochechas anguladas, queixo em bico,
+        # coroa de espetos compridos e dois cornos longos
         hz = _osso_pos(arm, "Head").z
-        def fenda(co):
-            return (co.y < -0.03 and hz + 0.02 < co.z < hz + 0.055 and abs(co.x) < 0.075) or co.z < hz - 0.07
-        o = _grosso(casca(body, tag + "_elmo", {"Head"}, 0.55, 0.032, m_metal, corta=fenda), 0.014)
-        pecas.append(o)
-        # aro da coroa
-        aro = _toro(tag + "_aro", 0.112, 0.014, (0, 0.012, hz + 0.145), m_ouro, esc=(1, 1.1, 1))
-        _no_osso(aro, arm, "Head", aro.location)
-        pecas.append(aro)
-        # espetos da coroa: 11 em arco, os da frente baixos e os de trás altos
-        n = 11
-        for k in range(n):
-            a = math.radians(-150 + 300.0 * k / (n - 1))   # 0 = frente
-            alt = 0.1 + 0.1 * (abs(a) / math.radians(150)) ** 1.5 + (0.04 if k % 2 == 0 else 0.0)
-            ex = math.sin(a) * 0.105
-            ey = -math.cos(a) * 0.105 + 0.012
-            esp = _torno(tag + "_espeto%d" % k, [(0.021, 0.0), (0.016, alt * 0.35), (0.008, alt * 0.8), (0.0015, alt)], m_metal, 10)
-            esp.location = (ex, ey, hz + 0.145)
-            # inclinados para fora
-            esp.rotation_euler = (math.radians(14) * math.cos(a) * -1, math.radians(14) * math.sin(a), 0)
+        m_escuro = metal("escuro_" + tag, (0.012, 0.012, 0.016))
+
+        def prende(o):
             bpy.context.view_layer.update()
-            _no_osso(esp, arm, "Head", esp.location)
-            pecas.append(esp)
-        # dois cornos grandes, curvando para fora
+            _no_osso(o, arm, "Head", o.location)
+            pecas.append(o)
+            return o
+        # cúpula: poucas faces (facetada) e muito comprida, termina em ponta
+        perfil = [(0.112, hz - 0.095), (0.12, hz - 0.03), (0.118, hz + 0.06), (0.108, hz + 0.14), (0.085, hz + 0.23),
+                  (0.058, hz + 0.34), (0.03, hz + 0.46), (0.0015, hz + 0.62)]
+        cup = _torno(tag + "_cupula", perfil, m_metal, 10)
+        cup.location.y = 0.012
+        cup.scale = (1.0, 1.12, 1.0)
+        for p_ in cup.data.polygons:
+            p_.use_smooth = False
+        prende(cup)
+        # nervura central da cúpula (crista afiada)
+        crista = _cubo(tag + "_crista", (0.012, 0.2, 0.012), (0, 0.045, hz + 0.3), m_ouro, 0.002)
+        crista.rotation_euler = (math.radians(-38), 0, 0)
+        prende(crista)
+        # máscara: placa reta na frente
+        placa = _cubo(tag + "_mascara", (0.15, 0.028, 0.21), (0, -0.124, hz + 0.01), m_metal, 0.004)
+        placa.rotation_euler = (math.radians(-6), 0, 0)
+        prende(placa)
+        # nariz/testa em bico (cunha apontando para a frente)
+        bico = _torno(tag + "_bico", [(0.03, 0.0), (0.02, 0.07), (0.0015, 0.16)], m_metal, 4)
+        bico.rotation_euler = (math.radians(98), 0, 0)
+        bico.location = (0, -0.115, hz + 0.075)
+        for p_ in bico.data.polygons:
+            p_.use_smooth = False
+        prende(bico)
+        # fendas dos olhos (inclinadas, brilhando) e do respiro
         for sx in (-1, 1):
-            corno = _torno(tag + "_corno%d" % sx, [(0.03, 0.0), (0.024, 0.1), (0.015, 0.2), (0.006, 0.28), (0.0015, 0.33)], m_metal, 12)
-            corno.location = (sx * 0.075, 0.03, hz + 0.15)
-            corno.rotation_euler = (math.radians(-8), math.radians(sx * 34), 0)
-            bpy.context.view_layer.update()
-            _no_osso(corno, arm, "Head", corno.location)
-            pecas.append(corno)
-        # olhos que brilham na fenda
-        olho = _cubo(tag + "_olhos", (0.115, 0.012, 0.012), (0, -0.108, hz + 0.038), m_gema, 0.002)
-        bpy.context.view_layer.update()
-        _no_osso(olho, arm, "Head", olho.location)
-        pecas.append(olho)
+            ol = _cubo(tag + "_olho%d" % sx, (0.052, 0.012, 0.013), (sx * 0.042, -0.141, hz + 0.047), m_gema, 0.002)
+            ol.rotation_euler = (0, math.radians(sx * -16), 0)
+            prende(ol)
+        for k in range(4):
+            r_ = _cubo(tag + "_respiro%d" % k, (0.012, 0.01, 0.045), (-0.03 + 0.02 * k, -0.141, hz - 0.045), m_escuro, 0.001)
+            prende(r_)
+        # bochechas anguladas e queixo em bico
+        for sx in (-1, 1):
+            bo = _cubo(tag + "_bochecha%d" % sx, (0.03, 0.1, 0.17), (sx * 0.108, -0.04, hz + 0.0), m_metal, 0.004)
+            bo.rotation_euler = (0, 0, math.radians(sx * 14))
+            prende(bo)
+        queixo = _torno(tag + "_queixo", [(0.04, 0.0), (0.026, 0.05), (0.0015, 0.1)], m_metal, 5)
+        queixo.rotation_euler = (math.radians(122), 0, 0)
+        queixo.location = (0, -0.13, hz - 0.085)
+        for p_ in queixo.data.polygons:
+            p_.use_smooth = False
+        prende(queixo)
+        # coroa de espetos compridos em volta da base da cúpula (os de trás mais altos)
+        n = 9
+        for k in range(n):
+            a_ = math.radians(-160 + 320.0 * k / (n - 1))   # 0 = frente
+            alt = 0.17 + 0.16 * (abs(a_) / math.radians(160)) ** 1.4 + (0.05 if k % 2 == 0 else 0.0)
+            ex = math.sin(a_) * 0.112
+            ey = -math.cos(a_) * 0.112 + 0.012
+            esp = _torno(tag + "_espeto%d" % k, [(0.022, 0.0), (0.014, alt * 0.4), (0.006, alt * 0.8), (0.0015, alt)], m_metal, 6)
+            esp.location = (ex, ey, hz + 0.1)
+            esp.rotation_euler = (math.radians(18) * math.cos(a_) * -1, math.radians(18) * math.sin(a_), 0)
+            for p_ in esp.data.polygons:
+                p_.use_smooth = False
+            prende(esp)
+        # dois cornos longos e finos, para cima e para fora
+        for sx in (-1, 1):
+            corno = _torno(tag + "_corno%d" % sx, [(0.026, 0.0), (0.02, 0.14), (0.012, 0.3), (0.005, 0.42), (0.0015, 0.5)], m_metal, 6)
+            corno.location = (sx * 0.08, 0.02, hz + 0.12)
+            corno.rotation_euler = (math.radians(-6), math.radians(sx * 26), 0)
+            for p_ in corno.data.polygons:
+                p_.use_smooth = False
+            prende(corno)
     elif e in ("wizardhat",):
         topo = _osso_pos(arm, "Head").z + 0.13
         perfil = [(0.0, topo - 0.02), (0.24, topo - 0.03), (0.25, topo - 0.015), (0.11, topo - 0.005),
