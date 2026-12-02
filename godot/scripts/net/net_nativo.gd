@@ -6,7 +6,7 @@ extends Node
 ## Mesmas funções que o NetSync chama no ArsonNet do navegador.
 ## Precisa da extensão WebRTC nativa (addons/webrtc_native).
 
-const SERVIDOR := "wss://0.peerjs.com/peerjs"
+const SERVIDOR := "wss://arson-sinal.arson-rpg.workers.dev/peerjs"
 const CHAVE := "peerjs"
 const HOST_ID := "arson-godot-taverna-v1-q9w4z"
 const MAX_PLAYERS := 20

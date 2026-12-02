@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.19.120",
+  "data": "2026-11-30",
+  "titulo": "Servidor próprio do multiplayer",
+  "itens": [
+   "O multiplayer agora usa um servidor próprio (Cloudflare) para os jogadores se encontrarem, em vez do servidor público do PeerJS",
+   "Atualize o site e o app juntos para se conectarem entre si"
+  ]
+ },
+ {
   "versao": "0.19.119",
   "data": "2026-11-30",
   "titulo": "Nomes mais leves",
