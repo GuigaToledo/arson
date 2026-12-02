@@ -7,6 +7,8 @@ extends RefCounted
 
 const TENTANDO := "user://render_thread_tentando.txt"
 const FALHOU := "user://render_thread_falhou.txt"
+## O usuário já escolheu (ligar ou desligar): daí em diante o jogo não decide mais sozinho.
+const DECIDIDO := "user://render_thread_decidido.txt"
 const CONTEUDO := "[rendering]\n\ndriver/threads/thread_model=2\n"
 
 
@@ -27,6 +29,17 @@ static func ligada() -> bool:
 static func verificar() -> void:
 	if not disponivel():
 		return
+	# padrão: ligada (a placa de vídeo fica quase parada porque tudo roda numa thread só). Liga
+	# sozinha uma vez; se a abertura com ela falhar, desliga e nunca mais liga sozinha.
+	if not FileAccess.file_exists(DECIDIDO):
+		var d := FileAccess.open(DECIDIDO, FileAccess.WRITE)
+		if d:
+			d.store_string("1")
+			d = null
+		if not ligada() and not FileAccess.file_exists(FALHOU):
+			var o := FileAccess.open(_arquivo(), FileAccess.WRITE)
+			if o:
+				o.store_string(CONTEUDO)
 	if FileAccess.file_exists(TENTANDO):
 		DirAccess.remove_absolute(TENTANDO)
 		if ligada():
@@ -52,6 +65,10 @@ static func falhou_antes() -> bool:
 
 ## Liga ou desliga (vale na próxima abertura). Devolve verdadeiro se conseguiu.
 static func alternar() -> bool:
+	var d := FileAccess.open(DECIDIDO, FileAccess.WRITE)
+	if d:
+		d.store_string("1")
+		d = null
 	if ligada():
 		return DirAccess.remove_absolute(_arquivo()) == OK
 	if FileAccess.file_exists(FALHOU):

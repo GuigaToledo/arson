@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.19.114",
+  "data": "2026-12-01",
+  "titulo": "Renderização em outro núcleo ligada",
+  "itens": [
+   "No app do Windows a renderização em outro núcleo agora vem ligada: os desenhos passam para uma thread própria e a placa de vídeo trabalha em paralelo com o resto do jogo. Vale na segunda abertura depois desta atualização",
+   "Se o jogo não abrir com ela, desliga sozinha; dá para ligar e desligar em Menu > Gráficos"
+  ]
+ },
+ {
   "versao": "0.19.113",
   "data": "2026-12-01",
   "titulo": "Nomes menores",
