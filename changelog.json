@@ -1,5 +1,13 @@
 [
  {
+  "versao": "0.19.161",
+  "data": "2026-12-02",
+  "titulo": "Números do medidor uma linha acima",
+  "itens": [
+   "O texto do DPS sobe o equivalente a uma linha, para não ficar colado nas caixas dos botões"
+  ]
+ },
+ {
   "versao": "0.19.160",
   "data": "2026-12-02",
   "titulo": "Números do medidor junto dos botões",
