@@ -1,5 +1,13 @@
 [
  {
+  "versao": "0.19.149",
+  "data": "2026-11-30",
+  "titulo": "Grupo: todos os jogadores online dividem sempre",
+  "itens": [
+   "XP, ouro e saque agora são divididos entre TODOS os jogadores online, em qualquer distância, mesmo que a versão de algum deles ainda não informe o grupo"
+  ]
+ },
+ {
   "versao": "0.19.148",
   "data": "2026-11-30",
   "titulo": "Game Master: identificação, banimentos e doações (etapas 8 e 9)",

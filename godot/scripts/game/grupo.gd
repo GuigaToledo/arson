@@ -15,6 +15,13 @@ const TODOS := "todos"
 static func dividem(matador: Node2D, pos: Vector2, todos: Array) -> Array:
 	var res: Array = [matador]
 	var g := str(matador.get("grupo")) if matador.get("grupo") != null else ""
+	# online: todo mundo do servidor divide, em qualquer distância (mesmo que a versão de alguém ainda não
+	# informe o grupo dele): o grupo automático vale para todos os jogadores conectados
+	if (g == "" or g == TODOS) and NetSync.inst != null and NetSync.inst.net_ready:
+		for p in todos:
+			if p != matador and is_instance_valid(p) and p.has_method("gain_xp"):
+				res.append(p)
+		return res
 	if g == "":
 		return res
 	for p in todos:
