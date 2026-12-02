@@ -1,5 +1,21 @@
 [
  {
+  "versao": "0.19.132",
+  "data": "2026-11-30",
+  "titulo": "Cataclismo Primordial (10ª magia do Mago Real)",
+  "itens": [
+   "Nova magia primordial para todos os Magos Reais, aberta no nível mágico 106: por 6 s meteoros dos seus dois elementos caem na área e ondas de choque saem de você (220 de mana, recarga 90 s)"
+  ]
+ },
+ {
+  "versao": "0.19.131",
+  "data": "2026-11-30",
+  "titulo": "Efeitos dos summons mais chamativos",
+  "itens": [
+   "Rastro mais longo e cheio no punho e no pé e explosão maior com anel no chão em cada impacto elemental"
+  ]
+ },
+ {
   "versao": "0.19.130",
   "data": "2026-11-30",
   "titulo": "Summons puxam a luta e monstros miram de mais longe",

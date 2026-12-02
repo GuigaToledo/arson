@@ -276,12 +276,12 @@ func _paint_primordiais(c: Control, font: Font) -> void:
 	c.draw_rect(tr, Color(0.06, 0.04, 0.03, 0.94))
 	c.draw_rect(tr, Color(0.72, 0.55, 0.3), false, 1.5)
 	_ctext(c, font, tr.get_center() + Vector2(0, 5), "Mago Real", 15, Color(0.85, 0.7, 1.0))
-	for i in 9:
+	for i in 10:
 		var id: String = ids[i]
 		var sp := Spells.get_spell(id, player.classe)
-		var col := i % 3
-		var row := i / 3
-		var p := Vector2(_ppx + _ppw * (0.22 + 0.28 * col), HEAD + 6 + (_treeh - HEAD - 12) * (0.14 + 0.36 * row))
+		var col := i % 3 if i < 9 else 1  # a décima fica sozinha, embaixo no meio
+		var row := i / 3 if i < 9 else 3
+		var p := Vector2(_ppx + _ppw * (0.22 + 0.28 * col), HEAD + 6 + (_treeh - HEAD - 12) * (0.10 + 0.27 * row))
 		var info := {"id": id, "fus": 1, "nome": sp.nome, "kind": "Mago Real", "desc": "%s · nível mágico %d. %s" % [sp.kind, Primordiais.nivel(id, player.classe), sp.desc], "req": player.spell_req(id)}
 		_node(c, font, p, id, false, info)
 	if not player.mago_real:

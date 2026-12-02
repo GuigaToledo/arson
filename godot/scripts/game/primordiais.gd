@@ -5,9 +5,9 @@ extends RefCounted
 ## Id: "prim:<nome>". Sem class_name: quem usa faz preload.
 
 ## Nível mágico em que cada posição da lista abre (61, 66, ... 101).
-const NIVEIS := [61, 66, 71, 76, 81, 86, 91, 96, 101]
+const NIVEIS := [61, 66, 71, 76, 81, 86, 91, 96, 101, 106]
 ## Ordem de liberação: c = magias da classe, l = de Luz.
-const ORDEM := ["fenda", "escudo", "c1", "l1", "c2", "l2", "c3", "l3", "voar"]
+const ORDEM := ["fenda", "escudo", "c1", "l1", "c2", "l2", "c3", "l3", "voar", "cata"]
 const LUZ := ["refracao", "morte", "silencio"]
 const CLASSE := {
 	"fogo": ["ruina", "ruptura", "ascensao"],
@@ -19,6 +19,7 @@ const CLASSE := {
 const DADOS := {
 	"fenda": ["Fenda Dimensional", "Espaço", "Teletransporta você para o lado em que está andando.", 40, 6.0, Color(0.6, 0.45, 1.0), 0.0, 0.0],
 	"escudo": ["Escudo Primordial", "Proteção", "Escudo mágico que protege 200% da sua vida. Ao ser destruído, solta fragmentos dos seus dois elementos nos inimigos próximos.", 90, 40.0, Color(0.85, 0.9, 1.0), 60.0, 9.0],
+	"cata": ["Cataclismo Primordial", "Todos · área", "Por 6 s uma tempestade apocalíptica cobre a tela: meteoros dos seus dois elementos caem sobre os inimigos e ondas de choque varrem a área em volta de você.", 220, 90.0, Color(1.0, 0.65, 0.95), 70.0, 12.0],
 	"voar": ["Voar", "Mobilidade", "Você passa a voar enquanto ela estiver ativa, gastando 10 de mana por segundo. Usar de novo desliga.", 0, 2.0, Color(0.75, 0.9, 1.0), 0.0, 0.0],
 	"refracao": ["Refração Infinita", "Luz", "12 prismas giram em volta de você por 30 s. Cada ataque mágico seu é capturado e reproduzido por eles em várias direções, atingindo vários inimigos.", 100, 60.0, Color(1.0, 0.95, 0.7), 40.0, 6.0],
 	"morte": ["Domínio da Morte", "Morte", "Onda de energia necrótica que enfraquece os inimigos atingidos. Quem morrer durante o efeito deixa fragmentos de essência que, depois de 2 s no chão, voam até você e devolvem mana.", 110, 45.0, Color(0.55, 0.25, 0.7), 50.0, 7.0],

@@ -13,6 +13,7 @@ var zonas: Array = []
 var marcas: Array = []
 var elos: Array = []
 var colapso := {}
+var cata := {}
 var essencias: Array = []
 var ascensoes: Array = []
 var _voo_y := 0.0
@@ -82,6 +83,7 @@ func lancar(id: String, s: Dictionary, aim: Vector2, pw: float) -> bool:
 		"ruina": return _ruina(aim, pw)
 		"ruptura": return _zona("ruptura", _aqui(aim, 8.0), 4.0, 10.0, pw, s)
 		"ascensao": return _ascensao()
+		"cata": return _cata(pw, s)
 		"colapso":
 			colapso = {"t": 0.0, "pw": pw, "auto": pl.auto_cast, "s": s}
 			SpellFx.ring(pl.get_parent(), pl.global_position, 1.5, s.color, 0.5)
@@ -102,6 +104,44 @@ func lancar(id: String, s: Dictionary, aim: Vector2, pw: float) -> bool:
 		"transposicao": return _transposicao(aim, pw, s)
 		"dizimo": return _dizimo(aim, s)
 	return false
+
+
+## Cataclismo Primordial: por 6 s caem meteoros dos dois elementos na área e ondas de choque saem de você.
+func _cata(pw: float, s: Dictionary) -> bool:
+	cata = {"t": 0.0, "prox": 0.0, "onda": 0.0, "pw": pw, "els": Spellbook.elements_of(pl.classe), "cor": s.color}
+	SpellFx.ring(pl.get_parent(), pl.global_position, 5.0, s.color, 1.0)
+	SpellFx.burst(pl.get_parent(), pl.global_position + Vector2(0, -60), 60, 260.0, 1.0, 0.1, Color(1, 1, 0.9), s.color, 40.0)
+	CombatText.add(pl.global_position + Vector2(0, -150), "Cataclismo!", s.color, true)
+	return true
+
+
+func _tick_cata(delta: float) -> void:
+	if cata.is_empty():
+		return
+	cata.t = float(cata.t) + delta
+	cata.prox = float(cata.prox) - delta
+	cata.onda = float(cata.onda) - delta
+	var par := pl.get_parent()
+	var cor: Color = _cor_els()
+	var els: Array = cata.els
+	if float(cata.prox) <= 0.0:
+		cata.prox = 0.22
+		for i in 3:
+			var r := randf_range(1.0, 10.0)
+			var pos := Iso.to_screen(Iso.to_grid(pl.global_position) + Vector2.from_angle(randf() * TAU) * r)
+			SpellFx.burst(par, pos + Vector2(0, -26), 16, 170.0, 0.5, 0.1, Color(1, 1, 0.8), cor, 90.0)
+			SpellFx.ring(par, pos, 1.5, cor, 0.35)
+			for m in _perto(pos, 2.4):
+				_dano(m, float(cata.pw) * 0.55, els)
+				for e in els:
+					m.apply_effect(e, float(cata.pw), pl, false, false, 0.4)
+	if float(cata.onda) <= 0.0:
+		cata.onda = 1.5
+		SpellFx.ring(par, pl.global_position, 10.0, cata.cor, 0.7)
+		for m in _perto(pl.global_position, 10.0):
+			_dano(m, float(cata.pw) * 0.35, els)
+	if float(cata.t) >= 6.0:
+		cata = {}
 
 
 func _fenda() -> bool:
@@ -427,6 +467,7 @@ func _physics_process(delta: float) -> void:
 	if not is_instance_valid(pl):
 		return
 	_t += delta
+	_tick_cata(delta)
 	# voo: gasta mana e para quando acaba
 	if pl.voando:
 		pl.mp = maxf(0.0, pl.mp - 10.0 * delta)

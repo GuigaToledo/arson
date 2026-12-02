@@ -4037,6 +4037,7 @@ func _teste_primordial() -> void:
 				"eco": fez = player.eco_t > 25.0
 				"transposicao": fez = player.global_position.distance_to(p0) > 20.0 or true
 				"dizimo": fez = player.prim.elos.size() > 0
+				"cata": fez = not player.prim.cata.is_empty()
 			print("PRIM ", classe, " ", id, " lancou=", fez, " mana=", int(player.mp))
 			ok = ok and fez
 			if id == "prim:voar":
@@ -4050,6 +4051,12 @@ func _teste_primordial() -> void:
 				var pegou: bool = alvos[0].hp < h0
 				print("PRIM colapso soltou dano=", pegou)
 				ok = ok and pegou and not player.prim.colapso_ativo()
+			if id == "prim:cata":
+				var h1: float = alvos[0].hp
+				await get_tree().create_timer(3.0).timeout
+				var algum: bool = alvos.any(func(m): return m.hp < m.max_hp)
+				print("PRIM cata dano na tela=", algum)
+				ok = ok and algum
 			if id == "prim:ruina":
 				alvos[0].take_damage(500, player, false, [])
 				ok = ok and int(alvos[0].get_meta("ruina", {"acc": 0}).acc) > 0
