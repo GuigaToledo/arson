@@ -1,5 +1,41 @@
 [
  {
+  "versao": "0.19.143",
+  "data": "2026-11-30",
+  "titulo": "Game Master (etapa 6): controle do mundo",
+  "itens": [
+   "Aba Mundo: hora do dia por controle deslizante (ou dia, noite, relógio normal), forçar respawn, limpar criaturas e reiniciar a região por raio, congelar e descongelar o mundo",
+   "Clima, estações e dificuldade global não aparecem: o jogo ainda não tem clima e a dificuldade global depende do servidor"
+  ]
+ },
+ {
+  "versao": "0.19.142",
+  "data": "2026-11-30",
+  "titulo": "Game Master (etapa 5): NPCs e reconhecimento divino",
+  "itens": [
+   "NPCs que veem o GM (11 tiles, um aviso por NPC a cada 45 s) param, se curvam e dizem falas como \"O DEUS SUPREMO DA DESTRUIÇÃO ESTÁ ENTRE NÓS!\"; outros NPCs são chamados para ver e criaturas hostis fogem",
+   "Aba NPCs: pesquisa, ir até, trazer, congelar, descongelar, forçar fala e remover; a visão de GM mostra o raio de percepção"
+  ]
+ },
+ {
+  "versao": "0.19.141",
+  "data": "2026-11-30",
+  "titulo": "Game Master (etapa 4): criaturas",
+  "itens": [
+   "Aba Criaturas: lista todas as criaturas (e chefes) com pesquisa; invoca de 1 a 50 com nível, vida, dano, velocidade, distância e comportamento (agressiva, neutra ou passiva); remove a mais próxima ou todas as do GM",
+   "As criaturas do GM existem só no jogo de quem as criou e não renascem; aliadas não existem porque nenhuma criatura do jogo luta ao lado do jogador"
+  ]
+ },
+ {
+  "versao": "0.19.140",
+  "data": "2026-11-30",
+  "titulo": "Game Master (etapa 3): itens, materiais e ouro",
+  "itens": [
+   "Aba Itens: pesquisa e cria qualquer item do catálogo na mochila (normal, comum, raro ou épico), cria materiais em qualquer quantidade, equipa ao criar, dá ouro e esvazia a mochila",
+   "Doar itens ou ouro a outros jogadores depende do servidor (sem servidor com autoridade qualquer um poderia forjar o pedido) e fica para a etapa 8"
+  ]
+ },
+ {
   "versao": "0.19.139",
   "data": "2026-11-30",
   "titulo": "Game Master (etapa 2): poderes e teleporte",
