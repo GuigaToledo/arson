@@ -4129,10 +4129,53 @@ func _teste_gm() -> void:
 	var salvo_magia := int((hab as Dictionary).get("magia", [0])[0]) if hab is Dictionary else 0
 	print("GM salvo nivel=", salvo_nivel, " mago=", salvo_mago, " magia=", salvo_magia)
 	ok = ok and salvo_nivel < 1000 and salvo_magia < 1000 and salvo_mago == mago0
-	# painel F2
+	# poderes (etapa 2)
 	var gm := GameMaster.inst
+	var vel0 := player.walk_speed
+	gm.definir_velocidade(4.0)
+	gm.definir_invisivel(true)
+	gm.definir_noclip(true)
+	gm.definir_dano_infinito(true)
+	var s := Spells.get_spell("%s:1" % player.elem_a(), player.classe)
+	var forca1: float = player.spell_power(s)
+	gm.definir_dano_infinito(false)
+	var forca2: float = player.spell_power(s)
+	gm.definir_dano_infinito(true)
+	print("GM poderes vel=", snappedf(player.walk_speed / vel0, 0.1), " invis=", player.invis, " noclip mask=", player.collision_mask, " dano x", snappedf(forca1 / maxf(1.0, forca2), 1.0))
+	ok = ok and absf(player.walk_speed / vel0 - 4.0) < 0.05 and player.invis and player.collision_mask == 0 and forca1 > forca2 * 1000.0
+	# teleporte e volta
+	var p0 := player.global_position
+	gm.teleportar(Vector2(28, 80))
+	var gp := Iso.to_grid(player.global_position)
+	var foi: bool = gp.distance_to(Vector2(28, 80)) < 10.0
+	gm.voltar_posicao()
+	var voltou: bool = player.global_position.distance_to(p0) < 2.0
+	gm.salvar_favorito("teste-gm")
+	var fav_ok := false
+	for f in gm.favoritos():
+		if str(f.get("nome", "")) == "teste-gm":
+			fav_ok = true
+	print("GM teleporte foi=", foi, " voltou=", voltou, " favorito=", fav_ok)
+	ok = ok and foi and voltou and fav_ok
+	# paralisar criaturas: ninguém processa; ao desligar, voltam
+	var algum_monstro: Node = get_tree().get_nodes_in_group("monsters")[0]
+	gm.definir_paralisar(true, false)
+	await get_tree().create_timer(0.3).timeout
+	var parado: bool = not algum_monstro.is_physics_processing()
+	gm.definir_paralisar(false, false)
+	var voltaram: bool = algum_monstro.is_physics_processing() or algum_monstro.has_meta("dormindo")
+	print("GM paralisar parado=", parado, " voltou=", voltaram)
+	ok = ok and parado and voltaram
+	gm.definir_velocidade(1.0)
+	gm.definir_noclip(false)
+	gm.definir_dano_infinito(false)
+	gm.definir_invisivel(false)
+	# painel F2
 	gm._alternar_painel()
 	await get_tree().create_timer(0.8).timeout
+	var abas_ok := gm._painel.find_children("*", "TabContainer", true, false).size() == 1 and (gm._painel.find_children("*", "TabContainer", true, false)[0] as TabContainer).get_tab_count() == 4
+	print("GM abas=4:", abas_ok)
+	ok = ok and abas_ok
 	var painel_ok: bool = gm._painel != null and is_instance_valid(gm._painel)
 	print("GM painel aberto=", painel_ok)
 	ok = ok and painel_ok

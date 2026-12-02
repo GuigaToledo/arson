@@ -15,6 +15,123 @@ var p: Player
 var _orig := {}
 var _painel: CanvasLayer
 var _t := 0.0
+## Poderes (cada um liga e desliga). Nada é permanente: desativar o GM desfaz tudo.
+var invisivel := false
+var voo := false
+var noclip := false
+var dano_infinito := false
+var paralisar_criaturas := false
+var paralisar_npcs := false
+var visao := false
+var vel_mult := 1.0
+var pos_anterior := Vector2.INF
+var _mask_orig := 1
+var _layer_orig := 1
+const LOCAIS := [["Vila inicial", Vector2(27, 26)], ["Casas da vila", Vector2(22, 22)], ["Floresta da ilha", Vector2(12, 36)],
+	["Cidade murada", Vector2(28, 80)], ["Castelo", Vector2(28, 127)], ["Guilda (dentro)", Vector2(14, 101)], ["Templo (dentro)", Vector2(35, 100)],
+	["Campos de Brumavale", Vector2(82, 30)], ["Cemitério Esquecido", Vector2(86, 12)], ["Caverna Uivante", Vector2(116, 22)],
+	["Selva Rubra", Vector2(96, 84)], ["Acampamento Orc", Vector2(124, 77)], ["Lava dos Ciclopes", Vector2(104, 100)]]
+const FAV := "user://gm_favoritos.json"
+
+
+func definir_invisivel(b: bool) -> void:
+	invisivel = b
+	p.invis = b
+
+
+func definir_velocidade(m: float) -> void:
+	vel_mult = clampf(m, 1.0, 10.0)
+	p.gm_vel = vel_mult
+	p._recalc()
+
+
+func definir_voo(b: bool) -> void:
+	if b == p.voando:
+		voo = b
+		return
+	p.cds.erase("prim:voar")
+	p.cast_spell("prim:voar")
+	voo = p.voando
+
+
+func definir_noclip(b: bool) -> void:
+	noclip = b
+	# só o corpo deste personagem deixa de colidir; as colisões do mapa não são alteradas
+	p.collision_mask = 0 if b else _mask_orig
+
+
+func definir_dano_infinito(b: bool) -> void:
+	dano_infinito = b
+	p.gm_dano = 1000000.0 if b else 1.0
+
+
+func definir_paralisar(criaturas: bool, npcs: bool) -> void:
+	paralisar_criaturas = criaturas
+	paralisar_npcs = npcs
+	if not criaturas:
+		for m in get_tree().get_nodes_in_group("monsters"):
+			if is_instance_valid(m) and not m.has_meta("dormindo"):
+				m.set_physics_process(true)
+	if not npcs:
+		for n in get_tree().get_nodes_in_group("npc_corpos"):
+			if is_instance_valid(n) and not n.has_meta("dormindo"):
+				n.set_physics_process(true)
+
+
+## Teleporta para uma posição do mapa (em tiles). Guarda a posição de antes para "voltar".
+func teleportar(tile: Vector2) -> bool:
+	var destino := Iso.to_screen(tile)
+	if not noclip and not voo and Actor.walkable.is_valid() and not Actor.walkable.call(destino):
+		var achou := false
+		for r in range(1, 8):
+			for a in 12:
+				var q := Iso.to_screen(tile + Vector2.from_angle(TAU * a / 12.0) * r)
+				if Actor.walkable.call(q):
+					destino = q
+					achou = true
+					break
+			if achou:
+				break
+	pos_anterior = p.global_position
+	p.global_position = destino
+	p.reset_physics_interpolation()
+	if p.camera:
+		p.camera.reset_smoothing()
+	SpellFx.ring(p.get_parent(), destino, 1.8, Color(0.7, 0.45, 1.0), 0.5)
+	return true
+
+
+func voltar_posicao() -> bool:
+	if pos_anterior == Vector2.INF:
+		return false
+	var agora := p.global_position
+	p.global_position = pos_anterior
+	pos_anterior = agora
+	p.reset_physics_interpolation()
+	if p.camera:
+		p.camera.reset_smoothing()
+	return true
+
+
+func favoritos() -> Array:
+	var f = JSON.parse_string(FileAccess.get_file_as_string(FAV)) if FileAccess.file_exists(FAV) else []
+	return f if f is Array else []
+
+
+func salvar_favorito(nome: String) -> void:
+	var f := favoritos()
+	var g := Iso.to_grid(p.global_position)
+	f.append({"nome": nome if nome != "" else "Ponto %d" % (f.size() + 1), "x": snappedf(g.x, 0.1), "y": snappedf(g.y, 0.1)})
+	var arq := FileAccess.open(FAV, FileAccess.WRITE)
+	if arq:
+		arq.store_string(JSON.stringify(f))
+
+
+func tempo(modo: String) -> void:
+	match modo:
+		"dia": DayNight.force = 0.3
+		"noite": DayNight.force = 0.85
+		_: DayNight.force = -1.0
 
 
 static func ativo() -> bool:
@@ -47,6 +164,7 @@ static func ativar(jogador: Player) -> void:
 
 func _transformar() -> void:
 	# guarda tudo que vai mudar, para restaurar exatamente depois
+	_mask_orig = p.collision_mask
 	_orig = {"nome": p.display_name, "level": p.level, "skills": p.skills.duplicate(true), "xp": p.xp, "mago": p.mago_real,
 		"imortal": p.immortal_t, "real": p._real.duplicate(true), "invis": p.invis}
 	if p._real.is_empty():
@@ -68,6 +186,14 @@ func _transformar() -> void:
 func desativar() -> void:
 	if p == null or not is_instance_valid(p):
 		return
+	definir_invisivel(false)
+	definir_velocidade(1.0)
+	definir_noclip(false)
+	definir_dano_infinito(false)
+	definir_paralisar(false, false)
+	if p.voando:
+		p.cast_spell("prim:voar")
+	tempo("normal")
 	p.display_name = str(_orig.get("nome", p.display_name))
 	p.level = int(_orig.get("level", 1))
 	p.skills = (_orig.get("skills", p.skills) as Dictionary).duplicate(true)
@@ -109,6 +235,14 @@ func _physics_process(_delta: float) -> void:
 	p.mp = p.max_mp
 	p.debuffs.clear()
 	p.dead = false
+	if paralisar_criaturas:
+		for m in get_tree().get_nodes_in_group("monsters"):
+			if is_instance_valid(m):
+				m.set_physics_process(false)
+	if paralisar_npcs:
+		for n in get_tree().get_nodes_in_group("npc_corpos"):
+			if is_instance_valid(n):
+				n.set_physics_process(false)
 
 
 func _process(delta: float) -> void:
@@ -127,6 +261,19 @@ func _draw() -> void:
 	for i in 6:
 		var a := _t * 1.4 + i * TAU / 6.0
 		draw_circle(Vector2(cos(a) * 26.0, -30.0 + sin(a * 1.7) * 24.0), 1.8, Color(1.0, 0.9, 0.6, 0.85))
+	if visao:
+		# visão de GM: marca criaturas e NPCs num raio de 40 tiles, com nome e nível
+		var f := ThemeDB.fallback_font
+		for m in get_tree().get_nodes_in_group("monsters"):
+			if is_instance_valid(m) and not m.dead and Rules.gdist(p.global_position, m.global_position) < 40.0:
+				var q: Vector2 = m.global_position - p.global_position
+				draw_circle(q, 4.0, Color(1, 0.3, 0.25, 0.9))
+				draw_string(f, q + Vector2(6, -2), "%s Nv%d" % [str(m.display_name), int(m.level)], HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(1, 0.7, 0.65))
+		for n in get_tree().get_nodes_in_group("npc_corpos"):
+			if is_instance_valid(n) and Rules.gdist(p.global_position, n.global_position) < 40.0:
+				var q2: Vector2 = n.global_position - p.global_position
+				draw_circle(q2, 3.0, Color(0.5, 0.9, 1.0, 0.9))
+				draw_string(f, q2 + Vector2(5, -2), str(n.display_name), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(0.7, 0.95, 1.0))
 
 
 func _unhandled_input(ev: InputEvent) -> void:

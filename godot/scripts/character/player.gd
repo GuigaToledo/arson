@@ -146,11 +146,16 @@ func _ready() -> void:
 const Series := preload("res://scripts/equipment/item_series.gd")
 const Registro := preload("res://scripts/game/registro.gd")
 
+## Game Master: multiplicadores de velocidade e de dano (1 = normal; só o GM mexe nisto).
+var gm_vel := 1.0
+var gm_dano := 1.0
+
+
 func _recalc() -> void:
 	var g := gear()
 	max_hp = Ajustes.classe(classe, "vida_base") + Ajustes.classe(classe, "vida_nivel") * (level - 1) + float(g.get("vida", 0))
 	max_mp = Ajustes.classe(classe, "mana_base") + Ajustes.classe(classe, "mana_nivel") * (level - 1) + float(g.get("mana", 0))
-	var v := (1.0 + float(g.get("velocidade", 0)) / 100.0) * Ajustes.classe(classe, "velocidade")
+	var v := (1.0 + float(g.get("velocidade", 0)) / 100.0) * Ajustes.classe(classe, "velocidade") * gm_vel
 	v *= 1.0 + 0.01 * float(level - 1)  # pedido: a velocidade total sobe 1% a cada nível
 	walk_speed = 120.0 * v
 	run_speed = 210.0 * v
@@ -1428,7 +1433,7 @@ func spell_power(s: Dictionary) -> float:
 	var el := str(s.els[0])
 	p *= Ajustes.classe(classe, "cura" if el == "luz" else "dano")
 	p *= float(Ajustes.secao("elementos").get(el, {}).get("forca", 1.0))
-	return p * (1.25 if buff_t > 0.0 else 1.0)
+	return p * (1.25 if buff_t > 0.0 else 1.0) * gm_dano
 
 
 func skill_gain(k: String, amt: float) -> void:

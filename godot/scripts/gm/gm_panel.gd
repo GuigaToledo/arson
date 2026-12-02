@@ -39,8 +39,12 @@ func _ready() -> void:
 	v.add_child(abas)
 	abas.add_child(_aba_jogadores())
 	abas.set_tab_title(0, "Jogadores")
+	abas.add_child(_aba_poderes())
+	abas.set_tab_title(1, "Poderes")
+	abas.add_child(_aba_teleporte())
+	abas.set_tab_title(2, "Teleporte")
 	abas.add_child(_aba_sistema())
-	abas.set_tab_title(1, "Sistema")
+	abas.set_tab_title(3, "Sistema")
 	v.add_child(_txt("F2 fecha este painel", 11, Color(0.6, 0.55, 0.7), true))
 	_atualizar()
 
@@ -71,6 +75,154 @@ func _aba_jogadores() -> Control:
 	v.add_child(sc)
 	v.add_child(_txt("IP e identificador da instalação só existirão quando o servidor registrar os jogadores (etapas 8 e 9).", 11, Color(0.7, 0.62, 0.8)))
 	return v
+
+
+func _interruptor(v: VBoxContainer, nome: String, inicial: bool, ao_mudar: Callable) -> CheckButton:
+	var c := CheckButton.new()
+	c.text = nome
+	c.button_pressed = inicial
+	c.toggled.connect(ao_mudar)
+	v.add_child(c)
+	return c
+
+
+func _aba_poderes() -> Control:
+	var sc := ScrollContainer.new()
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(v)
+	v.add_child(_txt("Imortalidade, vida e mana infinitas já estão sempre ligadas no modo GM. Cada poder abaixo liga e desliga; ao desativar o GM todos são desfeitos.", 12, Color(0.8, 0.75, 0.95)))
+	_interruptor(v, "Invisibilidade (criaturas não te veem)", gm.invisivel, func(b): gm.definir_invisivel(b))
+	_interruptor(v, "Voo", gm.voo, func(b): gm.definir_voo(b))
+	_interruptor(v, "No Clip (atravessar paredes; as colisões do mapa não mudam)", gm.noclip, func(b): gm.definir_noclip(b))
+	_interruptor(v, "Dano infinito (suas magias e ataques matam tudo)", gm.dano_infinito, func(b): gm.definir_dano_infinito(b))
+	_interruptor(v, "Visão de GM (marca criaturas e NPCs num raio de 40 tiles)", gm.visao, func(b): gm.visao = b)
+	_interruptor(v, "Paralisar criaturas", gm.paralisar_criaturas, func(b): gm.definir_paralisar(b, gm.paralisar_npcs))
+	_interruptor(v, "Paralisar NPCs", gm.paralisar_npcs, func(b): gm.definir_paralisar(gm.paralisar_criaturas, b))
+	var h := HBoxContainer.new()
+	h.add_child(_txt("Velocidade: ", 13, Color(0.9, 0.88, 1.0)))
+	var sl := HSlider.new()
+	sl.min_value = 1.0
+	sl.max_value = 10.0
+	sl.step = 0.5
+	sl.value = gm.vel_mult
+	sl.custom_minimum_size = Vector2(220, 20)
+	var rot := _txt("x%.1f" % gm.vel_mult, 13, OURO)
+	sl.value_changed.connect(func(x):
+		gm.definir_velocidade(x)
+		rot.text = "x%.1f" % x)
+	h.add_child(sl)
+	h.add_child(rot)
+	v.add_child(h)
+	var ht := HBoxContainer.new()
+	ht.add_child(_txt("Hora do mundo: ", 13, Color(0.9, 0.88, 1.0)))
+	for par in [["Dia", "dia"], ["Noite", "noite"], ["Relógio normal", "normal"]]:
+		var b := Button.new()
+		b.text = par[0]
+		var modo: String = par[1]
+		b.pressed.connect(func(): gm.tempo(modo))
+		ht.add_child(b)
+	v.add_child(ht)
+	return sc
+
+
+func _aba_teleporte() -> Control:
+	var sc := ScrollContainer.new()
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(v)
+	var h := HBoxContainer.new()
+	h.add_child(_txt("X: ", 13, Color(0.9, 0.88, 1.0)))
+	var sx := SpinBox.new()
+	sx.min_value = 0
+	sx.max_value = 400
+	sx.value = int(Iso.to_grid(gm.p.global_position).x)
+	h.add_child(sx)
+	h.add_child(_txt("  Y: ", 13, Color(0.9, 0.88, 1.0)))
+	var sy := SpinBox.new()
+	sy.min_value = 0
+	sy.max_value = 400
+	sy.value = int(Iso.to_grid(gm.p.global_position).y)
+	h.add_child(sy)
+	var go := Button.new()
+	go.text = "Teleportar"
+	go.pressed.connect(func(): gm.teleportar(Vector2(sx.value, sy.value)))
+	h.add_child(go)
+	var volta := Button.new()
+	volta.text = "Voltar à posição anterior"
+	volta.pressed.connect(func(): gm.voltar_posicao())
+	h.add_child(volta)
+	v.add_child(h)
+	v.add_child(_txt("Lugares do mapa", 13, OURO))
+	var gr := GridContainer.new()
+	gr.columns = 3
+	for l in GameMaster.LOCAIS:
+		var b := Button.new()
+		b.text = str(l[0])
+		var tile: Vector2 = l[1]
+		b.pressed.connect(func(): gm.teleportar(tile))
+		gr.add_child(b)
+	v.add_child(gr)
+	v.add_child(_txt("NPCs e criaturas", 13, OURO))
+	var ho := HBoxContainer.new()
+	var on := OptionButton.new()
+	var alvos: Array = []
+	for n in get_tree().get_nodes_in_group("npc_corpos"):
+		if is_instance_valid(n) and str(n.display_name) != "":
+			alvos.append(n)
+	alvos.sort_custom(func(a, b): return str(a.display_name) < str(b.display_name))
+	for n in alvos:
+		on.add_item(str(n.display_name))
+	ho.add_child(on)
+	var bn := Button.new()
+	bn.text = "Ir até o NPC"
+	bn.pressed.connect(func():
+		if on.selected >= 0 and on.selected < alvos.size() and is_instance_valid(alvos[on.selected]):
+			gm.teleportar(Iso.to_grid(alvos[on.selected].global_position) + Vector2(1, 1)))
+	ho.add_child(bn)
+	v.add_child(ho)
+	var hc := HBoxContainer.new()
+	var oc := OptionButton.new()
+	var mons: Array = get_tree().get_nodes_in_group("monsters").filter(func(m): return is_instance_valid(m) and not m.dead and not m.info.get("dummy", false))
+	mons.sort_custom(func(a, b): return Rules.gdist(gm.p.global_position, a.global_position) < Rules.gdist(gm.p.global_position, b.global_position))
+	mons = mons.slice(0, 15)
+	for m in mons:
+		oc.add_item("%s Nv%d" % [str(m.display_name), int(m.level)])
+	hc.add_child(oc)
+	var bc := Button.new()
+	bc.text = "Ir até a criatura"
+	bc.pressed.connect(func():
+		if oc.selected >= 0 and oc.selected < mons.size() and is_instance_valid(mons[oc.selected]):
+			gm.teleportar(Iso.to_grid(mons[oc.selected].global_position) + Vector2(1, 1)))
+	hc.add_child(bc)
+	v.add_child(hc)
+	v.add_child(_txt("Posições favoritas", 13, OURO))
+	var hf := HBoxContainer.new()
+	var nome := LineEdit.new()
+	nome.placeholder_text = "Nome do ponto"
+	nome.custom_minimum_size = Vector2(200, 0)
+	hf.add_child(nome)
+	var salvar := Button.new()
+	salvar.text = "Salvar aqui"
+	var lista_fav := VBoxContainer.new()
+	var montar := func() -> void:
+		for c in lista_fav.get_children():
+			c.queue_free()
+		for f in gm.favoritos():
+			var b := Button.new()
+			b.text = "%s (%d, %d)" % [str(f.get("nome", "?")), int(f.get("x", 0)), int(f.get("y", 0))]
+			var t := Vector2(float(f.get("x", 0)), float(f.get("y", 0)))
+			b.pressed.connect(func(): gm.teleportar(t))
+			lista_fav.add_child(b)
+	salvar.pressed.connect(func():
+		gm.salvar_favorito(nome.text.strip_edges())
+		nome.text = ""
+		montar.call())
+	hf.add_child(salvar)
+	v.add_child(hf)
+	v.add_child(lista_fav)
+	montar.call()
+	return sc
 
 
 func _aba_sistema() -> Control:

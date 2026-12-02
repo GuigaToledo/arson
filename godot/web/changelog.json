@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.19.139",
+  "data": "2026-11-30",
+  "titulo": "Game Master (etapa 2): poderes e teleporte",
+  "itens": [
+   "Aba Poderes: invisibilidade, voo, No Clip (só o seu corpo, o mapa não muda), dano infinito, visão de GM, paralisar criaturas e NPCs, multiplicador de velocidade (1x a 10x) e controle da hora (dia, noite, relógio normal)",
+   "Aba Teleporte: coordenadas X/Y, lugares do mapa, ir até NPCs e criaturas, voltar à posição anterior e posições favoritas salvas",
+   "Tudo é desfeito ao desativar o GM"
+  ]
+ },
+ {
   "versao": "0.19.138",
   "data": "2026-11-30",
   "titulo": "Game Master (etapa 1)",
