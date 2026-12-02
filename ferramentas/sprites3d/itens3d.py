@@ -165,6 +165,16 @@ def _grosso(o, esp=0.008):
     return o
 
 
+def _espeto(nome, pos, rot, alt, raio, mat, arm, osso, seg=8):
+    """Espeto de ferro (cone) preso a um osso: pos/rot no mundo da pose de descanso."""
+    e = _torno(nome, [(raio, 0.0), (raio * 0.7, alt * 0.45), (raio * 0.3, alt * 0.85), (0.0015, alt)], mat, seg)
+    e.location = pos
+    e.rotation_euler = rot
+    bpy.context.view_layer.update()
+    _no_osso(e, arm, osso, e.location)
+    return e
+
+
 def construir(arm, body, item_id, it):
     """Peças 3D de um item. Devolve a lista de objetos (sem o corpo)."""
     e = it["estilo"]
@@ -195,16 +205,44 @@ def construir(arm, body, item_id, it):
         dobras(g, 0.01)
         pecas.append(g)
     elif e in ("helm",):
-        o = _grosso(casca(body, tag + "_elmo", {"Head"}, 0.5, 0.03, m_metal,
-            corta=lambda co: (co.y < -0.03 and 1.6 < co.z < 1.73 and abs(co.x) < 0.06) or co.z < 1.6), 0.012)
+        # elmo de guerra sombrio (inspirado no de Sauron): casco fechado, só uma fenda para os
+        # olhos, coroa de espetos altos em volta (os de trás maiores), dois cornos grandes e gola
+        hz = _osso_pos(arm, "Head").z
+        def fenda(co):
+            return (co.y < -0.03 and hz + 0.02 < co.z < hz + 0.055 and abs(co.x) < 0.075) or co.z < hz - 0.07
+        o = _grosso(casca(body, tag + "_elmo", {"Head"}, 0.55, 0.032, m_metal, corta=fenda), 0.014)
         pecas.append(o)
-        n = _cubo(tag + "_nasal", (0.016, 0.012, 0.09), (0, -0.115, 1.66), m_metal)
-        _no_osso(n, arm, "Head", n.location)
-        pecas.append(n)
-        hz = _osso_pos(arm, "Head").z + 0.035
-        cr = _toro(tag + "_aro", 0.118, 0.012, (0, 0.012, hz), m_ouro, esc=(1, 1.12, 1))
-        _no_osso(cr, arm, "Head", cr.location)
-        pecas.append(cr)
+        # aro da coroa
+        aro = _toro(tag + "_aro", 0.112, 0.014, (0, 0.012, hz + 0.145), m_ouro, esc=(1, 1.1, 1))
+        _no_osso(aro, arm, "Head", aro.location)
+        pecas.append(aro)
+        # espetos da coroa: 11 em arco, os da frente baixos e os de trás altos
+        n = 11
+        for k in range(n):
+            a = math.radians(-150 + 300.0 * k / (n - 1))   # 0 = frente
+            alt = 0.1 + 0.1 * (abs(a) / math.radians(150)) ** 1.5 + (0.04 if k % 2 == 0 else 0.0)
+            ex = math.sin(a) * 0.105
+            ey = -math.cos(a) * 0.105 + 0.012
+            esp = _torno(tag + "_espeto%d" % k, [(0.021, 0.0), (0.016, alt * 0.35), (0.008, alt * 0.8), (0.0015, alt)], m_metal, 10)
+            esp.location = (ex, ey, hz + 0.145)
+            # inclinados para fora
+            esp.rotation_euler = (math.radians(14) * math.cos(a) * -1, math.radians(14) * math.sin(a), 0)
+            bpy.context.view_layer.update()
+            _no_osso(esp, arm, "Head", esp.location)
+            pecas.append(esp)
+        # dois cornos grandes, curvando para fora
+        for sx in (-1, 1):
+            corno = _torno(tag + "_corno%d" % sx, [(0.03, 0.0), (0.024, 0.1), (0.015, 0.2), (0.006, 0.28), (0.0015, 0.33)], m_metal, 12)
+            corno.location = (sx * 0.075, 0.03, hz + 0.15)
+            corno.rotation_euler = (math.radians(-8), math.radians(sx * 34), 0)
+            bpy.context.view_layer.update()
+            _no_osso(corno, arm, "Head", corno.location)
+            pecas.append(corno)
+        # olhos que brilham na fenda
+        olho = _cubo(tag + "_olhos", (0.115, 0.012, 0.012), (0, -0.108, hz + 0.038), m_gema, 0.002)
+        bpy.context.view_layer.update()
+        _no_osso(olho, arm, "Head", olho.location)
+        pecas.append(olho)
     elif e in ("wizardhat",):
         topo = _osso_pos(arm, "Head").z + 0.13
         perfil = [(0.0, topo - 0.02), (0.24, topo - 0.03), (0.25, topo - 0.015), (0.11, topo - 0.005),
@@ -286,10 +324,44 @@ def construir(arm, body, item_id, it):
         for lado in "lr":
             pecas.append(roupas.ombreira(arm, lado, m_metal))
             sx = 1 if lado == "l" else -1
+            for k, (dx, dy, alt) in enumerate(((0.0, 0.0, 0.15), (0.07, 0.05, 0.11), (-0.06, 0.06, 0.1))):
+                pecas.append(_espeto(tag + "_pico_%s%d" % (lado, k), (sx * (0.24 + dx), 0.05 + dy, 1.56), (math.radians(-6 * k), sx * math.radians(18 + 8 * k), 0), alt, 0.024, m_metal, arm, "upperarm_" + lado))
             r = _toro(tag + "_borda_" + lado, 0.085, 0.01, (sx * 0.25, 0.05, 1.49), m_ouro, esc=(1, 1.1, 1), rot=(0, sx * math.radians(-25), 0))
             bpy.context.view_layer.update()
             _no_osso(r, arm, "upperarm_" + lado, r.location)
             pecas.append(r)
+    elif e == "plate":
+        # peitoral de guerra sombrio: placas de ferro, gorjal com espetos e cinto com ponta
+        pecas.append(_grosso(casca(body, tag + "_peitoral", {"pelvis", "spine_01", "spine_02", "spine_03", "clavicle_l", "clavicle_r"}, 0.45, 0.03, m_metal,
+            corta=lambda co: co.z > 1.56 or abs(co.x) > 0.27 or co.z < 0.92), 0.012))
+        gorj = _toro(tag + "_gorjal", 0.105, 0.02, (0, -0.005, 1.56), m_ouro, esc=(1, 1.05, 1))
+        bpy.context.view_layer.update()
+        _no_osso(gorj, arm, "spine_03", gorj.location)
+        pecas.append(gorj)
+        for sx in (-1, 1):
+            pecas.append(_espeto(tag + "_pico_p%d" % sx, (sx * 0.1, -0.12, 1.42), (math.radians(-80), 0, sx * math.radians(-12)), 0.12, 0.022, m_metal, arm, "spine_03"))
+            pecas.append(_espeto(tag + "_pico_g%d" % sx, (sx * 0.085, -0.02, 1.57), (math.radians(-10), sx * math.radians(25), 0), 0.12, 0.018, m_metal, arm, "spine_03"))
+        pecas.append(_espeto(tag + "_pico_c", (0, -0.14, 1.0), (math.radians(-90), 0, 0), 0.11, 0.025, m_metal, arm, "pelvis"))
+    elif e == "greaves":
+        pecas.append(_grosso(casca(body, tag + "_grevas", {"thigh_l", "thigh_r", "calf_l", "calf_r", "pelvis"}, 0.5, 0.026, m_metal,
+            corta=lambda co: co.z > 1.05), 0.012))
+        for lado, x in (("l", 1), ("r", -1)):
+            jo = _osso_pos(arm, "calf_" + lado)
+            pecas.append(_espeto(tag + "_joelho_" + lado, (jo.x, jo.y - 0.1, jo.z), (math.radians(-90), 0, 0), 0.13, 0.03, m_metal, arm, "calf_" + lado))
+    elif e == "gauntlets":
+        pecas.append(_grosso(casca(body, tag + "_manoplas", {"hand_l", "hand_r"} | DEDOS, 0.3, 0.014, m_metal), 0.008))
+        for lado in "lr":
+            pu = _osso_pos(arm, "lowerarm_" + lado)
+            sx = 1 if lado == "l" else -1
+            pecas.append(_grosso(casca(body, tag + "_braco_" + lado, {"lowerarm_" + lado}, 0.3, 0.03, m_metal), 0.012))
+            for k in range(2):
+                pecas.append(_espeto(tag + "_pua_%s%d" % (lado, k), (pu.x + sx * (0.06 + 0.07 * k), pu.y + 0.04, pu.z + 0.05), (0, sx * math.radians(-80), 0), 0.1, 0.017, m_metal, arm, "lowerarm_" + lado, 6))
+    elif e == "sabatons":
+        pecas.append(_grosso(casca(body, tag + "_botas", {"foot_l", "foot_r", "ball_l", "ball_r", "calf_l", "calf_r"}, 0.4, 0.03, m_metal,
+            corta=lambda co: co.z > 0.45), 0.012))
+        for lado in "lr":
+            pe = _osso_pos(arm, "ball_" + lado)
+            pecas.append(_espeto(tag + "_ponta_" + lado, (pe.x, pe.y - 0.06, pe.z + 0.02), (math.radians(-90), 0, 0), 0.11, 0.03, m_metal, arm, "foot_" + lado))
     elif e == "gloves":
         pecas.append(_grosso(casca(body, tag + "_luvas", {"hand_l", "hand_r"} | DEDOS, 0.3, 0.006, m_couro), 0.004))
         pecas.append(_grosso(casca(body, tag + "_punho", {"lowerarm_l", "lowerarm_r", "hand_l", "hand_r"}, 0.3, 0.02, m_couro,

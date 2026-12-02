@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.19.116",
+  "data": "2026-11-30",
+  "titulo": "Armadura de metal estilo Sauron",
+  "itens": [
+   "Elmo de metal novo: coroa de espinhos, chifres e olho brilhante, parecido com o do Sauron",
+   "Todo o set de metal (peitoral, ombreiras, grevas, manoplas e botas) no mesmo estilo escuro e espinhoso"
+  ]
+ },
+ {
   "versao": "0.19.115",
   "data": "2026-12-01",
   "titulo": "Física em outro núcleo",

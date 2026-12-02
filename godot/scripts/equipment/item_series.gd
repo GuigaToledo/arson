@@ -57,6 +57,8 @@ const ESTILOS := {
 	"cape": ["Capa", "capa_viagem"], "wolfcape": ["Manto de Peles", "capa_lobo_infernal"],
 	"staff": ["Cajado", "cajado_brasa"], "rod": ["Cetro", "cajado_mare"], "wand": ["Varinha", "varinha_aprendiz"],
 	"book": ["Grimório", "grimorio_chamas"], "mimic": ["Tomo Vivo", "tomo_ancestral"],
+	"plate": ["Peitoral de Guerra", "cota_cavaleiro"], "greaves": ["Grevas", "grevas_cavaleiro"],
+	"gauntlets": ["Manoplas", "manoplas_cavaleiro"], "sabatons": ["Botas de Ferro", "botas_cavaleiro"],
 }
 
 
@@ -100,7 +102,19 @@ static func partes(id: String) -> Array:
 
 
 ## Forma da peça: muda de um nível para o outro (e entre as classes no mesmo nível).
+## Materiais de metal: o conjunto inteiro usa a armadura de guerra sombria (elmo com espetos, peitoral,
+## ombreiras com pontas, manoplas, grevas e botas de ferro). Índices em MATERIAIS.
+const METAL := [2, 4, 6, 7, 9, 14, 16, 17, 20, 23]
+
+
 static func estilo(ordem: int, classe: String, peca: String) -> String:
+	if METAL.has(ordem - 1):
+		match peca:
+			"cabeca": return "helm"
+			"peito": return "plate"
+			"maos": return "gauntlets"
+			"pernas": return "greaves"
+			"pes": return "sabatons"
 	var i := ordem - 1 + CLASSES.find(classe)
 	match peca:
 		"cabeca": return ["hood", "circlet", "helm", "wizardhat", "turban"][i % 5]
