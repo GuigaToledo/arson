@@ -19,14 +19,20 @@ static var auto := {
 static var zoom := 1.9
 ## Tamanho do chat da tela (arrastando a borda).
 static var chat := Vector2(190, 66)
-## 0 = automática; 1 (mais leve) a 6 (resolução total).
+## 0 = automática; 1 (mais leve) a 10 (resolução total e todos os efeitos).
 static var quality := 0
 ## Nível em uso agora (na automática, muda sozinho conforme o desempenho).
-static var level_now := 6
+static var level_now := 10
 
-## Fração da resolução da tela usada em cada nível (1 a 6).
-const LEVELS := [0.0, 0.4, 0.5, 0.6, 0.72, 0.85, 1.0]
-const LEVEL_NAMES := ["Automática", "1 · muito leve", "2 · leve", "3 · média", "4 · boa", "5 · alta", "6 · máxima"]
+## Fração da resolução da tela usada em cada nível (1 a 10).
+const LEVELS := [0.0, 0.4, 0.45, 0.5, 0.55, 0.62, 0.7, 0.78, 0.86, 0.93, 1.0]
+const LEVEL_NAMES := ["Automática", "1 · mínima", "2 · muito leve", "3 · leve", "4 · econômica", "5 · média", "6 · boa", "7 · alta", "8 · muito alta", "9 · ultra", "10 · máxima"]
+
+
+## Os 10 níveis para os sistemas antigos, que pensavam em 6 (faixas de luzes, pós-processamento, redesenho).
+## O clima usa o nível de 1 a 10 direto (ver WeatherFx).
+static func legado() -> int:
+	return [1, 1, 1, 2, 2, 3, 4, 4, 5, 6, 6][clampi(level_now, 0, 10)]
 const ZOOM_MIN := 0.55
 const ZOOM_MAX := 3.0
 
@@ -46,7 +52,9 @@ static func load_all() -> void:
 			if a.has(k) and typeof(a[k]) == typeof(auto[k]):
 				auto[k] = a[k]
 	zoom = clampf(float(c.get_value("config", "zoom", zoom)), ZOOM_MIN, ZOOM_MAX)
-	quality = clampi(int(c.get_value("config", "qualidade", 0)), 0, 6)
+	quality = clampi(int(c.get_value("config", "qualidade", 0)), 0, 10)
+	if int(c.get_value("config", "qualidade_v", 1)) < 2:  # salvo na escala antiga de 6 níveis: converte para a de 10
+		quality = [0, 2, 4, 6, 7, 9, 10][clampi(quality, 0, 6)]
 	var tc = c.get_value("config", "chat", chat)
 	if tc is Vector2:
 		chat = Vector2(clampf(tc.x, 120.0, 1400.0), clampf(tc.y, 40.0, 900.0))
@@ -57,18 +65,20 @@ static func save() -> void:
 	c.set_value("config", "auto", auto)
 	c.set_value("config", "zoom", zoom)
 	c.set_value("config", "qualidade", quality)
+	c.set_value("config", "qualidade_v", 2)
 	c.set_value("config", "chat", chat)
 	c.save(PATH)
 
 
 ## Quantas vezes por segundo os monstros e outros personagens são redesenhados (o jogador sempre 24).
 static func anim_hz() -> float:
-	return 12.0 if level_now <= 2 else (18.0 if level_now <= 4 else 24.0)
+	var lg := legado()
+	return 12.0 if lg <= 2 else (18.0 if lg <= 4 else 24.0)
 
 
 ## Quantas das 6 "faixas" de luzes decorativas (cogumelos, cristais) ficam acesas em cada nível.
 static func light_share() -> int:
-	var n: int = [0, 1, 2, 2, 3, 4, 6][clampi(level_now, 0, 6)]
+	var n: int = [0, 1, 2, 2, 3, 4, 6][clampi(legado(), 0, 6)]
 	# celular: cada luz a mais redesenha o chão inteiro de novo (no Redmi o nível 2 caía de 60 para 22 FPS);
 	# fica na quantidade do nível 1 e os níveis maiores sobem só resolução e efeitos
 	return mini(n, 1) if is_mobile() else n

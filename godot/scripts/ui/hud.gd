@@ -284,11 +284,15 @@ func _build() -> void:
 	regiao_lbl.modulate.a = 0.0
 	root.add_child(regiao_lbl)
 
-	clock_lbl = _label(13, Color(0.95, 0.88, 0.7))
-	clock_lbl.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	clock_lbl.offset_left = -60
-	clock_lbl.offset_right = 60
-	clock_lbl.offset_top = 6
+	# dia, hora, estação e clima ficam embaixo do minimapa, na largura dele (duas linhas, letra pequena)
+	clock_lbl = _label(10, Color(0.95, 0.88, 0.7))
+	clock_lbl.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	clock_lbl.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	clock_lbl.offset_left = -8 - MINIMAP
+	clock_lbl.offset_right = -8
+	clock_lbl.offset_top = 8 + MINIMAP + 2
+	clock_lbl.offset_bottom = 8 + MINIMAP + 30
+	clock_lbl.clip_text = true
 	clock_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	root.add_child(clock_lbl)
 	quests = QuestsHud.new()
@@ -297,7 +301,7 @@ func _build() -> void:
 	quests.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	quests.offset_left = -214
 	quests.offset_right = -8
-	quests.offset_top = 8 + MINIMAP + 5
+	quests.offset_top = 8 + MINIMAP + 33  # logo abaixo do relógio, sem encostar
 	root.add_child(quests)
 
 	skill_panel = SkillPanel.new()
@@ -683,7 +687,8 @@ func _process_hud(_d: float) -> void:
 				wheel.flash(si)
 	var online := ("%d online%s" % [net.online_count, " · anfitrião" if net.is_host else ""]) if net.enabled else ""
 	if Engine.get_process_frames() % 30 == 0:
-		clock_lbl.text = ("Noite  " if DayNight.is_night_now() else "Dia  ") + DayNight.clock_text() + ("  ·  %s · %s" % [WorldTime.nome_estacao(), Weather.NOMES[Weather.inst.estado]] if Weather.inst != null else "")
+		clock_lbl.text = ("Noite  " if DayNight.is_night_now() else "Dia  ") + DayNight.clock_text() + ("  ·  %s
+%s" % [WorldTime.nome_estacao(), Weather.NOMES[Weather.inst.estado]] if Weather.inst != null else "")
 	bars.hp = player.hp / player.max_hp
 	bars.mp = player.mp / player.max_mp
 	bars.hp_txt = "%d / %d" % [int(ceil(player.hp)), int(player.max_hp)]

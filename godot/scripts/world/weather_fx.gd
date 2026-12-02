@@ -77,7 +77,7 @@ func _ready() -> void:
 		_folhas_x.append(randf())
 		_folhas_y.append(randf())
 		_folhas_f.append(randf() * TAU)
-	on_quality(Settings.level_now)
+	on_quality(0)
 
 
 var _painel: Label
@@ -111,8 +111,17 @@ func _input(ev: InputEvent) -> void:
 			WorldTime.deslocamento -= WorldTime.ciclo() / 24.0
 
 
-func on_quality(lv: int) -> void:
-	_lv = lv
+## Intensidade de cada efeito por nível de qualidade (1 a 10).
+## precip = fração de gotas e flocos; nuvens = sombras de nuvens (1 = ligado); folhas = fração das folhas de outono;
+## relampago = força do clarão; linha = espessura da gota.
+const Q_PRECIP := [0.0, 0.06, 0.10, 0.16, 0.24, 0.34, 0.46, 0.60, 0.74, 0.88, 1.0]
+const Q_FOLHAS := [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.3, 0.5, 0.75, 1.0]
+const Q_RELAMPAGO := [0.0, 0.0, 0.0, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.0, 1.0]
+const Q_NUVENS_DE := 6
+
+
+func on_quality(_lv: int) -> void:
+	_lv = clampi(Settings.level_now, 1, 10)
 
 
 func ligar(w: Weather) -> void:
@@ -124,6 +133,10 @@ func _relampago(forca: float) -> void:
 	# dois clarões seguidos, como um relâmpago de verdade, sem ficar piscando o tempo todo
 	var tw := create_tween()
 	_clarao.color.a = 0.0
+	var q := float(Q_RELAMPAGO[clampi(_lv, 0, 10)])
+	if q <= 0.0:
+		return  # nos níveis mais baixos a tempestade só escurece, sem clarões
+	forca *= q
 	tw.tween_property(_clarao, "color:a", 0.34 * forca, 0.04)
 	tw.tween_property(_clarao, "color:a", 0.06, 0.08)
 	tw.tween_property(_clarao, "color:a", 0.26 * forca, 0.05)
@@ -132,11 +145,14 @@ func _relampago(forca: float) -> void:
 
 ## Quantidade de partículas desenhadas na qualidade atual (1-2 baixo, 3-4 médio, 5-6 alto).
 func _fator() -> float:
-	if _lv <= 2:
-		return 0.2
-	if _lv <= 4:
-		return 0.55
-	return 1.0
+	_lv = clampi(Settings.level_now, 1, 10)
+	var f: float = Q_PRECIP[_lv]
+	# com o FPS baixo o clima também cede, aos poucos, mesmo no nível escolhido
+	if Perf.fps < 30.0:
+		f *= 0.5
+	elif CharacterVisual.lod:
+		f *= 0.7
+	return f
 
 
 func _process(delta: float) -> void:
@@ -149,7 +165,7 @@ func _process(delta: float) -> void:
 	_tela.visible = ativo
 	var sz := get_viewport().get_visible_rect().size
 	# nuvens (sombras que passam pelo chão): só no médio e no alto
-	_nuvens.visible = ativo and _lv >= 3 and w.nuvem > 0.25
+	_nuvens.visible = ativo and _lv >= Q_NUVENS_DE and w.nuvem > 0.25 and not CharacterVisual.lod
 	if _nuvens.visible:
 		_desloc += w.vento_dir * (0.004 + 0.02 * w.vento) * delta
 		_nuv_mat.set_shader_parameter("desloc", _desloc)
@@ -196,12 +212,14 @@ func _process(delta: float) -> void:
 				_folhas_x[i] -= 1.2
 			elif _folhas_x[i] < -0.1:
 				_folhas_x[i] += 1.2
-	_tela.queue_redraw()
+	# níveis baixos desenham o clima a 30 quadros por segundo (as posições continuam andando todo quadro)
+	if _lv >= 7 or Engine.get_process_frames() % 2 == 0:
+		_tela.queue_redraw()
 
 
 func _folhas_ativas() -> bool:
 	return weather != null and WorldTime.estacao() == 2 and weather.chuva < 0.5 and weather.neve < 0.05 \
-		and (weather.bioma == Weather.B.FLORESTA or weather.bioma == Weather.B.PLANICIE) and _lv >= 3
+		and (weather.bioma == Weather.B.FLORESTA or weather.bioma == Weather.B.PLANICIE) and Q_FOLHAS[clampi(_lv, 0, 10)] > 0.0 and not CharacterVisual.lod
 
 
 func _desenhar() -> void:
@@ -220,7 +238,7 @@ func _desenhar() -> void:
 			pts[i * 2] = p
 			pts[i * 2 + 1] = p - dir * comp * (0.7 + 0.6 * _gs[i])
 		var a := 0.22 + 0.22 * w.chuva
-		_tela.draw_multiline(pts, Color(0.72, 0.8, 0.95, a), 1.0 if _lv <= 3 else 1.3)
+		_tela.draw_multiline(pts, Color(0.72, 0.8, 0.95, a), 1.0 if _lv <= 5 else 1.3)
 	elif w.neve > 0.02 and n > 0:
 		var grandes := PackedVector2Array()
 		var pequenos := PackedVector2Array()
@@ -236,7 +254,7 @@ func _desenhar() -> void:
 		_tela.draw_multiline(pequenos, Color(0.95, 0.97, 1.0, 0.7), 2.0)
 	if _folhas_ativas():
 		var cores := [Color(0.85, 0.45, 0.12, 0.9), Color(0.7, 0.3, 0.08, 0.9), Color(0.9, 0.7, 0.2, 0.9), Color(0.55, 0.25, 0.1, 0.9)]
-		var qtd := int(_folhas_x.size() * (0.45 if _lv <= 4 else 1.0))
+		var qtd := int(_folhas_x.size() * float(Q_FOLHAS[clampi(_lv, 0, 10)]))
 		for i in qtd:
 			var p := Vector2(_folhas_x[i] * sz.x, _folhas_y[i] * sz.y)
 			var a := _folhas_f[i]

@@ -19,9 +19,9 @@ func _botao(chave: String) -> Button:
 	b.focus_mode = Control.FOCUS_NONE
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.custom_minimum_size = Vector2(206, 30)
+	b.custom_minimum_size = Vector2(206, 26)
 	b.size_flags_horizontal = Control.SIZE_SHRINK_END
-	b.add_theme_font_size_override("font_size", 12)
+	b.add_theme_font_size_override("font_size", 10)  # 20% menor que os 12 de antes
 	b.pressed.connect(seguir.bind(chave))
 	add_child(b)
 	botoes[chave] = b

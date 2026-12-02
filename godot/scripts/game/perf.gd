@@ -28,13 +28,13 @@ func _ready() -> void:
 	if Settings.quality == 0:
 		# automática: no navegador e no celular começa no mais leve e sobe enquanto o FPS aguentar;
 		# no computador começa alto e baixa se engasgar
-		Settings.level_now = 5 if no_computador() else 1
+		Settings.level_now = 8 if no_computador() else 1
 		if Settings.safe_mode():
-			_ceil = 2
+			_ceil = 3
 			_ceil_t = 600.0
 		elif Settings.is_mobile():
 			# no Redmi a automática subia até o 5 e o FPS caía de ~55 para ~27
-			_ceil = 2
+			_ceil = 3
 	else:
 		Settings.level_now = Settings.quality
 	apply()
@@ -45,9 +45,9 @@ static func no_computador() -> bool:
 	return not OS.has_feature("web") and not OS.has_feature("mobile")
 
 
-## Teto da qualidade automática. No celular para no nível 2 (acima disso o FPS cai pela metade).
+## Teto da qualidade automática. No celular para no nível 3 (acima disso o FPS cai pela metade).
 func _teto() -> int:
-	return 2 if Settings.is_mobile() else 6
+	return 3 if Settings.is_mobile() else 10
 
 
 ## Aplica Settings.level_now (ou chame depois de mudar Settings.quality).
@@ -55,15 +55,15 @@ func apply() -> void:
 	if Settings.quality != 0:
 		Settings.level_now = Settings.quality
 	var win := get_window()
-	var lv := 6 if force_full else clampi(Settings.level_now, 1, 6)
+	var lv := 10 if force_full else clampi(Settings.level_now, 1, 10)
 	_applied = lv
 	# efeitos acompanham o nível real (não o do menu aberto)
 	if is_inside_tree():
-		get_tree().call_group("qualidade", "on_quality", clampi(Settings.level_now, 1, 6))
+		get_tree().call_group("qualidade", "on_quality", Settings.legado())
 	_win = win.size
 	# no computador o mundo é sempre desenhado na resolução da tela: o modo de resolução reduzida
 	# deixava a tela toda preta em janelas grandes (os níveis mudam só luzes e efeitos)
-	if lv >= 6 or no_computador():
+	if lv >= 10 or no_computador():
 		win.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 		win.content_scale_size = Vector2i(BASE)
 		win.content_scale_factor = 1.0
@@ -189,7 +189,7 @@ func _cull_lights() -> void:
 		elif l.enabled:
 			l.enabled = false
 	cand.sort_custom(func(x, y): return x[0] < y[0])
-	var cap: int = [2, 3, 4, 6, 8, 10][clampi(Settings.level_now, 1, 6) - 1]
+	var cap: int = [2, 3, 4, 6, 8, 10][clampi(Settings.legado(), 1, 6) - 1]
 	for i in cand.size():
 		var on: bool = i < cap
 		var l2: PointLight2D = cand[i][1]

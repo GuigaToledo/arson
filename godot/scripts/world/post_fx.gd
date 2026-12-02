@@ -23,7 +23,7 @@ func _ready() -> void:
 	_rect.material = _mat
 	add_child(_rect)
 	add_to_group("qualidade")
-	on_quality(Settings.level_now)
+	on_quality(Settings.legado())
 
 
 ## Níveis 1-2: sem pós-processamento nem poeira (economiza uma cópia da tela inteira por quadro).
@@ -65,7 +65,7 @@ func setup_dust(world: Node2D) -> void:
 	_dust.color_ramp = g
 	_dust.z_index = 50
 	world.add_child(_dust)
-	on_quality(Settings.level_now)
+	on_quality(Settings.legado())
 
 
 ## Neblina por região (Visual Factory etapa 8): olha o chão em volta do jogador.
@@ -97,9 +97,9 @@ func _sample_fog() -> void:
 func _process(d: float) -> void:
 	if not _rect.visible:
 		return
-	var full := Settings.level_now >= 4 and not Settings.is_mobile()
+	var full := Settings.legado() >= 4 and not Settings.is_mobile()
 	_mat.set_shader_parameter("full", 1.0 if full else 0.0)
-	_mat.set_shader_parameter("fog_on", 1.0 if Settings.level_now >= 3 else 0.0)
+	_mat.set_shader_parameter("fog_on", 1.0 if Settings.legado() >= 3 else 0.0)
 	_fog_t -= d
 	if _fog_t <= 0.0:
 		_fog_t = 0.5

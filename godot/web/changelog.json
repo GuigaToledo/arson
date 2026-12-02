@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.19.150",
+  "data": "2026-11-30",
+  "titulo": "10 níveis de qualidade e clima otimizado",
+  "itens": [
+   "A qualidade gráfica agora tem 10 níveis (mais a automática): quem tinha a escala antiga é convertido sozinho. A resolução sobe aos poucos e o clima cresce junto: chuva e neve de 6% a 100% da densidade, folhas de outono só do nível 8, sombras de nuvens do nível 6, relâmpagos do nível 4",
+   "No clima, os níveis baixos desenham a chuva a 30 quadros por segundo e, se o FPS cair abaixo de 38 (ou 30), o clima reduz sozinho a densidade e desliga nuvens e folhas",
+   "Dia, hora, estação e clima ficaram embaixo do minimapa, na mesma largura; as missões vêm logo abaixo, com a letra 20% menor"
+  ]
+ },
+ {
   "versao": "0.19.149",
   "data": "2026-11-30",
   "titulo": "Grupo: todos os jogadores online dividem sempre",

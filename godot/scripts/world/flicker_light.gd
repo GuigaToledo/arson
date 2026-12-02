@@ -19,7 +19,7 @@ func _process(delta: float) -> void:
 	if flicker <= 0.0 or not visible or not enabled:
 		return
 	# níveis baixos: tremula a 20 quadros por segundo (de 3 em 3) em vez de todo quadro
-	if Settings.level_now <= 2 and Engine.get_process_frames() % 3 != 0:
+	if Settings.legado() <= 2 and Engine.get_process_frames() % 3 != 0:
 		return
 	var n := sin(_t * 11.0 + _seed) * 0.5 + sin(_t * 23.7 + _seed * 2.0) * 0.3 + sin(_t * 5.3) * 0.2
 	energy = base_energy * (1.0 + n * flicker)

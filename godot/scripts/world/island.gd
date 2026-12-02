@@ -1701,7 +1701,7 @@ func _teste_quests() -> void:
 			chefe = m
 	ok = ok and chefe != null and hud.minimap.alvo.distance_to(chefe.global_position) < 40.0
 	var cartao: Control = hud.bars._inv_av[0] if not hud.bars._inv_av.is_empty() else null
-	ok = ok and cartao != null and cartao.visible and (cartao.get_child(0) as AnimatedSprite2D).is_playing()
+	ok = ok and cartao != null and cartao.visible  # o avatar agora é parado (só mostra os equipamentos)
 	if cartao != null:
 		# o meio do quadro do boneco precisa cair perto da moldura
 		var sp: AnimatedSprite2D = cartao.get_child(0)
@@ -3000,7 +3000,7 @@ func _teste_fps() -> void:
 	await get_tree().create_timer(6.0).timeout
 	player.immortal_t = 900.0
 	Settings.quality = 3
-	Settings.level_now = 3
+	Settings.level_now = 5
 	var rua := Vector2(27.5, 79)
 	for p in [["vila", VILA_CENTRO], ["rua", rua], ["praca_mercado", Vector2(27.5, 96)], ["castelo", Vector2(28, 127)]]:
 		player.global_position = Iso.to_screen(p[1])
@@ -4422,6 +4422,17 @@ func _teste_clima() -> void:
 	var nos1 := get_tree().get_node_count()
 	print("CLIMA nos antes=", nos0, " depois=", nos1)
 	ok = ok and absi(nos1 - nos0) < 40
+	# 10 níveis de qualidade: mapeamento para o sistema antigo e intensidade do clima crescendo aos poucos
+	var mapa := []
+	for lv in range(1, 11):
+		Settings.level_now = lv
+		mapa.append(Settings.legado())
+	var cresce := true
+	for lv in range(2, 11):
+		cresce = cresce and float(WeatherFx.Q_PRECIP[lv]) >= float(WeatherFx.Q_PRECIP[lv - 1])
+	Settings.level_now = 10
+	print("CLIMA 10 niveis legado=", mapa, " precipitacao crescente=", cresce, " niveis=", Settings.LEVEL_NAMES.size() - 1)
+	ok = ok and cresce and Settings.LEVEL_NAMES.size() == 11 and mapa[0] == 1 and mapa[9] == 6 and Settings.LEVELS.size() == 11
 	print("CLIMA OK" if ok else "CLIMA FALHOU")
 
 
@@ -4437,6 +4448,11 @@ func _teste_clima_ver(nome: String) -> void:
 		"tempestade": [Weather.E.TEMPESTADE, 0, 0.3], "neblina": [Weather.E.NEBLINA, 0, 0.1], "neve": [Weather.E.NEVE_FORTE, 3, 0.3],
 		"outono": [Weather.E.PARC_NUBLADO, 2, 0.3], "primavera": [Weather.E.GAROA, 0, 0.3], "amanhecer": [Weather.E.CEU_LIMPO, 0, 0.02],
 		"entardecer": [Weather.E.PARC_NUBLADO, 1, 0.6], "noite": [Weather.E.CEU_LIMPO, 0, 0.85]}
+	if nome.contains("-q"):
+		var lvq := int(nome.get_slice("-q", 1))
+		nome = nome.get_slice("-q", 0)
+		Settings.quality = lvq
+		Settings.level_now = lvq
 	var a: Array = ajustes.get(nome, ajustes["limpo"])
 	WorldTime.estacao_forcada = int(a[1])
 	DayNight.force = float(a[2])
