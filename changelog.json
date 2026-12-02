@@ -1,5 +1,13 @@
 [
  {
+  "versao": "0.19.154",
+  "data": "2026-12-02",
+  "titulo": "Categorias de monstro nos dados",
+  "itens": [
+   "Os 93 tipos de monstro ganharam o campo categoria (comum, forte, chefe, dragão, boneco) e o novo arquivo data/categorias.json descreve também Elite e Mini-chefe (líder de acampamento); nada mudou no jogo, é base para o balanceamento"
+  ]
+ },
+ {
   "versao": "0.19.153",
   "data": "2026-11-30",
   "titulo": "24 casas de magia (12 em cada fileira)",
