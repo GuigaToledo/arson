@@ -57,13 +57,13 @@
   [48.8,94.9],
   [27.5,94.5]
  ],
- "pescador": [28.1,148.7],
+ "pescador": [26.3,148.7],
  "moradores": [
   {"nome":"Dona Berta, a Padeira","modelo":"taverneira","casa":"casa_nadira"},
   {"nome":"Joana, a Tecelã","modelo":"vendedora","casa":"casa_tarek"},
   {"nome":"Caio, o Lenhador","modelo":"carregador","rota":[[30.8,74.3],[48.3,74.7]]},
   {"nome":"Zaira, a Aguadeira","modelo":"aguadeira","casa":"casa_zaira"},
-  {"nome":"Nadira, a Vendedora","modelo":"vendedora","casa":"loja","desvio":[-2.0,0.8]},
+  {"nome":"Nadira, a Vendedora","modelo":"vendedora","casa":"loja","desvio":[-2,0.8]},
   {"nome":"Samira, a Oleira","modelo":"anfora","casa":"casa_samira"},
   {"nome":"Tarek, o Carregador","modelo":"carregador","casa":"casa_9"},
   {"nome":"Borin, o Ferreiro","modelo":"ferreiro","casa":"ferraria"},
@@ -72,14 +72,14 @@
   {"nome":"Dona Hilda, a Cozinheira","modelo":"taverneira","casa":"casa_9"},
   {"nome":"Tobias, o Mensageiro","modelo":"viajante","casa":"casa_12"},
   {"nome":"Rufus, o Lenhador","modelo":"fregues","rota":[[9.5,64.4],[24.4,64.2]]},
-  {"nome":"Mara, a Costureira","modelo":"vendedora","casa":"casa_tarek","desvio":[2.0,0.8]},
+  {"nome":"Mara, a Costureira","modelo":"vendedora","casa":"casa_tarek","desvio":[2,0.8]},
   {"nome":"Ilsa, a Lavadeira","modelo":"aguadeira","rota":[[30,64],[46,64]]}
  ],
  "dorme": {"Caio, o Lenhador":"casa_12","Zaira, a Aguadeira":"casa_zaira","Samira, a Oleira":"casa_samira","Tarek, o Carregador":"casa_9","Aveline, a Noviça":"casa_lira","Dona Hilda, a Cozinheira":"casa_9","Tobias, o Mensageiro":"casa_12","Rufus, o Lenhador":"casa_9","Ilsa, a Lavadeira":"casa_samira"},
  "bonecos": [
   [21.6,103],
-  [47.2,120.4],
-  [9.5,117.2]
+  [27.7,31],
+  [29.9,148.9]
  ],
  "praca": {"centro":[28,128],"avenida":28,"caminho":[[28,107],[28,110.5],[17,110.5],[17,126]]}
 }
