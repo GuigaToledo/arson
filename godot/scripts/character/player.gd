@@ -461,10 +461,13 @@ func _load() -> void:
 		sede = clampf(float(c.get_value("jogador", "sede", 100.0)), 0.0, 100.0)
 		mago_real = bool(c.get_value("jogador", "mago_real", false))
 		var bb = c.get_value("jogador", "barra", [])
-		if bb is Array and (bb.size() == 8 or bb.size() == 16):
+		if bb is Array and (bb.size() == 8 or bb.size() == 16 or bb.size() == BARRA):
 			bar = bb.map(func(x): return str(x))
+			if bar.size() == 16:
+				# barra antiga (8 + 8): a fileira de cima passa a começar na casa 13
+				bar = bar.slice(0, 8) + ["", "", "", ""] + bar.slice(8, 16)
 			while bar.size() < BARRA:
-				bar.append("")  # a segunda fileira de magias começa vazia
+				bar.append("")  # casas novas começam vazias
 		var sk = c.get_value("jogador", "habilidades", {})
 		var mv := int(c.get_value("jogador", "magias_v", 1))
 		if sk is Dictionary:
@@ -1403,8 +1406,17 @@ func bar_spell(i: int) -> Dictionary:
 	return magia_variada(str(bar[i]))
 
 
-## Casas da barra de magias: 8 na fileira de baixo (teclas 1 a 8) e 8 na de cima (Alt + 1 a 8).
-const BARRA := 16
+## Casas da barra de magias: 12 na fileira de baixo (teclas 1 a 9 e 0; as casas 11 e 12 só com o mouse ou toque)
+## e 12 na de cima (Alt + as mesmas teclas): 24 no total.
+const BARRA := 24
+const POR_FILEIRA := 12
+
+
+## Casa (0 a 9) da tecla de número apertada, ou -1.
+static func casa_da_tecla(kc: int) -> int:
+	if kc >= KEY_1 and kc <= KEY_9:
+		return kc - KEY_1
+	return 9 if kc == KEY_0 else -1
 
 
 func set_bar(i: int, id: String) -> void:
@@ -2459,8 +2471,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 	var k := ev as InputEventKey
 	if get_viewport().gui_get_focus_owner() == null and k and k.pressed and not k.echo:
 		var kc := k.physical_keycode
-		if kc >= KEY_1 and kc <= KEY_8:
-			cast_slot(kc - KEY_1 + (8 if k.alt_pressed else 0), get_global_mouse_position())
+		if casa_da_tecla(kc) >= 0:
+			cast_slot(casa_da_tecla(kc) + (POR_FILEIRA if k.alt_pressed else 0), get_global_mouse_position())
 		elif kc >= KEY_KP_1 and kc <= KEY_KP_8:
 			cast_slot(kc - KEY_KP_1 + (8 if k.alt_pressed else 0), get_global_mouse_position())
 		elif kc == KEY_EQUAL or kc == KEY_KP_ADD or kc == KEY_MINUS or kc == KEY_KP_SUBTRACT:

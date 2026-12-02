@@ -616,9 +616,18 @@ func _start(pos: Vector2, idx: int) -> bool:
 		player.esquivar()
 		return true
 	var si := wheel.slot_at(pos) if mobile else spellbar.slot_at(pos)
+	if si >= 0 and mobile:
+		# leque do celular: botões 0 a 7 são magias; 8 e 9 são as poções
+		wheel.flash(si)
+		if si == 8:
+			player.use_pot("hp")
+		elif si == 9:
+			player.use_pot("mp")
+		else:
+			player.cast_slot(si)
+			_hold[idx] = si
+		return true
 	if si >= 0:
-		if mobile:
-			wheel.flash(si)
 		if si >= SpellBar.FILA2:
 			# fileira de cima: casas 9 a 16 da barra
 			player.cast_slot(si - SpellBar.FILA2 + SpellBar.N)
@@ -678,9 +687,10 @@ func _process_hud(_d: float) -> void:
 		_hold.clear()
 	var held := _hold.values()
 	if not mobile:
-		for k in 8:
-			if Input.is_physical_key_pressed(KEY_1 + k) and not (game_menu and game_menu.visible):
-				held.append(k + (8 if Input.is_physical_key_pressed(KEY_ALT) else 0))
+		for k in 10:
+			var tecla := KEY_1 + k if k < 9 else KEY_0
+			if Input.is_physical_key_pressed(tecla) and not (game_menu and game_menu.visible):
+				held.append(k + (Player.POR_FILEIRA if Input.is_physical_key_pressed(KEY_ALT) else 0))
 	for si in held:
 		var sid: String = str(player.bar[si]) if si < player.bar.size() else ""
 		if sid != "" and float(player.cds.get(sid, 0.0)) <= 0.0 and player._action_time <= 0.0 and player.spell_unlocked(sid) and player.mp >= float(Spells.get_spell(sid, player.classe).get("mana", 0)):
@@ -1036,9 +1046,9 @@ class SpellBar:
 	const SZ := 31.0
 	const GAP := 4.0
 	## Casas de magia da fileira de baixo (depois delas, as 2 poções).
-	const N := 8
+	const N := 12
 	## Os números das casas da fileira de cima começam aqui (casa da barra = número - FILA2 + N).
-	const FILA2 := 10
+	const FILA2 := 14
 	## Meia largura da barra (da fileira de baixo com as poções).
 	const METADE := ((N + 2) * (SZ + GAP) + 10.0) * 0.5
 	var player: Player

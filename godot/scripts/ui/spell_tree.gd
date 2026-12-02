@@ -18,7 +18,7 @@ const Primordiais := preload("res://scripts/game/primordiais.gd")
 var _sel_id := ""
 ## Botões de variante desenhados no quadro de descrição: [Rect2, chave].
 var _chips: Array = []
-var _slots: Array = []  # Rect2 das 16 casas da barra (8 de baixo e 8 de cima)
+var _slots: Array = []  # Rect2 das 24 casas da barra (12 de baixo e 12 de cima)
 var _t := 0.0
 var _canvas: Control
 var _bgs: Array = []  # ColorRect com o fundo pintado de cada painel
@@ -421,11 +421,11 @@ func _draw_bar(c: Control, font: Font) -> void:
 	var lab := "Escolha a casa:" if _sel_id != "" else "Sua barra:"
 	c.draw_string(font, Vector2(2, y + 4), lab, HORIZONTAL_ALIGNMENT_LEFT, 96, 12, Color(1, 0.85, 0.5) if _sel_id != "" else Color(0.72, 0.66, 0.58))
 	var x0 := 104.0
-	var w := minf(46.0, (size.x - x0) / 8.0)
-	_slots.resize(16)
-	for i in 16:
-		var cima := i >= 8
-		var r := Rect2(x0 + (i - 8 if cima else i) * w + 1, y - 34.0 if cima else y, w - 3, 30)
+	var w := minf(46.0, (size.x - x0 - 100.0) / 12.0)
+	_slots.resize(24)
+	for i in 24:
+		var cima := i >= 12
+		var r := Rect2(x0 + (i - 12 if cima else i) * w + 1, y - 34.0 if cima else y, w - 3, 30)
 		_slots[i] = r
 		var sp := player.bar_spell(i)
 		c.draw_rect(r, Color(0.05, 0.04, 0.03, 0.92))
@@ -434,7 +434,7 @@ func _draw_bar(c: Control, font: Font) -> void:
 		if not sp.is_empty():
 			var bid := str(player.bar[i])
 			icon(c, Rect2(r.position + Vector2(3, 3), Vector2(24, 24)), bid, player.classe, player.spell_unlocked(bid), _t)
-		c.draw_string(font, r.position + Vector2(2, 9), str(i + 1) if not cima else "A%d" % (i - 7), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(1, 0.9, 0.6))
+		c.draw_string(font, r.position + Vector2(2, 9), str(i + 1) if not cima else "A%d" % (i - 11), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(1, 0.9, 0.6))
 
 
 ## A descrição aparece numa caixa ao lado da magia quando o mouse está em cima (ou ela está escolhida).

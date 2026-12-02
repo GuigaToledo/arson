@@ -3903,14 +3903,14 @@ func _teste_barra2() -> void:
 	player.immortal_t = 9999.0
 	var el: String = player.elem_a()
 	player.skills.magia = [60, 0.0]
-	player.set_bar(8, el + ":1")
-	player.set_bar(9, "luz:1")
-	var ok: bool = player.bar.size() == 16 and str(player.bar[8]) == el + ":1" and str(player.bar[9]) == "luz:1"
-	print("BARRA2 tamanho=", player.bar.size(), " cima=", player.bar.slice(8, 10))
+	player.set_bar(12, el + ":1")
+	player.set_bar(13, "luz:1")
+	var ok: bool = player.bar.size() == 24 and str(player.bar[12]) == el + ":1" and str(player.bar[13]) == "luz:1"
+	print("BARRA2 tamanho=", player.bar.size(), " cima=", player.bar.slice(12, 14))
 	# a mesma magia não fica nas duas fileiras
-	player.set_bar(10, el + ":1")
-	ok = ok and str(player.bar[8]) == "" and str(player.bar[10]) == el + ":1"
-	player.set_bar(8, el + ":1")
+	player.set_bar(14, el + ":1")
+	ok = ok and str(player.bar[12]) == "" and str(player.bar[14]) == el + ":1"
+	player.set_bar(12, el + ":1")
 	player.save()
 	var antes: Array = player.bar.duplicate()
 	player.bar = Spells.default_bar(player.classe)
@@ -3935,9 +3935,9 @@ func _teste_barra2() -> void:
 	ev.physical_keycode = KEY_1
 	ev.alt_pressed = true
 	var cd0 := float(player.cds.get(el + ":1", 0.0))
-	player.cast_slot(8, mon.global_position)
+	player.cast_slot(12, mon.global_position)
 	var lancou: bool = float(player.cds.get(el + ":1", 0.0)) > cd0
-	print("BARRA2 casa 9 lancou=", lancou)
+	print("BARRA2 casa 13 lancou=", lancou)
 	ok = ok and lancou
 	if "--teste-verbarra" in _test_args():
 		player.set_bar(11, "luz:2")
