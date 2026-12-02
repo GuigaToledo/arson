@@ -76,7 +76,7 @@ func _rarity() -> Color:
 			return item.get_meta("cor_serie")
 		var raro := ItemRewards.raridade(String(item.id))
 		if raro > 0:
-			return ItemRewards.RARIDADES[raro][3]
+			return ItemRewards.RARIDADES[raro][2]
 		if ItemSets.de(String(item.id)) != "":
 			return Color(0.35, 0.95, 0.45)
 		if String(item.id).begins_with("chefe_"):

@@ -265,6 +265,10 @@ func add_loot(id: String, q := 1) -> bool:
 	Registro.add("saque", "Saque: +%d %s" % [q, Loot.nome(id)])
 	CombatText.add(global_position + Vector2(0, -136), "+%d %s" % [q, Loot.nome(id)], Loot.cor(id).lightened(0.3))
 	# missão de coleta da Elyra: conta os itens que caem depois de aceitar
+	if not task.is_empty() and str(task.get("kind", "matar")) == "matar" and task.has("need_item") and str(task.get("item", "")) == id and int(task.get("count_item", 0)) < int(task.need_item):
+		task.count_item = mini(int(task.need_item), int(task.get("count_item", 0)) + q)
+		if Quests.completa(task):
+			CombatText.add(global_position + Vector2(0, -156), "Missão concluída! Volte até Elyra", Color(1, 0.9, 0.5), true)
 	if not task.is_empty() and str(task.get("kind", "matar")) == "coletar" and str(task.get("item", "")) == id and int(task.count) < int(task.need):
 		task.count = mini(int(task.need), int(task.count) + q)
 		if int(task.count) >= int(task.need):
@@ -720,7 +724,7 @@ func gain_xp(n: int, g: int, _src: String, dividido := 1) -> void:
 	# conta a morte para a tarefa da sacerdotisa
 	if not task.is_empty() and str(task.get("kind", "matar")) == "matar" and int(task.count) < int(task.need) and Monster.lookup(_src).get("t", "") == str(task.type):
 		task.count = int(task.count) + 1
-		if int(task.count) >= int(task.need):
+		if Quests.completa(task):
 			CombatText.add(global_position + Vector2(0, -140), "Missão concluída! Volte até Elyra", Color(1, 0.9, 0.5), true)
 	xp += n
 	gold += g

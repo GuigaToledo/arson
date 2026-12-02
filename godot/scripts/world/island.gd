@@ -5700,6 +5700,8 @@ func _teste_npc() -> void:
 	player.level = 60
 	var feitas := 0
 	for i in Quests.LISTA.size():
+		player.premios = []  # a recompensa especial não faz parte deste teste
+		player.loot = {}  # saque dos monstros mortos não pode encher a bolsa no teste
 		NpcDialog.inst.open(elyra, player)
 		NpcDialog.inst._task()
 		var tk: Dictionary = player.task
@@ -5710,6 +5712,10 @@ func _teste_npc() -> void:
 			var nm: String = Monster.TYPES[tk.type].name
 			for k in int(tk.need):
 				player.gain_xp(1, 0, nm)
+			if tk.has("need_item"):
+				player.loot = {}
+				player.bag = []
+				player.add_loot(str(tk.item), int(tk.need_item))
 		else:
 			player.add_loot(str(tk.item), int(tk.need))
 		var xp0 := player.xp

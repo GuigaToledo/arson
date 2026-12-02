@@ -95,7 +95,7 @@ func alvo() -> Vector2:
 	if seguindo == "caca":
 		if player.task.is_empty():
 			return Vector2.INF
-		feito = int(player.task.count) >= int(player.task.need)
+		feito = Quests.completa(player.task)
 		tipo = str(player.task.type)
 	else:
 		if player.mochila_missao.is_empty():

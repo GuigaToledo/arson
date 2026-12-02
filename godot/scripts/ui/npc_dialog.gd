@@ -710,7 +710,7 @@ func _task() -> void:
 		player.task = Quests.tarefa_de(q)
 		player.save()
 		_render("%s\n%s" % [str(q.titulo), Quests.briefing(player.task)])
-	elif int(tk.count) >= int(tk.need):
+	elif Quests.completa(tk):
 		var xp: int
 		var g: int
 		if tk.has("xp"):
@@ -731,8 +731,15 @@ func _task() -> void:
 				player.loot[id] = resto
 			else:
 				player.loot.erase(id)
+		if Quests.mista(tk):
+			var id2 := str(tk.item)
+			var resto2 := int(player.loot.get(id2, 0)) - int(tk.need_item)
+			if resto2 > 0:
+				player.loot[id2] = resto2
+			else:
+				player.loot.erase(id2)
 		player.task = {}
-		player.quests_done += 1
+		player.quests_done += 2 if Quests.mista(tk) else 1
 		player.gain_xp(xp, g, "Elyra")
 		var premio := player.quests_done % ItemRewards.A_CADA == 0
 		if premio:
