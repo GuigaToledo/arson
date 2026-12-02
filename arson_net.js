@@ -61,6 +61,9 @@
   // cair em "só retransmissão".
   // servidor de sinalização próprio (Cloudflare Worker); só apresenta os jogadores, os dados vão direto
   const SINAL = { host: 'arson-sinal.arson-rpg.workers.dev', port: 443, secure: true, path: '/', key: 'peerjs' };
+  // identificador da instalação (o Godot informa): vai no fim do token para o servidor conferir banimentos
+  let INST = '';
+  const tok = () => Math.random().toString(36).slice(2, 12) + INST;
   const ICE = [
     { nome: 'conexão direta', cfg: { iceServers: STUN } },
   ];
@@ -116,7 +119,7 @@
     S.attempt++;
     diag('Procurando o mundo…');
     let p;
-    try { p = new Peer(HOST_ID, { debug: 0, ...SINAL, config: ICE[Math.min(S.level, ICE.length - 1)].cfg }); } catch (e) { retry('Erro ao iniciar a rede.'); return; }
+    try { p = new Peer(HOST_ID, { debug: 0, ...SINAL, token: tok(), config: ICE[Math.min(S.level, ICE.length - 1)].cfg }); } catch (e) { retry('Erro ao iniciar a rede.'); return; }
     S.peer = p;
     let decided = false;
     const to = setTimeout(() => { if (gen === S.gen && !decided) { decided = true; retry('O servidor de salas não respondeu.'); } }, 12000);
@@ -170,7 +173,7 @@
     kill();
     diag('Mundo encontrado. Entrando (' + ICE[S.level].nome + ')…');
     let p;
-    try { p = new Peer(undefined, { debug: 0, ...SINAL, config: ICE[S.level].cfg }); } catch (e) { retry('Erro ao iniciar a rede.'); return; }
+    try { p = new Peer(undefined, { debug: 0, ...SINAL, token: tok(), config: ICE[S.level].cfg }); } catch (e) { retry('Erro ao iniciar a rede.'); return; }
     S.peer = p;
     p.on('open', () => {
       if (gen !== S.gen) return;
@@ -213,7 +216,7 @@
   function sondar() {
     if (!S.running || !S.ready || !naReserva() || sonda) return;
     let p;
-    try { p = new Peer(undefined, { debug: 0, ...SINAL, config: ICE[Math.min(S.level, ICE.length - 1)].cfg }); } catch (e) { return; }
+    try { p = new Peer(undefined, { debug: 0, ...SINAL, token: tok(), config: ICE[Math.min(S.level, ICE.length - 1)].cfg }); } catch (e) { return; }
     sonda = p;
     let t = 0;
     const fim = () => { clearTimeout(t); if (sonda === p) sonda = null; try { p.destroy(); } catch (e) { } };
@@ -347,6 +350,7 @@
       for (const c of S.conns.values()) if (c.uid === to && c.c.open) { try { c.c.send({ t: 'ev2', e }); } catch (er) { } }
     },
     // ?nome=Fulano no endereço tem prioridade (atalho e testes automáticos)
+    setInst(i) { INST = String(i || '').replace(/[^0-9a-f]/g, '').slice(0, 32); },
     savedName() {
       const q = (new URLSearchParams(location.search).get('nome') || '').replace(/[^\p{L}\p{N} _-]/gu, '').trim().slice(0, 16);
       if (q) return q;

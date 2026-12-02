@@ -1,5 +1,24 @@
 [
  {
+  "versao": "0.19.149",
+  "data": "2026-11-30",
+  "titulo": "Grupo: todos os jogadores online dividem sempre",
+  "itens": [
+   "XP, ouro e saque agora são divididos entre TODOS os jogadores online, em qualquer distância, mesmo que a versão de algum deles ainda não informe o grupo"
+  ]
+ },
+ {
+  "versao": "0.19.148",
+  "data": "2026-11-30",
+  "titulo": "Game Master: identificação, banimentos e doações (etapas 8 e 9)",
+  "itens": [
+   "Cada instalação ganha um id aleatório guardado no aparelho; o servidor (Cloudflare) registra personagem, instalação e IP e decide os banimentos (por personagem, instalação, IP ou combinados; 5, 15, 30, 60 minutos ou permanente)",
+   "Jogador banido vê a tela ACESSO BLOQUEADO com contador real; todos os jogadores veem o aviso vermelho da administração",
+   "Aba Moderação do GM (token de administrador digitado com /gm token, nunca gravado no jogo): lista de jogadores, banir e desbanir com confirmação, histórico com filtros, doar ouro e item; comandos /gm ban, baninst, banip, banall e unban",
+   "Limites: quem apagar os dados do jogo vira uma instalação nova; IPs podem ser compartilhados; registros somem após 180 dias sem uso"
+  ]
+ },
+ {
   "versao": "0.19.147",
   "data": "2026-11-30",
   "titulo": "Clima e estações do ano; grupo sem limite de distância",
