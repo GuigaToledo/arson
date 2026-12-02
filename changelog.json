@@ -1,5 +1,13 @@
 [
  {
+  "versao": "0.19.125",
+  "data": "2026-11-30",
+  "titulo": "Cenário longe da tela fica escondido",
+  "itens": [
+   "Árvores, móveis e paredes longe da tela deixam de ser desenhados (a colisão continua): o jogo percorre cerca de 3 mil itens a menos por quadro"
+  ]
+ },
+ {
   "versao": "0.19.124",
   "data": "2026-11-30",
   "titulo": "Summons marciais com efeito do elemento nos golpes",
