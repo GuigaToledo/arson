@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.19.136",
+  "data": "2026-11-30",
+  "titulo": "Grupo automático e nível dos outros jogadores",
+  "itens": [
+   "Todos os jogadores do mesmo servidor entram no mesmo grupo automaticamente: o XP e o ouro são divididos por igual (sem olhar o nível) e as quedas de itens vão para um jogador sorteado",
+   "Passando o mouse em cima de outro jogador aparece o nível dele ao lado do nome"
+  ]
+ },
+ {
   "versao": "0.19.135",
   "data": "2026-11-30",
   "titulo": "Elmo de metal mais comprido e pontudo",
