@@ -558,22 +558,6 @@ func _page_graphics() -> Control:
 	v.add_child(_lbl("No PC também dá para usar a roda do mouse ou as teclas + e −.", 13, DIM))
 	v.add_child(_btn("Alternar tela cheia", func():
 		if on_full.is_valid(): on_full.call()))
-	var GT = load("res://scripts/app/gpu_threads.gd")
-	if GT.disponivel():
-		# teste opcional: o jogo usa pouco a placa de vídeo porque quase tudo roda numa thread só
-		v.add_child(_lbl("Placa de vídeo (teste)", 17))
-		var info := _lbl("", 13, DIM)
-		var botao := _btn("", func(): pass)
-		var atualizar := func():
-			botao.text = "Renderização em outro núcleo: " + ("LIGADA" if GT.ligada() else "desligada")
-			info.text = "Vale na próxima vez que abrir o jogo. Se ele não abrir com ela, desliga sozinho." + ("
-A última tentativa não abriu e foi desligada." if GT.falhou_antes() else "")
-		atualizar.call()
-		botao.pressed.connect(func():
-			GT.alternar()
-			atualizar.call())
-		v.add_child(botao)
-		v.add_child(info)
 	return v
 
 

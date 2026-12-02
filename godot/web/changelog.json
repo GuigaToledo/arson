@@ -1,5 +1,13 @@
 [
  {
+  "versao": "0.19.126",
+  "data": "2026-11-30",
+  "titulo": "Fim da opção de renderização em outro núcleo",
+  "itens": [
+   "A opção \"Renderização em outro núcleo\" foi removida do menu: ela impedia o jogo de abrir em alguns PCs; qualquer sobra dela é apagada ao abrir o jogo"
+  ]
+ },
+ {
   "versao": "0.19.125",
   "data": "2026-11-30",
   "titulo": "Cenário longe da tela fica escondido",

@@ -29,6 +29,10 @@ static func ligada() -> bool:
 static func verificar() -> void:
 	if not disponivel():
 		return
+	# a renderização em outra thread deixava o jogo sem abrir em alguns PCs: nunca fica ligada
+	if ligada():
+		DirAccess.remove_absolute(_arquivo())
+	return
 	# padrão: ligada (a placa de vídeo fica quase parada porque tudo roda numa thread só). Liga
 	# sozinha uma vez; se a abertura com ela falhar, desliga e nunca mais liga sozinha.
 	if not FileAccess.file_exists(DECIDIDO):
