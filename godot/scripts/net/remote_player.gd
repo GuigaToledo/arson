@@ -27,9 +27,9 @@ func empurrar(v: Vector2, t := 0.3) -> void:
 		NetSync.inst.send_to(uid, {"t": "emp", "x": snappedf(v.x, 0.1), "y": snappedf(v.y, 0.1), "d": t})
 
 
-func gain_xp(n: int, g: int, src: String, dividido := 1) -> void:
+func gain_xp(n: int, g: int, src: String, dividido := 1, rolar := true) -> void:
 	if NetSync.inst:
-		NetSync.inst.send_to(uid, {"t": "xp", "n": n, "g": g, "src": src, "k": dividido})
+		NetSync.inst.send_to(uid, {"t": "xp", "n": n, "g": g, "src": src, "k": dividido, "r": rolar})
 
 var _target := Vector2.ZERO
 ## Velocidade informada e tempo desde o último estado: prevê onde o jogador está agora

@@ -719,8 +719,9 @@ func _cair_conjunto(chance: float, forcar := false) -> void:
 		CombatText.add(global_position + Vector2(0, -190), "PEÇA DE CONJUNTO!", Color(0.45, 1.0, 0.55), true)
 
 
-func gain_xp(n: int, g: int, _src: String, dividido := 1) -> void:
-	_roll_drop(_src)
+func gain_xp(n: int, g: int, _src: String, dividido := 1, rolar := true) -> void:
+	if rolar:
+		_roll_drop(_src)  # no grupo o saque é sorteado: só um membro rola as quedas
 	_contar_chefe_mochila(str(Monster.lookup(_src).get("t", "")))
 	# conta a morte para a tarefa da sacerdotisa
 	if not task.is_empty() and str(task.get("kind", "matar")) == "matar" and int(task.count) < int(task.need) and Monster.lookup(_src).get("t", "") == str(task.type):

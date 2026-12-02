@@ -61,9 +61,12 @@ func _montar() -> void:
 		for p in get_tree().get_nodes_in_group("remote_players"):
 			if is_instance_valid(p) and str(p.grupo) == meu:
 				_col.add_child(UiKit.label("• " + str(p.display_name), 14, Color(0.85, 1, 0.85)))
-		_col.add_child(UiKit.button("Sair do grupo", func():
-			player.grupo = ""
-			_montar(), 14))
+		if meu == Grupo.TODOS:
+			_col.add_child(UiKit.label("Por enquanto todos os jogadores do servidor ficam no mesmo grupo: a experiência e o ouro são divididos por igual e as quedas são sorteadas.", 12, Color(0.7, 0.66, 0.58)))
+		else:
+			_col.add_child(UiKit.button("Sair do grupo", func():
+				player.grupo = ""
+				_montar(), 14))
 	if not _convite.is_empty():
 		_col.add_child(UiKit.sep())
 		_col.add_child(UiKit.label("%s convidou você para o grupo." % str(_convite.get("nome", "?")), 14, Color(1, 0.9, 0.5)))
@@ -119,3 +122,4 @@ func receber(e: Dictionary) -> void:
 
 
 const Registro := preload("res://scripts/game/registro.gd")
+const Grupo := preload("res://scripts/game/grupo.gd")

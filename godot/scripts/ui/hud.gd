@@ -1396,6 +1396,13 @@ class NameTags:
 			var col := Color(0.92, 0.88, 0.78) if actor is Npc else Color(0.35, 0.95, 0.35)
 			var fs := 8  # nomes 35% menores (eram 13)
 			var txt := actor.display_name
+			# outro jogador: passando o mouse em cima aparece o nível dele
+			if actor.is_in_group("remote_players"):
+				var mp := get_viewport().get_mouse_position()
+				var esc := maxf(0.5, zoom)
+				if absf(mp.x - pos.x) <= 26.0 * esc and mp.y >= pos.y - 10.0 and mp.y <= pos.y + 96.0 * esc:
+					txt += "  ·  Nv %d" % int(actor.get("level"))
+					col = col.lightened(0.4)
 			var edge := col
 			if mon:
 				# cor pelo nível: verde (até 4 acima), laranja (5 a 9 acima), vermelho (10 ou mais)

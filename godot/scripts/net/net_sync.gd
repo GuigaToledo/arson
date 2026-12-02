@@ -13,6 +13,7 @@ signal chat_received(who: String, text: String)
 
 const PAINEL_TROCA = preload("res://scripts/ui/trade_panel.gd")
 const GRUPO_PAINEL = preload("res://scripts/ui/grupo_panel.gd")
+const Grupo := preload("res://scripts/game/grupo.gd")
 
 static var inst: NetSync = null
 
@@ -224,6 +225,9 @@ func _process(delta: float) -> void:
 	status = str(d.get("status", ""))
 	is_host = bool(d.get("host", false))
 	net_ready = bool(d.get("ready", false))
+	# por enquanto todo mundo que entra no servidor fica no mesmo grupo (divide xp, ouro e saque)
+	if net_ready and player != null and player.grupo != Grupo.TODOS:
+		player.grupo = Grupo.TODOS
 	uid = str(d.get("uid", ""))
 	for c in d.get("chat", []):
 		chat_received.emit(str(c.get("n", "?")), str(c.get("text", "")))
@@ -310,7 +314,7 @@ func _process(delta: float) -> void:
 					_show_spell(remotes.get(str(e.get("from", ""))), e)
 			"xp":
 				_dbg.xp += 1
-				player.gain_xp(int(e.get("n", 0)), int(e.get("g", 0)), str(e.get("src", "")), int(e.get("k", 1)))
+				player.gain_xp(int(e.get("n", 0)), int(e.get("g", 0)), str(e.get("src", "")), int(e.get("k", 1)), bool(e.get("r", true)))
 			"pinv":
 				if GRUPO_PAINEL.inst:
 					GRUPO_PAINEL.inst.receber(e)

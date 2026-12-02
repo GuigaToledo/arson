@@ -1044,10 +1044,13 @@ func _die(by: Node2D) -> void:
 		var grupo: Array = Grupo.dividem(killer, global_position, get_tree().get_nodes_in_group("player") + get_tree().get_nodes_in_group("remote_players"))
 		var g: Array = info.gold
 		var ouro := randi_range(int(g[0]), int(g[1]))
+		# xp e ouro divididos por igual entre todos (sem olhar o nível de cada um); as quedas vão para um sorteado
+		var xm := Rules.danger_xp(Rules.danger(level, level_of(killer)))
+		var parte := int(round(float(info.xp) * xm / float(grupo.size())))
+		var parte_ouro := int(round(float(ouro) / float(grupo.size())))
+		var sorteado: Node2D = grupo[randi() % grupo.size()]
 		for p in grupo:
-			var xm := Rules.danger_xp(Rules.danger(level, level_of(p)))
-			var parte := int(round(float(info.xp) * xm / float(grupo.size())))
-			p.gain_xp(maxi(1, parte), ouro if p == killer else 0, display_name, grupo.size())
+			p.gain_xp(maxi(1, parte), parte_ouro, display_name, grupo.size(), p == sorteado)
 
 
 func _die_visual() -> void:
