@@ -212,6 +212,11 @@ func _process(delta: float) -> void:
 		return
 	fps = _frames / _acc
 	SpellArt.adaptar(fps)
+	# com o FPS baixo, quem não é o jogador perde as peças pequenas (ombros, luvas, botas, capa): menos desenhos
+	if fps < 38.0:
+		CharacterVisual.lod = true
+	elif fps > 48.0:
+		CharacterVisual.lod = false
 	_perf_log(_frames)
 	_acc = 0.0
 	_frames = 0

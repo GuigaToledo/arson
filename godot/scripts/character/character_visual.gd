@@ -40,6 +40,9 @@ var _order_key := ""
 var _anim_t := 0.0
 ## Área do mundo na tela (o jogador atualiza): quem está fora não é desenhado nem animado.
 static var view_rect := Rect2()
+## FPS baixo: personagens que não são o jogador escondem as peças pequenas (ligado pelo Perf).
+static var lod := false
+const LOD_SLOTS := [S.SHOULDERS, S.HANDS, S.FEET, S.CAPE]
 var _draw_acc := 1.0
 ## Quantas vezes por segundo o desenho é refeito (no navegador o desenho por código é mais lento).
 var draw_hz := 24.0 if OS.has_feature("web") else 30.0
@@ -206,6 +209,10 @@ func _tick_inner(delta: float, new_dir: String, new_anim: String, speed: float) 
 	var pose := PlaceholderPainter.pose(dir, anim, _phase, _time, _anim_t)
 	for l: EquipLayer in layers.values():
 		l.update_pose(dir, anim, _frame, pose)
+	for sl in LOD_SLOTS:
+		if layers.has(sl):
+			var ly: EquipLayer = layers[sl]
+			ly.visible = ly.item != null and not (lod and not is_main)
 	if _eye_light:
 		_eye_light.visible = pose.toward
 		_eye_light.position = pose.head + Vector2(0, 0.5)
