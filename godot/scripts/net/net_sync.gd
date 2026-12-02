@@ -98,6 +98,7 @@ func setup(p: Player, w: Node2D) -> void:
 			nm = "Mago %d" % randi_range(100, 999)
 		_net.saveName(nm)
 	player.display_name = nm
+	_net.setInst(PlayerIdentity.instalacao_id())
 	_net.start(nm)
 
 

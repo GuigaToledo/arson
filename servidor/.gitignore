@@ -2,3 +2,5 @@ node_modules
 .wrangler
 dev.log
 teste.mjs
+.dev.vars
+ADMIN_TOKEN.txt

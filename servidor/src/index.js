@@ -7,14 +7,17 @@
 
 const CORS = {
   "access-control-allow-origin": "*",
-  "access-control-allow-methods": "GET, OPTIONS",
+  "access-control-allow-methods": "GET, POST, OPTIONS",
   "access-control-allow-headers": "*",
 };
 
 const ORIGENS = ["https://guigatoledo.github.io", "http://localhost", "http://127.0.0.1"];
 const MAX_MSG = 64 * 1024;
 const MAX_POR_IP = 20;
-const ID_OK = /^[A-Za-z0-9_-]{1,64}$/;
+const ID_OK = /^[A-Za-z0-9_-]{1,100}$/;
+const INST_OK = /^[0-9a-f]{32}$/;
+const RETENCAO_MS = 180 * 24 * 3600 * 1000;  // registros de instalação/IP somem após 180 dias sem uso (LGPD)
+const json = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { ...CORS, "content-type": "application/json" } });
 
 export default {
   async fetch(req, env) {
@@ -29,7 +32,7 @@ export default {
       return new Response("origem não permitida", { status: 403, headers: CORS });
     }
     // um objeto só, criado na América do Sul (perto dos jogadores)
-    return env.SALA.get(env.SALA.idFromName("global-sam"), { locationHint: "sam" }).fetch(req);
+    return env.SALA.get(env.SALA.idFromName("global-sam2"), { locationHint: "sam" }).fetch(req);
   },
 };
 
@@ -40,8 +43,101 @@ function idAleatorio() {
 }
 
 export class Sala {
-  constructor(state) {
+  constructor(state, env) {
     this.state = state;
+    this.env = env;
+  }
+
+  // ---- registro de jogadores e banimentos (decididos aqui, no servidor; o cliente nunca é confiável)
+  async bloqueio(inst, ip, nome) {
+    const agora = Date.now();
+    for (const [t, v] of [["instalacao", inst], ["ip", ip], ["personagem", nome ? String(nome).toLowerCase() : ""]]) {
+      if (!v) continue;
+      const b = await this.state.storage.get(`ban:${t}:${v}`);
+      if (b && (b.ate === 0 || b.ate > agora)) return { ...b, tipo: t };
+    }
+    return null;
+  }
+
+  async registrar(inst, ip, nome) {
+    const agora = Date.now();
+    const chave = `reg:${inst}`;
+    const r = (await this.state.storage.get(chave)) || { inst, nomes: [], ips: [], primeira: agora, conexoes: 0, historico: [] };
+    if (nome && !r.nomes.includes(nome)) r.nomes.push(nome);
+    if (ip && !r.ips.includes(ip)) r.ips.push(ip);
+    r.ultima = agora;
+    r.ultimoNome = nome || r.ultimoNome || "";
+    r.conexoes += 1;
+    r.historico.push({ t: agora, ip, nome });
+    if (r.historico.length > 50) r.historico.shift();
+    await this.state.storage.put(chave, r);
+    if (Math.random() < 0.02) {
+      for (const [k, v] of await this.state.storage.list({ prefix: "reg:" })) {
+        if (agora - (v.ultima || 0) > RETENCAO_MS) await this.state.storage.delete(k);
+      }
+    }
+  }
+
+  async admin(req, url) {
+    if (!this.env.ADMIN_TOKEN || req.headers.get("x-admin") !== this.env.ADMIN_TOKEN) return json({ erro: "não autorizado" }, 401);
+    const st = this.state.storage;
+    const agora = Date.now();
+    const corpo = req.method === "POST" ? await req.json().catch(() => ({})) : {};
+    const online = () => this.state.getWebSockets().map((w) => w.deserializeAttachment()).filter((a) => a && a.id);
+    const achar_alvo = async (nome) => {
+      const n = String(nome || "").toLowerCase();
+      for (const a of online()) if (a.nome && a.nome.toLowerCase() === n) return { inst: a.inst, ip: a.ip, nome: a.nome };
+      for (const [, v] of await st.list({ prefix: "reg:" })) if (v.nomes.some((x) => x.toLowerCase() === n)) return { inst: v.inst, ip: v.ips[v.ips.length - 1], nome };
+      return null;
+    };
+    if (url.pathname === "/admin/jogadores") {
+      return json(online().map((a) => ({ peer: a.id, nome: a.nome || "", inst: a.inst || "", ip: a.ip })));
+    }
+    if (url.pathname === "/admin/historico") {
+      const out = [];
+      for (const [, v] of await st.list({ prefix: "hist:", reverse: true, limit: 200 })) out.push(v);
+      return json(out);
+    }
+    if (url.pathname === "/admin/ban") {
+      const alvo = (await achar_alvo(corpo.nome)) || {};
+      const inst = corpo.inst || alvo.inst, ip = corpo.ip || alvo.ip, nome = corpo.nome || alvo.nome;
+      const min = Number(corpo.minutos || 0);
+      const ate = min > 0 ? agora + min * 60000 : 0;
+      const aplicados = [];
+      for (const t of corpo.tipos || []) {
+        const v = t === "instalacao" ? inst : t === "ip" ? ip : t === "personagem" ? String(nome || "").toLowerCase() : "";
+        if (!v) continue;
+        await st.put(`ban:${t}:${v}`, { ate, motivo: String(corpo.motivo || "").slice(0, 200), admin: String(corpo.admin || "GM"), criado: agora, nome: nome || "" });
+        aplicados.push(t);
+      }
+      if (!aplicados.length) return json({ erro: "nada para banir (jogador não encontrado?)" }, 400);
+      await st.put(`hist:${String(agora).padStart(15, "0")}${Math.random().toString(36).slice(2, 6)}`, { acao: "ban", tipos: aplicados, nome: nome || "", inst: inst || "", ip: ip || "", minutos: min, motivo: String(corpo.motivo || ""), admin: String(corpo.admin || "GM"), t: agora, ate, estado: ate === 0 ? "permanente" : "temporário" });
+      await st.put(`aviso:${String(agora).padStart(15, "0")}`, { nome: nome || "?", minutos: min, t: agora });
+      for (const w of this.state.getWebSockets()) {
+        const a = w.deserializeAttachment();
+        if (a && ((aplicados.includes("instalacao") && a.inst === inst) || (aplicados.includes("ip") && a.ip === ip) || (aplicados.includes("personagem") && a.nome && a.nome.toLowerCase() === String(nome).toLowerCase()))) {
+          try { w.send(JSON.stringify({ type: "BANNED", payload: { motivo: corpo.motivo || "", ate } })); w.close(4003, "banido"); } catch (e) {}
+        }
+      }
+      return json({ ok: true, aplicados, ate });
+    }
+    if (url.pathname === "/admin/unban") {
+      const alvo = (await achar_alvo(corpo.nome)) || {};
+      const chaves = [`ban:personagem:${String(corpo.nome || "").toLowerCase()}`];
+      if (alvo.inst || corpo.inst) chaves.push(`ban:instalacao:${corpo.inst || alvo.inst}`);
+      if (alvo.ip || corpo.ip) chaves.push(`ban:ip:${corpo.ip || alvo.ip}`);
+      let n = 0;
+      for (const c of chaves) if (await st.get(c)) { await st.delete(c); n++; }
+      await st.put(`hist:${String(agora).padStart(15, "0")}${Math.random().toString(36).slice(2, 6)}`, { acao: "unban", nome: corpo.nome || "", t: agora, admin: String(corpo.admin || "GM"), removidos: n, estado: "removido" });
+      return json({ ok: true, removidos: n });
+    }
+    if (url.pathname === "/admin/doar") {
+      if (!INST_OK.test(String(corpo.inst || "")) || !["ouro", "item"].includes(corpo.tipo)) return json({ erro: "pedido inválido" }, 400);
+      await st.put(`pend:${corpo.inst}:${String(agora).padStart(15, "0")}${Math.random().toString(36).slice(2, 5)}`, { tipo: corpo.tipo, valor: Number(corpo.valor || 0), item: String(corpo.item || "").slice(0, 80), t: agora });
+      await st.put(`hist:${String(agora).padStart(15, "0")}${Math.random().toString(36).slice(2, 6)}`, { acao: "doacao", tipo: corpo.tipo, valor: corpo.valor, item: corpo.item || "", inst: corpo.inst, t: agora, admin: String(corpo.admin || "GM"), estado: "pendente" });
+      return json({ ok: true });
+    }
+    return json({ erro: "rota desconhecida" }, 404);
   }
 
   achar(id) {
@@ -57,17 +153,52 @@ export class Sala {
     if (url.pathname.endsWith("/id")) {
       return new Response(idAleatorio(), { headers: { ...CORS, "content-type": "text/html" } });
     }
+    const ipReq = req.headers.get("CF-Connecting-IP") || "?";
+    if (url.pathname.startsWith("/admin/")) return this.admin(req, url);
+    if (url.pathname === "/entrar" && req.method === "POST") {
+      const c = await req.json().catch(() => ({}));
+      if (!INST_OK.test(String(c.inst || ""))) return json({ erro: "instalação inválida" }, 400);
+      const nome = String(c.nome || "").slice(0, 16);
+      await this.registrar(c.inst, ipReq, nome);
+      const b = await this.bloqueio(c.inst, ipReq, nome);
+      return json(b ? { banido: true, motivo: b.motivo, ate: b.ate, tipo: b.tipo } : { banido: false });
+    }
+    if (url.pathname === "/status") {
+      const b = await this.bloqueio(url.searchParams.get("inst") || "", ipReq, url.searchParams.get("nome") || "");
+      return json(b ? { banido: true, motivo: b.motivo, ate: b.ate, tipo: b.tipo } : { banido: false });
+    }
+    if (url.pathname === "/avisos") {
+      const desde = Number(url.searchParams.get("desde") || 0);
+      const out = [];
+      for (const [, v] of await this.state.storage.list({ prefix: "aviso:", reverse: true, limit: 10 })) if (v.t > desde && Date.now() - v.t < 600000) out.push(v);
+      return json(out.reverse());
+    }
+    if (url.pathname === "/pendencias") {
+      const inst = url.searchParams.get("inst") || "";
+      if (!INST_OK.test(inst)) return json([]);
+      const out = [];
+      for (const [k, v] of await this.state.storage.list({ prefix: `pend:${inst}:` })) { out.push(v); await this.state.storage.delete(k); }
+      return json(out);
+    }
     if (req.headers.get("Upgrade") !== "websocket") {
       return new Response("peerjs", { headers: CORS });
     }
     const id = url.searchParams.get("id");
     const token = url.searchParams.get("token");
+    const mInst = /([0-9a-f]{32})$/.exec(token || "");
+    const instWs = mInst ? mInst[1] : "";
+    const regWs = instWs ? await this.state.storage.get(`reg:${instWs}`) : null;
+    const nomeWs = regWs ? regWs.ultimoNome || "" : "";
+    const banWs = await this.bloqueio(instWs, ipReq, nomeWs);
     const par = new WebSocketPair();
     const [cli, srv] = Object.values(par);
     this.state.acceptWebSocket(srv);
     const ip = req.headers.get("CF-Connecting-IP") || "?";
     const deste_ip = this.state.getWebSockets().filter((w) => (w.deserializeAttachment() || {}).ip === ip).length;
-    if (!id || !token || !ID_OK.test(id) || !ID_OK.test(token) || deste_ip >= MAX_POR_IP) {
+    if (banWs) {
+      srv.send(JSON.stringify({ type: "BANNED", payload: { motivo: banWs.motivo, ate: banWs.ate } }));
+      srv.close(4003, "banido");
+    } else if (!id || !token || !ID_OK.test(id) || !ID_OK.test(token) || deste_ip >= MAX_POR_IP) {
       srv.send(JSON.stringify({ type: "ERROR", payload: { msg: "No id or token supplied" } }));
       srv.close(1008, "bad");
     } else {
@@ -80,7 +211,7 @@ export class Sala {
         srv.close(1008, "taken");
       } else {
         if (velho) { try { velho.close(1000, "replaced"); } catch (e) {} }
-        srv.serializeAttachment({ id, token, ip, t: Date.now() });
+        srv.serializeAttachment({ id, token, ip, inst: instWs, nome: nomeWs, t: Date.now() });
         srv.send(JSON.stringify({ type: "OPEN" }));
       }
     }

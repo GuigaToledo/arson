@@ -240,7 +240,7 @@ func _open_ws(id: String) -> void:
 	_ws = WebSocketPeer.new()
 	_ws.inbound_buffer_size = 1 << 20
 	_ws.outbound_buffer_size = 1 << 20
-	var url := "%s?key=%s&id=%s&token=%s&version=1.5.4" % [SERVIDOR, CHAVE, id, _rnd(10)]
+	var url := "%s?key=%s&id=%s&token=%s&version=1.5.4" % [SERVIDOR, CHAVE, id, _rnd(10) + PlayerIdentity.instalacao_id()]
 	var err := _ws.connect_to_url(url)
 	_ws_open = false
 	_connect_t = 12.0

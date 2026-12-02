@@ -301,6 +301,10 @@ func start_game(slot: int) -> void:
 	if "--teste-celular" in OS.get_cmdline_user_args():
 		Settings._mobile = 1
 	# clima e estações: Weather calcula (relógio mundial + bioma da região), WeatherFx desenha
+	var identidade := PlayerIdentity.new()
+	identidade.player = player
+	identidade.name = "Identidade"
+	add_child(identidade)
 	var clima := Weather.new()
 	clima.jogador = player
 	clima.regiao_de = nome_regiao
@@ -376,6 +380,8 @@ func start_game(slot: int) -> void:
 		_teste_grupo_rede()
 	if "--teste-chain" in _test_args():
 		_teste_chain()
+	if "--teste-identidade" in _test_args():
+		_teste_identidade()
 	if "--teste-gm" in _test_args() or "--teste-gm-ver" in _test_args():
 		_teste_gm()
 
@@ -4267,7 +4273,7 @@ func _teste_gm() -> void:
 	# painel F2
 	gm._alternar_painel()
 	await get_tree().create_timer(0.8).timeout
-	var abas_ok := gm._painel.find_children("*", "TabContainer", true, false).size() == 1 and (gm._painel.find_children("*", "TabContainer", true, false)[0] as TabContainer).get_tab_count() == 10
+	var abas_ok := gm._painel.find_children("*", "TabContainer", true, false).size() == 1 and (gm._painel.find_children("*", "TabContainer", true, false)[0] as TabContainer).get_tab_count() == 11
 	print("GM abas=5:", abas_ok)
 	ok = ok and abas_ok
 	var painel_ok: bool = gm._painel != null and is_instance_valid(gm._painel)
@@ -4441,6 +4447,51 @@ func _teste_clima_ver(nome: String) -> void:
 	for i in 300:
 		w._suavizar(0.1)
 	w._bioma_t = 9999.0
+
+
+## Teste (--teste-identidade): id de instalação persistente, registro no servidor real, banimento pelo GM,
+## tela de bloqueio e aviso global, e desbanimento. Usa o token guardado em servidor/ADMIN_TOKEN.txt.
+func _teste_identidade() -> void:
+	await get_tree().create_timer(2.5).timeout
+	var id1 := PlayerIdentity.instalacao_id()
+	PlayerIdentity._id = ""
+	var id2 := PlayerIdentity.instalacao_id()
+	var ok := id1.length() == 32 and id1 == id2
+	print("IDENT id=", id1.substr(0, 8), "... persistente=", id1 == id2)
+	var tk := FileAccess.get_file_as_string("E:/Claude Jobs/arson/servidor/ADMIN_TOKEN.txt").strip_edges()
+	GameMaster.tentar("guigamestredojogo", player)
+	await get_tree().create_timer(0.5).timeout
+	GameMaster.token = tk
+	player.display_name = "TesteIdent"
+	var ident: PlayerIdentity = get_node("Identidade")
+	ident._t = 0.0
+	await get_tree().create_timer(3.0).timeout  # entra: registra no servidor
+	var antes: bool = ident._tela == null
+	var resultado := [0]
+	GameMaster.inst.banir("TesteIdent", ["personagem"], 5, "teste automatico", func(c: int, _j): resultado[0] = c)
+	await get_tree().create_timer(2.0).timeout
+	print("IDENT ban http=", resultado[0])
+	ident._t = 0.0
+	ident._entrou = true
+	await get_tree().create_timer(3.5).timeout
+	var bloqueou: bool = ident._tela != null
+	var avisou := false
+	for cl in get_tree().root.get_children():
+		if cl is CanvasLayer and cl.layer == 90:
+			avisou = true
+	print("IDENT sem bloqueio antes=", antes, " tela de bloqueio=", bloqueou, " aviso global=", avisou)
+	ok = ok and antes and resultado[0] == 200 and bloqueou
+	# limpar: desbanir e fechar a tela
+	get_tree().paused = false
+	if ident._tela != null:
+		ident._tela.queue_free()
+		ident._tela = null
+	var rd := [0]
+	GameMaster.inst.desbanir("TesteIdent", func(c: int, _j): rd[0] = c)
+	await get_tree().create_timer(2.0).timeout
+	print("IDENT desbanir http=", rd[0])
+	ok = ok and rd[0] == 200
+	print("IDENT OK" if ok else "IDENT FALHOU")
 
 
 func _teste_grupo_rede() -> void:

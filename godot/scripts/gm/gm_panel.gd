@@ -55,8 +55,10 @@ func _ready() -> void:
 	abas.set_tab_title(7, "Teleporte")
 	abas.add_child(_aba_sandbox())
 	abas.set_tab_title(8, "Sandbox")
+	abas.add_child(_aba_moderacao())
+	abas.set_tab_title(9, "Moderação")
 	abas.add_child(_aba_sistema())
-	abas.set_tab_title(9, "Sistema")
+	abas.set_tab_title(10, "Sistema")
 	v.add_child(_txt("F2 fecha este painel", 11, Color(0.6, 0.55, 0.7), true))
 	_atualizar()
 
@@ -517,6 +519,176 @@ func _aba_sandbox() -> Control:
 	return sc
 
 
+func _aba_moderacao() -> Control:
+	var sc := ScrollContainer.new()
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(v)
+	if GameMaster.token == "":
+		v.add_child(_txt("Banimentos e doações são decididos pelo servidor e exigem o token de administrador (ele não fica gravado no jogo). Cole o token abaixo ou digite no chat: /gm token <valor>. Depois feche e reabra este painel.", 12, Color(0.9, 0.85, 1.0)))
+		var le := LineEdit.new()
+		le.secret = true
+		le.placeholder_text = "Token de administrador"
+		v.add_child(le)
+		var bt := Button.new()
+		bt.text = "Usar token nesta sessão"
+		bt.pressed.connect(func():
+			GameMaster.token = le.text.strip_edges()
+			le.text = ""
+			Registro.add("aviso", "Token guardado. Reabra o painel (F2)."))
+		v.add_child(bt)
+		return sc
+	var msg := _txt("", 12, Color(0.6, 1, 0.7))
+	var sel := _txt("Jogador: (nenhum)", 13, OURO)
+	var escolhido := [{}]
+	v.add_child(sel)
+	var lista := VBoxContainer.new()
+	v.add_child(lista)
+	var atualizar := func() -> void:
+		gm.api("/admin/jogadores", HTTPClient.METHOD_GET, {}, func(codigo: int, j):
+			for c in lista.get_children():
+				c.queue_free()
+			if codigo != 200 or not j is Array:
+				msg.text = "Não foi possível listar (código %d)" % codigo
+				return
+			for jg in j:
+				var b := Button.new()
+				b.text = "%s · instalação %s · IP %s" % [str(jg.get("nome", "?")), str(jg.get("inst", "")).substr(0, 8), str(jg.get("ip", "?"))]
+				b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+				var ref: Dictionary = jg
+				b.pressed.connect(func():
+					escolhido[0] = ref
+					sel.text = "Jogador: %s (instalação %s, IP %s)" % [str(ref.get("nome", "?")), str(ref.get("inst", "")), str(ref.get("ip", "?"))])
+				lista.add_child(b))
+	var ha := Button.new()
+	ha.text = "Atualizar lista de jogadores online"
+	ha.pressed.connect(func(): atualizar.call())
+	v.add_child(ha)
+	var cks := HBoxContainer.new()
+	var c1 := CheckBox.new()
+	c1.text = "Personagem"
+	c1.button_pressed = true
+	var c2 := CheckBox.new()
+	c2.text = "Instalação/dispositivo"
+	var c3 := CheckBox.new()
+	c3.text = "IP"
+	cks.add_child(c1)
+	cks.add_child(c2)
+	cks.add_child(c3)
+	v.add_child(cks)
+	var dur := OptionButton.new()
+	for d in ["5 minutos", "15 minutos", "30 minutos", "60 minutos", "Permanente"]:
+		dur.add_item(d)
+	v.add_child(dur)
+	var motivo := LineEdit.new()
+	motivo.placeholder_text = "Motivo (opcional)"
+	v.add_child(motivo)
+	var hb := HBoxContainer.new()
+	var banir := Button.new()
+	banir.text = "BANIR"
+	var desb := Button.new()
+	desb.text = "DESBANIR"
+	hb.add_child(banir)
+	hb.add_child(desb)
+	v.add_child(hb)
+	var conf := ConfirmationDialog.new()
+	add_child(conf)
+	var pendente := [null]
+	conf.confirmed.connect(func():
+		var d: Dictionary = pendente[0]
+		gm.banir(str(d.nome), d.tipos, int(d.minutos), str(d.motivo), func(codigo: int, j):
+			msg.text = "Banimento aplicado" if codigo == 200 else "Falhou (%d): %s" % [codigo, str(j.get("erro", "")) if j is Dictionary else ""]))
+	banir.pressed.connect(func():
+		var jg: Dictionary = escolhido[0]
+		if jg.is_empty():
+			msg.text = "Escolha um jogador na lista."
+			return
+		var tipos: Array = []
+		if c1.button_pressed:
+			tipos.append("personagem")
+		if c2.button_pressed:
+			tipos.append("instalacao")
+		if c3.button_pressed:
+			tipos.append("ip")
+		if tipos.is_empty():
+			msg.text = "Marque pelo menos um tipo de banimento."
+			return
+		var minutos: int = [5, 15, 30, 60, 0][dur.selected]
+		pendente[0] = {"nome": str(jg.get("nome", "")), "tipos": tipos, "minutos": minutos, "motivo": motivo.text.strip_edges()}
+		conf.dialog_text = "Banir %s\nTipo: %s\nDuração: %s\nMotivo: %s\nIdentificadores afetados: %s" % [str(jg.get("nome", "")), ", ".join(tipos), dur.get_item_text(dur.selected),
+			motivo.text.strip_edges() if motivo.text.strip_edges() != "" else "(sem motivo)", ", ".join(tipos.map(func(t): return {"personagem": "nome do personagem", "instalacao": "instalação " + str(jg.get("inst", "")).substr(0, 8), "ip": "IP"}[t]))]
+		conf.popup_centered())
+	desb.pressed.connect(func():
+		var jg: Dictionary = escolhido[0]
+		if jg.is_empty():
+			msg.text = "Escolha um jogador na lista (ou use /gm unban <nome>)."
+			return
+		gm.desbanir(str(jg.get("nome", "")), func(codigo: int, _j): msg.text = "Banimento removido" if codigo == 200 else "Falhou (%d)" % codigo))
+	v.add_child(msg)
+	v.add_child(_txt("Doação (entregue quando o jogador estiver online; o servidor guarda o pedido)", 13, OURO))
+	var hd := HBoxContainer.new()
+	var sg := SpinBox.new()
+	sg.min_value = 1
+	sg.max_value = 100000000
+	sg.value = 10000
+	hd.add_child(sg)
+	var bo := Button.new()
+	bo.text = "Doar ouro"
+	bo.pressed.connect(func():
+		var jg: Dictionary = escolhido[0]
+		if jg.is_empty():
+			msg.text = "Escolha um jogador na lista."
+			return
+		gm.api("/admin/doar", HTTPClient.METHOD_POST, {"inst": str(jg.get("inst", "")), "tipo": "ouro", "valor": int(sg.value), "admin": "GM"}, func(codigo: int, _j): msg.text = "Ouro enviado" if codigo == 200 else "Falhou (%d)" % codigo))
+	hd.add_child(bo)
+	var li := LineEdit.new()
+	li.placeholder_text = "id do item"
+	li.custom_minimum_size = Vector2(170, 0)
+	hd.add_child(li)
+	var bi := Button.new()
+	bi.text = "Doar item"
+	bi.pressed.connect(func():
+		var jg: Dictionary = escolhido[0]
+		if jg.is_empty() or li.text.strip_edges() == "":
+			msg.text = "Escolha um jogador e digite o id do item."
+			return
+		gm.api("/admin/doar", HTTPClient.METHOD_POST, {"inst": str(jg.get("inst", "")), "tipo": "item", "item": li.text.strip_edges(), "admin": "GM"}, func(codigo: int, _j): msg.text = "Item enviado" if codigo == 200 else "Falhou (%d)" % codigo))
+	hd.add_child(bi)
+	v.add_child(hd)
+	v.add_child(_txt("Histórico de moderação", 13, OURO))
+	var hh := HBoxContainer.new()
+	var ftipo := OptionButton.new()
+	for t in ["todos", "ban", "unban", "doacao"]:
+		ftipo.add_item(t)
+	var fest := OptionButton.new()
+	for t in ["todos", "permanente", "temporário", "removido", "pendente"]:
+		fest.add_item(t)
+	var bh := Button.new()
+	bh.text = "Carregar"
+	hh.add_child(ftipo)
+	hh.add_child(fest)
+	hh.add_child(bh)
+	v.add_child(hh)
+	var hist := _txt("", 11, Color(0.92, 0.9, 1.0))
+	v.add_child(hist)
+	bh.pressed.connect(func():
+		gm.api("/admin/historico", HTTPClient.METHOD_GET, {}, func(codigo: int, j):
+			if codigo != 200 or not j is Array:
+				hist.text = "Falhou (%d)" % codigo
+				return
+			var linhas: Array = []
+			for e in j:
+				if ftipo.selected > 0 and str(e.get("acao", "")) != ftipo.get_item_text(ftipo.selected):
+					continue
+				if fest.selected > 0 and str(e.get("estado", "")) != fest.get_item_text(fest.selected):
+					continue
+				linhas.append("%s · %s · %s · %s · motivo: %s · por %s" % [Time.get_datetime_string_from_unix_time(int(float(e.get("t", 0)) / 1000.0)), str(e.get("acao", "")),
+					str(e.get("nome", e.get("inst", ""))), str(e.get("estado", "")), str(e.get("motivo", "")), str(e.get("admin", ""))])
+			hist.text = "\n".join(linhas) if not linhas.is_empty() else "(nada)"))
+	atualizar.call()
+	return sc
+
+
 func _aba_poderes() -> Control:
 	var sc := ScrollContainer.new()
 	var v := VBoxContainer.new()
@@ -698,3 +870,5 @@ func _atualizar() -> void:
 		_lista.add_child(_txt(str(l), 12, Color(0.92, 0.9, 1.0)))
 	if _lista.get_child_count() == 0:
 		_lista.add_child(_txt("Nenhum jogador encontrado.", 12, Color(0.7, 0.65, 0.8)))
+
+const Registro := preload("res://scripts/game/registro.gd")

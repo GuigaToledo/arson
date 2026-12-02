@@ -449,6 +449,8 @@ static func tentar(texto: String, jogador: Player) -> bool:
 	if ativo() and (t == "/gm off" or t == "/gm desligar"):
 		inst.desativar()
 		return true
+	if ativo() and t.begins_with("/gm "):
+		return inst._comando(t)
 	return false
 
 
@@ -461,6 +463,70 @@ static func ativar(jogador: Player) -> void:
 	jogador.add_child(g)
 	inst = g
 	g._transformar()
+
+
+## Moderação: tudo é decidido pelo servidor (Cloudflare Worker). O token de administrador NÃO fica no jogo:
+## é digitado com /gm token <valor> e só vive na memória desta sessão.
+static var token := ""
+
+
+func api(rota: String, metodo: int, corpo: Dictionary, cb: Callable) -> void:
+	var h := HTTPRequest.new()
+	h.timeout = 12.0
+	add_child(h)
+	h.request_completed.connect(func(_r, codigo: int, _hd, dados: PackedByteArray):
+		h.queue_free()
+		var j = JSON.parse_string(dados.get_string_from_utf8())
+		cb.call(codigo, j))
+	var hd := PackedStringArray(["content-type: application/json", "x-admin: " + token])
+	h.request(PlayerIdentity.API + rota, hd, metodo, JSON.stringify(corpo) if metodo == HTTPClient.METHOD_POST else "")
+
+
+static func minutos_de(txt: String) -> int:
+	match txt.to_lower():
+		"5m": return 5
+		"15m": return 15
+		"30m": return 30
+		"60m": return 60
+		"permanent", "permanente": return 0
+	return -1
+
+
+func banir(nome: String, tipos: Array, minutos: int, motivo: String, cb: Callable) -> void:
+	_reg("BAN %s (%s) %s" % [nome, ",".join(tipos), "permanente" if minutos == 0 else "%d min" % minutos])
+	api("/admin/ban", HTTPClient.METHOD_POST, {"nome": nome, "tipos": tipos, "minutos": minutos, "motivo": motivo, "admin": "GM"}, cb)
+
+
+func desbanir(nome: String, cb: Callable) -> void:
+	_reg("UNBAN %s" % nome)
+	api("/admin/unban", HTTPClient.METHOD_POST, {"nome": nome, "admin": "GM"}, cb)
+
+
+## Comandos do chat: /gm token X | /gm ban N 5m|15m|30m|60m|permanent | /gm baninst N .. | /gm banip N .. | /gm banall N .. | /gm unban N
+func _comando(t: String) -> bool:
+	var pt := t.split(" ", false)
+	var resp := func(codigo: int, j) -> void:
+		var txt := "ok" if codigo == 200 else "falhou (%d): %s" % [codigo, str(j.get("erro", "")) if j is Dictionary else ""]
+		Registro.add("aviso", "Moderação: %s" % txt)
+	if pt.size() >= 3 and pt[1] == "token":
+		token = pt[2]
+		Registro.add("aviso", "Token de administrador guardado nesta sessão.")
+		return true
+	if token == "":
+		Registro.add("aviso", "Defina o token primeiro: /gm token <valor>")
+		return true
+	if pt.size() >= 3 and pt[1] == "unban":
+		desbanir(pt[2], resp)
+		return true
+	if pt.size() >= 4 and pt[1] in ["ban", "baninst", "banip", "banall"]:
+		var m := minutos_de(pt[3])
+		if m < 0:
+			Registro.add("aviso", "Duração inválida: use 5m, 15m, 30m, 60m ou permanent")
+			return true
+		var tipos: Array = {"ban": ["personagem"], "baninst": ["instalacao"], "banip": ["ip"], "banall": ["personagem", "instalacao", "ip"]}[pt[1]]
+		banir(pt[2], tipos, m, " ".join(pt.slice(4)), resp)
+		return true
+	return false
 
 
 func _transformar() -> void:
