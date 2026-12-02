@@ -1,5 +1,5 @@
 extends RefCounted
-## Magias Primordiais do Mago Real. Quem vira Mago Real (promoção com o rei, nível 60) ganha uma
+## Magias Primordiais do Mago Primordial. Quem vira Mago Primordial (promoção com o rei, nível 60) ganha uma
 ## magia nova a cada 5 NÍVEIS MÁGICOS, a partir do 61 (cada uma recebe as melhorias 1 a 5 nesses 5
 ## níveis, como as outras magias): 3 de todos, 3 de Luz e 3 da classe.
 ## Id: "prim:<nome>". Sem class_name: quem usa faz preload.

@@ -242,20 +242,20 @@ func _stats_short(d: Dictionary) -> String:
 	return ", ".join(partes)
 
 
-## O regente: promoção a Mago Real (nível 60), que dobra a regeneração e abre as magias primordiais.
+## O regente: promoção a Mago Primordial (nível 60), que dobra a regeneração e abre as magias primordiais.
 func _rei_page(nm: String) -> void:
 	if player.mago_real:
-		_col.add_child(_lbl("Mago Real %s, as magias primordiais respondem a você. Use-as com sabedoria." % nm, 15))
+		_col.add_child(_lbl("Mago Primordial %s, as magias primordiais respondem a você. Use-as com sabedoria." % nm, 15))
 	elif player.level >= 60:
-		_col.add_child(_lbl("%s, a Corte reconhece o seu poder. Aceita o título de Mago Real?" % nm, 15))
-		_col.add_child(_btn("Aceitar a promoção a Mago Real", func():
+		_col.add_child(_lbl("%s, a Corte reconhece o seu poder. Aceita o título de Mago Primordial?" % nm, 15))
+		_col.add_child(_btn("Aceitar a promoção a Mago Primordial", func():
 			player.mago_real = true
 			player.save()
 			SpellFx.level_up(player.get_parent(), player.global_position, Color(0.8, 0.6, 1.0))
-			Registro.add("aviso", "Você é agora Mago Real: regeneração em dobro e magias primordiais.")
-			_render("Levante-se, Mago Real. A regeneração de vida e de mana dobra, e as magias primordiais se abrem: uma nova a cada 15 níveis.")))
+			Registro.add("aviso", "Você é agora Mago Primordial: regeneração em dobro e magias primordiais.")
+			_render("Levante-se, Mago Primordial. A regeneração de vida e de mana dobra, e as magias primordiais se abrem: uma nova a cada 15 níveis.")))
 	else:
-		_col.add_child(_lbl("Volte quando for nível 60, %s: então a Corte pode lhe dar o título de Mago Real. (Você está no nível %d.)" % [nm, player.level], 15))
+		_col.add_child(_lbl("Volte quando for nível 60, %s: então a Corte pode lhe dar o título de Mago Primordial. (Você está no nível %d.)" % [nm, player.level], 15))
 	if not npc.falas.is_empty():
 		_col.add_child(_row([_btn("Conversar", _conversar_morador)]))
 

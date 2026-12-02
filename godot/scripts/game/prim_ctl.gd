@@ -1,5 +1,5 @@
 extends Node2D
-## Controle das Magias Primordiais do Mago Real (data em game/primordiais.gd). Fica como filho do
+## Controle das Magias Primordiais do Mago Primordial (data em game/primordiais.gd). Fica como filho do
 ## jogador (criado na primeira magia) e cuida do que dura no tempo: prismas, zonas, marcas,
 ## vínculos, o voo e a carga do Colapso. Desenha no mundo (top_level). Sem class_name.
 

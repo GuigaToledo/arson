@@ -552,7 +552,7 @@ func _eco_magia(id: String, aim: Vector2) -> void:
 var grupo := ""
 
 
-## Mago Real: a promoção com o rei (nível 60) dobra a regeneração e abre as magias primordiais.
+## Mago Primordial: a promoção com o rei (nível 60) dobra a regeneração e abre as magias primordiais.
 var mago_real := false
 const Primordiais := preload("res://scripts/game/primordiais.gd")
 ## Fome: segundos de barriga cheia que restam (veja game/comida.gd).
@@ -1340,7 +1340,7 @@ func spell_req(id: String) -> String:
 	if s.is_empty():
 		return ""
 	if id.begins_with("prim:"):
-		return "nível mágico %d (Mago Real)" % Primordiais.nivel(id, classe) if mago_real else "ser promovido a Mago Real (rei, nível 60)"
+		return "nível mágico %d (Mago Primordial)" % Primordiais.nivel(id, classe) if mago_real else "ser promovido a Mago Primordial (rei, nível 60)"
 	var nb: String = Spellbook.ELEMENTS[elem_b()].nome
 	if id.begins_with("fus:"):
 		return "nível mágico %d (magia suprema)" % magic_req(id)

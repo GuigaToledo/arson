@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.19.134",
+  "data": "2026-11-30",
+  "titulo": "Mago Primordial e menu reorganizado",
+  "itens": [
+   "O título do nível 60 agora é Mago Primordial (com o rei e na aba de magias)",
+   "Aba de magias: o nível mágico saiu das placas de cada elemento e virou um quadrado com barra no canto de baixo à direita",
+   "Menu: o botão Chat saiu; \"Trocar de personagem\" ficou acima de \"Tela cheia\" e saiu da página Progresso"
+  ]
+ },
+ {
   "versao": "0.19.133",
   "data": "2026-11-30",
   "titulo": "Alvo automático no boneco e Alt+M",

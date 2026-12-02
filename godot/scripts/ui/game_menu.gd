@@ -148,18 +148,12 @@ func _build() -> void:
 	var sp := Control.new()
 	sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	side.add_child(sp)
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 6)
-	side.add_child(h)
-	var bc := _btn("Chat", func():
-		toggle()
-		if on_chat.is_valid(): on_chat.call(), 14)
-	bc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	h.add_child(bc)
+	side.add_child(_btn("Trocar de personagem", func():
+		player.save()
+		_go_title(), 14))
 	var bf := _btn("Tela cheia", func():
 		if on_full.is_valid(): on_full.call(), 14)
-	bf.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	h.add_child(bf)
+	side.add_child(bf)
 	var close := _btn("Voltar ao jogo", toggle, 16)
 	close.add_theme_stylebox_override("normal", _style(Color(0.4, 0.14, 0.04), Color(1, 0.6, 0.25), 8, 8))
 	side.add_child(close)
@@ -581,10 +575,6 @@ func _page_save() -> Control:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		h1.add_child(b)
 	v.add_child(h1)
-	v.add_child(_lbl("Trocar de personagem volta para a tela inicial, onde você escolhe ou cria outro (até 4).", 14, DIM))
-	v.add_child(_btn("Trocar de personagem", func():
-		player.save()
-		_go_title()))
 	return v
 
 

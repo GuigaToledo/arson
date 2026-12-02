@@ -10,7 +10,7 @@ extends Control
 var player: Player
 var _nodes: Array = []  # [Rect2, info]
 var _hover := -1
-## Mostrando as Magias Primordiais do Mago Real em vez da árvore.
+## Mostrando as Magias Primordiais do Mago Primordial em vez da árvore.
 var _prim := false
 var _btn_prim := Rect2()
 const Primordiais := preload("res://scripts/game/primordiais.gd")
@@ -138,7 +138,7 @@ func _layout() -> void:
 	_icon = clampf(_rowh * 0.8, 22.0, 46.0)
 	_seam = _icon * 1.45
 	var gap := 8.0
-	# quarto painel (Primordiais do Mago Real) à direita: tudo cabe numa tela só
+	# quarto painel (Primordiais do Mago Primordial) à direita: tudo cabe numa tela só
 	_ppw = clampf(w * 0.2, 150.0, 230.0)
 	_ppx = w - _ppw
 	var w3 := w - _ppw - gap
@@ -261,7 +261,7 @@ func _paint() -> void:
 	_draw_tip(c, font)
 
 
-## Quarto painel, à direita: as 9 Magias Primordiais do Mago Real (3 de todos, 3 de Luz e 3 da
+## Quarto painel, à direita: as 9 Magias Primordiais do Mago Primordial (3 de todos, 3 de Luz e 3 da
 ## classe, na ordem em que abrem: nível mágico 61 e depois a cada 5).
 func _paint_primordiais(c: Control, font: Font) -> void:
 	var ids: Array = Primordiais.ids(player.classe)
@@ -275,21 +275,21 @@ func _paint_primordiais(c: Control, font: Font) -> void:
 	var tr := Rect2(_ppx + 4, 4, _ppw - 8, HEAD - 6)
 	c.draw_rect(tr, Color(0.06, 0.04, 0.03, 0.94))
 	c.draw_rect(tr, Color(0.72, 0.55, 0.3), false, 1.5)
-	_ctext(c, font, tr.get_center() + Vector2(0, 5), "Mago Real", 15, Color(0.85, 0.7, 1.0))
+	_ctext(c, font, tr.get_center() + Vector2(0, 5), "Mago Primordial", 13, Color(0.85, 0.7, 1.0))
 	for i in 10:
 		var id: String = ids[i]
 		var sp := Spells.get_spell(id, player.classe)
 		var col := i % 3 if i < 9 else 1  # a décima fica sozinha, embaixo no meio
 		var row := i / 3 if i < 9 else 3
 		var p := Vector2(_ppx + _ppw * (0.22 + 0.28 * col), HEAD + 6 + (_treeh - HEAD - 12) * (0.10 + 0.27 * row))
-		var info := {"id": id, "fus": 1, "nome": sp.nome, "kind": "Mago Real", "desc": "%s · nível mágico %d. %s" % [sp.kind, Primordiais.nivel(id, player.classe), sp.desc], "req": player.spell_req(id)}
+		var info := {"id": id, "fus": 1, "nome": sp.nome, "kind": "Primordial", "desc": "%s · nível mágico %d. %s" % [sp.kind, Primordiais.nivel(id, player.classe), sp.desc], "req": player.spell_req(id)}
 		_node(c, font, p, id, false, info)
 	if not player.mago_real:
 		var rr := Rect2(_ppx + 6, _treeh - 56, _ppw - 12, 48)
 		c.draw_rect(rr, Color(0.05, 0.03, 0.08, 0.92))
 		c.draw_rect(rr, Color(0.8, 0.6, 1.0), false, 1.5)
 		c.draw_string(font, rr.position + Vector2(6, 18), "Peça ao rei a promoção a", HORIZONTAL_ALIGNMENT_LEFT, rr.size.x - 10, 12, Color(1, 0.92, 0.8))
-		c.draw_string(font, rr.position + Vector2(6, 35), "Mago Real (nível 60).", HORIZONTAL_ALIGNMENT_LEFT, rr.size.x - 10, 12, Color(1, 0.92, 0.8))
+		c.draw_string(font, rr.position + Vector2(6, 35), "Mago Primordial (nível 60).", HORIZONTAL_ALIGNMENT_LEFT, rr.size.x - 10, 12, Color(1, 0.92, 0.8))
 
 
 func _spos(side: int, t: int) -> Vector2:
@@ -312,19 +312,7 @@ func _plaque(c: Control, font: Font, i: int, name: String, lv: int, sk: Array, k
 	# cantos ornamentados
 	for q in [r.position, Vector2(r.end.x, r.position.y), Vector2(r.position.x, r.end.y), r.end]:
 		ElemArt.star(c, q, 5.0, Color(0.95, 0.78, 0.45), PI / 4.0)
-	# caixa do nível
-	var b := Rect2(r.position + Vector2(5, 4), Vector2(r.size.y - 8, r.size.y - 8))
-	c.draw_rect(b, Color(0, 0, 0, 0.9))
-	c.draw_rect(b, col.darkened(0.1), false, 1.5)
-	_ctext(c, font, b.get_center() + Vector2(0, 6), str(lv), 16, Color(1, 1, 1))
-	var tx := b.end.x + 8
-	c.draw_string(font, Vector2(tx, r.position.y + 15), name, HORIZONTAL_ALIGNMENT_LEFT, r.end.x - tx - 4, 15, col.lightened(0.35))
-	var f := 0.0
-	if lv > 0:
-		f = clampf(float(sk[1]) / float(Rules.skill_need("magia", int(sk[0]))), 0, 1)
-	var bar := Rect2(tx, r.position.y + 21, r.end.x - tx - 8, 4)
-	c.draw_rect(bar, Color(0, 0, 0, 0.8))
-	c.draw_rect(Rect2(bar.position, Vector2(bar.size.x * f, bar.size.y)), col)
+	_ctext(c, font, r.get_center() + Vector2(0, 5), name, 15, col.lightened(0.35))
 
 
 func _ctext(c: Control, font: Font, p: Vector2, s: String, fs: int, col: Color) -> void:
@@ -409,11 +397,27 @@ func _req_lv(id: String) -> String:
 	return str(player.magic_req(id))
 
 
+## Nível mágico: um quadrado com o número e uma barrinha de progresso, no canto de baixo à direita.
+func _draw_nivel(c: Control, font: Font, y: float) -> void:
+	var sq := Rect2(size.x - 80.0, y - 34.0, 52.0, 64.0)
+	c.draw_rect(sq, Color(0.05, 0.04, 0.03, 0.92))
+	c.draw_rect(sq, Color(0.72, 0.55, 0.3), false, 1.5)
+	_ctext(c, font, Vector2(sq.get_center().x, sq.position.y + 14), "Nível mágico", 8, Color(0.85, 0.75, 0.55))
+	_ctext(c, font, Vector2(sq.get_center().x, sq.position.y + 44), str(player.magia()), 24, Color(1, 1, 1))
+	var sk: Array = player.skills.magia
+	var f := clampf(float(sk[1]) / float(Rules.skill_need("magia", int(sk[0]))), 0.0, 1.0)
+	var bar := Rect2(sq.end.x + 6.0, sq.position.y, 9.0, sq.size.y)
+	c.draw_rect(bar, Color(0, 0, 0, 0.85))
+	c.draw_rect(Rect2(bar.position.x, bar.end.y - bar.size.y * f, bar.size.x, bar.size.y * f), Color(1, 0.8, 0.4))
+	c.draw_rect(bar, Color(0.5, 0.38, 0.22), false, 1.0)
+
+
 ## Barra de magias (2 fileiras de 8 casas) embaixo da árvore, só com os ícones.
 ## A de baixo usa as teclas 1 a 8; a de cima, Alt + 1 a 8.
 func _draw_bar(c: Control, font: Font) -> void:
 	_slots.clear()
 	var y := size.y - 34.0
+	_draw_nivel(c, font, y)
 	var lab := "Escolha a casa:" if _sel_id != "" else "Sua barra:"
 	c.draw_string(font, Vector2(2, y + 4), lab, HORIZONTAL_ALIGNMENT_LEFT, 96, 12, Color(1, 0.85, 0.5) if _sel_id != "" else Color(0.72, 0.66, 0.58))
 	var x0 := 104.0

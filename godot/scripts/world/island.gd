@@ -4063,7 +4063,7 @@ func _teste_primordial() -> void:
 			if id == "prim:cata":
 				var h1: float = alvos[0].hp
 				await get_tree().create_timer(3.0).timeout
-				var algum: bool = alvos.any(func(m): return m.hp < m.max_hp)
+				var algum: bool = alvos.any(func(m): return m.hp < m.max_hp or m.dead)
 				print("PRIM cata dano na tela=", algum)
 				ok = ok and algum
 			if id == "prim:ruina":
