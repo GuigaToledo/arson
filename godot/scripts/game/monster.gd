@@ -362,14 +362,14 @@ func _physics_inner(delta: float) -> void:
 		_busy -= delta
 		visual.tick(delta, facing, anim, 0.0)
 		return
-	if foe != null and (not _valid_foe(foe) or Rules.gdist(global_position, foe.global_position) > 12.0):
+	if foe != null and (not _valid_foe(foe) or Rules.gdist(global_position, foe.global_position) > maxf(12.0, float(info.aggro) * 1.3 + 3.0)):
 		foe = null
 	if _scan <= 0.0:
 		_scan = 0.4
 		var p := _player()
 		_far = p == null or Rules.gdist(global_position, p.global_position) > 24.0
 		if foe == null:
-			var ver := float(info.aggro)
+			var ver := float(info.aggro) * 1.3  # pedido: mira no jogador 30% mais longe
 			if drag != null and drag.estado == "sono":
 				ver = minf(ver, Dragao.ACORDA)  # dormindo, só nota quem chega perto
 			if _valid_foe(p) and Rules.gdist(global_position, p.global_position) < ver:

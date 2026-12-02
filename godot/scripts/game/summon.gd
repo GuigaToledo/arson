@@ -493,8 +493,28 @@ func _physics_process(delta: float) -> void:
 		if to.length() > 14.0:
 			d = to
 			running = to.length() > 160.0 or _dono_anda > 0.0
+	# luta puxando o inimigo para perto do alcance das magias do dono (sem colar nele)
+	if foe != null and d == Vector2.ZERO and (_pausa > 0.0 or _atk_cd > 0.0):
+		d = _isca()
 	d += _separacao()
 	move(d, running, delta)
+
+
+## Entre um golpe e outro o summon vai recuando devagar, para a luta chegar ao alcance das magias do
+## dono: nunca mais longe que o alcance e nunca tão perto dele que a área dos monstros o atinja.
+const SEGURO := 4.0  # tiles: abaixo disto o dono pode levar dano em área da luta
+
+
+func _isca() -> Vector2:
+	if not owner_p.has_method("alcance_de_ataque"):
+		return Vector2.ZERO
+	var ideal := clampf(float(owner_p.alcance_de_ataque()) - 1.0, SEGURO + 0.5, 11.0)
+	var pd := Rules.gdist(global_position, owner_p.global_position)
+	if pd < SEGURO:
+		return global_position - owner_p.global_position
+	if pd > ideal:
+		return owner_p.global_position - global_position
+	return Vector2.ZERO
 
 
 ## Posição no lado do dono: andando, um de cada lado; parado, rondando ao redor dele.

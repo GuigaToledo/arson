@@ -2171,6 +2171,17 @@ func _ataques(dd: float, folga := 0.0) -> Array:
 	return res
 
 
+## O maior alcance entre as magias de ataque da barra (os summons puxam a luta até aqui).
+func alcance_de_ataque() -> float:
+	var r := 0.0
+	for casa in bar:
+		var s := magia_variada(str(casa))
+		if s.is_empty() or not Spells.is_attack(s) or not spell_unlocked(str(casa)):
+			continue
+		r = maxf(r, float(s.get("range", 7.0)))
+	return r if r > 0.0 else ATTACK_RANGE
+
+
 ## Mana da magia pronta mais forte (0 se não há nenhuma).
 func mana_do_melhor(dd: float) -> float:
 	var melhor := {}

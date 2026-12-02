@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.19.130",
+  "data": "2026-11-30",
+  "titulo": "Summons puxam a luta e monstros miram de mais longe",
+  "itens": [
+   "Os summons lutam recuando devagar até o inimigo ficar no alcance das suas magias, sem chegar perto demais de você (dano em área)",
+   "Os monstros passam a mirar em você de uma distância 30% maior"
+  ]
+ },
+ {
   "versao": "0.19.129",
   "data": "2026-11-30",
   "titulo": "Velocidade sobe 1% por nível",
