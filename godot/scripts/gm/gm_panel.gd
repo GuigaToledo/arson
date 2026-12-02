@@ -47,10 +47,12 @@ func _ready() -> void:
 	abas.set_tab_title(3, "Criaturas")
 	abas.add_child(_aba_npcs())
 	abas.set_tab_title(4, "NPCs")
+	abas.add_child(_aba_mundo())
+	abas.set_tab_title(5, "Mundo")
 	abas.add_child(_aba_teleporte())
-	abas.set_tab_title(5, "Teleporte")
+	abas.set_tab_title(6, "Teleporte")
 	abas.add_child(_aba_sistema())
-	abas.set_tab_title(6, "Sistema")
+	abas.set_tab_title(7, "Sistema")
 	v.add_child(_txt("F2 fecha este painel", 11, Color(0.6, 0.55, 0.7), true))
 	_atualizar()
 
@@ -334,6 +336,73 @@ func _aba_npcs() -> Control:
 			lista.add_child(b)
 	busca.text_changed.connect(func(_t): atualizar.call())
 	atualizar.call()
+	return v
+
+
+func _aba_mundo() -> Control:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	v.add_child(_txt("Só aparecem controles que o jogo já suporta. Clima e estações ainda não existem no jogo (o sistema está em desenvolvimento); mudar a dificuldade global exige o servidor.", 12, Color(0.85, 0.7, 0.55)))
+	var h := HBoxContainer.new()
+	h.add_child(_txt("Hora do dia (0 = nascer do sol): ", 13, Color(0.9, 0.88, 1.0)))
+	var sl := HSlider.new()
+	sl.min_value = 0.0
+	sl.max_value = 0.99
+	sl.step = 0.01
+	sl.value = DayNight.now_phase()
+	sl.custom_minimum_size = Vector2(240, 20)
+	var rot := _txt(DayNight.clock_text(), 13, OURO)
+	sl.value_changed.connect(func(x):
+		gm.hora_fase(x)
+		rot.text = DayNight.clock_text())
+	h.add_child(sl)
+	h.add_child(rot)
+	v.add_child(h)
+	var ht := HBoxContainer.new()
+	for par in [["Dia", "dia"], ["Noite", "noite"], ["Relógio normal", "normal"]]:
+		var b := Button.new()
+		b.text = par[0]
+		var modo: String = par[1]
+		b.pressed.connect(func():
+			gm.tempo(modo)
+			sl.value = DayNight.now_phase()
+			rot.text = DayNight.clock_text())
+		ht.add_child(b)
+	v.add_child(ht)
+	var msg := _txt("", 12, Color(0.6, 1, 0.7))
+	var raio := SpinBox.new()
+	raio.min_value = 3
+	raio.max_value = 60
+	raio.value = 15
+	var hr := HBoxContainer.new()
+	hr.add_child(_txt("Raio (tiles): ", 13, Color(0.9, 0.88, 1.0)))
+	hr.add_child(raio)
+	v.add_child(hr)
+	var h2 := HBoxContainer.new()
+	var acoes := [["Forçar respawn (todas as mortas)", func(): return gm.forcar_respawn()], ["Limpar criaturas da região", func(): return gm.limpar_raio(float(raio.value))],
+		["Reiniciar região", func(): return gm.reiniciar_regiao(float(raio.value))]]
+	for a in acoes:
+		var b := Button.new()
+		b.text = str(a[0])
+		var fn: Callable = a[1]
+		b.pressed.connect(func(): msg.text = "%d criatura(s) afetada(s)" % int(fn.call()))
+		h2.add_child(b)
+	v.add_child(h2)
+	var h3 := HBoxContainer.new()
+	var cg := Button.new()
+	cg.text = "Congelar o mundo (criaturas e NPCs)"
+	cg.pressed.connect(func():
+		gm.definir_paralisar(true, true)
+		msg.text = "Mundo congelado")
+	h3.add_child(cg)
+	var dg := Button.new()
+	dg.text = "Descongelar"
+	dg.pressed.connect(func():
+		gm.definir_paralisar(false, false)
+		msg.text = "Mundo descongelado")
+	h3.add_child(dg)
+	v.add_child(h3)
+	v.add_child(msg)
 	return v
 
 

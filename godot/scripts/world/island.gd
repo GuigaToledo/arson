@@ -4207,10 +4207,23 @@ func _teste_gm() -> void:
 	print("GM reconhecimento npc falou=", falou, " criatura com medo=", assustado)
 	ok = ok and falou and assustado
 	mon.queue_free()
+	# mundo (etapa 6)
+	gm.hora_fase(0.85)
+	var noite: bool = DayNight.is_night_now()
+	gm.tempo("normal")
+	var m_teste: Monster = Monster.new().configure("rato", player.global_position + Vector2(300, 0), false, 999, 0)
+	entities.add_child(m_teste)
+	var limpou: int = gm.limpar_raio(30.0)
+	await get_tree().create_timer(0.3).timeout
+	var morto: bool = m_teste.dead
+	var ressuscitou: int = gm.forcar_respawn()
+	print("GM mundo noite=", noite, " limpou=", limpou, " rato morto=", morto, " forcou respawn=", ressuscitou)
+	ok = ok and noite and limpou >= 1 and morto and ressuscitou >= 1
+	m_teste.queue_free()
 	# painel F2
 	gm._alternar_painel()
 	await get_tree().create_timer(0.8).timeout
-	var abas_ok := gm._painel.find_children("*", "TabContainer", true, false).size() == 1 and (gm._painel.find_children("*", "TabContainer", true, false)[0] as TabContainer).get_tab_count() == 7
+	var abas_ok := gm._painel.find_children("*", "TabContainer", true, false).size() == 1 and (gm._painel.find_children("*", "TabContainer", true, false)[0] as TabContainer).get_tab_count() == 8
 	print("GM abas=5:", abas_ok)
 	ok = ok and abas_ok
 	var painel_ok: bool = gm._painel != null and is_instance_valid(gm._painel)

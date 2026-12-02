@@ -163,6 +163,43 @@ func npc_falar(n: Node, texto: String) -> void:
 	n.fala_ate = Time.get_ticks_msec() + 7000
 
 
+## Controle do mundo (só o que o jogo já tem: hora do dia, respawn e limpeza de criaturas).
+func hora_fase(f: float) -> void:
+	DayNight.force = clampf(f, 0.0, 0.999)
+
+
+func forcar_respawn() -> int:
+	var n := 0
+	for m in get_tree().get_nodes_in_group("monsters"):
+		if is_instance_valid(m) and m.dead and not m.gm_unico:
+			m._respawn = 0.0
+			n += 1
+	return n
+
+
+func limpar_raio(tiles: float) -> int:
+	var n := 0
+	for m in get_tree().get_nodes_in_group("monsters"):
+		if is_instance_valid(m) and not m.dead and not m.gm_unico and Rules.gdist(p.global_position, m.global_position) <= tiles:
+			m.take_damage(99999999, p)
+			n += 1
+	return n
+
+
+func reiniciar_regiao(tiles: float) -> int:
+	var n := 0
+	for m in get_tree().get_nodes_in_group("monsters"):
+		if is_instance_valid(m) and not m.gm_unico and Rules.gdist(p.global_position, m.global_position) <= tiles:
+			if m.dead:
+				m._respawn = 0.0
+			else:
+				m.hp = m.max_hp
+				m.global_position = m.home
+				m.foe = null
+			n += 1
+	return n
+
+
 func definir_invisivel(b: bool) -> void:
 	invisivel = b
 	p.invis = b

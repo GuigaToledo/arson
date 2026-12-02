@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.19.143",
+  "data": "2026-11-30",
+  "titulo": "Game Master (etapa 6): controle do mundo",
+  "itens": [
+   "Aba Mundo: hora do dia por controle deslizante (ou dia, noite, relógio normal), forçar respawn, limpar criaturas e reiniciar a região por raio, congelar e descongelar o mundo",
+   "Clima, estações e dificuldade global não aparecem: o jogo ainda não tem clima e a dificuldade global depende do servidor"
+  ]
+ },
+ {
   "versao": "0.19.142",
   "data": "2026-11-30",
   "titulo": "Game Master (etapa 5): NPCs e reconhecimento divino",
