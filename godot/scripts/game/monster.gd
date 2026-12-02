@@ -542,8 +542,12 @@ func _hit(tgt, mult := 1.0, sk: Dictionary = {}) -> void:
 		var mh = tgt.get("max_hp")
 		tgt.take_damage(maxi(1, int(round(float(mh if mh != null else 100.0) * 0.05))), display_name)
 		return
-	var dg := Rules.danger(level, level_of(tgt))
-	tgt.take_damage(Rules.roll(float(info.atk) * mult * bonus * Rules.danger_dmg(dg) * (0.6 if fraco_t > 0.0 else 1.0)), display_name)
+	var bruto := Rules.roll(float(info.atk) * mult * bonus * (0.6 if fraco_t > 0.0 else 1.0))
+	bruto = maxi(1, int(round(float(bruto) * Rules.nivel_dano_recebido(level, level_of(tgt)))))
+	if tgt is Player or tgt is RemotePlayer:
+		tgt.take_damage(bruto, display_name, level)
+	else:
+		tgt.take_damage(bruto, display_name)
 	var ef: Dictionary = sk.get("efeito", {}) if not sk.is_empty() else info.get("efeito_ataque", {})
 	if not ef.is_empty() and tgt.has_method("apply_debuff") and randf() < float(ef.get("chance", 1.0)):
 		tgt.apply_debuff(str(ef.tipo), float(ef.get("dur", 3.0)), float(ef.get("poder", 0.0)), display_name)
@@ -1025,6 +1029,11 @@ func take_damage(n: int, by: Node2D, from_net := false, els: Array = []) -> void
 		tag = -1
 	if tag != 0:
 		n = maxi(1, int(round(n * em)))
+	# monstro muito acima do nível de quem bate recebe menos (a curva não premia caçar o que não se vence)
+	if not from_net and by != null and is_instance_valid(by) and not info.get("dummy", false):
+		var nv: float = Rules.nivel_dano_causado(level, level_of(by))
+		if nv != 1.0:
+			n = maxi(1, int(round(float(n) * nv)))
 	# espelho: mostra o número na hora e manda o dano para quem hospeda
 	if fantoche() and not from_net:
 		hurt_t = 0.25
@@ -1086,8 +1095,8 @@ func _die(by: Node2D) -> void:
 		var g: Array = info.gold
 		var ouro := randi_range(int(g[0]), int(g[1]))
 		# xp e ouro divididos por igual entre todos (sem olhar o nível de cada um); as quedas vão para um sorteado
-		var xm := Rules.danger_xp(Rules.danger(level, level_of(killer)))
-		var parte := int(round(float(info.xp) * xm / float(grupo.size())))
+		var xm := Rules.nivel_xp(level, level_of(killer))
+		var parte := 0 if xm <= 0.0 else maxi(1, int(round(float(info.xp) * xm / float(grupo.size()))))
 		var parte_ouro := int(round(float(ouro) / float(grupo.size())))
 		var sorteado: Node2D = grupo[randi() % grupo.size()]
 		for p in grupo:

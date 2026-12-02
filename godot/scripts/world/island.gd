@@ -372,6 +372,8 @@ func start_game(slot: int) -> void:
 		_teste_barra2()
 	if "--teste-categorias" in _test_args():
 		_teste_categorias()
+	if "--teste-balanceamento" in _test_args():
+		_teste_balanceamento()
 	if "--teste-carga" in _test_args():
 		_teste_carga()
 	if "--teste-primordial" in _test_args() or "--teste-verprim" in _test_args():
@@ -2636,8 +2638,7 @@ func _teste_balanco() -> void:
 		var golpe := float(player.spell_power(Spells.get_spell(player.elem_a() + ":1", player.classe))) * 0.875 - float(alvo.def)
 		var lancar := float(alvo.hp) / maxf(1.0, golpe)
 		var g := player.gear()
-		var dano := float(alvo.atk) * 0.875 / (1.0 + 0.04 * int(player.skills.defesa[0]))
-		dano = maxf(1.0, dano - int(float(g.get("defesa", 0)) * 0.6))
+		var dano := float(Rules.mitigar(float(alvo.atk) * 0.875 * Rules.nivel_dano_recebido(l, l), l, float(g.get("defesa", 0)), int(player.skills.defesa[0]), false, Ajustes.classe(player.classe, "defesa")))
 		var aguenta := float(player.max_hp) / dano
 		var mortes := float(Rules.xp_to_reach(l + 1) - Rules.xp_to_reach(l)) / float(alvo.xp)
 		print("BALANCO nv ", l, ": monstro vida=", int(alvo.hp), " atk=", int(alvo.atk), " | magia 1 tira ", int(golpe), " -> ", snappedf(lancar, 0.1), " lancamentos | mago vida=", int(player.max_hp), " leva ", int(dano), " -> aguenta ", snappedf(aguenta, 0.1), " golpes | ", int(mortes), " mortes por nivel")
@@ -3925,6 +3926,29 @@ func _teste_categorias() -> void:
 	comum.free()
 	elite.free()
 	lid.free()
+
+
+## Teste (--teste-balanceamento): defesa híbrida e curva de nível batem com o cálculo em papel.
+func _teste_balanceamento() -> void:
+	await get_tree().process_frame
+	var def110 := 1.17 * (14.0 + 0.8 * 110.0)
+	var def1 := 1.17 * (14.0 + 0.8 * 1.0)
+	var m110 := Rules.mitigar(112.0, 110, def110, 110, false, 1.0)
+	var m1 := Rules.mitigar(7.0, 1, def1, 1, false, 1.0)
+	var recebido: float = Rules.nivel_dano_recebido(250, 110)
+	var causado: float = Rules.nivel_dano_causado(250, 110)
+	var xp10: float = Rules.nivel_xp(110, 100)
+	var xp30: float = Rules.nivel_xp(130, 100)
+	var xp_cinza: float = Rules.nivel_xp(1, 50)
+	var faixas: Array[int] = [Rules.danger(1, 40), Rules.danger(80, 100), Rules.danger(100, 100), Rules.danger(106, 100), Rules.danger(115, 100), Rules.danger(130, 100)]
+	var esperadas: Array[int] = [0, 1, 2, 3, 4, 5]
+	var ok := m110 == 55 and m1 == 4
+	ok = ok and is_equal_approx(recebido, 4.0) and is_equal_approx(causado, 0.25)
+	ok = ok and is_equal_approx(xp10, 1.24) and is_equal_approx(xp30, 0.4) and is_equal_approx(xp_cinza, 0.0)
+	ok = ok and faixas == esperadas
+	print("BALANCEAMENTO mitigar1=", m1, " mitigar110=", m110, " in=", recebido, " out=", causado, " xp=", xp10, "/", xp30, "/", xp_cinza, " faixas=", faixas)
+	print("BALANCEAMENTO OK" if ok else "BALANCEAMENTO FALHOU")
+	get_tree().quit(0 if ok else 1)
 
 
 ## Teste (--teste-barra2): duas fileiras de magias (salvar, abrir, teclas Alt + número) e chat esticado.

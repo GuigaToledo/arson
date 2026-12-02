@@ -757,8 +757,11 @@ func gain_xp(n: int, g: int, _src: String, dividido := 1, rolar := true) -> void
 			CombatText.add(global_position + Vector2(0, -140), "Missão concluída! Volte até Elyra", Color(1, 0.9, 0.5), true)
 	xp += n
 	gold += g
-	Registro.add("xp", "%s: +%d xp%s%s" % [_src, n, ", +%d ouro" % g if g > 0 else "", " (XP dividido entre %d jogadores)" % dividido if dividido > 1 else ""])
-	CombatText.add(global_position + Vector2(0, -96), "+%d xp" % n, Color(1, 1, 1))
+	if n > 0:
+		Registro.add("xp", "%s: +%d xp%s%s" % [_src, n, ", +%d ouro" % g if g > 0 else "", " (XP dividido entre %d jogadores)" % dividido if dividido > 1 else ""])
+		CombatText.add(global_position + Vector2(0, -96), "+%d xp" % n, Color(1, 1, 1))
+	elif g > 0:
+		Registro.add("xp", "%s: +%d ouro (sem experiência)" % [_src, g])
 	if g > 0:
 		CombatText.add(global_position + Vector2(0, -110), "+%d ouro" % g, Color(1, 0.85, 0.3))
 	var nl := Rules.level_for(xp)
@@ -828,7 +831,7 @@ func _tick_debuffs(delta: float) -> void:
 	_tinted = tint != Color.WHITE
 
 
-func take_damage(n: int, src: String) -> void:
+func take_damage(n: int, src: String, nv_atk: int = -1) -> void:
 	if dead or Rules.is_safe(global_position):
 		return
 	if _esq_imune > 0.0:
@@ -838,9 +841,8 @@ func take_damage(n: int, src: String) -> void:
 		CombatText.add(global_position + Vector2(0, -88), "imune", Color(1, 0.95, 0.6))
 		return
 	if src != "Boneco de Treino":
-		n = maxi(1, int(round(n / (1.0 + 0.04 * int(skills.defesa[0])) * (0.8 if buff_t > 0.0 else 1.0))))
-		n = maxi(1, n - int(float(gear().get("defesa", 0)) * 0.6))
-		n = maxi(1, int(round(n / maxf(0.05, Ajustes.classe(classe, "defesa")))))
+		var nv_mon := nv_atk if nv_atk > 0 else level
+		n = Rules.mitigar(float(n), nv_mon, float(gear().get("defesa", 0)), int(skills.defesa[0]), buff_t > 0.0, Ajustes.classe(classe, "defesa"))
 	cancelar_retorno("Retorno interrompido pelo golpe")
 	if shield_hp > 0.0:
 		# o escudo segura o golpe inteiro até acabar a proteção dele

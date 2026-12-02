@@ -1,5 +1,16 @@
 [
  {
+  "versao": "0.19.155",
+  "data": "2026-12-02",
+  "titulo": "Defesa híbrida e diferença de nível contínua",
+  "itens": [
+   "A defesa não zera mais o golpe: uma parte sempre passa, a habilidade Defesa ajuda sem deixar invulnerável, e a mesma armadura segura menos um monstro de nível mais alto",
+   "A diferença de nível virou uma curva contínua, sem o salto de x2 e x5. Monstro muito acima dói mais e recebe menos dano; o bônus de experiência sobe só até 10 níveis acima e depois cai",
+   "Monstro 30 níveis ou mais abaixo do personagem não dá experiência (o nome fica cinza). As outras cores vão de verde a vermelho conforme a diferença",
+   "Os números dessa conta ficam em data/balanceamento.json"
+  ]
+ },
+ {
   "versao": "0.19.154",
   "data": "2026-12-02",
   "titulo": "Categorias de monstro nos dados",

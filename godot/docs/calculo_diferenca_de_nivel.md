@@ -1,6 +1,6 @@
 # Cálculo da diferença de nível (curva contínua) — Arson
 
-Estado: **somente cálculo em papel** (02/12/2026). Substitui no papel o degrau de `rules.gd` (`danger`: diferença ≥ 5 → dano x2,
+Estado: **no jogo desde a v0.19.155** (`Rules.nivel_dano_recebido`, `nivel_dano_causado`, `nivel_xp`). Substitui o degrau antigo de `rules.gd` (diferença ≥ 5 → dano x2,
 XP x1,5; ≥ 10 → dano x5, XP x2). Tabela completa de −60 a +100 em `curva_diferenca_de_nivel.csv`.
 
 ## Funções (d = nível do monstro − nível do jogador)

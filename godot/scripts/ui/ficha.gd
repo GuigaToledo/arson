@@ -32,11 +32,9 @@ static func _faixa(p: float) -> String:
 	return "%d a %d" % [maxi(1, int(round(p * 0.75))), maxi(1, int(round(p)))]
 
 
-## Quanto o jogador perde com um golpe de força "n" (a mesma conta de take_damage).
+## Quanto o jogador perde com um golpe de força "n" (a mesma conta de take_damage, monstro do nível dele).
 static func sofre(p: Player, n: int) -> int:
-	n = maxi(1, int(round(n / (1.0 + 0.04 * int(p.skills.defesa[0])) * (0.8 if p.buff_t > 0.0 else 1.0))))
-	n = maxi(1, n - int(float(p.gear().get("defesa", 0)) * 0.6))
-	return maxi(1, int(round(n / maxf(0.05, Ajustes.classe(p.classe, "defesa")))))
+	return Rules.mitigar(float(n), p.level, float(p.gear().get("defesa", 0)), int(p.skills.defesa[0]), p.buff_t > 0.0, Ajustes.classe(p.classe, "defesa"))
 
 
 static func _atributos(st: Dictionary) -> String:
@@ -113,13 +111,13 @@ static func dados(p: Player) -> Array:
 	var dnec := Rules.skill_need("defesa", dn)
 	var def_eq := float(g.get("defesa", 0))
 	por.call("Defesa", "Nível de Defesa", str(dn), dn, "%.1f%% para o próximo; sobe apanhando" % (100.0 * float(p.skills.defesa[1]) / maxf(1.0, float(dnec))))
-	var red := 100.0 * (1.0 - 1.0 / (1.0 + 0.04 * dn))
-	por.call("Defesa", "Redução pelo nível", "%.1f%%" % red, red, "tira essa porcentagem de cada golpe")
-	por.call("Defesa", "Defesa do equipamento", str(int(def_eq)), def_eq, "depois da porcentagem, tira mais %d de cada golpe" % int(def_eq * 0.6))
+	por.call("Defesa", "Defesa do equipamento", str(int(def_eq)), def_eq, "soma com o nível de Defesa; monstro mais forte enfrenta isso melhor")
 	por.call("Defesa", "Multiplicador da classe", "x%.2f" % Ajustes.classe(c, "defesa"), Ajustes.classe(c, "defesa"))
 	var golpe := int(round(Rules.zona_atk(float(p.level))))
 	var perde := sofre(p, golpe)
-	por.call("Defesa", "Golpe de um monstro do seu nível", "%d vira %d" % [golpe, perde], -perde, "aguenta uns %d golpes desses (a barra cheia)" % ceili(p.max_hp / perde))
+	var red := 100.0 * (1.0 - float(perde) / maxf(1.0, float(golpe)))
+	por.call("Defesa", "Redução contra o seu nível", "%.0f%%" % red, red, "uma parte do golpe sempre passa")
+	por.call("Defesa", "Golpe de um monstro do seu nível", "%d vira %d" % [golpe, perde], -perde, "aguenta uns %d golpes desses (a barra cheia)" % ceili(p.max_hp / float(perde)))
 	# ---- movimento
 	var vel := float(g.get("velocidade", 0))
 	por.call("Movimento", "Velocidade do equipamento", "+%d%%" % int(vel), vel)

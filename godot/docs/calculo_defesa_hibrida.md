@@ -1,6 +1,6 @@
 # Cálculo da defesa híbrida (nível 1 a 500) — Arson
 
-Estado: **somente cálculo em papel** (02/12/2026). Nenhum arquivo do jogo foi alterado. Valores gerados por
+Estado: **no jogo desde a v0.19.155** (`data/balanceamento.json`, `scripts/game/balanceamento.gd`). Valores gerados por
 script a partir das fórmulas confirmadas em `docs/auditoria_balanceamento.md` (jogador solo, classe padrão,
 conjunto do próprio nível, golpe médio = ataque do monstro × 0,875). Defesa do equipamento total = 1,17 × (14 + 0,8 L)
 (soma das frações DEFESA de `item_curva.gd`); vida do jogador = 100 + 10(L−1) + 1,10 × (30 + 6L).

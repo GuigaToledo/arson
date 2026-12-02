@@ -321,7 +321,7 @@ func _process(delta: float) -> void:
 					GRUPO_PAINEL.inst.receber(e)
 			"hit":
 				_dbg.hit += 1
-				player.take_damage(int(e.get("n", 0)), str(e.get("src", "monstro")))
+				player.take_damage(int(e.get("n", 0)), str(e.get("src", "monstro")), int(e.get("lv", -1)))
 			"emp":
 				player.empurrar(Vector2(float(e.get("x", 0)), float(e.get("y", 0))), float(e.get("d", 0.3)))
 			"bao":

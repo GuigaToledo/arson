@@ -17,9 +17,9 @@ var _class_aura: ClassAura
 var _sm_puppets: Array = []
 
 
-func take_damage(n: int, src: String) -> void:
+func take_damage(n: int, src: String, nv_atk: int = -1) -> void:
 	if NetSync.inst:
-		NetSync.inst.send_to(uid, {"t": "hit", "n": n, "src": src})
+		NetSync.inst.send_to(uid, {"t": "hit", "n": n, "src": src, "lv": nv_atk})
 
 
 ## Jogador de outro aparelho: quem desliza é o jogo dele.

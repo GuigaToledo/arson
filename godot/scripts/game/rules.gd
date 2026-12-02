@@ -4,6 +4,7 @@ extends RefCounted
 ## MODO TESTE: todos os personagens e magias no nível 100 (não salva no progresso).
 ## Desligar (false) devolve cada personagem ao nível real.
 const TESTE_NIVEL_100 := false
+const _Bal = preload("res://scripts/game/balanceamento.gd")
 ## Regras do jogo: níveis, experiência, dano. Distâncias de jogo em tiles (grade).
 
 
@@ -27,22 +28,53 @@ static func convert_xp_v1(xp: int) -> int:
 	return xp_to_reach(l) + int(f * float(xp_to_reach(l + 1) - xp_to_reach(l)))
 
 
-## Diferença de nível monstro - jogador: 10+ vermelho (bate 50x, xp 2x), 5-9 laranja (20x, xp 1,5x), resto verde.
+## Faixa de cor do nome: 0 cinza (sem xp), 1 verde claro, 2 verde, 3 amarelo, 4 laranja, 5 vermelho.
+## O dano e a experiência usam a curva contínua (nivel_*), não esta faixa.
 static func danger(mlvl: int, plvl: int) -> int:
 	var d := mlvl - plvl
-	return 2 if d >= 10 else (1 if d >= 5 else 0)
+	if d <= -30:
+		return 0
+	if d < -10:
+		return 1
+	if d < 5:
+		return 2
+	if d < 10:
+		return 3
+	if d < 20:
+		return 4
+	return 5
 
 
 static func danger_color(g: int) -> Color:
-	return [Color(0.45, 1.0, 0.45), Color(1.0, 0.6, 0.15), Color(1.0, 0.22, 0.18)][g]
+	var cores: Array[Color] = [
+		Color(0.55, 0.55, 0.58),
+		Color(0.72, 0.95, 0.55),
+		Color(0.45, 1.0, 0.45),
+		Color(1.0, 0.92, 0.35),
+		Color(1.0, 0.6, 0.15),
+		Color(1.0, 0.22, 0.18),
+	]
+	return cores[clampi(g, 0, cores.size() - 1)]
 
 
-static func danger_dmg(g: int) -> float:
-	return [1.0, 2.0, 5.0][g]
+## Dano que o monstro causa, já com a curva (d = nível do monstro − nível de quem apanha).
+static func nivel_dano_recebido(mlvl: int, plvl: int) -> float:
+	return _Bal.dano_recebido(mlvl - plvl)
 
 
-static func danger_xp(g: int) -> float:
-	return [1.0, 1.5, 2.0][g]
+## Dano que o jogador causa no monstro (d = nível do monstro − nível de quem bate).
+static func nivel_dano_causado(mlvl: int, plvl: int) -> float:
+	return _Bal.dano_causado(mlvl - plvl)
+
+
+## Experiência do monstro para quem matou. 0 = cinza, sem experiência.
+static func nivel_xp(mlvl: int, plvl: int) -> float:
+	return _Bal.xp_mult(mlvl - plvl)
+
+
+## Defesa híbrida. nv_monstro é o nível de quem bateu (a mesma armadura segura menos um monstro mais forte).
+static func mitigar(raw: float, nv_monstro: int, def_equip: float, def_hab: int, buff: bool, def_classe: float) -> int:
+	return _Bal.mitigar(raw, nv_monstro, def_equip, def_hab, buff, def_classe)
 
 
 static func level_for(xp: int) -> int:

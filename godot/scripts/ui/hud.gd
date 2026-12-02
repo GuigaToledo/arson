@@ -1514,8 +1514,8 @@ class NameTags:
 					col = col.lightened(0.4)
 			var edge := col
 			if mon:
-				# cor pelo nível: verde (até 4 acima), laranja (5 a 9 acima), vermelho (10 ou mais)
-				var dg := 0 if mon.info.get("dummy", false) else Rules.danger(mon.level, int(player.level) if player else 1)
+				# cor pela curva de nível: cinza, verde, amarelo, laranja, vermelho (boneco fica verde)
+				var dg := 2 if mon.info.get("dummy", false) else Rules.danger(mon.level, int(player.level) if player else 1)
 				col = Rules.danger_color(dg)
 				if not mon.info.get("dummy", false):
 					txt = "%s  Nv %d" % [actor.display_name, mon.level]
