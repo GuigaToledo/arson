@@ -11,6 +11,11 @@ const CORS = {
   "access-control-allow-headers": "*",
 };
 
+const ORIGENS = ["https://guigatoledo.github.io", "http://localhost", "http://127.0.0.1"];
+const MAX_MSG = 64 * 1024;
+const MAX_POR_IP = 20;
+const ID_OK = /^[A-Za-z0-9_-]{1,64}$/;
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -18,7 +23,13 @@ export default {
     if (url.pathname === "/" || url.pathname === "/health") {
       return new Response("arson-sinal ok", { headers: CORS });
     }
-    return env.SALA.get(env.SALA.idFromName("global")).fetch(req);
+    // navegadores só de páginas conhecidas; os apps nativos não mandam Origin
+    const origem = req.headers.get("Origin");
+    if (origem && !ORIGENS.some((o) => origem === o || origem.startsWith(o + ":"))) {
+      return new Response("origem não permitida", { status: 403, headers: CORS });
+    }
+    // um objeto só, criado na América do Sul (perto dos jogadores)
+    return env.SALA.get(env.SALA.idFromName("global-sam"), { locationHint: "sam" }).fetch(req);
   },
 };
 
@@ -54,7 +65,9 @@ export class Sala {
     const par = new WebSocketPair();
     const [cli, srv] = Object.values(par);
     this.state.acceptWebSocket(srv);
-    if (!id || !token) {
+    const ip = req.headers.get("CF-Connecting-IP") || "?";
+    const deste_ip = this.state.getWebSockets().filter((w) => (w.deserializeAttachment() || {}).ip === ip).length;
+    if (!id || !token || !ID_OK.test(id) || !ID_OK.test(token) || deste_ip >= MAX_POR_IP) {
       srv.send(JSON.stringify({ type: "ERROR", payload: { msg: "No id or token supplied" } }));
       srv.close(1008, "bad");
     } else {
@@ -64,7 +77,7 @@ export class Sala {
         srv.close(1008, "taken");
       } else {
         if (velho) { try { velho.close(1000, "replaced"); } catch (e) {} }
-        srv.serializeAttachment({ id, token });
+        srv.serializeAttachment({ id, token, ip });
         srv.send(JSON.stringify({ type: "OPEN" }));
       }
     }
@@ -74,6 +87,7 @@ export class Sala {
   webSocketMessage(ws, msg) {
     const a = ws.deserializeAttachment();
     if (!a) return;
+    if ((typeof msg === "string" ? msg.length : msg.byteLength) > MAX_MSG) { ws.close(1009, "grande"); return; }
     let m;
     try { m = JSON.parse(typeof msg === "string" ? msg : new TextDecoder().decode(msg)); } catch (e) { return; }
     if (!m || m.type === "HEARTBEAT") return;
