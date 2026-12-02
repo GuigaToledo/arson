@@ -216,7 +216,7 @@ func _rastro(delta: float, g: Dictionary) -> void:
 	_rastro_t -= delta
 	if _rastro_t > 0.0:
 		return
-	_rastro_t = 0.05
+	_rastro_t = 0.03
 	var pe := false
 	for c in CHUTES:
 		if str(golpe.nome).contains(c):
@@ -226,31 +226,41 @@ func _rastro(delta: float, g: Dictionary) -> void:
 	var p := global_position + frente * 36.0 + Vector2(0, alt)
 	var el: String = str(els[0]) if not els.is_empty() else ""
 	var c1 := color.lightened(0.55)
+	var par := get_parent()
+	var p2 := p - frente * 20.0  # segundo ponto: o rastro fica comprido, como um risco atrás do punho ou do pé
 	match el:
 		"fogo", "lava":
-			SpellFx.burst(get_parent(), p, 4, 26.0, 0.32, 0.05, Color(1.0, 0.85, 0.3), Color(1.0, 0.3, 0.05), 40.0)
+			for q in [p, p2]:
+				SpellFx.burst(par, q, 7, 40.0, 0.45, 0.1, Color(1.0, 0.95, 0.4), Color(1.0, 0.3, 0.02), 55.0)
 		"gelo", "agua":
-			SpellFx.burst(get_parent(), p, 3, 22.0, 0.3, 0.05, Color(0.85, 0.97, 1.0), color)
+			for q in [p, p2]:
+				SpellFx.burst(par, q, 6, 34.0, 0.42, 0.09, Color(0.9, 1.0, 1.0), Color(0.3, 0.7, 1.0))
 		"raio", "vento":
-			SpellFx.burst(get_parent(), p, 3, 60.0, 0.12, 0.04, Color(1, 1, 0.8), c1)
+			for q in [p, p2]:
+				SpellFx.burst(par, q, 6, 90.0, 0.18, 0.07, Color(1, 1, 0.7), Color(0.6, 0.85, 1.0))
 		"terra", "natureza":
-			SpellFx.burst(get_parent(), p, 3, 30.0, 0.35, 0.05, color.darkened(0.2), c1, -20.0)
+			for q in [p, p2]:
+				SpellFx.burst(par, q, 6, 44.0, 0.5, 0.09, color.lightened(0.15), Color(0.55, 0.9, 0.3), -25.0)
 		_:
-			SpellFx.burst(get_parent(), p, 3, 24.0, 0.3, 0.05, c1, color)
+			SpellFx.burst(par, p, 5, 30.0, 0.4, 0.08, c1, color)
 
 
-## Marca de impacto de cada elemento (maior que o respingo comum).
+## Marca de impacto de cada elemento: explosão grande, anel no chão e fagulhas.
 func _impacto_elemental(el: String, pos: Vector2) -> void:
 	var par := get_parent()
 	match el:
 		"fogo", "lava":
-			SpellFx.burst(par, pos + Vector2(0, -30), 12, 110.0, 0.45, 0.07, Color(1.0, 0.8, 0.25), Color(1.0, 0.25, 0.05), 70.0)
+			SpellFx.burst(par, pos + Vector2(0, -30), 26, 190.0, 0.6, 0.11, Color(1.0, 0.95, 0.4), Color(1.0, 0.2, 0.0), 90.0)
+			SpellFx.ring(par, pos, 1.6, Color(1.0, 0.45, 0.1), 0.45)
 		"gelo", "agua":
-			SpellFx.burst(par, pos + Vector2(0, -30), 14, 130.0, 0.4, 0.05, Color(0.9, 1.0, 1.0), Color(0.4, 0.75, 1.0))
+			SpellFx.burst(par, pos + Vector2(0, -30), 28, 210.0, 0.55, 0.09, Color(0.95, 1.0, 1.0), Color(0.3, 0.7, 1.0))
+			SpellFx.ring(par, pos, 1.6, Color(0.6, 0.9, 1.0), 0.45)
 		"raio", "vento":
-			SpellFx.burst(par, pos + Vector2(0, -34), 16, 170.0, 0.2, 0.04, Color(1, 1, 0.7), Color(0.7, 0.85, 1.0))
+			SpellFx.burst(par, pos + Vector2(0, -34), 30, 280.0, 0.3, 0.07, Color(1, 1, 0.75), Color(0.6, 0.8, 1.0))
+			SpellFx.ring(par, pos, 1.9, Color(0.85, 0.95, 1.0), 0.3)
 		"terra", "natureza":
-			SpellFx.burst(par, pos + Vector2(0, -8), 12, 90.0, 0.5, 0.07, Color(0.55, 0.4, 0.22), Color(0.4, 0.7, 0.25), -50.0)
+			SpellFx.burst(par, pos + Vector2(0, -8), 24, 150.0, 0.7, 0.11, Color(0.6, 0.45, 0.25), Color(0.45, 0.85, 0.25), -70.0)
+			SpellFx.ring(par, pos, 1.6, Color(0.55, 0.8, 0.3), 0.5)
 
 
 ## O instante do contato: fere quem está na área, com o efeito do elemento.
