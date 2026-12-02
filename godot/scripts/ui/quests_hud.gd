@@ -59,7 +59,7 @@ func _textos() -> Dictionary:
 		out["caca"] = Quests.hud(player.task)
 	var mm: Dictionary = player.mochila_missao
 	if not mm.is_empty():
-		out["mochila"] = "Mochila: volte até Elyra" if bool(mm.feito) else "Mochila: derrote %s" % player.Mochilas.nome_chefe(int(mm.ordem))
+		out["mochila"] = "Chefe: volte até Elyra" if bool(mm.feito) else "Chefe: derrote %s" % player.Mochilas.nome_chefe(int(mm.ordem))
 	return out
 
 

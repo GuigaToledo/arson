@@ -719,7 +719,7 @@ func _clean(s):
 		"vx": clampf(float(s.get("vx", 0)), -600, 600), "vy": clampf(float(s.get("vy", 0)), -600, 600),
 		"f": str(s.get("f", "S")).substr(0, 2), "a": str(s.get("a", "idle")).substr(0, 8), "n": str(s.get("n", "Viajante")).substr(0, 16),
 		"eq": eq, "d": 1 if s.get("d") else 0, "k": clampi(int(s.get("k", 0)), 0, 60), "sf": 1 if s.get("sf") else 0, "l": clampi(int(s.get("l", 1)), 1, 9999),
-		"c": str(s.get("c", "")).substr(0, 8), "hp": clampi(int(s.get("hp", 100)), 0, 100), "sm": sm,
+		"c": str(s.get("c", "")).substr(0, 8), "hp": clampi(int(s.get("hp", 100)), 0, 100), "mp": clampi(int(s.get("mp", 100)), 0, 100), "sm": sm,
 		"pt": str(s.get("pt", "")).substr(0, 24),
 		"sh": sh, "shf": clampf(float(s.get("shf", 0)), 0, 1),
 	}

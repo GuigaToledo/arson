@@ -5,7 +5,8 @@ extends RefCounted
 
 ## Distância (quadrados) até a qual o membro do grupo participa da divisão.
 const ALCANCE := 15.0
-## Grupo automático: todos os jogadores do servidor, a qualquer distância.
+## Grupo automático: todos os jogadores do servidor continuam no grupo a qualquer distância, mas xp,
+## ouro e saque só são divididos com quem está perto o bastante para aparecer na tela um do outro.
 const TODOS := "todos"
 
 
@@ -17,8 +18,8 @@ static func dividem(matador: Node2D, pos: Vector2, todos: Array) -> Array:
 	if g == "":
 		return res
 	for p in todos:
-		if p == matador or not is_instance_valid(p) or (bool(p.get("dead")) and g != TODOS) or not p.has_method("gain_xp"):
+		if p == matador or not is_instance_valid(p) or bool(p.get("dead")) or not p.has_method("gain_xp"):
 			continue
-		if str(p.get("grupo")) == g and (g == TODOS or Rules.gdist(pos, p.global_position) <= ALCANCE):
+		if str(p.get("grupo")) == g and Rules.gdist(pos, p.global_position) <= ALCANCE:
 			res.append(p)
 	return res

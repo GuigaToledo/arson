@@ -221,7 +221,7 @@ func avisar_cheia() -> void:
 		return
 	_aviso_cheia = Time.get_ticks_msec()
 	Registro.add("aviso", "Mochila cheia!")
-	_msg("Mochila cheia! Venda no Brann ou faça a missão de mochila na guilda.")
+	_msg("Mochila cheia! Venda no Brann ou faça a missão de Chefe na guilda.")
 
 
 ## Pede à guilda a missão da próxima mochila. "" = aceita; senão o motivo.
@@ -1021,7 +1021,11 @@ func view_world_rect() -> Rect2:
 	var ct := get_viewport().get_canvas_transform()
 	var vr := get_viewport().get_visible_rect()
 	var sc := ct.get_scale()
-	return Rect2(ct.affine_inverse() * vr.position, vr.size / sc)
+	# "aparecendo na tela" vale a maior distância possível (como se estivesse no menor zoom): dar zoom
+	# para ver itens ou ganhar fps não muda quem pode ser alvo
+	var atual := Rect2(ct.affine_inverse() * vr.position, vr.size / sc)
+	var max_size := vr.size / maxf(0.01, Settings.ZOOM_MIN * (sc.x / maxf(0.01, Settings.zoom)))
+	return Rect2(atual.get_center() - max_size * 0.5, max_size)
 
 
 func on_screen(n: Node2D) -> bool:

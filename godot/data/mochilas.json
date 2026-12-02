@@ -1,27 +1,127 @@
 [
- {"nivel":10,"chefe":"slime_rei","onde":"Campos de Brumavale"},
- {"nivel":20,"chefe":"rainha_ankheg","onde":"Savana dos Ankhegs"},
- {"nivel":30,"chefe":"zugra_xama","onde":"Acampamento Xamã"},
- {"nivel":40,"chefe":"gorr_ogro","onde":"Colinas dos Ogros"},
- {"nivel":50,"chefe":"brontar_gigante","onde":"Colinas dos Gigantes"},
- {"nivel":60,"chefe":"ignarion","onde":"Vulcão Rubro"},
- {"nivel":70,"chefe":"guardiao_labirinto","onde":"Labirinto do Minotauro"},
- {"nivel":80,"chefe":"fenrir_sombrio","onde":"Bosque Sombrio"},
- {"nivel":90,"chefe":"capitao_grumak","onde":"Fortaleza do Lorde"},
- {"nivel":100,"chefe":"lorde_orc","onde":"Fortaleza do Lorde"},
- {"nivel":110,"chefe":"skoll_inverno","onde":"Tundra Gelada"},
- {"nivel":120,"chefe":"dragao_pedra","onde":"Montanhas do Dragão de Pedra"},
- {"nivel":130,"chefe":"dragao_rubro","onde":"Picos do Dragão Vermelho"},
- {"nivel":140,"chefe":"dragao_verde","onde":"Pântano do Dragão Verde"},
- {"nivel":150,"chefe":"dragao_obsidiana","onde":"Abismo do Dragão Negro"},
- {"nivel":160,"chefe":"morwen_carmesim","onde":"Bosque Carmesim"},
- {"nivel":170,"chefe":"hrimnir_geleira","onde":"Geleira do Dragão Glacial"},
- {"nivel":180,"chefe":"dragao_glacial","onde":"Geleira do Dragão Glacial"},
- {"nivel":190,"chefe":"malakar_caido","onde":"Floresta Assombrada"},
- {"nivel":200,"chefe":"jotun_picos","onde":"Picos Gelados"},
- {"nivel":210,"chefe":"azghul_caldeira","onde":"Caldeira Infernal"},
- {"nivel":220,"chefe":"colosso_magma","onde":"Caldeira Infernal"},
- {"nivel":230,"chefe":"vorash_arauto","onde":"Covil do Dragão Ancião"},
- {"nivel":240,"chefe":"dragao_anciao","onde":"Covil do Dragão Ancião"},
- {"nivel":250,"chefe":"dragao_vendaval","onde":"Ilha do Vendaval"}
+ {
+  "nivel": 10,
+  "chefe": "rei_goblin",
+  "onde": "Acampamento Goblin"
+ },
+ {
+  "nivel": 20,
+  "chefe": "capitao_korvo",
+  "onde": "Vila Abandonada"
+ },
+ {
+  "nivel": 30,
+  "chefe": "golem_ancestral",
+  "onde": "Morros de Pedra"
+ },
+ {
+  "nivel": 40,
+  "chefe": "lich_mortecinza",
+  "onde": "Cemitério Esquecido"
+ },
+ {
+  "nivel": 50,
+  "chefe": "polifemo",
+  "onde": "Acampamento dos Ciclopes"
+ },
+ {
+  "nivel": 60,
+  "chefe": "ignarion",
+  "onde": "Vulcão Rubro"
+ },
+ {
+  "nivel": 70,
+  "chefe": "guardiao_labirinto",
+  "onde": "Labirinto do Minotauro"
+ },
+ {
+  "nivel": 80,
+  "chefe": "fenrir_sombrio",
+  "onde": "Bosque Sombrio"
+ },
+ {
+  "nivel": 90,
+  "chefe": "capitao_grumak",
+  "onde": "Fortaleza do Lorde"
+ },
+ {
+  "nivel": 100,
+  "chefe": "lorde_orc",
+  "onde": "Fortaleza do Lorde"
+ },
+ {
+  "nivel": 110,
+  "chefe": "skoll_inverno",
+  "onde": "Tundra Gelada"
+ },
+ {
+  "nivel": 120,
+  "chefe": "dragao_pedra",
+  "onde": "Montanhas do Dragão de Pedra"
+ },
+ {
+  "nivel": 130,
+  "chefe": "dragao_rubro",
+  "onde": "Picos do Dragão Vermelho"
+ },
+ {
+  "nivel": 140,
+  "chefe": "dragao_verde",
+  "onde": "Pântano do Dragão Verde"
+ },
+ {
+  "nivel": 150,
+  "chefe": "dragao_obsidiana",
+  "onde": "Abismo do Dragão Negro"
+ },
+ {
+  "nivel": 160,
+  "chefe": "morwen_carmesim",
+  "onde": "Bosque Carmesim"
+ },
+ {
+  "nivel": 170,
+  "chefe": "hrimnir_geleira",
+  "onde": "Geleira do Dragão Glacial"
+ },
+ {
+  "nivel": 180,
+  "chefe": "dragao_glacial",
+  "onde": "Geleira do Dragão Glacial"
+ },
+ {
+  "nivel": 190,
+  "chefe": "malakar_caido",
+  "onde": "Floresta Assombrada"
+ },
+ {
+  "nivel": 200,
+  "chefe": "jotun_picos",
+  "onde": "Picos Gelados"
+ },
+ {
+  "nivel": 210,
+  "chefe": "azghul_caldeira",
+  "onde": "Caldeira Infernal"
+ },
+ {
+  "nivel": 220,
+  "chefe": "colosso_magma",
+  "onde": "Caldeira Infernal"
+ },
+ {
+  "nivel": 230,
+  "chefe": "vorash_arauto",
+  "onde": "Covil do Dragão Ancião"
+ },
+ {
+  "nivel": 240,
+  "chefe": "dragao_anciao",
+  "onde": "Covil do Dragão Ancião"
+ },
+ {
+  "nivel": 250,
+  "chefe": "dragao_vendaval",
+  "onde": "Ilha do Vendaval"
+ }
 ]

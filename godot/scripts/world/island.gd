@@ -1672,7 +1672,7 @@ func _teste_quests() -> void:
 	await get_tree().create_timer(0.4).timeout
 	var chefe: Monster = null
 	for m in get_tree().get_nodes_in_group("monsters"):
-		if m.mtype == "rainha_ankheg":
+		if m.mtype == str(player.Mochilas.missao(2).get("chefe", "")):
 			chefe = m
 	ok = ok and chefe != null and hud.minimap.alvo.distance_to(chefe.global_position) < 40.0
 	var cartao: Control = hud.bars._inv_av[0] if not hud.bars._inv_av.is_empty() else null
@@ -4139,8 +4139,8 @@ func _teste_grupo() -> void:
 	amigo.grupo = "todos"
 	var todos_longe: Array = G.dividem(player, player.global_position, todos)
 	player.grupo = "g1"
-	print("GRUPO sozinho=", sozinho.size(), " no grupo=", junto.size(), " amigo longe=", longe.size(), " grupo automatico (longe entra)=", todos_longe.size())
-	var ok: bool = sozinho.size() == 1 and junto.size() == 2 and longe.size() == 1 and todos_longe.size() == 2
+	print("GRUPO sozinho=", sozinho.size(), " no grupo=", junto.size(), " amigo longe=", longe.size(), " grupo automatico (longe nao divide)=", todos_longe.size())
+	var ok: bool = sozinho.size() == 1 and junto.size() == 2 and longe.size() == 1 and todos_longe.size() == 1
 	# mensagem no chat
 	var xp0 := player.xp
 	player.gain_xp(50, 0, "Teste", 3)

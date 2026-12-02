@@ -197,7 +197,7 @@ func _render(say: String) -> void:
 		_col.add_child(_lbl("Bem-vindo à Guilda dos Aventureiros, %s! Eu sou a Elyra, cuido do balcão." % nm, 15))
 		_col.add_child(_row([_btn("Conversar", _conversar_elfa), _btn("Sobre a guilda", func(): _render(SOBRE_GUILDA)), _btn(_rotulo_tarefa("Pedir missão"), _task)]))
 		if player.mochila < player.Mochilas.QUANTAS:
-			var rot := "Missão de mochila" if player.mochila_missao.is_empty() else ("Receber mochila" if bool(player.mochila_missao.feito) else "Ver missão de mochila")
+			var rot := "Missão de Chefe" if player.mochila_missao.is_empty() else ("Receber mochila" if bool(player.mochila_missao.feito) else "Ver missão de Chefe")
 			_col.add_child(_row([_btn(rot, _missao_mochila)]))
 		if not player.premios.is_empty():
 			_premios_page()
@@ -678,7 +678,7 @@ func _cure() -> void:
 	_render("Suas feridas se fecham e sua mente clareia.")
 
 
-## Missão de mochila: separada das de caça, uma por vez, na ordem.
+## Missão de Chefe: separada das de caça, uma por vez, na ordem.
 func _missao_mochila() -> void:
 	var Mo = player.Mochilas
 	if player.entregar_mochila():

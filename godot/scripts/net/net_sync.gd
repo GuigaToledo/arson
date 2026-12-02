@@ -202,7 +202,7 @@ func _process(delta: float) -> void:
 			"vx": snappedf(player.velocity.x, 1.0), "vy": snappedf(player.velocity.y, 1.0),
 			"sh": player.shield_els if player.shield_hp > 0.0 else [], "shf": snappedf(player.shield_hp / maxf(1.0, player.shield_max), 0.01) if player.shield_hp > 0.0 else 0.0,
 			"f": player.facing, "a": player.anim, "n": player.display_name, "eq": eq,
-			"d": player.dead, "k": int(ceil(player.caido_t)) if player.caido_t > 0.0 else 0, "sf": Rules.is_safe(player.global_position), "l": player.level, "c": player.classe, "hp": int(round(player.hp * 100.0 / player.max_hp)), "sm": player.summons_state(), "pt": player.grupo,
+			"d": player.dead, "k": int(ceil(player.caido_t)) if player.caido_t > 0.0 else 0, "sf": Rules.is_safe(player.global_position), "l": player.level, "c": player.classe, "hp": int(round(player.hp * 100.0 / player.max_hp)), "mp": int(round(player.mp * 100.0 / maxf(1.0, player.max_mp))), "sm": player.summons_state(), "pt": player.grupo,
 		}))
 		if is_host and net_ready:
 			if not _congela:

@@ -1,5 +1,17 @@
 [
  {
+  "versao": "0.19.137",
+  "data": "2026-11-30",
+  "titulo": "HUD do grupo, avatar menor e missões de Chefe",
+  "itens": [
+   "Membros do grupo aparecem abaixo do avatar do summon: foto com os equipamentos, nome e nível em cima e vida e mana ao lado; o grupo vale a qualquer distância, mas XP, ouro e saque só dividem com quem está perto",
+   "Avatar, barras e HUD do canto superior ficaram 25% menores; os avatares ficam parados, só mostrando os equipamentos",
+   "Alvo \"na tela\" agora vale a maior distância possível: dar zoom não muda quem pode ser alvo",
+   "Missões de mochila viraram \"Missões de Chefe\" e as primeiras ficaram nas ilhas iniciais (Goblin, Korvo, Golem, Lich e Polifemo) antes do dragão do vulcão e do continente",
+   "Caverna Uivante: morcegos 3x e lobos/aranhas 2x mais rápidos"
+  ]
+ },
+ {
   "versao": "0.19.136",
   "data": "2026-11-30",
   "titulo": "Grupo automático e nível dos outros jogadores",

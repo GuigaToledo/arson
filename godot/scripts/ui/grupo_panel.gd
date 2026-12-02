@@ -62,7 +62,7 @@ func _montar() -> void:
 			if is_instance_valid(p) and str(p.grupo) == meu:
 				_col.add_child(UiKit.label("• " + str(p.display_name), 14, Color(0.85, 1, 0.85)))
 		if meu == Grupo.TODOS:
-			_col.add_child(UiKit.label("Por enquanto todos os jogadores do servidor ficam no mesmo grupo: a experiência e o ouro são divididos por igual e as quedas são sorteadas.", 12, Color(0.7, 0.66, 0.58)))
+			_col.add_child(UiKit.label("Por enquanto todos os jogadores do servidor ficam no mesmo grupo. A experiência e o ouro são divididos por igual e as quedas são sorteadas entre os que estão perto uns dos outros.", 12, Color(0.7, 0.66, 0.58)))
 		else:
 			_col.add_child(UiKit.button("Sair do grupo", func():
 				player.grupo = ""

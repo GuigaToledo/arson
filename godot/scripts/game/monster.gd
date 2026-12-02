@@ -181,6 +181,11 @@ func configure(t: String, at: Vector2, is_elite := false, cap := 999, nivel := 0
 	hp = max_hp
 	home = at
 	position = at
+	# caverna: o chão e as pedras seguram quem anda; quem voa não sente (3x) e os de quatro patas ganham 2x
+	if str(info.get("regiao", "")) == "Caverna Uivante":
+		var corpo := str(info.get("body", "humano"))
+		_vel_cave = 3.0 if corpo == "morcego" else (2.0 if corpo == "quadrupede" or corpo == "aranha" else 1.0)
+		info["speed"] = float(info.speed) * _vel_cave
 	walk_speed = info.speed
 	run_speed = _chase_speed(float(info.speed))
 	_wander_t = randf() * 3.0
@@ -279,9 +284,12 @@ func _player() -> Node2D:
 
 ## Velocidade correndo atrás de alguém: os de 4 patas (e morcegos) são mais rápidos, mas
 ## ninguém alcança o jogador correndo (210); andando (120) só os rápidos alcançam.
+var _vel_cave := 1.0
+
+
 func _chase_speed(ws: float) -> float:
 	var four := ["quadrupede", "morcego"].has(str(info.get("body", "humano")))
-	return minf(ws * (1.3 if four else 1.15), 175.0 if four else 135.0)
+	return minf(ws * (1.3 if four else 1.15), (175.0 if four else 135.0) * _vel_cave)
 
 
 func _valid_foe(p) -> bool:

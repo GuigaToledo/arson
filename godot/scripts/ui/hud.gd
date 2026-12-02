@@ -146,6 +146,7 @@ func _build() -> void:
 
 	bars = StatusBars.new()
 	bars.position = Vector2(8, 8)
+	bars.scale = Vector2(0.75, 0.75)  # pedido: foto do avatar e barras 25% menores
 	bars.size = Vector2(280, 84)
 	bars.portrait = load("res://assets/ui/retrato_mago.jpg")
 	root.add_child(bars)
@@ -710,6 +711,12 @@ func _process_hud(_d: float) -> void:
 			inv.append([lk.under, sm.hp / maxf(1.0, sm.max_hp), lk.hair, sm])
 	bars.invoc = inv
 	bars.update_summons()
+	var membros: Array = []
+	if player.grupo != "":
+		for rp in get_tree().get_nodes_in_group("remote_players"):
+			if is_instance_valid(rp) and str(rp.grupo) == str(player.grupo):
+				membros.append({"p": rp, "nome": str(rp.display_name).get_slice(" · caído", 0), "nivel": int(rp.level), "hp": float(rp.hp_pct) / 100.0, "mp": float(rp.mp_pct) / 100.0})
+	bars.update_grupo(membros)
 	bars.update_avatar(player)
 	CombatText.step(get_process_delta_time())
 	names.foe = player.foe
@@ -1147,6 +1154,70 @@ class StatusBars:
 	var _inv_av: Array = []
 	var _enquadre := {}
 	const INV_LADO := 44.0
+	## Membros do grupo: [{p, nome, hp, mp}] — avatar com os equipamentos, nome e nível em cima, vida e mana ao lado.
+	var grupo: Array = []
+	var _gr_cx: Array = []
+	var _gr_key: Array = []
+	const GR_LADO := 44.0
+
+	func _gr_topo() -> float:
+		return 88.0 + (INV_LADO + 10.0 if invoc.size() > 0 else 0.0) + 14.0
+
+	func update_grupo(lista: Array) -> void:
+		grupo = lista
+		while _gr_cx.size() < grupo.size():
+			var cx := Control.new()
+			cx.size = Vector2(GR_LADO - 4, GR_LADO - 4)
+			cx.clip_contents = true
+			cx.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			add_child(cx)
+			_gr_cx.append(cx)
+			_gr_key.append("")
+		for i in _gr_cx.size():
+			var cx: Control = _gr_cx[i]
+			cx.visible = i < grupo.size()
+			if not cx.visible:
+				continue
+			cx.position = Vector2(4.0, _gr_topo() + 12.0 + i * (GR_LADO + 18.0) + 2.0)
+			var p = grupo[i].p
+			if not is_instance_valid(p) or p.visual == null or p.visual.body_item == null or p.visual.body_item.sprite_frames == null:
+				continue
+			var key := str(p.equipment.to_ids()) + str(p.visual.corpo_atual().get_instance_id())
+			if key == _gr_key[i]:
+				continue
+			_gr_key[i] = key
+			for ch in cx.get_children():
+				ch.queue_free()
+			var sf: SpriteFrames = p.visual.corpo_atual().sprite_frames
+			if not sf.has_animation("idle_S"):
+				continue
+			_sprite_em(cx, sf, Color.WHITE)
+			var ordem := [EquipSlot.Slot.CAPE, EquipSlot.Slot.LEGS, EquipSlot.Slot.FEET, EquipSlot.Slot.CHEST, EquipSlot.Slot.HANDS,
+				EquipSlot.Slot.SHOULDERS, EquipSlot.Slot.ACCESSORIES, EquipSlot.Slot.HEAD, EquipSlot.Slot.MAIN_HAND, EquipSlot.Slot.OFF_HAND]
+			for s in ordem:
+				var it = p.equipment.get_item(s)
+				if it == null:
+					continue
+				var c := EquipLayer.camada(it, p.visual.com_escudo())
+				if c.is_empty():
+					continue
+				for par in [["", c[1]], ["_ac", c[2]]]:
+					var li := Actor.sprite_body(str(c[0]), par[0])
+					if li == null or not li.sprite_frames.has_animation("idle_S"):
+						continue
+					_sprite_em(cx, li.sprite_frames, par[1])
+
+	func _sprite_em(pai: Control, sf: SpriteFrames, col: Color) -> void:
+		var sp := AnimatedSprite2D.new()
+		sp.sprite_frames = sf
+		sp.animation = "idle_S"
+		sp.frame = 0
+		sp.modulate = col
+		var th := (sf.get_frame_texture("idle_S", 0) as Texture2D).get_size().y
+		var sc := 0.78 / (th / 256.0) * (GR_LADO - 4.0) / 60.0
+		sp.scale = Vector2(sc, sc)
+		sp.position = Vector2((GR_LADO - 4.0) * 0.5, (GR_LADO - 4.0) * 0.5) + Vector2(0, 56.0 * 0.78 * (GR_LADO - 4.0) / 60.0)
+		pai.add_child(sp)
 
 	func update_summons() -> void:
 		while _inv_av.size() < invoc.size():
@@ -1170,7 +1241,8 @@ class StatusBars:
 			if not caixa.visible or sp.sprite_frames == sf:
 				continue
 			sp.sprite_frames = sf
-			sp.play("idle_S")
+			sp.animation = "idle_S"  # parado: o avatar não precisa de movimento
+			sp.frame = 0
 			var q := _quadro(sf)
 			sp.scale = Vector2.ONE * q[0]
 			sp.position = q[1]
@@ -1245,7 +1317,7 @@ class StatusBars:
 		if not sf.has_animation("idle_S"):
 			return
 		_av_body = _avatar_sprite(sf, Color.WHITE)
-		_av_body.play("idle_S")
+		_av_body.frame = 0
 		portrait = null
 		var ordem := [EquipSlot.Slot.CAPE, EquipSlot.Slot.LEGS, EquipSlot.Slot.FEET, EquipSlot.Slot.CHEST, EquipSlot.Slot.HANDS,
 			EquipSlot.Slot.SHOULDERS, EquipSlot.Slot.ACCESSORIES, EquipSlot.Slot.HEAD, EquipSlot.Slot.MAIN_HAND, EquipSlot.Slot.OFF_HAND]
@@ -1317,6 +1389,21 @@ class StatusBars:
 			draw_rect(Rect2(ix, 86, INV_LADO, INV_LADO), Color(0.7, 0.55, 0.32), false, 1.5)
 			draw_rect(Rect2(ix, 87 + INV_LADO, INV_LADO, 5), Color(0, 0, 0, 0.7))
 			draw_rect(Rect2(ix + 1, 88 + INV_LADO, (INV_LADO - 2) * clampf(hf, 0, 1), 3), Color(0.35, 0.85, 0.3) if hf > 0.35 else Color(0.9, 0.25, 0.2))
+		# membros do grupo abaixo das invocações: nome e nível em cima da foto, vida e mana ao lado
+		for j in grupo.size():
+			var y0 := _gr_topo() + j * (GR_LADO + 18.0)
+			var nome := "%s · nv %d" % [str(grupo[j].nome), int(grupo[j].nivel)]
+			draw_string_outline(font, Vector2(2, y0 + 9), nome, HORIZONTAL_ALIGNMENT_LEFT, 130, 10, 3, Color.BLACK)
+			draw_string(font, Vector2(2, y0 + 9), nome, HORIZONTAL_ALIGNMENT_LEFT, 130, 10, Color(0.6, 1, 0.6))
+			var fy := y0 + 12.0
+			draw_rect(Rect2(2, fy, GR_LADO, GR_LADO), Color(0.08, 0.06, 0.05, 0.9))
+			draw_rect(Rect2(2, fy, GR_LADO, GR_LADO), Color(0.7, 0.55, 0.32), false, 1.5)
+			draw_rect(Rect2(GR_LADO + 8, fy + 4, 84, 12), Color(0, 0, 0, 0.65))
+			draw_rect(Rect2(GR_LADO + 9, fy + 5, 82 * clampf(float(grupo[j].hp), 0, 1), 10), Color(0.72, 0.08, 0.06))
+			draw_rect(Rect2(GR_LADO + 8, fy + 4, 84, 12), Color(0.6, 0.48, 0.3), false, 1.0)
+			draw_rect(Rect2(GR_LADO + 8, fy + 20, 84, 12), Color(0, 0, 0, 0.65))
+			draw_rect(Rect2(GR_LADO + 9, fy + 21, 82 * clampf(float(grupo[j].mp), 0, 1), 10), Color(0.12, 0.22, 0.8))
+			draw_rect(Rect2(GR_LADO + 8, fy + 20, 84, 12), Color(0.6, 0.48, 0.3), false, 1.0)
 		draw_string_outline(font, Vector2(72, 13), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color.BLACK)
 		draw_string(font, Vector2(72, 13), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.4, 0.95, 0.4))
 		_bar(Vector2(72, 19), 190, hp, Color(0.72, 0.08, 0.06), "Vida " + hp_txt)
