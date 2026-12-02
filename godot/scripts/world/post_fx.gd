@@ -88,6 +88,8 @@ func _sample_fog() -> void:
 	var fc := float(cem) / tot
 	var fm := float(mata) / tot
 	_fog_goal = 0.07 + fc * 0.24 + fm * 0.1 + (0.06 if DayNight.is_night_now() else 0.0)
+	if Weather.inst != null:
+		_fog_goal += Weather.inst.neblina * 0.3  # neblina do clima (suave, o PostFx já aproxima aos poucos)
 	var base := Vector3(0.42, 0.44, 0.48)
 	_fog_cg = base.lerp(Vector3(0.38, 0.45, 0.4), fc).lerp(Vector3(0.36, 0.42, 0.36), fm * 0.6)
 

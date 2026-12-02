@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.19.147",
+  "data": "2026-11-30",
+  "titulo": "Clima e estações do ano; grupo sem limite de distância",
+  "itens": [
+   "Calendário e relógio únicos para todos (dia de 16 min e noite de 8 min, estações de 7 dias) e meteorologia dinâmica: céu limpo, nuvens, névoa, garoa, chuva, tempestade com relâmpagos, ventania, neve e geada, com temperatura, umidade e vento por bioma e estação; o clima é igual para todos os jogadores sem trocar mensagens",
+   "Chuva, neve, folhas de outono, sombra de nuvens e neblina leves e reaproveitadas; a quantidade de partículas depende da qualidade gráfica. F4 abre um painel de diagnóstico só no editor ou para o GM",
+   "O XP, o ouro e o saque do grupo são divididos entre todos os jogadores, em qualquer distância do mapa"
+  ]
+ },
+ {
   "versao": "0.19.146",
   "data": "2026-11-30",
   "titulo": "Game Master (etapa 10): sandbox",

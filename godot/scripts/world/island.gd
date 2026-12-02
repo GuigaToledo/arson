@@ -300,8 +300,16 @@ func start_game(slot: int) -> void:
 	gm.bind(player, perf)
 	if "--teste-celular" in OS.get_cmdline_user_args():
 		Settings._mobile = 1
+	# clima e estações: Weather calcula (relógio mundial + bioma da região), WeatherFx desenha
+	var clima := Weather.new()
+	clima.jogador = player
+	clima.regiao_de = nome_regiao
+	add_child(clima)
 	var post := PostFx.new()
 	add_child(post)
+	var clima_fx := WeatherFx.new()
+	add_child(clima_fx)
+	clima_fx.ligar(clima)
 	post.player = player
 	post.map = map
 	post.setup_dust(entities)
@@ -370,6 +378,13 @@ func start_game(slot: int) -> void:
 		_teste_chain()
 	if "--teste-gm" in _test_args() or "--teste-gm-ver" in _test_args():
 		_teste_gm()
+
+
+	if "--teste-clima" in _test_args():
+		_teste_clima()
+	for a in _test_args():
+		if str(a).begins_with("--teste-clima-"):
+			_teste_clima_ver(str(a).trim_prefix("--teste-clima-"))
 	if "--teste-verlava" in _test_args():
 		_teste_verlava()
 	if "--teste-fisica" in _test_args():
@@ -4311,6 +4326,123 @@ func _teste_chain() -> void:
 	print("CHAIN OK" if ok else "CHAIN FALHOU")
 
 
+## Teste (--teste-clima): calendário, estações, máquina de estados (determinismo, transições coerentes,
+## neve só no frio, chuva fora do deserto) e o desenho dos efeitos.
+func _teste_clima() -> void:
+	await get_tree().create_timer(2.0).timeout
+	var ok := true
+	# relógio: ciclo de 24 min (16 de dia + 8 de noite), estações de 7 dias
+	WorldTime.force = -1.0
+	print("CLIMA ciclo=", WorldTime.ciclo(), " dia=", snappedf(WorldTime.fracao_dia(), 0.001), " ", WorldTime.data_texto(), " ", WorldTime.relogio())
+	ok = ok and absf(WorldTime.ciclo() - 1440.0) < 0.1
+	var est_dias := []
+	for d in 60:
+		est_dias.append((d / WorldTime.DIAS_POR_ESTACAO) % 4)
+	ok = ok and est_dias[0] == 0 and est_dias[7] == 1 and est_dias[14] == 2 and est_dias[21] == 3 and est_dias[28] == 0
+	# determinismo: o mesmo passo, bioma e estação dão sempre o mesmo estado
+	var igual := true
+	for k in 200:
+		igual = igual and Weather.estado_no_passo(100000 + k, Weather.B.FLORESTA, 2) == Weather.estado_no_passo(100000 + k, Weather.B.FLORESTA, 2)
+	print("CLIMA determinismo=", igual)
+	ok = ok and igual
+	# transições: nunca salta para um estado que não é vizinho
+	var coerente := true
+	var contagem := {}
+	for b in [Weather.B.PLANICIE, Weather.B.FLORESTA, Weather.B.NEVADA, Weather.B.DESERTO, Weather.B.PANTANO]:
+		for est in 4:
+			var ant: int = Weather.estado_no_passo(500000, b, est)
+			var trocas := 0
+			var chuva_deserto := 0
+			var neve_quente := 0
+			for k in range(1, 600):
+				var e: int = Weather.estado_no_passo(500000 + k, b, est)
+				if e != ant:
+					trocas += 1
+					var vz := false
+					for par in Weather.VIZ[ant]:
+						if par[0] == e:
+							vz = true
+					# o início de cada bloco recomeça de um sorteio fixo: só confere dentro do bloco
+					if not vz and (500000 + k) % Weather.BLOCO != 0:
+						coerente = false
+				if b == Weather.B.DESERTO and e in [Weather.E.CHUVA_FORTE, Weather.E.TEMPESTADE]:
+					chuva_deserto += 1
+				if Weather.PERFIL[b].t + Weather.ESTACAO[est].dt > 12.0 and e in [Weather.E.NEVE_LEVE, Weather.E.NEVE_FORTE]:
+					neve_quente += 1
+				contagem[Weather.NOMES[e]] = int(contagem.get(Weather.NOMES[e], 0)) + 1
+				ant = e
+			if b == Weather.B.DESERTO and est == 1:
+				print("CLIMA deserto/verao trocas=", trocas, " chuva forte=", chuva_deserto)
+			ok = ok and neve_quente == 0
+	print("CLIMA transicoes coerentes=", coerente, " estados vistos=", contagem.size())
+	ok = ok and coerente and contagem.size() >= 10
+	# bioma por nome de região
+	var bi := [Weather.bioma_de("Tundra Gelada") == Weather.B.NEVADA, Weather.bioma_de("Vulcão Rubro") == Weather.B.VULCANICO,
+		Weather.bioma_de("Selva Rubra") == Weather.B.FLORESTA, Weather.bioma_de("Caverna Uivante") == Weather.B.INTERIOR,
+		Weather.bioma_de("Morros de Pedra") == Weather.B.MONTANHA, Weather.bioma_de("Cidade Murada") == Weather.B.PLANICIE]
+	print("CLIMA biomas=", bi)
+	ok = ok and not bi.has(false)
+	# neve no frio e chuva no calor: força a chuva forte
+	var w: Weather = Weather.inst
+	ok = ok and w != null
+	if w != null:
+		WorldTime.estacao_forcada = 3
+		w.bioma = Weather.B.NEVADA
+		w.temperatura = -10.0
+		w.forcar(Weather.E.CHUVA_FORTE)
+		for i in 200:
+			w._suavizar(0.1)
+		print("CLIMA frio: chuva=", snappedf(w.chuva, 0.01), " neve=", snappedf(w.neve, 0.01), " temp=", snappedf(w.temperatura, 0.1))
+		ok = ok and w.neve > 0.5 and w.chuva < 0.1
+		WorldTime.estacao_forcada = 1
+		w.bioma = Weather.B.PLANICIE
+		w.temperatura = 28.0
+		w.forcar(Weather.E.CHUVA_FORTE)
+		for i in 200:
+			w._suavizar(0.1)
+		print("CLIMA calor: chuva=", snappedf(w.chuva, 0.01), " neve=", snappedf(w.neve, 0.01))
+		ok = ok and w.chuva > 0.5 and w.neve < 0.1
+		# a luz escurece na tempestade
+		w.forcar(Weather.E.TEMPESTADE)
+		for i in 200:
+			w._suavizar(0.1)
+		print("CLIMA tempestade luz=", snappedf(w.luz, 0.01), " tint=", Weather.tint_luz)
+		ok = ok and w.luz < 0.6
+		w.natural()
+	WorldTime.estacao_forcada = -1
+	# nós: nenhum nó de clima novo é criado ao longo do tempo
+	var nos0 := get_tree().get_node_count()
+	await get_tree().create_timer(3.0).timeout
+	var nos1 := get_tree().get_node_count()
+	print("CLIMA nos antes=", nos0, " depois=", nos1)
+	ok = ok and absi(nos1 - nos0) < 40
+	print("CLIMA OK" if ok else "CLIMA FALHOU")
+
+
+## Foto (?teste=clima-<nome>): força um clima, estação e hora para os screenshots.
+func _teste_clima_ver(nome: String) -> void:
+	await get_tree().create_timer(2.0).timeout
+	var w: Weather = Weather.inst
+	if w == null:
+		return
+	player.immortal_t = 99999.0
+	var ajustes := {
+		"limpo": [Weather.E.CEU_LIMPO, 0, 0.3], "nublado": [Weather.E.ENCOBERTO, 0, 0.3], "chuva": [Weather.E.CHUVA_FORTE, 0, 0.3],
+		"tempestade": [Weather.E.TEMPESTADE, 0, 0.3], "neblina": [Weather.E.NEBLINA, 0, 0.1], "neve": [Weather.E.NEVE_FORTE, 3, 0.3],
+		"outono": [Weather.E.PARC_NUBLADO, 2, 0.3], "primavera": [Weather.E.GAROA, 0, 0.3], "amanhecer": [Weather.E.CEU_LIMPO, 0, 0.02],
+		"entardecer": [Weather.E.PARC_NUBLADO, 1, 0.6], "noite": [Weather.E.CEU_LIMPO, 0, 0.85]}
+	var a: Array = ajustes.get(nome, ajustes["limpo"])
+	WorldTime.estacao_forcada = int(a[1])
+	DayNight.force = float(a[2])
+	if int(a[1]) == 3:
+		w.bioma = Weather.B.NEVADA
+		w.temperatura = -8.0
+	w.forcar(int(a[0]))
+	for i in 300:
+		w._suavizar(0.1)
+	w._bioma_t = 9999.0
+
+
 func _teste_grupo_rede() -> void:
 	var painel = null
 	var net = NetSync.inst
@@ -4362,8 +4494,8 @@ func _teste_grupo() -> void:
 	amigo.grupo = "todos"
 	var todos_longe: Array = G.dividem(player, player.global_position, todos)
 	player.grupo = "g1"
-	print("GRUPO sozinho=", sozinho.size(), " no grupo=", junto.size(), " amigo longe=", longe.size(), " grupo automatico (longe nao divide)=", todos_longe.size())
-	var ok: bool = sozinho.size() == 1 and junto.size() == 2 and longe.size() == 1 and todos_longe.size() == 1
+	print("GRUPO sozinho=", sozinho.size(), " no grupo=", junto.size(), " amigo longe=", longe.size(), " grupo automatico (longe entra)=", todos_longe.size())
+	var ok: bool = sozinho.size() == 1 and junto.size() == 2 and longe.size() == 1 and todos_longe.size() == 2
 	# mensagem no chat
 	var xp0 := player.xp
 	player.gain_xp(50, 0, "Teste", 3)
