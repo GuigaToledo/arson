@@ -45,10 +45,12 @@ func _ready() -> void:
 	abas.set_tab_title(2, "Itens")
 	abas.add_child(_aba_criaturas())
 	abas.set_tab_title(3, "Criaturas")
+	abas.add_child(_aba_npcs())
+	abas.set_tab_title(4, "NPCs")
 	abas.add_child(_aba_teleporte())
-	abas.set_tab_title(4, "Teleporte")
+	abas.set_tab_title(5, "Teleporte")
 	abas.add_child(_aba_sistema())
-	abas.set_tab_title(5, "Sistema")
+	abas.set_tab_title(6, "Sistema")
 	v.add_child(_txt("F2 fecha este painel", 11, Color(0.6, 0.55, 0.7), true))
 	_atualizar()
 
@@ -271,6 +273,64 @@ func _aba_criaturas() -> Control:
 			b.pressed.connect(func():
 				escolhida[0] = tid
 				sel.text = "Selecionada: %s" % str(Monster.TYPES[tid].name))
+			lista.add_child(b)
+	busca.text_changed.connect(func(_t): atualizar.call())
+	atualizar.call()
+	return v
+
+
+func _aba_npcs() -> Control:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4)
+	v.add_child(_txt("Todo NPC que vê o GM (raio de 11 tiles; um aviso por NPC a cada 45 s) para, se curva e fala; outros NPCs são chamados para ver; criaturas hostis fogem.", 12, Color(0.85, 0.82, 0.95)))
+	var busca := LineEdit.new()
+	busca.placeholder_text = "Pesquisar NPC..."
+	v.add_child(busca)
+	var sel := _txt("Selecionado: (nenhum)", 13, OURO)
+	v.add_child(sel)
+	var escolhido := [null]
+	var sc := ScrollContainer.new()
+	sc.custom_minimum_size = Vector2(0, 100)
+	var lista := VBoxContainer.new()
+	lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(lista)
+	v.add_child(sc)
+	var msg := _txt("", 12, Color(0.6, 1, 0.7))
+	var h := HBoxContainer.new()
+	var acoes := [["Ir até", func(n): gm.teleportar(Iso.to_grid(n.global_position) + Vector2(1, 1))], ["Trazer", func(n): gm.npc_trazer(n)],
+		["Congelar", func(n): gm.npc_congelar(n, true)], ["Descongelar", func(n): gm.npc_congelar(n, false)],
+		["Forçar fala", func(n): gm.npc_falar(n, GameMaster.FALAS[randi() % GameMaster.FALAS.size()])], ["Remover", func(n): n.queue_free()]]
+	for a in acoes:
+		var b := Button.new()
+		b.text = str(a[0])
+		var fn: Callable = a[1]
+		b.pressed.connect(func():
+			var n = escolhido[0]
+			if n == null or not is_instance_valid(n):
+				msg.text = "Escolha um NPC na lista."
+				return
+			fn.call(n)
+			msg.text = "%s: %s" % [str(b.text), str(n.display_name)])
+		h.add_child(b)
+	v.add_child(h)
+	v.add_child(msg)
+	var atualizar := func() -> void:
+		for c in lista.get_children():
+			c.queue_free()
+		var f := busca.text.strip_edges().to_lower()
+		var alvos: Array = []
+		for n in get_tree().get_nodes_in_group("npc_corpos"):
+			if is_instance_valid(n) and str(n.display_name) != "" and (f == "" or str(n.display_name).to_lower().contains(f)):
+				alvos.append(n)
+		alvos.sort_custom(func(a, b): return str(a.display_name) < str(b.display_name))
+		for n in alvos.slice(0, 60):
+			var b := Button.new()
+			b.text = str(n.display_name)
+			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			var ref = n
+			b.pressed.connect(func():
+				escolhido[0] = ref
+				sel.text = "Selecionado: %s" % str(ref.display_name))
 			lista.add_child(b)
 	busca.text_changed.connect(func(_t): atualizar.call())
 	atualizar.call()

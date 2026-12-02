@@ -99,6 +99,70 @@ func remover_criaturas(todas: bool) -> int:
 	return n
 
 
+## Reconhecimento divino: NPCs que veem o GM param, se curvam e falam; criaturas hostis fogem.
+const FALAS := ["O DEUS SUPREMO DA DESTRUIÇÃO ESTÁ ENTRE NÓS!", "É ELE! O SER QUE ESTÁ ACIMA DE TODOS OS ELEMENTOS!", "GM! NOSSO SENHOR! NOSSA ÚNICA SALVAÇÃO!",
+	"ABAIXEM-SE! O DEUS SUPREMO CHEGOU!", "PERDOE-ME, SENHOR! NÃO SOU DIGNO DE SUA PRESENÇA!", "O CRIADOR DESTE MUNDO CAMINHA ENTRE OS MORTAIS!"]
+const RAIO_NPC := 11.0
+const COOLDOWN_NPC := 45000
+var _rec_t := 0.0
+
+
+func _reconhecer(delta: float) -> void:
+	_rec_t -= delta
+	if _rec_t > 0.0:
+		return
+	_rec_t = 0.6
+	var agora := Time.get_ticks_msec()
+	var chamados := 0
+	for n in get_tree().get_nodes_in_group("npc_corpos"):
+		if not is_instance_valid(n):
+			continue
+		var d := Rules.gdist(p.global_position, n.global_position)
+		if d <= RAIO_NPC and agora - int(n.get_meta("gm_visto", -999999)) > COOLDOWN_NPC:
+			n.set_meta("gm_visto", agora)
+			_reverencia(n, FALAS[randi() % FALAS.size()])
+		elif d > RAIO_NPC and d < 22.0 and chamados < 1 and agora - int(n.get_meta("gm_chamado", -999999)) > COOLDOWN_NPC and n.has_method("ir_por"):
+			n.set_meta("gm_chamado", agora)
+			chamados += 1
+			n.fala = "VENHAM VER! O GM ESTÁ AQUI!"
+			n.fala_ate = agora + 5000
+			n.ir_por([p.global_position + Vector2(randf_range(-90, 90), randf_range(30, 90))])
+	# criaturas hostis por perto sentem medo
+	for m in get_tree().get_nodes_in_group("monsters"):
+		if is_instance_valid(m) and not m.dead and not m.gm_unico and Rules.gdist(p.global_position, m.global_position) < 9.0:
+			m.medo_t = 0.8
+			m.medo_de = p.global_position
+
+
+func _reverencia(n: Node, texto: String) -> void:
+	n.fala = texto
+	n.fala_ate = Time.get_ticks_msec() + 7000
+	n.facing = Iso.dir_from_vector(p.global_position - n.global_position)
+	# interrompe a rotina, se ajoelha (sentado) ou levanta os braços (conjurar) e volta depois
+	if n._corpo_sentado != null and n.visual != null:
+		n.visual.set_body(n._corpo_sentado)
+	elif n.has_method("play_action"):
+		n.play_action("cast", 0.9)
+	n.set_physics_process(false)
+	get_tree().create_timer(7.0).timeout.connect(func():
+		if is_instance_valid(n) and not paralisar_npcs:
+			n.set_physics_process(true))
+
+
+func npc_trazer(n: Node) -> void:
+	n.global_position = p.global_position + Vector2(60, 30)
+
+
+func npc_congelar(n: Node, b: bool) -> void:
+	n.set_physics_process(not b)
+	n.set_meta("gm_congelado", b)
+
+
+func npc_falar(n: Node, texto: String) -> void:
+	n.fala = texto
+	n.fala_ate = Time.get_ticks_msec() + 7000
+
+
 func definir_invisivel(b: bool) -> void:
 	invisivel = b
 	p.invis = b
@@ -301,6 +365,7 @@ func _physics_process(_delta: float) -> void:
 	p.mp = p.max_mp
 	p.debuffs.clear()
 	p.dead = false
+	_reconhecer(_delta)
 	if paralisar_criaturas:
 		for m in get_tree().get_nodes_in_group("monsters"):
 			if is_instance_valid(m):
@@ -328,6 +393,9 @@ func _draw() -> void:
 		var a := _t * 1.4 + i * TAU / 6.0
 		draw_circle(Vector2(cos(a) * 26.0, -30.0 + sin(a * 1.7) * 24.0), 1.8, Color(1.0, 0.9, 0.6, 0.85))
 	if visao:
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1, 0.5))
+		draw_arc(Vector2.ZERO, RAIO_NPC * 64.0 * 0.7, 0.0, TAU, 60, Color(0.5, 0.9, 1.0, 0.35), 1.5)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		# visão de GM: marca criaturas e NPCs num raio de 40 tiles, com nome e nível
 		var f := ThemeDB.fallback_font
 		for m in get_tree().get_nodes_in_group("monsters"):

@@ -319,7 +319,17 @@ func _physics_process(delta: float) -> void:
 	Prof.add("monstros", t0)
 
 
+## Game Master por perto: a criatura hostil foge (medo curto, renovado pelo GM enquanto ele estiver perto).
+var medo_t := 0.0
+var medo_de := Vector2.ZERO
+
+
 func _physics_inner(delta: float) -> void:
+	if medo_t > 0.0 and not dead:
+		medo_t -= delta
+		foe = null
+		move(global_position - medo_de, true, delta)
+		return
 	if dead and _death_t > 0.0 and not reserva:
 		# corpo em sprite: toca a queda até o último quadro (depois fica parado nele)
 		_death_t -= delta

@@ -4191,10 +4191,26 @@ func _teste_gm() -> void:
 	var sobrou := get_tree().get_nodes_in_group("monsters").filter(func(m): return str(m.name).begins_with("GM_Criatura") and not m.is_queued_for_deletion()).size()
 	print("GM criaturas feitas=", feitas.size(), " boss=", boss.size(), " vivas=", viva, " vida/atk ok=", vida_ok, " removida 1=", removidas, " resto=", resto, " sobrou=", sobrou)
 	ok = ok and vida_ok and boss.size() == 1 and viva == 4 and removidas == 1 and resto == 3 and sobrou == 0
+	# reconhecimento divino (etapa 5): NPC perto fala e para; criatura hostil foge
+	var npc: Node = null
+	for n in get_tree().get_nodes_in_group("npc_corpos"):
+		if str(n.display_name) != "" and not n.guarda:
+			npc = n
+			break
+	var mon: Monster = Monster.new().configure("rato", player.global_position + Vector2(120, 0), false, 999, 0)
+	entities.add_child(mon)
+	if npc != null:
+		npc.global_position = player.global_position + Vector2(100, 40)
+	await get_tree().create_timer(1.4).timeout
+	var falou: bool = npc != null and str(npc.fala) in GameMaster.FALAS
+	var assustado: bool = mon.medo_t > 0.0 or mon.global_position.distance_to(player.global_position) > 125.0
+	print("GM reconhecimento npc falou=", falou, " criatura com medo=", assustado)
+	ok = ok and falou and assustado
+	mon.queue_free()
 	# painel F2
 	gm._alternar_painel()
 	await get_tree().create_timer(0.8).timeout
-	var abas_ok := gm._painel.find_children("*", "TabContainer", true, false).size() == 1 and (gm._painel.find_children("*", "TabContainer", true, false)[0] as TabContainer).get_tab_count() == 6
+	var abas_ok := gm._painel.find_children("*", "TabContainer", true, false).size() == 1 and (gm._painel.find_children("*", "TabContainer", true, false)[0] as TabContainer).get_tab_count() == 7
 	print("GM abas=5:", abas_ok)
 	ok = ok and abas_ok
 	var painel_ok: bool = gm._painel != null and is_instance_valid(gm._painel)

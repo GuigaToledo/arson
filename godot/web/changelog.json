@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.19.142",
+  "data": "2026-11-30",
+  "titulo": "Game Master (etapa 5): NPCs e reconhecimento divino",
+  "itens": [
+   "NPCs que veem o GM (11 tiles, um aviso por NPC a cada 45 s) param, se curvam e dizem falas como \"O DEUS SUPREMO DA DESTRUIÇÃO ESTÁ ENTRE NÓS!\"; outros NPCs são chamados para ver e criaturas hostis fogem",
+   "Aba NPCs: pesquisa, ir até, trazer, congelar, descongelar, forçar fala e remover; a visão de GM mostra o raio de percepção"
+  ]
+ },
+ {
   "versao": "0.19.141",
   "data": "2026-11-30",
   "titulo": "Game Master (etapa 4): criaturas",
