@@ -72,12 +72,15 @@ export class Sala {
       srv.close(1008, "bad");
     } else {
       const velho = this.achar(id);
-      if (velho && velho.deserializeAttachment().token !== token) {
+      // conexão velha que sumiu sem fechar (queda de rede): quem não dá sinal há 20 s perde o id
+      const va = velho ? velho.deserializeAttachment() : null;
+      const vivo = va && Date.now() - (va.t || 0) < 20000;
+      if (velho && va.token !== token && vivo) {
         srv.send(JSON.stringify({ type: "ID-TAKEN", payload: { msg: "ID is taken" } }));
         srv.close(1008, "taken");
       } else {
         if (velho) { try { velho.close(1000, "replaced"); } catch (e) {} }
-        srv.serializeAttachment({ id, token, ip });
+        srv.serializeAttachment({ id, token, ip, t: Date.now() });
         srv.send(JSON.stringify({ type: "OPEN" }));
       }
     }
@@ -87,6 +90,8 @@ export class Sala {
   webSocketMessage(ws, msg) {
     const a = ws.deserializeAttachment();
     if (!a) return;
+    a.t = Date.now();
+    ws.serializeAttachment(a);
     if ((typeof msg === "string" ? msg.length : msg.byteLength) > MAX_MSG) { ws.close(1009, "grande"); return; }
     let m;
     try { m = JSON.parse(typeof msg === "string" ? msg : new TextDecoder().decode(msg)); } catch (e) { return; }

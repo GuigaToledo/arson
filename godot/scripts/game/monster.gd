@@ -1032,7 +1032,7 @@ func _die(by: Node2D) -> void:
 	_respawn = float(info.get("respawn", 30.0)) * randf_range(0.85, 1.25) if boss else randf_range(25.0, 40.0) * (2.0 if elite else 1.0)
 	if respawn_fixo > 0.0:
 		_respawn = respawn_fixo
-	_respawn *= Ajustes.geral("respawn")
+	_respawn *= Ajustes.geral("respawn") * 2.0  # pedido: o dobro do tempo para renascer
 	_die_visual()
 	if by != null and is_instance_valid(by) and by.has_method("gain_xp"):
 		# quem matou (a invocação conta como o dono)

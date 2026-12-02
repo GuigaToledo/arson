@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.19.127",
+  "data": "2026-11-30",
+  "titulo": "Grupo funcionando e respawn dobrado",
+  "itens": [
+   "Correção: o grupo não aparecia para os outros jogadores (a rede descartava essa informação); agora convidar e entrar no grupo funciona",
+   "Os monstros demoram o dobro do tempo para renascer",
+   "Servidor do multiplayer: libera o nome de quem caiu sem fechar a conexão"
+  ]
+ },
+ {
   "versao": "0.19.126",
   "data": "2026-11-30",
   "titulo": "Fim da opção de renderização em outro núcleo",

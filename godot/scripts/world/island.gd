@@ -364,6 +364,8 @@ func start_game(slot: int) -> void:
 		_teste_primordial()
 	if "--teste-grupo" in _test_args():
 		_teste_grupo()
+	if "--teste-grupo-rede" in _test_args():
+		_teste_grupo_rede()
 	if "--teste-verlava" in _test_args():
 		_teste_verlava()
 	if "--teste-fisica" in _test_args():
@@ -4069,6 +4071,36 @@ func _teste_primordial() -> void:
 
 
 ## Teste (--teste-grupo): a experiência só se divide entre quem está no mesmo grupo.
+## Teste (--rede --sala=x --teste-grupo-rede, em duas instâncias): o convidado convida o anfitrião, que aceita.
+func _teste_grupo_rede() -> void:
+	var painel = null
+	var net = NetSync.inst
+	for t in 60:
+		await get_tree().create_timer(1.0).timeout
+		if net != null and net.remotes.size() >= 1:
+			break
+	if net == null or net.remotes.is_empty():
+		print("GRUPOREDE sem outro jogador")
+		return
+	painel = player.get_tree().get_first_node_in_group("grupo_painel")
+	var GP = load("res://scripts/ui/grupo_panel.gd")
+	painel = GP.inst
+	print("GRUPOREDE host=", net.is_host, " painel=", painel != null, " remotos=", net.remotes.size())
+	var outro: Node = net.remotes.values()[0]
+	await get_tree().create_timer(3.0).timeout
+	if not net.is_host and painel != null:
+		painel._convidar(outro)
+	for t in 20:
+		await get_tree().create_timer(1.0).timeout
+		if net.is_host and painel != null and not painel._convite.is_empty() and player.grupo == "":
+			print("GRUPOREDE convite recebido de ", painel._convite.get("nome", "?"))
+			player.grupo = str(painel._convite.get("grupo", ""))
+	var grupos := []
+	for r in get_tree().get_nodes_in_group("remote_players"):
+		grupos.append([str(r.display_name), str(r.grupo), r == outro])
+	print("GRUPOREDE final host=", net.is_host, " meu grupo=", player.grupo, " remotos=", grupos)
+
+
 func _teste_grupo() -> void:
 	await get_tree().create_timer(2.5).timeout
 	var G = load("res://scripts/game/grupo.gd")
