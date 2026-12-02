@@ -1,5 +1,6 @@
 {
  "esqueleto": {
+  "categoria": "comum",
   "name": "Esqueleto",
   "sangue": "osso",
   "hp": 109,
@@ -51,6 +52,7 @@
   "sprite": "res://assets/monstros/esqueleto/sprites.json"
  },
  "carnical": {
+  "categoria": "comum",
   "name": "Carniçal",
   "hp": 230,
   "atk": 12.9,
@@ -106,6 +108,7 @@
   "sprite": "res://assets/monstros/zumbi/sprites.json"
  },
  "bandido": {
+  "categoria": "comum",
   "name": "Bandido",
   "hp": 307,
   "atk": 17.3,
@@ -151,6 +154,7 @@
   "sprite": "res://assets/monstros/bandido/sprites.json"
  },
  "cultista": {
+  "categoria": "comum",
   "name": "Cultista das Chamas",
   "hp": 292,
   "atk": 15.9,
@@ -205,6 +209,7 @@
   "sprite": "res://assets/monstros/cultista/sprites.json"
  },
  "boneco": {
+  "categoria": "boneco",
   "name": "Boneco de Treino",
   "sangue": "palha",
   "hp": 1000,
@@ -234,6 +239,7 @@
   "desc": "Boneco de treino perto do templo."
  },
  "golem": {
+  "categoria": "comum",
   "name": "Golem de Pedra",
   "sangue": "pedra",
   "hp": 1668,
@@ -287,6 +293,7 @@
   "sprite": "res://assets/monstros/golem/sprites.json"
  },
  "slime_verde": {
+  "categoria": "comum",
   "name": "Slime Verde",
   "regiao": "Campos de Brumavale",
   "desc": "Geleia viva que pula atrás de qualquer coisa que se mexa. O primeiro desafio de todo mago.",
@@ -346,6 +353,7 @@
   "sprite": "res://assets/monstros/slime/sprites.json"
  },
  "slime_agua": {
+  "categoria": "comum",
   "name": "Slime d'Água",
   "regiao": "Campos de Brumavale",
   "desc": "Slime azulado que cospe jatos d'água de longe.",
@@ -411,6 +419,7 @@
   "sprite": "res://assets/monstros/slime/sprites.json"
  },
  "slime_magma": {
+  "categoria": "comum",
   "name": "Slime de Magma",
   "regiao": "Campos de Brumavale",
   "desc": "Slime quente que brilha no escuro. Explode em ondas de calor.",
@@ -478,6 +487,7 @@
   "sprite": "res://assets/monstros/slime_magma/sprites.json"
  },
  "goblin": {
+  "categoria": "comum",
   "name": "Goblin",
   "regiao": "Acampamento Goblin",
   "desc": "Pequeno, rápido e covarde em bando. Ataca com facas e foge quando fica sozinho.",
@@ -542,6 +552,7 @@
   "sprite": "res://assets/monstros/orc/sprites.json"
  },
  "goblin_xama": {
+  "categoria": "comum",
   "name": "Goblin Xamã",
   "regiao": "Acampamento Goblin",
   "desc": "Feiticeiro goblin que cura os aliados e envenena de longe.",
@@ -620,6 +631,7 @@
   "sprite": "res://assets/monstros/tribal/sprites.json"
  },
  "troll_jovem": {
+  "categoria": "comum",
   "name": "Troll Jovem",
   "regiao": "Campos de Brumavale",
   "desc": "Troll ainda novo. Bate forte e se regenera, mas é lento.",
@@ -693,6 +705,7 @@
   "sprite": "res://assets/monstros/yeti/sprites.json"
  },
  "esqueleto_arqueiro": {
+  "categoria": "comum",
   "name": "Esqueleto Arqueiro",
   "regiao": "Campos de Brumavale",
   "desc": "Esqueleto que atira flechas de osso de longe.",
@@ -756,6 +769,7 @@
   "sprite": "res://assets/monstros/esqueleto_arqueiro/sprites.json"
  },
  "zumbi": {
+  "categoria": "comum",
   "name": "Zumbi",
   "regiao": "Cemitério Esquecido",
   "desc": "Corpo podre que anda devagar. A mordida envenena.",
@@ -814,6 +828,7 @@
   "sprite": "res://assets/monstros/zumbi/sprites.json"
  },
  "esqueleto_guerreiro": {
+  "categoria": "comum",
   "name": "Esqueleto Guerreiro",
   "regiao": "Cemitério Esquecido",
   "desc": "Antigo soldado de elmo e armadura. Gira a espada em volta.",
@@ -879,6 +894,7 @@
   "sprite": "res://assets/monstros/esqueleto_guerreiro/sprites.json"
  },
  "fantasma": {
+  "categoria": "comum",
   "name": "Fantasma",
   "regiao": "Cemitério Esquecido",
   "desc": "Alma presa ao cemitério. Atravessa a névoa e suga a vida de longe.",
@@ -948,6 +964,7 @@
   "sprite": "res://assets/monstros/fantasma/sprites.json"
  },
  "necromante": {
+  "categoria": "comum",
   "name": "Necromante",
   "regiao": "Cemitério Esquecido",
   "desc": "Mago das trevas que comanda o cemitério. Cura os mortos e drena a vida dos vivos.",
@@ -1036,6 +1053,7 @@
   "sprite": "res://assets/monstros/mago_negro/sprites.json"
  },
  "morcego": {
+  "categoria": "comum",
   "name": "Morcego",
   "regiao": "Caverna Uivante",
   "desc": "Voa em bando no escuro das cavernas. Mergulha e morde.",
@@ -1095,6 +1113,7 @@
   "sprite": "res://assets/monstros/morcego/sprites.json"
  },
  "morcego_vampiro": {
+  "categoria": "comum",
   "name": "Morcego Vampiro",
   "regiao": "Caverna Uivante",
   "desc": "Morcego grande que suga sangue para se curar.",
@@ -1159,6 +1178,7 @@
   "sprite": "res://assets/monstros/morcego/sprites.json"
  },
  "lobo": {
+  "categoria": "comum",
   "name": "Lobo",
   "regiao": "Caverna Uivante",
   "desc": "Caça em matilha. Uiva para chamar os outros e salta no pescoço.",
@@ -1231,6 +1251,7 @@
   "sprite": "res://assets/monstros/lobo/sprites.json"
  },
  "lobo_caverna": {
+  "categoria": "comum",
   "name": "Lobo das Cavernas",
   "regiao": "Caverna Uivante",
   "desc": "Lobo negro maior, de olhos vermelhos. Lidera as matilhas.",
@@ -1307,6 +1328,7 @@
   "sprite": "res://assets/monstros/lobo/sprites.json"
  },
  "troll_caverna": {
+  "categoria": "comum",
   "name": "Troll das Cavernas",
   "regiao": "Caverna Uivante",
   "desc": "Enorme e quase sem luz nos olhos. Arranca pedras da parede e atira.",
@@ -1393,6 +1415,7 @@
   "sprite": "res://assets/monstros/yeti/sprites.json"
  },
  "urso": {
+  "categoria": "comum",
   "name": "Urso Pardo",
   "regiao": "Selva Rubra",
   "desc": "Dono da selva. Ruge para atordoar e dá patadas pesadas.",
@@ -1466,6 +1489,7 @@
   "sprite": "res://assets/monstros/urso/sprites.json"
  },
  "pantera": {
+  "categoria": "comum",
   "name": "Pantera",
   "regiao": "Selva Rubra",
   "desc": "Felino negro e silencioso. Salta de muito longe.",
@@ -1531,6 +1555,7 @@
   "sprite": "res://assets/monstros/felino/sprites.json"
  },
  "onca": {
+  "categoria": "comum",
   "name": "Onça-pintada",
   "regiao": "Selva Rubra",
   "desc": "Felino pintado da selva. Arranha e deixa o alvo sangrando.",
@@ -1597,6 +1622,7 @@
   "sprite": "res://assets/monstros/felino/sprites.json"
  },
  "aranha": {
+  "categoria": "comum",
   "name": "Aranha da Selva",
   "regiao": "Selva Rubra",
   "desc": "Aranha do tamanho de um cão. Prende com teia e morde com veneno.",
@@ -1672,6 +1698,7 @@
   "sprite": "res://assets/monstros/aranha/sprites.json"
  },
  "aranha_gigante": {
+  "categoria": "comum",
   "name": "Aranha Gigante",
   "regiao": "Selva Rubra",
   "desc": "Mãe das aranhas da selva. Teia grossa e veneno forte.",
@@ -1766,6 +1793,7 @@
   "sprite": "res://assets/monstros/aranha/sprites.json"
  },
  "goblin_lanceiro": {
+  "categoria": "comum",
   "name": "Goblin Lanceiro",
   "regiao": "Acampamento Goblin",
   "desc": "Goblin com lança que ataca de um pouco mais longe.",
@@ -1834,6 +1862,7 @@
   "sprite": "res://assets/monstros/orc/sprites.json"
  },
  "rei_goblin": {
+  "categoria": "chefe",
   "name": "Rei Goblin",
   "regiao": "Acampamento Goblin",
   "desc": "Gordo, barulhento e cheio de ouro. Grita e o bando fica furioso.",
@@ -1920,6 +1949,7 @@
   "sprite": "res://assets/monstros/rei_goblin/sprites.json"
  },
  "orc": {
+  "categoria": "comum",
   "name": "Orc Guerreiro",
   "regiao": "Acampamento Orc",
   "desc": "Guerreiro forte de pele verde-escura e presas. Avança gritando.",
@@ -1991,6 +2021,7 @@
   "sprite": "res://assets/monstros/orc/sprites.json"
  },
  "orc_xama": {
+  "categoria": "comum",
   "name": "Orc Xamã",
   "regiao": "Acampamento Orc",
   "desc": "Xamã que cura os guerreiros e lança fogo.",
@@ -2080,6 +2111,7 @@
   "sprite": "res://assets/monstros/tribal/sprites.json"
  },
  "chefe_orc": {
+  "categoria": "chefe",
   "name": "Chefe Orc",
   "regiao": "Acampamento Orc",
   "desc": "Chefe do acampamento. Enorme, com cicatrizes e uma fúria que contagia.",
@@ -2178,6 +2210,7 @@
   "sprite": "res://assets/monstros/orc/sprites.json"
  },
  "ciclope_jovem": {
+  "categoria": "comum",
   "name": "Ciclope Jovem",
   "regiao": "Acampamento dos Ciclopes",
   "desc": "Gigante de um olho só, ainda aprendendo a atirar pedras.",
@@ -2249,6 +2282,7 @@
   "sprite": "res://assets/monstros/ciclope/sprites.json"
  },
  "ciclope": {
+  "categoria": "comum",
   "name": "Ciclope",
   "regiao": "Acampamento dos Ciclopes",
   "desc": "Gigante antigo. Atira pedregulhos e faz a terra tremer quando pisa.",
@@ -2329,6 +2363,7 @@
   "sprite": "res://assets/monstros/ciclope/sprites.json"
  },
  "capitao_korvo": {
+  "categoria": "chefe",
   "name": "Capitão Korvo",
   "hp": 4252,
   "atk": 37.6,
@@ -2410,6 +2445,7 @@
   "sprite": "res://assets/monstros/capitao/sprites.json"
  },
  "golem_ancestral": {
+  "categoria": "chefe",
   "name": "Golem Ancestral",
   "sangue": "pedra",
   "hp": 11760,
@@ -2504,6 +2540,7 @@
   "sprite": "res://assets/monstros/golem/sprites.json"
  },
  "slime_rei": {
+  "categoria": "chefe",
   "name": "Slime Rei",
   "regiao": "Campos de Brumavale",
   "desc": "Slime gigante com uma coroa engolida no meio da gosma. Pula esmagando tudo e solta filhotes de gosma.",
@@ -2592,6 +2629,7 @@
   "sprite": "res://assets/monstros/slime_rei/sprites.json"
  },
  "lich_mortecinza": {
+  "categoria": "chefe",
   "name": "Lich Mortecinza",
   "regiao": "Cemitério Esquecido",
   "desc": "O antigo senhor do cemitério, morto há séculos e ainda conjurando. Guarda a cripta.",
@@ -2702,6 +2740,7 @@
   "sprite": "res://assets/monstros/lich/sprites.json"
  },
  "matriarca_uivante": {
+  "categoria": "chefe",
   "name": "Matriarca Uivante",
   "regiao": "Caverna Uivante",
   "desc": "Loba branca enorme que governa a caverna. O uivo dela chama a matilha inteira.",
@@ -2803,6 +2842,7 @@
   "sprite": "res://assets/monstros/lobo/sprites.json"
  },
  "rainha_aracnidea": {
+  "categoria": "chefe",
   "name": "Rainha Aracnídea",
   "regiao": "Selva Rubra",
   "desc": "A rainha de todas as aranhas da selva, com a marca vermelha brilhando nas costas.",
@@ -2911,6 +2951,7 @@
   "sprite": "res://assets/monstros/aranha/sprites.json"
  },
  "polifemo": {
+  "categoria": "chefe",
   "name": "Polifemo, o Ancião",
   "regiao": "Acampamento dos Ciclopes",
   "desc": "O ciclope mais velho e maior de todos. Cada pisada derruba quem estiver perto.",
@@ -3014,6 +3055,7 @@
   "sprite": "res://assets/monstros/ciclope/sprites.json"
  },
  "dragao_rubro": {
+  "categoria": "dragao",
   "name": "Dragão Rubro",
   "regiao": "Acampamento dos Ciclopes",
   "desc": "Dragão antigo de escamas cor de brasa que fez ninho nas rochas ao sul. Cospe fogo e derruba tudo com o bater das asas.",
@@ -3107,6 +3149,7 @@
   ]
  },
  "rato": {
+  "categoria": "comum",
   "name": "Rato Imundo",
   "regiao": "Vila Abandonada",
   "desc": "Ratazanas grandes que tomaram as casas vazias. Mordem em bando.",
@@ -3155,6 +3198,7 @@
   "sprite": "res://assets/monstros/rato/sprites.json"
  },
  "cobra": {
+  "categoria": "comum",
   "name": "Cobra Verde",
   "regiao": "Vila Abandonada",
   "desc": "Serpente de veneno fraco que se esconde no mato da vila e dá o bote em quem passa.",
@@ -3220,6 +3264,7 @@
   "sprite": "res://assets/monstros/cobra/sprites.json"
  },
  "aranha_jovem": {
+  "categoria": "comum",
   "name": "Aranha Jovem",
   "regiao": "Vila Abandonada",
   "desc": "Aranha pequena, mas rápida. Faz teia nos cantos das casas abandonadas.",
@@ -3279,6 +3324,7 @@
   "sprite": "res://assets/monstros/aranha/sprites.json"
  },
  "bandido_novato": {
+  "categoria": "comum",
   "name": "Bandido Novato",
   "hp": 129,
   "atk": 10,
@@ -3326,6 +3372,7 @@
   "sprite": "res://assets/monstros/bandido_novato/sprites.json"
  },
  "dragao_filhote": {
+  "categoria": "dragao",
   "name": "Filhote de Dragão",
   "regiao": "Vulcão Rubro",
   "desc": "Dragões jovens que nasceram nas encostas do vulcão. Pequenos, mas já cospem fogo.",
@@ -3416,6 +3463,7 @@
   ]
  },
  "dragao_cinzento": {
+  "categoria": "dragao",
   "name": "Dragão Cinzento",
   "regiao": "Vulcão Rubro",
   "desc": "Dragão coberto de cinzas vulcânicas, que ataca sem aviso das encostas.",
@@ -3506,6 +3554,7 @@
   ]
  },
  "dragao_magma": {
+  "categoria": "dragao",
   "name": "Dragão de Magma",
   "regiao": "Vulcão Rubro",
   "desc": "Dragão incandescente que nada nos rios de lava. Seu sopro derrete pedra.",
@@ -3605,6 +3654,7 @@
   ]
  },
  "dragao_obsidiana": {
+  "categoria": "dragao",
   "name": "Dragão de Obsidiana",
   "regiao": "Vulcão Rubro",
   "desc": "Guardião negro como vidro vulcânico, rápido e implacável. Protege o coração do vulcão.",
@@ -3713,6 +3763,7 @@
   ]
  },
  "ignarion": {
+  "categoria": "dragao",
   "name": "Ignarion, o Coração do Vulcão",
   "regiao": "Vulcão Rubro",
   "desc": "Dragão ancestral nascido da primeira erupção. Dorme sobre a lava há mil anos e acorda quando alguém invade sua arena.",
@@ -3825,6 +3876,7 @@
   ]
  },
  "morcego_sangrento": {
+  "categoria": "comum",
   "name": "Morcego Sangrento",
   "regiao": "Caverna Uivante",
   "desc": "Morcego enorme de asas rasgadas, sempre em bando.",
@@ -3890,6 +3942,7 @@
   "sprite": "res://assets/monstros/morcego/sprites.json"
  },
  "lobo_sombrio": {
+  "categoria": "comum",
   "name": "Lobo Sombrio",
   "regiao": "Caverna Uivante",
   "desc": "Lobo imenso de pelo preto como a caverna. Caça em matilhas.",
@@ -3968,6 +4021,7 @@
   "sprite": "res://assets/monstros/lobo/sprites.json"
  },
  "aranha_cavernosa": {
+  "categoria": "comum",
   "name": "Aranha Cavernosa",
   "regiao": "Caverna Uivante",
   "desc": "Aranha pálida que tece teias no teto da caverna.",
@@ -4063,6 +4117,7 @@
   "sprite": "res://assets/monstros/aranha/sprites.json"
  },
  "troll_das_pedras": {
+  "categoria": "comum",
   "name": "Troll das Pedras",
   "regiao": "Caverna Uivante",
   "desc": "Troll coberto de rocha. Quase nada o fere.",
@@ -4150,6 +4205,7 @@
   "sprite": "res://assets/monstros/golem/sprites.json"
  },
  "lagarta_carniceira": {
+  "categoria": "comum",
   "items": [],
   "speed": 60,
   "range": 0.9,
@@ -4229,6 +4285,7 @@
   "sprite": "res://assets/monstros/lagarta/sprites.json"
  },
  "ankheg": {
+  "categoria": "comum",
   "items": [],
   "speed": 79,
   "range": 0.9,
@@ -4321,6 +4378,7 @@
   "sprite": "res://assets/monstros/aranha/sprites.json"
  },
  "lobo_chifre": {
+  "categoria": "comum",
   "items": [],
   "speed": 114,
   "range": 0.9,
@@ -4406,6 +4464,7 @@
   "sprite": "res://assets/monstros/lobo_chifre/sprites.json"
  },
  "cao_infernal": {
+  "categoria": "comum",
   "items": [],
   "speed": 108,
   "range": 5.5,
@@ -4487,6 +4546,7 @@
   "sprite": "res://assets/monstros/cao_infernal/sprites.json"
  },
  "lobo_invernal": {
+  "categoria": "comum",
   "items": [],
   "speed": 110,
   "range": 5.5,
@@ -4580,6 +4640,7 @@
   "sprite": "res://assets/monstros/lobo/sprites.json"
  },
  "ogro": {
+  "categoria": "comum",
   "items": [],
   "speed": 66,
   "range": 0.9,
@@ -4659,6 +4720,7 @@
   "sprite": "res://assets/monstros/yeti/sprites.json"
  },
  "minotauro": {
+  "categoria": "comum",
   "items": [],
   "speed": 96,
   "range": 0.9,
@@ -4736,6 +4798,7 @@
   "sprite": "res://assets/monstros/minotauro/sprites.json"
  },
  "basilisco": {
+  "categoria": "comum",
   "items": [],
   "speed": 60,
   "range": 5.5,
@@ -4823,6 +4886,7 @@
   "sprite": "res://assets/monstros/cobra/sprites.json"
  },
  "gigante_colinas": {
+  "categoria": "comum",
   "items": [],
   "speed": 62,
   "range": 0.9,
@@ -4905,6 +4969,7 @@
   "sprite": "res://assets/monstros/yeti/sprites.json"
  },
  "lorde_orc": {
+  "categoria": "chefe",
   "items": [],
   "speed": 79,
   "range": 0.9,
@@ -4986,6 +5051,7 @@
   "sprite": "res://assets/monstros/orc/sprites.json"
  },
  "dragao_vendaval": {
+  "categoria": "dragao",
   "name": "Dragão do Vendaval",
   "regiao": "Continente do Sul",
   "desc": "Dragão do Vendaval, de continente do sul.",
@@ -5076,6 +5142,7 @@
   ]
  },
  "dragao_verde": {
+  "categoria": "dragao",
   "name": "Dragão Verde",
   "regiao": "Pântano do Dragão Verde",
   "desc": "Dragão Verde, de Pântano do Dragão Verde.",
@@ -5177,6 +5244,7 @@
   ]
  },
  "dragao_glacial": {
+  "categoria": "dragao",
   "name": "Dragão Glacial",
   "regiao": "Geleira do Dragão Glacial",
   "desc": "Dragão Glacial, de Geleira do Dragão Glacial.",
@@ -5276,6 +5344,7 @@
   ]
  },
  "dragao_pedra": {
+  "categoria": "dragao",
   "name": "Dragão de Pedra",
   "regiao": "Montanhas do Dragão de Pedra",
   "desc": "Dragão de Pedra, de Montanhas do Dragão de Pedra.",
@@ -5362,6 +5431,7 @@
   ]
  },
  "dragao_anciao": {
+  "categoria": "dragao",
   "name": "Dragão Ancião",
   "regiao": "Covil do Dragão Ancião",
   "desc": "Dragão Ancião, de Covil do Dragão Ancião.",
@@ -5453,6 +5523,7 @@
   ]
  },
  "cavaleiro_negro": {
+  "categoria": "forte",
   "items": [],
   "speed": 82,
   "range": 0.9,
@@ -5534,6 +5605,7 @@
   "sprite": "res://assets/monstros/cavaleiro/sprites.json"
  },
  "mago_sombrio": {
+  "categoria": "forte",
   "items": [],
   "speed": 66,
   "range": 5.5,
@@ -5610,6 +5682,7 @@
   "sprite": "res://assets/monstros/mago_negro/sprites.json"
  },
  "demonio_menor": {
+  "categoria": "forte",
   "items": [],
   "speed": 86,
   "range": 5.5,
@@ -5690,6 +5763,7 @@
   "sprite": "res://assets/monstros/demonio/sprites.json"
  },
  "guerreiro_gelo": {
+  "categoria": "forte",
   "items": [],
   "speed": 77,
   "range": 0.9,
@@ -5781,6 +5855,7 @@
   "sprite": "res://assets/monstros/cavaleiro/sprites.json"
  },
  "gigante_musgoso": {
+  "categoria": "forte",
   "items": [],
   "speed": 60,
   "range": 0.9,
@@ -5865,6 +5940,7 @@
   "sprite": "res://assets/monstros/golem/sprites.json"
  },
  "druida_sombrio": {
+  "categoria": "forte",
   "items": [],
   "speed": 67,
   "range": 5.5,
@@ -5952,6 +6028,7 @@
   "sprite": "res://assets/monstros/druida/sprites.json"
  },
  "gargula_pedra": {
+  "categoria": "forte",
   "items": [],
   "speed": 108,
   "range": 0.9,
@@ -6031,6 +6108,7 @@
   "sprite": "res://assets/monstros/gargula/sprites.json"
  },
  "golem_lava": {
+  "categoria": "forte",
   "items": [],
   "speed": 50,
   "range": 0.9,
@@ -6110,19 +6188,19 @@
   "sem_teto": true,
   "sprite": "res://assets/monstros/golem_lava/sprites.json"
  },
- "guardiao_labirinto": {"items":[],"speed":96,"range":0.9,"aspd":1.5,"aggro":6,"name":"Astério, Guardião do Labirinto","nivel":39,"hp":16902,"atk":67.4,"def":4.3,"xp":9488,"gold":[312,936],"scale":2.24,"regiao":"Labirinto do Minotauro","desc":"Chefe de Labirinto do Minotauro.","saque":[["pele_lobo",0.8],["presa_lobo",0.5]],"fraco":["agua"],"resiste":["terra"],"habilidades":[{"tipo":"salto","nome":"Investida","desc":"Investida","cd":7,"cor":"#ffd27a","alcance":6,"poder":1.35},{"tipo":"onda","nome":"Golpe Giratório","desc":"Golpe Giratório","cd":8,"cor":"#ffd27a","raio":2.4,"poder":1.2},{"tipo":"onda","nome":"Grito Aterrorizante","desc":"Grito Aterrorizante","cd":11,"cor":"#ffd27a","raio":2.4,"poder":1.2}],"hp_base":16902,"atk_base":67.4,"colors":{"skin":"#6a3a24","under":"#3a2014","hair":"#e8d8b0","eyes":"#ff3a1a","glow_eyes":true,"tinta":[1.15,0.75,0.6]},"body":"humano","sem_teto":true,"sprite":"res://assets/monstros/minotauro/sprites.json","chefe":true,"respawn":300,"golpe":"chefe_orc"},
- "fenrir_sombrio": {"name":"Fenrir Sombrio","regiao":"Bosque Sombrio","desc":"Chefe de Bosque Sombrio.","hp":11226,"atk":56.8,"def":8,"xp":8496,"gold":[72,216],"speed":120,"range":0.9,"aspd":1.2,"aggro":8,"scale":2.1,"colors":{"main":"#1a1a24","dark":"#08080c","belly":"#34344a","eyes":"#ff5030","tinta":[0.7,0.65,1]},"body":"quadrupede","items":[],"habilidades":[{"tipo":"uivo","nome":"Uivo Sombrio","desc":"A matilha fica mais rápida e mais forte.","cd":12,"dur":10,"cor":"#ff6a50"},{"tipo":"salto","nome":"Bote Feroz","desc":"Salta e morde com força.","cd":5,"alcance":5,"poder":1.6,"cor":"#ff8a70","efeito":{"tipo":"lento","dur":2}}],"variant":"lobo","saque":[["pele_lobo",1],["presa_lobo",0.7]],"nivel":40,"hp_base":11226,"atk_base":56.8,"sem_teto":true,"fraco":["luz","fogo"],"resiste":["gelo","raio"],"sprite":"res://assets/monstros/lobo/sprites.json","chefe":true,"respawn":300,"golpe":"matriarca_uivante"},
- "capitao_grumak": {"name":"Grumak, Capitão da Fortaleza","regiao":"Fortaleza do Lorde","desc":"Chefe de Fortaleza do Lorde.","hp":4392,"atk":31.6,"def":5.5,"xp":2920,"gold":[48,144],"speed":90,"range":0.9,"aspd":1.4,"aggro":7,"scale":1.57,"colors":{"skin":"#56682e","under":"#3a2a1a","hair":"#1a1a10","eyes":"#ff5a1a","orelhas":true,"presas":true,"bulk":1.4,"tinta":[1.35,0.75,0.7]},"body":"humano","items":["ombreiras_ferro","peitoral_couro","calca_tecido","botas_couro"],"habilidades":[{"tipo":"salto","nome":"Investida","desc":"Avança e golpeia com força.","cd":7,"alcance":5,"poder":1.6,"cor":"#e09060"}],"saque":[["dente_orc",0.9],["pano_rasgado",0.4]],"nivel":22,"hp_base":4392,"atk_base":31.6,"fraco":["raio","gelo"],"resiste":["terra"],"sprite":"res://assets/monstros/orc/sprites.json","chefe":true,"respawn":300,"golpe":"lorde_orc"},
- "skoll_inverno": {"items":[],"speed":110,"range":5.5,"aspd":1.5,"aggro":6,"name":"Skoll, o Lobo do Inverno","nivel":49,"hp":20694,"atk":82.2,"def":5.4,"xp":12120,"gold":[392,1176],"scale":1.68,"regiao":"Tundra Gelada","desc":"Chefe de Tundra Gelada.","saque":[["pele_lobo",0.8],["presa_lobo",0.5]],"fraco":["fogo"],"resiste":["gelo","agua"],"habilidades":[{"tipo":"onda","nome":"Sopro Gélido","desc":"Sopro Gélido","cd":8,"cor":"#9fe8f5","raio":2.4,"poder":1.2,"efeito":{"tipo":"lento","dur":3}},{"tipo":"onda","nome":"Lança de Gelo","desc":"Lança de Gelo","cd":8,"cor":"#9fe8f5","raio":2.4,"poder":1.2,"efeito":{"tipo":"lento","dur":3}},{"tipo":"uivo","nome":"Uivo da Matilha","desc":"Uivo da Matilha","cd":16,"cor":"#ffd27a","dur":8}],"hp_base":20694,"atk_base":82.2,"colors":{"skin":"#e8f4ff","under":"#a8c4d8","hair":"#ffffff","eyes":"#4ab0ff","glow_eyes":true,"tinta":[0.75,0.95,1.3]},"body":"quadrupede","variant":"lobo","el":"agua","proj":"#9fe0ff","sem_teto":true,"sprite":"res://assets/monstros/lobo/sprites.json","chefe":true,"respawn":300,"golpe":"matriarca_uivante"},
- "morwen_carmesim": {"items":[],"speed":67,"range":5.5,"aspd":1.5,"aggro":6,"name":"Morwen, a Druidesa Carmesim","nivel":70,"hp":51504,"atk":113.4,"def":7.8,"xp":31872,"gold":[560,1680],"scale":1.54,"regiao":"Bosque Carmesim","desc":"Chefe de Bosque Carmesim.","saque":[["lasca_pedra",1],["nucleo_magma",0.24]],"fraco":["fogo"],"resiste":["natureza"],"habilidades":[{"tipo":"onda","nome":"Espinhos","desc":"Espinhos","cd":8,"cor":"#8bd06a","raio":2.4,"poder":1.2,"efeito":{"tipo":"veneno","dur":4,"poder":6}},{"tipo":"cura","nome":"Cura da Floresta","desc":"Cura da Floresta","cd":12,"cor":"#ffd27a","poder":0.2},{"tipo":"onda","nome":"Enxame","desc":"Enxame","cd":11,"cor":"#8bd06a","raio":2.4,"poder":1.2,"efeito":{"tipo":"veneno","dur":4,"poder":6}}],"hp_base":51504,"atk_base":113.4,"colors":{"skin":"#8a7a5a","under":"#1c2a18","hair":"#2a3a1a","eyes":"#7aff9a","glow_eyes":true,"tinta":[1.3,0.55,0.6]},"body":"humano","proj":"#7aff9a","sem_teto":true,"sprite":"res://assets/monstros/druida/sprites.json","chefe":true,"respawn":300,"golpe":"rainha_aracnidea"},
- "hrimnir_geleira": {"items":[],"speed":77,"range":0.9,"aspd":1.5,"aggro":6,"name":"Hrimnir, Senhor da Geleira","nivel":79,"hp":77700,"atk":145.8,"def":15.8,"xp":48848,"gold":[632,1896],"scale":1.82,"regiao":"Geleira do Dragão Glacial","desc":"Chefe de Geleira do Dragão Glacial.","saque":[["lasca_pedra",1],["nucleo_magma",0.24]],"fraco":["fogo","lava"],"resiste":["gelo"],"habilidades":[{"tipo":"onda","nome":"Golpe Congelante","desc":"Golpe Congelante","cd":8,"cor":"#9fe8f5","raio":2.4,"poder":1.2,"efeito":{"tipo":"lento","dur":3}},{"tipo":"onda","nome":"Lança de Gelo","desc":"Lança de Gelo","cd":8,"cor":"#9fe8f5","raio":2.4,"poder":1.2,"efeito":{"tipo":"lento","dur":3}},{"tipo":"uivo","nome":"Armadura de Gelo","desc":"Armadura de Gelo","cd":16,"cor":"#ffd27a","dur":8}],"hp_base":77700,"atk_base":145.8,"colors":{"skin":"#bfe4f4","under":"#5a8aa8","hair":"#ffffff","eyes":"#2a8aff","glow_eyes":true,"tinta":[1,1.45,1.9]},"body":"humano","el":"agua","sem_teto":true,"sprite":"res://assets/monstros/cavaleiro/sprites.json","chefe":true,"respawn":300,"golpe":"golem_ancestral"},
- "malakar_caido": {"items":[],"speed":82,"range":0.9,"aspd":1.5,"aggro":6,"name":"Sir Malakar, o Cavaleiro Caído","nivel":76,"hp":82170,"atk":140.7,"def":15.2,"xp":51400,"gold":[608,1824],"scale":1.89,"regiao":"Floresta Assombrada","desc":"Chefe de Floresta Assombrada.","saque":[["lasca_pedra",1],["nucleo_magma",0.24]],"fraco":["luz","raio"],"resiste":[],"habilidades":[{"tipo":"salto","nome":"Investida Sombria","desc":"Investida Sombria","cd":7,"cor":"#b48aff","alcance":6,"poder":1.35},{"tipo":"onda","nome":"Lâmina Sombria","desc":"Lâmina Sombria","cd":8,"cor":"#b48aff","raio":2.4,"poder":1.2},{"tipo":"onda","nome":"Golpe Giratório","desc":"Golpe Giratório","cd":8,"cor":"#ffd27a","raio":2.4,"poder":1.2}],"hp_base":82170,"atk_base":140.7,"colors":{"skin":"#2a2a32","under":"#14141a","hair":"#4a4a56","eyes":"#ff2a40","glow_eyes":true,"tinta":[1.2,0.9,1.4]},"body":"humano","sem_teto":true,"sprite":"res://assets/monstros/cavaleiro/sprites.json","chefe":true,"respawn":300,"golpe":"capitao_korvo"},
- "jotun_picos": {"items":[],"speed":77,"range":0.9,"aspd":1.5,"aggro":6,"name":"Jotun dos Picos","nivel":79,"hp":77700,"atk":145.8,"def":15.8,"xp":48848,"gold":[632,1896],"scale":1.82,"regiao":"Picos Gelados","desc":"Chefe de Picos Gelados.","saque":[["lasca_pedra",1],["nucleo_magma",0.24]],"fraco":["fogo","lava"],"resiste":["gelo"],"habilidades":[{"tipo":"onda","nome":"Golpe Congelante","desc":"Golpe Congelante","cd":8,"cor":"#9fe8f5","raio":2.4,"poder":1.2,"efeito":{"tipo":"lento","dur":3}},{"tipo":"onda","nome":"Lança de Gelo","desc":"Lança de Gelo","cd":8,"cor":"#9fe8f5","raio":2.4,"poder":1.2,"efeito":{"tipo":"lento","dur":3}},{"tipo":"uivo","nome":"Armadura de Gelo","desc":"Armadura de Gelo","cd":16,"cor":"#ffd27a","dur":8}],"hp_base":77700,"atk_base":145.8,"colors":{"skin":"#bfe4f4","under":"#5a8aa8","hair":"#ffffff","eyes":"#2a8aff","glow_eyes":true,"tinta":[1.7,1.75,1.9]},"body":"humano","el":"agua","sem_teto":true,"sprite":"res://assets/monstros/cavaleiro/sprites.json","chefe":true,"respawn":300,"golpe":"polifemo"},
- "azghul_caldeira": {"items":[],"speed":86,"range":5.5,"aspd":1.5,"aggro":6,"name":"Azghul, o Demônio da Caldeira","nivel":82,"hp":86766,"atk":150.9,"def":16.4,"xp":54800,"gold":[656,1968],"scale":1.82,"regiao":"Caldeira Infernal","desc":"Chefe de Caldeira Infernal.","saque":[["lasca_pedra",1],["nucleo_magma",0.24]],"fraco":["agua","gelo"],"resiste":["fogo"],"habilidades":[{"tipo":"onda","nome":"Bola de Fogo","desc":"Bola de Fogo","cd":8,"cor":"#ff8a1f","raio":2.4,"poder":1.2},{"tipo":"onda","nome":"Sopro Infernal","desc":"Sopro Infernal","cd":8,"cor":"#ff8a1f","raio":2.4,"poder":1.2},{"tipo":"onda","nome":"Fúria Demoníaca","desc":"Fúria Demoníaca","cd":18,"cor":"#ffd27a","raio":2.4,"poder":1.2}],"hp_base":86766,"atk_base":150.9,"colors":{"skin":"#a82a1a","under":"#4a0a06","hair":"#1a0604","eyes":"#ffd040","glow_eyes":true,"tinta":[1.35,0.7,0.5]},"body":"humano","el":"fogo","proj":"#ff661a","sem_teto":true,"sprite":"res://assets/monstros/demonio/sprites.json","chefe":true,"respawn":300,"golpe":"lich_mortecinza"},
- "colosso_magma": {"items":[],"speed":50,"range":0.9,"aspd":1.5,"aggro":6,"name":"Colosso de Magma","nivel":82,"hp":94152,"atk":150.9,"def":16.4,"xp":59464,"gold":[656,1968],"scale":2.66,"regiao":"Caldeira Infernal","desc":"Chefe de Caldeira Infernal.","saque":[["lasca_pedra",1],["nucleo_magma",0.24]],"fraco":["agua","gelo"],"resiste":["fogo","lava"],"habilidades":[{"tipo":"onda","nome":"Punho de Magma","desc":"Punho de Magma","cd":8,"cor":"#ff8a1f","raio":2.4,"poder":1.2},{"tipo":"onda","nome":"Lava Cuspida","desc":"Lava Cuspida","cd":8,"cor":"#ff8a1f","raio":2.4,"poder":1.2},{"tipo":"onda","nome":"Erupção","desc":"Erupção","cd":12,"cor":"#ff8a1f","raio":2.4,"poder":1.2}],"hp_base":94152,"atk_base":150.9,"colors":{"skin":"#3a2018","under":"#ff5a10","hair":"#ff9a20","eyes":"#ffe060","glow_eyes":true,"tinta":[1.35,0.9,0.6]},"body":"humano","el":"fogo","sem_teto":true,"sprite":"res://assets/monstros/golem_lava/sprites.json","chefe":true,"respawn":300,"golpe":"golem_ancestral"},
- "vorash_arauto": {"items":[],"speed":86,"range":5.5,"aspd":1.5,"aggro":6,"name":"Vorash, Arauto do Dragão","nivel":82,"hp":86766,"atk":150.9,"def":16.4,"xp":54800,"gold":[656,1968],"scale":1.82,"regiao":"Covil do Dragão Ancião","desc":"Chefe de Covil do Dragão Ancião.","saque":[["lasca_pedra",1],["nucleo_magma",0.24]],"fraco":["agua","gelo"],"resiste":["fogo"],"habilidades":[{"tipo":"onda","nome":"Bola de Fogo","desc":"Bola de Fogo","cd":8,"cor":"#ff8a1f","raio":2.4,"poder":1.2},{"tipo":"onda","nome":"Sopro Infernal","desc":"Sopro Infernal","cd":8,"cor":"#ff8a1f","raio":2.4,"poder":1.2},{"tipo":"onda","nome":"Fúria Demoníaca","desc":"Fúria Demoníaca","cd":18,"cor":"#ffd27a","raio":2.4,"poder":1.2}],"hp_base":86766,"atk_base":150.9,"colors":{"skin":"#a82a1a","under":"#4a0a06","hair":"#1a0604","eyes":"#ffd040","glow_eyes":true,"tinta":[0.8,0.55,1.2]},"body":"humano","el":"fogo","proj":"#ff661a","sem_teto":true,"sprite":"res://assets/monstros/demonio/sprites.json","chefe":true,"respawn":300,"golpe":"rei_goblin"},
- "rainha_ankheg": {"items":[],"speed":79,"range":0.9,"aspd":1.5,"aggro":6,"name":"Rainha Ankheg","nivel":15,"hp":3162,"atk":31.7,"def":1.7,"xp":1424,"gold":[120,360],"scale":1.75,"regiao":"Savana dos Ankhegs","desc":"Chefe de Savana dos Ankhegs.","saque":[["pele_lobo",0.8],["presa_lobo",0.5]],"fraco":["agua"],"resiste":["terra"],"habilidades":[{"tipo":"onda","nome":"Cuspe Ácido","desc":"Cuspe Ácido","cd":8,"cor":"#c8ff4a","raio":2.4,"poder":1.2,"efeito":{"tipo":"veneno","dur":4,"poder":8}},{"tipo":"salto","nome":"Escavar","desc":"Escavar","cd":11,"cor":"#c89a6a","alcance":6,"poder":1.35},{"tipo":"onda","nome":"Jorro Ácido","desc":"Jorro Ácido","cd":8,"cor":"#c8ff4a","raio":2.4,"poder":1.2,"efeito":{"tipo":"veneno","dur":4,"poder":8}}],"hp_base":3162,"atk_base":31.7,"colors":{"skin":"#b08a3a","under":"#6a5020","hair":"#e0c070","eyes":"#1a0a04","tinta":[1.3,0.85,0.5]},"body":"aranha","el":"terra","sem_teto":true,"sprite":"res://assets/monstros/aranha/sprites.json","chefe":true,"respawn":300,"golpe":"slime_rei"},
- "zugra_xama": {"name":"Zug'ra, Xamã Supremo","regiao":"Acampamento Xamã","desc":"Chefe de Acampamento Xamã.","hp":4698,"atk":32.7,"def":5.8,"xp":3152,"gold":[64,176],"speed":80,"range":5.5,"aspd":2,"aggro":8,"scale":1.51,"colors":{"skin":"#4e6028","under":"#5a1a0a","hair":"#1a1a10","eyes":"#ff8a1a","orelhas":true,"presas":true,"glow_eyes":true,"bulk":1.4,"tinta":[1.2,0.6,0.9]},"body":"humano","items":["capuz_aprendiz","tunica_aprendiz","cajado_brasa"],"habilidades":[{"tipo":"cura","nome":"Cura Tribal","desc":"Cura um orc ferido.","cd":8,"poder":0.3,"cor":"#7dff6a"},{"tipo":"disparo","nome":"Bola de Fogo","desc":"Bola de fogo que explode e queima.","cd":7,"alcance":6,"poder":1.4,"area":1.3,"tamanho":1.4,"cor":"#ff6a1a","efeito":{"tipo":"veneno","dur":3,"poder":4}}],"proj":"#ff7a1a","el":"fogo","saque":[["dente_orc",0.8],["penas_xama",0.6]],"nivel":23,"hp_base":4698,"atk_base":32.7,"fraco":["agua","gelo"],"resiste":["fogo","lava"],"sprite":"res://assets/monstros/tribal/sprites.json","chefe":true,"respawn":300,"golpe":"lich_mortecinza"},
- "gorr_ogro": {"items":[],"speed":66,"range":0.9,"aspd":1.5,"aggro":6,"name":"Gorr, o Rei Ogro","nivel":25,"hp":7860,"atk":46.6,"def":2.8,"xp":4008,"gold":[200,600],"scale":2.31,"regiao":"Colinas dos Ogros","desc":"Chefe de Colinas dos Ogros.","saque":[["pele_lobo",0.8],["presa_lobo",0.5]],"fraco":["raio"],"resiste":[],"habilidades":[{"tipo":"onda","nome":"Pancada Sísmica","desc":"Pancada Sísmica","cd":8,"cor":"#c89a6a","raio":2.4,"poder":1.2},{"tipo":"onda","nome":"Arremesso de Pedra","desc":"Arremesso de Pedra","cd":8,"cor":"#c89a6a","raio":2.4,"poder":1.2},{"tipo":"onda","nome":"Fúria do Ogro","desc":"Fúria do Ogro","cd":18,"cor":"#ffd27a","raio":2.4,"poder":1.2}],"hp_base":7860,"atk_base":46.6,"colors":{"skin":"#a8804a","under":"#5a4028","hair":"#2a1c10","eyes":"#ffb020","tinta":[1.25,0.8,0.55]},"body":"humano","sem_teto":true,"sprite":"res://assets/monstros/yeti/sprites.json","chefe":true,"respawn":300,"golpe":"chefe_orc"},
- "brontar_gigante": {"items":[],"speed":62,"range":0.9,"aspd":1.5,"aggro":6,"name":"Brontar, o Gigante Ancião","nivel":29,"hp":12264,"atk":52.5,"def":3.2,"xp":6472,"gold":[232,696],"scale":2.94,"regiao":"Colinas dos Gigantes","desc":"Chefe de Colinas dos Gigantes.","saque":[["pele_lobo",0.8],["presa_lobo",0.5]],"fraco":["raio"],"resiste":["terra"],"habilidades":[{"tipo":"onda","nome":"Arremesso de Rocha","desc":"Arremesso de Rocha","cd":8,"cor":"#c89a6a","raio":2.4,"poder":1.2},{"tipo":"onda","nome":"Pisão","desc":"Pisão","cd":8,"cor":"#c89a6a","raio":2.4,"poder":1.2},{"tipo":"onda","nome":"Chuva de Rochas","desc":"Chuva de Rochas","cd":8,"cor":"#c89a6a","raio":2.4,"poder":1.2}],"hp_base":12264,"atk_base":52.5,"colors":{"skin":"#b89070","under":"#6a5438","hair":"#6a4a2a","eyes":"#2a1a10","tinta":[0.75,0.85,1.2]},"body":"humano","el":"terra","sem_teto":true,"sprite":"res://assets/monstros/yeti/sprites.json","chefe":true,"respawn":300,"golpe":"golem_ancestral"}
+ "guardiao_labirinto": {"categoria":"chefe","items":[],"speed":96,"range":0.9,"aspd":1.5,"aggro":6,"name":"Astério, Guardião do Labirinto","nivel":39,"hp":16902,"atk":67.4,"def":4.3,"xp":9488,"gold":[312,936],"scale":2.24,"regiao":"Labirinto do Minotauro","desc":"Chefe de Labirinto do Minotauro.","saque":[["pele_lobo",0.8],["presa_lobo",0.5]],"fraco":["agua"],"resiste":["terra"],"habilidades":[{"tipo":"salto","nome":"Investida","desc":"Investida","cd":7,"cor":"#ffd27a","alcance":6,"poder":1.35},{"tipo":"onda","nome":"Golpe Giratório","desc":"Golpe Giratório","cd":8,"cor":"#ffd27a","raio":2.4,"poder":1.2},{"tipo":"onda","nome":"Grito Aterrorizante","desc":"Grito Aterrorizante","cd":11,"cor":"#ffd27a","raio":2.4,"poder":1.2}],"hp_base":16902,"atk_base":67.4,"colors":{"skin":"#6a3a24","under":"#3a2014","hair":"#e8d8b0","eyes":"#ff3a1a","glow_eyes":true,"tinta":[1.15,0.75,0.6]},"body":"humano","sem_teto":true,"sprite":"res://assets/monstros/minotauro/sprites.json","chefe":true,"respawn":300,"golpe":"chefe_orc"},
+ "fenrir_sombrio": {"categoria":"chefe","name":"Fenrir Sombrio","regiao":"Bosque Sombrio","desc":"Chefe de Bosque Sombrio.","hp":11226,"atk":56.8,"def":8,"xp":8496,"gold":[72,216],"speed":120,"range":0.9,"aspd":1.2,"aggro":8,"scale":2.1,"colors":{"main":"#1a1a24","dark":"#08080c","belly":"#34344a","eyes":"#ff5030","tinta":[0.7,0.65,1]},"body":"quadrupede","items":[],"habilidades":[{"tipo":"uivo","nome":"Uivo Sombrio","desc":"A matilha fica mais rápida e mais forte.","cd":12,"dur":10,"cor":"#ff6a50"},{"tipo":"salto","nome":"Bote Feroz","desc":"Salta e morde com força.","cd":5,"alcance":5,"poder":1.6,"cor":"#ff8a70","efeito":{"tipo":"lento","dur":2}}],"variant":"lobo","saque":[["pele_lobo",1],["presa_lobo",0.7]],"nivel":40,"hp_base":11226,"atk_base":56.8,"sem_teto":true,"fraco":["luz","fogo"],"resiste":["gelo","raio"],"sprite":"res://assets/monstros/lobo/sprites.json","chefe":true,"respawn":300,"golpe":"matriarca_uivante"},
+ "capitao_grumak": {"categoria":"chefe","name":"Grumak, Capitão da Fortaleza","regiao":"Fortaleza do Lorde","desc":"Chefe de Fortaleza do Lorde.","hp":4392,"atk":31.6,"def":5.5,"xp":2920,"gold":[48,144],"speed":90,"range":0.9,"aspd":1.4,"aggro":7,"scale":1.57,"colors":{"skin":"#56682e","under":"#3a2a1a","hair":"#1a1a10","eyes":"#ff5a1a","orelhas":true,"presas":true,"bulk":1.4,"tinta":[1.35,0.75,0.7]},"body":"humano","items":["ombreiras_ferro","peitoral_couro","calca_tecido","botas_couro"],"habilidades":[{"tipo":"salto","nome":"Investida","desc":"Avança e golpeia com força.","cd":7,"alcance":5,"poder":1.6,"cor":"#e09060"}],"saque":[["dente_orc",0.9],["pano_rasgado",0.4]],"nivel":22,"hp_base":4392,"atk_base":31.6,"fraco":["raio","gelo"],"resiste":["terra"],"sprite":"res://assets/monstros/orc/sprites.json","chefe":true,"respawn":300,"golpe":"lorde_orc"},
+ "skoll_inverno": {"categoria":"chefe","items":[],"speed":110,"range":5.5,"aspd":1.5,"aggro":6,"name":"Skoll, o Lobo do Inverno","nivel":49,"hp":20694,"atk":82.2,"def":5.4,"xp":12120,"gold":[392,1176],"scale":1.68,"regiao":"Tundra Gelada","desc":"Chefe de Tundra Gelada.","saque":[["pele_lobo",0.8],["presa_lobo",0.5]],"fraco":["fogo"],"resiste":["gelo","agua"],"habilidades":[{"tipo":"onda","nome":"Sopro Gélido","desc":"Sopro Gélido","cd":8,"cor":"#9fe8f5","raio":2.4,"poder":1.2,"efeito":{"tipo":"lento","dur":3}},{"tipo":"onda","nome":"Lança de Gelo","desc":"Lança de Gelo","cd":8,"cor":"#9fe8f5","raio":2.4,"poder":1.2,"efeito":{"tipo":"lento","dur":3}},{"tipo":"uivo","nome":"Uivo da Matilha","desc":"Uivo da Matilha","cd":16,"cor":"#ffd27a","dur":8}],"hp_base":20694,"atk_base":82.2,"colors":{"skin":"#e8f4ff","under":"#a8c4d8","hair":"#ffffff","eyes":"#4ab0ff","glow_eyes":true,"tinta":[0.75,0.95,1.3]},"body":"quadrupede","variant":"lobo","el":"agua","proj":"#9fe0ff","sem_teto":true,"sprite":"res://assets/monstros/lobo/sprites.json","chefe":true,"respawn":300,"golpe":"matriarca_uivante"},
+ "morwen_carmesim": {"categoria":"chefe","items":[],"speed":67,"range":5.5,"aspd":1.5,"aggro":6,"name":"Morwen, a Druidesa Carmesim","nivel":70,"hp":51504,"atk":113.4,"def":7.8,"xp":31872,"gold":[560,1680],"scale":1.54,"regiao":"Bosque Carmesim","desc":"Chefe de Bosque Carmesim.","saque":[["lasca_pedra",1],["nucleo_magma",0.24]],"fraco":["fogo"],"resiste":["natureza"],"habilidades":[{"tipo":"onda","nome":"Espinhos","desc":"Espinhos","cd":8,"cor":"#8bd06a","raio":2.4,"poder":1.2,"efeito":{"tipo":"veneno","dur":4,"poder":6}},{"tipo":"cura","nome":"Cura da Floresta","desc":"Cura da Floresta","cd":12,"cor":"#ffd27a","poder":0.2},{"tipo":"onda","nome":"Enxame","desc":"Enxame","cd":11,"cor":"#8bd06a","raio":2.4,"poder":1.2,"efeito":{"tipo":"veneno","dur":4,"poder":6}}],"hp_base":51504,"atk_base":113.4,"colors":{"skin":"#8a7a5a","under":"#1c2a18","hair":"#2a3a1a","eyes":"#7aff9a","glow_eyes":true,"tinta":[1.3,0.55,0.6]},"body":"humano","proj":"#7aff9a","sem_teto":true,"sprite":"res://assets/monstros/druida/sprites.json","chefe":true,"respawn":300,"golpe":"rainha_aracnidea"},
+ "hrimnir_geleira": {"categoria":"chefe","items":[],"speed":77,"range":0.9,"aspd":1.5,"aggro":6,"name":"Hrimnir, Senhor da Geleira","nivel":79,"hp":77700,"atk":145.8,"def":15.8,"xp":48848,"gold":[632,1896],"scale":1.82,"regiao":"Geleira do Dragão Glacial","desc":"Chefe de Geleira do Dragão Glacial.","saque":[["lasca_pedra",1],["nucleo_magma",0.24]],"fraco":["fogo","lava"],"resiste":["gelo"],"habilidades":[{"tipo":"onda","nome":"Golpe Congelante","desc":"Golpe Congelante","cd":8,"cor":"#9fe8f5","raio":2.4,"poder":1.2,"efeito":{"tipo":"lento","dur":3}},{"tipo":"onda","nome":"Lança de Gelo","desc":"Lança de Gelo","cd":8,"cor":"#9fe8f5","raio":2.4,"poder":1.2,"efeito":{"tipo":"lento","dur":3}},{"tipo":"uivo","nome":"Armadura de Gelo","desc":"Armadura de Gelo","cd":16,"cor":"#ffd27a","dur":8}],"hp_base":77700,"atk_base":145.8,"colors":{"skin":"#bfe4f4","under":"#5a8aa8","hair":"#ffffff","eyes":"#2a8aff","glow_eyes":true,"tinta":[1,1.45,1.9]},"body":"humano","el":"agua","sem_teto":true,"sprite":"res://assets/monstros/cavaleiro/sprites.json","chefe":true,"respawn":300,"golpe":"golem_ancestral"},
+ "malakar_caido": {"categoria":"chefe","items":[],"speed":82,"range":0.9,"aspd":1.5,"aggro":6,"name":"Sir Malakar, o Cavaleiro Caído","nivel":76,"hp":82170,"atk":140.7,"def":15.2,"xp":51400,"gold":[608,1824],"scale":1.89,"regiao":"Floresta Assombrada","desc":"Chefe de Floresta Assombrada.","saque":[["lasca_pedra",1],["nucleo_magma",0.24]],"fraco":["luz","raio"],"resiste":[],"habilidades":[{"tipo":"salto","nome":"Investida Sombria","desc":"Investida Sombria","cd":7,"cor":"#b48aff","alcance":6,"poder":1.35},{"tipo":"onda","nome":"Lâmina Sombria","desc":"Lâmina Sombria","cd":8,"cor":"#b48aff","raio":2.4,"poder":1.2},{"tipo":"onda","nome":"Golpe Giratório","desc":"Golpe Giratório","cd":8,"cor":"#ffd27a","raio":2.4,"poder":1.2}],"hp_base":82170,"atk_base":140.7,"colors":{"skin":"#2a2a32","under":"#14141a","hair":"#4a4a56","eyes":"#ff2a40","glow_eyes":true,"tinta":[1.2,0.9,1.4]},"body":"humano","sem_teto":true,"sprite":"res://assets/monstros/cavaleiro/sprites.json","chefe":true,"respawn":300,"golpe":"capitao_korvo"},
+ "jotun_picos": {"categoria":"chefe","items":[],"speed":77,"range":0.9,"aspd":1.5,"aggro":6,"name":"Jotun dos Picos","nivel":79,"hp":77700,"atk":145.8,"def":15.8,"xp":48848,"gold":[632,1896],"scale":1.82,"regiao":"Picos Gelados","desc":"Chefe de Picos Gelados.","saque":[["lasca_pedra",1],["nucleo_magma",0.24]],"fraco":["fogo","lava"],"resiste":["gelo"],"habilidades":[{"tipo":"onda","nome":"Golpe Congelante","desc":"Golpe Congelante","cd":8,"cor":"#9fe8f5","raio":2.4,"poder":1.2,"efeito":{"tipo":"lento","dur":3}},{"tipo":"onda","nome":"Lança de Gelo","desc":"Lança de Gelo","cd":8,"cor":"#9fe8f5","raio":2.4,"poder":1.2,"efeito":{"tipo":"lento","dur":3}},{"tipo":"uivo","nome":"Armadura de Gelo","desc":"Armadura de Gelo","cd":16,"cor":"#ffd27a","dur":8}],"hp_base":77700,"atk_base":145.8,"colors":{"skin":"#bfe4f4","under":"#5a8aa8","hair":"#ffffff","eyes":"#2a8aff","glow_eyes":true,"tinta":[1.7,1.75,1.9]},"body":"humano","el":"agua","sem_teto":true,"sprite":"res://assets/monstros/cavaleiro/sprites.json","chefe":true,"respawn":300,"golpe":"polifemo"},
+ "azghul_caldeira": {"categoria":"chefe","items":[],"speed":86,"range":5.5,"aspd":1.5,"aggro":6,"name":"Azghul, o Demônio da Caldeira","nivel":82,"hp":86766,"atk":150.9,"def":16.4,"xp":54800,"gold":[656,1968],"scale":1.82,"regiao":"Caldeira Infernal","desc":"Chefe de Caldeira Infernal.","saque":[["lasca_pedra",1],["nucleo_magma",0.24]],"fraco":["agua","gelo"],"resiste":["fogo"],"habilidades":[{"tipo":"onda","nome":"Bola de Fogo","desc":"Bola de Fogo","cd":8,"cor":"#ff8a1f","raio":2.4,"poder":1.2},{"tipo":"onda","nome":"Sopro Infernal","desc":"Sopro Infernal","cd":8,"cor":"#ff8a1f","raio":2.4,"poder":1.2},{"tipo":"onda","nome":"Fúria Demoníaca","desc":"Fúria Demoníaca","cd":18,"cor":"#ffd27a","raio":2.4,"poder":1.2}],"hp_base":86766,"atk_base":150.9,"colors":{"skin":"#a82a1a","under":"#4a0a06","hair":"#1a0604","eyes":"#ffd040","glow_eyes":true,"tinta":[1.35,0.7,0.5]},"body":"humano","el":"fogo","proj":"#ff661a","sem_teto":true,"sprite":"res://assets/monstros/demonio/sprites.json","chefe":true,"respawn":300,"golpe":"lich_mortecinza"},
+ "colosso_magma": {"categoria":"chefe","items":[],"speed":50,"range":0.9,"aspd":1.5,"aggro":6,"name":"Colosso de Magma","nivel":82,"hp":94152,"atk":150.9,"def":16.4,"xp":59464,"gold":[656,1968],"scale":2.66,"regiao":"Caldeira Infernal","desc":"Chefe de Caldeira Infernal.","saque":[["lasca_pedra",1],["nucleo_magma",0.24]],"fraco":["agua","gelo"],"resiste":["fogo","lava"],"habilidades":[{"tipo":"onda","nome":"Punho de Magma","desc":"Punho de Magma","cd":8,"cor":"#ff8a1f","raio":2.4,"poder":1.2},{"tipo":"onda","nome":"Lava Cuspida","desc":"Lava Cuspida","cd":8,"cor":"#ff8a1f","raio":2.4,"poder":1.2},{"tipo":"onda","nome":"Erupção","desc":"Erupção","cd":12,"cor":"#ff8a1f","raio":2.4,"poder":1.2}],"hp_base":94152,"atk_base":150.9,"colors":{"skin":"#3a2018","under":"#ff5a10","hair":"#ff9a20","eyes":"#ffe060","glow_eyes":true,"tinta":[1.35,0.9,0.6]},"body":"humano","el":"fogo","sem_teto":true,"sprite":"res://assets/monstros/golem_lava/sprites.json","chefe":true,"respawn":300,"golpe":"golem_ancestral"},
+ "vorash_arauto": {"categoria":"chefe","items":[],"speed":86,"range":5.5,"aspd":1.5,"aggro":6,"name":"Vorash, Arauto do Dragão","nivel":82,"hp":86766,"atk":150.9,"def":16.4,"xp":54800,"gold":[656,1968],"scale":1.82,"regiao":"Covil do Dragão Ancião","desc":"Chefe de Covil do Dragão Ancião.","saque":[["lasca_pedra",1],["nucleo_magma",0.24]],"fraco":["agua","gelo"],"resiste":["fogo"],"habilidades":[{"tipo":"onda","nome":"Bola de Fogo","desc":"Bola de Fogo","cd":8,"cor":"#ff8a1f","raio":2.4,"poder":1.2},{"tipo":"onda","nome":"Sopro Infernal","desc":"Sopro Infernal","cd":8,"cor":"#ff8a1f","raio":2.4,"poder":1.2},{"tipo":"onda","nome":"Fúria Demoníaca","desc":"Fúria Demoníaca","cd":18,"cor":"#ffd27a","raio":2.4,"poder":1.2}],"hp_base":86766,"atk_base":150.9,"colors":{"skin":"#a82a1a","under":"#4a0a06","hair":"#1a0604","eyes":"#ffd040","glow_eyes":true,"tinta":[0.8,0.55,1.2]},"body":"humano","el":"fogo","proj":"#ff661a","sem_teto":true,"sprite":"res://assets/monstros/demonio/sprites.json","chefe":true,"respawn":300,"golpe":"rei_goblin"},
+ "rainha_ankheg": {"categoria":"chefe","items":[],"speed":79,"range":0.9,"aspd":1.5,"aggro":6,"name":"Rainha Ankheg","nivel":15,"hp":3162,"atk":31.7,"def":1.7,"xp":1424,"gold":[120,360],"scale":1.75,"regiao":"Savana dos Ankhegs","desc":"Chefe de Savana dos Ankhegs.","saque":[["pele_lobo",0.8],["presa_lobo",0.5]],"fraco":["agua"],"resiste":["terra"],"habilidades":[{"tipo":"onda","nome":"Cuspe Ácido","desc":"Cuspe Ácido","cd":8,"cor":"#c8ff4a","raio":2.4,"poder":1.2,"efeito":{"tipo":"veneno","dur":4,"poder":8}},{"tipo":"salto","nome":"Escavar","desc":"Escavar","cd":11,"cor":"#c89a6a","alcance":6,"poder":1.35},{"tipo":"onda","nome":"Jorro Ácido","desc":"Jorro Ácido","cd":8,"cor":"#c8ff4a","raio":2.4,"poder":1.2,"efeito":{"tipo":"veneno","dur":4,"poder":8}}],"hp_base":3162,"atk_base":31.7,"colors":{"skin":"#b08a3a","under":"#6a5020","hair":"#e0c070","eyes":"#1a0a04","tinta":[1.3,0.85,0.5]},"body":"aranha","el":"terra","sem_teto":true,"sprite":"res://assets/monstros/aranha/sprites.json","chefe":true,"respawn":300,"golpe":"slime_rei"},
+ "zugra_xama": {"categoria":"chefe","name":"Zug'ra, Xamã Supremo","regiao":"Acampamento Xamã","desc":"Chefe de Acampamento Xamã.","hp":4698,"atk":32.7,"def":5.8,"xp":3152,"gold":[64,176],"speed":80,"range":5.5,"aspd":2,"aggro":8,"scale":1.51,"colors":{"skin":"#4e6028","under":"#5a1a0a","hair":"#1a1a10","eyes":"#ff8a1a","orelhas":true,"presas":true,"glow_eyes":true,"bulk":1.4,"tinta":[1.2,0.6,0.9]},"body":"humano","items":["capuz_aprendiz","tunica_aprendiz","cajado_brasa"],"habilidades":[{"tipo":"cura","nome":"Cura Tribal","desc":"Cura um orc ferido.","cd":8,"poder":0.3,"cor":"#7dff6a"},{"tipo":"disparo","nome":"Bola de Fogo","desc":"Bola de fogo que explode e queima.","cd":7,"alcance":6,"poder":1.4,"area":1.3,"tamanho":1.4,"cor":"#ff6a1a","efeito":{"tipo":"veneno","dur":3,"poder":4}}],"proj":"#ff7a1a","el":"fogo","saque":[["dente_orc",0.8],["penas_xama",0.6]],"nivel":23,"hp_base":4698,"atk_base":32.7,"fraco":["agua","gelo"],"resiste":["fogo","lava"],"sprite":"res://assets/monstros/tribal/sprites.json","chefe":true,"respawn":300,"golpe":"lich_mortecinza"},
+ "gorr_ogro": {"categoria":"chefe","items":[],"speed":66,"range":0.9,"aspd":1.5,"aggro":6,"name":"Gorr, o Rei Ogro","nivel":25,"hp":7860,"atk":46.6,"def":2.8,"xp":4008,"gold":[200,600],"scale":2.31,"regiao":"Colinas dos Ogros","desc":"Chefe de Colinas dos Ogros.","saque":[["pele_lobo",0.8],["presa_lobo",0.5]],"fraco":["raio"],"resiste":[],"habilidades":[{"tipo":"onda","nome":"Pancada Sísmica","desc":"Pancada Sísmica","cd":8,"cor":"#c89a6a","raio":2.4,"poder":1.2},{"tipo":"onda","nome":"Arremesso de Pedra","desc":"Arremesso de Pedra","cd":8,"cor":"#c89a6a","raio":2.4,"poder":1.2},{"tipo":"onda","nome":"Fúria do Ogro","desc":"Fúria do Ogro","cd":18,"cor":"#ffd27a","raio":2.4,"poder":1.2}],"hp_base":7860,"atk_base":46.6,"colors":{"skin":"#a8804a","under":"#5a4028","hair":"#2a1c10","eyes":"#ffb020","tinta":[1.25,0.8,0.55]},"body":"humano","sem_teto":true,"sprite":"res://assets/monstros/yeti/sprites.json","chefe":true,"respawn":300,"golpe":"chefe_orc"},
+ "brontar_gigante": {"categoria":"chefe","items":[],"speed":62,"range":0.9,"aspd":1.5,"aggro":6,"name":"Brontar, o Gigante Ancião","nivel":29,"hp":12264,"atk":52.5,"def":3.2,"xp":6472,"gold":[232,696],"scale":2.94,"regiao":"Colinas dos Gigantes","desc":"Chefe de Colinas dos Gigantes.","saque":[["pele_lobo",0.8],["presa_lobo",0.5]],"fraco":["raio"],"resiste":["terra"],"habilidades":[{"tipo":"onda","nome":"Arremesso de Rocha","desc":"Arremesso de Rocha","cd":8,"cor":"#c89a6a","raio":2.4,"poder":1.2},{"tipo":"onda","nome":"Pisão","desc":"Pisão","cd":8,"cor":"#c89a6a","raio":2.4,"poder":1.2},{"tipo":"onda","nome":"Chuva de Rochas","desc":"Chuva de Rochas","cd":8,"cor":"#c89a6a","raio":2.4,"poder":1.2}],"hp_base":12264,"atk_base":52.5,"colors":{"skin":"#b89070","under":"#6a5438","hair":"#6a4a2a","eyes":"#2a1a10","tinta":[0.75,0.85,1.2]},"body":"humano","el":"terra","sem_teto":true,"sprite":"res://assets/monstros/yeti/sprites.json","chefe":true,"respawn":300,"golpe":"golem_ancestral"}
 }

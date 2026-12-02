@@ -370,6 +370,8 @@ func start_game(slot: int) -> void:
 		_teste_comida()
 	if "--teste-barra2" in _test_args() or "--teste-verbarra" in _test_args():
 		_teste_barra2()
+	if "--teste-categorias" in _test_args():
+		_teste_categorias()
 	if "--teste-carga" in _test_args():
 		_teste_carga()
 	if "--teste-primordial" in _test_args() or "--teste-verprim" in _test_args():
@@ -3895,6 +3897,34 @@ func _teste_comida() -> void:
 		return
 	dlg.close()
 	print("COMIDA OK" if ok else "COMIDA FALHOU")
+
+
+## Teste (--teste-categorias): todo tipo de monstro tem categoria válida; elite e mini-chefe são papéis da instância.
+func _teste_categorias() -> void:
+	await get_tree().create_timer(1.5).timeout
+	var cats: Dictionary = Monster.categorias()
+	var cont := {}
+	var ok := true
+	for id in Monster.TYPES:
+		var c := str(Monster.TYPES[id].get("categoria", ""))
+		if not cats.has(c) or c == "elite" or c == "minichefe":
+			ok = false
+			print("CATEGORIAS tipo sem categoria valida: ", id, " = ", c)
+		cont[c] = int(cont.get(c, 0)) + 1
+		if Monster.TYPES[id].get("chefe", false) and c != "chefe" and c != "dragao":
+			ok = false
+			print("CATEGORIAS chefe fora de chefe/dragao: ", id, " = ", c)
+	print("CATEGORIAS contagem=", cont, " total=", Monster.TYPES.size())
+	var comum := Monster.new().configure("lobo", Vector2.ZERO, false, 999)
+	var elite := Monster.new().configure("lobo", Vector2.ZERO, true, 999)
+	var lid := Monster.new().configure("lobo", Vector2.ZERO, false, 999)
+	lid.virar_lider("Teste")
+	print("CATEGORIAS lobo=", comum.categoria(), " elite=", elite.categoria(), " lider=", lid.categoria())
+	ok = ok and comum.categoria() == "comum" and elite.categoria() == "elite" and lid.categoria() == "minichefe" and int(cont.get("forte", 0)) > 0
+	print("CATEGORIAS OK" if ok else "CATEGORIAS FALHOU")
+	comum.free()
+	elite.free()
+	lid.free()
 
 
 ## Teste (--teste-barra2): duas fileiras de magias (salvar, abrir, teclas Alt + número) e chat esticado.

@@ -192,6 +192,24 @@ func configure(t: String, at: Vector2, is_elite := false, cap := 999, nivel := 0
 	return self
 
 
+## Categoria de balanceamento (data/categorias.json): "elite" e "minichefe" são papéis desta instância;
+## as outras vêm do tipo (campo "categoria" em monstros.json).
+var lider := false
+
+
+func categoria() -> String:
+	if lider:
+		return "minichefe"
+	if elite:
+		return "elite"
+	return str(info.get("categoria", "comum"))
+
+
+static func categorias() -> Dictionary:
+	var raw = JSON.parse_string(FileAccess.get_file_as_string("res://data/categorias.json"))
+	return raw if raw is Dictionary else {}
+
+
 ## Líder de acampamento: o mesmo bicho, maior, mais forte e com nome próprio. Chamar depois de configure.
 func virar_lider(nome: String) -> void:
 	info = info.duplicate(true)
@@ -203,6 +221,7 @@ func virar_lider(nome: String) -> void:
 	info["gold"] = [int(info.gold[0]) * 4, int(info.gold[1]) * 4 + 3]
 	info["scale"] = float(info.scale) * 1.28
 	info["aggro"] = float(info.aggro) + 1.0
+	lider = true
 	display_name = nome
 	max_hp = info.hp
 	hp = max_hp
