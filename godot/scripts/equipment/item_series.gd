@@ -6,7 +6,7 @@ extends RefCounted
 ## Sem class_name: quem usa faz preload.
 
 const Curva := preload("res://scripts/equipment/item_curva.gd")
-const QUANTOS := 25
+const QUANTOS := 50
 const PECAS := ["cabeca", "peito", "ombros", "maos", "pernas", "pes", "capa", "cajado", "livro"]
 const CLASSES := ["fogo", "agua", "vento", "terra"]
 const COMPLETO := 4

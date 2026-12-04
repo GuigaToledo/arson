@@ -5,7 +5,7 @@ extends RefCounted
 
 const Series := preload("res://scripts/equipment/item_series.gd")
 const POR_MOCHILA := 25
-const QUANTAS := 25
+const QUANTAS := 50
 
 static var _tabela: Array = []
 

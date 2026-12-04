@@ -1,28 +1,33 @@
 {
-	"defesa": {
-		"kA": 1.5,
-		"kK": 3.5,
-		"m_max": 0.7,
-		"kFlat": 0.1,
-		"piso": 0.1,
-		"ref_a": 1.17,
-		"ref_b": 14.0,
-		"ref_c": 0.8
-	},
-	"nivel": {
-		"a_in": 0.07,
-		"b_in": 1.1,
-		"teto_in": 4.0,
-		"piso_in": 0.5,
-		"queda_in": 0.02,
-		"c_out": 0.035,
-		"piso_out": 0.25,
-		"xp_cinza": -30.0,
-		"xp_cheio": -10.0,
-		"xp_neutro_ate": 4.0,
-		"xp_pico_d": 10.0,
-		"xp_pico": 1.24,
-		"xp_queda": 0.06,
-		"xp_piso": 0.4
-	}
+  "defesa": {
+    "kA": 1.5,
+    "kK": 3.5,
+    "m_max": 0.7,
+    "kFlat": 0.1,
+    "piso": 0.1,
+    "ref_a": 1.17,
+    "ref_b": 14.0,
+    "ref_c": 0.8
+  },
+  "nivel": {
+    "a_in": 0.07,
+    "b_in": 1.1,
+    "teto_in": 4.0,
+    "piso_in": 0.5,
+    "queda_in": 0.02,
+    "c_out": 0.035,
+    "piso_out": 0.25,
+    "xp_cinza": -30.0,
+    "xp_cheio": -10.0,
+    "xp_neutro_ate": 4.0,
+    "xp_pico_d": 10.0,
+    "xp_pico": 1.24,
+    "xp_queda": 0.06,
+    "xp_piso": 0.4,
+    "xp_curva_base": 120.0,
+    "xp_expoente_base": 2.5,
+    "xp_limite_250": true,
+    "xp_incremento_250": 1000.0,
+    "xp_expoente_250": 1.3
+  }
 }

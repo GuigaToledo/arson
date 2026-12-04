@@ -4,13 +4,18 @@ extends RefCounted
 ## MODO TESTE: todos os personagens e magias no nível 100 (não salva no progresso).
 ## Desligar (false) devolve cada personagem ao nível real.
 const TESTE_NIVEL_100 := false
-const _Bal = preload("res://scripts/game/balanceamento.gd")
+const Balanceamento = preload("res://scripts/game/balanceamento.gd")
 ## Regras do jogo: níveis, experiência, dano. Distâncias de jogo em tiles (grade).
 
 
-## Curva de experiência (v2, mais lenta): do 1 ao 2 são 120 xp, do 10 ao 11 uns 8.800, do 30 ao 31 uns 48.000.
+## Curva de experiência (v2): mantida até nível 250 para compatibilidade com saves.
 static func xp_to_reach(lvl: int) -> int:
 	return 0 if lvl <= 1 else int(round(120.0 * pow(lvl - 1, 2.5)))
+
+## Curva de experiência estendida (até nível 500). Usa balanceamento centralizado.
+## Para níveis 251-500: XP_250 + 1000 * pow(L-250, 1.3) acumulado
+static func xp_to_reach_extended(lvl: int) -> int:
+	return Balanceamento.xp_para_level(lvl)
 
 
 ## Curva antiga (saves de antes da v2 são convertidos mantendo o nível).
@@ -59,22 +64,25 @@ static func danger_color(g: int) -> Color:
 
 ## Dano que o monstro causa, já com a curva (d = nível do monstro − nível de quem apanha).
 static func nivel_dano_recebido(mlvl: int, plvl: int) -> float:
-	return _Bal.dano_recebido(mlvl - plvl)
+	return Balanceamento.multi_dano_monstro(mlvl - plvl)
 
 
 ## Dano que o jogador causa no monstro (d = nível do monstro − nível de quem bate).
 static func nivel_dano_causado(mlvl: int, plvl: int) -> float:
-	return _Bal.dano_causado(mlvl - plvl)
+	return Balanceamento.multi_bonus_nivel(mlvl - plvl)
 
 
 ## Experiência do monstro para quem matou. 0 = cinza, sem experiência.
 static func nivel_xp(mlvl: int, plvl: int) -> float:
-	return _Bal.xp_mult(mlvl - plvl)
+	return Balanceamento.multi_xp_monstro(mlvl - plvl)
 
 
 ## Defesa híbrida. nv_monstro é o nível de quem bateu (a mesma armadura segura menos um monstro mais forte).
 static func mitigar(raw: float, nv_monstro: int, def_equip: float, def_hab: int, buff: bool, def_classe: float) -> int:
-	return _Bal.mitigar(raw, nv_monstro, def_equip, def_hab, buff, def_classe)
+	var def_hibrida: float = Balanceamento.calcular_defesa_hibrida(def_equip)
+	var dano_bruto: float = raw - def_hibrida
+	var minimo: int = max(1, round(raw * Balanceamento.DEF_PISO))
+	return max(minimo, round(randf_range(0.75, 1.0) * raw - def_hibrida))
 
 
 static func level_for(xp: int) -> int:

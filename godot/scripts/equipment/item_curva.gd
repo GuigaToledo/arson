@@ -25,7 +25,7 @@ static func atributos(espaco: int, nivel: int, elementos: Array = []) -> Diction
 		if fracao > 0.0:
 			st[nome] = maxi(1, int(round(total * fracao)))
 	por.call("defesa", 14.0 + 0.8 * l, DEFESA[espaco])
-	por.call("vida", 30.0 + 6.0 * l, VIDA[espaco])
+	por.call("vida", 30.0 + 6.0 * l + 0.002 * l * l, VIDA[espaco])
 	por.call("mana", 30.0 + 4.0 * l, MANA[espaco])
 	var magia: float = (12.0 + 0.5 * l) * MAGIA[espaco]
 	var elem: float = (4.0 + 0.2 * l) * float(ELEMENTO.get(espaco, 0.0))

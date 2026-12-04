@@ -5,7 +5,7 @@ extends RefCounted
 
 const Series := preload("res://scripts/equipment/item_series.gd")
 const Curva := preload("res://scripts/equipment/item_curva.gd")
-const QUANTOS := 25
+const QUANTOS := 50
 
 
 static func eh(id: String) -> bool:
