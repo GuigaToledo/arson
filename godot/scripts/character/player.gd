@@ -779,6 +779,22 @@ func gain_xp(n: int, g: int, _src: String, dividido := 1, rolar := true) -> void
 		save()
 
 
+# ------------------------------------------------------------ TEMPORÁRIO: comando de teste
+## TODO remover depois dos testes (junto com a chamada em hud.gd): +50 de nível e +50 de nível mágico.
+func explosao_de_ki() -> void:
+	var novo := level + 50
+	xp = maxi(xp, Rules.xp_to_reach(novo))
+	level = Rules.level_for(xp)
+	skills.magia = [magia() + 50, 0.0]
+	_recalc()
+	hp = max_hp
+	mp = max_mp
+	CombatText.add(global_position + Vector2(0, -126), "EXPLOSÃO DE KI! Nível %d · Mágico %d" % [level, magia()], Color(1, 0.82, 0.25), true)
+	Registro.add("aviso", "Explosão de ki: nível %d, nível mágico %d" % [level, magia()])
+	SpellFx.level_up(get_parent(), global_position, Color(1, 0.78, 0.25))
+	save()
+
+
 # ------------------------------------------------------------ efeitos dos monstros no jogador
 ## tipo -> [tempo restante, força]. veneno (dano por segundo), lento, preso, atordoado.
 var debuffs := {}

@@ -856,6 +856,9 @@ func _on_submit(text: String) -> void:
 	text = text.strip_edges()
 	if GameMaster.tentar(text, player):
 		text = ""  # comando do Game Master: não vai para o chat
+	elif text.to_lower() == "explosaodeki" and not GameMaster.ativo():
+		player.explosao_de_ki()  # TEMPORÁRIO (testes): remover depois
+		text = ""
 	if text != "":
 		net.say(text)
 	chat_input.text = ""
