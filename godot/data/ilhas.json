@@ -1,0 +1,283 @@
+{
+ "x0": 260,
+ "portal_cidade": [
+  10.5,
+  110.5
+ ],
+ "chegada": [
+  284.5,
+  62.5
+ ],
+ "nivel_recomendado": 250,
+ "ilhas": [
+  {
+   "nome": "Ilha dos Ecos Antigos",
+   "faixa": [
+    250,
+    299
+   ],
+   "centro": [
+    320.5,
+    62.5
+   ],
+   "raios": [
+    46,
+    48
+   ],
+   "monstros": [
+    "sentinela_ecoante",
+    "vortice_sanguineo"
+   ],
+   "dens": 0.008,
+   "chefe": "eco_primordial",
+   "menores": [
+    {
+     "tipo": "guardiao_do_eco",
+     "pos": [
+      302.5,
+      43.5
+     ]
+    },
+    {
+     "tipo": "matriarca_ressonante",
+     "pos": [
+      337.5,
+      43.5
+     ]
+    },
+    {
+     "tipo": "colosso_da_memoria",
+     "pos": [
+      337.5,
+      80.5
+     ]
+    },
+    {
+     "tipo": "arauto_sanguineo",
+     "pos": [
+      302.5,
+      80.5
+     ]
+    }
+   ]
+  },
+  {
+   "nome": "Ilha dos Cristais do Tempo",
+   "faixa": [
+    300,
+    349
+   ],
+   "centro": [
+    438.5,
+    62.5
+   ],
+   "raios": [
+    46,
+    48
+   ],
+   "monstros": [
+    "cronos_eterno",
+    "golem_de_cristal"
+   ],
+   "dens": 0.008,
+   "chefe": "guardiao_temporal",
+   "menores": [
+    {
+     "tipo": "relojoeiro_partido",
+     "pos": [
+      420.5,
+      43.5
+     ]
+    },
+    {
+     "tipo": "colosso_prismatico",
+     "pos": [
+      455.5,
+      43.5
+     ]
+    },
+    {
+     "tipo": "vigia_dos_segundos",
+     "pos": [
+      455.5,
+      80.5
+     ]
+    },
+    {
+     "tipo": "rainha_cristalina",
+     "pos": [
+      420.5,
+      80.5
+     ]
+    }
+   ]
+  },
+  {
+   "nome": "Ilha Etérea das Sombras",
+   "faixa": [
+    350,
+    399
+   ],
+   "centro": [
+    438.5,
+    180.5
+   ],
+   "raios": [
+    46,
+    48
+   ],
+   "monstros": [
+    "espirito_escuro",
+    "ceifador_etereo"
+   ],
+   "dens": 0.008,
+   "chefe": "senhor_das_sombras",
+   "menores": [
+    {
+     "tipo": "lamento_coroado",
+     "pos": [
+      420.5,
+      161.5
+     ]
+    },
+    {
+     "tipo": "carrasco_etereo",
+     "pos": [
+      455.5,
+      161.5
+     ]
+    },
+    {
+     "tipo": "lamina_sem_rosto",
+     "pos": [
+      455.5,
+      198.5
+     ]
+    },
+    {
+     "tipo": "morwen_das_trevas",
+     "pos": [
+      420.5,
+      198.5
+     ]
+    }
+   ]
+  },
+  {
+   "nome": "Ilha Pétrea do Gelo Eterno",
+   "faixa": [
+    400,
+    449
+   ],
+   "centro": [
+    320.5,
+    180.5
+   ],
+   "raios": [
+    46,
+    48
+   ],
+   "monstros": [
+    "yeti_petreo",
+    "lobo_eterno"
+   ],
+   "dens": 0.008,
+   "chefe": "tita_do_gelo_eterno",
+   "menores": [
+    {
+     "tipo": "senhor_da_nevasca",
+     "pos": [
+      302.5,
+      161.5
+     ]
+    },
+    {
+     "tipo": "gigante_da_geleira",
+     "pos": [
+      337.5,
+      161.5
+     ]
+    },
+    {
+     "tipo": "ogro_de_gelo_negro",
+     "pos": [
+      337.5,
+      198.5
+     ]
+    },
+    {
+     "tipo": "serpe_do_inverno",
+     "pos": [
+      302.5,
+      198.5
+     ]
+    }
+   ]
+  },
+  {
+   "nome": "Ilha do Caos Primordial",
+   "faixa": [
+    450,
+    499
+   ],
+   "centro": [
+    320.5,
+    298.5
+   ],
+   "raios": [
+    46,
+    48
+   ],
+   "monstros": [
+    "guardiao_das_erupcoes",
+    "entropia_mutativa"
+   ],
+   "dens": 0.008,
+   "chefe": "avatar_do_caos",
+   "menores": [
+    {
+     "tipo": "forjador_das_erupcoes",
+     "pos": [
+      302.5,
+      279.5
+     ]
+    },
+    {
+     "tipo": "minotauro_do_caos",
+     "pos": [
+      337.5,
+      279.5
+     ]
+    },
+    {
+     "tipo": "lobo_da_entropia",
+     "pos": [
+      337.5,
+      316.5
+     ]
+    }
+   ]
+  },
+  {
+   "nome": "Cidadela do Fim dos Tempos",
+   "faixa": [
+    500,
+    500
+   ],
+   "centro": [
+    440.5,
+    298.5
+   ],
+   "raios": [
+    42,
+    44
+   ],
+   "monstros": [
+    "arauto_do_fim"
+   ],
+   "dens": 0.003,
+   "chefe": "omega_o_fim",
+   "menores": []
+  }
+ ]
+}

@@ -12,6 +12,8 @@ const SOLID := "HRMQ"  # bloqueiam a linha de visão
 var rows: PackedStringArray = PackedStringArray()
 var w := 0
 var h := 0
+## Largura do mapa principal; o que passa disto veio de anexar() (as ilhas).
+var base_w := 0
 var spawn := Vector2(1, 1)
 
 
@@ -20,10 +22,11 @@ static func load_file(path: String) -> WorldMap:
 	var txt := FileAccess.get_file_as_string(path)
 	for line in txt.split("\n"):
 		if line.strip_edges() != "":
-			m.rows.append(line)
+			m.rows.append(line.trim_suffix("\r"))  # cópia no Windows vem com CRLF
 	m.h = m.rows.size()
 	for r in m.rows:
 		m.w = maxi(m.w, r.length())
+	m.base_w = m.w
 	for y in m.h:
 		var x := m.rows[y].find("@")
 		if x >= 0:
@@ -41,6 +44,27 @@ static func load_file(path: String) -> WorldMap:
 				else:
 					m.spawn = Vector2(float(b.x) + porta, float(b.y) + float(b.h) - 1.5)
 	return m
+
+
+## Encosta outro mapa em texto a partir da coluna x0, com mar no meio. Nada do mapa atual muda
+## de lugar.
+func anexar(path: String, x0: int) -> void:
+	var extra := PackedStringArray()
+	for line in FileAccess.get_file_as_string(path).split("\n"):
+		if line.strip_edges() != "":
+			extra.append(line.strip_edges())
+	if extra.is_empty() or x0 < w:
+		push_error("não deu para anexar o mapa " + path)
+		return
+	while rows.size() < extra.size():
+		rows.append("")
+	h = rows.size()
+	for y in h:
+		var r := rows[y] + "~".repeat(x0 - rows[y].length())
+		if y < extra.size():
+			r += extra[y]
+		rows[y] = r
+		w = maxi(w, r.length())
 
 
 func at(x: int, y: int) -> String:

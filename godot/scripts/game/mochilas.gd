@@ -1,16 +1,16 @@
 extends RefCounted
-## Mochilas: a de partida tem 25 espaços e, a cada 10 níveis até o 250, uma missão da guilda
+## Mochilas: a de partida tem 25 espaços e, a cada 10 níveis até o 500, uma missão da guilda
 ## (matar o chefe daquele nível, data/mochilas.json) dá a seguinte, com mais 25.
 ## Sem class_name: quem usa faz preload.
 
 const Series := preload("res://scripts/equipment/item_series.gd")
 const POR_MOCHILA := 25
-const QUANTAS := 50
+const QUANTAS := 50  # uma por missão de data/mochilas.json
 
 static var _tabela: Array = []
 
 
-## [{nivel, chefe, onde}] da mochila 1 à 25.
+## [{nivel, chefe, onde}] da mochila 1 à 50.
 static func tabela() -> Array:
 	if _tabela.is_empty():
 		var d = JSON.parse_string(FileAccess.get_file_as_string("res://data/mochilas.json"))

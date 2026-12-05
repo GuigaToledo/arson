@@ -1,5 +1,17 @@
 [
  {
+  "versao": "0.19.162",
+  "data": "2026-12-05",
+  "titulo": "Ilhas do Fim: níveis 250 a 500",
+  "itens": [
+   "Portal no pátio oeste da cidade, ao sul da guilda, leva a seis ilhas novas, do nível 250 ao 500",
+   "25 chefes novos e 25 mochilas novas: uma missão a cada 10 níveis, até o 500 (1275 espaços)",
+   "12 missões de caça novas nas ilhas, com a Elyra",
+   "A habilidade Defesa voltou a reduzir o dano, e a experiência e o dano entre níveis diferentes voltaram ao normal",
+   "Itens acima do nível 250 já podem ser montados sem erro, e as armaduras de conjunto ganharam ícone"
+  ]
+ },
+ {
   "versao": "0.19.161",
   "data": "2026-12-02",
   "titulo": "Números do medidor uma linha acima",

@@ -36,7 +36,7 @@ static func build(parent: Node, m: WorldMap) -> Node2D:
 
 func _draw() -> void:
 	for y in range(cy, mini(cy + CHUNK, mini(map.h, 150))):  # no continente do sul, sem detalhes soltos
-		for x in range(cx, mini(cx + CHUNK, map.w)):
+		for x in range(cx, mini(cx + CHUNK, map.base_w)):  # nas ilhas, sem detalhes soltos
 			_tile(x, y)
 
 

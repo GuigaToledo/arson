@@ -133,6 +133,19 @@ if cont:
                 '%s (%s)' % (n, 'nível %d' % a if a == b else 'níveis %d a %d' % (a, b)) for a, b, n in sorted(areas))
 
 
+# ---- Ilhas do Fim: pelo portal do lado oeste da cidade
+ilhas = ler_json('data/ilhas.json', {}).get('ilhas', [])
+if ilhas:
+    ja = {r['nome'] for r in regioes}
+    regioes.append({'nome': 'Ilhas do Fim', 'monstros': [], 'desc': 'Níveis 250 a 500. Entre no portal do pátio oeste da cidade, ao sul da guilda.'})
+    for il in ilhas:
+        tipos_il = il['monstros'] + [m['tipo'] for m in il.get('menores', [])] + [il['chefe']]
+        a, b = il['faixa']
+        regioes = [r for r in regioes if r['nome'] != il['nome']]
+        regioes.append({'nome': il['nome'], 'desc': 'Ilhas do Fim, %s.' % ('nível %d' % a if a == b else 'níveis %d a %d' % (a, b)),
+                        'monstros': [mons_raw[t]['name'] for t in sorted(tipos_il, key=lambda t: mons_raw[t]['nivel'])]})
+
+
 NOME_ATR = {'vida': 'vida', 'mana': 'mana', 'defesa': 'defesa', 'magia': 'magias', 'ataque': 'ataque', 'velocidade': 'velocidade'}
 
 
@@ -267,7 +280,7 @@ paginas = {
         {'titulo': 'Mochila cheia', 'itens': [
             'Saque e equipamentos de monstros comuns ficam no chão (não entram)',
             'Prêmios de chefe, baú de acampamento e missão entram mesmo assim e aparecem em vermelho']},
-        {'titulo': 'Conjuntos por nível', 'texto': 'Um conjunto para cada classe a cada 10 níveis, do 10 ao 250, com 9 peças: cabeça, peito, ombros, luvas, pernas, botas, capa, cajado e livro. Vestindo 4 peças do mesmo conjunto você ganha o bônus da tabela.',
+        {'titulo': 'Conjuntos por nível', 'texto': 'Um conjunto para cada classe a cada 10 níveis, do 10 ao 500, com 9 peças: cabeça, peito, ombros, luvas, pernas, botas, capa, cajado e livro. Vestindo 4 peças do mesmo conjunto você ganha o bônus da tabela.',
          'tabela': {'cab': ['Nível', 'Conjunto', 'Bônus com 4 peças'], 'linhas': serie_linhas}},
         {'titulo': 'Como conseguir os conjuntos por nível', 'itens': [
             'Monstros deixam peças da sua classe perto do nível deles, sem passar muito do seu: chance pequena nos comuns, maior nos elites e certa nos chefes',

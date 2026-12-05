@@ -3,22 +3,33 @@ extends RefCounted
 ## Missões da Elyra (data/quests.json, gerado por ferramentas/gerar_quests.py): em pares,
 ## primeiro matar N de um monstro e depois coletar itens que ele solta, subindo de nível.
 
-static var LISTA := _load()
+static var LISTA: Array = _load(false)  # a cadeia do começo
+static var ILHAS: Array = _load(true)   # as das Ilhas do Fim (nível 250 a 500), com fila própria
 
 
-static func _load() -> Array:
+static func _load(das_ilhas: bool) -> Array:
 	var raw = JSON.parse_string(FileAccess.get_file_as_string("res://data/quests.json"))
-	return raw if raw is Array else []
+	return raw.filter(func(q): return bool(q.get("ilha", false)) == das_ilhas) if raw is Array else []
 
 
-## Próxima missão da cadeia; depois da última, sorteia entre as dez finais (repetíveis).
-static func proxima(feitas: int) -> Dictionary:
+## Próxima missão. Quem já tem nível para a próxima das ilhas recebe ela; senão segue a cadeia
+## do começo; acabada a cadeia, sorteia entre as dez últimas ao alcance (repetíveis).
+## `feitas` conta todas as entregas (de duas em duas); `ilhas_feitas`, as da fila das ilhas.
+static func proxima(feitas: int, ilhas_feitas := 0, nivel := 999) -> Dictionary:
+	if ilhas_feitas < ILHAS.size() and nivel >= int(ILHAS[ilhas_feitas].min):
+		var q: Dictionary = ILHAS[ilhas_feitas].duplicate()
+		q.fila = true
+		return q
 	if LISTA.is_empty():
 		return {}
 	# cada missão agora vale duas das antigas (caçar + coletar): quem já tinha progresso continua no lugar certo
-	if feitas / 2 < LISTA.size():
-		return LISTA[feitas / 2]
-	return LISTA[LISTA.size() - 1 - randi() % mini(10, LISTA.size())]
+	var k := maxi(0, feitas / 2 - ilhas_feitas)
+	if k < LISTA.size():
+		return LISTA[k]
+	var fonte: Array = ILHAS.slice(0, ilhas_feitas).filter(func(q): return nivel >= int(q.min))
+	if fonte.is_empty():
+		fonte = LISTA
+	return fonte[fonte.size() - 1 - randi() % mini(10, fonte.size())]
 
 
 static func tarefa_de(q: Dictionary) -> Dictionary:
@@ -27,6 +38,8 @@ static func tarefa_de(q: Dictionary) -> Dictionary:
 	if q.has("qtd_item"):  # caçar e coletar na mesma missão
 		t["need_item"] = int(q.qtd_item)
 		t["count_item"] = 0
+	if q.has("fila"):
+		t["fila_ilhas"] = true
 	return t
 
 

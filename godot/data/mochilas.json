@@ -123,5 +123,130 @@
   "nivel": 250,
   "chefe": "dragao_vendaval",
   "onde": "Ilha do Vendaval"
+ },
+ {
+  "nivel": 260,
+  "chefe": "guardiao_do_eco",
+  "onde": "Ilha dos Ecos Antigos"
+ },
+ {
+  "nivel": 270,
+  "chefe": "matriarca_ressonante",
+  "onde": "Ilha dos Ecos Antigos"
+ },
+ {
+  "nivel": 280,
+  "chefe": "colosso_da_memoria",
+  "onde": "Ilha dos Ecos Antigos"
+ },
+ {
+  "nivel": 290,
+  "chefe": "arauto_sanguineo",
+  "onde": "Ilha dos Ecos Antigos"
+ },
+ {
+  "nivel": 300,
+  "chefe": "eco_primordial",
+  "onde": "Ilha dos Ecos Antigos"
+ },
+ {
+  "nivel": 310,
+  "chefe": "relojoeiro_partido",
+  "onde": "Ilha dos Cristais do Tempo"
+ },
+ {
+  "nivel": 320,
+  "chefe": "colosso_prismatico",
+  "onde": "Ilha dos Cristais do Tempo"
+ },
+ {
+  "nivel": 330,
+  "chefe": "vigia_dos_segundos",
+  "onde": "Ilha dos Cristais do Tempo"
+ },
+ {
+  "nivel": 340,
+  "chefe": "rainha_cristalina",
+  "onde": "Ilha dos Cristais do Tempo"
+ },
+ {
+  "nivel": 350,
+  "chefe": "guardiao_temporal",
+  "onde": "Ilha dos Cristais do Tempo"
+ },
+ {
+  "nivel": 360,
+  "chefe": "lamento_coroado",
+  "onde": "Ilha Etérea das Sombras"
+ },
+ {
+  "nivel": 370,
+  "chefe": "carrasco_etereo",
+  "onde": "Ilha Etérea das Sombras"
+ },
+ {
+  "nivel": 380,
+  "chefe": "lamina_sem_rosto",
+  "onde": "Ilha Etérea das Sombras"
+ },
+ {
+  "nivel": 390,
+  "chefe": "morwen_das_trevas",
+  "onde": "Ilha Etérea das Sombras"
+ },
+ {
+  "nivel": 400,
+  "chefe": "senhor_das_sombras",
+  "onde": "Ilha Etérea das Sombras"
+ },
+ {
+  "nivel": 410,
+  "chefe": "senhor_da_nevasca",
+  "onde": "Ilha Pétrea do Gelo Eterno"
+ },
+ {
+  "nivel": 420,
+  "chefe": "gigante_da_geleira",
+  "onde": "Ilha Pétrea do Gelo Eterno"
+ },
+ {
+  "nivel": 430,
+  "chefe": "ogro_de_gelo_negro",
+  "onde": "Ilha Pétrea do Gelo Eterno"
+ },
+ {
+  "nivel": 440,
+  "chefe": "serpe_do_inverno",
+  "onde": "Ilha Pétrea do Gelo Eterno"
+ },
+ {
+  "nivel": 450,
+  "chefe": "tita_do_gelo_eterno",
+  "onde": "Ilha Pétrea do Gelo Eterno"
+ },
+ {
+  "nivel": 460,
+  "chefe": "forjador_das_erupcoes",
+  "onde": "Ilha do Caos Primordial"
+ },
+ {
+  "nivel": 470,
+  "chefe": "minotauro_do_caos",
+  "onde": "Ilha do Caos Primordial"
+ },
+ {
+  "nivel": 480,
+  "chefe": "lobo_da_entropia",
+  "onde": "Ilha do Caos Primordial"
+ },
+ {
+  "nivel": 490,
+  "chefe": "avatar_do_caos",
+  "onde": "Ilha do Caos Primordial"
+ },
+ {
+  "nivel": 500,
+  "chefe": "omega_o_fim",
+  "onde": "Cidadela do Fim dos Tempos"
  }
 ]

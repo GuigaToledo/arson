@@ -174,7 +174,11 @@ func _build() -> void:
 	_place()
 
 
-## A grade tem os espaços da mochila (e os que passarem do limite, para nada sumir).
+## Espaços livres desenhados depois do último ocupado.
+const FOLGA_LIVRES := 50
+
+
+## A grade tem os espaços ocupados, alguns livres (e os que passarem do limite, para nada sumir).
 func _ajustar_espacos(n: int) -> void:
 	while bag_slots.size() < n:
 		var s := ItemSlot.new()
@@ -621,7 +625,8 @@ func _refresh() -> void:
 		_bag.append(["item", id])
 	for l in ids:
 		_bag.append(["saque", l[0], l[1]])
-	_ajustar_espacos(maxi(player.espacos(), _bag.size()))
+	# com mochila grande (até 1275) só desenha os usados e uma folga de livres: menos nós, menos travadas
+	_ajustar_espacos(maxi(mini(player.espacos(), _bag.size() + FOLGA_LIVRES), _bag.size()))
 	_bt_mochila.set_mochila(player.mochila)
 	_bt_mochila.tooltip_text = "%s (%d espaços)" % [player.Mochilas.nome(player.mochila), player.espacos()]
 	for i in bag_slots.size():

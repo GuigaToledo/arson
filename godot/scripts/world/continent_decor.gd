@@ -33,7 +33,8 @@ func _process(delta: float) -> void:
 	for dy in range(-RAIO, RAIO + 1):
 		for dx in range(-RAIO, RAIO + 1):
 			var c := meu + Vector2i(dx, dy)
-			if (c.y + 1) * PEDACO > y0 and not _feitos.has(c):
+			var tem: bool = (c.y + 1) * PEDACO > y0 or (c.x + 1) * PEDACO > ilha.map.base_w  # sul ou ilhas
+			if tem and not _feitos.has(c):
 				quer.append(c)
 	quer.sort_custom(func(a, b): return Vector2(a - meu).length() < Vector2(b - meu).length())
 	_fila = quer
@@ -58,9 +59,10 @@ func _montar(c: Vector2i) -> void:
 	var ents: Node = ilha.entities
 	var antes := ents.get_child_count()
 	var antes_ilha := ilha.get_child_count()
-	for y in range(maxi(y0, c.y * PEDACO), mini(map.h, (c.y + 1) * PEDACO)):
+	for y in range(maxi(0, c.y * PEDACO), mini(map.h, (c.y + 1) * PEDACO)):
 		for x in range(maxi(0, c.x * PEDACO), mini(map.w, (c.x + 1) * PEDACO)):
-			_tile(map, x, y)
+			if y >= y0 or x >= map.base_w:
+				_tile(map, x, y)
 	var nos: Array = ents.get_children().slice(antes)
 	nos.append_array(ilha.get_children().slice(antes_ilha))
 	_feitos[c] = nos

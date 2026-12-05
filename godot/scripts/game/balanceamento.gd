@@ -28,77 +28,90 @@ static func xp_para_level(level: int) -> int:
 static func xp_acumulado_total(level: int) -> int:
 	return xp_para_level(level)
 
-# --- Defesa Híbrida ---
-# kA = 1.5 (ataque), kK = 3.5 (defesa), m_max = 0.7 (teto proporcional)
-# kFlat = 0.1 (parte fixa), piso = 0.1 (teto final)
-const DEF_K_ATAQUE := 1.5
-const DEF_K_DEFESA := 3.5
-const DEF_M_MAX := 0.7
-const DEF_K_FLAT := 0.1
-const DEF_PISO := 0.1
+# --- Números do balanceamento (data/balanceamento.json): defesa híbrida e diferença de nível ---
 
-# Defesa híbrida: parte_fixa + min(m_max, def_total / kK)
-# Dano recebido = max(1, round(poder * random(0.75, 1.0) - defesa))
-# Teto final: dano >= poder * piso
-static func calcular_defesa_hibrida(def_total: float) -> float:
-	var parte_fixa: float = def_total * DEF_K_FLAT
-	var parte_proporcional: float = min(DEF_M_MAX, def_total / DEF_K_DEFESA)
-	return parte_fixa + parte_proporcional
+static var _d: Dictionary = {}
+static var _ok := false
 
-# Dano recebido após defesa híbrida
-static func calcular_dano_recebido(poder_bruto: float, defesa: float) -> int:
-	var def_hibrida: float = calcular_defesa_hibrida(defesa)
-	var dano_bruto: float = poder_bruto - def_hibrida
-	var minimo: int = max(1, round(poder_bruto * DEF_PISO))
-	return max(minimo, round(randf_range(0.75, 1.0) * poder_bruto - def_hibrida))
 
-# --- Diferença de Nível (Contínua) ---
-# d <= 0: max(0.5, 1 + 0.02 × d) - dano recebido, XP ganho quando monstro abaixo
-# d > 0: 1 / (1 + 0.035 × d) - dano recebido quando monstro acima
-# XP para monstro acima: multiplo_recebido * 1.2 (incentivo, mas limitado)
+static func _dados() -> Dictionary:
+	if not _ok:
+		_ok = true
+		var j = JSON.parse_string(FileAccess.get_file_as_string("res://data/balanceamento.json"))
+		_d = j if j is Dictionary else {}
+	return _d
 
-static func multi_bonus_nivel(diferenca: int) -> float:
-	"""Multiplicador para dano recebido pelo jogador ou XP ganho.
-	d = nível_monstro - nível_jogador (pode ser negativo)"""
-	if diferenca <= 0:
-		return max(0.5, 1 + 0.02 * diferenca)
-	else:
-		return max(0.25, 1.0 / (1.0 + 0.035 * diferenca))
 
-static func multi_dano_monstro(diferenca: int) -> float:
-	"""Multiplicador para dano que o monstro causa ao jogador.
-	d = nível_monstro - nível_jogador"""
-	if diferenca <= 0:
-		return max(0.5, 1 + 0.02 * diferenca)
-	else:
-		return min(4.0, 1 + 0.07 * pow(diferenca, 1.1))
+static func _n(grupo: String, chave: String, padrao: float) -> float:
+	var g = _dados().get(grupo, {})
+	if not g is Dictionary:
+		return padrao
+	return float(g.get(chave, padrao))
 
-static func multi_xp_monstro(diferenca: int) -> float:
-	"""Multiplicador para XP ganho ao matar um monstro."""
-	var base := multi_bonus_nivel(diferenca)
-	if diferenca > 0:
-		return base
-	return base
 
-# --- Elementos ---
-const ELEMENTOS := ["fogo", "lava", "vento", "raio", "agua", "gelo", "terra", "natureza", "luz"]
-const ELEMENTO_FRACO := 1.4
-const ELEMENTO_RESISTE := 0.55
+## Defesa de referência de um nível (conjunto completo da curva de itens).
+static func defesa_ref(nivel: int) -> float:
+	var l: float = float(maxi(1, nivel))
+	return _n("defesa", "ref_a", 1.17) * (_n("defesa", "ref_b", 14.0) + _n("defesa", "ref_c", 0.8) * l)
 
-static func elem_mult(info: Dictionary, els: Array) -> float:
-	if els.is_empty():
+
+## Golpe já sorteado, depois da curva de nível. Devolve o dano que entra na vida.
+## Ordem: proporção com teto, subtração pequena do equipamento, piso, buff, defesa da classe.
+static func mitigar(raw: float, nv_monstro: int, def_equip: float, def_hab: int, buff: bool, def_classe: float) -> int:
+	var kA := _n("defesa", "kA", 1.5)
+	var kK := _n("defesa", "kK", 3.5)
+	var m_max := _n("defesa", "m_max", 0.7)
+	var k_flat := _n("defesa", "kFlat", 0.1)
+	var piso := _n("defesa", "piso", 0.1)
+	var ref := defesa_ref(nv_monstro)
+	var a: float = def_equip + kA * float(def_hab)
+	var k: float = kK * ref
+	var m: float = minf(m_max, a / maxf(0.001, a + k))
+	var depois: float = raw * (1.0 - m) - k_flat * def_equip
+	var n: float = maxf(1.0, maxf(piso * raw, depois))
+	if buff:
+		n = maxf(1.0, n * 0.8)
+	n = maxf(1.0, n / maxf(0.05, def_classe))
+	return maxi(1, int(round(n)))
+
+
+## d = nível do monstro − nível do jogador. Multiplica o dano que o monstro causa.
+static func dano_recebido(d: int) -> float:
+	var piso := _n("nivel", "piso_in", 0.5)
+	var queda := _n("nivel", "queda_in", 0.02)
+	if d <= 0:
+		return maxf(piso, 1.0 + queda * float(d))
+	var teto := _n("nivel", "teto_in", 4.0)
+	var a := _n("nivel", "a_in", 0.07)
+	var b := _n("nivel", "b_in", 1.1)
+	return minf(teto, 1.0 + a * pow(float(d), b))
+
+
+## Multiplica o dano que o jogador (e a invocação dele) causa no monstro.
+static func dano_causado(d: int) -> float:
+	if d <= 0:
 		return 1.0
-	var fr: Array = info.get("fraco", [])
-	var rs: Array = info.get("resiste", [])
-	var tot := 0.0
-	for e in els:
-		tot += ELEMENTO_FRACO if fr.has(e) else (ELEMENTO_RESISTE if rs.has(e) else 1.0)
-	return tot / float(els.size())
+	var piso := _n("nivel", "piso_out", 0.25)
+	var c := _n("nivel", "c_out", 0.035)
+	return maxf(piso, 1.0 / (1.0 + c * float(d)))
 
-# --- Classe Elementos ---
-const CLASSES_ELEMENTOS := {
-	"fogo": ["fogo", "lava"],
-	"agua": ["agua", "gelo"],
-	"vento": ["vento", "raio"],
-	"terra": ["natureza", "terra"]
-}
+
+## Multiplica a experiência. 0 = monstro cinza, sem experiência.
+static func xp_mult(d: int) -> float:
+	var cinza := _n("nivel", "xp_cinza", -30.0)
+	var cheio := _n("nivel", "xp_cheio", -10.0)
+	var x: float = float(d)
+	if x < cinza:
+		return 0.0
+	if x < cheio:
+		return (x - cinza) / maxf(0.001, cheio - cinza)
+	var neutro := _n("nivel", "xp_neutro_ate", 4.0)
+	if x <= neutro:
+		return 1.0
+	var pico_d := _n("nivel", "xp_pico_d", 10.0)
+	var pico := _n("nivel", "xp_pico", 1.24)
+	if x <= pico_d:
+		return 1.0 + (pico - 1.0) * (x - neutro) / maxf(0.001, pico_d - neutro)
+	var queda := _n("nivel", "xp_queda", 0.06)
+	var piso := _n("nivel", "xp_piso", 0.4)
+	return maxf(piso, pico - queda * (x - pico_d))

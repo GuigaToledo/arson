@@ -184,9 +184,15 @@ func _projecao() -> void:
 	var g: Vector2 = Iso.to_grid(player.global_position)
 	if inteiro:
 		# o losango do mundo inteiro cabe na área
-		var lado := float(map.w) + float(map.h)
+		# mostra só o mapa onde o jogador está: o principal ou o das ilhas
+		var x0 := 0.0
+		var x1 := float(map.base_w)
+		if g.x >= x1:
+			x0 = x1
+			x1 = float(map.w)
+		var lado := x1 - x0 + float(map.h)
 		k = minf(size.x / lado, size.y * 2.0 / lado) * 0.98
-		g = Vector2(map.w, map.h) * 0.5
+		g = Vector2((x0 + x1) * 0.5, map.h * 0.5)
 	_ex = Vector2(1.0, 0.5) * k
 	_ey = Vector2(-1.0, 0.5) * k
 	_origem = size * 0.5 - _ex * g.x - _ey * g.y

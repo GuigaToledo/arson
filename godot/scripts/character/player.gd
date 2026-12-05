@@ -69,6 +69,7 @@ var _save_t := 10.0
 var task := {}
 ## Missões da Elyra já entregues (define a próxima da cadeia).
 var quests_done := 0
+var quests_ilhas := 0  # quantas missões da fila das Ilhas do Fim já foram entregues
 ## Recompensas esperando escolha no balcão da Elyra (ids dos itens oferecidos).
 var premios: Array = []
 ## Versão do mapa (o mapa mudou numa atualização = volta para o início da vila).
@@ -453,6 +454,7 @@ func _load() -> void:
 		var tk = c.get_value("jogador", "tarefa", {})
 		task = tk if tk is Dictionary and tk.has("type") and Monster.TYPES.has(str(tk.type)) else {}
 		quests_done = int(c.get_value("jogador", "missoes", 0))
+		quests_ilhas = int(c.get_value("jogador", "missoes_ilhas", 0))
 		mochila = clampi(int(c.get_value("jogador", "mochila", 0)), 0, Mochilas.QUANTAS)
 		var mm = c.get_value("jogador", "mochila_missao", {})
 		mochila_missao = mm if mm is Dictionary and int(mm.get("ordem", 0)) == mochila + 1 else {}
@@ -522,6 +524,7 @@ func save() -> void:
 	c.set_value("jogador", "barra", bar)
 	c.set_value("jogador", "tarefa", task)
 	c.set_value("jogador", "missoes", quests_done)
+	c.set_value("jogador", "missoes_ilhas", quests_ilhas)
 	c.set_value("jogador", "mochila", mochila)
 	c.set_value("jogador", "mochila_missao", mochila_missao)
 	c.set_value("jogador", "premios", premios)

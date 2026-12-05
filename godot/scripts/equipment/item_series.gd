@@ -1,5 +1,5 @@
 extends RefCounted
-## Conjuntos por nível: um a cada 10 níveis, do 10 ao 250, para cada classe. São 25 materiais,
+## Conjuntos por nível: um a cada 10 níveis, do 10 ao 500, para cada classe. São 50 materiais,
 ## cada um com cores, formas e brilho próprios; a cor do elemento diferencia as classes.
 ## Nada disso fica em arquivo: o item é montado pelo id na primeira vez que aparece
 ## ("serie.<ordem>.<classe>.<peça>"), então bolsa, save, troca e multiplayer funcionam iguais.
@@ -37,6 +37,31 @@ const MATERIAIS := [
 	["Celestial", Color(0.88, 0.9, 1.0), Color(1.0, 0.85, 0.45)],
 	["do Fim dos Tempos", Color(0.08, 0.02, 0.03), Color(1.0, 0.2, 0.12)],
 	["da Divindade Elemental", Color(0.96, 0.92, 0.8), Color(1.0, 0.98, 0.85)],
+	["dos Ecos", Color(0.30, 0.24, 0.16), Color(1.0, 0.82, 0.50)],
+	["das Ruínas", Color(0.40, 0.38, 0.32), Color(0.70, 0.95, 0.75)],
+	["do Eco Primordial", Color(0.24, 0.16, 0.10), Color(1.0, 0.66, 0.25)],
+	["Ressonante", Color(0.34, 0.20, 0.40), Color(1.0, 0.80, 1.0)],
+	["do Vórtice", Color(0.30, 0.04, 0.12), Color(1.0, 0.35, 0.50)],
+	["de Cristal", Color(0.45, 0.70, 0.85), Color(0.85, 1.0, 1.0)],
+	["Temporal", Color(0.16, 0.22, 0.46), Color(1.0, 0.90, 0.45)],
+	["do Cronista", Color(0.52, 0.44, 0.20), Color(0.55, 0.90, 1.0)],
+	["Prismático", Color(0.62, 0.42, 0.70), Color(0.60, 1.0, 0.90)],
+	["da Eternidade", Color(0.80, 0.78, 0.90), Color(0.60, 0.55, 1.0)],
+	["Etéreo", Color(0.30, 0.40, 0.46), Color(0.70, 1.0, 0.95)],
+	["das Sombras", Color(0.06, 0.05, 0.10), Color(0.60, 0.35, 0.95)],
+	["do Ceifador", Color(0.10, 0.12, 0.10), Color(0.55, 1.0, 0.50)],
+	["Espectral", Color(0.40, 0.55, 0.60), Color(0.90, 1.0, 1.0)],
+	["do Crepúsculo", Color(0.28, 0.10, 0.24), Color(1.0, 0.55, 0.35)],
+	["Pétreo", Color(0.34, 0.36, 0.40), Color(0.75, 0.85, 0.95)],
+	["do Gelo Eterno", Color(0.55, 0.78, 0.92), Color(0.95, 1.0, 1.0)],
+	["do Titã", Color(0.20, 0.28, 0.40), Color(0.50, 0.85, 1.0)],
+	["das Erupções", Color(0.22, 0.08, 0.04), Color(1.0, 0.50, 0.10)],
+	["de Basalto Vivo", Color(0.12, 0.10, 0.10), Color(1.0, 0.25, 0.08)],
+	["do Caos", Color(0.20, 0.02, 0.22), Color(0.30, 1.0, 0.60)],
+	["da Entropia", Color(0.14, 0.18, 0.04), Color(0.90, 1.0, 0.20)],
+	["do Avatar", Color(0.46, 0.06, 0.30), Color(1.0, 0.70, 0.20)],
+	["do Arauto", Color(0.08, 0.08, 0.12), Color(1.0, 0.30, 0.20)],
+	["do Ômega", Color(0.04, 0.02, 0.04), Color(1.0, 0.92, 0.60)],
 ]
 const CLASSE := {
 	"fogo": {"sufixo": "das Chamas", "cor": Color(1.0, 0.42, 0.08)},
@@ -57,8 +82,8 @@ const ESTILOS := {
 	"cape": ["Capa", "capa_viagem"], "wolfcape": ["Manto de Peles", "capa_lobo_infernal"],
 	"staff": ["Cajado", "cajado_brasa"], "rod": ["Cetro", "cajado_mare"], "wand": ["Varinha", "varinha_aprendiz"],
 	"book": ["Grimório", "grimorio_chamas"], "mimic": ["Tomo Vivo", "tomo_ancestral"],
-	"plate": ["Peitoral de Guerra", "cota_cavaleiro"], "greaves": ["Grevas", "grevas_cavaleiro"],
-	"gauntlets": ["Manoplas", "manoplas_cavaleiro"], "sabatons": ["Botas de Ferro", "botas_cavaleiro"],
+	"plate": ["Peitoral de Guerra", "chefe_peitoral_orc"], "greaves": ["Grevas", "calca_tecido"],
+	"gauntlets": ["Manoplas", "luvas_couro"], "sabatons": ["Botas de Ferro", "botas_couro"],
 }
 
 

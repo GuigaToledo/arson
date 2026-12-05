@@ -36,6 +36,14 @@ func montar(base: Image, slot: int) -> void:
 		var dados := f.get_buffer(f.get_length() - 8).decompress_dynamic(1 << 22, FileAccess.COMPRESSION_DEFLATE)
 		if w == _w and h == _h and dados.size() == _bits.size():
 			_bits = dados
+		elif h == _h and w < _w and dados.size() == (w * h + 7) / 8:
+			# o mapa ficou mais largo (ilhas): mantém o que o personagem já tinha percorrido
+			for y in h:
+				for x in w:
+					var de := y * w + x
+					if dados[de >> 3] & (1 << (de & 7)):
+						var para := y * _w + x
+						_bits[para >> 3] |= 1 << (para & 7)
 	_vista = Image.create(_w, _h, false, Image.FORMAT_RGBA8)
 	_vista.fill(ESCURO)
 	for y in _h:

@@ -700,7 +700,7 @@ func _task() -> void:
 		_render("Antes de um novo pedido, escolha a sua recompensa.")
 		return
 	if tk.is_empty():
-		var q := Quests.proxima(player.quests_done)
+		var q := Quests.proxima(player.quests_done, player.quests_ilhas, player.level)
 		if q.is_empty():
 			_render("Não tenho missões por enquanto.")
 			return
@@ -740,6 +740,8 @@ func _task() -> void:
 				player.loot.erase(id2)
 		player.task = {}
 		player.quests_done += 2 if Quests.mista(tk) else 1
+		if bool(tk.get("fila_ilhas", false)):
+			player.quests_ilhas += 1
 		player.gain_xp(xp, g, "Elyra")
 		var premio := player.quests_done % ItemRewards.A_CADA == 0
 		if premio:

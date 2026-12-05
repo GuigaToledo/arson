@@ -64,25 +64,22 @@ static func danger_color(g: int) -> Color:
 
 ## Dano que o monstro causa, já com a curva (d = nível do monstro − nível de quem apanha).
 static func nivel_dano_recebido(mlvl: int, plvl: int) -> float:
-	return Balanceamento.multi_dano_monstro(mlvl - plvl)
+	return Balanceamento.dano_recebido(mlvl - plvl)
 
 
 ## Dano que o jogador causa no monstro (d = nível do monstro − nível de quem bate).
 static func nivel_dano_causado(mlvl: int, plvl: int) -> float:
-	return Balanceamento.multi_bonus_nivel(mlvl - plvl)
+	return Balanceamento.dano_causado(mlvl - plvl)
 
 
 ## Experiência do monstro para quem matou. 0 = cinza, sem experiência.
 static func nivel_xp(mlvl: int, plvl: int) -> float:
-	return Balanceamento.multi_xp_monstro(mlvl - plvl)
+	return Balanceamento.xp_mult(mlvl - plvl)
 
 
 ## Defesa híbrida. nv_monstro é o nível de quem bateu (a mesma armadura segura menos um monstro mais forte).
 static func mitigar(raw: float, nv_monstro: int, def_equip: float, def_hab: int, buff: bool, def_classe: float) -> int:
-	var def_hibrida: float = Balanceamento.calcular_defesa_hibrida(def_equip)
-	var dano_bruto: float = raw - def_hibrida
-	var minimo: int = max(1, round(raw * Balanceamento.DEF_PISO))
-	return max(minimo, round(randf_range(0.75, 1.0) * raw - def_hibrida))
+	return Balanceamento.mitigar(raw, nv_monstro, def_equip, def_hab, buff, def_classe)
 
 
 static func level_for(xp: int) -> int:

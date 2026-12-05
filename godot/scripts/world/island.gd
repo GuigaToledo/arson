@@ -9,6 +9,8 @@ const CHUNK := 8
 const MARGIN := 10
 ## Cidade murada ao sul da vila (ferramentas/gerar_cidade.py): área de dentro das muralhas, em tiles.
 const CIDADE := Rect2i(6, 60, 45, 77)
+## Ilhas do Fim (níveis 250 a 500): mapa à parte, alcançado pelo portal da cidade.
+const Ilhas := preload("res://scripts/world/ilhas.gd")
 const TEX := "res://assets/textures/"
 
 var map: WorldMap
@@ -40,6 +42,7 @@ func _ready() -> void:
 	Boot.step("mapa")
 	map = WorldMap.load_file(MAP_PATH)
 	Player.map_hash = FileAccess.get_file_as_string(MAP_PATH).hash()
+	Ilhas.anexar(map)  # depois do hash: quem já jogava continua no mesmo lugar
 	Actor.walkable = map.walkable
 	Rules.sight_check = map.line_clear
 	# zona segura: só a cidade murada (antes valia '#' e 'I' em qualquer lugar, e bichos da vila ficavam intocáveis)
@@ -49,7 +52,7 @@ func _ready() -> void:
 		var ty := int(floor(gp.y))
 		if tx >= CIDADE.position.x and tx <= CIDADE.end.x and ty >= CIDADE.position.y and ty <= CIDADE.end.y:
 			return true  # dentro das muralhas (a vila abandonada e o resto do mapa não são zona segura)
-		return false
+		return Ilhas.seguro(gp)
 	var cm := CanvasModulate.new()
 	cm.color = Color(0.34, 0.31, 0.32)
 	add_child(cm)
@@ -374,6 +377,11 @@ func start_game(slot: int) -> void:
 		_teste_categorias()
 	if "--teste-balanceamento" in _test_args():
 		_teste_balanceamento()
+	if "--teste-ilhas" in _test_args():
+		_teste_ilhas()
+	for a in _test_args():
+		if str(a).begins_with("--teste-verilhas="):
+			_foto_ilhas(str(a).split("=")[1])
 	if "--teste-carga" in _test_args():
 		_teste_carga()
 	if "--teste-primordial" in _test_args() or "--teste-verprim" in _test_args():
@@ -900,7 +908,7 @@ func _build_buildings() -> void:
 	# árvores, pinheiros e pedras espalhados conforme o terreno
 	var kinds := ["arvore", "arvore_outono", "arvore_escura"]
 	for y in mini(map.h, CONT_Y):
-		for x in map.w:
+		for x in map.base_w:
 			var ch := map.at(x, y)
 			var r1 := map.tile_rand(x, y)
 			var j := Vector2(map.tile_rand(x, y, 1), map.tile_rand(x, y, 2)) * 0.6 + Vector2(0.2, 0.2)
@@ -1059,7 +1067,7 @@ var day_night: DayNight
 func _build_glow() -> void:
 	var n := [0, 0, 0]
 	for y in mini(map.h, CONT_Y):
-		for x in map.w:
+		for x in map.base_w:
 			var ch := map.at(x, y)
 			var r := map.tile_rand(x, y, 41)
 			var j := Vector2(map.tile_rand(x, y, 42), map.tile_rand(x, y, 43)) * 0.6 + Vector2(0.2, 0.2)
@@ -1086,7 +1094,7 @@ func _build_glow() -> void:
 							GlowProps.lava_pool(entities, Iso.to_screen(Vector2(x + 0.5, y + 0.5)), x * 7 + y * 13, 44.0 + r * 120.0)
 							n[2] += 1
 	# lava do mapa: tiles juntos viram um rio contínuo
-	n[2] += load("res://scripts/world/lava_campo.gd").construir(entities, map.w, mini(map.h, CONT_Y), func(lx: int, ly: int) -> bool:
+	n[2] += load("res://scripts/world/lava_campo.gd").construir(entities, map.base_w, mini(map.h, CONT_Y), func(lx: int, ly: int) -> bool:
 		return lx >= 0 and ly >= 0 and lx < map.w and ly < map.h and map.at(lx, ly) == "l")
 	print("brilhos: %d cogumelos, %d cristais, %d poças de lava" % n)
 
@@ -1112,6 +1120,8 @@ func nome_regiao(pos: Vector2) -> String:
 	var y := int(floor(gp.y))
 	if x >= CIDADE.position.x and x <= CIDADE.end.x and y >= CIDADE.position.y and y <= CIDADE.end.y:
 		return "Cidade Murada"
+	if x >= map.base_w:
+		return Ilhas.nome(gp)
 	if y >= int(continente.get("y0", 9999)):
 		var grade: Array = continente.get("grade", [])
 		var ly: int = y - int(continente.y0)
@@ -1218,7 +1228,7 @@ func _build_regions() -> void:
 	var parsed = JSON.parse_string(txt) if txt != "" else null
 	regioes = parsed if parsed is Array else []
 	for y in mini(map.h, CONT_Y):
-		for x in map.w:
+		for x in map.base_w:
 			if x < 58:
 				continue
 			var ch := map.at(x, y)
@@ -1303,7 +1313,7 @@ func _spawn_monsters() -> void:
 	var n := 0
 	var densidade := Ajustes.geral("monstros_no_mapa")
 	for y in mini(map.h, CONT_Y):
-		for x in map.w:
+		for x in map.base_w:
 			var ch := map.at(x, y)
 			var gp := Vector2(x + 0.5, y + 0.5)
 			if gp.distance_to(map.spawn) < 10.0 or not map.walkable_grid(gp):
@@ -1366,6 +1376,8 @@ func _spawn_monsters() -> void:
 		entities.add_child(dm)
 		n += 1
 	n = _spawn_fixos(n)
+	n = Ilhas.povoar(self, n)  # por último: não muda o índice dos outros monstros
+	Ilhas.portais(self)
 
 
 ## Faixa de nível de cada área do continente (data/niveis_zonas.json).
@@ -1430,7 +1442,7 @@ func _procurar_lugar(area: String, usados: Array, folga: int, dist_chefe: float,
 	var melhor := Vector2.ZERO
 	var nota := -1.0
 	for y in range(3, mini(map.h, CONT_Y) - 3):
-		for x in range(3, map.w - 3):
+		for x in range(3, map.base_w - 3):
 			var gp := Vector2(x + 0.5, y + 0.5)
 			if area == "vila":
 				if x >= 58 or y >= 54 or gp.distance_to(VILA_CENTRO) < 15.0 or gp.distance_to(map.spawn) < 18.0:
@@ -1621,8 +1633,8 @@ func _teste_peso() -> void:
 	print("PESO efeitos: ", snappedf(gasto / 1000.0 / (quadros / 60.0), 0.1), " ms por segundo de jogo | media ", snappedf(gasto / 1000.0 / quadros, 0.01), " ms/quadro | pior ", snappedf(pior / 1000.0, 0.1), " ms | desenhos ", desenhos)
 
 
-## Teste (--teste-mochila): a mochila começa com 25 espaços e respeita o limite; as 25 missões
-## de chefe, na ordem, chegam a 650; o progresso fica salvo e nada some acima do limite.
+## Teste (--teste-mochila): a mochila começa com 25 espaços e respeita o limite; as 50 missões
+## de chefe, na ordem, chegam a 1275; o progresso fica salvo e nada some acima do limite.
 func _teste_mochila(ui: EquipmentPanel) -> void:
 	await get_tree().create_timer(2.0).timeout
 	var S = player.Series
@@ -1677,7 +1689,7 @@ func _teste_mochila(ui: EquipmentPanel) -> void:
 	player.save()
 	player.mochila = 0
 	player.reload()
-	ok = ok and player.mochila == 25 and player.espacos() == 650 and player.aceitar_mochila() != ""
+	ok = ok and player.mochila == Mo.QUANTAS and player.espacos() == 25 * (Mo.QUANTAS + 1) and player.aceitar_mochila() != ""
 	print("MOCHILA OK" if ok else "MOCHILA FALHOU")
 
 
@@ -2674,7 +2686,7 @@ func _teste_series() -> void:
 				ok = ok and soma > int(antes.get(chave, 0))
 				antes[chave] = soma
 	print("SERIES itens=", total, " nomes diferentes=", nomes.size(), " sem camada ou icone=", sem.slice(0, 4), " crescem=", ok)
-	ok = ok and total == 900 and sem.is_empty()
+	ok = ok and total == S.CLASSES.size() * S.QUANTOS * S.PECAS.size() and sem.is_empty()
 	player.level = 250
 	for sl in EquipSlot.all():
 		player.equipment.unequip(sl)  # o perfil de teste pode ter ficado vestido
@@ -3726,8 +3738,8 @@ func _teste_aneis() -> void:
 	var Amu = load("res://scripts/equipment/amuletos.gd")
 	var amu := ItemDB.get_item("amu.7")
 	print("ANEIS amuleto nome=", amu.display_name if amu else "-", " nv", amu.level_req if amu else 0, " slot=", amu.slot if amu else -1, " stats=", amu.stats if amu else {})
-	ok = ok and amu != null and amu.slot == EquipSlot.Slot.ACCESSORIES and amu.level_req == 70 and Amu.ordem("amu.25") == 25 and Amu.ordem("amu.26") == 0
-	ok = ok and iguais and dois_iguais and copias == 2 and Ane.ordem("anel.25#9") == 25 and Ane.ordem("anel.26") == 0
+	ok = ok and amu != null and amu.slot == EquipSlot.Slot.ACCESSORIES and amu.level_req == 70 and Amu.ordem("amu.25") == 25 and Amu.ordem("amu.%d" % (Amu.QUANTOS + 1)) == 0
+	ok = ok and iguais and dois_iguais and copias == 2 and Ane.ordem("anel.25#9") == 25 and Ane.ordem("anel.%d" % (Ane.QUANTOS + 1)) == 0
 	if "--teste-veraneis" in _test_args():
 		eq.equip(ItemDB.get_item("turbante_mistico"))
 	if ok and dois and sem_copia and volta and melhores and vestiu:
@@ -3949,6 +3961,171 @@ func _teste_balanceamento() -> void:
 	print("BALANCEAMENTO mitigar1=", m1, " mitigar110=", m110, " in=", recebido, " out=", causado, " xp=", xp10, "/", xp30, "/", xp_cinza, " faixas=", faixas)
 	print("BALANCEAMENTO OK" if ok else "BALANCEAMENTO FALHOU")
 	get_tree().quit(0 if ok else 1)
+
+
+## Missões das ilhas: a fila anda na ordem, quem não tem nível segue a cadeia do começo.
+func _teste_ilhas_missoes() -> bool:
+	var ok := Quests.ILHAS.size() == 12 and Quests.LISTA.size() > 0
+	ok = ok and str(Quests.proxima(0, 0, 1).monstro) == str(Quests.LISTA[0].monstro)
+	ok = ok and not Quests.proxima(200, 0, 100).has("fila")
+	for i in Quests.ILHAS.size():
+		var q := Quests.proxima(2 * i, i, 500)
+		var tk := Quests.tarefa_de(q)
+		var certo: bool = tk.has("fila_ilhas") and Monster.TYPES.has(tk.type) and get_tree().get_nodes_in_group("monsters").any(func(m): return m.mtype == tk.type)
+		certo = certo and Monster.TYPES[tk.type].saque.any(func(s): return str(s[0]) == str(tk.item))
+		if not certo:
+			print("ILHAS missao com problema: ", q.titulo)
+		ok = ok and certo
+	# fila terminada e cadeia do começo também: repete uma das ilhas
+	var rep := Quests.proxima(2 * (Quests.LISTA.size() + Quests.ILHAS.size()), Quests.ILHAS.size(), 500)
+	ok = ok and bool(rep.get("ilha", false)) and not rep.has("fila")
+	print("ILHAS missoes=", Quests.ILHAS.size(), " ", "OK" if ok else "FALHA")
+	return ok
+
+
+## Teste (--teste-ilhas): mapa anexado, caminhos, monstros por ilha, portais de ida e volta,
+## equipamentos até o nível 500 e quanto um monstro das ilhas bate e aguenta.
+func _teste_ilhas() -> void:
+	await get_tree().create_timer(2.0).timeout
+	var d: Dictionary = Ilhas.dados()
+	var chegada := Ilhas.ponto("chegada")
+	var ok := map.base_w == 240 and map.w == int(d.x0) + 240 and map.h == 360
+	print("ILHAS mapa ", map.w, "x", map.h, " principal=", map.base_w)
+	# tudo alcançável a pé a partir da chegada, e nada ligado ao mapa principal
+	var livre := {Vector2i(chegada): true}
+	var fila: Array[Vector2i] = [Vector2i(chegada)]
+	var i := 0
+	var vazou := false
+	while i < fila.size():
+		var p: Vector2i = fila[i]
+		i += 1
+		vazou = vazou or p.x < map.base_w
+		for dv: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var q: Vector2i = p + dv
+			if not livre.has(q) and map.walkable_grid(Vector2(q) + Vector2(0.5, 0.5)):
+				livre[q] = true
+				fila.append(q)
+	ok = ok and not vazou
+	var fora := 0
+	var presos := 0
+	var por_ilha := {}
+	for m: Monster in get_tree().get_nodes_in_group("monsters"):
+		var gp := Iso.to_grid(m.home)
+		if gp.x < map.base_w:
+			continue
+		if m.reserva:
+			continue
+		if not (str(m.name).begins_with("Ilha_") or str(m.name).begins_with("Chefe_")):
+			fora += 1  # monstro do mapa principal vazado para cá
+		var nm := Ilhas.nome(gp)
+		if not por_ilha.has(nm):
+			por_ilha[nm] = []
+		por_ilha[nm].append(m.level)
+		if not livre.has(Vector2i(gp)):
+			presos += 1
+	for ilha: Dictionary in d.ilhas:
+		var nm := str(ilha.nome)
+		var nivs: Array = por_ilha.get(nm, [])
+		var c := Vector2(float(ilha.centro[0]), float(ilha.centro[1]))
+		var chega: bool = livre.has(Vector2i(c))
+		var faixa := faixa_de_nivel(Iso.to_screen(c))
+		var certo: bool = chega and nivs.size() >= 8 and faixa.size() == 2 and int(nivs.min()) >= int(ilha.faixa[0]) and int(nivs.max()) <= int(ilha.faixa[1]) + 3
+		certo = certo and nome_regiao(Iso.to_screen(c)) == nm
+		ok = ok and certo
+		print("ILHAS ", nm, ": monstros=", nivs.size(), " niveis=", nivs.min() if nivs else 0, "-", nivs.max() if nivs else 0, " caminho=", chega, " ", "OK" if certo else "FALHA")
+	print("ILHAS nao identificados=", por_ilha.get("", []).size(), " presos=", presos, " vazados=", fora, " liga ao principal=", vazou)
+	ok = ok and presos == 0 and fora == 0
+	# o portal da cidade se alcança a pé desde o templo
+	var ape := {Vector2i(map.spawn): true}
+	var anda: Array[Vector2i] = [Vector2i(map.spawn)]
+	var j := 0
+	while j < anda.size() and not ape.has(Vector2i(Ilhas.ponto("portal_cidade"))):
+		for dv: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var q: Vector2i = anda[j] + dv
+			if not ape.has(q) and map.walkable_grid(Vector2(q) + Vector2(0.5, 0.5)):
+				ape[q] = true
+				anda.append(q)
+		j += 1
+	var a_pe: bool = ape.has(Vector2i(Ilhas.ponto("portal_cidade")))
+	print("ILHAS portal da cidade alcancavel a pe=", a_pe)
+	ok = ok and a_pe
+	# portais: ida pela cidade, volta pela praça
+	var cidade := Ilhas.ponto("portal_cidade")
+	player.immortal_t = 999.0
+	player.global_position = Iso.to_screen(cidade + Vector2(4.0, 0.0))
+	await get_tree().create_timer(0.4).timeout
+	player.global_position = Iso.to_screen(cidade)
+	await get_tree().create_timer(1.8).timeout
+	var foi := Iso.to_grid(player.global_position).distance_to(chegada) < 1.5
+	var seguro := Rules.is_safe(player.global_position)
+	await get_tree().create_timer(1.5).timeout
+	var ficou := Iso.to_grid(player.global_position).distance_to(chegada) < 1.5
+	player.global_position = Iso.to_screen(chegada + Vector2(-4.0, 0.0))
+	await get_tree().create_timer(1.8).timeout
+	var voltou := Iso.to_grid(player.global_position).distance_to(cidade) < 4.0
+	print("ILHAS portal ida=", foi, " chegada segura=", seguro, " ficou=", ficou, " volta=", voltou, " portal livre=", map.walkable_grid(cidade))
+	ok = ok and foi and seguro and ficou and voltou and map.walkable_grid(cidade)
+	# equipamentos até o 500
+	var S := player.Series
+	var quebrados := 0
+	for ordem in [26, 30, 35, 40, 45, 50]:
+		for peca in S.PECAS:
+			if ItemDB.get_item(S.id_de(ordem, player.classe, peca)) == null:
+				quebrados += 1
+		for id: String in [player.Aneis.id_de(ordem), player.Amuletos.id_de(ordem)]:
+			if ItemDB.get_item(id) == null:
+				quebrados += 1
+	print("ILHAS equipamentos 260-500 sem montar=", quebrados, " materiais=", S.MATERIAIS.size())
+	ok = ok and quebrados == 0 and S.MATERIAIS.size() == S.QUANTOS
+	# medidas de combate com o conjunto do nível
+	for par in [[250, "sentinela_ecoante", "eco_primordial"], [350, "espirito_escuro", "senhor_das_sombras"], [500, "arauto_do_fim", "omega_o_fim"]]:
+		var nv: int = par[0]
+		player.xp = Rules.xp_to_reach(nv)
+		player.level = nv
+		player.skills.magia = [100, 0.0]
+		for sl in EquipSlot.all():
+			player.equipment.unequip(sl)
+		for peca in S.PECAS:
+			var id: String = S.id_de(nv / 10, player.classe, peca)
+			player.give_item(id)
+			player.try_equip(ItemDB.get_item(id))
+		player._recalc()
+		var golpe: float = player.spell_power(Spells.get_spell(player.elem_a() + ":1", player.classe)) * 0.875
+		for t: String in [par[1], par[2]]:
+			var inf: Dictionary = Monster.TYPES[t]
+			var l := int(inf.nivel)
+			var bate := Rules.mitigar(float(inf.atk) * Rules.nivel_dano_recebido(l, nv), l, float(player.gear().get("defesa", 0)), int(player.skills.defesa[0]), false, 1.0)
+			var causa := maxf(1.0, (golpe - float(inf["def"])) * Rules.nivel_dano_causado(l, nv))
+			print("ILHAS jogador ", nv, " (vida ", int(player.max_hp), ") x ", inf.name, " nv ", l, ": apanha ", bate, " por golpe; golpe basico ", int(causa), " de ", int(inf.hp), " = ", int(ceil(float(inf.hp) / causa)), " golpes")
+		player.bag.clear()
+		for k in 600:
+			player._roll_drop(str(Monster.TYPES[par[1]].name))
+	print("ILHAS saque sem erro")
+	ok = _teste_ilhas_missoes() and ok
+	print("ILHAS OK" if ok else "ILHAS FALHOU")
+	get_tree().quit(0 if ok else 1)
+
+
+## Foto (--teste-verilhas=pasta, com janela): portal da cidade, chegada, cada ilha e o mapa.
+func _foto_ilhas(pasta: String) -> void:
+	await get_tree().create_timer(4.0).timeout
+	player.immortal_t = 9999.0
+	player.level = 500
+	DayNight.force = 0.35
+	var lugares: Array = [["portal_cidade", Ilhas.ponto("portal_cidade") + Vector2(3, 0)], ["chegada", Ilhas.ponto("chegada")]]
+	var k := 1
+	for ilha: Dictionary in Ilhas.dados().ilhas:
+		lugares.append(["ilha%d" % k, Vector2(float(ilha.centro[0]) + 12.0, float(ilha.centro[1]) + 6.0)])
+		k += 1
+	for l in lugares:
+		var gp: Vector2 = l[1]
+		player.global_position = Iso.to_screen(gp if map.walkable_grid(gp) else _free_tile(gp))
+		player.reset_physics_interpolation()
+		player.camera.reset_smoothing()
+		await get_tree().create_timer(4.0).timeout
+		get_viewport().get_texture().get_image().save_png(pasta.path_join(str(l[0]) + ".png"))
+		print("FOTO ", l[0])
+	get_tree().quit(0)
 
 
 ## Teste (--teste-barra2): duas fileiras de magias (salvar, abrir, teclas Alt + número) e chat esticado.
@@ -4678,7 +4855,7 @@ func _teste_verlava() -> void:
 	var melhor := Vector2i(-1, -1)
 	var viz := 0
 	for y in range(2, mini(map.h, CONT_Y) - 2):
-		for x in range(2, map.w - 2):
+		for x in range(2, map.base_w - 2):
 			if map.at(x, y) != "l":
 				continue
 			var q := 0
