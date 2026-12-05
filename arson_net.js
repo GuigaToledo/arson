@@ -78,7 +78,7 @@
   };
   try { S.level = Math.min(ICE.length - 1, Math.max(0, Number(localStorage.getItem('arson-g-net-level')) || 0)); } catch (e) { }
 
-  const diag = m => { S.status = m; console.log('[arson-net]', m); };
+  const diag = m => { S.status = m; console.debug('[arson-net]', m); };
   const now = () => performance.now();
 
   function loadLib() {

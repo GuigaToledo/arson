@@ -1,5 +1,16 @@
 [
  {
+  "versao": "0.19.163",
+  "data": "2026-12-05",
+  "titulo": "Menos travadas",
+  "itens": [
+   "O chão (grama, pedrinhas, folhas) é desenhado de um jeito bem mais leve no computador",
+   "Monstros longe de todos os jogadores deixam de ser desenhados, e não só de pensar",
+   "No celular os detalhes do chão, que já ficavam escondidos, nem são mais montados: carrega com menos memória",
+   "A mochila grande abre mais leve: mostra os espaços usados e uma folga de livres"
+  ]
+ },
+ {
   "versao": "0.19.162",
   "data": "2026-12-05",
   "titulo": "Ilhas do Fim: níveis 250 a 500",
