@@ -700,6 +700,13 @@ func _descansar_longe() -> void:
 		var modo := Node.PROCESS_MODE_INHERIT if perto else Node.PROCESS_MODE_DISABLED
 		if m.process_mode != modo:
 			m.process_mode = modo
+		# longe também sai do desenho: centenas de corpos parados pesavam na ordenação de cada quadro
+		if not perto and m.visible:
+			m.visible = false
+			m.set_meta("oculto_longe", true)
+		elif perto and m.has_meta("oculto_longe"):
+			m.remove_meta("oculto_longe")
+			m.visible = true
 
 
 ## Qualidade mudou (Perf): chão mais simples e menos luzes decorativas nos níveis baixos.
@@ -3023,7 +3030,7 @@ func _teste_fps() -> void:
 	Settings.quality = 3
 	Settings.level_now = 5
 	var rua := Vector2(27.5, 79)
-	for p in [["vila", VILA_CENTRO], ["rua", rua], ["praca_mercado", Vector2(27.5, 96)], ["castelo", Vector2(28, 127)]]:
+	for p in [["vila", VILA_CENTRO], ["rua", rua], ["praca_mercado", Vector2(27.5, 96)], ["castelo", Vector2(28, 127)], ["campo", Vector2(120, 215)], ["ilha_ecos", Ilhas.ponto("chegada") + Vector2(20, 0)]]:
 		player.global_position = Iso.to_screen(p[1])
 		player.camera.reset_smoothing()
 		await get_tree().create_timer(3.0).timeout

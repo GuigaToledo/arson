@@ -3,14 +3,18 @@ extends Node2D
 ## Visual Factory, vegetação e detalhes do chão: tufos de grama, florzinhas, folhas caídas,
 ## gravetos, pedrinhas, musgo, raízes e grama seca, espalhados conforme o tipo de chão.
 ## Nada vai em cima de casas, portas ou no meio das estradas (só nas beiras).
-## Um nó por pedaço do mapa, desenhado uma vez (não processa nada por quadro); o Godot só
-## desenha os pedaços que aparecem na tela.
+## Um nó por pedaço do mapa (não processa nada por quadro). Cada pedaço vira uma malha única,
+## montada uma vez: um desenho por pedaço, em vez de milhares de peças soltas.
 
 const CHUNK := 12
+const FIM_Y := 150
 var map: WorldMap
 var cx := 0
 var cy := 0
 var dens := 1.0
+var _malha: ArrayMesh
+var _vs := PackedVector2Array()
+var _cs := PackedColorArray()
 
 
 static func build(parent: Node, m: WorldMap) -> Node2D:
@@ -19,9 +23,13 @@ static func build(parent: Node, m: WorldMap) -> Node2D:
 	root.z_index = -2
 	root.z_as_relative = false
 	parent.add_child(root)
-	var d := 0.5 if Settings.is_mobile() else 1.0
-	for y in range(0, m.h, CHUNK):
-		for x in range(0, m.w, CHUNK):
+	# no celular os detalhes ficam sempre escondidos (on_quality): nem monta, poupa memória e carga
+	if Settings.is_mobile():
+		return root
+	var d := 1.0
+	# no continente do sul e nas ilhas não há detalhes soltos
+	for y in range(0, mini(m.h, FIM_Y), CHUNK):
+		for x in range(0, m.base_w, CHUNK):
 			var g := GroundDecals.new()
 			g.map = m
 			g.cx = x
@@ -35,9 +43,21 @@ static func build(parent: Node, m: WorldMap) -> Node2D:
 
 
 func _draw() -> void:
-	for y in range(cy, mini(cy + CHUNK, mini(map.h, 150))):  # no continente do sul, sem detalhes soltos
-		for x in range(cx, mini(cx + CHUNK, map.base_w)):  # nas ilhas, sem detalhes soltos
-			_tile(x, y)
+	if _malha == null:
+		for y in range(cy, mini(cy + CHUNK, mini(map.h, FIM_Y))):
+			for x in range(cx, mini(cx + CHUNK, map.base_w)):
+				_tile(x, y)
+		_malha = ArrayMesh.new()
+		if not _vs.is_empty():
+			var dados := []
+			dados.resize(Mesh.ARRAY_MAX)
+			dados[Mesh.ARRAY_VERTEX] = _vs
+			dados[Mesh.ARRAY_COLOR] = _cs
+			_malha.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, dados)
+		_vs = PackedVector2Array()
+		_cs = PackedColorArray()
+	if _malha.get_surface_count() > 0:
+		draw_mesh(_malha, null)
 
 
 func _r(x: int, y: int, k: int) -> float:
@@ -82,44 +102,44 @@ func _tile(x: int, y: int) -> void:
 		match ch:
 			".":
 				if r < 0.62:
-					tuft(self, p, 0.8 + _r(x, y, 40 + i) * 0.6, x * 7 + y + i, false)
+					tuft(p, 0.8 + _r(x, y, 40 + i) * 0.6, x * 7 + y + i, false)
 				elif r < 0.72:
-					flowers(self, p, x * 3 + y * 5 + i)
+					flowers(p, x * 3 + y * 5 + i)
 				elif r < 0.8:
-					pebbles(self, p, x + y * 11 + i)
+					pebbles(p, x + y * 11 + i)
 				else:
-					moss(self, p, 10.0 + r * 8.0)
+					moss(p, 10.0 + r * 8.0)
 			"f", "j":
 				if r < 0.35:
-					leaves(self, p, x * 5 + y + i, ch == "f")
+					leaves(p, x * 5 + y + i, ch == "f")
 				elif r < 0.6:
-					tuft(self, p, 0.9 + _r(x, y, 40 + i) * 0.7, x * 7 + y + i, false)
+					tuft(p, 0.9 + _r(x, y, 40 + i) * 0.7, x * 7 + y + i, false)
 				elif r < 0.75:
-					twigs(self, p, x + y * 3 + i)
+					twigs(p, x + y * 3 + i)
 				elif r < 0.88:
-					moss(self, p, 12.0 + r * 10.0)
+					moss(p, 12.0 + r * 10.0)
 				else:
-					small_mush(self, p, x * 13 + y + i)
+					small_mush(p, x * 13 + y + i)
 			"g":
 				if r < 0.5:
-					tuft(self, p, 0.7 + _r(x, y, 40 + i) * 0.5, x * 7 + y + i, true)
+					tuft(p, 0.7 + _r(x, y, 40 + i) * 0.5, x * 7 + y + i, true)
 				elif r < 0.8:
-					leaves(self, p, x * 5 + y + i, true)
+					leaves(p, x * 5 + y + i, true)
 				else:
-					twigs(self, p, x + y * 3 + i)
+					twigs(p, x + y * 3 + i)
 			":", "b", "o", "y":
 				if r < 0.6:
-					pebbles(self, p, x + y * 11 + i)
+					pebbles(p, x + y * 11 + i)
 				else:
-					tuft(self, p, 0.6, x * 7 + y + i, r > 0.85)
+					tuft(p, 0.6, x * 7 + y + i, r > 0.85)
 			"r", "k", "v", "w", "z":
-				pebbles(self, p, x + y * 11 + i)
+				pebbles(p, x + y * 11 + i)
 			",":
-				pebbles(self, p, x + y * 11 + i)
+				pebbles(p, x + y * 11 + i)
 
 
 # ---------------------------------------------------------------- peças
-static func tuft(n: CanvasItem, p: Vector2, s: float, sd: int, dry: bool) -> void:
+func tuft(p: Vector2, s: float, sd: int, dry: bool) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = sd
 	var k := rng.randi_range(5, 9)
@@ -131,67 +151,125 @@ static func tuft(n: CanvasItem, p: Vector2, s: float, sd: int, dry: bool) -> voi
 		var b := p + Vector2(a * 4.0 * s, 0)
 		var t := b + Vector2(a * h * 0.55 + rng.randf_range(-1.5, 1.5), -h)
 		var c := base.lerp(tip, rng.randf())
-		ElemArt.fan(n, PackedVector2Array([b + Vector2(-1.1 * s, 0), t, b + Vector2(1.1 * s, 0)]), c)
+		_fan(PackedVector2Array([b + Vector2(-1.1 * s, 0), t, b + Vector2(1.1 * s, 0)]), c)
 
 
-static func flowers(n: CanvasItem, p: Vector2, sd: int) -> void:
-	tuft(n, p, 0.7, sd, false)
+func flowers(p: Vector2, sd: int) -> void:
+	tuft(p, 0.7, sd, false)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = sd
 	var cols := [Color(0.85, 0.8, 0.55), Color(0.7, 0.55, 0.75), Color(0.8, 0.45, 0.35)]
 	var c: Color = cols[sd % cols.size()]
 	for i in rng.randi_range(2, 4):
 		var q := p + Vector2(rng.randf_range(-6, 6), -rng.randf_range(6, 11))
-		ElemArt.circle(n, q, 1.6, c)
-		ElemArt.circle(n, q, 0.7, Color(0.95, 0.85, 0.4))
+		_disco(q, 1.6, c)
+		_disco(q, 0.7, Color(0.95, 0.85, 0.4))
 
 
-static func pebbles(n: CanvasItem, p: Vector2, sd: int) -> void:
+func pebbles(p: Vector2, sd: int) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = sd
 	for i in rng.randi_range(1, 3):
 		var q := p + Vector2(rng.randf_range(-9, 9), rng.randf_range(-4, 4))
 		var r := rng.randf_range(1.2, 3.2)
-		n.draw_set_transform(q + Vector2(0.8, 0.8), 0.0, Vector2(1, 0.6))
-		ElemArt.circle(n, Vector2.ZERO, r * 1.1, Color(0, 0, 0, 0.25))
-		n.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		ElemArt.boulder(n, q, r, rng.randi(), rng.randf() * TAU, Color(0.3, 0.28, 0.25).lerp(Color(0.4, 0.36, 0.3), rng.randf()))
+		_disco(q + Vector2(0.8, 0.8), r * 1.1, Color(0, 0, 0, 0.25), 0.6)
+		_pedra(q, r, rng.randi(), rng.randf() * TAU, Color(0.3, 0.28, 0.25).lerp(Color(0.4, 0.36, 0.3), rng.randf()))
 
 
-static func leaves(n: CanvasItem, p: Vector2, sd: int, autumn: bool) -> void:
+func leaves(p: Vector2, sd: int, autumn: bool) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = sd
 	for i in rng.randi_range(3, 6):
 		var q := p + Vector2(rng.randf_range(-12, 12), rng.randf_range(-6, 6))
 		var c := Color(0.45, 0.3, 0.14) if autumn else Color(0.3, 0.38, 0.16)
 		c = c.lerp(Color(0.55, 0.42, 0.2) if autumn else Color(0.4, 0.45, 0.2), rng.randf())
-		ElemArt.leaf(n, q, Vector2.from_angle(rng.randf() * TAU) * Vector2(1, 0.55), rng.randf_range(2.5, 4.0), c)
+		_folha(q, Vector2.from_angle(rng.randf() * TAU) * Vector2(1, 0.55), rng.randf_range(2.5, 4.0), c)
 
 
-static func twigs(n: CanvasItem, p: Vector2, sd: int) -> void:
+func twigs(p: Vector2, sd: int) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = sd
 	for i in rng.randi_range(1, 3):
 		var a := rng.randf() * TAU
 		var d := Vector2(cos(a), sin(a) * 0.5) * rng.randf_range(6, 12)
 		var q := p + Vector2(rng.randf_range(-5, 5), rng.randf_range(-3, 3))
-		n.draw_line(q - d, q + d, Color(0.28, 0.2, 0.13), 1.4)
-		n.draw_line(q + d * 0.3, q + d * 0.3 + d.rotated(0.8) * 0.4, Color(0.28, 0.2, 0.13), 1.0)
+		_linha(q - d, q + d, Color(0.28, 0.2, 0.13), 1.4)
+		_linha(q + d * 0.3, q + d * 0.3 + d.rotated(0.8) * 0.4, Color(0.28, 0.2, 0.13), 1.0)
 
 
-static func moss(n: CanvasItem, p: Vector2, r: float) -> void:
-	n.draw_set_transform(p, 0.0, Vector2(1, 0.5))
-	ElemArt.circle(n, Vector2.ZERO, r, Color(0.12, 0.18, 0.07, 0.22))
-	ElemArt.circle(n, Vector2(r * 0.3, -r * 0.2), r * 0.6, Color(0.16, 0.24, 0.09, 0.2))
-	n.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+func moss(p: Vector2, r: float) -> void:
+	_disco(p, r, Color(0.12, 0.18, 0.07, 0.22), 0.5)
+	_disco(p + Vector2(r * 0.3, -r * 0.1), r * 0.6, Color(0.16, 0.24, 0.09, 0.2), 0.5)
 
 
-static func small_mush(n: CanvasItem, p: Vector2, sd: int) -> void:
+func small_mush(p: Vector2, sd: int) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = sd
 	for i in rng.randi_range(1, 3):
 		var q := p + Vector2(rng.randf_range(-6, 6), rng.randf_range(-3, 3))
 		var h := rng.randf_range(3, 6)
-		n.draw_line(q, q + Vector2(0, -h), Color(0.85, 0.8, 0.7), 1.4)
+		_linha(q, q + Vector2(0, -h), Color(0.85, 0.8, 0.7), 1.4)
 		var cap := q + Vector2(0, -h)
-		ElemArt.fan(n, PackedVector2Array([cap, cap + Vector2(-3.5, 1), cap + Vector2(-2, -2.5), cap + Vector2(2, -2.5), cap + Vector2(3.5, 1)]), Color(0.55, 0.3, 0.18))
+		_fan(PackedVector2Array([cap, cap + Vector2(-3.5, 1), cap + Vector2(-2, -2.5), cap + Vector2(2, -2.5), cap + Vector2(3.5, 1)]), Color(0.55, 0.3, 0.18))
+
+
+# ---------------------------------------------------------------- malha
+func _fan(pts: PackedVector2Array, col: Color) -> void:
+	for i in range(1, pts.size() - 1):
+		_vs.append(pts[0])
+		_vs.append(pts[i])
+		_vs.append(pts[i + 1])
+		_cs.append(col)
+		_cs.append(col)
+		_cs.append(col)
+
+
+func _linha(a: Vector2, b: Vector2, col: Color, w: float) -> void:
+	var lado := (b - a).orthogonal().normalized() * w * 0.5
+	_fan(PackedVector2Array([a + lado, b + lado, b - lado, a - lado]), col)
+
+
+func _disco(p: Vector2, r: float, col: Color, sy := 1.0) -> void:
+	var lados := 6 if r < 2.5 else 12
+	var pts := PackedVector2Array()
+	for i in lados:
+		var a := TAU * i / lados
+		pts.append(p + Vector2(cos(a) * r, sin(a) * r * sy))
+	_fan(pts, col)
+
+
+func _folha(p: Vector2, d: Vector2, s: float, col: Color) -> void:
+	var q := Vector2(-d.y, d.x)
+	var tip := p + d * s * 2.0
+	var pts := PackedVector2Array([p])
+	for i in 3:
+		var f := (i + 1) / 4.0
+		pts.append(p.lerp(tip, f) + q * sin(f * PI) * s * 0.55)
+	pts.append(tip)
+	for i in range(2, -1, -1):
+		var f := (i + 1) / 4.0
+		pts.append(p.lerp(tip, f) - q * sin(f * PI) * s * 0.55)
+	_fan(pts, col)
+	_linha(p, tip, Color(col.darkened(0.4), col.a), 0.8)
+
+
+## Pedra facetada: forma irregular, topo claro e uma rachadinha (como ElemArt.boulder).
+func _pedra(c: Vector2, r: float, sd: int, rot: float, col: Color) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = sd
+	var k := rng.randi_range(6, 9)
+	var anel := PackedVector2Array()
+	for i in k:
+		var ang := rot + TAU * i / k
+		anel.append(c + Vector2(cos(ang), sin(ang) * 0.82) * r * rng.randf_range(0.72, 1.12))
+	anel.append(anel[0])
+	var pts := PackedVector2Array([c])
+	pts.append_array(anel)
+	_fan(pts, col)
+	var topo := PackedVector2Array([c + Vector2(0, -r * 0.2)])
+	for p in anel:
+		if p.y < c.y + r * 0.1:
+			topo.append(c + Vector2(0, -r * 0.2) + (p - c) * 0.78)
+	if topo.size() >= 3:
+		_fan(topo, col.lightened(0.28))
+	_linha(c + Vector2(-r * 0.3, -r * 0.1), c + Vector2(r * 0.05, r * 0.35), Color(col.darkened(0.5), 0.7), 1.2)
