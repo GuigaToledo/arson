@@ -1,5 +1,13 @@
 [
  {
+  "versao": "0.19.164",
+  "data": "2026-12-05",
+  "titulo": "Ferramenta de teste",
+  "itens": [
+   "Comando temporário no chat para subir níveis durante os testes"
+  ]
+ },
+ {
   "versao": "0.19.163",
   "data": "2026-12-05",
   "titulo": "Menos travadas",
