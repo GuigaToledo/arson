@@ -65,6 +65,7 @@ func invocar(tipo: String, qtd: int, nivel: int, vida: float, dano_x: float, vel
 		m.info = m.info.duplicate(true)
 		if vida > 0.0:
 			m.max_hp = vida
+			m.vida_mult = 1.0
 			m.hp = vida
 		m.info["atk"] = float(m.info.atk) * dano_x
 		if vel_x != 1.0:

@@ -21,7 +21,7 @@ const HAB_USA := {"disparo": ["cd", "alcance", "poder", "area", "vel", "tamanho"
 const EFEITOS := [["", "nenhum"], ["veneno", "veneno (dano por segundo)"], ["lento", "deixa lento"], ["preso", "prende no lugar"], ["atordoado", "atordoa"]]
 const REGRAS := [["xp", "Experiência dos monstros", "%"], ["ouro", "Ouro dos monstros", "%"], ["vida_monstros", "Vida dos monstros", "%"], ["dano_monstros", "Dano dos monstros", "%"],
 	["respawn", "Tempo para os monstros voltarem", "%"], ["monstros_no_mapa", "Quantidade de monstros sorteados no mapa", "%"], ["chance_elite", "Chance de nascer Elite", "%"],
-	["elite_vida", "Vida do Elite", "%"], ["elite_dano", "Dano do Elite", "%"], ["elite_xp", "Experiência do Elite", "%"],
+	["mult_vida_chefe_alto", "Multiplicador de vida: chefes de nível 250 ou mais", "%"], ["elite_vida", "Vida do Elite", "%"], ["elite_dano", "Dano do Elite", "%"], ["elite_xp", "Experiência do Elite", "%"],
 	["drop_equip_comum", "Chance de equipamento (monstro comum)", "%"], ["drop_equip_elite", "Chance de equipamento (Elite)", "%"],
 	["conjunto_chefe", "Chance de peça de conjunto (chefe)", "%"], ["conjunto_bau", "Chance de peça de conjunto (baú)", "%"], ["conjunto_elite", "Chance de peça de conjunto (Elite)", "%"],
 	["perda_morte", "Experiência perdida ao morrer", "%"], ["preco_pocao", "Preço de cada poção (ouro)", ""]]
