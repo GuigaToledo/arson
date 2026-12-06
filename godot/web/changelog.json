@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.19.168",
+  "data": "2026-12-06",
+  "titulo": "Mais desempenho",
+  "itens": [
+   "A barra de magias agora é desenhada uma vez numa imagem: a rua da cidade ganha uns 25 quadros por segundo",
+   "Corrigido um desenho de magia primordial que gerava erro",
+   "A curva de experiência até o nível 500 é uma só, sem mudanças para quem joga"
+  ]
+ },
+ {
   "versao": "0.19.167",
   "data": "2026-12-06",
   "titulo": "Chefes das Ilhas do Fim mais resistentes",

@@ -642,7 +642,9 @@ static func _prim_icone(n: CanvasItem, r: Rect2, nome: String, classe: String, t
 			n.draw_line(p + Vector2(-u * 1.2, 0), p + Vector2(u * 1.2, 0), a, w * 0.7)
 			n.draw_line(p + Vector2(0, -u * 1.2), p + Vector2(0, u * 1.2), a, w * 0.7)
 		"ruptura", "eco":
-			n.draw_colored_polygon(PackedVector2Array([p + Vector2(-u, -u), p + Vector2(u, -u), p, p + Vector2(u, u), p + Vector2(-u, u), p]), a)
+			# duas pontas de triângulo (um polígono que se toca no meio não pode ser triangulado)
+			n.draw_colored_polygon(PackedVector2Array([p + Vector2(-u, -u), p + Vector2(u, -u), p]), a)
+			n.draw_colored_polygon(PackedVector2Array([p, p + Vector2(u, u), p + Vector2(-u, u)]), a)
 		"ascensao":
 			n.draw_colored_polygon(PackedVector2Array([p + Vector2(0, -u * 1.2), p + Vector2(u, u * 0.4), p + Vector2(0, 0), p + Vector2(-u, u * 0.4)]), a)
 		"colapso", "singularidade":

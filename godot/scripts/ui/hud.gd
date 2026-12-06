@@ -44,6 +44,9 @@ var chat_input: LineEdit
 var rotate_msg: Label
 var names: NameTags
 var spellbar: SpellBar
+## A barra de magias é desenhada uma vez numa textura (12 vezes por segundo); na tela vai só a imagem.
+var spellbar_sv: SubViewport
+var spellbar_view: TextureRect
 var skill_panel: SkillPanel
 ## Missões abertas, embaixo do minimapa.
 const QuestsHud := preload("res://scripts/ui/quests_hud.gd")
@@ -317,12 +320,32 @@ func _build() -> void:
 	# barra de magias e poções (teclas 1-6 / Numpad, Q e E; também tocável)
 	spellbar = SpellBar.new()
 	spellbar.player = player
-	spellbar.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	spellbar.offset_left = -SpellBar.METADE
-	spellbar.offset_right = SpellBar.METADE
-	spellbar.offset_top = -(SpellBar.SZ * 2.0 + SpellBar.GAP + 10.0)
-	spellbar.offset_bottom = -10
-	root.add_child(spellbar)
+	var sb_tam := Vector2(SpellBar.METADE * 2.0, SpellBar.SZ * 2.0 + SpellBar.GAP)
+	spellbar.position = Vector2.ZERO
+	spellbar.size = sb_tam
+	spellbar_sv = SubViewport.new()
+	spellbar_sv.transparent_bg = true
+	spellbar_sv.disable_3d = true
+	spellbar_sv.gui_disable_input = true
+	spellbar_sv.size = Vector2i(sb_tam * 2.0)
+	spellbar_sv.size_2d_override = Vector2i(sb_tam)
+	spellbar_sv.size_2d_override_stretch = true
+	spellbar_sv.render_target_update_mode = SubViewport.UPDATE_ONCE
+	spellbar_sv.add_child(spellbar)
+	root.add_child(spellbar_sv)
+	spellbar_view = TextureRect.new()
+	spellbar_view.texture = spellbar_sv.get_texture()
+	spellbar_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	spellbar_view.stretch_mode = TextureRect.STRETCH_SCALE
+	spellbar_view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	spellbar_view.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	spellbar_view.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	spellbar_view.offset_left = -SpellBar.METADE
+	spellbar_view.offset_right = SpellBar.METADE
+	spellbar_view.offset_top = -(SpellBar.SZ * 2.0 + SpellBar.GAP + 10.0)
+	spellbar_view.offset_bottom = -10
+	spellbar.holder = spellbar_view
+	root.add_child(spellbar_view)
 
 	Registro.limpar()
 	# diz qual versão está rodando (o app atualiza sozinho e reinicia: assim dá para conferir)
@@ -537,7 +560,7 @@ func _set_mobile(on: bool) -> void:
 	run_btn.visible = on
 	esq_btn.visible = on
 	wheel.visible = on
-	spellbar.visible = not on
+	spellbar_view.visible = not on
 	if troca_btn:
 		troca_btn.text = "Trocar" if on else "Trocar\nG"
 		troca_btn.queue_redraw()
@@ -779,7 +802,9 @@ func _process_hud(_d: float) -> void:
 			minimap.alvo = alvo
 		if _mapa_g != null and _mapa_g.get_child_count() > 0:
 			_mapa_g.get_child(0).alvo = alvo
-		spellbar.queue_redraw()
+		if spellbar_view.is_visible_in_tree():
+			spellbar.queue_redraw()
+			spellbar_sv.render_target_update_mode = SubViewport.UPDATE_ONCE
 		if skill_panel.visible:
 			skill_panel.queue_redraw()
 		bars.queue_redraw()
@@ -1084,6 +1109,8 @@ class SpellBar:
 	## Meia largura da barra (da fileira de baixo com as poções).
 	const METADE := ((N + 2) * (SZ + GAP) + 10.0) * 0.5
 	var player: Player
+	## Onde a barra aparece na tela (ela mesma é desenhada numa textura).
+	var holder: Control
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1101,9 +1128,9 @@ class SpellBar:
 		return Rect2(Vector2(x, 0.0 if fila2 else SZ + GAP), Vector2(SZ, SZ))
 
 	func slot_at(pos: Vector2) -> int:
-		if not visible:
+		if holder == null or not holder.is_visible_in_tree():
 			return -1
-		var lp := pos - get_global_rect().position
+		var lp := pos - holder.get_global_rect().position
 		for i in FILA2 + N:
 			if i < FILA2 and i >= N + 2:
 				continue

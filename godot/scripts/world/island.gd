@@ -1833,7 +1833,7 @@ func _teste_controle(ui: EquipmentPanel) -> void:
 	eixo.call(JOY_AXIS_LEFT_X, 1.0)
 	await get_tree().create_timer(0.8).timeout
 	var andou := player.global_position.distance_to(de)
-	var ok: bool = pc and hud.mobile and hud.wheel.visible and not hud.spellbar.visible and andou > 20.0
+	var ok: bool = pc and hud.mobile and hud.wheel.visible and not hud.spellbar_view.visible and andou > 20.0
 	eixo.call(JOY_AXIS_LEFT_X, 0.0)
 	await get_tree().create_timer(0.3).timeout
 	ok = ok and player.joy == Vector2.ZERO
@@ -1885,7 +1885,7 @@ func _teste_controle(ui: EquipmentPanel) -> void:
 	var ainda := hud.mobile
 	tecla.call()
 	await get_tree().create_timer(0.3).timeout
-	ok = ok and lancou and abriu and clicou and menu and ainda and not hud.mobile and hud.spellbar.visible
+	ok = ok and lancou and abriu and clicou and menu and ainda and not hud.mobile and hud.spellbar_view.visible
 	print("CONTROLE magia=", lancou, " bolsa=", abriu, " clique=", clicou, " menu=", menu, " volta ao pc=", not hud.mobile)
 	# ataque automático
 	player.level = 150
@@ -2071,7 +2071,7 @@ func _teste_chat() -> void:
 				livre = livre and not r.grow(float(b[1])).has_point(q)
 			livre = livre and not r.intersects(hud.joystick.get_global_rect()) and not r.intersects(hud.esq_btn.get_global_rect())
 		else:
-			livre = livre and not r.intersects(hud.spellbar.get_global_rect())
+			livre = livre and not r.intersects(hud.spellbar_view.get_global_rect())
 		print("CHAT movel=", movel, " quadro=", r, " livre=", livre)
 	ok = ok and falou and livre and float(hud.wheel._btn(0)[1]) < 40.0
 	print("CHAT falou=", falou, " linhas=", Rg.linhas.size())
@@ -4152,9 +4152,10 @@ func _teste_barra2() -> void:
 	player.set_bar(13, "luz:1")
 	var ok: bool = player.bar.size() == 24 and str(player.bar[12]) == el + ":1" and str(player.bar[13]) == "luz:1"
 	print("BARRA2 tamanho=", player.bar.size(), " cima=", player.bar.slice(12, 14))
-	# a mesma magia não fica nas duas fileiras
+	# a mesma magia não fica nas duas fileiras: as duas casas trocam de lugar
+	var ant14 := str(player.bar[14])
 	player.set_bar(14, el + ":1")
-	ok = ok and str(player.bar[12]) == "" and str(player.bar[14]) == el + ":1"
+	ok = ok and str(player.bar[12]) == ant14 and str(player.bar[14]) == el + ":1"
 	player.set_bar(12, el + ":1")
 	player.save()
 	var antes: Array = player.bar.duplicate()
@@ -4164,7 +4165,7 @@ func _teste_barra2() -> void:
 	ok = ok and player.bar == antes
 	var hud: Node = find_children("*", "CanvasLayer", true, false).filter(func(n): return n.has_method("mapa_grande"))[0]
 	var chat_r: Rect2 = hud.chat.get_global_rect()
-	var barra_r: Rect2 = hud.spellbar.get_global_rect()
+	var barra_r: Rect2 = hud.spellbar_view.get_global_rect()
 	var folga := barra_r.position.x - chat_r.end.x
 	print("BARRA2 chat termina a ", snappedf(folga, 1.0), "px da barra; barra=", barra_r.size)
 	ok = ok and folga > 0.0 and folga < 60.0 and barra_r.size.y < 80.0
