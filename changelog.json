@@ -1,5 +1,16 @@
 [
  {
+  "versao": "0.19.165",
+  "data": "2026-12-05",
+  "titulo": "Monstros muito mais resistentes",
+  "itens": [
+   "Vida dos monstros comuns x5",
+   "Vida dos Elites e líderes de acampamento x20",
+   "Vida dos chefes x200",
+   "Curas, regeneração e magias que tiram percentual da vida continuam com a mesma força de antes"
+  ]
+ },
+ {
   "versao": "0.19.164",
   "data": "2026-12-05",
   "titulo": "Ferramenta de teste",
