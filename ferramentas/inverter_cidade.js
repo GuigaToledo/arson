@@ -5,7 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 const D = path.join(__dirname, '..', 'godot', 'data');
-if (fs.existsSync(path.join(D, 'cidade.json'))) { console.log('cidade.json já existe: a cidade já foi invertida.'); process.exit(1); }
+if (fs.existsSync(path.join(D, 'cidade.json'))) { console.info('cidade.json já existe: a cidade já foi invertida.'); process.exit(1); }
 
 const MAPA = path.join(D, 'maps', 'ilha.txt');
 const bruto = fs.readFileSync(MAPA, 'utf8');
@@ -106,4 +106,4 @@ const texto = '{\n' + Object.entries(cidade).map(([k, v]) => {
   return ` ${linha(k)}: ${linha(v)}`;
 }).join(',\n') + '\n}\n';
 fs.writeFileSync(path.join(D, 'cidade.json'), texto);
-console.log('cidade invertida');
+console.info('cidade invertida');

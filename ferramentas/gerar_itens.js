@@ -68,4 +68,4 @@ placeholder_accent = ${c(acento)}
 glow = ${brilho}
 `);
 }
-console.log('itens gerados:', ITENS.length);
+console.info('itens gerados:', ITENS.length);

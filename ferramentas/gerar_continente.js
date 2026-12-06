@@ -254,4 +254,4 @@ for (let z = 2; z < zonas.length; z++) {
   tipos.forEach(t => por(t, z, Math.ceil(quantos / tipos.length), 4.5, false));
 }
 gravar('spawns.json', '[\n ' + fixos.map(s => JSON.stringify(s)).join(',\n ') + '\n]\n', crlf('spawns.json'));
-console.log('continente: ponte até', destino, '· monstros novos', Object.keys(NOVOS).length, '· nascimentos', postos.length, '· terra', terra.length);
+console.info('continente: ponte até', destino, '· monstros novos', Object.keys(NOVOS).length, '· nascimentos', postos.length, '· terra', terra.length);

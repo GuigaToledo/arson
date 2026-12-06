@@ -69,14 +69,14 @@ async function rodar(nome, rota, corpo) {
   if (t.output && !arquivos.length) reg[nome].resultado = t.output;
   reg[nome].arquivos = arquivos;
   salvar();
-  console.log(nome, 'pronto', reg[nome].custo ?? '', arquivos.map(a => path.basename(a)).join(' '), arquivos.length ? '' : JSON.stringify(out).slice(0, 300));
+  console.info(nome, 'pronto', reg[nome].custo ?? '', arquivos.map(a => path.basename(a)).join(' '), arquivos.length ? '' : JSON.stringify(out).slice(0, 300));
 }
 
 const trocar = o => JSON.parse(JSON.stringify(o).replace(/"\$id:([\w-]+)"/g, (m, n) => JSON.stringify(reg[n].id)));
 
 (async () => {
   const [acao, ...a] = process.argv.slice(2);
-  if (acao === 'saldo') return console.log(await saldo());
+  if (acao === 'saldo') return console.info(await saldo());
   if (acao === 'tarefa') {
     await rodar(a[0], a[1], trocar(JSON.parse(a[2])));
   } else if (acao === 'rig') {
@@ -85,7 +85,7 @@ const trocar = o => JSON.parse(JSON.stringify(o).replace(/"\$id:([\w-]+)"/g, (m,
     for (let i = 0; i < nomes.length; i += 4) {
       await Promise.all(nomes.slice(i, i + 4).map(n => rodar(n + '_rig', '/animations/rig', {
         input: reg[n].id, model: 'v1.0-20240301', rig_type: 'biped', out_format: 'glb',
-      }).catch(e => console.log(n, 'ERRO', e.message))));
+      }).catch(e => console.info(n, 'ERRO', e.message))));
     }
   } else if (acao === 'gerar') {
     const pedidos = JSON.parse(fs.readFileSync(a[0]));
@@ -95,8 +95,8 @@ const trocar = o => JSON.parse(JSON.stringify(o).replace(/"\$id:([\w-]+)"/g, (m,
       await Promise.all(nomes.slice(i, i + 4).map(n => rodar(n, '/generation/text-to-model', {
         model: 'v3.1-20260211', prompt: pedidos.itens[n] + ', ' + pedidos.estilo, negative_prompt: pedidos.negativo,
         texture: true, pbr: true, face_limit: 30000,
-      }).catch(e => console.log(n, 'ERRO', e.message))));
+      }).catch(e => console.info(n, 'ERRO', e.message))));
     }
   }
-  console.log('saldo', (await saldo()).balance);
-})().catch(e => { console.log('ERRO', e.message); process.exit(1); });
+  console.info('saldo', (await saldo()).balance);
+})().catch(e => { console.info('ERRO', e.message); process.exit(1); });
