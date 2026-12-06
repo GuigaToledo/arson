@@ -1,11 +1,32 @@
 [
  {
-  "versao": "0.19.170",
+  "versao": "0.19.173",
   "data": "2026-12-06",
-  "titulo": "Ilhas mais duras e monstros que não travam",
+  "titulo": "Invocações mais frágeis",
+  "itens": [
+   "Os golpes em área dos chefes voltam a acertar as invocações (os chefes continuam mirando nos jogadores)",
+   "Invocações enfraquecidas: cerca de metade da vida, esquiva de 20% para 8% e sem redução de dano"
+  ]
+ },
+ {
+  "versao": "0.19.172",
+  "data": "2026-12-06",
+  "titulo": "Invocações não afastam demais",
+  "itens": [
+   "Quando o monstro chega perto do limite do seu alcance, as invocações passam para golpes que não afastam, para você continuar atacando",
+   "Os chefes ignoram as invocações e miram nos jogadores"
+  ]
+ },
+ {
+  "versao": "0.19.171",
+  "data": "2026-12-06",
+  "titulo": "Controle de grupo por tipo, ilhas mais rápidas",
   "itens": [
    "Nas ilhas (nível 250+): monstros comuns têm 5x a vida, elites 20x e chefes 200x; o resto do jogo continua como estava",
-   "Atordoar, congelar, paralisar, prender e afastar: cada monstro só sofre um controle a cada 10 segundos, para não ficar travado e conseguir atacar",
+   "Atordoar, congelar, paralisar, prender e afastar: cada monstro só sofre cada controle uma vez a cada 10 segundos, para não ficar travado e conseguir atacar",
+   "Cada tipo de controle tem a sua própria recarga em cada monstro: dá para um jogador atordoar, outro congelar e outro afastar em seguida",
+   "Monstros das ilhas andam, correm e atacam no ritmo do jogador",
+   "Comando de teste acaboumeuki: volta ao nível 1 e nível mágico 1",
    "Os números ficam no editor, em Regras gerais"
   ]
  },
