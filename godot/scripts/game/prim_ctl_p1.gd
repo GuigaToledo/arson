@@ -380,7 +380,7 @@ func _transposicao(aim: Vector2, pw: float, s: Dictionary) -> bool:
 	for m in _perto(b, 3.5):
 		if m != alvo:
 			_dano(m, pw * 2.2, ["agua", "gelo"])
-			m.cc_stun(1.0)
+			m.cc_stun(1.0, "congelar")
 	return true
 
 

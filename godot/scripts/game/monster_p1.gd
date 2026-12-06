@@ -110,7 +110,9 @@ var _dot_acc := 0.0
 var _dot_by: Node2D = null
 var _stun_t := 0.0
 ## Recarga do controle de grupo: depois de atordoar/congelar/prender, o monstro resiste a novos controles por alguns segundos.
-var _cc_imune := 0.0
+var _cc_cd := {}
+## Monstro das ilhas (nível 250+): anda e ataca no ritmo do jogador.
+var _ilha := false
 var _slow_t := 0.0
 var _root_t := 0.0
 ## Magias primordiais (game/prim_ctl.gd): silêncio, lentidão extrema, caos e fraqueza.
@@ -445,5 +447,7 @@ static func em_nivel(base: Dictionary, nivel: int) -> Dictionary:
 
 
 func _chase_speed(ws: float) -> float:
+	if _ilha:
+		return ws * 1.75  # correr do jogador (210 contra 120 de andar)
 	var four := ["quadrupede", "morcego"].has(str(info.get("body", "humano")))
 	return minf(ws * (1.3 if four else 1.15), (175.0 if four else 135.0) * _vel_cave)

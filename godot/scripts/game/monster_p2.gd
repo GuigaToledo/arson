@@ -51,6 +51,10 @@ func configure(t: String, at: Vector2, is_elite := false, cap := 999, nivel := 0
 		vida_mult = Ajustes.geral("mult_vida_ilha_chefe" if boss else ("mult_vida_ilha_elite" if elite else "mult_vida_ilha"))
 		info = info.duplicate(true)
 		info["hp"] = float(info.hp) * vida_mult
+	_ilha = int(info.get("nivel", 1)) >= 250 and not info.get("dummy", false)
+	if _ilha:
+		info = info.duplicate(true)
+		info["speed"] = maxf(float(info.speed), 120.0)  # andar do jogador
 	level = int(info.get("nivel", 1))
 	display_name = info.name
 	body_colors = info.colors

@@ -1,11 +1,14 @@
 [
  {
-  "versao": "0.19.170",
+  "versao": "0.19.171",
   "data": "2026-12-06",
-  "titulo": "Ilhas mais duras e monstros que não travam",
+  "titulo": "Controle de grupo por tipo, ilhas mais rápidas",
   "itens": [
    "Nas ilhas (nível 250+): monstros comuns têm 5x a vida, elites 20x e chefes 200x; o resto do jogo continua como estava",
-   "Atordoar, congelar, paralisar, prender e afastar: cada monstro só sofre um controle a cada 10 segundos, para não ficar travado e conseguir atacar",
+   "Atordoar, congelar, paralisar, prender e afastar: cada monstro só sofre cada controle uma vez a cada 10 segundos, para não ficar travado e conseguir atacar",
+   "Cada tipo de controle tem a sua própria recarga em cada monstro: dá para um jogador atordoar, outro congelar e outro afastar em seguida",
+   "Monstros das ilhas andam, correm e atacam no ritmo do jogador",
+   "Comando de teste acaboumeuki: volta ao nível 1 e nível mágico 1",
    "Os números ficam no editor, em Regras gerais"
   ]
  },

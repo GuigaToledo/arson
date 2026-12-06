@@ -110,6 +110,19 @@ func explosao_de_ki() -> void:
 	save()
 
 
+## TEMPORÁRIO (testes): volta ao nível 1 e ao nível mágico 1.
+func acabou_o_ki() -> void:
+	xp = 0
+	level = 1
+	skills.magia = [1, 0.0]
+	_recalc()
+	hp = max_hp
+	mp = max_mp
+	CombatText.add(global_position + Vector2(0, -126), "O KI ACABOU! Nível 1 · Mágico 1", Color(0.7, 0.8, 1.0), true)
+	Registro.add("aviso", "O ki acabou: nível 1, nível mágico 1")
+	save()
+
+
 ## Esquivando, imortal ou na cidade ninguém é empurrado.
 func empurrar(v: Vector2, t := 0.3) -> void:
 	if dead or _esq_imune > 0.0 or immortal_t > 0.0 or Rules.is_safe(global_position):

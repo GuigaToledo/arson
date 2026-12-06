@@ -45,7 +45,7 @@ func _teste_categorias() -> void:
 	var cc := Monster.new().configure("lobo", Vector2.ZERO, false, 999)
 	var c1 := cc.cc_stun(1.0)
 	var c2 := cc.cc_stun(1.0)
-	cc._cc_imune = 0.0
+	cc._cc_cd.clear()
 	var c3 := cc.cc_stun(1.0)
 	print("CATEGORIAS controle 1a=", c1, " 2a=", c2, " apos recarga=", c3)
 	ok = ok and c1 and not c2 and c3

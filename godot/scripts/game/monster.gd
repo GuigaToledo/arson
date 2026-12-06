@@ -43,28 +43,29 @@ func _dot(dps: float, dur: float, by: Node2D) -> void:
 	_dot_by = by
 
 
-## Controle de grupo (atordoar, congelar, paralisar, prender): só pega se o monstro não estiver na recarga
-## (padrão 10 s a contar do início do controle), para os monstros não ficarem travados e conseguirem atacar.
-func cc_stun(dur: float) -> bool:
-	if not _cc_pode():
+## Controle de grupo: cada tipo (atordoar, congelar, paralisar, prender, afastar) tem a sua própria recarga
+## em cada monstro (padrão 10 s a contar do início), para os monstros não ficarem travados e os jogadores
+## poderem se revezar em controles diferentes.
+func cc_stun(dur: float, tipo := "atordoar") -> bool:
+	if not _cc_pode(tipo):
 		return false
 	_stun_t = maxf(_stun_t, dur)
 	return true
 
 
-func cc_root(dur: float) -> bool:
-	if not _cc_pode():
+func cc_root(dur: float, tipo := "prender") -> bool:
+	if not _cc_pode(tipo):
 		return false
 	_root_t = maxf(_root_t, dur)
 	return true
 
 
-func _cc_pode() -> bool:
+func _cc_pode(tipo: String) -> bool:
 	if info.get("dummy", false):
 		return true
-	if _cc_imune > 0.0:
+	if float(_cc_cd.get(tipo, 0.0)) > 0.0:
 		return false
-	_cc_imune = maxf(Ajustes.geral("cc_recarga"), 0.0)
+	_cc_cd[tipo] = maxf(Ajustes.geral("cc_recarga"), 0.0)
 	return true
 
 
@@ -94,11 +95,11 @@ func apply_effect(el: String, power: float, by: Node2D, hard: bool, from_net := 
 			if not same: tag = "Sem cura"
 		"gelo":
 			if not same: _slow_t = maxf(_slow_t, 5.0); tag = "Lento"
-			if hard and not same and cc_stun(1.5): tag = "Congelado"
+			if hard and not same and cc_stun(1.5, "congelar"): tag = "Congelado"
 		"vento":
 			if info.get("dummy", false):
 				return  # o boneco de treino nunca sai do lugar
-			if not _cc_pode():
+			if not _cc_pode("afastar"):
 				return  # afastar também respeita a recarga de controle
 			var away := global_position - (by.global_position if by != null and is_instance_valid(by) else global_position + Vector2(0, -1))
 			_knock_v = away.normalized() * 260.0 * empurrao
@@ -106,7 +107,7 @@ func apply_effect(el: String, power: float, by: Node2D, hard: bool, from_net := 
 			tag = "Afastado"
 		"raio":
 			if not same: _dot(power * 0.1, 3.0, by); tag = "Eletrizado"
-			if hard and not same and cc_stun(1.0): tag = "Paralisado"
+			if hard and not same and cc_stun(1.0, "paralisar"): tag = "Paralisado"
 		"terra":
 			if hard and cc_stun(1.5): tag = "Atordoado"
 		"natureza":
