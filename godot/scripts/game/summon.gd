@@ -26,6 +26,9 @@ func _strike() -> void:
 	var pw := power()
 	var tgt := foe
 	var kind: String = ["Soco", "Chute", "Cabeçada", "Chute giratório", "Agarrar e morder"][_combo % 5]
+	var afasta := _afasta_ok(tgt)
+	if kind == "Cabeçada" and not afasta:
+		kind = "Soco"  # no limite do alcance do dono não empurra
 	# animação do golpe (mão, pé, cabeça) e o dano no instante do impacto
 	play_action({"Soco": "punch", "Chute": "kick", "Cabeçada": "headbutt", "Chute giratório": "spin", "Agarrar e morder": "grab"}[kind], 0.5)
 	await get_tree().create_timer(0.2).timeout
@@ -38,7 +41,8 @@ func _strike() -> void:
 				if Rules.gdist(global_position, m.global_position) <= 1.8:
 					m.take_damage(Rules.roll(pw * 1.1, float(m.info.def)), self, false, els)
 					for e in els:
-						m.apply_effect(e, pw, owner_p, false, false, EMPURRAO)
+						if e != "vento" or afasta:
+							m.apply_effect(e, pw, owner_p, false, false, EMPURRAO)
 		"Cabeçada":
 			tgt.take_damage(Rules.roll(pw * 1.2, float(tgt.info.def)), self, false, els)
 			tgt.apply_effect("vento", pw, self, false, false, EMPURRAO)  # empurrão
@@ -48,7 +52,8 @@ func _strike() -> void:
 		_:
 			tgt.take_damage(Rules.roll(pw, float(tgt.info.def)), self, false, els)
 			for e in els:
-				tgt.apply_effect(e, pw, owner_p, false, false, EMPURRAO)
+				if e != "vento" or afasta:
+					tgt.apply_effect(e, pw, owner_p, false, false, EMPURRAO)
 	if _combo % 5 >= 2:
 		CombatText.add(global_position + Vector2(0, -105), kind, color.lightened(0.3))
 	SpellFx.burst(get_parent(), tgt.global_position + Vector2(0, -36), 14, 80.0, 0.35, 0.06, color.lightened(0.5), color)

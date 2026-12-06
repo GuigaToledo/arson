@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.19.172",
+  "data": "2026-12-06",
+  "titulo": "Invocações não afastam demais",
+  "itens": [
+   "Quando o monstro chega perto do limite do seu alcance, as invocações passam para golpes que não afastam, para você continuar atacando",
+   "Os chefes ignoram as invocações e miram nos jogadores"
+  ]
+ },
+ {
   "versao": "0.19.171",
   "data": "2026-12-06",
   "titulo": "Controle de grupo por tipo, ilhas mais rápidas",

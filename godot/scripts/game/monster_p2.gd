@@ -138,6 +138,8 @@ func play_action(a: String, duration: float) -> void:
 
 
 func _valid_foe(p) -> bool:
+	if boss and p != null and is_instance_valid(p) and p.is_in_group("summons"):
+		return false  # chefes ignoram as invocações e miram nos jogadores
 	return p != null and is_instance_valid(p) and not p.dead and not Rules.is_safe(p.global_position) and not p.get("invis")
 
 

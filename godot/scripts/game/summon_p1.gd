@@ -175,6 +175,21 @@ func _exit_tree() -> void:
 		golpes_path = ""
 
 
+## O monstro ainda pode ser afastado? Só enquanto ele está bem dentro do alcance do dono:
+## no limite, o afastamento o tiraria do alcance e o dono pararia de atacar.
+func _afasta_ok(m: Node2D) -> bool:
+	if m == null or not is_instance_valid(m) or not is_instance_valid(owner_p) or not owner_p.has_method("alcance_de_ataque"):
+		return true
+	return Rules.gdist(owner_p.global_position, m.global_position) < float(owner_p.alcance_de_ataque()) - 1.5
+
+
+func _sem_empurrao(seq: Array) -> bool:
+	for nome in seq:
+		if float(Golpes.golpe(str(nome)).get("empurrao", 0.0)) > 0.0:
+			return false
+	return true
+
+
 ## Escolhe a próxima sequência pela distância do alvo.
 func _nova_sequencia(dist: float) -> void:
 	var e: Dictionary = Golpes.dados().estilos[estilo]
@@ -182,6 +197,13 @@ func _nova_sequencia(dist: float) -> void:
 	if _contra > 0.0:
 		opcoes = [e.contra]
 		_contra = 0.0
+	if not _afasta_ok(foe):
+		# no limite do alcance do dono: só sequências que não afastam o monstro
+		var sem := opcoes.filter(func(s): return _sem_empurrao(s))
+		if sem.is_empty():
+			sem = (e.perto as Array).filter(func(s): return _sem_empurrao(s))
+		if not sem.is_empty():
+			opcoes = sem
 	_fila = (opcoes[randi() % opcoes.size()] as Array).duplicate()
 
 
@@ -287,9 +309,12 @@ func _contato(g: Dictionary) -> void:
 		acertou = m
 		m.take_damage(Rules.roll(pw * float(g.dano), float(m.info.def)), self, false, els)
 		var emp := EMPURRAO * float(g.empurrao)
+		var afasta := _afasta_ok(m)
 		for e in els:
+			if e == "vento" and not afasta:
+				continue
 			m.apply_effect(e, pw, owner_p, false, false, emp)
-		if float(g.empurrao) > 0.0 and not els.has("vento"):
+		if float(g.empurrao) > 0.0 and not els.has("vento") and afasta:
 			m.apply_effect("vento", pw, self, false, false, emp)
 		if g.has("atordoa") and randf() < float(g.atordoa):
 			m.apply_effect("terra", pw, owner_p, true)
