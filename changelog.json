@@ -1,5 +1,13 @@
 [
  {
+  "versao": "0.19.167",
+  "data": "2026-12-06",
+  "titulo": "Chefes das Ilhas do Fim mais resistentes",
+  "itens": [
+   "Chefes de nível 250 ou mais têm 4x a vida (o chefe final dura bem mais)"
+  ]
+ },
+ {
   "versao": "0.19.166",
   "data": "2026-12-05",
   "titulo": "Vida dos monstros como antes",
