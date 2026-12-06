@@ -347,7 +347,7 @@ regras = [
     'O Continente do Sul tem 25 áreas, do nível 8 ao 250. O mesmo tipo de monstro é mais forte nas áreas mais avançadas.',
     'Monstros dão experiência e ouro e podem deixar itens. Cada região tem os seus monstros.',
     'Cada monstro tem um nível. Nome verde: até 4 níveis acima do seu (normal). Laranja: 5 a 9 acima, bate 2x mais e dá 50% mais experiência. Vermelho: 10 ou mais acima, bate 5x mais e dá o dobro de experiência.',
-    'Qualquer monstro comum pode nascer Elite (aura dourada): cerca de 10x a vida do comum, mais dano, 3x experiência e ouro e mais saque.',
+    'Qualquer monstro comum pode nascer Elite (aura dourada): 2,6x vida, mais dano, 3x experiência e ouro e mais saque.',
     'Cada região tem um chefe (aura vermelha). Ele luta em três fases, demora alguns minutos para voltar, deixa um troféu valioso e pode deixar um equipamento único.',
     'O saque das criaturas (peles, ossos, gosmas...) vai para a bolsa de saque e é vendido ao Brann.',
     'Só a Cidade Murada é área segura: a antiga vila agora é terra de monstros.',

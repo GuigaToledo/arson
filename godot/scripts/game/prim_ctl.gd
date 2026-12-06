@@ -551,7 +551,7 @@ func _tick_elos(delta: float) -> void:
 		e.tick = float(e.tick) + delta
 		if float(e.tick) >= 0.5:
 			e.tick = 0.0
-			var dreno := int(float(m.max_hp) / m.vida_mult * 0.025)
+			var dreno := int(float(m.max_hp) * 0.025)
 			m.take_damage(maxi(1, dreno), pl, false, ["gelo"])
 			e.acc = float(e.acc) + float(dreno)
 			if m.dead:
@@ -641,7 +641,7 @@ func _tick_zonas(delta: float) -> void:
 					var total := 0.0
 					for m in _perto(pos, raio):
 						m._root_t = 1.4
-						var dreno := int(float(m.max_hp) / m.vida_mult * 0.10)
+						var dreno := int(float(m.max_hp) * 0.10)
 						m.take_damage(maxi(1, dreno), pl, false, ["natureza"])
 						total += float(dreno)
 					if total > 0.0:

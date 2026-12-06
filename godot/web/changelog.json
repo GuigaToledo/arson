@@ -1,5 +1,13 @@
 [
  {
+  "versao": "0.19.166",
+  "data": "2026-12-05",
+  "titulo": "Vida dos monstros como antes",
+  "itens": [
+   "Desfeito o aumento de vida da versão 0.19.165: monstros, Elites, líderes e chefes voltaram à vida anterior"
+  ]
+ },
+ {
   "versao": "0.19.165",
   "data": "2026-12-05",
   "titulo": "Monstros muito mais resistentes",

@@ -47,9 +47,6 @@ var respawn_fixo := 0.0
 var info: Dictionary = {}
 var hp := 1.0
 var max_hp := 1.0
-## Multiplicador de vida (comum, Elite/líder ou chefe). Curas, regeneração e magias que tiram
-## percentual da vida dividem por ele, para não crescerem junto.
-var vida_mult := 1.0
 var home := Vector2.ZERO
 var _far := false
 var foe: Node2D = null
@@ -170,11 +167,6 @@ func configure(t: String, at: Vector2, is_elite := false, cap := 999, nivel := 0
 		info["atk"] = float(info.atk) * ka
 		info["xp"] = int(round(float(info.xp) * kx))
 		info["gold"] = [int(round(float(info.gold[0]) * ko)), int(round(float(info.gold[1]) * ko))]
-	vida_mult = 1.0
-	if not info.get("dummy", false):
-		vida_mult = Ajustes.geral("mult_vida_chefe" if boss else ("mult_vida_elite" if elite else "mult_vida_comum"))
-		info = info.duplicate(true)
-		info["hp"] = float(info.hp) * vida_mult
 	level = int(info.get("nivel", 1))
 	display_name = info.name
 	body_colors = info.colors
@@ -222,10 +214,7 @@ static func categorias() -> Dictionary:
 func virar_lider(nome: String) -> void:
 	info = info.duplicate(true)
 	info["name"] = nome
-	# líder conta como Elite no multiplicador de vida
-	var vm := maxf(vida_mult, Ajustes.geral("mult_vida_elite"))
-	info["hp"] = float(info.hp) * 3.2 * vm / vida_mult
-	vida_mult = vm
+	info["hp"] = float(info.hp) * 3.2
 	info["atk"] = float(info.atk) * 1.35
 	info["def"] = float(info.def) + 2.0
 	info["xp"] = int(float(info.xp) * 4.0)
@@ -407,7 +396,7 @@ func _physics_inner(delta: float) -> void:
 		_scd[k] -= delta
 	_buff_t -= delta
 	if info.has("regen") and hp < max_hp:
-		hp = minf(max_hp, hp + max_hp * float(info.regen) * delta / vida_mult)
+		hp = minf(max_hp, hp + max_hp * float(info.regen) * delta)
 	if _busy > 0.0:
 		_busy -= delta
 		visual.tick(delta, facing, anim, 0.0)
@@ -664,7 +653,7 @@ func _do_skill(s: Dictionary) -> void:
 			play_action("cast", 0.6)
 			_busy = 0.5
 			if al != null:
-				var n := al.max_hp * float(s.get("poder", 0.25)) / al.vida_mult
+				var n := al.max_hp * float(s.get("poder", 0.25))
 				al.hp = minf(al.max_hp, al.hp + n)
 				if al.boss:
 					BossPhases.atualizar(al)
@@ -1052,7 +1041,7 @@ func take_damage(n: int, by: Node2D, from_net := false, els: Array = []) -> void
 	if fantoche() and not from_net:
 		hurt_t = 0.25
 		CombatText.add(global_position + Vector2(0, -80 * float(info.scale)), _dano_txt(n, tag), _dano_cor(tag))
-		SpellArt.blood(get_parent(), global_position, float(n) * vida_mult / max_hp, str(info.get("sangue", "sangue")), 44.0 * float(info.scale))
+		SpellArt.blood(get_parent(), global_position, float(n) / max_hp, str(info.get("sangue", "sangue")), 44.0 * float(info.scale))
 		NetSync.inst.send({"t": "dmg", "i": idx, "n": n})
 		return
 	hp -= n
@@ -1060,7 +1049,7 @@ func take_damage(n: int, by: Node2D, from_net := false, els: Array = []) -> void
 	if drag != null:
 		drag.acordar(self)
 	CombatText.add(global_position + Vector2(0, -80 * float(info.scale)), _dano_txt(n, tag), _dano_cor(tag))
-	SpellArt.blood(get_parent(), global_position, float(n) * vida_mult / max_hp, str(info.get("sangue", "sangue")), 44.0 * float(info.scale))
+	SpellArt.blood(get_parent(), global_position, float(n) / max_hp, str(info.get("sangue", "sangue")), 44.0 * float(info.scale))
 	if foe == null and _valid_foe(by):
 		foe = by
 	if info.get("dummy", false):

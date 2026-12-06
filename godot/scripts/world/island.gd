@@ -3941,13 +3941,6 @@ func _teste_categorias() -> void:
 	lid.virar_lider("Teste")
 	print("CATEGORIAS lobo=", comum.categoria(), " elite=", elite.categoria(), " lider=", lid.categoria())
 	ok = ok and comum.categoria() == "comum" and elite.categoria() == "elite" and lid.categoria() == "minichefe" and int(cont.get("forte", 0)) > 0
-	# vida: comum x5, Elite x20, líder x20 (sobre o x3.2 dele), chefe x200
-	var base := float(Monster.TYPES["lobo"].hp)
-	var chefe := Monster.new().configure("rei_goblin", Vector2.ZERO, false, 999)
-	var vidas := [comum.max_hp / base, elite.max_hp / base, lid.max_hp / base, chefe.max_hp / float(Monster.TYPES["rei_goblin"].hp)]
-	print("CATEGORIAS vida comum/elite/lider/chefe=", vidas)
-	ok = ok and is_equal_approx(vidas[0], 5.0) and is_equal_approx(vidas[1], 52.0) and is_equal_approx(vidas[2], 64.0) and is_equal_approx(vidas[3], 200.0)
-	chefe.free()
 	print("CATEGORIAS OK" if ok else "CATEGORIAS FALHOU")
 	comum.free()
 	elite.free()
