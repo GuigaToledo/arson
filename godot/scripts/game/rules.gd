@@ -10,11 +10,6 @@ const Balanceamento = preload("res://scripts/game/balanceamento.gd")
 
 ## Curva de experiência (v2): mantida até nível 250 para compatibilidade com saves.
 static func xp_to_reach(lvl: int) -> int:
-	return 0 if lvl <= 1 else int(round(120.0 * pow(lvl - 1, 2.5)))
-
-## Curva de experiência estendida (até nível 500). Usa balanceamento centralizado.
-## Para níveis 251-500: XP_250 + 1000 * pow(L-250, 1.3) acumulado
-static func xp_to_reach_extended(lvl: int) -> int:
 	return Balanceamento.xp_para_level(lvl)
 
 

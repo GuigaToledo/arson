@@ -1,0 +1,107 @@
+ elemento,nome,tipo,dano_base,mana,recarga,effects,condicao_uso
+fogo,Bola de Fogo,Alvo único,12,3,6,,Nenhuma
+fogo,Marca Ardente,Controle/enfraquecer,8,2,12,Queimadura (dano contínuo),Aplica sobre o alvo
+fogo,Escudo de Chamas,Escudo mágico,-,4,30,Absorve dano de fogo e reflete parte,Guarda mana quando ativado
+fogo,Sopro de Chamas,Cone ou linha,15,5,18,Queimadura + atordoamento,Afinado em inimigos
+fogo,Elemental de Fogo,Invocação,25,8,45,Golem de fogo ataca inimigos,Conjura uma entidade
+fogo,Chuva de Fogo,Área,30,10,60,Dano em área + queimadura,Espera 30 segundos após usar
+lava,Projétil de Lava,Alvo único,14,4,8,Queimadura + atordoamento,Nível 15+ obrigatório
+lava,Poça de Lava,Controle/enfraquecer,10,3,15,Área de efeito lenta,Inimigo se move para dentro
+lava,Escudo de Lava,Escudo mágico,-,5,35,Imune a fogo,Absorve dano de fogo
+lava,Rio de Lava,Cone ou linha,18,6,25,Grande área de dano,Requer linha de vista
+lava,Golem de Lava,Invocação,35,12,90,Golem com 500 HP,Dura 20 segundos
+lava,Meteoro,Área,50,15,120,Dano massivo,Cooldown longo
+agua,Jato d'Água,Alvo único,10,2,4,Dano simples,Nenhuma
+agua,Maré Sufocante,Controle/enfraquecer,7,2,10,Impede cura,Ativa em inimigos com HP baixo
+agua,Escudo d'Água,Escudo mágico,-,3,25,Absorve dano de água,Reduz dano de fogo
+agua,Onda,Cone ou linha,12,4,15,Dano + empurrão,Empurra inimigos para trás
+agua,Elemental de Água,Invocação,20,6,40,Batalha de ondas,Dura 15 segundos
+agua,Dilúvio,Área,25,8,60,Dano em área + cura para aliados,Posiciona com cuidado
+raio,Jato Elétrico,Alvo único,11,3,5,Dano instantâneo,Nenhuma
+raio,Tempestade,Controle/enfraquecer,9,3,12,Aturde inimigos,Chance de atordoar
+raio,Escudo de Relâmpio,Escudo mágico,-,4,30,Reflete feitiço,Descarrega quando ativado
+raio,Vórtice Eterno,Cone ou linha,16,5,20,Dreno de mana,Afinado em mágicos
+raio,Elemental de Relâmpio,Invocação,28,9,50,Torre elétrica,Dura 25 segundos
+raio,Torpeda de Relâmpago,Área,35,12,80,Dano massivo em pequena área,Alvo específico
+vento,Aria da Tempestade,Alvo único,9,2,4,Dano leve,Nenhuma
+vento,Sorriso da Gafanhoto,Controle/enfraquecer,6,2,8,Reduz velocidade,Afinado em ágeis
+vento,Escrima do Vento,Escudo mágico,-,3,20,Dispira projéteis,Protege contra projéteis
+vento,Ciclone, Cone ou linha,13,5,18,Dano + movimento,Inimigos voam
+vento,Elemental do Vento,Invocação,22,7,45,Vento corta,Dura 20 segundos
+vento,Tormenta,Área,28,10,70,Dano contínuo + desorienta,Área grande
+vento,Fogueira do Vento,Alvo único,14,4,12,Dano + fogo crítico,Crítico em inimigos
+gelo,Bola de Gelo,Alvo único,10,3,5,Dano + lento,Nenhuma
+gelo,Prisão de Gelo,Controle/enfraquecer,8,3,12,Paralisia,Inimigo paralisado 5 seg
+gelo,Escudo de Gelo,Escudo mágico,-,4,28,Imune a controle,Reduz dano de fogo
+geli,Tempestade de Granizo,Cone ou linha,14,5,20,Dano + desaceleração,Área de efeito
+gelo,Elemental de Gelo,Invocação,24,8,50,Constructo gelado,Dura 30 segundos
+gelo,Âmbar Congelado,Área,30,12,90,Dano + paralisia,Cooldown longo
+gelo,Benção do Inverno,Alvo único,8,2,10,Cura + resistência,Bonus temporário
+terra,Navega da Terra,Alvo único,8,3,6,Dano físico simples,Nenhuma
+terra,Golpe da Montanha,Controle/enfraquecer,6,2,10,Reduz defesa inimigo,Afinado em tanques
+terra,Barreira da Terra,Escudo mágico,-,4,30,Escudo gigante,Alto valor
+terra,Tremor Sísmico,Cone ou linha,16,5,18,Dano + atordoamento,Você também fica no chão
+terra,Elemental da Terra,Invocação,26,8,55,Mina de rocha,Dura 35 segundos
+terra,Terremoto,Área,40,12,100,Dano massivo em toda a arena,Cooldown longo
+terra,Riqueza das Minas,Controle/enfraquecer,5,2,8,Aumenta drop de itens,Para você
+natureza,Vine Whip,Alvo único,9,2,5,Dano + aperto,Nenhuma
+natureza,Raiz da Vida,Controle/enfraquecer,7,3,10,Cura de área,Buff em área
+natureza,Escudo da Floresta,Escudo mágico,-,3,25,Imunidade a veneno,Protege contra toxicos
+natureza,Semente Vivificante,Cone ou linha,11,4,15,Dano + cura,Cura ao tocar
+natureza,Elemental da Natureza,Invocação,22,7,45,Árvore curativa,Dura 30 segundos
+natureza,Florescer,Área,25,8,60,Dano + cura em área,Buff de cura
+natureza,Regeneração Selvagem,Controle/enfraquecer,4,1,5,Cura contínua,Para você
+luz,Refração,Luz,Alvo único,15,5,18,Dano puro sem defesa,Nível 1 obrigatório
+luz,Morte,Luz,Controle/enfraquecer,-,10,30,Mata com HP baixo,Inimigo < 10% HP
+luz,Silêncio,Luz,Controle/enfraquecer,8,4,15,Impede magia,Área pequena
+luz,Curativo Puro,Luz,Alvo único,-,6,25,Cura direta,Sem efeito de defesa
+luz,Benção Celestial,Luz,Controle/enfraquecer,10,3,12,Buff de ataque,Para aliados
+luz,Luz da Vida,Luz,Alvo único,12,4,20,Dano + cura,Combinação
+luz,Protetores,Área,20,8,45,Dano + escudo,Protege toda equipe
+luz,Unidade Eterna,Luz,Invocação,-,15,60,Curandeiro,Dura 60 segundos
+luz,Radiância,Área,45,20,120,Dano divino em área,Muito alto custo
+Fenda Dimensional,Espaco,Primordial,30,40,6,Teletransporta,61
+Fenda Temporal,Espaco,Primordial,35,42,7,Retrocede no tempo,66
+Escudo Dimensional,Espaco,Primordial,-,38,8,Imunidade temporal,71
+Vórtice Espacial,Espaco,Primordial,40,45,9,Extrai inimigos,76
+Porta Dimensional,Espaco,Primordial,-,50,12,Cria porta,81
+Desespero Espacial,Espaco,Primordial,60,55,15,Dano psíquico,96
+Fenda do Infinito,Espaco,Primordial,-,60,18,Revive em vantagem,101
+Ruptura Temporal,Espaco,Primordial,50,52,14,Quebra de tempo,106
+Ruina,Elemento Fogo,Primordial,45,40,8,Dano massivo de fogo,61
+Ruptura de Fogo,Elemento Fogo,Primortal,55,45,10,Queima por 10s,66
+Escudo de Ascensão,Elemento Fogo,Primordial,-,50,12,Imunidade a fogo,71
+Fogo Cósmico,Elemento Fogo,Primordial,65,55,15,Dano galáctico,76
+Inferno Infernal,Elemento Fogo,Primordial,70,60,18,Atordoamento global,81
+Ascensão Infernal,Elemento Fogo,Primordial,80,65,20,Dano + cura,96
+Colapso Espacial,Vento,Primordial,42,42,9,Dano de vórtice,61
+Caos,Vento,Primordial,52,48,12,Roubar vida,66
+Aceleração,Vento,Primordial,60,55,14,Aumenta velocidade da equipe,71
+Vitória do Vento,Vento,Primordial,65,60,16,Dano em área,76
+Tornado,Vento,Primordial,70,65,18,Dano + empurrão,81
+Huracão,Vento,Primordial,75,70,20,Dreno de mana,96
+Acentos de Raio,Vento,Primordial,85,75,22,Dano elétrico,101
+Singularidade,Terra,Primordial,48,44,10,Dano de gravidade,61
+Matéria,Terra,Primordial,58,50,13,Construção de escada,Dura 30s
+Gênese,Terra,Primordial,70,60,16,Cria terreno,76
+Fortaleza,Terra,Primordial,-,65,18,Escudo de alta defesa,81
+Muro de Crença,Terra,Primordial,75,68,19,Dano de parede,96
+Cristal,Vento,Primordial,80,72,21*Dano de cristal,101
+Eco da Água,Elemento Água,Primordial,44,40,8,Reflete dano,61
+Transposição,Elemento Água,Primordial,54,48,11,Troca de lugar,66
+Décimo,Elemento Água,Primordial,66,58,14,Multiplica curas,71
+Onda das Marés,Elemento Água,Primordial,72,64,17,Dano em onda,76
+Mares Profundos,Elemento Água,Primordial,78,70,19,Dreno de vida,81
+Banho de Glória,Elemento Água,Primordial,-,72,21,Cura em área,96
+Maré Azul,Elemento Água,Primordial,90,78,24+Drenagem,101
+Fusão Fogo-Agua,Fusão,1,18,6,12,Ventos escaldantes,31
+Fusão Fogo-Vento,Fusão,1,20,7,14,Fogo cortante,31
+Fusão Fogo-Terra,Fusão,1,16,5,10,Fogo terrestre,31
+Fusão Fogo-Luz,Fusão,1,22,8,16,Raio de fogo sagrado,31
+Fusão Fogo-Gelo,Fusão,1,12,4,8,Fogo gelado,31
+Fusão Agua-Vento,Fusão,1,14,6,11,Ventus aquático,31
+Fusão Agua-Terra,Fusão,1,13,5,9,Poeira molhada,31
+Fusão Agua-Luz,Fusão,1,16,7,13,Água purificante,31
+Fusão Vento-Terra,Fusão,1,15,6,10,Terra e ar,31
+Fusão Vento-Luz,Fusão,1,18,8,12,Raios celestiais,31
+Fusão Terra-Luz,Fusão,1,17,7,11,Luz terrena,31

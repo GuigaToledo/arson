@@ -2,3 +2,9 @@ test/
 legado/
 __pycache__/
 ferramentas/sprites3d/dragao/
+
+# gerados pelo Godot ao importar os CSV dos documentos
+godot/docs/*.translation
+godot/docs/*.csv.import
+godot/hunyuan_*
+godot/generate_hunyuan_prompts.py

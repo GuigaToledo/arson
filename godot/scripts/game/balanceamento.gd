@@ -1,28 +1,17 @@
 class_name Balanceamento
 extends Resource
 
-# --- Fórmula XP (v2) ---
-# Mantida até nível 250 para não exigir migração
-# Nível 251-500: nova curva com grind crescente
+# --- Fórmula XP ---
+# Uma curva só, de 1 a 500: 120 * (L-1)^2,5 (nível 250 = 117 milhões, nível 500 = 667 milhões).
 
 const XP_CURVA_BASE := 120.0
 const XP_EXPOENTE := 2.5
-const XP_LIMITE_250 := true
-const XP_INCREMENTO_250 := 1000.0
-const XP_EXPOENTE_250 := 1.3
 
 # XP absoluto para atingir o nível L
-# Até 250: curva original 120 * pow(L-1, 2.5)
-# Depois 250: XP_250 + 1000 * pow(L-250, 1.3) acumulado
 static func xp_para_level(level: int) -> int:
 	if level <= 1:
 		return 0
-	if level <= 250:
-		return int(round(XP_CURVA_BASE * pow(level - 1, XP_EXPOENTE)))
-	else:
-		var xp_250 := int(round(XP_CURVA_BASE * pow(249, XP_EXPOENTE)))
-		var incremento := XP_INCREMENTO_250 * pow(level - 250, XP_EXPOENTE_250)
-		return xp_250 + int(round(incremento))
+	return int(round(XP_CURVA_BASE * pow(level - 1, XP_EXPOENTE)))
 
 # XP acumulada total para um nível (usado para cálculo de diferença)
 static func xp_acumulado_total(level: int) -> int:

@@ -33,28 +33,14 @@ func _init() -> void:
 		print("❌ XP nível 250: %d (esperado: %d)" % [xp_250, expected_250])
 		failed += 1
 
-	# Teste 3: XP para nível 251 (nova fórmula)
+	# Teste 3: a curva é uma só até o nível 500
 	var xp_251: int = Balanceamento.xp_para_level(251)
-	var xp_250_calc: int = int(round(120.0 * pow(249, 2.5)))
-	var incremento_251: float = 1000.0 * pow(1, 1.3)
-	var expected_251_calc: int = xp_250_calc + int(round(incremento_251))
-	if xp_251 == expected_251_calc:
-		print("✅ XP nível 251: %d (esperado: %d)" % [xp_251, expected_251_calc])
-		passed += 1
-	else:
-		print("❌ XP nível 251: %d (esperado: %d)" % [xp_251, expected_251_calc])
-		failed += 1
-
-	# Teste 4: XP para nível 500
 	var xp_500: int = Balanceamento.xp_para_level(500)
-	var incremento_500: float = 1000.0 * pow(250, 1.3)
-	var expected_500_calc: int = xp_250_calc + int(round(incremento_500))
-	print("XP nível 500: %d (base + inc: %d)" % [xp_500, expected_500_calc])
-	if xp_500 > xp_250 and xp_500 > 0:
-		print("✅ XP nível 500 calculado (continuidade verificada)")
+	if xp_251 == int(round(120.0 * pow(250, 2.5))) and xp_500 == int(round(120.0 * pow(499, 2.5))) and xp_500 > 600000000:
+		print("✅ XP nível 251: %d, nível 500: %d" % [xp_251, xp_500])
 		passed += 1
 	else:
-		print("❌ XP nível 500 inválido")
+		print("❌ XP nível 251/500: %d / %d" % [xp_251, xp_500])
 		failed += 1
 
 	# Teste 5: Defesa híbrida (habilidade Defesa reduz o golpe)
@@ -86,10 +72,10 @@ func _init() -> void:
 		failed += 1
 
 	# Teste 8: Verificar regras.gd usa balanceamento
-	var xp_rules: int = Rules.xp_to_reach_extended(300)
+	var xp_rules: int = Rules.xp_to_reach(300)
 	var xp_bal: int = Balanceamento.xp_para_level(300)
 	if xp_rules == xp_bal:
-		print("✅ Rules.xp_to_reach_extended(300) = Balanceamento.xp_para_level(300)")
+		print("✅ Rules.xp_to_reach(300) = Balanceamento.xp_para_level(300)")
 		passed += 1
 	else:
 		print("❌ Inconsistência entre Rules e Balanceamento: %d vs %d" % [xp_rules, xp_bal])

@@ -23,11 +23,6 @@
     "xp_pico_d": 10.0,
     "xp_pico": 1.24,
     "xp_queda": 0.06,
-    "xp_piso": 0.4,
-    "xp_curva_base": 120.0,
-    "xp_expoente_base": 2.5,
-    "xp_limite_250": true,
-    "xp_incremento_250": 1000.0,
-    "xp_expoente_250": 1.3
+    "xp_piso": 0.4
   }
 }
