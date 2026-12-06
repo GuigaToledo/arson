@@ -1,0 +1,424 @@
+## Parte 2 de 3 de gm_panel.gd (a classe foi dividida em arquivos curtos que se herdam em cadeia).
+extends "res://scripts/gm/gm_panel_p1.gd"
+
+
+func _aba_lab() -> Control:
+	var sc := ScrollContainer.new()
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(v)
+	v.add_child(_txt("Diagnóstico", 13, OURO))
+	_interruptor(v, "Mostrar FPS, nós e criaturas", gm.diag_fps, func(b):
+		gm.diag_fps = b
+		gm.definir_diag())
+	_interruptor(v, "Mostrar coordenadas e região", gm.diag_coords, func(b):
+		gm.diag_coords = b
+		gm.definir_diag())
+	_interruptor(v, "Mostrar hitboxes (criaturas e jogador)", gm.diag_hitboxes, func(b): gm.diag_hitboxes = b)
+	v.add_child(_txt("Magias (ignoram mana e recarga; a magia sai na direção do mouse)", 13, OURO))
+	var h := HBoxContainer.new()
+	var op := OptionButton.new()
+	var ids: Array = gm.ids_magias()
+	for id in ids:
+		op.add_item("%s — %s" % [str(id), str(Spells.get_spell(str(id), gm.p.classe).get("nome", id))])
+	h.add_child(op)
+	var bm := Button.new()
+	bm.text = "Executar"
+	bm.pressed.connect(func():
+		if op.selected >= 0 and op.selected < ids.size():
+			_fechar_e(func(): gm.executar_magia(str(ids[op.selected]))))
+	h.add_child(bm)
+	v.add_child(h)
+	v.add_child(_txt("Medidor de DPS", 13, OURO))
+	var msg := _txt("Cria um boneco de treino e mede o dano por 10 s.", 12, Color(0.6, 1, 0.7))
+	var hd := HBoxContainer.new()
+	var bd := Button.new()
+	bd.text = "Criar boneco e medir 10 s"
+	bd.pressed.connect(func():
+		msg.text = "Medindo... ataque o boneco" if gm.iniciar_dps() else "Não foi possível criar o boneco")
+	hd.add_child(bd)
+	v.add_child(hd)
+	v.add_child(msg)
+	var timer := Timer.new()
+	timer.wait_time = 0.5
+	timer.autostart = true
+	timer.timeout.connect(func():
+		if not gm.dps.is_empty() and float(gm.dps.resultado) >= 0.0:
+			msg.text = "DPS medido: %d por segundo" % int(gm.dps.resultado))
+	v.add_child(timer)
+	return sc
+
+
+func _aba_sandbox() -> Control:
+	var sc := ScrollContainer.new()
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(v)
+	v.add_child(_txt("Pontos de restauração guardam posição, mochila, saque, ouro, equipamento e hora do dia. Restaurar também remove as criaturas do GM. Limites: não desfaz criaturas mortas (elas renascem sozinhas), NPCs removidos (voltam ao reabrir o jogo) nem nada que dependa do servidor. O personagem real nunca é alterado pelo GM.", 12, Color(0.85, 0.7, 0.55)))
+	var h := HBoxContainer.new()
+	var nome := LineEdit.new()
+	nome.placeholder_text = "Nome do ponto"
+	nome.custom_minimum_size = Vector2(200, 0)
+	h.add_child(nome)
+	var criar := Button.new()
+	criar.text = "Criar ponto de restauração"
+	h.add_child(criar)
+	v.add_child(h)
+	var pts := VBoxContainer.new()
+	v.add_child(pts)
+	var msg := _txt("", 12, Color(0.6, 1, 0.7))
+	v.add_child(msg)
+	var montar := func() -> void:
+		for c in pts.get_children():
+			c.queue_free()
+		for k in gm.pontos:
+			var b := Button.new()
+			b.text = "Restaurar: %s" % str(k)
+			var kk: String = str(k)
+			b.pressed.connect(func(): msg.text = "Restaurado: %s" % kk if gm.restaurar_ponto(kk) else "Ponto não existe")
+			pts.add_child(b)
+	criar.pressed.connect(func():
+		gm.criar_ponto(nome.text.strip_edges() if nome.text.strip_edges() != "" else "Ponto %d" % (gm.pontos.size() + 1))
+		nome.text = ""
+		montar.call())
+	montar.call()
+	var lim := Button.new()
+	lim.text = "Limpar entidades criadas pelo GM"
+	lim.pressed.connect(func(): msg.text = "%d criatura(s) removida(s)" % gm.remover_criaturas(true))
+	v.add_child(lim)
+	v.add_child(_txt("Registro das alterações do GM", 13, OURO))
+	var reg := _txt("", 11, Color(0.9, 0.88, 1.0))
+	v.add_child(reg)
+	var timer := Timer.new()
+	timer.wait_time = 0.7
+	timer.autostart = true
+	timer.timeout.connect(func():
+		var ult: Array = gm.historico.slice(maxi(0, gm.historico.size() - 25))
+		ult.reverse()
+		reg.text = "
+".join(ult) if not ult.is_empty() else "(nada registrado ainda)")
+	v.add_child(timer)
+	return sc
+
+
+func _aba_moderacao() -> Control:
+	var sc := ScrollContainer.new()
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(v)
+	if GameMaster.token == "":
+		v.add_child(_txt("Banimentos e doações são decididos pelo servidor e exigem o token de administrador (ele não fica gravado no jogo). Cole o token abaixo ou digite no chat: /gm token <valor>. Depois feche e reabra este painel.", 12, Color(0.9, 0.85, 1.0)))
+		var le := LineEdit.new()
+		le.secret = true
+		le.placeholder_text = "Token de administrador"
+		v.add_child(le)
+		var bt := Button.new()
+		bt.text = "Usar token nesta sessão"
+		bt.pressed.connect(func():
+			GameMaster.token = le.text.strip_edges()
+			le.text = ""
+			Registro.add("aviso", "Token guardado. Reabra o painel (F2)."))
+		v.add_child(bt)
+		return sc
+	var msg := _txt("", 12, Color(0.6, 1, 0.7))
+	var sel := _txt("Jogador: (nenhum)", 13, OURO)
+	var escolhido := [{}]
+	v.add_child(sel)
+	var lista := VBoxContainer.new()
+	v.add_child(lista)
+	var atualizar := func() -> void:
+		gm.api("/admin/jogadores", HTTPClient.METHOD_GET, {}, func(codigo: int, j):
+			for c in lista.get_children():
+				c.queue_free()
+			if codigo != 200 or not j is Array:
+				msg.text = "Não foi possível listar (código %d)" % codigo
+				return
+			for jg in j:
+				var b := Button.new()
+				b.text = "%s · instalação %s · IP %s" % [str(jg.get("nome", "?")), str(jg.get("inst", "")).substr(0, 8), str(jg.get("ip", "?"))]
+				b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+				var ref: Dictionary = jg
+				b.pressed.connect(func():
+					escolhido[0] = ref
+					sel.text = "Jogador: %s (instalação %s, IP %s)" % [str(ref.get("nome", "?")), str(ref.get("inst", "")), str(ref.get("ip", "?"))])
+				lista.add_child(b))
+	var ha := Button.new()
+	ha.text = "Atualizar lista de jogadores online"
+	ha.pressed.connect(func(): atualizar.call())
+	v.add_child(ha)
+	var cks := HBoxContainer.new()
+	var c1 := CheckBox.new()
+	c1.text = "Personagem"
+	c1.button_pressed = true
+	var c2 := CheckBox.new()
+	c2.text = "Instalação/dispositivo"
+	var c3 := CheckBox.new()
+	c3.text = "IP"
+	cks.add_child(c1)
+	cks.add_child(c2)
+	cks.add_child(c3)
+	v.add_child(cks)
+	var dur := OptionButton.new()
+	for d in ["5 minutos", "15 minutos", "30 minutos", "60 minutos", "Permanente"]:
+		dur.add_item(d)
+	v.add_child(dur)
+	var motivo := LineEdit.new()
+	motivo.placeholder_text = "Motivo (opcional)"
+	v.add_child(motivo)
+	var hb := HBoxContainer.new()
+	var banir := Button.new()
+	banir.text = "BANIR"
+	var desb := Button.new()
+	desb.text = "DESBANIR"
+	hb.add_child(banir)
+	hb.add_child(desb)
+	v.add_child(hb)
+	var conf := ConfirmationDialog.new()
+	add_child(conf)
+	var pendente := [null]
+	conf.confirmed.connect(func():
+		var d: Dictionary = pendente[0]
+		gm.banir(str(d.nome), d.tipos, int(d.minutos), str(d.motivo), func(codigo: int, j):
+			msg.text = "Banimento aplicado" if codigo == 200 else "Falhou (%d): %s" % [codigo, str(j.get("erro", "")) if j is Dictionary else ""]))
+	banir.pressed.connect(func():
+		var jg: Dictionary = escolhido[0]
+		if jg.is_empty():
+			msg.text = "Escolha um jogador na lista."
+			return
+		var tipos: Array = []
+		if c1.button_pressed:
+			tipos.append("personagem")
+		if c2.button_pressed:
+			tipos.append("instalacao")
+		if c3.button_pressed:
+			tipos.append("ip")
+		if tipos.is_empty():
+			msg.text = "Marque pelo menos um tipo de banimento."
+			return
+		var minutos: int = [5, 15, 30, 60, 0][dur.selected]
+		pendente[0] = {"nome": str(jg.get("nome", "")), "tipos": tipos, "minutos": minutos, "motivo": motivo.text.strip_edges()}
+		conf.dialog_text = "Banir %s\nTipo: %s\nDuração: %s\nMotivo: %s\nIdentificadores afetados: %s" % [str(jg.get("nome", "")), ", ".join(tipos), dur.get_item_text(dur.selected),
+			motivo.text.strip_edges() if motivo.text.strip_edges() != "" else "(sem motivo)", ", ".join(tipos.map(func(t): return {"personagem": "nome do personagem", "instalacao": "instalação " + str(jg.get("inst", "")).substr(0, 8), "ip": "IP"}[t]))]
+		conf.popup_centered())
+	desb.pressed.connect(func():
+		var jg: Dictionary = escolhido[0]
+		if jg.is_empty():
+			msg.text = "Escolha um jogador na lista (ou use /gm unban <nome>)."
+			return
+		gm.desbanir(str(jg.get("nome", "")), func(codigo: int, _j): msg.text = "Banimento removido" if codigo == 200 else "Falhou (%d)" % codigo))
+	v.add_child(msg)
+	v.add_child(_txt("Doação (entregue quando o jogador estiver online; o servidor guarda o pedido)", 13, OURO))
+	var hd := HBoxContainer.new()
+	var sg := SpinBox.new()
+	sg.min_value = 1
+	sg.max_value = 100000000
+	sg.value = 10000
+	hd.add_child(sg)
+	var bo := Button.new()
+	bo.text = "Doar ouro"
+	bo.pressed.connect(func():
+		var jg: Dictionary = escolhido[0]
+		if jg.is_empty():
+			msg.text = "Escolha um jogador na lista."
+			return
+		gm.api("/admin/doar", HTTPClient.METHOD_POST, {"inst": str(jg.get("inst", "")), "tipo": "ouro", "valor": int(sg.value), "admin": "GM"}, func(codigo: int, _j): msg.text = "Ouro enviado" if codigo == 200 else "Falhou (%d)" % codigo))
+	hd.add_child(bo)
+	var li := LineEdit.new()
+	li.placeholder_text = "id do item"
+	li.custom_minimum_size = Vector2(170, 0)
+	hd.add_child(li)
+	var bi := Button.new()
+	bi.text = "Doar item"
+	bi.pressed.connect(func():
+		var jg: Dictionary = escolhido[0]
+		if jg.is_empty() or li.text.strip_edges() == "":
+			msg.text = "Escolha um jogador e digite o id do item."
+			return
+		gm.api("/admin/doar", HTTPClient.METHOD_POST, {"inst": str(jg.get("inst", "")), "tipo": "item", "item": li.text.strip_edges(), "admin": "GM"}, func(codigo: int, _j): msg.text = "Item enviado" if codigo == 200 else "Falhou (%d)" % codigo))
+	hd.add_child(bi)
+	v.add_child(hd)
+	v.add_child(_txt("Histórico de moderação", 13, OURO))
+	var hh := HBoxContainer.new()
+	var ftipo := OptionButton.new()
+	for t in ["todos", "ban", "unban", "doacao"]:
+		ftipo.add_item(t)
+	var fest := OptionButton.new()
+	for t in ["todos", "permanente", "temporário", "removido", "pendente"]:
+		fest.add_item(t)
+	var bh := Button.new()
+	bh.text = "Carregar"
+	hh.add_child(ftipo)
+	hh.add_child(fest)
+	hh.add_child(bh)
+	v.add_child(hh)
+	var hist := _txt("", 11, Color(0.92, 0.9, 1.0))
+	v.add_child(hist)
+	bh.pressed.connect(func():
+		gm.api("/admin/historico", HTTPClient.METHOD_GET, {}, func(codigo: int, j):
+			if codigo != 200 or not j is Array:
+				hist.text = "Falhou (%d)" % codigo
+				return
+			var linhas: Array = []
+			for e in j:
+				if ftipo.selected > 0 and str(e.get("acao", "")) != ftipo.get_item_text(ftipo.selected):
+					continue
+				if fest.selected > 0 and str(e.get("estado", "")) != fest.get_item_text(fest.selected):
+					continue
+				linhas.append("%s · %s · %s · %s · motivo: %s · por %s" % [Time.get_datetime_string_from_unix_time(int(float(e.get("t", 0)) / 1000.0)), str(e.get("acao", "")),
+					str(e.get("nome", e.get("inst", ""))), str(e.get("estado", "")), str(e.get("motivo", "")), str(e.get("admin", ""))])
+			hist.text = "\n".join(linhas) if not linhas.is_empty() else "(nada)"))
+	atualizar.call()
+	return sc
+
+
+func _aba_poderes() -> Control:
+	var sc := ScrollContainer.new()
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(v)
+	v.add_child(_txt("Imortalidade, vida e mana infinitas já estão sempre ligadas no modo GM. Cada poder abaixo liga e desliga; ao desativar o GM todos são desfeitos.", 12, Color(0.8, 0.75, 0.95)))
+	_interruptor(v, "Invisibilidade (criaturas não te veem)", gm.invisivel, func(b): gm.definir_invisivel(b))
+	_interruptor(v, "Voo", gm.voo, func(b): gm.definir_voo(b))
+	_interruptor(v, "No Clip (atravessar paredes; as colisões do mapa não mudam)", gm.noclip, func(b): gm.definir_noclip(b))
+	_interruptor(v, "Dano infinito (suas magias e ataques matam tudo)", gm.dano_infinito, func(b): gm.definir_dano_infinito(b))
+	_interruptor(v, "Visão de GM (marca criaturas e NPCs num raio de 40 tiles)", gm.visao, func(b): gm.visao = b)
+	_interruptor(v, "Paralisar criaturas", gm.paralisar_criaturas, func(b): gm.definir_paralisar(b, gm.paralisar_npcs))
+	_interruptor(v, "Paralisar NPCs", gm.paralisar_npcs, func(b): gm.definir_paralisar(gm.paralisar_criaturas, b))
+	var h := HBoxContainer.new()
+	h.add_child(_txt("Velocidade: ", 13, Color(0.9, 0.88, 1.0)))
+	var sl := HSlider.new()
+	sl.min_value = 1.0
+	sl.max_value = 10.0
+	sl.step = 0.5
+	sl.value = gm.vel_mult
+	sl.custom_minimum_size = Vector2(220, 20)
+	var rot := _txt("x%.1f" % gm.vel_mult, 13, OURO)
+	sl.value_changed.connect(func(x):
+		gm.definir_velocidade(x)
+		rot.text = "x%.1f" % x)
+	h.add_child(sl)
+	h.add_child(rot)
+	v.add_child(h)
+	var ht := HBoxContainer.new()
+	ht.add_child(_txt("Hora do mundo: ", 13, Color(0.9, 0.88, 1.0)))
+	for par in [["Dia", "dia"], ["Noite", "noite"], ["Relógio normal", "normal"]]:
+		var b := Button.new()
+		b.text = par[0]
+		var modo: String = par[1]
+		b.pressed.connect(func(): gm.tempo(modo))
+		ht.add_child(b)
+	v.add_child(ht)
+	return sc
+
+
+func _aba_teleporte() -> Control:
+	var sc := ScrollContainer.new()
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(v)
+	var h := HBoxContainer.new()
+	h.add_child(_txt("X: ", 13, Color(0.9, 0.88, 1.0)))
+	var sx := SpinBox.new()
+	sx.min_value = 0
+	sx.max_value = 400
+	sx.value = int(Iso.to_grid(gm.p.global_position).x)
+	h.add_child(sx)
+	h.add_child(_txt("  Y: ", 13, Color(0.9, 0.88, 1.0)))
+	var sy := SpinBox.new()
+	sy.min_value = 0
+	sy.max_value = 400
+	sy.value = int(Iso.to_grid(gm.p.global_position).y)
+	h.add_child(sy)
+	var go := Button.new()
+	go.text = "Teleportar"
+	go.pressed.connect(func(): gm.teleportar(Vector2(sx.value, sy.value)))
+	h.add_child(go)
+	var volta := Button.new()
+	volta.text = "Voltar à posição anterior"
+	volta.pressed.connect(func(): gm.voltar_posicao())
+	h.add_child(volta)
+	v.add_child(h)
+	v.add_child(_txt("Lugares do mapa", 13, OURO))
+	var gr := GridContainer.new()
+	gr.columns = 3
+	for l in GameMaster.LOCAIS:
+		var b := Button.new()
+		b.text = str(l[0])
+		var tile: Vector2 = l[1]
+		b.pressed.connect(func(): gm.teleportar(tile))
+		gr.add_child(b)
+	v.add_child(gr)
+	v.add_child(_txt("NPCs e criaturas", 13, OURO))
+	var ho := HBoxContainer.new()
+	var on := OptionButton.new()
+	var alvos: Array = []
+	for n in get_tree().get_nodes_in_group("npc_corpos"):
+		if is_instance_valid(n) and str(n.display_name) != "":
+			alvos.append(n)
+	alvos.sort_custom(func(a, b): return str(a.display_name) < str(b.display_name))
+	for n in alvos:
+		on.add_item(str(n.display_name))
+	ho.add_child(on)
+	var bn := Button.new()
+	bn.text = "Ir até o NPC"
+	bn.pressed.connect(func():
+		if on.selected >= 0 and on.selected < alvos.size() and is_instance_valid(alvos[on.selected]):
+			gm.teleportar(Iso.to_grid(alvos[on.selected].global_position) + Vector2(1, 1)))
+	ho.add_child(bn)
+	v.add_child(ho)
+	var hc := HBoxContainer.new()
+	var oc := OptionButton.new()
+	var mons: Array = get_tree().get_nodes_in_group("monsters").filter(func(m): return is_instance_valid(m) and not m.dead and not m.info.get("dummy", false))
+	mons.sort_custom(func(a, b): return Rules.gdist(gm.p.global_position, a.global_position) < Rules.gdist(gm.p.global_position, b.global_position))
+	mons = mons.slice(0, 15)
+	for m in mons:
+		oc.add_item("%s Nv%d" % [str(m.display_name), int(m.level)])
+	hc.add_child(oc)
+	var bc := Button.new()
+	bc.text = "Ir até a criatura"
+	bc.pressed.connect(func():
+		if oc.selected >= 0 and oc.selected < mons.size() and is_instance_valid(mons[oc.selected]):
+			gm.teleportar(Iso.to_grid(mons[oc.selected].global_position) + Vector2(1, 1)))
+	hc.add_child(bc)
+	v.add_child(hc)
+	v.add_child(_txt("Posições favoritas", 13, OURO))
+	var hf := HBoxContainer.new()
+	var nome := LineEdit.new()
+	nome.placeholder_text = "Nome do ponto"
+	nome.custom_minimum_size = Vector2(200, 0)
+	hf.add_child(nome)
+	var salvar := Button.new()
+	salvar.text = "Salvar aqui"
+	var lista_fav := VBoxContainer.new()
+	var montar := func() -> void:
+		for c in lista_fav.get_children():
+			c.queue_free()
+		for f in gm.favoritos():
+			var b := Button.new()
+			b.text = "%s (%d, %d)" % [str(f.get("nome", "?")), int(f.get("x", 0)), int(f.get("y", 0))]
+			var t := Vector2(float(f.get("x", 0)), float(f.get("y", 0)))
+			b.pressed.connect(func(): gm.teleportar(t))
+			lista_fav.add_child(b)
+	salvar.pressed.connect(func():
+		gm.salvar_favorito(nome.text.strip_edges())
+		nome.text = ""
+		montar.call())
+	hf.add_child(salvar)
+	v.add_child(hf)
+	v.add_child(lista_fav)
+	montar.call()
+	return sc
+
+
+func _aba_sistema() -> Control:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
+	v.add_child(_txt("Poderes ativos: vida e mana infinitas, imunidade a dano, morte e efeitos negativos, nível e nível mágico 1000. Nada disso é salvo no personagem.", 13, Color(0.9, 0.88, 1.0)))
+	var b := Button.new()
+	b.text = "Desativar Game Master e restaurar o personagem"
+	b.pressed.connect(func():
+		if gm != null and is_instance_valid(gm):
+			gm.desativar())
+	v.add_child(b)
+	v.add_child(_txt("Limite conhecido: o jogo ainda não tem contas nem servidor com autoridade, então o acesso ao GM é apenas o comando secreto neste aparelho. Permissões e banimentos de verdade dependem do servidor.", 12, Color(0.85, 0.7, 0.55)))
+	return v

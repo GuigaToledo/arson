@@ -375,6 +375,8 @@ func start_game(slot: int) -> void:
 		_teste_barra2()
 	if "--teste-categorias" in _test_args():
 		_teste_categorias()
+	if "--teste-scripts" in _test_args():
+		TesteScripts.rodar()
 	if "--teste-balanceamento" in _test_args():
 		_teste_balanceamento()
 	if "--teste-ilhas" in _test_args():

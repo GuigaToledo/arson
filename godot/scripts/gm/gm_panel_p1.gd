@@ -1,0 +1,413 @@
+## Parte 1 de 3 de gm_panel.gd (a classe foi dividida em arquivos curtos que se herdam em cadeia).
+extends CanvasLayer
+
+## Painel do Game Master (F2). Etapa 1: cabeçalho, aba Jogadores (dados reais dos jogadores online que
+## este jogo conhece) e aba Sistema (desativar). As outras abas chegam nas próximas etapas, sem botões vazios.
+
+var gm: GameMaster
+var _paginas: Array = []
+
+
+var _botoes: Array = []
+var _caixa: PanelContainer
+var _lista: VBoxContainer
+var _busca: LineEdit
+var _t := 0.0
+const ROXO := Color(0.62, 0.4, 1.0)
+const OURO := Color(1.0, 0.85, 0.4)
+
+const Registro := preload("res://scripts/game/registro.gd")
+
+
+func _mostrar(i: int) -> void:
+	for k in _paginas.size():
+		(_paginas[k] as Control).visible = k == i
+		if k < _botoes.size():
+			(_botoes[k] as Button).set_pressed_no_signal(k == i)
+
+
+func abas_total() -> int:
+	return _paginas.size()
+
+
+func _txt(t: String, fs: int, c: Color, centro := false) -> Label:
+	var l := Label.new()
+	l.text = t
+	l.add_theme_font_size_override("font_size", maxi(8, int(round(fs * 0.75))))  # letra 25% menor
+	l.add_theme_color_override("font_color", c)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if t.length() > 70 else TextServer.AUTOWRAP_OFF  # texto curto nunca quebra
+	if not centro and t.length() > 70:
+		l.custom_minimum_size = Vector2(540, 0)  # textos longos: sem isto ficavam numa coluna estreita
+	if centro:
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return l
+
+
+func _atualizar() -> void:
+	if _lista == null or gm == null or not is_instance_valid(gm):
+		return
+	for c in _lista.get_children():
+		c.queue_free()
+	var filtro := _busca.text.strip_edges().to_lower() if _busca != null else ""
+	var linhas: Array = []
+	var p: Player = gm.p
+	linhas.append("[você] GM · Nv %d · vida 100%% · mana 100%% · posição (%d, %d)" % [GameMaster.NIVEL, int(Iso.to_grid(p.global_position).x), int(Iso.to_grid(p.global_position).y)])
+	for r in get_tree().get_nodes_in_group("remote_players"):
+		if not is_instance_valid(r):
+			continue
+		var gp := Iso.to_grid(r.global_position)
+		linhas.append("%s · Nv %d · vida %d%% · mana %d%% · posição (%d, %d) · id %s%s" % [str(r.display_name).get_slice(" · caído", 0), int(r.level),
+			int(r.hp_pct), int(r.mp_pct), int(gp.x), int(gp.y), str(r.uid), " · caído" if int(r.caido) > 0 else ""])
+	for l in linhas:
+		if filtro != "" and not str(l).to_lower().contains(filtro):
+			continue
+		_lista.add_child(_txt(str(l), 12, Color(0.92, 0.9, 1.0)))
+	if _lista.get_child_count() == 0:
+		_lista.add_child(_txt("Nenhum jogador encontrado.", 12, Color(0.7, 0.65, 0.8)))
+
+
+func _aba_jogadores() -> Control:
+	var v := VBoxContainer.new()
+	_busca = LineEdit.new()
+	_busca.placeholder_text = "Pesquisar personagem..."
+	_busca.text_changed.connect(func(_t): _atualizar())
+	v.add_child(_busca)
+	var sc := ScrollContainer.new()
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.custom_minimum_size = Vector2(0, 200)
+	_lista = VBoxContainer.new()
+	_lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(_lista)
+	v.add_child(sc)
+	v.add_child(_txt("IP e identificador da instalação só existirão quando o servidor registrar os jogadores (etapas 8 e 9).", 11, Color(0.7, 0.62, 0.8)))
+	return v
+
+
+## Aba Itens: cria qualquer item do catálogo (ItemDB) e materiais (Loot) na mochila do GM, no catálogo real.
+func _aba_itens() -> Control:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4)
+	var topo := HBoxContainer.new()
+	var busca := LineEdit.new()
+	busca.placeholder_text = "Pesquisar item ou material..."
+	busca.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	topo.add_child(busca)
+	var raro := OptionButton.new()
+	for r in ["Normal", "Comum", "Raro", "Épico"]:
+		raro.add_item(r)
+	topo.add_child(raro)
+	var qtd := SpinBox.new()
+	qtd.min_value = 1
+	qtd.max_value = 9999
+	qtd.value = 10
+	qtd.tooltip_text = "Quantidade (materiais)"
+	topo.add_child(qtd)
+	var equipar := CheckBox.new()
+	equipar.text = "Equipar"
+	topo.add_child(equipar)
+	v.add_child(topo)
+	var msg := _txt("", 12, Color(0.6, 1, 0.7))
+	var sc := ScrollContainer.new()
+	sc.custom_minimum_size = Vector2(0, 150)
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var lista := VBoxContainer.new()
+	lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(lista)
+	v.add_child(sc)
+	v.add_child(msg)
+	var ouro := HBoxContainer.new()
+	var sg := SpinBox.new()
+	sg.min_value = 1
+	sg.max_value = 100000000
+	sg.value = 10000
+	ouro.add_child(_txt("Ouro: ", 13, OURO))
+	ouro.add_child(sg)
+	var bg := Button.new()
+	bg.text = "Dar ouro a mim"
+	bg.pressed.connect(func():
+		gm.p.gold += int(sg.value)
+		msg.text = "+%d ouro" % int(sg.value))
+	ouro.add_child(bg)
+	var bl := Button.new()
+	bl.text = "Esvaziar a mochila"
+	bl.pressed.connect(func():
+		gm.p.bag.clear()
+		gm.p.loot.clear()
+		msg.text = "Mochila esvaziada")
+	ouro.add_child(bl)
+	v.add_child(ouro)
+	var atualizar := func() -> void:
+		for c in lista.get_children():
+			c.queue_free()
+		var f := busca.text.strip_edges().to_lower()
+		var achados: Array = []
+		for id in ItemDB.items:
+			var s := String(id)
+			if s.contains("#"):
+				continue
+			var it: EquipmentItem = ItemDB.items[id]
+			if f == "" or it.display_name.to_lower().contains(f) or s.to_lower().contains(f):
+				achados.append(it)
+		achados.sort_custom(func(a, b): return a.level_req < b.level_req)
+		var n := 0
+		for it in achados:
+			if n >= 40:
+				break
+			n += 1
+			var b := Button.new()
+			b.text = "%s  (nv %d)" % [it.display_name, it.level_req]
+			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			var iid := String(it.id)
+			b.pressed.connect(func():
+				var id2 := iid if raro.selected == 0 else "%s#r.%d.%d" % [iid, raro.selected, randi() % 900 + 100]
+				if gm.criar_item(id2, equipar.button_pressed):
+					msg.text = "Criado: %s" % ItemDB.get_item(id2).display_name
+				else:
+					msg.text = "Não foi possível criar (já existe na mochila?)")
+			lista.add_child(b)
+		n = 0
+		for mid in Loot.DATA:
+			if n >= 15:
+				break
+			if f != "" and not Loot.nome(String(mid)).to_lower().contains(f) and not String(mid).contains(f):
+				continue
+			n += 1
+			var bm := Button.new()
+			bm.text = "[material] %s" % Loot.nome(String(mid))
+			bm.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			var m2 := String(mid)
+			bm.pressed.connect(func():
+				gm.p.add_loot(m2, int(qtd.value))
+				msg.text = "+%d %s" % [int(qtd.value), Loot.nome(m2)])
+			lista.add_child(bm)
+	busca.text_changed.connect(func(_t): atualizar.call())
+	atualizar.call()
+	return v
+
+
+func _aba_criaturas() -> Control:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4)
+	var busca := LineEdit.new()
+	busca.placeholder_text = "Pesquisar criatura..."
+	v.add_child(busca)
+	var sel := _txt("Selecionada: (nenhuma)", 13, OURO)
+	v.add_child(sel)
+	var escolhida := [""]
+	var sc := ScrollContainer.new()
+	sc.custom_minimum_size = Vector2(0, 90)
+	var lista := VBoxContainer.new()
+	lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(lista)
+	v.add_child(sc)
+	var gr := GridContainer.new()
+	gr.columns = 4
+	var campos := {}
+	for par in [["Quantidade", 1.0, 1.0, 50.0], ["Nível (0 = padrão)", 0.0, 0.0, 250.0], ["Vida (0 = padrão)", 0.0, 0.0, 99999999.0], ["Dano x", 1.0, 0.0, 1000.0], ["Velocidade x", 1.0, 0.1, 5.0], ["Distância (tiles)", 4.0, 1.5, 30.0]]:
+		gr.add_child(_txt(str(par[0]), 11, Color(0.85, 0.82, 0.95)))
+		var sb := SpinBox.new()
+		sb.min_value = float(par[2])
+		sb.max_value = float(par[3])
+		sb.value = float(par[1])
+		sb.step = 0.1 if float(par[3]) <= 1000.0 and float(par[2]) < 1.0 else 1.0
+		gr.add_child(sb)
+		campos[str(par[0])] = sb
+	v.add_child(gr)
+	var comp := OptionButton.new()
+	for c in ["Agressiva", "Neutra (só reage se atacada)", "Passiva (nunca ataca)"]:
+		comp.add_item(c)
+	v.add_child(comp)
+	var msg := _txt("", 12, Color(0.6, 1, 0.7))
+	var h := HBoxContainer.new()
+	var bi := Button.new()
+	bi.text = "Invocar"
+	bi.pressed.connect(func():
+		if escolhida[0] == "":
+			msg.text = "Escolha uma criatura na lista."
+			return
+		var modo: String = ["agressiva", "neutra", "passiva"][comp.selected]
+		var feitas: Array = gm.invocar(escolhida[0], int(campos["Quantidade"].value), int(campos["Nível (0 = padrão)"].value), float(campos["Vida (0 = padrão)"].value),
+			float(campos["Dano x"].value), float(campos["Velocidade x"].value), modo, float(campos["Distância (tiles)"].value))
+		msg.text = "%d invocada(s): %s" % [feitas.size(), Monster.TYPES[escolhida[0]].name])
+	h.add_child(bi)
+	var br := Button.new()
+	br.text = "Remover a mais próxima"
+	br.pressed.connect(func(): msg.text = "%d removida(s)" % gm.remover_criaturas(false))
+	h.add_child(br)
+	var bt := Button.new()
+	bt.text = "Remover todas do GM"
+	bt.pressed.connect(func(): msg.text = "%d removida(s)" % gm.remover_criaturas(true))
+	h.add_child(bt)
+	v.add_child(h)
+	v.add_child(msg)
+	v.add_child(_txt("As criaturas do GM existem só neste jogo (os monstros do mundo pertencem a quem hospeda). Aliadas não estão disponíveis: nenhuma criatura do jogo luta ao lado do jogador.", 11, Color(0.85, 0.7, 0.55)))
+	var atualizar := func() -> void:
+		for c in lista.get_children():
+			c.queue_free()
+		var f := busca.text.strip_edges().to_lower()
+		var n := 0
+		var ids: Array = Monster.TYPES.keys()
+		ids.sort_custom(func(a, b): return int(Monster.TYPES[a].get("nivel", 1)) < int(Monster.TYPES[b].get("nivel", 1)))
+		for id in ids:
+			var t: Dictionary = Monster.TYPES[id]
+			if t.get("dummy", false) and f == "":
+				continue
+			if f != "" and not str(t.name).to_lower().contains(f) and not str(id).contains(f):
+				continue
+			if n >= 60:
+				break
+			n += 1
+			var b := Button.new()
+			b.text = "%s%s  (nv %d)" % [str(t.name), " [CHEFE]" if t.get("chefe", false) else "", int(t.get("nivel", 1))]
+			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			var tid := str(id)
+			b.pressed.connect(func():
+				escolhida[0] = tid
+				sel.text = "Selecionada: %s" % str(Monster.TYPES[tid].name))
+			lista.add_child(b)
+	busca.text_changed.connect(func(_t): atualizar.call())
+	atualizar.call()
+	return v
+
+
+func _aba_npcs() -> Control:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4)
+	v.add_child(_txt("Todo NPC que vê o GM (raio de 11 tiles; um aviso por NPC a cada 45 s) para, se curva e fala; outros NPCs são chamados para ver; criaturas hostis fogem.", 12, Color(0.85, 0.82, 0.95)))
+	var busca := LineEdit.new()
+	busca.placeholder_text = "Pesquisar NPC..."
+	v.add_child(busca)
+	var sel := _txt("Selecionado: (nenhum)", 13, OURO)
+	v.add_child(sel)
+	var escolhido := [null]
+	var sc := ScrollContainer.new()
+	sc.custom_minimum_size = Vector2(0, 100)
+	var lista := VBoxContainer.new()
+	lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(lista)
+	v.add_child(sc)
+	var msg := _txt("", 12, Color(0.6, 1, 0.7))
+	var h := HBoxContainer.new()
+	var acoes := [["Ir até", func(n): gm.teleportar(Iso.to_grid(n.global_position) + Vector2(1, 1))], ["Trazer", func(n): gm.npc_trazer(n)],
+		["Congelar", func(n): gm.npc_congelar(n, true)], ["Descongelar", func(n): gm.npc_congelar(n, false)],
+		["Forçar fala", func(n): gm.npc_falar(n, GameMaster.FALAS[randi() % GameMaster.FALAS.size()])], ["Remover", func(n): n.queue_free()]]
+	for a in acoes:
+		var b := Button.new()
+		b.text = str(a[0])
+		var fn: Callable = a[1]
+		b.pressed.connect(func():
+			var n = escolhido[0]
+			if n == null or not is_instance_valid(n):
+				msg.text = "Escolha um NPC na lista."
+				return
+			fn.call(n)
+			msg.text = "%s: %s" % [str(b.text), str(n.display_name)])
+		h.add_child(b)
+	v.add_child(h)
+	v.add_child(msg)
+	var atualizar := func() -> void:
+		for c in lista.get_children():
+			c.queue_free()
+		var f := busca.text.strip_edges().to_lower()
+		var alvos: Array = []
+		for n in get_tree().get_nodes_in_group("npc_corpos"):
+			if is_instance_valid(n) and str(n.display_name) != "" and (f == "" or str(n.display_name).to_lower().contains(f)):
+				alvos.append(n)
+		alvos.sort_custom(func(a, b): return str(a.display_name) < str(b.display_name))
+		for n in alvos.slice(0, 60):
+			var b := Button.new()
+			b.text = str(n.display_name)
+			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			var ref = n
+			b.pressed.connect(func():
+				escolhido[0] = ref
+				sel.text = "Selecionado: %s" % str(ref.display_name))
+			lista.add_child(b)
+	busca.text_changed.connect(func(_t): atualizar.call())
+	atualizar.call()
+	return v
+
+
+func _aba_mundo() -> Control:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	v.add_child(_txt("Só aparecem controles que o jogo já suporta. Clima e estações ainda não existem no jogo (o sistema está em desenvolvimento); mudar a dificuldade global exige o servidor.", 12, Color(0.85, 0.7, 0.55)))
+	var h := HBoxContainer.new()
+	h.add_child(_txt("Hora do dia (0 = nascer do sol): ", 13, Color(0.9, 0.88, 1.0)))
+	var sl := HSlider.new()
+	sl.min_value = 0.0
+	sl.max_value = 0.99
+	sl.step = 0.01
+	sl.value = DayNight.now_phase()
+	sl.custom_minimum_size = Vector2(240, 20)
+	var rot := _txt(DayNight.clock_text(), 13, OURO)
+	sl.value_changed.connect(func(x):
+		gm.hora_fase(x)
+		rot.text = DayNight.clock_text())
+	h.add_child(sl)
+	h.add_child(rot)
+	v.add_child(h)
+	var ht := HBoxContainer.new()
+	for par in [["Dia", "dia"], ["Noite", "noite"], ["Relógio normal", "normal"]]:
+		var b := Button.new()
+		b.text = par[0]
+		var modo: String = par[1]
+		b.pressed.connect(func():
+			gm.tempo(modo)
+			sl.value = DayNight.now_phase()
+			rot.text = DayNight.clock_text())
+		ht.add_child(b)
+	v.add_child(ht)
+	var msg := _txt("", 12, Color(0.6, 1, 0.7))
+	var raio := SpinBox.new()
+	raio.min_value = 3
+	raio.max_value = 60
+	raio.value = 15
+	var hr := HBoxContainer.new()
+	hr.add_child(_txt("Raio (tiles): ", 13, Color(0.9, 0.88, 1.0)))
+	hr.add_child(raio)
+	v.add_child(hr)
+	var h2 := HBoxContainer.new()
+	var acoes := [["Forçar respawn (todas as mortas)", func(): return gm.forcar_respawn()], ["Limpar criaturas da região", func(): return gm.limpar_raio(float(raio.value))],
+		["Reiniciar região", func(): return gm.reiniciar_regiao(float(raio.value))]]
+	for a in acoes:
+		var b := Button.new()
+		b.text = str(a[0])
+		var fn: Callable = a[1]
+		b.pressed.connect(func(): msg.text = "%d criatura(s) afetada(s)" % int(fn.call()))
+		h2.add_child(b)
+	v.add_child(h2)
+	var h3 := HBoxContainer.new()
+	var cg := Button.new()
+	cg.text = "Congelar o mundo (criaturas e NPCs)"
+	cg.pressed.connect(func():
+		gm.definir_paralisar(true, true)
+		msg.text = "Mundo congelado")
+	h3.add_child(cg)
+	var dg := Button.new()
+	dg.text = "Descongelar"
+	dg.pressed.connect(func():
+		gm.definir_paralisar(false, false)
+		msg.text = "Mundo descongelado")
+	h3.add_child(dg)
+	v.add_child(h3)
+	v.add_child(msg)
+	return v
+
+
+func _interruptor(v: VBoxContainer, nome: String, inicial: bool, ao_mudar: Callable) -> CheckButton:
+	var c := CheckButton.new()
+	c.text = nome
+	c.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN  # o interruptor fica colado ao texto
+	c.button_pressed = inicial
+	c.toggled.connect(ao_mudar)
+	v.add_child(c)
+	return c
+
+
+func _fechar_e(acao: Callable) -> void:
+	# a magia precisa do mouse sobre o mundo: fecha o painel, executa e deixa F2 para reabrir
+	var gm_ref := gm
+	queue_free()
+	gm_ref._painel = null
+	acao.call()
