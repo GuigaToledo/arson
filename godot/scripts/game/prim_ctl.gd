@@ -237,7 +237,7 @@ func _tick_zonas(delta: float) -> void:
 						var np: Vector2 = m.global_position + to.normalized() * 120.0 * delta
 						if not Actor.walkable.is_valid() or Actor.walkable.call(np):
 							m.global_position = np
-					m.cc_root(0.3)
+					m._root_t = 0.3  # a Singularidade prende sempre: é o princípio da magia
 			"genese":
 				if float(z.tick) <= 0.0:
 					z.tick = 1.0
