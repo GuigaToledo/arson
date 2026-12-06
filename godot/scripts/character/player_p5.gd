@@ -1,0 +1,416 @@
+## Parte 5 de 7 de player.gd (a classe foi dividida em arquivos curtos que se herdam em cadeia).
+extends "res://scripts/character/player_p4.gd"
+
+
+## Automação (menu → Automação): cada item liga e desliga sozinho, como na versão 3D.
+func _auto_play(delta: float) -> void:
+	_auto_t -= delta
+	if _auto_t > 0.0 or dead:
+		return
+	_auto_t = 0.15
+	var A := Settings.auto
+	var hp_pct := hp * 100.0 / max_hp
+	# cura: a magia de cura (Luz 1 ou 4) que estiver na barra
+	var heal_id := ""
+	for id in bar:
+		var hs := Spells.get_spell(str(id), classe)
+		if not hs.is_empty() and hs.type == "heal" and spell_unlocked(str(id)):
+			heal_id = str(id)
+			break
+	if A.pocao_vida and hp_pct <= float(A.pocao_vida_pct) and _pot_cd <= 0.0:
+		use_pot("hp")
+	if ret_t > 0.0:
+		return  # a automação não interrompe o retorno
+	# treino de magia: mana cheia -> lança a magia escolhida
+	if A.get("treino", false) and _action_time <= 0.0 and mp >= max_mp - 0.5:
+		var tid := str(A.get("treino_id", ""))
+		var ts := Spells.get_spell(tid, classe)
+		if not ts.is_empty() and spell_unlocked(tid) and float(cds.get(tid, 0.0)) <= 0.0 and (not Spells.is_attack(ts) or _alive_foe()):
+			cast_spell(tid)
+			return
+	# escudo na barra: ativa sozinho e de novo sempre que quebra ou acaba
+	if A.get("escudo_auto", true) and shield_hp <= 0.0 and _action_time <= 0.0:
+		for id in bar:
+			var sh := magia_variada(str(id))
+			if not sh.is_empty() and sh.type == "shield" and spell_unlocked(str(id)) and float(cds.get(str(id), 0.0)) <= 0.0 and mp >= float(sh.mana):
+				cast_spell(str(id))
+				return
+	if A.cura and heal_id != "" and hp_pct <= float(A.cura_pct) and float(cds.get(heal_id, 0.0)) <= 0.0 and _action_time <= 0.0:
+		var hm := float(Spells.get_spell(heal_id, classe).mana)
+		if mp < hm and A.pocao_mana and _pot_cd <= 0.0:
+			use_pot("mp")
+		if mp >= hm:
+			cast_spell(heal_id)
+			return
+	if A.pocao_mana and mp * 100.0 / max_mp <= float(A.pocao_mana_pct) and _pot_cd <= 0.0:
+		use_pot("mp")
+	# treinando num boneco e aparece um monstro de verdade no alcance: vira para ele e o mata; quando não
+	# houver mais nenhum à vista, o ataque automático volta ao boneco (bloco logo abaixo)
+	if (A.ataque or A.alvo) and _alive_foe() and _boneco(foe):
+		var pular := {}
+		for m in _monsters():
+			if _boneco(m):
+				pular[m] = true
+		var real := _nearest_to(global_position, 12.0, pular)
+		if real != null and not Rules.is_safe(real.global_position):
+			foe = real
+	# com o ataque automático ligado, um boneco de treino à vista vira alvo sozinho (se não há outro alvo)
+	if A.ataque and not _alive_foe():
+		var vr := view_world_rect().grow(-12.0)
+		var melhor: Node2D = null
+		var bd := 12.0
+		for m in _monsters():
+			if _boneco(m) and not m.dead and vr.has_point(m.global_position + Vector2(0, -24)):
+				var dm := Rules.gdist(global_position, m.global_position)
+				if dm < bd:
+					bd = dm
+					melhor = m
+		if melhor != null:
+			foe = melhor
+	# na cidade a automação só treina no boneco que você escolheu
+	var na_cidade := Rules.is_safe(global_position)
+	if na_cidade and not (_alive_foe() and _boneco(foe)):
+		return
+	if A.alvo and not na_cidade:
+		# sempre o inimigo mais próximo; só troca se o novo estiver claramente mais perto (evita ficar pulando)
+		var near := _nearest_to(global_position, 12.0, {})
+		if near and near != foe:
+			if not _alive_foe() or Rules.gdist(global_position, near.global_position) + 0.6 < Rules.gdist(global_position, foe.global_position):
+				foe = near
+	if A.get("summon_auto", true) and not na_cidade:
+		_auto_summon()
+	# no ataque automático, as magias de Luz entram sozinhas (cura, bênçãos e proteções)
+	if A.ataque and not na_cidade and _action_time <= 0.0 and _auto_luz():
+		return
+	if A.ataque and not na_cidade and _alive_foe() and _action_time <= 0.0 and _auto_prim():
+		return
+	if not A.ataque or not _alive_foe() or _action_time > 0.0:
+		return
+	if invis and hp < max_hp * 0.5:
+		return  # escondido para se recuperar: atacar quebraria a invisibilidade
+	var dd := Rules.gdist(global_position, foe.global_position)
+	var escolha := escolher_ataque(dd)
+	# falta mana para a melhor magia pronta: bebe a poção (se a automação deixar)
+	if A.pocao_mana and _pot_cd <= 0.0 and mp < mana_do_melhor(dd):
+		use_pot("mp")
+		escolha = escolher_ataque(dd)
+	if escolha != "":
+		cast_spell(escolha)
+
+
+func _process(delta: float) -> void:
+	# área visível do mundo (com margem) para não desenhar o que está fora da tela
+	var vp := get_viewport()
+	var inv := vp.get_canvas_transform().affine_inverse()
+	CharacterVisual.view_rect = (inv * Rect2(Vector2.ZERO, vp.get_visible_rect().size)).grow(160.0)
+	esq_cd = maxf(0.0, esq_cd - delta)
+	_esq_imune = maxf(0.0, _esq_imune - delta)
+	if dead:
+		rev_alvo = null
+		rev_prog = 0.0
+		if caido_t > 0.0:
+			caido_t -= delta
+			anim = "death"
+			visual.tick(delta, facing, anim, 0.0)
+			if caido_t <= 0.0 or not _tem_socorro():
+				caido_t = 0.0
+				_morrer(_caido_por)
+		return
+	_tick_reanimar(delta)
+	var fome_x := (Comida.REGEN if saciedade > 0.0 else 1.0) * (2.0 if mago_real else 1.0)
+	saciedade = maxf(0.0, saciedade - delta)
+	_tick_fome(delta)
+	mp = minf(max_mp, mp + delta * Ajustes.classe(classe, "mana_seg") * fome_x)
+	hp = minf(max_hp, hp + delta * Ajustes.classe(classe, "vida_seg") * (3.0 if Rules.is_safe(global_position) else 1.0) * fome_x)
+	for k in cds:
+		cds[k] = maxf(0.0, float(cds[k]) - delta)
+	_pot_cd -= delta
+	_tick_retorno(delta)
+	combo_t = maxf(0.0, combo_t - delta)
+	_auto_attack(delta)
+	_auto_play(delta)
+	_tick_states(delta)
+	_save_t -= delta
+	if _save_t <= 0.0:
+		_save_t = 10.0
+		save()
+
+
+func _init() -> void:
+	body_colors = {
+		"skin": Color(0.09, 0.085, 0.09),
+		"under": Color(0.11, 0.1, 0.1),
+		"hair": Color(0.07, 0.065, 0.07),
+		"eyes": Color(1.0, 0.62, 0.15),
+		"glow_eyes": true,
+		"core": true,
+	}
+	body_path = "res://assets/personagens/mago/corpo.tres"
+	start_items = ["capa_lobo_infernal", "saia_lobo_infernal", "escudo_mimico", "cajado_brasa"]
+
+
+func espacos() -> int:
+	return Mochilas.espacos(mochila)
+
+
+func usados_de(itens: Array, saque: Dictionary) -> int:
+	var n := (1 if hp_pot > 0 else 0) + (1 if mp_pot > 0 else 0)
+	var vestidos := equipment.to_ids().values() if equipment else []
+	for id in itens:
+		if not vestidos.has(str(id)):
+			n += 1
+	for k in saque:
+		n += int(ceil(float(saque[k]) / Loot.STACK))
+	return n
+
+
+## Espaços ocupados: equipamentos guardados, pilhas de poção e pilhas de saque.
+func usados() -> int:
+	return usados_de(bag, loot)
+
+
+func cheia() -> bool:
+	return usados() >= espacos()
+
+
+func avisar_cheia() -> void:
+	if Time.get_ticks_msec() - _aviso_cheia < 6000:
+		return
+	_aviso_cheia = Time.get_ticks_msec()
+	Registro.add("aviso", "Mochila cheia!")
+	_msg("Mochila cheia! Venda no Brann ou faça a missão de Chefe na guilda.")
+
+
+## Pede à guilda a missão da próxima mochila. "" = aceita; senão o motivo.
+func aceitar_mochila() -> String:
+	if mochila >= Mochilas.QUANTAS:
+		return "Você já tem a maior mochila que existe."
+	if not mochila_missao.is_empty():
+		return "Você já está com essa missão."
+	var m := Mochilas.missao(mochila + 1)
+	if level < int(m.nivel):
+		return "A próxima mochila é para o nível %d (você está no %d)." % [int(m.nivel), level]
+	mochila_missao = {"ordem": mochila + 1, "feito": false}
+	save()
+	return ""
+
+
+func entregar_mochila() -> bool:
+	if not bool(mochila_missao.get("feito", false)):
+		return false
+	mochila = int(mochila_missao.ordem)
+	mochila_missao = {}
+	save()
+	return true
+
+
+func _contar_chefe_mochila(tipo: String) -> void:
+	if mochila_missao.is_empty() or bool(mochila_missao.feito):
+		return
+	if tipo == str(Mochilas.missao(int(mochila_missao.ordem)).get("chefe", "")):
+		mochila_missao.feito = true
+		CombatText.add(global_position + Vector2(0, -175), "Chefe derrotado! Busque sua mochila com Elyra", Color(1, 0.9, 0.5), true)
+		save()
+
+
+func add_loot(id: String, q := 1) -> bool:
+	var tem := int(loot.get(id, 0))
+	var novas := int(ceil(float(tem + q) / Loot.STACK)) - int(ceil(float(tem) / Loot.STACK))
+	if novas > 0 and usados() + novas > espacos():
+		avisar_cheia()
+		return false
+	loot[id] = tem + q
+	Registro.add("saque", "Saque: +%d %s" % [q, Loot.nome(id)])
+	CombatText.add(global_position + Vector2(0, -136), "+%d %s" % [q, Loot.nome(id)], Loot.cor(id).lightened(0.3))
+	# missão de coleta da Elyra: conta os itens que caem depois de aceitar
+	if not task.is_empty() and str(task.get("kind", "matar")) == "matar" and task.has("need_item") and str(task.get("item", "")) == id and int(task.get("count_item", 0)) < int(task.need_item):
+		task.count_item = mini(int(task.need_item), int(task.get("count_item", 0)) + q)
+		if Quests.completa(task):
+			CombatText.add(global_position + Vector2(0, -156), "Missão concluída! Volte até Elyra", Color(1, 0.9, 0.5), true)
+	if not task.is_empty() and str(task.get("kind", "matar")) == "coletar" and str(task.get("item", "")) == id and int(task.count) < int(task.need):
+		task.count = mini(int(task.need), int(task.count) + q)
+		if int(task.count) >= int(task.need):
+			CombatText.add(global_position + Vector2(0, -156), "Coleta concluída! Volte até Elyra", Color(1, 0.9, 0.5), true)
+	return true
+
+
+func owns(id: String) -> bool:
+	return bag.has(id)
+
+
+## Item feito para outra classe: conjunto por nível dela, ou só com bônus de elementos alheios.
+func de_outro_elemento(it: EquipmentItem) -> bool:
+	return Ranking.alheio(it, classe)
+
+
+## Arruma a mochila (a ordem fica salva): equipamentos do melhor para o pior (os da sua classe
+## antes; nível maior primeiro e o rank desempata) e o saque do mais valioso para o menos.
+## As poções ficam sempre na frente.
+func organizar_mochila() -> void:
+	var chaves := {}
+	for id in bag:
+		var it := ItemDB.get_item(str(id))
+		if it != null:
+			chaves[id] = {"meu": not de_outro_elemento(it), "nivel": it.level_req, "nota": Ranking.notas(it.stats, classe)}
+		else:
+			chaves[id] = {"meu": false, "nivel": -1, "nota": [0.0, 0.0, 0.0, 0.0, 0.0]}
+	bag.sort_custom(func(a, b):
+		var x: Dictionary = chaves[a]
+		var y: Dictionary = chaves[b]
+		if x.meu != y.meu:
+			return x.meu
+		if x.nivel != y.nivel:
+			return x.nivel > y.nivel
+		var c: int = Ranking.comparar(x.nota, y.nota)
+		return c > 0 if c != 0 else str(a) < str(b))
+	var saques := loot.keys()
+	saques.sort_custom(func(a, b):
+		var pa := Loot.preco(str(a))
+		var pb := Loot.preco(str(b))
+		return pa > pb if pa != pb else Loot.nome(str(a)) < Loot.nome(str(b)))
+	var novo := {}
+	for k in saques:
+		novo[k] = loot[k]
+	loot = novo
+	save()
+
+
+## O que o "Equipar melhores" vestiria agora: {espaço: item}.
+func melhores_equipamentos() -> Dictionary:
+	# sempre o item de MAIOR NÍVEL que a mochila tem para cada espaço (e que você pode vestir);
+	# no empate, o melhor pelo rank de atributos. O que já está vestido também concorre.
+	var cand: Array = []
+	for id in bag:
+		var it := ItemDB.get_item(str(id))
+		if it != null and level >= it.level_req and not de_outro_elemento(it):
+			cand.append(it)
+	for it: EquipmentItem in equipment.all().values():
+		if not cand.has(it):
+			cand.append(it)
+	cand.sort_custom(func(a: EquipmentItem, b: EquipmentItem) -> bool:
+		if a.level_req != b.level_req:
+			return a.level_req > b.level_req
+		return Ranking.melhor(a, b, classe))
+	var res := {}
+	for it: EquipmentItem in cand:
+		var s: int = it.slot
+		if s == EquipSlot.Slot.RING_1 or s == EquipSlot.Slot.RING_2:
+			if not res.has(EquipSlot.Slot.RING_1):
+				res[EquipSlot.Slot.RING_1] = it
+			elif not res.has(EquipSlot.Slot.RING_2):
+				res[EquipSlot.Slot.RING_2] = it
+		elif not res.has(s):
+			res[s] = it
+	return res
+
+
+## Equipamentos que o vendedor leva no "vender tudo": nunca o que está vestido; os de outro
+## elemento vão em qualquer nível; os demais só quando são mais fracos que o vestido no mesmo
+## espaço e não pedem um nível maior que o dele. Espaço vazio: guarda.
+func equipamentos_para_vender() -> Array:
+	var vestidos := {}
+	for it: EquipmentItem in equipment.all().values():
+		vestidos[String(it.id)] = true
+	var res := []
+	for id in bag:
+		var it := ItemDB.get_item(str(id))
+		if it == null or vestidos.has(str(id)):
+			continue
+		if de_outro_elemento(it):
+			res.append(str(id))
+			continue
+		var meu: EquipmentItem = equipment.get_item(it.slot)
+		if it.slot == EquipSlot.Slot.RING_1:
+			# anel: só vende o que perde para os dois que estão nos dedos
+			var outro: EquipmentItem = equipment.get_item(EquipSlot.Slot.RING_2)
+			if outro == null:
+				continue
+			if meu != null and Ranking.melhor(meu, outro, classe):
+				meu = outro
+		if meu != null and it.level_req <= meu.level_req and Ranking.melhor(meu, it, classe):
+			res.append(str(id))
+	return res
+
+
+## Quanto o vendedor paga por um equipamento (bem menos do que cobra).
+static func preco_de_venda(it: EquipmentItem) -> int:
+	var soma := 0
+	for k in it.stats:
+		soma += int(it.stats[k])
+	return maxi(5, int(round((5.0 + it.level_req * it.level_req * 0.3 + soma) / 5.0)) * 5)
+
+
+## Tem o item, ou uma versão única dele?
+func owns_base(id: String) -> bool:
+	return bag.any(func(x): return ItemVariants.base_id(str(x)) == id)
+
+
+## "forcar": prêmios garantidos (chefe, baú, missão) entram mesmo com a mochila cheia.
+func give_item(id: String, forcar := false) -> bool:
+	if bag.has(id) or ItemDB.get_item(id) == null:
+		return false
+	if not forcar and cheia():
+		avisar_cheia()
+		return false
+	bag.append(id)
+	var it := ItemDB.get_item(id)
+	CombatText.add(global_position + Vector2(0, -150), "Novo item: %s" % it.display_name, Color(1, 0.85, 0.35), true)
+	Registro.add("item", "Item: %s (nível %d)" % [it.display_name, it.level_req])
+	save()
+	return true
+
+
+func try_equip(it: EquipmentItem) -> bool:
+	if it == null:
+		return false
+	if level < it.level_req:
+		_msg("%s: nível %d" % [it.display_name, it.level_req])
+		return false
+	equipment.equip(it)
+	return true
+
+
+## Recarrega o progresso do arquivo (depois de importar um código).
+func reload() -> void:
+	_load()
+	foe = null
+
+
+func alimentado() -> bool:
+	return saciedade > 0.0
+
+
+## Chance de cair uma peça do conjunto por nível (da própria classe) que ainda falta.
+## Anel do nível do monstro (pode cair repetido: dá para usar dois iguais).
+func _cair_anel(ordem: int, chance: float) -> void:
+	if ordem < 1 or randf() >= chance:
+		return
+	var o := mini(ordem, Aneis.QUANTOS)
+	if give_item(Aneis.copia(o)):
+		CombatText.add(global_position + Vector2(0, -225), "ANEL DE NÍVEL %d!" % (o * 10), Color(1, 0.85, 0.4), true)
+
+
+## Amuleto do nível do monstro.
+func _cair_amuleto(ordem: int, chance: float) -> void:
+	if ordem < 1 or randf() >= chance:
+		return
+	var id := Amuletos.id_de(mini(ordem, Amuletos.QUANTOS))
+	if not bag.has(id) and give_item(id):
+		CombatText.add(global_position + Vector2(0, -245), "AMULETO DE NÍVEL %d!" % (mini(ordem, Amuletos.QUANTOS) * 10), Color(0.8, 0.9, 1.0), true)
+
+
+func _cair_serie(ordem: int, chance: float, forcar := false) -> void:
+	if randf() >= chance:
+		return
+	var id := Series.sortear(bag, ordem, classe)
+	if id != "" and give_item(ItemVariants.sortear(id), forcar):
+		CombatText.add(global_position + Vector2(0, -205), "PEÇA DE NÍVEL %d!" % Series.nivel(ordem), Series.CLASSE[classe].cor, true)
+
+
+## Chance de cair uma peça de conjunto que ainda falta.
+func _cair_conjunto(chance: float, forcar := false) -> void:
+	if randf() >= chance:
+		return
+	var id := ItemSets.sortear(self)
+	if id != "" and give_item(id, forcar):
+		CombatText.add(global_position + Vector2(0, -190), "PEÇA DE CONJUNTO!", Color(0.45, 1.0, 0.55), true)

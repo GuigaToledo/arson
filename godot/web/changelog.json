@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.19.169",
+  "data": "2026-12-06",
+  "titulo": "Código organizado",
+  "itens": [
+   "Os arquivos de código mais longos foram divididos em partes menores, sem mudar o jogo",
+   "Novo teste que confere se todos os scripts compilam"
+  ]
+ },
+ {
   "versao": "0.19.168",
   "data": "2026-12-06",
   "titulo": "Mais desempenho",

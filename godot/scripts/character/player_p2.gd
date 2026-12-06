@@ -1,0 +1,461 @@
+## Parte 2 de 7 de player.gd (a classe foi dividida em arquivos curtos que se herdam em cadeia).
+extends "res://scripts/character/player_p1.gd"
+
+
+func _apply_test_max() -> void:
+	if not Rules.TESTE_NIVEL_100:
+		return
+	if _real.is_empty():
+		_real = {"xp": xp, "skills": skills.duplicate(true)}
+	level = 100
+	for k in skills:
+		skills[k] = [100, 0.0]
+
+
+## Os 3 elementos da classe (A, B e Luz) e a Defesa, todos no nível 1.
+func _reset_skills() -> void:
+	# um só nível mágico para tudo (elemento base, segundo elemento a partir do 31, Luz e misturas)
+	skills = {"magia": [1, 0.0], "defesa": [1, 0.0]}
+	bar = Spells.default_bar(classe)
+
+
+func elem_a() -> String:
+	return Spellbook.elements_of(classe)[0]
+
+
+func elem_b() -> String:
+	return Spellbook.elements_of(classe)[1]
+
+
+## Saves de antes do nível único: o nível mágico fica com o maior progresso que o personagem já tinha
+## (cadeia elemento base -> segundo elemento, ou a Luz).
+func _migrate_magia(sk: Dictionary, mv: int) -> void:
+	var lv := 1
+	var a := elem_a()
+	var b := elem_b()
+	if sk.has("magia") and sk.magia is Array and not sk.has(a):
+		lv = int(sk.magia[0])
+	var la := int(sk[a][0]) if sk.get(a) is Array else 1
+	var lb := int(sk[b][0]) if sk.get(b) is Array else 0
+	var ll := int(sk["luz"][0]) if sk.get("luz") is Array else 1
+	lv = maxi(lv, maxi(30 + lb if lb > 0 else la, ll))
+	skills.magia = [maxi(1, lv), 0.0]
+	if sk.get("defesa") is Array:
+		skills.defesa = [maxi(1, int(sk.defesa[0])), float(sk.defesa[1])]
+	bar = Spells.default_bar(classe) if mv < 2 else bar
+	spells_migrated = true
+
+
+func _load() -> void:
+	_real = {}
+	_reset_skills()
+	var c := ConfigFile.new()
+	if c.load(Chars.path()) == OK:
+		xp = int(c.get_value("jogador", "xp", 0))
+		if int(c.get_value("jogador", "xp_v", 1)) < 2:
+			xp = Rules.convert_xp_v1(xp)  # curva nova: mantém o nível de quem já jogava
+		gold = int(c.get_value("jogador", "ouro", 0))
+		hp_pot = int(c.get_value("jogador", "pocao_vida", 5))
+		mp_pot = int(c.get_value("jogador", "pocao_mana", 5))
+		saved_pos = c.get_value("jogador", "posicao", Vector2(-1, -1))
+		saved_map = int(c.get_value("jogador", "mapa", 0))
+		var vr = c.get_value("jogador", "variantes", {})
+		variantes = vr if vr is Dictionary else {}
+		var spn = c.get_value("jogador", "magias_nivel", {})
+		if spn is Dictionary:
+			spell_pts = spn
+		casa = str(c.get_value("jogador", "casa", ""))
+		var bg = c.get_value("jogador", "bolsa", [])
+		if bg is Array and not bg.is_empty():
+			bag = bg.map(func(x): return str(x))
+			for bid in bag:
+				ItemDB.get_item(bid)  # registra os itens únicos para os menus
+		var lt = c.get_value("jogador", "saque", {})
+		loot = lt if lt is Dictionary else {}
+		var eq = c.get_value("jogador", "equip", {})
+		if eq is Dictionary and not eq.is_empty():
+			equipment.load_ids(eq)
+		var tk = c.get_value("jogador", "tarefa", {})
+		task = tk if tk is Dictionary and tk.has("type") and Monster.TYPES.has(str(tk.type)) else {}
+		quests_done = int(c.get_value("jogador", "missoes", 0))
+		quests_ilhas = int(c.get_value("jogador", "missoes_ilhas", 0))
+		mochila = clampi(int(c.get_value("jogador", "mochila", 0)), 0, Mochilas.QUANTAS)
+		var mm = c.get_value("jogador", "mochila_missao", {})
+		mochila_missao = mm if mm is Dictionary and int(mm.get("ordem", 0)) == mochila + 1 else {}
+		premios = Array(c.get_value("jogador", "premios", [])).map(func(x): return str(x))
+		saciedade = clampf(float(c.get_value("jogador", "saciedade", 0.0)), 0.0, Comida.MAXIMO)
+		sede = clampf(float(c.get_value("jogador", "sede", 100.0)), 0.0, 100.0)
+		mago_real = bool(c.get_value("jogador", "mago_real", false))
+		var bb = c.get_value("jogador", "barra", [])
+		if bb is Array and (bb.size() == 8 or bb.size() == 16 or bb.size() == BARRA):
+			bar = bb.map(func(x): return str(x))
+			if bar.size() == 16:
+				# barra antiga (8 + 8): a fileira de cima passa a começar na casa 13
+				bar = bar.slice(0, 8) + ["", "", "", ""] + bar.slice(8, 16)
+			while bar.size() < BARRA:
+				bar.append("")  # casas novas começam vazias
+		var sk = c.get_value("jogador", "habilidades", {})
+		var mv := int(c.get_value("jogador", "magias_v", 1))
+		if sk is Dictionary:
+			if mv >= 3:
+				for k in skills:
+					if sk.get(k) is Array and sk[k].size() == 2:
+						skills[k] = [maxi(1, int(sk[k][0])), float(sk[k][1])]
+			else:
+				_migrate_magia(sk, mv)
+	level = Rules.level_for(xp)
+	_apply_test_max()
+	_recalc()
+	hp = max_hp
+	mp = max_mp
+
+
+func save() -> void:
+	var c := ConfigFile.new()
+	c.set_value("jogador", "classe", classe)
+	c.set_value("jogador", "nome", Chars.nome)
+	c.set_value("jogador", "casa", casa)
+	c.set_value("jogador", "xp", _real.get("xp", xp))
+	c.set_value("jogador", "xp_v", 2)
+	c.set_value("jogador", "magias_v", 3)
+	c.set_value("jogador", "ouro", gold)
+	c.set_value("jogador", "nivel", Rules.level_for(int(_real.xp)) if not _real.is_empty() else level)
+	c.set_value("jogador", "pocao_vida", hp_pot)
+	c.set_value("jogador", "pocao_mana", mp_pot)
+	c.set_value("jogador", "habilidades", _real.get("skills", skills))
+	c.set_value("jogador", "barra", bar)
+	c.set_value("jogador", "tarefa", task)
+	c.set_value("jogador", "missoes", quests_done)
+	c.set_value("jogador", "missoes_ilhas", quests_ilhas)
+	c.set_value("jogador", "mochila", mochila)
+	c.set_value("jogador", "mochila_missao", mochila_missao)
+	c.set_value("jogador", "premios", premios)
+	c.set_value("jogador", "saciedade", saciedade)
+	c.set_value("jogador", "sede", sede)
+	c.set_value("jogador", "mago_real", mago_real)
+	c.set_value("jogador", "magias_nivel", spell_pts)
+	c.set_value("jogador", "variantes", variantes)
+	c.set_value("jogador", "bolsa", bag)
+	c.set_value("jogador", "saque", loot)
+	c.set_value("jogador", "equip", equipment.to_ids())
+	if not dead:
+		c.set_value("jogador", "posicao", Iso.to_grid(global_position))
+		c.set_value("jogador", "mapa", map_hash)
+	c.save(Chars.path())
+
+
+## Asas da Ascensão: uma camada atrás e outra na frente do corpo (ver scripts/world/asas.gd).
+func _criar_asas() -> void:
+	for na_frente in [false, true]:
+		var asas = preload("res://scripts/world/asas.gd").new()
+		asas.pl = self
+		asas.frente = na_frente
+		add_child(asas)
+
+
+func _ready() -> void:
+	get_tree().create_timer(2.5).timeout.connect(func():
+		if spells_migrated:
+			spells_migrated = false
+			CombatText.add(global_position + Vector2(0, -160), "Nível mágico único: %d" % int(skills.magia[0]), Color(1, 0.85, 0.45), true)
+			save())
+	super()
+	visual.is_main = true
+	add_to_group("player")
+	_criar_asas.call_deferred()
+	spawn_pos = position
+	_load()
+	camera = Camera2D.new()
+	Settings.load_all()
+	camera.zoom = Vector2.ONE * Settings.zoom
+	camera.position_smoothing_enabled = true
+	camera.position_smoothing_speed = 6.0
+	camera.offset = Vector2(0, -30)
+	add_child(camera)
+	camera.make_current()
+	save()
+	# raio de luz do herói (como no Diablo 2): o mundo é escuro, a luz acompanha o personagem
+	var aura := LightKit.make(Color(1.0, 0.9, 0.78), 0.95, 3.6, false, 0.0)
+	aura.range_item_cull_mask = 3  # ilumina chão (1) e personagens (2)
+	aura.position = Vector2(0, -30)
+	aura.height = 60.0
+	aura.add_to_group("qualidade_aura")
+	add_child(aura)
+	if bag.is_empty():
+		bag = START_BAG.duplicate()
+		for id in start_items:
+			if not bag.has(str(id)):
+				bag.append(str(id))
+	equipment.equipment_changed.connect(func(_s, _i): _recalc())
+	_recalc()
+	_aura = StatusAura.new()
+	add_child(_aura)
+	var dfx := DebuffFx.new()
+	dfx.pl = self
+	add_child(dfx)
+	var ca := ClassAura.new()
+	add_child(ca)
+	ca.setup(classe)
+	marker = TapMarker.new()
+	marker.top_level = true
+	marker.z_index = -5
+	add_child(marker)
+
+
+## Está com as quatro peças do conjunto?
+func conjunto(chave: String) -> bool:
+	return int(ItemSets.contar(equipment).get(chave, 0)) >= ItemSets.COMPLETO
+
+
+func _msg(t: String, c := Color(1, 0.8, 0.5)) -> void:
+	CombatText.add(global_position + Vector2(0, -100), t, c)
+
+
+func _prim() -> Node2D:
+	if prim == null or not is_instance_valid(prim):
+		prim = (load("res://scripts/game/prim_ctl.gd") as GDScript).new()
+		prim.pl = self
+		add_child(prim)
+	return prim
+
+
+## Retângulo do mundo que aparece na tela (as magias só miram e atiram em quem está aparecendo).
+func view_world_rect() -> Rect2:
+	var ct := get_viewport().get_canvas_transform()
+	var vr := get_viewport().get_visible_rect()
+	var sc := ct.get_scale()
+	# "aparecendo na tela" vale a maior distância possível (como se estivesse no menor zoom): dar zoom
+	# para ver itens ou ganhar fps não muda quem pode ser alvo
+	var atual := Rect2(ct.affine_inverse() * vr.position, vr.size / sc)
+	var max_size := vr.size / maxf(0.01, Settings.ZOOM_MIN * (sc.x / maxf(0.01, Settings.zoom)))
+	return Rect2(atual.get_center() - max_size * 0.5, max_size)
+
+
+func on_screen(n: Node2D) -> bool:
+	# na tela e sem parede no meio (magia não atravessa parede)
+	return view_world_rect().grow(-12.0).has_point(n.global_position + Vector2(0, -24)) and Rules.has_sight(global_position, n.global_position)
+
+
+func _alive_foe() -> bool:
+	return foe != null and is_instance_valid(foe) and not foe.dead and on_screen(foe)
+
+
+## Nível mágico único: libera as magias do elemento base e da Luz pelo próprio nível; o segundo
+## elemento começa no nível mágico 31 (nível dele = nível mágico - 30).
+func magia() -> int:
+	return int(skills.magia[0]) if skills.has("magia") else 1
+
+
+## Nível efetivo de um elemento (fogo, lava, ..., luz) ou da Defesa.
+func elem_level(el: String) -> int:
+	if el == elem_a() or el == "luz":
+		return magia()
+	if el == elem_b():
+		return maxi(0, magia() - 30)
+	return int(skills[el][0]) if skills.has(el) else 0
+
+
+static func tier_req(t: int) -> int:
+	return 1 + STEP * (t - 1)
+
+
+## Nível mágico que libera uma magia.
+func magic_req(id: String) -> int:
+	var s := Spells.get_spell(id, classe)
+	if s.is_empty():
+		return 999
+	var t := int(s.tier)
+	if id.begins_with("fus:"):
+		return 30 + int(FUS_REQ.get(t, 30))
+	return tier_req(t) + (30 if str(s.els[0]) == elem_b() else 0)
+
+
+## A magia (id) está liberada para este personagem?
+func spell_unlocked(id: String) -> bool:
+	var s := Spells.get_spell(id, classe)
+	if s.is_empty():
+		return false
+	if id.begins_with("prim:"):
+		return mago_real and magia() >= Primordiais.nivel(id, classe)
+	return magia() >= magic_req(id)
+
+
+## Melhorias da magia (1 a 5): a magia nasce na melhoria 1 e ganha +1 a cada nível do elemento,
+## até a 5ª; no nível seguinte libera a próxima magia (por isso elas vêm de 5 em 5).
+func spell_up(id: String) -> int:
+	var s := Spells.get_spell(id, classe)
+	if s.is_empty() or not spell_unlocked(id):
+		return 0
+	if id.begins_with("prim:"):
+		return clampi(magia() - Primordiais.nivel(id, classe) + 1, 1, 5)
+	var t := int(s.tier)
+	var lv: int
+	var req: int
+	if id.begins_with("fus:"):
+		lv = elem_level(elem_b())
+		req = int(FUS_REQ.get(t, 30))
+	else:
+		lv = elem_level(str(s.els[0]))
+		req = tier_req(t)
+	return clampi(lv - req + 1, 1, 5)
+
+
+# ------------------------------------------------------------ variantes
+## A variante em uso ("" = normal). Só vale a partir da melhoria 3 da magia.
+func variante_de(id: String) -> String:
+	var v := str(variantes.get(id, ""))
+	return v if v != "" and spell_up(id) >= Variantes.MELHORIA else ""
+
+
+# ------------------------------------------------------------ combos
+func preparar_combo(origem: String) -> void:
+	if not Combos.LISTA.has(origem):
+		return
+	var novo: Dictionary = Combos.dados(origem)
+	# a esquiva não troca um combo melhor que já estava pronto
+	if combo_t > 0.0 and combo.alvo == novo.alvo and float(combo.dano) > float(novo.dano):
+		return
+	combo = novo
+	combo_t = Combos.JANELA  # sem aviso na tela: o botão que ganha o bônus pisca em dourado
+
+
+## Esta magia (id) ganharia o bônus do combo se fosse lançada agora?
+func combo_vale(id: String) -> bool:
+	if combo_t <= 0.0:
+		return false
+	var s := Spells.get_spell(id, classe)
+	return not s.is_empty() and combo.alvo.has(s.type)
+
+
+func cancelar_retorno(motivo := "") -> void:
+	if ret_t <= 0.0:
+		return
+	ret_t = 0.0
+	if is_instance_valid(_ret_anel):
+		_ret_anel.queue_free()
+	if motivo != "":
+		_msg(motivo, Color(1.0, 0.7, 0.55))
+
+
+## Texto de requisito de uma magia bloqueada.
+func spell_req(id: String) -> String:
+	var s := Spells.get_spell(id, classe)
+	if s.is_empty():
+		return ""
+	if id.begins_with("prim:"):
+		return "nível mágico %d (Mago Primordial)" % Primordiais.nivel(id, classe) if mago_real else "ser promovido a Mago Primordial (rei, nível 60)"
+	var nb: String = Spellbook.ELEMENTS[elem_b()].nome
+	if id.begins_with("fus:"):
+		return "nível mágico %d (magia suprema)" % magic_req(id)
+	if str(s.els[0]) == elem_b():
+		return "nível mágico %d (%s desperta no 31)" % [magic_req(id), nb]
+	return "nível mágico %d" % magic_req(id)
+
+
+## Nível de magia que vale para o dano/cura: o segundo elemento vem depois do primeiro (mais forte);
+## as misturas somam os dois.
+func magic_level(s: Dictionary) -> float:
+	var id := str(s.get("id", ""))
+	if id.begins_with("fus:"):
+		return float(elem_level(elem_a()) + elem_level(elem_b()))
+	var el := str(s.els[0])
+	if el == elem_b() and el != "luz":
+		return float(elem_level(el)) + 25.0
+	return float(elem_level(el))
+
+
+func magic_mult(s: Dictionary) -> float:
+	var id := str(s.get("id", ""))
+	if id.begins_with("fus:"):
+		return 2.0 if int(s.tier) >= 7 else 1.3
+	return 1.35 if str(s.els[0]) == elem_b() and str(s.els[0]) != "luz" else 1.0
+
+
+## Poder (dano e cura): vem do nível de MAGIA do elemento, não do nível do personagem
+## (o nível do personagem dá vida e mana). Segundo elemento mais forte; misturas = dano supremo.
+func spell_power(s: Dictionary) -> float:
+	var ml := magic_level(s)
+	var p := (float(s.get("base", 0.0)) + float(s.get("perL", 0.0)) * ml) * (1.0 + 0.02 * ml) * magic_mult(s)
+	# nível da própria magia (+2% por nível) e melhorias (+8% cada)
+	var sid := str(s.get("id", ""))
+	p *= 1.0 + 0.12 * (spell_up(sid) - 1)  # melhorias 1 a 5: até +48%
+	var g := gear()
+	var bonus := float(g.get("magia", 0))
+	for e in s.els:
+		bonus += float(g.get(e, 0))
+	p *= 1.0 + bonus / 100.0
+	# multiplicadores do editor: dano ou cura da classe e força do elemento
+	var el := str(s.els[0])
+	p *= Ajustes.classe(classe, "cura" if el == "luz" else "dano")
+	p *= float(Ajustes.secao("elementos").get(el, {}).get("forca", 1.0))
+	return p * (1.25 if buff_t > 0.0 else 1.0) * gm_dano
+
+
+## Ao subir o nível de um elemento: avisa a melhoria da magia atual ou a magia nova liberada.
+func _announce_spells(k: String) -> void:
+	if not Spellbook.ELEMENTS.has(k):
+		return
+	var lv := elem_level(k)
+	var n: int = Spellbook.ELEMENTS[k].magias.size()
+	var col: Color = Spellbook.ELEMENTS[k].cor
+	for t in range(1, n + 1):
+		var id := "%s:%d" % [k, t]
+		var sp := Spells.get_spell(id, classe)
+		if sp.is_empty():
+			continue
+		if lv == tier_req(t):
+			CombatText.add(global_position + Vector2(0, -170), "NOVA MAGIA: %s!" % sp.nome, col.lightened(0.3), true)
+		elif lv > tier_req(t) and lv <= tier_req(t) + 4:
+			CombatText.add(global_position + Vector2(0, -170), "%s: melhoria %d/5" % [sp.nome, spell_up(id)], col.lightened(0.3), true)
+	if k == elem_b():
+		for t in FUS_REQ:
+			if lv == int(FUS_REQ[t]):
+				var fs := Spells.get_spell("fus:%d" % t, classe)
+				if not fs.is_empty():
+					CombatText.add(global_position + Vector2(0, -190), "MAGIA SUPREMA: %s!" % fs.nome, Color(1, 0.85, 0.4), true)
+
+
+func skill_gain(k: String, amt: float) -> void:
+	# qualquer magia (dos dois elementos e da Luz) sobe o mesmo nível mágico
+	if Spellbook.ELEMENTS.has(k):
+		k = "magia"
+	if not skills.has(k) or int(skills[k][0]) <= 0:
+		return
+	var sk: Array = skills[k]
+	sk[1] = float(sk[1]) + amt
+	var up := false
+	while float(sk[1]) >= Rules.skill_need(k, int(sk[0])):
+		sk[1] = float(sk[1]) - Rules.skill_need(k, int(sk[0]))
+		sk[0] = int(sk[0]) + 1
+		up = true
+	if up:
+		# magia: cor do elemento; Defesa (não é magia): dourado
+		var col: Color = Spellbook.ELEMENTS[elem_a()].cor if k == "magia" else Color(1, 0.78, 0.25)
+		CombatText.add(global_position + Vector2(0, -118), "%s %d!" % [Rules.skill_name(k), sk[0]], col.lightened(0.2), true)
+		SpellFx.level_up(get_parent(), global_position, col)
+		if k == "magia":
+			for e3 in [elem_a(), elem_b(), "luz"]:
+				_announce_spells(e3)
+		# nível mágico 31: desperta o segundo elemento
+		if k == "magia" and int(sk[0]) == 31:
+			var c2: Color = Spellbook.ELEMENTS[elem_b()].cor
+			CombatText.add(global_position + Vector2(0, -150), "NOVO ELEMENTO: %s!" % Spellbook.ELEMENTS[elem_b()].nome, c2, true)
+			SpellFx.level_up(get_parent(), global_position, c2)
+
+
+func _heal(v: float, col := Color(0.4, 1, 0.5), contar := true) -> void:
+	var n := int(round(v))
+	hp = minf(max_hp, hp + n)
+	CombatText.add(global_position + Vector2(0, -92), "+%d" % n, col)
+	if contar and n > 0:
+		Medidor.cura(n)
+
+
+## Círculo no chão em volta de quem conjura: maior quanto mais alta a magia.
+static func conjurar_fx(pai: Node, pos: Vector2, id: String, tier: int, els: Array) -> void:
+	var fundida := id.begins_with("fus:")
+	if tier < 2 and not fundida:
+		return
+	SpellArt.MagiaFx.circulo(pai, pos, 40.0 + tier * 5.0 + (22.0 if fundida else 0.0), els, 0.9, 0.9)
+	if tier >= 6 or fundida:
+		SpellArt.MagiaFx.carga(pai, pos + Vector2(0, -40), els, 2.2)

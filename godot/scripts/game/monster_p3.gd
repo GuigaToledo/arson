@@ -1,0 +1,449 @@
+## Parte 3 de 4 de monster.gd (a classe foi dividida em arquivos curtos que se herdam em cadeia).
+extends "res://scripts/game/monster_p2.gd"
+
+
+# ------------------------------------------------------------ habilidades dos monstros
+func _skill(dist: float) -> bool:
+	if silencio_t > 0.0:
+		return false  # silenciado: não conjura
+	var list: Array = info.get("habilidades", [])
+	for i in list.size():
+		if _scd.get(i, 0.0) > 0.0:
+			continue
+		var s: Dictionary = list[i]
+		var ok := false
+		match str(s.tipo):
+			"salto":
+				ok = dist >= 1.6 and dist <= float(s.get("alcance", 4.0))
+			"onda":
+				ok = dist <= float(s.get("raio", 2.0))
+			"disparo":
+				ok = dist <= float(s.get("alcance", 6.0)) and dist >= 1.0
+			"dreno":
+				ok = dist <= float(s.get("alcance", 4.0))
+			"cura":
+				ok = _hurt_ally() != null
+			"uivo":
+				ok = _buff_t <= 0.0
+		# magia à distância precisa ver o alvo (não atravessa parede)
+		if ok and str(s.tipo) in ["salto", "disparo", "dreno"] and is_instance_valid(foe) and not Rules.has_sight(global_position, foe.global_position):
+			ok = false
+		if not ok:
+			continue
+		_scd[i] = float(s.get("cd", 6.0))
+		_do_skill(s)
+		return true
+	return false
+
+
+## Estado vindo do anfitrião: [idx, x, y, direção, animação, vida %, morto].
+## Este monstro está sendo conduzido pelo anfitrião? Sem notícia nova há 3 s (anfitrião parado
+## ou monstro fora do que ele envia), ele age normalmente aqui, para o jogo nunca congelar.
+func fantoche() -> bool:
+	return NetSync.is_puppet() and Time.get_ticks_msec() - _rseen < 3000
+
+
+## Cor do elemento enquanto o efeito dura, e o desenho do estado (gelo, raízes, chamas, faíscas).
+func _tint(delta: float) -> void:
+	if _sfx == null:
+		_sfx = StatusFx.new()
+		_sfx.m = self
+		add_child(_sfx)
+	if not _sfx.is_processing() and (_st_t > 0.0 or _root_t > 0.0 or _stun_t > 0.0 or _dot_t > 0.0):
+		_sfx.set_process(true)
+	if _st_t <= 0.0:
+		return
+	_st_t -= delta
+	if hurt_t <= 0.0:
+		var tk := 0.0
+		if _st_t > 0.0:
+			tk = 0.14
+			if _st_el == "gelo":
+				tk = 0.35
+		var tc := Color(0.55, 0.3, 0.22) if _st_el == "fogo" or _st_el == "lava" else _st_col
+		visual.modulate = Color.WHITE.lerp(tc, tk)
+
+
+func _puppet(delta: float) -> void:
+	if dead or _rpos == Vector2.ZERO:
+		return
+	var to := _rpos - global_position
+	if to.length() > 300.0:
+		global_position = _rpos
+	else:
+		global_position += to * minf(1.0, delta * 10.0)
+	if hurt_t > 0.0:
+		hurt_t -= delta
+		visual.modulate = Color(1, 0.45, 0.4).lerp(Color.WHITE, 1.0 - hurt_t / 0.25)
+	_tint(delta)
+	if drag != null:
+		drag.espelho(self, delta)
+	var spd := walk_speed * 1.5 if anim == "run" else (walk_speed if anim == "walk" else 0.0)
+	visual.tick(delta, facing, anim, spd)
+
+
+## De dentro da cidade só dá para atingir os bonecos de treino (ninguém caça protegido pelo muro).
+func _protegido(by: Node2D) -> bool:
+	return by != null and is_instance_valid(by) and not info.get("dummy", false) and Rules.is_safe(by.global_position)
+
+
+func _dano_txt(n: int, tag: int) -> String:
+	return "%d!" % n if tag > 0 else ("%d (resiste)" % n if tag < 0 else str(n))
+
+
+func _dano_cor(tag: int) -> Color:
+	return Color(1, 0.85, 0.2) if tag > 0 else (Color(0.62, 0.72, 0.85) if tag < 0 else Color(1, 0.35, 0.25))
+
+
+## Morte orgânica dos grandes monstros de fogo: tremor da queda, o corpo esfria e escurece como
+## brasa apagando, solta fagulhas e fumaça por toda a carcaça e, por fim, desmancha em cinzas
+## afundando devagar no chão.
+func _die_organic(tw: Tween) -> void:
+	var sc := float(info.scale)
+	var base := visual.position
+	# fagulhas e fumaça saindo do corpo durante toda a queda
+	var fx := DeathEmbers.new()
+	fx.scale = Vector2.ONE * sc
+	fx.z_index = 3
+	add_child(fx)
+	# tremor da queda (0,8 s) e depois o corpo esfria
+	tw.tween_method(func(t: float):
+		var k := 1.0 - t
+		visual.position = base + Vector2(sin(t * 70.0), cos(t * 53.0)) * 3.5 * k * sc, 0.0, 1.0, 0.8)
+	tw.tween_property(visual, "modulate", Color(0.62, 0.34, 0.26), 1.6)
+	tw.tween_property(visual, "modulate", Color(0.34, 0.27, 0.25), 2.2)
+	tw.set_parallel(true)
+	tw.tween_property(visual, "position", base + Vector2(0, 7.0 * sc), 3.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	tw.tween_property(visual, "scale", Vector2(1.0, 0.94) * sc, 3.0)
+	tw.set_parallel(false)
+	tw.tween_property(visual, "modulate", Color(0.14, 0.12, 0.12, 0.0), 2.4)
+	tw.tween_callback(func():
+		visible = false
+		visual.position = base
+		visual.scale = Vector2.ONE * sc
+		fx.queue_free())
+
+
+func _die_visual() -> void:
+	if boss and not reserva:
+		Golpes.queda(self)
+	golpe_estado = {}
+	visual.position.y = 0.0
+	if drag != null:
+		drag.cair(self)
+	if _col:
+		_col.set_deferred("disabled", true)
+	if _death_tw != null and is_instance_valid(_death_tw) and _death_tw.is_valid():
+		_death_tw.kill()
+	var tw := create_tween()
+	_death_tw = tw
+	if body_path.ends_with(".json"):
+		_death_t = 0.78
+		if boss and str(info.get("el", "")) == "fogo":
+			_die_organic(tw)
+			return
+		tw.tween_interval(2.6)
+	tw.tween_property(visual, "modulate", Color(0.2, 0.2, 0.2, 0.0), 0.8)
+	tw.tween_callback(func(): visible = false)
+
+
+func _die(by: Node2D) -> void:
+	dead = true
+	foe = null
+	get_tree().call_group("prim_morte", "monstro_morreu", self)
+	if boss:
+		BossPhases.reiniciar(self)
+	_respawn = float(info.get("respawn", 30.0)) * randf_range(0.85, 1.25) if boss else randf_range(25.0, 40.0) * (2.0 if elite else 1.0)
+	if respawn_fixo > 0.0:
+		_respawn = respawn_fixo
+	_respawn *= Ajustes.geral("respawn") * 2.0  # pedido: o dobro do tempo para renascer
+	if gm_unico:
+		get_tree().create_timer(4.0).timeout.connect(queue_free)
+	_die_visual()
+	if by != null and is_instance_valid(by) and by.has_method("gain_xp"):
+		# quem matou (a invocação conta como o dono)
+		var killer: Node2D = by
+		if by.get("owner_p") != null and is_instance_valid(by.owner_p):
+			killer = by.owner_p
+		# experiência dividida entre os jogadores que estão jogando juntos (vivos e perto do monstro)
+		# só quem está no mesmo grupo (party) divide; sem grupo cada um fica com o que mata
+		var grupo: Array = Grupo.dividem(killer, global_position, get_tree().get_nodes_in_group("player") + get_tree().get_nodes_in_group("remote_players"))
+		var g: Array = info.gold
+		var ouro := randi_range(int(g[0]), int(g[1]))
+		# xp e ouro divididos por igual entre todos (sem olhar o nível de cada um); as quedas vão para um sorteado
+		var xm := Rules.nivel_xp(level, level_of(killer))
+		var parte := 0 if xm <= 0.0 else maxi(1, int(round(float(info.xp) * xm / float(grupo.size()))))
+		var parte_ouro := int(round(float(ouro) / float(grupo.size())))
+		var sorteado: Node2D = grupo[randi() % grupo.size()]
+		for p in grupo:
+			p.gain_xp(maxi(1, parte), parte_ouro, display_name, grupo.size(), p == sorteado)
+
+
+func take_damage(n: int, by: Node2D, from_net := false, els: Array = []) -> void:
+	if _protegido(by):
+		return
+	if dead:
+		return
+	if has_meta("ruina"):
+		n = Prim.ruina_golpe(self, n)
+	if fraco_t > 0.0:
+		n = int(n * 1.25)
+	# fraqueza / resistência a elementos mágicos
+	var em := Rules.elem_mult(info, els)
+	if molhado_t > 0.0 and els.has("raio"):
+		em *= RAIO_MOLHADO
+	var tag := 0
+	if em > 1.05:
+		tag = 1
+	elif em < 0.95:
+		tag = -1
+	if tag != 0:
+		n = maxi(1, int(round(n * em)))
+	# monstro muito acima do nível de quem bate recebe menos (a curva não premia caçar o que não se vence)
+	if not from_net and by != null and is_instance_valid(by) and not info.get("dummy", false):
+		var nv: float = Rules.nivel_dano_causado(level, level_of(by))
+		if nv != 1.0:
+			n = maxi(1, int(round(float(n) * nv)))
+	# o número que aparece; o anfitrião não mede de novo o golpe que o convidado já contou
+	if not from_net and n > 0 and Medidor.meu(by):
+		Medidor.dano(n)
+	# espelho: mostra o número na hora e manda o dano para quem hospeda
+	if fantoche() and not from_net:
+		hurt_t = 0.25
+		CombatText.add(global_position + Vector2(0, -80 * float(info.scale)), _dano_txt(n, tag), _dano_cor(tag))
+		SpellArt.blood(get_parent(), global_position, float(n) * vida_mult / max_hp, str(info.get("sangue", "sangue")), 44.0 * float(info.scale))
+		NetSync.inst.send({"t": "dmg", "i": idx, "n": n})
+		return
+	hp -= n
+	hurt_t = 0.25
+	if drag != null:
+		drag.acordar(self)
+	CombatText.add(global_position + Vector2(0, -80 * float(info.scale)), _dano_txt(n, tag), _dano_cor(tag))
+	SpellArt.blood(get_parent(), global_position, float(n) * vida_mult / max_hp, str(info.get("sangue", "sangue")), 44.0 * float(info.scale))
+	if foe == null and _valid_foe(by):
+		foe = by
+	if info.get("dummy", false):
+		hp = max_hp  # imortal
+		return
+	if hp <= 0.0:
+		_die(by)
+		return
+	if boss:
+		BossPhases.atualizar(self)
+
+
+## Conta os efeitos. Devolve true se o monstro não pode agir neste quadro (atordoado/afastado).
+func _tick_status(delta: float) -> bool:
+	molhado_t -= delta
+	if _dot_t > 0.0:
+		_dot_t -= delta
+		_dot_acc += delta
+		if _dot_acc >= 0.5:
+			_dot_acc = 0.0
+			take_damage(maxi(1, int(round(_dot_dps * 0.5))), _dot_by if is_instance_valid(_dot_by) else null)
+			if dead:
+				return true
+	_slow_t -= delta
+	_root_t -= delta
+	silencio_t -= delta
+	lento_t -= delta
+	caos_t -= delta
+	fraco_t -= delta
+	walk_speed = float(info.speed) * (0.5 if _slow_t > 0.0 else 1.0) * (lento_x if lento_t > 0.0 else 1.0)
+	run_speed = _chase_speed(walk_speed)
+	if _knock_t > 0.0:
+		_knock_t -= delta
+		var np := global_position + _knock_v * delta
+		if not Actor.walkable.is_valid() or Actor.walkable.call(np):
+			global_position = np
+		return true
+	if _stun_t > 0.0:
+		_stun_t -= delta
+		move(Vector2.ZERO, false, delta)
+		return true
+	return false
+
+
+func _clear_status() -> void:
+	_dot_t = 0.0
+	_stun_t = 0.0
+	_slow_t = 0.0
+	_root_t = 0.0
+	_knock_t = 0.0
+	_st_t = 0.0
+	molhado_t = 0.0
+
+
+func _revive_visual() -> void:
+	if _death_tw != null and is_instance_valid(_death_tw) and _death_tw.is_valid():
+		_death_tw.kill()
+	_death_tw = null
+	visible = true
+	visual.modulate = Color.WHITE
+	if _col:
+		_col.set_deferred("disabled", false)
+	if drag != null:
+		drag.adormecer(self)
+
+
+func _revive() -> void:
+	_clear_status()
+	dead = false
+	hp = max_hp
+	global_position = home
+	_revive_visual()
+	if boss:
+		BossPhases.reiniciar(self)
+
+
+func _physics_inner(delta: float) -> void:
+	if medo_t > 0.0 and not dead:
+		medo_t -= delta
+		foe = null
+		move(global_position - medo_de, true, delta)
+		return
+	if dead and _death_t > 0.0 and not reserva:
+		# corpo em sprite: toca a queda até o último quadro (depois fica parado nele)
+		_death_t -= delta
+		visual.tick(delta, facing, "death", 0.0)
+	if fantoche():
+		_puppet(delta)
+		return
+	if dead:
+		# ajudante não renasce sozinho: só quando o chefe chama de novo
+		if reserva:
+			return
+		_respawn -= delta
+		if _respawn <= 0.0:
+			_revive()
+		return
+	if boss:
+		BossPhases.tick(self, delta)
+		Golpes.tick(self, delta)
+	_scan -= delta
+	# dormindo longe de todos: só confere de vez em quando se alguém chegou perto
+	if _far and not info.get("dummy", false) and foe == null and hurt_t <= 0.0 and _dot_t <= 0.0 and _st_t <= 0.0 and not (drag != null and drag.voando()):
+		if drag != null and drag.estado == "chao":
+			drag.adormecer(self)
+		if _scan > 0.0:
+			return
+		_scan = 0.6 + randf() * 0.3
+		var p0 := _player()
+		_far = p0 == null or Rules.gdist(global_position, p0.global_position) > 24.0
+		if _far:
+			return
+	_atk_cd -= delta
+	if hurt_t > 0.0:
+		hurt_t -= delta
+		visual.modulate = Color(1, 0.45, 0.4).lerp(Color.WHITE, 1.0 - hurt_t / 0.25)
+	_tint(delta)
+	if info.get("dummy", false):
+		global_position = home  # nada empurra o boneco
+	var preso := _tick_status(delta)
+	if drag != null and drag.voando() and not dead:
+		drag.voo(self, delta)  # no ar nada segura: a passada segue até o pouso
+		return
+	if preso:
+		return
+	for k in _scd:
+		_scd[k] -= delta
+	_buff_t -= delta
+	if info.has("regen") and hp < max_hp:
+		hp = minf(max_hp, hp + max_hp * float(info.regen) * delta / vida_mult)
+	if _busy > 0.0:
+		_busy -= delta
+		visual.tick(delta, facing, anim, 0.0)
+		return
+	if foe != null and (not _valid_foe(foe) or Rules.gdist(global_position, foe.global_position) > maxf(12.0, float(info.aggro) * 1.3 + 3.0)):
+		foe = null
+	if _scan <= 0.0:
+		_scan = 0.4
+		var p := _player()
+		_far = p == null or Rules.gdist(global_position, p.global_position) > 24.0
+		if foe == null:
+			var ver := float(info.aggro) * 1.3  # pedido: mira no jogador 30% mais longe
+			if drag != null and drag.estado == "sono":
+				ver = minf(ver, Dragao.ACORDA)  # dormindo, só nota quem chega perto
+			if _valid_foe(p) and Rules.gdist(global_position, p.global_position) < ver:
+				foe = p
+		elif p != null and p != foe and not info.get("dummy", false):
+			# sempre vira para quem estiver mais perto (jogador, amigo ou invocação)
+			if Rules.gdist(global_position, p.global_position) + 0.25 < Rules.gdist(global_position, foe.global_position):
+				foe = p
+	if drag != null and drag.descanso(self, delta):
+		return
+	if foe == null and _far and not info.get("dummy", false):
+		return  # longe de todos: dorme (mapa grande, muitos monstros)
+	var d := Vector2.ZERO
+	var running := false
+	if foe != null:
+		var dist := Rules.gdist(global_position, foe.global_position)
+		var reach := float(info.range) + 0.45
+		if info.get("dummy", false):
+			reach = 8.0
+			if dist > 9.0:
+				foe = null
+				return
+		if not info.get("dummy", false) and _root_t <= 0.0 and _skill(dist):
+			pass
+		elif _root_t > 0.0 and dist > reach:
+			pass  # preso nas raízes: não anda, só ataca se alcançar
+		elif dist <= reach and (float(info.range) <= 2.0 or Rules.has_sight(global_position, foe.global_position)):
+			facing = Iso.dir_from_vector(foe.global_position - global_position)
+			if _atk_cd <= 0.0:
+				_atk_cd = float(info.aspd) * (BossPhases.mult_golpe(fase) if boss else 1.0)
+				_attack()
+			if float(info.range) > 2.0 and dist < 1.8:
+				d = global_position - foe.global_position
+		else:
+			d = foe.global_position - global_position
+			running = true
+	else:
+		_wander_t -= delta
+		if Rules.gdist(global_position, home) > 8.0:
+			d = home - global_position
+		else:
+			if _wander_t <= 0.0:
+				_wander_t = randf_range(2.0, 5.0)
+				_wander = Vector2.ZERO if randf() < 0.4 else home + Iso.to_screen(Vector2(randf_range(-3, 3), randf_range(-3, 3)))
+			if _wander != Vector2.ZERO:
+				var to := _wander - global_position
+				if to.length() < 6.0:
+					_wander = Vector2.ZERO
+				else:
+					d = to
+	if _root_t > 0.0:
+		d = Vector2.ZERO
+	var ws := walk_speed
+	var extra := BossPhases.mult_andar(fase) if boss and fase >= 2 else 1.0
+	if _buff_t > 0.0:
+		extra *= 1.3
+	if extra != 1.0:
+		walk_speed *= extra
+		run_speed = _chase_speed(walk_speed)
+	if caos_t > 0.0:
+		if caos_modo == 1:
+			d = Vector2.from_angle(randf() * TAU) * (d.length() + 1.0)  # distorção: anda sem rumo
+		elif caos_modo == 2:
+			d = -d  # direção invertida
+	move(d, running, delta)
+	walk_speed = ws
+	run_speed = _chase_speed(ws)
+	if foe != null and d == Vector2.ZERO:
+		facing = Iso.dir_from_vector(foe.global_position - global_position)
+
+
+func _physics_process(delta: float) -> void:
+	var t0 := Prof.t()
+	# fora da tela só vale pensar de 3 em 3 quadros (com o tempo somado): lutas grandes pesam menos
+	var tela: Rect2 = CharacterVisual.view_rect
+	if tela.size.x > 0.0 and not dead and foe != null and not boss and not tela.grow(240.0).has_point(global_position):
+		_ciclo += 1
+		_pulado += delta
+		if _ciclo % 3 != 0:
+			Prof.add("monstros", t0)
+			return
+		delta = _pulado
+		_pulado = 0.0
+	_physics_inner(delta)
+	Prof.add("monstros", t0)

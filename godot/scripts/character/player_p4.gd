@@ -1,0 +1,439 @@
+## Parte 4 de 7 de player.gd (a classe foi dividida em arquivos curtos que se herdam em cadeia).
+extends "res://scripts/character/player_p3.gd"
+
+
+func beber() -> void:
+	if sede >= 99.0 or _come_cd > 0.0:
+		return
+	sede = 100.0
+	_come_cd = ComerFx.DURACAO
+	ComerFx.tocar(self, "bebida")
+	CombatText.add(global_position + Vector2(0, -136), "Hidratado!", Color(0.5, 0.8, 1.0), true)
+	Registro.add("aviso", "Você bebeu do cantil e matou a sede.")
+
+
+## Come um alimento do saque. Devolve falso se não tem ou não é comida.
+func comer(id: String) -> bool:
+	var s := Comida.segundos(id)
+	if s <= 0 or int(loot.get(id, 0)) <= 0:
+		return false
+	loot[id] = int(loot[id]) - 1
+	if int(loot[id]) <= 0:
+		loot.erase(id)
+	saciedade = minf(Comida.MAXIMO, saciedade + s)
+	_come_cd = ComerFx.DURACAO
+	ComerFx.tocar(self, "comida")
+	CombatText.add(global_position + Vector2(0, -136), "Alimentado!", Color(1, 0.85, 0.5), true)
+	Registro.add("aviso", "Você comeu: %s. Recupera vida e mana em dobro por %d min." % [Loot.nome(id), int(ceil(saciedade / 60.0))])
+	save()
+	return true
+
+
+## Aos 10% de fome ou de sede o personagem cuida disso sozinho (parado ou não).
+func _tick_fome(delta: float) -> void:
+	_come_cd = maxf(0.0, _come_cd - delta)
+	sede = maxf(0.0, sede - delta * 100.0 / SEDE_SEG)
+	if _come_cd > 0.0 or dead:
+		return
+	if sede <= 10.0:
+		beber()
+	elif saciedade <= Comida.MAXIMO * 0.10:
+		var id := melhor_comida()
+		if id != "":
+			comer(id)
+
+
+# ------------------------------------------------------------ caído e reanimação
+## Há outro jogador de pé no mundo para socorrer?
+func _tem_socorro() -> bool:
+	if "--teste-socorro" in OS.get_cmdline_user_args():
+		return true
+	var n := NetSync.inst
+	if n == null or not n.enabled:
+		return false
+	for r in n.remotes.values():
+		if is_instance_valid(r) and not r.dead:
+			return true
+	return false
+
+
+## Onde acordar depois de morrer: na casa escolhida, senão no ponto inicial.
+func ponto_de_volta(so_templo := false) -> Vector2:
+	if not so_templo and casa != "" and HouseStore.tem(casa):
+		for h in get_tree().get_nodes_in_group("casas"):
+			if h.id == casa:
+				return h.acordar
+	return spawn_pos
+
+
+func _respawn() -> void:
+	anim = "idle"
+	global_position = ponto_de_volta()
+	reset_physics_interpolation()
+	hp = max_hp
+	mp = max_mp
+	dead = false
+	visual.modulate = Color.WHITE
+	save()
+
+
+func _morrer(src: String) -> void:
+	dead = true
+	hp = 0.0
+	foe = null
+	target = null
+	var lost := int(xp * Ajustes.geral("perda_morte"))
+	xp -= lost
+	level = Rules.level_for(xp)
+	_apply_test_max()
+	_recalc()
+	CombatText.add(global_position + Vector2(0, -100), "Morto por %s (-%d xp)" % [src, lost], Color(1, 0.3, 0.25), true)
+	var tw := create_tween()
+	tw.tween_property(visual, "modulate", Color(0.2, 0.2, 0.2, 0.0), 1.0)
+	tw.tween_interval(1.6)
+	tw.tween_callback(_respawn)
+
+
+## Perto de um aliado caído: segurar F (ou o botão) por 3 segundos reanima.
+func _tick_reanimar(delta: float) -> void:
+	_rev_espera -= delta
+	var alvo: Node2D = null
+	var perto := REVIVER_ALCANCE
+	if NetSync.inst and NetSync.inst.enabled and _rev_espera <= 0.0:
+		for r in NetSync.inst.remotes.values():
+			if is_instance_valid(r) and r.caido > 0:
+				var d := Rules.gdist(global_position, r.global_position)
+				if d <= perto:
+					perto = d
+					alvo = r
+	if alvo != rev_alvo:
+		rev_prog = 0.0
+	rev_alvo = alvo
+	var segurando := rev_segura or (Input.is_physical_key_pressed(KEY_F) and get_viewport().gui_get_focus_owner() == null)
+	if rev_alvo == null or not segurando:
+		rev_prog = 0.0
+		return
+	rev_prog += delta
+	if rev_prog >= REVIVER_TEMPO:
+		NetSync.inst.send({"t": "ally", "k": "rev", "to": rev_alvo.uid, "de": display_name})
+		CombatText.add(rev_alvo.global_position + Vector2(0, -100), "Reanimado!", Color(0.6, 1.0, 0.6), true)
+		rev_prog = 0.0
+		rev_alvo = null
+		_rev_espera = 2.0
+
+
+func _direcao_entrada() -> Vector2:
+	var d := Vector2.ZERO
+	if get_viewport().gui_get_focus_owner() == null:
+		if Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT): d.x -= 1
+		if Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT): d.x += 1
+		if Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP): d.y -= 1
+		if Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN): d.y += 1
+	if joy.length() > 0.15:
+		d = joy
+	return d
+
+
+# ------------------------------------------------------------ alvo e ataques
+## É um boneco de treino?
+func _boneco(m: Node2D) -> bool:
+	return m is Monster and bool(m.info.get("dummy", false))
+
+
+## A magia já com a variante escolhida (mana, recarga, alcance e área).
+func magia_variada(id: String) -> Dictionary:
+	return Variantes.aplicar(Spells.get_spell(id, classe), variante_de(id))
+
+
+func _tick_retorno(delta: float) -> void:
+	if ret_t <= 0.0:
+		return
+	if velocity.length() > 1.0 or target != null or _direcao_entrada() != Vector2.ZERO:
+		cancelar_retorno("Retorno cancelado: você andou")
+		return
+	ret_t -= delta
+	if is_instance_valid(_ret_anel):
+		_ret_anel.progresso = 1.0 - ret_t / RET_TEMPO
+	if ret_t > 0.0:
+		return
+	ret_t = 0.0
+	if is_instance_valid(_ret_anel):
+		_ret_anel.queue_free()
+	var col: Color = Spellbook.ELEMENTS[elem_a()].cor
+	SpellFx.level_up(get_parent(), global_position, col)
+	foe = null
+	global_position = ponto_de_volta(_ret_templo)
+	reset_physics_interpolation()
+	if camera:
+		camera.reset_smoothing()
+	# as invocações vêm junto
+	var i := 0
+	for sm in summons.values():
+		if is_instance_valid(sm) and not sm.dead:
+			sm.global_position = global_position + Vector2(-40 + 80 * (i % 2), 14 + 14 * i)
+			i += 1
+	SpellFx.level_up(get_parent(), global_position, col)
+	save()
+
+
+## Invocação automática: se a invocação está na barra e não está viva (ou morreu), invoca de novo.
+## Se a fundida está na barra e liberada, só ela (para não ficar trocando com as separadas).
+func _auto_summon() -> void:
+	var ids := []
+	for id in bar:
+		var s := Spells.get_spell(str(id), classe)
+		if not s.is_empty() and s.type == "summon" and spell_unlocked(str(id)):
+			ids.append(str(id))
+	if ids.has("fus:5"):
+		ids = ["fus:5"]
+	for id in ids:
+		var s2 := Spells.get_spell(id, classe)
+		var key := "fus" if id.begins_with("fus:") else str(s2.els[0])
+		var cur = summons.get(key)
+		if cur != null and is_instance_valid(cur) and not cur.dead:
+			continue
+		if float(cds.get(id, 0.0)) > 0.0 or mp < float(s2.mana):
+			continue
+		cast_spell(id)
+		return
+
+
+## Estados da Luz e do escudo (contagem e efeitos por segundo).
+func _tick_states(delta: float) -> void:
+	if shield_t > 0.0:
+		shield_t -= delta
+		if shield_t <= 0.0:
+			shield_hp = 0.0
+			shield_boom = 0.0
+	if hot_t > 0.0:
+		hot_t -= delta
+		var ganho := minf(maxf(0.0, max_hp - hp), max_hp * 0.05 * delta)
+		if ganho > 0.0:
+			hp += ganho
+			Medidor.cura_continua(ganho)
+	if spirit_t > 0.0:
+		spirit_t -= delta
+		_spirit_acc += delta
+		if _spirit_acc >= 2.0:
+			_spirit_acc = 0.0
+			# cura leve em quem tiver menos vida (você ou uma invocação)
+			var low: Node2D = self
+			var lf := hp / max_hp
+			for sm in summons.values():
+				if is_instance_valid(sm) and not sm.dead and sm.hp / sm.max_hp < lf:
+					low = sm
+					lf = sm.hp / sm.max_hp
+			var low_rp: Node2D = null
+			for rp in _allies(8.0):
+				if rp.hp_pct / 100.0 < lf:
+					low_rp = rp
+					lf = rp.hp_pct / 100.0
+			if low_rp != null:
+				_ally(low_rp, {"k": "heal", "n": int(max_hp * 0.04 + 4)})
+			elif low == self and hp < max_hp:
+				_heal(max_hp * 0.04 + 4, Color(1, 0.95, 0.6))
+			elif low != self:
+				low.heal(low.max_hp * 0.05 + 4)
+	if buff_t > 0.0:
+		buff_t -= delta
+	if immortal_t > 0.0:
+		immortal_t -= delta
+	if _aura:
+		_aura.shield = shield_hp > 0.0
+		_aura.force = shield_hp / maxf(1.0, shield_max)
+		_aura.shield_col = shield_col
+		_aura.shield_els = shield_els
+		_aura.spirit = spirit_t > 0.0
+		_aura.immortal = immortal_t > 0.0 and not photo_mode
+		_aura.wing_cols = [Spellbook.ELEMENTS[elem_a()].cor, Spellbook.ELEMENTS[elem_b()].cor]
+		_aura.hot = hot_t > 0.0
+	visual.modulate.a = 0.35 if invis else 1.0
+
+
+func use_pot(kind: String) -> void:
+	if dead or _pot_cd > 0.0:
+		return
+	if kind == "hp":
+		if hp_pot <= 0 and not Settings.auto.infinitas:
+			_msg("Sem poções de vida")
+			return
+		if not Settings.auto.infinitas:
+			hp_pot -= 1
+		var v := 90 + 3 * level
+		hp = minf(max_hp, hp + v)
+		CombatText.add(global_position + Vector2(0, -92), "+%d" % v, Color(0.4, 1, 0.5))
+		Medidor.cura(v)
+		SpellFx.heal(get_parent(), global_position)
+	else:
+		if mp_pot <= 0 and not Settings.auto.infinitas:
+			_msg("Sem poções de mana")
+			return
+		if not Settings.auto.infinitas:
+			mp_pot -= 1
+		var v2 := 60 + 3 * level
+		mp = minf(max_mp, mp + v2)
+		CombatText.add(global_position + Vector2(0, -92), "+%d mana" % v2, Color(0.45, 0.65, 1))
+	_pot_cd = 1.0
+
+
+func _auto_attack(delta: float) -> void:
+	_atk_cd -= delta
+	if not _alive_foe():
+		foe = null
+		return
+	var dist := Rules.gdist(global_position, foe.global_position)
+	if dist > 12.0:
+		foe = null
+		return
+	if _atk_cd > 0.0 or _action_time > 0.0 or ret_t > 0.0 or (Rules.is_safe(global_position) and not _boneco(foe)) or dist > ATTACK_RANGE:
+		return
+	_atk_cd = 1.2
+	facing = Iso.dir_from_vector(foe.global_position - global_position)
+	play_action("cast", 0.35)
+	var tgt := foe
+	# ataque básico com a cara do elemento (bola de fogo pequena, espinho, jato...), sem bola de luz
+	var ea := elem_a()
+	SpellArt.projectile(get_parent(), global_position, tgt, ea, false, [ea], func():
+		if is_instance_valid(tgt) and not tgt.dead:
+			var ml := float(elem_level(elem_a()))
+			tgt.take_damage(Rules.roll((9.0 + 1.3 * ml + float(gear().get("ataque", 0))) * Ajustes.classe(classe, "dano") * (1.0 + 0.02 * ml) * (1.25 if buff_t > 0.0 else 1.0), float(tgt.info.def)), self, false, [ea]))
+
+
+## No ataque automático, as magias primordiais da barra entram quando há inimigo por perto.
+func _auto_prim() -> bool:
+	var dd := Rules.gdist(global_position, foe.global_position)
+	for casa in bar:
+		var id := str(casa)
+		if not id.begins_with("prim:") or ["prim:fenda", "prim:voar", "prim:transposicao"].has(id) or not spell_unlocked(id):
+			continue
+		var s := Spells.get_spell(id, classe)
+		if float(cds.get(id, 0.0)) > 0.0 or mp < float(s.mana) or dd > 9.0:
+			continue
+		if id == "prim:colapso" and prim != null and is_instance_valid(prim) and prim.colapso_ativo():
+			continue
+		if id == "prim:escudo" and shield_hp > 0.0:
+			continue
+		if id == "prim:ascensao" and summons.is_empty():
+			continue
+		auto_cast = true
+		cast_spell(id)
+		auto_cast = false
+		return true
+	return false
+
+
+## Magias de ataque da barra prontas e ao alcance: [{id, tipo, forca, mana, recarga}].
+## "folga" aceita as que ficam prontas dentro desse tempo.
+func _ataques(dd: float, folga := 0.0) -> Array:
+	var res := []
+	for casa in bar:
+		var id := str(casa)
+		var s := magia_variada(id)
+		if s.is_empty() or not Spells.is_attack(s) or not spell_unlocked(id):
+			continue
+		var recarga := float(cds.get(id, 0.0))
+		if recarga > folga or dd > float(s.get("range", 7.0)) + 0.3:
+			continue
+		res.append({"id": id, "tipo": str(s.type), "mana": float(s.mana), "recarga": recarga,
+			"forca": spell_power(s) * Variantes.dano(variante_de(id))})
+	return res
+
+
+## Mana da magia pronta mais forte (0 se não há nenhuma).
+func mana_do_melhor(dd: float) -> float:
+	var melhor := {}
+	for x in _ataques(dd):
+		var valor: float = x.forca * (float(combo.dano) if combo_vale(x.id) else 1.0)
+		if melhor.is_empty() or valor > melhor.valor:
+			melhor = {"valor": valor, "mana": x.mana}
+	return float(melhor.get("mana", 0.0))
+
+
+## O que o ataque automático lança agora ("" = nada). Primeiro fecha um combo; senão prepara o
+## melhor combo que a mana paga inteiro; senão, a magia mais forte que a mana permitir.
+func escolher_ataque(dd: float) -> String:
+	var pagas := _ataques(dd).filter(func(x): return mp >= x.mana)
+	if pagas.is_empty():
+		return ""
+	var melhor := ""
+	var valor := 0.0
+	# 1) combo pronto: a magia que aproveita o bônus
+	for x in pagas:
+		if combo_vale(x.id) and x.forca * float(combo.dano) > valor:
+			valor = x.forca * float(combo.dano)
+			melhor = x.id
+	if melhor != "":
+		return melhor
+	# 2) começar um combo: quem prepara + quem aproveita (pronta já ou logo em seguida)
+	if combo_t <= 0.0:
+		var depois := _ataques(dd, 1.2)
+		for p in pagas:
+			if not Combos.LISTA.has(p.tipo):
+				continue
+			var c: Dictionary = Combos.dados(p.tipo)
+			for q in depois:
+				if q.id == p.id or not (c.alvo as Array).has(q.tipo) or mp < p.mana + q.mana:
+					continue
+				var soma: float = p.forca + q.forca * float(c.dano)
+				if soma > valor:
+					valor = soma
+					melhor = p.id
+		if melhor != "":
+			return melhor
+	# 3) o maior dano que a mana paga; com um combo esperando, evita trocá-lo por outro
+	var sem_trocar := pagas.filter(func(x): return combo_t <= 0.0 or not Combos.LISTA.has(x.tipo))
+	for x in (sem_trocar if not sem_trocar.is_empty() else pagas):
+		if x.forca > valor:
+			valor = x.forca
+			melhor = x.id
+	return melhor
+
+
+## Ataque automático: usa todas as magias de Luz liberadas (estejam ou não na barra).
+## Bênção, espírito e aura são renovados quando acabam; as curas entram quando alguém está
+## ferido; o véu esconde na hora do aperto; a Ascensão vai quando há luta. Devolve true se lançou.
+func _auto_luz() -> bool:
+	var A := Settings.auto
+	var vida := hp * 100.0 / max_hp
+	var limite := float(A.get("cura_pct", 60))
+	var lutando := _alive_foe()
+	var ferido_perto := false
+	for sm in summons.values():
+		if is_instance_valid(sm) and not sm.dead and sm.hp < sm.max_hp * 0.7:
+			ferido_perto = true
+	for rp in _allies(8.0):
+		if rp.hp_pct < 70:
+			ferido_perto = true
+	var querer: Array = []
+	if vida <= 25.0:
+		querer.append_array([8, 7])  # aperto: imortalidade ou esconder
+	if vida <= limite:
+		querer.append_array([4, 1, 3])
+	elif ferido_perto:
+		querer.append(3)
+	# renovar o que acabou
+	if hot_t <= 0.5:
+		querer.append(2)
+	if buff_t <= 0.5:
+		querer.append(6)
+	if spirit_t <= 0.5:
+		querer.append(5)
+	if lutando and immortal_t <= 0.0:
+		querer.append(8)
+	for n in querer:
+		var id := "luz:%d" % n
+		var s := magia_variada(id)
+		if s.is_empty() or not spell_unlocked(id) or float(cds.get(id, 0.0)) > 0.0:
+			continue
+		if n == 7 and (invis or immortal_t > 0.0):
+			continue
+		if mp < float(s.mana):
+			if A.pocao_mana and _pot_cd <= 0.0:
+				use_pot("mp")
+			if mp < float(s.mana):
+				continue
+		var antes := float(cds.get(id, 0.0))
+		cast_spell(id)
+		if float(cds.get(id, 0.0)) > antes:
+			return true
+	return false

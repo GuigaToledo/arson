@@ -1,0 +1,98 @@
+## Barra de atalhos: 6 magias + 2 poções. Mostra recarga, nível bloqueado e falta de mana.
+class_name SpellBar
+extends Control
+const SZ := 31.0
+const GAP := 4.0
+## Casas de magia da fileira de baixo (depois delas, as 2 poções).
+const N := 12
+## Os números das casas da fileira de cima começam aqui (casa da barra = número - FILA2 + N).
+const FILA2 := 14
+## Meia largura da barra (da fileira de baixo com as poções).
+const METADE := ((N + 2) * (SZ + GAP) + 10.0) * 0.5
+var player: Player
+## Onde a barra aparece na tela (ela mesma é desenhada numa textura).
+var holder: Control
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+## Casa da barra do jogador de um número de casa (-1 = poção).
+func _casa(i: int) -> int:
+	if i < N:
+		return i
+	return i - FILA2 + N if i >= FILA2 else -1
+
+func _rect(i: int) -> Rect2:
+	var fila2 := i >= FILA2
+	var col := (i - FILA2) if fila2 else i
+	var x := col * (SZ + GAP) + (10.0 if (i >= N and not fila2) else 0.0)
+	return Rect2(Vector2(x, 0.0 if fila2 else SZ + GAP), Vector2(SZ, SZ))
+
+func slot_at(pos: Vector2) -> int:
+	if holder == null or not holder.is_visible_in_tree():
+		return -1
+	var lp := pos - holder.get_global_rect().position
+	for i in FILA2 + N:
+		if i < FILA2 and i >= N + 2:
+			continue
+		var c := _casa(i)
+		if c >= 0 and not Hud.slot_ready(player, c):
+			continue
+		if _rect(i).has_point(lp):
+			return i
+	return -1
+
+func _draw() -> void:
+	if player == null:
+		return
+	var font := ThemeDB.fallback_font
+	var n := N
+	for i in FILA2 + N:
+		if i >= n + 2 and i < FILA2:
+			continue
+		var cb := _casa(i)
+		if cb >= 0 and not Hud.slot_ready(player, cb):
+			continue
+		var r := _rect(i)
+		draw_rect(r, Color(0.06, 0.05, 0.04, 0.88))
+		var c := r.get_center() + Vector2(0, -5)
+		var key := ""
+		var label := ""
+		if cb >= 0:
+			var s: Dictionary = player.bar_spell(cb)
+			key = str(cb + 1) if cb < N else "A%d" % (cb - N + 1)
+			if s.is_empty():
+				label = "vazio"
+			else:
+				var bid := str(player.bar[cb])
+				SpellTree.icon(self, Rect2(r.position + Vector2(3, 2), Vector2(SZ - 6, SZ - 6)), bid, player.classe, player.spell_unlocked(bid), Time.get_ticks_msec() / 1000.0)
+				label = s.curto
+			var cd := float(player.cds.get(str(player.bar[cb]) if cb < player.bar.size() else "", 0.0))
+			if s.is_empty():
+				pass
+			elif not player.spell_unlocked(str(player.bar[cb])):
+				draw_rect(r, Color(0, 0, 0, 0.35))
+			elif cd > 0.0:
+				var f := cd / float(s.cd)
+				draw_rect(Rect2(r.position + Vector2(0, r.size.y * (1.0 - f)), Vector2(r.size.x, r.size.y * f)), Color(0, 0, 0, 0.65))
+			elif player.mp < float(s.mana):
+				draw_rect(r, Color(0, 0, 0.15, 0.5))
+		else:
+			var hpk := i == n
+			var col2 := Color(0.85, 0.15, 0.12) if hpk else Color(0.2, 0.35, 0.95)
+			draw_rect(Rect2(c + Vector2(-3, -12), Vector2(6, 6)), Color(0.6, 0.45, 0.3))
+			ElemArt.circle(self, c + Vector2(0, 2), 9, col2)
+			ElemArt.circle(self, c + Vector2(-3, -1), 3, Color(1, 1, 1, 0.5))
+			key = "Q" if hpk else "E"
+			label = str(player.hp_pot if hpk else player.mp_pot)
+		draw_rect(r, Color(0.6, 0.46, 0.27), false, 1.5)
+		if cb >= 0 and cb < player.bar.size() and player.combo_vale(str(player.bar[cb])):
+			var puls := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 110.0)
+			draw_rect(r.grow(2.0), Color(1.0, 0.85, 0.2, 0.55 + 0.45 * puls), false, 3.0)
+		draw_string_outline(font, r.position + Vector2(3, 11), key, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 3, Color.BLACK)
+		draw_string(font, r.position + Vector2(3, 11), key, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(1, 0.9, 0.6))
+		# as magias da barra mostram só a imagem; só as poções mostram a quantidade
+		if cb < 0:
+			var lw := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+			draw_string_outline(font, Vector2(r.get_center().x - lw * 0.5, r.end.y - 3), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 3, Color.BLACK)
+			draw_string(font, Vector2(r.get_center().x - lw * 0.5, r.end.y - 3), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.95, 0.9, 0.82))

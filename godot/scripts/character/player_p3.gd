@@ -1,0 +1,456 @@
+## Parte 3 de 7 de player.gd (a classe foi dividida em arquivos curtos que se herdam em cadeia).
+extends "res://scripts/character/player_p2.gd"
+
+
+## Invoca (ou cura, se já estiver viva). A fundida desfaz as separadas e vice-versa.
+func _summon(id: String, s: Dictionary) -> bool:
+	var key := "fus" if id.begins_with("fus:") else str(s.els[0])
+	for k in summons.keys():
+		var other = summons[k]
+		if (key == "fus") != (k == "fus") and is_instance_valid(other):
+			other.queue_free()
+			summons.erase(k)
+	var sm := Summon.make(self, s.els, key == "fus", str(s.nome))
+	sm.position = global_position + Vector2(-50, 24)
+	get_parent().add_child(sm)
+	summons[key] = sm
+	_msg("%s invocado!" % sm.display_name, s.color)
+	return true
+
+
+## Outros jogadores vivos a até r quadrados.
+func _allies(r: float) -> Array:
+	return get_tree().get_nodes_in_group("remote_players").filter(func(rp): return not rp.dead and Rules.gdist(global_position, rp.global_position) <= r)
+
+
+## Manda uma magia de Luz para um amigo (pela rede) e mostra o brilho nele.
+func _ally(rp: Node2D, e: Dictionary) -> void:
+	SpellFx.heal(get_parent(), rp.global_position)
+	if str(e.get("k", "")) == "heal":
+		Medidor.cura(int(e.get("n", 0)))
+	if NetSync.inst:
+		e["t"] = "ally"
+		e["to"] = rp.uid
+		e["de"] = display_name
+		NetSync.inst.send(e)
+
+
+func _monsters() -> Array:
+	return get_tree().get_nodes_in_group("monsters").filter(func(m): return not m.dead)
+
+
+func _nearest_to(p: Vector2, r_tiles: float, skip: Dictionary) -> Node2D:
+	var best: Node2D = null
+	var bd := r_tiles
+	var vr := view_world_rect().grow(-12.0)
+	for m in _monsters():
+		if skip.has(m) or not vr.has_point(m.global_position + Vector2(0, -24)):
+			continue
+		var d := Rules.gdist(p, m.global_position)
+		if d <= bd:
+			bd = d
+			best = m
+	return best
+
+
+## Projétil de alvo único num monstro.
+func _atirar(tgt: Node2D, pel: String, big: bool, els: Array, pw: float, origem = null) -> void:
+	var de: Vector2 = staff_tip() if origem == null else origem
+	SpellArt.projectile(get_parent(), de, tgt, pel, big, els, func():
+		if is_instance_valid(tgt) and origem == null and conjunto("arcanista"):
+			var vistos := {tgt: true}
+			for i in 2:
+				var prox := _nearest_to(tgt.global_position, 4.0, vistos)
+				if prox == null:
+					break
+				vistos[prox] = true
+				_atirar(prox, pel, false, els, pw * 0.5, tgt.global_position + Vector2(0, -34))
+		if is_instance_valid(tgt) and not tgt.dead:
+			tgt.take_damage(Rules.roll(pw, float(tgt.info.def)), self, false, els)
+			for e in els:
+				tgt.apply_effect(e, pw, self, big)
+				SpellArt.impact(tgt.get_parent(), tgt.global_position, e, big)
+			ElemZone.atingir(tgt.get_parent(), tgt.global_position, 1.2 if big else 0.9, els, pw, self))
+
+
+## Chain Lightning: raio que salta de alvo em alvo (cada salto até 2/3 do alcance do primeiro tiro,
+## nunca no mesmo monstro duas vezes) até não achar mais nenhum. Cada monstro leva o dano cheio.
+func _cadeia(primeiro: Node2D, pw: float, els: Array, alcance: float) -> void:
+	var salto := alcance * 2.0 / 3.0
+	var vistos := {}
+	var atual: Node2D = primeiro
+	var de := staff_tip()
+	var n := 0
+	while atual != null and is_instance_valid(atual) and n < 30:
+		vistos[atual] = true
+		var para := atual.global_position + Vector2(0, -30)
+		var origem := de
+		SpellArt.fx(get_parent(), origem, 0.28, func(nd, k: float):
+			var f := 1.0 - k
+			SpellArt.jag(nd, Vector2.ZERO, para - origem, Color(0.7, 0.8, 1.0, f), 2.4, 8, 10.0))
+		if not atual.dead:
+			atual.take_damage(Rules.roll(pw, float(atual.info.def)), self, false, els)
+			for e in els:
+				atual.apply_effect(e, pw, self, false)
+				SpellArt.impact(atual.get_parent(), atual.global_position, e, false)
+		de = para
+		n += 1
+		await get_tree().create_timer(0.1).timeout
+		if not is_instance_valid(atual):
+			break
+		atual = _nearest_to(atual.global_position, salto, vistos)
+
+
+## Onda em volta do personagem: dano e controle (conjuntos e escudo explosivo).
+func _onda(els: Array, pw: float, raio: float) -> void:
+	if els.is_empty():
+		return
+	for e in els:
+		SpellArt.cc(get_parent(), global_position, raio, e)
+	if NetSync.inst:
+		NetSync.inst.send({"t": "sp", "id": "%s:2" % els[0], "c": classe, "up": 0, "f": facing,
+			"ax": snappedf(global_position.x, 0.1), "ay": snappedf(global_position.y, 0.1), "rm": raio / 2.0})
+	for m in _monsters():
+		if Rules.gdist(global_position, m.global_position) <= raio + 0.3:
+			m.take_damage(Rules.roll(pw, float(m.info.def)), self, false, els)
+			for e in els:
+				m.apply_effect(e, pw, self, true)
+
+
+## Segunda explosão de uma magia em área (conjunto Cataclismo).
+func _eco(onde: Vector2, tela: Vector2, rad: float, els: Array, pw: float, msg: Dictionary) -> void:
+	if dead or not is_inside_tree():
+		return
+	var boom := func():
+		for m in _monsters():
+			if Iso.to_grid(m.global_position).distance_to(onde) <= rad + 0.3:
+				m.take_damage(Rules.roll(pw, float(m.info.def)), self, false, els)
+	SpellArt.area(get_parent(), tela, rad, els[0], boom, els)
+	if NetSync.inst:
+		NetSync.inst.send(msg)
+
+
+## Quanto da vida máxima o escudo segura.
+func fracao_escudo(els: Array) -> float:
+	if els.size() > 1:
+		return 1.0
+	return 0.6 if str(els[0]) == elem_b() else 0.3
+
+
+## Lança uma magia pelo id. Mira: no alvo se houver; senão na posição indicada; senão à frente.
+func cast_spell(id: String, world_pos = null) -> void:
+	if dead or id == "":
+		return
+	var s := Spells.get_spell(id, classe)
+	if s.is_empty():
+		return
+	if not spell_unlocked(id):
+		_msg("%s: requer %s" % [s.nome, spell_req(id)])
+		return
+	if id == "prim:voar" and voando:
+		_prim().pousar()
+		return
+	if id == "prim:colapso" and prim != null and is_instance_valid(prim) and prim.colapso_ativo():
+		prim.colapso_solta()
+		return
+	var vk := variante_de(id)
+	s = Variantes.aplicar(s, vk)
+	# invocação já viva: o mesmo botão a desfaz
+	if s.type == "summon":
+		var key := "fus" if id.begins_with("fus:") else str(s.els[0])
+		var cur = summons.get(key)
+		if cur != null and is_instance_valid(cur) and not cur.dead:
+			SpellFx.burst(get_parent(), cur.global_position + Vector2(0, -40), 30, 90.0, 0.6, 0.08, (s.color as Color).lightened(0.4), s.color)
+			cur.queue_free()
+			summons.erase(key)
+			_msg("%s dispensado" % cur.display_name, s.color)
+			return
+	if float(cds.get(id, 0.0)) > 0.0:
+		return
+	if mp < float(s.mana):
+		_msg("Mana insuficiente", Color(0.5, 0.7, 1))
+		return
+	var attack := Spells.is_attack(s)
+	var aim: Vector2 = global_position + Iso.dir_vector(facing) * 120.0
+	if _alive_foe():
+		aim = foe.global_position
+	elif world_pos != null:
+		aim = world_pos
+	var col: Color = s.color
+	var els: Array = s.els
+	var pw := spell_power(s)
+	pw *= Variantes.dano(vk) * _eco_x
+	var usou := {}
+	var raio_mult := 1.0
+	if combo_vale(id):
+		usou = combo
+		pw *= float(usou.dano)
+		raio_mult = float(usou.raio)
+		if raio_mult != 1.0 and s.has("radius"):
+			s = s.duplicate()
+			s.radius = float(s.radius) * raio_mult
+	ultimo_poder = pw
+	SpellArt.boost = maxi(0, spell_up(id) - 1)
+	var hard := int(s.tier) >= 2
+	var ok := true
+	# visual da magia para os outros jogadores (só o desenho; o dano é calculado no anfitrião)
+	var fxd := {"t": "sp", "id": id, "c": classe, "up": SpellArt.boost, "f": facing, "rm": raio_mult, "v": vk}
+	match s.type:
+		"single":
+			var tgt: Node2D = foe if _alive_foe() and Rules.gdist(global_position, foe.global_position) <= float(s.range) + 0.5 else _nearest_to(aim, 3.0, {})
+			if tgt == null or Rules.gdist(global_position, tgt.global_position) > float(s.range) + 0.5:
+				tgt = _nearest_to(global_position, float(s.range), {})
+			if tgt == null:
+				_msg("Nenhum alvo ao alcance")
+				ok = false
+			else:
+				if not _alive_foe():
+					foe = tgt
+				aim = tgt.global_position
+				fxd["ax"] = snappedf(aim.x, 0.1)
+				fxd["ay"] = snappedf(aim.y, 0.1)
+				fxd["ti"] = int(tgt.get("idx")) if tgt.get("idx") != null else -1
+				var big: bool = s.get("big", false)
+				# visual do nome: Pedrada = pedra em arco, Espinho = espinhos, Faísca = raio...
+				var pel: String = els[els.size() - 1] if big else els[0]
+				facing = Iso.dir_from_vector(tgt.global_position - global_position)
+				_atirar(tgt, pel, big, els, pw)
+				if vk == "dupla":
+					var outro := _nearest_to(tgt.global_position, 5.0, {tgt: true})
+					if outro != null and Rules.gdist(global_position, outro.global_position) <= float(s.range) + 1.5:
+						_atirar(outro, pel, big, els, pw)
+						if NetSync.inst:
+							var f2 := fxd.duplicate()
+							f2["ax"] = snappedf(outro.global_position.x, 0.1)
+							f2["ay"] = snappedf(outro.global_position.y, 0.1)
+							f2["ti"] = int(outro.get("idx")) if outro.get("idx") != null else -1
+							NetSync.inst.send(f2)
+		"chain":
+			# Chain Lightning: o primeiro tiro vai até o alcance máximo de magia; depois salta de
+			# monstro em monstro (2/3 desse alcance), sem repetir, até não haver mais ninguém
+			var tgt_c: Node2D = foe if _alive_foe() and Rules.gdist(global_position, foe.global_position) <= float(s.range) + 0.5 else _nearest_to(aim, 3.0, {})
+			if tgt_c == null or Rules.gdist(global_position, tgt_c.global_position) > float(s.range) + 0.5:
+				tgt_c = _nearest_to(global_position, float(s.range), {})
+			if tgt_c == null:
+				_msg("Nenhum alvo ao alcance")
+				ok = false
+			else:
+				if not _alive_foe():
+					foe = tgt_c
+				aim = tgt_c.global_position
+				fxd["ax"] = snappedf(aim.x, 0.1)
+				fxd["ay"] = snappedf(aim.y, 0.1)
+				fxd["ti"] = int(tgt_c.get("idx")) if tgt_c.get("idx") != null else -1
+				facing = Iso.dir_from_vector(tgt_c.global_position - global_position)
+				_cadeia(tgt_c, pw, els, float(s.range))
+		"cc":
+			var c2 := Iso.to_grid(aim)
+			var gp := Iso.to_grid(global_position)
+			if c2.distance_to(gp) > float(s.range):
+				c2 = gp + (c2 - gp).normalized() * float(s.range)
+			var center := Iso.to_screen(c2)
+			fxd["ax"] = snappedf(center.x, 0.1)
+			fxd["ay"] = snappedf(center.y, 0.1)
+			for e in els:
+				SpellArt.cc(get_parent(), center, float(s.radius), e)
+			ElemZone.atingir(get_parent(), center, float(s.radius), els, pw, self)
+			for m in _monsters():
+				if Iso.to_grid(m.global_position).distance_to(c2) <= float(s.radius) + 0.3:
+					m.take_damage(Rules.roll(pw, float(m.info.def)), self, false, els)
+					for e in els:
+						m.apply_effect(e, pw, self, true)
+		"cone", "line":
+			var gd := Iso.to_grid(aim) - Iso.to_grid(global_position)
+			if gd.length() < 0.01:
+				gd = Iso.to_grid(global_position + Iso.dir_vector(facing)) - Iso.to_grid(global_position)
+			gd = gd.normalized()
+			var screen_dir := (Iso.to_screen(Iso.to_grid(global_position) + gd) - global_position).normalized()
+			fxd["dx"] = snappedf(screen_dir.x, 0.001)
+			fxd["dy"] = snappedf(screen_dir.y, 0.001)
+			fxd["gx"] = snappedf(gd.x, 0.001)
+			fxd["gy"] = snappedf(gd.y, 0.001)
+			if s.type == "cone":
+				SpellArt.cone(get_parent(), global_position, screen_dir, float(s.range) * 64.0, float(s.ang), els[0])
+			else:
+				var end := Iso.to_screen(Iso.to_grid(global_position) + gd * float(s.range))
+				SpellArt.line(get_parent(), global_position, end, els[0])
+			for frac in ([0.55] if s.type == "cone" else [0.35, 0.8]):
+				ElemZone.atingir(get_parent(), Iso.to_screen(Iso.to_grid(global_position) + gd * float(s.range) * frac), 1.4 if s.type == "cone" else 1.0, els, pw, self)
+			for m in _monsters():
+				var v := Iso.to_grid(m.global_position) - Iso.to_grid(global_position)
+				var hit := false
+				if s.type == "cone":
+					hit = v.length() <= float(s.range) + 0.3 and (v.length() < 0.7 or absf(v.angle_to(gd)) <= float(s.ang) + 0.15)
+				else:
+					var along := v.dot(gd)
+					hit = along >= -0.3 and along <= float(s.range) + 0.3 and absf(v.cross(gd)) <= 0.9
+				if hit:
+					m.take_damage(Rules.roll(pw, float(m.info.def)), self, false, els)
+					for e in els:
+						m.apply_effect(e, pw, self, hard)
+		"area":
+			var cg := Iso.to_grid(global_position)
+			var tg := Iso.to_grid(aim) - cg
+			if tg.length() > float(s.range):
+				tg = tg.normalized() * float(s.range)
+			cg += tg
+			var center2 := Iso.to_screen(cg)
+			fxd["ax"] = snappedf(center2.x, 0.1)
+			fxd["ay"] = snappedf(center2.y, 0.1)
+			var rad := float(s.radius)
+			var centros := [cg]
+			if vk == "tripla":
+				var lado := (cg - Iso.to_grid(global_position)).orthogonal().normalized()
+				if lado == Vector2.ZERO:
+					lado = Vector2(1, -1).normalized()
+				centros = [cg, cg + lado * rad * 1.25, cg - lado * rad * 1.25]
+			for k in centros.size():
+				var onde: Vector2 = centros[k]
+				var tela := Iso.to_screen(onde)
+				var boom := func():
+					for m2 in _monsters():
+						if Iso.to_grid(m2.global_position).distance_to(onde) <= rad + 0.3:
+							m2.take_damage(Rules.roll(pw, float(m2.info.def)), self, false, els)
+							for e in els:
+								m2.apply_effect(e, pw, self, true)
+					ElemZone.atingir(get_parent(), tela, rad * 0.85, els, pw, self)
+				SpellArt.area(get_parent(), tela, rad, els[0], boom, els)
+				if conjunto("cataclismo"):
+					var msg := fxd.duplicate()
+					msg["ax"] = snappedf(tela.x, 0.1)
+					msg["ay"] = snappedf(tela.y, 0.1)
+					get_tree().create_timer(1.2).timeout.connect(func(): _eco(onde, tela, rad, els, pw * 0.5, msg))
+				# a primeira explosão vai na mensagem principal; as outras, em mensagens próprias
+				if k > 0 and NetSync.inst:
+					var f3 := fxd.duplicate()
+					f3["ax"] = snappedf(tela.x, 0.1)
+					f3["ay"] = snappedf(tela.y, 0.1)
+					NetSync.inst.send(f3)
+		"summon":
+			ok = _summon(id, s)
+		"prim":
+			ok = _prim().lancar(id, s, aim, pw)
+		"shield":
+			if els.size() == 1 and els[0] != "luz" and spell_unlocked("fus:3"):
+				# os dois elementos no mesmo nível: os escudos se fundem e ficam mais fortes
+				els = [elem_a(), elem_b()]
+				pw = spell_power(Spells.get_spell("fus:3", classe))
+				col = (Spellbook.ELEMENTS[elem_a()].cor as Color).lerp(Spellbook.ELEMENTS[elem_b()].cor, 0.5)
+				_msg("Escudos fundidos: %s" % Spellbook.FUSOES[classe][0], col)
+			# protege o equivalente a 30% da vida (1º elemento), 60% (2º) ou 100% (fundido)
+			shield_hp = max_hp * fracao_escudo(els) * (1.2 if vk == "reforcado" else 1.0)
+			shield_max = shield_hp
+			shield_boom = pw if vk == "explosivo" else 0.0
+			shield_t = float(s.dur)
+			shield_col = col
+			shield_els = els.duplicate()
+			_msg("%s (%d)" % [s.nome, int(shield_hp)], col)
+			if conjunto("guardiao"):
+				_onda(els, pw * 0.6, 3.0)
+		"heal":
+			_heal(Rules.roll(pw))
+			for sm in summons.values():
+				if is_instance_valid(sm):
+					sm.heal(pw)
+			SpellArt.light(get_parent(), "heal", global_position)
+			if s.has("ring"):
+				SpellArt.light(get_parent(), "ring", global_position)
+				for rp in _allies(float(s.ring)):
+					_ally(rp, {"k": "heal", "n": int(Rules.roll(pw))})
+		"chainheal":
+			var pts := [global_position + Vector2(0, -40)]
+			_heal(Rules.roll(pw))
+			# pula de aliado em aliado, do mais ferido ao menos ferido
+			var al := _allies(8.0)
+			al.sort_custom(func(a, b): return a.hp_pct < b.hp_pct)
+			for rp in al:
+				pts.append(rp.global_position + Vector2(0, -40))
+				_ally(rp, {"k": "heal", "n": int(Rules.roll(pw))})
+			for sm in summons.values():
+				if is_instance_valid(sm):
+					sm.heal(pw * 0.8)
+					pts.append(sm.global_position + Vector2(0, -40))
+			pts.append(global_position + Vector2(0, -40))
+			SpellFx.lightning(get_parent(), pts, Color(1, 0.95, 0.6))
+			get_tree().create_timer(0.5).timeout.connect(func(): if not dead: _heal(Rules.roll(pw * 0.8)))
+		"hot":
+			hot_t = float(s.dur)
+			SpellArt.light(get_parent(), "bless", global_position)
+			for rp in _allies(8.0):
+				_ally(rp, {"k": "hot", "d": float(s.dur)})
+			_msg("Bênção: cura contínua por 1 minuto", col)
+		"spirit":
+			spirit_t = float(s.dur)
+			_msg("Espírito de Luz por 5 minutos", col)
+		"buff":
+			buff_t = float(s.dur)
+			SpellArt.light(get_parent(), "brave", global_position)
+			for rp in _allies(8.0):
+				_ally(rp, {"k": "buff", "d": float(s.dur)})
+			_msg("Aura de Bravura: +25% ataque e defesa", col)
+		"invis":
+			invis = true
+			SpellArt.light(get_parent(), "veil", global_position)
+			_msg("Invisível até atacar", col)
+		"immortal":
+			immortal_t = float(s.dur)
+			_msg("ASCENSÃO! Imortal por 30 s", col)
+			SpellFx.level_up(get_parent(), global_position, col)
+	var up := spell_up(id) - 1
+	SpellArt.boost = 0
+	if not ok:
+		return
+	cancelar_retorno("Retorno cancelado: você lançou uma magia")
+	if not usou.is_empty():
+		combo = {}
+		combo_t = 0.0
+	preparar_combo(str(s.type))
+	if NetSync.inst and s.type != "summon" and s.type != "prim":
+		NetSync.inst.send(fxd)
+	if up > 0:
+		SpellArt.upgrade_fx(get_parent(), aim if attack else global_position, col, up)
+	if attack and invis:
+		invis = false
+	mp -= float(s.mana)
+	cds[id] = float(s.cd)
+	if id == "prim:colapso":
+		cds[id] = 0.4  # a recarga de verdade começa quando a onda é lançada
+	if prim != null and is_instance_valid(prim) and not _eco_replay:
+		prim.ao_lancar(s, pw)
+	if eco_t > 0.0 and not _eco_replay and s.type != "prim" and s.type != "summon":
+		var id_e := id
+		var aim_e := aim
+		get_tree().create_timer(0.7).timeout.connect(func(): _eco_magia(id_e, aim_e))
+	# só sobe o elemento usado (as fusões sobem os dois, metade cada)
+	for e in els:
+		skill_gain(e, float(s.mana) / els.size())
+	if attack:
+		facing = Iso.dir_from_vector(aim - global_position) if (aim - global_position).length() > 4.0 else facing
+	conjurar_fx(get_parent(), global_position, id, int(s.tier), els)
+	play_action("cast", 0.45 / (5.0 if acel_t > 0.0 else 1.0))
+
+
+## Repete uma magia (Eco da Eternidade): sem custo e com metade do dano.
+func _eco_magia(id: String, aim: Vector2) -> void:
+	if dead or eco_t <= 0.0 or float(cds.get("eco_ocupado", 0.0)) > 0.0:
+		return
+	var mp0 := mp
+	var cd0 := float(cds.get(id, 0.0))
+	mp = max_mp
+	cds[id] = 0.0
+	_eco_replay = true
+	_eco_x = 0.5
+	cast_spell(id, aim)
+	_eco_replay = false
+	_eco_x = 1.0
+	mp = mp0
+	cds[id] = cd0
+
+
+## O alimento da mochila que dá menos barriga ("" = nenhum): é o primeiro a ser comido.
+func melhor_comida() -> String:
+	var melhor := ""
+	for id in loot:
+		if Comida.eh(str(id)) and (melhor == "" or Comida.segundos(str(id)) < Comida.segundos(melhor)):
+			melhor = str(id)
+	return melhor
