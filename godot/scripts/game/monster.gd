@@ -98,6 +98,8 @@ func apply_effect(el: String, power: float, by: Node2D, hard: bool, from_net := 
 		"vento":
 			if info.get("dummy", false):
 				return  # o boneco de treino nunca sai do lugar
+			if not _cc_pode():
+				return  # afastar também respeita a recarga de controle
 			var away := global_position - (by.global_position if by != null and is_instance_valid(by) else global_position + Vector2(0, -1))
 			_knock_v = away.normalized() * 260.0 * empurrao
 			_knock_t = 0.3
