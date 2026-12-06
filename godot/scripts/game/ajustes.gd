@@ -10,7 +10,7 @@ static var _lido := false
 const GERAL := {"xp": 1.0, "ouro": 1.0, "vida_monstros": 1.0, "dano_monstros": 1.0, "respawn": 1.0, "monstros_no_mapa": 1.0,
 	"chance_elite": 0.07, "elite_vida": 2.6, "elite_dano": 1.45, "elite_xp": 3.0, "drop_equip_comum": 0.1, "drop_equip_elite": 0.25,
 	"conjunto_chefe": 0.35, "conjunto_bau": 0.3, "conjunto_elite": 0.04, "preco_pocao": 20.0, "perda_morte": 0.08,
-	"mult_vida_chefe_alto": 4.0}
+	"mult_vida_ilha": 5.0, "mult_vida_ilha_elite": 20.0, "mult_vida_ilha_chefe": 200.0, "cc_recarga": 10.0}
 ## Valores de fábrica de cada classe de personagem.
 const CLASSE := {"vida_base": 100.0, "vida_nivel": 10.0, "mana_base": 100.0, "mana_nivel": 15.0, "dano": 1.0, "cura": 1.0,
 	"defesa": 1.0, "velocidade": 1.0, "mana_seg": 4.0, "vida_seg": 1.0}

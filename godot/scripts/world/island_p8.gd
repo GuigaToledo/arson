@@ -24,11 +24,34 @@ func _teste_categorias() -> void:
 	lid.virar_lider("Teste")
 	print("CATEGORIAS lobo=", comum.categoria(), " elite=", elite.categoria(), " lider=", lid.categoria())
 	ok = ok and comum.categoria() == "comum" and elite.categoria() == "elite" and lid.categoria() == "minichefe" and int(cont.get("forte", 0)) > 0
-	# chefe de nível alto: 4x a vida; os demais ficam como estão
+	# ilhas (nível 250+): normal x5, elite x20, chefe x200; fora delas a vida fica como está
 	var alto := Monster.new().configure("omega_o_fim", Vector2.ZERO, false, 999)
 	var baixo := Monster.new().configure("rei_goblin", Vector2.ZERO, false, 999)
-	print("CATEGORIAS vida omega=", alto.max_hp / float(Monster.TYPES["omega_o_fim"].hp), " rei_goblin=", baixo.max_hp / float(Monster.TYPES["rei_goblin"].hp))
-	ok = ok and is_equal_approx(alto.max_hp / float(Monster.TYPES["omega_o_fim"].hp), 4.0) and is_equal_approx(baixo.max_hp / float(Monster.TYPES["rei_goblin"].hp), 1.0)
+	var tn := ""
+	for k in Monster.TYPES:
+		var d: Dictionary = Monster.TYPES[k]
+		if int(d.get("nivel", 1)) >= 250 and not d.get("boss", false) and not d.get("dummy", false):
+			tn = k
+			break
+	var ilha_n := Monster.new().configure(tn, Vector2.ZERO, false, 999)
+	var ilha_e := Monster.new().configure(tn, Vector2.ZERO, true, 999)
+	var rn := ilha_n.max_hp / float(Monster.TYPES[tn].hp)
+	var re := ilha_e.max_hp / float(Monster.TYPES[tn].hp) / Ajustes.geral("elite_vida")
+	var rc := alto.max_hp / float(Monster.TYPES["omega_o_fim"].hp)
+	var rb := baixo.max_hp / float(Monster.TYPES["rei_goblin"].hp)
+	print("CATEGORIAS vida ilha ", tn, " normal=", rn, " elite=", re, " chefe=", rc, " rei_goblin=", rb)
+	ok = ok and tn != "" and is_equal_approx(rn, 5.0) and is_equal_approx(re, 20.0) and is_equal_approx(rc, 200.0) and is_equal_approx(rb, 1.0)
+	# controle de grupo: atordoa uma vez e só volta a pegar depois da recarga
+	var cc := Monster.new().configure("lobo", Vector2.ZERO, false, 999)
+	var c1 := cc.cc_stun(1.0)
+	var c2 := cc.cc_stun(1.0)
+	cc._cc_imune = 0.0
+	var c3 := cc.cc_stun(1.0)
+	print("CATEGORIAS controle 1a=", c1, " 2a=", c2, " apos recarga=", c3)
+	ok = ok and c1 and not c2 and c3
+	cc.free()
+	ilha_n.free()
+	ilha_e.free()
 	alto.free()
 	baixo.free()
 	print("CATEGORIAS OK" if ok else "CATEGORIAS FALHOU")

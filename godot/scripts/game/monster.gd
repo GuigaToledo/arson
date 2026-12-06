@@ -43,6 +43,31 @@ func _dot(dps: float, dur: float, by: Node2D) -> void:
 	_dot_by = by
 
 
+## Controle de grupo (atordoar, congelar, paralisar, prender): só pega se o monstro não estiver na recarga
+## (padrão 10 s a contar do início do controle), para os monstros não ficarem travados e conseguirem atacar.
+func cc_stun(dur: float) -> bool:
+	if not _cc_pode():
+		return false
+	_stun_t = maxf(_stun_t, dur)
+	return true
+
+
+func cc_root(dur: float) -> bool:
+	if not _cc_pode():
+		return false
+	_root_t = maxf(_root_t, dur)
+	return true
+
+
+func _cc_pode() -> bool:
+	if info.get("dummy", false):
+		return true
+	if _cc_imune > 0.0:
+		return false
+	_cc_imune = maxf(Ajustes.geral("cc_recarga"), 0.0)
+	return true
+
+
 ## Efeito do elemento (docs/magias.md). hard = controle de grupo (atordoar, congelar, raízes).
 ## Criaturas do mesmo elemento: só atordoar, raízes (sem dano) e afastar funcionam.
 ## empurrao = quanto do afastamento do vento vale (as invocações empurram bem menos).
@@ -64,12 +89,12 @@ func apply_effect(el: String, power: float, by: Node2D, hard: bool, from_net := 
 			if not same: _dot(power * 0.12, 3.0, by); tag = "Queimando"
 		"lava":
 			if not same: _dot(power * 0.12, 3.0, by); tag = "Queimando"
-			if hard and not same: _stun_t = maxf(_stun_t, 1.2); tag = "Atordoado"
+			if hard and not same and cc_stun(1.2): tag = "Atordoado"
 		"agua":
 			if not same: tag = "Sem cura"
 		"gelo":
 			if not same: _slow_t = maxf(_slow_t, 5.0); tag = "Lento"
-			if hard and not same: _stun_t = maxf(_stun_t, 1.5); tag = "Congelado"
+			if hard and not same and cc_stun(1.5): tag = "Congelado"
 		"vento":
 			if info.get("dummy", false):
 				return  # o boneco de treino nunca sai do lugar
@@ -79,12 +104,12 @@ func apply_effect(el: String, power: float, by: Node2D, hard: bool, from_net := 
 			tag = "Afastado"
 		"raio":
 			if not same: _dot(power * 0.1, 3.0, by); tag = "Eletrizado"
-			if hard and not same: _stun_t = maxf(_stun_t, 1.0); tag = "Paralisado"
+			if hard and not same and cc_stun(1.0): tag = "Paralisado"
 		"terra":
-			if hard: _stun_t = maxf(_stun_t, 1.5); tag = "Atordoado"
+			if hard and cc_stun(1.5): tag = "Atordoado"
 		"natureza":
 			if not same: _dot(power * 0.08, 3.0, by)
-			if hard: _root_t = maxf(_root_t, 3.0); tag = "Preso"
+			if hard and cc_root(3.0): tag = "Preso"
 	if tag != "" and (hard or el == "vento"):
 		CombatText.add(global_position + Vector2(0, -100 * float(info.scale)), tag, _st_col)
 

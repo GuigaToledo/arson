@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.19.170",
+  "data": "2026-12-06",
+  "titulo": "Ilhas mais duras e monstros que não travam",
+  "itens": [
+   "Nas ilhas (nível 250+): monstros comuns têm 5x a vida, elites 20x e chefes 200x; o resto do jogo continua como estava",
+   "Atordoar, congelar, paralisar e prender: cada monstro só sofre um controle a cada 10 segundos, para não ficar travado e conseguir atacar",
+   "Os números ficam no editor, em Regras gerais"
+  ]
+ },
+ {
   "versao": "0.19.169",
   "data": "2026-12-06",
   "titulo": "Código organizado",

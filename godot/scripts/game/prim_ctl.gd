@@ -79,7 +79,7 @@ func colapso_solta() -> void:
 	var dano := pw * (1.0 + 0.7 * t)
 	for m in _perto(pl.global_position, raio):
 		_dano(m, dano, Array(Spellbook.elements_of(pl.classe)))
-		m._stun_t = maxf(m._stun_t, 1.0 + t * 0.15)
+		m.cc_stun(1.0 + t * 0.15)
 	pl.cds["prim:colapso"] = float(s.cd)
 	pl.play_action("cast", 0.4)
 
@@ -237,14 +237,14 @@ func _tick_zonas(delta: float) -> void:
 						var np: Vector2 = m.global_position + to.normalized() * 120.0 * delta
 						if not Actor.walkable.is_valid() or Actor.walkable.call(np):
 							m.global_position = np
-					m._root_t = 0.3
+					m.cc_root(0.3)
 			"genese":
 				if float(z.tick) <= 0.0:
 					z.tick = 1.0
 					SpellArt.cc(pl.get_parent(), pos, raio, "natureza")
 					var total := 0.0
 					for m in _perto(pos, raio):
-						m._root_t = 1.4
+						m.cc_root(1.4)
 						var dreno := int(float(m.max_hp) / m.vida_mult * 0.10)
 						m.take_damage(maxi(1, dreno), pl, false, ["natureza"])
 						total += float(dreno)

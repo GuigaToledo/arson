@@ -109,6 +109,8 @@ var _dot_dps := 0.0
 var _dot_acc := 0.0
 var _dot_by: Node2D = null
 var _stun_t := 0.0
+## Recarga do controle de grupo: depois de atordoar/congelar/prender, o monstro resiste a novos controles por alguns segundos.
+var _cc_imune := 0.0
 var _slow_t := 0.0
 var _root_t := 0.0
 ## Magias primordiais (game/prim_ctl.gd): silêncio, lentidão extrema, caos e fraqueza.

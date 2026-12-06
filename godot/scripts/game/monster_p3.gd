@@ -243,6 +243,7 @@ func _tick_status(delta: float) -> bool:
 			take_damage(maxi(1, int(round(_dot_dps * 0.5))), _dot_by if is_instance_valid(_dot_by) else null)
 			if dead:
 				return true
+	_cc_imune -= delta
 	_slow_t -= delta
 	_root_t -= delta
 	silencio_t -= delta
@@ -267,6 +268,7 @@ func _tick_status(delta: float) -> bool:
 func _clear_status() -> void:
 	_dot_t = 0.0
 	_stun_t = 0.0
+	_cc_imune = 0.0
 	_slow_t = 0.0
 	_root_t = 0.0
 	_knock_t = 0.0

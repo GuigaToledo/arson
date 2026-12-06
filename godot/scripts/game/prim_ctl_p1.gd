@@ -351,7 +351,7 @@ func _materia(pw: float) -> bool:
 		feitos += 1
 		for m in _perto(p, 1.5):
 			_dano(m, pw * 1.3, ["terra"])
-			m._stun_t = maxf(m._stun_t, 1.2)
+			m.cc_stun(1.2)
 	SpellFx.burst(par, pl.global_position + Vector2(0, -10), 20, 100.0, 0.6, 0.06, Color(0.8, 0.7, 0.5), Color(0.4, 0.3, 0.2), 200.0)
 	return feitos > 0
 
@@ -380,7 +380,7 @@ func _transposicao(aim: Vector2, pw: float, s: Dictionary) -> bool:
 	for m in _perto(b, 3.5):
 		if m != alvo:
 			_dano(m, pw * 2.2, ["agua", "gelo"])
-			m._stun_t = maxf(m._stun_t, 1.0)
+			m.cc_stun(1.0)
 	return true
 
 

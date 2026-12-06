@@ -46,8 +46,9 @@ func configure(t: String, at: Vector2, is_elite := false, cap := 999, nivel := 0
 		info["xp"] = int(round(float(info.xp) * kx))
 		info["gold"] = [int(round(float(info.gold[0]) * ko)), int(round(float(info.gold[1]) * ko))]
 	vida_mult = 1.0
-	if boss and int(info.get("nivel", 1)) >= 250:
-		vida_mult = Ajustes.geral("mult_vida_chefe_alto")
+	if int(info.get("nivel", 1)) >= 250 and not info.get("dummy", false):
+		# monstros das ilhas (nível 250+): normais, elites e chefes têm vida multiplicada
+		vida_mult = Ajustes.geral("mult_vida_ilha_chefe" if boss else ("mult_vida_ilha_elite" if elite else "mult_vida_ilha"))
 		info = info.duplicate(true)
 		info["hp"] = float(info.hp) * vida_mult
 	level = int(info.get("nivel", 1))
