@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.19.173",
+  "data": "2026-12-06",
+  "titulo": "Invocações mais frágeis",
+  "itens": [
+   "Os golpes em área dos chefes voltam a acertar as invocações (os chefes continuam mirando nos jogadores)",
+   "Invocações enfraquecidas: cerca de metade da vida, esquiva de 20% para 8% e sem redução de dano"
+  ]
+ },
+ {
   "versao": "0.19.172",
   "data": "2026-12-06",
   "titulo": "Invocações não afastam demais",

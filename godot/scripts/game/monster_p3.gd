@@ -220,7 +220,7 @@ func take_damage(n: int, by: Node2D, from_net := false, els: Array = []) -> void
 		drag.acordar(self)
 	CombatText.add(global_position + Vector2(0, -80 * float(info.scale)), _dano_txt(n, tag), _dano_cor(tag))
 	SpellArt.blood(get_parent(), global_position, float(n) * vida_mult / max_hp, str(info.get("sangue", "sangue")), 44.0 * float(info.scale))
-	if foe == null and _valid_foe(by):
+	if foe == null and _valid_alvo(by):
 		foe = by
 	if info.get("dummy", false):
 		hp = max_hp  # imortal
@@ -357,7 +357,7 @@ func _physics_inner(delta: float) -> void:
 		_busy -= delta
 		visual.tick(delta, facing, anim, 0.0)
 		return
-	if foe != null and (not _valid_foe(foe) or Rules.gdist(global_position, foe.global_position) > maxf(12.0, float(info.aggro) * 1.3 + 3.0)):
+	if foe != null and (not _valid_alvo(foe) or Rules.gdist(global_position, foe.global_position) > maxf(12.0, float(info.aggro) * 1.3 + 3.0)):
 		foe = null
 	if _scan <= 0.0:
 		_scan = 0.4
@@ -367,7 +367,7 @@ func _physics_inner(delta: float) -> void:
 			var ver := float(info.aggro) * 1.3  # pedido: mira no jogador 30% mais longe
 			if drag != null and drag.estado == "sono":
 				ver = minf(ver, Dragao.ACORDA)  # dormindo, só nota quem chega perto
-			if _valid_foe(p) and Rules.gdist(global_position, p.global_position) < ver:
+			if _valid_alvo(p) and Rules.gdist(global_position, p.global_position) < ver:
 				foe = p
 		elif p != null and p != foe and not info.get("dummy", false):
 			# sempre vira para quem estiver mais perto (jogador, amigo ou invocação)

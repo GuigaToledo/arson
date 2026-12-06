@@ -137,10 +137,16 @@ func play_action(a: String, duration: float) -> void:
 	super(a, duration)
 
 
+## Quem pode ser ferido (golpes em área pegam as invocações também).
 func _valid_foe(p) -> bool:
-	if boss and p != null and is_instance_valid(p) and p.is_in_group("summons"):
-		return false  # chefes ignoram as invocações e miram nos jogadores
 	return p != null and is_instance_valid(p) and not p.dead and not Rules.is_safe(p.global_position) and not p.get("invis")
+
+
+## Quem pode ser escolhido como alvo: os chefes ignoram as invocações e miram nos jogadores.
+func _valid_alvo(p) -> bool:
+	if boss and p != null and is_instance_valid(p) and p.is_in_group("summons"):
+		return false
+	return _valid_foe(p)
 
 
 ## Jogador mais próximo (o meu e, no anfitrião, os dos amigos).
@@ -148,7 +154,7 @@ func _player() -> Node2D:
 	var best: Node2D = null
 	var bd := 1e9
 	for p in get_tree().get_nodes_in_group("player") + get_tree().get_nodes_in_group("remote_players") + get_tree().get_nodes_in_group("summons"):
-		if not _valid_foe(p):
+		if not _valid_alvo(p):
 			continue
 		var d := Rules.gdist(global_position, p.global_position)
 		if d < bd:

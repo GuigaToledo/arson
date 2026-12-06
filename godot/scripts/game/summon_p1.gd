@@ -131,9 +131,9 @@ func _recalc() -> void:
 		for e in els:
 			el_lv += owner_p.elem_level(e)
 		el_lv /= els.size()
-	var f := 1.8 if fused else 1.0
+	var f := 1.5 if fused else 1.0
 	var old := max_hp
-	max_hp = (140.0 + 28.0 * lv) * (1.0 + 0.05 * el_lv) * f
+	max_hp = (100.0 + 12.0 * lv) * (1.0 + 0.03 * el_lv) * f
 	if old > 0.0 and old != max_hp:
 		hp = hp * max_hp / old
 
@@ -419,7 +419,7 @@ func take_damage(n: int, src) -> void:
 	if dead:
 		return
 	# acrobacia: esquiva de alguns golpes físicos e à distância
-	if randf() < 0.2:
+	if randf() < 0.08:
 		CombatText.add(global_position + Vector2(0, -90), "esquivou!", color.lightened(0.4))
 		if estilo != "":
 			if golpe.is_empty() and not puppet:
@@ -431,7 +431,7 @@ func take_damage(n: int, src) -> void:
 		tw.tween_property(visual, "position:y", -26.0, 0.15)
 		tw.tween_property(visual, "position:y", 0.0, 0.2)
 		return
-	n = maxi(1, int(round(n * (1.0 if str(src) == "Boneco de Treino" else 0.85))))
+	n = maxi(1, n)
 	hp -= n
 	_hurt = 0.25
 	SpellArt.blood(get_parent(), global_position, float(n) / max_hp, str(els[0]))
