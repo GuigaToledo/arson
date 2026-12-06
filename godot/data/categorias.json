@@ -2,7 +2,7 @@
  "comum": {"nome": "Monstro", "papel": "base", "tempo_para_matar_s": [12, 25], "desc": "Monstro normal do mapa."},
  "forte": {"nome": "Monstro forte", "papel": "base", "tempo_para_matar_s": [25, 45], "desc": "Tipo com vida bem acima da curva do nível ou várias habilidades (fica no mesmo mapa dos comuns)."},
  "elite": {"nome": "Elite", "papel": "sorteio", "tempo_para_matar_s": [45, 90], "desc": "Qualquer monstro comum ou forte pode nascer Elite (vida, dano e XP maiores, ouro x3, nome com Elite).", "regra": "Ajustes.geral: elite_vida, elite_dano, elite_xp; def +2; ouro x3; tamanho x1.2"},
- "minichefe": {"nome": "Mini-chefe", "papel": "lider", "tempo_para_matar_s": [120, 240], "desc": "Líder de acampamento: vida x3.2, dano x1.35, def +2, XP x4, ouro x4, tamanho x1.28.", "regra": "acampamentos.json: campo lider + titulo"},
+ "minichefe": {"nome": "Mini-chefe", "papel": "lider", "tempo_para_matar_s": [120, 240], "desc": "Líder de acampamento: vida x3.2 sobre o Elite base, dano x1.35, def +2, XP x4, ouro x4, tamanho x1.28.", "regra": "acampamentos.json: campo lider + titulo"},
  "chefe": {"nome": "Chefe", "papel": "base", "tempo_para_matar_s": [240, 480], "desc": "Chefe de região, com reserva, golpes próprios e renascimento longo."},
  "dragao": {"nome": "Dragão", "papel": "base", "tempo_para_matar_s": [240, 480], "desc": "Dragões (corpo de dragão), tratados à parte dos chefes comuns."},
  "boneco": {"nome": "Boneco de treino", "papel": "base", "tempo_para_matar_s": [0, 0], "desc": "Alvo de treino sem ataque."}
