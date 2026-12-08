@@ -42,6 +42,8 @@ if [ ! -x /home/arson/godot/godot ]; then
   cd /home/arson/godot
   Z="Godot_v${GODOT_VER}_linux.${ARCH}"
   sudo -u arson curl -fsSL -o g.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VER}/${Z}.zip"
+  # confere com o hash oficial do Godot antes de usar
+  grep " ${Z}.zip$" /home/arson/arson/ferramentas/godot-sha512.txt | sed "s/ ${Z}.zip$/ g.zip/" | sha512sum -c - || { echo "o Godot baixado não confere"; rm -f g.zip; exit 1; }
   sudo -u arson unzip -q -o g.zip && rm -f g.zip
   mv "$Z" godot && chown arson:arson godot && chmod +x godot
 fi

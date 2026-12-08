@@ -37,6 +37,8 @@ jobs:
           base=https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable
           wget -q $base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip
           wget -q $base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz
+          # confere o download com o hash oficial do Godot (ferramentas/godot-sha512.txt)
+          for f in Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip Godot_v${GODOT_VERSION}-stable_export_templates.tpz; do grep " $f$" ferramentas/godot-sha512.txt | sha512sum -c - || exit 1; done
           unzip -q Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip
           mv Godot_v${GODOT_VERSION}-stable_linux.x86_64 $HOME/godot
           unzip -q Godot_v${GODOT_VERSION}-stable_export_templates.tpz
@@ -68,10 +70,13 @@ jobs:
           makensis -V2 -DORIGEM="$GITHUB_WORKSPACE/saida/jogo" -DSAIDA="$GITHUB_WORKSPACE/saida/Arson-Instalador.exe" \
             -DVERSAO="$(cat godot/app/jogo.txt)" ferramentas/pc/instalador.nsi
           python3 - <<'PY'
-          import json, os
+          import json, os, hashlib
+          sha = lambda p: hashlib.sha256(open(p, "rb").read()).hexdigest()
           json.dump({"jogo": open("godot/app/jogo.txt").read().strip(),
                      "assinatura": open("godot/app/assinatura.txt").read().strip(),
                      "tam": os.path.getsize("saida/jogo.pck"),
+                     "sha256": sha("saida/jogo.pck"),
+                     "sha256_instalador": sha("saida/Arson-Instalador.exe"),
                      "apk": "Arson-Instalador.exe"}, open("saida/versao.json", "w"))
           PY
           cat saida/versao.json

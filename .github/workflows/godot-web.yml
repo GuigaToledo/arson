@@ -35,6 +35,8 @@ jobs:
           base=https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable
           wget -q $base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip
           wget -q $base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz
+          # confere o download com o hash oficial do Godot (ferramentas/godot-sha512.txt)
+          for f in Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip Godot_v${GODOT_VERSION}-stable_export_templates.tpz; do grep " $f$" ferramentas/godot-sha512.txt | sha512sum -c - || exit 1; done
           unzip -q Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip
           mv Godot_v${GODOT_VERSION}-stable_linux.x86_64 $HOME/godot
           unzip -q Godot_v${GODOT_VERSION}-stable_export_templates.tpz

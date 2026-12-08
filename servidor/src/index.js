@@ -17,6 +17,11 @@ const MAX_POR_IP = 20;
 const ID_OK = /^[A-Za-z0-9_-]{1,100}$/;
 const INST_OK = /^[0-9a-f]{32}$/;
 const RETENCAO_MS = 180 * 24 * 3600 * 1000;  // registros de instalação/IP somem após 180 dias sem uso (LGPD)
+const PEND_MS = 30 * 24 * 3600 * 1000;      // doações não buscadas somem após 30 dias
+const AVISO_MS = 24 * 3600 * 1000;
+// limite de pedidos por IP (por minuto): impede encher o armazenamento ou derrubar o servidor
+const LIMITES = { entrar: 10, consulta: 40, id: 30, ws: 30, admin_erro: 5 };
+const MSG_POR_10S = 600;                     // mensagens de sinalização por conexão
 const json = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { ...CORS, "content-type": "application/json" } });
 
 export default {
@@ -42,10 +47,47 @@ function idAleatorio() {
   return Array.from(b, (x) => ALFABETO[x % ALFABETO.length]).join("");
 }
 
+// compara sem vazar pelo tempo quantos caracteres batem
+function iguais(a, b) {
+  const x = new TextEncoder().encode(String(a)), y = new TextEncoder().encode(String(b));
+  if (x.length !== y.length) return false;
+  return crypto.subtle.timingSafeEqual(x, y);
+}
+
 export class Sala {
   constructor(state, env) {
     this.state = state;
     this.env = env;
+    this.taxa = new Map();   // "tipo:ip" -> {n, ate}
+    this.msgs = new Map();   // id da conexão -> {n, ate}
+  }
+
+  // true = passou do limite
+  excedeu(tipo, ip) {
+    const agora = Date.now();
+    if (this.taxa.size > 20000) for (const [k, v] of this.taxa) if (v.ate < agora) this.taxa.delete(k);
+    const k = tipo + ":" + ip;
+    let c = this.taxa.get(k);
+    if (!c || c.ate < agora) { c = { n: 0, ate: agora + 60000 }; this.taxa.set(k, c); }
+    c.n++;
+    return c.n > LIMITES[tipo];
+  }
+
+  // apaga o que passou do prazo (LGPD): registros, histórico, doações, avisos e banimentos vencidos
+  async limpar(agora) {
+    const st = this.state.storage;
+    const regras = [
+      ["reg:", (v) => agora - (v.ultima || 0) > RETENCAO_MS],
+      ["hist:", (v) => agora - (v.t || 0) > RETENCAO_MS],
+      ["pend:", (v) => agora - (v.t || 0) > PEND_MS],
+      ["aviso:", (v) => agora - (v.t || 0) > AVISO_MS],
+      ["ban:", (v) => v.ate > 0 && v.ate < agora],
+    ];
+    for (const [prefixo, vencido] of regras) {
+      const fora = [];
+      for (const [k, v] of await st.list({ prefix: prefixo })) if (vencido(v || {})) fora.push(k);
+      for (let i = 0; i < fora.length; i += 128) await st.delete(fora.slice(i, i + 128));
+    }
   }
 
   // ---- registro de jogadores e banimentos (decididos aqui, no servidor; o cliente nunca é confiável)
@@ -71,15 +113,17 @@ export class Sala {
     r.historico.push({ t: agora, ip, nome });
     if (r.historico.length > 50) r.historico.shift();
     await this.state.storage.put(chave, r);
-    if (Math.random() < 0.02) {
-      for (const [k, v] of await this.state.storage.list({ prefix: "reg:" })) {
-        if (agora - (v.ultima || 0) > RETENCAO_MS) await this.state.storage.delete(k);
-      }
-    }
+    if (Math.random() < 0.02) await this.limpar(agora);
   }
 
-  async admin(req, url) {
-    if (!this.env.ADMIN_TOKEN || req.headers.get("x-admin") !== this.env.ADMIN_TOKEN) return json({ erro: "não autorizado" }, 401);
+  async admin(req, url, ip) {
+    // tentativas erradas por IP são limitadas (adivinhar o token fica inviável)
+    const lim = this.taxa.get("admin_erro:" + ip);
+    if (lim && lim.ate > Date.now() && lim.n >= LIMITES.admin_erro) return json({ erro: "muitas tentativas, espere 1 minuto" }, 429);
+    if (!this.env.ADMIN_TOKEN || !iguais(req.headers.get("x-admin") || "", this.env.ADMIN_TOKEN)) {
+      this.excedeu("admin_erro", ip);
+      return json({ erro: "não autorizado" }, 401);
+    }
     const st = this.state.storage;
     const agora = Date.now();
     const corpo = req.method === "POST" ? await req.json().catch(() => ({})) : {};
@@ -150,12 +194,16 @@ export class Sala {
 
   async fetch(req) {
     const url = new URL(req.url);
-    if (url.pathname.endsWith("/id")) {
-      return new Response(idAleatorio(), { headers: { ...CORS, "content-type": "text/html" } });
-    }
     const ipReq = req.headers.get("CF-Connecting-IP") || "?";
-    if (url.pathname.startsWith("/admin/")) return this.admin(req, url);
+    const devagar = () => json({ erro: "muitos pedidos, espere 1 minuto" }, 429);
+    if (url.pathname.endsWith("/id")) {
+      if (this.excedeu("id", ipReq)) return devagar();
+      return new Response(idAleatorio(), { headers: { ...CORS, "content-type": "text/plain" } });
+    }
+    if (url.pathname.startsWith("/admin/")) return this.admin(req, url, ipReq);
+    if (["/status", "/avisos", "/pendencias"].includes(url.pathname) && this.excedeu("consulta", ipReq)) return devagar();
     if (url.pathname === "/entrar" && req.method === "POST") {
+      if (this.excedeu("entrar", ipReq)) return devagar();
       const c = await req.json().catch(() => ({}));
       if (!INST_OK.test(String(c.inst || ""))) return json({ erro: "instalação inválida" }, 400);
       const nome = String(c.nome || "").slice(0, 16);
@@ -183,6 +231,7 @@ export class Sala {
     if (req.headers.get("Upgrade") !== "websocket") {
       return new Response("peerjs", { headers: CORS });
     }
+    if (this.excedeu("ws", ipReq)) return devagar();
     const id = url.searchParams.get("id");
     const token = url.searchParams.get("token");
     const mInst = /([0-9a-f]{32})$/.exec(token || "");
@@ -221,8 +270,14 @@ export class Sala {
   webSocketMessage(ws, msg) {
     const a = ws.deserializeAttachment();
     if (!a) return;
-    a.t = Date.now();
-    ws.serializeAttachment(a);
+    const agora = Date.now();
+    // conexão que manda mensagens demais é derrubada
+    let c = this.msgs.get(a.id);
+    if (!c || c.ate < agora) { c = { n: 0, ate: agora + 10000 }; this.msgs.set(a.id, c); }
+    if (++c.n > MSG_POR_10S) { try { ws.close(1008, "rapido"); } catch (e) {} return; }
+    if (this.msgs.size > 5000) for (const [k, v] of this.msgs) if (v.ate < agora) this.msgs.delete(k);
+    // grava o "último sinal" no máximo a cada 5 s (antes era a cada mensagem)
+    if (agora - (a.t || 0) > 5000) { a.t = agora; ws.serializeAttachment(a); }
     if ((typeof msg === "string" ? msg.length : msg.byteLength) > MAX_MSG) { ws.close(1009, "grande"); return; }
     let m;
     try { m = JSON.parse(typeof msg === "string" ? msg : new TextDecoder().decode(msg)); } catch (e) { return; }

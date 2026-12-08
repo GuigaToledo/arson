@@ -240,7 +240,10 @@ func _on_instalador(result: int, code: int, _h: PackedStringArray, _b: PackedByt
 	var f := FileAccess.open(destino, FileAccess.READ)
 	var tam := f.get_length() if f else 0
 	f = null
-	if result != HTTPRequest.RESULT_SUCCESS or code != 200 or tam < 1000000:
+	# só roda o instalador se ele for exatamente o anunciado em versao.json
+	if result != HTTPRequest.RESULT_SUCCESS or code != 200 or tam < 1000000 \
+			or not _confere(destino, "sha256_instalador"):
+		DirAccess.remove_absolute(destino)
 		_baixando = false
 		if not em_jogo:
 			done.emit()
@@ -339,7 +342,8 @@ func _on_pack(result: int, code: int, _h: PackedStringArray, _b: PackedByteArray
 	var f := FileAccess.open(novo, FileAccess.READ)
 	var got := f.get_length() if f else 0
 	f = null
-	if result != HTTPRequest.RESULT_SUCCESS or code != 200 or got == 0 or (tam > 0 and got != tam):
+	if result != HTTPRequest.RESULT_SUCCESS or code != 200 or got == 0 or (tam > 0 and got != tam) \
+			or not _confere(novo, "sha256"):
 		DirAccess.remove_absolute(novo)
 		_http.request_completed.disconnect(_on_pack)
 		_http.download_file = ""
@@ -378,6 +382,15 @@ func _on_pack(result: int, code: int, _h: PackedStringArray, _b: PackedByteArray
 		await esperar_hora_boa(get_tree())
 		_baixando = false
 	_reiniciar(destino)
+
+
+## O arquivo baixado tem o SHA-256 anunciado em versao.json? Sem o campo, não aceita
+## (pacote corrompido ou trocado no caminho nunca é aberto).
+func _confere(arquivo: String, campo: String) -> bool:
+	var esperado := str(_remote.get(campo, "")).to_lower()
+	if esperado.length() != 64:
+		return false
+	return FileAccess.get_sha256(arquivo) == esperado
 
 
 func _reiniciar(destino: String) -> void:
