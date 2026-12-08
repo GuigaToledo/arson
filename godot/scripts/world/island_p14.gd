@@ -52,6 +52,11 @@ func start_game(slot: int) -> void:
 	net.name = "Rede"
 	add_child(net)
 	net.setup(player, entities)
+	if NetSync.servidor():
+		var srv = load("res://scripts/net/servidor.gd").new()
+		srv.name = "Servidor"
+		add_child(srv)
+		srv.preparar(player, net)
 	var ui := EquipmentPanel.new()
 	ui.layer = 2
 	add_child(ui)

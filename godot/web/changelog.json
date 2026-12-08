@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.19.178",
+  "data": "2026-12-08",
+  "titulo": "Servidor dedicado",
+  "itens": [
+   "O jogo pode rodar como servidor fixo do mundo online: com ele ligado ninguém mais precisa hospedar, todos entram nele",
+   "Sem o servidor, tudo continua como antes (o primeiro a entrar hospeda); quando ele liga, assume o mundo assim que o anfitrião atual sair"
+  ]
+ },
+ {
   "versao": "0.19.177",
   "data": "2026-12-08",
   "titulo": "Muralha e casas consertadas, vila mais leve",

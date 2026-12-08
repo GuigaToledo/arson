@@ -1,0 +1,17 @@
+# systemd: liga o servidor do Arson junto com a máquina e religa se cair.
+# Instalar: sudo cp servidor-jogo/arson.service /etc/systemd/system/ && sudo systemctl enable --now arson
+[Unit]
+Description=Servidor do Arson
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=arson
+WorkingDirectory=/home/arson/arson
+Environment=GODOT=/home/arson/godot/godot
+ExecStart=/home/arson/arson/servidor-jogo/rodar.sh
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

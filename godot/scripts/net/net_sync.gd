@@ -55,6 +55,12 @@ func _exit_tree() -> void:
 		inst = null
 
 
+## Servidor dedicado (--servidor): o jogo roda sem tela como anfitrião fixo do mundo. Não tem
+## personagem (ninguém o vê, não divide experiência); só calcula os monstros e repassa os jogadores.
+static func servidor() -> bool:
+	return OS.get_cmdline_user_args().has("--servidor")
+
+
 ## Este jogo só espelha os monstros (outro jogador hospeda o mundo)?
 static func is_puppet() -> bool:
 	return inst != null and inst.enabled and inst.net_ready and not inst.is_host
@@ -67,12 +73,14 @@ func setup(p: Player, w: Node2D) -> void:
 		# app (celular): mesma rede do navegador, em GDScript com WebRTC nativo. No computador só
 		# com --rede (testes), e --sala=x usa uma sala separada.
 		var args := OS.get_cmdline_user_args()
-		var quer: bool = AppUpdate.nativo() or args.has("--rede")
+		var quer: bool = AppUpdate.nativo() or args.has("--rede") or servidor()
 		var NN = load("res://scripts/net/net_nativo.gd")
 		if not quer or not NN.disponivel():
 			status = "offline" if not quer else "offline (rede indisponível)"
 			return
 		_net = NN.new()
+		_srv = servidor()
+		_net.servidor = _srv
 		for a in args:
 			if str(a).begins_with("--sala="):
 				_net.sala = str(a).split("=")[1]
@@ -109,6 +117,8 @@ func setup(p: Player, w: Node2D) -> void:
 var _upd_t := 5.0
 ## Teste (--teste-congela): o anfitrião para de calcular os monstros depois de 20 s.
 var _congela := false
+## Sou o servidor dedicado (sem personagem).
+var _srv := false
 
 
 func _check_update(delta: float) -> void:
@@ -198,6 +208,25 @@ func monstros_para_os_outros() -> Array:
 	return out
 
 
+## Meu estado (20x/s) e, no anfitrião, os monstros perto dos outros (10x/s).
+func _enviar_eu() -> void:
+	var eq := {}
+	var ids := player.equipment.to_ids()
+	for k in ids:
+		eq[str(k)] = ids[k]
+	_net.setMe(JSON.stringify({
+		"x": snappedf(player.global_position.x, 0.1), "y": snappedf(player.global_position.y, 0.1),
+		"vx": snappedf(player.velocity.x, 1.0), "vy": snappedf(player.velocity.y, 1.0),
+		"sh": player.shield_els if player.shield_hp > 0.0 else [], "shf": snappedf(player.shield_hp / maxf(1.0, player.shield_max), 0.01) if player.shield_hp > 0.0 else 0.0,
+		"f": player.facing, "a": player.anim, "n": player.display_name, "eq": eq,
+		"d": player.dead, "k": int(ceil(player.caido_t)) if player.caido_t > 0.0 else 0, "sf": Rules.is_safe(player.global_position), "l": player.level, "c": player.classe, "hp": int(round(player.hp * 100.0 / player.max_hp)), "mp": int(round(player.mp * 100.0 / maxf(1.0, player.max_mp))), "sm": player.summons_state(), "pt": player.grupo,
+	}))
+	if is_host and net_ready and _acc_mundo >= 0.1:
+		_acc_mundo = 0.0
+		if not _congela:
+			_net.setWorld(JSON.stringify(monstros_para_os_outros()))
+
+
 func _process(delta: float) -> void:
 	if not enabled:
 		return
@@ -207,21 +236,12 @@ func _process(delta: float) -> void:
 	# o meu estado vai 20x/s (o anfitrião repassa na hora); os monstros seguem 10x/s
 	if _acc >= 0.05:
 		_acc = 0.0
-		var eq := {}
-		var ids := player.equipment.to_ids()
-		for k in ids:
-			eq[str(k)] = ids[k]
-		_net.setMe(JSON.stringify({
-			"x": snappedf(player.global_position.x, 0.1), "y": snappedf(player.global_position.y, 0.1),
-			"vx": snappedf(player.velocity.x, 1.0), "vy": snappedf(player.velocity.y, 1.0),
-			"sh": player.shield_els if player.shield_hp > 0.0 else [], "shf": snappedf(player.shield_hp / maxf(1.0, player.shield_max), 0.01) if player.shield_hp > 0.0 else 0.0,
-			"f": player.facing, "a": player.anim, "n": player.display_name, "eq": eq,
-			"d": player.dead, "k": int(ceil(player.caido_t)) if player.caido_t > 0.0 else 0, "sf": Rules.is_safe(player.global_position), "l": player.level, "c": player.classe, "hp": int(round(player.hp * 100.0 / player.max_hp)), "mp": int(round(player.mp * 100.0 / maxf(1.0, player.max_mp))), "sm": player.summons_state(), "pt": player.grupo,
-		}))
-		if is_host and net_ready and _acc_mundo >= 0.1:
-			_acc_mundo = 0.0
-			if not _congela:
+		if _srv:
+			if is_host and net_ready and _acc_mundo >= 0.1:
+				_acc_mundo = 0.0
 				_net.setWorld(JSON.stringify(monstros_para_os_outros()))
+		else:
+			_enviar_eu()
 	if debug:
 		_dbg_t += delta
 		if _dbg_t >= 5.0:

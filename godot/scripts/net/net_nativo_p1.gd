@@ -60,6 +60,10 @@ var _sonda_t := SONDA_CADA
 var _sonda: Node = null
 var _falhas := 0
 var _reserva := false
+## Servidor dedicado: nunca entra como convidado. Se outro jogador já hospeda o mundo, espera ele
+## sair e assume (todos se reconectam nele); nunca vai para o mundo reserva.
+var servidor := false
+const SERVIDOR_ESPERA := 10.0
 
 
 var _world_t := 0
@@ -343,6 +347,10 @@ func reloadForUpdate(_slot) -> void:
 
 
 func _join() -> void:
+	if servidor:
+		_reserva = false
+		_retry("Outro jogador hospeda o mundo; o servidor assume quando ele sair.", SERVIDOR_ESPERA)
+		return
 	_kill()
 	_diag("Mundo encontrado. Entrando…")
 	_open_ws("arsonapp" + _rnd(10))
