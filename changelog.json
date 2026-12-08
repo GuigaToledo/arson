@@ -5,7 +5,7 @@
   "titulo": "Servidor dedicado",
   "itens": [
    "O jogo pode rodar como servidor fixo do mundo online: com ele ligado ninguém mais precisa hospedar, todos entram nele",
-   "Sem o servidor, tudo continua como antes (o primeiro a entrar hospeda); quando ele liga, assume o mundo assim que o anfitrião atual sair"
+   "Sem o servidor, tudo continua como antes (o primeiro a entrar hospeda); quando ele liga, o anfitrião passa o mundo para ele na hora e todos se reconectam nele em poucos segundos"
   ]
  },
  {

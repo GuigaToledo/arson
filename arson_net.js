@@ -103,6 +103,8 @@
     const gen = ++S.gen;
     kill();
     S.backoff = fast ? 1.2 : Math.min(15, S.backoff ? S.backoff * 2 : 2);
+    // o servidor do jogo está assumindo o mundo: espera ele pegar o lugar de anfitrião e entra nele
+    if (now() < (S.passagemAte || 0)) S.backoff = Math.max(S.backoff, ESPERA_PASSAGEM);
     diag(why + ' Tentando de novo…');
     clearTimeout(S.timer);
     S.timer = setTimeout(() => { if (gen === S.gen) loop(); }, S.backoff * 1000 + Math.random() * 800);
@@ -134,6 +136,17 @@
     });
   }
 
+  // Servidor dedicado: quando ele liga e alguém já hospeda, ele entra como convidado e manda 'srv'.
+  // O anfitrião avisa todos e solta o mundo; o servidor assume e todos se reconectam nele.
+  const ESPERA_PASSAGEM = 4;
+  function passarAoServidor() {
+    if (!S.isHost) return;
+    S.passagemAte = now() + 8000;
+    for (const o of S.conns.values()) if (o.c.open) { try { o.c.send({ t: 'srv' }); } catch (err) { } }
+    const gen = S.gen;
+    setTimeout(() => { if (gen === S.gen) retry('O servidor do jogo chegou; passando o mundo para ele.', true); }, 300);
+  }
+
   function becomeHost() {
     S.isHost = true; S.ready = true; S.fails = 0; S.backoff = 0;
     S.players = {};
@@ -158,6 +171,8 @@
           const m1 = { t: 'p1', u: e.uid, s };
           for (const o of S.conns.values()) if (o !== e && o.uid && o.c.open) { try { o.c.send(m1); } catch (err) { } }
         }
+      } else if (d.t === 'srv') {
+        passarAoServidor();
       } else if (d.t === 'say' && e.uid) {
         relaySay(e.uid, d.text);
       } else if (d.t === 'ev' && e.uid && d.e && typeof d.e === 'object') {
@@ -205,6 +220,7 @@
         else if (d.t === 'p1' && d.u && d.s && typeof d.s === 'object' && d.u !== uid) S.players[String(d.u).slice(0, 16)] = d.s;
         else if (d.t === 'say') pushChat(d.n, d.text);
         else if (d.t === 'ev2' && d.e && S.events.length < 200) S.events.push(d.e);
+        else if (d.t === 'srv') S.passagemAte = now() + 8000;
       });
       c.on('close', () => { if (gen === S.gen) retry('O anfitrião saiu.', true); });
       c.on('error', () => { if (gen !== S.gen) return; if (!S.ready) falhouEntrar(); retry('Conexão com o anfitrião perdida.', true); });
