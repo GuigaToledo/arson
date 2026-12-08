@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.19.174",
+  "data": "2026-12-07",
+  "titulo": "Boneco de treino novo",
+  "itens": [
+   "O boneco de treino ganhou desenho próprio: poste de madeira, saco de palha e alvo no peito, balança quando apanha",
+   "Ferramenta do GM: limpar a área agora funciona também dentro da cidade",
+   "Testes automáticos ajustados para não depender do personagem salvo"
+  ]
+ },
+ {
   "versao": "0.19.173",
   "data": "2026-12-06",
   "titulo": "Invocações mais frágeis",
