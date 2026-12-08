@@ -301,6 +301,12 @@ func _create() -> void:
 	if nm == "":
 		nm = "Mago %d" % randi_range(100, 999)
 	Chars.create(_slot_new, selected, nm)
+	# personagem novo: toda a automação ligada e a Cura Maior como magia de treino
+	for k in Settings.auto:
+		if Settings.auto[k] is bool:
+			Settings.auto[k] = true
+	Settings.auto["treino_id"] = "luz:1"
+	Settings.save()
 	_play(_slot_new)
 
 

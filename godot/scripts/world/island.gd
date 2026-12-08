@@ -195,3 +195,80 @@ func on_quality(lv: int) -> void:
 	if _decals:
 		# celular: milhares de detalhes do chão pesam no processamento (nível 2 caía de 60 para 22 FPS)
 		_decals.visible = lv >= 2 and not Settings.is_mobile()
+
+
+## Medição por partes (--teste-fps-partes): em cada lugar, desliga uma parte do mundo por vez
+## (detalhes do chão, cenário, chão, monstros, moradores, tela, luzes) para achar o que pesa.
+func _teste_fps_partes() -> void:
+	await get_tree().create_timer(6.0).timeout
+	player.immortal_t = 900.0
+	Settings.quality = 3
+	Settings.level_now = 5
+	var partes := {
+		"detalhes_chao": func(): return find_children("DetalhesDoChao", "", true, false),
+		"cenario": func(): return get_tree().get_nodes_in_group("cenario"),
+		"chao": func(): return find_children("Chao", "", true, false),
+		"monstros": func(): return get_tree().get_nodes_in_group("monsters"),
+		"moradores": func(): return get_tree().get_nodes_in_group("npcs"),
+		"tela": func(): return get_tree().root.find_children("*", "", true, false).filter(func(n): return n is Hud),
+	}
+	var so_hud := "--teste-fps-hud" in _test_args()
+	var lugares := [["vila", VILA_CENTRO], ["campo", Vector2(120, 215)], ["ilha_ecos", Ilhas.ponto("chegada") + Vector2(20, 0)]]
+	if so_hud:
+		lugares = [lugares[0]]
+	for lugar in lugares:
+		player.global_position = Iso.to_screen(lugar[1])
+		player.camera.reset_smoothing()
+		await get_tree().create_timer(8.0).timeout
+		await _medir(str(lugar[0]), 4.0)
+		if so_hud:
+			# cena parada (monstros e moradores visíveis, mas congelados) e cada parte da tela
+			# alternando escondida e visível, para tirar o ruído
+			for g in ["monsters", "npcs"]:
+				for n in get_tree().get_nodes_in_group(g):
+					n.process_mode = Node.PROCESS_MODE_DISABLED
+			player.process_mode = Node.PROCESS_MODE_DISABLED
+			await get_tree().create_timer(1.0).timeout
+			var hud: Node = partes.tela.call()[0]
+			var raiz: Node = hud
+			for c in hud.get_children():
+				if c.get_child_count() > raiz.get_child_count() or raiz == hud:
+					raiz = c
+			for filho in raiz.get_children():
+				if not (filho is CanvasItem) or not filho.visible:
+					continue
+				var com := 0.0
+				var sem := 0.0
+				for k in 3:
+					com += await _ms_quadro(1.5)
+					filho.visible = false
+					sem += await _ms_quadro(1.5)
+					filho.visible = true
+				print("FPS parte %s %s: com=%.2fms sem=%.2fms ganho=%.2fms" % [filho.name, filho.get_class(), com / 3.0, sem / 3.0, (com - sem) / 3.0])
+			continue
+		for nome in partes:
+			var nos: Array = partes[nome].call()
+			var antes := {}
+			for n in nos:
+				if n is CanvasItem or n is CanvasLayer:
+					antes[n] = [n.visible, n.process_mode]
+					n.visible = false
+					n.process_mode = Node.PROCESS_MODE_DISABLED
+			await get_tree().create_timer(1.0).timeout
+			await _medir("%s_sem_%s(%d)" % [lugar[0], nome, antes.size()])
+			for n in antes:
+				if is_instance_valid(n):
+					n.visible = antes[n][0]
+					n.process_mode = antes[n][1]
+	print("FPS fim")
+
+
+## Tempo médio de quadro (ms) durante `dur` segundos.
+func _ms_quadro(dur: float) -> float:
+	await get_tree().process_frame
+	var t0 := Time.get_ticks_usec()
+	var n := 0
+	while Time.get_ticks_usec() - t0 < int(dur * 1000000.0):
+		await get_tree().process_frame
+		n += 1
+	return (Time.get_ticks_usec() - t0) / 1000.0 / maxf(n, 1)

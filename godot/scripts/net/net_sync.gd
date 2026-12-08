@@ -36,6 +36,10 @@ var world: Node2D
 var remotes: Dictionary = {}
 var _net = null
 var _acc := 0.0
+var _acc_mundo := 0.0
+## Último estado enviado de cada monstro (idx -> [linha, ms]): parado só vai de novo a cada segundo.
+var _enviado := {}
+const LEMBRETE_MS := 1000
 ## Diagnóstico (?debug=1 no endereço): escreve no console do navegador a cada 5 s.
 var debug := false
 var _dbg_t := 0.0
@@ -163,14 +167,20 @@ func monstros_para_os_outros() -> Array:
 	if gente.is_empty():
 		return []
 	var perto: Array = []
+	var agora := Time.get_ticks_msec()
 	for m in _monsters():
 		var g := Iso.to_grid(m.global_position)
 		var d := 1e9
 		for p: Vector2 in gente:
 			d = minf(d, g.distance_squared_to(p))
 		if d < RAIO_REDE * RAIO_REDE:
-			perto.append([d, [m.idx, roundi(m.global_position.x), roundi(m.global_position.y), m.facing, m.anim,
-				int(round(100.0 * m.hp / m.max_hp)), 1 if m.dead else 0]])
+			var linha := [m.idx, roundi(m.global_position.x), roundi(m.global_position.y), m.facing, m.anim,
+				int(round(100.0 * m.hp / m.max_hp)), 1 if m.dead else 0]
+			# só o que mudou (ou um lembrete por segundo): a mensagem fica bem menor
+			var ult = _enviado.get(m.idx)
+			if ult != null and ult[0] == linha and agora - int(ult[1]) < LEMBRETE_MS:
+				continue
+			perto.append([d, linha])
 	perto.sort_custom(func(a, b): return a[0] < b[0])
 	# o que os jogadores ocupam na mensagem sai da cota dos monstros
 	var cota := maxi(2500, LIMITE_MSG - 650 * (gente.size() + 1))
@@ -184,6 +194,7 @@ func monstros_para_os_outros() -> Array:
 			break
 		bytes += n
 		out.append(it[1])
+		_enviado[it[1][0]] = [it[1].slice(0, 7), agora]
 	return out
 
 
@@ -192,7 +203,9 @@ func _process(delta: float) -> void:
 		return
 	_check_update(delta)
 	_acc += delta
-	if _acc >= 0.1:
+	_acc_mundo += delta
+	# o meu estado vai 20x/s (o anfitrião repassa na hora); os monstros seguem 10x/s
+	if _acc >= 0.05:
 		_acc = 0.0
 		var eq := {}
 		var ids := player.equipment.to_ids()
@@ -205,7 +218,8 @@ func _process(delta: float) -> void:
 			"f": player.facing, "a": player.anim, "n": player.display_name, "eq": eq,
 			"d": player.dead, "k": int(ceil(player.caido_t)) if player.caido_t > 0.0 else 0, "sf": Rules.is_safe(player.global_position), "l": player.level, "c": player.classe, "hp": int(round(player.hp * 100.0 / player.max_hp)), "mp": int(round(player.mp * 100.0 / maxf(1.0, player.max_mp))), "sm": player.summons_state(), "pt": player.grupo,
 		}))
-		if is_host and net_ready:
+		if is_host and net_ready and _acc_mundo >= 0.1:
+			_acc_mundo = 0.0
 			if not _congela:
 				_net.setWorld(JSON.stringify(monstros_para_os_outros()))
 	if debug:

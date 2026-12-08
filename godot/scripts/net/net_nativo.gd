@@ -99,6 +99,7 @@ func _on_data(cid: String, d: Dictionary) -> void:
 			if s != null:
 				s["seen"] = Time.get_ticks_msec()
 				_players[c.uid] = s
+				_repassar(c.uid, s, cid)
 		elif t == "say" and c.uid != "":
 			_relay_say(c.uid, str(d.get("text", "")))
 		elif t == "ev" and c.uid != "" and d.get("e") is Dictionary and _inbox.size() < 200:
@@ -109,6 +110,8 @@ func _on_data(cid: String, d: Dictionary) -> void:
 			_players = d.p
 			if d.get("m") != null:
 				_world_in = d.m
+		elif t == "p1" and d.get("s") is Dictionary and str(d.get("u", "")) != uid:
+			_players[str(d.get("u", "")).substr(0, 16)] = d.s
 		elif t == "say":
 			_push_chat(str(d.get("n", "?")), str(d.get("text", "")))
 		elif t == "ev2" and d.get("e") is Dictionary and _events.size() < 200:

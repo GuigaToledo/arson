@@ -243,6 +243,17 @@ func setMe(json: String) -> void:
 	_me = s
 	if not _is_host and _ready and _host_conn != "":
 		_send_conn(_host_conn, {"t": "st", "uid": uid, "s": s})
+	elif _is_host and _ready:
+		_repassar(uid, s, "")
+
+
+## Anfitrião: repassa na hora o estado de um jogador aos outros (sem esperar o próximo envio do mundo).
+func _repassar(u: String, s: Dictionary, exceto: String) -> void:
+	var m1 := {"t": "p1", "u": u, "s": s}
+	for cid in _conns:
+		var o: Dictionary = _conns[cid]
+		if cid != exceto and str(o.get("uid", "")) != "" and o.get("open", false):
+			_send_conn(cid, m1)
 
 
 func _push_chat(n: String, text: String) -> void:

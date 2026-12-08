@@ -103,6 +103,8 @@ func start_game(slot: int) -> void:
 			player.global_position = Iso.to_screen(CityData.praca() + Vector2(2.2, 2.2)))
 	if "--teste-fps" in _test_args():
 		_teste_fps()
+	if "--teste-fps-partes" in _test_args() or "--teste-fps-hud" in _test_args():
+		call("_teste_fps_partes")
 	if "--teste-premios" in _test_args():
 		_teste_premios(dlg)
 	if "--teste-conjuntos" in _test_args():

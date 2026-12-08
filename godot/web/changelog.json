@@ -1,5 +1,16 @@
 [
  {
+  "versao": "0.19.175",
+  "data": "2026-12-08",
+  "titulo": "Conexão mais rápida entre jogadores",
+  "itens": [
+   "O anfitrião repassa a posição de cada jogador na hora em que recebe, em vez de esperar o próximo envio",
+   "Sua posição é enviada 20 vezes por segundo (antes 10): os outros jogadores andam mais suave",
+   "O anfitrião só manda os monstros que mudaram: a mensagem do mundo ficou até 6 vezes menor e não atrasa o resto",
+   "Personagem novo começa com toda a automação ligada e a Cura Maior como magia de treino"
+  ]
+ },
+ {
   "versao": "0.19.174",
   "data": "2026-12-07",
   "titulo": "Boneco de treino novo",

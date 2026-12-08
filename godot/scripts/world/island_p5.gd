@@ -403,12 +403,12 @@ func _teste_rotina() -> void:
 	print("ROTINA OK" if ok else "ROTINA FALHOU")
 
 
-func _medir(nome: String) -> void:
+func _medir(nome: String, dur := 6.0) -> void:
 	var quadros: Array[float] = []
 	var antes := Time.get_ticks_usec()
 	var proc := 0.0
 	var fis := 0.0
-	var fim := antes + 6000000
+	var fim := antes + int(dur * 1000000.0)
 	while Time.get_ticks_usec() < fim:
 		await get_tree().process_frame
 		var agora := Time.get_ticks_usec()
