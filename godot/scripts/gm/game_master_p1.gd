@@ -218,7 +218,8 @@ func limpar_raio(tiles: float) -> int:
 	var n := 0
 	for m in get_tree().get_nodes_in_group("monsters"):
 		if is_instance_valid(m) and not m.dead and not m.gm_unico and Rules.gdist(p.global_position, m.global_position) <= tiles:
-			m.take_damage(99999999, p)
+			# na cidade o golpe de quem está em lugar seguro não fere: o GM limpa sem autor
+			m.take_damage(99999999, null if Rules.is_safe(p.global_position) else p)
 			n += 1
 	return n
 

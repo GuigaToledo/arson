@@ -99,6 +99,7 @@ SETS = {
     "cobra": {"glb": "Snake_0f3a551e.glb", "alt": 0.95, "anims": {"idle": "Snake_Idle", "walk": "Snake_Walk", "cast": "Snake_Attack", "damage": None, "death": None},
               "cores": {"DarkGreen": "#4c7c34", "LightGreen": "#c4c488"}},
     "lagarta": {"lagarta": True, "alt": 0.6, "anims": {}},
+    "boneco": {"boneco": True, "alt": 1.75, "anims": {}},
 }
 
 
@@ -455,6 +456,89 @@ def criar_lagarta():
     return [o for o in bpy.context.scene.objects if o.type == "MESH"], posar
 
 
+# ---------------------------------------------------------------- boneco de treino (modelo próprio, sem esqueleto)
+def cilindro(nome, base, topo, raio, mat, seg=12):
+    base, topo = Vector(base), Vector(topo)
+    d = topo - base
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=seg, radius1=raio, radius2=raio, depth=d.length)
+    o = objeto(nome, bm, mat)
+    o.matrix_world = Matrix.Translation(base + d / 2) @ d.to_track_quat("Z", "Y").to_matrix().to_4x4()
+    return o
+
+
+def criar_boneco():
+    """Poste de madeira com base em cruz, saco de palha amarrado com corda, braços numa travessa,
+    cabeça de saco com olhos costurados em X e um alvo pintado no peito."""
+    madeira = material("madeira", "#6b4a2b", 0.75)
+    madeira_e = material("madeira_escura", "#4a3220", 0.8)
+    saco = material("saco", "#c7a35c", 0.9)
+    palha = material("palha", "#e0c36a", 0.85)
+    corda = material("corda", "#7a5a32", 0.9)
+    linha = material("linha", "#2a1a10", 0.8)
+    verm = material("alvo_verm", "#b02a20", 0.7)
+    branco = material("alvo_branco", "#e8dcc0", 0.8)
+    fixos = []
+    # base em cruz (não balança)
+    for ang in (0.0, math.pi / 2):
+        c, s = math.cos(ang) * 0.42, math.sin(ang) * 0.42
+        fixos.append(cilindro("pe_base", (-c, -s, 0.06), (c, s, 0.06), 0.06, madeira_e, 8))
+    fixos.append(cilindro("toco", (0, 0, 0.0), (0, 0, 0.22), 0.11, madeira_e))
+    corpo = []
+    corpo.append(cilindro("poste", (0, 0, 0.15), (0, 0, 1.42), 0.06, madeira))
+    corpo.append(esfera("tronco", (0, 0, 0.98), 0.3, saco, (1.0, 0.78, 1.35)))
+    for z in (0.7, 1.26):
+        corpo.append(cilindro("corda", (0, 0, z - 0.025), (0, 0, z + 0.025), 0.255 if z < 1 else 0.22, corda, 16))
+    corpo.append(cilindro("travessa", (-0.6, 0, 1.18), (0.6, 0, 1.18), 0.045, madeira))
+    for s in (-1, 1):
+        corpo.append(esfera("braco", (s * 0.42, 0, 1.18), 0.11, saco, (1.7, 0.85, 0.85)))
+        for k in range(9):
+            ang = k * 2.4
+            corpo.append(cone("palha_mao", (s * 0.56, 0, 1.18), (s * (0.74 + 0.04 * math.sin(k * 1.7)), 0.07 * math.cos(ang), 1.16 + 0.07 * math.sin(ang)), 0.018, palha, 5))
+    corpo.append(esfera("cabeca", (0, 0, 1.56), 0.19, saco, (1.0, 0.95, 1.05)))
+    corpo.append(cilindro("pescoco", (0, 0, 1.36), (0, 0, 1.42), 0.12, corda, 16))
+    for k in range(11):
+        ang = k * 2.4
+        corpo.append(cone("tufo", (0.03 * math.cos(ang), 0.03 * math.sin(ang), 1.7), (0.11 * math.cos(ang), 0.11 * math.sin(ang), 1.8 + 0.04 * math.sin(k * 1.3)), 0.016, palha, 5))
+    # olhos costurados em X e boca, na frente (-Y)
+    for sx in (-1, 1):
+        for d in (-1, 1):
+            corpo.append(cilindro("x", (sx * 0.075 - 0.035, -0.178, 1.6 - d * 0.035), (sx * 0.075 + 0.035, -0.178, 1.6 + d * 0.035), 0.009, linha, 6))
+    corpo.append(cilindro("boca", (-0.06, -0.182, 1.5), (0.06, -0.182, 1.5), 0.008, linha, 6))
+    # alvo no peito
+    for i, (r, m) in enumerate([(0.17, verm), (0.12, branco), (0.07, verm), (0.03, branco)]):
+        y = -0.236 - 0.004 * i
+        corpo.append(cilindro("alvo", (0, y, 1.0), (0, y - 0.004, 1.0), r, m, 24))
+    giro = bpy.data.objects.new("giro", None)
+    bpy.context.scene.collection.objects.link(giro)
+    bpy.context.view_layer.update()
+    for o in corpo:
+        o.parent = giro
+
+    def posar(anim, u):
+        a = u * 2 * math.pi
+        rx, ry = 0.0, 0.0
+        if anim in ("idle", "walk"):
+            rx = 0.025 * math.sin(a)
+            ry = 0.015 * math.sin(a * 2)
+        elif anim == "cast":
+            # leva a pancada e volta balançando
+            rx = 0.22 * math.sin(u * math.pi * 2.5) * (1.0 - u)
+        elif anim == "damage":
+            rx = 0.18 * (1.0 - u * 0.6)
+        else:
+            q = u * u * (3 - 2 * u)
+            rx = 1.35 * q
+            ry = 0.25 * q
+        giro.location = (0, 0, 0.15)
+        giro.rotation_euler = (rx, ry, 0)
+    # o giro fica na base do poste: os filhos estão em coordenadas absolutas, então desloca o corpo
+    for o in corpo:
+        o.matrix_world = Matrix.Translation(Vector((0, 0, -0.15))) @ o.matrix_world
+    posar("idle", 0.0)
+    return [o for o in bpy.context.scene.objects if o.type == "MESH"], posar
+
+
 # ---------------------------------------------------------------- cena
 def montar_cena(tam_px):
     sc = bpy.context.scene
@@ -535,6 +619,8 @@ def fazer(nome, spec):
     acoes = {}
     if spec.get("lagarta"):
         meshes, posar_proc = criar_lagarta()
+    elif spec.get("boneco"):
+        meshes, posar_proc = criar_boneco()
     else:
         objs = importar(spec["glb"])
         for o in list(objs):

@@ -226,6 +226,7 @@
   "aggro": 2.6,
   "scale": 1,
   "dummy": true,
+  "sprite": "res://assets/monstros/boneco/sprites.json",
   "colors": {
    "skin": "#c7a35c",
    "under": "#997a40",

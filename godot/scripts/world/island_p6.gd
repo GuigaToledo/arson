@@ -71,6 +71,9 @@ func _teste_fps() -> void:
 func _teste_premios(dlg: NpcDialog) -> void:
 	await get_tree().create_timer(2.0).timeout
 	player.immortal_t = 600.0
+	var nivel_antes := player.level
+	var xp_antes := player.xp
+	player.xp = Rules.xp_to_reach(25)  # o nível é recalculado pela experiência: os dois juntos
 	player.level = 25
 	var bolsa: Array = player.bag.duplicate()
 	var feitas := player.quests_done
@@ -90,7 +93,7 @@ func _teste_premios(dlg: NpcDialog) -> void:
 	var slots := {}
 	for x in player.premios:
 		var it := ItemDB.get_item(x)
-		ok = ok and it != null and it.level_req <= 28 and ItemSlot.icon_tex(str(x)) != null
+		ok = ok and it != null and it.level_req <= 28 and ItemSlot.icon_tex(String(it.get_meta("icone", it.id))) != null
 		if it:
 			slots[it.slot] = true
 			print("PREMIOS ", it.display_name, " nv", it.level_req, " ", it.stats)
@@ -116,6 +119,8 @@ func _teste_premios(dlg: NpcDialog) -> void:
 	player.quests_done = feitas
 	player.task = tarefa
 	player.premios = premios_antes
+	player.xp = xp_antes
+	player.level = nivel_antes
 	player.save()
 	print("PREMIOS OK" if ok else "PREMIOS FALHOU")
 
@@ -242,23 +247,27 @@ func _teste_variantes() -> void:
 		a.set_physics_process(false)
 		alvos.append(a)
 	await get_tree().create_timer(1.0).timeout
+	var poderes := []
 	var lancar := func(t: int):
 		player.mp = player.max_mp
 		player.cds.clear()
 		player.combo_t = 0.0
+		player.buff_t = 0.0  # bônus temporários do perfil mudariam a conta
 		player.foe = alvos[0]
 		player.cast_spell("%s:%d" % [ea, t])
+		poderes.append(player.ultimo_poder)
 	lancar.call(1)
-	var normal := player.ultimo_poder
+	var normal: float = poderes[-1]
 	var vida := [alvos[0].hp, alvos[1].hp]
 	await get_tree().create_timer(1.5).timeout
 	player.escolher_variante("%s:1" % ea, "dupla")
 	var h0: float = alvos[0].hp
 	var h1: float = alvos[1].hp
 	lancar.call(1)
+	var dupla: float = poderes[-1]
 	await get_tree().create_timer(1.5).timeout
-	print("VARIANTES dupla razao=", snappedf(player.ultimo_poder / normal, 0.001), " feriu=", alvos[0].hp < h0, ",", alvos[1].hp < h1)
-	var ok: bool = alvos[0].hp < h0 and alvos[1].hp < h1 and absf(player.ultimo_poder / normal - 0.75) < 0.01
+	print("VARIANTES dupla razao=", snappedf(dupla / normal, 0.001), " feriu=", alvos[0].hp < h0, ",", alvos[1].hp < h1)
+	var ok: bool = alvos[0].hp < h0 and alvos[1].hp < h1 and absf(dupla / normal - 0.75) < 0.01
 	print("VARIANTES dupla acertou dois=", ok, " antes=", vida, " depois=", [alvos[0].hp, alvos[1].hp])
 	player.escolher_variante("%s:1" % ea, "concentrada")
 	var s := player.magia_variada("%s:1" % ea)

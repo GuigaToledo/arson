@@ -353,16 +353,24 @@ func _teste_comida() -> void:
 	var ok := true
 	# regeneração: com e sem comida, longe da cidade (sem o bônus do lugar seguro)
 	player.global_position = Iso.to_screen(_free_tile(Vector2(100, 215)))
-	player.max_hp = 1000.0
+	player.max_hp = 1.0e9  # teto alto: no nível alto a vida enchia em 1 s e as duas medidas empatavam
+	# vida em 90%: abaixo disso a poção automática e as curas do perfil entram na conta
+	var auto_antes: Dictionary = Settings.auto.duplicate()
+	for k in Settings.auto:
+		if Settings.auto[k] is bool:
+			Settings.auto[k] = false  # sem cura nem poção automáticas durante a medida
 	var medir := func() -> float:
-		player.hp = 100.0
+		player.hot_t = 0.0
+		var h0: float = player.max_hp * 0.9
+		player.hp = h0
 		await get_tree().create_timer(1.0).timeout
-		return player.hp - 100.0
+		return player.hp - h0
 	var sem: float = await medir.call()
 	player.saciedade = 600.0
 	player.add_loot("pao", 2)
 	var comeu: bool = player.comer("pao")
 	var com: float = await medir.call()
+	Settings.auto = auto_antes
 	print("COMIDA regen sem=", snappedf(sem, 0.01), " com=", snappedf(com, 0.01), " saciedade=", int(player.saciedade), " sobrou=", player.loot.get("pao", 0))
 	ok = ok and comeu and com > sem * 1.7 and int(player.loot.get("pao", 0)) == 1 and player.alimentado()
 	# aos 10% come e bebe sozinho (a comida só precisa estar na mochila; o cantil é infinito)

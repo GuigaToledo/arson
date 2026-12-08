@@ -92,6 +92,10 @@ func _teste_gm() -> void:
 	gm.definir_dano_infinito(false)
 	gm.definir_invisivel(false)
 	# itens e ouro (etapa 3)
+	var bolsa_gm: Array = player.bag.duplicate()
+	var loot_gm: Dictionary = player.loot.duplicate()
+	player.bag.clear()  # bolsa do perfil pode estar cheia
+	player.loot.clear()
 	var n_bolsa: int = player.bag.size()
 	var criou: bool = gm.criar_item("elmo_ferro", false)
 	var criou_raro: bool = gm.criar_item("elmo_ferro#r.3.123", false)
@@ -100,6 +104,8 @@ func _teste_gm() -> void:
 	player.gold += 5000
 	print("GM itens criou=", criou, " raro=", criou_raro, " bolsa +", player.bag.size() - n_bolsa, " loot=", player.loot.get(Loot.DATA.keys()[0], 0), " ouro +", player.gold - ouro0)
 	ok = ok and criou and criou_raro and player.bag.has("elmo_ferro#r.3.123") and player.bag.has("elmo_ferro") and int(player.loot.get(Loot.DATA.keys()[0], 0)) >= 7
+	player.bag = bolsa_gm
+	player.loot = loot_gm
 	# criaturas (etapa 4)
 	var feitas: Array = gm.invocar("rato", 3, 0, 500.0, 2.0, 1.0, "passiva", 4.0)
 	var boss: Array = gm.invocar("ignarion", 1, 0, 0.0, 1.0, 1.0, "agressiva", 8.0)

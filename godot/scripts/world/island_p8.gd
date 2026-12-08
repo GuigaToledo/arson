@@ -394,6 +394,8 @@ func _teste_primordial() -> void:
 		m.carregar_corpo()
 		m.max_hp = 1.0e7
 		m.hp = 1.0e7
+		m.info = m.info.duplicate()
+		m.info["regen"] = 0.0  # 1% de 10 milhões por segundo apagaria os golpes pequenos
 		alvos.append(m)
 	var erros := []
 	for classe in ["fogo", "agua", "vento", "terra"]:
@@ -452,6 +454,9 @@ func _teste_primordial() -> void:
 			if id == "prim:ruina":
 				alvos[0].take_damage(500, player, false, [])
 				ok = ok and int(alvos[0].get_meta("ruina", {"acc": 0}).acc) > 0
+				for m in alvos:
+					if m.has_meta("ruina"):
+						m.remove_meta("ruina")  # a ruína guarda o dano: as próximas magias não mostrariam o golpe
 	# eco repete as magias
 	player.classe = "fogo"
 	player.cds.clear()
