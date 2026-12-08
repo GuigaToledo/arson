@@ -438,9 +438,10 @@ func _physics_inner(delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	var t0 := Prof.t()
-	# fora da tela só vale pensar de 3 em 3 quadros (com o tempo somado): lutas grandes pesam menos
+	# fora da tela só vale pensar de 3 em 3 quadros (com o tempo somado): lutas grandes e os que
+	# passeiam sem alvo pesam menos (a vila tem dezenas deles em volta da tela)
 	var tela: Rect2 = CharacterVisual.view_rect
-	if tela.size.x > 0.0 and not dead and foe != null and not boss and not tela.grow(240.0).has_point(global_position):
+	if tela.size.x > 0.0 and not dead and not boss and not tela.grow(240.0).has_point(global_position):
 		_ciclo += 1
 		_pulado += delta
 		if _ciclo % 3 != 0:

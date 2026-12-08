@@ -272,3 +272,103 @@ func _ms_quadro(dur: float) -> float:
 		await get_tree().process_frame
 		n += 1
 	return (Time.get_ticks_usec() - t0) / 1000.0 / maxf(n, 1)
+
+## Teste das casas e muralhas: sonda a física em cada parede (bloqueia), no vão da porta (livre) e
+## dos dois lados de cada tile de muralha (bloqueia por dentro e por fora).
+func _teste_casas() -> void:
+	for f in 30:
+		await get_tree().physics_frame
+	var esp := get_world_2d().direct_space_state
+	var solido := func(gp: Vector2) -> Array:
+		var q := PhysicsPointQueryParameters2D.new()
+		q.position = Iso.to_screen(gp)
+		q.collision_mask = 1
+		q.exclude = [player.get_rid()]
+		var r := []
+		for h in esp.intersect_point(q, 8):
+			r.append(str(h.collider.name))
+		return r
+	var falhas := 0
+	for id in predios:
+		var b: Building = predios[id]
+		var w := b.medida().x
+		var h := b.medida().y
+		var d0 := b.door_u - Building.DOOR_W * 0.5
+		var d1 := b.door_u + Building.DOOR_W * 0.5
+		var tw := Building.TW_T * 0.5
+		var furos: Array = []
+		for i in 40:
+			var u := (i + 0.5) / 40.0
+			for p: Vector2 in [Vector2(u * w, tw), Vector2(tw, u * h), Vector2(w - tw, u * h)]:
+				if solido.call(b.og + b.local(p)).is_empty():
+					furos.append(p)
+			var px := u * w
+			if (px < d0 - 0.05 or px > d1 + 0.05) and solido.call(b.og + b.local(Vector2(px, h - tw))).is_empty():
+				furos.append(Vector2(px, h - tw))
+		var porta: Array = solido.call(b.porta(-0.15))
+		if not furos.is_empty() or not porta.is_empty():
+			falhas += 1
+		print("CASA %s furos=%d %s porta=%s" % [id, furos.size(), str(furos.slice(0, 3)), str(porta)])
+	var mur_furos := 0
+	var exemplos: Array = []
+	for y in map.h:
+		for x in map.w:
+			if map.at(x, y) != "M":
+				continue
+			for o: Vector2 in [Vector2(0.1, 0.5), Vector2(0.9, 0.5), Vector2(0.5, 0.1), Vector2(0.5, 0.9)]:
+				if solido.call(Vector2(x, y) + o).is_empty():
+					mur_furos += 1
+					if exemplos.size() < 6:
+						exemplos.append(Vector2(x, y) + o)
+	print("MURALHA furos=%d %s" % [mur_furos, str(exemplos)])
+	print("CASAS ", "ok" if falhas == 0 and mur_furos == 0 else "FALHOU")
+	get_tree().quit()
+
+## Diagnóstico da vila: cada parte alternada (com/sem, 3 vezes) com o herói parado e sem
+## automação, para medir o custo de cada uma sem o ruído das lutas.
+func _teste_vila_ab() -> void:
+	await get_tree().create_timer(5.0).timeout
+	player.immortal_t = 900.0
+	Settings.quality = 5
+	Settings.level_now = 5
+	for k in Settings.auto:
+		if typeof(Settings.auto[k]) == TYPE_BOOL:
+			Settings.auto[k] = false
+	player.global_position = Iso.to_screen(VILA_CENTRO)
+	player.camera.reset_smoothing()
+	await get_tree().create_timer(12.0).timeout
+	var grupos := {
+		"monstros": func(): return get_tree().get_nodes_in_group("monsters"),
+		"moradores": func(): return get_tree().get_nodes_in_group("npcs"),
+		"detalhes_chao": func(): return find_children("DetalhesDoChao", "", true, false),
+		"cenario": func(): return get_tree().get_nodes_in_group("cenario"),
+		"predios": func(): return predios.values(),
+		"tela": func(): return get_tree().root.find_children("*", "", true, false).filter(func(n): return n is Hud),
+		"luzes": func(): return get_tree().root.find_children("*", "PointLight2D", true, false),
+	}
+	print("AB base %.2fms prims=%d" % [await _ms_quadro(3.0), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)])
+	for nome in grupos:
+		var nos: Array = grupos[nome].call()
+		var com := 0.0
+		var sem := 0.0
+		for k in 3:
+			com += await _ms_quadro(1.5)
+			for n in nos:
+				if is_instance_valid(n):
+					n.set_meta("_ab", [n.get("visible"), n.process_mode])
+					if n is CanvasItem or n is CanvasLayer:
+						n.visible = false
+					n.process_mode = Node.PROCESS_MODE_DISABLED
+			sem += await _ms_quadro(1.5)
+			for n in nos:
+				if is_instance_valid(n) and n.has_meta("_ab"):
+					var a: Array = n.get_meta("_ab")
+					if n is CanvasItem or n is CanvasLayer:
+						n.visible = a[0]
+					n.process_mode = a[1]
+		print("AB %s(%d): com=%.2fms sem=%.2fms custo=%.2fms" % [nome, nos.size(), com / 3.0, sem / 3.0, (com - sem) / 3.0])
+		if nome == "monstros":
+			# o resto é medido com os monstros congelados (o herói imortal junta a vila toda em volta)
+			for m in nos:
+				m.process_mode = Node.PROCESS_MODE_DISABLED
+	get_tree().quit()

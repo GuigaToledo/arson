@@ -101,6 +101,10 @@ func start_game(slot: int) -> void:
 		get_tree().create_timer(2.0).timeout.connect(func():
 			rotina.aplicar("praca", true)
 			player.global_position = Iso.to_screen(CityData.praca() + Vector2(2.2, 2.2)))
+	if "--teste-vila-ab" in _test_args():
+		call("_teste_vila_ab")
+	if "--teste-casas" in _test_args():
+		call("_teste_casas")
 	if "--teste-fps" in _test_args():
 		_teste_fps()
 	if "--teste-fps-partes" in _test_args() or "--teste-fps-hud" in _test_args():

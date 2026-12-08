@@ -349,7 +349,8 @@ func _process(delta: float) -> void:
 		return
 	var gp: Vector2 = Iso.to_grid(pl.global_position)
 	var inside := gp.x > og.x + 0.1 and gp.x < og.x + rect.size.x - 0.1 and gp.y > og.y + 0.1 and gp.y < og.y + rect.size.y - 0.05
-	var f := move_toward(_fade, 0.0 if inside else 1.0, delta * 3.5)
+	var alvo := 0.0 if inside else (0.38 if _atras(pl.global_position) else 1.0)
+	var f := move_toward(_fade, alvo, delta * 3.5)
 	if f != _fade:
 		_fade = f
 		for t: Tira in _tiras:
@@ -362,3 +363,22 @@ func _process(delta: float) -> void:
 		_open = o
 		(door as Porta).open = _open
 		door.queue_redraw()
+
+
+## O jogador está atrás da fachada/telhado (seria escondido por ela): a casa fica translúcida,
+## como as árvores. Só olha as tiras quando ele está perto do prédio.
+func _atras(pp: Vector2) -> bool:
+	var gp := Iso.to_grid(pp)
+	var r := Rect2(og, rect.size).grow(5.0)
+	if not r.has_point(gp):
+		return false
+	var corpo := pp + Vector2(0, -35)
+	for t: Tira in _tiras:
+		if pp.y >= t.position.y:
+			continue
+		var lx := corpo.x - t.position.x
+		if t.scale.x < 0.0:
+			lx = -lx
+		if t.dst.grow(4.0).has_point(Vector2(lx, corpo.y - t.position.y)):
+			return true
+	return false

@@ -6,7 +6,7 @@ extends Node2D
 ## Um nó por pedaço do mapa (não processa nada por quadro). Cada pedaço vira uma malha única,
 ## montada uma vez: um desenho por pedaço, em vez de milhares de peças soltas.
 
-const CHUNK := 12
+const CHUNK := 6  # pedaços menores: o que está fora da tela não é desenhado
 const FIM_Y := 150
 var map: WorldMap
 var cx := 0
@@ -142,7 +142,7 @@ func _tile(x: int, y: int) -> void:
 func tuft(p: Vector2, s: float, sd: int, dry: bool) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = sd
-	var k := rng.randi_range(5, 9)
+	var k := rng.randi_range(4, 7)
 	var base := Color(0.14, 0.2, 0.08) if not dry else Color(0.34, 0.29, 0.17)
 	var tip := Color(0.32, 0.4, 0.17) if not dry else Color(0.52, 0.45, 0.28)
 	for i in k:
@@ -172,7 +172,8 @@ func pebbles(p: Vector2, sd: int) -> void:
 	for i in rng.randi_range(1, 3):
 		var q := p + Vector2(rng.randf_range(-9, 9), rng.randf_range(-4, 4))
 		var r := rng.randf_range(1.2, 3.2)
-		_disco(q + Vector2(0.8, 0.8), r * 1.1, Color(0, 0, 0, 0.25), 0.6)
+		if r > 2.0:
+			_disco(q + Vector2(0.8, 0.8), r * 1.1, Color(0, 0, 0, 0.25), 0.6)
 		_pedra(q, r, rng.randi(), rng.randf() * TAU, Color(0.3, 0.28, 0.25).lerp(Color(0.4, 0.36, 0.3), rng.randf()))
 
 
@@ -230,7 +231,7 @@ func _linha(a: Vector2, b: Vector2, col: Color, w: float) -> void:
 
 
 func _disco(p: Vector2, r: float, col: Color, sy := 1.0) -> void:
-	var lados := 6 if r < 2.5 else 12
+	var lados := 5 if r < 2.5 else 8
 	var pts := PackedVector2Array()
 	for i in lados:
 		var a := TAU * i / lados
@@ -242,22 +243,23 @@ func _folha(p: Vector2, d: Vector2, s: float, col: Color) -> void:
 	var q := Vector2(-d.y, d.x)
 	var tip := p + d * s * 2.0
 	var pts := PackedVector2Array([p])
-	for i in 3:
-		var f := (i + 1) / 4.0
+	for i in 2:
+		var f := (i + 1) / 3.0
 		pts.append(p.lerp(tip, f) + q * sin(f * PI) * s * 0.55)
 	pts.append(tip)
-	for i in range(2, -1, -1):
-		var f := (i + 1) / 4.0
+	for i in range(1, -1, -1):
+		var f := (i + 1) / 3.0
 		pts.append(p.lerp(tip, f) - q * sin(f * PI) * s * 0.55)
 	_fan(pts, col)
-	_linha(p, tip, Color(col.darkened(0.4), col.a), 0.8)
+	if s > 3.4:
+		_linha(p, tip, Color(col.darkened(0.4), col.a), 0.8)
 
 
 ## Pedra facetada: forma irregular, topo claro e uma rachadinha (como ElemArt.boulder).
 func _pedra(c: Vector2, r: float, sd: int, rot: float, col: Color) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = sd
-	var k := rng.randi_range(6, 9)
+	var k := rng.randi_range(5, 7)
 	var anel := PackedVector2Array()
 	for i in k:
 		var ang := rot + TAU * i / k
@@ -272,4 +274,5 @@ func _pedra(c: Vector2, r: float, sd: int, rot: float, col: Color) -> void:
 			topo.append(c + Vector2(0, -r * 0.2) + (p - c) * 0.78)
 	if topo.size() >= 3:
 		_fan(topo, col.lightened(0.28))
-	_linha(c + Vector2(-r * 0.3, -r * 0.1), c + Vector2(r * 0.05, r * 0.35), Color(col.darkened(0.5), 0.7), 1.2)
+	if r > 2.4:
+		_linha(c + Vector2(-r * 0.3, -r * 0.1), c + Vector2(r * 0.05, r * 0.35), Color(col.darkened(0.5), 0.7), 1.2)

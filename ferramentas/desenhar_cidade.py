@@ -179,6 +179,21 @@ def muralha(name, along, seed):
     save(c, name)
 
 
+def muralha_quina(name):
+    """Quina da muralha: pilar de 1 tile, um pouco mais alto, onde duas direções se encontram."""
+    st, stl = stones()
+    S = 1.0 / T
+    H = 3.4
+    c = cv(S + 0.3, S + 0.3, H + 1.4, extra_w=6)
+    c.box(-0.1, -0.1, 0, S + 0.2, S + 0.2, H + 0.5, st, stl, uv_side=(1, 2), uv_top=(1, 1))
+    # cinta de pedra clara no alto e ameias nas quatro bordas
+    c.box(-0.16, -0.16, H + 0.25, S + 0.32, S + 0.32, 0.25, stl, uv_side=(2, 1))
+    merlons(c, -0.16, -0.16, H + 0.5, S + 0.32, S + 0.32, stl, n_x=2, n_y=2, h=0.55, w=0.46)
+    slit(c, S * 0.5 - 0.1, S + 0.101, 1.7, 'x')
+    slit(c, S + 0.101, S * 0.5 + 0.1, 1.7, 'y')
+    save(c, name)
+
+
 def torre(name, roof_base, H, seed, size_t=3.0, flag=None):
     st, stl = stones()
     S = size_t / T
@@ -416,6 +431,7 @@ PECAS = {
     'ferraria': ferraria,
     'muralha_x': lambda: muralha('muralha_x', 'x', 1),
     'muralha_y': lambda: muralha('muralha_y', 'y', 2),
+    'muralha_quina': lambda: muralha_quina('muralha_quina'),
     'torre_cidade': lambda: torre('torre_cidade', (0.17, 0.18, 0.22), 8.2, 41, 3.0, banner_tex((0.15, 0.25, 0.5))),
     'torre_castelo': lambda: torre('torre_castelo', (0.38, 0.14, 0.1), 6.8, 43, 3.0),
     'castelo': castelo,

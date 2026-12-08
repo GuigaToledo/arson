@@ -194,34 +194,51 @@ func _build_portoes() -> void:
 		gt.build(self, entities)
 
 
-## Muralhas (M) em segmentos de 2 tiles e torres (Q, blocos de 3x3), lidos do mapa.
+## Muralhas (M) em segmentos de 2 tiles, quinas (pilar onde duas direções se encontram) e
+## torres (Q, blocos de 3x3), lidos do mapa.
 func _build_muralhas() -> void:
 	var feitos := {}
+	var e_mur := func(x: int, y: int) -> bool: return map.at(x, y) == "M" and not feitos.has(Vector2i(x, y))
+	# quinas primeiro: saem das corridas retas e ganham a peça própria
+	var quinas: Array = []
 	for y in map.h:
 		for x in map.w:
-			if map.at(x, y) != "M" or feitos.has(Vector2i(x, y)):
+			if map.at(x, y) != "M":
+				continue
+			var hz := "MQ".contains(map.at(x - 1, y)) or "MQ".contains(map.at(x + 1, y))
+			var vt := "MQ".contains(map.at(x, y - 1)) or "MQ".contains(map.at(x, y + 1))
+			if hz and vt:
+				quinas.append(Vector2i(x, y))
+	for q: Vector2i in quinas:
+		feitos[q] = true
+	for y in map.h:
+		for x in map.w:
+			if not e_mur.call(x, y):
 				continue
 			var horiz := "MQ".contains(map.at(x - 1, y)) or "MQ".contains(map.at(x + 1, y))
-			if horiz and map.at(x - 1, y) != "M":
+			if horiz:
 				var n := 0
-				while map.at(x + n, y) == "M":
+				while e_mur.call(x + n, y):
 					feitos[Vector2i(x + n, y)] = true
 					n += 1
 				var i := 0
 				while i < n:
 					var px := mini(x + i, x + n - 2) if n >= 2 else x
-					piece("muralha_x", Vector2(px, y), Vector2(px, y), Vector2(2, 1), false, false)
+					piece("muralha_x", Vector2(px, y), Vector2(px, y), Vector2(mini(2, n), 1), false, false)
 					i += 2
-			elif not horiz:
+			else:
 				var n2 := 0
-				while map.at(x, y + n2) == "M" and not "MQ".contains(map.at(x - 1, y + n2)) and not "MQ".contains(map.at(x + 1, y + n2)):
+				while e_mur.call(x, y + n2) and not "MQ".contains(map.at(x - 1, y + n2)) and not "MQ".contains(map.at(x + 1, y + n2)):
 					feitos[Vector2i(x, y + n2)] = true
 					n2 += 1
 				var j := 0
 				while j < n2:
 					var py := mini(y + j, y + n2 - 2) if n2 >= 2 else y
-					piece("muralha_y", Vector2(x, py), Vector2(x, py), Vector2(1, 2), false, false)
+					piece("muralha_y", Vector2(x, py), Vector2(x, py), Vector2(1, mini(2, n2)), false, false)
 					j += 2
+	for q: Vector2i in quinas:
+		var qp := piece("muralha_quina", Vector2(q), Vector2(q), Vector2.ONE, false, false)
+		qp.name = "Quina_%d_%d" % [q.x, q.y]
 	# torres por último (aparecem na frente das muralhas que encostam nelas)
 	for r: Rect2 in map.blocks("Q"):
 		var area: Array = CityData.tudo().get("castelo", [0, 0, 0, 0])
