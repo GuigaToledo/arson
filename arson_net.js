@@ -63,13 +63,15 @@
   const SINAL = { host: 'arson-sinal.arson-rpg.workers.dev', port: 443, secure: true, path: '/', key: 'peerjs' };
   // identificador da instalação (o Godot informa): vai no fim do token para o servidor conferir banimentos
   let INST = '';
-  const tok = () => Math.random().toString(36).slice(2, 12) + INST;
+  // sorteio criptográfico: o token é o que impede outro de tomar o seu id no servidor de salas
+  const sorteio = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), x => 'abcdefghijklmnopqrstuvwxyz0123456789'[x % 36]).join('');
+  const tok = () => sorteio(16) + INST;
   const ICE = [
     { nome: 'conexão direta', cfg: { iceServers: STUN } },
   ];
   const CDNS = ['https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js', 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js'];
 
-  const uid = Math.random().toString(36).slice(2, 10);
+  const uid = sorteio(8);
   const S = {
     peer: null, isHost: false, ready: false, running: false, gen: 0, timer: 0,
     conns: new Map(), hostConn: null, lastRx: 0, fails: 0, backoff: 0, level: 0, attempt: 0, cdn: 0,
