@@ -12,6 +12,23 @@ Environment=GODOT=/home/arson/godot/godot
 ExecStart=/home/arson/arson/servidor-jogo/rodar.sh
 Restart=always
 RestartSec=10
+# Proteção: se alguém achar uma falha no jogo, não consegue mexer no resto da máquina.
+# O sistema fica só leitura; o servidor só escreve na própria pasta (/home/arson).
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ReadWritePaths=/home/arson
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+LockPersonality=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
 
 [Install]
 WantedBy=multi-user.target
