@@ -104,6 +104,8 @@ func _on_data(cid: String, d: Dictionary) -> void:
 			_relay_say(c.uid, str(d.get("text", "")))
 		elif t == "ev" and c.uid != "" and d.get("e") is Dictionary and _inbox.size() < 200:
 			_inbox.append({"from": c.uid, "e": d.e})
+		elif t == "srv":
+			_passar_ao_servidor()
 	else:
 		_last_rx = Time.get_ticks_msec()
 		if t == "w" and d.get("p") is Dictionary:
@@ -116,6 +118,22 @@ func _on_data(cid: String, d: Dictionary) -> void:
 			_push_chat(str(d.get("n", "?")), str(d.get("text", "")))
 		elif t == "ev2" and d.get("e") is Dictionary and _events.size() < 200:
 			_events.append(d.e)
+		elif t == "srv":
+			_passagem_ate = Time.get_ticks_msec() + 8000
+
+
+## Anfitrião: o servidor do jogo pediu o mundo. Avisa todos, solta o lugar de anfitrião e, depois que
+## o servidor assumir, entra nele como os outros.
+func _passar_ao_servidor() -> void:
+	if servidor or not _is_host:
+		return
+	_passagem_ate = Time.get_ticks_msec() + 8000
+	for cid in _conns:
+		if _conns[cid].open:
+			_send_conn(cid, {"t": "srv"})
+	get_tree().create_timer(0.3).timeout.connect(func():
+		if _is_host:
+			_retry("O servidor do jogo chegou; passando o mundo para ele.", ESPERA_PASSAGEM))
 
 
 func _poll_conn(cid: String) -> void:
@@ -225,6 +243,13 @@ func _process(delta: float) -> void:
 				return
 	for cid in _conns.keys():
 		_poll_conn(cid)
+	# servidor que entrou como convidado (alguém já hospedava): pede o mundo ao anfitrião
+	if servidor and _ready and not _is_host:
+		_pedir_t -= delta
+		if _pedir_t <= 0.0:
+			_pedir_t = 20.0
+			_diag("Pedindo o mundo ao anfitrião atual…")
+			_send_conn(_host_conn, {"t": "srv"})
 	if _is_host and _ready:
 		_relay -= delta
 		if _relay <= 0.0:

@@ -60,10 +60,14 @@ var _sonda_t := SONDA_CADA
 var _sonda: Node = null
 var _falhas := 0
 var _reserva := false
-## Servidor dedicado: nunca entra como convidado. Se outro jogador já hospeda o mundo, espera ele
-## sair e assume (todos se reconectam nele); nunca vai para o mundo reserva.
+## Servidor dedicado: se outro jogador já hospeda o mundo, entra nele como convidado (invisível) e
+## pede o mundo; o anfitrião avisa todos e sai, o servidor assume e todos se reconectam nele.
+## Nunca vai para o mundo reserva.
 var servidor := false
-const SERVIDOR_ESPERA := 10.0
+var _pedir_t := 0.0
+## Até quando (ms) esperar o servidor assumir antes de procurar o mundo de novo.
+var _passagem_ate := 0
+const ESPERA_PASSAGEM := 4.0
 
 
 var _world_t := 0
@@ -157,8 +161,13 @@ func _retry(why: String, segundos := 3.0) -> void:
 		_running = false
 		sumiu.emit(why.begins_with("O anfitrião saiu"))
 		return
+	if servidor and _ready and not _is_host:
+		segundos = 0.2  # o anfitrião saiu: o servidor pega o lugar antes dos outros
+		_pedir_t = 0.0
+	elif Time.get_ticks_msec() < _passagem_ate:
+		segundos = maxf(segundos, ESPERA_PASSAGEM)
 	# estava tentando entrar e não chegou a conectar
-	if not _ready and _my_id.begins_with("arsonapp"):
+	if not servidor and not _ready and _my_id.begins_with("arsonapp"):
 		_falhas += 1
 		if _falhas >= FALHAS_ATE_RESERVA:
 			_falhas = 0
@@ -167,7 +176,7 @@ func _retry(why: String, segundos := 3.0) -> void:
 		_falhas = 0
 	_kill()
 	_diag(why + " Tentando de novo…")
-	_retry_t = segundos + randf()
+	_retry_t = segundos + (0.0 if servidor else randf())
 
 
 func _open_ws(id: String) -> void:
@@ -349,8 +358,6 @@ func reloadForUpdate(_slot) -> void:
 func _join() -> void:
 	if servidor:
 		_reserva = false
-		_retry("Outro jogador hospeda o mundo; o servidor assume quando ele sair.", SERVIDOR_ESPERA)
-		return
 	_kill()
 	_diag("Mundo encontrado. Entrando…")
 	_open_ws("arsonapp" + _rnd(10))

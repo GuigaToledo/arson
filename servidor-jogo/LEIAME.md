@@ -2,7 +2,7 @@
 
 O jogo rodando sem tela (`--servidor`) vira o anfitrião fixo do mundo online. Assim nenhum jogador
 precisa hospedar: todos entram nele. Se o servidor estiver desligado, tudo volta a funcionar como antes
-(o primeiro jogador a entrar hospeda); quando o servidor liga, ele espera esse jogador sair e assume.
+(o primeiro jogador a entrar hospeda); quando o servidor liga, esse jogador passa o mundo para ele na hora e todos se reconectam no servidor em poucos segundos.
 
 - O personagem do servidor fica invisível na vila, não é alvo e não divide experiência.
 - O progresso de cada jogador continua salvo no aparelho dele.
