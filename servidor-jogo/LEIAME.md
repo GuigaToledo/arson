@@ -6,7 +6,7 @@ precisa hospedar: todos entram nele. Se o servidor estiver desligado, tudo volta
 
 - O personagem do servidor fica invisível na vila, não é alvo e não divide experiência.
 - O progresso de cada jogador continua salvo no aparelho dele.
-- Precisa de uns 1,2 GB de memória livre.
+- Usa uns 600 MB de memória (sem tela, as imagens do jogo nem são carregadas): cabe na máquina grátis de 1 GB da Oracle.
 - O script reinicia o servidor sozinho quando o site publica versão nova.
 
 ## No seu computador (Windows)

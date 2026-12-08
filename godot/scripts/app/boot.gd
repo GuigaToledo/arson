@@ -21,6 +21,9 @@ const STEPS := "user://etapas.txt"
 
 
 func _init() -> void:
+	# servidor dedicado: texturas vazias (sem tela não se desenha nada; economiza 1 GB de memória)
+	if OS.get_cmdline_user_args().has("--servidor"):
+		ResourceLoader.add_resource_format_loader(load("res://scripts/net/sem_texturas.gd").new(), true)
 	app_sig = _read("res://app/assinatura.txt")
 	# site: a página baixa o pacote extra (summons e monstros) e o deixa em /extra.pck
 	if OS.has_feature("web") and FileAccess.file_exists("/extra.pck"):
@@ -56,6 +59,8 @@ func _init() -> void:
 
 ## Marca até onde o jogo chegou ao abrir (grava na hora: se o app fechar, a próxima abertura sabe).
 func step(name: String) -> void:
+	if OS.get_cmdline_user_args().has("--servidor"):
+		print("MEM %-28s %5d MB" % [name, OS.get_static_memory_usage() / 1048576])
 	if not OS.has_feature("android"):
 		return
 	var f := FileAccess.open(STEPS, FileAccess.READ_WRITE if FileAccess.file_exists(STEPS) else FileAccess.WRITE)

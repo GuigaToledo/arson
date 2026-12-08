@@ -20,6 +20,12 @@ else
   dnf install -y -q git unzip curl fontconfig
 fi
 
+echo "== memória extra em disco (swap de 2 GB: a máquina grátis x86 só tem 1 GB)"
+if [ ! -f /swapfile ] && [ "$(awk '/MemTotal/ {print $2}' /proc/meminfo)" -lt 3000000 ]; then
+  (fallocate -l 2G /swapfile || dd if=/dev/zero of=/swapfile bs=1M count=2048) && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+  grep -q /swapfile /etc/fstab || echo "/swapfile none swap sw 0 0" >> /etc/fstab
+fi
+
 echo "== usuário arson"
 id arson >/dev/null 2>&1 || useradd -m -s /bin/bash arson
 
