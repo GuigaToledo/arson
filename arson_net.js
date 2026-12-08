@@ -152,7 +152,12 @@
       if (d.t === 'st' && d.s && typeof d.s === 'object') {
         e.uid = String(d.uid || '').slice(0, 16);
         const s = clean(d.s);
-        if (s) { s.seen = now(); S.players[e.uid] = s; }
+        if (s) {
+          s.seen = now(); S.players[e.uid] = s;
+          // repassa na hora aos outros (sem esperar o próximo envio do mundo): menos atraso entre jogadores
+          const m1 = { t: 'p1', u: e.uid, s };
+          for (const o of S.conns.values()) if (o !== e && o.uid && o.c.open) { try { o.c.send(m1); } catch (err) { } }
+        }
       } else if (d.t === 'say' && e.uid) {
         relaySay(e.uid, d.text);
       } else if (d.t === 'ev' && e.uid && d.e && typeof d.e === 'object') {
@@ -197,6 +202,7 @@
         if (gen !== S.gen || !d) return;
         S.lastRx = now();
         if (d.t === 'w' && d.p) { S.players = d.p; if (d.m) S.worldIn = d.m; }
+        else if (d.t === 'p1' && d.u && d.s && typeof d.s === 'object' && d.u !== uid) S.players[String(d.u).slice(0, 16)] = d.s;
         else if (d.t === 'say') pushChat(d.n, d.text);
         else if (d.t === 'ev2' && d.e && S.events.length < 200) S.events.push(d.e);
       });
@@ -311,6 +317,9 @@
       S.me = s;
       if (!S.isHost && S.ready && S.hostConn && S.hostConn.open) {
         try { S.hostConn.send({ t: 'st', uid, s }); } catch (e) { }
+      } else if (S.isHost && S.ready) {
+        const m1 = { t: 'p1', u: uid, s };
+        for (const o of S.conns.values()) if (o.uid && o.c.open) { try { o.c.send(m1); } catch (err) { } }
       }
     },
     say(text) {
