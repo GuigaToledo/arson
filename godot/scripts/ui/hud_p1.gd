@@ -14,6 +14,11 @@ var player: Player
 var net: NetSync
 var panel: EquipmentPanel
 var bars: StatusBars
+## As barras são desenhadas numa imagem (12x/s) e a tela só mostra a imagem: o retrato animado e os
+## textos com contorno custavam uns 5 ms por quadro.
+var bars_sv: SubViewport
+var bars_view: TextureRect
+const BARS_AREA := Vector2(360, 420)
 var joystick: Joystick
 var wheel: SpellWheel
 ## Celular (joystick + leque de magias) ou PC (teclado: barra 1-8, R corre, Shift dash).
@@ -180,8 +185,8 @@ func _ajustar_fome() -> void:
 func _set_mobile(on: bool) -> void:
 	mobile = on
 	_ajustar_fome()
-	if bars != null:
-		bars.scale = Vector2.ONE * (0.75 * (1.15 if on else 1.0))  # celular: avatar com vida e mana 15% maior
+	if bars_view != null:
+		bars_view.scale = Vector2.ONE * (0.75 * (1.15 if on else 1.0))  # celular: avatar com vida e mana 15% maior
 	joystick.visible = on
 	run_btn.visible = on
 	esq_btn.visible = on
@@ -190,6 +195,9 @@ func _set_mobile(on: bool) -> void:
 	if troca_btn:
 		troca_btn.text = "Trocar" if on else "Trocar\nG"
 		troca_btn.queue_redraw()
+	if troca_painel:
+		troca_painel.botao_na_tela = on
+		troca_painel._atualizar_botao()
 
 
 func _toggle_panel() -> void:

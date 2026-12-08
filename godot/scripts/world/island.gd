@@ -155,7 +155,7 @@ func _descansar_longe() -> void:
 			var gm := Iso.to_grid(m.global_position)
 			for p: Vector2 in gente:
 				# poucos por vez, para não dar engasgo
-				if carregados < 3 and gm.distance_squared_to(p) < 30.0 * 30.0:
+				if carregados < 3 and gm.distance_squared_to(p) < 30.0 * 30.0 and Actor.corpo_pronto(m.body_path):
 					m.carregar_corpo()
 					carregados += 1
 					break

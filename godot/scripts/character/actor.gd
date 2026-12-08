@@ -167,6 +167,36 @@ func play_action(a: String, duration: float) -> void:
 ## Corpo em sprites renderizados em 3D (ferramentas/sprites3d): folhas por animação (uma linha por
 ## direção) + sprites.json (tamanho do quadro, ponto do pé). Monta as animações "<anim>_<direção>".
 static var _bodies := {}
+## Folhas de corpo pedidas para carregar em segundo plano (caminho -> true).
+static var _pedidas := {}
+
+
+## As folhas do corpo já estão na memória? Se não, pede para carregar em segundo plano (sem travar
+## o quadro) e devolve false; chame de novo depois. Decodificar as folhas na hora dava engasgos de
+## centenas de milissegundos ao chegar perto de monstros novos.
+static func corpo_pronto(json_path: String) -> bool:
+	if json_path == "" or _bodies.has(json_path):
+		return true
+	var txt := FileAccess.get_file_as_string(json_path)
+	var d = JSON.parse_string(txt) if txt != "" else null
+	if typeof(d) != TYPE_DICTIONARY:
+		return true
+	var pronto := true
+	for anim in d.anims:
+		var tp: String = json_path.get_base_dir() + "/" + anim + ".png"
+		if not ResourceLoader.exists(tp):
+			tp = json_path.get_base_dir() + "/" + anim + ".webp"
+		if not ResourceLoader.exists(tp) or ResourceLoader.has_cached(tp):
+			continue
+		if not _pedidas.has(tp):
+			_pedidas[tp] = true
+			ResourceLoader.load_threaded_request(tp)
+		var st := ResourceLoader.load_threaded_get_status(tp)
+		if st == ResourceLoader.THREAD_LOAD_LOADED:
+			ResourceLoader.load_threaded_get(tp)  # entra no cache: o load() do corpo sai na hora
+		elif st == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			pronto = false
+	return pronto
 const SPRITE_DIRS := ["E", "SE", "S", "SW", "W", "NW", "N", "NE"]
 ## Animações do jogo que usam outra animação renderizada.
 ## A primeira animação da lista que o corpo tiver é a usada.

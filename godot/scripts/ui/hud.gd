@@ -211,6 +211,7 @@ func _process_hud(_d: float) -> void:
 		if skill_panel.visible:
 			skill_panel.queue_redraw()
 		bars.queue_redraw()
+		bars_sv.render_target_update_mode = SubViewport.UPDATE_ONCE
 	if mobile:
 		# poções em cima dos botões de magia
 		var wr := wheel.get_global_rect()
@@ -261,8 +262,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 		grupo_painel.toggle()
 		get_viewport().set_input_as_handled()
 	if k and k.pressed and not k.echo and k.physical_keycode == KEY_G and not chat_input.visible and not NpcDialog.talking and not (game_menu and game_menu.visible):
-		if troca_btn and troca_btn.visible and troca_painel:
-			troca_painel.pedir()
+		if troca_painel:
+			troca_painel.pedir()  # sem o botão na tela (computador): a tecla G pede a troca do mesmo jeito
 			get_viewport().set_input_as_handled()
 
 

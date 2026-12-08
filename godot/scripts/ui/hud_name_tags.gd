@@ -4,6 +4,35 @@ class_name NameTags
 extends Control
 var foe: Node2D = null
 var player: Node2D = null
+## Atores perto da tela, refeita 4x/s: percorrer os mais de mil atores do mundo a cada quadro
+## custava uns 2 ms só no laço.
+var _perto: Array = []
+var _perto_t := 0
+## Largura de cada texto já medido (texto + tamanho -> largura).
+var _larg := {}
+
+
+func _largura(font: Font, txt: String, fs: int) -> float:
+	var k := txt + "|" + str(fs)
+	var w = _larg.get(k)
+	if w == null:
+		if _larg.size() > 2000:
+			_larg.clear()
+		w = font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		_larg[k] = w
+	return w
+
+
+func _atores_perto() -> Array:
+	var agora := Time.get_ticks_msec()
+	if agora - _perto_t >= 250 or _perto.is_empty():
+		_perto_t = agora
+		_perto.clear()
+		var vr: Rect2 = CharacterVisual.view_rect.grow(400.0)
+		for a in get_tree().get_nodes_in_group("actors"):
+			if CharacterVisual.view_rect.size.x <= 0.0 or vr.has_point(a.global_position):
+				_perto.append(a)
+	return _perto
 
 ## Balão de fala acima do nome (some aos poucos no último segundo).
 func _balao(font: Font, base: Vector2, texto: String, resta: int) -> void:
@@ -34,7 +63,9 @@ func _draw_tags() -> void:
 		ElemArt.arc(self, Vector2.ZERO, r, 0, TAU, 40, Color(1, 0.2, 0.12, 0.95), 2.5)
 		ElemArt.arc(self, Vector2.ZERO, r + 3, 0, TAU, 40, Color(1, 0.4, 0.2, 0.35), 4.0)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	for a in get_tree().get_nodes_in_group("actors"):
+	for a in _atores_perto():
+		if not is_instance_valid(a):
+			continue
 		var actor := a as Actor
 		if actor == null or actor.display_name == "" or not actor.visible:
 			continue
@@ -71,7 +102,7 @@ func _draw_tags() -> void:
 			edge = Color(1, 0.35, 0.25) if mon.boss else (Color(1, 0.82, 0.3) if mon.elite else col)
 			if mon.boss:
 				fs = 10
-		var w := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var w := _largura(font, txt, fs)
 		var at := pos + Vector2(-w * 0.5, 0)
 		draw_string_outline(font, at, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 3, Color(0, 0, 0, 0.9))
 		draw_string(font, at, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
@@ -93,7 +124,7 @@ func _draw_tags() -> void:
 		var k: float = it.t / life
 		var p: Vector2 = ct * it.p + Vector2(0, -k * 36.0)
 		var sz := 9 if it.big else 7
-		var tw := font.get_string_size(it.text, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
+		var tw := _largura(font, it.text, sz)
 		var c2: Color = it.c
 		c2.a = 1.0 - k * k
 		draw_string_outline(font, p + Vector2(-tw * 0.5, 0), it.text, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, 2, Color(0, 0, 0, c2.a))

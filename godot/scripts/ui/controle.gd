@@ -177,7 +177,7 @@ func _botao(b: int, apertado: bool) -> void:
 		JOY_BUTTON_LEFT_STICK:
 			p.run_toggle = not p.run_toggle
 		JOY_BUTTON_RIGHT_STICK:
-			if hud.troca_btn and hud.troca_btn.visible and hud.troca_painel:
+			if hud.troca_painel:
 				hud.troca_painel.pedir()
 		_:
 			if b == JOY_BUTTON_A and _interagir():

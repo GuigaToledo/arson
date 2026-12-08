@@ -228,8 +228,15 @@ func _inj(d: Dictionary, de := "falso") -> void:
 
 
 func _testes() -> bool:
+	# no computador o botão fica escondido (a troca é pela tecla G); no celular aparece
+	botao_na_tela = false
 	_atualizar_botao()
-	if botao == null or not botao.visible:
+	if botao == null or botao.visible:
+		print("TROCA passo falhou: botao no computador")
+		return false
+	botao_na_tela = true
+	_atualizar_botao()
+	if not botao.visible:
 		print("TROCA passo falhou: botao")
 		return false
 	_inj({"k": "convite", "de": "Fulano"})

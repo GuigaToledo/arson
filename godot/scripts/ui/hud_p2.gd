@@ -14,11 +14,29 @@ func _build() -> void:
 	root.add_child(names)
 
 	bars = StatusBars.new()
-	bars.position = Vector2(8, 8)
-	bars.scale = Vector2(0.75, 0.75)  # pedido: foto do avatar e barras 25% menores
+	bars.position = Vector2.ZERO
 	bars.size = Vector2(280, 84)
 	bars.portrait = load("res://assets/ui/retrato_mago.jpg")
-	root.add_child(bars)
+	bars_sv = SubViewport.new()
+	bars_sv.transparent_bg = true
+	bars_sv.disable_3d = true
+	bars_sv.gui_disable_input = true
+	bars_sv.size = Vector2i(BARS_AREA * 2.0)
+	bars_sv.size_2d_override = Vector2i(BARS_AREA)
+	bars_sv.size_2d_override_stretch = true
+	bars_sv.render_target_update_mode = SubViewport.UPDATE_ONCE
+	bars_sv.add_child(bars)
+	root.add_child(bars_sv)
+	bars_view = TextureRect.new()
+	bars_view.texture = bars_sv.get_texture()
+	bars_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bars_view.stretch_mode = TextureRect.STRETCH_SCALE
+	bars_view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bars_view.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	bars_view.position = Vector2(8, 8)
+	bars_view.size = BARS_AREA
+	bars_view.scale = Vector2(0.75, 0.75)  # pedido: foto do avatar e barras 25% menores
+	root.add_child(bars_view)
 
 	# minimapa no canto de cima à direita; Menu e Bolsa pequenos, empilhados à esquerda dele
 	minimap_box = Control.new()

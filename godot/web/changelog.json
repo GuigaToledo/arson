@@ -1,5 +1,16 @@
 [
  {
+  "versao": "0.19.176",
+  "data": "2026-12-08",
+  "titulo": "Mais desempenho e botão de trocar só no celular",
+  "itens": [
+   "Retrato, vida e mana são desenhados numa imagem 12 vezes por segundo, em vez de a cada quadro",
+   "Os nomes sobre as cabeças olham só os personagens perto da tela: de quase 3 ms para meio milissegundo",
+   "Os desenhos dos monstros carregam em segundo plano: acabaram os engasgos de meio segundo ao chegar na vila e nas ilhas",
+   "O botão Trocar aparece só no celular; no navegador e no computador a troca é pela tecla G"
+  ]
+ },
+ {
   "versao": "0.19.175",
   "data": "2026-12-08",
   "titulo": "Conexão mais rápida entre jogadores",

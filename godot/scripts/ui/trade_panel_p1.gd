@@ -19,6 +19,8 @@ static var inst = null
 
 var player: Player
 var botao: Control
+## O botão "Trocar" só aparece no celular; no navegador e no computador a troca é pela tecla G.
+var botao_na_tela := true
 var parceiro := ""
 var nome_parceiro := ""
 var eu_convidei := false
@@ -95,7 +97,7 @@ func mais_perto() -> RemotePlayer:
 func _atualizar_botao() -> void:
 	if botao == null:
 		return
-	var mostrar := not aberta and convite_para == "" and convite_de == "" and mais_perto() != null
+	var mostrar := botao_na_tela and not aberta and convite_para == "" and convite_de == "" and mais_perto() != null
 	if botao.visible != mostrar:
 		botao.visible = mostrar
 		botao.queue_redraw()
