@@ -1,5 +1,18 @@
 [
  {
+  "versao": "0.19.177",
+  "data": "2026-12-08",
+  "titulo": "Muralha e casas consertadas, vila mais leve",
+  "itens": [
+   "A muralha estava desenhada fora do lugar da colisão (de um lado batia no vazio, do outro atravessava a pedra): agora desenho e colisão batem nos dois lados",
+   "As quinas da muralha ganharam um pilar próprio onde as duas direções se encontram",
+   "Casas, templo, lojas e o salão ficam translúcidos quando você passa atrás deles, em vez de esconder o personagem",
+   "Os enfeites da feira da vila (cestos, ânforas, baldes, caixotes) voltaram para o lugar certo",
+   "Grama, folhas e pedrinhas do chão desenham metade dos triângulos, e só os pedaços perto da tela",
+   "Monstros fora da tela e sem alvo pensam a cada 3 quadros"
+  ]
+ },
+ {
   "versao": "0.19.176",
   "data": "2026-12-08",
   "titulo": "Mais desempenho e botão de trocar só no celular",
