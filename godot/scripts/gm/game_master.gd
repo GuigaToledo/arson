@@ -115,6 +115,7 @@ func _transformar() -> void:
 	for k in p.skills:
 		p.skills[k] = [NIVEL, 0.0]
 	p.mago_real = true
+	_desloc_orig = WorldTime.deslocamento
 	p.display_name = "GM"
 	p._recalc()
 	p.hp = p.max_hp
@@ -136,6 +137,11 @@ func desativar() -> void:
 	if p.voando:
 		p.cast_spell("prim:voar")
 	tempo("normal")
+	apoc = {}
+	vel_tempo = 1.0
+	WorldTime.deslocamento = _desloc_orig
+	if Weather.inst != null:
+		Weather.inst.natural()
 	p.display_name = str(_orig.get("nome", p.display_name))
 	p.level = int(_orig.get("level", 1))
 	p.skills = (_orig.get("skills", p.skills) as Dictionary).duplicate(true)
@@ -179,6 +185,9 @@ func _physics_process(_delta: float) -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	if vel_tempo != 1.0:
+		WorldTime.deslocamento += delta * (vel_tempo - 1.0)
+	_tick_apocalipse(delta)
 	_atualizar_diag(delta)
 	queue_redraw()
 
@@ -199,6 +208,23 @@ func _draw() -> void:
 			if is_instance_valid(m) and not m.dead and Rules.gdist(p.global_position, m.global_position) < 25.0:
 				draw_arc(m.global_position - p.global_position, 14.0, 0.0, TAU, 20, Color(1, 0.4, 0.3, 0.9), 1.2)
 		draw_arc(Vector2.ZERO, 14.0, 0.0, TAU, 20, Color(0.4, 1, 0.5, 0.9), 1.2)
+	if diag_alcance or diag_ia:
+		var fonte := ThemeDB.fallback_font
+		for m in get_tree().get_nodes_in_group("monsters"):
+			if not is_instance_valid(m) or m.dead or Rules.gdist(p.global_position, m.global_position) > 18.0:
+				continue
+			var q3: Vector2 = m.global_position - p.global_position
+			if diag_alcance:
+				_circulo_chao(m.global_position, float(m.info.get("aggro", 0.0)), Color(1.0, 0.85, 0.3, 0.45))  # percebe
+				_circulo_chao(m.global_position, float(m.info.get("range", 1.0)), Color(1.0, 0.3, 0.25, 0.8))  # ataca
+			if diag_ia:
+				var alvo = m.foe
+				var estado := "parada"
+				if alvo != null and is_instance_valid(alvo):
+					draw_line(q3, alvo.global_position - p.global_position, Color(1.0, 0.5, 0.9, 0.7), 1.0)
+					estado = "alvo: %s" % str(alvo.get("display_name"))
+				draw_line(q3, m.home - p.global_position, Color(0.5, 0.8, 1.0, 0.35), 1.0)  # para onde volta
+				draw_string(fonte, q3 + Vector2(-20, 12), "%s · vida %d%%" % [estado, int(100.0 * m.hp / maxf(1.0, m.max_hp))], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(1, 0.85, 1.0))
 	if visao:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1, 0.5))
 		draw_arc(Vector2.ZERO, RAIO_NPC * 64.0 * 0.7, 0.0, TAU, 60, Color(0.5, 0.9, 1.0, 0.35), 1.5)

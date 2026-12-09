@@ -48,7 +48,17 @@ const COOLDOWN_NPC := 45000
 var _rec_t := 0.0
 
 
+## Velocidade do relógio do mundo (1 = normal, 0 = parado). Vale só neste jogo.
+var vel_tempo := 1.0
+var _desloc_orig := 0.0
+
+## APOCALIPSE em andamento: onda que se abre a partir de onde o GM a lançou (vazio = nenhuma).
+var apoc := {}
+const APOC_VEL := 14.0  # tiles por segundo
+
 ## Laboratório e diagnóstico.
+var diag_alcance := false
+var diag_ia := false
 var diag_fps := false
 var diag_coords := false
 var diag_hitboxes := false
@@ -445,6 +455,92 @@ func tempo(modo: String) -> void:
 		"dia": DayNight.force = 0.3
 		"noite": DayNight.force = 0.85
 		_: DayNight.force = -1.0
+
+
+func definir_vel_tempo(x: float) -> void:
+	vel_tempo = clampf(x, 0.0, 200.0)
+	if vel_tempo != 1.0:
+		DayNight.force = -1.0  # hora fixada (Dia/Noite) não andaria
+	_reg("velocidade do tempo x%d" % int(vel_tempo))
+
+
+## Força um clima (Weather.E) ou volta ao natural (-1).
+func clima(e: int) -> bool:
+	if Weather.inst == null:
+		return false
+	if e < 0:
+		Weather.inst.natural()
+	else:
+		Weather.inst.forcar(e)
+	_reg("clima: %s" % ("natural" if e < 0 else str(Weather.NOMES[e])))
+	return true
+
+
+## Cada criatura é ferida uma vez, quando a frente da onda passa por ela.
+func apocalipse(raio: float, dano: int) -> bool:
+	if not apoc.is_empty():
+		return false
+	apoc = {"centro": p.global_position, "raio": maxf(3.0, raio), "dano": maxi(1, dano), "t": 0.0, "anel": 0.0, "feridas": {}}
+	_reg("APOCALIPSE: raio %d, dano %d" % [int(raio), dano])
+	CombatText.add(p.global_position + Vector2(0, -170), "APOCALIPSE", Color(1.0, 0.35, 0.15), true)
+	return true
+
+
+func cancelar_apocalipse() -> bool:
+	if apoc.is_empty():
+		return false
+	apoc = {}
+	_reg("APOCALIPSE cancelado")
+	return true
+
+
+func _tick_apocalipse(delta: float) -> void:
+	if apoc.is_empty():
+		return
+	apoc["t"] = float(apoc.t) + delta
+	var raio: float = apoc.raio
+	var frente := minf(float(apoc.t) * APOC_VEL, raio)
+	var centro: Vector2 = apoc.centro
+	var par := p.get_parent()
+	apoc["anel"] = float(apoc.anel) - delta
+	if float(apoc.anel) <= 0.0:
+		apoc["anel"] = 0.1
+		SpellFx.ring(par, centro, frente, Color(1.0, 0.42, 0.1), 0.45)
+		var g0 := Iso.to_grid(centro)
+		for i in 5:
+			var q := Iso.to_screen(g0 + Vector2.from_angle(randf() * TAU) * frente)
+			SpellFx.burst(par, q + Vector2(0, -20), 14, 190.0, 0.6, 0.12, Color(1, 0.85, 0.35), Color(0.9, 0.15, 0.05), 140.0)
+	var feridas: Dictionary = apoc.feridas
+	for m in get_tree().get_nodes_in_group("monsters"):
+		if is_instance_valid(m) and not m.dead and not feridas.has(m.get_instance_id()) and Rules.gdist(centro, m.global_position) <= frente:
+			feridas[m.get_instance_id()] = true
+			# na cidade o golpe de quem está em lugar seguro não fere: vai sem autor
+			m.take_damage(int(apoc.dano), null if Rules.is_safe(p.global_position) else p)
+	if frente >= raio:
+		apoc = {}
+
+
+## Tira um item (ou uma pilha de material) da mochila.
+func remover_item(id: String, eh_material: bool) -> bool:
+	if eh_material:
+		if not p.loot.has(id):
+			return false
+		p.loot.erase(id)
+	else:
+		if not p.bag.has(id):
+			return false
+		p.bag.erase(id)
+	_reg("item removido: %s" % id)
+	return true
+
+
+## Círculo no chão, em tiles, desenhado em coordenadas deste nó (para o diagnóstico).
+func _circulo_chao(centro: Vector2, tiles: float, cor: Color) -> void:
+	var g := Iso.to_grid(centro)
+	var pts := PackedVector2Array()
+	for k in 33:
+		pts.append(Iso.to_screen(g + Vector2.from_angle(TAU * k / 32.0) * tiles) - p.global_position)
+	draw_polyline(pts, cor, 1.0)
 
 
 static func ativo() -> bool:

@@ -269,10 +269,11 @@ func _atualizar(tudo: bool) -> void:
 	if bioma == B.INTERIOR:
 		param = [0.0, 0.0, 0.0, 0.0, 0.0, 1.0]
 	else:
-		if frio and float(param[1]) > 0.0:
+		# clima forçado (GM) vale como foi pedido: neve é neve mesmo no calor
+		if forcado < 0 and frio and float(param[1]) > 0.0:
 			param[2] = float(param[1]) * 0.9
 			param[1] = 0.0
-		elif not frio and float(param[2]) > 0.0 and temperatura > 3.0:
+		elif forcado < 0 and not frio and float(param[2]) > 0.0 and temperatura > 3.0:
 			param[1] = float(param[2]) * 0.8
 			param[2] = 0.0
 		param[4] = clampf(float(param[4]) * float(PERFIL[bioma].vento), 0.0, 1.0)

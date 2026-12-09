@@ -15,6 +15,8 @@ func _aba_lab() -> Control:
 		gm.diag_coords = b
 		gm.definir_diag())
 	_interruptor(v, "Mostrar hitboxes (criaturas e jogador)", gm.diag_hitboxes, func(b): gm.diag_hitboxes = b)
+	_interruptor(v, "Mostrar alcance das criaturas (amarelo: percebe · vermelho: ataca)", gm.diag_alcance, func(b): gm.diag_alcance = b)
+	_interruptor(v, "Mostrar a IA das criaturas (alvo, caminho de volta e vida)", gm.diag_ia, func(b): gm.diag_ia = b)
 	v.add_child(_txt("Magias (ignoram mana e recarga; a magia sai na direção do mouse)", 13, OURO))
 	var h := HBoxContainer.new()
 	var op := OptionButton.new()
@@ -308,6 +310,37 @@ func _aba_poderes() -> Control:
 		b.pressed.connect(func(): gm.tempo(modo))
 		ht.add_child(b)
 	v.add_child(ht)
+	v.add_child(_txt("APOCALIPSE", 15, Color(1.0, 0.45, 0.2)))
+	v.add_child(_txt("Uma onda de destruição se abre a partir de você e fere cada criatura que alcançar.", 12, Color(0.8, 0.75, 0.95)))
+	var ha := HBoxContainer.new()
+	ha.add_child(_txt("Raio (tiles): ", 13, Color(0.9, 0.88, 1.0)))
+	var raio := SpinBox.new()
+	raio.min_value = 3
+	raio.max_value = 80
+	raio.value = 25
+	ha.add_child(raio)
+	ha.add_child(_txt("  Dano: ", 13, Color(0.9, 0.88, 1.0)))
+	var dano := SpinBox.new()
+	dano.min_value = 1
+	dano.max_value = 999999999
+	dano.value = 100000
+	ha.add_child(dano)
+	v.add_child(ha)
+	var hb := HBoxContainer.new()
+	var solta := Button.new()
+	solta.text = "LANÇAR APOCALIPSE"
+	# fecha o painel para dar para ver a onda
+	solta.pressed.connect(func():
+		var r := float(raio.value)
+		var d := int(dano.value)
+		var g := gm
+		_fechar_e(func(): g.apocalipse(r, d)))
+	hb.add_child(solta)
+	var para := Button.new()
+	para.text = "Cancelar a onda"
+	para.pressed.connect(func(): gm.cancelar_apocalipse())
+	hb.add_child(para)
+	v.add_child(hb)
 	return sc
 
 

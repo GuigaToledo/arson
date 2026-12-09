@@ -106,6 +106,9 @@ func _aba_itens() -> Control:
 	equipar.text = "Equipar"
 	topo.add_child(equipar)
 	v.add_child(topo)
+	var so_chefe := CheckBox.new()
+	so_chefe.text = "Só itens únicos de chefe"
+	v.add_child(so_chefe)
 	var msg := _txt("", 12, Color(0.6, 1, 0.7))
 	var sc := ScrollContainer.new()
 	sc.custom_minimum_size = Vector2(0, 150)
@@ -136,6 +139,35 @@ func _aba_itens() -> Control:
 		msg.text = "Mochila esvaziada")
 	ouro.add_child(bl)
 	v.add_child(ouro)
+	# remover um item específico da mochila
+	var hm := HBoxContainer.new()
+	hm.add_child(_txt("Da mochila: ", 13, OURO))
+	var minha := OptionButton.new()
+	minha.custom_minimum_size = Vector2(300, 0)
+	minha.clip_text = true
+	var chaves: Array = []  # [id, é material]
+	var listar_minha := func() -> void:
+		minha.clear()
+		chaves.clear()
+		for id in gm.p.bag:
+			var it := ItemDB.get_item(String(id))
+			minha.add_item(it.display_name if it != null else String(id))
+			chaves.append([String(id), false])
+		for mid in gm.p.loot:
+			minha.add_item("[material] %s x%d" % [Loot.nome(String(mid)), int(gm.p.loot[mid])])
+			chaves.append([String(mid), true])
+	listar_minha.call()
+	minha.pressed.connect(func(): listar_minha.call())
+	hm.add_child(minha)
+	var rm := Button.new()
+	rm.text = "Remover"
+	rm.pressed.connect(func():
+		var i := minha.selected
+		if i >= 0 and i < chaves.size() and gm.remover_item(chaves[i][0], chaves[i][1]):
+			msg.text = "Removido: %s" % minha.get_item_text(i)
+			listar_minha.call())
+	hm.add_child(rm)
+	v.add_child(hm)
 	var atualizar := func() -> void:
 		for c in lista.get_children():
 			c.queue_free()
@@ -143,7 +175,7 @@ func _aba_itens() -> Control:
 		var achados: Array = []
 		for id in ItemDB.items:
 			var s := String(id)
-			if s.contains("#"):
+			if s.contains("#") or (so_chefe.button_pressed and not s.begins_with("chefe_")):
 				continue
 			var it: EquipmentItem = ItemDB.items[id]
 			if f == "" or it.display_name.to_lower().contains(f) or s.to_lower().contains(f):
@@ -181,6 +213,7 @@ func _aba_itens() -> Control:
 				msg.text = "+%d %s" % [int(qtd.value), Loot.nome(m2)])
 			lista.add_child(bm)
 	busca.text_changed.connect(func(_t): atualizar.call())
+	so_chefe.toggled.connect(func(_b): atualizar.call())
 	atualizar.call()
 	return v
 
@@ -331,7 +364,26 @@ func _aba_npcs() -> Control:
 func _aba_mundo() -> Control:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)
-	v.add_child(_txt("Só aparecem controles que o jogo já suporta. Clima e estações ainda não existem no jogo (o sistema está em desenvolvimento); mudar a dificuldade global exige o servidor.", 12, Color(0.85, 0.7, 0.55)))
+	v.add_child(_txt("Hora, velocidade do tempo e clima mudam só neste jogo e voltam ao normal quando o GM é desligado. Mudar a dificuldade global exige o servidor.", 12, Color(0.85, 0.7, 0.55)))
+	v.add_child(_txt("Clima", 13, OURO))
+	var hc := HFlowContainer.new()
+	for par in [["Céu limpo", Weather.E.CEU_LIMPO], ["Nublado", Weather.E.NUBLADO], ["Chuva", Weather.E.CHUVA], ["Tempestade", Weather.E.TEMPESTADE],
+		["Neve", Weather.E.NEVE_FORTE], ["Neblina", Weather.E.NEBLINA], ["Ventania", Weather.E.VENTANIA], ["Clima natural", -1]]:
+		var bc := Button.new()
+		bc.text = str(par[0])
+		var est: int = par[1]
+		bc.pressed.connect(func(): gm.clima(est))
+		hc.add_child(bc)
+	v.add_child(hc)
+	var hv := HBoxContainer.new()
+	hv.add_child(_txt("Velocidade do tempo: ", 13, Color(0.9, 0.88, 1.0)))
+	for par in [["Parado", 0.0], ["Normal", 1.0], ["x10", 10.0], ["x60", 60.0], ["x200", 200.0]]:
+		var bv := Button.new()
+		bv.text = str(par[0])
+		var vt: float = par[1]
+		bv.pressed.connect(func(): gm.definir_vel_tempo(vt))
+		hv.add_child(bv)
+	v.add_child(hv)
 	var h := HBoxContainer.new()
 	h.add_child(_txt("Hora do dia (0 = nascer do sol): ", 13, Color(0.9, 0.88, 1.0)))
 	var sl := HSlider.new()

@@ -20,6 +20,13 @@ var _folhas_f := PackedFloat32Array()
 var _desloc := Vector2.ZERO
 var _lv := 3
 const MAX_GOTAS := 520
+## Arco-íris: depois de uma chuva, com o céu abrindo de dia, ele aparece por um tempo.
+var _arco_resta := 0.0  # segundos que ainda pode aparecer
+var _arco := 0.0        # opacidade atual (0 a 1)
+const ARCO_DURA := 75.0
+const ARCO_CORES := [Color(0.95, 0.25, 0.2), Color(0.98, 0.55, 0.15), Color(0.98, 0.9, 0.25), Color(0.35, 0.85, 0.35),
+	Color(0.25, 0.65, 0.95), Color(0.3, 0.35, 0.9), Color(0.6, 0.3, 0.85)]
+const MAX_RESPINGOS := 90
 
 const SHADER_NUVENS := "shader_type canvas_item;
 uniform sampler2D ruido : repeat_enable, filter_linear;
@@ -173,6 +180,12 @@ func _process(delta: float) -> void:
 		_nuv_mat.set_shader_parameter("forca", 0.16 + 0.14 * w.nuvem)
 	if not ativo:
 		return
+	if w.chuva > 0.35:
+		_arco_resta = ARCO_DURA
+	var abriu := w.chuva < 0.12 and w.neve < 0.05 and w.nuvem < 0.75 and not DayNight.is_night_now()
+	if abriu and _arco_resta > 0.0:
+		_arco_resta -= delta
+	_arco = move_toward(_arco, 1.0 if abriu and _arco_resta > 0.0 else 0.0, delta * 0.2)
 	var n := int(MAX_GOTAS * _fator() * maxf(w.chuva, w.neve * 0.7))
 	var queda := 1.0 / 1.0
 	var vx := w.vento_dir.x * (0.12 + 0.55 * w.vento)
@@ -228,6 +241,10 @@ func _desenhar() -> void:
 		return
 	var sz := get_viewport().get_visible_rect().size
 	var n := int(MAX_GOTAS * _fator() * maxf(w.chuva, w.neve * 0.7))
+	if _arco > 0.01 and _lv >= 3:
+		_desenhar_arco(sz)
+	if w.chuva > 0.1 and _lv >= 3:
+		_desenhar_respingos(sz, int(MAX_RESPINGOS * _fator() * w.chuva))
 	if w.chuva > 0.02 and n > 0:
 		var pts := PackedVector2Array()
 		pts.resize(n * 2)
@@ -250,8 +267,10 @@ func _desenhar() -> void:
 			else:
 				pequenos.append(p)
 				pequenos.append(p + Vector2(0.4, 0.9))
-		_tela.draw_multiline(grandes, Color(1, 1, 1, 0.85), 3.4)
-		_tela.draw_multiline(pequenos, Color(0.95, 0.97, 1.0, 0.7), 2.0)
+		if not grandes.is_empty():
+			_tela.draw_multiline(grandes, Color(1, 1, 1, 0.85), 3.4)
+		if not pequenos.is_empty():
+			_tela.draw_multiline(pequenos, Color(0.95, 0.97, 1.0, 0.7), 2.0)
 	if _folhas_ativas():
 		var cores := [Color(0.85, 0.45, 0.12, 0.9), Color(0.7, 0.3, 0.08, 0.9), Color(0.9, 0.7, 0.2, 0.9), Color(0.55, 0.25, 0.1, 0.9)]
 		var qtd := int(_folhas_x.size() * float(Q_FOLHAS[clampi(_lv, 0, 10)]))
@@ -261,3 +280,42 @@ func _desenhar() -> void:
 			var f := Vector2.from_angle(a)
 			var pts := PackedVector2Array([p + f * 5.0, p + f.orthogonal() * 2.5, p - f * 5.0, p - f.orthogonal() * 2.5])
 			_tela.draw_colored_polygon(pts, cores[i % 4])
+
+
+## Sete faixas largas e bem transparentes, num arco grande no alto da tela.
+func _desenhar_arco(sz: Vector2) -> void:
+	var centro := Vector2(sz.x * 0.68, sz.y * 1.05)
+	var raio := sz.y * 0.98
+	var larg := maxf(5.0, sz.y * 0.013)
+	for i in ARCO_CORES.size():
+		var c: Color = ARCO_CORES[i]
+		c.a = 0.12 * _arco
+		_tela.draw_arc(centro, raio - larg * i, PI * 1.04, PI * 1.9, 48, c, larg + 0.6, true)
+
+
+## Gotas batendo no chão: anéis achatados que crescem e somem, cada um num lugar a cada ciclo.
+func _desenhar_respingos(sz: Vector2, qtd: int) -> void:
+	var t := Time.get_ticks_msec() * 0.001
+	var novos := PackedVector2Array()
+	var velhos := PackedVector2Array()
+	for i in mini(qtd, MAX_RESPINGOS):
+		var fase := t * (1.7 + _gs[i]) + _gs[i] * 7.0
+		var ciclo := int(floor(fase))
+		var u := fase - ciclo
+		var p := Vector2(Weather._u(i, ciclo, 3) * sz.x, (0.12 + 0.88 * Weather._u(i, ciclo, 8)) * sz.y)
+		var r := 1.5 + 6.0 * u
+		var ant := p + Vector2(r, 0)
+		for k in range(1, 9):
+			var a := TAU * k / 8.0
+			var q := p + Vector2(cos(a) * r, sin(a) * r * 0.45)
+			if u < 0.5:
+				novos.append(ant)
+				novos.append(q)
+			else:
+				velhos.append(ant)
+				velhos.append(q)
+			ant = q
+	if not novos.is_empty():
+		_tela.draw_multiline(novos, Color(0.82, 0.88, 1.0, 0.4), 1.0)
+	if not velhos.is_empty():
+		_tela.draw_multiline(velhos, Color(0.82, 0.88, 1.0, 0.18), 1.0)
