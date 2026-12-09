@@ -86,6 +86,11 @@ func start_game(slot: int) -> void:
 	var clima_fx := WeatherFx.new()
 	add_child(clima_fx)
 	clima_fx.ligar(clima)
+	var chao := preload("res://scripts/world/clima_chao.gd").new()  # poças, neve no chão e vento nas árvores
+	chao.name = "ClimaChao"
+	chao.map = map
+	chao.weather = clima
+	add_child(chao)
 	post.player = player
 	post.map = map
 	post.setup_dust(entities)

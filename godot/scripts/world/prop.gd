@@ -1,5 +1,6 @@
 class_name Prop
 extends StaticBody2D
+const Vento := preload("res://scripts/world/vento_arvores.gd")
 ## Objeto do cenário em perspectiva isométrica (mesa, banco, barril, balcão,
 ## pilar, lareira). ARTE PROVISÓRIA desenhada por formas; a colisão, a sombra
 ## (LightOccluder2D) e a transparência quando o jogador passa atrás já são as finais.
@@ -58,6 +59,8 @@ func setup(k: String, gp: Vector2, gs: Vector2, h: float, col: Color) -> Prop:
 
 func _ready() -> void:
 	add_to_group("cenario")  # o Perf esconde as peças longe da tela
+	if trunk_solid and tex != null:
+		material = Vento.material()
 	# corpo estático: só serve para ser atingido (camada 1); com a máscara ligada, milhares de
 	# props pareavam entre si e custavam ~12 ms por passo de física
 	collision_mask = 0

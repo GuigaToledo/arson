@@ -4,6 +4,7 @@ extends Node2D
 ## minuto para voltar ao normal (o mapa nunca perde árvores). É só visual.
 ## Filho da própria árvore (Prop). Usado com preload (sem class_name).
 
+const Vento := preload("res://scripts/world/vento_arvores.gd")
 const MAXIMO := 7  # árvores queimando ao mesmo tempo (cada uma custa centenas de desenhos por quadro)
 const LUZES := 4
 const PEGA := 0.7
@@ -23,8 +24,10 @@ uniform float corte = 0.7;
 uniform float folhas = 1.0;
 uniform float brasa = 0.0;
 uniform float broto = -1.0;
+uniform float amp = 1.5;
 varying vec4 tom;
-void vertex() { tom = COLOR; }
+void vertex() {
+	tom = COLOR;" + Vento.VERTICE + "}
 float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float ruido(vec2 p) {
 	vec2 i = floor(p);
@@ -244,6 +247,7 @@ func _process(delta: float) -> void:
 	_passo -= delta
 	if _passo <= 0.0:
 		_passo = 0.1
+		_mat.set_shader_parameter("amp", Vento.amplitude)
 		_mat.set_shader_parameter("folhas", _folhas)
 		_mat.set_shader_parameter("brasa", f)
 		_mat.set_shader_parameter("broto", brota if brota > 0.0 and _t > fim else -1.0)
