@@ -1,6 +1,7 @@
 extends Node2D
-## Árvore em chamas: magias de fogo, lava ou raio que caem perto acendem a copa. Ela queima,
-## fica tostada por um tempo e depois se recupera (o mapa nunca perde árvores). É só visual.
+## Árvore em chamas: magias de fogo, lava ou raio que caem perto acendem a copa. As folhas queimam
+## até sobrarem os galhos carbonizados; depois de um minuto ela começa a brotar e leva mais um
+## minuto para voltar ao normal (o mapa nunca perde árvores). É só visual.
 ## Filho da própria árvore (Prop). Usado com preload (sem class_name).
 
 const MAXIMO := 7  # árvores queimando ao mesmo tempo (cada uma custa centenas de desenhos por quadro)
@@ -8,10 +9,38 @@ const LUZES := 4
 const PEGA := 0.7
 const ARDE := 9.0
 const APAGA := 2.0
-const TOSTADA_DURA := 30.0
-const VOLTA := 4.0
+const GALHOS_DURA := 60.0  # só os galhos queimados, contado de quando o fogo apaga
+const BROTA_DURA := 60.0   # tempo brotando até voltar ao normal
+const QUEIMA_FOLHAS := 7.0 # segundos de chama para consumir a copa toda
 const TOSTADA := Color(0.3, 0.23, 0.2)
 
+## Some com as folhas aos pedaços (só acima de onde começa o tronco). `brasa` acende a borda do
+## que está queimando; `broto` deixa as folhas novas num verde claro.
+const SHADER := "shader_type canvas_item;
+uniform float corte = 0.7;
+uniform float folhas = 1.0;
+uniform float brasa = 0.0;
+uniform float broto = 0.0;
+float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float ruido(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h(i), h(i + vec2(1.0, 0.0)), f.x), mix(h(i + vec2(0.0, 1.0)), h(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+void fragment() {
+	if (UV.y < corte + 0.01) {
+		float n = clamp((ruido(UV * vec2(11.0, 13.0)) * 0.65 + ruido(UV * 37.0) * 0.35 - 0.18) / 0.64, 0.0, 1.0);
+		float limite = folhas * 1.08 - 0.04;
+		if (n > limite) {
+			discard;
+		}
+		COLOR.rgb = mix(COLOR.rgb, vec3(1.0, 0.42, 0.06), smoothstep(limite - 0.09, limite, n) * brasa);
+		COLOR.rgb = mix(COLOR.rgb, COLOR.rgb * 0.7 + vec3(0.09, 0.2, 0.02), broto);
+	}
+}
+"
+static var _shader: Shader
 static var _pontos := {}  # textura -> pontos da copa (fração da imagem)
 
 var arvore: Prop
@@ -22,6 +51,12 @@ var _luz: PointLight2D
 var _raio_t := 0.0
 var _topo := Vector2.ZERO
 var _fogo: Node2D  # as chamas somam luz (mistura aditiva)
+var _folhas := 1.0 # quanto da copa ainda tem folha (1 = inteira)
+var _mat: ShaderMaterial
+var _mat_antes: Material
+var _galhos: Node2D  # galhos carbonizados, desenhados atrás da árvore
+var _ramos: Array = []  # [de, até, grossura]
+var _passo := 0.0
 
 
 ## Uma magia de fogo ou raio caiu em `pos` com `r` quadrados de alcance.
@@ -46,8 +81,9 @@ static func atingir(parent: Node, pos: Vector2, r: float, raio_eletrico: bool) -
 
 
 func reacender(raio_eletrico: bool) -> void:
-	if _t > PEGA:
-		# queimando: ganha mais tempo; já tostada: pega fogo outra vez
+	# só galhos não têm mais o que queimar; queimando ganha tempo, e brotando pega fogo outra vez
+	var apagada := _t > PEGA + ARDE + APAGA
+	if _t > PEGA and not (apagada and _folhas < 0.25):
 		_t = PEGA if _t < PEGA + ARDE else 0.25
 		add_to_group("arvores_em_chamas")
 	if raio_eletrico:
@@ -120,6 +156,7 @@ func _ready() -> void:
 	_fogo.material = soma
 	_fogo.draw.connect(_desenhar_chamas)
 	add_child(_fogo)
+	_preparar_queima(r)
 	var acesas := 0
 	for o in get_tree().get_nodes_in_group("arvores_em_chamas"):
 		if o != self and o._luz != null:
@@ -135,15 +172,31 @@ func _process(delta: float) -> void:
 	_raio_t -= delta
 	var f := forca()
 	var fim := PEGA + ARDE + APAGA
+	var brota := (_t - fim - GALHOS_DURA) / BROTA_DURA  # 0..1 depois do minuto só nos galhos
+	if brota >= 1.0:
+		_restaurar()
+		return
 	var tostado := clampf(_t / (PEGA + ARDE * 0.6), 0.0, 1.0)
-	if _t > fim + TOSTADA_DURA:
-		tostado = 1.0 - (_t - fim - TOSTADA_DURA) / VOLTA
-		if tostado <= 0.0:
-			arvore.self_modulate = Color.WHITE
-			arvore.remove_meta("fogo")
-			queue_free()
-			return
+	if _t < fim:
+		if _t > PEGA + 0.8:
+			_folhas = maxf(0.0, _folhas - delta / QUEIMA_FOLHAS * clampf(f * 2.0, 0.0, 1.0))
+	elif brota > 0.0:
+		# folhas novas: aparecem aos poucos e o carvão some no começo
+		_folhas = maxf(_folhas, brota)
+		tostado = 1.0 - clampf(brota / 0.3, 0.0, 1.0)
+	else:
+		_folhas = 0.0
 	arvore.self_modulate = Color.WHITE.lerp(TOSTADA, tostado)
+	_passo -= delta
+	if _passo <= 0.0:
+		_passo = 0.1
+		_mat.set_shader_parameter("folhas", _folhas)
+		_mat.set_shader_parameter("brasa", f)
+		_mat.set_shader_parameter("broto", clampf((1.0 - brota) / 0.4, 0.0, 1.0) if brota > 0.0 else 0.0)
+		_galhos.visible = _folhas < 0.95
+		_galhos.modulate.a = arvore._fade
+		if _t > fim and _t < fim + 14.0:
+			_galhos.queue_redraw()  # brasas esfriando nas pontas
 	if f <= 0.0 and is_in_group("arvores_em_chamas"):
 		remove_from_group("arvores_em_chamas")
 	if _luz != null:
@@ -220,3 +273,77 @@ func _desenhar_chamas_inner() -> void:
 		# brasa que se solta
 		var b := fmod(_t * 0.7 + fase * 0.47, 1.0)
 		_fogo.draw_circle(p + Vector2(sin(fase + b * 7.0) * 16.0, -20.0 - b * 65.0), 1.4, Color(1.0, 0.65, 0.2, (1.0 - b) * f))
+
+
+## Troca o material da árvore pelo da queima e monta os galhos que aparecem por baixo das folhas.
+func _preparar_queima(r: Rect2) -> void:
+	if _shader == null:
+		_shader = Shader.new()
+		_shader.code = SHADER
+	var corte := Prop.trunk_cut(arvore.tex)
+	_mat = ShaderMaterial.new()
+	_mat.shader = _shader
+	_mat.set_shader_parameter("corte", corte)
+	_mat_antes = arvore.material
+	arvore.material = _mat
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(arvore.global_position)
+	var ponto := func(uv: Vector2) -> Vector2:
+		var p := r.position + uv * r.size
+		if arvore.tex_flip:
+			p.x = -p.x
+		return p + arvore.tex_foot
+	var grosso := clampf(r.size.x * 0.085, 6.0, 15.0)
+	# o tronco continua para cima, afinando até perto do alto da copa
+	var base: Vector2 = ponto.call(Vector2(0.5, minf(0.95, corte + 0.05)))
+	var topo: Vector2 = ponto.call(Vector2(0.5 + rng.randf_range(-0.05, 0.05), 0.16))
+	var meio := base.lerp(topo, 0.5) + Vector2(rng.randf_range(-6.0, 6.0), 0)
+	_ramos = [[base, meio, grosso], [meio, topo, grosso * 0.55]]
+	# um galho para cada região da copa, saindo do tronco um pouco abaixo da ponta
+	var alvos: Array = []
+	for uv: Vector2 in _copa(arvore.tex):
+		if alvos.size() >= 9:
+			break
+		if absf(uv.x - 0.5) > 0.12 and not alvos.any(func(o: Vector2): return o.distance_to(uv) < 0.17):
+			alvos.append(uv)
+	for uv: Vector2 in alvos:
+		var ponta: Vector2 = ponto.call(Vector2(lerpf(0.5, uv.x, 0.88), uv.y))
+		var alt := clampf((base.y - (ponta.y + r.size.y * 0.14)) / maxf(1.0, base.y - topo.y), 0.05, 0.85)
+		var no := base.lerp(meio, alt * 2.0) if alt < 0.5 else meio.lerp(topo, alt * 2.0 - 1.0)
+		var cot := no.lerp(ponta, 0.55) + Vector2(rng.randf_range(-7.0, 7.0), rng.randf_range(-9.0, 4.0))
+		var g := grosso * (0.6 - alt * 0.25)
+		_ramos.append([no, cot, g])
+		_ramos.append([cot, ponta, g * 0.55])
+		for k in 2:  # gravetos
+			var de := cot.lerp(ponta, rng.randf_range(0.1, 0.8))
+			var dir := (ponta - no).normalized().rotated((-1.0 if k == 0 else 1.0) * rng.randf_range(0.6, 1.2))
+			_ramos.append([de, de + dir * r.size.x * rng.randf_range(0.07, 0.13), g * 0.28])
+	_galhos = Node2D.new()
+	_galhos.show_behind_parent = true
+	_galhos.visible = false
+	_galhos.draw.connect(_desenhar_galhos)
+	arvore.add_child(_galhos)
+
+
+func _desenhar_galhos() -> void:
+	for g: Array in _ramos:
+		var de: Vector2 = g[0]
+		var ate: Vector2 = g[1]
+		var w: float = g[2]
+		_galhos.draw_line(de, ate, Color(0.045, 0.032, 0.028), w, true)
+		_galhos.draw_circle(ate, w * 0.42, Color(0.045, 0.032, 0.028))
+		if w > 2.5:  # filete claro de cinza, para o galho ter volume
+			_galhos.draw_line(de + Vector2(-w * 0.22, 0), ate + Vector2(-w * 0.16, 0), Color(0.24, 0.2, 0.18, 0.8), maxf(1.0, w * 0.22), true)
+	var calor := clampf(1.0 - (_t - PEGA - ARDE - APAGA) / 14.0, 0.0, 1.0)
+	if calor > 0.0:
+		for i in range(2, _ramos.size(), 3):
+			var brilho := calor * (0.6 + 0.4 * sin(_t * 6.0 + i))
+			_galhos.draw_circle(_ramos[i][1], 1.8, Color(1.0, 0.45, 0.08, brilho))
+
+
+func _restaurar() -> void:
+	arvore.self_modulate = Color.WHITE
+	arvore.material = _mat_antes
+	_galhos.queue_free()
+	arvore.remove_meta("fogo")
+	queue_free()
