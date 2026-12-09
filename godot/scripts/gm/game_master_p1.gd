@@ -92,6 +92,55 @@ func _reg(txt: String) -> void:
 		historico.pop_front()
 
 
+const Aliado := preload("res://scripts/gm/aliado.gd")
+const ItemNoChao := preload("res://scripts/world/item_no_chao.gd")
+const MAX_ALIADAS := 8
+var aliadas: Array = []
+
+
+## Invoca monstros que lutam ao lado do jogador. Devolve quantos vieram.
+func invocar_aliada(tipo: String, qtd: int) -> int:
+	aliadas = aliadas.filter(func(a): return is_instance_valid(a) and not a.dead)
+	var n := 0
+	for i in clampi(qtd, 1, MAX_ALIADAS):
+		if aliadas.size() >= MAX_ALIADAS:
+			break
+		var a = Aliado.criar(p, tipo)
+		if a == null:
+			break
+		a.position = p.global_position + Vector2.from_angle(TAU * (aliadas.size() / float(MAX_ALIADAS))) * 80.0
+		p.get_parent().add_child(a)
+		aliadas.append(a)
+		n += 1
+	if n > 0:
+		_reg("invocou %d aliada(s): %s" % [n, tipo])
+	return n
+
+
+func remover_aliadas() -> int:
+	var n := 0
+	for a in aliadas:
+		if is_instance_valid(a):
+			a.queue_free()
+			n += 1
+	aliadas.clear()
+	return n
+
+
+## Deixa um item (ou material) no chão, ao lado do personagem.
+func largar_item(id: String, qtd := 1, eh_material := false) -> bool:
+	var n = ItemNoChao.criar(id, qtd, eh_material)
+	if n == null:
+		return false
+	var lugar := p.global_position + Vector2(randf_range(60.0, 100.0), randf_range(20.0, 55.0))
+	if Actor.walkable.is_valid() and not Actor.walkable.call(lugar):
+		lugar = p.global_position
+	n.position = lugar
+	p.get_parent().add_child(n)
+	_reg("largou no chão: %s" % id)
+	return true
+
+
 ## Cria um item do catálogo real na mochila (ignora o limite de espaço) e, se pedido, equipa.
 func criar_item(id: String, equipar: bool) -> bool:
 	_reg("item criado: %s%s" % [id, " (equipado)" if equipar else ""])

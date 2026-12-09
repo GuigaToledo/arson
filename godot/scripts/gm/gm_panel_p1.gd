@@ -79,7 +79,31 @@ func _aba_jogadores() -> Control:
 	_lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sc.add_child(_lista)
 	v.add_child(sc)
-	v.add_child(_txt("IP e identificador da instalação só existirão quando o servidor registrar os jogadores (etapas 8 e 9).", 11, Color(0.7, 0.62, 0.8)))
+	var h := HBoxContainer.new()
+	var quem := OptionButton.new()
+	quem.custom_minimum_size = Vector2(220, 0)
+	var outros: Array = []
+	var listar := func() -> void:
+		quem.clear()
+		outros.clear()
+		for r in get_tree().get_nodes_in_group("remote_players"):
+			if is_instance_valid(r):
+				outros.append(r)
+				quem.add_item(str(r.display_name).get_slice(" · caído", 0))
+		if outros.is_empty():
+			quem.add_item("(ninguém online)")
+	listar.call()
+	quem.pressed.connect(func(): listar.call())
+	h.add_child(quem)
+	var ir := Button.new()
+	ir.text = "Ir até o jogador"
+	ir.pressed.connect(func():
+		var i := quem.selected
+		if i >= 0 and i < outros.size() and is_instance_valid(outros[i]):
+			gm.teleportar(Iso.to_grid(outros[i].global_position) + Vector2(1, 1)))
+	h.add_child(ir)
+	v.add_child(h)
+	v.add_child(_txt("Mudar nível, curar, reviver e trazer um jogador até você: aba Moderação (pede o token de administrador).", 11, Color(0.7, 0.62, 0.8)))
 	return v
 
 
@@ -106,9 +130,14 @@ func _aba_itens() -> Control:
 	equipar.text = "Equipar"
 	topo.add_child(equipar)
 	v.add_child(topo)
+	var ho := HBoxContainer.new()
 	var so_chefe := CheckBox.new()
 	so_chefe.text = "Só itens únicos de chefe"
-	v.add_child(so_chefe)
+	ho.add_child(so_chefe)
+	var no_chao := CheckBox.new()
+	no_chao.text = "Largar no chão (em vez de ir para a mochila)"
+	ho.add_child(no_chao)
+	v.add_child(ho)
 	var msg := _txt("", 12, Color(0.6, 1, 0.7))
 	var sc := ScrollContainer.new()
 	sc.custom_minimum_size = Vector2(0, 150)
@@ -192,7 +221,9 @@ func _aba_itens() -> Control:
 			var iid := String(it.id)
 			b.pressed.connect(func():
 				var id2 := iid if raro.selected == 0 else "%s#r.%d.%d" % [iid, raro.selected, randi() % 900 + 100]
-				if gm.criar_item(id2, equipar.button_pressed):
+				if no_chao.button_pressed:
+					msg.text = "No chão: %s" % ItemDB.get_item(id2).display_name if gm.largar_item(id2) else "Não foi possível largar"
+				elif gm.criar_item(id2, equipar.button_pressed):
 					msg.text = "Criado: %s" % ItemDB.get_item(id2).display_name
 				else:
 					msg.text = "Não foi possível criar (já existe na mochila?)")
@@ -209,6 +240,10 @@ func _aba_itens() -> Control:
 			bm.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			var m2 := String(mid)
 			bm.pressed.connect(func():
+				if no_chao.button_pressed:
+					gm.largar_item(m2, int(qtd.value), true)
+					msg.text = "No chão: %d %s" % [int(qtd.value), Loot.nome(m2)]
+					return
 				gm.p.add_loot(m2, int(qtd.value))
 				msg.text = "+%d %s" % [int(qtd.value), Loot.nome(m2)])
 			lista.add_child(bm)
@@ -272,8 +307,23 @@ func _aba_criaturas() -> Control:
 	bt.pressed.connect(func(): msg.text = "%d removida(s)" % gm.remover_criaturas(true))
 	h.add_child(bt)
 	v.add_child(h)
+	var ha := HBoxContainer.new()
+	var ba := Button.new()
+	ba.text = "Invocar como aliada"
+	ba.pressed.connect(func():
+		if escolhida[0] == "":
+			msg.text = "Escolha uma criatura na lista."
+			return
+		var n: int = gm.invocar_aliada(escolhida[0], int(campos["Quantidade"].value))
+		msg.text = "%d aliada(s) ao seu lado" % n if n > 0 else "Não veio (limite de %d, ou criatura sem desenho)" % GameMaster.MAX_ALIADAS)
+	ha.add_child(ba)
+	var bd := Button.new()
+	bd.text = "Dispensar aliadas"
+	bd.pressed.connect(func(): msg.text = "%d dispensada(s)" % gm.remover_aliadas())
+	ha.add_child(bd)
+	v.add_child(ha)
 	v.add_child(msg)
-	v.add_child(_txt("As criaturas do GM existem só neste jogo (os monstros do mundo pertencem a quem hospeda). Aliadas não estão disponíveis: nenhuma criatura do jogo luta ao lado do jogador.", 11, Color(0.85, 0.7, 0.55)))
+	v.add_child(_txt("Criaturas e aliadas do GM existem só neste jogo (os monstros do mundo pertencem a quem hospeda).", 11, Color(0.85, 0.7, 0.55)))
 	var atualizar := func() -> void:
 		for c in lista.get_children():
 			c.queue_free()

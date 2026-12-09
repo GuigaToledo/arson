@@ -346,8 +346,23 @@ func owns_base(id: String) -> bool:
 
 
 ## "forcar": prêmios garantidos (chefe, baú, missão) entram mesmo com a mochila cheia.
+## true enquanto o saque de um monstro está sendo sorteado.
+var _caindo := false
+
+
+## Com o filtro de saque marcado na bolsa, equipamento que cai de monstro e é abaixo do seu nível
+## ou de outra classe fica para trás. Itens únicos de chefe vêm sempre.
+func ignora_saque(id: String) -> bool:
+	if not Settings.auto.get("so_meu_nivel", false) or id.begins_with("chefe_"):
+		return false
+	var it := ItemDB.get_item(id)
+	return it != null and (it.level_req < level or de_outro_elemento(it))
+
+
 func give_item(id: String, forcar := false) -> bool:
 	if bag.has(id) or ItemDB.get_item(id) == null:
+		return false
+	if _caindo and ignora_saque(id):
 		return false
 	if not forcar and cheia():
 		avisar_cheia()

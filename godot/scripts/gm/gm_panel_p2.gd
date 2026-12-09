@@ -263,10 +263,47 @@ func _aba_moderacao() -> Control:
 		gm.api("/admin/doar", HTTPClient.METHOD_POST, {"inst": str(jg.get("inst", "")), "tipo": "item", "item": li.text.strip_edges(), "admin": "GM"}, func(codigo: int, _j): msg.text = "Item enviado" if codigo == 200 else "Falhou (%d)" % codigo))
 	hd.add_child(bi)
 	v.add_child(hd)
+	v.add_child(_txt("Ações no jogador escolhido (chegam em até 15 segundos)", 13, OURO))
+	var manda := func(tipo: String, extra: Dictionary, nome: String) -> void:
+		var jg: Dictionary = escolhido[0]
+		if jg.is_empty():
+			msg.text = "Escolha um jogador na lista."
+			return
+		var corpo := {"inst": str(jg.get("inst", "")), "tipo": tipo, "admin": "GM"}
+		corpo.merge(extra)
+		gm.api("/admin/acao", HTTPClient.METHOD_POST, corpo, func(codigo: int, j):
+			msg.text = "%s: enviado para %s" % [nome, str(jg.get("nome", "?"))] if codigo == 200 else "Falhou (%d): %s" % [codigo, str(j.get("erro", "")) if j is Dictionary else ""])
+	var hn := HBoxContainer.new()
+	var num := SpinBox.new()
+	num.min_value = 1
+	num.max_value = 1000000000
+	num.value = 100
+	hn.add_child(num)
+	for par in [["Definir nível", "nivel"], ["Definir nível mágico", "magia"], ["Dar experiência", "xp"]]:
+		var b := Button.new()
+		b.text = par[0]
+		var tipo: String = par[1]
+		b.pressed.connect(func(): manda.call(tipo, {"valor": int(num.value)}, b.text))
+		hn.add_child(b)
+	v.add_child(hn)
+	var hs := HBoxContainer.new()
+	for par in [["Restaurar vida e mana", "curar"], ["Reviver caído", "reviver"]]:
+		var b := Button.new()
+		b.text = par[0]
+		var tipo: String = par[1]
+		b.pressed.connect(func(): manda.call(tipo, {}, b.text))
+		hs.add_child(b)
+	var traz := Button.new()
+	traz.text = "Trazer até mim"
+	traz.pressed.connect(func():
+		var g := Iso.to_grid(gm.p.global_position)
+		manda.call("teleportar", {"x": snappedf(g.x, 0.1), "y": snappedf(g.y, 0.1)}, traz.text))
+	hs.add_child(traz)
+	v.add_child(hs)
 	v.add_child(_txt("Histórico de moderação", 13, OURO))
 	var hh := HBoxContainer.new()
 	var ftipo := OptionButton.new()
-	for t in ["todos", "ban", "unban", "doacao"]:
+	for t in ["todos", "ban", "unban", "doacao", "gm"]:
 		ftipo.add_item(t)
 	var fest := OptionButton.new()
 	for t in ["todos", "permanente", "temporário", "removido", "pendente"]:

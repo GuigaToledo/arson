@@ -22,6 +22,8 @@ const AVISO_MS = 24 * 3600 * 1000;
 // limite de pedidos por IP (por minuto): impede encher o armazenamento ou derrubar o servidor
 const LIMITES = { entrar: 10, consulta: 40, id: 30, ws: 30, admin_erro: 5 };
 const MSG_POR_10S = 600;                     // mensagens de sinalização por conexão
+// ações do GM e os valores aceitos ([mínimo, máximo]; null = não leva número)
+const ACOES = Object.assign(Object.create(null), { nivel: [1, 800], magia: [1, 1000], xp: [1, 1000000000], curar: null, reviver: null, teleportar: null });
 const json = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { ...CORS, "content-type": "application/json" } });
 
 export default {
@@ -179,6 +181,26 @@ export class Sala {
       if (!INST_OK.test(String(corpo.inst || "")) || !["ouro", "item"].includes(corpo.tipo)) return json({ erro: "pedido inválido" }, 400);
       await st.put(`pend:${corpo.inst}:${String(agora).padStart(15, "0")}${Math.random().toString(36).slice(2, 5)}`, { tipo: corpo.tipo, valor: Number(corpo.valor || 0), item: String(corpo.item || "").slice(0, 80), t: agora });
       await st.put(`hist:${String(agora).padStart(15, "0")}${Math.random().toString(36).slice(2, 6)}`, { acao: "doacao", tipo: corpo.tipo, valor: corpo.valor, item: corpo.item || "", inst: corpo.inst, t: agora, admin: String(corpo.admin || "GM"), estado: "pendente" });
+      return json({ ok: true });
+    }
+    // ações do GM num jogador: entram na mesma fila das doações e o jogo dele busca
+    if (url.pathname === "/admin/acao") {
+      const limite = ACOES[corpo.tipo];
+      if (!INST_OK.test(String(corpo.inst || "")) || limite === undefined) return json({ erro: "pedido inválido" }, 400);
+      const ordem = { tipo: corpo.tipo, t: agora };
+      if (limite) {
+        const v = Math.floor(Number(corpo.valor));
+        if (!(v >= limite[0] && v <= limite[1])) return json({ erro: `valor fora do limite (${limite[0]} a ${limite[1]})` }, 400);
+        ordem.valor = v;
+      }
+      if (corpo.tipo === "teleportar") {
+        const x = Number(corpo.x), y = Number(corpo.y);
+        if (!(x >= 0 && x < 2000 && y >= 0 && y < 2000)) return json({ erro: "posição inválida" }, 400);
+        ordem.x = x;
+        ordem.y = y;
+      }
+      await st.put(`pend:${corpo.inst}:${String(agora).padStart(15, "0")}${Math.random().toString(36).slice(2, 5)}`, ordem);
+      await st.put(`hist:${String(agora).padStart(15, "0")}${Math.random().toString(36).slice(2, 6)}`, { acao: "gm", tipo: corpo.tipo, valor: ordem.valor, inst: corpo.inst, t: agora, admin: String(corpo.admin || "GM"), estado: "pendente" });
       return json({ ok: true });
     }
     return json({ erro: "rota desconhecida" }, 404);

@@ -138,6 +138,7 @@ func desativar() -> void:
 		p.cast_spell("prim:voar")
 	tempo("normal")
 	apoc = {}
+	remover_aliadas()
 	devolver_npcs()
 	vel_tempo = 1.0
 	WorldTime.deslocamento = _desloc_orig

@@ -17,6 +17,17 @@
   "troll_caverna": {"modelo":"yeti_rig.glb","alt":1.92,"abre":0.42,"passo":20,"quadro":480,"qualidade":86,"sombra":[32,14],"magro":0.78,"tinta":[0.72,0.76,0.62]},
   "troll_pedras": {"modelo":"yeti_rig.glb","alt":1.92,"abre":0.42,"passo":20,"quadro":480,"qualidade":86,"sombra":[32,14],"magro":0.76,"tinta":[0.34,0.37,0.45]},
   "gigante": {"modelo":"ciclope_rig.glb","alt":1.95,"abre":0.38,"passo":21,"quadro":480,"qualidade":86,"sombra":[38,16],"cabeca":"gigante","magro":0.92,"pele":"#8d6446","cabelo":"#3a2414"},
-  "gigante_musgoso": {"modelo":"ciclope_rig.glb","alt":1.95,"abre":0.38,"passo":21,"quadro":480,"qualidade":86,"sombra":[38,16],"cabeca":"gigante","magro":0.92,"pele":"#6a6c40","cabelo":"#2c4416","tinta":[0.72,0.84,0.56]}
+  "gigante_musgoso": {"modelo":"ciclope_rig.glb","alt":1.95,"abre":0.38,"passo":21,"quadro":480,"qualidade":86,"sombra":[38,16],"cabeca":"gigante","magro":0.92,"pele":"#6a6c40","cabelo":"#2c4416","tinta":[0.72,0.84,0.56]},
+  "golem_lava": {"modelo":"E:/Claude Jobs/modelos-tripo/summon_lava_rig.glb","gira":-90,"alt":2,"abre":0.34,"passo":18,"sombra":[36,15],"qualidade":86,"quadro":500,"brilho":1.8},
+  "demonio": {"modelo":"ciclope_rig.glb","alt":1.95,"abre":0.36,"passo":22,"sombra":[34,14],"qualidade":86,"quadro":640,"magro":0.94,"matiz":[0,0.17,0.004,1.35,0.78],"cabeca":"demonio","pele":"#6a140c","cabelo":"#120302","chifres":1.25,"asas":"#5a0e08"},
+  "zumbi": {"modelo":"ciclope_rig.glb","alt":1.75,"abre":0.26,"passo":15,"sombra":[22,9],"qualidade":86,"quadro":460,"magro":0.66,"matiz":[0,0.17,0.2,0.5,0.82],"cabeca":"zumbi","pele":"#6c7452","cabelo":"#2c3020","sangue":1},
+  "esqueleto": {"modelo":"cavaleiro_rig.glb","alt":1.78,"abre":0.24,"passo":24,"sombra":[20,8],"ossos":true,"qualidade":86,"quadro":460,"equipa":["espada"]},
+  "esqueleto_arqueiro": {"modelo":"cavaleiro_rig.glb","alt":1.78,"abre":0.24,"passo":24,"sombra":[20,8],"ossos":true,"qualidade":86,"quadro":460,"equipa":["arco"],"osso":"#ccc09a","olhos":"#60e0ff"},
+  "esqueleto_guerreiro": {"modelo":"cavaleiro_rig.glb","alt":1.88,"abre":0.24,"passo":24,"sombra":[20,8],"ossos":true,"qualidade":86,"quadro":460,"equipa":["espada","escudo"],"chifres":0.8,"cor_chifre":"#5a4a34","olhos":"#ff2808"},
+  "lich": {"modelo":"E:/Claude Jobs/modelos-tripo/npc_rei_rig.glb","gira":-90,"alt":1.95,"abre":0.26,"passo":22,"sombra":[24,10],"qualidade":86,"quadro":520,"tinta":[0.26,0.42,0.3],"caveira":true,"coroa":true,"olhos":"#40ff70","arma":"cajado"},
+  "mago_negro": {"modelo":"E:/Claude Jobs/modelos-tripo/npc_templo_rig.glb","gira":-90,"alt":1.85,"abre":0.22,"passo":16,"sombra":[24,10],"qualidade":86,"quadro":520,"tinta":[0.2,0.12,0.32],"olhos_luz":"#b060ff","arma":"cajado"},
+  "cultista": {"modelo":"E:/Claude Jobs/modelos-tripo/npc_templo_rig.glb","gira":-90,"alt":1.8,"abre":0.22,"passo":16,"sombra":[24,10],"qualidade":86,"quadro":460,"tinta":[0.62,0.09,0.05],"olhos_luz":"#ffa020"},
+  "druida": {"modelo":"E:/Claude Jobs/modelos-tripo/npc_templo_rig.glb","gira":-90,"alt":1.85,"abre":0.22,"passo":16,"sombra":[24,10],"qualidade":86,"quadro":560,"tinta":[0.28,0.4,0.16],"olhos_luz":"#90ff40","galhada":1,"arma":"cajado"},
+  "fantasma": {"modelo":"E:/Claude Jobs/modelos-tripo/summon_vento_rig.glb","gira":-90,"alt":1.75,"abre":0.4,"passo":9,"sombra":[18,7],"qualidade":86,"quadro":460,"voa":0.28,"tinta":[0.7,0.9,1],"espectro":"#5ab4ff","olhos_luz":"#e8ffff"}
  }
 }

@@ -243,10 +243,30 @@ def fazer(nome, spec):
         variacoes.emagrecer(arm, meshes, float(spec["magro"]))
     if spec.get("matiz") or spec.get("tinta"):
         variacoes.recolorir(meshes, spec.get("matiz"), spec.get("tinta"))
+    if spec.get("ossos"):
+        meshes = variacoes.esqueleto(arm, meshes, spec)
     if spec.get("cabeca"):
         variacoes.cabeca_do_ciclope(arm, meshes[0], spec["cabeca"], spec)
+    if spec.get("sangue"):
+        variacoes.sangue(meshes, float(spec["sangue"]))
+    if spec.get("caveira"):
+        variacoes.caveira_no_corpo(arm, meshes, spec)
+    if spec.get("olhos_luz"):
+        variacoes.olhos_brilhantes(arm, meshes, spec["olhos_luz"])
+    if spec.get("chifres"):
+        variacoes.chifres(arm, meshes, spec.get("cor_chifre", "#2a1c12"), float(spec["chifres"]))
+    if spec.get("galhada"):
+        variacoes.chifres(arm, meshes, "#5a3c20", float(spec["galhada"]), True)
+    if spec.get("asas"):
+        variacoes.asas(arm, meshes, spec["asas"])
     if spec.get("coroa"):
-        variacoes.coroa(arm)
+        if spec.get("caveira") or spec.get("ossos"):
+            r_ = variacoes.Ref(arm, meshes)
+            variacoes.coroa(arm, r_.v(r_.p("Head"), 0.01, 0, 0.108))
+        else:
+            variacoes.coroa(arm)
+    if spec.get("espectro"):
+        variacoes.espectro(meshes, spec["espectro"])
 
     if spec.get("brilho"):
         brilho(meshes, float(spec["brilho"]))
@@ -285,7 +305,13 @@ def fazer(nome, spec):
         corpo.quadro("idle", 0.0)
         bpy.context.view_layer.update()
         a_ = pontos(meshes)
-        variacoes.arma(arm, spec["arma"], float(a_[:, 2].max() - a_[:, 2].min()))
+        variacoes.arma(arm, spec["arma"], float(a_[:, 2].max() - a_[:, 2].min()), corpo.F)
+    if spec.get("equipa"):
+        corpo.quadro("idle", 0.0)
+        bpy.context.view_layer.update()
+        a_ = pontos(meshes)
+        for peca in spec["equipa"]:
+            variacoes.equipar(arm, peca, float(a_[:, 2].max() - a_[:, 2].min()), corpo.F)
     chamas = em_chamas(meshes) if spec.get("fogo") else None
     espada = None
     if spec.get("espada"):

@@ -66,7 +66,9 @@ func escolher_premio(id: String) -> bool:
 
 func gain_xp(n: int, g: int, _src: String, dividido := 1, rolar := true) -> void:
 	if rolar:
+		_caindo = true
 		_roll_drop(_src)  # no grupo o saque é sorteado: só um membro rola as quedas
+		_caindo = false
 	_contar_chefe_mochila(str(Monster.lookup(_src).get("t", "")))
 	# conta a morte para a tarefa da sacerdotisa
 	if not task.is_empty() and str(task.get("kind", "matar")) == "matar" and int(task.count) < int(task.need) and Monster.lookup(_src).get("t", "") == str(task.type):

@@ -14,6 +14,7 @@ static var auto := {
 	"summon_agressivo": true,
 	"summon_auto": true,
 	"escudo_auto": true,
+	"so_meu_nivel": false,
 	"treino": false, "treino_id": "luz:1",
 }
 static var zoom := 1.9

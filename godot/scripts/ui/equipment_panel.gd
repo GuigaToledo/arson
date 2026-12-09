@@ -190,6 +190,19 @@ func _build() -> void:
 	var off := UiKit.button("Equipar melhores", _equip_best, 12, true)
 	off.custom_minimum_size = Vector2(118, 28)
 	tabs.add_child(off)
+	var filtro := CheckBox.new()
+	filtro.text = "Só pegar equipamentos da minha classe, do meu nível para cima"
+	filtro.tooltip_text = "Equipamento de outra classe ou abaixo do seu nível que cair de monstro não vai para a bolsa. Itens únicos de chefe vêm sempre."
+	filtro.add_theme_font_size_override("font_size", 12)
+	filtro.add_theme_color_override("font_color", Color(0.92, 0.85, 0.65))
+	filtro.focus_mode = Control.FOCUS_NONE
+	filtro.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	Settings.load_all()
+	filtro.button_pressed = Settings.auto.get("so_meu_nivel", false)
+	filtro.toggled.connect(func(b: bool):
+		Settings.auto["so_meu_nivel"] = b
+		Settings.save())
+	vb.add_child(filtro)
 	var pages := PanelContainer.new()
 	pages.add_theme_stylebox_override("panel", UiKit.inner(Color(0.06, 0.05, 0.045), Color(0.3, 0.24, 0.16), 4, 4))
 	vb.add_child(pages)
@@ -202,7 +215,7 @@ func _build() -> void:
 	info_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	info_label.custom_minimum_size = Vector2(0, 34)
 	vb.add_child(info_label)
-	_normais = [body, tabs, pages, info_label]
+	_normais = [body, tabs, filtro, pages, info_label]
 	ficha = Ficha.new()
 	ficha.player = player
 	ficha.custom_minimum_size = Vector2(0, 6 * 40 + 4 + 2 * (CELL + 3) + 80)

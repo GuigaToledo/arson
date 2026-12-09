@@ -93,7 +93,61 @@ func _resposta_pendencias(lista) -> void:
 		elif str(d.get("tipo", "")) == "item":
 			if player.give_item(str(d.get("item", "")), true):
 				CombatText.add(player.global_position + Vector2(0, -150), "Presente da administração!", Color(1, 0.85, 0.35), true)
+		else:
+			aplicar_acao(player, d)
 		player.save()
+
+
+## Ação do GM em outro jogador. Só chega pelo servidor, que exige o token de administrador.
+static func aplicar_acao(p: Player, d: Dictionary) -> bool:
+	var v := int(d.get("valor", 0))
+	var aviso := ""
+	match str(d.get("tipo", "")):
+		"nivel":
+			if v < 1:
+				return false
+			p.xp = Rules.xp_to_reach(v)
+			p.level = Rules.level_for(p.xp)
+			p._recalc()
+			p.hp = p.max_hp
+			p.mp = p.max_mp
+			aviso = "A administração mudou seu nível para %d" % p.level
+		"magia":
+			if v < 1:
+				return false
+			for k in p.skills:
+				if k != "defesa":
+					p.skills[k] = [v, 0.0]
+			p._recalc()
+			aviso = "A administração mudou seu nível mágico para %d" % v
+		"xp":
+			if v < 1:
+				return false
+			p.gain_xp(v, 0, "administração", 1, false)
+			aviso = "A administração te deu %d de experiência" % v
+		"curar":
+			if p.dead:
+				return false
+			p.hp = p.max_hp
+			p.mp = p.max_mp
+			p.debuffs.clear()
+			aviso = "A administração restaurou sua vida e mana"
+		"reviver":
+			if p.caido_t <= 0.0:
+				return false
+			p._levantar("a administração")
+			aviso = "A administração te reviveu"
+		"teleportar":
+			var destino := Iso.to_screen(Vector2(float(d.get("x", 0)), float(d.get("y", 0))))
+			if Actor.walkable.is_valid() and not Actor.walkable.call(destino):
+				return false
+			p.global_position = destino
+			p.reset_physics_interpolation()
+			aviso = "A administração te chamou"
+		_:
+			return false
+	CombatText.add(p.global_position + Vector2(0, -150), aviso, Color(0.8, 0.65, 1.0), true)
+	return true
 
 
 ## Aviso vermelho no centro da tela para todos os jogadores online.
