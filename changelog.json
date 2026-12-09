@@ -1,5 +1,17 @@
 [
  {
+  "versao": "0.19.179",
+  "data": "2026-12-09",
+  "titulo": "Goblins, orcs, trolls e gigantes com cara própria",
+  "itens": [
+   "Goblins agora são goblins: baixos, magros, verdes, feios e de orelha pontuda (o lanceiro tem lança, o xamã tem cajado e o rei tem coroa)",
+   "Orcs ficaram avermelhados; o xamã orc ganhou o mesmo corpo realista, com cajado de caveira",
+   "Trolls peludos e mais magros, em três cores; o Troll das Pedras não parece mais um golem",
+   "Gigante das Colinas, Brontar e Gigante Musgoso viraram gigantes humanos, com dois olhos, cabelo e barba",
+   "Guarda da cidade: a espada fica na cintura, acompanha o corpo, e ele a saca para atacar"
+  ]
+ },
+ {
   "versao": "0.19.178",
   "data": "2026-12-08",
   "titulo": "Servidor dedicado",
