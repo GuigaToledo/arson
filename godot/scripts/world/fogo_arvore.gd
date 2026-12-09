@@ -14,13 +14,17 @@ const BROTA_DURA := 60.0   # tempo brotando até voltar ao normal
 const QUEIMA_FOLHAS := 7.0 # segundos de chama para consumir a copa toda
 const TOSTADA := Color(0.3, 0.23, 0.2)
 
-## Some com as folhas aos pedaços (só acima de onde começa o tronco). `brasa` acende a borda do
-## que está queimando; `broto` deixa as folhas novas num verde claro.
+## Copa durante a queima e o rebrote (só acima de onde começa o tronco).
+## Queimando: as folhas somem aos pedaços, com `brasa` acendendo a borda.
+## Brotando (`broto` de 0 a 1): a copa se refaz folha por folha. Cada folhinha tem um lugar,
+## um ângulo e uma hora de nascer; sai pequena e verde-clara e cresce até a copa fechar.
 const SHADER := "shader_type canvas_item;
 uniform float corte = 0.7;
 uniform float folhas = 1.0;
 uniform float brasa = 0.0;
-uniform float broto = 0.0;
+uniform float broto = -1.0;
+varying vec4 tom;
+void vertex() { tom = COLOR; }
 float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float ruido(vec2 p) {
 	vec2 i = floor(p);
@@ -30,13 +34,63 @@ float ruido(vec2 p) {
 }
 void fragment() {
 	if (UV.y < corte + 0.01) {
-		float n = clamp((ruido(UV * vec2(11.0, 13.0)) * 0.65 + ruido(UV * 37.0) * 0.35 - 0.18) / 0.64, 0.0, 1.0);
-		float limite = folhas * 1.08 - 0.04;
-		if (n > limite) {
-			discard;
+		if (broto < 0.0) {
+			float n = clamp((ruido(UV * vec2(11.0, 13.0)) * 0.65 + ruido(UV * 37.0) * 0.35 - 0.18) / 0.64, 0.0, 1.0);
+			float limite = folhas * 1.08 - 0.04;
+			if (n > limite) {
+				discard;
+			}
+			COLOR.rgb = mix(COLOR.rgb, vec3(1.0, 0.42, 0.06), smoothstep(limite - 0.09, limite, n) * brasa);
+		} else {
+			vec2 grade = vec2(34.0, 39.0);
+			vec2 g = UV * grade;
+			vec2 base_cel = floor(g);
+			vec4 folha = vec4(0.0);
+			float por_cima = -1.0;
+			for (int j = -1; j <= 1; j++) {
+				for (int i = -1; i <= 1; i++) {
+					vec2 cel = base_cel + vec2(float(i), float(j));
+					vec2 centro = cel + 0.5 + (vec2(h(cel), h(cel + 7.3)) - 0.5) * 0.75;
+					vec2 uvc = centro / grade;
+					float idade = clamp((broto - h(cel + 3.1) * 0.68) / 0.26, 0.0, 1.0);
+					if (idade <= 0.0 || uvc.y > corte) {
+						continue;
+					}
+					vec4 cor_base = texture(TEXTURE, uvc);
+					if (cor_base.a < 0.5) {
+						continue;
+					}
+					float ang = (h(cel + 11.7) - 0.5) * 3.0;
+					vec2 d = g - centro;
+					d = vec2(cos(ang) * d.x + sin(ang) * d.y, cos(ang) * d.y - sin(ang) * d.x);
+					float comp = 1.12 * idade;
+					float x = d.x / comp;
+					if (abs(x) >= 1.0 || abs(d.y) >= 0.62 * idade * (1.0 - x * x)) {
+						continue;
+					}
+					float ordem = h(cel + 23.0);
+					if (ordem <= por_cima) {
+						continue;
+					}
+					por_cima = ordem;
+					float luz = 0.65 + 0.7 * h(cel + 5.0);
+					vec3 nova = vec3(0.20, 0.34, 0.08) * luz;
+					vec3 cor = mix(nova, cor_base.rgb * (0.7 + 0.6 * luz), smoothstep(0.55, 1.0, broto));
+					cor *= (d.y > 0.0 ? 0.74 : 1.06) * (0.85 + 0.3 * ruido(UV * 190.0));
+					if (abs(d.y) < 0.055 && x < 0.75) {
+						cor *= 1.25;
+					}
+					folha = vec4(cor, 1.0);
+				}
+			}
+			vec4 pronta = texture(TEXTURE, UV);
+			float cheia = smoothstep(0.84, 1.0, broto);
+			vec4 res = vec4(pronta.rgb, pronta.a * cheia);
+			if (folha.a > 0.0) {
+				res = vec4(mix(folha.rgb, pronta.rgb, cheia * pronta.a), 1.0);
+			}
+			COLOR = res * tom;
 		}
-		COLOR.rgb = mix(COLOR.rgb, vec3(1.0, 0.42, 0.06), smoothstep(limite - 0.09, limite, n) * brasa);
-		COLOR.rgb = mix(COLOR.rgb, COLOR.rgb * 0.7 + vec3(0.09, 0.2, 0.02), broto);
 	}
 }
 "
@@ -181,9 +235,9 @@ func _process(delta: float) -> void:
 		if _t > PEGA + 0.8:
 			_folhas = maxf(0.0, _folhas - delta / QUEIMA_FOLHAS * clampf(f * 2.0, 0.0, 1.0))
 	elif brota > 0.0:
-		# folhas novas: aparecem aos poucos e o carvão some no começo
+		# folhas novas: nascem uma a uma e o carvão some logo no começo
 		_folhas = maxf(_folhas, brota)
-		tostado = 1.0 - clampf(brota / 0.3, 0.0, 1.0)
+		tostado = 1.0 - clampf(brota / 0.08, 0.0, 1.0)
 	else:
 		_folhas = 0.0
 	arvore.self_modulate = Color.WHITE.lerp(TOSTADA, tostado)
@@ -192,7 +246,7 @@ func _process(delta: float) -> void:
 		_passo = 0.1
 		_mat.set_shader_parameter("folhas", _folhas)
 		_mat.set_shader_parameter("brasa", f)
-		_mat.set_shader_parameter("broto", clampf((1.0 - brota) / 0.4, 0.0, 1.0) if brota > 0.0 else 0.0)
+		_mat.set_shader_parameter("broto", brota if brota > 0.0 and _t > fim else -1.0)
 		_galhos.visible = _folhas < 0.95
 		_galhos.modulate.a = arvore._fade
 		if _t > fim and _t < fim + 14.0:
