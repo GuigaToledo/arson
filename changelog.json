@@ -1,5 +1,18 @@
 [
  {
+  "versao": "0.19.180",
+  "data": "2026-12-09",
+  "titulo": "Apocalipse, clima no GM, arco-íris e respingos",
+  "itens": [
+   "Depois da chuva, com o céu abrindo de dia, aparece um arco-íris",
+   "A chuva agora faz respingos no chão",
+   "Corrigido um erro no desenho da neve",
+   "Game Master: poder APOCALIPSE (onda com raio e dano à escolha, que pode ser cancelada)",
+   "Game Master: botões de clima e velocidade do tempo na aba Mundo",
+   "Game Master: remover um item específico da mochila, filtrar itens únicos de chefe e ver o alcance e a IA das criaturas"
+  ]
+ },
+ {
   "versao": "0.19.179",
   "data": "2026-12-09",
   "titulo": "Goblins, orcs, trolls e gigantes com cara própria",
