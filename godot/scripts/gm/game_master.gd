@@ -138,6 +138,7 @@ func desativar() -> void:
 		p.cast_spell("prim:voar")
 	tempo("normal")
 	apoc = {}
+	devolver_npcs()
 	vel_tempo = 1.0
 	WorldTime.deslocamento = _desloc_orig
 	if Weather.inst != null:
@@ -172,6 +173,7 @@ func _physics_process(_delta: float) -> void:
 	p.debuffs.clear()
 	p.dead = false
 	_reconhecer(_delta)
+	_tick_seguidores(_delta)
 	_tick_dps()
 	if paralisar_criaturas:
 		for m in get_tree().get_nodes_in_group("monsters"):
@@ -208,6 +210,20 @@ func _draw() -> void:
 			if is_instance_valid(m) and not m.dead and Rules.gdist(p.global_position, m.global_position) < 25.0:
 				draw_arc(m.global_position - p.global_position, 14.0, 0.0, TAU, 20, Color(1, 0.4, 0.3, 0.9), 1.2)
 		draw_arc(Vector2.ZERO, 14.0, 0.0, TAU, 20, Color(0.4, 1, 0.5, 0.9), 1.2)
+	if diag_rotas:
+		for n in get_tree().get_nodes_in_group("npc_corpos"):
+			if not is_instance_valid(n) or Rules.gdist(p.global_position, n.global_position) > 22.0:
+				continue
+			var de: Vector2 = n.global_position - p.global_position
+			var rota: Array = n.waypoints
+			for i in rota.size():  # a ronda fixa, em círculo
+				var a: Vector2 = rota[i] - p.global_position
+				draw_line(a, rota[(i + 1) % rota.size()] - p.global_position, Color(0.4, 0.9, 1.0, 0.55), 1.2)
+				draw_circle(a, 2.5, Color(0.4, 0.9, 1.0, 0.9))
+			var ant := de
+			for q in n._caminho:  # o caminho que está seguindo agora
+				draw_line(ant, q - p.global_position, Color(1.0, 0.8, 0.3, 0.9), 1.4)
+				ant = q - p.global_position
 	if diag_alcance or diag_ia:
 		var fonte := ThemeDB.fallback_font
 		for m in get_tree().get_nodes_in_group("monsters"):

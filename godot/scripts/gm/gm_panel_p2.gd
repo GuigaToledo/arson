@@ -17,6 +17,30 @@ func _aba_lab() -> Control:
 	_interruptor(v, "Mostrar hitboxes (criaturas e jogador)", gm.diag_hitboxes, func(b): gm.diag_hitboxes = b)
 	_interruptor(v, "Mostrar alcance das criaturas (amarelo: percebe · vermelho: ataca)", gm.diag_alcance, func(b): gm.diag_alcance = b)
 	_interruptor(v, "Mostrar a IA das criaturas (alvo, caminho de volta e vida)", gm.diag_ia, func(b): gm.diag_ia = b)
+	_interruptor(v, "Mostrar os caminhos dos NPCs (azul: ronda · amarelo: indo agora)", gm.diag_rotas, func(b): gm.diag_rotas = b)
+	var hu := HBoxContainer.new()
+	var volta_vila := Button.new()
+	volta_vila.text = "Voltar à vila inicial"
+	volta_vila.pressed.connect(func(): gm.teleportar(GameMaster.LOCAIS[0][1]))
+	hu.add_child(volta_vila)
+	var reluta := Button.new()
+	reluta.text = "Reiniciar o combate ao redor"
+	reluta.tooltip_text = "Cura, devolve ao lugar e acalma as criaturas num raio de 20 tiles"
+	reluta.pressed.connect(func(): gm.reiniciar_regiao(20.0))
+	hu.add_child(reluta)
+	var ver_erros := Button.new()
+	ver_erros.text = "Ver erros do jogo"
+	hu.add_child(ver_erros)
+	v.add_child(hu)
+	var erros := _txt("", 11, Color(1.0, 0.72, 0.6))
+	erros.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	erros.custom_minimum_size = Vector2(560, 0)
+	erros.visible = false
+	v.add_child(erros)
+	ver_erros.pressed.connect(func():
+		var l: Array = gm.erros_recentes()
+		erros.text = "\n".join(l) if not l.is_empty() else "Nenhum erro no registro deste jogo."
+		erros.visible = true)
 	v.add_child(_txt("Magias (ignoram mana e recarga; a magia sai na direção do mouse)", 13, OURO))
 	var h := HBoxContainer.new()
 	var op := OptionButton.new()
@@ -371,6 +395,10 @@ func _aba_teleporte() -> Control:
 	volta.pressed.connect(func(): gm.voltar_posicao())
 	h.add_child(volta)
 	v.add_child(h)
+	v.add_child(_txt("Mapa: clique para ir até o lugar", 13, OURO))
+	var mapa := _mapa_clicavel()
+	if mapa != null:
+		v.add_child(mapa)
 	v.add_child(_txt("Lugares do mapa", 13, OURO))
 	var gr := GridContainer.new()
 	gr.columns = 3
@@ -441,6 +469,65 @@ func _aba_teleporte() -> Control:
 	v.add_child(lista_fav)
 	montar.call()
 	return sc
+
+
+## O mundo inteiro, na mesma inclinação da tela; clicar teleporta.
+func _mapa_clicavel() -> Control:
+	var ilha: Node = gm.p
+	while ilha != null and not ("map" in ilha and ilha.map is WorldMap):
+		ilha = ilha.get_parent()
+	if ilha == null:
+		return null
+	var map: WorldMap = ilha.map
+	var cores = preload("res://scripts/ui/minimap.gd").new()
+	var img := Image.create(map.w, map.h, false, Image.FORMAT_RGBA8)
+	for y in map.h:
+		for x in map.w:
+			img.set_pixel(x, y, cores._cor(map.at(x, y)))
+	cores.free()
+	var tex := ImageTexture.create_from_image(img)
+	var esc := 580.0 / float(map.w + map.h)
+	var origem := Vector2(map.h * esc, 0)
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(580, (map.w + map.h) * 0.5 * esc)
+	c.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	c.mouse_default_cursor_shape = Control.CURSOR_CROSS
+	var na_tela := func(t: Vector2) -> Vector2:
+		return origem + Vector2(t.x - t.y, (t.x + t.y) * 0.5) * esc
+	c.draw.connect(func():
+		c.draw_set_transform_matrix(Transform2D(Vector2(esc, esc * 0.5), Vector2(-esc, esc * 0.5), origem))
+		c.draw_texture(tex, Vector2.ZERO)
+		c.draw_set_transform_matrix(Transform2D.IDENTITY)
+		var fonte := ThemeDB.fallback_font
+		var usados: Array = []  # nomes já escritos: o próximo desce para não ficar por cima
+		for l in GameMaster.LOCAIS:
+			if str(l[0]).contains("(dentro)") or str(l[0]).begins_with("Casas"):
+				continue
+			var q: Vector2 = na_tela.call(l[1])
+			c.draw_circle(q, 2.5, OURO)
+			var r := Rect2(q + Vector2(4, -5), fonte.get_string_size(str(l[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 9))
+			for tentativa in 6:
+				if not usados.any(func(o: Rect2): return o.intersects(r)):
+					break
+				r.position.y += r.size.y - 2.0
+			usados.append(r)
+			var escrito := r.position + Vector2(0, 8)
+			c.draw_string_outline(fonte, escrito, str(l[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, 3, Color.BLACK)
+			c.draw_string(fonte, escrito, str(l[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, OURO)
+		var eu: Vector2 = na_tela.call(Iso.to_grid(gm.p.global_position))
+		c.draw_circle(eu, 5.0, Color.BLACK)
+		c.draw_circle(eu, 3.5, Color(0.8, 0.55, 1.0)))
+	c.gui_input.connect(func(ev: InputEvent):
+		var m := ev as InputEventMouseButton
+		if m == null or not m.pressed or m.button_index != MOUSE_BUTTON_LEFT:
+			return
+		var q := (m.position - origem) / esc
+		var tile := Vector2(q.y + q.x * 0.5, q.y - q.x * 0.5)
+		if tile.x < 0.0 or tile.y < 0.0 or tile.x >= map.w or tile.y >= map.h:
+			return
+		gm.teleportar(tile)
+		c.queue_redraw())
+	return c
 
 
 func _aba_sistema() -> Control:

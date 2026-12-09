@@ -337,6 +337,22 @@ func _aba_npcs() -> Control:
 			msg.text = "%s: %s" % [str(b.text), str(n.display_name)])
 		h.add_child(b)
 	v.add_child(h)
+	var h2 := HBoxContainer.new()
+	var modos := [["Seguir-me", func(n): gm.npc_modo(n, "seguir")], ["Ficar parado", func(n): gm.npc_modo(n, "parado")],
+		["Voltar à rotina", func(n): gm.npc_modo(n, "rotina")], ["Reiniciar falas", func(n): gm.npc_reiniciar_falas(n)]]
+	for a in modos:
+		var b := Button.new()
+		b.text = str(a[0])
+		var fn: Callable = a[1]
+		b.pressed.connect(func():
+			var n = escolhido[0]
+			if n == null or not is_instance_valid(n):
+				msg.text = "Escolha um NPC na lista."
+				return
+			fn.call(n)
+			msg.text = "%s: %s" % [str(b.text), str(n.display_name)])
+		h2.add_child(b)
+	v.add_child(h2)
 	v.add_child(msg)
 	var atualizar := func() -> void:
 		for c in lista.get_children():

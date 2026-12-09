@@ -56,7 +56,11 @@ var _desloc_orig := 0.0
 var apoc := {}
 const APOC_VEL := 14.0  # tiles por segundo
 
+## NPCs que o GM tirou da rotina (para devolver depois).
+var _npcs_mudados: Array = []
+
 ## Laboratório e diagnóstico.
+var diag_rotas := false
 var diag_alcance := false
 var diag_ia := false
 var diag_fps := false
@@ -174,8 +178,8 @@ func _reconhecer(delta: float) -> void:
 	var agora := Time.get_ticks_msec()
 	var chamados := 0
 	for n in get_tree().get_nodes_in_group("npc_corpos"):
-		if not is_instance_valid(n):
-			continue
+		if not is_instance_valid(n) or n.has_meta("gm_rotina"):
+			continue  # quem está sob ordem do GM não para para se curvar
 		var d := Rules.gdist(p.global_position, n.global_position)
 		if d <= RAIO_NPC and agora - int(n.get_meta("gm_visto", -999999)) > COOLDOWN_NPC:
 			n.set_meta("gm_visto", agora)
@@ -205,6 +209,76 @@ func npc_congelar(n: Node, b: bool) -> void:
 func npc_falar(n: Node, texto: String) -> void:
 	n.fala = texto
 	n.fala_ate = Time.get_ticks_msec() + 7000
+
+
+## Muda o que o NPC faz: "seguir" (anda atrás do GM), "parado" (fica onde está) ou "rotina".
+func npc_modo(n: Npc, modo: String) -> void:
+	if not n.has_meta("gm_rotina"):
+		n.set_meta("gm_rotina", [n.waypoints.duplicate(), n.idle_facing])
+		_npcs_mudados.append(n)
+	n.parar_caminho()
+	n.set_meta("gm_segue", modo == "seguir")
+	n.set_physics_process(true)
+	match modo:
+		"seguir":
+			n.waypoints = []
+		"parado":
+			n.waypoints = []
+			n.idle_facing = n.facing
+		_:
+			var antes: Array = n.get_meta("gm_rotina")
+			n.waypoints = antes[0]
+			n.idle_facing = antes[1]
+			n._wp = 0
+			n.remove_meta("gm_rotina")
+			_npcs_mudados.erase(n)
+	_reg("NPC %s: %s" % [str(n.display_name), modo])
+
+
+## Esquece que o NPC já viu o GM e apaga o balão de fala: ele reage de novo.
+func npc_reiniciar_falas(n: Node) -> void:
+	for m in ["gm_visto", "gm_chamado"]:
+		if n.has_meta(m):
+			n.remove_meta(m)
+	n.fala = ""
+	n.fala_ate = 0
+
+
+func devolver_npcs() -> void:
+	for n in _npcs_mudados.duplicate():
+		if is_instance_valid(n):
+			npc_modo(n, "rotina")
+	_npcs_mudados.clear()
+
+
+var _segue_t := 0.0
+
+
+func _tick_seguidores(delta: float) -> void:
+	_segue_t -= delta
+	if _segue_t > 0.0:
+		return
+	_segue_t = 0.5
+	var i := 0
+	for n in _npcs_mudados:
+		if is_instance_valid(n) and n.get_meta("gm_segue", false):
+			i += 1
+			var perto: Vector2 = p.global_position + Vector2(-45.0 * i, 30.0 if i % 2 else -10.0)
+			if n.global_position.distance_to(perto) > 55.0:
+				n.ir_por([perto])
+
+
+## As últimas linhas de erro do registro do jogo (só existe no computador; no navegador fica no console).
+func erros_recentes(quantos := 12) -> Array:
+	var out: Array = []
+	var f := FileAccess.open("user://logs/godot.log", FileAccess.READ)
+	if f == null:
+		return out
+	f.seek(maxi(0, f.get_length() - 200000))
+	for linha in f.get_buffer(200000).get_string_from_utf8().split("\n", false):
+		if linha.begins_with("ERROR") or linha.begins_with("SCRIPT ERROR"):
+			out.append(linha.strip_edges())
+	return out.slice(maxi(0, out.size() - quantos))
 
 
 ## Controle do mundo (só o que o jogo já tem: hora do dia, respawn e limpeza de criaturas).

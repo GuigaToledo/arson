@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.19.184",
+  "data": "2026-12-09",
+  "titulo": "Game Master: mapa clicável e ordens aos NPCs",
+  "itens": [
+   "Game Master: mapa do mundo inteiro na aba Teleporte, é só clicar para ir",
+   "Game Master: NPCs podem seguir você, ficar parados, voltar à rotina ou repetir as falas",
+   "Game Master: ver os caminhos dos NPCs, reiniciar o combate ao redor, voltar à vila e ver os erros do jogo"
+  ]
+ },
+ {
   "versao": "0.19.183",
   "data": "2026-12-09",
   "titulo": "Poças, neve no chão e árvores ao vento",
