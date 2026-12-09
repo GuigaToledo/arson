@@ -1,12 +1,22 @@
 {
  "px_por_metro": 84,
  "gira": 0,
- "quadros": {"idle": 6, "walk": 8, "punch": 7, "kick": 7, "cast": 6, "damage": 2, "death": 5},
+ "quadros": {"idle":6,"walk":8,"punch":7,"kick":7,"cast":6,"damage":2,"death":5},
  "modelos": {
-  "orc": {"modelo": "orc_rig.glb", "alt": 1.8, "abre": 0.34, "passo": 22, "quadro": 400, "qualidade": 86, "sombra": [30, 13]},
-  "yeti": {"modelo": "yeti_rig.glb", "alt": 1.92, "abre": 0.42, "passo": 20, "quadro": 480, "qualidade": 86, "sombra": [37, 16]},
-  "cavaleiro": {"modelo": "cavaleiro_rig.glb", "alt": 1.92, "abre": 0.32, "passo": 22, "quadro": 440, "qualidade": 86, "sombra": [27, 11]},
-  "ciclope": {"modelo": "ciclope_rig.glb", "alt": 1.95, "abre": 0.38, "passo": 21, "quadro": 480, "qualidade": 86, "sombra": [38, 16]},
-  "golem": {"modelo": "golem_rig.glb", "alt": 2.0, "abre": 0.42, "passo": 18, "quadro": 480, "qualidade": 86, "sombra": [34, 14]}
+  "orc": {"modelo":"orc_rig.glb","alt":1.8,"abre":0.34,"passo":22,"quadro":400,"qualidade":86,"sombra":[30,13],"matiz":[0.13,0.47,0.028,1.2,0.95]},
+  "yeti": {"modelo":"yeti_rig.glb","alt":1.92,"abre":0.42,"passo":20,"quadro":480,"qualidade":86,"sombra":[37,16]},
+  "cavaleiro": {"modelo":"cavaleiro_rig.glb","alt":1.92,"abre":0.32,"passo":22,"quadro":440,"qualidade":86,"sombra":[27,11]},
+  "ciclope": {"modelo":"ciclope_rig.glb","alt":1.95,"abre":0.38,"passo":21,"quadro":480,"qualidade":86,"sombra":[38,16]},
+  "golem": {"modelo":"golem_rig.glb","alt":2,"abre":0.42,"passo":18,"quadro":480,"qualidade":86,"sombra":[34,14]},
+  "orc_xama": {"modelo":"orc_rig.glb","alt":1.8,"abre":0.34,"passo":22,"quadro":460,"qualidade":86,"sombra":[30,13],"matiz":[0.13,0.47,0.028,1.2,0.95],"arma":"cajado"},
+  "goblin": {"modelo":"ciclope_rig.glb","alt":1.7,"abre":0.34,"passo":24,"quadro":460,"qualidade":86,"sombra":[22,9],"magro":0.6,"matiz":[0,0.17,0.235,1.15,0.85],"cabeca":"goblin","pele":"#56702a","cabelo":"#1c2410"},
+  "goblin_lanceiro": {"modelo":"ciclope_rig.glb","alt":1.7,"abre":0.34,"passo":24,"quadro":460,"qualidade":86,"sombra":[22,9],"magro":0.6,"matiz":[0,0.17,0.235,1.15,0.85],"cabeca":"goblin","pele":"#56702a","cabelo":"#1c2410","arma":"lanca"},
+  "goblin_xama": {"modelo":"ciclope_rig.glb","alt":1.7,"abre":0.34,"passo":24,"quadro":460,"qualidade":86,"sombra":[22,9],"magro":0.6,"matiz":[0,0.17,0.235,1.15,0.85],"cabeca":"goblin","pele":"#56702a","cabelo":"#1c2410","arma":"cajado","tinta":[0.82,0.95,0.8]},
+  "rei_goblin": {"modelo":"ciclope_rig.glb","alt":1.7,"abre":0.34,"passo":24,"quadro":460,"qualidade":86,"sombra":[22,9],"magro":0.78,"matiz":[0,0.17,0.235,1.15,0.85],"cabeca":"goblin","pele":"#56702a","cabelo":"#1c2410","coroa":true,"arma":"lanca"},
+  "troll": {"modelo":"yeti_rig.glb","alt":1.92,"abre":0.42,"passo":20,"quadro":480,"qualidade":86,"sombra":[32,14],"magro":0.74,"tinta":[0.55,0.38,0.24]},
+  "troll_caverna": {"modelo":"yeti_rig.glb","alt":1.92,"abre":0.42,"passo":20,"quadro":480,"qualidade":86,"sombra":[32,14],"magro":0.78,"tinta":[0.72,0.76,0.62]},
+  "troll_pedras": {"modelo":"yeti_rig.glb","alt":1.92,"abre":0.42,"passo":20,"quadro":480,"qualidade":86,"sombra":[32,14],"magro":0.76,"tinta":[0.34,0.37,0.45]},
+  "gigante": {"modelo":"ciclope_rig.glb","alt":1.95,"abre":0.38,"passo":21,"quadro":480,"qualidade":86,"sombra":[38,16],"cabeca":"gigante","magro":0.92,"pele":"#8d6446","cabelo":"#3a2414"},
+  "gigante_musgoso": {"modelo":"ciclope_rig.glb","alt":1.95,"abre":0.38,"passo":21,"quadro":480,"qualidade":86,"sombra":[38,16],"cabeca":"gigante","magro":0.92,"pele":"#6a6c40","cabelo":"#2c4416","tinta":[0.72,0.84,0.56]}
  }
 }

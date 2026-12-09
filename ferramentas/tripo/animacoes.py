@@ -189,6 +189,16 @@ class Corpo:
                     L_coxa=(0.45, -1.0, 0.1), L_canela=(0.03, -1.0, 0.03), R_coxa=(-0.28, -1.0, 0.1), R_canela=(-0.5, -1.0, 0.03))
         self.aplicar(self.mistura([(0.0, {}), (0.28, arma), (0.52, soco), (0.7, soco), (1.0, {})], u))
 
+    def a_espada(self, u):
+        """saca a espada da cintura, ergue acima do ombro e corta na diagonal"""
+        pega = {"R_braco": (0.3, -0.85, -0.3), "R_ante": (0.35, -0.3, -0.9), "torce": 14.0, "inclina": 5.0}
+        ergue = {"R_braco": (-0.05, 0.6, 0.6), "R_ante": (-0.35, 0.9, -0.15), "L_braco": (0.4, -0.7, 0.35), "L_ante": (0.8, 0.1, -0.1),
+                 "torce": -30.0, "inclina": -7.0}
+        corta = {"R_braco": (0.85, -0.4, 0.0), "R_ante": (0.85, -0.45, -0.4), "L_braco": (-0.3, -0.85, 0.4), "L_ante": (0.2, -0.7, 0.2),
+                 "torce": 34.0, "inclina": 17.0, "L_coxa": (0.45, -1.0, 0.1), "L_canela": (0.03, -1.0, 0.03),
+                 "R_coxa": (-0.28, -1.0, 0.1), "R_canela": (-0.5, -1.0, 0.03)}
+        self.aplicar(self.mistura([(0.0, pega), (0.17, pega), (0.46, ergue), (0.68, corta), (0.84, corta), (1.0, {})], u))
+
     def a_kick(self, u):
         g = self.guarda_alta()
         joelho = dict(g, R_coxa=(0.85, -0.5, 0.06), R_canela=(-0.15, -1.0, 0.02), inclina=-6.0)

@@ -4,6 +4,7 @@
 import bpy, sys, os, math, json, time
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 import animacoes
+import variacoes
 import numpy as np
 from mathutils import Matrix, Vector
 
@@ -238,6 +239,15 @@ def fazer(nome, spec):
         raise RuntimeError("esqueleto diferente: %s" % sorted(ossos)[:8])
     bpy.context.view_layer.update()
 
+    if spec.get("magro"):
+        variacoes.emagrecer(arm, meshes, float(spec["magro"]))
+    if spec.get("matiz") or spec.get("tinta"):
+        variacoes.recolorir(meshes, spec.get("matiz"), spec.get("tinta"))
+    if spec.get("cabeca"):
+        variacoes.cabeca_do_ciclope(arm, meshes[0], spec["cabeca"], spec)
+    if spec.get("coroa"):
+        variacoes.coroa(arm)
+
     if spec.get("brilho"):
         brilho(meshes, float(spec["brilho"]))
     p = pontos(meshes)
@@ -271,13 +281,29 @@ def fazer(nome, spec):
     dirs_previa = spec.get("previa_dirs", ["S", "E"])
 
     corpo = animacoes.Corpo(arm, norm, posto, meshes, pontos, spec)
+    if spec.get("arma"):
+        corpo.quadro("idle", 0.0)
+        bpy.context.view_layer.update()
+        a_ = pontos(meshes)
+        variacoes.arma(arm, spec["arma"], float(a_[:, 2].max() - a_[:, 2].min()))
     chamas = em_chamas(meshes) if spec.get("fogo") else None
+    espada = None
+    if spec.get("espada"):
+        corpo.quadro("idle", 0.0)
+        espada = variacoes.espada_do_guarda(arm, corpo.F, corpo.L)
 
     def quadro(anim, kk, n):
         u = kk / n if anim in LACO else kk / max(1, n - 1)
         piv.rotation_euler = (0, 0, 0)
         bpy.context.view_layer.update()
-        corpo.quadro(anim, u)
+        corpo.quadro(spec.get("anim_de", {}).get(anim, anim), u)
+        if espada:
+            guardada, _bainha, na_mao = espada
+            sacada = anim == "punch" and u > 0.1  # o primeiro quadro é a mão indo ao cabo
+            for o in guardada:
+                o.hide_render = sacada
+            for o in na_mao:
+                o.hide_render = not sacada
         if chamas:
             chamas(u)
         # sem andar para fora do lugar (o jogo é quem move)

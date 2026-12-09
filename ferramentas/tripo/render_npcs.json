@@ -8,6 +8,9 @@
  "modelos": {
   "guarda": {
    "modelo": "npc_guarda_rig.glb",
+   "espada": true,
+   "anim_de": {"punch": "espada"},
+   "quadro": 520,
    "alt": 1.92,
    "quadros": {
     "idle": 8,

@@ -7,8 +7,7 @@ func _guarda_cidade(nome: String, pontos: Array, dir: String) -> void:
 	var gd := Npc.new().configure(nome,
 		{"skin": Color(0.55, 0.42, 0.33), "under": Color(0.2, 0.18, 0.16), "hair": Color(0.1, 0.08, 0.06), "eyes": Color(0.2, 0.15, 0.1)},
 		[], dir)
-	gd.body_path = _corpo_npc("guarda")  # a armadura vem no próprio desenho
-	gd.espada = true
+	gd.body_path = _corpo_npc("guarda")  # a armadura e a espada vêm no próprio desenho
 	gd.guarda = true
 	gd.run_speed = 150.0
 	var ronda := []
