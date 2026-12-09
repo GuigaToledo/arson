@@ -1,5 +1,23 @@
 [
  {
+  "versao": "0.19.182",
+  "data": "2026-12-09",
+  "titulo": "Folhas crescendo de volta",
+  "itens": [
+   "A árvore queimada agora rebrota folha por folha: nascem folhinhas pequenas nos galhos, que crescem até fechar a copa de novo"
+  ]
+ },
+ {
+  "versao": "0.19.181",
+  "data": "2026-12-09",
+  "titulo": "Árvores queimam e brotam de novo",
+  "itens": [
+   "Árvore atingida por fogo, lava ou raio agora queima todas as folhas, que somem aos pedaços com a borda em brasa",
+   "Sobram só os galhos carbonizados por 1 minuto",
+   "Depois ela começa a brotar e leva mais 1 minuto para voltar ao normal"
+  ]
+ },
+ {
   "versao": "0.19.180",
   "data": "2026-12-09",
   "titulo": "Apocalipse, clima no GM, arco-íris e respingos",
