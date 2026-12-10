@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.19.196",
+  "data": "2026-12-10",
+  "titulo": "Modo 60 fps",
+  "itens": [
+   "Nova opção em Menu → Gráficos: Modo 60 fps",
+   "Ligado, a batalha fica mais simples: menos faíscas, círculos e poças, sem chuva ou neve durante a luta, uma luz só e resolução um pouco menor"
+  ]
+ },
+ {
   "versao": "0.19.195",
   "data": "2026-12-10",
   "titulo": "Interface mais leve na batalha",
