@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.19.188",
+  "data": "2026-12-10",
+  "titulo": "Carregamento muito mais rápido e celular mais leve",
+  "itens": [
+   "Entrar com o personagem ficou cerca de 3 vezes mais rápido, principalmente no celular",
+   "Celular: menos cálculo nas lutas grandes e monstros distantes dormem mais cedo",
+   "As invocações puxam no máximo 10 monstros de uma vez, só os que aparecem na tela"
+  ]
+ },
+ {
   "versao": "0.19.187",
   "data": "2026-12-10",
   "titulo": "Invocações atraem os monstros",
