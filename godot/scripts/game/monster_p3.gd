@@ -357,8 +357,12 @@ func _physics_inner(delta: float) -> void:
 		_busy -= delta
 		visual.tick(delta, facing, anim, 0.0)
 		return
-	if foe != null and (not _valid_alvo(foe) or Rules.gdist(global_position, foe.global_position) > maxf(12.0, float(info.aggro) * 1.3 + 3.0)):
-		foe = null
+	if foe != null:
+		var solta := maxf(12.0, float(info.aggro) * 1.3 + 3.0)
+		if is_instance_valid(foe) and foe.is_in_group("summons"):
+			solta = maxf(solta, SEGUE_ISCA)
+		if not _valid_alvo(foe) or Rules.gdist(global_position, foe.global_position) > solta:
+			foe = null
 	if _scan <= 0.0:
 		_scan = 0.4
 		var p := _player()
@@ -367,7 +371,9 @@ func _physics_inner(delta: float) -> void:
 			var ver := float(info.aggro) * 1.3  # pedido: mira no jogador 30% mais longe
 			if drag != null and drag.estado == "sono":
 				ver = minf(ver, Dragao.ACORDA)  # dormindo, só nota quem chega perto
-			if _valid_alvo(p) and Rules.gdist(global_position, p.global_position) < ver:
+			if not info.get("dummy", false):
+				foe = _quem_vejo(ver)
+			elif _valid_alvo(p) and Rules.gdist(global_position, p.global_position) < ver:
 				foe = p
 		elif p != null and p != foe and not info.get("dummy", false):
 			# sempre vira para quem estiver mais perto (jogador, amigo ou invocação)

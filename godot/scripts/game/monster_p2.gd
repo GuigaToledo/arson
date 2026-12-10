@@ -163,6 +163,37 @@ func _player() -> Node2D:
 	return best
 
 
+## Até onde o monstro enxerga uma invocação mesmo sem tela (servidor) ou logo fora dela.
+const VER_ISCA := 13.0
+## Com uma invocação como alvo ele persegue até aqui antes de desistir.
+const SEGUE_ISCA := 20.0
+
+
+## Os dois estão aparecendo na tela?
+func _na_tela_com(p: Node2D) -> bool:
+	var tela: Rect2 = CharacterVisual.view_rect
+	return tela.size.x > 0.0 and tela.has_point(global_position) and tela.has_point(p.global_position)
+
+
+## Quem o monstro, ainda sem alvo, resolve atacar: o mais perto entre os que ele enxerga.
+## Jogadores dentro do alcance `ver`; invocações assim que aparecem na tela junto com ele,
+## para elas servirem de isca e puxarem os bichos.
+func _quem_vejo(ver: float) -> Node2D:
+	var best: Node2D = null
+	var bd := 1e9
+	for p in get_tree().get_nodes_in_group("player") + get_tree().get_nodes_in_group("remote_players") + get_tree().get_nodes_in_group("summons"):
+		if not _valid_alvo(p):
+			continue
+		var d := Rules.gdist(global_position, p.global_position)
+		var ve := d < ver
+		if not ve and ver > 0.0 and p.is_in_group("summons") and (drag == null or drag.estado != "sono"):
+			ve = d < VER_ISCA or _na_tela_com(p)
+		if ve and d < bd:
+			bd = d
+			best = p
+	return best
+
+
 func grande() -> bool:
 	return float(info.get("scale", 1.0)) >= GRANDE and not info.has("proj") and not info.get("dummy", false)
 

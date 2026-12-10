@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.19.187",
+  "data": "2026-12-10",
+  "titulo": "Invocações atraem os monstros",
+  "itens": [
+   "Os monstros atacam suas invocações assim que as veem na tela e correm atrás delas: mande a invocação na frente para puxar os bichos até você",
+   "Chefes continuam mirando nos jogadores"
+  ]
+ },
+ {
   "versao": "0.19.186",
   "data": "2026-12-10",
   "titulo": "Bandidos, minotauro e animais com visual novo",
