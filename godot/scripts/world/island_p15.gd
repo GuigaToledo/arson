@@ -68,6 +68,9 @@ func _build_ground() -> void:
 			var p := Polygon2D.new()
 			p.polygon = PackedVector2Array([g(cx, cy), g(cx + CHUNK, cy), g(cx + CHUNK, cy + CHUNK), g(cx, cy + CHUNK)])
 			p.material = mat
+			# no celular o Perf esconde os pedaços longe da tela (são mais de três mil)
+			p.set_meta("area", Rect2(g(cx, cy + CHUNK).x, g(cx, cy).y, g(cx + CHUNK, cy).x - g(cx, cy + CHUNK).x, g(cx + CHUNK, cy + CHUNK).y - g(cx, cy).y))
+			p.add_to_group("chao_pedacos")
 			ground.add_child(p)
 
 

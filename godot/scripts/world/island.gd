@@ -4,7 +4,6 @@ extends "res://scripts/world/island_p15.gd"
 
 func _ready() -> void:
 	Boot.step("mapa")
-	print("CRONO-BOOT ", "mapa", " ", Time.get_ticks_msec())
 	map = WorldMap.load_file(MAP_PATH)
 	Player.map_hash = FileAccess.get_file_as_string(MAP_PATH).hash()
 	Ilhas.anexar(map)  # depois do hash: quem já jogava continua no mesmo lugar
@@ -36,7 +35,6 @@ func _ready() -> void:
 	day_night.sun = sun
 	add_child(day_night)
 	Boot.step("chão")
-	print("CRONO-BOOT ", "chão", " ", Time.get_ticks_msec())
 	_build_ground()
 	fundos = Node2D.new()
 	fundos.name = "Interiores"
@@ -46,29 +44,21 @@ func _ready() -> void:
 	entities.y_sort_enabled = true
 	add_child(entities)
 	Boot.step("construções")
-	print("CRONO-BOOT ", "construções", " ", Time.get_ticks_msec())
 	_build_buildings()
 	Boot.step("detalhes")
-	print("CRONO-BOOT ", "detalhes", " ", Time.get_ticks_msec())
 	_build_details()
 	Boot.step("cidade murada")
-	print("CRONO-BOOT ", "cidade murada", " ", Time.get_ticks_msec())
 	_build_cidade()
 	Boot.step("luzes")
-	print("CRONO-BOOT ", "luzes", " ", Time.get_ticks_msec())
 	_build_lights()
 	Boot.step("regiões e monstros")
-	print("CRONO-BOOT ", "regiões e monstros", " ", Time.get_ticks_msec())
 	_build_regions()
 	Boot.step("cogumelos e cristais")
-	print("CRONO-BOOT ", "cogumelos e cristais", " ", Time.get_ticks_msec())
 	_build_glow()
 	Boot.step("detalhes do chão")
-	print("CRONO-BOOT ", "detalhes do chão", " ", Time.get_ticks_msec())
 	_decals = GroundDecals.build(self, map)
 	_safety()
 	Boot.step("tela inicial")
-	print("CRONO-BOOT ", "tela inicial", " ", Time.get_ticks_msec())
 	add_to_group("qualidade")
 	# câmera da tela inicial (o mundo aparece escuro ao fundo)
 	var intro := Camera2D.new()
@@ -134,7 +124,6 @@ func _ready() -> void:
 	add_child(ts)
 	ts.setup()
 	Boot.step("tela inicial montada")
-	print("CRONO-BOOT ", "tela inicial montada", " ", Time.get_ticks_msec())
 	_mark_ok()
 	ts.chosen.connect(start_game)
 	# inspeção visual: --pagina-titulo=vagas|atualizacoes abre direto essa página
