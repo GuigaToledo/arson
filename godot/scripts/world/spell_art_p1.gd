@@ -30,10 +30,14 @@ const TETO_EMISSORES_CEL := 20
 ## Tela já cheia de efeitos? Os enfeites da conjuração (círculo, clarão, coluna) são pulados;
 ## projéteis, golpes e áreas que ferem continuam aparecendo.
 static func cheio() -> bool:
+	if Settings.modo60():
+		return _fx_vivos > 5
 	return _fx_vivos > (18 if MOBILE else 60)
 
 
 static func cabe_emissor() -> bool:
+	if Settings.modo60():
+		return _emissores < 6
 	return _emissores < (TETO_EMISSORES_CEL if MOBILE else TETO_EMISSORES)
 
 
@@ -86,6 +90,8 @@ class DrawFx:
 		if _desenhado and fase > parado_de and fase < parado_ate:
 			return
 		var intervalo := maxf(passo, SpellArt.PASSO)
+		if Settings.modo60():
+			intervalo = maxf(intervalo, 1.0 / 12.0)
 		if SpellArt._fx_vivos > SpellArt.FX_CHEIO:
 			intervalo *= minf(3.0, float(SpellArt._fx_vivos) / SpellArt.FX_CHEIO + 0.5)
 		_espera = intervalo + _espera if _espera > -0.02 else intervalo
@@ -398,6 +404,8 @@ static func parts(parent: Node, pos: Vector2, amount: int, speed: float, life: f
 	p.amount = maxi(1, int(amount * (1.0 + 0.25 * boost) * (0.6 if MOBILE else 1.0)))
 	if _emissores >= (MAX_EMISSORES_CEL if MOBILE else MAX_EMISSORES):
 		p.amount = maxi(2, p.amount / 4)  # luta enorme: as novas explosões são pequenas
+	if Settings.modo60():
+		p.amount = maxi(1, p.amount / 2)
 	contar_emissor(p)
 	p.lifetime = life
 	p.one_shot = true

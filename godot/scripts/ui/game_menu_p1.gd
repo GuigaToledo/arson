@@ -404,6 +404,13 @@ func _nowrap(l: Label) -> Label:
 # ------------------------------------------------------------ Gráficos
 func _page_graphics() -> Control:
 	var v := _vbox(12)
+	var m60 := _check("modo60", "Modo 60 fps", Color(0.55, 1, 0.55))
+	m60.toggled.connect(func(_on):
+		if perf:
+			perf.apply()
+		_refresh_quality())
+	v.add_child(m60)
+	v.add_child(_lbl("Batalha mais simples para o jogo correr liso: menos faíscas, círculos e poças das magias, sem chuva ou neve durante a luta, uma luz só e resolução um pouco menor.", 13, DIM))
 	v.add_child(_lbl("Resolução do mundo", 17))
 	var opt := OptionButton.new()
 	opt.focus_mode = Control.FOCUS_NONE

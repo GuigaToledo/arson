@@ -304,7 +304,9 @@ func _create() -> void:
 	# personagem novo: toda a automação ligada e a Cura Maior como magia de treino
 	for k in Settings.auto:
 		if Settings.auto[k] is bool:
-			Settings.auto[k] = k != "so_meu_nivel"  # o filtro de saque não é automação: começa desligado
+			# o filtro de saque e o modo 60 fps não são automação: começam desligados
+			if k != "modo60":
+				Settings.auto[k] = k != "so_meu_nivel"
 	Settings.auto["treino_id"] = "luz:1"
 	Settings.save()
 	_play(_slot_new)

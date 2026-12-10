@@ -168,7 +168,8 @@ func _process(delta: float) -> void:
 	if _painel != null:
 		_painel.text = weather.descricao() + "\n[F4 fecha]  ]  [  troca o clima   barra invertida: natural   =  e  -  mudam a hora"
 	var w := weather
-	var ativo := w.bioma != Weather.B.INTERIOR
+	# no modo 60 fps a chuva, a neve e as nuvens somem durante a batalha
+	var ativo := w.bioma != Weather.B.INTERIOR and not (Settings.modo60() and Perf.em_batalha)
 	_tela.visible = ativo
 	var sz := get_viewport().get_visible_rect().size
 	# nuvens (sombras que passam pelo chão): só no médio e no alto

@@ -15,6 +15,7 @@ static var auto := {
 	"summon_auto": true,
 	"escudo_auto": true,
 	"so_meu_nivel": false,
+	"modo60": false,
 	"treino": false, "treino_id": "luz:1",
 }
 static var zoom := 1.9
@@ -30,6 +31,12 @@ static var level_now := 10
 ## Fração da resolução da tela usada em cada nível (1 a 10).
 const LEVELS := [0.0, 0.4, 0.45, 0.5, 0.55, 0.62, 0.7, 0.78, 0.86, 0.93, 1.0]
 const LEVEL_NAMES := ["Automática", "1 · mínima", "2 · muito leve", "3 · leve", "4 · econômica", "5 · média", "6 · boa", "7 · alta", "8 · muito alta", "9 · ultra", "10 · máxima"]
+
+
+## "Modo 60 fps" (menu → Gráficos): batalha com menos efeitos e resolução menor, para o celular
+## chegar perto de 60 quadros por segundo.
+static func modo60() -> bool:
+	return bool(auto["modo60"])
 
 
 ## Os 10 níveis para os sistemas antigos, que pensavam em 6 (faixas de luzes, pós-processamento, redesenho).
