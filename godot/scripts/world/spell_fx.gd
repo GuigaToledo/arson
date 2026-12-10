@@ -22,8 +22,11 @@ static func _ramp(a: Color, b: Color) -> Gradient:
 
 
 static func burst(parent: Node, pos: Vector2, amount: int, speed: float, life: float, size: float, a: Color, b: Color, up := 0.0) -> void:
+	if not SpellArt.cabe_emissor():
+		return
 	var p := CPUParticles2D.new()
-	p.amount = amount
+	SpellArt.contar_emissor(p)
+	p.amount = maxi(2, amount * 6 / 10) if SpellArt.MOBILE else amount
 	p.lifetime = life
 	p.one_shot = true
 	p.explosiveness = 0.95

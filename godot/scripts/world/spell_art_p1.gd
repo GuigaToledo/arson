@@ -20,6 +20,30 @@ static var PASSO := PASSO_BASE
 ## Quantas explosões de partículas existem agora (acima do limite as novas ficam bem menores).
 static var _emissores := 0
 const MAX_EMISSORES := 18
+const MAX_EMISSORES_CEL := 9
+## Teto de verdade: acima disto o emissor nem é criado. Num combo em cima de um bando chegavam a
+## quase mil ao mesmo tempo e o jogo caía para menos de 10 quadros por segundo.
+const TETO_EMISSORES := 70
+const TETO_EMISSORES_CEL := 30
+
+
+## Tela já cheia de efeitos? Os enfeites da conjuração (círculo, clarão, coluna) são pulados;
+## projéteis, golpes e áreas que ferem continuam aparecendo.
+static func cheio() -> bool:
+	return _fx_vivos > (30 if MOBILE else 60)
+
+
+static func cabe_emissor() -> bool:
+	return _emissores < (TETO_EMISSORES_CEL if MOBILE else TETO_EMISSORES)
+
+
+## Põe o emissor na conta enquanto ele existir.
+static func contar_emissor(p: Node) -> void:
+	_emissores += 1
+	p.tree_exited.connect(func(): _emissores = maxi(0, _emissores - 1))
+## Efeitos desenhados na tela agora; com muitos (combo de magias) cada um é redesenhado menos vezes.
+static var _fx_vivos := 0
+const FX_CHEIO := 22
 
 
 # ------------------------------------------------------------ peças
@@ -43,6 +67,10 @@ class DrawFx:
 
 	func _ready() -> void:
 		seed_v = randi()
+		SpellArt._fx_vivos += 1
+
+	func _exit_tree() -> void:
+		SpellArt._fx_vivos -= 1
 
 	func _process(d: float) -> void:
 		t += d
@@ -57,7 +85,10 @@ class DrawFx:
 		var fase := t / life
 		if _desenhado and fase > parado_de and fase < parado_ate:
 			return
-		_espera = maxf(passo, SpellArt.PASSO) + _espera if _espera > -0.02 else maxf(passo, SpellArt.PASSO)
+		var intervalo := maxf(passo, SpellArt.PASSO)
+		if SpellArt._fx_vivos > SpellArt.FX_CHEIO:
+			intervalo *= minf(3.0, float(SpellArt._fx_vivos) / SpellArt.FX_CHEIO + 0.5)
+		_espera = intervalo + _espera if _espera > -0.02 else intervalo
 		if _desenhado and position != Vector2.ZERO:
 			var tela: Rect2 = CharacterVisual.view_rect
 			if tela.size.x > 0.0 and not tela.grow(280.0).has_point(global_position):
@@ -313,6 +344,7 @@ class Proj:
 static var _pocas := 0
 ## No máximo tantas poças de sangue ao mesmo tempo (para não pesar em lutas grandes).
 const MAX_POCAS := 14
+const MAX_POCAS_CEL := 6
 
 
 class DashGhost:
@@ -360,11 +392,13 @@ static func fxg(parent: Node, pos: Vector2, life: float, f: Callable) -> DrawFx:
 ## Partículas com gravidade (g > 0 cai).
 static func parts(parent: Node, pos: Vector2, amount: int, speed: float, life: float, size: float, a: Color, b: Color, g := 0.0, spread := 180.0, dir := Vector2.UP, add := true) -> CPUParticles2D:
 	var p := CPUParticles2D.new()
+	if not cabe_emissor():
+		p.queue_free()  # tela já cheia de faíscas: este não aparece
+		return p
 	p.amount = maxi(1, int(amount * (1.0 + 0.25 * boost) * (0.6 if MOBILE else 1.0)))
-	if _emissores >= MAX_EMISSORES:
+	if _emissores >= (MAX_EMISSORES_CEL if MOBILE else MAX_EMISSORES):
 		p.amount = maxi(2, p.amount / 4)  # luta enorme: as novas explosões são pequenas
-	_emissores += 1
-	p.tree_exited.connect(func(): _emissores = maxi(0, _emissores - 1))
+	contar_emissor(p)
 	p.lifetime = life
 	p.one_shot = true
 	p.explosiveness = 0.9
