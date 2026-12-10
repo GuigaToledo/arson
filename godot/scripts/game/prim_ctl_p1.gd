@@ -20,6 +20,7 @@ var essencias: Array = []
 var ascensoes: Array = []
 var _voo_y := 0.0
 var _mask_antes := 1
+var _telhado := preload("res://scripts/game/voo_telhado.gd").new()
 
 
 ## Pilar ou lança de pedra que sobe do chão, bloqueia e some em 10 s.
@@ -242,18 +243,20 @@ func pousar() -> void:
 		return
 	pl.voando = false
 	pl.collision_mask = _mask_antes
-	# pousou num lugar que não se anda (água, parede): procura o chão mais perto
-	if Actor.walkable.is_valid() and not Actor.walkable.call(pl.global_position):
+	# pousou num lugar que não se anda (água, parede) ou em cima de um telhado: procura o chão
+	# mais perto, sem atravessar para dentro (ou para fora) de uma casa
+	if Actor.walkable.is_valid() and (pl.no_alto or not Actor.walkable.call(pl.global_position)):
 		var achou := false
-		for r in range(16, 640, 16):
+		for r in range(16, 900, 16):
 			for a in 16:
 				var p := pl.global_position + Vector2.from_angle(TAU * a / 16.0) * float(r)
-				if Actor.walkable.call(p):
+				if Actor.walkable.call(p) and _telhado.pode_pousar(p):
 					pl.global_position = p
 					achou = true
 					break
 			if achou:
 				break
+	_telhado.terminar(pl)
 	pl._msg("Pousou", Color(0.75, 0.9, 1.0))
 
 
@@ -262,6 +265,7 @@ func _voar() -> bool:
 		pousar()
 		return false
 	pl.voando = true
+	_telhado.comecar(pl)
 	_mask_antes = pl.collision_mask
 	pl.collision_mask = 0
 	pl._msg("Voando! (10 de mana por segundo)", Color(0.75, 0.9, 1.0))

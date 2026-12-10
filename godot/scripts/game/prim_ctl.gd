@@ -279,7 +279,11 @@ func _physics_process(delta: float) -> void:
 		pl.mp = maxf(0.0, pl.mp - 10.0 * delta)
 		if pl.mp <= 0.0 or pl.dead:
 			pousar()
-	_voo_y = lerpf(_voo_y, -44.0 if pl.voando else 0.0, minf(1.0, delta * 8.0))
+	var alto := 0.0
+	if pl.voando:
+		alto = _telhado.passo(pl)
+	_voo_y = lerpf(_voo_y, -44.0 - alto if pl.voando else 0.0, minf(1.0, delta * 8.0))
+	_telhado.camada(pl, _voo_y)
 	if pl.visual != null:
 		pl.visual.position.y = _voo_y
 	if prismas_t > 0.0:

@@ -105,6 +105,8 @@ func _tick_empurrao(delta: float) -> void:
 
 ## Voando (magia Voar): passa por cima de água, paredes e obstáculos.
 var voando := false
+## Voando por cima de um telhado (game/voo_telhado.gd).
+var no_alto := false
 
 
 func move(d: Vector2, running: bool, delta: float) -> void:

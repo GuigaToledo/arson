@@ -9,6 +9,17 @@ const TW_T := 0.27          # espessura da parede em tiles (0,42 m)
 const DOOR_W := 1.7         # largura do vão da porta em tiles
 const PX_M := 46.0          # pixels por metro na vertical
 const TIRA := 64.0          # largura (px) de cada tira da frente
+const M_TILE := 1.556       # metros por tile
+## Por tipo: [altura da parede (m), janelas das paredes da frente/fundos, janelas dos lados], em
+## tiles a partir da quina. Iguais às da arte (ferramentas/desenhar_interiores.py).
+const FACHADAS := {
+	"casa_a": [3.1, [1.2, 5.0], [1.5, 3.8]], "casa_b": [3.1, [1.4, 5.8], [1.6, 4.4]],
+	"casinha_a": [2.9, [1.0], [1.5]], "casinha_b": [2.9, [1.0, 6.0], [1.5]],
+	"capela": [3.6, [1.4, 6.6], [1.6]], "loja": [3.2, [1.2, 3.0], [1.8, 4.8]],
+	"ferraria": [3.4, [1.4], [2.0, 4.6]], "guilda": [3.9, [1.5, 3.3, 8.2, 10.2], [2.2, 5.0]],
+	"templo": [4.2, [1.6, 3.6, 7.4, 9.4], [1.8, 4.6]], "salao": [5.2, [2.0, 4.4, 11.6, 14.0], [2.6, 5.6, 8.4]],
+}
+const MEIA_JANELA := 0.55   # folga (tiles) para cada lado do meio da janela
 
 var id := ""
 var tipo := ""
@@ -77,7 +88,28 @@ func npc_spot() -> Vector2:
 	return og + local(Vector2(float(n[0]), float(n[1])))
 
 
+## Dá para passar voando pela parede neste ponto? "lado": 0 frente, 1 fundos, 2 e 3 laterais;
+## "u": posição ao longo da parede, em tiles do desenho original.
+func passagem(lado: int, u: float) -> bool:
+	if lado == 0 and absf(u - door_u) <= DOOR_W * 0.5:
+		return true
+	var f: Array = FACHADAS.get(tipo, [3.1, [], []])
+	for j: float in f[1 if lado < 2 else 2]:
+		if absf(u - (j + 0.45 / M_TILE)) <= MEIA_JANELA:
+			return true
+	return false
+
+
+## Altura (px na tela) do telhado em cima do ponto (em tiles do mundo).
+func altura_telhado(g: Vector2) -> float:
+	var h := medida().y
+	var meio := 1.0 - clampf(absf(local(g - og).y - h * 0.5) / (h * 0.5 + 0.35), 0.0, 1.0)
+	var parede := float(FACHADAS.get(tipo, [3.1])[0])
+	return (parede + minf(h * M_TILE * 0.3, 4.6) * meio) * PX_M
+
+
 func build(island: Node2D, fundos: Node2D, ents: Node2D) -> void:
+	add_to_group("predios")
 	isl = island
 	og = rect.position
 	door_u = porta_de(tipo, medida().x)
@@ -348,8 +380,9 @@ func _process(delta: float) -> void:
 	if pl == null or not is_instance_valid(pl):
 		return
 	var gp: Vector2 = Iso.to_grid(pl.global_position)
-	var inside := gp.x > og.x + 0.1 and gp.x < og.x + rect.size.x - 0.1 and gp.y > og.y + 0.1 and gp.y < og.y + rect.size.y - 0.05
-	var alvo := 0.0 if inside else (0.38 if _atras(pl.global_position) else 1.0)
+	var no_alto: bool = pl.no_alto   # voando por cima dos telhados: não entra em casa nenhuma
+	var inside := not no_alto and gp.x > og.x + 0.1 and gp.x < og.x + rect.size.x - 0.1 and gp.y > og.y + 0.1 and gp.y < og.y + rect.size.y - 0.05
+	var alvo := 0.0 if inside else (0.38 if not no_alto and _atras(pl.global_position) else 1.0)
 	var f := move_toward(_fade, alvo, delta * 3.5)
 	if f != _fade:
 		_fade = f
@@ -357,7 +390,7 @@ func _process(delta: float) -> void:
 			t.modulate.a = _fade
 			t.visible = _fade > 0.01
 	var dc := porta()
-	var near := gp.distance_to(dc) < 2.2
+	var near := not no_alto and gp.distance_to(dc) < 2.2
 	var o := move_toward(_open, 1.0 if near and door != null else 0.0, delta * 2.6)
 	if o != _open and door != null:
 		_open = o
