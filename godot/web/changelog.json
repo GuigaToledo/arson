@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.19.191",
+  "data": "2026-12-10",
+  "titulo": "Automação não trava mais",
+  "itens": [
+   "Corrigido: às vezes as magias automáticas paravam de sair até desmarcar e marcar de novo. Agora, se uma magia não sai, o jogo passa para a próxima",
+   "108 monstros invisíveis (ajudantes de chefe esperando ser chamados) deixaram de ser calculados o tempo todo",
+   "Personagem novo não vem mais com o filtro de saque marcado"
+  ]
+ },
+ {
   "versao": "0.19.190",
   "data": "2026-12-10",
   "titulo": "Combo de magias sem travar",

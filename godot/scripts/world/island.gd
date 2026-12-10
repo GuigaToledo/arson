@@ -168,8 +168,10 @@ func _descansar_longe() -> void:
 					m.carregar_corpo()
 					carregados += 1
 					break
-		var perto: bool = m.dead or m.info.get("dummy", false)
-		if not perto:
+		# reserva de chefe: morta e invisível até ser chamada, não precisa ser calculada
+		var guardada: bool = m.reserva and not m.reserva_ativa
+		var perto: bool = not guardada and (m.dead or m.info.get("dummy", false))
+		if not perto and not guardada:
 			var g := Iso.to_grid(m.global_position)
 			for p: Vector2 in gente:
 				if g.distance_squared_to(p) < LONGE_TILES * LONGE_TILES:

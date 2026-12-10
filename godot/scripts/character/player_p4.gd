@@ -316,9 +316,27 @@ func _auto_prim() -> bool:
 		if id == "prim:ascensao" and summons.is_empty():
 			continue
 		auto_cast = true
-		cast_spell(id)
+		var foi := lancar_auto(id)
 		auto_cast = false
+		if foi:
+			return true
+	return false
+
+
+## Magias que a automação tentou e não saíram: ficam de fora por uns segundos.
+var _falhou := {}
+
+
+## Lança pela automação e diz se a magia saiu mesmo. Antes, uma magia que não saía (sem alvo,
+## condição não atendida) era tentada de novo para sempre e travava todas as outras.
+func lancar_auto(id: String) -> bool:
+	if Time.get_ticks_msec() < int(_falhou.get(id, 0)):
+		return false
+	var antes := float(cds.get(id, 0.0))
+	cast_spell(id)
+	if float(cds.get(id, 0.0)) > antes:
 		return true
+	_falhou[id] = Time.get_ticks_msec() + 3000
 	return false
 
 
@@ -332,7 +350,7 @@ func _ataques(dd: float, folga := 0.0) -> Array:
 		if s.is_empty() or not Spells.is_attack(s) or not spell_unlocked(id):
 			continue
 		var recarga := float(cds.get(id, 0.0))
-		if recarga > folga or dd > float(s.get("range", 7.0)) + 0.3:
+		if recarga > folga or dd > float(s.get("range", 7.0)) + 0.3 or Time.get_ticks_msec() < int(_falhou.get(id, 0)):
 			continue
 		res.append({"id": id, "tipo": str(s.type), "mana": float(s.mana), "recarga": recarga,
 			"forca": spell_power(s) * Variantes.dano(variante_de(id))})
