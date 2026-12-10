@@ -149,6 +149,8 @@ func _descansar_longe() -> void:
 	var gente: Array = [Iso.to_grid(player.global_position)]
 	for r in get_tree().get_nodes_in_group("remote_players"):
 		gente.append(Iso.to_grid(r.global_position))
+	# no celular a tela mostra uns 12 tiles: calcular até 34 punha mais de cem monstros no quadro
+	var limite := LONGE_CEL if Settings.is_mobile() else LONGE_TILES
 	var carregados := 0
 	var moradores := 0
 	for n in get_tree().get_nodes_in_group("npc_corpos"):
@@ -170,14 +172,16 @@ func _descansar_longe() -> void:
 					break
 		# reserva de chefe: morta e invisível até ser chamada, não precisa ser calculada
 		var guardada: bool = m.reserva and not m.reserva_ativa
-		var perto: bool = not guardada and (m.dead or m.info.get("dummy", false))
+		var boneco: bool = m.info.get("dummy", false)
+		var perto: bool = not guardada and boneco
 		if not perto and not guardada:
 			var g := Iso.to_grid(m.global_position)
 			for p: Vector2 in gente:
-				if g.distance_squared_to(p) < LONGE_TILES * LONGE_TILES:
+				if g.distance_squared_to(p) < limite * limite:
 					perto = true
 					break
-		var modo := Node.PROCESS_MODE_INHERIT if perto else Node.PROCESS_MODE_DISABLED
+		# morto longe continua contando o tempo para renascer, mas não é desenhado
+		var modo := Node.PROCESS_MODE_INHERIT if perto or (m.dead and not guardada) else Node.PROCESS_MODE_DISABLED
 		if m.process_mode != modo:
 			m.process_mode = modo
 		# longe também sai do desenho: centenas de corpos parados pesavam na ordenação de cada quadro
