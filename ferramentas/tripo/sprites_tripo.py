@@ -251,6 +251,12 @@ def fazer(nome, spec):
         variacoes.sangue(meshes, float(spec["sangue"]))
     if spec.get("caveira"):
         variacoes.caveira_no_corpo(arm, meshes, spec)
+    if spec.get("touro"):
+        variacoes.touro(arm, meshes, spec)
+    if spec.get("bandana"):
+        variacoes.bandana(arm, meshes, spec["bandana"], spec.get("mascara", False))
+    if spec.get("chapeu"):
+        variacoes.chapeu_de_capitao(arm, meshes, spec["chapeu"])
     if spec.get("olhos_luz"):
         variacoes.olhos_brilhantes(arm, meshes, spec["olhos_luz"])
     if spec.get("chifres"):

@@ -1,0 +1,18 @@
+{
+ "px_por_metro": 84,
+ "quadros": {"idle": 4, "walk": 8, "cast": 6, "damage": 2, "death": 5},
+ "bichos": {
+  "lobo": {"tipo": "quadrupede", "cor": "#bcb6aa", "cor2": "#847c70", "grao": 75, "barriga": "#e4ded2", "crina": 0.10, "olho": "#ffc020", "escala": 1.0, "sombra": [30, 12]},
+  "lobo_chifre": {"tipo": "quadrupede", "cor": "#d4cebc", "cor2": "#a29a84", "grao": 75, "barriga": "#f0ead8", "crina": 0.12, "chifre_testa": true, "olho": "#4ad8ff", "brilho_olho": 6.0, "cor_chifre": "#ffe14a", "brilho_chifre": 2.0, "escala": 1.0, "sombra": [30, 12]},
+  "cao_infernal": {"tipo": "quadrupede", "cor": "#3a1c14", "cor2": "#0c0504", "crina": 0.14, "chifres": true, "brasas": true, "olho": "#ffcf40", "brilho_olho": 8.0, "cor_chifre": "#2c1810", "peito": 0.23, "escala": 1.03, "sombra": [32, 13]},
+  "urso": {"tipo": "quadrupede", "cor": "#6c4428", "cor2": "#44260e", "grao": 70, "barriga": "#7c5636", "peito": 0.31, "anca": 0.29, "perna": 0.098, "cabeca": 0.175, "focinho": 0.19, "ponta_focinho": 0.42, "pescoco": 0.12, "altura": 0.60, "lombo": 0.10, "cauda": 0.0, "orelha": 0.12, "orelha_redonda": true, "olho": "#c87820", "brilho_olho": 1.0, "rugas": 0.030, "escala": 1.07, "quadro": 400, "sombra": [40, 17]},
+  "felino": {"tipo": "quadrupede", "cor": "#d89a34", "cor2": "#b87818", "grao": 60, "barriga": "#f0dcae", "pintas": "#140a02", "peito": 0.175, "anca": 0.16, "perna": 0.056, "cabeca": 0.130, "focinho": 0.12, "ponta_focinho": 0.48, "pescoco": 0.16, "altura": 0.54, "comprimento": 1.08, "lombo": 0.0, "cauda": 0.85, "raiz_cauda": 0.052, "afina_cauda": 0.11, "sobe_cauda": 0.015, "orelha": 0.085, "olho": "#c8ff40", "rugas": 0.007, "escala": 0.98, "sombra": [28, 11]},
+  "rato": {"tipo": "quadrupede", "cor": "#8c7866", "cor2": "#58483a", "grao": 80, "barriga": "#b09c8a", "peito": 0.19, "anca": 0.23, "perna": 0.040, "cabeca": 0.125, "focinho": 0.24, "ponta_focinho": 0.20, "pescoco": 0.02, "altura": 0.30, "comprimento": 0.75, "lombo": 0.09, "cauda": 0.80, "raiz_cauda": 0.032, "afina_cauda": 0.19, "sobe_cauda": -0.04, "orelha": 0.14, "orelha_redonda": true, "olho": "#ff3020", "rugas": 0.018, "escala": 0.80, "sombra": [20, 8]},
+  "aranha": {"tipo": "aranha", "cor": "#a8968a", "cor2": "#50423a", "marca": "#d02810", "escala": 1.12, "quadro": 400, "sombra": [34, 14]},
+  "cobra": {"tipo": "cobra", "cor": "#5c8c34", "cor2": "#182c0c", "barriga": "#c8c07c", "escala": 1.35, "quadro": 400, "sombra": [28, 11]},
+  "morcego": {"tipo": "morcego", "cor": "#a08c94", "cor2": "#46363e", "asa": "#7c585e", "escala": 0.95, "quadro": 400, "sombra": [18, 7]},
+  "slime": {"tipo": "slime", "cor": "#d8e4d8", "alfa": 0.16, "luz": 0.05, "escala": 1.30, "sombra": [28, 12]},
+  "slime_magma": {"tipo": "slime", "cor": "#b82400", "alfa": 0.90, "luz": 0.85, "magma": true, "olho": "#ffe860", "brilho_olho": 9.0, "bolha": "#ffd040", "escala": 1.38, "sombra": [30, 13]},
+  "slime_rei": {"tipo": "slime", "cor": "#58d838", "alfa": 0.24, "luz": 0.14, "coroa": true, "escala": 1.35, "quadro": 400, "sombra": [30, 13]}
+ }
+}

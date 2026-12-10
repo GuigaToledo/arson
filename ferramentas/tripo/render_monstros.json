@@ -28,6 +28,10 @@
   "mago_negro": {"modelo":"E:/Claude Jobs/modelos-tripo/npc_templo_rig.glb","gira":-90,"alt":1.85,"abre":0.22,"passo":16,"sombra":[24,10],"qualidade":86,"quadro":520,"tinta":[0.2,0.12,0.32],"olhos_luz":"#b060ff","arma":"cajado"},
   "cultista": {"modelo":"E:/Claude Jobs/modelos-tripo/npc_templo_rig.glb","gira":-90,"alt":1.8,"abre":0.22,"passo":16,"sombra":[24,10],"qualidade":86,"quadro":460,"tinta":[0.62,0.09,0.05],"olhos_luz":"#ffa020"},
   "druida": {"modelo":"E:/Claude Jobs/modelos-tripo/npc_templo_rig.glb","gira":-90,"alt":1.85,"abre":0.22,"passo":16,"sombra":[24,10],"qualidade":86,"quadro":560,"tinta":[0.28,0.4,0.16],"olhos_luz":"#90ff40","galhada":1,"arma":"cajado"},
-  "fantasma": {"modelo":"E:/Claude Jobs/modelos-tripo/summon_vento_rig.glb","gira":-90,"alt":1.75,"abre":0.4,"passo":9,"sombra":[18,7],"qualidade":86,"quadro":460,"voa":0.28,"tinta":[0.7,0.9,1],"espectro":"#5ab4ff","olhos_luz":"#e8ffff"}
+  "fantasma": {"modelo":"E:/Claude Jobs/modelos-tripo/summon_vento_rig.glb","gira":-90,"alt":1.75,"abre":0.4,"passo":9,"sombra":[18,7],"qualidade":86,"quadro":460,"voa":0.28,"tinta":[0.7,0.9,1],"espectro":"#5ab4ff","olhos_luz":"#e8ffff"},
+  "minotauro": {"modelo":"ciclope_rig.glb","alt":1.95,"abre":0.38,"passo":21,"quadro":600,"sombra":[38,16],"magro":0.97,"matiz":[0,0.17,0.045,0.95,0.45],"touro":true,"equipa":["machado"],"qualidade":86},
+  "bandido": {"modelo":"ciclope_rig.glb","alt":1.78,"abre":0.3,"passo":24,"quadro":480,"sombra":[24,10],"magro":0.78,"tinta":[0.86,0.76,0.68],"cabeca":"gigante","pele":"#7a5238","cabelo":"#140c08","bandana":"#8a1810","equipa":["espada"],"qualidade":86},
+  "bandido_novato": {"modelo":"E:/Claude Jobs/modelos-tripo/npc_guilda_rig.glb","gira":-90,"alt":1.72,"abre":0.22,"passo":24,"quadro":460,"sombra":[20,8],"tinta":[0.55,0.38,0.24],"bandana":"#4a3a20","mascara":true,"equipa":["adaga"],"qualidade":86},
+  "capitao": {"modelo":"E:/Claude Jobs/modelos-tripo/npc_rei_rig.glb","gira":-90,"alt":1.9,"abre":0.26,"passo":22,"quadro":520,"sombra":[26,11],"tinta":[0.24,0.34,0.62],"chapeu":"#1a1622","equipa":["espada"],"qualidade":86}
  }
 }

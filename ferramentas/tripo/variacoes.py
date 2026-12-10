@@ -523,9 +523,7 @@ def esqueleto(arm, meshes, spec):
     return [ossada]
 
 
-def caveira_no_corpo(arm, meshes, spec):
-    """tira a cabeça do modelo e põe um crânio no lugar (lich)"""
-    r = Ref(arm, meshes)
+def _sem_cabeca(r, meshes):
     corte = r.p("Head").z - 0.004 * r.H
     for o in meshes:
         nomes = {g.index: g.name for g in o.vertex_groups}
@@ -538,6 +536,12 @@ def caveira_no_corpo(arm, meshes, spec):
         bmesh.ops.delete(bm, geom=fora, context="VERTS")
         bm.to_mesh(o.data)
         bm.free()
+
+
+def caveira_no_corpo(arm, meshes, spec):
+    """tira a cabeça do modelo e põe um crânio no lugar (lich)"""
+    r = Ref(arm, meshes)
+    _sem_cabeca(r, meshes)
     osso = _ruidoso("osso", spec.get("osso", "#b8ac88"), "#4a3a28", 34.0)
     pecas, c = _caveira(r, osso, spec.get("olhos", "#50ff60"))
     pecas.append(cone(r.p("NeckTwist01"), r.v(c, -0.01, 0, -0.03), 0.016 * r.H, osso, 0.014 * r.H))
@@ -682,6 +686,35 @@ def equipar(arm, tipo, alt, F):
     Z = Vector((0, 0, 1))
     ferrugem = _ruidoso("ferro_velho", "#8c8880", "#4a2410", 9.0, 0.45)
     couro = material("couro_arma", "#2c1a0c", 0.8)
+    if tipo == "machado":
+        m = mao("R_")
+        d = (Z * 0.9 + F * 0.25).normalized()
+        madeira = material("cabo_machado", "#3c2210", 0.8)
+        base, topo = m - d * 0.55 * u, m + d * 0.72 * u
+        lado = d.cross(F).normalized()
+        frente = lado.cross(d).normalized()
+        pecas = [cone(base, topo, 0.030 * u, madeira, 0.027 * u),
+                 cone(topo - d * 0.02 * u, topo + d * 0.16 * u, 0.034 * u, ferrugem, 0.002 * u, 6)]
+        for s in (-1, 1):  # duas lâminas em meia-lua
+            bm = bmesh.new()
+            pts = [topo - d * 0.06 * u + frente * (s * 0.02 * u), topo + d * 0.05 * u + frente * (s * 0.02 * u),
+                   topo + d * 0.20 * u + frente * (s * 0.24 * u), topo + d * 0.07 * u + frente * (s * 0.31 * u),
+                   topo - d * 0.09 * u + frente * (s * 0.30 * u), topo - d * 0.22 * u + frente * (s * 0.21 * u)]
+            for desvio in (lado * (0.012 * u), lado * (-0.012 * u)):
+                bm.faces.new([bm.verts.new(p + desvio) for p in pts])
+            o = _objeto("lamina", bm, ferrugem)
+            pecas.append(o)
+        prender(pecas, arm, "R_Hand")
+        return
+    if tipo == "adaga":
+        m = mao("R_")
+        d = (F * 0.8 - Z * 0.6).normalized()
+        guarda = m + d * 0.06 * u
+        lado = d.cross(Z).normalized()
+        prender([cone(m - d * 0.08 * u, guarda, 0.018 * u, couro, 0.016 * u),
+                 cone(guarda - lado * 0.06 * u, guarda + lado * 0.06 * u, 0.014 * u, ferrugem, 0.014 * u, 6),
+                 cone(guarda, guarda + d * 0.30 * u, 0.030 * u, ferrugem, 0.001 * u, 4)], arm, "R_Hand")
+        return
     if tipo == "espada":
         m = mao("R_")
         d = (F * 0.55 - Z * 0.84).normalized()
@@ -715,3 +748,94 @@ def equipar(arm, tipo, alt, F):
                  cone(c - n * 0.022 * u, c + n * 0.008 * u, 0.325 * u, ferrugem, 0.325 * u, 18),
                  esfera(c + n * 0.035 * u, 0.075 * u, ferrugem)]
         prender(pecas, arm, "L_Forearm")
+
+
+def _elipse(r, centro, raios, mat):
+    """elipsoide alinhado ao personagem: raios (lado, frente, cima) em frações da altura"""
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=3, radius=1.0)
+    o = _objeto("elipse", bm, mat)
+    M = Matrix((r.L * (raios[0] * r.H), r.F * (raios[1] * r.H), r.Z * (raios[2] * r.H))).transposed()
+    o.matrix_world = Matrix.Translation(centro) @ M.to_4x4()
+    return o
+
+
+def touro(arm, meshes, spec):
+    """troca a cabeça por uma de touro: focinho, narinas, argola, olhos em brasa, orelhas e chifres"""
+    r = Ref(arm, meshes)
+    _sem_cabeca(r, meshes)
+    H = r.H
+    pelo = _ruidoso("pelo", spec.get("pelo", "#4a2c1a"), "#170c06", 55.0, 0.85)
+    focinho = _ruidoso("focinho", "#6a4a3c", "#2c1c16", 40.0, 0.55)
+    chifre = _ruidoso("chifre_touro", "#d8c8a0", "#5a4024", 40.0, 0.4)
+    escuro = material("narina", "#080302", 0.9)
+    olho = material("olho_touro", "#ff3008", 0.4, 7.0)
+    ouro = material("argola", "#d8a828", 0.3, 0.1, 0.9)
+    c = r.v(r.p("Head"), 0.025, 0, 0.040)
+    pecas = [cone(r.v(r.p("NeckTwist01"), -0.01, 0, -0.01), c, 0.075 * H, pelo, 0.052 * H, 14),
+             _elipse(r, c, (0.066, 0.070, 0.066), pelo),
+             _elipse(r, r.v(c, 0.062, 0, -0.026), (0.040, 0.056, 0.036), pelo),
+             _elipse(r, r.v(c, 0.105, 0, -0.036), (0.038, 0.028, 0.029), focinho),
+             _elipse(r, r.v(c, 0.040, 0, 0.026), (0.060, 0.030, 0.018), pelo)]  # testa pesada
+    for s in (-1, 1):
+        pecas.append(_elipse(r, r.v(c, 0.129, s * 0.016, -0.032), (0.0085, 0.006, 0.0085), escuro))
+        pecas.append(_elipse(r, r.v(c, 0.062, s * 0.036, 0.010), (0.0095, 0.008, 0.0075), olho))
+        pecas.append(cone(r.v(c, -0.012, s * 0.058, 0.008), r.v(c, -0.022, s * 0.120, -0.004), 0.021 * H, pelo, 0.002 * H, 8))
+        pts = [r.v(c, 0.002, s * 0.046, 0.046), r.v(c, 0.000, s * 0.125, 0.062), r.v(c, 0.030, s * 0.168, 0.108), r.v(c, 0.095, s * 0.150, 0.160)]
+        raios = [0.024, 0.018, 0.011, 0.001]
+        for i in range(3):
+            pecas.append(cone(pts[i], pts[i + 1], raios[i] * H, chifre, raios[i + 1] * H, 10))
+            pecas.append(esfera(pts[i], raios[i] * H, chifre))
+    anel = []
+    for k in range(13):
+        a = math.pi * (0.0 + 1.0 * k / 12.0)
+        anel.append(r.v(c, 0.132, math.cos(a) * 0.020, -0.050 - math.sin(a) * 0.026))
+    pecas += [cone(a, b, 0.0045 * H, ouro, 0.0045 * H, 6) for a, b in zip(anel, anel[1:])]
+    for k in range(7):  # juba no alto e na nuca
+        x = (k - 3) * 0.013
+        pecas.append(cone(r.v(c, -0.015, x, 0.048), r.v(c, -0.055, x * 1.5, 0.070 - abs(k - 3) * 0.008), 0.019 * H, pelo, 0.001 * H, 7))
+    prender(pecas, arm, "Head")
+
+
+def bandana(arm, meshes, cor, mascara=False):
+    """pano amarrado na cabeça, com as pontas soltas; "mascara" cobre também nariz e boca"""
+    r = Ref(arm, meshes)
+    H = r.H
+    pano = _ruidoso("pano", cor, "#0c0604", 45.0, 0.9)
+    c = r.v(r.p("Head"), 0.004, 0, 0.086)
+    pecas = [_elipse(r, c, (0.062, 0.068, 0.034), pano), esfera(r.v(c, -0.066, 0.0, -0.014), 0.016 * H, pano)]
+    for s in (-1, 1):
+        pecas.append(cone(r.v(c, -0.068, s * 0.006, -0.016), r.v(c, -0.095, s * 0.030, -0.085), 0.013 * H, pano, 0.002 * H, 6))
+    if mascara:
+        pecas.append(_elipse(r, r.v(r.p("Head"), 0.040, 0, 0.018), (0.046, 0.034, 0.028), pano))
+    prender(pecas, arm, "Head")
+
+
+def chapeu_de_capitao(arm, meshes, cor="#14101a"):
+    """tricórnio com debrum dourado e uma pena vermelha"""
+    r = Ref(arm, meshes)
+    H = r.H
+    feltro = _ruidoso("feltro", cor, "#050408", 30.0, 0.8)
+    ouro = material("debrum", "#c89830", 0.35, 0.0, 0.9)
+    pena = material("pena_chapeu", "#a01410", 0.9)
+    c = r.v(r.p("Head"), 0.006, 0, 0.100)
+    cantos = [r.v(c, 0.125, 0, 0.0), r.v(c, -0.065, 0.112, 0.022), r.v(c, -0.065, -0.112, 0.022)]
+    pecas = []
+    bm = bmesh.new()
+    vs = [bm.verts.new(p) for p in cantos]
+    meio = bm.verts.new(r.v(c, 0, 0, -0.004))
+    for a, b in zip(vs, vs[1:] + vs[:1]):
+        bm.faces.new((a, b, meio))
+    pecas.append(_objeto("aba", bm, feltro))
+    for a, b in zip(cantos, cantos[1:] + cantos[:1]):
+        mid = r.v(a.lerp(b, 0.5), 0, 0, 0.026)
+        bm = bmesh.new()
+        bm.faces.new([bm.verts.new(p) for p in (a, mid, b, a.lerp(b, 0.5).lerp(c, 0.45))])
+        pecas.append(_objeto("virada", bm, feltro))
+        pecas += [cone(a, mid, 0.006 * H, ouro, 0.006 * H, 6), cone(mid, b, 0.006 * H, ouro, 0.006 * H, 6)]
+    pecas.append(_elipse(r, r.v(c, -0.006, 0, 0.022), (0.056, 0.062, 0.045), feltro))
+    ant = r.v(c, 0.0, 0.058, 0.030)
+    for k, p in enumerate((r.v(c, -0.045, 0.085, 0.082), r.v(c, -0.100, 0.082, 0.100), r.v(c, -0.150, 0.065, 0.080))):
+        pecas.append(cone(ant, p, (0.016 - k * 0.004) * H, pena, (0.014 - k * 0.005) * H, 7))
+        ant = p
+    prender(pecas, arm, "Head")
