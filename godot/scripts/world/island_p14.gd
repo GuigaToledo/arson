@@ -21,6 +21,7 @@ func start_game(slot: int) -> void:
 	if nome != "":
 		player.display_name = nome
 	_spawn_monsters()
+	Summon.preparar(player.classe, get_tree())
 	if has_node("CameraInicial"):
 		get_node("CameraInicial").queue_free()
 	if "--teste-combate" in OS.get_cmdline_user_args():

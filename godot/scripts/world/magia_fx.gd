@@ -69,7 +69,7 @@ static func _runa(n: CanvasItem, el: String, p: Vector2, s: float, giro: float, 
 
 ## Círculo rúnico no chão: abre, gira e se apaga. Com dois elementos, os anéis alternam as cores.
 static func circulo(parent: Node, pos: Vector2, r: float, els: Array, dur: float, forca := 1.0) -> void:
-	if parent == null or els.is_empty():
+	if parent == null or els.is_empty() or SpellArt.cheio():
 		return
 	var e1 := str(els[0])
 	var e2 := str(els[els.size() - 1])
@@ -116,7 +116,7 @@ static func carga(parent: Node, at: Vector2, els: Array, s := 1.0) -> void:
 
 ## Clarão do impacto: miolo branco, halo do elemento, onda de choque no chão e luz.
 static func clarao(parent: Node, pos: Vector2, el: String, s := 1.0, altura := 36.0) -> void:
-	if parent == null:
+	if parent == null or SpellArt.cheio():
 		return
 	var c := cor(el)
 	SpellArt.fx(parent, pos, 0.34, func(n, k: float):
@@ -137,7 +137,7 @@ static func clarao(parent: Node, pos: Vector2, el: String, s := 1.0, altura := 3
 
 ## Marca que fica no chão por alguns segundos.
 static func marca(parent: Node, pos: Vector2, el: String, r: float, dur := 4.0) -> void:
-	if parent == null or _marcas >= (MAX_MARCAS / 2 if SpellArt.MOBILE else MAX_MARCAS):
+	if parent == null or SpellArt.cheio() or _marcas >= (MAX_MARCAS / 2 if SpellArt.MOBILE else MAX_MARCAS):
 		return
 	_marcas += 1
 	var quente := el == "fogo" or el == "lava"
@@ -199,7 +199,7 @@ static func marca(parent: Node, pos: Vector2, el: String, r: float, dur := 4.0) 
 
 ## Coluna do elemento brotando do chão.
 static func coluna(parent: Node, pos: Vector2, el: String, h: float, r: float, dur := 0.75) -> void:
-	if parent == null or not parent.is_inside_tree():
+	if parent == null or not parent.is_inside_tree() or SpellArt.cheio():
 		return
 	var soma := el in ["fogo", "raio", "luz", "vento", "agua", "trevas"]
 	var desenho := func(n, k: float):

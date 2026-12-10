@@ -39,6 +39,8 @@ var _contra := 0.0
 static var mostrar_area := false
 ## quantos summons usam cada folha de golpes (para soltar a memória)
 static var _usos := {}
+## Folhas das invocações da classe do jogador local: carregadas ao entrar e nunca soltas.
+static var _meus := {}
 ## As magias da invocação afastam o monstro só 30% do que as do dono afastam.
 const EMPURRAO := 0.3
 ## Distância máxima (em quadrados) do dono até o alvo da invocação.
@@ -99,6 +101,34 @@ static func make(owner: Node2D, elements: Array, is_fused: bool, fused_name := "
 	s.walk_speed = 195.0 if lk.get("fast", false) else 165.0
 	s.run_speed = s.walk_speed * 2.0
 	return s
+
+
+## Carrega em segundo plano, aos poucos, os desenhos das invocações que a classe pode chamar,
+## para a primeira conjuração não travar a tela.
+static func preparar(classe: String, arvore: SceneTree) -> void:
+	_meus.clear()
+	var folhas: Array = []
+	for e in Spellbook.elements_of(classe):
+		if LOOK.has(e):
+			folhas.append(str(LOOK[e].get("sprite", "")))
+	folhas.append("res://assets/summons/fus_%s/sprites.json" % classe)
+	var fila: Array = []
+	for corpo: String in folhas:
+		if corpo == "" or not FileAccess.file_exists(corpo):
+			continue
+		fila.append(corpo)
+		var golpes := corpo.get_base_dir() + "/golpes/sprites.json"
+		if str(Golpes.dados().quem.get(corpo.get_base_dir().get_file(), "")) != "" and FileAccess.file_exists(golpes):
+			_meus[golpes] = true
+			fila.append(golpes)
+	await arvore.create_timer(1.0).timeout
+	for p: String in fila:
+		var espera := 0
+		while not Actor.corpo_pronto(p) and espera < 100:
+			espera += 1
+			await arvore.create_timer(0.1).timeout
+		Actor.sprite_body(p)
+		await arvore.create_timer(0.25).timeout
 
 
 ## Quem tem golpes marciais carrega as folhas dele agora (só enquanto a invocação existir).
@@ -169,7 +199,9 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if golpes_path != "":
 		_usos[golpes_path] = int(_usos.get(golpes_path, 1)) - 1
-		if int(_usos[golpes_path]) <= 0:
+		# as folhas das invocações do próprio jogador ficam guardadas: recarregar a cada vez que
+		# conjurava de novo congelava o jogo por meio segundo (mais no celular)
+		if int(_usos[golpes_path]) <= 0 and not _meus.has(golpes_path):
 			_usos.erase(golpes_path)
 			Actor.soltar_corpo(golpes_path)
 		golpes_path = ""

@@ -24,6 +24,7 @@ static func apply_quality() -> void:
 
 ## Desliga o processamento (animação e piscar da luz) quando sai da tela.
 static func cull(n: Node2D, r: Rect2) -> void:
+	n.add_to_group("cenario")  # longe da tela some de vez (o Perf cuida disso)
 	var en := VisibleOnScreenEnabler2D.new()
 	en.rect = r
 	n.add_child(en)

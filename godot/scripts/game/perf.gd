@@ -167,17 +167,25 @@ func _dormir_monstros() -> void:
 ## O mundo tem milhares de peças de cenário (árvores, móveis, paredes): as que estão longe da tela
 ## ficam escondidas (a colisão continua). Menos itens para o motor percorrer a cada quadro.
 const CENARIO_FOLGA := 700.0
+const CENARIO_FOLGA_CEL := 380.0  # celular: tela menor e a câmera anda menos de uma olhada à outra
 
 
 func _cull_cenario() -> void:
 	var vr: Rect2 = CharacterVisual.view_rect
 	if vr.size.x <= 0.0:
 		return
-	var r := vr.grow(CENARIO_FOLGA)
+	var celular := Settings.is_mobile()
+	var r := vr.grow(CENARIO_FOLGA_CEL if celular else CENARIO_FOLGA)
 	for p in get_tree().get_nodes_in_group("cenario"):
 		var ver: bool = r.has_point(p.global_position)
 		if p.visible != ver:
 			p.visible = ver
+	if celular:
+		var perto := vr.grow(CENARIO_FOLGA_CEL)
+		for c in get_tree().get_nodes_in_group("chao_pedacos"):
+			var aparece: bool = perto.intersects(c.get_meta("area"))
+			if c.visible != aparece:
+				c.visible = aparece
 
 
 ## Só as luzes perto da tela ficam ligadas (a cidade tem centenas; cada uma pesa no desenho).
