@@ -143,7 +143,7 @@ func _dormir_monstros() -> void:
 		if not is_instance_valid(m):
 			continue
 		var dormindo: bool = m.has_meta("dormindo")
-		if m.boss or m.drag != null or m.dead or m.foe != null or m.info.get("dummy", false):
+		if not (m.reserva and not m.reserva_ativa) and (m.boss or m.drag != null or m.dead or m.foe != null or m.info.get("dummy", false)):
 			if dormindo:
 				m.remove_meta("dormindo")
 				m.set_physics_process(true)
