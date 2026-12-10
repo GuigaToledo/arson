@@ -29,14 +29,14 @@ func _ready() -> void:
 ## Níveis 1-2: sem pós-processamento nem poeira (economiza uma cópia da tela inteira por quadro).
 ## 3: versão leve (cor, vinheta e neblina). 4+ no PC: completa (brilho e granulação).
 func on_quality(lv: int) -> void:
-	_rect.visible = lv >= 3
+	_rect.visible = lv >= 3 and not Settings.modo60()
 	var full := lv >= 4 and not Settings.is_mobile()
 	var sh: Shader = load("res://shaders/post.gdshader" if full else "res://shaders/post_leve.gdshader")
 	if _mat.shader != sh:
 		_mat.shader = sh
 	if _dust:
-		_dust.visible = lv >= 3
-		_dust.emitting = lv >= 3
+		_dust.visible = lv >= 3 and not Settings.modo60()
+		_dust.emitting = _dust.visible
 
 
 ## Poeira e brasinhas no ar, sempre em volta da câmera (fica no mundo, não na tela).

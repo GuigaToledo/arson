@@ -19,6 +19,9 @@ var _warm := 45.0
 var _ceil_t := 0.0
 var _espera := 300.0
 static var fps := 60.0
+## Lutando agora (com alvo ou com magias na tela), e mais uns segundos depois.
+static var em_batalha := false
+var _batalha_t := 0.0
 ## Menu aberto: desenha tudo em resolução máxima (texto nítido).
 static var force_full := false
 
@@ -75,6 +78,8 @@ func apply() -> void:
 		return
 	# altura real de desenho = altura da janela × fração do nível (nunca abaixo de 360 px)
 	var h := maxf(360.0, float(win.size.y) * float(Settings.LEVELS[lv]))
+	if Settings.modo60() and not force_full:
+		h = maxf(360.0, h * 0.8)
 	var s := maxf(0.5, h / BASE.y)
 	win.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT
 	win.content_scale_size = Vector2i((BASE * s).round())
@@ -253,6 +258,16 @@ func _cull_cenario() -> void:
 		_chao_vis = _mostrar_quadrados(_chao, _chao_vis, vr.grow(folga * 0.6 + _chao_meio))
 
 
+func _ver_batalha() -> void:
+	var p = get_tree().get_first_node_in_group("player")
+	var alvo = p.get("foe") if p != null else null
+	if SpellArt._fx_vivos > 2 or (alvo != null and is_instance_valid(alvo) and not alvo.dead):
+		_batalha_t = 4.0
+	em_batalha = _batalha_t > 0.0
+	if Settings.modo60():
+		CharacterVisual.lod = true
+
+
 ## Só as luzes perto da tela ficam ligadas (a cidade tem centenas; cada uma pesa no desenho).
 ## Usa `enabled`, que não mexe na regra de quantas luzes decorativas ficam acesas por nível (`visible`).
 func _cull_lights() -> void:
@@ -272,7 +287,7 @@ func _cull_lights() -> void:
 		elif l.enabled:
 			l.enabled = false
 	cand.sort_custom(func(x, y): return x[0] < y[0])
-	var cap: int = [2, 3, 4, 6, 8, 10][clampi(Settings.legado(), 1, 6) - 1]
+	var cap: int = 1 if Settings.modo60() else [2, 3, 4, 6, 8, 10][clampi(Settings.legado(), 1, 6) - 1]
 	for i in cand.size():
 		var on: bool = i < cap
 		var l2: PointLight2D = cand[i][1]
@@ -289,9 +304,11 @@ func _process(delta: float) -> void:
 		var esc := 2.2 if _aura_lv <= 2 else (3.0 if _aura_lv <= 4 else 3.6)
 		for a in get_tree().get_nodes_in_group("qualidade_aura"):
 			a.texture_scale = esc
+	_batalha_t -= delta
 	_cull_t -= delta
 	if _cull_t <= 0.0:
 		_cull_t = 0.25
+		_ver_batalha()
 		_cull_lights()
 		_cull_cenario()
 	if _esta_t > 0.0:
@@ -314,7 +331,7 @@ func _process(delta: float) -> void:
 	fps = _frames / _acc
 	SpellArt.adaptar(fps)
 	# com o FPS baixo, quem não é o jogador perde as peças pequenas (ombros, luvas, botas, capa): menos desenhos
-	if fps < 38.0:
+	if fps < 38.0 or Settings.modo60():
 		CharacterVisual.lod = true
 	elif fps > 48.0:
 		CharacterVisual.lod = false

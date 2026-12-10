@@ -269,7 +269,7 @@ static func blood(parent: Node, pos: Vector2, dmg_frac: float, kind := "sangue",
 			parts(parent, pos + Vector2(0, -h * 0.85), int(n * 0.7), 120.0, 0.45, 0.022, Color(0.8, 0.05, 0.03), Color(0.4, 0.0, 0.0), 380.0, 180.0, Vector2.UP, false)
 			var lado := Vector2(-1.0 if randf() < 0.5 else 1.0, -0.45).normalized()
 			parts(parent, pos + Vector2(0, -h), int(n * 0.5), 280.0, 0.55, 0.032, Color(0.55, 0.0, 0.0), Color(0.22, 0.0, 0.0), 820.0, 22.0, lado, false)
-			var teto := MAX_POCAS_CEL if MOBILE else MAX_POCAS
+			var teto := 2 if Settings.modo60() else (MAX_POCAS_CEL if MOBILE else MAX_POCAS)
 			if (_pocas >= teto and dmg_frac < 0.25) or _pocas >= teto * 2:
 				return
 			_pocas += 1

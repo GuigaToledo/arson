@@ -27,6 +27,8 @@ static func burst(parent: Node, pos: Vector2, amount: int, speed: float, life: f
 	var p := CPUParticles2D.new()
 	SpellArt.contar_emissor(p)
 	p.amount = maxi(2, amount * 6 / 10) if SpellArt.MOBILE else amount
+	if Settings.modo60():
+		p.amount = maxi(2, p.amount / 2)
 	p.lifetime = life
 	p.one_shot = true
 	p.explosiveness = 0.95
