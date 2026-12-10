@@ -76,7 +76,7 @@ func _teste_balanceamento() -> void:
 	var esperadas: Array[int] = [0, 1, 2, 3, 4, 5]
 	var ok := m110 == 55 and m1 == 4
 	ok = ok and is_equal_approx(recebido, 4.0) and is_equal_approx(causado, 0.25)
-	ok = ok and is_equal_approx(xp10, 1.24) and is_equal_approx(xp30, 0.4) and is_equal_approx(xp_cinza, 0.0)
+	ok = ok and is_equal_approx(xp10, 1.24) and is_equal_approx(xp30, 1.72) and is_equal_approx(xp_cinza, 1.0)
 	ok = ok and faixas == esperadas
 	print("BALANCEAMENTO mitigar1=", m1, " mitigar110=", m110, " in=", recebido, " out=", causado, " xp=", xp10, "/", xp30, "/", xp_cinza, " faixas=", faixas)
 	print("BALANCEAMENTO OK" if ok else "BALANCEAMENTO FALHOU")

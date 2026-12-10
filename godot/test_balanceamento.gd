@@ -63,9 +63,9 @@ func _init() -> void:
 		print("❌ Nível +10: recebe x%.2f, causa x%.2f" % [in_acima, out_acima])
 		failed += 1
 
-	# Teste 7: monstro muito abaixo não dá experiência e não reduz o seu dano
-	if Balanceamento.xp_mult(-40) == 0.0 and Balanceamento.dano_causado(-10) == 1.0:
-		print("✅ Nível -40 sem experiência; -10 com dano cheio")
+	# Teste 7: monstro muito abaixo dá a experiência normal e não reduz o seu dano
+	if Balanceamento.xp_mult(-40) == 1.0 and Balanceamento.dano_causado(-10) == 1.0:
+		print("✅ Nível -40 com experiência normal; -10 com dano cheio")
 		passed += 1
 	else:
 		print("❌ Nível abaixo: xp %.2f, dano %.2f" % [Balanceamento.xp_mult(-40), Balanceamento.dano_causado(-10)])

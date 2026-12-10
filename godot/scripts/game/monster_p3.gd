@@ -170,13 +170,13 @@ func _die(by: Node2D) -> void:
 		var grupo: Array = Grupo.dividem(killer, global_position, get_tree().get_nodes_in_group("player") + get_tree().get_nodes_in_group("remote_players"))
 		var g: Array = info.gold
 		var ouro := randi_range(int(g[0]), int(g[1]))
-		# xp e ouro divididos por igual entre todos (sem olhar o nível de cada um); as quedas vão para um sorteado
-		var xm := Rules.nivel_xp(level, level_of(killer))
-		var parte := 0 if xm <= 0.0 else maxi(1, int(round(float(info.xp) * xm / float(grupo.size()))))
+		# xp e ouro divididos por igual entre todos; o bônus de monstro mais forte é pelo nível de cada
+		# um. As quedas vão para um sorteado
 		var parte_ouro := int(round(float(ouro) / float(grupo.size())))
 		var sorteado: Node2D = grupo[randi() % grupo.size()]
 		for p in grupo:
-			p.gain_xp(maxi(1, parte), parte_ouro, display_name, grupo.size(), p == sorteado)
+			var parte := maxi(1, int(round(float(info.xp) * Rules.nivel_xp(level, level_of(p)) / float(grupo.size()))))
+			p.gain_xp(parte, parte_ouro, display_name, grupo.size(), p == sorteado)
 
 
 func take_damage(n: int, by: Node2D, from_net := false, els: Array = []) -> void:

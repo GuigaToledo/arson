@@ -84,6 +84,8 @@ func apply() -> void:
 var _cull_t := 0.0
 var _aura_lv := -1
 var _sono_t := 0.0
+const FATIAS := 6
+var _fatia := 0
 var _esta_t := 3.0
 
 
@@ -93,6 +95,12 @@ func _estaticos_sem_mascara() -> void:
 	for sb in get_tree().root.find_children("*", "StaticBody2D", true, false):
 		if sb.collision_mask != 0:
 			sb.collision_mask = 0
+## Os que forem criados depois (varrer o mundo inteiro de novo engasgava o jogo).
+func _estatico_novo(n: Node) -> void:
+	if n is StaticBody2D:
+		n.set_deferred("collision_mask", 0)
+
+
 ## Distância (em tiles) a partir da qual um monstro parado e sem alvo deixa de ser processado.
 const DORME_A := 34.0
 ## No celular a tela mostra uns 12 tiles: quem está bem além disso pode dormir.
@@ -139,7 +147,11 @@ func _dormir_monstros() -> void:
 		elif not n_perto and not n_dorme:
 			n.set_meta("dormindo", true)
 			n.set_physics_process(false)
-	for m in get_tree().get_nodes_in_group("monsters"):
+	# uma fatia dos monstros por vez (o mapa tem uns mil: todos juntos engasgavam o quadro)
+	var todos := get_tree().get_nodes_in_group("monsters")
+	_fatia = (_fatia + 1) % FATIAS
+	for i in range(_fatia, todos.size(), FATIAS):
+		var m: Node = todos[i]
 		if not is_instance_valid(m):
 			continue
 		var dormindo: bool = m.has_meta("dormindo")
@@ -170,22 +182,75 @@ const CENARIO_FOLGA := 700.0
 const CENARIO_FOLGA_CEL := 380.0  # celular: tela menor e a câmera anda menos de uma olhada à outra
 
 
+## As peças ficam separadas em quadrados do mundo: a cada olhada só mexe nos quadrados que
+## entraram ou saíram da tela, em vez de conferir os milhares de peças (engasgava 4 vezes por segundo).
+const QUADRADO := 320.0
+var _cen := {}        # Vector2i -> peças do cenário
+var _chao := {}       # Vector2i -> pedaços de chão (só no celular)
+var _cen_vis := {}
+var _chao_vis := {}
+var _cen_n := -1
+var _chao_meio := 0.0  # metade do maior pedaço de chão
+
+
+func _montar_quadrados(celular: bool) -> void:
+	_cen.clear()
+	_chao.clear()
+	_cen_vis.clear()
+	_chao_vis.clear()
+	for p in get_tree().get_nodes_in_group("cenario"):
+		_guardar(_cen, p.global_position, p)
+	if celular:
+		for c in get_tree().get_nodes_in_group("chao_pedacos"):
+			var area: Rect2 = c.get_meta("area")
+			_chao_meio = maxf(_chao_meio, maxf(area.size.x, area.size.y) * 0.5)
+			_guardar(_chao, area.get_center(), c)
+
+
+func _guardar(onde: Dictionary, pos: Vector2, n: CanvasItem) -> void:
+	var k := Vector2i((pos / QUADRADO).floor())
+	if not onde.has(k):
+		onde[k] = []
+	onde[k].append(n)
+	n.visible = false
+
+
+func _mostrar_quadrados(onde: Dictionary, antes: Dictionary, r: Rect2) -> Dictionary:
+	var a := Vector2i((r.position / QUADRADO).floor())
+	var b := Vector2i((r.end / QUADRADO).floor())
+	var agora := {}
+	for x in range(a.x, b.x + 1):
+		for y in range(a.y, b.y + 1):
+			var k := Vector2i(x, y)
+			agora[k] = true
+			if not antes.has(k):
+				_ligar(onde.get(k, []), true)
+	for k in antes:
+		if not agora.has(k):
+			_ligar(onde.get(k, []), false)
+	return agora
+
+
+func _ligar(lista: Array, ver: bool) -> void:
+	for n in lista:
+		if is_instance_valid(n):
+			n.visible = ver
+
+
 func _cull_cenario() -> void:
 	var vr: Rect2 = CharacterVisual.view_rect
 	if vr.size.x <= 0.0:
 		return
 	var celular := Settings.is_mobile()
-	var r := vr.grow(CENARIO_FOLGA_CEL if celular else CENARIO_FOLGA)
-	for p in get_tree().get_nodes_in_group("cenario"):
-		var ver: bool = r.has_point(p.global_position)
-		if p.visible != ver:
-			p.visible = ver
+	var folga := CENARIO_FOLGA_CEL if celular else CENARIO_FOLGA
+	var total := get_tree().get_node_count_in_group("cenario") + (get_tree().get_node_count_in_group("chao_pedacos") if celular else 0)
+	if total != _cen_n:
+		_cen_n = total
+		_montar_quadrados(celular)
+	# os quadrados já arredondam para mais, por isso a folga pode ser um pouco menor
+	_cen_vis = _mostrar_quadrados(_cen, _cen_vis, vr.grow(folga - QUADRADO * 0.4))
 	if celular:
-		var perto := vr.grow(CENARIO_FOLGA_CEL)
-		for c in get_tree().get_nodes_in_group("chao_pedacos"):
-			var aparece: bool = perto.intersects(c.get_meta("area"))
-			if c.visible != aparece:
-				c.visible = aparece
+		_chao_vis = _mostrar_quadrados(_chao, _chao_vis, vr.grow(folga * 0.6 + _chao_meio))
 
 
 ## Só as luzes perto da tela ficam ligadas (a cidade tem centenas; cada uma pesa no desenho).
@@ -229,13 +294,14 @@ func _process(delta: float) -> void:
 		_cull_t = 0.25
 		_cull_lights()
 		_cull_cenario()
-	_esta_t -= delta
-	if _esta_t <= 0.0:
-		_esta_t = 45.0
-		_estaticos_sem_mascara()
+	if _esta_t > 0.0:
+		_esta_t -= delta
+		if _esta_t <= 0.0:
+			_estaticos_sem_mascara()
+			get_tree().node_added.connect(_estatico_novo)
 	_sono_t -= delta
 	if _sono_t <= 0.0:
-		_sono_t = 0.6
+		_sono_t = 0.6 / FATIAS
 		_dormir_monstros()
 	_acc += delta
 	_warm -= delta
@@ -296,14 +362,14 @@ func _perf_log(frames: int) -> void:
 	if not Prof.on:
 		return
 	_log_n += 1
-	if _log_n == 2 or _log_n % 12 == 0:
-		_census()
+	if _log_n == 2:
+		_census()   # uma vez só: percorre os milhares de nós e trava o quadro
 	var vis := 0
 	for a in get_tree().get_nodes_in_group("actors"):
 		if a.visual and a.visual.visible:
 			vis += 1
 	var lights := 0
-	for l in get_tree().root.find_children("*", "PointLight2D", true, false):
+	for l in get_tree().get_nodes_in_group("luz_cull"):
 		if l.visible and l.enabled:
 			lights += 1
 	print("ARSONPERF fps=%.1f nivel=%d proc=%.1fms fis=%.1fms desenhos=%d objs=%d prims=%d nos=%d atores_visiveis=%d luzes=%d mem=%dMB | %s" % [fps, Settings.level_now,

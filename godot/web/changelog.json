@@ -1,5 +1,16 @@
 [
  {
+  "versao": "0.19.194",
+  "data": "2026-12-10",
+  "titulo": "XP normal em monstro fraco e menos engasgos",
+  "itens": [
+   "Monstro do seu nível ou mais fraco dá a experiência normal (antes os muito fracos davam só 1)",
+   "Monstro mais forte que você dá bônus de experiência, até o dobro",
+   "Em grupo, o bônus é calculado pelo nível de cada jogador",
+   "Menos engasgos: o jogo não varre mais o mapa inteiro várias vezes por segundo"
+  ]
+ },
+ {
   "versao": "0.19.193",
   "data": "2026-12-10",
   "titulo": "Voando por cima das casas",
