@@ -143,6 +143,10 @@ func _ready() -> void:
 		print("TESTE titulo vaga=", Chars.slot, " classe=", player.classe, " cajado=", player.equipment.get_item(EquipSlot.Slot.MAIN_HAND).id, " salvo=", Chars.info(3), " nome=", player.display_name)
 
 
+const FATIAS := 5
+var _fatia := 0
+
+
 ## Monstros longe de todos os jogadores saem do cálculo de física e voltam quando alguém chega.
 ## Mortos continuam contando o tempo de renascer.
 func _descansar_longe() -> void:
@@ -154,19 +158,23 @@ func _descansar_longe() -> void:
 	var carregados := 0
 	var moradores := 0
 	for n in get_tree().get_nodes_in_group("npc_corpos"):
-		if n.corpo_depois and moradores < 4:
+		if n.corpo_depois and moradores < 1:
 			var gn := Iso.to_grid(n.global_position)
 			for p: Vector2 in gente:
 				if gn.distance_squared_to(p) < 24.0 * 24.0 and Actor.corpo_pronto(n.body_path):
 					n.carregar_corpo()
 					moradores += 1
 					break
-	for m in get_tree().get_nodes_in_group("monsters"):
+	# uma fatia dos monstros por vez: conferir os mil de uma vez engasgava o quadro
+	var todos := get_tree().get_nodes_in_group("monsters")
+	_fatia = (_fatia + 1) % FATIAS
+	for i in range(_fatia, todos.size(), FATIAS):
+		var m: Node = todos[i]
 		if m.corpo_depois:
 			var gm := Iso.to_grid(m.global_position)
 			for p: Vector2 in gente:
 				# poucos por vez, para não dar engasgo
-				if carregados < 3 and gm.distance_squared_to(p) < 30.0 * 30.0 and Actor.corpo_pronto(m.body_path):
+				if carregados < 1 and gm.distance_squared_to(p) < 30.0 * 30.0 and Actor.corpo_pronto(m.body_path):
 					m.carregar_corpo()
 					carregados += 1
 					break
@@ -198,7 +206,7 @@ func _process(delta: float) -> void:
 		Prop.update_fades(player, delta)
 		_cull_t -= delta
 		if _cull_t <= 0.0:
-			_cull_t = 0.5
+			_cull_t = 0.5 / FATIAS
 			_descansar_longe()
 
 

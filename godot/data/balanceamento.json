@@ -17,12 +17,7 @@
     "queda_in": 0.02,
     "c_out": 0.035,
     "piso_out": 0.25,
-    "xp_cinza": -30.0,
-    "xp_cheio": -10.0,
-    "xp_neutro_ate": 4.0,
-    "xp_pico_d": 10.0,
-    "xp_pico": 1.24,
-    "xp_queda": 0.06,
-    "xp_piso": 0.4
+    "xp_bonus_nivel": 0.024,
+    "xp_bonus_max": 2.0
   }
 }

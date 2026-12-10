@@ -85,22 +85,9 @@ static func dano_causado(d: int) -> float:
 	return maxf(piso, 1.0 / (1.0 + c * float(d)))
 
 
-## Multiplica a experiência. 0 = monstro cinza, sem experiência.
+## Multiplica a experiência (d = nível do monstro − nível de quem recebe). Do seu nível ou mais
+## fraco: a experiência normal. Mais forte que você: bônus por nível de diferença, até o teto.
 static func xp_mult(d: int) -> float:
-	var cinza := _n("nivel", "xp_cinza", -30.0)
-	var cheio := _n("nivel", "xp_cheio", -10.0)
-	var x: float = float(d)
-	if x < cinza:
-		return 0.0
-	if x < cheio:
-		return (x - cinza) / maxf(0.001, cheio - cinza)
-	var neutro := _n("nivel", "xp_neutro_ate", 4.0)
-	if x <= neutro:
+	if d <= 0:
 		return 1.0
-	var pico_d := _n("nivel", "xp_pico_d", 10.0)
-	var pico := _n("nivel", "xp_pico", 1.24)
-	if x <= pico_d:
-		return 1.0 + (pico - 1.0) * (x - neutro) / maxf(0.001, pico_d - neutro)
-	var queda := _n("nivel", "xp_queda", 0.06)
-	var piso := _n("nivel", "xp_piso", 0.4)
-	return maxf(piso, pico - queda * (x - pico_d))
+	return minf(_n("nivel", "xp_bonus_max", 2.0), 1.0 + _n("nivel", "xp_bonus_nivel", 0.024) * float(d))

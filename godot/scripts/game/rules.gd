@@ -67,7 +67,7 @@ static func nivel_dano_causado(mlvl: int, plvl: int) -> float:
 	return Balanceamento.dano_causado(mlvl - plvl)
 
 
-## Experiência do monstro para quem matou. 0 = cinza, sem experiência.
+## Multiplicador da experiência: 1 (normal) ou mais, se o monstro é mais forte que o jogador.
 static func nivel_xp(mlvl: int, plvl: int) -> float:
 	return Balanceamento.xp_mult(mlvl - plvl)
 
