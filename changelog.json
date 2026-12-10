@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.19.192",
+  "data": "2026-12-10",
+  "titulo": "Celular mais fluido na caverna",
+  "itens": [
+   "Celular: monstros longe da tela e monstros mortos não são mais desenhados (na caverna eram mais de cem)",
+   "Celular: menos enfeites de magia ao mesmo tempo"
+  ]
+ },
+ {
   "versao": "0.19.191",
   "data": "2026-12-10",
   "titulo": "Automação não trava mais",
