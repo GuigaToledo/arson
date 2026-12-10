@@ -47,9 +47,7 @@ func _build() -> void:
 	minimap_box.offset_bottom = 8 + MINIMAP
 	# tocar no minimapa abre o mapa grande
 	minimap_box.mouse_filter = Control.MOUSE_FILTER_STOP
-	minimap_box.gui_input.connect(func(e):
-		if (e is InputEventMouseButton or e is InputEventScreenTouch) and e.pressed:
-			mapa_grande())
+	minimap_box.gui_input.connect(_toque_mapa)
 	root.add_child(minimap_box)
 	var menu := VBoxContainer.new()
 	menu.set_anchors_preset(Control.PRESET_TOP_RIGHT)

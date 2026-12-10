@@ -98,6 +98,21 @@ func set_map(m) -> void:
 	minimap.setup(m, player)
 
 
+var _mapa_toque := -1000
+
+
+## Abre ou fecha o mapa grande. No celular um toque chega duas vezes (o toque e o clique de mouse
+## que o motor imita): sem a pausa, o mapa abria e fechava na mesma hora.
+func _toque_mapa(e: InputEvent) -> void:
+	if not ((e is InputEventMouseButton or e is InputEventScreenTouch) and e.pressed):
+		return
+	if Time.get_ticks_msec() - _mapa_toque < 300:
+		return
+	mapa_grande()
+	# conta depois de montar o mapa (leva uns décimos de segundo): o segundo evento chega em seguida
+	_mapa_toque = Time.get_ticks_msec()
+
+
 ## Mapa grande (tecla M ou toque no minimapa): tudo o que já foi explorado.
 func mapa_grande() -> void:
 	if _mapa_g != null:
@@ -109,9 +124,7 @@ func mapa_grande() -> void:
 	var fundo := ColorRect.new()
 	fundo.color = Color(0, 0, 0, 0.75)
 	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
-	fundo.gui_input.connect(func(e):
-		if (e is InputEventMouseButton or e is InputEventScreenTouch) and e.pressed:
-			mapa_grande())
+	fundo.gui_input.connect(_toque_mapa)
 	minimap_box.get_parent().add_child(fundo)
 	var tela := get_viewport().get_visible_rect().size
 	var m: Control = load("res://scripts/ui/minimap.gd").new()

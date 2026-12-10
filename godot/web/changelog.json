@@ -1,5 +1,13 @@
 [
  {
+  "versao": "0.19.197",
+  "data": "2026-12-10",
+  "titulo": "Mapa grande no celular",
+  "itens": [
+   "Corrigido: no celular, tocar no minimapa não abria o mapa grande (abria e fechava na mesma hora)"
+  ]
+ },
+ {
   "versao": "0.19.196",
   "data": "2026-12-10",
   "titulo": "Modo 60 fps",
