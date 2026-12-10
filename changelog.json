@@ -1,5 +1,22 @@
 [
  {
+  "versao": "0.19.190",
+  "data": "2026-12-10",
+  "titulo": "Combo de magias sem travar",
+  "itens": [
+   "Conjurar invocação não congela mais o jogo: os desenhos delas são carregados quando você entra",
+   "No combo de magias as faíscas, o sangue e os enfeites têm um limite: eram quase mil ao mesmo tempo"
+  ]
+ },
+ {
+  "versao": "0.19.189",
+  "data": "2026-12-10",
+  "titulo": "Celular mais fluido",
+  "itens": [
+   "Celular: o chão e os enfeites brilhantes fora da tela não são mais desenhados"
+  ]
+ },
+ {
   "versao": "0.19.188",
   "data": "2026-12-10",
   "titulo": "Carregamento muito mais rápido e celular mais leve",
