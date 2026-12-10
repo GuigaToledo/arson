@@ -63,6 +63,12 @@ func _draw_tags() -> void:
 		ElemArt.arc(self, Vector2.ZERO, r, 0, TAU, 40, Color(1, 0.2, 0.12, 0.95), 2.5)
 		ElemArt.arc(self, Vector2.ZERO, r + 3, 0, TAU, 40, Color(1, 0.4, 0.2, 0.35), 4.0)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	# o vídeo junta numa chamada só o que é desenhado em sequência com a mesma textura: por isso
+	# primeiro todas as barras, depois todos os contornos e só então todos os textos (alternando
+	# nome por nome eram umas 80 chamadas por quadro)
+	var textos: Array = []   # [posição, texto, tamanho, cor, grossura do contorno]
+	var bordas: Array = []   # [retângulo, cor]
+	var baloes: Array = []
 	for a in _atores_perto():
 		if not is_instance_valid(a):
 			continue
@@ -104,10 +110,9 @@ func _draw_tags() -> void:
 				fs = 10
 		var w := _largura(font, txt, fs)
 		var at := pos + Vector2(-w * 0.5, 0)
-		draw_string_outline(font, at, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 3, Color(0, 0, 0, 0.9))
-		draw_string(font, at, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
+		textos.append([at, txt, fs, col, 3])
 		if mon == null and actor.fala != "" and Time.get_ticks_msec() < actor.fala_ate:
-			_balao(font, pos + Vector2(0, -20), actor.fala, actor.fala_ate - Time.get_ticks_msec())
+			baloes.append([pos + Vector2(0, -20), actor.fala, actor.fala_ate - Time.get_ticks_msec()])
 		if mon:
 			var f := clampf(mon.hp / mon.max_hp, 0, 1)
 			var bc := Color(0.25, 0.85, 0.25) if f > 0.6 else (Color(0.9, 0.75, 0.2) if f > 0.3 else Color(0.9, 0.2, 0.15))
@@ -115,7 +120,7 @@ func _draw_tags() -> void:
 			draw_rect(Rect2(pos + Vector2(-bw * 0.5, 4), Vector2(bw, 5)), Color(0, 0, 0, 0.8))
 			draw_rect(Rect2(pos + Vector2(-bw * 0.5 + 1, 5), Vector2((bw - 2) * f, 3)), bc)
 			if mon.boss or mon.elite:
-				draw_rect(Rect2(pos + Vector2(-bw * 0.5, 4), Vector2(bw, 5)), edge, false, 1.0)
+				bordas.append([Rect2(pos + Vector2(-bw * 0.5, 4), Vector2(bw, 5)), edge])
 	# números de dano, cura e experiência
 	for it in CombatText.items:
 		if it.t < 0.0:
@@ -127,5 +132,12 @@ func _draw_tags() -> void:
 		var tw := _largura(font, it.text, sz)
 		var c2: Color = it.c
 		c2.a = 1.0 - k * k
-		draw_string_outline(font, p + Vector2(-tw * 0.5, 0), it.text, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, 2, Color(0, 0, 0, c2.a))
-		draw_string(font, p + Vector2(-tw * 0.5, 0), it.text, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, c2)
+		textos.append([p + Vector2(-tw * 0.5, 0), it.text, sz, c2, 2])
+	for b in bordas:
+		draw_rect(b[0], b[1], false, 1.0)
+	for t in textos:
+		draw_string_outline(font, t[0], t[1], HORIZONTAL_ALIGNMENT_LEFT, -1, t[2], t[4], Color(0, 0, 0, 0.9 * t[3].a))
+	for t in textos:
+		draw_string(font, t[0], t[1], HORIZONTAL_ALIGNMENT_LEFT, -1, t[2], t[3])
+	for b in baloes:
+		_balao(font, b[0], b[1], b[2])

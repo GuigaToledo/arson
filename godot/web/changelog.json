@@ -1,5 +1,13 @@
 [
  {
+  "versao": "0.19.195",
+  "data": "2026-12-10",
+  "titulo": "Interface mais leve na batalha",
+  "itens": [
+   "Nomes, barras de vida, números de dano e botões de magia agora são desenhados em lote: bem menos peso por quadro"
+  ]
+ },
+ {
   "versao": "0.19.194",
   "data": "2026-12-10",
   "titulo": "XP normal em monstro fraco e menos engasgos",

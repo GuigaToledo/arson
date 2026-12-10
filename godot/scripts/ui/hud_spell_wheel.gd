@@ -49,6 +49,7 @@ func _draw() -> void:
 	if player == null:
 		return
 	var font := ThemeDB.fallback_font
+	var nomes: Array = []   # [posição, texto, tamanho]: escritos juntos no fim (menos chamadas de vídeo)
 	for i in 10:
 		if i < 8 and not Hud.slot_ready(player, i):
 			continue
@@ -101,8 +102,7 @@ func _draw() -> void:
 		var ly := c.y + (r * 0.5 + 4 if i == 0 else r + 12)
 		if i >= 8:
 			ly = c.y + 4
-		draw_string_outline(font, Vector2(c.x - w * 0.5, ly), label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color.BLACK)
-		draw_string(font, Vector2(c.x - w * 0.5, ly), label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(1, 0.95, 0.85))
+		nomes.append([Vector2(c.x - w * 0.5, ly), label, fs])
 		if controle:
 			var t: String = preload("res://scripts/ui/controle.gd").ROTULOS[i]
 			var tw := font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
@@ -110,3 +110,7 @@ func _draw() -> void:
 			draw_rect(Rect2(at - Vector2(tw * 0.5 + 4, 8), Vector2(tw + 8, 16)), Color(0.05, 0.04, 0.03, 0.92))
 			draw_rect(Rect2(at - Vector2(tw * 0.5 + 4, 8), Vector2(tw + 8, 16)), Color(1.0, 0.82, 0.4), false, 1.0)
 			draw_string(font, at + Vector2(-tw * 0.5, 4), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1.0, 0.95, 0.8))
+	for t in nomes:
+		draw_string_outline(font, t[0], t[1], HORIZONTAL_ALIGNMENT_LEFT, -1, t[2], 4, Color.BLACK)
+	for t in nomes:
+		draw_string(font, t[0], t[1], HORIZONTAL_ALIGNMENT_LEFT, -1, t[2], Color(1, 0.95, 0.85))
