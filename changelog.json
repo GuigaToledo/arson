@@ -1,5 +1,16 @@
 [
  {
+  "versao": "0.19.185",
+  "data": "2026-12-09",
+  "titulo": "Mortos-vivos, demônios e magos novos; filtro de saque",
+  "itens": [
+   "Visual novo, realista, para esqueletos, zumbis, carniçal, Lich, demônios, golem de lava, magos sombrios, Mortimer, cultistas, druidas e fantasmas",
+   "Na bolsa: marque \"Só pegar equipamentos da minha classe, do meu nível para cima\" para o resto que cair de monstro ficar para trás (itens únicos de chefe vêm sempre)",
+   "Game Master: mudar nível e nível mágico, dar experiência, curar, reviver e chamar outros jogadores",
+   "Game Master: criaturas aliadas que lutam ao seu lado e itens largados no chão"
+  ]
+ },
+ {
   "versao": "0.19.184",
   "data": "2026-12-09",
   "titulo": "Game Master: mapa clicável e ordens aos NPCs",
