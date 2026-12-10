@@ -24,13 +24,13 @@ const MAX_EMISSORES_CEL := 9
 ## Teto de verdade: acima disto o emissor nem é criado. Num combo em cima de um bando chegavam a
 ## quase mil ao mesmo tempo e o jogo caía para menos de 10 quadros por segundo.
 const TETO_EMISSORES := 70
-const TETO_EMISSORES_CEL := 30
+const TETO_EMISSORES_CEL := 20
 
 
 ## Tela já cheia de efeitos? Os enfeites da conjuração (círculo, clarão, coluna) são pulados;
 ## projéteis, golpes e áreas que ferem continuam aparecendo.
 static func cheio() -> bool:
-	return _fx_vivos > (30 if MOBILE else 60)
+	return _fx_vivos > (18 if MOBILE else 60)
 
 
 static func cabe_emissor() -> bool:

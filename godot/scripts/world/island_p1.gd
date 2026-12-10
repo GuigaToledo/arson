@@ -30,6 +30,7 @@ var player: Player
 
 var _cull_t := 0.0
 const LONGE_TILES := 34.0
+const LONGE_CEL := 21.0
 
 
 ## Junta as 9 texturas do chão num atlas 3x3 (uma textura só). Antes era um Texture2DArray, que
