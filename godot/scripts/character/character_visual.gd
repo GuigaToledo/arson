@@ -52,6 +52,12 @@ var _eye_light: PointLight2D
 var _core_light: PointLight2D
 
 
+## Corpo que já vem desenhado inteiro (monstros, invocações, guardas): só a camada do corpo é
+## criada. As de equipamento (14 por criatura, e há quase mil monstros no mapa) só nascem se
+## algo for vestido. Deixa o jogo carregar bem mais rápido e pesar menos.
+var so_corpo := false
+
+
 ## Troca o corpo depois de montado (ex.: jogador da rede, cuja classe chega depois).
 func set_body(it: EquipmentItem) -> void:
 	if it == null or it == body_item:
@@ -69,13 +75,8 @@ func set_body(it: EquipmentItem) -> void:
 
 func setup(eq: EquipmentComponent) -> void:
 	equipment = eq
-	for s in [-1] + EquipSlot.all() + [CAPE_FRONT]:
-		var l := EquipLayer.new()
-		l.slot = s
-		l.body_colors = body_colors
-		l.name = "Corpo" if s == -1 else ("CapaFrente" if s == CAPE_FRONT else EquipSlot.slot_name(s))
-		add_child(l)
-		layers[s] = l
+	for s in ([-1] if so_corpo else [-1] + EquipSlot.all() + [CAPE_FRONT]):
+		var l := _nova_camada(s)
 		if s == CAPE_FRONT:
 			l.set_item(eq.get_item(S.CAPE))
 		elif s != -1:
@@ -135,12 +136,28 @@ func _ajustar_escudo() -> void:
 
 
 func _on_equipment_changed(slot: int, item: EquipmentItem) -> void:
+	if not layers.has(slot):
+		_nova_camada(slot)
+		_reorder(true)
 	layers[slot].set_item(item)
 	if slot == S.OFF_HAND:
 		_ajustar_escudo()
 	if slot == S.CAPE:
+		if not layers.has(CAPE_FRONT):
+			_nova_camada(CAPE_FRONT)
+			_reorder(true)
 		layers[CAPE_FRONT].set_item(item)
 	_atualizar_aura()
+
+
+func _nova_camada(s: int) -> EquipLayer:
+	var l := EquipLayer.new()
+	l.slot = s
+	l.body_colors = body_colors
+	l.name = "Corpo" if s == -1 else ("CapaFrente" if s == CAPE_FRONT else EquipSlot.slot_name(s))
+	add_child(l)
+	layers[s] = l
+	return l
 
 
 ## Aura de quem veste um conjunto por nível alto (a do maior conjunto completo).

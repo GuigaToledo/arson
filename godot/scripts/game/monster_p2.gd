@@ -163,10 +163,28 @@ func _player() -> Node2D:
 	return best
 
 
-## Até onde o monstro enxerga uma invocação mesmo sem tela (servidor) ou logo fora dela.
-const VER_ISCA := 13.0
+## Até onde o monstro enxerga uma invocação quando não há tela (servidor).
+const VER_ISCA := 11.0
 ## Com uma invocação como alvo ele persegue até aqui antes de desistir.
-const SEGUE_ISCA := 20.0
+const SEGUE_ISCA := 16.0
+## Quantos monstros as invocações puxam ao mesmo tempo só por serem vistas (a caverna inteira
+## vindo de uma vez matava o jogo no celular).
+const MAX_ISCADOS := 10
+static var _iscados := 0
+static var _iscados_t := -1000
+
+
+## Há vaga para mais um monstro vir atrás de uma invocação? (conta no máximo 2 vezes por segundo)
+func _cabe_isca() -> bool:
+	var agora := Time.get_ticks_msec()
+	if agora - _iscados_t > 500:
+		_iscados_t = agora
+		_iscados = 0
+		for m in get_tree().get_nodes_in_group("monsters"):
+			var alvo = m.foe
+			if alvo != null and is_instance_valid(alvo) and alvo.is_in_group("summons"):
+				_iscados += 1
+	return _iscados < MAX_ISCADOS
 
 
 ## Os dois estão aparecendo na tela?
@@ -187,10 +205,13 @@ func _quem_vejo(ver: float) -> Node2D:
 		var d := Rules.gdist(global_position, p.global_position)
 		var ve := d < ver
 		if not ve and ver > 0.0 and p.is_in_group("summons") and (drag == null or drag.estado != "sono"):
-			ve = d < VER_ISCA or _na_tela_com(p)
+			var tem_tela := CharacterVisual.view_rect.size.x > 0.0
+			ve = (_na_tela_com(p) if tem_tela else d < VER_ISCA) and _cabe_isca()
 		if ve and d < bd:
 			bd = d
 			best = p
+	if best != null and best.is_in_group("summons"):
+		_iscados += 1
 	return best
 
 

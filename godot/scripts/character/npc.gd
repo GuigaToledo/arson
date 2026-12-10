@@ -39,6 +39,10 @@ var _parado_t := 1.0
 
 
 func _ready() -> void:
+	# o desenho só é carregado quando um jogador chega perto (a ilha carrega os mais próximos
+	# primeiro): carregar todos os moradores ao entrar deixava a tela parada por segundos
+	if body_path.ends_with(".json") and not EM_PE.has(body_path.get_base_dir().get_file()):
+		corpo_depois = true
 	super._ready()
 	add_to_group("npc_corpos")  # perf.gd põe para dormir os que estão longe de todos os jogadores
 	var modelo := body_path.get_base_dir().get_file()

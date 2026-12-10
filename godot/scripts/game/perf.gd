@@ -37,6 +37,11 @@ func _ready() -> void:
 			_ceil = 3
 	else:
 		Settings.level_now = Settings.quality
+	if Settings.is_mobile():
+		# no celular a física (todos os monstros) roda 30 vezes por segundo em vez de 60, e quando
+		# o quadro atrasa não é repetida mais de 2 vezes: era o que mais pesava nas lutas grandes
+		Engine.physics_ticks_per_second = 30
+		Engine.max_physics_steps_per_frame = 2
 	apply()
 
 
@@ -90,6 +95,8 @@ func _estaticos_sem_mascara() -> void:
 			sb.collision_mask = 0
 ## Distância (em tiles) a partir da qual um monstro parado e sem alvo deixa de ser processado.
 const DORME_A := 34.0
+## No celular a tela mostra uns 12 tiles: quem está bem além disso pode dormir.
+const DORME_A_CEL := 18.0
 ## Moradores e guardas dormem fora da tela (mais esta folga em pixels) e longe de qualquer jogador.
 const NPC_FOLGA := 360.0
 const NPC_DORME_A := 10.0
@@ -142,8 +149,9 @@ func _dormir_monstros() -> void:
 				m.set_physics_process(true)
 			continue
 		var perto := false
+		var limite := DORME_A_CEL if Settings.is_mobile() else DORME_A
 		for g: Vector2 in gente:
-			if Rules.gdist(m.global_position, g) < DORME_A:
+			if Rules.gdist(m.global_position, g) < limite:
 				perto = true
 				break
 		if perto and dormindo:
@@ -152,6 +160,8 @@ func _dormir_monstros() -> void:
 		elif not perto and not dormindo and m.is_physics_processing():
 			m.set_meta("dormindo", true)
 			m.set_physics_process(false)
+			if m.visual != null:
+				m.visual.visible = false  # longe da tela: acorda e volta a desenhar sozinho
 
 
 ## O mundo tem milhares de peças de cenário (árvores, móveis, paredes): as que estão longe da tela

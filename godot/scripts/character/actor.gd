@@ -44,6 +44,7 @@ func _ready() -> void:
 	visual = _make_visual()
 	visual.name = "Visual"
 	visual.body_colors = body_colors
+	visual.so_corpo = body_path.ends_with(".json") and start_items.is_empty()
 	if body_path.ends_with(".json"):
 		if corpo_depois:
 			# sem luzes de olhos/núcleo do desenho provisório enquanto o corpo não chega
@@ -259,7 +260,8 @@ static func sprite_body(json_path: String, sufixo := "") -> EquipmentItem:
 			var img := tex.get_image()
 			if img.is_compressed():
 				img.decompress()
-			img.resize(maxi(1, img.get_width() / 2), maxi(1, img.get_height() / 2), Image.INTERPOLATE_LANCZOS)
+			if img.get_width() > 1 and img.get_height() > 1:
+				img.shrink_x2()  # redução direta pela metade: o filtro caprichado levava ~20 s para carregar no celular
 			tex = ImageTexture.create_from_image(img)
 		var off := Vector2(PX - float(info.pe[0]), PY - float(info.pe[1]))
 		for di in SPRITE_DIRS.size():
