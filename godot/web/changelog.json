@@ -1,5 +1,16 @@
 [
  {
+  "versao": "0.19.193",
+  "data": "2026-12-10",
+  "titulo": "Voando por cima das casas",
+  "itens": [
+   "Voando, você não atravessa mais as paredes das casas: passa por cima do telhado",
+   "Para entrar voando, passe pela porta ou por uma janela; lá dentro as paredes seguram",
+   "Pousar em cima de um telhado coloca você no chão do lado de fora",
+   "As asas agora sobem junto com o personagem"
+  ]
+ },
+ {
   "versao": "0.19.192",
   "data": "2026-12-10",
   "titulo": "Celular mais fluido na caverna",

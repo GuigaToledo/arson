@@ -19,6 +19,8 @@ func _process(d: float) -> void:
 	_t += d
 	visible = pl != null and (pl.immortal_t > 0.0 or pl.voando) and not pl.dead and not pl.get("sem_asas")
 	if visible:
+		var corpo: Node2D = pl.get("visual")
+		position.y = corpo.position.y if corpo != null else 0.0   # voando, sobem com o corpo
 		queue_redraw()
 
 
