@@ -1,5 +1,17 @@
 [
  {
+  "versao": "0.19.186",
+  "data": "2026-12-10",
+  "titulo": "Bandidos, minotauro e animais com visual novo",
+  "itens": [
+   "Bandido, Bandido Novato e o chefe deles, o Capitão Korvo, com visual novo e realista",
+   "Minotauro com cabeça de touro, chifres, argola no nariz e machado",
+   "Lobos, lobo-chifre, cão infernal, urso, onça, pantera e ratazana novos",
+   "Aranhas peludas, cobras com escamas e morcegos com asas de membrana",
+   "Slimes translúcidos, com o que sobrou do último aventureiro dentro"
+  ]
+ },
+ {
   "versao": "0.19.185",
   "data": "2026-12-09",
   "titulo": "Mortos-vivos, demônios e magos novos; filtro de saque",
