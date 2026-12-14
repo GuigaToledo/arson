@@ -1,0 +1,251 @@
+# Arson: produção de equipamentos (Etapa 0, plano)
+
+Este documento é só o plano. Nenhum código foi alterado. Os números são **propostas**: marque o que quiser mudar. As perguntas que só você decide estão no fim (seção 15).
+
+## 1. O que o código mostra e muda o pedido
+
+| Achado | O que significa |
+|---|---|
+| Os 50 conjuntos por nível usam hoje a **mesma armadura de guerra** (elmo, peitoral, manoplas, grevas, botas de ferro). A lista `METAL` em `item_series.gd` não é mais usada. | Não existe peça de tecido nos 50 conjuntos. Para haver alfaiataria, preciso criar uma **linha de tecido** (os desenhos de capuz, manto, luvas, calça, sandália e capa já existem no jogo). |
+| O mundo de hoje tem 172.800 tiles (principal 240×360 + ilhas 240×360). | 600×600 = 360.000 tiles: 2,1 vezes o total e 4,2 vezes o mapa principal. |
+| Todos os monstros são criados quando o jogo abre (teste sem tela: cerca de 25 mil nós e 1,8 GB de memória). | O mapa maior exige criar e soltar monstros por região, sem mudar o número de cada um (o multiplayer depende dele). |
+| `extra.pck` tem 97,6 MB e o GitHub recusa arquivos acima de 100 MB. | Folhas de animação novas não cabem sem um terceiro pacote. Isso pesa na escolha das animações (seção 14). |
+| O progresso é salvo no aparelho de cada jogador, não no servidor. | Trapaça com relógio dá para dificultar, mas quem editar o arquivo de save consegue burlar. |
+
+## 2. Profissões
+
+| Profissão | Faz | Ferramenta |
+|---|---|---|
+| Mineração | minério | picareta |
+| Ferraria | lingote (forja) e armadura de metal (bigorna) | martelo |
+| Joalheria | anel, colar, joia de foco da varinha | kit de joalheiro |
+| Lenhador | madeira | machado |
+| Marcenaria | varinha | (bancada) |
+| Criação de aranhas | teia | magia de captura |
+| Alfaiataria | tecido e peça de pano | tesoura de corte |
+| Cultivo | papiro | (mão) |
+| Encadernação | fibras, folhas, livro e escrita | pilão, pena e tinta |
+
+Cada profissão vai do nível 1 ao 500 e sobe separada. Um item ou recurso de nível N pede nível N na profissão.
+
+- **XP por ação:** `8 + N` (N é o nível do item ou recurso usado).
+- **XP para subir do nível n:** `(8 + n) × (5 + n/10)`. São cerca de 5 ações no começo e 55 no fim.
+- **Do 1 ao 500:** cerca de 15 mil ações por profissão, perto de 17 horas a 4 s por ação.
+- **Elementos por nível:** 1 no nível 1, mais 1 a cada 50, até os 8 no nível 350.
+
+## 3. Metais
+
+| Metal | Raridade | Conjuntos (nível) | Onde minerar | Nível de mineração | XP | Tempo / volta |
+|---|---|---|---|---|---|---|
+| Cobre | comum | 10–20 | Vila dos Slimes, Floresta dos Goblins | 1 | 18 | 3 s / 1 min |
+| Ferro | comum | 30–60 | Planícies Orc, Colinas dos Ogros e Gigantes, Penhascos | 30 | 38 | 3,5 s / 2 min |
+| Prata | incomum | 70–80 | Brejo, Labirinto | 70 | 78 | 4 s / 3 min |
+| Mithril | incomum | 90–110 | Campos Vulcânicos, Tundra | 90 | 98 | 4 s / 3 min |
+| Adamante | raro | 120–140 | Dragão de Pedra, Vermelho e Verde | 120 | 128 | 4,5 s / 4 min |
+| Obsidiana | raro | 150–170 | Abismo Negro, Bosque Carmesim, Geleira | 150 | 158 | 4,5 s / 4 min |
+| Dracônio | muito raro | 180–220 | Floresta Assombrada, Picos Gelados, Caldeira | 180 | 188 | 5 s / 5 min |
+| Aço Ancestral | muito raro | 230–240 | Covil do Ancião, Ilha do Vendaval | 230 | 238 | 5 s / 6 min |
+| Ecoíta | épico | 250–290 | Ilha dos Ecos | 250 | 258 | 5 s / 6 min |
+| Cronita | épico | 300–340 | Ilha dos Cristais do Tempo | 300 | 308 | 5,5 s / 7 min |
+| Umbrita | épico | 350–390 | Sombras Etéreas | 350 | 358 | 5,5 s / 7 min |
+| Glacita | lendário | 400–440 | Gelo Eterno | 400 | 408 | 6 s / 8 min |
+| Caosita | lendário | 450–490 | Caos Primordial | 450 | 458 | 6 s / 8 min |
+| Ferro do Fim | lendário | 500 | Cidadela | 500 | 508 | 6 s / 10 min |
+
+Cada rocha dá de 2 a 4 minérios e depois se esgota.
+
+**Metais de joia:** prata (conjuntos 10–80), ouro (90–240, rochas nas cavernas e no vulcão) e platina (250–500, nas ilhas).
+
+**Lingote:** 3 minérios (4 a partir de Dracônio), na forja.
+
+**Armadura na bigorna:** capacete 3 lingotes, peitoral 6, ombreiras 3, manoplas 2, grevas 4, botas 2. São 20 lingotes por conjunto.
+
+### Como os 50 conjuntos usam os metais
+
+Cada conjunto continua com o nome, a cor e o enfeite de hoje. Ele é feito do **metal da faixa** mais um **acabamento**, que é um saque comum dos monstros daquele nível (pele, presa, osso, pena, cristal). Assim 14 metais cobrem os 50 conjuntos sem criar 50 minérios, e o saque ganha uso além de vender.
+
+## 4. Árvores raras
+
+| Árvore | Nível de corte | Onde | XP | Volta |
+|---|---|---|---|---|
+| Salgueiro | 1 | Vila dos Slimes, Floresta dos Goblins | 18 | 3 min |
+| Teca | 30 | Selva, Planícies Orc | 38 | 4 min |
+| Ébano | 70 | Labirinto, Bosque Sombrio | 78 | 5 min |
+| Cinzaviva | 90 | Campos Vulcânicos | 98 | 5 min |
+| Pinho de Gelo | 120 | Tundra, Geleira | 128 | 6 min |
+| Sangueira | 150 | Bosque Carmesim | 158 | 6 min |
+| Assombro | 180 | Floresta Assombrada | 188 | 7 min |
+| Ancião | 230 | Covil do Ancião, Vendaval | 238 | 8 min |
+| Raiz-Eco | 250 | Ecos | 258 | 8 min |
+| Cronomadeira | 300 | Cristais do Tempo | 308 | 9 min |
+| Umbral | 350 | Sombras Etéreas | 358 | 9 min |
+| Cristalina | 400 | Gelo Eterno | 408 | 10 min |
+| Caótica | 450 | Caos Primordial | 458 | 10 min |
+| Árvore do Fim | 500 | Cidadela | 508 | 12 min |
+
+Cada árvore dá de 3 a 5 toras. **Varinha:** 3 toras da faixa + 1 joia de foco (1 lingote do metal de joia + 1 gema), feitas na marcenaria.
+
+## 5. Mapa
+
+Desenho com as áreas numeradas e suas coordenadas: [producao-mapa.png](producao-mapa.png). Ele usa o seu modelo (`prompts/mapa-arson-final.svg`) na proporção 2 pontos = 1 tile.
+
+- **Centro:** cidade no tile (300, 312), com as fazendas em volta, em área segura.
+- **Caminho:** a estrada sai pelo leste e segue a ordem de nível: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10 → 11 → 12 → 13 → 14 → 15 → 16 → 17 → 18 → 19 → 20 → 21 → 22 → 23 → 24 → 25 → 26.
+- **Cordilheira:** fecha a região inicial. A Fortaleza do Lorde (13), a Tundra (15) e os três dragões (16, 17 e 18) ficam atrás dela e só se alcançam dando a volta pela estrada.
+- **Só por teleporte:** 27, 28, 31 e 32 (ilhas) e 29 e 30 (vales fechados), nesta ordem: 27 → 28 → 29 → 30 → 31 → 32.
+- **Aviso de perigo:** ao entrar numa área com nível mínimo 15 acima do seu, aparece um aviso na tela.
+- **Em cada área:** os monstros e chefes de hoje, as rochas e árvores da faixa e um ponto de viagem liberado na primeira visita.
+
+**Desempenho.** O plano é:
+
+1. guardar o terreno em pedaços de 48×48 e desenhar só os próximos;
+2. criar monstros só perto de algum jogador (no anfitrião), mantendo o número de cada um;
+3. medir antes e depois: tempo de abrir, memória e FPS no PC, na web e no celular;
+4. converter posições de saves, casas, spawns, portões e caminhos, e testar com um save antigo. Hoje, quando o mapa muda, o jogo já descarta a posição salva e o personagem volta à cidade.
+
+Sugestão: dividir a etapa 1 em **1a** (carregar por região no mapa atual, para medir o ganho sem mudar nada de lugar) e **1b** (mapa novo).
+
+## 6. Magia de captura
+
+- **Quem aprende:** todas as classes, como magia de Luz **Laço de Captura**, no nível 20. Corvin, o Escriba, entrega a primeira missão.
+- **Atordoar antes:** vale qualquer controle que o jogo já tem (atordoar, congelar, paralisar ou prender). Fogo/Lava usa a magia da Lava.
+- **Chance:** 35% + 1% por nível de Criação acima do nível da aranha + até 20% conforme a vida que falta. Máximo de 90%. Errou, a aranha se solta e o controle acaba.
+- **Limite:** o número de vagas da fazenda. Chefes (Rainha Aracnídea) não são capturados.
+
+## 7. Fazenda de aranhas
+
+- **Onde:** lado oeste da cidade, perto do tile (278, 298), dentro da área segura.
+- **Vagas:** 4 no começo, +1 a cada 25 níveis de Criação, até 24.
+- **Manutenção:** nenhuma (sem comida). Ver pergunta 6.
+- **Produção:** cada aranha faz 1 teia a cada 20 min (faixa 1) até 60 min (faixa 450+). O jogador colhe tocando no ninho.
+- **Jogo fechado:** conta até **8 horas** e para.
+- **Relógio:** o jogo usa a hora do site (o cabeçalho `Date` de `version.json`, que funciona na web, no PC e no celular) e guarda a maior hora já vista. Relógio voltado para trás não dá nada. Sem internet, só conta o tempo com o jogo aberto.
+
+## 8. Tecidos
+
+| Tecido | Criação / Alfaiataria | Aranha | Onde capturar |
+|---|---|---|---|
+| Linho de Aranha | 1 | Aranha Jovem | ilha inicial e campos |
+| Seda | 30 | Aranha Gigante | floresta |
+| Seda Grossa | 70 | Aranha Cavernosa | morros e cavernas |
+| Veludo Sombrio | 120 | Tecelã Rochosa (nova cor) | Dragão de Pedra |
+| Brocado Rubro | 150 | Aranha Rubra (nova cor) | Bosque Carmesim |
+| Seda Espectral | 180 | Aranha Espectral (nova cor) | Floresta Assombrada |
+| Tecido Temporal | 250 | Aranha do Eco (nova cor) | ilhas 250–349 |
+| Manto de Sombras | 350 | Aranha Sombria (nova cor) | Sombras Etéreas |
+| Seda Glacial | 400 | Aranha Gélida (nova cor) | Gelo Eterno |
+| Trama do Caos | 450 | Aranha do Caos (nova cor) | Caos e Cidadela |
+
+**Tear:** 2 teias = 1 tecido. **Mesa de corte:** capuz 2 tecidos, manto 4, luvas 1, calça 3, sandálias 1, capa 2 (13 tecidos, ou 26 teias, por conjunto).
+
+Tear e mesa de corte ficam na tecelagem de Joana e Mara. As aranhas novas usam os modelos atuais em outras cores (sem custo).
+
+**Tecido × metal:** proposta: a peça de pano dá mais mana e dano de magia; a de metal, mais defesa e vida; a soma fica igual. As duas contam para o mesmo conjunto.
+
+## 9. Papiro e livros
+
+- **Onde:** lado sul da cidade, perto dos tiles (282, 335) e (321, 336).
+- **Canteiros:** 6 no começo, +1 a cada 25 níveis de Cultivo, até 24.
+- **Crescimento:** 30 min (faixa 1) até 3 h (faixa 450+). Com o jogo fechado cresce até **12 horas** (mesma regra de relógio).
+- **Tipos:** 10, nas mesmas faixas dos tecidos (Papiro do Brejo, Dourado, Rubro, Espectral, Temporal, das Sombras, Glacial, do Caos...). A semente é comprada com Corvin.
+- **Passos:** colher → pilão (3 papiros = 2 fibras) → prensa (2 fibras = 1 folha) → montar (8 folhas + 1 couro) → encantar na pedra rúnica → escrever. Ficam na biblioteca.
+
+## 10. Escrita dos encantamentos
+
+Cada página escrita fortalece um dos **8 tipos de magia** que o jogo já tem: alvo único, controle, escudo, cone ou linha, invocação, área, mistura de alvo único e mistura em área. As magias de Luz entram como um nono tipo, "cura e bênção".
+
+- **Efeito:** +6% de força naquele tipo (dano, cura, escudo ou vida da invocação).
+- **Quantas cabem:** 1 página no nível 1 de Encadernação, mais 1 a cada 100, até 4.
+- **Repetir:** no máximo 2 páginas do mesmo tipo.
+
+## 11. Gemas
+
+| Gema | Raridade | Cai de monstros de nível | Bônus no anel ou colar |
+|---|---|---|---|
+| Quartzo | comum | 1+ | +2% de vida |
+| Ametista | comum | 30+ | +3% de mana |
+| Topázio | incomum | 70+ | +3% de defesa |
+| Safira | incomum | 120+ | +4% de mana |
+| Esmeralda | raro | 180+ | +5% de vida |
+| Rubi | muito raro | 250+ | +5% de dano de magia |
+| Diamante | épico | 350+ | +6% de defesa e vida |
+| Coração do Fim | lendário | 450+ | +8% de dano de magia |
+
+**Chance de cair:** comum 3%, elite 15%, chefe 100% (1 ou 2). Cai a melhor gema que o nível do monstro permite, com 25% de chance de cair uma acima. Anel tem 1 encaixe; colar tem 2.
+
+## 12. Runas e vários elementos
+
+**Fragmentos:** monstro com elemento solta o do próprio elemento; sem elemento, um sorteado. Comum 4% (1 fragmento), elite 25% (1 a 3), chefe 100% (5 a 15, conforme o nível).
+
+| Runa | Feita de | Fragmentos | Bônus (sobre o dano do elemento do item) |
+|---|---|---|---|
+| Pequena | 4 fragmentos | 4 | +5% |
+| Média | 4 pequenas | 16 | +10% |
+| Grande | 4 médias | 64 | +16% |
+| Gigante | 4 grandes | 256 | +24% |
+| Colossal (última) | 4 gigantes | 1.024 | +33% |
+
+Ritmo estimado: uns 45 fragmentos por hora de luta. Uma gigante leva perto de 6 horas; 8 gigantes (2.048 fragmentos), perto de 45 horas; é meta de fim de jogo.
+
+**Vários elementos:** cada runa só aumenta o próprio elemento, então os bônus não se multiplicam entre si. Em armadura, roupa e joia, a runa dá **resistência** ao elemento (até 3% por peça, teto de 60% no total).
+
+**Fora da classe:** proposta: o mago pode gravar qualquer elemento. Os dois da classe aumentam o dano; os outros só dão resistência, para as classes continuarem diferentes.
+
+**Pedras rúnicas:** 8, uma por elemento, num anel em volta da cidade, a uns 25 tiles do centro.
+
+## 13. Preços e quedas
+
+### Ferramentas (Borin) e bancada
+
+| Item | Ouro |
+|---|---|
+| Picareta, machado | 100 cada |
+| Martelo | 150 |
+| Tesoura de corte | 120 |
+| Pilão | 60 |
+| Pena e tinta | 80 |
+| Kit de joalheiro | 800 |
+| Bancada de joalheiro para casa | 5.000 |
+
+As casas custam hoje de 1.500 a 6.000.
+
+### Queda de equipamento: hoje e proposta
+
+| Equipamento | Comum hoje | Elite hoje | Chefe hoje | Proposta (só chefe) |
+|---|---|---|---|---|
+| Peça do conjunto por nível | 2,2% | 16% | 100% | 40% |
+| Anel | 1,2% | 8% | 50% | 15% |
+| Amuleto | 1% | 6% | 50% | 15% |
+| Peça de conjunto especial | — | 4% | 35% | 20% |
+| Item avulso | 10% (golem 35%) | 25% | item próprio 30% | 15% |
+
+Hoje os baús de acampamento dão 1 item sempre (mais 30% de conjunto especial), as missões dão 1 escolha a cada 4 e as lojas vendem equipamento. Proposta: comuns, elites e baús passam a dar **materiais**; missões continuam dando equipamento; lojas vendem só o básico até o nível 10.
+
+Cada queda só muda quando a produção correspondente já estiver funcionando.
+
+## 14. Animações
+
+| Opção | Como fica | Trabalho |
+|---|---|---|
+| **A (recomendada)** | Usa as poses de ataque e de conjuração que já existem, com a ferramenta desenhada por código na mão (como o `comer_fx.gd`) | pequeno; serve para as 15 ações; não aumenta os pacotes |
+| B | 3 poses novas (bater, moer e serrar, agachar) e ferramentas por código | grande: cada pose nova precisa ser gerada para o corpo e para **cada** peça vestida; precisa de um terceiro pacote |
+| C | Uma folha própria para cada ação | muito grande; não recomendo |
+
+## 15. Perguntas que só você decide
+
+1. **Quem já passou do nível 250:** libero os teleportes que a pessoa já usou, ou todos precisam matar o Dragão do Vendaval e os chefes na ordem?
+2. **Linha de tecido:** posso criar as peças de pano como itens novos dentro dos 50 conjuntos (seção 8)?
+3. **Elementos fora da classe:** só resistência (proposta), dano completo, ou não pode?
+4. **Runa colossal:** paramos nela, na gigante, ou continua sem fim?
+5. **Itens que os jogadores já têm:** continuam como estão (proposta) ou precisam de encantamento para manter o bônus?
+6. **Aranhas:** sem manutenção (proposta) ou precisam de comida?
+7. **Lojas e missões:** continuam dando equipamento como na seção 13?
+8. **Animações:** A, B ou C?
+9. **Ritmo:** 17 horas por profissão até o nível 500 está bom, ou quer mais longo?
+10. **Venda entre jogadores:** materiais e itens fabricados podem ser trocados no grupo?
+
+## Ordem das etapas
+
+1. mapa novo (1a carregamento por região, 1b mapa) · 2. minérios · 3. forja e armaduras · 4. gemas, joalheria e bancada na casa · 5. árvores e marcenaria · 6. runas e elementos · 7. captura, fazenda de aranhas, tear e corte · 8. papiro e livros · 9. quedas · 10. animações e acabamento.
+
+Cada etapa termina jogável, testada em headless com perfil separado, com commit e push. Nada pago é usado.
