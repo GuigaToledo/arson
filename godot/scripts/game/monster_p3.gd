@@ -442,6 +442,16 @@ func _physics_inner(delta: float) -> void:
 		facing = Iso.dir_from_vector(foe.global_position - global_position)
 
 
+## `move_and_slide` anda sempre um passo de física. Quando o monstro pensa de 2 em 2 ou de 3 em 3,
+## `delta` traz o tempo somado: a velocidade é multiplicada só durante o movimento, senão ele
+## andaria na metade ou num terço do ritmo.
+func _deslizar(delta: float) -> void:
+	var k := maxf(1.0, delta / get_physics_process_delta_time())
+	velocity *= k
+	super._deslizar(delta)
+	velocity /= k
+
+
 func _physics_process(delta: float) -> void:
 	var t0 := Prof.t()
 	# fora da tela só vale pensar de 3 em 3 quadros (com o tempo somado): lutas grandes e os que

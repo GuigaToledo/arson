@@ -1,5 +1,13 @@
 [
  {
+  "versao": "0.19.198",
+  "data": "2026-12-14",
+  "titulo": "Monstros fora da tela",
+  "itens": [
+   "Corrigido: monstros fora da tela andavam a um terço da velocidade e demoravam a chegar"
+  ]
+ },
+ {
   "versao": "0.19.197",
   "data": "2026-12-10",
   "titulo": "Mapa grande no celular",
