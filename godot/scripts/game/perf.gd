@@ -330,6 +330,7 @@ func _process(delta: float) -> void:
 		return
 	fps = _frames / _acc
 	SpellArt.adaptar(fps)
+	_fisica_da_batalha()
 	# com o FPS baixo, quem não é o jogador perde as peças pequenas (ombros, luvas, botas, capa): menos desenhos
 	if fps < 38.0 or Settings.modo60():
 		CharacterVisual.lod = true
@@ -369,6 +370,21 @@ func _process(delta: float) -> void:
 		Settings.level_now += 1
 		_good = 0
 		apply()
+
+
+## Luta pesada no computador: a física (todos os monstros) passa de 60 para 30 vezes por segundo,
+## como já é no celular. Com 24 a 40 monstros isso rendeu de 40% a 70% mais FPS; abaixo de 35 FPS
+## a tela já não mostra diferença. Volta a 60 quando a luta acaba.
+func _fisica_da_batalha() -> void:
+	if Settings.is_mobile():
+		return  # o celular já roda a 30 o tempo todo (ver _ready)
+	var leve := Engine.physics_ticks_per_second == 30
+	if not leve and em_batalha and fps < 35.0:
+		Engine.physics_ticks_per_second = 30
+		Engine.max_physics_steps_per_frame = 2
+	elif leve and (not em_batalha or fps > 70.0):
+		Engine.physics_ticks_per_second = 60
+		Engine.max_physics_steps_per_frame = 3
 
 
 var _log_n := 0

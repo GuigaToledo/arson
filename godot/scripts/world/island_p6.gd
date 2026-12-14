@@ -18,8 +18,8 @@ func _teste_fps() -> void:
 	player.global_position = Iso.to_screen(rua)
 	player.camera.reset_smoothing()
 	await get_tree().create_timer(3.0).timeout
-	var perf: Node = null
-	for n in get_tree().root.find_children("*", "", true, false):
+	var perf: Perf = null
+	for n in get_children():
 		if n is Perf:
 			perf = n
 	# sem luzes
@@ -65,6 +65,333 @@ func _teste_fps() -> void:
 	player.save()
 	print("FPS salvar=", (Time.get_ticks_usec() - t0) / 1000.0, "ms")
 	print("FPS fim")
+
+
+## Régua oficial do objetivo no PC (--teste-fps-combate): vento/raio nível 500 em campo aberto,
+## 40 monstros em volta e o combo completo (sem recarga). Rodar cada cenário num processo novo
+## (--teste-fps=vazio|parado|combo, com "60" no fim para o Modo 60 fps) é o único jeito de medir
+## fase limpa: no mesmo processo os efeitos da fase anterior continuam vivos e se somam.
+## Só mexe no mundo em memória, sai do jogo no fim e não toca em save nem em arquivos.
+## Rodar com janela: o headless não desenha.
+var _bench_base := {}
+var _bench_tipos: Array = []
+var _bench_monstros: Array = []
+## Sistemas desligados nesta rodada (--bench-off=monstros,efeitos): mede o custo de cada um
+## por diferença, sem chutar.
+var _bench_off: Array = []
+## Quantos monstros o cenário usa (--bench-monstros=N).
+var _bench_monstros_target := 40
+
+func _teste_fps_combate() -> void:
+	await get_tree().create_timer(6.0).timeout
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Engine.max_fps = 0
+	player.immortal_t = 1.0e9
+	player.classe = "vento"
+	player.mago_real = true
+	player.level = 500
+	player.xp = Rules.xp_to_reach(500)
+	for k in player.skills:
+		player.skills[k] = [500, 0.0]
+	player._recalc()
+	player.hp = player.max_hp
+	player.mp = player.max_mp
+	# campo aberto (fora da cidade: dentro dela o dano é bloqueado e não haveria batalha de verdade)
+	player.global_position = Iso.to_screen(Vector2(120, 215))
+	player.camera.reset_smoothing()
+	Summon.preparar(player.classe, get_tree())
+	# nível 8 = onde a qualidade automática começa no computador; fixo para a automática não mexer
+	Settings.quality = 8
+	Settings.level_now = 8
+	# sem automação: invocação/escudo/ataque automáticos transformam a medição numa luta
+	# aleatória com os monstros do mapa (o combo medido tem de ser só o do teste)
+	for k in Settings.auto:
+		if typeof(Settings.auto[k]) == TYPE_BOOL:
+			Settings.auto[k] = false
+	Settings.auto["modo60"] = false
+	var perf: Perf = null
+	for n in get_children():
+		if n is Perf:
+			perf = n
+	if perf:
+		perf.apply()
+	_bench_base.clear()
+	for n in entities.get_children():
+		_bench_base[n.get_instance_id()] = true
+	_bench_tipos = Monster.TYPES.keys().filter(func(k): return not Monster.TYPES[k].get("dummy", false))
+	_bench_tipos.sort_custom(func(a, b): return int(Monster.TYPES[a].get("nivel", 1)) < int(Monster.TYPES[b].get("nivel", 1)))
+	var ids: Array = _ids_combate(player.classe)
+	print("BENCH inicio magias=%d classe=%s nivel=%d tela=%dx%d headless=%s" % [
+		ids.size(), player.classe, player.level,
+		DisplayServer.window_get_size().x, DisplayServer.window_get_size().y,
+		str(DisplayServer.get_name() == "headless")])
+	# Cada cenário pode rodar sozinho num processo novo (--teste-fps=vazio|parado|combo),
+	# com "60" no fim para o Modo 60 fps. É a única forma de garantir fase limpa: dentro do
+	# mesmo processo os efeitos e as invocações da fase anterior continuam vivos (ficam
+	# pendurados fora de `entities`) e a medição seguinte mede o combo somado.
+	var cenario := "todos"
+	for a in OS.get_cmdline_user_args():
+		if str(a).begins_with("--teste-fps="):
+			cenario = str(a).split("=", true, 1)[1]
+		elif str(a).begins_with("--bench-off="):
+			_bench_off = str(a).split("=", true, 1)[1].split(",")
+		elif str(a).begins_with("--bench-monstros="):
+			_bench_monstros_target = int(str(a).split("=", true, 1)[1])
+	print("BENCH cenario=%s off=%s monstros=%d" % [cenario, str(_bench_off), _bench_monstros_target])
+	# --teste-fps=rampa|rampacombo [--bench-nivel=1..10]: 1 monstro e vai aumentando
+	for a in OS.get_cmdline_user_args():
+		if str(a).begins_with("--bench-nivel="):
+			Settings.quality = int(str(a).split("=", true, 1)[1])
+			if perf:
+				perf.apply()
+	if cenario.begins_with("rampa"):
+		var luta := cenario.begins_with("rampacombo")
+		var qs: Array = [1, 2, 4, 8, 12, 16, 24, 32, 40]
+		for o in OS.get_cmdline_user_args():
+			if str(o).begins_with("--bench-rampa="):
+				qs = Array(str(o).split("=", true, 1)[1].split(",")).map(func(v): return int(v))
+		for q in qs:
+			_limpar_extra()
+			await _medir_combate("rampa q=%d n=%02d" % [Settings.quality, q], 8.0 if luta else 5.0, luta, ids, q)
+	elif cenario != "todos":
+		var combo := cenario.begins_with("combo")
+		var monstros := 0 if cenario.begins_with("vazio") else _bench_monstros_target
+		_bench_modo(cenario.ends_with("60"), perf)
+		await _medir_combate(cenario, 15.0 if combo else 5.0, combo, ids, monstros)
+	else:
+		var amostras: Array = []
+		for r in 2:
+			for m60 in [false, true]:
+				_bench_modo(m60, perf)
+				_limpar_extra()
+				amostras.append(await _medir_combate("combo %s r%d" % ["modo60" if m60 else "normal", r + 1], 12.0, true, ids, 40))
+		for m60 in [false, true]:
+			_bench_modo(m60, perf)
+			_limpar_extra()
+			amostras.append(await _medir_combate("parado %s" % ["modo60" if m60 else "normal"], 5.0, false, ids, 40))
+		var acc := {}
+		for s in amostras:
+			var k := ("combo" if str(s.rot).begins_with("combo") else "parado") + (" modo60" if s.modo60 else " normal")
+			if not acc.has(k):
+				acc[k] = []
+			acc[k].append(float(s.fps))
+		for k in acc:
+			var v: Array = acc[k]
+			var soma := 0.0
+			for x in v:
+				soma += x
+			print("BENCH resumo %-14s media=%5.1f fps" % [k, soma / v.size()])
+	Settings.auto["modo60"] = false
+	_limpar_extra()
+	print("BENCH fim")
+	await get_tree().create_timer(0.5).timeout
+	get_tree().quit()
+
+
+func _bench_modo(m60: bool, perf: Node) -> void:
+	Settings.auto["modo60"] = m60
+	if perf:
+		perf.apply()
+
+
+## Todas as magias da classe (elementos + Luz + fusões) e as Primordiais.
+func _ids_combate(classe: String) -> Array:
+	var ids: Array = []
+	for e in Spellbook.elements_of(classe) + ["luz", "fus"]:
+		for t in range(1, 9):
+			var id := "%s:%d" % [e, t]
+			if not Spells.get_spell(id, classe).is_empty():
+				ids.append(id)
+	ids.append_array(preload("res://scripts/game/primordiais.gd").ids(classe))
+	return ids
+
+
+func _medir_combate(rot: String, seg: float, combo: bool, ids: Array, monstros := 40) -> Dictionary:
+	_bench_so_do_teste()
+	await get_tree().process_frame
+	_bench_monstros_novos(monstros)
+	if "monstros" in _bench_off:
+		for m in _bench_monstros:
+			m.set_physics_process(false)
+	if "skills" in _bench_off:
+		for m in _bench_monstros:
+			for i in 12:
+				m._scd[i] = 99999.0
+	if "colisao" in _bench_off:
+		for m in _bench_monstros:
+			m.collision_layer = 0
+			m.collision_mask = 0
+	if "ataca" in _bench_off:
+		for m in _bench_monstros:
+			m.info = m.info.duplicate()
+			m.info["aggro"] = 0
+			m.info["habilidades"] = []
+			m.foe = null
+			m._atk_cd = 1.0e9
+			m._scan = 1.0e9
+	if "visual" in _bench_off:
+		for m in _bench_monstros:
+			m.visual.draw_hz = 0.0
+	if "inerte" in _bench_off:
+		for m in _bench_monstros:
+			m._busy = 1.0e9
+	if "ocultar" in _bench_off:
+		for m in _bench_monstros:
+			m.visual.visible = false
+	if "nomes" in _bench_off:
+		for n in get_tree().root.find_children("*", "Control", true, false):
+			if n is NameTags:
+				n.visible = false
+	if "luzes" in _bench_off:
+		for l in get_tree().root.find_children("*", "PointLight2D", true, false):
+			l.enabled = false
+		get_node("Desempenho").process_mode = Node.PROCESS_MODE_DISABLED
+	if "steps2" in _bench_off:
+		Engine.max_physics_steps_per_frame = 2
+	if "steps1" in _bench_off:
+		Engine.max_physics_steps_per_frame = 1
+	if "phys30" in _bench_off:
+		Engine.physics_ticks_per_second = 30
+	SpellArt.PASSO = 999.0 if "efeitos" in _bench_off else SpellArt.PASSO_BASE
+	player.cds.clear()
+	player.mp = player.max_mp
+	player.hp = player.max_hp
+	player.shield_t = 0.0
+	await get_tree().create_timer(2.5).timeout
+	for i in 30:
+		await get_tree().process_frame
+	var q: Array[float] = []
+	var des := 0.0
+	var obj := 0.0
+	var prc := 0.0
+	var fis := 0.0
+	var prox := 0
+	var k := 0
+	if Prof.on:
+		Prof.report(1)
+	var vp := get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(vp, true)
+	var rcpu := 0.0
+	var rgpu := 0.0
+	var a := Time.get_ticks_usec()
+	var t0 := Time.get_ticks_msec()
+	var fis0 := Engine.get_physics_frames()
+	while Time.get_ticks_msec() - t0 < int(seg * 1000.0):
+		if combo and Time.get_ticks_msec() >= prox:
+			prox = Time.get_ticks_msec() + 250
+			player.mp = player.max_mp
+			player.hp = player.max_hp
+			player.cds.clear()
+			if not _bench_monstros.is_empty():
+				player.foe = _bench_monstros[0]
+			player.cast_spell(str(ids[k % ids.size()]), player.foe.global_position if player.foe else player.global_position)
+			k += 1
+		for m in _bench_monstros:
+			if is_instance_valid(m):
+				m.hp = m.max_hp
+		await get_tree().process_frame
+		var b := Time.get_ticks_usec()
+		q.append((b - a) / 1000.0)
+		a = b
+		des += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
+		obj += Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)
+		prc += Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
+		fis += Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0
+		rcpu += RenderingServer.viewport_get_measured_render_time_cpu(vp) + RenderingServer.get_frame_setup_time_cpu()
+		rgpu += RenderingServer.viewport_get_measured_render_time_gpu(vp)
+	var n := maxi(1, q.size())
+	q.sort()
+	var soma := 0.0
+	for x in q:
+		soma += x
+	var fps := q.size() * 1000.0 / maxf(0.001, soma)
+	print("BENCH %-20s fps=%5.1f mediana=%5.2fms p90=%5.2fms pior=%6.2fms proc=%5.2fms fis=%5.2fms desenhos=%5d objs=%5d nos=%d passos=%4.2f | magias=%d" % [
+		rot, fps, q[q.size() / 2], q[int(q.size() * 0.9)], q[q.size() - 1],
+		prc / float(n), fis / float(n), int(des / float(n)), int(obj / float(n)),
+		int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
+		float(Engine.get_physics_frames() - fis0) / float(n), k])
+	if Prof.on:
+		print("PROF %s | %s" % [rot, Prof.report(n)])
+	print("REND %s render_cpu=%.1fms render_gpu=%.1fms" % [rot, rcpu / float(n), rgpu / float(n)])
+	return {"rot": rot, "fps": fps, "modo60": Settings.modo60()}
+
+
+## Deixa só o cenário do teste vivo: sem os monstros do mapa e sem invocações automáticas.
+## Os dois mudam a cada partida e fariam duas medições iguais darem números diferentes.
+func _bench_so_do_teste() -> void:
+	var n := 0
+	for m in get_tree().get_nodes_in_group("monsters"):
+		if _bench_monstros.has(m) or m.is_queued_for_deletion():
+			continue
+		m.queue_free()
+		n += 1
+	for s in get_tree().get_nodes_in_group("summons"):
+		s.queue_free()
+		n += 1
+	player.summons.clear()
+	player.foe = null
+	if n > 0:
+		print("BENCH mundo limpo: %d (monstros/invocações do mapa)" % n)
+
+
+func _bench_monstros_novos(quantos: int) -> void:
+	_bench_monstros.clear()
+	player.foe = null
+	if quantos <= 0 or _bench_tipos.is_empty():
+		return
+	for i in quantos:
+		var ang := TAU * float(i) / float(quantos)
+		var d := 70.0 + 40.0 * float(i % 4)
+		var pos: Vector2 = player.global_position + Vector2(cos(ang) * d, sin(ang) * d * 0.55)
+		var t := str(_bench_tipos[(i * 7) % _bench_tipos.size()])
+		var m := Monster.new().configure(t, pos, false, 999, 100)
+		entities.add_child(m)
+		m.max_hp = 1.0e12
+		m.hp = m.max_hp
+		_bench_monstros.append(m)
+	player.foe = _bench_monstros[0]
+	var hist := {}
+	for c in _bench_monstros[0].find_children("*", "", true, false):
+		var cl := str(c.get_class())
+		hist[cl] = int(hist.get(cl, 0)) + 1
+	var res: Array = []
+	for cl in hist:
+		res.append("%s=%d" % [cl, hist[cl]])
+	res.sort()
+	print("BENCH monstro filhos=%d %s" % [_bench_monstros[0].get_child_count(), " ".join(res)])
+	for m in _bench_monstros.slice(0, 3):
+		var nomes: Array = []
+		for c in m.find_children("*", "CanvasItem", true, false):
+			var sc = c.get_script()
+			nomes.append("%s:%s:%s" % [c.name, c.get_class(), str(sc.resource_path).get_file() if sc else "-"])
+		print("BENCH arvore ", m.mtype, " ", " | ".join(nomes))
+
+
+## Apaga tudo o que apareceu no mundo depois do início do teste (monstros do teste, efeitos,
+## invocações, números de dano...). A base (cidade e o jogador) fica. Sem isso a fase seguinte
+## mede o que a anterior deixou para trás.
+func _limpar_extra() -> void:
+	var grupos := {}
+	var apagados := 0
+	for n in entities.get_children():
+		if _bench_base.has(n.get_instance_id()) or n == player or n.is_queued_for_deletion():
+			continue
+		var sc = n.get_script()
+		var arq := str(sc.resource_path) if sc else ""
+		if arq == "":
+			arq = "interna:" + n.get_class()
+		grupos[arq] = int(grupos.get(arq, 0)) + 1
+		n.queue_free()
+		apagados += 1
+	player.summons.clear()
+	_bench_monstros.clear()
+	player.foe = null
+	if apagados > 0:
+		var resumo: Array = []
+		for k in grupos:
+			resumo.append("%s=%d" % [str(k).get_file(), grupos[k]])
+		resumo.sort()
+		print("BENCH limpeza %d: %s" % [apagados, " ".join(resumo)])
 
 
 ## Teste (--teste-premios): 4ª missão oferece 3 itens, a oferta fica salva e vale uma vez.
