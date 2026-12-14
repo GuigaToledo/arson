@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.19.200",
+  "data": "2026-12-14",
+  "titulo": "Menos números na tela",
+  "itens": [
+   "Dano, cura e escudo agora aparecem como um total por segundo (ex.: 1,2k, 50k, 125k) em vez de um número por golpe",
+   "Esquivou, errou e imune não se repetem várias vezes no mesmo segundo"
+  ]
+ },
+ {
   "versao": "0.19.199",
   "data": "2026-12-14",
   "titulo": "Lutas grandes no computador",
