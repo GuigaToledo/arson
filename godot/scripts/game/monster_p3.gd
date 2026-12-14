@@ -210,7 +210,7 @@ func take_damage(n: int, by: Node2D, from_net := false, els: Array = []) -> void
 	# espelho: mostra o número na hora e manda o dano para quem hospeda
 	if fantoche() and not from_net:
 		hurt_t = 0.25
-		CombatText.add(global_position + Vector2(0, -80 * float(info.scale)), _dano_txt(n, tag), _dano_cor(tag))
+		CombatText.add(global_position + Vector2(0, -80 * float(info.scale)), _dano_txt(n, tag), _dano_cor(tag), false, "monstro")
 		SpellArt.blood(get_parent(), global_position, float(n) * vida_mult / max_hp, str(info.get("sangue", "sangue")), 44.0 * float(info.scale))
 		NetSync.inst.send({"t": "dmg", "i": idx, "n": n})
 		return
@@ -218,7 +218,7 @@ func take_damage(n: int, by: Node2D, from_net := false, els: Array = []) -> void
 	hurt_t = 0.25
 	if drag != null:
 		drag.acordar(self)
-	CombatText.add(global_position + Vector2(0, -80 * float(info.scale)), _dano_txt(n, tag), _dano_cor(tag))
+	CombatText.add(global_position + Vector2(0, -80 * float(info.scale)), _dano_txt(n, tag), _dano_cor(tag), false, "monstro")
 	SpellArt.blood(get_parent(), global_position, float(n) * vida_mult / max_hp, str(info.get("sangue", "sangue")), 44.0 * float(info.scale))
 	if foe == null and _valid_alvo(by):
 		foe = by

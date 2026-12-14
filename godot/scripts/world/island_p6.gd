@@ -702,7 +702,7 @@ func _teste_bonecos() -> void:
 		if not desenhado:
 			print("BONECOS invisivel em ", Iso.to_grid(b.global_position))
 		ok = ok and desenhado
-	var numeros := func() -> int: return CombatText.items.filter(func(x): return str(x.get("text", "")).is_valid_int()).size()
+	var numeros := func() -> int: return CombatText.items.filter(func(x): return x.has("soma")).size()
 	# ataque automático ligado: o boneco à vista vira alvo sozinho
 	var auto_antes: bool = Settings.auto.ataque
 	Settings.auto.ataque = true
