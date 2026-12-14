@@ -1,5 +1,16 @@
 [
  {
+  "versao": "0.19.201",
+  "data": "2026-12-14",
+  "titulo": "Cenário novo: primeira leva",
+  "itens": [
+   "Rochedos novos, com pedra detalhada",
+   "Portões da muralha com madeira, ferragens e pedra novas",
+   "Lampiões com lanterna de ferro",
+   "Estátua na praça"
+  ]
+ },
+ {
   "versao": "0.19.200",
   "data": "2026-12-14",
   "titulo": "Menos números na tela",

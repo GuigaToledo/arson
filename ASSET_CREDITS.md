@@ -23,3 +23,14 @@ ambientCG: "All ambientCG assets are provided under the Creative Commons CC0 1.0
 
 - Texturas antigas em `godot/assets/textures/` (ambientCG CC0: Grass004, Ground037, Ground081, Ground054, PavingStones070, Rock030).
 - Motor: Godot Engine (MIT). Rede: PeerJS (MIT).
+
+## Cenário (godot/assets/objetos)
+
+| Arquivo | Recurso | Fonte | Licença |
+| --- | --- | --- | --- |
+| `rochedo`, `rochedo2` | [boulder_01](https://polyhaven.com/a/boulder_01) | Poly Haven | CC0 |
+| `estatua` | [gothic_statue](https://polyhaven.com/a/gothic_statue) | Poly Haven | CC0 |
+| `lampiao` (lanterna) | [Lantern_01](https://polyhaven.com/a/Lantern_01) | Poly Haven | CC0 |
+| `portao_folha`, `portao_pedra` | recortes de imagem gerada com FLUX.1 [schnell] | Black Forest Labs | Apache 2.0 (modelo) |
+
+Feitos com `ferramentas/hunyuan/sprites_cenario.py` e `aplicar_cenario.py`.
