@@ -160,22 +160,32 @@ func _nova_camada(s: int) -> EquipLayer:
 	return l
 
 
-## Aura de quem veste um conjunto por nível alto (a do maior conjunto completo).
+## Aura de quem veste um conjunto completo (o de nível mais alto; senão, o de nome próprio).
 func _atualizar_aura() -> void:
 	var melhor := []
 	for c in Series.completos(equipment):
 		if melhor.is_empty() or c[0] > melhor[0]:
 			melhor = c
-	if melhor.is_empty() or melhor[0] < AuraSerie.MINIMA:
+	var nomeado := ""
+	if melhor.is_empty():
+		var n := ItemSets.contar(equipment)
+		for k: String in n:
+			if int(n[k]) >= ItemSets.COMPLETO:
+				nomeado = k
+	if melhor.is_empty() and nomeado == "":
 		if _aura_serie != null:
-			_aura_serie.queue_free()
+			_aura_serie.remover()
 			_aura_serie = null
 		return
 	if _aura_serie == null:
 		_aura_serie = AuraSerie.new()
 		_aura_serie.show_behind_parent = true
 		add_child(_aura_serie)
-	_aura_serie.definir(melhor[0], melhor[1])
+		add_child(_aura_serie.frente)  # _reorder põe as camadas antes: este fica por cima
+	if nomeado != "":
+		_aura_serie.definir_conjunto(nomeado, ItemSets.dados(nomeado).cor)
+	else:
+		_aura_serie.definir(melhor[0], melhor[1])
 
 
 func tick(delta: float, new_dir: String, new_anim: String, speed: float) -> void:

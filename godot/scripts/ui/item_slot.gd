@@ -4,6 +4,9 @@ extends Button
 ## Equipamento: forma pelo espaço (elmo, capa, cajado...), cores do próprio item.
 ## Saque: forma do material (gota, osso, pele, dente...).
 
+const IconeSet := preload("res://scripts/ui/icone_set.gd")
+const AuraSet := preload("res://scripts/character/aura_serie.gd")
+
 var item: EquipmentItem = null
 var loot_id := ""
 var count := 0
@@ -118,7 +121,12 @@ func _draw() -> void:
 				var t: Color = item.get_meta("tinta")
 				var m := maxf(0.05, maxf(t.r, maxf(t.g, t.b)))
 				tom = Color.WHITE.lerp(Color(t.r / m, t.g / m, t.b / m), 0.8)
-			draw_texture_rect(tex, r.grow(-2), false, tom)
+			var conj := IconeSet.de(item, tex)
+			if conj.is_empty():
+				draw_texture_rect(tex, r.grow(-2), false, tom)
+			else:
+				draw_texture_rect(conj.tex, r.grow(-2), false, tom if item.has_meta("modelo") else Color.WHITE)
+				AuraSet.motivo(self, conj.forma, Vector2(size.x - 9.0 * u, 9.0 * u), 4.2 * u, conj.cor, conj.cor, -0.6)
 			if item.has_meta("tinta"):
 				var f := get_theme_default_font()
 				var txt := str(item.level_req)

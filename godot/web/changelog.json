@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.19.208",
+  "data": "2026-12-14",
+  "titulo": "Conjuntos com visual próprio",
+  "itens": [
+   "Quem veste um conjunto completo ganha um enfeite da família do material: folhas, cristais, penas, engrenagens, brasas e outros",
+   "Os quatro conjuntos especiais também ganharam aura",
+   "Ícones dos conjuntos repintados com as cores do material e com um selo da família"
+  ]
+ },
+ {
   "versao": "0.19.207",
   "data": "2026-12-14",
   "titulo": "Chefes com magias próprias",
