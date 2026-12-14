@@ -1,6 +1,6 @@
 # Arson: produção de equipamentos (Etapa 0, plano)
 
-Este documento é só o plano. Nenhum código foi alterado. Os números são **propostas**: marque o que quiser mudar. As perguntas que só você decide estão no fim (seção 15).
+Plano **aprovado em 14/12/2026**, com as decisões da seção 15. Os números podem ser ajustados durante os testes.
 
 ## 1. O que o código mostra e muda o pedido
 
@@ -8,7 +8,7 @@ Este documento é só o plano. Nenhum código foi alterado. Os números são **p
 |---|---|
 | Os 50 conjuntos por nível usam hoje a **mesma armadura de guerra** (elmo, peitoral, manoplas, grevas, botas de ferro). A lista `METAL` em `item_series.gd` não é mais usada. | Não existe peça de tecido nos 50 conjuntos. Para haver alfaiataria, preciso criar uma **linha de tecido** (os desenhos de capuz, manto, luvas, calça, sandália e capa já existem no jogo). |
 | O mundo de hoje tem 172.800 tiles (principal 240×360 + ilhas 240×360). | 600×600 = 360.000 tiles: 2,1 vezes o total e 4,2 vezes o mapa principal. |
-| Todos os monstros são criados quando o jogo abre (teste sem tela: cerca de 25 mil nós e 1,8 GB de memória). | O mapa maior exige criar e soltar monstros por região, sem mudar o número de cada um (o multiplayer depende dele). |
+| Na abertura o jogo usa 1,8 GB de memória de imagens: cenário (275 MB), invocações (400 MB) e peças vestidas (430 MB). Os 997 monstros somam só 29 MB, e o desenho de cada tipo já carrega só de perto. | O tamanho do mapa quase não pesa na memória. **Não é preciso** criar os monstros por região (a etapa 1a foi descartada após a medição). |
 | `extra.pck` tem 97,6 MB e o GitHub recusa arquivos acima de 100 MB. | Folhas de animação novas não cabem sem um terceiro pacote. Isso pesa na escolha das animações (seção 14). |
 | O progresso é salvo no aparelho de cada jogador, não no servidor. | Trapaça com relógio dá para dificultar, mas quem editar o arquivo de save consegue burlar. |
 
@@ -29,8 +29,8 @@ Este documento é só o plano. Nenhum código foi alterado. Os números são **p
 Cada profissão vai do nível 1 ao 500 e sobe separada. Um item ou recurso de nível N pede nível N na profissão.
 
 - **XP por ação:** `8 + N` (N é o nível do item ou recurso usado).
-- **XP para subir do nível n:** `(8 + n) × (5 + n/10)`. São cerca de 5 ações no começo e 55 no fim.
-- **Do 1 ao 500:** cerca de 15 mil ações por profissão, perto de 17 horas a 4 s por ação.
+- **XP para subir do nível n:** `(8 + n) × (7,2 + 0,144 × n)`. São cerca de 7 ações no começo e 79 no fim.
+- **Do 1 ao 500:** cerca de 21.600 ações por profissão, perto de 24 horas a 4 s por ação.
 - **Elementos por nível:** 1 no nível 1, mais 1 a cada 50, até os 8 no nível 350.
 
 ## 3. Metais
@@ -96,14 +96,13 @@ Desenho com as áreas numeradas e suas coordenadas: [producao-mapa.png](producao
 - **Aviso de perigo:** ao entrar numa área com nível mínimo 15 acima do seu, aparece um aviso na tela.
 - **Em cada área:** os monstros e chefes de hoje, as rochas e árvores da faixa e um ponto de viagem liberado na primeira visita.
 
-**Desempenho.** O plano é:
+**Prévia do terreno gerado** (600×600, ainda não usada pelo jogo): [producao-mundo.png](producao-mundo.png), feita por `ferramentas/gerar_mundo.py`. A cidade murada de hoje é copiada inteira (48×81 tiles), com o centro em (290, 334); as montanhas e a água não deixam colocá-la exatamente em (300, 300).
 
-1. guardar o terreno em pedaços de 48×48 e desenhar só os próximos;
-2. criar monstros só perto de algum jogador (no anfitrião), mantendo o número de cada um;
-3. medir antes e depois: tempo de abrir, memória e FPS no PC, na web e no celular;
-4. converter posições de saves, casas, spawns, portões e caminhos, e testar com um save antigo. Hoje, quando o mapa muda, o jogo já descarta a posição salva e o personagem volta à cidade.
+**Desempenho.** O que cresce com o mapa são o chão, o cenário e as paredes (não os monstros nem as imagens). Plano:
 
-Sugestão: dividir a etapa 1 em **1a** (carregar por região no mapa atual, para medir o ganho sem mudar nada de lugar) e **1b** (mapa novo).
+1. montar o chão e o cenário só perto do jogador (os campos do sul já fazem isso hoje);
+2. medir antes e depois: tempo de abrir, memória e FPS no PC, na web e no celular;
+3. converter posições de casas, spawns, portões, caminhos e acampamentos.
 
 ## 6. Magia de captura
 
@@ -116,7 +115,8 @@ Sugestão: dividir a etapa 1 em **1a** (carregar por região no mapa atual, para
 
 - **Onde:** lado oeste da cidade, perto do tile (278, 298), dentro da área segura.
 - **Vagas:** 4 no começo, +1 a cada 25 níveis de Criação, até 24.
-- **Manutenção:** nenhuma (sem comida). Ver pergunta 6.
+- **Comida: abelhas.** Em árvores sorteadas pelo mapa aparecem colmeias. O jogador captura a colmeia e a leva ao criadouro. A colmeia solta abelhas, as aranhas as caçam para comer, e **sem abelha não há teia**.
+- **Colmeias:** 1 vaga para cada 4 aranhas. Cada colmeia alimenta 4 aranhas; com o jogo fechado as abelhas continuam por até 8 horas. Colmeias de faixas mais altas ficam em árvores de áreas mais perigosas.
 - **Produção:** cada aranha faz 1 teia a cada 20 min (faixa 1) até 60 min (faixa 450+). O jogador colhe tocando no ninho.
 - **Jogo fechado:** conta até **8 horas** e para.
 - **Relógio:** o jogo usa a hora do site (o cabeçalho `Date` de `version.json`, que funciona na web, no PC e no celular) e guarda a maior hora já vista. Relógio voltado para trás não dá nada. Sem internet, só conta o tempo com o jogo aberto.
@@ -177,19 +177,20 @@ Cada página escrita fortalece um dos **8 tipos de magia** que o jogo já tem: a
 
 **Fragmentos:** monstro com elemento solta o do próprio elemento; sem elemento, um sorteado. Comum 4% (1 fragmento), elite 25% (1 a 3), chefe 100% (5 a 15, conforme o nível).
 
-| Runa | Feita de | Fragmentos | Bônus (sobre o dano do elemento do item) |
+| Tamanho | Feita de | Fragmentos | Bônus (sobre o dano do elemento do item) |
 |---|---|---|---|
 | Pequena | 4 fragmentos | 4 | +5% |
 | Média | 4 pequenas | 16 | +10% |
 | Grande | 4 médias | 64 | +16% |
 | Gigante | 4 grandes | 256 | +24% |
-| Colossal (última) | 4 gigantes | 1.024 | +33% |
 
-Ritmo estimado: uns 45 fragmentos por hora de luta. Uma gigante leva perto de 6 horas; 8 gigantes (2.048 fragmentos), perto de 45 horas; é meta de fim de jogo.
+**Graus, para ter runas para todos os conjuntos:** há 10 graus, um a cada 50 níveis (grau I: conjuntos 10–50; grau X: 460–500). O fragmento sai no grau do monstro, cada grau tem os quatro tamanhos, e um item aceita runas até o grau do seu conjunto. Cada grau soma +3% ao bônus do tamanho. Assim não é preciso juntar quantidades impossíveis (seguir multiplicando por 4 para dar um tamanho a cada conjunto passaria de bilhões).
+
+Ritmo estimado: uns 45 fragmentos por hora de luta; uma gigante leva perto de 6 horas.
 
 **Vários elementos:** cada runa só aumenta o próprio elemento, então os bônus não se multiplicam entre si. Em armadura, roupa e joia, a runa dá **resistência** ao elemento (até 3% por peça, teto de 60% no total).
 
-**Fora da classe:** proposta: o mago pode gravar qualquer elemento. Os dois da classe aumentam o dano; os outros só dão resistência, para as classes continuarem diferentes.
+**Fora da classe:** o mago pode gravar qualquer elemento e ganha **dano e resistência**. No futuro entram mais classes e a escolha de outros elementos, até os magos virarem uma coisa só; o código não deve amarrar elemento a classe na parte de runas.
 
 **Pedras rúnicas:** 8, uma por elemento, num anel em volta da cidade, a uns 25 tiles do centro.
 
@@ -219,33 +220,37 @@ As casas custam hoje de 1.500 a 6.000.
 | Peça de conjunto especial | — | 4% | 35% | 20% |
 | Item avulso | 10% (golem 35%) | 25% | item próprio 30% | 15% |
 
-Hoje os baús de acampamento dão 1 item sempre (mais 30% de conjunto especial), as missões dão 1 escolha a cada 4 e as lojas vendem equipamento. Proposta: comuns, elites e baús passam a dar **materiais**; missões continuam dando equipamento; lojas vendem só o básico até o nível 10.
+Hoje os baús de acampamento dão 1 item sempre (mais 30% de conjunto especial), as missões dão 1 escolha a cada 4 e as lojas vendem equipamento.
+
+- Comuns, elites e baús passam a dar **materiais**.
+- **Lojas** vendem itens até o nível 250, com o preço subindo conforme o nível.
+- **Missões** dão só arma ou escudo do nível que o jogador alcançou.
+
+### Comércio entre jogadores
+
+Materiais podem ser trocados e vendidos entre jogadores. **Para depois:** um leilão de itens e materiais.
 
 Cada queda só muda quando a produção correspondente já estiver funcionando.
 
 ## 14. Animações
 
-| Opção | Como fica | Trabalho |
-|---|---|---|
-| **A (recomendada)** | Usa as poses de ataque e de conjuração que já existem, com a ferramenta desenhada por código na mão (como o `comer_fx.gd`) | pequeno; serve para as 15 ações; não aumenta os pacotes |
-| B | 3 poses novas (bater, moer e serrar, agachar) e ferramentas por código | grande: cada pose nova precisa ser gerada para o corpo e para **cada** peça vestida; precisa de um terceiro pacote |
-| C | Uma folha própria para cada ação | muito grande; não recomendo |
+**Decidido:** usar as poses de ataque e de conjuração que já existem, com a ferramenta desenhada em 2,5D por código na mão (como o `comer_fx.gd`). É a primeira versão, para testar; depois se avalia melhorar.
 
-## 15. Perguntas que só você decide
+## 15. Decisões (14/12/2026)
 
-1. **Quem já passou do nível 250:** libero os teleportes que a pessoa já usou, ou todos precisam matar o Dragão do Vendaval e os chefes na ordem?
-2. **Linha de tecido:** posso criar as peças de pano como itens novos dentro dos 50 conjuntos (seção 8)?
-3. **Elementos fora da classe:** só resistência (proposta), dano completo, ou não pode?
-4. **Runa colossal:** paramos nela, na gigante, ou continua sem fim?
-5. **Itens que os jogadores já têm:** continuam como estão (proposta) ou precisam de encantamento para manter o bônus?
-6. **Aranhas:** sem manutenção (proposta) ou precisam de comida?
-7. **Lojas e missões:** continuam dando equipamento como na seção 13?
-8. **Animações:** A, B ou C?
-9. **Ritmo:** 17 horas por profissão até o nível 500 está bom, ou quer mais longo?
-10. **Venda entre jogadores:** materiais e itens fabricados podem ser trocados no grupo?
+1. **Todos os personagens voltam ao nível 1.** Como não dá para desfazer, o reset entra junto com o mapa novo (etapa 1b), e o save antigo é guardado em uma cópia no aparelho.
+2. Linha de tecido nos 50 conjuntos: **sim**.
+3. Elemento fora da classe: **dano e resistência**; depois mais classes e escolha de elementos.
+4. Runas: **o bastante para todos os conjuntos** (graus da seção 12).
+5. **Itens também são resetados.** Entendido como: equipamento, bolsa, saque, ouro, baú da casa e casas compradas. Ficam o nome e a classe.
+6. **Aranhas comem abelhas**, de colmeias capturadas em árvores.
+7. Lojas vendem até o nível 250, com preço crescente; missões dão só arma ou escudo do nível alcançado.
+8. Animações: poses atuais e ferramenta em 2,5D por código.
+9. **24 horas** por profissão até o nível 500.
+10. Materiais trocados e vendidos entre jogadores; leilão fica para depois.
 
 ## Ordem das etapas
 
-1. mapa novo (1a carregamento por região, 1b mapa) · 2. minérios · 3. forja e armaduras · 4. gemas, joalheria e bancada na casa · 5. árvores e marcenaria · 6. runas e elementos · 7. captura, fazenda de aranhas, tear e corte · 8. papiro e livros · 9. quedas · 10. animações e acabamento.
+1. mapa novo (desenho aprovado, depois ligar ao jogo e o reset) · 2. minérios · 3. forja e armaduras · 4. gemas, joalheria e bancada na casa · 5. árvores e marcenaria · 6. runas e elementos · 7. captura, fazenda de aranhas, tear e corte · 8. papiro e livros · 9. quedas · 10. animações e acabamento.
 
 Cada etapa termina jogável, testada em headless com perfil separado, com commit e push. Nada pago é usado.
