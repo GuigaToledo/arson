@@ -320,12 +320,21 @@ func _spawn_fixos(n: int) -> int:
 	return n
 
 
+## Peças com mais de um desenho (nome, nome2, nome3): o lugar no mapa escolhe qual.
+const VARIANTES := {"arvore": 3, "arvore_outono": 2, "arvore_escura": 2, "arvore_morta": 2, "pinheiro": 2,
+	"pinheiro_neve": 2, "samambaia": 2, "arbusto": 2, "flores": 3}
+
+
 ## Peça desenhada por código: a origem da imagem vai no ponto `og` da grade.
 func piece(nm: String, og: Vector2, fpos: Vector2, fsize: Vector2, flip := false, shadow := true, sc := 1.0) -> Prop:
 	if anchors.is_empty():
 		var txt := FileAccess.get_file_as_string(OBJ + "ancoras.json")
 		var parsed = JSON.parse_string(txt) if txt != "" else null
 		anchors = parsed if parsed is Dictionary else {"_": 0}
+	if VARIANTES.has(nm):
+		var qual := 1 + absi(int(og.x * 31.0) ^ int(og.y * 57.0)) % int(VARIANTES[nm])
+		if qual > 1:
+			nm += str(qual)
 	# pedras e rochas: a colisão acompanha o tamanho da pedra desenhada (antes era um quadradinho
 	# fixo no meio e o personagem entrava dentro da pedra)
 	if nm.begins_with("pedra") or nm.begins_with("rochedo") or nm == "pedregulho":
@@ -346,7 +355,7 @@ func piece(nm: String, og: Vector2, fpos: Vector2, fsize: Vector2, flip := false
 	p.trunk_solid = nm.begins_with("arvore") or nm.begins_with("pinheiro")
 	entities.add_child(p)
 	# variação natural (ART_DIRECTION: tom ±8%) para árvores, pedras e plantas não repetirem
-	if nm.begins_with("arvore") or nm.begins_with("pedra") or nm.begins_with("rochedo") or nm.begins_with("pinheiro") or nm == "samambaia" or nm == "pedregulho":
+	if nm.begins_with("arvore") or nm.begins_with("pedra") or nm.begins_with("rochedo") or nm.begins_with("pinheiro") or nm.begins_with("samambaia") or nm.begins_with("arbusto") or nm == "pedregulho":
 		var hsh := absi(int(og.x * 73.0) ^ int(og.y * 151.0))
 		var v := 0.92 + float(hsh % 17) / 100.0
 		var w := float((hsh / 17) % 9) / 100.0

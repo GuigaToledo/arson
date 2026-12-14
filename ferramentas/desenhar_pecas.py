@@ -28,18 +28,6 @@ def habitat_pieces(stone, stone_l, dark, wood_h, iron):
     c.glow((L / 2, D, 1.0), 26, (0.45, 0.9, 0.55), 0.6)
 
     c.save('cripta')
-    # árvore morta (galhos secos)
-    c = Canvas(220, 280, (110, 250))
-    bark = noise_tex(64, 128, (0.17, 0.14, 0.12), 0.3, 3, 90, 0.2)
-    c.cylinder(0, 0, 0, 0.22, 2.4, bark, bulge=-0.05)
-    r = np.random.default_rng(91)
-    for i in range(6):
-        ang = i / 6 * 2 * np.pi + r.random() * 0.5
-        z = 1.4 + r.random() * 1.0
-        for j in range(14):
-            d = 0.12 + j * 0.06
-            c.blob(np.cos(ang) * d, np.sin(ang) * d, z + j * 0.055 + (j / 14) ** 2 * 0.3, 0.07 - j * 0.0035, bark, rough=0.05)
-    c.save('arvore_morta')
     # caverna: rochedo grande, estalagmite e cristal
     cave = noise_tex(128, 128, (0.3, 0.28, 0.26), 0.3, 5, 99, 0.25)
     for k in range(2):
@@ -48,17 +36,6 @@ def habitat_pieces(stone, stone_l, dark, wood_h, iron):
         for i in range(5):
             c.blob(r.random() * 1.0 - 0.5, r.random() * 1.0 - 0.5, 0.5 + r.random() * 1.2 + i * 0.25, 0.7 + r.random() * 0.4, cave, ry=0.75, rough=0.12)
         c.save('rochedo' if k == 0 else 'rochedo2')
-    # selva: árvore grande com copa larga, palmeira-de-folhas e samambaia
-    tree('arvore_selva', (0.08, 0.2, 0.07), 120)
-    tree('arvore_selva2', (0.15, 0.22, 0.05), 121)
-    c = Canvas(220, 160, (110, 120))
-    lv = leaves((0.12, 0.26, 0.08), 130)
-    r = np.random.default_rng(131)
-    for i in range(7):
-        a = i / 7 * 2 * np.pi
-        c.blob(np.cos(a) * 0.5, np.sin(a) * 0.5, 0.25 + r.random() * 0.2, 0.42, lv, ry=0.5, rough=0.3)
-    c.blob(0, 0, 0.45, 0.45, lv, ry=0.6, rough=0.3)
-    c.save('samambaia')
 
 
 def main():
@@ -127,16 +104,12 @@ def main():
     c.face((tx + 2.55, ty + 2.55, 8.0), (0, -2.7, 0), (top[0] - tx - 2.55, top[1] - ty - 2.55, 2.6), slate, 0.5, (2, 2), tri=True)
     c.save('templo')
 
-    # ---------------- árvores
-    tree('arvore', (0.17, 0.24, 0.11), 11)
-    tree('arvore_outono', (0.42, 0.21, 0.08), 12)
-    tree('arvore_escura', (0.13, 0.17, 0.1), 13)
-    tree('pinheiro', (0.1, 0.17, 0.1), 14, pine=True)
-
     habitat_pieces(stone, stone_l, dark, wood_h, iron)
 
     import desenhar_objetos  # barris, poço, barraca, cemitério, caverna, acampamentos
     desenhar_objetos.desenhar()
+    import desenhar_arvores
+    desenhar_arvores.desenhar()
 
     import json
     # mescla com o arquivo existente: outras ferramentas (cidade, interiores, reduzir_cascos) guardam

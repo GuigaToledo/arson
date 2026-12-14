@@ -306,34 +306,3 @@ def wheel_tex():
     img = np.dstack([wood * np.where(rim, 0.8, 1.0)[..., None], al])
     img[rim & (r > 0.94), :3] = [0.15, 0.14, 0.13]
     return img
-
-
-def leaves(base, seed):
-    t = noise_tex(256, 256, base, 0.35, 3, seed, 0.35)
-    clump = smooth_noise(256, 256, 14, seed + 5)
-    return np.clip(t * (0.65 + 0.6 * clump)[..., None], 0, 1)
-
-
-def tree(name, base, seed, pine=False):
-    c = Canvas(280, 300, (140, 270))  # largo: a copa não pode ser cortada na borda (virava faixa reta ao ficar transparente)
-    bark = noise_tex(64, 128, (0.2, 0.15, 0.11), 0.3, 3, seed + 2, 0.2)
-    c.cylinder(0, 0, 0, 0.26, 2.0 if not pine else 1.2, bark)
-    lv = leaves(base, seed)
-    r = np.random.default_rng(seed)
-    blobs = []
-    if pine:
-        for i in range(7):
-            z = 1.0 + i * 0.55
-            rad = 1.25 - i * 0.16
-            blobs.append((0, 0, z, rad, 0.45))
-    else:
-        blobs.append((0, 0, 3.0, 1.4, 0.85))
-        for i in range(9):
-            ang = r.random() * 2 * np.pi
-            d = 0.6 + r.random() * 0.5
-            blobs.append((np.cos(ang) * d, np.sin(ang) * d, 2.3 + r.random() * 1.4, 0.8 + r.random() * 0.4, 0.85))
-    blobs.sort(key=lambda b: b[0] + b[1] + b[2] * 0.3)
-    for (x, y, z, rad, ry) in blobs:
-        c.blob(x, y, z, rad, lv, ry=ry, rough=0.22)
-    c.save(name)
-

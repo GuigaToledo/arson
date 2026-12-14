@@ -153,6 +153,8 @@ func _build_buildings() -> void:
 				piece("pinheiro" if map.tile_rand(x, y, 7) > 0.6 else ("pedra" if flip else "pedra2"), og, og - Vector2(0.3, 0.3), Vector2(0.6, 0.6), flip, false, sc)
 			elif ch == "." and r1 > 0.985:
 				piece("pedra2", og, og - Vector2(0.25, 0.25), Vector2(0.5, 0.5), flip, false, 0.7)
+			elif (ch == "f" and r1 < 0.29) or (ch == "." and r1 < 0.04):
+				piece("arbusto" if ch == "f" else "flores", og, og, Vector2(0.05, 0.05), flip, false, sc)
 	# carroças na estrada do sul e tendas na praça
 	piece("carroca", Vector2(24.0, 37.4), Vector2(24.0, 37.4), Vector2(1.45, 0.72))
 	piece("carroca", Vector2(24.8, 41.8), Vector2(24.8, 41.8), Vector2(0.72, 1.45), true)

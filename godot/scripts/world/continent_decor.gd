@@ -92,6 +92,8 @@ func _tile(map: WorldMap, x: int, y: int) -> void:
 					_arvore("arvore_outono", og, flip, sc, Color(1.15, 0.45, 0.4))
 				else:
 					_arvore(["arvore", "arvore_escura", "pinheiro"][int(r2 * 3.0)], og, flip, sc)
+			elif r1 < 0.148:
+				ilha.piece("arbusto", og, og, Vector2(0.05, 0.05), flip, false, sc)
 		"j":
 			if r1 < 0.12:
 				_arvore(["arvore_selva", "arvore_selva2", "arvore_escura"][int(r2 * 3.0)], og, flip, sc)
@@ -102,6 +104,8 @@ func _tile(map: WorldMap, x: int, y: int) -> void:
 		".":
 			if r1 < 0.025:
 				_arvore(["arvore", "arvore_outono"][int(r2 * 2.0)], og, flip, sc)
+			elif r1 < 0.04:
+				ilha.piece("flores", og, og, Vector2(0.05, 0.05), flip, false, sc)
 			elif r1 > 0.985:
 				ilha.piece("pedra2", og, og - Vector2(0.25, 0.25), Vector2(0.5, 0.5), flip, false, 0.7)
 		":", ",":
