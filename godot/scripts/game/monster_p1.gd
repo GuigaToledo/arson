@@ -6,6 +6,7 @@ extends Actor
 ## Arte provisória (mesmo boneco em camadas dos personagens).
 
 const BossPhases := preload("res://scripts/game/boss_phases.gd")
+const BossMagia := preload("res://scripts/game/boss_magia.gd")
 const Dragao := preload("res://scripts/game/dragao.gd")
 const Golpes := preload("res://scripts/game/boss_golpes.gd")
 ## Golpe próprio do chefe: apresentação feita e tempo até o próximo.

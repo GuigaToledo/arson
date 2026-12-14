@@ -364,6 +364,8 @@ func _land(s: Dictionary, col: Color) -> void:
 	if dead:
 		return
 	SpellArt.impact(get_parent(), global_position, "terra", float(info.scale) > 1.4)
+	if boss:
+		BossMagia.explodir(get_parent(), global_position, 1.6, mtype)
 	SpellArt.cloud(get_parent(), global_position, 34.0 * float(info.scale), Color(0.55, 0.47, 0.38, 0.4), 6, 0.9)
 	if foe != null and _valid_foe(foe) and Rules.gdist(global_position, foe.global_position) <= 1.6:
 		_hit(foe, float(s.get("poder", 1.5)), s)
@@ -381,6 +383,11 @@ func _foes_near(at: Vector2, r: float) -> Array:
 ## Explosão/onda da habilidade com a cara do tema (sem anel no chão).
 func _burst(at: Vector2, r_tiles: float, th: String) -> void:
 	var par := get_parent()
+	if boss and BossMagia.tem(mtype):  # chefe: cada um com o seu desenho
+		BossMagia.explodir(par, at, r_tiles, mtype)
+		if r_tiles >= 1.5:
+			SpellArt.shake(par, 4.0, 0.3)
+		return
 	match th:
 		"gosma":
 			SpellArt.splash(par, at, int(8 + r_tiles * 4), 60.0 * r_tiles, Color(0.45, 0.9, 0.35, 0.9), 12.0)
@@ -429,6 +436,8 @@ func _bolt_hit(tgt, s: Dictionary, col: Color) -> void:
 	else:
 		if th not in ["fogo", "gelo", "raio", "agua", "terra", "natureza"]:
 			_burst(tgt.global_position, 0.6, th)
+		if boss:
+			BossMagia.explodir(get_parent(), tgt.global_position, 0.8, mtype)
 		_hit(tgt, float(s.get("poder", 1.2)), s)
 
 
@@ -470,6 +479,8 @@ func _do_skill(s: Dictionary) -> void:
 			play_action("attack", 0.5)
 			_busy = 0.45
 			_drain_fx(tgt, col)
+			if boss:
+				BossMagia.explodir(get_parent(), tgt.global_position, 0.7, mtype)
 			_hit(tgt, float(s.get("poder", 1.0)), s)
 			var heal := float(info.atk) * float(s.get("poder", 1.0)) * 0.7
 			hp = minf(max_hp, hp + heal)
@@ -491,6 +502,8 @@ func _do_skill(s: Dictionary) -> void:
 			play_action("cast", 0.7)
 			_busy = 0.6
 			_roar_fx(col)
+			if boss:
+				BossMagia.explodir(get_parent(), global_position, 1.2 * float(info.scale), mtype)
 			for m in get_tree().get_nodes_in_group("monsters"):
 				if not m.dead and m.mtype == mtype and Rules.gdist(global_position, m.global_position) <= 7.0:
 					m._buff_t = float(s.get("dur", 8.0))

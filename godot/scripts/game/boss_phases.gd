@@ -3,6 +3,7 @@ extends RefCounted
 ## Sem class_name: quem usa faz preload. O dano do estouro só roda no jogo
 ## que hospeda os monstros; o convidado recebe o mesmo desenho pela rede.
 
+const BossMagia := preload("res://scripts/game/boss_magia.gd")
 const LIMIAR_2 := 66
 const LIMIAR_3 := 33
 const ESPERA_2 := 7.0
@@ -195,7 +196,7 @@ static func soltar(m) -> void:
 	for p in pontos:
 		var q: Vector2 = p
 		por(pai, q, el, m, false)
-	avisar_rede(pontos, el)
+	avisar_rede(pontos, el, RAIO, AVISO, Color(0, 0, 0, 0), str(m.mtype))
 
 
 ## Desenho que o convidado recebe. Não fere ninguém: o dano já foi no anfitrião.
@@ -212,7 +213,7 @@ static func avisos_rede(world: Node, e: Dictionary) -> void:
 	for i in n:
 		var x: float = float(xs[i])
 		var y: float = float(ys[i])
-		por(world, Vector2(x, y), el, null, true, raio, dur, cor)
+		por(world, Vector2(x, y), el, null, true, raio, dur, cor, {"chefe": str(e.get("m", ""))})
 
 
 ## Círculo de aviso com tamanho, tempo, cor e efeito próprios (golpes dos chefes).
@@ -229,7 +230,7 @@ static func por(pai: Node, pos: Vector2, el: String, dono, so_visual: bool, raio
 	n.global_position = pos
 
 
-static func avisar_rede(pontos: Array, el: String, raio := RAIO, dur := AVISO, cor := Color(0, 0, 0, 0)) -> void:
+static func avisar_rede(pontos: Array, el: String, raio := RAIO, dur := AVISO, cor := Color(0, 0, 0, 0), chefe := "") -> void:
 	var net := NetSync.inst
 	if net == null or not net.enabled or not net.is_host or not net.net_ready:
 		return
@@ -242,6 +243,8 @@ static func avisar_rede(pontos: Array, el: String, raio := RAIO, dur := AVISO, c
 	var msg := {"t": "bao", "x": xs, "y": ys, "el": el, "r": raio, "d": dur}
 	if cor.a > 0.0:
 		msg["c"] = cor.to_html()
+	if chefe != "":
+		msg["m"] = chefe
 	for id in net.remotes:
 		net.send_to(str(id), msg)
 
@@ -278,8 +281,15 @@ class Aviso:
 	func estourar() -> void:
 		var pai := get_parent()
 		var tema := el if el in ["fogo", "lava", "agua", "gelo", "vento", "terra", "natureza", "raio"] else "fogo"
+		var chefe := str(sk.get("chefe", ""))
+		if dono != null and is_instance_valid(dono):
+			chefe = str(dono.mtype)
 		if pai != null:
-			SpellArt.impact(pai, global_position, tema, true)
+			if BossMagia.tem(chefe):
+				# um estouro grande desenha a marca no chão; os de um anel saem leves
+				BossMagia.explodir(pai, global_position, raio * 0.8, chefe, raio < 1.3)
+			else:
+				SpellArt.impact(pai, global_position, tema, true)
 		if so_visual or dono == null or not is_instance_valid(dono) or dono.dead:
 			return
 		if dono.has_method("_atingir_aviso"):
