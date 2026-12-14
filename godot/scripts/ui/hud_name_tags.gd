@@ -125,13 +125,14 @@ func _draw_tags() -> void:
 	for it in CombatText.items:
 		if it.t < 0.0:
 			continue  # esperando a vez na cascata
-		var life := 1.6 if it.big else 1.0
+		var life: float = it.vida
 		var k: float = it.t / life
 		var p: Vector2 = ct * it.p + Vector2(0, -k * 36.0)
 		var sz := 9 if it.big else 7
 		var tw := _largura(font, it.text, sz)
 		var c2: Color = it.c
-		c2.a = 1.0 - k * k
+		# total ainda somando fica inteiro; só some depois que fecha
+		c2.a = clampf((life - float(it.t)) / 0.4, 0.0, 1.0) if it.has("soma") else 1.0 - k * k
 		textos.append([p + Vector2(-tw * 0.5, 0), it.text, sz, c2, 2])
 	for b in bordas:
 		draw_rect(b[0], b[1], false, 1.0)
