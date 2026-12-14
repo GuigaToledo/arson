@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.19.207",
+  "data": "2026-12-14",
+  "titulo": "Chefes com magias próprias",
+  "itens": [
+   "Cada chefe explode do seu jeito: meteoros, lanças de gelo, raios, almas, tentáculos de sombra, lâminas, relógios, cristais e mais",
+   "Os golpes avisados no chão estouram com a mesma assinatura; o dano e os avisos continuam iguais"
+  ]
+ },
+ {
   "versao": "0.19.206",
   "data": "2026-12-14",
   "titulo": "Portais novos",
