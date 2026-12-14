@@ -106,4 +106,5 @@ static func portais(isl: Node2D) -> void:
 	ida.montar(isl, cidade, chegada, "Ilhas do Fim (nível %d+)" % nivel, nivel)
 	var retorno := Portal.new()
 	retorno.name = "PortalCidade"
+	retorno.cor = Color(0.25, 0.85, 0.8)
 	retorno.montar(isl, volta, cidade + Vector2(3.0, 0.0), "Voltar à cidade", 0)
