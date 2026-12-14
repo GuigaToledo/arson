@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.19.199",
+  "data": "2026-12-14",
+  "titulo": "Lutas grandes no computador",
+  "itens": [
+   "Com muitos monstros e o jogo abaixo de 35 quadros por segundo, a física passa a rodar mais leve: nos testes, com 24 monstros foi de 15 para 32 quadros",
+   "Volta ao normal quando a luta acaba; o visual não muda"
+  ]
+ },
+ {
   "versao": "0.19.198",
   "data": "2026-12-14",
   "titulo": "Monstros fora da tela",

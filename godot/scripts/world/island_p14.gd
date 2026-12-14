@@ -118,6 +118,8 @@ func start_game(slot: int) -> void:
 		call("_teste_casas")
 	if "--teste-fps" in _test_args():
 		_teste_fps()
+	if "--teste-fps-combate" in _test_args():
+		_teste_fps_combate()
 	if "--teste-fps-partes" in _test_args() or "--teste-fps-hud" in _test_args():
 		call("_teste_fps_partes")
 	if "--teste-premios" in _test_args():
