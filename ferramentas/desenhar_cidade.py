@@ -137,6 +137,105 @@ def stones():
     return st, stl
 
 
+# ------------------------------------------------------------ silharia das muralhas e torres
+SIL_W, SIL_H = 3.1, 3.4  # metros que uma repetição da textura cobre
+PPM = 110
+
+
+# pedras recortadas, uma a uma, da imagem de referência do portão (mesmo estilo em tudo)
+PEDRAS = [(172, 82, 248, 147), (249, 86, 313, 147), (366, 80, 441, 148), (201, 154, 290, 222),
+          (293, 153, 388, 222), (27, 192, 91, 243), (64, 250, 139, 328), (54, 333, 134, 414),
+          (318, 81, 358, 148), (47, 677, 145, 757), (46, 761, 135, 841)]
+
+
+def silharia(tom=1.0, musgo=0.0, seed=7):
+    """Muralha montada com os blocos da foto do portão. Repete sem emenda nos dois sentidos."""
+    W, H = int(SIL_W * PPM), int(SIL_H * PPM)
+    r = np.random.default_rng(seed)
+    foto = Image.open('ferramentas/hunyuan/pedras_portao.webp').convert('RGB')
+    cortes = [foto.crop(p) for p in PEDRAS]
+    img = np.zeros((H, W, 3), np.float32) + 0.08  # junta escura
+    fiadas = 8
+    alt = H / fiadas
+    for k in range(fiadas):
+        y0, y1 = int(k * alt), int((k + 1) * alt)
+        larg = []
+        while sum(larg) < W:
+            larg.append(int(r.uniform(0.5, 0.92) * PPM))
+        larg = [v * W / sum(larg) for v in larg]
+        x = r.uniform(0, PPM)
+        for lv in larg:
+            xs = np.arange(int(x) + 2, int(x + lv) - 1) % W
+            x += lv
+            h, w = y1 - y0 - 3, len(xs)
+            if h < 6 or w < 6:
+                continue
+            corte = cortes[int(r.integers(len(cortes)))]
+            if r.random() < 0.5:
+                corte = corte.transpose(Image.FLIP_LEFT_RIGHT)
+            bloco = np.asarray(corte.resize((w, h), Image.LANCZOS), dtype=np.float32) / 255.0
+            img[np.ix_(np.arange(y0 + 2, y0 + 2 + h), xs)] = bloco * r.uniform(0.86, 1.1)
+    img = np.power(img, 0.9) * (0.94 * tom)
+    if musgo > 0:
+        m = np.clip((smooth_noise(W, H, 34, seed + 3) * 0.7 + smooth_noise(W, H, 8, seed + 4) * 0.3 - 0.45) * 4.0, 0, 1) * musgo
+        verde = np.array([0.13, 0.2, 0.07], np.float32) * (0.6 + img.mean(-1, keepdims=True) * 1.6)
+        img = img * (1 - m[..., None]) + verde * m[..., None]
+    return np.clip(img, 0, 1).astype(np.float32)
+
+
+def uvm(comprimento, altura):
+    """Quantas vezes a silharia se repete numa face desse tamanho (blocos sempre do mesmo tamanho)."""
+    return (comprimento / SIL_W, altura / SIL_H)
+
+
+def pedra_box(c, x, y, z, dx, dy, dz, tex, topo=None, luz=1.0):
+    """Bloco com a silharia em escala real nas três faces visíveis."""
+    topo = tex if topo is None else topo
+    c.face((x, y + dy, z + dz), (dx, 0, 0), (0, 0, -dz), tex, 0.82 * luz, uvm(dx, dz))
+    c.face((x + dx, y + dy, z + dz), (0, -dy, 0), (0, 0, -dz), tex, 0.52 * luz, uvm(dy, dz))
+    c.face((x, y, z + dz), (dx, 0, 0), (0, dy, 0), topo, 1.0 * luz, uvm(dx, dy))
+
+
+def cachorros(c, eixo, x0, y0, comprimento, z, pedra, passo=0.62):
+    """Fileira de apoios de pedra salientes sob o topo (eixo 'x' = face +y; 'y' = face +x)."""
+    n = max(2, int(round(comprimento / passo)))
+    for i in range(n):
+        p = (i + 0.5) * comprimento / n - 0.1
+        if eixo == 'x':
+            pedra_box(c, x0 + p, y0, z, 0.2, 0.14, 0.24, pedra)
+            pedra_box(c, x0 + p, y0, z - 0.12, 0.2, 0.07, 0.12, pedra, luz=0.8)
+        else:
+            pedra_box(c, x0, y0 + p, z, 0.14, 0.2, 0.24, pedra)
+            pedra_box(c, x0, y0 + p, z - 0.12, 0.07, 0.2, 0.12, pedra, luz=0.8)
+
+
+def ameias(c, x, y, z, L, D, tex, n_x, n_y, h=0.5, w=0.42, thick=0.34):
+    """Como merlons(), com os blocos de pedra em escala real."""
+    for i in range(n_x):
+        px = x + (i + 0.5) * L / n_x - w / 2
+        pedra_box(c, px, y, z, w, thick, h, tex)
+        pedra_box(c, px, y + D - thick, z, w, thick, h, tex)
+    for j in range(n_y):
+        py = y + (j + 0.5) * D / n_y - w / 2
+        pedra_box(c, x, py, z, thick, w, h, tex)
+        pedra_box(c, x + L - thick, py, z, thick, w, h, tex)
+
+
+def seteira(c, x, y, z, along, h, pedra, w=0.18):
+    """Seteira com moldura: verga, peitoril e ombreiras de pedra clara."""
+    slit(c, x, y, z, along, h=h, w=w)
+    if along == 'x':
+        pedra_box(c, x - 0.12, y - 0.04, z + h, w + 0.24, 0.1, 0.14, pedra)
+        pedra_box(c, x - 0.12, y - 0.04, z - 0.12, w + 0.24, 0.12, 0.12, pedra)
+        for dx in (-0.09, w):
+            pedra_box(c, x + dx, y - 0.03, z, 0.09, 0.06, h, pedra)
+    else:
+        pedra_box(c, x - 0.04, y - w - 0.12, z + h, 0.1, w + 0.24, 0.14, pedra)
+        pedra_box(c, x - 0.04, y - w - 0.12, z - 0.12, 0.12, w + 0.24, 0.12, pedra)
+        for dy in (-w - 0.09, 0.0):
+            pedra_box(c, x - 0.03, y + dy, z, 0.06, 0.09, h, pedra)
+
+
 def banner_tex(col, emblem=(0.9, 0.78, 0.35)):
     """Bandeira de pano com um brasão simples (losango) no meio."""
     h, w = 128, 64
@@ -159,59 +258,151 @@ def banner_tex(col, emblem=(0.9, 0.78, 0.35)):
 # ---------------------------------------------------------------- peças
 
 def muralha(name, along, seed):
-    st, stl = stones()
+    pedra, clara, limo = silharia(1.0), silharia(1.18, seed=11), silharia(0.85, musgo=0.8, seed=3)
     tile = 1.0 / T
     L, D = (2 * tile, tile) if along == 'x' else (tile, 2 * tile)
     H = 3.4
     c = cv(L, D, H + 0.7)
-    uv = (2, 1)
-    c.box(0, 0, 0, L, D, H, st, stl, uv_side=uv, uv_top=(2, 1))
-    # base mais larga (pé da muralha)
+    pedra_box(c, 0, 0, 0, L, D, H, pedra, clara)
     if along == 'x':
-        merlons(c, 0, 0, H, L, D, stl, n_x=3, n_y=1)
+        pedra_box(c, 0, D, 0, L, 0.12, 0.42, limo)                 # pé com musgo
+        cachorros(c, 'x', 0, D, L, H - 0.36, clara)
+        pedra_box(c, 0, D - 0.02, H - 0.1, L, 0.18, 0.14, clara)   # cimalha
+        ameias(c, 0, 0, H + 0.04, L, D, pedra, n_x=3, n_y=1)
+        for i in range(3):                                          # capa das ameias da frente
+            pedra_box(c, (i + 0.5) * L / 3 - 0.25, D - 0.38, H + 0.54, 0.5, 0.42, 0.09, clara)
+        seteira(c, L * 0.5 - 0.09, D + 0.001, 1.45, 'x', 0.95, clara)
     else:
-        merlons(c, 0, 0, H, L, D, stl, n_x=1, n_y=3)
-    # seteiras
-    if along == 'x':
-        slit(c, L * 0.5 - 0.1, D + 0.001, 1.6, 'x')
-    else:
-        slit(c, D + 0.001, L * 0.5 + 0.1, 1.6, 'y')
+        pedra_box(c, L, 0, 0, 0.12, D, 0.42, limo)
+        cachorros(c, 'y', L, 0, D, H - 0.36, clara)
+        pedra_box(c, L - 0.16, 0, H - 0.1, 0.18, D, 0.14, clara)
+        ameias(c, 0, 0, H + 0.04, L, D, pedra, n_x=1, n_y=3)
+        for j in range(3):
+            pedra_box(c, L - 0.38, (j + 0.5) * D / 3 - 0.25, H + 0.54, 0.42, 0.5, 0.09, clara)
+        seteira(c, L + 0.001, D * 0.5 + 0.09, 1.45, 'y', 0.95, clara)
     save(c, name)
 
 
 def muralha_quina(name):
     """Quina da muralha: pilar de 1 tile, um pouco mais alto, onde duas direções se encontram."""
-    st, stl = stones()
+    pedra, clara, limo = silharia(1.0), silharia(1.18, seed=11), silharia(0.85, musgo=0.8, seed=3)
     S = 1.0 / T
     H = 3.4
     c = cv(S + 0.3, S + 0.3, H + 1.4, extra_w=6)
-    c.box(-0.1, -0.1, 0, S + 0.2, S + 0.2, H + 0.5, st, stl, uv_side=(1, 2), uv_top=(1, 1))
-    # cinta de pedra clara no alto e ameias nas quatro bordas
-    c.box(-0.16, -0.16, H + 0.25, S + 0.32, S + 0.32, 0.25, stl, uv_side=(2, 1))
-    merlons(c, -0.16, -0.16, H + 0.5, S + 0.32, S + 0.32, stl, n_x=2, n_y=2, h=0.55, w=0.46)
-    slit(c, S * 0.5 - 0.1, S + 0.101, 1.7, 'x')
-    slit(c, S + 0.101, S * 0.5 + 0.1, 1.7, 'y')
+    pedra_box(c, -0.1, -0.1, 0, S + 0.2, S + 0.2, H + 0.5, pedra, clara)
+    pedra_box(c, -0.17, S + 0.1, 0, S + 0.34, 0.07, 0.45, limo)          # pé, só nas faces da frente
+    pedra_box(c, S + 0.1, -0.17, 0, 0.07, S + 0.34, 0.45, limo)
+    cachorros(c, 'x', -0.1, S + 0.1, S + 0.2, H + 0.02, clara, passo=0.5)
+    cachorros(c, 'y', S + 0.1, -0.1, S + 0.2, H + 0.02, clara, passo=0.5)
+    pedra_box(c, -0.18, -0.18, H + 0.26, S + 0.36, S + 0.36, 0.26, clara)
+    ameias(c, -0.16, -0.16, H + 0.52, S + 0.32, S + 0.32, pedra, n_x=2, n_y=2, h=0.55, w=0.46)
+    seteira(c, S * 0.5 - 0.09, S + 0.101, 1.55, 'x', 0.95, clara)
+    seteira(c, S + 0.101, S * 0.5 + 0.09, 1.55, 'y', 0.95, clara)
     save(c, name)
 
 
+# vão do portão (igual a gate.gd): altura das folhas no meio e quanto o topo desce nos pilares
+FOLHA_H, ARCO_H = 3.0, 1.1
+
+
+def portao_arco(name, along):
+    """Só a parte de cima do portão (as folhas são desenhadas e abrem em gate.gd)."""
+    pedra, clara = silharia(1.0), silharia(1.18, seed=11)
+    tile = 1.0 / T
+    L, D = (4 * tile, tile) if along == 'x' else (tile, 4 * tile)
+    VAO = 4 * tile
+    H, z0 = 3.4, FOLHA_H - ARCO_H
+    c = cv(L, D, H + 0.7)
+    # face da frente: pedra do arco para cima (abaixo dele fica transparente, para a porta aparecer)
+    ru, rv = VAO / SIL_W, (H - z0) / SIL_H
+    W, A = int(VAO * PPM), int((H - z0) * PPM)
+    reps = (int(np.ceil(A / pedra.shape[0])), int(np.ceil(W / pedra.shape[1])), 1)
+    face = np.zeros((A, W, 4), np.float32)
+    face[..., :3] = np.tile(pedra, reps)[:A, :W]
+    u = np.linspace(0, 1, W)[None, :].repeat(A, 0)
+    z = np.linspace(H, z0, A)[:, None].repeat(W, 1)
+    x = 2 * u - 1
+    arco = FOLHA_H - ARCO_H * (1 - np.sqrt(np.clip(1 - x * x, 0, 1)))
+    d = z - arco
+    face[..., 3] = (d > 0).astype(np.float32)
+    # aduelas: anel de pedra clara acompanhando o arco, com juntas e um friso
+    anel = (d > 0) & (d < 0.3)
+    liso = np.tile(clara, reps)[:A, :W].mean(-1)
+    tom = 0.5 + 0.35 * liso
+    face[anel, :3] = np.stack([tom, tom, tom * 0.97], -1)[anel]
+    junta = anel & (np.abs((u * 17) % 1 - 0.5) > 0.46)
+    face[junta, :3] *= 0.45
+    face[(d > 0) & (d < 0.05), :3] *= 0.5
+    face[(d >= 0.3) & (d < 0.36), :3] *= 1.35
+    face[(d >= 0.36) & (d < 0.4), :3] *= 0.5
+    if along == 'x':
+        c.face((L, D, H), (0, -D, 0), (0, 0, -(H - z0)), pedra, 0.52, uvm(D, H - z0))
+        c.face((0, D, H), (L, 0, 0), (0, 0, -(H - z0)), face, 0.82)
+    else:
+        c.face((0, D, H), (L, 0, 0), (0, 0, -(H - z0)), pedra, 0.82, uvm(L, H - z0))
+        c.face((L, D, H), (0, -D, 0), (0, 0, -(H - z0)), face, 0.52)
+    c.face((0, 0, H), (L, 0, 0), (0, D, 0), clara, 1.0, uvm(L, D))
+    if along == 'x':
+        cachorros(c, 'x', 0, D, L, H - 0.36, clara)
+        pedra_box(c, 0, D - 0.02, H - 0.1, L, 0.18, 0.14, clara)
+        ameias(c, 0, 0, H + 0.04, L, D, pedra, n_x=6, n_y=1)
+        for i in range(6):
+            pedra_box(c, (i + 0.5) * L / 6 - 0.25, D - 0.38, H + 0.54, 0.5, 0.42, 0.09, clara)
+        pedra_box(c, L / 2 - 0.24, D, FOLHA_H - 0.02, 0.48, 0.12, 0.42, clara)  # fecho do arco
+    else:
+        cachorros(c, 'y', L, 0, D, H - 0.36, clara)
+        pedra_box(c, L - 0.16, 0, H - 0.1, 0.18, D, 0.14, clara)
+        ameias(c, 0, 0, H + 0.04, L, D, pedra, n_x=1, n_y=6)
+        for j in range(6):
+            pedra_box(c, L - 0.38, (j + 0.5) * D / 6 - 0.25, H + 0.54, 0.42, 0.5, 0.09, clara)
+        pedra_box(c, L, D / 2 - 0.24, FOLHA_H - 0.02, 0.12, 0.48, 0.42, clara)
+    # ponto no chão só para o escurecimento perto do solo ficar igual ao da muralha; apagado depois
+    base = (L / 2, D, 0.0) if along == 'x' else (L, D / 2, 0.0)
+    c.face(base, (0.05, 0, 0), (0, 0, 0.05), pedra, 0.8)
+    save(c, name)
+    caminho = os.path.join(OUT, name + '.png')
+    im = np.array(Image.open(caminho).convert('RGBA'))
+    ax, ay = dp.ANCHORS[name]
+    p = proj(*base) * dp.RES
+    px, py = int(ax + p[0]), int(ay + p[1])
+    im[max(py - 24, 0):py + 20, max(px - 20, 0):px + 24, 3] = 0
+    Image.fromarray(im).save(caminho)
+
+
 def torre(name, roof_base, H, seed, size_t=3.0, flag=None):
-    st, stl = stones()
+    pedra, clara, limo = silharia(1.0), silharia(1.18, seed=11), silharia(0.85, musgo=0.8, seed=3 + seed)
     S = size_t / T
     c = cv(S, S, H + 4.5, extra_w=10)
-    c.box(0, 0, 0, S, S, 0.6, st, uv_side=(3, 1))
-    c.box(0.12, 0.12, 0.6, S - 0.24, S - 0.24, H - 0.6, stl, uv_side=(3, 3))
-    # faixa de pedra escura no alto e ameias
-    c.box(-0.12, -0.12, H - 0.35, S + 0.24, S + 0.24, 0.35, st, uv_side=(4, 1))
+    pedra_box(c, 0, 0, 0, S, S, 0.6, limo, clara)
+    pedra_box(c, 0.12, 0.12, 0.6, S - 0.24, S - 0.24, H - 0.6, pedra)
+    # cintas de pedra clara, cunhais nas quinas e apoios sob o telhado
+    for zc in (H * 0.36, H - 2.35):
+        pedra_box(c, 0.12, S - 0.12, zc, S - 0.24, 0.07, 0.16, clara)
+        pedra_box(c, S - 0.12, 0.12, zc, 0.07, S - 0.24, 0.16, clara)
+    k, z = 0, 0.6
+    while z < H - 0.7:
+        a = 0.55 if k % 2 == 0 else 0.34
+        pedra_box(c, S - 0.12 - a, S - 0.12 - (0.89 - a), z, a + 0.04, (0.89 - a) + 0.04, 0.4, clara, luz=0.92)
+        k, z = k + 1, z + 0.425
+    cachorros(c, 'x', 0.12, S - 0.12, S - 0.24, H - 0.62, clara, passo=0.55)
+    cachorros(c, 'y', S - 0.12, 0.12, S - 0.24, H - 0.62, clara, passo=0.55)
+    pedra_box(c, -0.12, -0.12, H - 0.35, S + 0.24, S + 0.24, 0.35, clara)
     slate = shingles(base=roof_base, seed=seed, rows=14)
     pyramid(c, -0.35, -0.35, S + 0.35, S + 0.35, H, 3.2, slate, uv=(2, 2))
     # seteiras e janela iluminada
     win = window_tex()
     c.face((S * 0.5 - 0.28, S - 0.1, H - 1.9), (0.56, 0, 0), (0, 0, -0.9), win, 1.0, emit=True)
     c.glow((S * 0.5, S, H - 1.45), 30, (1.0, 0.6, 0.2), 0.5)
-    slit(c, S * 0.2, S - 0.1, 1.6, 'x', h=1.1)
-    slit(c, S * 0.76, S - 0.1, 1.6, 'x', h=1.1)
-    slit(c, S - 0.1, S * 0.3, 1.6, 'y', h=1.1)
-    slit(c, S - 0.1, S * 0.74, 1.6, 'y', h=1.1)
+    # moldura da janela: peitoril, verga e um arco de blocos
+    pedra_box(c, S * 0.5 - 0.42, S - 0.14, H - 2.95, 0.84, 0.2, 0.14, clara)
+    pedra_box(c, S * 0.5 - 0.38, S - 0.14, H - 1.0, 0.76, 0.14, 0.18, clara)
+    pedra_box(c, S * 0.5 - 0.22, S - 0.14, H - 0.84, 0.44, 0.12, 0.14, clara)
+    for dx in (-0.4, 0.28):
+        pedra_box(c, S * 0.5 + dx, S - 0.13, H - 2.81, 0.12, 0.08, 1.81, clara)
+    seteira(c, S * 0.2, S - 0.1, 1.6, 'x', 1.1, clara)
+    seteira(c, S * 0.72, S - 0.1, 1.6, 'x', 1.1, clara)
+    seteira(c, S - 0.1, S * 0.32, 1.6, 'y', 1.1, clara)
+    seteira(c, S - 0.1, S * 0.76, 1.6, 'y', 1.1, clara)
     if flag is not None:
         mast = wood_tex(seed=5, planks=1, base=(0.18, 0.13, 0.09))
         c.box(S / 2 - 0.05, S / 2 - 0.05, H + 3.2, 0.1, 0.1, 2.0, mast)
@@ -436,6 +627,9 @@ PECAS = {
     'torre_castelo': lambda: torre('torre_castelo', (0.38, 0.14, 0.1), 6.8, 43, 3.0),
     'castelo': castelo,
 }
+
+PECAS['portao_arco_x'] = lambda: portao_arco('portao_arco_x', 'x')
+PECAS['portao_arco_y'] = lambda: portao_arco('portao_arco_y', 'y')
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)

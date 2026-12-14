@@ -14,6 +14,10 @@ rng = np.random.default_rng(7)
 ANCHORS = {}
 
 
+# peças que deixaram de ser desenhadas por código (agora saem de modelos 3D)
+DE_MODELO_3D = {'rochedo', 'rochedo2', 'lampiao'}
+
+
 def proj(x, y, z):
     return EX * x + EY * y + EZ * z
 
@@ -203,6 +207,8 @@ class Canvas:
         return rgb
 
     def save(self, name, outline=True):
+        if name in DE_MODELO_3D:
+            return  # vem de ferramentas/hunyuan; o build do site não pode redesenhar por cima
         rgb = np.clip(self.weather(self.rgb), 0, 1)
         # tom do jogo: dessatura, escurece e escurece mais perto do chão
         gray = rgb.mean(-1, keepdims=True)

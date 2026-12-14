@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.19.202",
+  "data": "2026-12-14",
+  "titulo": "Muralhas e torres novas",
+  "itens": [
+   "Muralhas, quinas e torres com a mesma pedra dos portões, musgo no pé e molduras nas seteiras",
+   "A muralha agora continua por cima dos portões, com as ameias e um arco de pedra",
+   "Corrigido: os rochedos e as lanternas novas da versão anterior não tinham aparecido"
+  ]
+ },
+ {
   "versao": "0.19.201",
   "data": "2026-12-14",
   "titulo": "Cenário novo: primeira leva",

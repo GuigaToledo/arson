@@ -5,11 +5,12 @@ extends Node2D
 
 const PX_M := 46.0
 const LEAF_H := 3.0   # metros
-const LINTEL_H := 3.5
 const ARCO := 1.1     # quanto o topo do vão desce nos pilares (arco)
-## Madeira com ferragens e pedra do portão (ferramentas/hunyuan/aplicar_cenario.py).
+## Madeira com ferragens (ferramentas/hunyuan/aplicar_cenario.py). A pedra de cima, com as ameias
+## e o arco, é uma imagem feita junto com as muralhas (ferramentas/desenhar_cidade.py).
 const FOLHA := preload("res://assets/objetos/portao_folha.png")
-const PEDRA := preload("res://assets/objetos/portao_pedra.png")
+const ARCO_X := preload("res://assets/objetos/portao_arco_x.png")
+const ARCO_Y := preload("res://assets/objetos/portao_arco_y.png")
 
 var rect := Rect2()         # vão em tiles (4x1 ou 1x4)
 var inward := Vector2(0, 1) # direção para dentro da cidade
@@ -27,7 +28,6 @@ func build(island: Node2D, ents: Node2D) -> void:
 	_center = rect.position + rect.size * 0.5
 	position = Iso.to_screen(_center)
 	name = "Portao"
-	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	ents.add_child(self)
 	_body = StaticBody2D.new()
 	_cp = CollisionPolygon2D.new()
@@ -71,48 +71,13 @@ func _leaf(hinge: Vector2, along: Vector2, sw: Vector2, u0: float) -> void:
 	draw_polyline(cont, Color(0.1, 0.06, 0.03), 2.0)
 
 
-## Face de pedra com a textura: os cantos vão em (posição ao longo do vão 0..1, altura em metros).
-func _face(cantos: Array, de: Vector2, ate: Vector2, tom: float) -> void:
-	var q := PackedVector2Array()
-	var uv := PackedVector2Array()
-	for c: Vector2 in cantos:
-		q.append(_p(de.lerp(ate, c.x), c.y))
-		uv.append(Vector2(c.x * 2.0, (LINTEL_H - c.y) * 1.1))
-	draw_colored_polygon(q, Color(tom, tom, tom), uv, PEDRA)
-
-
+## Pedra de cima (ameias e arco): o mesmo desenho das muralhas, ancorado no canto do vão.
 func _lintel() -> void:
-	var th := 1.0
-	var a: Vector2
-	var b: Vector2
-	var c: Vector2
-	var d: Vector2
-	if horiz:
-		a = rect.position
-		b = Vector2(rect.end.x, rect.position.y)
-		c = Vector2(rect.end.x, rect.position.y + th)
-		d = Vector2(rect.position.x, rect.position.y + th)
-	else:
-		a = rect.position
-		b = Vector2(rect.position.x + th, rect.position.y)
-		c = Vector2(rect.position.x + th, rect.end.y)
-		d = Vector2(rect.position.x, rect.end.y)
-	var z0 := LEAF_H + 0.05
-	var z1 := LINTEL_H
-	var stone := Color(0.3, 0.29, 0.27)
-	# tímpano: pedra entre o arco do portão e a viga (o vão fica com topo arredondado)
-	var tp: Array = []
-	var e0 := d if horiz else b
-	var e1 := c
-	for i in range(13):
-		var u := i / 12.0
-		tp.append(Vector2(u, _arco(u) + 0.03))
-	tp.append(Vector2(1.0, z0))
-	tp.append(Vector2(0.0, z0))
-	_face(tp, e0, e1, 0.9 if horiz else 0.7)
-	# face da frente (+y) ou do lado direito (+x), e o topo
-	_face([Vector2(0, z0), Vector2(1, z0), Vector2(1, z1), Vector2(0, z1)], e0, e1, 1.0 if horiz else 0.8)
-	draw_colored_polygon(PackedVector2Array([_p(a, z1), _p(b, z1), _p(c, z1), _p(d, z1)]), stone.lightened(0.1))
+	var nome := "portao_arco_x" if horiz else "portao_arco_y"
+	var tex: Texture2D = ARCO_X if horiz else ARCO_Y
+	var a: Array = isl.anchors.get(nome, [0, 0])
+	var canto := Iso.to_screen(rect.position) - position - Vector2(a[0], a[1]) * 0.5
+	draw_texture_rect(tex, Rect2(canto, tex.get_size() * 0.5), false)
 
 
 func _draw() -> void:

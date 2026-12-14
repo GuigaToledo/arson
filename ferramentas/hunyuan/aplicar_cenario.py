@@ -37,8 +37,5 @@ anc["lampiao"] = peca("lampiao", altura=292)
 im = Image.open(foto).convert("RGB")
 folha = im.crop((256, 262, 517, 934)).resize((192, 496), Image.LANCZOS)
 ImageEnhance.Brightness(folha).enhance(0.9).save(f"{obj}/portao_folha.png")
-pedra = im.crop((196, 76, 456, 150)).resize((256, 74), Image.LANCZOS)
-ImageEnhance.Brightness(pedra).enhance(0.62).save(f"{obj}/portao_pedra.png")
-
 txt = json.dumps(anc, indent=1, ensure_ascii=False)
 open(obj + "/ancoras.json", "w", encoding="utf-8", newline="\n").write(txt + "\n")
