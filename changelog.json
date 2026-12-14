@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.19.204",
+  "data": "2026-12-14",
+  "titulo": "Decorações novas",
+  "itens": [
+   "Móveis redesenhados: camas, mesas postas, estantes com livros, poções, baús, lareiras, forja, bigorna, altar e trono",
+   "Barris, caixotes, cerca, poço, carroça e barraca de feira novos",
+   "Cemitério, caverna e acampamentos: lápides, ossos, cristais, estalagmites, totem, tendas, paliçada e pedras"
+  ]
+ },
+ {
   "versao": "0.19.203",
   "data": "2026-12-14",
   "titulo": "Casas novas",
