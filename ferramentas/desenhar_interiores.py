@@ -14,7 +14,9 @@ import numpy as np
 import desenhar_pecas as dp
 from tipos_predio import TIPOS
 from desenhar_pecas import (noise_tex, photo_tex, wood_tex, shingles, timber_wall, window_tex, smooth_noise)
-from desenhar_cidade import Big, cv, save, merlons, pyramid, slit, banner_tex, sign_tex, awning_tex, stones
+from desenhar_cidade import (Big, cv, save, merlons, pyramid, slit, banner_tex, sign_tex, awning_tex, stones,
+                             silharia, pedra_box, SIL_W, SIL_H)
+from PIL import Image
 
 T = 0.643
 TW = 0.42   # espessura das paredes (m)
@@ -77,6 +79,136 @@ ESTILOS = {
 }
 
 
+# ------------------------------------------------------------ fachadas e telhados
+PPM = 90
+# reboco e telha por tipo de prédio: variedade sem sair do clima do jogo
+REBOCO = {'casa_a': (0.74, 0.63, 0.45), 'casa_b': (0.62, 0.66, 0.62), 'casinha_a': (0.72, 0.52, 0.34),
+          'casinha_b': (0.78, 0.74, 0.62), 'loja': (0.68, 0.56, 0.36), 'guilda': (0.76, 0.68, 0.52)}
+TELHA = {'casa_a': (0.50, 0.20, 0.12), 'casa_b': (0.16, 0.30, 0.30), 'casinha_a': (0.40, 0.27, 0.13),
+         'casinha_b': (0.20, 0.25, 0.36), 'loja': (0.21, 0.30, 0.17), 'ferraria': (0.21, 0.19, 0.19),
+         'guilda': (0.46, 0.17, 0.10), 'capela': (0.22, 0.24, 0.30), 'templo': (0.22, 0.24, 0.30),
+         'salao': (0.52, 0.13, 0.10)}
+
+
+def carvalho(w, h, seed, deitado=False):
+    """Madeira escura com veios."""
+    r = smooth_noise(w if not deitado else h, h if not deitado else w, 3, seed)
+    veio = np.asarray(Image.fromarray((r * 255).astype(np.uint8)).resize((max(1, (w if not deitado else h) // 6), (h if not deitado else w))).resize((w if not deitado else h, h if not deitado else w), Image.BICUBIC), dtype=np.float32) / 255.0
+    if deitado:
+        veio = veio.T
+    v = 0.72 + 0.6 * veio
+    return np.stack([0.25 * v, 0.16 * v, 0.09 * v], -1)
+
+
+def enxaimel(w_m, h_m, cor, seed):
+    """Parede de reboco com vigas de carvalho em relevo, do tamanho real da parede."""
+    W, H = max(8, int(w_m * PPM)), max(8, int(h_m * PPM))
+    mancha = smooth_noise(W, H, 46, seed) * 0.6 + smooth_noise(W, H, 9, seed + 1) * 0.4
+    img = np.array(cor, np.float32) * (0.72 + 0.56 * mancha)[..., None]
+    yy = np.mgrid[0:H, 0:W][0].astype(np.float32)
+    img *= (1.0 - 0.3 * np.clip((yy / H - 0.62) / 0.38, 0, 1))[..., None]  # sujeira subindo do chão
+    madeira_v, madeira_h = carvalho(W, H, seed + 5), carvalho(W, H, seed + 6, True)
+    m = np.zeros((H, W), bool)
+    deit = np.zeros((H, W), bool)
+    t = int(0.15 * PPM)
+    for y in (0, int(H * 0.52), H - t):
+        deit[y:y + t] = True
+    n = max(1, int(round(w_m / 1.25)))
+    for i in range(n + 1):
+        x = int(i * (W - t) / n)
+        m[:, x:x + t] = True
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    vao = (W - t) / n
+    for i in sorted({0, n - 1}):
+        u = (xx - (i * vao + t)) / max(1.0, vao - t)
+        v = (yy - H * 0.52 - t) / max(1.0, H * 0.48 - 2 * t)
+        alvo = (1 - v) if i == 0 else v
+        m |= (np.abs(u - alvo) < t * 0.55 / max(1.0, vao - t)) & (u >= 0) & (u <= 1) & (v >= 0) & (v <= 1)
+    viga = m | deit
+    # sombra das vigas no reboco (embaixo e à direita) e quina clara na própria viga
+    sombra = np.roll(np.roll(viga, 5, 0), 4, 1) & ~viga
+    img[sombra] *= 0.62
+    img[m] = madeira_v[m]
+    img[deit] = madeira_h[deit]
+    img[viga & ~np.roll(viga, 3, 0)] *= 1.55
+    img[viga & ~np.roll(viga, -3, 0)] *= 0.55
+    return np.clip(img, 0, 1).astype(np.float32)
+
+
+def empena(w_m, h_m, sobra, cor, seed, de_pedra):
+    """O triângulo do telhado, no mesmo plano e em pé como a parede de baixo: as vigas sobem
+    retas a partir dos mesmos montantes. O que passa da linha do telhado fica transparente."""
+    W, H = max(8, int(w_m * PPM)), max(8, int(h_m * PPM))
+    out = np.zeros((H, W, 4), np.float32)
+    if de_pedra:
+        base = alvenaria(w_m, h_m, seed)
+        out[..., :3] = np.asarray(Image.fromarray((base * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC), dtype=np.float32) / 255.0
+    else:
+        mancha = smooth_noise(W, H, 46, seed) * 0.6 + smooth_noise(W, H, 9, seed + 1) * 0.4
+        img = np.array(cor, np.float32) * (0.72 + 0.56 * mancha)[..., None]
+        madeira_v, madeira_h = carvalho(W, H, seed + 5), carvalho(W, H, seed + 6, True)
+        t = int(0.15 * PPM)
+        m = np.zeros((H, W), bool)
+        deit = np.zeros((H, W), bool)
+        n = max(1, int(round(w_m / 1.25)))  # mesmos montantes do enxaimel da parede
+        for i in range(n + 1):
+            x = int(i * (W - t) / n)
+            m[:, x:x + t] = True
+        deit[H - t:] = True                     # frechal: onde a parede termina
+        deit[int(H * 0.5):int(H * 0.5) + t] = True
+        viga = m | deit
+        img[np.roll(np.roll(viga, 5, 0), 4, 1) & ~viga] *= 0.62
+        img[m] = madeira_v[m]
+        img[deit] = madeira_h[deit]
+        img[viga & ~np.roll(viga, 3, 0)] *= 1.55
+        img[viga & ~np.roll(viga, -3, 0)] *= 0.55
+        out[..., :3] = np.clip(img, 0, 1)
+    u = (np.arange(W) + 0.5) / W
+    topo = h_m * (1 - np.abs(u - 0.5) * w_m / ((w_m + 2 * sobra) / 2))  # altura do telhado em cada ponto
+    z = h_m * (1 - (np.arange(H) + 0.5) / H)
+    out[..., 3] = (z[:, None] <= topo[None, :]).astype(np.float32)
+    return out
+
+
+def alvenaria(w_m, h_m, seed, tom=1.0):
+    """A pedra do portão no tamanho real (nunca esticada)."""
+    base = silharia(tom, seed=seed)
+    W, H = max(8, int(w_m * base.shape[1] / SIL_W)), max(8, int(h_m * base.shape[0] / SIL_H))
+    return np.tile(base, (H // base.shape[0] + 1, W // base.shape[1] + 1, 1))[:H, :W]
+
+
+def telha(cor, seed, musgo=0.35):
+    """Telhas de ponta arredondada, cada uma com o seu tom, sombra da fiada de cima e musgo."""
+    w = h = 384
+    fiadas, colunas = 8, 8
+    r = np.random.default_rng(seed)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    rh, cw = h / fiadas, w / colunas
+    fiada = (yy // rh).astype(int)
+    u = (xx / cw + (fiada % 2) * 0.5) % 1
+    col = ((xx / cw + (fiada % 2) * 0.5) // 1).astype(int) % colunas
+    v = (yy % rh) / rh
+    fundo = v > 0.78 + 0.22 * np.sqrt(np.clip(1 - (2 * u - 1) ** 2, 0, 1))  # fora da ponta da telha
+    tom = r.uniform(0.72, 1.28, (fiadas, colunas))[fiada % fiadas, col]
+    grao = 0.78 + 0.44 * (smooth_noise(w, h, 6, seed + 1) * 0.6 + smooth_noise(w, h, 2, seed + 2) * 0.4)
+    img = np.array(cor, np.float32) * (tom * grao)[..., None]
+    img *= (0.62 + 0.62 * np.clip(v * 1.2, 0, 1))[..., None]
+    img[(u < 0.05) | (u > 0.97)] *= 0.5
+    img[fundo] *= 0.38
+    img[(v > 0.68) & (v < 0.8) & ~fundo] *= 1.22
+    m = np.clip((smooth_noise(w, h, 40, seed + 7) * 0.7 + smooth_noise(w, h, 9, seed + 8) * 0.3 - 0.58) * 5, 0, 1) * musgo
+    img = img * (1 - m[..., None]) + np.array([0.17, 0.25, 0.09], np.float32) * grao[..., None] * m[..., None]
+    return np.clip(img, 0, 1).astype(np.float32)
+
+
+def recorte(tex, total_w, total_h, x0, x1, z0, z1):
+    """Pedaço de uma textura que cobre a parede inteira (para as partes dela não repetirem)."""
+    H, W = tex.shape[:2]
+    a, b = int(x0 / total_w * W), int(math.ceil(x1 / total_w * W))
+    c_, d = int((total_h - z1) / total_h * H), int(math.ceil((total_h - z0) / total_h * H))
+    return tex[max(c_, 0):max(d, c_ + 2), max(a, 0):max(b, a + 2)]
+
+
 def wall_tex(sty, w_m, h_m, seed):
     if sty['wall'] == 'stone':
         return photo_tex('godot/assets/textures/stone_c.jpg', 0.8)
@@ -93,12 +225,6 @@ def casco(name, Wt, Ht, estilo, door_w_t=1.7):
     hr = min(D * 0.3, 4.6)
     extra = (6.5 if S.get('tower') else 0.0) + (2.0 if S.get('chim') else 0.0)
     old = (dp.SS, dp.M, dp.EX, dp.EY, dp.EZ)
-    if Wt * Ht > 60:
-        dp.SS = 1   # peças grandes: sem superamostragem extra (memória)
-        dp.M = 46.0 * dp.SS * dp.RES
-        dp.EX = np.array([0.894, 0.447]) * dp.M
-        dp.EY = np.array([-0.894, 0.447]) * dp.M
-        dp.EZ = np.array([0.0, -1.0]) * dp.M
     try:
         # ---------------------------------------------------------------- fundo
         c = cv(L, D, H + hr + extra, pad=50, extra_h=0.5)
@@ -133,34 +259,67 @@ def casco(name, Wt, Ht, estilo, door_w_t=1.7):
         dh = 2.7              # topo do arco da porta
         ra = dw / 2           # raio do arco (topo arredondado)
         mola = dh - ra
-        wt = wall_tex(S, L, H, 31)
-        uvs = (max(2, int(L / 2.5)), 1)
+        de_pedra = S['wall'] == 'stone'
+        reboco = REBOCO.get(estilo, (0.7, 0.62, 0.48))
+        clara = silharia(1.2, seed=11)
+        if de_pedra:
+            wt = alvenaria(L, H, 31)
+            lado = alvenaria(D, H, 32)
+        else:
+            wt = enxaimel(L, H, reboco, 31)
+            lado = enxaimel(D, H, reboco, 32)
         # parede da frente (+y) em três partes: esquerda, direita e verga sobre a porta
-        c.box(0, D - TW, 0, dx0, TW, H, wt, stl, uv_side=(max(1, int(dx0 / 2.5)), 1))
-        c.box(dx1, D - TW, 0, L - dx1, TW, H, wt, stl, uv_side=(max(1, int((L - dx1) / 2.5)), 1))
+        c.box(0, D - TW, 0, dx0, TW, H, recorte(wt, L, H, 0, dx0, 0, H), stl)
+        c.box(dx1, D - TW, 0, L - dx1, TW, H, recorte(wt, L, H, dx1, L, 0, H), stl)
         # parede sobre o vão em fatias, desenhando o arco (topo arredondado)
         NF = 14
         fw = (dx1 - dx0) / NF
         for i in range(NF):
             xc = (i + 0.5) * fw - ra
             zt = mola + math.sqrt(max(ra * ra - xc * xc, 0.0))
-            c.box(dx0 + i * fw, D - TW, zt, fw + 0.005, TW, H - zt, wt, stl)
-            c.box(dx0 + i * fw, D - TW - 0.05, zt, fw + 0.005, TW + 0.1, 0.22, st)   # aduela de pedra
+            x_ = dx0 + i * fw
+            c.box(x_, D - TW, zt, fw + 0.005, TW, H - zt, recorte(wt, L, H, x_, x_ + fw, zt, H), stl)
+            c.box(x_, D - TW - 0.05, zt, fw + 0.005, TW + 0.1, 0.26, recorte(clara, SIL_W, SIL_H, i * fw, (i + 1) * fw, 0, 0.26))   # aduela de pedra
         # batentes de pedra
-        c.box(dx0 - 0.15, D - TW - 0.05, 0, 0.2, TW + 0.1, mola, st)
-        c.box(dx1 - 0.05, D - TW - 0.05, 0, 0.2, TW + 0.1, mola, st)
+        pedra_box(c, dx0 - 0.18, D - TW - 0.05, 0, 0.23, TW + 0.1, mola, clara)
+        pedra_box(c, dx1 - 0.05, D - TW - 0.05, 0, 0.23, TW + 0.1, mola, clara)
         # parede da direita (+x)
-        c.box(L - TW, 0, 0, TW, D, H, wall_tex(S, D, H, 32), stl, uv_side=(max(2, int(D / 2.5)), 1))
+        c.box(L - TW, 0, 0, TW, D, H, lado, stl)
+        if not de_pedra:  # esteio de carvalho na quina
+            c.box(L - 0.09, D - 0.09, 0, 0.13, 0.13, H, carvalho(16, int(H * PPM), 45))
+        # base de pedra em volta, interrompida na porta
+        base = silharia(0.95, musgo=0.5, seed=3)
+        pedra_box(c, 0, D, 0, dx0 - 0.18, 0.09, 0.55, base)
+        pedra_box(c, dx1 + 0.18, D, 0, L - dx1 - 0.18, 0.09, 0.55, base)
+        pedra_box(c, L, 0, 0, 0.09, D + 0.09, 0.55, base)
         # soleira da porta
         c.box(dx0 - 0.1, D - 0.02, 0, dx1 - dx0 + 0.2, 0.5, 0.12, st)
-        # janelas por fora
+        # janelas por fora, com peitoril, verga e venezianas
+        folha = carvalho(30, 96, 40)
+        for k in range(1, 4):
+            folha[:, k * 10 - 1:k * 10 + 1] *= 0.4
+        folha[14:20] *= 0.45
+        folha[76:82] *= 0.45
+        viga = carvalho(96, 14, 41, True)
         for wx in S['win_f']:
             wxm = m(wx)
             if wxm + 0.9 < dx0 - 0.3 or wxm > dx1 + 0.3:
                 c.face((wxm, D - 0.02, H - 0.55), (0.9, 0, 0), (0, 0, -1.0), win, 1.0, emit=True)
-                c.glow((wxm + 0.45, D, H - 1.0), 34, (1.0, 0.6, 0.2), 0.4)
+                if not de_pedra:
+                    for sx in (wxm - 0.33, wxm + 0.92):
+                        if sx + 0.31 < dx0 - 0.2 or sx > dx1 + 0.2:
+                            c.face((sx, D + 0.03, H - 0.55), (0.31, 0, 0), (0, 0, -1.0), folha, 0.95)
+                c.box(wxm - 0.1, D, H - 0.55, 1.1, 0.1, 0.13, viga if not de_pedra else clara)
+                pedra_box(c, wxm - 0.1, D, H - 1.69, 1.1, 0.14, 0.14, clara)
+                c.glow((wxm + 0.45, D, H - 1.0), 34, (1.0, 0.6, 0.2), 0.45)
         for wy in S['win_l']:
-            c.face((L - 0.02, m(wy) + 0.9, H - 0.55), (0, -0.9, 0), (0, 0, -1.0), win, 0.9, emit=True)
+            wym = m(wy)
+            c.face((L - 0.02, wym + 0.9, H - 0.55), (0, -0.9, 0), (0, 0, -1.0), win, 0.9, emit=True)
+            if not de_pedra:
+                for sy in (wym - 0.02, wym + 1.23):
+                    c.face((L + 0.03, sy, H - 0.55), (0, -0.31, 0), (0, 0, -1.0), folha, 0.62)
+            c.box(L, wym - 0.1, H - 0.55, 0.1, 1.1, 0.13, viga if not de_pedra else clara)
+            pedra_box(c, L, wym - 0.1, H - 1.69, 0.14, 1.1, 0.14, clara)
         if S.get('banners') and estilo == 'guilda':
             ban = banner_tex((0.15, 0.25, 0.5))
             for bx in (S['banners'][0] + 1.0, S['banners'][1] - 1.0):
@@ -173,15 +332,26 @@ def casco(name, Wt, Ht, estilo, door_w_t=1.7):
             c.face((m(S['awning'][0]), D, H - 0.6), (m(S['awning'][1] - S['awning'][0]) + 0.2, 0, 0), (0, 0.95, -0.55), aw, 0.9)
         # telhado de duas águas, cumeeira ao longo de X, com beiral
         e = 0.55
-        roof = shingles(base=S['roof'], seed=60 + len(name), rows=18)
+        roof = telha(TELHA.get(estilo, S['roof']), 60 + len(name), 0.0 if estilo == 'salao' else 0.4)
         zr = H
         yc = -e + (D + 2 * e) / 2
-        c.face((-e, -e, zr), (L + 2 * e, 0, 0), (0, (D + 2 * e) / 2, hr), roof, 0.6, (max(3, int(L / 2.2)), 2))
-        gab = wall_tex(S, D, hr, 33)
-        c.face((L + e, D + e, zr), (0, -(D + 2 * e), 0), (0, -(D + 2 * e) / 2, hr), gab, 0.5, (1, 1), tri=True)
-        c.face((-e, yc, zr + hr), (L + 2 * e, 0, 0), (0, (D + 2 * e) / 2, -hr), roof, 0.8, (max(3, int(L / 2.2)), 2))
+        rep = (max(3, int(round(L / 2.6))), 2)
+        c.face((-e, -e, zr), (L + 2 * e, 0, 0), (0, (D + 2 * e) / 2, hr), roof, 0.62, rep)
+        gab = empena(D, hr, e, None if de_pedra else reboco, 33, de_pedra)
+        c.face((L, D, zr + hr), (0, -D, 0), (0, 0, -hr), gab, 0.52)
+        # o beiral de trás passa na frente do alto da parede
+        ponta = roof[:, :max(8, int(e / ((L + 2 * e) / rep[0]) * roof.shape[1]))]
+        c.face((L, -e, zr), (e, 0, 0), (0, (D + 2 * e) / 2, hr), ponta, 0.62, (1, rep[1]))
+        c.face((-e, yc, zr + hr), (L + 2 * e, 0, 0), (0, (D + 2 * e) / 2, -hr), roof, 0.95, rep)
+        tabua = carvalho(512, 16, 44, True)
+        c.face((-e, D + e, zr), (L + 2 * e, 0, 0), (0, 0, -0.16), tabua, 0.95)                 # beiral
+        c.face((L + e, D + e, zr), (0, -(D + 2 * e) / 2, hr), (0, 0, -0.18), tabua, 0.7)        # empena
+        c.face((L + e, yc, zr + hr), (0, -(D + 2 * e) / 2, -hr), (0, 0, -0.18), tabua, 0.6)
+        c.box(-e, yc - 0.14, zr + hr - 0.06, L + 2 * e, 0.28, 0.14, tabua)                       # cumeeira
         if S.get('chim'):
-            c.box(L * 0.18, D * 0.2, zr + 0.5, 0.7, 0.7, hr + 1.7, stl, uv_side=(1, 2))
+            tijolo = silharia(1.05, seed=23)
+            pedra_box(c, L * 0.18, D * 0.2, zr + 0.5, 0.7, 0.7, hr + 1.7, tijolo)
+            pedra_box(c, L * 0.18 - 0.08, D * 0.2 - 0.08, zr + hr + 2.2, 0.86, 0.86, 0.16, clara)
             if estilo == 'ferraria':
                 c.glow((L * 0.18 + 0.35, D * 0.2 + 0.7, zr + hr + 2.0), 30, (1.0, 0.4, 0.1), 0.35)
         if S.get('tower'):
@@ -189,8 +359,8 @@ def casco(name, Wt, Ht, estilo, door_w_t=1.7):
             tx, ty = L - TS - 0.4, D * 0.18
             tz = zr + hr * 0.5
             th = 6.0 if estilo == 'templo' else 5.5
-            c.box(tx, ty, zr, TS, TS, th, stl, uv_side=(2, 3))
-            slate = shingles(base=(0.16, 0.16, 0.18) if estilo == 'templo' else (0.38, 0.14, 0.1), seed=44, rows=14)
+            pedra_box(c, tx, ty, zr, TS, TS, th, silharia(1.0, seed=5))
+            slate = telha(TELHA[estilo], 44, 0.0)
             pyramid(c, tx - 0.25, ty - 0.25, tx + TS + 0.25, ty + TS + 0.25, zr + th, 2.9, slate, uv=(2, 2))
             c.face((tx + TS * 0.5 - 0.3, ty + TS - 0.03, zr + th - 1.4), (0.6, 0, 0), (0, 0, -1.0), win, 1.0, emit=True)
         dp.ANCHORS.clear()

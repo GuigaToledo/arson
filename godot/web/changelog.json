@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.19.203",
+  "data": "2026-12-14",
+  "titulo": "Casas novas",
+  "itens": [
+   "Casas com vigas de carvalho em relevo, base e chaminé de pedra, venezianas e peitoris",
+   "Telhados de telha com cor própria em cada tipo de prédio",
+   "Capela, ferraria, templo e salão com a pedra das muralhas"
+  ]
+ },
+ {
   "versao": "0.19.202",
   "data": "2026-12-14",
   "titulo": "Muralhas e torres novas",
