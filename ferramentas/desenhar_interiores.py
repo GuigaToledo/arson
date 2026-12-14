@@ -371,106 +371,6 @@ def casco(name, Wt, Ht, estilo, door_w_t=1.7):
 
 # ---------------------------------------------------------------- móveis (pequenos, sem colisão)
 
-def moveis():
-    st, stl = stones()
-    wood = wood_tex(seed=1)
-    wood2 = wood_tex(seed=4, base=(0.22, 0.17, 0.12), planks=3)
-    dark = wood_tex(seed=3, base=(0.18, 0.13, 0.09), planks=1)
-    wood_h = wood_tex(seed=2, vertical=False)
-    iron = dp.iron_tex()
-    cloth_r = noise_tex(64, 64, (0.5, 0.12, 0.12), 0.15, 4, 5, 0.05)
-    cloth_w = noise_tex(64, 64, (0.75, 0.72, 0.65), 0.12, 4, 6, 0.05)
-    cloth_b = noise_tex(64, 64, (0.15, 0.25, 0.5), 0.12, 4, 7, 0.05)
-    straw = noise_tex(64, 64, (0.6, 0.5, 0.25), 0.2, 3, 8, 0.1)
-
-    def mk(name, L, D, H, fn, pad=20):
-        c = cv(L, D, H, pad=pad)
-        fn(c)
-        dp.ANCHORS.clear()
-        save(c, name)
-
-    mk('mov_cama', 2.1, 1.3, 1.0, lambda c: (
-        c.box(0, 0, 0, 2.1, 1.3, 0.4, wood), c.box(0.05, 0.05, 0.4, 1.95, 1.2, 0.2, cloth_w),
-        c.box(0.05, 0.1, 0.6, 0.5, 1.1, 0.14, cloth_w), c.box(1.0, 0.05, 0.6, 1.1, 1.2, 0.08, cloth_r),
-        c.box(0, 0, 0.4, 0.1, 1.3, 0.6, wood2)))
-    mk('mov_mesa', 1.5, 0.9, 0.9, lambda c: (
-        [c.box(x, y, 0, 0.1, 0.1, 0.78, dark) for x in (0.05, 1.35) for y in (0.05, 0.75)],
-        c.box(0, 0, 0.78, 1.5, 0.9, 0.1, wood_h)))
-    mk('mov_mesa_longa', 3.6, 1.0, 0.9, lambda c: (
-        [c.box(x, y, 0, 0.12, 0.12, 0.78, dark) for x in (0.1, 3.38) for y in (0.06, 0.82)],
-        c.box(0, 0, 0.78, 3.6, 1.0, 0.1, wood_h), c.box(0.4, 0.3, 0.88, 0.25, 0.25, 0.3, iron), c.box(1.8, 0.4, 0.88, 0.3, 0.3, 0.12, straw)))
-    mk('mov_cadeira', 0.5, 0.5, 1.0, lambda c: (
-        [c.box(x, y, 0, 0.06, 0.06, 0.45, dark) for x in (0.02, 0.42) for y in (0.02, 0.42)],
-        c.box(0, 0, 0.45, 0.5, 0.5, 0.06, wood), c.box(0, 0, 0.51, 0.5, 0.06, 0.5, wood2)))
-    mk('mov_banco_p', 1.6, 0.45, 0.55, lambda c: (
-        c.box(0.05, 0.05, 0, 0.1, 0.35, 0.4, dark), c.box(1.45, 0.05, 0, 0.1, 0.35, 0.4, dark), c.box(0, 0, 0.4, 1.6, 0.45, 0.08, wood_h)))
-    mk('mov_estante', 1.6, 0.45, 2.2, lambda c: (
-        c.box(0, 0, 0, 1.6, 0.45, 2.2, dark),
-        [c.box(0.08 + i * 0.4, 0.05, z, 0.28, 0.3, 0.32, noise_tex(16, 16, col, 0.2, 3, 90 + i))
-         for z, cols in ((0.1, [(0.5, 0.15, 0.15), (0.15, 0.3, 0.5), (0.5, 0.4, 0.1), (0.2, 0.4, 0.2)]), (0.8, [(0.4, 0.2, 0.1), (0.5, 0.5, 0.45), (0.2, 0.2, 0.4), (0.5, 0.15, 0.3)]), (1.5, [(0.3, 0.3, 0.4), (0.5, 0.35, 0.1), (0.4, 0.1, 0.1), (0.2, 0.35, 0.3)]))
-         for i, col in enumerate(cols)]))
-    mk('mov_bau', 1.0, 0.6, 0.7, lambda c: (
-        c.box(0, 0, 0, 1.0, 0.6, 0.5, wood2), c.box(-0.02, -0.02, 0.5, 1.04, 0.64, 0.2, wood), c.box(0.45, 0.58, 0.3, 0.1, 0.06, 0.2, iron)))
-    mk('mov_lareira', 2.0, 0.8, 2.4, lambda c: (
-        c.box(0, 0, 0, 2.0, 0.8, 2.4, stl, uv_side=(2, 2)),
-        c.face((0.4, 0.8 - 0.02, 1.2), (1.2, 0, 0), (0, 0, -1.1), np.zeros((4, 4, 3)) + 0.05, 1.0),
-        c.face((0.55, 0.8 - 0.03, 0.55), (0.9, 0, 0), (0, 0, -0.4), np.zeros((4, 4, 3)) + np.array([1.0, 0.45, 0.12]), 1.0, emit=True),
-        c.glow((1.0, 0.8, 0.5), 46, (1.0, 0.45, 0.1), 0.8), c.box(-0.1, 0, 2.3, 2.2, 0.9, 0.12, st)))
-    mk('mov_balcao_x', 3.4, 0.9, 1.1, lambda c: (
-        c.box(0, 0, 0, 3.4, 0.9, 1.0, wood2, wood_h, uv_side=(3, 1)), c.box(-0.05, -0.05, 1.0, 3.5, 1.0, 0.1, dark),
-        c.box(0.4, 0.3, 1.1, 0.35, 0.35, 0.3, noise_tex(16, 16, (0.7, 0.2, 0.3), 0.2, 3, 91)),
-        c.box(1.2, 0.2, 1.1, 0.5, 0.4, 0.14, cloth_w), c.box(2.4, 0.3, 1.1, 0.3, 0.3, 0.3, noise_tex(16, 16, (0.2, 0.4, 0.7), 0.2, 3, 92))))
-    mk('mov_balcao_y', 0.9, 3.4, 1.1, lambda c: (
-        c.box(0, 0, 0, 0.9, 3.4, 1.0, wood2, wood_h, uv_side=(3, 1)), c.box(-0.05, -0.05, 1.0, 1.0, 3.5, 0.1, dark),
-        c.box(0.3, 0.5, 1.1, 0.3, 0.3, 0.3, noise_tex(16, 16, (0.7, 0.2, 0.3), 0.2, 3, 91)), c.box(0.2, 1.7, 1.1, 0.4, 0.5, 0.14, cloth_w)))
-    mk('mov_prateleira', 2.0, 0.4, 1.9, lambda c: (
-        c.box(0, 0, 0, 2.0, 0.4, 1.9, dark),
-        [c.box(0.12 + i * 0.36, 0.08, z, 0.2, 0.22, 0.34, noise_tex(16, 16, col, 0.3, 3, 80 + i + int(z * 10)))
-         for z in (0.15, 0.75, 1.35) for i, col in enumerate([(0.75, 0.15, 0.2), (0.15, 0.4, 0.75), (0.2, 0.65, 0.3), (0.7, 0.55, 0.1), (0.5, 0.2, 0.6)])]))
-    mk('mov_bigorna', 1.0, 0.6, 1.0, lambda c: (
-        c.box(0.25, 0.15, 0, 0.5, 0.3, 0.45, dark), c.box(0.1, 0.08, 0.45, 0.8, 0.44, 0.2, iron), c.box(-0.1, 0.18, 0.55, 0.25, 0.24, 0.1, iron)))
-    mk('mov_forja', 2.2, 1.6, 1.8, lambda c: (
-        c.box(0, 0, 0, 2.2, 1.6, 0.9, stl, uv_side=(2, 1)),
-        c.face((0.4, 1.58, 0.9), (1.4, 0, 0), (0, 0, -0.55), np.zeros((4, 4, 3)) + np.array([1.0, 0.4, 0.1]), 1.0, emit=True),
-        c.glow((1.1, 1.0, 0.9), 54, (1.0, 0.4, 0.1), 0.9), c.box(0.3, 0.1, 0.9, 1.6, 0.7, 0.9, stl, uv_side=(2, 1))))
-    mk('mov_mesa_trabalho', 2.0, 0.8, 0.95, lambda c: (
-        [c.box(x, y, 0, 0.1, 0.1, 0.82, dark) for x in (0.05, 1.85) for y in (0.05, 0.65)],
-        c.box(0, 0, 0.82, 2.0, 0.8, 0.1, wood_h), c.box(0.2, 0.2, 0.92, 0.9, 0.12, 0.06, iron), c.box(1.3, 0.3, 0.92, 0.3, 0.3, 0.14, iron)))
-    mk('mov_armas', 1.8, 0.4, 1.7, lambda c: (
-        c.box(0, 0, 0, 1.8, 0.1, 1.7, dark),
-        [c.box(0.2 + i * 0.4, 0.12, 0.3, 0.07, 0.07, 1.2, iron) for i in range(4)],
-        [c.box(0.15 + i * 0.4, 0.1, 1.45, 0.18, 0.1, 0.12, dark) for i in range(4)]))
-    mk('mov_altar', 2.4, 1.0, 1.4, lambda c: (
-        c.box(0, 0, 0, 2.4, 1.0, 0.25, st), c.box(0.2, 0.1, 0.25, 2.0, 0.8, 0.85, stl, uv_side=(2, 1)), c.box(0.1, 0.0, 1.1, 2.2, 1.0, 0.12, st),
-        [c.box(0.35 + i * 0.7, 0.35, 1.22, 0.16, 0.16, 0.35, noise_tex(16, 16, (0.85, 0.8, 0.6), 0.1, 3, 70)) for i in range(3)],
-        [c.glow((0.43 + i * 0.7, 0.43, 1.6), 22, (1.0, 0.7, 0.3), 0.7) for i in range(3)],
-        c.box(1.05, 0.38, 1.22, 0.3, 0.24, 0.1, cloth_w)))
-    mk('mov_banco_igreja', 2.6, 0.7, 0.9, lambda c: (
-        c.box(0.05, 0.05, 0, 0.12, 0.6, 0.45, dark), c.box(2.43, 0.05, 0, 0.12, 0.6, 0.45, dark), c.box(0, 0.1, 0.45, 2.6, 0.55, 0.08, wood_h),
-        c.box(0, 0, 0.45, 2.6, 0.08, 0.5, wood2)))
-    mk('mov_quadro', 2.2, 0.2, 2.0, lambda c: (
-        c.box(0, 0, 0, 0.12, 0.12, 1.9, dark), c.box(2.08, 0, 0, 0.12, 0.12, 1.9, dark), c.box(0, 0, 0.8, 2.2, 0.1, 1.1, wood2),
-        [c.box(0.2 + (i % 3) * 0.65, 0.1, 1.05 + (i // 3) * 0.45, 0.45, 0.02, 0.35, cloth_w) for i in range(6)]))
-    mk('mov_trono', 1.1, 1.0, 2.2, lambda c: (
-        c.box(0, 0, 0, 1.1, 1.0, 0.25, st), c.box(0.1, 0.1, 0.25, 0.9, 0.8, 0.5, cloth_r), c.box(0.1, 0.0, 0.25, 0.9, 0.14, 1.9, dark),
-        c.box(0.0, 0.1, 0.5, 0.12, 0.8, 0.4, dark), c.box(1.0, 0.1, 0.5, 0.12, 0.8, 0.4, dark),
-        c.box(0.3, 0.0, 2.15, 0.5, 0.14, 0.2, noise_tex(16, 16, (0.85, 0.7, 0.2), 0.1, 3, 71))))
-    mk('mov_estandarte', 0.5, 0.5, 2.6, lambda c: (
-        c.box(0.2, 0.2, 0, 0.1, 0.1, 2.5, dark), c.face((0.3, 0.25, 2.4), (0.0, 0.0, 0), (0, 0, 0), dark, 1.0),
-        c.face((0.12, 0.25, 2.45), (0.38, 0, 0), (0, 0, -1.6), banner_tex((0.55, 0.1, 0.1)), 0.95)))
-    mk('mov_pilar', 0.7, 0.7, 4.0, lambda c: (
-        c.box(0, 0, 0, 0.7, 0.7, 0.3, st), c.box(0.08, 0.08, 0.3, 0.54, 0.54, 3.5, stl, uv_side=(1, 3)), c.box(0, 0, 3.8, 0.7, 0.7, 0.2, st)))
-    mk('mov_vaso', 0.6, 0.6, 1.2, lambda c: (
-        c.box(0.15, 0.15, 0, 0.3, 0.3, 0.45, noise_tex(16, 16, (0.5, 0.3, 0.2), 0.2, 3, 72)),
-        c.blob(0.3, 0.3, 0.75, 0.3, noise_tex(16, 16, (0.15, 0.4, 0.15), 0.3, 3, 73), ry=0.8) if hasattr(c, 'blob') and False else c.box(0.1, 0.1, 0.45, 0.4, 0.4, 0.5, noise_tex(16, 16, (0.15, 0.4, 0.15), 0.3, 3, 73))))
-    mk('mov_tapete_p', 1.0, 1.0, 0.1, lambda c: c.face((0, 0, 0.01), (1.0, 0, 0), (0, 1.0, 0), rug_tex((0.4, 0.12, 0.12), (0.8, 0.7, 0.3)), 1.0))
-    mk('mov_armario', 1.4, 0.6, 2.0, lambda c: (
-        c.box(0, 0, 0, 1.4, 0.6, 2.0, wood2), c.box(0.68, 0.58, 0.3, 0.04, 0.04, 1.4, dark), c.box(0.25, 0.58, 0.9, 0.08, 0.06, 0.25, iron)))
-    mk('mov_fogao', 1.2, 0.8, 1.2, lambda c: (
-        c.box(0, 0, 0, 1.2, 0.8, 0.9, stl, uv_side=(1, 1)), c.face((0.25, 0.78, 0.7), (0.6, 0, 0), (0, 0, -0.4), np.zeros((4, 4, 3)) + np.array([1.0, 0.4, 0.1]), 1.0, emit=True),
-        c.glow((0.55, 0.8, 0.5), 30, (1.0, 0.4, 0.1), 0.6), c.box(0.5, 0.3, 0.9, 0.2, 0.2, 0.9, stl)))
-
-
 PREDIOS = {k: (v['w'], v['h'], k) for k, v in TIPOS.items()}
 for _k, _v in TIPOS.items():
     ESTILOS[_k]['door'] = _v['porta']
@@ -480,7 +380,8 @@ if __name__ == '__main__':
     want = sys.argv[1:] or (list(PREDIOS) + ['moveis'])
     for n in want:
         if n == 'moveis':
-            moveis()
+            import desenhar_moveis
+            desenhar_moveis.desenhar()
         else:
             w, h, e = PREDIOS[n]
             casco(n, w, h, e)

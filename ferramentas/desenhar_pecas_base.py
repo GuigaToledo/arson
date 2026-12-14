@@ -15,7 +15,7 @@ ANCHORS = {}
 
 
 # peças que deixaram de ser desenhadas por código (agora saem de modelos 3D)
-DE_MODELO_3D = {'rochedo', 'rochedo2', 'lampiao'}
+DE_MODELO_3D = {'rochedo', 'rochedo2', 'lampiao', 'pedra', 'pedra2', 'pedregulho'}
 
 
 def proj(x, y, z):

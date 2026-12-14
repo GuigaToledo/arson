@@ -30,7 +30,8 @@ ambientCG: "All ambientCG assets are provided under the Creative Commons CC0 1.0
 | --- | --- | --- | --- |
 | `rochedo`, `rochedo2` | [boulder_01](https://polyhaven.com/a/boulder_01) | Poly Haven | CC0 |
 | `estatua` | [gothic_statue](https://polyhaven.com/a/gothic_statue) | Poly Haven | CC0 |
+| `pedra`, `pedra2`, `pedregulho` | montadas a partir de `rochedo` ([boulder_01](https://polyhaven.com/a/boulder_01)) | Poly Haven | CC0 |
 | `lampiao` (lanterna) | [Lantern_01](https://polyhaven.com/a/Lantern_01) | Poly Haven | CC0 |
-| `portao_folha`, pedra de `muralha_*`, `torre_*`, `portao_arco_*` | recortes de imagem gerada com FLUX.1 [schnell] | Black Forest Labs | Apache 2.0 (modelo) |
+| `portao_folha`, pedra de `muralha_*`, `torre_*`, `portao_arco_*`, casas, `poco`, `lapide*` e móveis de pedra | recortes de imagem gerada com FLUX.1 [schnell] | Black Forest Labs | Apache 2.0 (modelo) |
 
 Feitos com `ferramentas/hunyuan/sprites_cenario.py` e `aplicar_cenario.py`.

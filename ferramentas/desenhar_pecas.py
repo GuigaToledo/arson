@@ -12,32 +12,7 @@ from desenhar_pecas_base import *
 
 def habitat_pieces(stone, stone_l, dark, wood_h, iron):
     """Peças das regiões novas: cemitério, caverna, selva e acampamentos."""
-    moss = (0.28, 0.3, 0.22)
     grave = photo_tex('godot/assets/textures/stone_c.jpg', 0.55)
-    # lápides
-    for k in range(2):
-        c = Canvas(120, 150, (60, 120))
-        c.box(-0.3, -0.12, 0, 0.6, 0.24, 0.12, grave)
-        if k == 0:
-            c.box(-0.22, -0.07, 0.12, 0.44, 0.14, 0.7, grave)
-            c.cylinder(0, 0, 0.72, 0.22, 0.1, grave)
-        else:
-            c.box(-0.06, -0.06, 0.12, 0.12, 0.12, 0.95, grave)
-            c.box(-0.28, -0.06, 0.62, 0.56, 0.12, 0.12, grave)
-
-        c.save('lapide' if k == 0 else 'lapide_cruz')
-    # cruz de madeira torta
-    c = Canvas(110, 160, (55, 130))
-    c.box(-0.05, -0.05, 0, 0.1, 0.1, 1.1, dark)
-    c.box(-0.3, -0.04, 0.72, 0.6, 0.08, 0.08, dark)
-    c.save('cruz')
-    # cerca de ferro
-    c = Canvas(260, 170, (40, 125))
-    for i in range(9):
-        c.box(i * 0.4, 0, 0, 0.05, 0.05, 1.0 + 0.15 * (i % 2), iron)
-    c.box(-0.05, 0.0, 0.25, 3.35, 0.05, 0.06, iron)
-    c.box(-0.05, 0.0, 0.85, 3.35, 0.05, 0.06, iron)
-    c.save('cerca_ferro')
     # cripta (mausoléu)
     c = Canvas(330, 330, (165, 200))
     L, D = 2.6, 2.2
@@ -65,13 +40,6 @@ def habitat_pieces(stone, stone_l, dark, wood_h, iron):
             d = 0.12 + j * 0.06
             c.blob(np.cos(ang) * d, np.sin(ang) * d, z + j * 0.055 + (j / 14) ** 2 * 0.3, 0.07 - j * 0.0035, bark, rough=0.05)
     c.save('arvore_morta')
-    # ossos no chão
-    c = Canvas(130, 80, (65, 50))
-    bone = noise_tex(32, 32, (0.78, 0.74, 0.62), 0.15, 3, 95)
-    c.box(-0.4, -0.04, 0, 0.8, 0.08, 0.07, bone)
-    c.box(0.0, -0.3, 0, 0.07, 0.6, 0.07, bone)
-    c.blob(0.3, 0.25, 0.1, 0.14, bone, rough=0.08)
-    c.save('ossos')
     # caverna: rochedo grande, estalagmite e cristal
     cave = noise_tex(128, 128, (0.3, 0.28, 0.26), 0.3, 5, 99, 0.25)
     for k in range(2):
@@ -80,16 +48,6 @@ def habitat_pieces(stone, stone_l, dark, wood_h, iron):
         for i in range(5):
             c.blob(r.random() * 1.0 - 0.5, r.random() * 1.0 - 0.5, 0.5 + r.random() * 1.2 + i * 0.25, 0.7 + r.random() * 0.4, cave, ry=0.75, rough=0.12)
         c.save('rochedo' if k == 0 else 'rochedo2')
-    c = Canvas(120, 220, (60, 190))
-    for i in range(6):
-        c.cylinder(0, 0, i * 0.3, 0.3 - i * 0.045, 0.32, cave)
-    c.save('estalagmite')
-    c = Canvas(130, 170, (65, 140))
-    crys = noise_tex(32, 32, (0.35, 0.55, 0.85), 0.25, 3, 110)
-    for (x, y, h) in ((0, 0, 1.1), (0.22, 0.1, 0.7), (-0.2, 0.12, 0.6)):
-        c.box(x - 0.08, y - 0.08, 0, 0.16, 0.16, h, crys, light=1.3)
-    c.glow((0, 0, 0.6), 30, (0.4, 0.7, 1.0), 0.9)
-    c.save('cristal')
     # selva: árvore grande com copa larga, palmeira-de-folhas e samambaia
     tree('arvore_selva', (0.08, 0.2, 0.07), 120)
     tree('arvore_selva2', (0.15, 0.22, 0.05), 121)
@@ -101,39 +59,6 @@ def habitat_pieces(stone, stone_l, dark, wood_h, iron):
         c.blob(np.cos(a) * 0.5, np.sin(a) * 0.5, 0.25 + r.random() * 0.2, 0.42, lv, ry=0.5, rough=0.3)
     c.blob(0, 0, 0.45, 0.45, lv, ry=0.6, rough=0.3)
     c.save('samambaia')
-    # acampamentos: paliçada, tenda de couro, totem
-    logs = wood_tex(seed=140, base=(0.24, 0.17, 0.1), planks=1)
-    c = Canvas(260, 220, (40, 170))
-    for i in range(7):
-        h = 1.6 + 0.2 * math.sin(i * 1.7)
-        c.cylinder(i * 0.45, 0, 0, 0.2, h, logs)
-        c.cylinder(i * 0.45, 0, h, 0.12, 0.2, logs)
-    c.box(-0.1, 0.15, 0.9, 3.1, 0.06, 0.1, dark)
-    c.save('palicada')
-    hide = noise_tex(128, 128, (0.42, 0.3, 0.2), 0.25, 5, 150, 0.1)
-    for k, base in enumerate([(0.42, 0.3, 0.2), (0.3, 0.32, 0.22)]):
-        hide = noise_tex(128, 128, base, 0.25, 5, 150 + k, 0.1)
-        c = Canvas(260, 260, (130, 190))
-        top = (0, 0, 2.3)
-        b = [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)]
-        for (p, q, sh) in ((b[0], b[3], 0.55), (b[3], b[2], 0.8), (b[2], b[1], 0.5)):
-            c.face((p[0], p[1], 0), (q[0] - p[0], q[1] - p[1], 0), (top[0] - p[0], top[1] - p[1], 2.3), hide, sh, tri=True)
-        c.face((-0.25, 1.0, 0.9), (0.5, 0, 0), (0, 0, -0.9), np.zeros((4, 4, 3)) + 0.04, 1.0)
-        for (x, y) in ((0.15, 0.1), (-0.12, 0.12)):
-            c.box(x - 0.03, y - 0.03, 2.2, 0.06, 0.06, 0.55, dark)
-        c.save('tenda_couro' if k == 0 else 'tenda_orc')
-    c = Canvas(130, 300, (65, 270))
-    tot = wood_tex(seed=160, base=(0.3, 0.2, 0.12), planks=1)
-    c.cylinder(0, 0, 0, 0.26, 2.8, tot, bands=(0.3, 0.55, 0.8), band_tex=noise_tex(16, 16, (0.55, 0.15, 0.1), 0.2, 2, 161))
-    c.box(-0.6, -0.08, 2.2, 1.2, 0.16, 0.2, tot)
-    c.blob(0, 0, 3.0, 0.24, noise_tex(32, 32, (0.78, 0.74, 0.62), 0.15, 3, 162), rough=0.1)
-    c.save('totem')
-    # rochas de ciclope (pedra rolada gigante)
-    c = Canvas(280, 260, (140, 190))
-    rk = noise_tex(128, 128, (0.4, 0.37, 0.33), 0.3, 5, 170, 0.25)
-    c.blob(0, 0, 0.9, 1.1, rk, ry=0.85, rough=0.1)
-    c.blob(0.7, 0.5, 0.4, 0.5, rk, ry=0.8, rough=0.1)
-    c.save('pedregulho')
 
 
 def main():
@@ -147,30 +72,6 @@ def main():
     stone_l = photo_tex('godot/assets/textures/stone_c.jpg', 0.78)
     win = window_tex()
 
-    # ---------------- peças pequenas
-    c = Canvas(200, 200, (100, 150))
-    c.box(-0.5, -0.1, 0, 0.6, 0.6, 0.6, wood)
-    c.box(0.15, -0.5, 0, 0.6, 0.6, 0.6, wood2)
-    c.box(-0.25, -0.35, 0.6, 0.55, 0.55, 0.55, wood)
-    c.save('caixotes')
-
-    c = Canvas(120, 160, (60, 125))
-    c.cylinder(0, 0, 0, 0.36, 0.95, wood_tex(seed=6, planks=10), bulge=0.12, top_tex=wood_tex(seed=7, vertical=False), bands=(0.15, 0.5, 0.85), band_tex=iron)
-    c.save('barril')
-
-    c = Canvas(260, 170, (40, 125))
-    for i in range(6):
-        c.box(i * 0.6, 0, 0, 0.12, 0.12, 1.0 + 0.08 * math.sin(i * 2.1), dark)
-    c.box(-0.05, 0.02, 0.3, 3.2, 0.08, 0.12, wood_h)
-    c.box(-0.05, 0.02, 0.75, 3.2, 0.08, 0.12, wood_h)
-    c.save('cerca')
-
-    c = Canvas(200, 140, (70, 100))
-    c.box(0, 0, 0, 0.12, 0.38, 0.42, dark)
-    c.box(1.45, 0, 0, 0.12, 0.38, 0.42, dark)
-    c.box(-0.1, -0.02, 0.42, 1.8, 0.42, 0.09, wood_h)
-    c.save('banco')
-
     c = Canvas(130, 260, (55, 235))
     c.box(-0.1, -0.1, 0, 0.2, 0.2, 2.9, dark)
     c.box(-0.08, -0.08, 2.75, 0.75, 0.12, 0.09, dark)
@@ -179,15 +80,6 @@ def main():
     c.glow((0.58, 0.01, 2.36), 22, (1.0, 0.62, 0.22), 1.4)
     c.box(0.42, -0.15, 2.57, 0.32, 0.32, 0.06, iron)
     c.save('lampiao')
-
-    c = Canvas(240, 260, (120, 205))
-    c.cylinder(0, 0, 0, 0.8, 0.75, stone, top_tex=np.zeros((8, 8, 3)) + np.array([0.03, 0.06, 0.08]))
-    c.box(-0.85, -0.08, 0.75, 0.15, 0.15, 1.35, dark)
-    c.box(0.72, -0.08, 0.75, 0.15, 0.15, 1.35, dark)
-    c.box(-0.8, -0.04, 1.85, 1.65, 0.08, 0.08, dark)
-    c.roof(-1.1, -0.7, 2.05, 2.2, 1.4, 0.55, shingles(seed=3), dark)
-    c.cylinder(0.05, 0.05, 1.25, 0.16, 0.25, wood_tex(seed=8, planks=6), bands=(0.5,), band_tex=iron)
-    c.save('poco')
 
     # ---------------- casa (enxaimel, fundação de pedra, telhado de ripas, chaminé)
     for k, (L, D) in enumerate([(4.4, 4.0), (4.0, 4.3)]):
@@ -241,59 +133,10 @@ def main():
     tree('arvore_escura', (0.13, 0.17, 0.1), 13)
     tree('pinheiro', (0.1, 0.17, 0.1), 14, pine=True)
 
-    # ---------------- carroça
-    c = Canvas(300, 220, (110, 150))
-    wt = wheel_tex()
-    for wx in (0.25, 1.35):
-        c.face((wx, -0.05, 1.0), (0.9, 0, 0), (0, 0, -0.9), wt, 0.45, disk=True)
-    c.box(0, 0, 0.55, 2.2, 1.1, 0.12, wood_h)
-    c.box(0, 0, 0.67, 2.2, 0.08, 0.45, wood2)
-    c.box(0, 0.08, 0.67, 0.08, 0.95, 0.45, wood2)
-    c.box(2.12, 0.08, 0.67, 0.08, 0.95, 0.45, wood2)
-    c.box(0.3, 0.2, 0.67, 0.6, 0.6, 0.5, wood)
-    c.cylinder(1.4, 0.55, 0.67, 0.3, 0.7, wood_tex(seed=6, planks=10), bulge=0.1, bands=(0.2, 0.8), band_tex=iron)
-    c.box(0, 1.03, 0.67, 2.2, 0.08, 0.45, wood2)
-    for wx in (0.25, 1.35):
-        c.face((wx, 1.15, 1.0), (0.9, 0, 0), (0, 0, -0.9), wt, 0.85, disk=True)
-    c.box(2.2, 0.35, 0.6, 1.3, 0.07, 0.07, dark)
-    c.box(2.2, 0.75, 0.6, 1.3, 0.07, 0.07, dark)
-    c.save('carroca')
-
-    # ---------------- fogueira (o fogo vem das partículas no jogo)
-    c = Canvas(160, 110, (80, 60))
-    c.blob(0, 0, 0, 0.5, np.zeros((8, 8, 3)) + 0.06, ry=0.45, rough=0.1)
-    for i in range(9):
-        a = i / 9 * 2 * np.pi
-        c.blob(np.cos(a) * 0.62, np.sin(a) * 0.62, 0.08, 0.17, stone_l, ry=0.8, rough=0.15)
-    c.box(-0.45, -0.07, 0.05, 0.9, 0.14, 0.14, dark)
-    c.box(-0.07, -0.45, 0.12, 0.14, 0.9, 0.14, wood2)
-    c.glow((0, 0, 0.15), 28, (1.0, 0.45, 0.1), 0.9)
-    c.save('fogueira')
-
-    # ---------------- tenda de feira
-    c = Canvas(260, 260, (90, 190))
-    canvas = noise_tex(128, 128, (0.45, 0.36, 0.26), 0.2, 6, 50, 0.1)
-    yy = np.mgrid[0:128, 0:128][1]
-    canvas[(yy // 16) % 2 == 0] *= np.array([0.75, 0.5, 0.4])
-    for px, py in ((0, 0), (2.2, 0), (0, 1.6), (2.2, 1.6)):
-        c.box(px, py, 0, 0.12, 0.12, 2.3 if py == 0 else 1.9, dark)
-    c.box(0.1, 0.5, 0, 2.0, 0.9, 0.85, wood_h)
-    for i in range(5):
-        c.blob(0.3 + i * 0.38, 0.9, 0.95, 0.13, noise_tex(32, 32, (0.5, 0.32, 0.12) if i % 2 else (0.35, 0.4, 0.15), 0.3, 3, 60 + i), ry=0.8)
-    c.box(1.2, 0.6, 0.85, 0.5, 0.4, 0.3, wood)
-    c.face((-0.25, -0.25, 2.45), (2.7, 0, 0), (0, 2.1, -0.6), canvas, 0.85, (1, 1))
-    c.face((-0.25, 1.85, 1.85), (2.7, 0, 0), (0, 0, -0.35), canvas, 0.7, (2, 1))
-    c.save('tenda')
-
-    # ---------------- pedras
-    for k in range(2):
-        c = Canvas(200, 160, (100, 110))
-        r = np.random.default_rng(70 + k)
-        for i in range(3 + k):
-            c.blob(r.random() * 0.8 - 0.4, r.random() * 0.8 - 0.4, 0.25 + r.random() * 0.2, 0.45 + r.random() * 0.35, stone, ry=0.7, rough=0.25)
-        c.save('pedra' if k == 0 else 'pedra2')
-
     habitat_pieces(stone, stone_l, dark, wood_h, iron)
+
+    import desenhar_objetos  # barris, poço, barraca, cemitério, caverna, acampamentos
+    desenhar_objetos.desenhar()
 
     import json
     # mescla com o arquivo existente: outras ferramentas (cidade, interiores, reduzir_cascos) guardam
