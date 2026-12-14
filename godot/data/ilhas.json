@@ -1,12 +1,11 @@
 {
- "x0": 260,
  "portal_cidade": [
-  10.5,
-  110.5
+  271.5,
+  346.5
  ],
  "chegada": [
-  284.5,
-  62.5
+  571.5,
+  488.5
  ],
  "nivel_recomendado": 250,
  "ilhas": [
@@ -17,12 +16,12 @@
     299
    ],
    "centro": [
-    320.5,
-    62.5
+    546.5,
+    457.5
    ],
    "raios": [
-    46,
-    48
+    35,
+    40
    ],
    "monstros": [
     "sentinela_ecoante",
@@ -34,31 +33,39 @@
     {
      "tipo": "guardiao_do_eco",
      "pos": [
-      302.5,
-      43.5
+      555.5,
+      420.5
      ]
     },
     {
      "tipo": "matriarca_ressonante",
      "pos": [
-      337.5,
-      43.5
+      517.5,
+      479.5
      ]
     },
     {
      "tipo": "colosso_da_memoria",
      "pos": [
-      337.5,
-      80.5
+      578.5,
+      447.5
      ]
     },
     {
      "tipo": "arauto_sanguineo",
      "pos": [
-      302.5,
-      80.5
+      522.5,
+      434.5
      ]
     }
+   ],
+   "chegada": [
+    571.5,
+    488.5
+   ],
+   "volta": [
+    567.5,
+    487.5
    ]
   },
   {
@@ -68,12 +75,12 @@
     349
    ],
    "centro": [
-    438.5,
-    62.5
+    58.5,
+    484.5
    ],
    "raios": [
     46,
-    48
+    43
    ],
    "monstros": [
     "cronos_eterno",
@@ -85,31 +92,39 @@
     {
      "tipo": "relojoeiro_partido",
      "pos": [
-      420.5,
-      43.5
+      12.5,
+      498.5
      ]
     },
     {
      "tipo": "colosso_prismatico",
      "pos": [
-      455.5,
-      43.5
+      44.5,
+      440.5
      ]
     },
     {
      "tipo": "vigia_dos_segundos",
      "pos": [
-      455.5,
-      80.5
+      85.5,
+      455.5
      ]
     },
     {
      "tipo": "rainha_cristalina",
      "pos": [
-      420.5,
-      80.5
+      56.5,
+      521.5
      ]
     }
+   ],
+   "chegada": [
+    95.5,
+    504.5
+   ],
+   "volta": [
+    91.5,
+    504.5
    ]
   },
   {
@@ -119,12 +134,12 @@
     399
    ],
    "centro": [
-    438.5,
-    180.5
+    457.5,
+    111.5
    ],
    "raios": [
-    46,
-    48
+    50,
+    42
    ],
    "monstros": [
     "espirito_escuro",
@@ -136,31 +151,39 @@
     {
      "tipo": "lamento_coroado",
      "pos": [
-      420.5,
-      161.5
+      501.5,
+      107.5
      ]
     },
     {
      "tipo": "carrasco_etereo",
      "pos": [
-      455.5,
-      161.5
+      432.5,
+      143.5
      ]
     },
     {
      "tipo": "lamina_sem_rosto",
      "pos": [
-      455.5,
-      198.5
+      474.5,
+      146.5
      ]
     },
     {
      "tipo": "morwen_das_trevas",
      "pos": [
-      420.5,
-      198.5
+      459.5,
+      69.5
      ]
     }
+   ],
+   "chegada": [
+    411.5,
+    105.5
+   ],
+   "volta": [
+    407.5,
+    105.5
    ]
   },
   {
@@ -170,12 +193,12 @@
     449
    ],
    "centro": [
-    320.5,
-    180.5
+    141.5,
+    110.5
    ],
    "raios": [
     46,
-    48
+    43
    ],
    "monstros": [
     "yeti_petreo",
@@ -187,31 +210,39 @@
     {
      "tipo": "senhor_da_nevasca",
      "pos": [
-      302.5,
-      161.5
+      96.5,
+      102.5
      ]
     },
     {
      "tipo": "gigante_da_geleira",
      "pos": [
-      337.5,
-      161.5
+      141.5,
+      69.5
      ]
     },
     {
      "tipo": "ogro_de_gelo_negro",
      "pos": [
-      337.5,
-      198.5
+      147.5,
+      150.5
      ]
     },
     {
      "tipo": "serpe_do_inverno",
      "pos": [
-      302.5,
-      198.5
+      110.5,
+      138.5
      ]
     }
+   ],
+   "chegada": [
+    180.5,
+    126.5
+   ],
+   "volta": [
+    176.5,
+    126.5
    ]
   },
   {
@@ -221,12 +252,12 @@
     499
    ],
    "centro": [
-    320.5,
-    298.5
+    50.5,
+    177.5
    ],
    "raios": [
-    46,
-    48
+    48,
+    34
    ],
    "monstros": [
     "guardiao_das_erupcoes",
@@ -238,24 +269,32 @@
     {
      "tipo": "forjador_das_erupcoes",
      "pos": [
-      302.5,
-      279.5
+      5.5,
+      168.5
      ]
     },
     {
      "tipo": "minotauro_do_caos",
      "pos": [
-      337.5,
-      279.5
+      22.5,
+      202.5
      ]
     },
     {
      "tipo": "lobo_da_entropia",
      "pos": [
-      337.5,
-      316.5
+      69.5,
+      207.5
      ]
     }
+   ],
+   "chegada": [
+    94.5,
+    171.5
+   ],
+   "volta": [
+    90.5,
+    171.5
    ]
   },
   {
@@ -265,19 +304,27 @@
     500
    ],
    "centro": [
-    440.5,
-    298.5
+    551.5,
+    84.5
    ],
    "raios": [
-    42,
-    44
+    32,
+    38
    ],
    "monstros": [
     "arauto_do_fim"
    ],
-   "dens": 0.003,
+   "dens": 0.0072,
    "chefe": "omega_o_fim",
-   "menores": []
+   "menores": [],
+   "chegada": [
+    529.5,
+    111.5
+   ],
+   "volta": [
+    527.5,
+    109.5
+   ]
   }
  ]
 }

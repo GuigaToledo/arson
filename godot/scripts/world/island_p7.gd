@@ -80,7 +80,7 @@ func _teste_verasas() -> void:
 		return
 	for m in get_tree().get_nodes_in_group("monsters"):
 		m.queue_free()
-	player.global_position = Iso.to_screen(_free_tile(Vector2(100, 215)))
+	player.global_position = Iso.to_screen(_free_tile(CAMPO_TESTE))
 	player.camera.reset_smoothing()
 	player.set_zoom(1.15)
 	await get_tree().create_timer(1.5).timeout
@@ -123,7 +123,7 @@ func _teste_vitrine() -> void:
 			await get_tree().create_timer(0.5).timeout
 		hud.mapa_grande()
 		return
-	player.global_position = Iso.to_screen(_free_tile(Vector2(100, 215)))
+	player.global_position = Iso.to_screen(_free_tile(CAMPO_TESTE))
 	player.camera.reset_smoothing()
 	player.set_zoom(1.0)
 	hud.net.say("Vamos caçar o dragão do vendaval antes que anoiteça, pessoal!")
@@ -352,7 +352,7 @@ func _teste_comida() -> void:
 	player.loot.clear()
 	var ok := true
 	# regeneração: com e sem comida, longe da cidade (sem o bônus do lugar seguro)
-	player.global_position = Iso.to_screen(_free_tile(Vector2(100, 215)))
+	player.global_position = Iso.to_screen(_free_tile(CAMPO_TESTE))
 	player.max_hp = 1.0e9  # teto alto: no nível alto a vida enchia em 1 s e as duas medidas empatavam
 	# vida em 90%: abaixo disso a poção automática e as curas do perfil entram na conta
 	var auto_antes: Dictionary = Settings.auto.duplicate()

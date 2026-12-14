@@ -75,11 +75,6 @@ func _build_ground() -> void:
 
 
 func _build_details() -> void:
-	# poço no meio da praça
-	piece("poco", Vector2(27.5, 30.2), Vector2(27.5, 30.2) - Vector2(0.51, 0.51), Vector2(1.03, 1.03))
-	# bancos perto da fogueira
-	piece("banco", Vector2(29.0, 36.9), Vector2(28.95, 36.9), Vector2(1.16, 0.27))
-	piece("banco", Vector2(32.2, 35.4), Vector2(32.2, 35.35), Vector2(0.27, 1.16), true)
 	# caixotes e barris ao lado das casas
 	for r: Rect2 in map.blocks("H"):
 		var cx := Vector2(r.end.x + 0.55, r.position.y + 0.5)
@@ -88,20 +83,6 @@ func _build_details() -> void:
 		var bx := Vector2(r.end.x + 0.45, r.position.y + 1.5)
 		if map.walkable_grid(bx):
 			piece("barril", bx, bx - Vector2(0.23, 0.23), Vector2(0.46, 0.46))
-	# cercas ao longo das estradas do sul e do leste
-	var y := 34.0
-	while y < 43.0:
-		for x in [26.55, 29.45]:
-			if map.walkable_grid(Vector2(x, y + 1.0)):
-				piece("cerca", Vector2(x, y), Vector2(x - 0.05, y), Vector2(0.1, 2.06), true, false)
-		y += 2.2
-	var x2 := 40.0
-	while x2 < 50.0:
-		for yy in [26.55, 29.45]:
-			if map.walkable_grid(Vector2(x2 + 1.0, yy)):
-				piece("cerca", Vector2(x2, yy), Vector2(x2, yy - 0.05), Vector2(2.06, 0.1), false, false)
-		x2 += 2.2
-
 
 ## Há prédio (chão 'I') a até 2 tiles? Árvores não crescem junto das paredes (a copa cobriria o telhado).
 func _perto_predio(x: int, y: int) -> bool:
@@ -155,22 +136,6 @@ func _build_buildings() -> void:
 				piece("pedra2", og, og - Vector2(0.25, 0.25), Vector2(0.5, 0.5), flip, false, 0.7)
 			elif (ch == "f" and r1 < 0.29) or (ch == "." and r1 < 0.04):
 				piece("arbusto" if ch == "f" else "flores", og, og, Vector2(0.05, 0.05), flip, false, sc)
-	# carroças na estrada do sul e tendas na praça
-	piece("carroca", Vector2(24.0, 37.4), Vector2(24.0, 37.4), Vector2(1.45, 0.72))
-	piece("carroca", Vector2(24.8, 41.8), Vector2(24.8, 41.8), Vector2(0.72, 1.45), true)
-	piece("tenda", Vector2(24.4, 31.6), Vector2(24.4, 31.6), Vector2(1.5, 1.1))
-	piece("tenda", Vector2(29.4, 31.6), Vector2(29.4, 31.6), Vector2(1.1, 1.5), true)
-	# enfeites da vila (modelos 3D): feira junto às tendas, mercador, poços de água e carroças
-	for e in [["npc_cesto_banana", 26.3, 31.5], ["npc_cesto_batata", 26.7, 31.9], ["npc_bananas", 26.2, 32.0], ["npc_cesto", 23.9, 31.9],
-			["npc_caixote", 31.0, 31.7], ["npc_cesto_batata", 31.1, 33.2], ["npc_anfora", 28.9, 31.4],
-			["npc_anfora", 22.3, 25.6], ["npc_anfora", 22.7, 26.0], ["npc_caixote", 22.3, 24.3], ["npc_cesto_banana", 24.2, 24.4], ["npc_cesto_batata", 23.6, 24.0],
-			["npc_balde", 33.5, 25.1], ["npc_balde2", 33.9, 25.6], ["npc_anfora", 31.0, 23.3], ["npc_balde", 22.4, 33.4],
-			["npc_caixote", 23.4, 36.6], ["npc_cesto", 25.9, 38.3], ["npc_balde2", 32.9, 36.2], ["npc_caixote", 33.1, 35.2]]:
-		var op := Vector2(float(e[1]), float(e[2]))
-		if map.walkable_grid(op):
-			piece(str(e[0]), op, op - Vector2(0.16, 0.16), Vector2(0.32, 0.32), false, false, 0.94)
-
-
 ## Baú (e placa) de cada casa à venda, no lugar do baú desenhado no interior.
 func _build_casas() -> void:
 	for id in HouseStore.CASAS:
@@ -295,19 +260,7 @@ func _build_cidade() -> void:
 
 
 func _build_lights() -> void:
-	for c in [Vector2(22.5, 26.6), Vector2(33.5, 26.6), Vector2(22.5, 32.5), Vector2(33.5, 32.5)]:
-		var post := piece("lampiao", c, c - Vector2(0.07, 0.07), Vector2(0.14, 0.14), false, false)
-		var l := LightKit.make(Color(1.0, 0.65, 0.3), 1.1, 1.9, false, 0.12)
-		l.range_item_cull_mask = 3
-		l.position = post.tex_foot + Vector2(23, -96)
-		post.add_child(l)
-	var camp := piece("fogueira", Vector2(31.0, 36.0), Vector2(30.6, 35.6), Vector2(0.8, 0.8), false, false)
-	camp.fade_when_behind = false
-	Fx.fire(camp, camp.tex_foot + Vector2(0, -6), 0.5)
-	var fl := LightKit.make(Color(1.0, 0.55, 0.2), 1.3, 2.4, false, 0.2)
-	fl.range_item_cull_mask = 3
-	fl.position = camp.tex_foot + Vector2(0, -12)
-	camp.add_child(fl)
+	pass  # os lampiões e fogueiras da cidade vêm de cidade.json e dos prédios
 
 
 ## Brilhos do mapa: cogumelos verdes nas florestas, cristais coloridos nas cavernas,
@@ -342,7 +295,7 @@ func _build_glow() -> void:
 							GlowProps.lava_pool(entities, Iso.to_screen(Vector2(x + 0.5, y + 0.5)), x * 7 + y * 13, 44.0 + r * 120.0)
 							n[2] += 1
 	# lava do mapa: tiles juntos viram um rio contínuo
-	n[2] += load("res://scripts/world/lava_campo.gd").construir(entities, map.base_w, mini(map.h, CONT_Y), func(lx: int, ly: int) -> bool:
+	n[2] += load("res://scripts/world/lava_campo.gd").construir(entities, map.base_w, map.h, func(lx: int, ly: int) -> bool:
 		return lx >= 0 and ly >= 0 and lx < map.w and ly < map.h and map.at(lx, ly) == "l")
 	print("brilhos: %d cogumelos, %d cristais, %d poças de lava" % n)
 

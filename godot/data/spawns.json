@@ -1,298 +1,7492 @@
 [
- {"tipo":"dragao_pedra","pos":[216.5,238.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"dragao_obsidiana","pos":[171.5,329.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"dragao_verde","pos":[74.5,287.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"dragao_rubro","pos":[90.5,334.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"dragao_glacial","pos":[70.5,193.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"lorde_orc","pos":[184.5,198.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"dragao_anciao","pos":[60.5,323.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"dragao_vendaval","pos":[67.5,263.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"rainha_aracnidea","pos":[129.5,299.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"aranha_gigante","pos":[117.5,235.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"aranha_gigante","pos":[127.5,279.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"aranha_gigante","pos":[94.5,251.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"aranha_gigante","pos":[97.5,238.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"aranha_gigante","pos":[142.5,237.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"aranha_gigante","pos":[104.5,263.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"aranha_gigante","pos":[98.5,224.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"aranha_gigante","pos":[103.5,247.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"lagarta_carniceira","pos":[137.5,279.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"lagarta_carniceira","pos":[112.5,237.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"lagarta_carniceira","pos":[156.5,272.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"lagarta_carniceira","pos":[121.5,246.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"lagarta_carniceira","pos":[97.5,229.5],"elite":true,"respawn":0,"origem":"continente"},
- {"tipo":"lagarta_carniceira","pos":[129.5,273.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"lagarta_carniceira","pos":[140.5,267.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"lagarta_carniceira","pos":[92.5,239.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"goblin","pos":[131.5,284.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"goblin","pos":[121.5,300.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"goblin","pos":[141.5,286.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"goblin","pos":[115.5,285.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"goblin","pos":[132.5,294.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"goblin","pos":[115.5,307.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"goblin","pos":[128.5,314.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"goblin","pos":[98.5,313.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"goblin","pos":[138.5,312.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"goblin","pos":[143.5,310.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"ankheg","pos":[162.5,271.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"ankheg","pos":[151.5,259.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"ankheg","pos":[169.5,252.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"ankheg","pos":[154.5,265.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"ankheg","pos":[140.5,245.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"ankheg","pos":[179.5,254.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"ankheg","pos":[183.5,257.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"ankheg","pos":[149.5,236.5],"elite":true,"respawn":0,"origem":"continente"},
- {"tipo":"orc_xama","pos":[170.5,206.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"orc_xama","pos":[156.5,174.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"orc_xama","pos":[154.5,215.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"orc_xama","pos":[137.5,206.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"orc_xama","pos":[137.5,181.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"orc_xama","pos":[169.5,177.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"orc_xama","pos":[172.5,185.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"orc_xama","pos":[158.5,211.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"orc_xama","pos":[178.5,182.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"orc_xama","pos":[137.5,198.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"orc","pos":[172.5,230.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"orc","pos":[179.5,229.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"orc","pos":[194.5,225.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"orc","pos":[198.5,222.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"orc","pos":[202.5,210.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"orc","pos":[198.5,213.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"orc","pos":[172.5,215.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"orc","pos":[187.5,202.5],"elite":true,"respawn":0,"origem":"continente"},
- {"tipo":"orc","pos":[193.5,185.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"orc","pos":[183.5,179.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"orc","pos":[179.5,207.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"orc","pos":[192.5,190.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"orc","pos":[187.5,208.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"minotauro","pos":[154.5,184.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"minotauro","pos":[157.5,193.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"minotauro","pos":[151.5,191.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"ogro","pos":[195.5,238.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"ogro","pos":[184.5,242.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"ogro","pos":[185.5,252.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"ogro","pos":[191.5,253.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"gigante_colinas","pos":[108.5,209.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"gigante_colinas","pos":[130.5,176.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"gigante_colinas","pos":[127.5,216.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"gigante_colinas","pos":[114.5,194.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"gigante_colinas","pos":[113.5,167.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"gigante_colinas","pos":[124.5,181.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"gigante_colinas","pos":[117.5,208.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"gigante_colinas","pos":[131.5,221.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"gigante_colinas","pos":[125.5,226.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"gigante_colinas","pos":[120.5,227.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"gigante_colinas","pos":[139.5,175.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"gigante_colinas","pos":[122.5,176.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"lobo_chifre","pos":[208.5,259.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"lobo_chifre","pos":[195.5,271.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"lobo_chifre","pos":[223.5,258.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"lobo_chifre","pos":[227.5,269.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"lobo_chifre","pos":[207.5,269.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"lobo_chifre","pos":[236.5,253.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"lobo_chifre","pos":[206.5,283.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"lobo_chifre","pos":[221.5,269.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"golem_lava","pos":[232.5,244.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"golem_lava","pos":[213.5,211.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"golem_lava","pos":[207.5,252.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"golem_lava","pos":[223.5,233.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"golem_lava","pos":[203.5,239.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"golem_lava","pos":[229.5,250.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"lobo_sombrio","pos":[188.5,284.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"lobo_sombrio","pos":[197.5,307.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"lobo_sombrio","pos":[169.5,293.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"lobo_sombrio","pos":[167.5,298.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"lobo_sombrio","pos":[147.5,277.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"lobo_sombrio","pos":[200.5,301.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"lobo_sombrio","pos":[190.5,274.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"lobo_sombrio","pos":[181.5,295.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"lobo_sombrio","pos":[189.5,312.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"lobo_sombrio","pos":[160.5,311.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"lobo_sombrio","pos":[200.5,294.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"lobo_sombrio","pos":[184.5,280.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"lobo_sombrio","pos":[164.5,316.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"lobo_sombrio","pos":[153.5,283.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"demonio_menor","pos":[155.5,327.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"demonio_menor","pos":[193.5,329.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"demonio_menor","pos":[178.5,320.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"demonio_menor","pos":[161.5,344.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"demonio_menor","pos":[140.5,326.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"demonio_menor","pos":[161.5,338.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"demonio_menor","pos":[165.5,321.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"demonio_menor","pos":[145.5,336.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"demonio_menor","pos":[184.5,331.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"demonio_menor","pos":[192.5,324.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"demonio_menor","pos":[175.5,343.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"basilisco","pos":[87.5,300.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"basilisco","pos":[122.5,293.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"basilisco","pos":[81.5,308.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"basilisco","pos":[96.5,294.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"basilisco","pos":[93.5,287.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"basilisco","pos":[108.5,303.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"basilisco","pos":[82.5,296.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"basilisco","pos":[78.5,282.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"basilisco","pos":[65.5,281.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"basilisco","pos":[72.5,294.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"cao_infernal","pos":[70.5,320.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"cao_infernal","pos":[135.5,346.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"cao_infernal","pos":[110.5,332.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"cao_infernal","pos":[95.5,331.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"cao_infernal","pos":[92.5,317.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"cao_infernal","pos":[126.5,330.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"cao_infernal","pos":[119.5,328.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"cao_infernal","pos":[133.5,337.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"cao_infernal","pos":[115.5,314.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"cao_infernal","pos":[101.5,331.5],"elite":true,"respawn":0,"origem":"continente"},
- {"tipo":"cao_infernal","pos":[131.5,329.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"cao_infernal","pos":[91.5,346.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"cao_infernal","pos":[109.5,340.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"cao_infernal","pos":[97.5,342.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"cao_infernal","pos":[85.5,337.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"cao_infernal","pos":[78.5,332.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"cao_infernal","pos":[108.5,345.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"golem_lava","pos":[61.5,310.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"golem_lava","pos":[71.5,344.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"demonio_menor","pos":[69.5,308.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"demonio_menor","pos":[59.5,328.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"druida_sombrio","pos":[61.5,318.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"druida_sombrio","pos":[45.5,309.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"druida_sombrio","pos":[50.5,281.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"druida_sombrio","pos":[67.5,296.5],"elite":true,"respawn":0,"origem":"continente"},
- {"tipo":"druida_sombrio","pos":[40.5,290.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"druida_sombrio","pos":[46.5,302.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"druida_sombrio","pos":[28.5,307.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"druida_sombrio","pos":[39.5,306.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"lobo_invernal","pos":[87.5,209.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"lobo_invernal","pos":[68.5,218.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"lobo_invernal","pos":[83.5,215.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"lobo_invernal","pos":[105.5,186.5],"elite":true,"respawn":0,"origem":"continente"},
- {"tipo":"lobo_invernal","pos":[109.5,190.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"lobo_invernal","pos":[102.5,179.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"lobo_invernal","pos":[77.5,208.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"lobo_invernal","pos":[82.5,187.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"lobo_invernal","pos":[97.5,194.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"guerreiro_gelo","pos":[50.5,207.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"guerreiro_gelo","pos":[69.5,202.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"guerreiro_gelo","pos":[63.5,206.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"guerreiro_gelo","pos":[61.5,215.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"guerreiro_gelo","pos":[71.5,207.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"guerreiro_gelo","pos":[93.5,173.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"guerreiro_gelo","pos":[44.5,213.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"guerreiro_gelo","pos":[53.5,216.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"guerreiro_gelo","pos":[31.5,224.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"guerreiro_gelo","pos":[23.5,216.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"guerreiro_gelo","pos":[32.5,219.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"guerreiro_gelo","pos":[56.5,226.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"guerreiro_gelo","pos":[41.5,218.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"guerreiro_gelo","pos":[42.5,224.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"esqueleto_guerreiro","pos":[35.5,270.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"esqueleto_guerreiro","pos":[39.5,253.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"esqueleto_guerreiro","pos":[30.5,264.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"esqueleto_guerreiro","pos":[36.5,244.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"zumbi","pos":[32.5,251.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"zumbi","pos":[26.5,246.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"zumbi","pos":[34.5,277.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"zumbi","pos":[15.5,275.5],"elite":true,"respawn":0,"origem":"continente"},
- {"tipo":"cavaleiro_negro","pos":[29.5,276.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"cavaleiro_negro","pos":[4.5,270.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"cavaleiro_negro","pos":[13.5,256.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"cavaleiro_negro","pos":[39.5,239.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"mago_sombrio","pos":[40.5,267.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"mago_sombrio","pos":[14.5,281.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"mago_sombrio","pos":[31.5,239.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"mago_sombrio","pos":[29.5,298.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"demonio_menor","pos":[43.5,322.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"demonio_menor","pos":[23.5,289.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"golem_lava","pos":[38.5,326.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"golem_lava","pos":[17.5,287.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"gigante_musgoso","pos":[62.5,262.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"gigante_musgoso","pos":[68.5,271.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"gargula_pedra","pos":[76.5,261.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"gargula_pedra","pos":[64.5,268.5],"elite":false,"respawn":0,"origem":"continente"},
- {"tipo":"guardiao_labirinto","pos":[152.5,192.5],"elite":false,"respawn":0,"origem":"continente","nivel":70},
- {"tipo":"fenrir_sombrio","pos":[185.5,281.5],"elite":false,"respawn":0,"origem":"continente","nivel":80},
- {"tipo":"capitao_grumak","pos":[184.5,180.5],"elite":false,"respawn":0,"origem":"continente","nivel":90},
- {"tipo":"skoll_inverno","pos":[110.5,191.5],"elite":false,"respawn":0,"origem":"continente","nivel":110},
- {"tipo":"morwen_carmesim","pos":[29.5,308.5],"elite":false,"respawn":0,"origem":"continente","nivel":160},
- {"tipo":"hrimnir_geleira","pos":[94.5,174.5],"elite":false,"respawn":0,"origem":"continente","nivel":170},
- {"tipo":"malakar_caido","pos":[14.5,257.5],"elite":false,"respawn":0,"origem":"continente","nivel":190},
- {"tipo":"jotun_picos","pos":[33.5,220.5],"elite":false,"respawn":0,"origem":"continente","nivel":200},
- {"tipo":"azghul_caldeira","pos":[24.5,290.5],"elite":false,"respawn":0,"origem":"continente","nivel":210},
- {"tipo":"colosso_magma","pos":[18.5,288.5],"elite":false,"respawn":0,"origem":"continente","nivel":220},
- {"tipo":"vorash_arauto","pos":[70.5,309.5],"elite":false,"respawn":0,"origem":"continente","nivel":230},
- {"tipo":"rainha_ankheg","pos":[141.5,244.5],"elite":false,"respawn":0,"origem":"continente","nivel":20},
- {"tipo":"zugra_xama","pos":[155.5,216.5],"elite":false,"respawn":0,"origem":"continente","nivel":30},
- {"tipo":"gorr_ogro","pos":[185.5,243.5],"elite":false,"respawn":0,"origem":"continente","nivel":40},
- {"tipo":"brontar_gigante","pos":[128.5,217.5],"elite":false,"respawn":0,"origem":"continente","nivel":50},
- {"tipo":"lobo","pos":[146.3,70.3],"elite":false,"respawn":0},
- {"tipo":"lobo","pos":[156.5,71.6],"elite":false,"respawn":0},
- {"tipo":"lobo","pos":[169.6,78.1],"elite":false,"respawn":0},
- {"tipo":"lobo","pos":[184.5,91.2],"elite":false,"respawn":0},
- {"tipo":"lobo","pos":[175.9,95.1],"elite":false,"respawn":0},
- {"tipo":"lobo","pos":[166,91],"elite":false,"respawn":0},
- {"tipo":"lobo","pos":[151.9,83.4],"elite":false,"respawn":0},
- {"tipo":"lobo","pos":[145.2,75.8],"elite":false,"respawn":0},
- {"tipo":"morcego","pos":[143.7,86.9],"elite":false,"respawn":0},
- {"tipo":"morcego","pos":[151,93.6],"elite":false,"respawn":0},
- {"tipo":"morcego","pos":[163,102.8],"elite":false,"respawn":0},
- {"tipo":"morcego","pos":[172.9,105.1],"elite":false,"respawn":0},
- {"tipo":"morcego","pos":[181.8,114],"elite":false,"respawn":0},
- {"tipo":"morcego","pos":[175.9,86.6],"elite":false,"respawn":0},
- {"tipo":"morcego","pos":[158.3,78.8],"elite":false,"respawn":0},
- {"tipo":"morcego","pos":[144.5,94.4],"elite":false,"respawn":0},
- {"tipo":"morcego","pos":[157,105.5],"elite":false,"respawn":0},
- {"tipo":"morcego","pos":[168.6,109.7],"elite":false,"respawn":0},
- {"tipo":"morcego","pos":[174.7,116],"elite":false,"respawn":0},
- {"tipo":"lobo_sombrio","pos":[160.9,139.7],"elite":false,"respawn":0},
- {"tipo":"lobo_sombrio","pos":[151.9,142.5],"elite":false,"respawn":0},
- {"tipo":"lobo_sombrio","pos":[145,146],"elite":false,"respawn":0},
- {"tipo":"lobo_sombrio","pos":[136.8,148],"elite":false,"respawn":0},
- {"tipo":"lobo_sombrio","pos":[130.6,148.7],"elite":false,"respawn":0},
- {"tipo":"morcego_vampiro","pos":[120.1,146.7],"elite":false,"respawn":0},
- {"tipo":"lobo_sombrio","pos":[163.8,152.3],"elite":false,"respawn":0},
- {"tipo":"morcego_sangrento","pos":[159.5,155],"elite":false,"respawn":0},
- {"tipo":"morcego_sangrento","pos":[152.3,156.5],"elite":false,"respawn":0},
- {"tipo":"morcego_sangrento","pos":[145.9,156.7],"elite":false,"respawn":0},
- {"tipo":"morcego_sangrento","pos":[138.2,156.6],"elite":false,"respawn":0},
- {"tipo":"morcego_sangrento","pos":[129,156],"elite":false,"respawn":0},
- {"tipo":"morcego_sangrento","pos":[123.4,157.7],"elite":false,"respawn":0},
- {"tipo":"urso","pos":[118.3,154.2],"elite":false,"respawn":0},
- {"tipo":"urso","pos":[107.7,145.4],"elite":false,"respawn":0},
- {"tipo":"urso","pos":[113.7,139.7],"elite":false,"respawn":0},
- {"tipo":"urso","pos":[123.2,139.5],"elite":false,"respawn":0},
- {"tipo":"urso","pos":[131.6,137.1],"elite":false,"respawn":0},
- {"tipo":"urso","pos":[139.4,134.9],"elite":false,"respawn":0},
- {"tipo":"urso","pos":[151.2,131],"elite":false,"respawn":0},
- {"tipo":"urso","pos":[163.3,131.1],"elite":false,"respawn":0},
- {"tipo":"urso","pos":[173.5,140.4],"elite":false,"respawn":0},
- {"tipo":"urso","pos":[187.3,133.7],"elite":false,"respawn":0},
- {"tipo":"urso","pos":[196.6,124.1],"elite":false,"respawn":0},
- {"tipo":"urso","pos":[200.7,114.4],"elite":false,"respawn":0},
- {"tipo":"aranha_gigante","pos":[73,125.8],"elite":false,"respawn":0},
- {"tipo":"aranha_gigante","pos":[88,133.6],"elite":false,"respawn":0},
- {"tipo":"aranha_gigante","pos":[94.4,137.3],"elite":false,"respawn":0},
- {"tipo":"aranha_gigante","pos":[79,129.3],"elite":false,"respawn":0},
- {"tipo":"aranha_gigante","pos":[201,99.5],"elite":false,"respawn":0},
- {"tipo":"aranha_gigante","pos":[200.4,85.9],"elite":false,"respawn":0},
- {"tipo":"aranha_gigante","pos":[190.7,72.5],"elite":false,"respawn":0},
- {"tipo":"aranha_gigante","pos":[167.4,144.8],"elite":false,"respawn":0},
- {"tipo":"rato","pos":[29.5,35.5],"elite":false,"respawn":0},
- {"tipo":"rato","pos":[31.4,33.4],"elite":false,"respawn":0},
- {"tipo":"rato","pos":[31.6,28.7],"elite":false,"respawn":0},
- {"tipo":"rato","pos":[26.5,27.4],"elite":false,"respawn":0},
- {"tipo":"rato","pos":[24.5,29.4],"elite":false,"respawn":0},
- {"tipo":"rato","pos":[24.2,32.4],"elite":false,"respawn":0},
- {"tipo":"bandido_novato","pos":[42.5,41.2],"elite":false,"respawn":0},
- {"tipo":"bandido_novato","pos":[42.5,37.3],"elite":false,"respawn":0},
- {"tipo":"bandido_novato","pos":[38.2,40.9],"elite":false,"respawn":0},
- {"tipo":"bandido_novato","pos":[43,45.6],"elite":false,"respawn":0},
- {"tipo":"bandido_novato","pos":[46.2,40.6],"elite":false,"respawn":0},
- {"tipo":"morcego","pos":[25.8,17.8],"elite":false,"respawn":0},
- {"tipo":"morcego","pos":[31,17.7],"elite":false,"respawn":0},
- {"tipo":"morcego","pos":[44,18.2],"elite":false,"respawn":0},
- {"tipo":"morcego","pos":[48.2,24.6],"elite":false,"respawn":0},
- {"tipo":"morcego","pos":[8.2,22.3],"elite":false,"respawn":0},
- {"tipo":"morcego","pos":[15.2,22.3],"elite":false,"respawn":0},
- {"tipo":"morcego","pos":[10.3,29.3],"elite":false,"respawn":0},
- {"tipo":"morcego","pos":[17.3,38.4],"elite":false,"respawn":0}
+ {
+  "tipo": "dragao_obsidiana",
+  "pos": [
+   323.5,
+   465.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 63
+ },
+ {
+  "tipo": "dragao_pedra",
+  "pos": [
+   204.5,
+   260.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 125
+ },
+ {
+  "tipo": "dragao_obsidiana",
+  "pos": [
+   114.5,
+   258.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 157
+ },
+ {
+  "tipo": "dragao_verde",
+  "pos": [
+   104.5,
+   350.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 145
+ },
+ {
+  "tipo": "dragao_rubro",
+  "pos": [
+   161.5,
+   301.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 135
+ },
+ {
+  "tipo": "dragao_glacial",
+  "pos": [
+   214.5,
+   176.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 181
+ },
+ {
+  "tipo": "lorde_orc",
+  "pos": [
+   421.5,
+   277.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 95
+ },
+ {
+  "tipo": "dragao_anciao",
+  "pos": [
+   487.5,
+   251.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 239
+ },
+ {
+  "tipo": "dragao_vendaval",
+  "pos": [
+   531.5,
+   326.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 250
+ },
+ {
+  "tipo": "rainha_aracnidea",
+  "pos": [
+   399.5,
+   387.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 15
+ },
+ {
+  "tipo": "guardiao_labirinto",
+  "pos": [
+   454.5,
+   386.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 79
+ },
+ {
+  "tipo": "fenrir_sombrio",
+  "pos": [
+   444.5,
+   324.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 89
+ },
+ {
+  "tipo": "capitao_grumak",
+  "pos": [
+   409.5,
+   255.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 95
+ },
+ {
+  "tipo": "skoll_inverno",
+  "pos": [
+   288.5,
+   230.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 115
+ },
+ {
+  "tipo": "morwen_carmesim",
+  "pos": [
+   148.5,
+   213.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 169
+ },
+ {
+  "tipo": "hrimnir_geleira",
+  "pos": [
+   212.5,
+   154.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 181
+ },
+ {
+  "tipo": "malakar_caido",
+  "pos": [
+   290.5,
+   155.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 195
+ },
+ {
+  "tipo": "jotun_picos",
+  "pos": [
+   362.5,
+   170.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 209
+ },
+ {
+  "tipo": "azghul_caldeira",
+  "pos": [
+   430.5,
+   203.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 225
+ },
+ {
+  "tipo": "colosso_magma",
+  "pos": [
+   452.5,
+   206.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 225
+ },
+ {
+  "tipo": "vorash_arauto",
+  "pos": [
+   508.5,
+   258.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 239
+ },
+ {
+  "tipo": "rainha_ankheg",
+  "pos": [
+   295.5,
+   389.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 27
+ },
+ {
+  "tipo": "zugra_xama",
+  "pos": [
+   226.5,
+   369.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 33
+ },
+ {
+  "tipo": "gorr_ogro",
+  "pos": [
+   200.5,
+   438.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 47
+ },
+ {
+  "tipo": "brontar_gigante",
+  "pos": [
+   268.5,
+   453.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 55
+ },
+ {
+  "tipo": "rato",
+  "pos": [
+   325.5,
+   363.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 1
+ },
+ {
+  "tipo": "rato",
+  "pos": [
+   330.5,
+   365.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 1
+ },
+ {
+  "tipo": "rato",
+  "pos": [
+   328.5,
+   359.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 1
+ },
+ {
+  "tipo": "rato",
+  "pos": [
+   335.5,
+   366.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 1
+ },
+ {
+  "tipo": "slime_verde",
+  "pos": [
+   325.5,
+   355.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 1
+ },
+ {
+  "tipo": "rato",
+  "pos": [
+   335.5,
+   361.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 1
+ },
+ {
+  "tipo": "rato",
+  "pos": [
+   330.5,
+   355.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 1
+ },
+ {
+  "tipo": "rato",
+  "pos": [
+   328.5,
+   351.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 1
+ },
+ {
+  "tipo": "slime_verde",
+  "pos": [
+   325.5,
+   332.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 1
+ },
+ {
+  "tipo": "slime_verde",
+  "pos": [
+   325.5,
+   348.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 1
+ },
+ {
+  "tipo": "rato",
+  "pos": [
+   340.5,
+   362.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 1
+ },
+ {
+  "tipo": "slime_verde",
+  "pos": [
+   338.5,
+   358.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 2
+ },
+ {
+  "tipo": "slime_verde",
+  "pos": [
+   325.5,
+   337.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 2
+ },
+ {
+  "tipo": "slime_verde",
+  "pos": [
+   335.5,
+   354.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 2
+ },
+ {
+  "tipo": "slime_verde",
+  "pos": [
+   332.5,
+   351.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 2
+ },
+ {
+  "tipo": "slime_verde",
+  "pos": [
+   348.5,
+   366.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 2
+ },
+ {
+  "tipo": "rato",
+  "pos": [
+   326.5,
+   344.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 2
+ },
+ {
+  "tipo": "rato",
+  "pos": [
+   345.5,
+   362.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 2
+ },
+ {
+  "tipo": "rato",
+  "pos": [
+   329.5,
+   337.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 2
+ },
+ {
+  "tipo": "rato",
+  "pos": [
+   327.5,
+   327.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 2
+ },
+ {
+  "tipo": "rato",
+  "pos": [
+   331.5,
+   330.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 2
+ },
+ {
+  "tipo": "rato",
+  "pos": [
+   342.5,
+   357.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 2
+ },
+ {
+  "tipo": "slime_agua",
+  "pos": [
+   339.5,
+   354.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 2
+ },
+ {
+  "tipo": "slime_agua",
+  "pos": [
+   335.5,
+   334.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 2
+ },
+ {
+  "tipo": "slime_agua",
+  "pos": [
+   331.5,
+   344.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 2
+ },
+ {
+  "tipo": "slime_agua",
+  "pos": [
+   335.5,
+   347.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 2
+ },
+ {
+  "tipo": "slime_agua",
+  "pos": [
+   335.5,
+   329.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 2
+ },
+ {
+  "tipo": "slime_agua",
+  "pos": [
+   349.5,
+   358.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 2
+ },
+ {
+  "tipo": "slime_agua",
+  "pos": [
+   342.5,
+   350.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 2
+ },
+ {
+  "tipo": "slime_agua",
+  "pos": [
+   339.5,
+   331.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 2
+ },
+ {
+  "tipo": "slime_agua",
+  "pos": [
+   332.5,
+   324.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 2
+ },
+ {
+  "tipo": "slime_agua",
+  "pos": [
+   335.5,
+   341.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 3
+ },
+ {
+  "tipo": "esqueleto",
+  "pos": [
+   339.5,
+   337.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 3
+ },
+ {
+  "tipo": "esqueleto",
+  "pos": [
+   347.5,
+   352.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 3
+ },
+ {
+  "tipo": "cobra",
+  "pos": [
+   339.5,
+   344.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 3
+ },
+ {
+  "tipo": "cobra",
+  "pos": [
+   344.5,
+   336.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 3
+ },
+ {
+  "tipo": "goblin",
+  "pos": [
+   339.5,
+   325.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 3
+ },
+ {
+  "tipo": "cobra",
+  "pos": [
+   356.5,
+   357.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 3
+ },
+ {
+  "tipo": "cobra",
+  "pos": [
+   352.5,
+   353.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 3
+ },
+ {
+  "tipo": "goblin",
+  "pos": [
+   345.5,
+   329.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 3
+ },
+ {
+  "tipo": "cobra",
+  "pos": [
+   330.5,
+   310.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 3
+ },
+ {
+  "tipo": "cobra",
+  "pos": [
+   350.5,
+   348.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 3
+ },
+ {
+  "tipo": "cobra",
+  "pos": [
+   330.5,
+   316.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 3
+ },
+ {
+  "tipo": "cobra",
+  "pos": [
+   339.5,
+   321.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 3
+ },
+ {
+  "tipo": "goblin",
+  "pos": [
+   350.5,
+   335.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 3
+ },
+ {
+  "tipo": "goblin",
+  "pos": [
+   356.5,
+   353.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 3
+ },
+ {
+  "tipo": "goblin",
+  "pos": [
+   333.5,
+   313.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 3
+ },
+ {
+  "tipo": "goblin",
+  "pos": [
+   345.5,
+   323.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 3
+ },
+ {
+  "tipo": "goblin",
+  "pos": [
+   350.5,
+   328.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 3
+ },
+ {
+  "tipo": "goblin",
+  "pos": [
+   338.5,
+   316.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 3
+ },
+ {
+  "tipo": "goblin",
+  "pos": [
+   353.5,
+   331.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 3
+ },
+ {
+  "tipo": "goblin",
+  "pos": [
+   329.5,
+   304.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 3
+ },
+ {
+  "tipo": "goblin",
+  "pos": [
+   356.5,
+   348.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 4
+ },
+ {
+  "tipo": "goblin",
+  "pos": [
+   361.5,
+   352.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 4
+ },
+ {
+  "tipo": "goblin",
+  "pos": [
+   357.5,
+   332.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 4
+ },
+ {
+  "tipo": "goblin",
+  "pos": [
+   337.5,
+   312.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 4
+ },
+ {
+  "tipo": "goblin",
+  "pos": [
+   350.5,
+   341.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 4
+ },
+ {
+  "tipo": "goblin",
+  "pos": [
+   343.5,
+   317.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 4
+ },
+ {
+  "tipo": "goblin",
+  "pos": [
+   355.5,
+   337.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 4
+ },
+ {
+  "tipo": "goblin",
+  "pos": [
+   335.5,
+   307.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 4
+ },
+ {
+  "tipo": "goblin",
+  "pos": [
+   350.5,
+   323.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 4
+ },
+ {
+  "tipo": "goblin",
+  "pos": [
+   342.5,
+   311.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 4
+ },
+ {
+  "tipo": "goblin",
+  "pos": [
+   356.5,
+   342.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 4
+ },
+ {
+  "tipo": "goblin",
+  "pos": [
+   335.5,
+   303.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 4
+ },
+ {
+  "tipo": "morcego",
+  "pos": [
+   363.5,
+   333.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 4
+ },
+ {
+  "tipo": "aranha_jovem",
+  "pos": [
+   348.5,
+   318.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 4
+ },
+ {
+  "tipo": "morcego",
+  "pos": [
+   360.5,
+   337.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 4
+ },
+ {
+  "tipo": "aranha_jovem",
+  "pos": [
+   365.5,
+   350.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 4
+ },
+ {
+  "tipo": "aranha_jovem",
+  "pos": [
+   362.5,
+   346.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 4
+ },
+ {
+  "tipo": "aranha_jovem",
+  "pos": [
+   354.5,
+   322.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 4
+ },
+ {
+  "tipo": "slime_verde",
+  "pos": [
+   361.5,
+   328.5
+  ],
+  "elite": true,
+  "respawn": 0.0,
+  "nivel": 4
+ },
+ {
+  "tipo": "esqueleto_arqueiro",
+  "pos": [
+   333.5,
+   298.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 4
+ },
+ {
+  "tipo": "morcego",
+  "pos": [
+   342.5,
+   306.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 5
+ },
+ {
+  "tipo": "morcego",
+  "pos": [
+   352.5,
+   318.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 5
+ },
+ {
+  "tipo": "morcego",
+  "pos": [
+   369.5,
+   351.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 5
+ },
+ {
+  "tipo": "morcego",
+  "pos": [
+   347.5,
+   312.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 5
+ },
+ {
+  "tipo": "morcego",
+  "pos": [
+   360.5,
+   341.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 5
+ },
+ {
+  "tipo": "morcego",
+  "pos": [
+   328.5,
+   294.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 5
+ },
+ {
+  "tipo": "morcego",
+  "pos": [
+   340.5,
+   302.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 5
+ },
+ {
+  "tipo": "morcego",
+  "pos": [
+   364.5,
+   340.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 5
+ },
+ {
+  "tipo": "morcego",
+  "pos": [
+   346.5,
+   306.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 5
+ },
+ {
+  "tipo": "morcego",
+  "pos": [
+   370.5,
+   335.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 5
+ },
+ {
+  "tipo": "morcego",
+  "pos": [
+   366.5,
+   327.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 5
+ },
+ {
+  "tipo": "morcego",
+  "pos": [
+   358.5,
+   319.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 5
+ },
+ {
+  "tipo": "morcego",
+  "pos": [
+   352.5,
+   313.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 5
+ },
+ {
+  "tipo": "morcego",
+  "pos": [
+   369.5,
+   345.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 5
+ },
+ {
+  "tipo": "morcego",
+  "pos": [
+   362.5,
+   322.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 5
+ },
+ {
+  "tipo": "morcego",
+  "pos": [
+   370.5,
+   330.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 5
+ },
+ {
+  "tipo": "morcego",
+  "pos": [
+   345.5,
+   302.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 5
+ },
+ {
+  "tipo": "morcego",
+  "pos": [
+   375.5,
+   349.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 5
+ },
+ {
+  "tipo": "morcego",
+  "pos": [
+   368.5,
+   340.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 5
+ },
+ {
+  "tipo": "morcego",
+  "pos": [
+   327.5,
+   288.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 5
+ },
+ {
+  "tipo": "morcego",
+  "pos": [
+   350.5,
+   304.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 6
+ },
+ {
+  "tipo": "morcego",
+  "pos": [
+   354.5,
+   308.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 6
+ },
+ {
+  "tipo": "cultista",
+  "pos": [
+   357.5,
+   312.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 6
+ },
+ {
+  "tipo": "bandido_novato",
+  "pos": [
+   376.5,
+   331.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 6
+ },
+ {
+  "tipo": "cultista",
+  "pos": [
+   375.5,
+   336.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 6
+ },
+ {
+  "tipo": "slime_agua",
+  "pos": [
+   373.5,
+   344.5
+  ],
+  "elite": true,
+  "respawn": 0.0,
+  "nivel": 6
+ },
+ {
+  "tipo": "goblin_xama",
+  "pos": [
+   367.5,
+   321.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 6
+ },
+ {
+  "tipo": "goblin_xama",
+  "pos": [
+   372.5,
+   340.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 6
+ },
+ {
+  "tipo": "goblin_xama",
+  "pos": [
+   371.5,
+   325.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 6
+ },
+ {
+  "tipo": "goblin_xama",
+  "pos": [
+   378.5,
+   346.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 6
+ },
+ {
+  "tipo": "goblin_xama",
+  "pos": [
+   364.5,
+   315.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 6
+ },
+ {
+  "tipo": "bandido_novato",
+  "pos": [
+   361.5,
+   312.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 6
+ },
+ {
+  "tipo": "bandido_novato",
+  "pos": [
+   380.5,
+   336.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 6
+ },
+ {
+  "tipo": "bandido_novato",
+  "pos": [
+   360.5,
+   308.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 6
+ },
+ {
+  "tipo": "bandido_novato",
+  "pos": [
+   376.5,
+   326.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 6
+ },
+ {
+  "tipo": "bandido_novato",
+  "pos": [
+   381.5,
+   331.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 6
+ },
+ {
+  "tipo": "slime_magma",
+  "pos": [
+   377.5,
+   342.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 6
+ },
+ {
+  "tipo": "goblin_lanceiro",
+  "pos": [
+   373.5,
+   321.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 6
+ },
+ {
+  "tipo": "bandido",
+  "pos": [
+   365.5,
+   310.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 6
+ },
+ {
+  "tipo": "goblin_lanceiro",
+  "pos": [
+   381.5,
+   326.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 6
+ },
+ {
+  "tipo": "slime_magma",
+  "pos": [
+   386.5,
+   331.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 6
+ },
+ {
+  "tipo": "slime_magma",
+  "pos": [
+   370.5,
+   315.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 7
+ },
+ {
+  "tipo": "goblin_lanceiro",
+  "pos": [
+   377.5,
+   322.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 7
+ },
+ {
+  "tipo": "goblin_lanceiro",
+  "pos": [
+   382.5,
+   342.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 7
+ },
+ {
+  "tipo": "goblin_lanceiro",
+  "pos": [
+   389.5,
+   334.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 7
+ },
+ {
+  "tipo": "goblin_lanceiro",
+  "pos": [
+   370.5,
+   310.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 7
+ },
+ {
+  "tipo": "goblin_lanceiro",
+  "pos": [
+   386.5,
+   338.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 7
+ },
+ {
+  "tipo": "goblin_lanceiro",
+  "pos": [
+   365.5,
+   305.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 7
+ },
+ {
+  "tipo": "goblin_lanceiro",
+  "pos": [
+   377.5,
+   318.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 7
+ },
+ {
+  "tipo": "goblin_lanceiro",
+  "pos": [
+   384.5,
+   323.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 7
+ },
+ {
+  "tipo": "goblin_lanceiro",
+  "pos": [
+   376.5,
+   314.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 7
+ },
+ {
+  "tipo": "goblin",
+  "pos": [
+   381.5,
+   319.5
+  ],
+  "elite": true,
+  "respawn": 0.0,
+  "nivel": 7
+ },
+ {
+  "tipo": "lobo",
+  "pos": [
+   393.5,
+   330.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 7
+ },
+ {
+  "tipo": "esqueleto_arqueiro",
+  "pos": [
+   388.5,
+   325.5
+  ],
+  "elite": true,
+  "respawn": 0.0,
+  "nivel": 7
+ },
+ {
+  "tipo": "morcego",
+  "pos": [
+   370.5,
+   305.5
+  ],
+  "elite": true,
+  "respawn": 0.0,
+  "nivel": 7
+ },
+ {
+  "tipo": "lobo",
+  "pos": [
+   393.5,
+   337.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 7
+ },
+ {
+  "tipo": "lobo",
+  "pos": [
+   390.5,
+   341.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 7
+ },
+ {
+  "tipo": "lobo",
+  "pos": [
+   376.5,
+   308.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 7
+ },
+ {
+  "tipo": "lobo",
+  "pos": [
+   399.5,
+   332.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 7
+ },
+ {
+  "tipo": "lobo",
+  "pos": [
+   381.5,
+   314.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 7
+ },
+ {
+  "tipo": "lobo",
+  "pos": [
+   398.5,
+   336.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 7
+ },
+ {
+  "tipo": "lobo",
+  "pos": [
+   388.5,
+   319.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 8
+ },
+ {
+  "tipo": "lobo",
+  "pos": [
+   397.5,
+   327.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 8
+ },
+ {
+  "tipo": "carnical",
+  "pos": [
+   385.5,
+   315.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 8
+ },
+ {
+  "tipo": "troll_jovem",
+  "pos": [
+   394.5,
+   323.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 8
+ },
+ {
+  "tipo": "troll_jovem",
+  "pos": [
+   396.5,
+   341.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 8
+ },
+ {
+  "tipo": "troll_jovem",
+  "pos": [
+   405.5,
+   333.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 8
+ },
+ {
+  "tipo": "troll_jovem",
+  "pos": [
+   400.5,
+   340.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 8
+ },
+ {
+  "tipo": "troll_jovem",
+  "pos": [
+   403.5,
+   337.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 8
+ },
+ {
+  "tipo": "troll_jovem",
+  "pos": [
+   403.5,
+   326.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 8
+ },
+ {
+  "tipo": "troll_jovem",
+  "pos": [
+   406.5,
+   340.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 8
+ },
+ {
+  "tipo": "troll_jovem",
+  "pos": [
+   408.5,
+   328.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 8
+ },
+ {
+  "tipo": "goblin",
+  "pos": [
+   371.5,
+   376.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 8
+ },
+ {
+  "tipo": "goblin",
+  "pos": [
+   377.5,
+   371.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 8
+ },
+ {
+  "tipo": "zumbi",
+  "pos": [
+   385.5,
+   366.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 8
+ },
+ {
+  "tipo": "zumbi",
+  "pos": [
+   382.5,
+   358.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 9
+ },
+ {
+  "tipo": "zumbi",
+  "pos": [
+   380.5,
+   382.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 9
+ },
+ {
+  "tipo": "slime_magma",
+  "pos": [
+   391.5,
+   378.5
+  ],
+  "elite": true,
+  "respawn": 0.0,
+  "nivel": 9
+ },
+ {
+  "tipo": "goblin",
+  "pos": [
+   391.5,
+   352.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 9
+ },
+ {
+  "tipo": "morcego_vampiro",
+  "pos": [
+   397.5,
+   358.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 10
+ },
+ {
+  "tipo": "morcego_vampiro",
+  "pos": [
+   408.5,
+   360.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 10
+ },
+ {
+  "tipo": "goblin",
+  "pos": [
+   403.5,
+   354.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 10
+ },
+ {
+  "tipo": "goblin",
+  "pos": [
+   408.5,
+   380.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 10
+ },
+ {
+  "tipo": "goblin",
+  "pos": [
+   397.5,
+   394.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 11
+ },
+ {
+  "tipo": "morcego_vampiro",
+  "pos": [
+   424.5,
+   369.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 11
+ },
+ {
+  "tipo": "troll_jovem",
+  "pos": [
+   410.5,
+   346.5
+  ],
+  "elite": true,
+  "respawn": 0.0,
+  "nivel": 11
+ },
+ {
+  "tipo": "goblin",
+  "pos": [
+   415.5,
+   330.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 11
+ },
+ {
+  "tipo": "goblin",
+  "pos": [
+   422.5,
+   332.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 12
+ },
+ {
+  "tipo": "goblin",
+  "pos": [
+   418.5,
+   342.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 12
+ },
+ {
+  "tipo": "goblin",
+  "pos": [
+   428.5,
+   344.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 12
+ },
+ {
+  "tipo": "aranha_gigante",
+  "pos": [
+   288.5,
+   386.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 12
+ },
+ {
+  "tipo": "lagarta_carniceira",
+  "pos": [
+   299.5,
+   386.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 12
+ },
+ {
+  "tipo": "lagarta_carniceira",
+  "pos": [
+   304.5,
+   388.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 12
+ },
+ {
+  "tipo": "aranha",
+  "pos": [
+   308.5,
+   393.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 12
+ },
+ {
+  "tipo": "aranha",
+  "pos": [
+   325.5,
+   369.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 12
+ },
+ {
+  "tipo": "aranha",
+  "pos": [
+   330.5,
+   373.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 12
+ },
+ {
+  "tipo": "aranha",
+  "pos": [
+   307.5,
+   400.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 12
+ },
+ {
+  "tipo": "aranha",
+  "pos": [
+   330.5,
+   369.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 12
+ },
+ {
+  "tipo": "aranha",
+  "pos": [
+   312.5,
+   398.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 13
+ },
+ {
+  "tipo": "aranha",
+  "pos": [
+   326.5,
+   384.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 13
+ },
+ {
+  "tipo": "aranha",
+  "pos": [
+   335.5,
+   371.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 13
+ },
+ {
+  "tipo": "aranha",
+  "pos": [
+   319.5,
+   388.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 13
+ },
+ {
+  "tipo": "aranha",
+  "pos": [
+   303.5,
+   412.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 13
+ },
+ {
+  "tipo": "aranha",
+  "pos": [
+   311.5,
+   404.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 13
+ },
+ {
+  "tipo": "aranha",
+  "pos": [
+   298.5,
+   417.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 13
+ },
+ {
+  "tipo": "aranha",
+  "pos": [
+   340.5,
+   372.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 13
+ },
+ {
+  "tipo": "aranha",
+  "pos": [
+   296.5,
+   423.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 13
+ },
+ {
+  "tipo": "aranha",
+  "pos": [
+   340.5,
+   367.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 13
+ },
+ {
+  "tipo": "aranha",
+  "pos": [
+   311.5,
+   408.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 13
+ },
+ {
+  "tipo": "aranha",
+  "pos": [
+   338.5,
+   382.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 13
+ },
+ {
+  "tipo": "aranha",
+  "pos": [
+   318.5,
+   403.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 13
+ },
+ {
+  "tipo": "aranha",
+  "pos": [
+   315.5,
+   406.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 13
+ },
+ {
+  "tipo": "aranha",
+  "pos": [
+   308.5,
+   412.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 13
+ },
+ {
+  "tipo": "aranha",
+  "pos": [
+   346.5,
+   372.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 14
+ },
+ {
+  "tipo": "aranha",
+  "pos": [
+   343.5,
+   382.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 14
+ },
+ {
+  "tipo": "aranha",
+  "pos": [
+   314.5,
+   411.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 14
+ },
+ {
+  "tipo": "aranha",
+  "pos": [
+   323.5,
+   402.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 14
+ },
+ {
+  "tipo": "aranha",
+  "pos": [
+   351.5,
+   371.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 14
+ },
+ {
+  "tipo": "aranha",
+  "pos": [
+   342.5,
+   377.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 14
+ },
+ {
+  "tipo": "aranha",
+  "pos": [
+   314.5,
+   415.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 14
+ },
+ {
+  "tipo": "aranha",
+  "pos": [
+   327.5,
+   403.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 14
+ },
+ {
+  "tipo": "aranha",
+  "pos": [
+   348.5,
+   380.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 14
+ },
+ {
+  "tipo": "aranha",
+  "pos": [
+   349.5,
+   384.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 14
+ },
+ {
+  "tipo": "aranha",
+  "pos": [
+   319.5,
+   416.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 14
+ },
+ {
+  "tipo": "aranha",
+  "pos": [
+   355.5,
+   366.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 14
+ },
+ {
+  "tipo": "aranha",
+  "pos": [
+   327.5,
+   408.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 14
+ },
+ {
+  "tipo": "aranha",
+  "pos": [
+   352.5,
+   381.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 14
+ },
+ {
+  "tipo": "aranha",
+  "pos": [
+   352.5,
+   362.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 14
+ },
+ {
+  "tipo": "aranha",
+  "pos": [
+   351.5,
+   377.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 15
+ },
+ {
+  "tipo": "aranha_gigante",
+  "pos": [
+   361.5,
+   365.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 15
+ },
+ {
+  "tipo": "aranha_gigante",
+  "pos": [
+   359.5,
+   360.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 15
+ },
+ {
+  "tipo": "lagarta_carniceira",
+  "pos": [
+   299.5,
+   438.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 15
+ },
+ {
+  "tipo": "lagarta_carniceira",
+  "pos": [
+   301.5,
+   433.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 15
+ },
+ {
+  "tipo": "aranha_gigante",
+  "pos": [
+   297.5,
+   433.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 15
+ },
+ {
+  "tipo": "lagarta_carniceira",
+  "pos": [
+   300.5,
+   427.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 15
+ },
+ {
+  "tipo": "lagarta_carniceira",
+  "pos": [
+   306.5,
+   431.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 15
+ },
+ {
+  "tipo": "fantasma",
+  "pos": [
+   295.5,
+   429.5
+  ],
+  "elite": true,
+  "respawn": 0.0,
+  "nivel": 15
+ },
+ {
+  "tipo": "lobo_caverna",
+  "pos": [
+   305.5,
+   427.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 15
+ },
+ {
+  "tipo": "lobo_caverna",
+  "pos": [
+   374.5,
+   407.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 15
+ },
+ {
+  "tipo": "lobo_caverna",
+  "pos": [
+   376.5,
+   413.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 15
+ },
+ {
+  "tipo": "lobo_caverna",
+  "pos": [
+   372.5,
+   401.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 15
+ },
+ {
+  "tipo": "lobo_caverna",
+  "pos": [
+   372.5,
+   411.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 15
+ },
+ {
+  "tipo": "lobo_caverna",
+  "pos": [
+   369.5,
+   408.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 15
+ },
+ {
+  "tipo": "lobo_caverna",
+  "pos": [
+   368.5,
+   404.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 15
+ },
+ {
+  "tipo": "lobo_caverna",
+  "pos": [
+   365.5,
+   408.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 16
+ },
+ {
+  "tipo": "lobo_caverna",
+  "pos": [
+   375.5,
+   419.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 16
+ },
+ {
+  "tipo": "lobo_caverna",
+  "pos": [
+   368.5,
+   400.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 16
+ },
+ {
+  "tipo": "lobo_caverna",
+  "pos": [
+   369.5,
+   414.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 16
+ },
+ {
+  "tipo": "lobo_caverna",
+  "pos": [
+   365.5,
+   412.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 16
+ },
+ {
+  "tipo": "lobo_caverna",
+  "pos": [
+   364.5,
+   400.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 16
+ },
+ {
+  "tipo": "lobo_caverna",
+  "pos": [
+   372.5,
+   422.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 16
+ },
+ {
+  "tipo": "lobo_caverna",
+  "pos": [
+   374.5,
+   426.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 16
+ },
+ {
+  "tipo": "lobo_caverna",
+  "pos": [
+   361.5,
+   413.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 16
+ },
+ {
+  "tipo": "lobo_caverna",
+  "pos": [
+   365.5,
+   417.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 16
+ },
+ {
+  "tipo": "lobo_caverna",
+  "pos": [
+   368.5,
+   421.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 16
+ },
+ {
+  "tipo": "lobo_caverna",
+  "pos": [
+   370.5,
+   426.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 16
+ },
+ {
+  "tipo": "lobo_caverna",
+  "pos": [
+   373.5,
+   430.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 16
+ },
+ {
+  "tipo": "lobo_caverna",
+  "pos": [
+   364.5,
+   421.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 16
+ },
+ {
+  "tipo": "lobo_caverna",
+  "pos": [
+   360.5,
+   419.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 16
+ },
+ {
+  "tipo": "lobo_caverna",
+  "pos": [
+   365.5,
+   426.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 17
+ },
+ {
+  "tipo": "lobo_caverna",
+  "pos": [
+   368.5,
+   431.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 17
+ },
+ {
+  "tipo": "lobo_caverna",
+  "pos": [
+   361.5,
+   424.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 17
+ },
+ {
+  "tipo": "aranha_gigante",
+  "pos": [
+   337.5,
+   424.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 17
+ },
+ {
+  "tipo": "lagarta_carniceira",
+  "pos": [
+   370.5,
+   435.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 17
+ },
+ {
+  "tipo": "aranha",
+  "pos": [
+   357.5,
+   423.5
+  ],
+  "elite": true,
+  "respawn": 0.0,
+  "nivel": 17
+ },
+ {
+  "tipo": "aranha",
+  "pos": [
+   360.5,
+   428.5
+  ],
+  "elite": true,
+  "respawn": 0.0,
+  "nivel": 17
+ },
+ {
+  "tipo": "aranha_gigante",
+  "pos": [
+   363.5,
+   432.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 17
+ },
+ {
+  "tipo": "pantera",
+  "pos": [
+   352.5,
+   422.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 17
+ },
+ {
+  "tipo": "pantera",
+  "pos": [
+   336.5,
+   420.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 17
+ },
+ {
+  "tipo": "pantera",
+  "pos": [
+   367.5,
+   438.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 17
+ },
+ {
+  "tipo": "pantera",
+  "pos": [
+   356.5,
+   427.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 17
+ },
+ {
+  "tipo": "pantera",
+  "pos": [
+   354.5,
+   434.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 17
+ },
+ {
+  "tipo": "pantera",
+  "pos": [
+   351.5,
+   430.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 17
+ },
+ {
+  "tipo": "pantera",
+  "pos": [
+   363.5,
+   437.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 17
+ },
+ {
+  "tipo": "pantera",
+  "pos": [
+   352.5,
+   426.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 18
+ },
+ {
+  "tipo": "pantera",
+  "pos": [
+   357.5,
+   431.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 18
+ },
+ {
+  "tipo": "pantera",
+  "pos": [
+   359.5,
+   435.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 18
+ },
+ {
+  "tipo": "pantera",
+  "pos": [
+   330.5,
+   418.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 18
+ },
+ {
+  "tipo": "pantera",
+  "pos": [
+   339.5,
+   413.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 18
+ },
+ {
+  "tipo": "aranha_gigante",
+  "pos": [
+   331.5,
+   411.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 18
+ },
+ {
+  "tipo": "aranha_gigante",
+  "pos": [
+   326.5,
+   414.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 18
+ },
+ {
+  "tipo": "lagarta_carniceira",
+  "pos": [
+   340.5,
+   408.5
+  ],
+  "elite": true,
+  "respawn": 0.0,
+  "nivel": 18
+ },
+ {
+  "tipo": "ankheg",
+  "pos": [
+   280.5,
+   389.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 18
+ },
+ {
+  "tipo": "lobo_caverna",
+  "pos": [
+   292.5,
+   397.5
+  ],
+  "elite": true,
+  "respawn": 0.0,
+  "nivel": 18
+ },
+ {
+  "tipo": "onca",
+  "pos": [
+   285.5,
+   402.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 18
+ },
+ {
+  "tipo": "onca",
+  "pos": [
+   290.5,
+   407.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 19
+ },
+ {
+  "tipo": "onca",
+  "pos": [
+   299.5,
+   399.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 19
+ },
+ {
+  "tipo": "onca",
+  "pos": [
+   278.5,
+   399.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 19
+ },
+ {
+  "tipo": "onca",
+  "pos": [
+   269.5,
+   393.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 19
+ },
+ {
+  "tipo": "onca",
+  "pos": [
+   279.5,
+   409.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 20
+ },
+ {
+  "tipo": "onca",
+  "pos": [
+   286.5,
+   417.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 20
+ },
+ {
+  "tipo": "onca",
+  "pos": [
+   254.5,
+   387.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 20
+ },
+ {
+  "tipo": "onca",
+  "pos": [
+   267.5,
+   402.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 20
+ },
+ {
+  "tipo": "onca",
+  "pos": [
+   272.5,
+   408.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 20
+ },
+ {
+  "tipo": "onca",
+  "pos": [
+   259.5,
+   395.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 21
+ },
+ {
+  "tipo": "ankheg",
+  "pos": [
+   250.5,
+   393.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 21
+ },
+ {
+  "tipo": "ankheg",
+  "pos": [
+   262.5,
+   409.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 21
+ },
+ {
+  "tipo": "ankheg",
+  "pos": [
+   252.5,
+   347.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 21
+ },
+ {
+  "tipo": "ankheg",
+  "pos": [
+   267.5,
+   416.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 22
+ },
+ {
+  "tipo": "orc",
+  "pos": [
+   256.5,
+   405.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 22
+ },
+ {
+  "tipo": "orc",
+  "pos": [
+   282.5,
+   432.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 22
+ },
+ {
+  "tipo": "orc",
+  "pos": [
+   274.5,
+   425.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 22
+ },
+ {
+  "tipo": "orc",
+  "pos": [
+   245.5,
+   401.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 22
+ },
+ {
+  "tipo": "orc",
+  "pos": [
+   220.5,
+   381.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 23
+ },
+ {
+  "tipo": "orc",
+  "pos": [
+   269.5,
+   431.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 23
+ },
+ {
+  "tipo": "orc",
+  "pos": [
+   248.5,
+   410.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 23
+ },
+ {
+  "tipo": "orc_xama",
+  "pos": [
+   258.5,
+   423.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 23
+ },
+ {
+  "tipo": "ankheg",
+  "pos": [
+   237.5,
+   402.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 24
+ },
+ {
+  "tipo": "ankheg",
+  "pos": [
+   245.5,
+   417.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 24
+ },
+ {
+  "tipo": "ankheg",
+  "pos": [
+   252.5,
+   427.5
+  ],
+  "elite": true,
+  "respawn": 0.0,
+  "nivel": 24
+ },
+ {
+  "tipo": "troll_caverna",
+  "pos": [
+   254.5,
+   376.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 24
+ },
+ {
+  "tipo": "troll_caverna",
+  "pos": [
+   247.5,
+   370.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 24
+ },
+ {
+  "tipo": "orc",
+  "pos": [
+   249.5,
+   381.5
+  ],
+  "elite": true,
+  "respawn": 0.0,
+  "nivel": 24
+ },
+ {
+  "tipo": "urso",
+  "pos": [
+   249.5,
+   363.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 24
+ },
+ {
+  "tipo": "urso",
+  "pos": [
+   238.5,
+   370.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 24
+ },
+ {
+  "tipo": "urso",
+  "pos": [
+   242.5,
+   381.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 24
+ },
+ {
+  "tipo": "aranha_gigante",
+  "pos": [
+   239.5,
+   362.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 25
+ },
+ {
+  "tipo": "urso",
+  "pos": [
+   232.5,
+   380.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 25
+ },
+ {
+  "tipo": "urso",
+  "pos": [
+   226.5,
+   376.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 25
+ },
+ {
+  "tipo": "urso",
+  "pos": [
+   231.5,
+   364.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 25
+ },
+ {
+  "tipo": "orc_xama",
+  "pos": [
+   219.5,
+   372.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 25
+ },
+ {
+  "tipo": "urso",
+  "pos": [
+   235.5,
+   356.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 25
+ },
+ {
+  "tipo": "urso",
+  "pos": [
+   237.5,
+   393.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 25
+ },
+ {
+  "tipo": "urso",
+  "pos": [
+   228.5,
+   388.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 25
+ },
+ {
+  "tipo": "urso",
+  "pos": [
+   242.5,
+   344.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 25
+ },
+ {
+  "tipo": "urso",
+  "pos": [
+   228.5,
+   357.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 25
+ },
+ {
+  "tipo": "urso",
+  "pos": [
+   247.5,
+   336.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 26
+ },
+ {
+  "tipo": "urso",
+  "pos": [
+   252.5,
+   331.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 26
+ },
+ {
+  "tipo": "urso",
+  "pos": [
+   211.5,
+   371.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 26
+ },
+ {
+  "tipo": "urso",
+  "pos": [
+   235.5,
+   345.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 26
+ },
+ {
+  "tipo": "urso",
+  "pos": [
+   217.5,
+   361.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 26
+ },
+ {
+  "tipo": "urso",
+  "pos": [
+   227.5,
+   395.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 26
+ },
+ {
+  "tipo": "urso",
+  "pos": [
+   236.5,
+   337.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 26
+ },
+ {
+  "tipo": "troll_caverna",
+  "pos": [
+   209.5,
+   364.5
+  ],
+  "elite": true,
+  "respawn": 0.0,
+  "nivel": 26
+ },
+ {
+  "tipo": "aranha_gigante",
+  "pos": [
+   220.5,
+   353.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 26
+ },
+ {
+  "tipo": "orc_xama",
+  "pos": [
+   208.5,
+   383.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 26
+ },
+ {
+  "tipo": "orc_xama",
+  "pos": [
+   203.5,
+   378.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 27
+ },
+ {
+  "tipo": "orc_xama",
+  "pos": [
+   198.5,
+   372.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 27
+ },
+ {
+  "tipo": "orc_xama",
+  "pos": [
+   245.5,
+   323.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 27
+ },
+ {
+  "tipo": "orc_xama",
+  "pos": [
+   229.5,
+   339.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 27
+ },
+ {
+  "tipo": "troll_caverna",
+  "pos": [
+   236.5,
+   330.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 27
+ },
+ {
+  "tipo": "troll_caverna",
+  "pos": [
+   210.5,
+   356.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 27
+ },
+ {
+  "tipo": "troll_caverna",
+  "pos": [
+   214.5,
+   349.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 27
+ },
+ {
+  "tipo": "troll_caverna",
+  "pos": [
+   249.5,
+   312.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 27
+ },
+ {
+  "tipo": "aranha_gigante",
+  "pos": [
+   195.5,
+   380.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 27
+ },
+ {
+  "tipo": "urso",
+  "pos": [
+   202.5,
+   359.5
+  ],
+  "elite": true,
+  "respawn": 0.0,
+  "nivel": 27
+ },
+ {
+  "tipo": "orc_xama",
+  "pos": [
+   218.5,
+   342.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 27
+ },
+ {
+  "tipo": "orc_xama",
+  "pos": [
+   229.5,
+   330.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 28
+ },
+ {
+  "tipo": "aranha_gigante",
+  "pos": [
+   237.5,
+   319.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 28
+ },
+ {
+  "tipo": "aranha_gigante",
+  "pos": [
+   221.5,
+   335.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 28
+ },
+ {
+  "tipo": "aranha_gigante",
+  "pos": [
+   203.5,
+   350.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 28
+ },
+ {
+  "tipo": "ciclope_jovem",
+  "pos": [
+   240.5,
+   312.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 28
+ },
+ {
+  "tipo": "ciclope_jovem",
+  "pos": [
+   197.5,
+   354.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 28
+ },
+ {
+  "tipo": "ciclope_jovem",
+  "pos": [
+   244.5,
+   304.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 28
+ },
+ {
+  "tipo": "aranha_gigante",
+  "pos": [
+   225.5,
+   321.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 28
+ },
+ {
+  "tipo": "ciclope_jovem",
+  "pos": [
+   232.5,
+   311.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 28
+ },
+ {
+  "tipo": "ciclope_jovem",
+  "pos": [
+   218.5,
+   324.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 28
+ },
+ {
+  "tipo": "ciclope_jovem",
+  "pos": [
+   213.5,
+   329.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 29
+ },
+ {
+  "tipo": "aranha_gigante",
+  "pos": [
+   236.5,
+   305.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 29
+ },
+ {
+  "tipo": "aranha_gigante",
+  "pos": [
+   207.5,
+   333.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 29
+ },
+ {
+  "tipo": "aranha_gigante",
+  "pos": [
+   198.5,
+   340.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 29
+ },
+ {
+  "tipo": "aranha_gigante",
+  "pos": [
+   190.5,
+   346.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 29
+ },
+ {
+  "tipo": "aranha_gigante",
+  "pos": [
+   211.5,
+   322.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 29
+ },
+ {
+  "tipo": "orc_xama",
+  "pos": [
+   226.5,
+   307.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 29
+ },
+ {
+  "tipo": "orc_xama",
+  "pos": [
+   220.5,
+   312.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 29
+ },
+ {
+  "tipo": "aranha_gigante",
+  "pos": [
+   200.5,
+   329.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 29
+ },
+ {
+  "tipo": "aranha_gigante",
+  "pos": [
+   189.5,
+   339.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 29
+ },
+ {
+  "tipo": "aranha_gigante",
+  "pos": [
+   213.5,
+   314.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 30
+ },
+ {
+  "tipo": "aranha_gigante",
+  "pos": [
+   183.5,
+   343.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 30
+ },
+ {
+  "tipo": "aranha_gigante",
+  "pos": [
+   192.5,
+   330.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 30
+ },
+ {
+  "tipo": "aranha_gigante",
+  "pos": [
+   206.5,
+   316.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 30
+ },
+ {
+  "tipo": "aranha_gigante",
+  "pos": [
+   190.5,
+   322.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 30
+ },
+ {
+  "tipo": "aranha_gigante",
+  "pos": [
+   197.5,
+   314.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 30
+ },
+ {
+  "tipo": "ciclope_jovem",
+  "pos": [
+   191.5,
+   365.5
+  ],
+  "elite": true,
+  "respawn": 0.0,
+  "nivel": 30
+ },
+ {
+  "tipo": "orc",
+  "pos": [
+   184.5,
+   376.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 30
+ },
+ {
+  "tipo": "orc",
+  "pos": [
+   177.5,
+   369.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 30
+ },
+ {
+  "tipo": "orc",
+  "pos": [
+   174.5,
+   377.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 31
+ },
+ {
+  "tipo": "orc",
+  "pos": [
+   183.5,
+   359.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 31
+ },
+ {
+  "tipo": "orc",
+  "pos": [
+   175.5,
+   361.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 31
+ },
+ {
+  "tipo": "orc",
+  "pos": [
+   177.5,
+   354.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 32
+ },
+ {
+  "tipo": "orc",
+  "pos": [
+   160.5,
+   370.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 32
+ },
+ {
+  "tipo": "morcego_sangrento",
+  "pos": [
+   165.5,
+   365.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 32
+ },
+ {
+  "tipo": "morcego_sangrento",
+  "pos": [
+   170.5,
+   387.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 32
+ },
+ {
+  "tipo": "morcego_sangrento",
+  "pos": [
+   161.5,
+   382.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 32
+ },
+ {
+  "tipo": "morcego_sangrento",
+  "pos": [
+   152.5,
+   372.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 33
+ },
+ {
+  "tipo": "morcego_sangrento",
+  "pos": [
+   153.5,
+   380.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 33
+ },
+ {
+  "tipo": "morcego_sangrento",
+  "pos": [
+   167.5,
+   350.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 33
+ },
+ {
+  "tipo": "morcego_sangrento",
+  "pos": [
+   169.5,
+   399.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 34
+ },
+ {
+  "tipo": "morcego_sangrento",
+  "pos": [
+   158.5,
+   357.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 34
+ },
+ {
+  "tipo": "morcego_sangrento",
+  "pos": [
+   149.5,
+   360.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 34
+ },
+ {
+  "tipo": "morcego_sangrento",
+  "pos": [
+   152.5,
+   393.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 34
+ },
+ {
+  "tipo": "morcego_sangrento",
+  "pos": [
+   145.5,
+   393.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 34
+ },
+ {
+  "tipo": "morcego_sangrento",
+  "pos": [
+   182.5,
+   398.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 35
+ },
+ {
+  "tipo": "morcego_sangrento",
+  "pos": [
+   201.5,
+   400.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 35
+ },
+ {
+  "tipo": "morcego_sangrento",
+  "pos": [
+   192.5,
+   404.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 35
+ },
+ {
+  "tipo": "morcego_sangrento",
+  "pos": [
+   192.5,
+   394.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 36
+ },
+ {
+  "tipo": "morcego_sangrento",
+  "pos": [
+   124.5,
+   414.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 36
+ },
+ {
+  "tipo": "morcego_sangrento",
+  "pos": [
+   119.5,
+   422.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 36
+ },
+ {
+  "tipo": "ogro",
+  "pos": [
+   230.5,
+   410.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 36
+ },
+ {
+  "tipo": "aranha_cavernosa",
+  "pos": [
+   208.5,
+   421.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 36
+ },
+ {
+  "tipo": "aranha_cavernosa",
+  "pos": [
+   199.5,
+   424.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 36
+ },
+ {
+  "tipo": "aranha_cavernosa",
+  "pos": [
+   203.5,
+   415.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 37
+ },
+ {
+  "tipo": "aranha_cavernosa",
+  "pos": [
+   192.5,
+   431.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 37
+ },
+ {
+  "tipo": "aranha_cavernosa",
+  "pos": [
+   209.5,
+   450.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 37
+ },
+ {
+  "tipo": "aranha_cavernosa",
+  "pos": [
+   175.5,
+   407.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 37
+ },
+ {
+  "tipo": "aranha_cavernosa",
+  "pos": [
+   165.5,
+   412.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 37
+ },
+ {
+  "tipo": "aranha_cavernosa",
+  "pos": [
+   187.5,
+   417.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 37
+ },
+ {
+  "tipo": "aranha_cavernosa",
+  "pos": [
+   202.5,
+   452.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 38
+ },
+ {
+  "tipo": "lobo_sombrio",
+  "pos": [
+   181.5,
+   432.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 38
+ },
+ {
+  "tipo": "lobo_sombrio",
+  "pos": [
+   210.5,
+   462.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 38
+ },
+ {
+  "tipo": "lobo_sombrio",
+  "pos": [
+   167.5,
+   424.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 38
+ },
+ {
+  "tipo": "lobo_sombrio",
+  "pos": [
+   194.5,
+   454.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 38
+ },
+ {
+  "tipo": "lobo_sombrio",
+  "pos": [
+   200.5,
+   460.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 39
+ },
+ {
+  "tipo": "lobo_sombrio",
+  "pos": [
+   148.5,
+   414.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 39
+ },
+ {
+  "tipo": "lobo_sombrio",
+  "pos": [
+   166.5,
+   433.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 39
+ },
+ {
+  "tipo": "lobo_sombrio",
+  "pos": [
+   180.5,
+   451.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 39
+ },
+ {
+  "tipo": "lobo_sombrio",
+  "pos": [
+   187.5,
+   459.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 39
+ },
+ {
+  "tipo": "lobo_sombrio",
+  "pos": [
+   156.5,
+   432.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 39
+ },
+ {
+  "tipo": "lobo_sombrio",
+  "pos": [
+   190.5,
+   470.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 40
+ },
+ {
+  "tipo": "lobo_sombrio",
+  "pos": [
+   195.5,
+   477.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 40
+ },
+ {
+  "tipo": "lobo_sombrio",
+  "pos": [
+   146.5,
+   429.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 40
+ },
+ {
+  "tipo": "lobo_sombrio",
+  "pos": [
+   162.5,
+   445.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 40
+ },
+ {
+  "tipo": "lobo_sombrio",
+  "pos": [
+   177.5,
+   463.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 40
+ },
+ {
+  "tipo": "lobo_sombrio",
+  "pos": [
+   182.5,
+   468.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 41
+ },
+ {
+  "tipo": "lobo_sombrio",
+  "pos": [
+   137.5,
+   424.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 41
+ },
+ {
+  "tipo": "lobo_sombrio",
+  "pos": [
+   171.5,
+   459.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 41
+ },
+ {
+  "tipo": "lobo_sombrio",
+  "pos": [
+   164.5,
+   453.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 41
+ },
+ {
+  "tipo": "lobo_sombrio",
+  "pos": [
+   153.5,
+   449.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 41
+ },
+ {
+  "tipo": "lobo_sombrio",
+  "pos": [
+   147.5,
+   444.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 41
+ },
+ {
+  "tipo": "lobo_sombrio",
+  "pos": [
+   165.5,
+   464.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 42
+ },
+ {
+  "tipo": "lobo_sombrio",
+  "pos": [
+   130.5,
+   431.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 42
+ },
+ {
+  "tipo": "ogro",
+  "pos": [
+   144.5,
+   456.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 42
+ },
+ {
+  "tipo": "troll_das_pedras",
+  "pos": [
+   163.5,
+   478.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 42
+ },
+ {
+  "tipo": "troll_das_pedras",
+  "pos": [
+   135.5,
+   451.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 42
+ },
+ {
+  "tipo": "troll_das_pedras",
+  "pos": [
+   128.5,
+   444.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 43
+ },
+ {
+  "tipo": "troll_das_pedras",
+  "pos": [
+   151.5,
+   473.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 43
+ },
+ {
+  "tipo": "troll_das_pedras",
+  "pos": [
+   118.5,
+   442.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 43
+ },
+ {
+  "tipo": "troll_das_pedras",
+  "pos": [
+   154.5,
+   481.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 43
+ },
+ {
+  "tipo": "troll_das_pedras",
+  "pos": [
+   125.5,
+   453.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 43
+ },
+ {
+  "tipo": "troll_das_pedras",
+  "pos": [
+   157.5,
+   490.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 43
+ },
+ {
+  "tipo": "ogro",
+  "pos": [
+   138.5,
+   476.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 44
+ },
+ {
+  "tipo": "lobo_sombrio",
+  "pos": [
+   125.5,
+   468.5
+  ],
+  "elite": true,
+  "respawn": 0.0,
+  "nivel": 44
+ },
+ {
+  "tipo": "ogro",
+  "pos": [
+   132.5,
+   417.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 44
+ },
+ {
+  "tipo": "troll_das_pedras",
+  "pos": [
+   276.5,
+   439.5
+  ],
+  "elite": true,
+  "respawn": 0.0,
+  "nivel": 44
+ },
+ {
+  "tipo": "gigante_colinas",
+  "pos": [
+   255.5,
+   435.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 44
+ },
+ {
+  "tipo": "dragao_filhote",
+  "pos": [
+   247.5,
+   435.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 45
+ },
+ {
+  "tipo": "dragao_filhote",
+  "pos": [
+   259.5,
+   448.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 45
+ },
+ {
+  "tipo": "dragao_filhote",
+  "pos": [
+   279.5,
+   461.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 46
+ },
+ {
+  "tipo": "dragao_filhote",
+  "pos": [
+   231.5,
+   422.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 46
+ },
+ {
+  "tipo": "dragao_filhote",
+  "pos": [
+   291.5,
+   458.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 46
+ },
+ {
+  "tipo": "dragao_filhote",
+  "pos": [
+   234.5,
+   450.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 47
+ },
+ {
+  "tipo": "gigante_colinas",
+  "pos": [
+   226.5,
+   442.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 47
+ },
+ {
+  "tipo": "gigante_colinas",
+  "pos": [
+   219.5,
+   436.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 48
+ },
+ {
+  "tipo": "gigante_colinas",
+  "pos": [
+   264.5,
+   481.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 48
+ },
+ {
+  "tipo": "gigante_colinas",
+  "pos": [
+   270.5,
+   489.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 48
+ },
+ {
+  "tipo": "gigante_colinas",
+  "pos": [
+   235.5,
+   457.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 49
+ },
+ {
+  "tipo": "gigante_colinas",
+  "pos": [
+   251.5,
+   477.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 49
+ },
+ {
+  "tipo": "gigante_colinas",
+  "pos": [
+   234.5,
+   465.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 50
+ },
+ {
+  "tipo": "gigante_colinas",
+  "pos": [
+   249.5,
+   485.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 50
+ },
+ {
+  "tipo": "dragao_cinzento",
+  "pos": [
+   237.5,
+   479.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 50
+ },
+ {
+  "tipo": "dragao_cinzento",
+  "pos": [
+   281.5,
+   511.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 51
+ },
+ {
+  "tipo": "gigante_colinas",
+  "pos": [
+   249.5,
+   493.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 51
+ },
+ {
+  "tipo": "gigante_colinas",
+  "pos": [
+   211.5,
+   472.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 52
+ },
+ {
+  "tipo": "gigante_colinas",
+  "pos": [
+   238.5,
+   500.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 52
+ },
+ {
+  "tipo": "lobo_chifre",
+  "pos": [
+   300.5,
+   455.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 52
+ },
+ {
+  "tipo": "lobo_chifre",
+  "pos": [
+   299.5,
+   462.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 53
+ },
+ {
+  "tipo": "dragao_magma",
+  "pos": [
+   310.5,
+   463.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 53
+ },
+ {
+  "tipo": "dragao_magma",
+  "pos": [
+   283.5,
+   491.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 54
+ },
+ {
+  "tipo": "dragao_magma",
+  "pos": [
+   334.5,
+   451.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 54
+ },
+ {
+  "tipo": "dragao_magma",
+  "pos": [
+   290.5,
+   503.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 55
+ },
+ {
+  "tipo": "dragao_magma",
+  "pos": [
+   324.5,
+   442.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 55
+ },
+ {
+  "tipo": "lobo_chifre",
+  "pos": [
+   339.5,
+   437.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 56
+ },
+ {
+  "tipo": "dragao_magma",
+  "pos": [
+   349.5,
+   444.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 56
+ },
+ {
+  "tipo": "dragao_magma",
+  "pos": [
+   350.5,
+   468.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 57
+ },
+ {
+  "tipo": "dragao_magma",
+  "pos": [
+   333.5,
+   499.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 57
+ },
+ {
+  "tipo": "lobo_chifre",
+  "pos": [
+   341.5,
+   492.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 58
+ },
+ {
+  "tipo": "lobo_chifre",
+  "pos": [
+   323.5,
+   492.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 58
+ },
+ {
+  "tipo": "lobo_chifre",
+  "pos": [
+   322.5,
+   499.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 59
+ },
+ {
+  "tipo": "lobo_chifre",
+  "pos": [
+   327.5,
+   507.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 59
+ },
+ {
+  "tipo": "lobo_chifre",
+  "pos": [
+   306.5,
+   509.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 60
+ },
+ {
+  "tipo": "basilisco",
+  "pos": [
+   384.5,
+   412.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 60
+ },
+ {
+  "tipo": "basilisco",
+  "pos": [
+   390.5,
+   417.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 61
+ },
+ {
+  "tipo": "basilisco",
+  "pos": [
+   383.5,
+   446.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 61
+ },
+ {
+  "tipo": "basilisco",
+  "pos": [
+   425.5,
+   416.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 62
+ },
+ {
+  "tipo": "basilisco",
+  "pos": [
+   409.5,
+   435.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 62
+ },
+ {
+  "tipo": "basilisco",
+  "pos": [
+   381.5,
+   458.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 63
+ },
+ {
+  "tipo": "basilisco",
+  "pos": [
+   375.5,
+   454.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 63
+ },
+ {
+  "tipo": "basilisco",
+  "pos": [
+   409.5,
+   442.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 64
+ },
+ {
+  "tipo": "basilisco",
+  "pos": [
+   433.5,
+   420.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 64
+ },
+ {
+  "tipo": "basilisco",
+  "pos": [
+   392.5,
+   464.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 65
+ },
+ {
+  "tipo": "basilisco",
+  "pos": [
+   385.5,
+   470.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 65
+ },
+ {
+  "tipo": "basilisco",
+  "pos": [
+   393.5,
+   473.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 66
+ },
+ {
+  "tipo": "basilisco",
+  "pos": [
+   445.5,
+   430.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 66
+ },
+ {
+  "tipo": "basilisco",
+  "pos": [
+   449.5,
+   447.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 67
+ },
+ {
+  "tipo": "basilisco",
+  "pos": [
+   456.5,
+   453.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 67
+ },
+ {
+  "tipo": "basilisco",
+  "pos": [
+   459.5,
+   461.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 68
+ },
+ {
+  "tipo": "minotauro",
+  "pos": [
+   434.5,
+   370.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 68
+ },
+ {
+  "tipo": "minotauro",
+  "pos": [
+   432.5,
+   386.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 69
+ },
+ {
+  "tipo": "minotauro",
+  "pos": [
+   432.5,
+   394.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 69
+ },
+ {
+  "tipo": "minotauro",
+  "pos": [
+   457.5,
+   351.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 70
+ },
+ {
+  "tipo": "minotauro",
+  "pos": [
+   445.5,
+   397.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 70
+ },
+ {
+  "tipo": "minotauro",
+  "pos": [
+   458.5,
+   392.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 71
+ },
+ {
+  "tipo": "minotauro",
+  "pos": [
+   468.5,
+   384.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 71
+ },
+ {
+  "tipo": "minotauro",
+  "pos": [
+   476.5,
+   372.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 72
+ },
+ {
+  "tipo": "minotauro",
+  "pos": [
+   483.5,
+   377.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 72
+ },
+ {
+  "tipo": "minotauro",
+  "pos": [
+   456.5,
+   408.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 73
+ },
+ {
+  "tipo": "minotauro",
+  "pos": [
+   424.5,
+   442.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 73
+ },
+ {
+  "tipo": "minotauro",
+  "pos": [
+   478.5,
+   395.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 74
+ },
+ {
+  "tipo": "minotauro",
+  "pos": [
+   458.5,
+   419.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 74
+ },
+ {
+  "tipo": "minotauro",
+  "pos": [
+   480.5,
+   415.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 75
+ },
+ {
+  "tipo": "minotauro",
+  "pos": [
+   473.5,
+   422.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 75
+ },
+ {
+  "tipo": "minotauro",
+  "pos": [
+   456.5,
+   443.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 76
+ },
+ {
+  "tipo": "lobo_sombrio",
+  "pos": [
+   428.5,
+   362.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 76
+ },
+ {
+  "tipo": "lobo_sombrio",
+  "pos": [
+   422.5,
+   325.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 77
+ },
+ {
+  "tipo": "lobo_sombrio",
+  "pos": [
+   437.5,
+   346.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 77
+ },
+ {
+  "tipo": "lobo_sombrio",
+  "pos": [
+   431.5,
+   320.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 78
+ },
+ {
+  "tipo": "lobo_sombrio",
+  "pos": [
+   429.5,
+   311.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 79
+ },
+ {
+  "tipo": "lobo_sombrio",
+  "pos": [
+   438.5,
+   315.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 79
+ },
+ {
+  "tipo": "lobo_sombrio",
+  "pos": [
+   450.5,
+   343.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 80
+ },
+ {
+  "tipo": "lobo_sombrio",
+  "pos": [
+   458.5,
+   330.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 81
+ },
+ {
+  "tipo": "lobo_sombrio",
+  "pos": [
+   467.5,
+   338.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 81
+ },
+ {
+  "tipo": "lobo_sombrio",
+  "pos": [
+   475.5,
+   328.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 82
+ },
+ {
+  "tipo": "lobo_sombrio",
+  "pos": [
+   460.5,
+   310.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 83
+ },
+ {
+  "tipo": "lobo_sombrio",
+  "pos": [
+   468.5,
+   319.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 83
+ },
+ {
+  "tipo": "lobo_sombrio",
+  "pos": [
+   444.5,
+   291.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 84
+ },
+ {
+  "tipo": "lobo_sombrio",
+  "pos": [
+   492.5,
+   304.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 85
+ },
+ {
+  "tipo": "lobo_sombrio",
+  "pos": [
+   502.5,
+   312.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 85
+ },
+ {
+  "tipo": "lobo_sombrio",
+  "pos": [
+   485.5,
+   304.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 86
+ },
+ {
+  "tipo": "orc",
+  "pos": [
+   386.5,
+   306.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 86
+ },
+ {
+  "tipo": "orc",
+  "pos": [
+   398.5,
+   314.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 86
+ },
+ {
+  "tipo": "orc",
+  "pos": [
+   407.5,
+   320.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 87
+ },
+ {
+  "tipo": "orc",
+  "pos": [
+   411.5,
+   306.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 87
+ },
+ {
+  "tipo": "orc",
+  "pos": [
+   426.5,
+   290.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 88
+ },
+ {
+  "tipo": "orc",
+  "pos": [
+   427.5,
+   281.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 88
+ },
+ {
+  "tipo": "orc",
+  "pos": [
+   430.5,
+   271.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 88
+ },
+ {
+  "tipo": "orc",
+  "pos": [
+   419.5,
+   262.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 89
+ },
+ {
+  "tipo": "orc",
+  "pos": [
+   430.5,
+   260.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 89
+ },
+ {
+  "tipo": "orc",
+  "pos": [
+   410.5,
+   265.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 90
+ },
+ {
+  "tipo": "orc",
+  "pos": [
+   402.5,
+   266.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 90
+ },
+ {
+  "tipo": "orc",
+  "pos": [
+   394.5,
+   266.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 90
+ },
+ {
+  "tipo": "orc",
+  "pos": [
+   398.5,
+   258.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 91
+ },
+ {
+  "tipo": "orc",
+  "pos": [
+   382.5,
+   268.5
+  ],
+  "elite": true,
+  "respawn": 0.0,
+  "nivel": 91
+ },
+ {
+  "tipo": "orc",
+  "pos": [
+   390.5,
+   258.5
+  ],
+  "elite": true,
+  "respawn": 0.0,
+  "nivel": 92
+ },
+ {
+  "tipo": "orc",
+  "pos": [
+   395.5,
+   251.5
+  ],
+  "elite": true,
+  "respawn": 0.0,
+  "nivel": 92
+ },
+ {
+  "tipo": "cao_infernal",
+  "pos": [
+   340.5,
+   289.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 92
+ },
+ {
+  "tipo": "cao_infernal",
+  "pos": [
+   375.5,
+   263.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 93
+ },
+ {
+  "tipo": "cao_infernal",
+  "pos": [
+   365.5,
+   266.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 93
+ },
+ {
+  "tipo": "cao_infernal",
+  "pos": [
+   382.5,
+   249.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 94
+ },
+ {
+  "tipo": "cao_infernal",
+  "pos": [
+   367.5,
+   254.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 95
+ },
+ {
+  "tipo": "cao_infernal",
+  "pos": [
+   363.5,
+   239.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 95
+ },
+ {
+  "tipo": "cao_infernal",
+  "pos": [
+   350.5,
+   251.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 96
+ },
+ {
+  "tipo": "cao_infernal",
+  "pos": [
+   342.5,
+   255.5
+  ],
+  "elite": true,
+  "respawn": 0.0,
+  "nivel": 97
+ },
+ {
+  "tipo": "cao_infernal",
+  "pos": [
+   358.5,
+   233.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 97
+ },
+ {
+  "tipo": "cao_infernal",
+  "pos": [
+   351.5,
+   236.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 98
+ },
+ {
+  "tipo": "cao_infernal",
+  "pos": [
+   334.5,
+   252.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 99
+ },
+ {
+  "tipo": "cao_infernal",
+  "pos": [
+   327.5,
+   255.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 99
+ },
+ {
+  "tipo": "cao_infernal",
+  "pos": [
+   345.5,
+   223.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 100
+ },
+ {
+  "tipo": "cao_infernal",
+  "pos": [
+   332.5,
+   236.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 101
+ },
+ {
+  "tipo": "cao_infernal",
+  "pos": [
+   331.5,
+   227.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 101
+ },
+ {
+  "tipo": "cao_infernal",
+  "pos": [
+   359.5,
+   200.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 102
+ },
+ {
+  "tipo": "lobo_invernal",
+  "pos": [
+   322.5,
+   240.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 102
+ },
+ {
+  "tipo": "lobo_invernal",
+  "pos": [
+   306.5,
+   245.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 103
+ },
+ {
+  "tipo": "lobo_invernal",
+  "pos": [
+   300.5,
+   250.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 103
+ },
+ {
+  "tipo": "lobo_invernal",
+  "pos": [
+   291.5,
+   245.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 104
+ },
+ {
+  "tipo": "lobo_invernal",
+  "pos": [
+   304.5,
+   232.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 105
+ },
+ {
+  "tipo": "lobo_invernal",
+  "pos": [
+   316.5,
+   211.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 105
+ },
+ {
+  "tipo": "lobo_invernal",
+  "pos": [
+   274.5,
+   240.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 106
+ },
+ {
+  "tipo": "lobo_invernal",
+  "pos": [
+   281.5,
+   231.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 107
+ },
+ {
+  "tipo": "lobo_invernal",
+  "pos": [
+   301.5,
+   208.5
+  ],
+  "elite": true,
+  "respawn": 0.0,
+  "nivel": 107
+ },
+ {
+  "tipo": "lobo_invernal",
+  "pos": [
+   284.5,
+   206.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 108
+ },
+ {
+  "tipo": "lobo_invernal",
+  "pos": [
+   287.5,
+   198.5
+  ],
+  "elite": true,
+  "respawn": 0.0,
+  "nivel": 109
+ },
+ {
+  "tipo": "lobo_invernal",
+  "pos": [
+   261.5,
+   227.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 109
+ },
+ {
+  "tipo": "lobo_invernal",
+  "pos": [
+   246.5,
+   237.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 110
+ },
+ {
+  "tipo": "lobo_invernal",
+  "pos": [
+   273.5,
+   198.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 111
+ },
+ {
+  "tipo": "lobo_invernal",
+  "pos": [
+   269.5,
+   190.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 111
+ },
+ {
+  "tipo": "lobo_invernal",
+  "pos": [
+   257.5,
+   201.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 112
+ },
+ {
+  "tipo": "golem_lava",
+  "pos": [
+   238.5,
+   253.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 112
+ },
+ {
+  "tipo": "golem_lava",
+  "pos": [
+   240.5,
+   245.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 113
+ },
+ {
+  "tipo": "golem_lava",
+  "pos": [
+   238.5,
+   265.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 113
+ },
+ {
+  "tipo": "golem_lava",
+  "pos": [
+   229.5,
+   258.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 114
+ },
+ {
+  "tipo": "golem_lava",
+  "pos": [
+   214.5,
+   250.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 115
+ },
+ {
+  "tipo": "golem_lava",
+  "pos": [
+   220.5,
+   262.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 115
+ },
+ {
+  "tipo": "golem_lava",
+  "pos": [
+   232.5,
+   276.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 116
+ },
+ {
+  "tipo": "golem_lava",
+  "pos": [
+   217.5,
+   241.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 117
+ },
+ {
+  "tipo": "golem_lava",
+  "pos": [
+   202.5,
+   252.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 117
+ },
+ {
+  "tipo": "golem_lava",
+  "pos": [
+   217.5,
+   271.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 118
+ },
+ {
+  "tipo": "golem_lava",
+  "pos": [
+   209.5,
+   274.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 119
+ },
+ {
+  "tipo": "golem_lava",
+  "pos": [
+   192.5,
+   258.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 119
+ },
+ {
+  "tipo": "golem_lava",
+  "pos": [
+   202.5,
+   270.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 120
+ },
+ {
+  "tipo": "golem_lava",
+  "pos": [
+   208.5,
+   282.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 121
+ },
+ {
+  "tipo": "golem_lava",
+  "pos": [
+   182.5,
+   262.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 121
+ },
+ {
+  "tipo": "golem_lava",
+  "pos": [
+   189.5,
+   273.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 122
+ },
+ {
+  "tipo": "cao_infernal",
+  "pos": [
+   174.5,
+   344.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 122
+ },
+ {
+  "tipo": "cao_infernal",
+  "pos": [
+   198.5,
+   276.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 123
+ },
+ {
+  "tipo": "cao_infernal",
+  "pos": [
+   170.5,
+   260.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 123
+ },
+ {
+  "tipo": "cao_infernal",
+  "pos": [
+   178.5,
+   271.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 124
+ },
+ {
+  "tipo": "cao_infernal",
+  "pos": [
+   166.5,
+   267.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 125
+ },
+ {
+  "tipo": "cao_infernal",
+  "pos": [
+   154.5,
+   260.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 125
+ },
+ {
+  "tipo": "cao_infernal",
+  "pos": [
+   166.5,
+   276.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 126
+ },
+ {
+  "tipo": "cao_infernal",
+  "pos": [
+   149.5,
+   271.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 127
+ },
+ {
+  "tipo": "cao_infernal",
+  "pos": [
+   162.5,
+   284.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 127
+ },
+ {
+  "tipo": "cao_infernal",
+  "pos": [
+   152.5,
+   284.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 128
+ },
+ {
+  "tipo": "cao_infernal",
+  "pos": [
+   133.5,
+   275.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 129
+ },
+ {
+  "tipo": "cao_infernal",
+  "pos": [
+   163.5,
+   308.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 129
+ },
+ {
+  "tipo": "cao_infernal",
+  "pos": [
+   153.5,
+   308.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 130
+ },
+ {
+  "tipo": "cao_infernal",
+  "pos": [
+   139.5,
+   296.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 131
+ },
+ {
+  "tipo": "cao_infernal",
+  "pos": [
+   134.5,
+   291.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 131
+ },
+ {
+  "tipo": "cao_infernal",
+  "pos": [
+   137.5,
+   309.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 132
+ },
+ {
+  "tipo": "basilisco",
+  "pos": [
+   92.5,
+   299.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 132
+ },
+ {
+  "tipo": "basilisco",
+  "pos": [
+   112.5,
+   327.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 133
+ },
+ {
+  "tipo": "basilisco",
+  "pos": [
+   121.5,
+   339.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 133
+ },
+ {
+  "tipo": "basilisco",
+  "pos": [
+   97.5,
+   321.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 134
+ },
+ {
+  "tipo": "basilisco",
+  "pos": [
+   85.5,
+   311.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 135
+ },
+ {
+  "tipo": "basilisco",
+  "pos": [
+   120.5,
+   347.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 135
+ },
+ {
+  "tipo": "basilisco",
+  "pos": [
+   91.5,
+   330.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 136
+ },
+ {
+  "tipo": "basilisco",
+  "pos": [
+   92.5,
+   350.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 137
+ },
+ {
+  "tipo": "basilisco",
+  "pos": [
+   44.5,
+   327.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 137
+ },
+ {
+  "tipo": "basilisco",
+  "pos": [
+   82.5,
+   369.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 138
+ },
+ {
+  "tipo": "basilisco",
+  "pos": [
+   56.5,
+   343.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 139
+ },
+ {
+  "tipo": "basilisco",
+  "pos": [
+   99.5,
+   395.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 139
+ },
+ {
+  "tipo": "basilisco",
+  "pos": [
+   46.5,
+   343.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 140
+ },
+ {
+  "tipo": "basilisco",
+  "pos": [
+   66.5,
+   366.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 141
+ },
+ {
+  "tipo": "basilisco",
+  "pos": [
+   79.5,
+   381.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 141
+ },
+ {
+  "tipo": "basilisco",
+  "pos": [
+   63.5,
+   380.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 142
+ },
+ {
+  "tipo": "demonio_menor",
+  "pos": [
+   118.5,
+   245.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 142
+ },
+ {
+  "tipo": "demonio_menor",
+  "pos": [
+   105.5,
+   240.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 143
+ },
+ {
+  "tipo": "demonio_menor",
+  "pos": [
+   75.5,
+   260.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 144
+ },
+ {
+  "tipo": "demonio_menor",
+  "pos": [
+   118.5,
+   305.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 144
+ },
+ {
+  "tipo": "demonio_menor",
+  "pos": [
+   68.5,
+   259.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 145
+ },
+ {
+  "tipo": "demonio_menor",
+  "pos": [
+   93.5,
+   285.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 146
+ },
+ {
+  "tipo": "demonio_menor",
+  "pos": [
+   83.5,
+   233.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 147
+ },
+ {
+  "tipo": "demonio_menor",
+  "pos": [
+   73.5,
+   241.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 148
+ },
+ {
+  "tipo": "demonio_menor",
+  "pos": [
+   55.5,
+   269.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 148
+ },
+ {
+  "tipo": "demonio_menor",
+  "pos": [
+   62.5,
+   279.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 149
+ },
+ {
+  "tipo": "demonio_menor",
+  "pos": [
+   75.5,
+   293.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 150
+ },
+ {
+  "tipo": "demonio_menor",
+  "pos": [
+   40.5,
+   275.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 151
+ },
+ {
+  "tipo": "demonio_menor",
+  "pos": [
+   53.5,
+   286.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 152
+ },
+ {
+  "tipo": "demonio_menor",
+  "pos": [
+   69.5,
+   308.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 152
+ },
+ {
+  "tipo": "demonio_menor",
+  "pos": [
+   55.5,
+   298.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 153
+ },
+ {
+  "tipo": "demonio_menor",
+  "pos": [
+   45.5,
+   313.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 154
+ },
+ {
+  "tipo": "druida_sombrio",
+  "pos": [
+   180.5,
+   246.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 154
+ },
+ {
+  "tipo": "druida_sombrio",
+  "pos": [
+   164.5,
+   253.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 155
+ },
+ {
+  "tipo": "druida_sombrio",
+  "pos": [
+   179.5,
+   230.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 156
+ },
+ {
+  "tipo": "druida_sombrio",
+  "pos": [
+   135.5,
+   242.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 156
+ },
+ {
+  "tipo": "druida_sombrio",
+  "pos": [
+   167.5,
+   184.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 157
+ },
+ {
+  "tipo": "druida_sombrio",
+  "pos": [
+   124.5,
+   234.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 158
+ },
+ {
+  "tipo": "druida_sombrio",
+  "pos": [
+   153.5,
+   190.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 159
+ },
+ {
+  "tipo": "druida_sombrio",
+  "pos": [
+   166.5,
+   165.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 160
+ },
+ {
+  "tipo": "druida_sombrio",
+  "pos": [
+   142.5,
+   184.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 160
+ },
+ {
+  "tipo": "druida_sombrio",
+  "pos": [
+   115.5,
+   220.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 161
+ },
+ {
+  "tipo": "druida_sombrio",
+  "pos": [
+   137.5,
+   177.5
+  ],
+  "elite": true,
+  "respawn": 0.0,
+  "nivel": 162
+ },
+ {
+  "tipo": "druida_sombrio",
+  "pos": [
+   120.5,
+   210.5
+  ],
+  "elite": true,
+  "respawn": 0.0,
+  "nivel": 163
+ },
+ {
+  "tipo": "druida_sombrio",
+  "pos": [
+   130.5,
+   218.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 164
+ },
+ {
+  "tipo": "druida_sombrio",
+  "pos": [
+   131.5,
+   233.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 164
+ },
+ {
+  "tipo": "druida_sombrio",
+  "pos": [
+   113.5,
+   198.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 165
+ },
+ {
+  "tipo": "druida_sombrio",
+  "pos": [
+   130.5,
+   208.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 166
+ },
+ {
+  "tipo": "guerreiro_gelo",
+  "pos": [
+   248.5,
+   173.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 166
+ },
+ {
+  "tipo": "guerreiro_gelo",
+  "pos": [
+   240.5,
+   180.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 167
+ },
+ {
+  "tipo": "guerreiro_gelo",
+  "pos": [
+   231.5,
+   173.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 168
+ },
+ {
+  "tipo": "guerreiro_gelo",
+  "pos": [
+   220.5,
+   196.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 168
+ },
+ {
+  "tipo": "guerreiro_gelo",
+  "pos": [
+   230.5,
+   166.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 169
+ },
+ {
+  "tipo": "guerreiro_gelo",
+  "pos": [
+   199.5,
+   192.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 170
+ },
+ {
+  "tipo": "guerreiro_gelo",
+  "pos": [
+   198.5,
+   183.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 171
+ },
+ {
+  "tipo": "guerreiro_gelo",
+  "pos": [
+   231.5,
+   148.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 172
+ },
+ {
+  "tipo": "guerreiro_gelo",
+  "pos": [
+   201.5,
+   175.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 172
+ },
+ {
+  "tipo": "guerreiro_gelo",
+  "pos": [
+   236.5,
+   137.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 173
+ },
+ {
+  "tipo": "guerreiro_gelo",
+  "pos": [
+   206.5,
+   163.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 174
+ },
+ {
+  "tipo": "guerreiro_gelo",
+  "pos": [
+   240.5,
+   127.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 175
+ },
+ {
+  "tipo": "guerreiro_gelo",
+  "pos": [
+   205.5,
+   156.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 176
+ },
+ {
+  "tipo": "guerreiro_gelo",
+  "pos": [
+   220.5,
+   126.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 176
+ },
+ {
+  "tipo": "guerreiro_gelo",
+  "pos": [
+   210.5,
+   127.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 177
+ },
+ {
+  "tipo": "guerreiro_gelo",
+  "pos": [
+   214.5,
+   117.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 178
+ },
+ {
+  "tipo": "mago_sombrio",
+  "pos": [
+   324.5,
+   184.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 178
+ },
+ {
+  "tipo": "esqueleto_guerreiro",
+  "pos": [
+   323.5,
+   173.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 179
+ },
+ {
+  "tipo": "cavaleiro_negro",
+  "pos": [
+   312.5,
+   170.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 180
+ },
+ {
+  "tipo": "esqueleto_guerreiro",
+  "pos": [
+   302.5,
+   177.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 181
+ },
+ {
+  "tipo": "zumbi",
+  "pos": [
+   284.5,
+   191.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 182
+ },
+ {
+  "tipo": "cavaleiro_negro",
+  "pos": [
+   318.5,
+   143.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 183
+ },
+ {
+  "tipo": "mago_sombrio",
+  "pos": [
+   310.5,
+   144.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 184
+ },
+ {
+  "tipo": "zumbi",
+  "pos": [
+   282.5,
+   153.5
+  ],
+  "elite": true,
+  "respawn": 0.0,
+  "nivel": 185
+ },
+ {
+  "tipo": "cavaleiro_negro",
+  "pos": [
+   266.5,
+   163.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 185
+ },
+ {
+  "tipo": "esqueleto_guerreiro",
+  "pos": [
+   297.5,
+   124.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 186
+ },
+ {
+  "tipo": "esqueleto_guerreiro",
+  "pos": [
+   259.5,
+   158.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 187
+ },
+ {
+  "tipo": "cavaleiro_negro",
+  "pos": [
+   279.5,
+   137.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 188
+ },
+ {
+  "tipo": "mago_sombrio",
+  "pos": [
+   251.5,
+   158.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 189
+ },
+ {
+  "tipo": "mago_sombrio",
+  "pos": [
+   274.5,
+   116.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 190
+ },
+ {
+  "tipo": "zumbi",
+  "pos": [
+   261.5,
+   117.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 191
+ },
+ {
+  "tipo": "zumbi",
+  "pos": [
+   247.5,
+   124.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 192
+ },
+ {
+  "tipo": "guerreiro_gelo",
+  "pos": [
+   332.5,
+   175.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 192
+ },
+ {
+  "tipo": "guerreiro_gelo",
+  "pos": [
+   345.5,
+   174.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 193
+ },
+ {
+  "tipo": "guerreiro_gelo",
+  "pos": [
+   332.5,
+   160.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 194
+ },
+ {
+  "tipo": "guerreiro_gelo",
+  "pos": [
+   330.5,
+   149.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 195
+ },
+ {
+  "tipo": "guerreiro_gelo",
+  "pos": [
+   345.5,
+   154.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 196
+ },
+ {
+  "tipo": "guerreiro_gelo",
+  "pos": [
+   358.5,
+   161.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 197
+ },
+ {
+  "tipo": "guerreiro_gelo",
+  "pos": [
+   364.5,
+   153.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 198
+ },
+ {
+  "tipo": "guerreiro_gelo",
+  "pos": [
+   372.5,
+   160.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 199
+ },
+ {
+  "tipo": "guerreiro_gelo",
+  "pos": [
+   385.5,
+   162.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 199
+ },
+ {
+  "tipo": "guerreiro_gelo",
+  "pos": [
+   394.5,
+   158.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 200
+ },
+ {
+  "tipo": "guerreiro_gelo",
+  "pos": [
+   408.5,
+   167.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 201
+ },
+ {
+  "tipo": "guerreiro_gelo",
+  "pos": [
+   393.5,
+   147.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 202
+ },
+ {
+  "tipo": "guerreiro_gelo",
+  "pos": [
+   402.5,
+   154.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 203
+ },
+ {
+  "tipo": "guerreiro_gelo",
+  "pos": [
+   401.5,
+   145.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 204
+ },
+ {
+  "tipo": "guerreiro_gelo",
+  "pos": [
+   384.5,
+   124.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 205
+ },
+ {
+  "tipo": "guerreiro_gelo",
+  "pos": [
+   386.5,
+   114.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 206
+ },
+ {
+  "tipo": "golem_lava",
+  "pos": [
+   381.5,
+   219.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 206
+ },
+ {
+  "tipo": "golem_lava",
+  "pos": [
+   417.5,
+   179.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 207
+ },
+ {
+  "tipo": "golem_lava",
+  "pos": [
+   422.5,
+   195.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 208
+ },
+ {
+  "tipo": "golem_lava",
+  "pos": [
+   429.5,
+   195.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 209
+ },
+ {
+  "tipo": "demonio_menor",
+  "pos": [
+   422.5,
+   203.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 210
+ },
+ {
+  "tipo": "demonio_menor",
+  "pos": [
+   418.5,
+   210.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 211
+ },
+ {
+  "tipo": "demonio_menor",
+  "pos": [
+   437.5,
+   192.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 212
+ },
+ {
+  "tipo": "demonio_menor",
+  "pos": [
+   405.5,
+   204.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 213
+ },
+ {
+  "tipo": "demonio_menor",
+  "pos": [
+   408.5,
+   211.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 215
+ },
+ {
+  "tipo": "demonio_menor",
+  "pos": [
+   451.5,
+   197.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 216
+ },
+ {
+  "tipo": "demonio_menor",
+  "pos": [
+   458.5,
+   211.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 217
+ },
+ {
+  "tipo": "demonio_menor",
+  "pos": [
+   472.5,
+   205.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 218
+ },
+ {
+  "tipo": "golem_lava",
+  "pos": [
+   490.5,
+   203.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 219
+ },
+ {
+  "tipo": "golem_lava",
+  "pos": [
+   468.5,
+   196.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 220
+ },
+ {
+  "tipo": "golem_lava",
+  "pos": [
+   461.5,
+   190.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 221
+ },
+ {
+  "tipo": "golem_lava",
+  "pos": [
+   454.5,
+   189.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 222
+ },
+ {
+  "tipo": "demonio_menor",
+  "pos": [
+   474.5,
+   218.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 222
+ },
+ {
+  "tipo": "demonio_menor",
+  "pos": [
+   481.5,
+   212.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 223
+ },
+ {
+  "tipo": "demonio_menor",
+  "pos": [
+   486.5,
+   235.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 224
+ },
+ {
+  "tipo": "demonio_menor",
+  "pos": [
+   491.5,
+   240.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 225
+ },
+ {
+  "tipo": "demonio_menor",
+  "pos": [
+   502.5,
+   249.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 226
+ },
+ {
+  "tipo": "demonio_menor",
+  "pos": [
+   495.5,
+   258.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 227
+ },
+ {
+  "tipo": "demonio_menor",
+  "pos": [
+   474.5,
+   236.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 228
+ },
+ {
+  "tipo": "demonio_menor",
+  "pos": [
+   473.5,
+   250.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 229
+ },
+ {
+  "tipo": "golem_lava",
+  "pos": [
+   465.5,
+   249.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 229
+ },
+ {
+  "tipo": "golem_lava",
+  "pos": [
+   496.5,
+   270.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 230
+ },
+ {
+  "tipo": "golem_lava",
+  "pos": [
+   457.5,
+   247.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 231
+ },
+ {
+  "tipo": "golem_lava",
+  "pos": [
+   478.5,
+   273.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 232
+ },
+ {
+  "tipo": "golem_lava",
+  "pos": [
+   513.5,
+   265.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 233
+ },
+ {
+  "tipo": "golem_lava",
+  "pos": [
+   449.5,
+   250.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 234
+ },
+ {
+  "tipo": "golem_lava",
+  "pos": [
+   515.5,
+   276.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 235
+ },
+ {
+  "tipo": "golem_lava",
+  "pos": [
+   524.5,
+   300.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 236
+ },
+ {
+  "tipo": "gigante_musgoso",
+  "pos": [
+   540.5,
+   298.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 236
+ },
+ {
+  "tipo": "gigante_musgoso",
+  "pos": [
+   548.5,
+   294.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 237
+ },
+ {
+  "tipo": "gigante_musgoso",
+  "pos": [
+   546.5,
+   286.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 237
+ },
+ {
+  "tipo": "gigante_musgoso",
+  "pos": [
+   519.5,
+   322.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 238
+ },
+ {
+  "tipo": "gargula_pedra",
+  "pos": [
+   539.5,
+   306.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 239
+ },
+ {
+  "tipo": "gargula_pedra",
+  "pos": [
+   530.5,
+   316.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 240
+ },
+ {
+  "tipo": "gargula_pedra",
+  "pos": [
+   543.5,
+   314.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 240
+ },
+ {
+  "tipo": "gargula_pedra",
+  "pos": [
+   529.5,
+   333.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 241
+ },
+ {
+  "tipo": "gargula_pedra",
+  "pos": [
+   559.5,
+   279.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 242
+ },
+ {
+  "tipo": "gargula_pedra",
+  "pos": [
+   513.5,
+   337.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 243
+ },
+ {
+  "tipo": "gargula_pedra",
+  "pos": [
+   541.5,
+   324.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 243
+ },
+ {
+  "tipo": "gargula_pedra",
+  "pos": [
+   519.5,
+   346.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 244
+ },
+ {
+  "tipo": "gigante_musgoso",
+  "pos": [
+   510.5,
+   344.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 245
+ },
+ {
+  "tipo": "gigante_musgoso",
+  "pos": [
+   531.5,
+   348.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 246
+ },
+ {
+  "tipo": "gigante_musgoso",
+  "pos": [
+   537.5,
+   336.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 246
+ },
+ {
+  "tipo": "gigante_musgoso",
+  "pos": [
+   501.5,
+   343.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 247
+ }
 ]

@@ -28,10 +28,7 @@ var vel_mult := 1.0
 var pos_anterior := Vector2.INF
 var _mask_orig := 1
 var _layer_orig := 1
-const LOCAIS := [["Vila inicial", Vector2(27, 26)], ["Casas da vila", Vector2(22, 22)], ["Floresta da ilha", Vector2(12, 36)],
-	["Cidade murada", Vector2(28, 80)], ["Castelo", Vector2(28, 127)], ["Guilda (dentro)", Vector2(14, 101)], ["Templo (dentro)", Vector2(35, 100)],
-	["Campos de Brumavale", Vector2(82, 30)], ["Cemitério Esquecido", Vector2(86, 12)], ["Caverna Uivante", Vector2(116, 22)],
-	["Selva Rubra", Vector2(96, 84)], ["Acampamento Orc", Vector2(124, 77)], ["Lava dos Ciclopes", Vector2(104, 100)]]
+const LOCAIS := [["Praça da cidade", Vector2(289, 364)], ["Castelo", Vector2(289, 363)], ["Guilda (dentro)", Vector2(275, 337)], ["Templo (dentro)", Vector2(296, 336)], ["Vila dos Slimes", Vector2(325, 363)], ["Selva", Vector2(288, 386)], ["Colinas dos Ogros", Vector2(200, 438)], ["Fortaleza do Lorde", Vector2(421, 277)], ["Pântano", Vector2(104, 350)], ["Caldeira", Vector2(430, 203)], ["Vendaval", Vector2(531, 326)]]
 const FAV := "user://gm_favoritos.json"
 
 

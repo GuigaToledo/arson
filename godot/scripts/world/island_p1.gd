@@ -1,16 +1,14 @@
 ## Parte 1 de 16 de island.gd (a classe foi dividida em arquivos curtos que se herdam em cadeia).
 extends Node2D
 
-## Ilha inicial (estrutura inspirada em Rookgaard): vila com templo e casas no
-## centro, estradas para os quatro lados, morros de rocha ao norte, florestas,
-## rio com ponte a leste e píer ao sul. O mapa vem de data/maps/ilha.txt.
-## Construções ainda são provisórias; serão trocadas pelas peças de arte.
+## O mundo: um continente de 600x600 com a cidade murada no meio, ilhas e vales que só se
+## alcançam por teleporte. Gerado por ferramentas/gerar_mundo.py + ligar_mundo.py.
 
-const MAP_PATH := "res://data/maps/ilha.txt"
-const CHUNK := 8
+const MAP_PATH := "res://data/maps/mundo.txt"
+const CHUNK := 12
 const MARGIN := 10
-## Cidade murada ao sul da vila (ferramentas/gerar_cidade.py): área de dentro das muralhas, em tiles.
-const CIDADE := Rect2i(6, 60, 45, 77)
+## Cidade murada: área de dentro das muralhas, em tiles (ligar_mundo.py).
+const CIDADE := Rect2i(267, 296, 45, 77)
 ## Ilhas do Fim (níveis 250 a 500): mapa à parte, alcançado pelo portal da cidade.
 const Ilhas := preload("res://scripts/world/ilhas.gd")
 const TEX := "res://assets/textures/"
@@ -20,8 +18,10 @@ var _ground_mat: ShaderMaterial
 var _decals: Node2D
 var entities: Node2D
 var fundos: Node2D
-## Centro da vila abandonada (antiga cidade inicial): origem da escala de nível dos monstros.
-const VILA_CENTRO := Vector2(27.5, 26.5)
+## Praça da cidade: centro do mundo para as regras de nível.
+const VILA_CENTRO := Vector2(289.0, 364.0)
+## Campo aberto fora das muralhas, sem monstros por perto: os testes automáticos lutam aqui.
+const CAMPO_TESTE := Vector2(410.5, 406.5)
 var predios := {}
 ## Rotina dos moradores pela hora do jogo.
 var rotina: CityLife
@@ -48,16 +48,16 @@ var anchors := {}
 
 
 ## Casas da cidade com luz na porta (as que têm morador).
-const CASAS_LUZ := [Vector2(8, 75), Vector2(12, 75), Vector2(43, 75), Vector2(47, 75), Vector2(43, 89), Vector2(47, 89)]
+const CASAS_LUZ := [Vector2(269, 311), Vector2(273, 311), Vector2(304, 311), Vector2(308, 311), Vector2(304, 325), Vector2(308, 325)]
 
 
 var day_night: DayNight
 
 
 ## Regiões do continente (gerar_mapa.py): cemitério, caverna, selva e acampamentos.
-## A partir desta linha do mapa fica o continente do sul (data/continente.json). Lá a vegetação é
-## montada só em volta do jogador e os monstros são os de spawns.json.
-const CONT_Y := 150
+## A partir desta linha do mapa a vegetação é montada só em volta do jogador (continent_decor.gd):
+## no mundo novo é o mapa inteiro; os monstros são os de spawns.json.
+const CONT_Y := 0
 const ContinentDecor := preload("res://scripts/world/continent_decor.gd")
 var continente := {}
 var continente_decor: Node
@@ -193,27 +193,12 @@ func nome_regiao(pos: Vector2) -> String:
 	var y := int(floor(gp.y))
 	if x >= CIDADE.position.x and x <= CIDADE.end.x and y >= CIDADE.position.y and y <= CIDADE.end.y:
 		return "Cidade Murada"
-	if x >= map.base_w:
-		return Ilhas.nome(gp)
-	if y >= int(continente.get("y0", 9999)):
-		var grade: Array = continente.get("grade", [])
-		var ly: int = y - int(continente.y0)
-		if ly >= grade.size() or x < 0 or x >= str(grade[ly]).length() or "~".contains(map.at(x, y)):
-			return ""
-		var z := "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghij".find(str(grade[ly])[x])
-		var nomes: Array = continente.get("zonas", [])
-		return "" if z <= 0 or z >= nomes.size() else str(nomes[z])
-	if y >= CONT_Y:
+	var grade: Array = continente.get("grade", [])
+	if y < 0 or y >= grade.size() or x < 0 or x >= str(grade[y]).length() or map.at(x, y) == "~":
 		return ""
-	if x < 58:
-		if y < 14:
-			return "Morros de Pedra"
-		if gp.distance_to(VILA_CENTRO) <= 24.0:
-			return "Vila Abandonada"
-		return ""
-	if x >= map.w or y < 0 or y >= map.h:
-		return ""
-	return str(_region_for(map.at(x, y), x, y).get("nome", ""))
+	var z := "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghij".find(str(grade[y])[x])
+	var nomes: Array = continente.get("zonas", [])
+	return "" if z <= 0 or z >= nomes.size() else str(nomes[z])
 
 
 ## Teste (--teste-socorro): nomes das regiões, esquiva, queda e reanimação.

@@ -243,6 +243,9 @@ c = cand[np.argmin(((cand - [CH // 2, CW // 2]) ** 2).sum(1))]
 d = alcance((int(OX + c[1]), int(OY + c[0])))
 
 os.makedirs('ferramentas/mundo', exist_ok=True)
+import json
+json.dump({'desloca': [int(OX) - CX0, int(OY) - CY0], 'areas': [{'nome': a[0], 'centro': [t(a[2]), t(a[3])]} for a in AREAS]},
+          open('ferramentas/mundo/info.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 open('ferramentas/mundo/mundo600.txt', 'w', encoding='utf-8', newline='\n').write('\n'.join(''.join(l) for l in g) + '\n')
 letras = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefg'
 open('ferramentas/mundo/zonas600.txt', 'w', encoding='utf-8', newline='\n').write(

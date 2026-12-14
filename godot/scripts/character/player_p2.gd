@@ -49,8 +49,14 @@ func _migrate_magia(sk: Dictionary, mv: int) -> void:
 func _load() -> void:
 	_real = {}
 	_reset_skills()
+	Chars.ajustar_mundo(Chars.slot)  # vale também para um código antigo importado
+	chefes_mortos = []
+	pontos = {}
 	var c := ConfigFile.new()
 	if c.load(Chars.path()) == OK:
+		chefes_mortos = Array(c.get_value("jogador", "chefes", []))
+		var pv = c.get_value("jogador", "pontos", {})
+		pontos = pv if pv is Dictionary else {}
 		xp = int(c.get_value("jogador", "xp", 0))
 		if int(c.get_value("jogador", "xp_v", 1)) < 2:
 			xp = Rules.convert_xp_v1(xp)  # curva nova: mantém o nível de quem já jogava
@@ -112,6 +118,9 @@ func _load() -> void:
 
 func save() -> void:
 	var c := ConfigFile.new()
+	c.set_value("jogador", "mundo", Chars.MUNDO)
+	c.set_value("jogador", "chefes", chefes_mortos)
+	c.set_value("jogador", "pontos", pontos)
 	c.set_value("jogador", "classe", classe)
 	c.set_value("jogador", "nome", Chars.nome)
 	c.set_value("jogador", "casa", casa)

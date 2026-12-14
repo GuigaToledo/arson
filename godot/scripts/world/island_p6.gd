@@ -464,7 +464,7 @@ func _teste_conjuntos(hud: Hud) -> void:
 	player.variantes = {}
 	for m in get_tree().get_nodes_in_group("monsters"):
 		m.queue_free()
-	player.global_position = Iso.to_screen(VILA_CENTRO)
+	player.global_position = Iso.to_screen(CAMPO_TESTE)
 	player.camera.reset_smoothing()
 	var alvos := []
 	for k in 3:
@@ -532,7 +532,7 @@ func _teste_conjuntos(hud: Hud) -> void:
 	ok = ok and player.esq_cd < 0.7 and feridos.call(v0) >= 1
 	await get_tree().create_timer(1.0).timeout
 	vestir.call("cataclismo", 4)
-	player.global_position = Iso.to_screen(VILA_CENTRO)
+	player.global_position = Iso.to_screen(CAMPO_TESTE)
 	lancar.call(6)
 	await get_tree().create_timer(0.8).timeout
 	var v1: Array = vidas.call()
@@ -562,7 +562,7 @@ func _teste_variantes() -> void:
 	player.variantes = {}
 	for m in get_tree().get_nodes_in_group("monsters"):
 		m.queue_free()
-	player.global_position = Iso.to_screen(VILA_CENTRO)
+	player.global_position = Iso.to_screen(CAMPO_TESTE)
 	player.camera.reset_smoothing()
 	var ea: String = player.elem_a()
 	var alvos := []
@@ -641,7 +641,7 @@ func _teste_combos() -> void:
 	player.skills.magia = [70, 0.0]
 	for m in get_tree().get_nodes_in_group("monsters"):
 		m.queue_free()
-	player.global_position = Iso.to_screen(VILA_CENTRO)
+	player.global_position = Iso.to_screen(CAMPO_TESTE)
 	var ea: String = player.elem_a()
 	var alvo := Monster.new().configure("boneco", player.global_position + Vector2(120, 20), false, 5)
 	entities.add_child(alvo)

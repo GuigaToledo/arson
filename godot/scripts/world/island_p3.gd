@@ -78,7 +78,7 @@ func _teste_controle(ui: EquipmentPanel) -> void:
 	player.mp = player.max_mp
 	player.cds.clear()
 	player.foe = null
-	player.global_position = Iso.to_screen(_free_tile(Vector2(100, 215)))
+	player.global_position = Iso.to_screen(_free_tile(CAMPO_TESTE))
 	var primeira := str(player.bar[0])
 	# a câmera precisa alcançar o jogador antes de haver alvo na tela
 	await get_tree().create_timer(2.5).timeout
@@ -235,7 +235,7 @@ func _teste_ficha(ui: EquipmentPanel) -> void:
 	var previsto: int = F.sofre(player, 500)
 	# fora da cidade, onde se leva dano
 	var casa := player.global_position
-	player.global_position = Iso.to_screen(_free_tile(Vector2(100, 215)))
+	player.global_position = Iso.to_screen(_free_tile(CAMPO_TESTE))
 	player.shield_hp = 0.0
 	player.immortal_t = 0.0
 	player.hp = player.max_hp
@@ -379,7 +379,7 @@ func _teste_empurrao() -> void:
 	for sm in player.summons.values():
 		sm.queue_free()
 	player.summons.clear()
-	var base := Iso.to_screen(_free_tile(Vector2(100, 215)))
+	var base := Iso.to_screen(_free_tile(CAMPO_TESTE))
 	var medir := func(tipo: String, golpes: int, esquiva: bool) -> float:
 		var m := Monster.new().configure(tipo, base + Vector2(-60, 0), false, 999)
 		entities.add_child(m)

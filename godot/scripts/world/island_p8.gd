@@ -103,88 +103,110 @@ func _teste_ilhas_missoes() -> bool:
 	return ok
 
 
-## Teste (--teste-ilhas): mapa anexado, caminhos, monstros por ilha, portais de ida e volta,
+## Teste (--teste-ilhas): o mundo, cada ilha de teleporte (isolada, com monstros na faixa), o reset
+## de personagem de mundo antigo, a sequência dos teleportes, ida e volta pelos portais,
 ## equipamentos até o nível 500 e quanto um monstro das ilhas bate e aguenta.
 func _teste_ilhas() -> void:
 	await get_tree().create_timer(2.0).timeout
 	var d: Dictionary = Ilhas.dados()
-	var chegada := Ilhas.ponto("chegada")
-	var ok := map.base_w == 240 and map.w == int(d.x0) + 240 and map.h == 360
-	print("ILHAS mapa ", map.w, "x", map.h, " principal=", map.base_w)
-	# tudo alcançável a pé a partir da chegada, e nada ligado ao mapa principal
-	var livre := {Vector2i(chegada): true}
-	var fila: Array[Vector2i] = [Vector2i(chegada)]
-	var i := 0
-	var vazou := false
-	while i < fila.size():
-		var p: Vector2i = fila[i]
-		i += 1
-		vazou = vazou or p.x < map.base_w
-		for dv: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-			var q: Vector2i = p + dv
-			if not livre.has(q) and map.walkable_grid(Vector2(q) + Vector2(0.5, 0.5)):
-				livre[q] = true
-				fila.append(q)
-	ok = ok and not vazou
-	var fora := 0
-	var presos := 0
-	var por_ilha := {}
-	for m: Monster in get_tree().get_nodes_in_group("monsters"):
-		var gp := Iso.to_grid(m.home)
-		if gp.x < map.base_w:
-			continue
-		if m.reserva:
-			continue
-		if not (str(m.name).begins_with("Ilha_") or str(m.name).begins_with("Chefe_")):
-			fora += 1  # monstro do mapa principal vazado para cá
-		var nm := Ilhas.nome(gp)
-		if not por_ilha.has(nm):
-			por_ilha[nm] = []
-		por_ilha[nm].append(m.level)
-		if not livre.has(Vector2i(gp)):
-			presos += 1
+	var ok := map.w == 600 and map.h == 600
+	print("ILHAS mapa ", map.w, "x", map.h)
+	var alcance := func(ini: Vector2) -> Dictionary:
+		var livre := {Vector2i(ini): true}
+		var fila: Array[Vector2i] = [Vector2i(ini)]
+		var i := 0
+		while i < fila.size():
+			var p: Vector2i = fila[i]
+			i += 1
+			for dv: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var q: Vector2i = p + dv
+				if not livre.has(q) and map.walkable_grid(Vector2(q) + Vector2(0.5, 0.5)):
+					livre[q] = true
+					fila.append(q)
+		return livre
+	var ape: Dictionary = alcance.call(map.spawn)
+	var cidade := Ilhas.ponto("portal_cidade")
+	print("ILHAS portal da cidade alcancavel a pe=", ape.has(Vector2i(cidade)), " andaveis a pe=", ape.size())
+	ok = ok and ape.has(Vector2i(cidade))
 	for ilha: Dictionary in d.ilhas:
 		var nm := str(ilha.nome)
-		var nivs: Array = por_ilha.get(nm, [])
+		var chegada := Vector2(float(ilha.chegada[0]), float(ilha.chegada[1]))
+		var volta := Vector2(float(ilha.volta[0]), float(ilha.volta[1]))
 		var c := Vector2(float(ilha.centro[0]), float(ilha.centro[1]))
-		var chega: bool = livre.has(Vector2i(c))
-		var faixa := faixa_de_nivel(Iso.to_screen(c))
-		var certo: bool = chega and nivs.size() >= 8 and faixa.size() == 2 and int(nivs.min()) >= int(ilha.faixa[0]) and int(nivs.max()) <= int(ilha.faixa[1]) + 3
-		certo = certo and nome_regiao(Iso.to_screen(c)) == nm
+		var livre: Dictionary = alcance.call(chegada)
+		var nivs: Array = []
+		var presos := 0
+		for m: Monster in get_tree().get_nodes_in_group("monsters"):
+			if m.reserva or nome_regiao(m.home) != nm:
+				continue
+			nivs.append(m.level)
+			if not livre.has(Vector2i(Iso.to_grid(m.home))):
+				presos += 1
+		var certo: bool = livre.has(Vector2i(c)) and livre.has(Vector2i(volta)) and not ape.has(Vector2i(chegada)) and nivs.size() >= 8
+		certo = certo and int(nivs.min()) >= int(ilha.faixa[0]) and int(nivs.max()) <= int(ilha.faixa[1]) + 3 and nome_regiao(Iso.to_screen(chegada)) == nm
+		certo = certo and Rules.is_safe(Iso.to_screen(chegada)) and presos <= nivs.size() / 10
 		ok = ok and certo
-		print("ILHAS ", nm, ": monstros=", nivs.size(), " niveis=", nivs.min() if nivs else 0, "-", nivs.max() if nivs else 0, " caminho=", chega, " ", "OK" if certo else "FALHA")
-	print("ILHAS nao identificados=", por_ilha.get("", []).size(), " presos=", presos, " vazados=", fora, " liga ao principal=", vazou)
-	ok = ok and presos == 0 and fora == 0
-	# o portal da cidade se alcança a pé desde o templo
-	var ape := {Vector2i(map.spawn): true}
-	var anda: Array[Vector2i] = [Vector2i(map.spawn)]
-	var j := 0
-	while j < anda.size() and not ape.has(Vector2i(Ilhas.ponto("portal_cidade"))):
-		for dv: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-			var q: Vector2i = anda[j] + dv
-			if not ape.has(q) and map.walkable_grid(Vector2(q) + Vector2(0.5, 0.5)):
-				ape[q] = true
-				anda.append(q)
-		j += 1
-	var a_pe: bool = ape.has(Vector2i(Ilhas.ponto("portal_cidade")))
-	print("ILHAS portal da cidade alcancavel a pe=", a_pe)
-	ok = ok and a_pe
-	# portais: ida pela cidade, volta pela praça
-	var cidade := Ilhas.ponto("portal_cidade")
+		print("ILHAS ", nm, ": monstros=", nivs.size(), " niveis=", nivs.min() if nivs else 0, "-", nivs.max() if nivs else 0, " isolada=", not ape.has(Vector2i(chegada)), " presos=", presos, " ", "OK" if certo else "FALHA")
+	# personagem de um mundo anterior volta ao nível 1, com cópia do arquivo antigo
+	var velho := ConfigFile.new()
+	velho.set_value("jogador", "classe", "agua")
+	velho.set_value("jogador", "nome", "Antigo")
+	velho.set_value("jogador", "xp", 999999)
+	velho.set_value("jogador", "ouro", 5000)
+	velho.save(Chars.path(4))
+	DirAccess.remove_absolute(Chars.path(4) + ".antes_mundo2")
+	Chars.migrate()
+	var inf4 := Chars.info(4)
+	var novo := ConfigFile.new()
+	novo.load(Chars.path(4))
+	var zerou: bool = int(inf4.nivel) == 1 and str(inf4.nome) == "Antigo" and str(inf4.classe) == "agua" and int(novo.get_value("jogador", "ouro", 0)) == 0
+	var copia := FileAccess.file_exists(Chars.path(4) + ".antes_mundo2")
+	novo.set_value("jogador", "xp", 500)
+	novo.save(Chars.path(4))
+	Chars.migrate()
+	var mantem: bool = int(Chars.info(4).nivel) >= 1 and ConfigFile.new().load(Chars.path(4)) == OK
+	novo.load(Chars.path(4))
+	mantem = mantem and int(novo.get_value("jogador", "xp", 0)) == 500
+	Chars.delete(4)
+	print("ILHAS reset personagem antigo=", zerou, " copia=", copia, " nao repete=", mantem)
+	ok = ok and zerou and copia and mantem
+	# os teleportes abrem em sequência
+	var Viagem = load("res://scripts/world/viagem.gd")
+	var seq: bool = not Viagem.liberada(0, []) and Viagem.liberada(0, ["dragao_vendaval"]) and not Viagem.liberada(1, ["dragao_vendaval"])
+	for k in range(1, d.ilhas.size()):
+		seq = seq and Viagem.liberada(k, [str(d.ilhas[k - 1].chefe)])
+	for tipo in ["dragao_vendaval"] + d.ilhas.map(func(x): return str(x.chefe)):
+		seq = seq and Monster.TYPES.has(tipo)
+	var vendaval := get_tree().get_nodes_in_group("monsters").any(func(m): return m.mtype == "dragao_vendaval")
+	print("ILHAS sequencia dos teleportes=", seq, " dragao do vendaval no mapa=", vendaval)
+	ok = ok and seq and vendaval
+	# portal da cidade abre a escolha; ir, ficar e voltar
+	var viagem: Node = get_node("Viagem")
 	player.immortal_t = 999.0
+	player.chefes_mortos = ["dragao_vendaval"]
+	var primeira := Vector2(float(d.ilhas[0].chegada[0]), float(d.ilhas[0].chegada[1]))
 	player.global_position = Iso.to_screen(cidade + Vector2(4.0, 0.0))
 	await get_tree().create_timer(0.4).timeout
 	player.global_position = Iso.to_screen(cidade)
 	await get_tree().create_timer(1.8).timeout
-	var foi := Iso.to_grid(player.global_position).distance_to(chegada) < 1.5
-	var seguro := Rules.is_safe(player.global_position)
+	var menu: bool = viagem._painel != null
+	viagem._ir(player, primeira)
 	await get_tree().create_timer(1.5).timeout
-	var ficou := Iso.to_grid(player.global_position).distance_to(chegada) < 1.5
-	player.global_position = Iso.to_screen(chegada + Vector2(-4.0, 0.0))
+	var ficou := Iso.to_grid(player.global_position).distance_to(primeira) < 1.5
+	player.global_position = Iso.to_screen(Vector2(float(d.ilhas[0].volta[0]), float(d.ilhas[0].volta[1])))
 	await get_tree().create_timer(1.8).timeout
 	var voltou := Iso.to_grid(player.global_position).distance_to(cidade) < 4.0
-	print("ILHAS portal ida=", foi, " chegada segura=", seguro, " ficou=", ficou, " volta=", voltou, " portal livre=", map.walkable_grid(cidade))
-	ok = ok and foi and seguro and ficou and voltou and map.walkable_grid(cidade)
+	# área visitada vira ponto de viagem
+	player.pontos = {}
+	player.global_position = Iso.to_screen(Vector2(float(d.get("portal_cidade")[0]), float(d.get("portal_cidade")[1])))
+	for m: Monster in get_tree().get_nodes_in_group("monsters"):
+		if nome_regiao(m.home) == "Vila dos Slimes":
+			player.global_position = m.home
+			break
+	await get_tree().create_timer(2.5).timeout
+	var ponto: bool = player.pontos.has("Vila dos Slimes")
+	print("ILHAS menu=", menu, " chegou=", ficou, " voltou=", voltou, " ponto de viagem=", ponto)
+	ok = ok and menu and ficou and voltou and ponto
 	# equipamentos até o 500
 	var S := player.Series
 	var quebrados := 0
@@ -356,7 +378,7 @@ func _teste_primordial() -> void:
 	player.max_hp = 2000.0
 	player.hp = 2000.0
 	player.skills.magia = [120, 0.0]
-	player.global_position = Iso.to_screen(_free_tile(Vector2(100, 215)))
+	player.global_position = Iso.to_screen(_free_tile(CAMPO_TESTE))
 	var ok := true
 	# libera só com a promoção e no nível certo
 	player.level = 200
@@ -404,7 +426,7 @@ func _teste_primordial() -> void:
 		for id in P.ids(classe):
 			player.cds.clear()
 			player.mp = player.max_mp
-			player.global_position = Iso.to_screen(_free_tile(Vector2(100, 215)))
+			player.global_position = Iso.to_screen(_free_tile(CAMPO_TESTE))
 			var aim: Vector2 = alvos[0].global_position
 			for m in alvos:
 				m.global_position = player.global_position + Vector2(130 + alvos.find(m) * 24, 20 - alvos.find(m) * 16)

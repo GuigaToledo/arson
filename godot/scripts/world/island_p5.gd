@@ -100,7 +100,7 @@ func _teste_series() -> void:
 	if "--teste-series" in OS.get_cmdline_user_args():
 		print("SERIES OK" if ok else "SERIES FALHOU")
 		return
-	var base := Iso.to_screen(VILA_CENTRO + Vector2(0, 3))
+	var base := Iso.to_screen(CAMPO_TESTE + Vector2(0, 3))
 	var k := 0
 	for ordem in [1, 5, 9, 13, 16, 19, 23, 25]:
 		var classe: String = S.CLASSES[k % 4]
@@ -132,7 +132,7 @@ func _teste_voo() -> void:
 	for sm in player.summons.values():
 		sm.queue_free()
 	player.summons.clear()
-	var base := Iso.to_screen(_free_tile(Vector2(100, 215)))
+	var base := Iso.to_screen(_free_tile(CAMPO_TESTE))
 	player.global_position = base + Vector2(-700, 0)
 	var d := Monster.new().configure("dragao_rubro", base, false, 999)
 	entities.add_child(d)
@@ -210,7 +210,7 @@ func _teste_arvores() -> void:
 	for n in entities.get_children():
 		if n is Prop and n.trunk_solid and n.tex != null:
 			arvores.append(n)
-	var meio := Iso.to_screen(VILA_CENTRO)
+	var meio := Iso.to_screen(CAMPO_TESTE)
 	arvores.sort_custom(func(a, b): return a.global_position.distance_to(meio) < b.global_position.distance_to(meio))
 	var ok := arvores.size() > 3
 	var a: Prop = arvores[0]
@@ -260,14 +260,14 @@ func _teste_arvores() -> void:
 func _teste_elementos() -> void:
 	await get_tree().create_timer(2.0).timeout
 	player.immortal_t = 600.0
-	player.global_position = Iso.to_screen(VILA_CENTRO)
+	player.global_position = Iso.to_screen(CAMPO_TESTE)
 	var pai := player.get_parent()
 	var ok := true
 	var casos := [["fogo", "", "chamas"], ["agua", "", "poca"], ["gelo", "", "gelo"], ["fogo", "agua", "vapor"],
 		["agua", "raio", "choque"], ["agua", "terra", "lama"], ["fogo", "vento", "incendio"]]
 	var i := 0
 	for c in casos:
-		var pos := Iso.to_screen(VILA_CENTRO + Vector2(-6.0 + (i % 4) * 4.0, -2.0 + (i / 4) * 5.0) + Vector2(1.0, -1.0))
+		var pos := Iso.to_screen(CAMPO_TESTE + Vector2(-6.0 + (i % 4) * 4.0, -2.0 + (i / 4) * 5.0) + Vector2(1.0, -1.0))
 		ElemZone.atingir(pai, pos, 1.4, [c[0]], 100.0, player)
 		if c[1] != "":
 			ElemZone.atingir(pai, pos, 1.4, [c[1]], 100.0, player)
@@ -284,7 +284,7 @@ func _teste_elementos() -> void:
 		if not q.dead and not q.boss:
 			m = q
 			break
-	var mp := Iso.to_screen(VILA_CENTRO + Vector2(0, 6))
+	var mp := Iso.to_screen(CAMPO_TESTE + Vector2(0, 6))
 	m.global_position = mp
 	m.home = mp
 	m.hp = m.max_hp
@@ -300,7 +300,7 @@ func _teste_elementos() -> void:
 		await get_tree().create_timer(2.5).timeout
 		var k := 0
 		for c in casos:
-			var pos := Iso.to_screen(VILA_CENTRO + Vector2(-6.0 + (k % 4) * 4.0, -2.0 + (k / 4) * 5.0) + Vector2(1.0, -1.0))
+			var pos := Iso.to_screen(CAMPO_TESTE + Vector2(-6.0 + (k % 4) * 4.0, -2.0 + (k / 4) * 5.0) + Vector2(1.0, -1.0))
 			ElemZone.atingir(pai, pos, 1.4, [c[0]], 1.0, null)
 			if c[1] != "":
 				ElemZone.atingir(pai, pos, 1.4, [c[1]], 1.0, null)
@@ -351,7 +351,7 @@ func _teste_casa() -> void:
 	player.casa = "casa_10"
 	player.immortal_t = 0.0
 	player.shield_hp = 0.0
-	player.global_position = Iso.to_screen(VILA_CENTRO)
+	player.global_position = Iso.to_screen(CAMPO_TESTE)
 	player.take_damage(9999999, "teste")
 	await get_tree().create_timer(4.0).timeout
 	print("CASA acordou em casa=", player.global_position.distance_to(h.acordar) < 20.0)

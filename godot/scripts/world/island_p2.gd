@@ -32,20 +32,20 @@ func _spawn_acampamentos(n: int) -> int:
 			for i in 5:
 				tipos.append(pool[(i * pool.size()) / 6])
 			chefe = str(pool[pool.size() - 1])
-		var cap := Rules.level_cap(centro)
+		var nivel := int(c.get("nivel", 0))
 		for i in tipos.size():
 			var ang := TAU * i / tipos.size() + 0.4
 			var gp := centro + Vector2(cos(ang), sin(ang)) * 2.4
 			if not map.walkable_grid(gp):
 				gp = _free_tile(gp)
-			var m := Monster.new().configure(str(tipos[i]), Iso.to_screen(gp), false, cap)
+			var m := Monster.new().configure(str(tipos[i]), Iso.to_screen(gp), false, 999, nivel)
 			m.respawn_fixo = VOLTA_ACAMPAMENTO
 			m.name = "Monstro_%d" % n
 			m.idx = n
 			entities.add_child(m)
 			n += 1
 		var lp := centro + Vector2(-1.3, -1.3)
-		var lm := Monster.new().configure(chefe, Iso.to_screen(lp), false, cap)
+		var lm := Monster.new().configure(chefe, Iso.to_screen(lp), false, 999, nivel)
 		lm.virar_lider(str(c.get("titulo", "Líder")))
 		lm.respawn_fixo = VOLTA_ACAMPAMENTO
 		lm.name = "Lider_%d" % n
@@ -128,7 +128,7 @@ func _spawn_reservas_chefe(chefe: Monster, reg: Dictionary, origem: Vector2, n: 
 		if not map.walkable_grid(gp):
 			gp = _free_tile(gp)
 		var id: String = str(tipos[i % tipos.size()])
-		var hm := Monster.new().configure(id, Iso.to_screen(gp), false, Rules.level_cap(gp))
+		var hm := Monster.new().configure(id, Iso.to_screen(gp), false, 999, chefe.level)
 		hm.preparar_reserva()
 		hm.name = "Ajudante_%d" % n
 		hm.idx = n
@@ -141,7 +141,7 @@ func _spawn_reservas_chefe(chefe: Monster, reg: Dictionary, origem: Vector2, n: 
 ## Monstros fora da vila: esqueletos e carniçais nos campos, bandidos nas florestas,
 ## cultistas e golens nos morros de rocha ao norte. Posições fixas por tile.
 func _spawn_monsters() -> void:
-	Rules.town = VILA_CENTRO  # a dificuldade cresce a partir da vila, não do templo da cidade
+	Rules.town = VILA_CENTRO
 	Rules.nivel_local = func(p: Vector2) -> int:
 		var f := faixa_de_nivel(p)
 		return 0 if f.is_empty() else int(f[1])
@@ -195,7 +195,7 @@ func _spawn_monsters() -> void:
 			var bp := Vector2(float(b["pos"][0]), float(b["pos"][1]))
 			if not map.walkable_grid(bp):
 				bp = _free_tile(bp)
-			var bm := Monster.new().configure(str(b["tipo"]), Iso.to_screen(bp), false, Rules.level_cap(bp))
+			var bm := Monster.new().configure(str(b["tipo"]), Iso.to_screen(bp), false, 999, nivel_do_posto(str(b["tipo"]), Iso.to_screen(bp), bp))
 			bm.name = "Chefe_%d" % n
 			bm.idx = n
 			entities.add_child(bm)
@@ -250,7 +250,7 @@ func _teste_acampamentos() -> void:
 func _teste_efeitos() -> void:
 	await get_tree().create_timer(2.0).timeout
 	player.immortal_t = 999.0
-	player.global_position = Iso.to_screen(_free_tile(Vector2(100, 215)))
+	player.global_position = Iso.to_screen(_free_tile(CAMPO_TESTE))
 	var pai := player.get_parent()
 	var alvo := Node2D.new()
 	pai.add_child(alvo)
@@ -285,7 +285,7 @@ func _teste_peso() -> void:
 	await get_tree().create_timer(2.0).timeout
 	Prof.on = true
 	player.immortal_t = 999.0
-	player.global_position = Iso.to_screen(_free_tile(Vector2(100, 215)))
+	player.global_position = Iso.to_screen(_free_tile(CAMPO_TESTE))
 	var pai := player.get_parent()
 	var alvo := Node2D.new()
 	pai.add_child(alvo)

@@ -266,7 +266,7 @@ func _teste_autoluz() -> void:
 	for k in player.skills:
 		player.skills[k] = [80, 0.0]
 	player._recalc()
-	player.global_position = Iso.to_screen(_free_tile(Vector2(100, 215)))
+	player.global_position = Iso.to_screen(_free_tile(CAMPO_TESTE))
 	for m in get_tree().get_nodes_in_group("monsters"):
 		m.queue_free()
 	var alvo := Monster.new().configure("ogro", player.global_position + Vector2(120, 0))
@@ -354,7 +354,7 @@ func _teste_controles() -> void:
 	await get_tree().create_timer(0.3).timeout
 	print("CONTROLES P ficha=", ficha, " fecha=", not hud.game_menu.visible)
 	ok = ok and ficha and not hud.game_menu.visible
-	player.global_position = Iso.to_screen(_free_tile(Vector2(100, 215)))
+	player.global_position = Iso.to_screen(_free_tile(CAMPO_TESTE))
 	nb.revelar(Iso.to_grid(player.global_position))
 	tecla.call(KEY_T)
 	await get_tree().create_timer(4.5).timeout
@@ -364,7 +364,7 @@ func _teste_controles() -> void:
 	await get_tree().create_timer(0.5).timeout
 	print("CONTROLES fala=", player.fala, " resta=", (player.fala_ate - Time.get_ticks_msec()) / 1000)
 	ok = ok and player.fala == "teste de fala" and player.fala_ate - Time.get_ticks_msec() > 13000
-	player.global_position = Iso.to_screen(_free_tile(Vector2(100, 215)))  # fora da área segura
+	player.global_position = Iso.to_screen(_free_tile(CAMPO_TESTE))  # fora da área segura
 	player.shield_hp = 100.0
 	player.shield_max = 100.0
 	player.shield_els = [player.elem_a()]
@@ -407,7 +407,7 @@ func _teste_fantoche() -> void:
 ## Teste (--teste-retorno-upd): anota o lugar, muda tudo e confere que volta igual.
 func _teste_retorno_upd() -> void:
 	await get_tree().create_timer(2.0).timeout
-	var onde := _free_tile(Vector2(100, 215))
+	var onde := _free_tile(CAMPO_TESTE)
 	player.global_position = Iso.to_screen(onde + Vector2(0.5, 0.5))
 	for m in get_tree().get_nodes_in_group("monsters"):
 		m.queue_free()

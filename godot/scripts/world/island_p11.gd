@@ -15,7 +15,7 @@ func _teste_modelos() -> void:
 				pag = int(str(a).split("=")[1])
 		for m in get_tree().get_nodes_in_group("monsters"):
 			m.queue_free()
-		var centro := _free_tile(Vector2(100, 215))
+		var centro := _free_tile(CAMPO_TESTE)
 		player.global_position = Iso.to_screen(centro)
 		player.camera.reset_smoothing()
 		player.set_zoom(0.75)
@@ -99,15 +99,16 @@ func _teste_continente_sul() -> void:
 			if nome != "":
 				alcanca[nome] = int(alcanca.get(nome, 0)) + 1
 				exemplo[nome] = q
-	var faltam: Array = continente.zonas.filter(func(n): return not alcanca.has(n) and not ["Mar", "Lago do Vendaval", "Vila dos Slimes"].has(n))
+	var so_teleporte: Array = Ilhas.dados().ilhas.map(func(i): return str(i.nome))
+	var faltam: Array = continente.zonas.filter(func(n): return n != "Mar" and not alcanca.has(n) and not so_teleporte.has(n))
 	print("SUL mapa ", map.w, "x", map.h, " regioes alcançadas=", alcanca.size(), " faltam=", faltam)
 	var nasc: Array = get_tree().get_nodes_in_group("monsters").filter(func(m): return Iso.to_grid(m.home).y >= y0)
-	var presos: Array = nasc.filter(func(m): return not livre.has(Vector2i(Iso.to_grid(m.home))))
+	var presos: Array = nasc.filter(func(m): return not livre.has(Vector2i(Iso.to_grid(m.home))) and not so_teleporte.has(nome_regiao(m.home)))
 	var chefes: Array = nasc.filter(func(m): return m.boss)
 	var tipos := {}
 	for m in nasc:
 		tipos[m.mtype] = true
-	print("SUL monstros=", nasc.size(), " tipos=", tipos.size(), " chefes=", chefes.map(func(m): return m.mtype), " sem caminho=", presos.map(func(m): return str(m.mtype) + str(Vector2i(Iso.to_grid(m.home)))))
+	print("SUL monstros=", nasc.size(), " tipos=", tipos.size(), " chefes=", chefes.map(func(m): return m.mtype), " sem caminho=", presos.size(), presos.slice(0, 8).map(func(m): return str(m.mtype) + str(Vector2i(Iso.to_grid(m.home)))))
 	var total := get_tree().get_nodes_in_group("monsters").size()
 	var nos0 := entities.get_child_count()
 	player.global_position = Iso.to_screen(Vector2(exemplo.get("Floresta dos Goblins", Vector2i(100, 260))) + Vector2(0.5, 0.5))

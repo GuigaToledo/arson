@@ -7,8 +7,8 @@
    {
     "tipo": "capitao_korvo",
     "pos": [
-     12.5,
-     36.5
+     357.5,
+     325.5
     ]
    }
   ]
@@ -21,8 +21,8 @@
    {
     "tipo": "golem_ancestral",
     "pos": [
-     27.5,
-     7.5
+     357.5,
+     303.5
     ]
    }
   ]
@@ -49,7 +49,8 @@
     "troll_jovem"
    ],
    "f": [
-    "lobo", "morcego",
+    "lobo",
+    "morcego",
     "goblin",
     "goblin_lanceiro",
     "troll_jovem",
@@ -60,8 +61,8 @@
    {
     "tipo": "slime_rei",
     "pos": [
-     82.5,
-     37.5
+     395.5,
+     365.5
     ]
    }
   ]
@@ -75,7 +76,9 @@
   },
   "tabela": {
    "g": [
-    "zumbi", "morcego_vampiro", "morcego",
+    "zumbi",
+    "morcego_vampiro",
+    "morcego",
     "zumbi",
     "esqueleto_guerreiro",
     "fantasma",
@@ -88,8 +91,8 @@
    {
     "tipo": "lich_mortecinza",
     "pos": [
-     86.5,
-     11.5
+     333.5,
+     383.5
     ]
    }
   ]
@@ -116,15 +119,15 @@
    {
     "tipo": "matriarca_uivante",
     "pos": [
-     132.5,
-     22.5
+     178.5,
+     439.5
     ]
    },
    {
     "tipo": "dragao_rubro",
     "pos": [
-     147.5,
-     24.5
+     247.5,
+     461.5
     ]
    }
   ]
@@ -152,8 +155,8 @@
    {
     "tipo": "rainha_aracnidea",
     "pos": [
-     96.5,
-     84.5
+     224.5,
+     347.5
     ]
    }
   ]
@@ -177,8 +180,8 @@
    {
     "tipo": "rei_goblin",
     "pos": [
-     78.5,
-     68.5
+     334.5,
+     415.5
     ]
    }
   ]
@@ -201,8 +204,8 @@
    {
     "tipo": "chefe_orc",
     "pos": [
-     126.5,
-     76.5
+     169.5,
+     371.5
     ]
    }
   ]
@@ -230,8 +233,8 @@
    {
     "tipo": "polifemo",
     "pos": [
-     108.5,
-     106.5
+     161.5,
+     392.5
     ]
    }
   ]
@@ -263,8 +266,8 @@
    {
     "tipo": "ignarion",
     "pos": [
-     176.5,
-     28.5
+     394.5,
+     441.5
     ]
    }
   ]

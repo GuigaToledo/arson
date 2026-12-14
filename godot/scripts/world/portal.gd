@@ -35,6 +35,8 @@ var origem := Vector2.ZERO   # tiles
 var destino := Vector2.ZERO  # tiles
 var titulo := ""
 var nivel := 0
+## Com isto, pisar no portal abre a escolha de destino em vez de atravessar direto.
+var ao_entrar := Callable()
 var carga := 0.0
 var cor := Color(0.65, 0.4, 1.0)
 var _vortice: ShaderMaterial
@@ -125,7 +127,12 @@ func _process(delta: float) -> void:
 			pl._msg("Cuidado: as ilhas são para o nível %d ou mais" % nivel, Color(1.0, 0.5, 0.35))
 		carga += delta
 		if carga >= ESPERA:
-			atravessar(pl)
+			if ao_entrar.is_valid():
+				carga = 0.0
+				_armado = false
+				ao_entrar.call(pl)
+			else:
+				atravessar(pl, destino)
 	if d < 30.0:
 		var k := minf(1.0, carga / ESPERA)
 		_vortice.set_shader_parameter("carga", k)
@@ -133,12 +140,12 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
-func atravessar(pl) -> void:
+func atravessar(pl, para: Vector2) -> void:
 	carga = 0.0
 	_armado = false
 	pl.target = null
 	pl.velocity = Vector2.ZERO
-	pl.global_position = Iso.to_screen(destino)
+	pl.global_position = Iso.to_screen(para)
 	pl.reset_physics_interpolation()
 	if pl.camera:
 		pl.camera.reset_smoothing()

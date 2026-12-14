@@ -41,7 +41,7 @@
   setInterval(checkVersion, 60000);
   setTimeout(checkVersion, 15000);
   const SALA = (new URLSearchParams(location.search).get('sala') || '').replace(/[^a-z0-9-]/gi, '').slice(0, 24);
-  const BASE_ID = 'arson-godot-taverna-v1-q9w4z' + (SALA ? '-' + SALA : '');
+  const BASE_ID = 'arson-godot-mundo-v2-q9w4z' + (SALA ? '-' + SALA : '');
   // Mundo reserva: se o dono da sala principal não deixa entrar (app em segundo plano, aba
   // travada, rede dele fechada), depois de algumas tentativas o jogo usa a sala reserva em vez
   // de ficar offline. Se a reserva também falhar, volta para a principal.

@@ -249,6 +249,11 @@ Cada queda só muda quando a produção correspondente já estiver funcionando.
 9. **24 horas** por profissão até o nível 500.
 10. Materiais trocados e vendidos entre jogadores; leilão fica para depois.
 
+## Andamento
+
+- **Etapa 1 (mapa novo): no ar na versão 0.20.0** (14/12/2026). Mapa 600×600, áreas, monstros por nível, portal de viagem, teleportes em sequência, aviso de perigo, reset de personagens e sala de rede nova.
+- Medido no PC: abre em 19,5 s (antes cerca de 22 s), 11,5 mil nós (antes 25 mil). Falta medir na web e no celular.
+
 ## Ordem das etapas
 
 1. mapa novo (desenho aprovado, depois ligar ao jogo e o reset) · 2. minérios · 3. forja e armaduras · 4. gemas, joalheria e bancada na casa · 5. árvores e marcenaria · 6. runas e elementos · 7. captura, fazenda de aranhas, tear e corte · 8. papiro e livros · 9. quedas · 10. animações e acabamento.

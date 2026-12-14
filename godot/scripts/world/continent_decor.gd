@@ -79,6 +79,9 @@ func _tile(map: WorldMap, x: int, y: int) -> void:
 	var ch := map.at(x, y)
 	if ch == "~" or ch == "=":
 		return
+	# a cidade murada e o entorno da muralha têm as próprias peças
+	if ilha.CIDADE.grow(3).has_point(Vector2i(x, y)):
+		return
 	var r1 := map.tile_rand(x, y, 21)
 	var r2 := map.tile_rand(x, y, 22)
 	var og := Vector2(x, y) + Vector2(map.tile_rand(x, y, 1), map.tile_rand(x, y, 2)) * 0.6 + Vector2(0.2, 0.2)
@@ -139,8 +142,9 @@ func _tile(map: WorldMap, x: int, y: int) -> void:
 			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 				if map.walkable_grid(Vector2(x + d.x + 0.5, y + d.y + 0.5)):
 					beira = true
-			if beira:
-				ilha.piece("rochedo" if r2 < 0.5 else "rochedo2", Vector2(x + 0.5, y + 0.5), Vector2(x + 0.1, y + 0.1), Vector2(0.8, 0.8), flip, false, 0.9 + r2 * 0.3)
+			# na borda, toda pedra; no miolo da cordilheira, picos espalhados e maiores
+			if beira or r1 < 0.14:
+				ilha.piece("rochedo" if r2 < 0.5 else "rochedo2", Vector2(x + 0.5, y + 0.5), Vector2(x + 0.1, y + 0.1), Vector2(0.8, 0.8), flip, false, (0.9 + r2 * 0.3) if beira else (1.3 + r2 * 0.7))
 
 
 func ents_() -> Node2D:

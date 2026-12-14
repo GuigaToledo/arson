@@ -35,6 +35,12 @@ static func carregar() -> void:
 	var c := ConfigFile.new()
 	if c.load(arquivo) != OK:
 		return
+	if int(c.get_value("casa", "mundo", 1)) < Chars.MUNDO:
+		# casas, baú e ouro guardado também recomeçam (cópia ao lado)
+		if not FileAccess.file_exists(arquivo + ".antes_mundo2"):
+			DirAccess.copy_absolute(arquivo, arquivo + ".antes_mundo2")
+		salvar()
+		return
 	donas = Array(c.get_value("casa", "donas", []))
 	itens = Array(c.get_value("casa", "itens", [])).map(func(x): return str(x))
 	var s = c.get_value("casa", "saque", {})
@@ -46,6 +52,7 @@ static func carregar() -> void:
 
 static func salvar() -> void:
 	var c := ConfigFile.new()
+	c.set_value("casa", "mundo", Chars.MUNDO)
 	c.set_value("casa", "donas", donas)
 	c.set_value("casa", "itens", itens)
 	c.set_value("casa", "saque", saque)

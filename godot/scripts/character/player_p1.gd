@@ -70,6 +70,9 @@ var _save_t := 10.0
 var task := {}
 ## Missões da Elyra já entregues (define a próxima da cadeia).
 var quests_done := 0
+## Chefes de passagem já derrotados (liberam os teleportes) e áreas visitadas: nome -> [x, y].
+var chefes_mortos: Array = []
+var pontos := {}
 var quests_ilhas := 0  # quantas missões da fila das Ilhas do Fim já foram entregues
 ## Recompensas esperando escolha no balcão da Elyra (ids dos itens oferecidos).
 var premios: Array = []

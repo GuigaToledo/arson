@@ -1,6 +1,8 @@
 ## Parte 6 de 7 de player.gd (a classe foi dividida em arquivos curtos que se herdam em cadeia).
 extends "res://scripts/character/player_p5.gd"
 
+const Viagem := preload("res://scripts/world/viagem.gd")
+
 
 func _roll_drop(src: String) -> void:
 	var lk := Monster.lookup(src)
@@ -69,7 +71,12 @@ func gain_xp(n: int, g: int, _src: String, dividido := 1, rolar := true) -> void
 		_caindo = true
 		_roll_drop(_src)  # no grupo o saque é sorteado: só um membro rola as quedas
 		_caindo = false
-	_contar_chefe_mochila(str(Monster.lookup(_src).get("t", "")))
+	var morto := str(Monster.lookup(_src).get("t", ""))
+	_contar_chefe_mochila(morto)
+	if Viagem.chefe_de_passagem(morto) and not chefes_mortos.has(morto):
+		chefes_mortos.append(morto)
+		CombatText.add(global_position + Vector2(0, -160), "Novo teleporte liberado no portal da cidade!", Color(0.6, 0.9, 1.0), true)
+		save()
 	# conta a morte para a tarefa da sacerdotisa
 	if not task.is_empty() and str(task.get("kind", "matar")) == "matar" and int(task.count) < int(task.need) and Monster.lookup(_src).get("t", "") == str(task.type):
 		task.count = int(task.count) + 1

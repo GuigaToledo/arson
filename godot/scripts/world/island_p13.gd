@@ -121,7 +121,7 @@ func _teste_dragoes() -> void:
 	await get_tree().create_timer(0.5).timeout
 	var falhas := 0
 	for t in ["dragao_filhote", "dragao_cinzento", "dragao_rubro", "dragao_magma", "dragao_obsidiana", "ignarion"]:
-		var base := Iso.to_screen(_free_tile(Vector2(100, 215)))  # fora da área segura
+		var base := Iso.to_screen(_free_tile(CAMPO_TESTE))  # fora da área segura
 		var d := Monster.new().configure(t, base, false, 999)
 		entities.add_child(d)
 		await get_tree().create_timer(0.3).timeout

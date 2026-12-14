@@ -1,0 +1,239 @@
+{
+ "desloca": [
+  261,
+  236
+ ],
+ "areas": [
+  {
+   "nome": "Cidade e fazendas",
+   "centro": [
+    300.0,
+    312.5
+   ]
+  },
+  {
+   "nome": "Vila dos Slimes",
+   "centro": [
+    356.0,
+    324.0
+   ]
+  },
+  {
+   "nome": "Floresta dos Goblins",
+   "centro": [
+    395.0,
+    366.0
+   ]
+  },
+  {
+   "nome": "Selva Tropical",
+   "centro": [
+    334.0,
+    395.0
+   ]
+  },
+  {
+   "nome": "Savana dos Ankhegs",
+   "centro": [
+    272.5,
+    381.0
+   ]
+  },
+  {
+   "nome": "Acampamento Xamã",
+   "centro": [
+    226.0,
+    349.0
+   ]
+  },
+  {
+   "nome": "Planícies Orc",
+   "centro": [
+    169.0,
+    372.5
+   ]
+  },
+  {
+   "nome": "Colinas dos Ogros",
+   "centro": [
+    181.0,
+    438.0
+   ]
+  },
+  {
+   "nome": "Colinas dos Gigantes",
+   "centro": [
+    249.0,
+    459.0
+   ]
+  },
+  {
+   "nome": "Penhascos do Trovão",
+   "centro": [
+    321.0,
+    465.0
+   ]
+  },
+  {
+   "nome": "Brejo dos Basiliscos",
+   "centro": [
+    395.0,
+    440.0
+   ]
+  },
+  {
+   "nome": "Labirinto do Minotauro",
+   "centro": [
+    452.5,
+    388.0
+   ]
+  },
+  {
+   "nome": "Bosque Sombrio",
+   "centro": [
+    443.0,
+    324.0
+   ]
+  },
+  {
+   "nome": "Fortaleza do Lorde",
+   "centro": [
+    401.0,
+    276.0
+   ]
+  },
+  {
+   "nome": "Campos Vulcânicos",
+   "centro": [
+    351.0,
+    247.0
+   ]
+  },
+  {
+   "nome": "Tundra Gelada",
+   "centro": [
+    286.0,
+    231.0
+   ]
+  },
+  {
+   "nome": "Montanhas do Dragão de Pedra",
+   "centro": [
+    224.0,
+    266.0
+   ]
+  },
+  {
+   "nome": "Picos do Dragão Vermelho",
+   "centro": [
+    161.0,
+    300.0
+   ]
+  },
+  {
+   "nome": "Pântano do Dragão Verde",
+   "centro": [
+    107.5,
+    352.0
+   ]
+  },
+  {
+   "nome": "Abismo do Dragão Negro",
+   "centro": [
+    98.0,
+    270.0
+   ]
+  },
+  {
+   "nome": "Bosque Carmesim",
+   "centro": [
+    146.0,
+    214.0
+   ]
+  },
+  {
+   "nome": "Geleira do Dragão Glacial",
+   "centro": [
+    214.0,
+    174.0
+   ]
+  },
+  {
+   "nome": "Floresta Assombrada",
+   "centro": [
+    290.0,
+    157.0
+   ]
+  },
+  {
+   "nome": "Picos Gelados",
+   "centro": [
+    362.0,
+    169.0
+   ]
+  },
+  {
+   "nome": "Caldeira Infernal",
+   "centro": [
+    431.0,
+    202.0
+   ]
+  },
+  {
+   "nome": "Covil do Dragão Ancião",
+   "centro": [
+    488.0,
+    250.0
+   ]
+  },
+  {
+   "nome": "Ilha do Vendaval",
+   "centro": [
+    535.0,
+    327.5
+   ]
+  },
+  {
+   "nome": "Ilha dos Ecos Antigos",
+   "centro": [
+    539.0,
+    464.0
+   ]
+  },
+  {
+   "nome": "Ilha dos Cristais do Tempo",
+   "centro": [
+    61.0,
+    480.0
+   ]
+  },
+  {
+   "nome": "Sombras Etéreas",
+   "centro": [
+    456.0,
+    113.0
+   ]
+  },
+  {
+   "nome": "Gelo Eterno",
+   "centro": [
+    141.0,
+    111.0
+   ]
+  },
+  {
+   "nome": "Caos Primordial",
+   "centro": [
+    47.0,
+    174.0
+   ]
+  },
+  {
+   "nome": "Cidadela do Fim dos Tempos",
+   "centro": [
+    543.0,
+    79.0
+   ]
+  }
+ ]
+}

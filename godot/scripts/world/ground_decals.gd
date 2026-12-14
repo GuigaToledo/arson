@@ -7,7 +7,7 @@ extends Node2D
 ## montada uma vez: um desenho por pedaço, em vez de milhares de peças soltas.
 
 const CHUNK := 6  # pedaços menores: o que está fora da tela não é desenhado
-const FIM_Y := 150
+const AREA := Rect2i(260, 290, 60, 90)
 var map: WorldMap
 var cx := 0
 var cy := 0
@@ -27,9 +27,9 @@ static func build(parent: Node, m: WorldMap) -> Node2D:
 	if Settings.is_mobile():
 		return root
 	var d := 1.0
-	# no continente do sul e nas ilhas não há detalhes soltos
-	for y in range(0, mini(m.h, FIM_Y), CHUNK):
-		for x in range(0, m.base_w, CHUNK):
+	# detalhes soltos só dentro da cidade (no mundo aberto a vegetação já cobre o chão)
+	for y in range(AREA.position.y, AREA.end.y, CHUNK):
+		for x in range(AREA.position.x, AREA.end.x, CHUNK):
 			var g := GroundDecals.new()
 			g.map = m
 			g.cx = x
@@ -44,7 +44,7 @@ static func build(parent: Node, m: WorldMap) -> Node2D:
 
 func _draw() -> void:
 	if _malha == null:
-		for y in range(cy, mini(cy + CHUNK, mini(map.h, FIM_Y))):
+		for y in range(cy, mini(cy + CHUNK, map.h)):
 			for x in range(cx, mini(cx + CHUNK, map.base_w)):
 				_tile(x, y)
 		_malha = ArrayMesh.new()

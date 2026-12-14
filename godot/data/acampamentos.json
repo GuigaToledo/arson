@@ -1,9 +1,110 @@
 [
- {"nome":"Covil dos Saqueadores","area":"vila","monstros":["bandido_novato","bandido_novato","bandido","bandido_novato","bandido"],"lider":"bandido","titulo":"Rurk, o Saqueador"},
- {"nome":"Bando de Zik","area":"Campos de Brumavale","monstros":["goblin","goblin","goblin_lanceiro","goblin","goblin_lanceiro"],"lider":"goblin_lanceiro","titulo":"Zik, Chefe Goblin"},
- {"nome":"Cova do Coveiro","area":"Cemitério Esquecido","monstros":["zumbi","zumbi","esqueleto_guerreiro","carnical","esqueleto"],"lider":"necromante","titulo":"Mortimer, o Coveiro"},
- {"nome":"Toca do Quebra-Ossos","area":"Caverna Uivante","monstros":["lobo_sombrio","lobo_sombrio","aranha_cavernosa","troll_das_pedras","morcego_sangrento"],"lider":"troll_caverna","titulo":"Grum, o Quebra-Ossos"},
- {"nome":"Refúgio da Selva","area":"Selva Rubra","monstros":[],"lider":"","titulo":"Sombra da Selva"},
- {"nome":"Posto de Guerra","area":"Acampamento Orc","monstros":[],"lider":"","titulo":"Capitão Druk"},
- {"nome":"Ninho de Cinzas","area":"Vulcão Rubro","monstros":[],"lider":"","titulo":"Guardião das Cinzas"}
+ {
+  "nome": "Covil dos Saqueadores",
+  "area": "Vila dos Slimes",
+  "monstros": [
+   "bandido_novato",
+   "bandido_novato",
+   "bandido",
+   "bandido_novato",
+   "bandido"
+  ],
+  "lider": "bandido",
+  "titulo": "Rurk, o Saqueador",
+  "pos": [
+   335.5,
+   320.5
+  ],
+  "nivel": 8
+ },
+ {
+  "nome": "Bando de Zik",
+  "area": "Vila dos Slimes",
+  "monstros": [
+   "goblin",
+   "goblin",
+   "goblin_lanceiro",
+   "goblin",
+   "goblin_lanceiro"
+  ],
+  "lider": "goblin_lanceiro",
+  "titulo": "Zik, Chefe Goblin",
+  "pos": [
+   344.5,
+   343.5
+  ],
+  "nivel": 8
+ },
+ {
+  "nome": "Cova do Coveiro",
+  "area": "Savana dos Ankhegs",
+  "monstros": [
+   "zumbi",
+   "zumbi",
+   "esqueleto_guerreiro",
+   "carnical",
+   "esqueleto"
+  ],
+  "lider": "necromante",
+  "titulo": "Mortimer, o Coveiro",
+  "pos": [
+   272.5,
+   386.5
+  ],
+  "nivel": 24
+ },
+ {
+  "nome": "Toca do Quebra-Ossos",
+  "area": "Acampamento Xamã",
+  "monstros": [
+   "lobo_sombrio",
+   "lobo_sombrio",
+   "aranha_cavernosa",
+   "troll_das_pedras",
+   "morcego_sangrento"
+  ],
+  "lider": "troll_caverna",
+  "titulo": "Grum, o Quebra-Ossos",
+  "pos": [
+   245.5,
+   354.5
+  ],
+  "nivel": 30
+ },
+ {
+  "nome": "Refúgio da Selva",
+  "area": "Fortaleza do Lorde",
+  "monstros": [],
+  "lider": "",
+  "titulo": "Sombra da Selva",
+  "pos": [
+   399.5,
+   275.5
+  ],
+  "nivel": 92
+ },
+ {
+  "nome": "Posto de Guerra",
+  "area": "Montanhas do Dragão de Pedra",
+  "monstros": [],
+  "lider": "",
+  "titulo": "Capitão Druk",
+  "pos": [
+   225.5,
+   267.5
+  ],
+  "nivel": 122
+ },
+ {
+  "nome": "Ninho de Cinzas",
+  "area": "Abismo do Dragão Negro",
+  "monstros": [],
+  "lider": "",
+  "titulo": "Guardião das Cinzas",
+  "pos": [
+   96.5,
+   271.5
+  ],
+  "nivel": 154
+ }
 ]

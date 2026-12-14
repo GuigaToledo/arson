@@ -12,7 +12,7 @@ func _teste_marcial() -> void:
 		sm.queue_free()
 	player.summons.clear()
 	player.immortal_t = 999.0
-	var chao := Iso.to_screen(_free_tile(Vector2(100, 215)))
+	var chao := Iso.to_screen(_free_tile(CAMPO_TESTE))
 	player.global_position = chao + Vector2(-150, 40)
 	var G = Summon.Golpes
 	var quais: Array = []
@@ -79,7 +79,7 @@ func _teste_arena() -> void:
 		sm.queue_free()
 	player.summons.clear()
 	player.immortal_t = 999.0
-	var chao := Iso.to_screen(_free_tile(Vector2(100, 215)))
+	var chao := Iso.to_screen(_free_tile(CAMPO_TESTE))
 	player.global_position = chao + Vector2(-150, 40)
 	var sm := Summon.make(player, ["raio"], false)
 	sm.global_position = chao
@@ -197,7 +197,7 @@ func _teste_golpes() -> void:
 	player.summons.clear()
 	player.level = maxi(player.level, 150)
 	player._recalc()
-	var base := Iso.to_screen(_free_tile(Vector2(100, 215)))
+	var base := Iso.to_screen(_free_tile(CAMPO_TESTE))
 	var chefes := Monster.TYPES.keys().filter(func(t): return Monster.TYPES[t].get("chefe", false))
 	var semgolpe := chefes.filter(func(t): return G.golpe_de(t).is_empty() and str(Monster.TYPES[t].get("body", "")) != "dragao")
 	var ok := semgolpe.is_empty()

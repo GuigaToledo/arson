@@ -1,5 +1,17 @@
 [
  {
+  "versao": "0.20.0",
+  "data": "2026-12-14",
+  "titulo": "Mundo novo (todos recomeçam do nível 1)",
+  "itens": [
+   "Mapa novo de 600x600, com a cidade no meio, uma estrada que liga as áreas em ordem de nível, cordilheira, rios e ilhas",
+   "Todos os personagens voltam ao nível 1, sem itens, ouro, baú nem casas (nome e classe continuam; o save antigo fica guardado no aparelho)",
+   "O portal da cidade agora abre a escolha de destino: cada área visitada vira um ponto de viagem",
+   "Teleportes das ilhas em sequência: o primeiro abre ao derrotar o Dragão do Vendaval; cada um seguinte, ao derrotar o chefe da ilha anterior",
+   "Aviso ao entrar numa área muito acima do seu nível"
+  ]
+ },
+ {
   "versao": "0.19.208",
   "data": "2026-12-14",
   "titulo": "Conjuntos com visual próprio",

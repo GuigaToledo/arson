@@ -10,7 +10,7 @@ extends Node
 
 const SERVIDOR := "wss://arson-sinal.arson-rpg.workers.dev/peerjs"
 const CHAVE := "peerjs"
-const HOST_ID := "arson-godot-taverna-v1-q9w4z"
+const HOST_ID := "arson-godot-mundo-v2-q9w4z"
 const MAX_PLAYERS := 20
 const ICE_STUN := {"iceServers": [{"urls": ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"]}]}
 ## TURN gratuito (openrelay.metered.ca) está fora do ar. No celular a coleta espera
