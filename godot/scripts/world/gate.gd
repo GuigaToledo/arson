@@ -7,6 +7,9 @@ const PX_M := 46.0
 const LEAF_H := 3.0   # metros
 const LINTEL_H := 3.5
 const ARCO := 1.1     # quanto o topo do vão desce nos pilares (arco)
+## Madeira com ferragens e pedra do portão (ferramentas/hunyuan/aplicar_cenario.py).
+const FOLHA := preload("res://assets/objetos/portao_folha.png")
+const PEDRA := preload("res://assets/objetos/portao_pedra.png")
 
 var rect := Rect2()         # vão em tiles (4x1 ou 1x4)
 var inward := Vector2(0, 1) # direção para dentro da cidade
@@ -24,6 +27,7 @@ func build(island: Node2D, ents: Node2D) -> void:
 	_center = rect.position + rect.size * 0.5
 	position = Iso.to_screen(_center)
 	name = "Portao"
+	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	ents.add_child(self)
 	_body = StaticBody2D.new()
 	_cp = CollisionPolygon2D.new()
@@ -53,23 +57,28 @@ func _leaf(hinge: Vector2, along: Vector2, sw: Vector2, u0: float) -> void:
 	var tip := hinge + along * lw * cos(a) + sw * lw * sin(a)
 	var sh := 0.8 + 0.2 * cos(a)
 	var q := PackedVector2Array([_p(hinge, 0), _p(tip, 0)])
+	# a textura acompanha a folha: x = da dobradiça à ponta, y = de cima (0) ao chão (1)
+	var uv := PackedVector2Array([Vector2(0, 1), Vector2(1, 1)])
 	var n := 8
 	for i in range(n + 1):  # topo arredondado: u vai do pilar (hinge) ao meio do portão
 		var t := float(i) / n
 		var uu := (0.5 * (1.0 - t)) if u0 < 0.5 else (1.0 - 0.5 * (1.0 - t))
 		q.append(_p(tip.lerp(hinge, t), _arco(uu)))
-	draw_colored_polygon(q, Color(0.3, 0.19, 0.09) * Color(sh, sh, sh, 1.0))
-	for k in range(1, 8):
-		var g := hinge.lerp(tip, k / 8.0)
-		var uk := (0.5 * (1.0 - k / 8.0)) if u0 < 0.5 else (1.0 - 0.5 * (1.0 - k / 8.0))
-		draw_line(_p(g, 0.05), _p(g, _arco(uk) - 0.05), Color(0.13, 0.08, 0.04, 0.85), 1.4)
-	for z in [0.5, 1.2, 1.7]:
-		draw_line(_p(hinge, z), _p(tip, z), Color(0.1, 0.1, 0.12), 3.5)
-		for k in range(1, 6):
-			draw_circle(_p(hinge.lerp(tip, k / 6.0), z), 1.5, Color(0.55, 0.5, 0.4))
+		uv.append(Vector2(1.0 - t, 1.0 - _arco(uu) / LEAF_H))
+	draw_colored_polygon(q, Color(sh, sh, sh), uv, FOLHA)
 	var cont := q.duplicate()
 	cont.append(q[0])
 	draw_polyline(cont, Color(0.1, 0.06, 0.03), 2.0)
+
+
+## Face de pedra com a textura: os cantos vão em (posição ao longo do vão 0..1, altura em metros).
+func _face(cantos: Array, de: Vector2, ate: Vector2, tom: float) -> void:
+	var q := PackedVector2Array()
+	var uv := PackedVector2Array()
+	for c: Vector2 in cantos:
+		q.append(_p(de.lerp(ate, c.x), c.y))
+		uv.append(Vector2(c.x * 2.0, (LINTEL_H - c.y) * 1.1))
+	draw_colored_polygon(q, Color(tom, tom, tom), uv, PEDRA)
 
 
 func _lintel() -> void:
@@ -92,28 +101,18 @@ func _lintel() -> void:
 	var z1 := LINTEL_H
 	var stone := Color(0.3, 0.29, 0.27)
 	# tímpano: pedra entre o arco do portão e a viga (o vão fica com topo arredondado)
-	var tp := PackedVector2Array()
+	var tp: Array = []
 	var e0 := d if horiz else b
 	var e1 := c
 	for i in range(13):
 		var u := i / 12.0
-		tp.append(_p(e0.lerp(e1, u), _arco(u) + 0.03))
-	tp.append(_p(e1, z0))
-	tp.append(_p(e0, z0))
-	draw_colored_polygon(tp, stone.darkened(0.2 if horiz else 0.35))
+		tp.append(Vector2(u, _arco(u) + 0.03))
+	tp.append(Vector2(1.0, z0))
+	tp.append(Vector2(0.0, z0))
+	_face(tp, e0, e1, 0.9 if horiz else 0.7)
 	# face da frente (+y) ou do lado direito (+x), e o topo
-	if horiz:
-		draw_colored_polygon(PackedVector2Array([_p(d, z0), _p(c, z0), _p(c, z1), _p(d, z1)]), stone.darkened(0.15))
-	else:
-		draw_colored_polygon(PackedVector2Array([_p(b, z0), _p(c, z0), _p(c, z1), _p(b, z1)]), stone.darkened(0.3))
+	_face([Vector2(0, z0), Vector2(1, z0), Vector2(1, z1), Vector2(0, z1)], e0, e1, 1.0 if horiz else 0.8)
 	draw_colored_polygon(PackedVector2Array([_p(a, z1), _p(b, z1), _p(c, z1), _p(d, z1)]), stone.lightened(0.1))
-	var n := 8
-	for i in range(1, n):
-		var t := i / float(n)
-		if horiz:
-			draw_line(_p(d.lerp(c, t), z0), _p(d.lerp(c, t), z1), Color(0.2, 0.19, 0.18, 0.7), 1.2)
-		else:
-			draw_line(_p(b.lerp(c, t), z0), _p(b.lerp(c, t), z1), Color(0.2, 0.19, 0.18, 0.7), 1.2)
 
 
 func _draw() -> void:

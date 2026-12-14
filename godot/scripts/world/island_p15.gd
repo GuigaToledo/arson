@@ -286,6 +286,10 @@ func _build_cidade() -> void:
 		if not map.walkable_grid(col + tam * 0.5):
 			continue
 		piece(str(o.nome), Vector2(float(o.x), float(o.y)), col, tam, bool(o.get("flip", false)), bool(o.get("sombra", true)), float(o.get("escala", 1.0)))
+	# estátua no alto da praça, fora da roda da fogueira (o meio dela)
+	var praca := CityData.praca() + Vector2(-7, -5)
+	if map.walkable_grid(praca):
+		piece("estatua", praca, praca - Vector2(0.65, 0.65), Vector2(1.3, 1.3))
 
 
 func _build_lights() -> void:
