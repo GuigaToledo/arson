@@ -1,5 +1,17 @@
 [
  {
+  "versao": "0.24.0",
+  "data": "2026-12-15",
+  "titulo": "Todas as árvores podem ser cortadas",
+  "itens": [
+   "Qualquer árvore do mapa pode ser cortada com o machado: ela cai, deixa o toco e rebrota (toco por 1 minuto, depois cresce por mais 1 minuto, com animação). Vale também para as árvores raras",
+   "Cada árvore dá a madeira da região onde está (salgueiro perto da cidade, teca mais longe, e assim por diante); o nível de corte pedido é o da madeira",
+   "O personagem agora chega bem perto da árvore ou da rocha para o machado e a picareta encostarem",
+   "Botão de cortar e minerar sem parar com metade do tamanho",
+   "Toras e corpos de varinha ganharam ícone de madeira na mochila"
+  ]
+ },
+ {
   "versao": "0.23.0",
   "data": "2026-12-15",
   "titulo": "Zaira, Corvin, Tobias e Aveline ganham ofícios",
