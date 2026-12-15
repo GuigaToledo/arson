@@ -541,3 +541,63 @@ func _teste_mineracao() -> void:
 	ok = ok and interrompe and salvo and curva
 	print("MINERACAO OK" if ok else "MINERACAO FALHOU")
 	get_tree().quit()
+
+
+## Teste (--teste-ferraria): forja e bigorna na ferraria, fundir, forjar peça, requisitos e salvar.
+func _teste_ferraria() -> void:
+	await get_tree().create_timer(2.0).timeout
+	player.immortal_t = 900.0
+	var F = load("res://scripts/game/ferraria.gd")
+	var estacoes := get_tree().get_nodes_in_group("oficinas")
+	var forja: Array = estacoes.filter(func(o): return o.tipo == "forja")
+	var bigorna: Array = estacoes.filter(func(o): return o.tipo == "bigorna")
+	var ok := forja.size() == 1 and bigorna.size() == 1
+	player.prof = {}
+	player.ferramentas = []
+	player.loot = {}
+	player.bag.clear()
+	for sl in EquipSlot.all():
+		player.equipment.unequip(sl)
+	player.bag.clear()
+	player.global_position = forja[0].global_position + Vector2(40, 24)
+	await get_tree().create_timer(0.4).timeout
+	var dentro: bool = forja[0].jogador_dentro(player) and map.walkable_grid(Iso.to_grid(player.global_position))
+	forja[0].abrir(player)
+	var painel: bool = forja[0]._painel != null
+	player.loot = {"min_cobre": 40, "min_ferro": 10, "pano_rasgado": 2}
+	forja[0]._render("")
+	print("FERRARIA estacoes=", estacoes.size(), " dentro=", dentro, " painel=", painel)
+	ok = ok and dentro and painel
+	var sem_nivel: bool = F.fundir(player, "ferro", 1).contains("nível")
+	F.fundir(player, "cobre", 99)
+	var lingotes := int(player.loot.get("lingote_cobre", 0))
+	print("FERRARIA lingotes=", lingotes, " sobra minerio=", player.loot.get("min_cobre", 0), " ferraria nv=", player.nivel_de("ferraria"), " ferro recusado=", sem_nivel)
+	ok = ok and lingotes == 13 and int(player.loot.get("min_cobre", 0)) == 1 and sem_nivel and int(player.prof.get("ferraria", 0)) == 13 * 18
+	forja[0].fechar()
+	var peca: Array = F.PECAS[0]
+	var sem_martelo: bool = F.falta(player, 1, peca).contains("martelo")
+	player.ferramentas = ["martelo"]
+	var pede_nivel: bool = F.falta(player, 1, peca).contains("nível")
+	player.prof["ferraria"] = 5000
+	bigorna[0].abrir(player)
+	var feito: String = F.forjar(player, 1, peca)
+	var id: String = player.Series.id_de(1, player.classe, "cabeca")
+	var tem: bool = player.owns_base(id)
+	var repetida: bool = F.falta(player, 1, peca).contains("já tem")
+	bigorna[0]._render(feito)
+	bigorna[0].fechar()
+	print("FERRARIA sem martelo=", sem_martelo, " pede nivel=", pede_nivel, " -> ", feito, " tem=", tem, " lingotes=", player.loot.get("lingote_cobre", 0), " repetida recusada=", repetida)
+	ok = ok and sem_martelo and pede_nivel and tem and repetida and int(player.loot.get("lingote_cobre", 0)) == lingotes - 3 and not player.loot.has("pano_rasgado")
+	var mapeados := 0
+	for o in range(1, 51):
+		if F.metal_do_conjunto(o) != "" and Loot.DATA.has("lingote_" + F.metal_do_conjunto(o)) and Loot.DATA.has(F.FAIXAS[F.metal_do_conjunto(o)][2]):
+			mapeados += 1
+	player.save()
+	player.prof = {}
+	player.ferramentas = []
+	player._load()
+	var salvo: bool = player.ferramentas.has("martelo") and player.owns_base(id) and int(player.prof.get("ferraria", 0)) > 5000
+	print("FERRARIA conjuntos com metal=", mapeados, "/50 salvo=", salvo)
+	ok = ok and mapeados == 50 and salvo
+	print("FERRARIA OK" if ok else "FERRARIA FALHOU")
+	get_tree().quit()

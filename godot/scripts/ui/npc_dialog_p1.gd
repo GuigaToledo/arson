@@ -132,6 +132,17 @@ func _rei_page(nm: String) -> void:
 
 
 const Mineracao := preload("res://scripts/game/mineracao.gd")
+const Ferraria := preload("res://scripts/game/ferraria.gd")
+
+
+func _comprar_martelo() -> void:
+	if player.gold < Ferraria.PRECO:
+		call("_render", "O martelo custa %d de ouro, e você tem %d." % [Ferraria.PRECO, player.gold])
+		return
+	player.gold -= Ferraria.PRECO
+	player.ferramentas.append(Ferraria.FERRAMENTA)
+	player.save()
+	call("_render", "Um bom martelo. A forja funde o minério e a bigorna faz a armadura.")
 
 
 ## Ferramentas de ofício do Borin (ficam com o personagem, não ocupam espaço).
@@ -140,6 +151,10 @@ func _ferramentas() -> void:
 		_col.add_child(_lbl("Picareta: você já tem. Toque numa rocha de minério para minerar.", 13, DIM))
 	else:
 		_col.add_child(_row([_btn("Picareta (%d de ouro)" % Mineracao.PRECO, _comprar_picareta)]))
+	if player.ferramentas.has(Ferraria.FERRAMENTA):
+		_col.add_child(_lbl("Martelo: você já tem. Use a forja e a bigorna aqui dentro.", 13, DIM))
+	else:
+		_col.add_child(_row([_btn("Martelo (%d de ouro)" % Ferraria.PRECO, _comprar_martelo)]))
 
 
 func _comprar_picareta() -> void:

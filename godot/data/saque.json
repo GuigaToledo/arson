@@ -460,5 +460,101 @@
   "preco": 500,
   "cor": "#ff2030",
   "forma": "cristal"
+ },
+ "lingote_cobre": {
+  "nome": "Lingote de Cobre",
+  "preco": 24,
+  "cor": "#d97b3f",
+  "forma": "pedra"
+ },
+ "lingote_ferro": {
+  "nome": "Lingote de Ferro",
+  "preco": 56,
+  "cor": "#8d96a8",
+  "forma": "pedra"
+ },
+ "lingote_prata": {
+  "nome": "Lingote de Prata",
+  "preco": 120,
+  "cor": "#e8eef8",
+  "forma": "pedra"
+ },
+ "lingote_mithril": {
+  "nome": "Lingote de Mithril",
+  "preco": 168,
+  "cor": "#63e0d8",
+  "forma": "pedra"
+ },
+ "lingote_ouro": {
+  "nome": "Lingote de Ouro",
+  "preco": 280,
+  "cor": "#ffd23a",
+  "forma": "pedra"
+ },
+ "lingote_adamante": {
+  "nome": "Lingote de Adamante",
+  "preco": 248,
+  "cor": "#59d67a",
+  "forma": "pedra"
+ },
+ "lingote_obsidiana": {
+  "nome": "Lingote de Obsidiana",
+  "preco": 336,
+  "cor": "#8a4ac8",
+  "forma": "pedra"
+ },
+ "lingote_draconio": {
+  "nome": "Lingote de Dracônio",
+  "preco": 460,
+  "cor": "#ff4a2a",
+  "forma": "pedra"
+ },
+ "lingote_aco_ancestral": {
+  "nome": "Lingote de Aço Ancestral",
+  "preco": 600,
+  "cor": "#c8a860",
+  "forma": "pedra"
+ },
+ "lingote_ecoita": {
+  "nome": "Lingote de Ecoíta",
+  "preco": 720,
+  "cor": "#ffb060",
+  "forma": "pedra"
+ },
+ "lingote_platina": {
+  "nome": "Lingote de Platina",
+  "preco": 960,
+  "cor": "#cfe8ff",
+  "forma": "pedra"
+ },
+ "lingote_cronita": {
+  "nome": "Lingote de Cronita",
+  "preco": 920,
+  "cor": "#6a8aff",
+  "forma": "pedra"
+ },
+ "lingote_umbrita": {
+  "nome": "Lingote de Umbrita",
+  "preco": 1120,
+  "cor": "#b060ff",
+  "forma": "pedra"
+ },
+ "lingote_glacita": {
+  "nome": "Lingote de Glacita",
+  "preco": 1360,
+  "cor": "#9ae8ff",
+  "forma": "pedra"
+ },
+ "lingote_caosita": {
+  "nome": "Lingote de Caosita",
+  "preco": 1640,
+  "cor": "#ff48b0",
+  "forma": "pedra"
+ },
+ "lingote_ferro_fim": {
+  "nome": "Lingote de Ferro do Fim",
+  "preco": 2000,
+  "cor": "#ff2030",
+  "forma": "pedra"
  }
 }

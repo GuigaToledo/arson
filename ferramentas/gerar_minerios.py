@@ -47,6 +47,7 @@ gravar('metais.json', [{'id': i, 'nome': n, 'nivel': lv, 'xp': xp, 'tempo': t, '
 saque = json.load(open(D + 'saque.json', encoding='utf-8'))
 for i, n, lv, xp, t, v, cor, preco, r, areas in METAIS:
     saque['min_' + i] = {'nome': 'Minério de ' + n, 'preco': preco, 'cor': cor, 'forma': 'cristal'}
+    saque['lingote_' + i] = {'nome': 'Lingote de ' + n, 'preco': preco * 4, 'cor': cor, 'forma': 'pedra'}
 gravar('saque.json', saque, indent=1)
 
 # ---------------- rochas no mapa

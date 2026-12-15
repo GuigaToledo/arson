@@ -233,6 +233,15 @@ func add_loot(id: String, q := 1) -> bool:
 	return true
 
 
+## Tira `q` unidades de um material da mochila.
+func _tirar_loot(id: String, q: int) -> void:
+	var resta := int(loot.get(id, 0)) - q
+	if resta > 0:
+		loot[id] = resta
+	else:
+		loot.erase(id)
+
+
 func owns(id: String) -> bool:
 	return bag.has(id)
 

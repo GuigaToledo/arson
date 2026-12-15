@@ -138,6 +138,9 @@ func _build_buildings() -> void:
 				piece("arbusto" if ch == "f" else "flores", og, og, Vector2(0.05, 0.05), flip, false, sc)
 ## Baú (e placa) de cada casa à venda, no lugar do baú desenhado no interior.
 func _build_casas() -> void:
+	var ferraria: Building = predios.get("ferraria")
+	if ferraria != null:
+		load("res://scripts/world/oficina.gd").montar(self, ferraria)
 	for id in HouseStore.CASAS:
 		var b: Building = predios.get(id)
 		if b == null:

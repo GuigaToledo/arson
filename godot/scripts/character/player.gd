@@ -5,6 +5,15 @@ extends "res://scripts/character/player_p6.gd"
 
 const Profissoes := preload("res://scripts/game/profissoes.gd")
 var mineracao: Node2D
+## Forja ou bigorna para onde está indo (abre ao chegar).
+var _oficina: Node2D
+
+
+func oficina_at(p: Vector2) -> Node2D:
+	for o in get_tree().get_nodes_in_group("oficinas"):
+		if o.tocada(self, p):
+			return o
+	return null
 
 
 func nivel_de(profissao: String) -> int:
@@ -77,6 +86,16 @@ func _unhandled_input(ev: InputEvent) -> void:
 		if m != null:
 			foe = m
 			return
+		var of := oficina_at(get_global_mouse_position())
+		if of != null:
+			if Rules.gdist(global_position, of.global_position) <= of.ALCANCE:
+				of.abrir(self)
+			else:
+				_oficina = of
+				target = of.global_position + (global_position - of.global_position).limit_length(46.0)
+				marker.show_at(target)
+			return
+		_oficina = null
 		var pedra := rocha_at(get_global_mouse_position())
 		if pedra != null:
 			_minerador().tocar(pedra)
@@ -125,6 +144,11 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector2.ZERO
 		return
 	_tick_empurrao(delta)
+	if _oficina != null and is_instance_valid(_oficina) and Rules.gdist(global_position, _oficina.global_position) <= _oficina.ALCANCE:
+		var chegou := _oficina
+		_oficina = null
+		target = null
+		chegou.abrir(self)
 	if _talk != null and is_instance_valid(_talk) and Rules.gdist(global_position, _talk.global_position) <= 2.2:
 		_open_npc(_talk)
 	if _esq_t > 0.0:

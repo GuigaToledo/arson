@@ -67,6 +67,9 @@ static func dados(p: Player) -> Array:
 	var Prof_ = load("res://scripts/game/profissoes.gd")
 	por.call("Profissões", "Mineração", "nível %d" % Prof_.nivel(xp_min), Prof_.nivel(xp_min),
 		"%.1f%% para o próximo%s" % [100.0 * Prof_.progresso(xp_min), "" if p.ferramentas.has("picareta") else " · compre uma picareta com o Borin"])
+	var xp_fer := int(p.prof.get("ferraria", 0))
+	por.call("Profissões", "Ferraria", "nível %d" % Prof_.nivel(xp_fer), Prof_.nivel(xp_fer),
+		"%.1f%% para o próximo%s" % [100.0 * Prof_.progresso(xp_fer), "" if p.ferramentas.has("martelo") else " · compre um martelo com o Borin"])
 	# ---- vida e mana
 	var eq_vida := float(g.get("vida", 0))
 	var eq_mana := float(g.get("mana", 0))
