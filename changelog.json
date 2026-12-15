@@ -1,5 +1,13 @@
 [
  {
+  "versao": "0.25.1",
+  "data": "2026-12-15",
+  "titulo": "Fundir tudo na joalheria",
+  "itens": [
+   "Joalheria: cada gema ganhou uma linha 'Fazer tudo' com Anéis, Colares e Focos em série, uma peça por vez com o tempo de cada uma"
+  ]
+ },
+ {
   "versao": "0.25.0",
   "data": "2026-12-15",
   "titulo": "Baú sem limite e pilhas de 999",
