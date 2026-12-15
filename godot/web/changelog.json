@@ -1,5 +1,16 @@
 [
  {
+  "versao": "0.22.0",
+  "data": "2026-12-15",
+  "titulo": "Leilão e hierarquia da guarda",
+  "itens": [
+   "Leilão de itens e materiais (botão Leilão ou tecla L): anunciar com preço, comprar, cancelar e receber o ouro das vendas. Taxa de 5%, anúncios de 7 dias, até 20 por personagem. Só funciona com o servidor do jogo ligado",
+   "Lingotes saem um a um (5 s cada) e somam no total; dá para parar e ficar com os que já saíram",
+   "Corrigido: janelas que já tinham botão X ficaram com dois; menu de Grupo voltou ao tamanho certo",
+   "Guarda com nomes e patentes: soldados, cabos, sargentos, tenentes, a Capitã Galadriel e o General Ethan"
+  ]
+ },
+ {
   "versao": "0.21.1",
   "data": "2026-12-15",
   "titulo": "Mapa clicável e botão X nas janelas",

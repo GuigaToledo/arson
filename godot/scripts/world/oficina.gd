@@ -550,8 +550,8 @@ func _forja(lista: VBoxContainer) -> void:
 		algum = true
 		var da: int = Ferraria.lingotes_possiveis(_pl, id)
 		var pode: bool = da > 0 and _pl.nivel_de("ferraria") >= int(m.nivel)
-		_linha(lista, "%s (nível %d)\n%d minérios · %d por lingote · %d lingotes guardados" % [m.nome, int(m.nivel), tem, Ferraria.minerio_por_lingote(m), int(_pl.loot.get("lingote_" + id, 0))],
-			[["Fundir 1", _tr(5.0, func(): return Ferraria.fundir(_pl, id, 1)), pode], ["Tudo (%d)" % da, _tr(5.0 * da, func(): return Ferraria.fundir(_pl, id, da)), pode]])
+		_linha(lista, "%s (nível %d)\n%d minérios · %d por lingote · 5 s cada · %d lingotes guardados" % [m.nome, int(m.nivel), tem, Ferraria.minerio_por_lingote(m), int(_pl.loot.get("lingote_" + id, 0))],
+			[["Fundir 1 (5 s)", _tr(5.0, func(): return Ferraria.fundir(_pl, id, 1)), pode], ["Tudo (%d · %d s)" % [da, 5 * da], _serie.bind(da, 5.0, func(): return Ferraria.fundir(_pl, id, 1)), pode]])
 	if not algum:
 		lista.add_child(UiKit.label("Você não tem minérios. Compre uma picareta com o Borin e minere rochas pelo mapa.", 13))
 
@@ -690,6 +690,49 @@ func _trabalhar(fazer: Callable, segundos := 1.0) -> void:
 	if CharacterVisual.FERRAMENTAS.has(_pl.anim):
 		_pl.play_action("idle", 0.0)  # guarda o martelo
 	_render(str(fazer.call()))
+
+
+## Vários de uma vez (lingotes): cada unidade leva `cada` segundos e sai pronta uma a uma, somando
+## no total. Fechar o painel ou sair de perto para; o que já saiu fica com você.
+func _serie(quantos: int, cada: float, um: Callable) -> void:
+	if _ocupado or quantos < 1:
+		return
+	_ocupado = true
+	_trabalho += 1
+	var meu := _trabalho
+	_pl.facing = Iso.dir_from_vector(global_position - _pl.global_position)
+	_render_ocupado(cada)
+	var feitos := 0
+	var ultimo := ""
+	var parou := false
+	for i in quantos:
+		var t := 0.0
+		var prox_golpe := 0.0
+		while t < cada:
+			await get_tree().process_frame
+			if meu != _trabalho or _painel == null or not is_instance_valid(_pl):
+				_ocupado = false
+				if is_instance_valid(_pl) and CharacterVisual.FERRAMENTAS.has(_pl.anim):
+					_pl.play_action("idle", 0.0)
+				return
+			var dt := get_process_delta_time()
+			t += dt
+			prox_golpe -= dt
+			if prox_golpe <= 0.0:
+				prox_golpe = 0.4
+				_pl.play_action("forge" if tipo in ["forja", "bigorna", "joalheria", "marcenaria", "runa"] else "cast", 0.55)
+			if _barra != null and is_instance_valid(_barra):
+				_barra.value = t / cada
+				_barra_txt.text = "Lingote %d de %d · %d s · prontos: %d de %d" % [i + 1, quantos, int(ceil(cada - t)), feitos, quantos]
+		ultimo = str(um.call())
+		if ultimo.begins_with("Faltam") or ultimo.contains("pede"):
+			parou = true
+			break
+		feitos += 1
+	_ocupado = false
+	if CharacterVisual.FERRAMENTAS.has(_pl.anim):
+		_pl.play_action("idle", 0.0)
+	_render("%d de %d lingote(s) prontos." % [feitos, quantos] + (" " + ultimo if parou else ""))
 
 
 ## Painel com a barra de tempo enquanto trabalha.

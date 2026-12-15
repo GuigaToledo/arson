@@ -101,7 +101,6 @@ func _build() -> void:
 	panel = PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", UiKit.box(Color(0.05, 0.045, 0.04, 0.97), Color(0.5, 0.42, 0.3), 6, 8))
 	add_child(panel)
-	UiKit.fechar_x(panel, func(): if panel.visible: toggle())
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 5)
 	panel.add_child(vb)

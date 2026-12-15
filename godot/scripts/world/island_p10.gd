@@ -1287,3 +1287,130 @@ func _teste_marcenaria() -> void:
 	ok = ok and ws.size() == 1 and falta_foco and player.owns_base(id) and int(player.loot.get("tora_salgueiro", 0)) == 1 and not player.loot.has("foco_cobre") and mapeados == 50
 	print("MARCENARIA OK" if ok else "MARCENARIA FALHOU")
 	get_tree().quit()
+
+
+func _teste_leilao() -> void:
+	await get_tree().create_timer(2.0).timeout
+	player.immortal_t = 900.0
+	var S = player.Series
+	var id1: String = load("res://scripts/game/runas.gd").unico(S.id_de(3, "fogo", S.PECAS[0]))
+	var id2: String = S.id_de(4, "fogo", S.PECAS[1])
+	var ok := true
+	# ---- regras da casa (relógio falso, sem gravar)
+	var t0 := 1000000
+	var rel := [t0]
+	var LeilaoCasa = load("res://scripts/net/leilao_casa.gd")
+	var casa = LeilaoCasa.new()
+	casa.gravar = false
+	casa.agora_fn = func(): return rel[0]
+	var A := "aaa:Ana"
+	var B := "bbb:Bia"
+	var r1 = casa.processar(A, "Ana", {"op": "vender", "k": "i", "x": "nao.existe", "q": 1, "p": 10})
+	var r2 = casa.processar(A, "Ana", {"op": "vender", "k": "i", "x": id1, "q": 5, "p": 0})
+	var r3 = casa.processar(A, "Ana", {"op": "vender", "k": "i", "x": id1, "q": 1, "p": 1000})
+	var r4 = casa.processar(A, "Ana", {"op": "vender", "k": "m", "x": "min_cobre", "q": 50, "p": 200})
+	var certo: bool = not r1.ok and not r2.ok and r3.ok and r4.ok
+	var l = casa.processar(B, "Bia", {"op": "lista"})
+	var m_a: bool = l.rows.size() == 2 and not bool(l.rows[0].m)
+	var lA = casa.processar(A, "Ana", {"op": "lista"})
+	var m_b: bool = bool(lA.rows[0].m)
+	var propria = casa.processar(A, "Ana", {"op": "comprar", "id": int(r3.id)})
+	var compra = casa.processar(B, "Bia", {"op": "comprar", "id": int(r3.id)})
+	var de_novo = casa.processar(B, "Bia", {"op": "comprar", "id": int(r3.id)})
+	var pa = casa.processar(A, "Ana", {"op": "lista"}).pend
+	var rec = casa.processar(A, "Ana", {"op": "receber"})
+	var rec2 = casa.processar(A, "Ana", {"op": "receber"})
+	print("LEILAO regras invalido=", not r1.ok and not r2.ok, " anuncia=", r3.ok and r4.ok, " lista=", m_a, m_b, " propria=", not propria.ok, " compra=", compra.ok, compra.x == id1, " vendido=", not de_novo.ok, " ganho=", pa, rec.ouro, " vazio=", rec2.ouro)
+	certo = certo and m_a and m_b and not propria.ok and compra.ok and compra.x == id1 and not de_novo.ok and int(rec.ouro) == 950 and int(rec2.ouro) == 0
+	# vence em 7 dias: volta para quem anunciou
+	rel[0] = t0 + 8 * 86400
+	var lv = casa.processar(B, "Bia", {"op": "lista"})
+	var rv = casa.processar(A, "Ana", {"op": "receber"})
+	print("LEILAO vencido lista=", lv.rows.size(), " devolvido=", rv.mats)
+	certo = certo and lv.rows.size() == 0 and int(rv.mats.get("min_cobre", 0)) == 50
+	# cancelar devolve; limite de anúncios
+	var rc = casa.processar(A, "Ana", {"op": "vender", "k": "m", "x": "min_cobre", "q": 3, "p": 9})
+	var can = casa.processar(A, "Ana", {"op": "cancelar", "id": int(rc.id)})
+	var alheio = casa.processar(B, "Bia", {"op": "cancelar", "id": int(rc.id)})
+	var rr = casa.processar(A, "Ana", {"op": "receber"})
+	var cheios := 0
+	for i in 22:
+		if casa.processar(A, "Ana", {"op": "vender", "k": "m", "x": "min_cobre", "q": 1, "p": 5}).ok:
+			cheios += 1
+	print("LEILAO cancelar=", can.ok, " alheio=", not alheio.ok, " voltou=", rr.mats, " limite=", cheios)
+	certo = certo and can.ok and not alheio.ok and int(rr.mats.get("min_cobre", 0)) == 3 and cheios == LeilaoCasa.MAX_ANUNCIOS
+	# guarda em arquivo e lê de volta
+	var g = LeilaoCasa.new()
+	g.agora_fn = casa.agora_fn
+	for a in casa.anuncios:
+		g.anuncios.append(a)
+	g._salvar()
+	var h = LeilaoCasa.new()
+	h.carregar()
+	print("LEILAO arquivo=", h.anuncios.size(), "/", casa.anuncios.size())
+	certo = certo and h.anuncios.size() == casa.anuncios.size() and casa.anuncios.size() > 0
+	if FileAccess.file_exists(LeilaoCasa.ARQ):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(LeilaoCasa.ARQ))
+	ok = ok and certo
+	# ---- painel do jogador, com a casa local no lugar do servidor
+	var pn = load("res://scripts/ui/leilao_painel.gd").new()
+	pn.player = player
+	add_child(pn)
+	var cp = LeilaoCasa.new()
+	cp.gravar = false
+	pn.casa_local = cp
+	for sl in EquipSlot.all():
+		player.equipment.unequip(sl)
+	player.bag = [id2]
+	player.loot = {"min_cobre": 40}
+	player.gold = 100
+	pn.toggle()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	pn._escolher("m", "min_cobre")
+	pn._sel_q = 25
+	pn._preco_txt = "500"
+	pn.anunciar()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	pn._escolher("i", id2)
+	pn._preco_txt = "300"
+	pn.anunciar()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var vendeu: bool = int(player.loot.get("min_cobre", 0)) == 15 and not player.bag.has(id2) and cp.anuncios.size() == 2
+	print("LEILAO painel vendeu=", vendeu, " loot=", player.loot, " bolsa=", player.bag, " anuncios=", cp.anuncios.size())
+	# outra pessoa compra o item: o dinheiro espera; o jogador recebe
+	var meu_dono: String = pn._dono()
+	var comp = cp.processar("zzz:Zed", "Zed", {"op": "comprar", "id": int(cp.anuncios[1].id)})
+	pn.atualizar()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var esp: bool = int(pn._pend.ouro) == 285
+	pn.receber_ganhos()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	print("LEILAO painel espera=", esp, " ouro=", player.gold)
+	# o jogador cancela o anúncio de material e pega de volta
+	pn.cancelar(int(cp.anuncios[0].id))
+	await get_tree().process_frame
+	await get_tree().process_frame
+	pn.receber_ganhos()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var volta: bool = int(player.loot.get("min_cobre", 0)) == 40 and cp.anuncios.size() == 0
+	# outro anuncia, o jogador compra
+	var of = cp.processar("zzz:Zed", "Zed", {"op": "vender", "k": "i", "x": id1, "q": 1, "p": 150})
+	pn.atualizar()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var linha: Dictionary = pn._rows[0]
+	pn.comprar(linha)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var comprou: bool = player.bag.has(id1) and player.gold == 385 - 150 + 0 and cp.anuncios.size() == 0
+	print("LEILAO painel volta=", volta, " comprou=", comprou, " ouro=", player.gold, " dono=", meu_dono != "")
+	ok = ok and vendeu and comp.ok and esp and player.gold >= 100 and volta and comprou
+	pn.toggle()
+	print("LEILAO OK" if ok else "LEILAO FALHOU")
+	get_tree().quit()

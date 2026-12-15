@@ -97,7 +97,6 @@ func _build() -> void:
 	_fit()
 	get_viewport().size_changed.connect(_fit)
 	center.add_child(box)
-	UiKit.fechar_x(box, func(): if visible: toggle())
 
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)

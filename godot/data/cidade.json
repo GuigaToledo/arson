@@ -217,7 +217,7 @@
  ],
  "guardas": [
   {
-   "nome": "Guarda do Templo",
+   "nome": "Jorge, Soldado",
    "rota": [
     [
      289.7,
@@ -239,7 +239,7 @@
    "face": "S"
   },
   {
-   "nome": "Guarda da Praça",
+   "nome": "Marcos, Soldado",
    "rota": [
     [
      282.5,
@@ -257,7 +257,7 @@
    "face": "N"
   },
   {
-   "nome": "Guarda do Portão Norte",
+   "nome": "Tiago, Cabo",
    "rota": [
     [
      286.3,
@@ -267,7 +267,7 @@
    "face": "S"
   },
   {
-   "nome": "Guarda do Portão Norte",
+   "nome": "Bruno, Soldado",
    "rota": [
     [
      291.7,
@@ -277,7 +277,7 @@
    "face": "S"
   },
   {
-   "nome": "Guarda da Avenida",
+   "nome": "Helena, Sargento",
    "rota": [
     [
      290,
@@ -299,7 +299,7 @@
    "face": "S"
   },
   {
-   "nome": "Guarda do Castelo",
+   "nome": "Valéria, Tenente",
    "rota": [
     [
      290.4,
@@ -317,7 +317,7 @@
    "face": "N"
   },
   {
-   "nome": "Guarda do Castelo",
+   "nome": "Otávio, Tenente",
    "rota": [
     [
      287.2,
@@ -335,7 +335,7 @@
    "face": "N"
   },
   {
-   "nome": "Guarda 8",
+   "nome": "Caio, Soldado",
    "rota": [
     [
      288.9,
@@ -349,7 +349,7 @@
    "face": "S"
   },
   {
-   "nome": "Guarda 9",
+   "nome": "Lúcia, Cabo",
    "rota": [
     [
      292.1,
@@ -359,7 +359,7 @@
    "face": "S"
   },
   {
-   "nome": "Guarda 10",
+   "nome": "Renan, Sargento",
    "rota": [
     [
      321.9,

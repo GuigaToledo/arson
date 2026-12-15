@@ -13,6 +13,7 @@ signal chat_received(who: String, text: String)
 
 const PAINEL_TROCA = preload("res://scripts/ui/trade_panel.gd")
 const GRUPO_PAINEL = preload("res://scripts/ui/grupo_panel.gd")
+const PAINEL_LEILAO = preload("res://scripts/ui/leilao_painel.gd")
 const Grupo := preload("res://scripts/game/grupo.gd")
 
 static var inst: NetSync = null
@@ -119,6 +120,8 @@ var _upd_t := 5.0
 var _congela := false
 ## Sou o servidor dedicado (sem personagem).
 var _srv := false
+## Casa de leilões (só no servidor dedicado).
+var _leilao = null
 
 
 func _check_update(delta: float) -> void:
@@ -333,6 +336,21 @@ func _process(delta: float) -> void:
 			var destino := str(e.get("to", ""))
 			if destino != "":
 				send_to(destino, e)
+		elif str(e.get("t", "")) == "leilao":
+			# leilão: só o servidor dedicado guarda anúncios; com outro jogador de anfitrião, fica indisponível
+			var resp: Dictionary
+			if servidor():
+				if _leilao == null:
+					_leilao = load("res://scripts/net/leilao_casa.gd").new()
+					_leilao.carregar()
+				resp = _leilao.processar(str(e.get("dono", "")), str(e.get("nome", "")), e)
+			else:
+				resp = {"t": "leilao", "op": "indisp", "r": int(e.get("r", 0)), "ok": false, "msg": "O leilão só funciona quando o servidor do jogo está ligado."}
+			if from == uid:
+				if PAINEL_LEILAO.inst:
+					PAINEL_LEILAO.inst.receber(resp)
+			else:
+				send_to(from, resp)
 		elif str(e.get("t", "")) == "sp":
 			# magia lançada: o anfitrião mostra (se não foi ele) e repassa a todos os outros
 			e["from"] = from
@@ -376,6 +394,9 @@ func _process(delta: float) -> void:
 			"troca":
 				if PAINEL_TROCA.inst:
 					PAINEL_TROCA.inst.receber(e)
+			"leilao":
+				if PAINEL_LEILAO.inst:
+					PAINEL_LEILAO.inst.receber(e)
 
 
 ## Desenha a magia que outro jogador lançou (só o visual: o dano é do anfitrião).

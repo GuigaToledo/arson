@@ -101,6 +101,9 @@ func _montar() -> void:
 			_col.add_child(h2)
 	_col.add_child(UiKit.sep())
 	_col.add_child(UiKit.button("Fechar", toggle, 14, true))
+	for c in _col.get_children():
+		if c is Label:
+			(c as Label).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 
 func _convidar(p: Node) -> void:

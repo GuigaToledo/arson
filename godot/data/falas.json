@@ -1,43 +1,64 @@
 {
-"Guarda do Templo": [
+"Jorge, Soldado": [
 "Rondo a praça da vila desde antes de o templo ganhar telhado novo.",
 "Se ouvir uivos à noite, fique perto da fogueira. Os monstros não chegam à praça.",
 "A cidade murada fica ao sul, depois da ponte. Lá dentro é mais seguro ainda."
 ],
-"Guarda da Ponte": [
+"Marcos, Soldado": [
 "Essa ponte leste leva aos campos. Fora da vila, nem tudo é amigável.",
 "Já vi mago iniciante voltar correndo dos campos com um limo atrás. Sem vergonha nenhuma.",
 "Vá devagar e leve poções."
 ],
-"Guarda do Portão Norte": [
+"Tiago, Cabo": [
 "Este é o portão norte. Quem vem da vila passa por aqui.",
 "O portão abre sozinho quando alguém chega perto. Dizem que é obra do ferreiro Borin.",
 "Dentro das muralhas ninguém luta. É regra da cidade."
 ],
-"Guarda do Portão Sul": [
+"Lúcia, Cabo": [
 "O portão sul dá para o cais. Nunca vi um barco atracar, mas o cais está ali.",
 "Cuide do que carrega: os carregadores da avenida são honestos, mas o vento não é.",
 "Bom passeio."
 ],
-"Guarda do Portão Oeste": [
+"Caio, Soldado": [
 "Oeste é só mar. Mesmo assim alguém precisa vigiar.",
 "Já vi golfinhos daqui. Contei para ninguém, não acreditam.",
 "Fique à vontade para olhar o mar."
 ],
-"Guarda do Portão Leste": [
+"Renan, Sargento": [
 "O leste também é só mar, mas a vista no fim da tarde compensa o posto.",
 "Se procura a guilda, é o prédio grande de bandeiras azuis, na avenida.",
 "Boa caçada."
 ],
-"Guarda da Avenida": [
+"Helena, Sargento": [
 "Patrulho a avenida de ponta a ponta. São muitos passos por dia.",
 "Guilda a oeste, templo a leste, castelo ao norte. Só não confunda a ferraria com a loja.",
 "Se perder o caminho, siga os lampiões."
 ],
-"Guarda Real": [
+"Galadriel, Capitã da Guarda": [
 "Estou de guarda diante do trono. Peço que não encoste nos estandartes.",
 "O Regente atende quem tem boa causa. Fale com ele com respeito.",
-"Sirvo ao castelo há anos."
+"Sirvo ao castelo há anos. Sou a Capitã Galadriel e só respondo ao General Ethan."
+],
+"Marcos, Soldado": [
+"Sou soldado raso, mas a Praça é meu posto e eu o respeito. O Cabo Tiago diz que quem cuida do pequeno cuida do grande.",
+"Se precisar de ajuda na praça, é só chamar."
+],
+"Bruno, Soldado": [
+"Este é o portão norte. Quem vem da vila passa por aqui.",
+"Respondo ao Cabo Tiago. Ele manda e eu obedeço, simples assim."
+],
+"Valéria, Tenente": [
+"Sou tenente do castelo. Comando os soldados do salão e respondo à Capitã Galadriel.",
+"A hierarquia da guarda é simples: soldado, cabo, sargento, tenente, capitã e, acima de todos, o General Ethan."
+],
+"Otávio, Tenente": [
+"Tenente Otávio, às ordens. Ajudo a Tenente Valéria a manter o castelo em ordem.",
+"Quando a Capitã Galadriel manda, a guarda inteira se move."
+],
+"Ethan, General da Guarda": [
+"Sou o General Ethan, comandante de toda a guarda da cidade.",
+"Abaixo de mim a Capitã Galadriel, depois tenentes, sargentos, cabos e soldados. Cada um sabe seu posto.",
+"Proteja a cidade e a cidade protegerá você."
 ],
 "Lorde Aldric, o Regente": [
 "Bem-vindo ao salão do castelo. Poucos chegam até aqui.",

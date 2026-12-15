@@ -228,7 +228,7 @@ Hoje os baús de acampamento dão 1 item sempre (mais 30% de conjunto especial),
 
 ### Comércio entre jogadores
 
-Materiais podem ser trocados e vendidos entre jogadores. **Para depois:** um leilão de itens e materiais.
+Materiais podem ser trocados e vendidos entre jogadores. Leilão de itens e materiais: no ar na versão 0.22.0 (`scripts/net/leilao_casa.gd`).
 
 Cada queda só muda quando a produção correspondente já estiver funcionando.
 
@@ -247,7 +247,7 @@ Cada queda só muda quando a produção correspondente já estiver funcionando.
 7. Lojas vendem até o nível 250, com preço crescente; missões dão só arma ou escudo do nível alcançado.
 8. Animações: poses atuais e ferramenta em 2,5D por código.
 9. **24 horas** por profissão até o nível 500.
-10. Materiais trocados e vendidos entre jogadores; leilão fica para depois.
+10. Materiais trocados e vendidos entre jogadores; leilão: no ar na versão 0.22.0.
 
 ## Andamento
 

@@ -69,6 +69,11 @@ func _build() -> void:
 	gb.add_theme_font_size_override("font_size", 12)
 	gb.tooltip_text = "Grupo: convidar jogadores e dividir a experiência (tecla J)"
 	menu.add_child(gb)
+	var lb := _menu_btn("Leilão", func(): if leilao_painel: leilao_painel.toggle())
+	lb.custom_minimum_size = Vector2(62, 30)
+	lb.add_theme_font_size_override("font_size", 12)
+	lb.tooltip_text = "Leilão: comprar e vender itens e materiais (tecla L)"
+	menu.add_child(lb)
 	ret_btn = _menu_btn("Voltar", func(): player.retornar())
 	ret_btn.custom_minimum_size = Vector2(62, 30)
 	ret_btn.add_theme_font_size_override("font_size", 12)
@@ -144,6 +149,10 @@ func _build() -> void:
 	troca_painel.botao = troca_btn
 	troca_painel.name = "Troca"
 	add_child(troca_painel)
+	leilao_painel = preload("res://scripts/ui/leilao_painel.gd").new()
+	leilao_painel.player = player
+	leilao_painel.name = "Leilao"
+	add_child(leilao_painel)
 	grupo_painel = preload("res://scripts/ui/grupo_panel.gd").new()
 	grupo_painel.player = player
 	grupo_painel.name = "Grupo"

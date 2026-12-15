@@ -81,6 +81,7 @@ const FomeMedidor := preload("res://scripts/ui/fome_medidor.gd")
 var fome: Control
 var sede: Control
 var grupo_painel: Node
+var leilao_painel: Node
 
 
 ## Botões de magia segurados (toque/mouse -> casa): relança sempre que a recarga zera.

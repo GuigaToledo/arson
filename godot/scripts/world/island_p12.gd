@@ -98,8 +98,8 @@ func _spawn_characters(classe: String) -> void:
 		_guarda_cidade(str(gd.nome), CityData.pontos(gd.rota), str(gd.get("face", "S")))
 	var salao: Building = predios.get("salao")
 	var trono := salao.og + Vector2(8.0, 1.25) if salao else _spot("salao")
-	_guarda_cidade("Guarda Real", [trono + Vector2(-3.2, 1.2)], "S")
-	_guarda_cidade("Guarda Real", [trono + Vector2(3.2, 1.2)], "S")
+	_guarda_cidade("Galadriel, Capitã da Guarda", [trono + Vector2(-3.2, 1.2)], "S")
+	_guarda_cidade("Ethan, General da Guarda", [trono + Vector2(3.2, 1.2)], "S")
 	var rei := Npc.new().configure("Lorde Aldric, o Regente", {}, [], "SW")  # de frente para o salão, como o trono
 	rei.body_path = _corpo_npc("rei")  # coroa e manto vêm no próprio desenho
 	rei.sentado = true

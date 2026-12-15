@@ -46,6 +46,8 @@ func start_game(slot: int) -> void:
 		_teste_mapa.call_deferred()
 	if "--teste-quedas" in OS.get_cmdline_user_args():
 		_teste_quedas.call_deferred()
+	if "--teste-leilao" in OS.get_cmdline_user_args():
+		_teste_leilao.call_deferred()
 	if "--teste-livros" in OS.get_cmdline_user_args():
 		_teste_livros.call_deferred()
 	if "--teste-aranhas" in OS.get_cmdline_user_args():

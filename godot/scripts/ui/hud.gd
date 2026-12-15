@@ -258,6 +258,12 @@ func _unhandled_input(ev: InputEvent) -> void:
 					game_menu.toggle()
 				game_menu._show(0)
 			get_viewport().set_input_as_handled()
+	if k and k.pressed and not k.echo and k.physical_keycode == KEY_L and not chat_input.visible and not NpcDialog.talking and leilao_painel and not (game_menu and game_menu.visible):
+		leilao_painel.toggle()
+		get_viewport().set_input_as_handled()
+	if k and k.pressed and not k.echo and k.physical_keycode == KEY_L and leilao_painel and leilao_painel.aberto() and not chat_input.visible:
+		leilao_painel.toggle()
+		get_viewport().set_input_as_handled()
 	if k and k.pressed and not k.echo and k.physical_keycode == KEY_J and not chat_input.visible and not NpcDialog.talking and grupo_painel:
 		grupo_painel.toggle()
 		get_viewport().set_input_as_handled()
