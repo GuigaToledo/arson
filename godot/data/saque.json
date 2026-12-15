@@ -609,85 +609,85 @@
   "nome": "Tora de Salgueiro",
   "preco": 6,
   "cor": "#b7d86a",
-  "forma": "osso"
+  "forma": "tora"
  },
  "tora_teca": {
   "nome": "Tora de Teca",
   "preco": 14,
   "cor": "#e2b24a",
-  "forma": "osso"
+  "forma": "tora"
  },
  "tora_ebano": {
   "nome": "Tora de Ébano",
   "preco": 30,
   "cor": "#6a4a7a",
-  "forma": "osso"
+  "forma": "tora"
  },
  "tora_cinzaviva": {
   "nome": "Tora de Cinzaviva",
   "preco": 42,
   "cor": "#ff7a3a",
-  "forma": "osso"
+  "forma": "tora"
  },
  "tora_pinho_gelo": {
   "nome": "Tora de Pinho de Gelo",
   "preco": 62,
   "cor": "#9fdcff",
-  "forma": "osso"
+  "forma": "tora"
  },
  "tora_sangueira": {
   "nome": "Tora de Sangueira",
   "preco": 84,
   "cor": "#e0303a",
-  "forma": "osso"
+  "forma": "tora"
  },
  "tora_assombro": {
   "nome": "Tora de Assombro",
   "preco": 115,
   "cor": "#4ae0b0",
-  "forma": "osso"
+  "forma": "tora"
  },
  "tora_anciao": {
   "nome": "Tora de Ancião",
   "preco": 150,
   "cor": "#ffd24a",
-  "forma": "osso"
+  "forma": "tora"
  },
  "tora_raiz_eco": {
   "nome": "Tora de Raiz-Eco",
   "preco": 180,
   "cor": "#ffa870",
-  "forma": "osso"
+  "forma": "tora"
  },
  "tora_cronomadeira": {
   "nome": "Tora de Cronomadeira",
   "preco": 230,
   "cor": "#6a90ff",
-  "forma": "osso"
+  "forma": "tora"
  },
  "tora_umbral": {
   "nome": "Tora de Umbral",
   "preco": 280,
   "cor": "#a050e0",
-  "forma": "osso"
+  "forma": "tora"
  },
  "tora_cristalina": {
   "nome": "Tora de Cristalina",
   "preco": 340,
   "cor": "#e0ffff",
-  "forma": "osso"
+  "forma": "tora"
  },
  "tora_caotica": {
   "nome": "Tora de Caótica",
   "preco": 410,
   "cor": "#ff50c0",
-  "forma": "osso"
+  "forma": "tora"
  },
  "tora_fim": {
   "nome": "Tora de Árvore do Fim",
   "preco": 500,
   "cor": "#ff2838",
-  "forma": "osso"
+  "forma": "tora"
  },
  "foco_cobre": {
   "nome": "Joia de foco de cobre",
@@ -3537,180 +3537,180 @@
   "nome": "Varinha de Salgueiro (sem pedra)",
   "preco": 10,
   "cor": "#b7d86a",
-  "forma": "osso"
+  "forma": "varinha"
  },
  "varinha_teca": {
   "nome": "Varinha de Teca (sem pedra)",
   "preco": 36,
   "cor": "#e2b24a",
-  "forma": "osso"
+  "forma": "varinha"
  },
  "varinha_ebano": {
   "nome": "Varinha de Ébano (sem pedra)",
   "preco": 72,
   "cor": "#6a4a7a",
-  "forma": "osso"
+  "forma": "varinha"
  },
  "varinha_cinzaviva": {
   "nome": "Varinha de Cinzaviva (sem pedra)",
   "preco": 96,
   "cor": "#ff7a3a",
-  "forma": "osso"
+  "forma": "varinha"
  },
  "varinha_pinho_gelo": {
   "nome": "Varinha de Pinho de Gelo (sem pedra)",
   "preco": 126,
   "cor": "#9fdcff",
-  "forma": "osso"
+  "forma": "varinha"
  },
  "varinha_sangueira": {
   "nome": "Varinha de Sangueira (sem pedra)",
   "preco": 156,
   "cor": "#e0303a",
-  "forma": "osso"
+  "forma": "varinha"
  },
  "varinha_assombro": {
   "nome": "Varinha de Assombro (sem pedra)",
   "preco": 186,
   "cor": "#4ae0b0",
-  "forma": "osso"
+  "forma": "varinha"
  },
  "varinha_anciao": {
   "nome": "Varinha de Ancião (sem pedra)",
   "preco": 234,
   "cor": "#ffd24a",
-  "forma": "osso"
+  "forma": "varinha"
  },
  "varinha_raiz_eco": {
   "nome": "Varinha de Raiz-Eco (sem pedra)",
   "preco": 252,
   "cor": "#ffa870",
-  "forma": "osso"
+  "forma": "varinha"
  },
  "varinha_cronomadeira": {
   "nome": "Varinha de Cronomadeira (sem pedra)",
   "preco": 306,
   "cor": "#6a90ff",
-  "forma": "osso"
+  "forma": "varinha"
  },
  "varinha_umbral": {
   "nome": "Varinha de Umbral (sem pedra)",
   "preco": 354,
   "cor": "#a050e0",
-  "forma": "osso"
+  "forma": "varinha"
  },
  "varinha_cristalina": {
   "nome": "Varinha de Cristalina (sem pedra)",
   "preco": 402,
   "cor": "#e0ffff",
-  "forma": "osso"
+  "forma": "varinha"
  },
  "varinha_caotica": {
   "nome": "Varinha de Caótica (sem pedra)",
   "preco": 456,
   "cor": "#ff50c0",
-  "forma": "osso"
+  "forma": "varinha"
  },
  "varinha_fim": {
   "nome": "Varinha de Árvore do Fim (sem pedra)",
   "preco": 504,
   "cor": "#ff2838",
-  "forma": "osso"
+  "forma": "varinha"
  },
  "varinha_cobre": {
   "nome": "Varinha de Cobre (sem pedra)",
   "preco": 10,
   "cor": "#d97b3f",
-  "forma": "osso"
+  "forma": "varinha"
  },
  "varinha_ferro": {
   "nome": "Varinha de Ferro (sem pedra)",
   "preco": 48,
   "cor": "#8d96a8",
-  "forma": "osso"
+  "forma": "varinha"
  },
  "varinha_prata": {
   "nome": "Varinha de Prata (sem pedra)",
   "preco": 96,
   "cor": "#e8eef8",
-  "forma": "osso"
+  "forma": "varinha"
  },
  "varinha_mithril": {
   "nome": "Varinha de Mithril (sem pedra)",
   "preco": 128,
   "cor": "#63e0d8",
-  "forma": "osso"
+  "forma": "varinha"
  },
  "varinha_ouro": {
   "nome": "Varinha de Ouro (sem pedra)",
   "preco": 128,
   "cor": "#ffd23a",
-  "forma": "osso"
+  "forma": "varinha"
  },
  "varinha_adamante": {
   "nome": "Varinha de Adamante (sem pedra)",
   "preco": 168,
   "cor": "#59d67a",
-  "forma": "osso"
+  "forma": "varinha"
  },
  "varinha_obsidiana": {
   "nome": "Varinha de Obsidiana (sem pedra)",
   "preco": 208,
   "cor": "#8a4ac8",
-  "forma": "osso"
+  "forma": "varinha"
  },
  "varinha_draconio": {
   "nome": "Varinha de Dracônio (sem pedra)",
   "preco": 248,
   "cor": "#ff4a2a",
-  "forma": "osso"
+  "forma": "varinha"
  },
  "varinha_aco_ancestral": {
   "nome": "Varinha de Aço Ancestral (sem pedra)",
   "preco": 312,
   "cor": "#c8a860",
-  "forma": "osso"
+  "forma": "varinha"
  },
  "varinha_ecoita": {
   "nome": "Varinha de Ecoíta (sem pedra)",
   "preco": 336,
   "cor": "#ffb060",
-  "forma": "osso"
+  "forma": "varinha"
  },
  "varinha_platina": {
   "nome": "Varinha de Platina (sem pedra)",
   "preco": 336,
   "cor": "#cfe8ff",
-  "forma": "osso"
+  "forma": "varinha"
  },
  "varinha_cronita": {
   "nome": "Varinha de Cronita (sem pedra)",
   "preco": 408,
   "cor": "#6a8aff",
-  "forma": "osso"
+  "forma": "varinha"
  },
  "varinha_umbrita": {
   "nome": "Varinha de Umbrita (sem pedra)",
   "preco": 472,
   "cor": "#b060ff",
-  "forma": "osso"
+  "forma": "varinha"
  },
  "varinha_glacita": {
   "nome": "Varinha de Glacita (sem pedra)",
   "preco": 536,
   "cor": "#9ae8ff",
-  "forma": "osso"
+  "forma": "varinha"
  },
  "varinha_caosita": {
   "nome": "Varinha de Caosita (sem pedra)",
   "preco": 608,
   "cor": "#ff48b0",
-  "forma": "osso"
+  "forma": "varinha"
  },
  "varinha_ferro_fim": {
   "nome": "Varinha de Ferro do Fim (sem pedra)",
   "preco": 672,
   "cor": "#ff2030",
-  "forma": "osso"
+  "forma": "varinha"
  }
 }

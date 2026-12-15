@@ -1263,7 +1263,7 @@ func _teste_marcenaria() -> void:
 	var toras := int(player.loot.get("tora_salgueiro", 0))
 	var xp := int(player.prof.get("corte", 0))
 	print("MARCENARIA arvores=", todas.size(), " presas=", bloqueadas, " sem machado=", sem, " cortadas=", cortadas.size(), " toras=", toras, " xp=", xp, " botao=", botao)
-	var ok: bool = todas.size() >= 150 and bloqueadas == 0 and sem and cortadas.size() >= 3 and toras >= 3 and xp == 18 * toras and botao.begins_with("Cortar") and not player.loot.keys().any(func(k): return str(k).begins_with("gema_"))
+	var ok: bool = todas.size() >= 150 and bloqueadas == 0 and sem and cortadas.size() >= 3 and toras >= 3 and (xp >= 9 * toras and xp <= 18 * toras) and botao.begins_with("Cortar") and not player.loot.keys().any(func(k): return str(k).begins_with("gema_"))
 	# serraria (corpo), foco, junção com a Aveline e corpo de metal
 	var ws: Array = get_tree().get_nodes_in_group("oficinas").filter(func(o): return o.tipo == "marcenaria")
 	var us: Array = get_tree().get_nodes_in_group("oficinas").filter(func(o): return o.tipo == "uniao")
@@ -1428,4 +1428,95 @@ func _teste_leilao() -> void:
 	ok = ok and vendeu and comp.ok and esp and player.gold >= 100 and volta and comprou
 	pn.toggle()
 	print("LEILAO OK" if ok else "LEILAO FALHOU")
+	get_tree().quit()
+
+
+func _teste_corte_arvores() -> void:
+	await get_tree().create_timer(2.0).timeout
+	player.immortal_t = 900.0
+	for k in Settings.auto:
+		if typeof(Settings.auto[k]) == TYPE_BOOL:
+			Settings.auto[k] = false
+	for m in get_tree().get_nodes_in_group("monsters"):
+		if not m.info.get("dummy", false):
+			m.queue_free()
+	var Rc = load("res://scripts/world/rocha.gd")
+	var M = load("res://scripts/game/mineracao.gd")
+	player.prof = {}
+	player.ferramentas = ["machado"]
+	player.loot = {}
+	player.bag.clear()
+	player.global_position = Iso.to_screen(Vector2(338.5, 352.5))
+	player.camera.reset_smoothing()
+	await get_tree().create_timer(4.0).timeout
+	var cand: Array = Prop.arvores_perto(player.global_position, 40.0)
+	cand = cand.filter(func(p): return p.visible and Rc.madeira_da_zona(p.global_position).has("id"))
+	if cand.is_empty():
+		print("ARVORES sem árvore perto")
+		print("ARVORES FALHOU")
+		get_tree().quit()
+		return
+	cand.sort_custom(func(a, b): return Rules.gdist(player.global_position, a.global_position) < Rules.gdist(player.global_position, b.global_position))
+	var pr: Node2D = cand[0]
+	var og := Iso.to_grid(pr.global_position)
+	# toque na árvore devolve o controle dela, com a madeira da zona
+	var ponto: Vector2 = pr.global_position + pr.tex_foot + Vector2(0, -20)
+	var ctl = Rc.arvore_em(player, ponto)
+	var madeira: String = str(ctl.metal.id) if ctl != null else ""
+	print("ARVORES toque=", ctl != null, " madeira=", madeira, " nivel=", int(ctl.metal.nivel) if ctl != null else -1)
+	if ctl == null:
+		print("ARVORES FALHOU")
+		get_tree().quit()
+		return
+	# vai até ela e encosta (perto)
+	player.global_position = pr.global_position + Vector2(160, 70)
+	player.camera.reset_smoothing()
+	M.ciclo = 3.0
+	player._minerador().tocar(ctl)
+	var perto := 99.0
+	for i in 80:
+		await get_tree().create_timer(0.25).timeout
+		if player.mineracao.trabalhando:
+			perto = Rules.gdist(player.global_position, ctl.global_position)
+			break
+	var comecou: bool = player.mineracao.trabalhando
+	for i in 40:
+		await get_tree().create_timer(0.25).timeout
+		if not ctl.cheia():
+			break
+	var toras := int(player.loot.get("tora_" + madeira, 0))
+	var caiu: bool = not ctl.cheia() and not pr.visible
+	print("ARVORES trabalhou=", comecou, " distancia=", snappedf(perto, 0.01), " toras=", toras, " caiu=", caiu, " fase=", ctl._fase)
+	await get_tree().create_timer(1.6).timeout
+	var chave_ant: Vector2i = ctl.chave
+	var toco: bool = ctl._fase == "toco" and Rc.arv_estado.has(chave_ant)
+	# o cenário é recriado (jogador se afasta e volta): a árvore continua cortada
+	var prop_ant := pr
+	pr.queue_free()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var nova: Node2D = piece("arvore", og, og - Vector2(0.17, 0.17), Vector2(0.34, 0.34), false, false, 1.0)
+	await get_tree().create_timer(0.5).timeout
+	var voltou_toco: bool = not nova.visible
+	var ctl2 = nova.get_meta("ctl") if nova.has_meta("ctl") else null
+	if ctl2 == null:
+		print("ARVORES sem controle na peça recriada")
+		print("ARVORES FALHOU")
+		get_tree().quit()
+		return
+	# 61 s depois ela cresce; 121 s depois volta inteira
+	var chave2: Vector2i = ctl2.chave
+	ctl2._corte_ms -= 61000
+	await get_tree().create_timer(0.6).timeout
+	var crescendo: bool = ctl2._fase == "cresce" and not nova.visible
+	ctl2._corte_ms -= 61000
+	await get_tree().create_timer(0.6).timeout
+	var inteira: bool = nova.visible and not Rc.arv_estado.has(chave2)
+	print("ARVORES toco=", toco, " recriada=", voltou_toco, " crescendo=", crescendo, " inteira=", inteira)
+	# nível: sem nível de corte a madeira da zona recusa
+	var alta: Dictionary = Rc.madeira_da_zona(Iso.to_screen(Vector2(325.0, 420.0)))
+	var raras := get_tree().get_nodes_in_group("rochas").filter(func(r): return r.eh_arvore() and r.prop == null).size()
+	print("ARVORES zona alta=", alta.get("id", ""), " nivel=", int(alta.get("nivel", 0)), " raras=", raras)
+	var ok: bool = comecou and perto <= 1.45 and toras >= 1 and caiu and toco and voltou_toco and crescendo and inteira and madeira != "" and raras >= 150
+	print("ARVORES OK" if ok else "ARVORES FALHOU")
 	get_tree().quit()

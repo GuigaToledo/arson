@@ -1,5 +1,6 @@
 ## Parte 1 de 16 de island.gd (a classe foi dividida em arquivos curtos que se herdam em cadeia).
 extends Node2D
+const Rocha_ := preload("res://scripts/world/rocha.gd")
 
 ## O mundo: um continente de 600x600 com a cidade murada no meio, ilhas e vales que só se
 ## alcançam por teleporte. Gerado por ferramentas/gerar_mundo.py + ligar_mundo.py.
@@ -339,6 +340,8 @@ func piece(nm: String, og: Vector2, fpos: Vector2, fsize: Vector2, flip := false
 	p.casts_shadow = shadow
 	p.trunk_solid = nm.begins_with("arvore") or nm.begins_with("pinheiro")
 	entities.add_child(p)
+	if p.trunk_solid and p.tex != null and not Rocha_.arv_estado.is_empty():
+		Rocha_.reanexar.call_deferred(p)
 	# variação natural (ART_DIRECTION: tom ±8%) para árvores, pedras e plantas não repetirem
 	if nm.begins_with("arvore") or nm.begins_with("pedra") or nm.begins_with("rochedo") or nm.begins_with("pinheiro") or nm.begins_with("samambaia") or nm.begins_with("arbusto") or nm == "pedregulho":
 		var hsh := absi(int(og.x * 73.0) ^ int(og.y * 151.0))

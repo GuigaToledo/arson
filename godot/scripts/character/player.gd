@@ -113,6 +113,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 			return
 		_oficina = null
 		var pedra := rocha_at(get_global_mouse_position())
+		if pedra == null:
+			pedra = load("res://scripts/world/rocha.gd").arvore_em(self, get_global_mouse_position())
 		if pedra != null:
 			_minerador().tocar(pedra)
 			return

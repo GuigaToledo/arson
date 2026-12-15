@@ -8,7 +8,8 @@ const Profissoes := preload("res://scripts/game/profissoes.gd")
 const Joalheria := preload("res://scripts/game/joalheria.gd")
 const FERRAMENTA := "picareta"
 const PRECO := 100
-const ALCANCE := 1.9   # tiles
+const ALCANCE := 1.35  # tiles (perto o bastante para a ferramenta encostar)
+const ENCOSTA := 30.0   # pixels do centro da rocha ou árvore onde o personagem para
 const GOLPE := 0.9     # segundos entre batidas (um ciclo da animação)
 const BATIDA := 0.62   # quando, dentro do ciclo, a ferramenta acerta
 const MAX_MINERIOS := 10
@@ -34,6 +35,7 @@ var _espera := 0.0           # pausa antes de procurar de novo
 var _parado := 0.0
 var _ultimo := Vector2.ZERO
 var _ignorar := {}           # rochas sem caminho: id -> volta a tentar em (ms)
+var _ciclo := 30.0           # segundos do trabalho em andamento
 var _botao: Button
 var _camada: CanvasLayer
 
@@ -42,8 +44,11 @@ func _ready() -> void:
 	_camada = CanvasLayer.new()
 	_camada.layer = 20
 	add_child(_camada)
-	_botao = UiKit.button("", alternar_auto, 15, true)
-	_botao.custom_minimum_size = Vector2(280, 44)
+	_botao = UiKit.button("", alternar_auto, 10, true)
+	_botao.custom_minimum_size = Vector2(140, 22)  # metade do tamanho de antes
+	for estado in ["normal", "hover", "pressed"]:
+		var base := Color(0.36, 0.13, 0.04) if estado != "pressed" else Color(0.42, 0.16, 0.05)
+		_botao.add_theme_stylebox_override(estado, UiKit.inner(base.lightened(0.12 if estado == "hover" else 0.0), Color(1, 0.6, 0.25), 5, 3))
 	_botao.visible = false
 	_camada.add_child(_botao)
 
@@ -56,7 +61,7 @@ func tocar(r: Node2D) -> void:
 	if Rules.gdist(pl.global_position, r.global_position) <= ALCANCE:
 		_comecar()
 	else:
-		pl.target = r.global_position + (pl.global_position - r.global_position).limit_length(46.0)
+		pl.target = r.global_position + (pl.global_position - r.global_position).limit_length(ENCOSTA)
 		pl.marker.show_at(pl.target)
 
 
@@ -112,7 +117,7 @@ func _aguardar(delta: float) -> void:
 	if Rules.gdist(pl.global_position, rocha.global_position) <= ALCANCE:
 		_comecar()
 	else:
-		pl.target = rocha.global_position + (pl.global_position - rocha.global_position).limit_length(46.0)
+		pl.target = rocha.global_position + (pl.global_position - rocha.global_position).limit_length(ENCOSTA)
 		pl.marker.show_at(pl.target)
 
 
@@ -162,9 +167,10 @@ func _comecar() -> void:
 	trabalhando = true
 	if rocha.trab.is_empty():
 		# sorteia o que esta rocha dá: de 1 a 10 unidades, que saem aos poucos, e talvez uma gema
-		rocha.trab = {"qtd": randi_range(1, MAX_MINERIOS), "ent": 0, "prog": 0.0,
+		rocha.trab = {"qtd": randi_range(1, int(rocha.metal.get("qtd_max", MAX_MINERIOS))), "ent": 0, "prog": 0.0,
 			"gema": -1.0 if randf() >= float(rocha.metal.get("gema", CHANCE_GEMA)) else randf_range(0.3, 1.0)}
-	_falta = ciclo * (1.0 - float(rocha.trab.prog))
+	_ciclo = ciclo * float(rocha.metal.get("frac", 1.0))
+	_falta = _ciclo * (1.0 - float(rocha.trab.prog))
 	_golpe = 0.0
 	_onde = pl.global_position
 	_vida = pl.hp
@@ -221,7 +227,7 @@ func _trabalhar(delta: float) -> void:
 		pl.play_action("chop" if _prof == "corte" else "mine", GOLPE + 0.2)
 	_falta -= delta
 	var t: Dictionary = rocha.trab
-	t.prog = clampf(1.0 - _falta / ciclo, 0.0, 1.0)
+	t.prog = clampf(1.0 - _falta / _ciclo, 0.0, 1.0)
 	# o que já deu tempo de sair: as unidades se espalham pela barra
 	while int(t.ent) < int(t.qtd) and float(t.prog) >= float(int(t.ent) + 1) / float(t.qtd):
 		if not _entregar(false):
@@ -297,6 +303,7 @@ func _automatico(delta: float) -> void:
 
 ## Escolhe a rocha disponível mais perto que tenha caminho.
 func _proxima() -> bool:
+	_arvores_comuns_perto()
 	var agora := Time.get_ticks_msec()
 	var eu := Iso.to_grid(pl.global_position)
 	var lista: Array = get_tree().get_nodes_in_group("rochas").filter(func(r):
@@ -327,6 +334,17 @@ func _proxima() -> bool:
 	return false
 
 
+## Cortando: as árvores comuns mais perto também entram na busca (ganham o controle de corte).
+func _arvores_comuns_perto() -> void:
+	if _prof != "corte":
+		return
+	var Rc = load("res://scripts/world/rocha.gd")
+	var cand: Array = Prop.arvores_perto(pl.global_position, 22.0).filter(func(p): return p.visible)
+	cand.sort_custom(func(a, b): return Rules.gdist(pl.global_position, a.global_position) < Rules.gdist(pl.global_position, b.global_position))
+	for pr in cand.slice(0, 10):
+		Rc.controle_da_peca(pr)
+
+
 ## Grade de caminho em volta do personagem (só o que o mapa deixa andar).
 func _grade(centro: Vector2i) -> AStarGrid2D:
 	var a := AStarGrid2D.new()
@@ -351,6 +369,7 @@ func _atualizar_botao() -> void:
 	if _botao.text != txt:
 		_botao.text = txt
 	var vp := get_viewport().get_visible_rect().size
+	_botao.size = _botao.get_combined_minimum_size()
 	_botao.position = Vector2(vp.x * 0.5 - _botao.size.x * 0.5, vp.y - 165.0)
 
 
@@ -358,7 +377,7 @@ func _draw() -> void:
 	if not trabalhando or rocha == null:
 		return
 	# quanto falta da rocha
-	var feito := 1.0 - _falta / ciclo
+	var feito := 1.0 - _falta / _ciclo
 	draw_rect(Rect2(-27, -122, 54, 7), Color(0, 0, 0, 0.75))
 	draw_rect(Rect2(-25, -120, 50.0 * feito, 3), Color.html(str(rocha.metal.cor)).lightened(0.2))
 	if _faisca >= 0.0 and _faisca < 0.22:

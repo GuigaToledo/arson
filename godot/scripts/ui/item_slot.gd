@@ -221,6 +221,25 @@ func _loot_icon(c: Vector2, u: float, a: Color, f: String) -> void:
 		"gota":
 			_poly([c + Vector2(0, -16) * u, c + Vector2(10, 2) * u, c + Vector2(7, 11) * u, c + Vector2(0, 14) * u, c + Vector2(-7, 11) * u, c + Vector2(-10, 2) * u], a)
 			ElemArt.circle(self, c + Vector2(-3, 2) * u, 3.0 * u, Color(1, 1, 1, 0.5))
+		"tora":
+			# tora de madeira: tronco deitado com casca e a ponta cortada com os anéis
+			var casca := Color(0.42, 0.27, 0.14).lerp(a, 0.2)
+			var miolo := Color(0.86, 0.68, 0.42).lerp(a, 0.12)
+			_poly([c + Vector2(-13, -6) * u, c + Vector2(8, -6) * u, c + Vector2(8, 10) * u, c + Vector2(-13, 10) * u], casca)
+			for k in 3:
+				draw_line(c + Vector2(-12, -2 + k * 5) * u, c + Vector2(7, -2 + k * 5) * u, casca.darkened(0.35), 1.2 * u)
+			ElemArt.circle(self, c + Vector2(8, 2) * u, 8.5 * u, casca.darkened(0.25))
+			ElemArt.circle(self, c + Vector2(8, 2) * u, 7.0 * u, miolo)
+			draw_arc(c + Vector2(8, 2) * u, 4.6 * u, 0.0, TAU, 20, miolo.darkened(0.35), 1.1 * u, true)
+			draw_arc(c + Vector2(8, 2) * u, 2.2 * u, 0.0, TAU, 14, miolo.darkened(0.35), 1.1 * u, true)
+		"varinha":
+			# corpo de varinha: cabo comprido e fino, com veios e a ponta arredondada
+			var corpo := Color(0.5, 0.33, 0.17).lerp(a, 0.35)
+			draw_line(c + Vector2(-12, 13) * u, c + Vector2(11, -12) * u, corpo.darkened(0.5), 6.0 * u, true)
+			draw_line(c + Vector2(-12, 13) * u, c + Vector2(11, -12) * u, corpo, 4.0 * u, true)
+			draw_line(c + Vector2(-11, 11) * u, c + Vector2(9, -10) * u, corpo.lightened(0.3), 1.2 * u, true)
+			ElemArt.circle(self, c + Vector2(12, -13) * u, 3.4 * u, corpo.darkened(0.2))
+			draw_line(c + Vector2(-9, 6) * u, c + Vector2(-5, 10) * u, corpo.darkened(0.6), 2.4 * u)
 		"osso":
 			draw_line(c + Vector2(-10, 10) * u, c + Vector2(10, -10) * u, a, 5.0 * u, true)
 			for e in [Vector2(-10, 10), Vector2(10, -10)]:
