@@ -52,9 +52,14 @@ func _load() -> void:
 	Chars.ajustar_mundo(Chars.slot)  # vale também para um código antigo importado
 	chefes_mortos = []
 	pontos = {}
+	prof = {}
+	ferramentas = []
 	var c := ConfigFile.new()
 	if c.load(Chars.path()) == OK:
 		chefes_mortos = Array(c.get_value("jogador", "chefes", []))
+		ferramentas = Array(c.get_value("jogador", "ferramentas", []))
+		var pf = c.get_value("jogador", "profissoes", {})
+		prof = pf if pf is Dictionary else {}
 		var pv = c.get_value("jogador", "pontos", {})
 		pontos = pv if pv is Dictionary else {}
 		xp = int(c.get_value("jogador", "xp", 0))
@@ -120,6 +125,8 @@ func save() -> void:
 	var c := ConfigFile.new()
 	c.set_value("jogador", "mundo", Chars.MUNDO)
 	c.set_value("jogador", "chefes", chefes_mortos)
+	c.set_value("jogador", "profissoes", prof)
+	c.set_value("jogador", "ferramentas", ferramentas)
 	c.set_value("jogador", "pontos", pontos)
 	c.set_value("jogador", "classe", classe)
 	c.set_value("jogador", "nome", Chars.nome)

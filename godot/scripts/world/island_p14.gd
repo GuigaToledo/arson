@@ -34,6 +34,8 @@ func start_game(slot: int) -> void:
 		_teste_summon.call_deferred()
 	if "--teste-npc" in OS.get_cmdline_user_args():
 		_teste_npc.call_deferred()
+	if "--teste-mineracao" in OS.get_cmdline_user_args():
+		_teste_mineracao.call_deferred()
 	if "--teste-predios" in OS.get_cmdline_user_args():
 		_teste_predios.call_deferred()
 	if "--teste-morte-dragao" in OS.get_cmdline_user_args():

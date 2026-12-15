@@ -73,6 +73,9 @@ var quests_done := 0
 ## Chefes de passagem já derrotados (liberam os teleportes) e áreas visitadas: nome -> [x, y].
 var chefes_mortos: Array = []
 var pontos := {}
+## Profissões (nome -> XP) e ferramentas compradas.
+var prof := {}
+var ferramentas: Array = []
 var quests_ilhas := 0  # quantas missões da fila das Ilhas do Fim já foram entregues
 ## Recompensas esperando escolha no balcão da Elyra (ids dos itens oferecidos).
 var premios: Array = []

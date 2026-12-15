@@ -364,5 +364,101 @@
   "cor": "#8a5a30",
   "forma": "ensopado",
   "comer": 900
+ },
+ "min_cobre": {
+  "nome": "Minério de Cobre",
+  "preco": 6,
+  "cor": "#d97b3f",
+  "forma": "cristal"
+ },
+ "min_ferro": {
+  "nome": "Minério de Ferro",
+  "preco": 14,
+  "cor": "#8d96a8",
+  "forma": "cristal"
+ },
+ "min_prata": {
+  "nome": "Minério de Prata",
+  "preco": 30,
+  "cor": "#e8eef8",
+  "forma": "cristal"
+ },
+ "min_mithril": {
+  "nome": "Minério de Mithril",
+  "preco": 42,
+  "cor": "#63e0d8",
+  "forma": "cristal"
+ },
+ "min_ouro": {
+  "nome": "Minério de Ouro",
+  "preco": 70,
+  "cor": "#ffd23a",
+  "forma": "cristal"
+ },
+ "min_adamante": {
+  "nome": "Minério de Adamante",
+  "preco": 62,
+  "cor": "#59d67a",
+  "forma": "cristal"
+ },
+ "min_obsidiana": {
+  "nome": "Minério de Obsidiana",
+  "preco": 84,
+  "cor": "#8a4ac8",
+  "forma": "cristal"
+ },
+ "min_draconio": {
+  "nome": "Minério de Dracônio",
+  "preco": 115,
+  "cor": "#ff4a2a",
+  "forma": "cristal"
+ },
+ "min_aco_ancestral": {
+  "nome": "Minério de Aço Ancestral",
+  "preco": 150,
+  "cor": "#c8a860",
+  "forma": "cristal"
+ },
+ "min_ecoita": {
+  "nome": "Minério de Ecoíta",
+  "preco": 180,
+  "cor": "#ffb060",
+  "forma": "cristal"
+ },
+ "min_platina": {
+  "nome": "Minério de Platina",
+  "preco": 240,
+  "cor": "#cfe8ff",
+  "forma": "cristal"
+ },
+ "min_cronita": {
+  "nome": "Minério de Cronita",
+  "preco": 230,
+  "cor": "#6a8aff",
+  "forma": "cristal"
+ },
+ "min_umbrita": {
+  "nome": "Minério de Umbrita",
+  "preco": 280,
+  "cor": "#b060ff",
+  "forma": "cristal"
+ },
+ "min_glacita": {
+  "nome": "Minério de Glacita",
+  "preco": 340,
+  "cor": "#9ae8ff",
+  "forma": "cristal"
+ },
+ "min_caosita": {
+  "nome": "Minério de Caosita",
+  "preco": 410,
+  "cor": "#ff48b0",
+  "forma": "cristal"
+ },
+ "min_ferro_fim": {
+  "nome": "Minério de Ferro do Fim",
+  "preco": 500,
+  "cor": "#ff2030",
+  "forma": "cristal"
  }
 }

@@ -1,0 +1,162 @@
+[
+ {
+  "id": "cobre",
+  "nome": "Cobre",
+  "nivel": 1,
+  "xp": 18,
+  "tempo": 3.0,
+  "volta": 60,
+  "cor": "#d97b3f",
+  "raridade": "comum"
+ },
+ {
+  "id": "ferro",
+  "nome": "Ferro",
+  "nivel": 30,
+  "xp": 38,
+  "tempo": 3.5,
+  "volta": 120,
+  "cor": "#8d96a8",
+  "raridade": "comum"
+ },
+ {
+  "id": "prata",
+  "nome": "Prata",
+  "nivel": 70,
+  "xp": 78,
+  "tempo": 4.0,
+  "volta": 180,
+  "cor": "#e8eef8",
+  "raridade": "incomum"
+ },
+ {
+  "id": "mithril",
+  "nome": "Mithril",
+  "nivel": 90,
+  "xp": 98,
+  "tempo": 4.0,
+  "volta": 180,
+  "cor": "#63e0d8",
+  "raridade": "incomum"
+ },
+ {
+  "id": "ouro",
+  "nome": "Ouro",
+  "nivel": 90,
+  "xp": 98,
+  "tempo": 4.0,
+  "volta": 180,
+  "cor": "#ffd23a",
+  "raridade": "incomum"
+ },
+ {
+  "id": "adamante",
+  "nome": "Adamante",
+  "nivel": 120,
+  "xp": 128,
+  "tempo": 4.5,
+  "volta": 240,
+  "cor": "#59d67a",
+  "raridade": "raro"
+ },
+ {
+  "id": "obsidiana",
+  "nome": "Obsidiana",
+  "nivel": 150,
+  "xp": 158,
+  "tempo": 4.5,
+  "volta": 240,
+  "cor": "#8a4ac8",
+  "raridade": "raro"
+ },
+ {
+  "id": "draconio",
+  "nome": "Dracônio",
+  "nivel": 180,
+  "xp": 188,
+  "tempo": 5.0,
+  "volta": 300,
+  "cor": "#ff4a2a",
+  "raridade": "muito raro"
+ },
+ {
+  "id": "aco_ancestral",
+  "nome": "Aço Ancestral",
+  "nivel": 230,
+  "xp": 238,
+  "tempo": 5.0,
+  "volta": 360,
+  "cor": "#c8a860",
+  "raridade": "muito raro"
+ },
+ {
+  "id": "ecoita",
+  "nome": "Ecoíta",
+  "nivel": 250,
+  "xp": 258,
+  "tempo": 5.0,
+  "volta": 360,
+  "cor": "#ffb060",
+  "raridade": "épico"
+ },
+ {
+  "id": "platina",
+  "nome": "Platina",
+  "nivel": 250,
+  "xp": 258,
+  "tempo": 5.0,
+  "volta": 360,
+  "cor": "#cfe8ff",
+  "raridade": "épico"
+ },
+ {
+  "id": "cronita",
+  "nome": "Cronita",
+  "nivel": 300,
+  "xp": 308,
+  "tempo": 5.5,
+  "volta": 420,
+  "cor": "#6a8aff",
+  "raridade": "épico"
+ },
+ {
+  "id": "umbrita",
+  "nome": "Umbrita",
+  "nivel": 350,
+  "xp": 358,
+  "tempo": 5.5,
+  "volta": 420,
+  "cor": "#b060ff",
+  "raridade": "épico"
+ },
+ {
+  "id": "glacita",
+  "nome": "Glacita",
+  "nivel": 400,
+  "xp": 408,
+  "tempo": 6.0,
+  "volta": 480,
+  "cor": "#9ae8ff",
+  "raridade": "lendário"
+ },
+ {
+  "id": "caosita",
+  "nome": "Caosita",
+  "nivel": 450,
+  "xp": 458,
+  "tempo": 6.0,
+  "volta": 480,
+  "cor": "#ff48b0",
+  "raridade": "lendário"
+ },
+ {
+  "id": "ferro_fim",
+  "nome": "Ferro do Fim",
+  "nivel": 500,
+  "xp": 508,
+  "tempo": 6.0,
+  "volta": 600,
+  "cor": "#ff2030",
+  "raridade": "lendário"
+ }
+]

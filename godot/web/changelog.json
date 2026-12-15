@@ -1,5 +1,16 @@
 [
  {
+  "versao": "0.20.1",
+  "data": "2026-12-14",
+  "titulo": "Mineração",
+  "itens": [
+   "Compre uma picareta com o Borin e toque numa rocha de minério para minerar",
+   "16 minérios espalhados pelo mapa conforme o nível, do cobre ao Ferro do Fim; cada rocha esgota e volta depois",
+   "Profissão de mineração do nível 1 ao 500, visível na ficha do personagem",
+   "Minérios ocupam a mochila e podem ser vendidos e trocados com outros jogadores"
+  ]
+ },
+ {
   "versao": "0.20.0",
   "data": "2026-12-14",
   "titulo": "Mundo novo (todos recomeçam do nível 1)",

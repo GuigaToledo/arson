@@ -62,6 +62,11 @@ static func dados(p: Player) -> Array:
 	por.call("Personagem", "Experiência", "%d / %d (%.1f%%)" % [p.xp - a, b - a, 100.0 * float(p.xp - a) / maxf(1.0, float(b - a))], null, "faltam %d para o nível %d" % [b - p.xp, xl + 1])
 	por.call("Personagem", "Ouro", str(p.gold))
 	por.call("Personagem", "Mochila", "%d / %d espaços" % [p.usados(), p.espacos()], p.espacos())
+	# ---- profissões
+	var xp_min := int(p.prof.get("mineracao", 0))
+	var Prof_ = load("res://scripts/game/profissoes.gd")
+	por.call("Profissões", "Mineração", "nível %d" % Prof_.nivel(xp_min), Prof_.nivel(xp_min),
+		"%.1f%% para o próximo%s" % [100.0 * Prof_.progresso(xp_min), "" if p.ferramentas.has("picareta") else " · compre uma picareta com o Borin"])
 	# ---- vida e mana
 	var eq_vida := float(g.get("vida", 0))
 	var eq_mana := float(g.get("mana", 0))

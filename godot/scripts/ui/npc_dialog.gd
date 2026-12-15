@@ -222,6 +222,8 @@ func _render(say: String) -> void:
 				if loja == "padaria":
 					_padaria()
 				else:
+					if loja == "ferreiro":
+						_ferramentas()
 					_equip_shop()
 			"vender":
 				_sell_page()

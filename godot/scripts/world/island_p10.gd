@@ -456,3 +456,88 @@ func _teste_msg_rede() -> void:
 	for r in amigos:
 		r.queue_free()
 	sync.queue_free()
+
+
+## Teste (--teste-mineracao): picareta no Borin, rochas alcançáveis, minerar, XP, rocha que
+## esgota, nível exigido e o que fica salvo.
+func _teste_mineracao() -> void:
+	await get_tree().create_timer(2.0).timeout
+	player.immortal_t = 900.0
+	for k in Settings.auto:
+		if typeof(Settings.auto[k]) == TYPE_BOOL:
+			Settings.auto[k] = false
+	for m in get_tree().get_nodes_in_group("monsters"):
+		if not m.info.get("dummy", false):
+			m.queue_free()
+	var rochas := get_tree().get_nodes_in_group("rochas")
+	var livre := {Vector2i(map.spawn): true}
+	var fila: Array[Vector2i] = [Vector2i(map.spawn)]
+	var ilhas: Array = Ilhas.dados().ilhas
+	for il in ilhas:
+		var c := Vector2i(int(il.chegada[0]), int(il.chegada[1]))
+		livre[c] = true
+		fila.append(c)
+	var i := 0
+	while i < fila.size():
+		var p: Vector2i = fila[i]
+		i += 1
+		for dv: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var q: Vector2i = p + dv
+			if not livre.has(q) and map.walkable_grid(Vector2(q) + Vector2(0.5, 0.5)):
+				livre[q] = true
+				fila.append(q)
+	var fora := rochas.filter(func(r): return not livre.has(Vector2i(Iso.to_grid(r.position)))).size()
+	var cobre := rochas.filter(func(r): return r.metal.id == "cobre")
+	var ferro := rochas.filter(func(r): return r.metal.id == "ferro")
+	print("MINERACAO rochas=", rochas.size(), " sem caminho=", fora, " cobre=", cobre.size(), " ferro=", ferro.size())
+	var ok := rochas.size() >= 200 and fora == 0 and cobre.size() >= 12
+	player.prof = {}
+	player.ferramentas = []
+	player.loot = {}
+	player.bag.clear()  # o perfil de teste pode estar com a mochila cheia
+	player.gold = 500
+	var r: Node2D = cobre[0]
+	player.global_position = r.global_position + Vector2(48, 10)
+	await get_tree().create_timer(0.3).timeout
+	player._minerador().tocar(r)
+	var sem: bool = not player.mineracao.trabalhando
+	player.ferramentas = ["picareta"]
+	player._minerador().tocar(ferro[0])
+	await get_tree().create_timer(0.2).timeout
+	player.global_position = ferro[0].global_position + Vector2(48, 10)
+	player.target = null
+	player._minerador().tocar(ferro[0])
+	var exige: bool = not player.mineracao.trabalhando
+	player.global_position = r.global_position + Vector2(48, 10)
+	player.target = null
+	await get_tree().create_timer(0.3).timeout
+	var tinha: int = r.resta
+	player._minerador().tocar(r)
+	var comecou: bool = player.mineracao.trabalhando
+	await get_tree().create_timer(3.0 * tinha + 2.0).timeout
+	var pegou := int(player.loot.get("min_cobre", 0))
+	print("MINERACAO sem picareta recusa=", sem, " ferro exige nivel=", exige, " comecou=", comecou, " minerios=", pegou, "/", tinha,
+		" xp=", player.prof.get("mineracao", 0), " esgotou=", not r.cheia(), " parou=", not player.mineracao.trabalhando)
+	ok = ok and sem and exige and comecou and pegou == tinha and int(player.prof.get("mineracao", 0)) == 18 * tinha and not r.cheia() and not player.mineracao.trabalhando
+	# andar interrompe
+	var r2: Node2D = cobre[1]
+	player.global_position = r2.global_position + Vector2(48, 10)
+	player.target = null
+	await get_tree().create_timer(0.3).timeout
+	player._minerador().tocar(r2)
+	await get_tree().create_timer(0.5).timeout
+	player.global_position += Vector2(60, 0)  # saiu andando
+	await get_tree().create_timer(0.4).timeout
+	var interrompe: bool = not player.mineracao.trabalhando
+	# salvar e carregar
+	player.save()
+	player.prof = {}
+	player.ferramentas = []
+	player._load()
+	var salvo: bool = player.ferramentas.has("picareta") and int(player.prof.get("mineracao", 0)) == 18 * tinha and int(player.loot.get("min_cobre", 0)) == tinha
+	var P = load("res://scripts/game/profissoes.gd")
+	var curva: bool = P.nivel(0) == 1 and P.nivel(P.para_subir(1)) == 2 and P.nivel(1000000000) == 500
+	print("MINERACAO andar interrompe=", interrompe, " salvo=", salvo, " curva=", curva)
+	ok = ok and interrompe and salvo and curva
+	print("MINERACAO OK" if ok else "MINERACAO FALHOU")
+	get_tree().quit()

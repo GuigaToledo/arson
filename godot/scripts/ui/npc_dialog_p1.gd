@@ -131,6 +131,27 @@ func _rei_page(nm: String) -> void:
 		_col.add_child(_row([_btn("Conversar", Callable(self, "_conversar_morador"))]))
 
 
+const Mineracao := preload("res://scripts/game/mineracao.gd")
+
+
+## Ferramentas de ofício do Borin (ficam com o personagem, não ocupam espaço).
+func _ferramentas() -> void:
+	if player.ferramentas.has(Mineracao.FERRAMENTA):
+		_col.add_child(_lbl("Picareta: você já tem. Toque numa rocha de minério para minerar.", 13, DIM))
+	else:
+		_col.add_child(_row([_btn("Picareta (%d de ouro)" % Mineracao.PRECO, _comprar_picareta)]))
+
+
+func _comprar_picareta() -> void:
+	if player.gold < Mineracao.PRECO:
+		call("_render", "A picareta custa %d de ouro, e você tem %d." % [Mineracao.PRECO, player.gold])
+		return
+	player.gold -= Mineracao.PRECO
+	player.ferramentas.append(Mineracao.FERRAMENTA)
+	player.save()
+	call("_render", "Boa picareta. Há cobre nas rochas da Vila dos Slimes e da Floresta dos Goblins.")
+
+
 func _comprar_comida(id: String, preco: int) -> bool:
 	if player.gold < preco:
 		call("_render", "Isso custa %d de ouro, e você só tem %d." % [preco, player.gold])

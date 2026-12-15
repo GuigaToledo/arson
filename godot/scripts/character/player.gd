@@ -3,6 +3,42 @@ class_name Player
 extends "res://scripts/character/player_p6.gd"
 
 
+const Profissoes := preload("res://scripts/game/profissoes.gd")
+var mineracao: Node2D
+
+
+func nivel_de(profissao: String) -> int:
+	return Profissoes.nivel(int(prof.get(profissao, 0)))
+
+
+func ganhar_profissao(profissao: String, nome: String, pontos_xp: int) -> void:
+	var antes := nivel_de(profissao)
+	prof[profissao] = int(prof.get(profissao, 0)) + pontos_xp
+	CombatText.add(global_position + Vector2(0, -118), "+%d XP de %s" % [pontos_xp, nome.to_lower()], Color(0.7, 0.9, 1.0))
+	if nivel_de(profissao) > antes:
+		CombatText.add(global_position + Vector2(0, -150), "%s nível %d!" % [nome.to_upper(), nivel_de(profissao)], Color(1, 0.85, 0.35), true)
+		Registro.add("aviso", "%s subiu para o nível %d" % [nome, nivel_de(profissao)])
+
+
+## A ação de minerar (nó criado na primeira vez).
+func _minerador() -> Node2D:
+	if mineracao == null or not is_instance_valid(mineracao):
+		mineracao = (load("res://scripts/game/mineracao.gd") as GDScript).new()
+		mineracao.pl = self
+		mineracao.z_index = 2
+		add_child(mineracao)
+	return mineracao
+
+
+## Rocha de minério tocada na posição `p`.
+func rocha_at(p: Vector2) -> Node2D:
+	for r in get_tree().get_nodes_in_group("rochas"):
+		var q: Vector2 = r.global_position
+		if r.visible and absf(p.x - q.x) < 32.0 and p.y < q.y + 10.0 and p.y > q.y - 62.0:
+			return r
+	return null
+
+
 ## Zoom da câmera (menu → Gráficos, roda do mouse, + e -).
 func set_zoom(z: float) -> void:
 	Settings.zoom = clampf(z, Settings.ZOOM_MIN, Settings.ZOOM_MAX)
@@ -26,6 +62,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 		return
 	var mb := ev as InputEventMouseButton
 	if mb and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+		if mineracao != null and is_instance_valid(mineracao):
+			mineracao.parar()  # qualquer outro toque larga a picareta
 		var np := npc_at(get_global_mouse_position())
 		if np != null:
 			if Rules.gdist(global_position, np.global_position) <= (3.2 if np is HouseChest else 2.5):
@@ -38,6 +76,10 @@ func _unhandled_input(ev: InputEvent) -> void:
 		var m := monster_at(get_global_mouse_position())
 		if m != null:
 			foe = m
+			return
+		var pedra := rocha_at(get_global_mouse_position())
+		if pedra != null:
+			_minerador().tocar(pedra)
 			return
 		target = get_global_mouse_position()
 		marker.show_at(target)
