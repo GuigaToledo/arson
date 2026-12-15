@@ -619,7 +619,8 @@ func _marcenaria(lista: VBoxContainer) -> void:
 	var texto := "Varinha de madeira (sem pedra): %d toras. A Aveline junta com a pedra e encanta." % Marcenaria.TORAS
 	if por_que != "":
 		texto += "\nfalta: " + por_que
-	_linha(lista, texto, [["Serrar", _tr(5.0, func(): return Marcenaria.serrar(_pl, _ordem)), por_que == ""]])
+	var vezes: int = int(_pl.loot.get("tora_" + madeira, 0)) / Marcenaria.TORAS
+	_linha(lista, texto, [["Serrar (5 s)", _tr(5.0, func(): return Marcenaria.serrar(_pl, _ordem)), por_que == ""], ["Tudo (%d)" % vezes, _serie.bind(vezes, 5.0, func(): return Marcenaria.serrar(_pl, _ordem), "Varinha"), por_que == "" and vezes > 1]])
 	lista.add_child(UiKit.label("Toras: %d de %s" % [int(_pl.loot.get("tora_" + madeira, 0)), Marcenaria.Rocha.madeiras()[madeira].nome], 13, UiKit.DIM))
 
 
