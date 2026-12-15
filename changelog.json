@@ -1,5 +1,13 @@
 [
  {
+  "versao": "0.22.1",
+  "data": "2026-12-15",
+  "titulo": "Rei Goblin mais perto",
+  "itens": [
+   "O Rei Goblin saiu do outro lado do rio e agora fica na floresta ao sul da cidade, antes do rio"
+  ]
+ },
+ {
   "versao": "0.22.0",
   "data": "2026-12-15",
   "titulo": "Leilão e hierarquia da guarda",
