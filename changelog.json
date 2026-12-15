@@ -1,5 +1,13 @@
 [
  {
+  "versao": "0.24.3",
+  "data": "2026-12-15",
+  "titulo": "Serrar tudo",
+  "itens": [
+   "Serraria: botão Tudo para serrar todos os corpos de varinha de uma vez, um a um (5 s cada)"
+  ]
+ },
+ {
   "versao": "0.24.2",
   "data": "2026-12-15",
   "titulo": "Interface menor no computador e marcenaria ao cortar",
