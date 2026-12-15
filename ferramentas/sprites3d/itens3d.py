@@ -468,6 +468,44 @@ def construir(arm, body, item_id, it):
             pecas.append(lo)
         # na mão direita: o cajado fica em pé com a mão um pouco abaixo do meio
         _segue_mao(s, arm, "hand_r", {"staff": (0, -0.03, -0.22), "rod": (0, -0.03, 0.18), "wand": (0, -0.04, 0.1)}[e])
+    elif e in ("picareta", "machado"):
+        # ferramenta de coleta: cabo de madeira (cor do item) e cabeça de ferro (cor de destaque).
+        # Local: cabo em Z; o fio/ponta de ataque fica em +Y
+        comp = 0.82
+        bpy.ops.mesh.primitive_cylinder_add(vertices=10, radius=0.028, depth=comp)
+        s = bpy.context.active_object
+        s.name = tag + "_haste"
+        s.data.materials.append(couro("madeira_" + tag, c))
+        top = comp * 0.5 - 0.05
+        if e == "picareta":
+            for lado, nome in ((1.0, "frente"), (-1.0, "tras")):
+                g = _tubo(tag + "_ponta_" + nome, [((0, 0.0, top + 0.03), 0.045), ((0, lado * 0.13, top + 0.02), 0.034),
+                          ((0, lado * 0.25, top - 0.03), 0.02), ((0, lado * 0.33, top - 0.11), 0.003)], m_ouro)
+                g.parent = s
+                pecas.append(g)
+        else:
+            perfil = [(0.0, 0.06), (0.14, 0.09), (0.23, 0.14), (0.27, 0.01), (0.24, -0.15), (0.12, -0.08), (0.0, -0.07)]
+            bm = bmesh.new()
+            faces = []
+            for x in (-0.022, 0.022):
+                faces.append([bm.verts.new((x * (1.0 - y / 0.30), y, top + z)) for y, z in perfil])
+            bm.faces.new(faces[0])
+            bm.faces.new(list(reversed(faces[1])))
+            for i in range(len(perfil)):
+                j = (i + 1) % len(perfil)
+                bm.faces.new((faces[0][i], faces[1][i], faces[1][j], faces[0][j]))
+            bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+            lam = _malha(tag + "_lamina", bm, m_ouro)
+            for p in lam.data.polygons:
+                p.use_smooth = False
+            lam.parent = s
+            nuca = _cubo(tag + "_nuca", (0.06, 0.09, 0.11), (0, -0.06, top), m_ouro)
+            nuca.parent = s
+            pecas += [lam, nuca]
+        olho = _torno(tag + "_olho", [(0.04, top - 0.05), (0.046, top), (0.04, top + 0.06)], m_ouro, 12)
+        olho.parent = s
+        pecas += [s, olho]
+        _segue_mao(s, arm, "hand_r", (0, -0.03, 0.0))
     elif e == "book":
         # grimório ABERTO em V: lombada embaixo ao longo da frente, capas subindo para os lados,
         # folhas soltas e um selo brilhando. Tudo preso a um vazio; maos.py o põe sobre a palma.

@@ -1,6 +1,6 @@
 extends Node2D
 ## Coleta (minerar rochas e cortar árvores raras): cada uma é um trabalho de 30 segundos, com a
-## ferramenta desenhada sobre a pose de ataque, que rende de 1 a 10 unidades (das rochas, às vezes
+## ferramenta na mão no lugar da arma (ver CharacterVisual), que rende de 1 a 10 unidades (das rochas, às vezes
 ## uma gema). Com "sem parar" ligado, o personagem procura a próxima, desvia de água e paredes e
 ## continua sozinho. Filho do jogador.
 
@@ -9,7 +9,8 @@ const Joalheria := preload("res://scripts/game/joalheria.gd")
 const FERRAMENTA := "picareta"
 const PRECO := 100
 const ALCANCE := 1.9   # tiles
-const GOLPE := 0.9     # segundos entre batidas
+const GOLPE := 0.9     # segundos entre batidas (um ciclo da animação)
+const BATIDA := 0.62   # quando, dentro do ciclo, a ferramenta acerta
 const MAX_MINERIOS := 10
 const CHANCE_GEMA := 0.12
 const BUSCA := 70      # tiles em volta onde procurar a próxima rocha
@@ -64,6 +65,8 @@ func parar() -> void:
 
 
 func _soltar() -> void:
+	if pl != null and CharacterVisual.FERRAMENTAS.has(pl.anim):
+		pl.play_action("idle", 0.0)  # guarda a ferramenta na hora
 	trabalhando = false
 	rocha = null
 	_caminho = PackedVector2Array()
@@ -149,10 +152,10 @@ func _trabalhar(delta: float) -> void:
 	_faisca += delta
 	_golpe -= delta
 	if _golpe <= 0.0:
-		_golpe = GOLPE
-		_faisca = -0.35  # a batida acontece no fim do movimento
+		_golpe += GOLPE
+		_faisca = -BATIDA
 		pl.facing = Iso.dir_from_vector(rocha.global_position - pl.global_position)
-		pl.play_action("attack", 0.5)
+		pl.play_action("chop" if _prof == "corte" else "mine", GOLPE + 0.2)
 	_falta -= delta
 	if _falta <= 0.0:
 		_colher()
@@ -280,31 +283,8 @@ func _draw() -> void:
 	var feito := 1.0 - _falta / ciclo
 	draw_rect(Rect2(-27, -122, 54, 7), Color(0, 0, 0, 0.75))
 	draw_rect(Rect2(-25, -120, 50.0 * feito, 3), Color.html(str(rocha.metal.cor)).lightened(0.2))
-	var lado := 1.0 if rocha.global_position.x >= pl.global_position.x else -1.0
-	var mao := Vector2(13.0 * lado, -52)
-	# levanta devagar e desce de uma vez
-	var f := fmod(GOLPE - _golpe, GOLPE) / GOLPE
-	var ang := lerpf(-0.3, -2.3, f / 0.6) if f < 0.6 else lerpf(-2.3, 0.55, minf(1.0, (f - 0.6) / 0.16))
-	var dir := Vector2(cos(ang) * lado, sin(ang))
-	var ponta := mao + dir * 30.0
-	draw_line(mao - dir * 5.0, ponta, Color(0.16, 0.09, 0.04), 5.0)
-	draw_line(mao - dir * 5.0, ponta, Color(0.55, 0.37, 0.18), 3.0)
-	var n := dir.orthogonal()
-	if str(rocha.metal.get("ferramenta", FERRAMENTA)) == "machado":
-		var fio := n * lado  # a lâmina aponta para onde o golpe desce
-		draw_colored_polygon(PackedVector2Array([ponta - dir * 7, ponta + dir * 2, ponta + fio * 13 + dir * 7, ponta + fio * 16 - dir * 3, ponta + fio * 11 - dir * 11]), Color(0.66, 0.69, 0.76))
-		draw_polyline(PackedVector2Array([ponta + fio * 13 + dir * 7, ponta + fio * 16 - dir * 3, ponta + fio * 11 - dir * 11]), Color(0.95, 0.97, 1.0), 1.6)
-		draw_colored_polygon(PackedVector2Array([ponta - dir * 6, ponta + dir * 3, ponta - fio * 6 + dir * 3, ponta - fio * 6 - dir * 6]), Color(0.4, 0.42, 0.5))
-		draw_circle(mao, 3.2, Color(0.75, 0.55, 0.4))
-		return
-	# cabeça em 2,5D: duas faces
-	var a := ponta + n * 15.0 - dir * 4.0
-	var b := ponta - n * 15.0 - dir * 4.0
-	draw_colored_polygon(PackedVector2Array([a, ponta + dir * 4.0, ponta - dir * 2.0]), Color(0.72, 0.75, 0.82))
-	draw_colored_polygon(PackedVector2Array([ponta + dir * 4.0, b, ponta - dir * 2.0]), Color(0.45, 0.47, 0.55))
-	draw_polyline(PackedVector2Array([a, ponta + dir * 4.0, b]), Color(0.1, 0.1, 0.12), 1.2)
-	draw_circle(mao, 3.2, Color(0.75, 0.55, 0.4))
 	if _faisca >= 0.0 and _faisca < 0.22:
+		var lado := 1.0 if rocha.global_position.x >= pl.global_position.x else -1.0
 		var alvo: Vector2 = rocha.global_position - pl.global_position + Vector2(-8.0 * lado, -22)
 		var cor := Color.html(str(rocha.metal.cor))
 		for i in 7:

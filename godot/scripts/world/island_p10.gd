@@ -515,7 +515,16 @@ func _teste_mineracao() -> void:
 	M.ciclo = 1.5
 	player._minerador().tocar(r)
 	var comecou: bool = player.mineracao.trabalhando
-	await get_tree().create_timer(2.6).timeout
+	await get_tree().create_timer(0.2).timeout
+	var vis: CharacterVisual = player.visual
+	var mao: EquipLayer = vis.layers.get(EquipSlot.Slot.MAIN_HAND)
+	var na_mao: bool = vis.na_mao == "picareta" and mao != null and mao.item.id == &"picareta" and mao._lay_spr != null and mao._lay_spr.animation.begins_with("mine")
+	var corpo: EquipLayer = vis.layers[-1]
+	na_mao = na_mao and corpo._sprite.animation.begins_with("mine")
+	await get_tree().create_timer(2.4).timeout
+	var voltou: bool = vis.na_mao == "" and (mao.item == null or mao.item.id != &"picareta")
+	print("MINERACAO ferramenta na mao=", na_mao, " arma de volta=", voltou)
+	ok = ok and na_mao and voltou
 	var pegou := int(player.loot.get("min_cobre", 0))
 	print("MINERACAO sem picareta recusa=", sem, " ferro exige nivel=", exige, " comecou=", comecou, " minerios=", pegou,
 		" xp=", player.prof.get("mineracao", 0), " esgotou=", not r.cheia(), " parou=", not player.mineracao.trabalhando)

@@ -7,7 +7,20 @@ import bpy, math, re
 from mathutils import Vector, Matrix
 
 # comprimento total e distância da ponta de baixo até onde a mão segura (parado, na magia)
-HASTES = {"staff": (1.75, 1.02, 1.12), "rod": (0.95, 0.34, 0.34), "wand": (0.42, 0.07, 0.07)}
+HASTES = {"staff": (1.75, 1.02, 1.12), "rod": (0.95, 0.34, 0.34), "wand": (0.42, 0.07, 0.07),
+          "picareta": (0.82, 0.26, 0.26), "machado": (0.82, 0.26, 0.26)}
+# golpe de minerar/cortar com as duas mãos, um quadro por linha: punho direito (a partir do ombro),
+# direção do cabo (do punho para a cabeça) e inclinação do tronco em graus (positivo = para a frente)
+GOLPE = [
+    ((0.11, -0.36, -0.22), (-0.10, -0.75, 0.65), 10),   # pronto
+    ((0.10, -0.36, -0.05), (-0.12, -0.35, 0.95), 2),    # subindo
+    ((0.09, -0.24, 0.16), (-0.14, 0.15, 1.00), -8),
+    ((0.08, -0.10, 0.28), (-0.16, 0.75, 0.65), -14),    # lá atrás
+    ((0.08, -0.08, 0.29), (-0.16, 0.85, 0.50), -16),
+    ((0.11, -0.38, 0.08), (-0.10, -0.35, 0.95), 6),     # descendo
+    ((0.14, -0.40, -0.26), (-0.05, -0.93, -0.36), 30),  # batida
+    ((0.14, -0.39, -0.28), (-0.05, -0.90, -0.43), 29),
+]
 CAST6 = [0.35, 0.85, 1.0, 1.0, 0.7, 0.3]
 CAST8 = [0.55, 0.85, 1.0, 1.0, 1.0, 0.85, 0.65, 0.5]
 
@@ -152,6 +165,9 @@ class Maos:
         if jogo == "death":
             self._queda(Q, k / max(1, n - 1))
             return
+        if jogo == "mine":
+            self._minerar(Q, k % len(GOLPE))
+            return
         g = 0.0
         if jogo.startswith("cast"):
             tab = CAST6 if n == 6 else CAST8
@@ -218,6 +234,36 @@ class Maos:
             alto.normalize()
             rot = Matrix((alto, normal.cross(alto), normal)).transposed()
             self.escudo.matrix_world = Matrix.Translation(meio) @ rot.to_4x4()
+        bpy.context.view_layer.update()
+
+    def _minerar(self, Q, k):
+        """Golpe de picareta/machado: as duas mãos no cabo, o tronco acompanha e o fio da
+        ferramenta fica sempre do lado para onde o golpe vai (para baixo na batida)."""
+        punho, eixo, incl = GOLPE[k]
+        eixo = _v(*eixo).normalized()
+        pb = self.arm.pose.bones["spine_01"]
+        c = pb.head.copy()
+        giro = Matrix.Rotation(math.radians(incl), 4, Q @ _v(1, 0, 0))
+        pb.matrix = Matrix.Translation(c) @ giro @ Matrix.Translation(-c) @ pb.matrix
+        bpy.context.view_layer.update()
+        fio = _v(0, -eixo.z, eixo.y).normalized()
+        lado = eixo.cross(_v(1, 0, 0).cross(eixo)).normalized()
+        W, dq, pq = self.braco("r", Q, _v(*punho), _v(-0.6, 0.5, -0.6), fio, lado)
+        self.dedos("r", (62, 78, 55), (14, 30, 30))
+        d = (Q @ eixo).normalized()
+        y = Q @ fio
+        y = (y - d * y.dot(d)).normalized()
+        punhada = W + dq * 0.072 + pq * 0.03
+        if self.haste:
+            comp, segura = HASTES[self.estilo][0], HASTES[self.estilo][1]
+            rot = Matrix((y.cross(d), y, d)).transposed().to_4x4()
+            self.haste.matrix_world = Matrix.Translation(punhada + d * (comp * 0.5 - segura)) @ rot
+        # a mão esquerda segura o cabo mais embaixo
+        alvo = punhada - d * 0.17
+        S = self.arm.pose.bones["upperarm_l"].head.copy()
+        rel = Q.inverted() @ (alvo - S) - _v(0, -0.06, 0)
+        self.braco("l", Q, rel, _v(0.6, 0.5, -0.6), fio, -lado)
+        self.dedos("l", (62, 78, 55), (14, 30, 30))
         bpy.context.view_layer.update()
 
     def _queda(self, Q, u):

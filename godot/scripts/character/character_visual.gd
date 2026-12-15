@@ -9,7 +9,11 @@ const Series := preload("res://scripts/equipment/item_series.gd")
 const AuraSerie := preload("res://scripts/character/aura_serie.gd")
 var _aura_serie: Node2D
 ## Animações com ritmo próprio (quadros por segundo).
-const RITMO := {"sleep": 2.2, "wake": 5.5, "dive": 12.0}
+const RITMO := {"sleep": 2.2, "wake": 5.5, "dive": 12.0, "mine": 8.0 / 0.9, "chop": 8.0 / 0.9}
+## Animações de coleta: a ferramenta toma o lugar da arma (e a mão esquerda fica livre no cabo).
+## Vale também para os outros jogadores, que só recebem o nome da animação.
+const FERRAMENTAS := {"mine": "picareta", "chop": "machado"}
+var na_mao := ""  # ferramenta empunhada agora ("" = o equipamento normal)
 ## Camada extra desenhada na frente (capuz/manto da capa).
 const CAPE_FRONT := 100
 const S := EquipSlot.Slot
@@ -109,7 +113,7 @@ func set_glow(core_col: Color, eye_col: Color) -> void:
 
 
 func com_escudo() -> bool:
-	return equipment != null and EquipLayer.eh_escudo(equipment.get_item(S.OFF_HAND))
+	return na_mao == "" and equipment != null and EquipLayer.eh_escudo(equipment.get_item(S.OFF_HAND))
 
 
 ## Segundo conjunto de folhas (golpes marciais): usado quando a animação pedida está nele.
@@ -135,7 +139,34 @@ func _ajustar_escudo() -> void:
 	_reorder(true)
 
 
+static func _ferramenta(qual: String) -> EquipmentItem:
+	var it := EquipmentItem.new()
+	it.id = StringName(qual)
+	it.placeholder_style = StringName(qual)
+	it.placeholder_color = Color(0.5, 0.33, 0.19)    # cabo de madeira
+	it.placeholder_accent = Color(0.74, 0.77, 0.84)  # cabeça de ferro
+	return it
+
+
+## Troca a arma e a mão esquerda pela ferramenta de coleta, ou devolve o equipamento.
+func _empunhar(qual: String) -> void:
+	na_mao = qual
+	if equipment == null or body_item == null or so_corpo:
+		return
+	for s: int in [S.MAIN_HAND, S.OFF_HAND]:
+		if not layers.has(s):
+			_nova_camada(s)
+		var it: EquipmentItem = equipment.get_item(s)
+		if qual != "":
+			it = _ferramenta(qual) if s == S.MAIN_HAND else null
+		layers[s].set_item(it)
+	_ajustar_escudo()
+	_draw_acc = 1.0
+
+
 func _on_equipment_changed(slot: int, item: EquipmentItem) -> void:
+	if na_mao != "" and (slot == S.MAIN_HAND or slot == S.OFF_HAND):
+		return  # volta ao equipamento quando largar a ferramenta
 	if not layers.has(slot):
 		_nova_camada(slot)
 		_reorder(true)
@@ -202,6 +233,9 @@ func _tick_inner(delta: float, new_dir: String, new_anim: String, speed: float) 
 	_anim_t += delta
 	dir = new_dir
 	anim = new_anim
+	var ferramenta := str(FERRAMENTAS.get(anim, ""))
+	if ferramenta != na_mao:
+		_empunhar(ferramenta)
 	if anim == "walk" or anim == "run":
 		_phase += delta * speed * 0.085
 	else:
@@ -261,6 +295,8 @@ func _depth(slot: int, f: Vector2) -> float:
 	# Nas camadas 3D o corpo já recorta o que está atrás dele, então "atrás" é logo acima do corpo
 	# (a roupa e a capa continuam cobrindo o item).
 	var tras := body_item != null
+	if slot == S.MAIN_HAND and na_mao != "":
+		return 1.0 if f.y >= -0.1 else 0.05  # duas mãos: segue o lado para onde o corpo olha
 	if slot == S.MAIN_HAND:
 		if r.y * 0.8 + f.y * 0.6 >= -0.1:
 			return 1.0

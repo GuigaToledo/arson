@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.20.6",
+  "data": "2026-12-14",
+  "titulo": "Picareta e machado na mão",
+  "itens": [
+   "A ferramenta toma o lugar da arma enquanto você minera ou corta, segura com as duas mãos",
+   "Animação nova de golpe: ergue, desce e o fio bate para baixo"
+  ]
+ },
+ {
   "versao": "0.20.5",
   "data": "2026-12-14",
   "titulo": "Corte de madeira e marcenaria",
