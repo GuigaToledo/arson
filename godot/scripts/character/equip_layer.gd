@@ -88,7 +88,7 @@ static func camada(it: EquipmentItem, com_escudo := false) -> Array:
 		var emprestado := "res://assets/equip/%s/sprites.json" % str(it.get_meta("modelo"))
 		if FileAccess.file_exists(emprestado):
 			return [emprestado, it.get_meta("tom"), it.get_meta("tom")]
-	var proprio := "res://assets/equip/%s/sprites.json" % String(it.id).get_slice("#", 0)
+	var proprio := "res://assets/equip/%s/sprites.json" % String(it.id).get_slice("~", 0).get_slice("#", 0)
 	if FileAccess.file_exists(proprio):
 		return [proprio, Color.WHITE, Color.WHITE]
 	var estilo := "res://assets/equip/%s/sprites.json" % String(it.placeholder_style)

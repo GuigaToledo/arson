@@ -6,6 +6,8 @@ const Ferraria := preload("res://scripts/game/ferraria.gd")
 const ALCANCE := 2.0  # tiles
 const Joalheria := preload("res://scripts/game/joalheria.gd")
 const Marcenaria := preload("res://scripts/game/marcenaria.gd")
+const Runas := preload("res://scripts/game/runas.gd")
+var elemento := ""  # das pedras rúnicas
 ## Bancada de joalheiro: imagem e onde fica na ferraria (nas casas, o primeiro canto livre).
 const BANCADA_FERRARIA := Vector2(5.9, 2.7)
 const BANCADA_TAM := Vector2(1.6, 0.8)
@@ -32,6 +34,36 @@ static func montar(isl: Node2D, b) -> void:
 		o.predio = b
 		o.position = Iso.to_screen(b.og + b.local(Vector2(float(mv[1]) + float(mv[3]) * 0.5, float(mv[2]) + float(mv[4]) * 0.5)))
 		isl.entities.add_child(o)
+
+
+## As 8 pedras rúnicas, uma por elemento, num anel em volta da cidade.
+static func pedras(isl: Node2D) -> void:
+	var centro := Vector2(isl.CIDADE.position) + Vector2(isl.CIDADE.size) * 0.5
+	for i in Runas.ELEMENTOS.size():
+		var ang := TAU * i / Runas.ELEMENTOS.size() + 0.4
+		var alvo := (centro + Vector2(cos(ang) * 33.0, sin(ang) * 49.0)).floor() + Vector2(0.5, 0.5)
+		var o = load("res://scripts/world/oficina.gd").new()
+		o.tipo = "runa"
+		o.elemento = Runas.ELEMENTOS[i]
+		o.position = Iso.to_screen(_chao_livre(isl, alvo))
+		isl.entities.add_child(o)
+
+
+## Chão aberto (3×3) mais perto de um ponto.
+static func _chao_livre(isl: Node2D, alvo: Vector2) -> Vector2:
+	for r in 14:
+		for dy in range(-r, r + 1):
+			for dx in range(-r, r + 1):
+				if maxi(absi(dx), absi(dy)) != r:
+					continue
+				var p := alvo + Vector2(dx, dy)
+				var livre := true
+				for y in range(-1, 2):
+					for x in range(-1, 2):
+						livre = livre and isl.map.walkable_grid(p + Vector2(x, y))
+				if livre:
+					return p
+	return alvo
 
 
 ## Bancada de joalheiro: na ferraria (sempre) ou numa casa (só depois de comprada).
@@ -74,11 +106,15 @@ static func _canto_livre(b) -> Vector2:
 
 func _ready() -> void:
 	add_to_group("oficinas")
+	if tipo == "runa":
+		scale = Vector2(1.4, 1.4)
 	if em_casa:
 		_atualizar_casa()
 
 
 func jogador_dentro(pl: Node2D) -> bool:
+	if tipo == "runa":
+		return true  # fica ao ar livre
 	var g := Iso.to_grid(pl.global_position)
 	return Rect2(predio.og, predio.medida()).has_point(g)
 
@@ -109,6 +145,37 @@ func abrir(pl) -> void:
 
 func _profissao() -> String:
 	return tipo if tipo in ["joalheria", "marcenaria"] else "ferraria"
+
+
+## Pedra rúnica: o monólito e o sinal do elemento, desenhados por código.
+func _draw() -> void:
+	if tipo != "runa":
+		return
+	var cor: Color = Spellbook.ELEMENTS[elemento].cor
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
+	draw_circle(Vector2.ZERO, 26.0, Color(0, 0, 0, 0.35))
+	draw_arc(Vector2.ZERO, 34.0, 0.0, TAU, 40, Color(cor, 0.55), 3.0)
+	draw_set_transform(Vector2.ZERO)
+	var frente := PackedVector2Array([Vector2(-16, -2), Vector2(-13, -60), Vector2(1, -74), Vector2(3, 6)])
+	var lado := PackedVector2Array([Vector2(3, 6), Vector2(1, -74), Vector2(14, -58), Vector2(17, -3)])
+	draw_colored_polygon(frente, Color(0.42, 0.43, 0.49))
+	draw_colored_polygon(lado, Color(0.27, 0.28, 0.33))
+	draw_polyline(PackedVector2Array([frente[0], frente[1], frente[2], lado[2], lado[3], frente[3], frente[0]]), Color(0.1, 0.1, 0.13), 1.6)
+	var n := Runas.ELEMENTOS.find(elemento)
+	var c := Vector2(-6, -36)
+	draw_circle(c, 13.0, Color(cor, 0.22))
+	# cada elemento tem o seu traçado
+	var bracos := 3 + n % 4
+	for k in bracos:
+		var v := Vector2.from_angle(TAU * k / bracos - PI * 0.5 + n * 0.3) * Vector2(7.0, 10.0)
+		draw_line(c, c + v, cor, 2.0)
+		if n >= 4:
+			draw_line(c + v, c + v.rotated(0.5) * 0.6, cor, 1.6)
+	draw_circle(c, 2.6, cor.lightened(0.5))
+	var nome := str(Spellbook.ELEMENTS[elemento].nome)
+	var fonte := ThemeDB.fallback_font
+	draw_string_outline(fonte, Vector2(-50, 24), nome, HORIZONTAL_ALIGNMENT_CENTER, 100, 13, 4, Color(0, 0, 0, 0.8))
+	draw_string(fonte, Vector2(-50, 24), nome, HORIZONTAL_ALIGNMENT_CENTER, 100, 13, cor.lightened(0.3))
 
 
 func fechar() -> void:
@@ -146,9 +213,13 @@ func _render(aviso: String) -> void:
 		return
 	for f in _col.get_children():
 		f.queue_free()
-	_col.add_child(UiKit.title({"forja": "Forja", "bigorna": "Bigorna", "joalheria": "Bancada de joalheiro", "marcenaria": "Marcenaria"}[tipo], 22))
+	_col.add_child(UiKit.title({"forja": "Forja", "bigorna": "Bigorna", "joalheria": "Bancada de joalheiro", "marcenaria": "Marcenaria", "runa": "Pedra rúnica"}[tipo]
+		+ (" de " + str(Spellbook.ELEMENTS[elemento].nome) if tipo == "runa" else ""), 22))
 	var prof: String = _profissao()
-	_col.add_child(UiKit.label("%s nível %d" % [prof.capitalize(), _pl.nivel_de(prof)], 14, Color(1, 0.85, 0.35)))
+	if tipo == "runa":
+		_col.add_child(UiKit.label("Funda 4 fragmentos numa runa e grave no cajado, na armadura ou na joia.", 13, Color(1, 0.85, 0.35)))
+	else:
+		_col.add_child(UiKit.label("%s nível %d" % [prof.capitalize(), _pl.nivel_de(prof)], 14, Color(1, 0.85, 0.35)))
 	if aviso != "":
 		_col.add_child(UiKit.label(aviso, 14, Color(0.75, 0.95, 0.7)))
 	_col.add_child(UiKit.sep())
@@ -166,6 +237,8 @@ func _render(aviso: String) -> void:
 		_bigorna(lista)
 	elif tipo == "marcenaria":
 		_marcenaria(lista)
+	elif tipo == "runa":
+		_pedra(lista)
 	else:
 		_joalheria(lista)
 	_col.add_child(UiKit.button("Fechar", fechar, 15, true))
@@ -184,6 +257,45 @@ func _linha(lista: VBoxContainer, texto: String, botoes: Array) -> void:
 		bt.disabled = _ocupado or not bool(b[2])
 		h.add_child(bt)
 	lista.add_child(h)
+
+
+func _pedra(lista: VBoxContainer) -> void:
+	var el := elemento
+	var algo := false
+	# fundir
+	for grau in range(1, Runas.GRAUS + 1):
+		for tam in range(-1, Runas.TAMANHOS.size() - 1):
+			var id := Runas.frag(el, grau) if tam < 0 else Runas.runa(el, grau, tam)
+			var q := int(_pl.loot.get(id, 0))
+			if q == 0:
+				continue
+			algo = true
+			_linha(lista, "%s: %d" % [Loot.nome(id), q], [["Fundir 4", _trabalhar.bind(func(): return Runas.fundir(_pl, el, grau, tam)), q >= Runas.PARA_FUNDIR]])
+	if not algo:
+		lista.add_child(UiKit.label("Você não tem fragmentos de %s. Eles caem dos monstros desse elemento (e, dos que não têm elemento, ao acaso)." % Spellbook.ELEMENTS[el].nome, 13))
+	lista.add_child(UiKit.sep())
+	# gravar: a melhor runa deste elemento que cada item aceita
+	var vestidos: Array = _pl.equipment.to_ids().values()
+	var itens: Array = _pl.bag.filter(func(i): return Runas.profissao_de(str(i)) != "")
+	itens.sort_custom(func(a, b): return vestidos.has(a) and not vestidos.has(b))
+	if itens.is_empty():
+		lista.add_child(UiKit.label("Nada para gravar: aceitam runas o cajado e as armaduras de conjunto, os anéis e os amuletos.", 13))
+	for i in itens:
+		var id := str(i)
+		var melhor := []
+		for grau in range(1, Runas.grau_maximo(id) + 1):
+			for tam in Runas.TAMANHOS.size():
+				if int(_pl.loot.get(Runas.runa(el, grau, tam), 0)) > 0 and (melhor.is_empty() or Runas.bonus_pct(grau, tam) > Runas.bonus_pct(melhor[0], melhor[1])):
+					melhor = [grau, tam]
+		var texto := "%s%s\nelementos %d/%d" % [ItemDB.get_item(id).display_name, " (vestido)" if vestidos.has(i) else "", Runas.runas_de(id).size(), Runas.vagas(_pl, id)]
+		var botoes := []
+		if not melhor.is_empty():
+			var por_que: String = Runas.falta(_pl, id, el, melhor[0], melhor[1])
+			texto += " · runa %s %s" % [Runas.TAMANHOS[melhor[1]], Runas.ROMANOS[melhor[0]]]
+			if por_que != "":
+				texto += " · " + por_que
+			botoes = [["Gravar", _trabalhar.bind(func(): return Runas.gravar(_pl, id, el, melhor[0], melhor[1])), por_que == ""]]
+		_linha(lista, texto, botoes)
 
 
 func _forja(lista: VBoxContainer) -> void:

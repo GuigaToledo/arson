@@ -142,6 +142,7 @@ func _build_casas() -> void:
 	if ferraria != null:
 		load("res://scripts/world/oficina.gd").montar(self, ferraria)
 		load("res://scripts/world/oficina.gd").bancada(self, ferraria, false)
+	load("res://scripts/world/oficina.gd").pedras(self)
 	if predios.has("casa_12"):  # a casa do Caio, o Lenhador, é a marcenaria
 		load("res://scripts/world/oficina.gd").bancada(self, predios["casa_12"], false, "marcenaria", "mov_mesa_trabalho", Vector2(-1, -1))
 	for casa_id in HouseStore.CASAS:

@@ -8,7 +8,7 @@ func _sell_all() -> void:
 	if _loja() == "mercador":
 		# a comida fica na mochila: só a padaria compra
 		for k in player.loot.keys():
-			if Comida.eh(str(k)):
+			if Comida.eh(str(k)) or str(k).begins_with("frag_") or str(k).begins_with("runa_"):
 				continue
 			g += int(player.loot[k]) * Loot.preco(str(k))
 			player.loot.erase(k)
@@ -30,7 +30,7 @@ func _sell_page() -> void:
 		_vender_comida()
 		return
 	# comida só se compra e se vende na padaria (Dona Berta)
-	var keys := player.loot.keys().filter(func(k): return not Comida.eh(str(k))) if mercador else []
+	var keys := player.loot.keys().filter(func(k): return not (Comida.eh(str(k)) or str(k).begins_with("frag_") or str(k).begins_with("runa_"))) if mercador else []
 	var equips := _equips_do_lote()
 	if keys.is_empty() and equips.is_empty():
 		_col.add_child(_lbl("Não há nada para vender em lote. Cace criaturas: elas deixam peles, ossos, gosmas e mais." if mercador else "Nada fraco ou de outro elemento para vender em lote.", 14, DIM))

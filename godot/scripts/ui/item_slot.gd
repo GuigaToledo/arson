@@ -160,7 +160,7 @@ static var _icons := {}
 
 static func icon_tex(id: String) -> Texture2D:
 	if not _icons.has(id):
-		var p := "res://assets/itens/%s.png" % str(id).get_slice("#", 0)
+		var p := "res://assets/itens/%s.png" % str(id).get_slice("~", 0).get_slice("#", 0)
 		_icons[id] = load(p) if ResourceLoader.exists(p) else null
 	return _icons[id]
 

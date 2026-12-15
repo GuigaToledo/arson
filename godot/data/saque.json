@@ -712,5 +712,2405 @@
   "preco": 1600,
   "cor": "#cfe8ff",
   "forma": "olho"
+ },
+ "frag_fogo_1": {
+  "nome": "Fragmento de Fogo I",
+  "preco": 3,
+  "cor": "#ff7320",
+  "forma": "cristal"
+ },
+ "runa_fogo_1_0": {
+  "nome": "Runa pequena de Fogo I",
+  "preco": 12,
+  "cor": "#ff7320",
+  "forma": "olho"
+ },
+ "runa_fogo_1_1": {
+  "nome": "Runa média de Fogo I",
+  "preco": 48,
+  "cor": "#ff7320",
+  "forma": "olho"
+ },
+ "runa_fogo_1_2": {
+  "nome": "Runa grande de Fogo I",
+  "preco": 192,
+  "cor": "#ff7320",
+  "forma": "olho"
+ },
+ "runa_fogo_1_3": {
+  "nome": "Runa gigante de Fogo I",
+  "preco": 768,
+  "cor": "#ff7320",
+  "forma": "olho"
+ },
+ "frag_fogo_2": {
+  "nome": "Fragmento de Fogo II",
+  "preco": 4,
+  "cor": "#ff7320",
+  "forma": "cristal"
+ },
+ "runa_fogo_2_0": {
+  "nome": "Runa pequena de Fogo II",
+  "preco": 16,
+  "cor": "#ff7320",
+  "forma": "olho"
+ },
+ "runa_fogo_2_1": {
+  "nome": "Runa média de Fogo II",
+  "preco": 64,
+  "cor": "#ff7320",
+  "forma": "olho"
+ },
+ "runa_fogo_2_2": {
+  "nome": "Runa grande de Fogo II",
+  "preco": 256,
+  "cor": "#ff7320",
+  "forma": "olho"
+ },
+ "runa_fogo_2_3": {
+  "nome": "Runa gigante de Fogo II",
+  "preco": 1024,
+  "cor": "#ff7320",
+  "forma": "olho"
+ },
+ "frag_fogo_3": {
+  "nome": "Fragmento de Fogo III",
+  "preco": 5,
+  "cor": "#ff7320",
+  "forma": "cristal"
+ },
+ "runa_fogo_3_0": {
+  "nome": "Runa pequena de Fogo III",
+  "preco": 20,
+  "cor": "#ff7320",
+  "forma": "olho"
+ },
+ "runa_fogo_3_1": {
+  "nome": "Runa média de Fogo III",
+  "preco": 80,
+  "cor": "#ff7320",
+  "forma": "olho"
+ },
+ "runa_fogo_3_2": {
+  "nome": "Runa grande de Fogo III",
+  "preco": 320,
+  "cor": "#ff7320",
+  "forma": "olho"
+ },
+ "runa_fogo_3_3": {
+  "nome": "Runa gigante de Fogo III",
+  "preco": 1280,
+  "cor": "#ff7320",
+  "forma": "olho"
+ },
+ "frag_fogo_4": {
+  "nome": "Fragmento de Fogo IV",
+  "preco": 6,
+  "cor": "#ff7320",
+  "forma": "cristal"
+ },
+ "runa_fogo_4_0": {
+  "nome": "Runa pequena de Fogo IV",
+  "preco": 24,
+  "cor": "#ff7320",
+  "forma": "olho"
+ },
+ "runa_fogo_4_1": {
+  "nome": "Runa média de Fogo IV",
+  "preco": 96,
+  "cor": "#ff7320",
+  "forma": "olho"
+ },
+ "runa_fogo_4_2": {
+  "nome": "Runa grande de Fogo IV",
+  "preco": 384,
+  "cor": "#ff7320",
+  "forma": "olho"
+ },
+ "runa_fogo_4_3": {
+  "nome": "Runa gigante de Fogo IV",
+  "preco": 1536,
+  "cor": "#ff7320",
+  "forma": "olho"
+ },
+ "frag_fogo_5": {
+  "nome": "Fragmento de Fogo V",
+  "preco": 7,
+  "cor": "#ff7320",
+  "forma": "cristal"
+ },
+ "runa_fogo_5_0": {
+  "nome": "Runa pequena de Fogo V",
+  "preco": 28,
+  "cor": "#ff7320",
+  "forma": "olho"
+ },
+ "runa_fogo_5_1": {
+  "nome": "Runa média de Fogo V",
+  "preco": 112,
+  "cor": "#ff7320",
+  "forma": "olho"
+ },
+ "runa_fogo_5_2": {
+  "nome": "Runa grande de Fogo V",
+  "preco": 448,
+  "cor": "#ff7320",
+  "forma": "olho"
+ },
+ "runa_fogo_5_3": {
+  "nome": "Runa gigante de Fogo V",
+  "preco": 1792,
+  "cor": "#ff7320",
+  "forma": "olho"
+ },
+ "frag_fogo_6": {
+  "nome": "Fragmento de Fogo VI",
+  "preco": 8,
+  "cor": "#ff7320",
+  "forma": "cristal"
+ },
+ "runa_fogo_6_0": {
+  "nome": "Runa pequena de Fogo VI",
+  "preco": 32,
+  "cor": "#ff7320",
+  "forma": "olho"
+ },
+ "runa_fogo_6_1": {
+  "nome": "Runa média de Fogo VI",
+  "preco": 128,
+  "cor": "#ff7320",
+  "forma": "olho"
+ },
+ "runa_fogo_6_2": {
+  "nome": "Runa grande de Fogo VI",
+  "preco": 512,
+  "cor": "#ff7320",
+  "forma": "olho"
+ },
+ "runa_fogo_6_3": {
+  "nome": "Runa gigante de Fogo VI",
+  "preco": 2048,
+  "cor": "#ff7320",
+  "forma": "olho"
+ },
+ "frag_fogo_7": {
+  "nome": "Fragmento de Fogo VII",
+  "preco": 9,
+  "cor": "#ff7320",
+  "forma": "cristal"
+ },
+ "runa_fogo_7_0": {
+  "nome": "Runa pequena de Fogo VII",
+  "preco": 36,
+  "cor": "#ff7320",
+  "forma": "olho"
+ },
+ "runa_fogo_7_1": {
+  "nome": "Runa média de Fogo VII",
+  "preco": 144,
+  "cor": "#ff7320",
+  "forma": "olho"
+ },
+ "runa_fogo_7_2": {
+  "nome": "Runa grande de Fogo VII",
+  "preco": 576,
+  "cor": "#ff7320",
+  "forma": "olho"
+ },
+ "runa_fogo_7_3": {
+  "nome": "Runa gigante de Fogo VII",
+  "preco": 2304,
+  "cor": "#ff7320",
+  "forma": "olho"
+ },
+ "frag_fogo_8": {
+  "nome": "Fragmento de Fogo VIII",
+  "preco": 10,
+  "cor": "#ff7320",
+  "forma": "cristal"
+ },
+ "runa_fogo_8_0": {
+  "nome": "Runa pequena de Fogo VIII",
+  "preco": 40,
+  "cor": "#ff7320",
+  "forma": "olho"
+ },
+ "runa_fogo_8_1": {
+  "nome": "Runa média de Fogo VIII",
+  "preco": 160,
+  "cor": "#ff7320",
+  "forma": "olho"
+ },
+ "runa_fogo_8_2": {
+  "nome": "Runa grande de Fogo VIII",
+  "preco": 640,
+  "cor": "#ff7320",
+  "forma": "olho"
+ },
+ "runa_fogo_8_3": {
+  "nome": "Runa gigante de Fogo VIII",
+  "preco": 2560,
+  "cor": "#ff7320",
+  "forma": "olho"
+ },
+ "frag_fogo_9": {
+  "nome": "Fragmento de Fogo IX",
+  "preco": 11,
+  "cor": "#ff7320",
+  "forma": "cristal"
+ },
+ "runa_fogo_9_0": {
+  "nome": "Runa pequena de Fogo IX",
+  "preco": 44,
+  "cor": "#ff7320",
+  "forma": "olho"
+ },
+ "runa_fogo_9_1": {
+  "nome": "Runa média de Fogo IX",
+  "preco": 176,
+  "cor": "#ff7320",
+  "forma": "olho"
+ },
+ "runa_fogo_9_2": {
+  "nome": "Runa grande de Fogo IX",
+  "preco": 704,
+  "cor": "#ff7320",
+  "forma": "olho"
+ },
+ "runa_fogo_9_3": {
+  "nome": "Runa gigante de Fogo IX",
+  "preco": 2816,
+  "cor": "#ff7320",
+  "forma": "olho"
+ },
+ "frag_fogo_10": {
+  "nome": "Fragmento de Fogo X",
+  "preco": 12,
+  "cor": "#ff7320",
+  "forma": "cristal"
+ },
+ "runa_fogo_10_0": {
+  "nome": "Runa pequena de Fogo X",
+  "preco": 48,
+  "cor": "#ff7320",
+  "forma": "olho"
+ },
+ "runa_fogo_10_1": {
+  "nome": "Runa média de Fogo X",
+  "preco": 192,
+  "cor": "#ff7320",
+  "forma": "olho"
+ },
+ "runa_fogo_10_2": {
+  "nome": "Runa grande de Fogo X",
+  "preco": 768,
+  "cor": "#ff7320",
+  "forma": "olho"
+ },
+ "runa_fogo_10_3": {
+  "nome": "Runa gigante de Fogo X",
+  "preco": 3072,
+  "cor": "#ff7320",
+  "forma": "olho"
+ },
+ "frag_lava_1": {
+  "nome": "Fragmento de Lava I",
+  "preco": 3,
+  "cor": "#e6400d",
+  "forma": "cristal"
+ },
+ "runa_lava_1_0": {
+  "nome": "Runa pequena de Lava I",
+  "preco": 12,
+  "cor": "#e6400d",
+  "forma": "olho"
+ },
+ "runa_lava_1_1": {
+  "nome": "Runa média de Lava I",
+  "preco": 48,
+  "cor": "#e6400d",
+  "forma": "olho"
+ },
+ "runa_lava_1_2": {
+  "nome": "Runa grande de Lava I",
+  "preco": 192,
+  "cor": "#e6400d",
+  "forma": "olho"
+ },
+ "runa_lava_1_3": {
+  "nome": "Runa gigante de Lava I",
+  "preco": 768,
+  "cor": "#e6400d",
+  "forma": "olho"
+ },
+ "frag_lava_2": {
+  "nome": "Fragmento de Lava II",
+  "preco": 4,
+  "cor": "#e6400d",
+  "forma": "cristal"
+ },
+ "runa_lava_2_0": {
+  "nome": "Runa pequena de Lava II",
+  "preco": 16,
+  "cor": "#e6400d",
+  "forma": "olho"
+ },
+ "runa_lava_2_1": {
+  "nome": "Runa média de Lava II",
+  "preco": 64,
+  "cor": "#e6400d",
+  "forma": "olho"
+ },
+ "runa_lava_2_2": {
+  "nome": "Runa grande de Lava II",
+  "preco": 256,
+  "cor": "#e6400d",
+  "forma": "olho"
+ },
+ "runa_lava_2_3": {
+  "nome": "Runa gigante de Lava II",
+  "preco": 1024,
+  "cor": "#e6400d",
+  "forma": "olho"
+ },
+ "frag_lava_3": {
+  "nome": "Fragmento de Lava III",
+  "preco": 5,
+  "cor": "#e6400d",
+  "forma": "cristal"
+ },
+ "runa_lava_3_0": {
+  "nome": "Runa pequena de Lava III",
+  "preco": 20,
+  "cor": "#e6400d",
+  "forma": "olho"
+ },
+ "runa_lava_3_1": {
+  "nome": "Runa média de Lava III",
+  "preco": 80,
+  "cor": "#e6400d",
+  "forma": "olho"
+ },
+ "runa_lava_3_2": {
+  "nome": "Runa grande de Lava III",
+  "preco": 320,
+  "cor": "#e6400d",
+  "forma": "olho"
+ },
+ "runa_lava_3_3": {
+  "nome": "Runa gigante de Lava III",
+  "preco": 1280,
+  "cor": "#e6400d",
+  "forma": "olho"
+ },
+ "frag_lava_4": {
+  "nome": "Fragmento de Lava IV",
+  "preco": 6,
+  "cor": "#e6400d",
+  "forma": "cristal"
+ },
+ "runa_lava_4_0": {
+  "nome": "Runa pequena de Lava IV",
+  "preco": 24,
+  "cor": "#e6400d",
+  "forma": "olho"
+ },
+ "runa_lava_4_1": {
+  "nome": "Runa média de Lava IV",
+  "preco": 96,
+  "cor": "#e6400d",
+  "forma": "olho"
+ },
+ "runa_lava_4_2": {
+  "nome": "Runa grande de Lava IV",
+  "preco": 384,
+  "cor": "#e6400d",
+  "forma": "olho"
+ },
+ "runa_lava_4_3": {
+  "nome": "Runa gigante de Lava IV",
+  "preco": 1536,
+  "cor": "#e6400d",
+  "forma": "olho"
+ },
+ "frag_lava_5": {
+  "nome": "Fragmento de Lava V",
+  "preco": 7,
+  "cor": "#e6400d",
+  "forma": "cristal"
+ },
+ "runa_lava_5_0": {
+  "nome": "Runa pequena de Lava V",
+  "preco": 28,
+  "cor": "#e6400d",
+  "forma": "olho"
+ },
+ "runa_lava_5_1": {
+  "nome": "Runa média de Lava V",
+  "preco": 112,
+  "cor": "#e6400d",
+  "forma": "olho"
+ },
+ "runa_lava_5_2": {
+  "nome": "Runa grande de Lava V",
+  "preco": 448,
+  "cor": "#e6400d",
+  "forma": "olho"
+ },
+ "runa_lava_5_3": {
+  "nome": "Runa gigante de Lava V",
+  "preco": 1792,
+  "cor": "#e6400d",
+  "forma": "olho"
+ },
+ "frag_lava_6": {
+  "nome": "Fragmento de Lava VI",
+  "preco": 8,
+  "cor": "#e6400d",
+  "forma": "cristal"
+ },
+ "runa_lava_6_0": {
+  "nome": "Runa pequena de Lava VI",
+  "preco": 32,
+  "cor": "#e6400d",
+  "forma": "olho"
+ },
+ "runa_lava_6_1": {
+  "nome": "Runa média de Lava VI",
+  "preco": 128,
+  "cor": "#e6400d",
+  "forma": "olho"
+ },
+ "runa_lava_6_2": {
+  "nome": "Runa grande de Lava VI",
+  "preco": 512,
+  "cor": "#e6400d",
+  "forma": "olho"
+ },
+ "runa_lava_6_3": {
+  "nome": "Runa gigante de Lava VI",
+  "preco": 2048,
+  "cor": "#e6400d",
+  "forma": "olho"
+ },
+ "frag_lava_7": {
+  "nome": "Fragmento de Lava VII",
+  "preco": 9,
+  "cor": "#e6400d",
+  "forma": "cristal"
+ },
+ "runa_lava_7_0": {
+  "nome": "Runa pequena de Lava VII",
+  "preco": 36,
+  "cor": "#e6400d",
+  "forma": "olho"
+ },
+ "runa_lava_7_1": {
+  "nome": "Runa média de Lava VII",
+  "preco": 144,
+  "cor": "#e6400d",
+  "forma": "olho"
+ },
+ "runa_lava_7_2": {
+  "nome": "Runa grande de Lava VII",
+  "preco": 576,
+  "cor": "#e6400d",
+  "forma": "olho"
+ },
+ "runa_lava_7_3": {
+  "nome": "Runa gigante de Lava VII",
+  "preco": 2304,
+  "cor": "#e6400d",
+  "forma": "olho"
+ },
+ "frag_lava_8": {
+  "nome": "Fragmento de Lava VIII",
+  "preco": 10,
+  "cor": "#e6400d",
+  "forma": "cristal"
+ },
+ "runa_lava_8_0": {
+  "nome": "Runa pequena de Lava VIII",
+  "preco": 40,
+  "cor": "#e6400d",
+  "forma": "olho"
+ },
+ "runa_lava_8_1": {
+  "nome": "Runa média de Lava VIII",
+  "preco": 160,
+  "cor": "#e6400d",
+  "forma": "olho"
+ },
+ "runa_lava_8_2": {
+  "nome": "Runa grande de Lava VIII",
+  "preco": 640,
+  "cor": "#e6400d",
+  "forma": "olho"
+ },
+ "runa_lava_8_3": {
+  "nome": "Runa gigante de Lava VIII",
+  "preco": 2560,
+  "cor": "#e6400d",
+  "forma": "olho"
+ },
+ "frag_lava_9": {
+  "nome": "Fragmento de Lava IX",
+  "preco": 11,
+  "cor": "#e6400d",
+  "forma": "cristal"
+ },
+ "runa_lava_9_0": {
+  "nome": "Runa pequena de Lava IX",
+  "preco": 44,
+  "cor": "#e6400d",
+  "forma": "olho"
+ },
+ "runa_lava_9_1": {
+  "nome": "Runa média de Lava IX",
+  "preco": 176,
+  "cor": "#e6400d",
+  "forma": "olho"
+ },
+ "runa_lava_9_2": {
+  "nome": "Runa grande de Lava IX",
+  "preco": 704,
+  "cor": "#e6400d",
+  "forma": "olho"
+ },
+ "runa_lava_9_3": {
+  "nome": "Runa gigante de Lava IX",
+  "preco": 2816,
+  "cor": "#e6400d",
+  "forma": "olho"
+ },
+ "frag_lava_10": {
+  "nome": "Fragmento de Lava X",
+  "preco": 12,
+  "cor": "#e6400d",
+  "forma": "cristal"
+ },
+ "runa_lava_10_0": {
+  "nome": "Runa pequena de Lava X",
+  "preco": 48,
+  "cor": "#e6400d",
+  "forma": "olho"
+ },
+ "runa_lava_10_1": {
+  "nome": "Runa média de Lava X",
+  "preco": 192,
+  "cor": "#e6400d",
+  "forma": "olho"
+ },
+ "runa_lava_10_2": {
+  "nome": "Runa grande de Lava X",
+  "preco": 768,
+  "cor": "#e6400d",
+  "forma": "olho"
+ },
+ "runa_lava_10_3": {
+  "nome": "Runa gigante de Lava X",
+  "preco": 3072,
+  "cor": "#e6400d",
+  "forma": "olho"
+ },
+ "frag_agua_1": {
+  "nome": "Fragmento de Água I",
+  "preco": 3,
+  "cor": "#4d99ff",
+  "forma": "cristal"
+ },
+ "runa_agua_1_0": {
+  "nome": "Runa pequena de Água I",
+  "preco": 12,
+  "cor": "#4d99ff",
+  "forma": "olho"
+ },
+ "runa_agua_1_1": {
+  "nome": "Runa média de Água I",
+  "preco": 48,
+  "cor": "#4d99ff",
+  "forma": "olho"
+ },
+ "runa_agua_1_2": {
+  "nome": "Runa grande de Água I",
+  "preco": 192,
+  "cor": "#4d99ff",
+  "forma": "olho"
+ },
+ "runa_agua_1_3": {
+  "nome": "Runa gigante de Água I",
+  "preco": 768,
+  "cor": "#4d99ff",
+  "forma": "olho"
+ },
+ "frag_agua_2": {
+  "nome": "Fragmento de Água II",
+  "preco": 4,
+  "cor": "#4d99ff",
+  "forma": "cristal"
+ },
+ "runa_agua_2_0": {
+  "nome": "Runa pequena de Água II",
+  "preco": 16,
+  "cor": "#4d99ff",
+  "forma": "olho"
+ },
+ "runa_agua_2_1": {
+  "nome": "Runa média de Água II",
+  "preco": 64,
+  "cor": "#4d99ff",
+  "forma": "olho"
+ },
+ "runa_agua_2_2": {
+  "nome": "Runa grande de Água II",
+  "preco": 256,
+  "cor": "#4d99ff",
+  "forma": "olho"
+ },
+ "runa_agua_2_3": {
+  "nome": "Runa gigante de Água II",
+  "preco": 1024,
+  "cor": "#4d99ff",
+  "forma": "olho"
+ },
+ "frag_agua_3": {
+  "nome": "Fragmento de Água III",
+  "preco": 5,
+  "cor": "#4d99ff",
+  "forma": "cristal"
+ },
+ "runa_agua_3_0": {
+  "nome": "Runa pequena de Água III",
+  "preco": 20,
+  "cor": "#4d99ff",
+  "forma": "olho"
+ },
+ "runa_agua_3_1": {
+  "nome": "Runa média de Água III",
+  "preco": 80,
+  "cor": "#4d99ff",
+  "forma": "olho"
+ },
+ "runa_agua_3_2": {
+  "nome": "Runa grande de Água III",
+  "preco": 320,
+  "cor": "#4d99ff",
+  "forma": "olho"
+ },
+ "runa_agua_3_3": {
+  "nome": "Runa gigante de Água III",
+  "preco": 1280,
+  "cor": "#4d99ff",
+  "forma": "olho"
+ },
+ "frag_agua_4": {
+  "nome": "Fragmento de Água IV",
+  "preco": 6,
+  "cor": "#4d99ff",
+  "forma": "cristal"
+ },
+ "runa_agua_4_0": {
+  "nome": "Runa pequena de Água IV",
+  "preco": 24,
+  "cor": "#4d99ff",
+  "forma": "olho"
+ },
+ "runa_agua_4_1": {
+  "nome": "Runa média de Água IV",
+  "preco": 96,
+  "cor": "#4d99ff",
+  "forma": "olho"
+ },
+ "runa_agua_4_2": {
+  "nome": "Runa grande de Água IV",
+  "preco": 384,
+  "cor": "#4d99ff",
+  "forma": "olho"
+ },
+ "runa_agua_4_3": {
+  "nome": "Runa gigante de Água IV",
+  "preco": 1536,
+  "cor": "#4d99ff",
+  "forma": "olho"
+ },
+ "frag_agua_5": {
+  "nome": "Fragmento de Água V",
+  "preco": 7,
+  "cor": "#4d99ff",
+  "forma": "cristal"
+ },
+ "runa_agua_5_0": {
+  "nome": "Runa pequena de Água V",
+  "preco": 28,
+  "cor": "#4d99ff",
+  "forma": "olho"
+ },
+ "runa_agua_5_1": {
+  "nome": "Runa média de Água V",
+  "preco": 112,
+  "cor": "#4d99ff",
+  "forma": "olho"
+ },
+ "runa_agua_5_2": {
+  "nome": "Runa grande de Água V",
+  "preco": 448,
+  "cor": "#4d99ff",
+  "forma": "olho"
+ },
+ "runa_agua_5_3": {
+  "nome": "Runa gigante de Água V",
+  "preco": 1792,
+  "cor": "#4d99ff",
+  "forma": "olho"
+ },
+ "frag_agua_6": {
+  "nome": "Fragmento de Água VI",
+  "preco": 8,
+  "cor": "#4d99ff",
+  "forma": "cristal"
+ },
+ "runa_agua_6_0": {
+  "nome": "Runa pequena de Água VI",
+  "preco": 32,
+  "cor": "#4d99ff",
+  "forma": "olho"
+ },
+ "runa_agua_6_1": {
+  "nome": "Runa média de Água VI",
+  "preco": 128,
+  "cor": "#4d99ff",
+  "forma": "olho"
+ },
+ "runa_agua_6_2": {
+  "nome": "Runa grande de Água VI",
+  "preco": 512,
+  "cor": "#4d99ff",
+  "forma": "olho"
+ },
+ "runa_agua_6_3": {
+  "nome": "Runa gigante de Água VI",
+  "preco": 2048,
+  "cor": "#4d99ff",
+  "forma": "olho"
+ },
+ "frag_agua_7": {
+  "nome": "Fragmento de Água VII",
+  "preco": 9,
+  "cor": "#4d99ff",
+  "forma": "cristal"
+ },
+ "runa_agua_7_0": {
+  "nome": "Runa pequena de Água VII",
+  "preco": 36,
+  "cor": "#4d99ff",
+  "forma": "olho"
+ },
+ "runa_agua_7_1": {
+  "nome": "Runa média de Água VII",
+  "preco": 144,
+  "cor": "#4d99ff",
+  "forma": "olho"
+ },
+ "runa_agua_7_2": {
+  "nome": "Runa grande de Água VII",
+  "preco": 576,
+  "cor": "#4d99ff",
+  "forma": "olho"
+ },
+ "runa_agua_7_3": {
+  "nome": "Runa gigante de Água VII",
+  "preco": 2304,
+  "cor": "#4d99ff",
+  "forma": "olho"
+ },
+ "frag_agua_8": {
+  "nome": "Fragmento de Água VIII",
+  "preco": 10,
+  "cor": "#4d99ff",
+  "forma": "cristal"
+ },
+ "runa_agua_8_0": {
+  "nome": "Runa pequena de Água VIII",
+  "preco": 40,
+  "cor": "#4d99ff",
+  "forma": "olho"
+ },
+ "runa_agua_8_1": {
+  "nome": "Runa média de Água VIII",
+  "preco": 160,
+  "cor": "#4d99ff",
+  "forma": "olho"
+ },
+ "runa_agua_8_2": {
+  "nome": "Runa grande de Água VIII",
+  "preco": 640,
+  "cor": "#4d99ff",
+  "forma": "olho"
+ },
+ "runa_agua_8_3": {
+  "nome": "Runa gigante de Água VIII",
+  "preco": 2560,
+  "cor": "#4d99ff",
+  "forma": "olho"
+ },
+ "frag_agua_9": {
+  "nome": "Fragmento de Água IX",
+  "preco": 11,
+  "cor": "#4d99ff",
+  "forma": "cristal"
+ },
+ "runa_agua_9_0": {
+  "nome": "Runa pequena de Água IX",
+  "preco": 44,
+  "cor": "#4d99ff",
+  "forma": "olho"
+ },
+ "runa_agua_9_1": {
+  "nome": "Runa média de Água IX",
+  "preco": 176,
+  "cor": "#4d99ff",
+  "forma": "olho"
+ },
+ "runa_agua_9_2": {
+  "nome": "Runa grande de Água IX",
+  "preco": 704,
+  "cor": "#4d99ff",
+  "forma": "olho"
+ },
+ "runa_agua_9_3": {
+  "nome": "Runa gigante de Água IX",
+  "preco": 2816,
+  "cor": "#4d99ff",
+  "forma": "olho"
+ },
+ "frag_agua_10": {
+  "nome": "Fragmento de Água X",
+  "preco": 12,
+  "cor": "#4d99ff",
+  "forma": "cristal"
+ },
+ "runa_agua_10_0": {
+  "nome": "Runa pequena de Água X",
+  "preco": 48,
+  "cor": "#4d99ff",
+  "forma": "olho"
+ },
+ "runa_agua_10_1": {
+  "nome": "Runa média de Água X",
+  "preco": 192,
+  "cor": "#4d99ff",
+  "forma": "olho"
+ },
+ "runa_agua_10_2": {
+  "nome": "Runa grande de Água X",
+  "preco": 768,
+  "cor": "#4d99ff",
+  "forma": "olho"
+ },
+ "runa_agua_10_3": {
+  "nome": "Runa gigante de Água X",
+  "preco": 3072,
+  "cor": "#4d99ff",
+  "forma": "olho"
+ },
+ "frag_gelo_1": {
+  "nome": "Fragmento de Gelo I",
+  "preco": 3,
+  "cor": "#b3ebff",
+  "forma": "cristal"
+ },
+ "runa_gelo_1_0": {
+  "nome": "Runa pequena de Gelo I",
+  "preco": 12,
+  "cor": "#b3ebff",
+  "forma": "olho"
+ },
+ "runa_gelo_1_1": {
+  "nome": "Runa média de Gelo I",
+  "preco": 48,
+  "cor": "#b3ebff",
+  "forma": "olho"
+ },
+ "runa_gelo_1_2": {
+  "nome": "Runa grande de Gelo I",
+  "preco": 192,
+  "cor": "#b3ebff",
+  "forma": "olho"
+ },
+ "runa_gelo_1_3": {
+  "nome": "Runa gigante de Gelo I",
+  "preco": 768,
+  "cor": "#b3ebff",
+  "forma": "olho"
+ },
+ "frag_gelo_2": {
+  "nome": "Fragmento de Gelo II",
+  "preco": 4,
+  "cor": "#b3ebff",
+  "forma": "cristal"
+ },
+ "runa_gelo_2_0": {
+  "nome": "Runa pequena de Gelo II",
+  "preco": 16,
+  "cor": "#b3ebff",
+  "forma": "olho"
+ },
+ "runa_gelo_2_1": {
+  "nome": "Runa média de Gelo II",
+  "preco": 64,
+  "cor": "#b3ebff",
+  "forma": "olho"
+ },
+ "runa_gelo_2_2": {
+  "nome": "Runa grande de Gelo II",
+  "preco": 256,
+  "cor": "#b3ebff",
+  "forma": "olho"
+ },
+ "runa_gelo_2_3": {
+  "nome": "Runa gigante de Gelo II",
+  "preco": 1024,
+  "cor": "#b3ebff",
+  "forma": "olho"
+ },
+ "frag_gelo_3": {
+  "nome": "Fragmento de Gelo III",
+  "preco": 5,
+  "cor": "#b3ebff",
+  "forma": "cristal"
+ },
+ "runa_gelo_3_0": {
+  "nome": "Runa pequena de Gelo III",
+  "preco": 20,
+  "cor": "#b3ebff",
+  "forma": "olho"
+ },
+ "runa_gelo_3_1": {
+  "nome": "Runa média de Gelo III",
+  "preco": 80,
+  "cor": "#b3ebff",
+  "forma": "olho"
+ },
+ "runa_gelo_3_2": {
+  "nome": "Runa grande de Gelo III",
+  "preco": 320,
+  "cor": "#b3ebff",
+  "forma": "olho"
+ },
+ "runa_gelo_3_3": {
+  "nome": "Runa gigante de Gelo III",
+  "preco": 1280,
+  "cor": "#b3ebff",
+  "forma": "olho"
+ },
+ "frag_gelo_4": {
+  "nome": "Fragmento de Gelo IV",
+  "preco": 6,
+  "cor": "#b3ebff",
+  "forma": "cristal"
+ },
+ "runa_gelo_4_0": {
+  "nome": "Runa pequena de Gelo IV",
+  "preco": 24,
+  "cor": "#b3ebff",
+  "forma": "olho"
+ },
+ "runa_gelo_4_1": {
+  "nome": "Runa média de Gelo IV",
+  "preco": 96,
+  "cor": "#b3ebff",
+  "forma": "olho"
+ },
+ "runa_gelo_4_2": {
+  "nome": "Runa grande de Gelo IV",
+  "preco": 384,
+  "cor": "#b3ebff",
+  "forma": "olho"
+ },
+ "runa_gelo_4_3": {
+  "nome": "Runa gigante de Gelo IV",
+  "preco": 1536,
+  "cor": "#b3ebff",
+  "forma": "olho"
+ },
+ "frag_gelo_5": {
+  "nome": "Fragmento de Gelo V",
+  "preco": 7,
+  "cor": "#b3ebff",
+  "forma": "cristal"
+ },
+ "runa_gelo_5_0": {
+  "nome": "Runa pequena de Gelo V",
+  "preco": 28,
+  "cor": "#b3ebff",
+  "forma": "olho"
+ },
+ "runa_gelo_5_1": {
+  "nome": "Runa média de Gelo V",
+  "preco": 112,
+  "cor": "#b3ebff",
+  "forma": "olho"
+ },
+ "runa_gelo_5_2": {
+  "nome": "Runa grande de Gelo V",
+  "preco": 448,
+  "cor": "#b3ebff",
+  "forma": "olho"
+ },
+ "runa_gelo_5_3": {
+  "nome": "Runa gigante de Gelo V",
+  "preco": 1792,
+  "cor": "#b3ebff",
+  "forma": "olho"
+ },
+ "frag_gelo_6": {
+  "nome": "Fragmento de Gelo VI",
+  "preco": 8,
+  "cor": "#b3ebff",
+  "forma": "cristal"
+ },
+ "runa_gelo_6_0": {
+  "nome": "Runa pequena de Gelo VI",
+  "preco": 32,
+  "cor": "#b3ebff",
+  "forma": "olho"
+ },
+ "runa_gelo_6_1": {
+  "nome": "Runa média de Gelo VI",
+  "preco": 128,
+  "cor": "#b3ebff",
+  "forma": "olho"
+ },
+ "runa_gelo_6_2": {
+  "nome": "Runa grande de Gelo VI",
+  "preco": 512,
+  "cor": "#b3ebff",
+  "forma": "olho"
+ },
+ "runa_gelo_6_3": {
+  "nome": "Runa gigante de Gelo VI",
+  "preco": 2048,
+  "cor": "#b3ebff",
+  "forma": "olho"
+ },
+ "frag_gelo_7": {
+  "nome": "Fragmento de Gelo VII",
+  "preco": 9,
+  "cor": "#b3ebff",
+  "forma": "cristal"
+ },
+ "runa_gelo_7_0": {
+  "nome": "Runa pequena de Gelo VII",
+  "preco": 36,
+  "cor": "#b3ebff",
+  "forma": "olho"
+ },
+ "runa_gelo_7_1": {
+  "nome": "Runa média de Gelo VII",
+  "preco": 144,
+  "cor": "#b3ebff",
+  "forma": "olho"
+ },
+ "runa_gelo_7_2": {
+  "nome": "Runa grande de Gelo VII",
+  "preco": 576,
+  "cor": "#b3ebff",
+  "forma": "olho"
+ },
+ "runa_gelo_7_3": {
+  "nome": "Runa gigante de Gelo VII",
+  "preco": 2304,
+  "cor": "#b3ebff",
+  "forma": "olho"
+ },
+ "frag_gelo_8": {
+  "nome": "Fragmento de Gelo VIII",
+  "preco": 10,
+  "cor": "#b3ebff",
+  "forma": "cristal"
+ },
+ "runa_gelo_8_0": {
+  "nome": "Runa pequena de Gelo VIII",
+  "preco": 40,
+  "cor": "#b3ebff",
+  "forma": "olho"
+ },
+ "runa_gelo_8_1": {
+  "nome": "Runa média de Gelo VIII",
+  "preco": 160,
+  "cor": "#b3ebff",
+  "forma": "olho"
+ },
+ "runa_gelo_8_2": {
+  "nome": "Runa grande de Gelo VIII",
+  "preco": 640,
+  "cor": "#b3ebff",
+  "forma": "olho"
+ },
+ "runa_gelo_8_3": {
+  "nome": "Runa gigante de Gelo VIII",
+  "preco": 2560,
+  "cor": "#b3ebff",
+  "forma": "olho"
+ },
+ "frag_gelo_9": {
+  "nome": "Fragmento de Gelo IX",
+  "preco": 11,
+  "cor": "#b3ebff",
+  "forma": "cristal"
+ },
+ "runa_gelo_9_0": {
+  "nome": "Runa pequena de Gelo IX",
+  "preco": 44,
+  "cor": "#b3ebff",
+  "forma": "olho"
+ },
+ "runa_gelo_9_1": {
+  "nome": "Runa média de Gelo IX",
+  "preco": 176,
+  "cor": "#b3ebff",
+  "forma": "olho"
+ },
+ "runa_gelo_9_2": {
+  "nome": "Runa grande de Gelo IX",
+  "preco": 704,
+  "cor": "#b3ebff",
+  "forma": "olho"
+ },
+ "runa_gelo_9_3": {
+  "nome": "Runa gigante de Gelo IX",
+  "preco": 2816,
+  "cor": "#b3ebff",
+  "forma": "olho"
+ },
+ "frag_gelo_10": {
+  "nome": "Fragmento de Gelo X",
+  "preco": 12,
+  "cor": "#b3ebff",
+  "forma": "cristal"
+ },
+ "runa_gelo_10_0": {
+  "nome": "Runa pequena de Gelo X",
+  "preco": 48,
+  "cor": "#b3ebff",
+  "forma": "olho"
+ },
+ "runa_gelo_10_1": {
+  "nome": "Runa média de Gelo X",
+  "preco": 192,
+  "cor": "#b3ebff",
+  "forma": "olho"
+ },
+ "runa_gelo_10_2": {
+  "nome": "Runa grande de Gelo X",
+  "preco": 768,
+  "cor": "#b3ebff",
+  "forma": "olho"
+ },
+ "runa_gelo_10_3": {
+  "nome": "Runa gigante de Gelo X",
+  "preco": 3072,
+  "cor": "#b3ebff",
+  "forma": "olho"
+ },
+ "frag_vento_1": {
+  "nome": "Fragmento de Vento I",
+  "preco": 3,
+  "cor": "#b3f2cc",
+  "forma": "cristal"
+ },
+ "runa_vento_1_0": {
+  "nome": "Runa pequena de Vento I",
+  "preco": 12,
+  "cor": "#b3f2cc",
+  "forma": "olho"
+ },
+ "runa_vento_1_1": {
+  "nome": "Runa média de Vento I",
+  "preco": 48,
+  "cor": "#b3f2cc",
+  "forma": "olho"
+ },
+ "runa_vento_1_2": {
+  "nome": "Runa grande de Vento I",
+  "preco": 192,
+  "cor": "#b3f2cc",
+  "forma": "olho"
+ },
+ "runa_vento_1_3": {
+  "nome": "Runa gigante de Vento I",
+  "preco": 768,
+  "cor": "#b3f2cc",
+  "forma": "olho"
+ },
+ "frag_vento_2": {
+  "nome": "Fragmento de Vento II",
+  "preco": 4,
+  "cor": "#b3f2cc",
+  "forma": "cristal"
+ },
+ "runa_vento_2_0": {
+  "nome": "Runa pequena de Vento II",
+  "preco": 16,
+  "cor": "#b3f2cc",
+  "forma": "olho"
+ },
+ "runa_vento_2_1": {
+  "nome": "Runa média de Vento II",
+  "preco": 64,
+  "cor": "#b3f2cc",
+  "forma": "olho"
+ },
+ "runa_vento_2_2": {
+  "nome": "Runa grande de Vento II",
+  "preco": 256,
+  "cor": "#b3f2cc",
+  "forma": "olho"
+ },
+ "runa_vento_2_3": {
+  "nome": "Runa gigante de Vento II",
+  "preco": 1024,
+  "cor": "#b3f2cc",
+  "forma": "olho"
+ },
+ "frag_vento_3": {
+  "nome": "Fragmento de Vento III",
+  "preco": 5,
+  "cor": "#b3f2cc",
+  "forma": "cristal"
+ },
+ "runa_vento_3_0": {
+  "nome": "Runa pequena de Vento III",
+  "preco": 20,
+  "cor": "#b3f2cc",
+  "forma": "olho"
+ },
+ "runa_vento_3_1": {
+  "nome": "Runa média de Vento III",
+  "preco": 80,
+  "cor": "#b3f2cc",
+  "forma": "olho"
+ },
+ "runa_vento_3_2": {
+  "nome": "Runa grande de Vento III",
+  "preco": 320,
+  "cor": "#b3f2cc",
+  "forma": "olho"
+ },
+ "runa_vento_3_3": {
+  "nome": "Runa gigante de Vento III",
+  "preco": 1280,
+  "cor": "#b3f2cc",
+  "forma": "olho"
+ },
+ "frag_vento_4": {
+  "nome": "Fragmento de Vento IV",
+  "preco": 6,
+  "cor": "#b3f2cc",
+  "forma": "cristal"
+ },
+ "runa_vento_4_0": {
+  "nome": "Runa pequena de Vento IV",
+  "preco": 24,
+  "cor": "#b3f2cc",
+  "forma": "olho"
+ },
+ "runa_vento_4_1": {
+  "nome": "Runa média de Vento IV",
+  "preco": 96,
+  "cor": "#b3f2cc",
+  "forma": "olho"
+ },
+ "runa_vento_4_2": {
+  "nome": "Runa grande de Vento IV",
+  "preco": 384,
+  "cor": "#b3f2cc",
+  "forma": "olho"
+ },
+ "runa_vento_4_3": {
+  "nome": "Runa gigante de Vento IV",
+  "preco": 1536,
+  "cor": "#b3f2cc",
+  "forma": "olho"
+ },
+ "frag_vento_5": {
+  "nome": "Fragmento de Vento V",
+  "preco": 7,
+  "cor": "#b3f2cc",
+  "forma": "cristal"
+ },
+ "runa_vento_5_0": {
+  "nome": "Runa pequena de Vento V",
+  "preco": 28,
+  "cor": "#b3f2cc",
+  "forma": "olho"
+ },
+ "runa_vento_5_1": {
+  "nome": "Runa média de Vento V",
+  "preco": 112,
+  "cor": "#b3f2cc",
+  "forma": "olho"
+ },
+ "runa_vento_5_2": {
+  "nome": "Runa grande de Vento V",
+  "preco": 448,
+  "cor": "#b3f2cc",
+  "forma": "olho"
+ },
+ "runa_vento_5_3": {
+  "nome": "Runa gigante de Vento V",
+  "preco": 1792,
+  "cor": "#b3f2cc",
+  "forma": "olho"
+ },
+ "frag_vento_6": {
+  "nome": "Fragmento de Vento VI",
+  "preco": 8,
+  "cor": "#b3f2cc",
+  "forma": "cristal"
+ },
+ "runa_vento_6_0": {
+  "nome": "Runa pequena de Vento VI",
+  "preco": 32,
+  "cor": "#b3f2cc",
+  "forma": "olho"
+ },
+ "runa_vento_6_1": {
+  "nome": "Runa média de Vento VI",
+  "preco": 128,
+  "cor": "#b3f2cc",
+  "forma": "olho"
+ },
+ "runa_vento_6_2": {
+  "nome": "Runa grande de Vento VI",
+  "preco": 512,
+  "cor": "#b3f2cc",
+  "forma": "olho"
+ },
+ "runa_vento_6_3": {
+  "nome": "Runa gigante de Vento VI",
+  "preco": 2048,
+  "cor": "#b3f2cc",
+  "forma": "olho"
+ },
+ "frag_vento_7": {
+  "nome": "Fragmento de Vento VII",
+  "preco": 9,
+  "cor": "#b3f2cc",
+  "forma": "cristal"
+ },
+ "runa_vento_7_0": {
+  "nome": "Runa pequena de Vento VII",
+  "preco": 36,
+  "cor": "#b3f2cc",
+  "forma": "olho"
+ },
+ "runa_vento_7_1": {
+  "nome": "Runa média de Vento VII",
+  "preco": 144,
+  "cor": "#b3f2cc",
+  "forma": "olho"
+ },
+ "runa_vento_7_2": {
+  "nome": "Runa grande de Vento VII",
+  "preco": 576,
+  "cor": "#b3f2cc",
+  "forma": "olho"
+ },
+ "runa_vento_7_3": {
+  "nome": "Runa gigante de Vento VII",
+  "preco": 2304,
+  "cor": "#b3f2cc",
+  "forma": "olho"
+ },
+ "frag_vento_8": {
+  "nome": "Fragmento de Vento VIII",
+  "preco": 10,
+  "cor": "#b3f2cc",
+  "forma": "cristal"
+ },
+ "runa_vento_8_0": {
+  "nome": "Runa pequena de Vento VIII",
+  "preco": 40,
+  "cor": "#b3f2cc",
+  "forma": "olho"
+ },
+ "runa_vento_8_1": {
+  "nome": "Runa média de Vento VIII",
+  "preco": 160,
+  "cor": "#b3f2cc",
+  "forma": "olho"
+ },
+ "runa_vento_8_2": {
+  "nome": "Runa grande de Vento VIII",
+  "preco": 640,
+  "cor": "#b3f2cc",
+  "forma": "olho"
+ },
+ "runa_vento_8_3": {
+  "nome": "Runa gigante de Vento VIII",
+  "preco": 2560,
+  "cor": "#b3f2cc",
+  "forma": "olho"
+ },
+ "frag_vento_9": {
+  "nome": "Fragmento de Vento IX",
+  "preco": 11,
+  "cor": "#b3f2cc",
+  "forma": "cristal"
+ },
+ "runa_vento_9_0": {
+  "nome": "Runa pequena de Vento IX",
+  "preco": 44,
+  "cor": "#b3f2cc",
+  "forma": "olho"
+ },
+ "runa_vento_9_1": {
+  "nome": "Runa média de Vento IX",
+  "preco": 176,
+  "cor": "#b3f2cc",
+  "forma": "olho"
+ },
+ "runa_vento_9_2": {
+  "nome": "Runa grande de Vento IX",
+  "preco": 704,
+  "cor": "#b3f2cc",
+  "forma": "olho"
+ },
+ "runa_vento_9_3": {
+  "nome": "Runa gigante de Vento IX",
+  "preco": 2816,
+  "cor": "#b3f2cc",
+  "forma": "olho"
+ },
+ "frag_vento_10": {
+  "nome": "Fragmento de Vento X",
+  "preco": 12,
+  "cor": "#b3f2cc",
+  "forma": "cristal"
+ },
+ "runa_vento_10_0": {
+  "nome": "Runa pequena de Vento X",
+  "preco": 48,
+  "cor": "#b3f2cc",
+  "forma": "olho"
+ },
+ "runa_vento_10_1": {
+  "nome": "Runa média de Vento X",
+  "preco": 192,
+  "cor": "#b3f2cc",
+  "forma": "olho"
+ },
+ "runa_vento_10_2": {
+  "nome": "Runa grande de Vento X",
+  "preco": 768,
+  "cor": "#b3f2cc",
+  "forma": "olho"
+ },
+ "runa_vento_10_3": {
+  "nome": "Runa gigante de Vento X",
+  "preco": 3072,
+  "cor": "#b3f2cc",
+  "forma": "olho"
+ },
+ "frag_raio_1": {
+  "nome": "Fragmento de Raio I",
+  "preco": 3,
+  "cor": "#b3a6ff",
+  "forma": "cristal"
+ },
+ "runa_raio_1_0": {
+  "nome": "Runa pequena de Raio I",
+  "preco": 12,
+  "cor": "#b3a6ff",
+  "forma": "olho"
+ },
+ "runa_raio_1_1": {
+  "nome": "Runa média de Raio I",
+  "preco": 48,
+  "cor": "#b3a6ff",
+  "forma": "olho"
+ },
+ "runa_raio_1_2": {
+  "nome": "Runa grande de Raio I",
+  "preco": 192,
+  "cor": "#b3a6ff",
+  "forma": "olho"
+ },
+ "runa_raio_1_3": {
+  "nome": "Runa gigante de Raio I",
+  "preco": 768,
+  "cor": "#b3a6ff",
+  "forma": "olho"
+ },
+ "frag_raio_2": {
+  "nome": "Fragmento de Raio II",
+  "preco": 4,
+  "cor": "#b3a6ff",
+  "forma": "cristal"
+ },
+ "runa_raio_2_0": {
+  "nome": "Runa pequena de Raio II",
+  "preco": 16,
+  "cor": "#b3a6ff",
+  "forma": "olho"
+ },
+ "runa_raio_2_1": {
+  "nome": "Runa média de Raio II",
+  "preco": 64,
+  "cor": "#b3a6ff",
+  "forma": "olho"
+ },
+ "runa_raio_2_2": {
+  "nome": "Runa grande de Raio II",
+  "preco": 256,
+  "cor": "#b3a6ff",
+  "forma": "olho"
+ },
+ "runa_raio_2_3": {
+  "nome": "Runa gigante de Raio II",
+  "preco": 1024,
+  "cor": "#b3a6ff",
+  "forma": "olho"
+ },
+ "frag_raio_3": {
+  "nome": "Fragmento de Raio III",
+  "preco": 5,
+  "cor": "#b3a6ff",
+  "forma": "cristal"
+ },
+ "runa_raio_3_0": {
+  "nome": "Runa pequena de Raio III",
+  "preco": 20,
+  "cor": "#b3a6ff",
+  "forma": "olho"
+ },
+ "runa_raio_3_1": {
+  "nome": "Runa média de Raio III",
+  "preco": 80,
+  "cor": "#b3a6ff",
+  "forma": "olho"
+ },
+ "runa_raio_3_2": {
+  "nome": "Runa grande de Raio III",
+  "preco": 320,
+  "cor": "#b3a6ff",
+  "forma": "olho"
+ },
+ "runa_raio_3_3": {
+  "nome": "Runa gigante de Raio III",
+  "preco": 1280,
+  "cor": "#b3a6ff",
+  "forma": "olho"
+ },
+ "frag_raio_4": {
+  "nome": "Fragmento de Raio IV",
+  "preco": 6,
+  "cor": "#b3a6ff",
+  "forma": "cristal"
+ },
+ "runa_raio_4_0": {
+  "nome": "Runa pequena de Raio IV",
+  "preco": 24,
+  "cor": "#b3a6ff",
+  "forma": "olho"
+ },
+ "runa_raio_4_1": {
+  "nome": "Runa média de Raio IV",
+  "preco": 96,
+  "cor": "#b3a6ff",
+  "forma": "olho"
+ },
+ "runa_raio_4_2": {
+  "nome": "Runa grande de Raio IV",
+  "preco": 384,
+  "cor": "#b3a6ff",
+  "forma": "olho"
+ },
+ "runa_raio_4_3": {
+  "nome": "Runa gigante de Raio IV",
+  "preco": 1536,
+  "cor": "#b3a6ff",
+  "forma": "olho"
+ },
+ "frag_raio_5": {
+  "nome": "Fragmento de Raio V",
+  "preco": 7,
+  "cor": "#b3a6ff",
+  "forma": "cristal"
+ },
+ "runa_raio_5_0": {
+  "nome": "Runa pequena de Raio V",
+  "preco": 28,
+  "cor": "#b3a6ff",
+  "forma": "olho"
+ },
+ "runa_raio_5_1": {
+  "nome": "Runa média de Raio V",
+  "preco": 112,
+  "cor": "#b3a6ff",
+  "forma": "olho"
+ },
+ "runa_raio_5_2": {
+  "nome": "Runa grande de Raio V",
+  "preco": 448,
+  "cor": "#b3a6ff",
+  "forma": "olho"
+ },
+ "runa_raio_5_3": {
+  "nome": "Runa gigante de Raio V",
+  "preco": 1792,
+  "cor": "#b3a6ff",
+  "forma": "olho"
+ },
+ "frag_raio_6": {
+  "nome": "Fragmento de Raio VI",
+  "preco": 8,
+  "cor": "#b3a6ff",
+  "forma": "cristal"
+ },
+ "runa_raio_6_0": {
+  "nome": "Runa pequena de Raio VI",
+  "preco": 32,
+  "cor": "#b3a6ff",
+  "forma": "olho"
+ },
+ "runa_raio_6_1": {
+  "nome": "Runa média de Raio VI",
+  "preco": 128,
+  "cor": "#b3a6ff",
+  "forma": "olho"
+ },
+ "runa_raio_6_2": {
+  "nome": "Runa grande de Raio VI",
+  "preco": 512,
+  "cor": "#b3a6ff",
+  "forma": "olho"
+ },
+ "runa_raio_6_3": {
+  "nome": "Runa gigante de Raio VI",
+  "preco": 2048,
+  "cor": "#b3a6ff",
+  "forma": "olho"
+ },
+ "frag_raio_7": {
+  "nome": "Fragmento de Raio VII",
+  "preco": 9,
+  "cor": "#b3a6ff",
+  "forma": "cristal"
+ },
+ "runa_raio_7_0": {
+  "nome": "Runa pequena de Raio VII",
+  "preco": 36,
+  "cor": "#b3a6ff",
+  "forma": "olho"
+ },
+ "runa_raio_7_1": {
+  "nome": "Runa média de Raio VII",
+  "preco": 144,
+  "cor": "#b3a6ff",
+  "forma": "olho"
+ },
+ "runa_raio_7_2": {
+  "nome": "Runa grande de Raio VII",
+  "preco": 576,
+  "cor": "#b3a6ff",
+  "forma": "olho"
+ },
+ "runa_raio_7_3": {
+  "nome": "Runa gigante de Raio VII",
+  "preco": 2304,
+  "cor": "#b3a6ff",
+  "forma": "olho"
+ },
+ "frag_raio_8": {
+  "nome": "Fragmento de Raio VIII",
+  "preco": 10,
+  "cor": "#b3a6ff",
+  "forma": "cristal"
+ },
+ "runa_raio_8_0": {
+  "nome": "Runa pequena de Raio VIII",
+  "preco": 40,
+  "cor": "#b3a6ff",
+  "forma": "olho"
+ },
+ "runa_raio_8_1": {
+  "nome": "Runa média de Raio VIII",
+  "preco": 160,
+  "cor": "#b3a6ff",
+  "forma": "olho"
+ },
+ "runa_raio_8_2": {
+  "nome": "Runa grande de Raio VIII",
+  "preco": 640,
+  "cor": "#b3a6ff",
+  "forma": "olho"
+ },
+ "runa_raio_8_3": {
+  "nome": "Runa gigante de Raio VIII",
+  "preco": 2560,
+  "cor": "#b3a6ff",
+  "forma": "olho"
+ },
+ "frag_raio_9": {
+  "nome": "Fragmento de Raio IX",
+  "preco": 11,
+  "cor": "#b3a6ff",
+  "forma": "cristal"
+ },
+ "runa_raio_9_0": {
+  "nome": "Runa pequena de Raio IX",
+  "preco": 44,
+  "cor": "#b3a6ff",
+  "forma": "olho"
+ },
+ "runa_raio_9_1": {
+  "nome": "Runa média de Raio IX",
+  "preco": 176,
+  "cor": "#b3a6ff",
+  "forma": "olho"
+ },
+ "runa_raio_9_2": {
+  "nome": "Runa grande de Raio IX",
+  "preco": 704,
+  "cor": "#b3a6ff",
+  "forma": "olho"
+ },
+ "runa_raio_9_3": {
+  "nome": "Runa gigante de Raio IX",
+  "preco": 2816,
+  "cor": "#b3a6ff",
+  "forma": "olho"
+ },
+ "frag_raio_10": {
+  "nome": "Fragmento de Raio X",
+  "preco": 12,
+  "cor": "#b3a6ff",
+  "forma": "cristal"
+ },
+ "runa_raio_10_0": {
+  "nome": "Runa pequena de Raio X",
+  "preco": 48,
+  "cor": "#b3a6ff",
+  "forma": "olho"
+ },
+ "runa_raio_10_1": {
+  "nome": "Runa média de Raio X",
+  "preco": 192,
+  "cor": "#b3a6ff",
+  "forma": "olho"
+ },
+ "runa_raio_10_2": {
+  "nome": "Runa grande de Raio X",
+  "preco": 768,
+  "cor": "#b3a6ff",
+  "forma": "olho"
+ },
+ "runa_raio_10_3": {
+  "nome": "Runa gigante de Raio X",
+  "preco": 3072,
+  "cor": "#b3a6ff",
+  "forma": "olho"
+ },
+ "frag_terra_1": {
+  "nome": "Fragmento de Terra I",
+  "preco": 3,
+  "cor": "#c79452",
+  "forma": "cristal"
+ },
+ "runa_terra_1_0": {
+  "nome": "Runa pequena de Terra I",
+  "preco": 12,
+  "cor": "#c79452",
+  "forma": "olho"
+ },
+ "runa_terra_1_1": {
+  "nome": "Runa média de Terra I",
+  "preco": 48,
+  "cor": "#c79452",
+  "forma": "olho"
+ },
+ "runa_terra_1_2": {
+  "nome": "Runa grande de Terra I",
+  "preco": 192,
+  "cor": "#c79452",
+  "forma": "olho"
+ },
+ "runa_terra_1_3": {
+  "nome": "Runa gigante de Terra I",
+  "preco": 768,
+  "cor": "#c79452",
+  "forma": "olho"
+ },
+ "frag_terra_2": {
+  "nome": "Fragmento de Terra II",
+  "preco": 4,
+  "cor": "#c79452",
+  "forma": "cristal"
+ },
+ "runa_terra_2_0": {
+  "nome": "Runa pequena de Terra II",
+  "preco": 16,
+  "cor": "#c79452",
+  "forma": "olho"
+ },
+ "runa_terra_2_1": {
+  "nome": "Runa média de Terra II",
+  "preco": 64,
+  "cor": "#c79452",
+  "forma": "olho"
+ },
+ "runa_terra_2_2": {
+  "nome": "Runa grande de Terra II",
+  "preco": 256,
+  "cor": "#c79452",
+  "forma": "olho"
+ },
+ "runa_terra_2_3": {
+  "nome": "Runa gigante de Terra II",
+  "preco": 1024,
+  "cor": "#c79452",
+  "forma": "olho"
+ },
+ "frag_terra_3": {
+  "nome": "Fragmento de Terra III",
+  "preco": 5,
+  "cor": "#c79452",
+  "forma": "cristal"
+ },
+ "runa_terra_3_0": {
+  "nome": "Runa pequena de Terra III",
+  "preco": 20,
+  "cor": "#c79452",
+  "forma": "olho"
+ },
+ "runa_terra_3_1": {
+  "nome": "Runa média de Terra III",
+  "preco": 80,
+  "cor": "#c79452",
+  "forma": "olho"
+ },
+ "runa_terra_3_2": {
+  "nome": "Runa grande de Terra III",
+  "preco": 320,
+  "cor": "#c79452",
+  "forma": "olho"
+ },
+ "runa_terra_3_3": {
+  "nome": "Runa gigante de Terra III",
+  "preco": 1280,
+  "cor": "#c79452",
+  "forma": "olho"
+ },
+ "frag_terra_4": {
+  "nome": "Fragmento de Terra IV",
+  "preco": 6,
+  "cor": "#c79452",
+  "forma": "cristal"
+ },
+ "runa_terra_4_0": {
+  "nome": "Runa pequena de Terra IV",
+  "preco": 24,
+  "cor": "#c79452",
+  "forma": "olho"
+ },
+ "runa_terra_4_1": {
+  "nome": "Runa média de Terra IV",
+  "preco": 96,
+  "cor": "#c79452",
+  "forma": "olho"
+ },
+ "runa_terra_4_2": {
+  "nome": "Runa grande de Terra IV",
+  "preco": 384,
+  "cor": "#c79452",
+  "forma": "olho"
+ },
+ "runa_terra_4_3": {
+  "nome": "Runa gigante de Terra IV",
+  "preco": 1536,
+  "cor": "#c79452",
+  "forma": "olho"
+ },
+ "frag_terra_5": {
+  "nome": "Fragmento de Terra V",
+  "preco": 7,
+  "cor": "#c79452",
+  "forma": "cristal"
+ },
+ "runa_terra_5_0": {
+  "nome": "Runa pequena de Terra V",
+  "preco": 28,
+  "cor": "#c79452",
+  "forma": "olho"
+ },
+ "runa_terra_5_1": {
+  "nome": "Runa média de Terra V",
+  "preco": 112,
+  "cor": "#c79452",
+  "forma": "olho"
+ },
+ "runa_terra_5_2": {
+  "nome": "Runa grande de Terra V",
+  "preco": 448,
+  "cor": "#c79452",
+  "forma": "olho"
+ },
+ "runa_terra_5_3": {
+  "nome": "Runa gigante de Terra V",
+  "preco": 1792,
+  "cor": "#c79452",
+  "forma": "olho"
+ },
+ "frag_terra_6": {
+  "nome": "Fragmento de Terra VI",
+  "preco": 8,
+  "cor": "#c79452",
+  "forma": "cristal"
+ },
+ "runa_terra_6_0": {
+  "nome": "Runa pequena de Terra VI",
+  "preco": 32,
+  "cor": "#c79452",
+  "forma": "olho"
+ },
+ "runa_terra_6_1": {
+  "nome": "Runa média de Terra VI",
+  "preco": 128,
+  "cor": "#c79452",
+  "forma": "olho"
+ },
+ "runa_terra_6_2": {
+  "nome": "Runa grande de Terra VI",
+  "preco": 512,
+  "cor": "#c79452",
+  "forma": "olho"
+ },
+ "runa_terra_6_3": {
+  "nome": "Runa gigante de Terra VI",
+  "preco": 2048,
+  "cor": "#c79452",
+  "forma": "olho"
+ },
+ "frag_terra_7": {
+  "nome": "Fragmento de Terra VII",
+  "preco": 9,
+  "cor": "#c79452",
+  "forma": "cristal"
+ },
+ "runa_terra_7_0": {
+  "nome": "Runa pequena de Terra VII",
+  "preco": 36,
+  "cor": "#c79452",
+  "forma": "olho"
+ },
+ "runa_terra_7_1": {
+  "nome": "Runa média de Terra VII",
+  "preco": 144,
+  "cor": "#c79452",
+  "forma": "olho"
+ },
+ "runa_terra_7_2": {
+  "nome": "Runa grande de Terra VII",
+  "preco": 576,
+  "cor": "#c79452",
+  "forma": "olho"
+ },
+ "runa_terra_7_3": {
+  "nome": "Runa gigante de Terra VII",
+  "preco": 2304,
+  "cor": "#c79452",
+  "forma": "olho"
+ },
+ "frag_terra_8": {
+  "nome": "Fragmento de Terra VIII",
+  "preco": 10,
+  "cor": "#c79452",
+  "forma": "cristal"
+ },
+ "runa_terra_8_0": {
+  "nome": "Runa pequena de Terra VIII",
+  "preco": 40,
+  "cor": "#c79452",
+  "forma": "olho"
+ },
+ "runa_terra_8_1": {
+  "nome": "Runa média de Terra VIII",
+  "preco": 160,
+  "cor": "#c79452",
+  "forma": "olho"
+ },
+ "runa_terra_8_2": {
+  "nome": "Runa grande de Terra VIII",
+  "preco": 640,
+  "cor": "#c79452",
+  "forma": "olho"
+ },
+ "runa_terra_8_3": {
+  "nome": "Runa gigante de Terra VIII",
+  "preco": 2560,
+  "cor": "#c79452",
+  "forma": "olho"
+ },
+ "frag_terra_9": {
+  "nome": "Fragmento de Terra IX",
+  "preco": 11,
+  "cor": "#c79452",
+  "forma": "cristal"
+ },
+ "runa_terra_9_0": {
+  "nome": "Runa pequena de Terra IX",
+  "preco": 44,
+  "cor": "#c79452",
+  "forma": "olho"
+ },
+ "runa_terra_9_1": {
+  "nome": "Runa média de Terra IX",
+  "preco": 176,
+  "cor": "#c79452",
+  "forma": "olho"
+ },
+ "runa_terra_9_2": {
+  "nome": "Runa grande de Terra IX",
+  "preco": 704,
+  "cor": "#c79452",
+  "forma": "olho"
+ },
+ "runa_terra_9_3": {
+  "nome": "Runa gigante de Terra IX",
+  "preco": 2816,
+  "cor": "#c79452",
+  "forma": "olho"
+ },
+ "frag_terra_10": {
+  "nome": "Fragmento de Terra X",
+  "preco": 12,
+  "cor": "#c79452",
+  "forma": "cristal"
+ },
+ "runa_terra_10_0": {
+  "nome": "Runa pequena de Terra X",
+  "preco": 48,
+  "cor": "#c79452",
+  "forma": "olho"
+ },
+ "runa_terra_10_1": {
+  "nome": "Runa média de Terra X",
+  "preco": 192,
+  "cor": "#c79452",
+  "forma": "olho"
+ },
+ "runa_terra_10_2": {
+  "nome": "Runa grande de Terra X",
+  "preco": 768,
+  "cor": "#c79452",
+  "forma": "olho"
+ },
+ "runa_terra_10_3": {
+  "nome": "Runa gigante de Terra X",
+  "preco": 3072,
+  "cor": "#c79452",
+  "forma": "olho"
+ },
+ "frag_natureza_1": {
+  "nome": "Fragmento de Natureza I",
+  "preco": 3,
+  "cor": "#66d94d",
+  "forma": "cristal"
+ },
+ "runa_natureza_1_0": {
+  "nome": "Runa pequena de Natureza I",
+  "preco": 12,
+  "cor": "#66d94d",
+  "forma": "olho"
+ },
+ "runa_natureza_1_1": {
+  "nome": "Runa média de Natureza I",
+  "preco": 48,
+  "cor": "#66d94d",
+  "forma": "olho"
+ },
+ "runa_natureza_1_2": {
+  "nome": "Runa grande de Natureza I",
+  "preco": 192,
+  "cor": "#66d94d",
+  "forma": "olho"
+ },
+ "runa_natureza_1_3": {
+  "nome": "Runa gigante de Natureza I",
+  "preco": 768,
+  "cor": "#66d94d",
+  "forma": "olho"
+ },
+ "frag_natureza_2": {
+  "nome": "Fragmento de Natureza II",
+  "preco": 4,
+  "cor": "#66d94d",
+  "forma": "cristal"
+ },
+ "runa_natureza_2_0": {
+  "nome": "Runa pequena de Natureza II",
+  "preco": 16,
+  "cor": "#66d94d",
+  "forma": "olho"
+ },
+ "runa_natureza_2_1": {
+  "nome": "Runa média de Natureza II",
+  "preco": 64,
+  "cor": "#66d94d",
+  "forma": "olho"
+ },
+ "runa_natureza_2_2": {
+  "nome": "Runa grande de Natureza II",
+  "preco": 256,
+  "cor": "#66d94d",
+  "forma": "olho"
+ },
+ "runa_natureza_2_3": {
+  "nome": "Runa gigante de Natureza II",
+  "preco": 1024,
+  "cor": "#66d94d",
+  "forma": "olho"
+ },
+ "frag_natureza_3": {
+  "nome": "Fragmento de Natureza III",
+  "preco": 5,
+  "cor": "#66d94d",
+  "forma": "cristal"
+ },
+ "runa_natureza_3_0": {
+  "nome": "Runa pequena de Natureza III",
+  "preco": 20,
+  "cor": "#66d94d",
+  "forma": "olho"
+ },
+ "runa_natureza_3_1": {
+  "nome": "Runa média de Natureza III",
+  "preco": 80,
+  "cor": "#66d94d",
+  "forma": "olho"
+ },
+ "runa_natureza_3_2": {
+  "nome": "Runa grande de Natureza III",
+  "preco": 320,
+  "cor": "#66d94d",
+  "forma": "olho"
+ },
+ "runa_natureza_3_3": {
+  "nome": "Runa gigante de Natureza III",
+  "preco": 1280,
+  "cor": "#66d94d",
+  "forma": "olho"
+ },
+ "frag_natureza_4": {
+  "nome": "Fragmento de Natureza IV",
+  "preco": 6,
+  "cor": "#66d94d",
+  "forma": "cristal"
+ },
+ "runa_natureza_4_0": {
+  "nome": "Runa pequena de Natureza IV",
+  "preco": 24,
+  "cor": "#66d94d",
+  "forma": "olho"
+ },
+ "runa_natureza_4_1": {
+  "nome": "Runa média de Natureza IV",
+  "preco": 96,
+  "cor": "#66d94d",
+  "forma": "olho"
+ },
+ "runa_natureza_4_2": {
+  "nome": "Runa grande de Natureza IV",
+  "preco": 384,
+  "cor": "#66d94d",
+  "forma": "olho"
+ },
+ "runa_natureza_4_3": {
+  "nome": "Runa gigante de Natureza IV",
+  "preco": 1536,
+  "cor": "#66d94d",
+  "forma": "olho"
+ },
+ "frag_natureza_5": {
+  "nome": "Fragmento de Natureza V",
+  "preco": 7,
+  "cor": "#66d94d",
+  "forma": "cristal"
+ },
+ "runa_natureza_5_0": {
+  "nome": "Runa pequena de Natureza V",
+  "preco": 28,
+  "cor": "#66d94d",
+  "forma": "olho"
+ },
+ "runa_natureza_5_1": {
+  "nome": "Runa média de Natureza V",
+  "preco": 112,
+  "cor": "#66d94d",
+  "forma": "olho"
+ },
+ "runa_natureza_5_2": {
+  "nome": "Runa grande de Natureza V",
+  "preco": 448,
+  "cor": "#66d94d",
+  "forma": "olho"
+ },
+ "runa_natureza_5_3": {
+  "nome": "Runa gigante de Natureza V",
+  "preco": 1792,
+  "cor": "#66d94d",
+  "forma": "olho"
+ },
+ "frag_natureza_6": {
+  "nome": "Fragmento de Natureza VI",
+  "preco": 8,
+  "cor": "#66d94d",
+  "forma": "cristal"
+ },
+ "runa_natureza_6_0": {
+  "nome": "Runa pequena de Natureza VI",
+  "preco": 32,
+  "cor": "#66d94d",
+  "forma": "olho"
+ },
+ "runa_natureza_6_1": {
+  "nome": "Runa média de Natureza VI",
+  "preco": 128,
+  "cor": "#66d94d",
+  "forma": "olho"
+ },
+ "runa_natureza_6_2": {
+  "nome": "Runa grande de Natureza VI",
+  "preco": 512,
+  "cor": "#66d94d",
+  "forma": "olho"
+ },
+ "runa_natureza_6_3": {
+  "nome": "Runa gigante de Natureza VI",
+  "preco": 2048,
+  "cor": "#66d94d",
+  "forma": "olho"
+ },
+ "frag_natureza_7": {
+  "nome": "Fragmento de Natureza VII",
+  "preco": 9,
+  "cor": "#66d94d",
+  "forma": "cristal"
+ },
+ "runa_natureza_7_0": {
+  "nome": "Runa pequena de Natureza VII",
+  "preco": 36,
+  "cor": "#66d94d",
+  "forma": "olho"
+ },
+ "runa_natureza_7_1": {
+  "nome": "Runa média de Natureza VII",
+  "preco": 144,
+  "cor": "#66d94d",
+  "forma": "olho"
+ },
+ "runa_natureza_7_2": {
+  "nome": "Runa grande de Natureza VII",
+  "preco": 576,
+  "cor": "#66d94d",
+  "forma": "olho"
+ },
+ "runa_natureza_7_3": {
+  "nome": "Runa gigante de Natureza VII",
+  "preco": 2304,
+  "cor": "#66d94d",
+  "forma": "olho"
+ },
+ "frag_natureza_8": {
+  "nome": "Fragmento de Natureza VIII",
+  "preco": 10,
+  "cor": "#66d94d",
+  "forma": "cristal"
+ },
+ "runa_natureza_8_0": {
+  "nome": "Runa pequena de Natureza VIII",
+  "preco": 40,
+  "cor": "#66d94d",
+  "forma": "olho"
+ },
+ "runa_natureza_8_1": {
+  "nome": "Runa média de Natureza VIII",
+  "preco": 160,
+  "cor": "#66d94d",
+  "forma": "olho"
+ },
+ "runa_natureza_8_2": {
+  "nome": "Runa grande de Natureza VIII",
+  "preco": 640,
+  "cor": "#66d94d",
+  "forma": "olho"
+ },
+ "runa_natureza_8_3": {
+  "nome": "Runa gigante de Natureza VIII",
+  "preco": 2560,
+  "cor": "#66d94d",
+  "forma": "olho"
+ },
+ "frag_natureza_9": {
+  "nome": "Fragmento de Natureza IX",
+  "preco": 11,
+  "cor": "#66d94d",
+  "forma": "cristal"
+ },
+ "runa_natureza_9_0": {
+  "nome": "Runa pequena de Natureza IX",
+  "preco": 44,
+  "cor": "#66d94d",
+  "forma": "olho"
+ },
+ "runa_natureza_9_1": {
+  "nome": "Runa média de Natureza IX",
+  "preco": 176,
+  "cor": "#66d94d",
+  "forma": "olho"
+ },
+ "runa_natureza_9_2": {
+  "nome": "Runa grande de Natureza IX",
+  "preco": 704,
+  "cor": "#66d94d",
+  "forma": "olho"
+ },
+ "runa_natureza_9_3": {
+  "nome": "Runa gigante de Natureza IX",
+  "preco": 2816,
+  "cor": "#66d94d",
+  "forma": "olho"
+ },
+ "frag_natureza_10": {
+  "nome": "Fragmento de Natureza X",
+  "preco": 12,
+  "cor": "#66d94d",
+  "forma": "cristal"
+ },
+ "runa_natureza_10_0": {
+  "nome": "Runa pequena de Natureza X",
+  "preco": 48,
+  "cor": "#66d94d",
+  "forma": "olho"
+ },
+ "runa_natureza_10_1": {
+  "nome": "Runa média de Natureza X",
+  "preco": 192,
+  "cor": "#66d94d",
+  "forma": "olho"
+ },
+ "runa_natureza_10_2": {
+  "nome": "Runa grande de Natureza X",
+  "preco": 768,
+  "cor": "#66d94d",
+  "forma": "olho"
+ },
+ "runa_natureza_10_3": {
+  "nome": "Runa gigante de Natureza X",
+  "preco": 3072,
+  "cor": "#66d94d",
+  "forma": "olho"
  }
 }

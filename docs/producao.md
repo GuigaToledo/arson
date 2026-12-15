@@ -256,6 +256,10 @@ Cada queda só muda quando a produção correspondente já estiver funcionando.
 - **Etapa 3 (forja, bigorna e armaduras): no ar na versão 0.20.2.** Acabamento de cada faixa em `scripts/game/ferraria.gd`. As quedas de armadura ainda não mudaram (etapa 9).
 - **Etapa 4 (gemas, joalheria e bancada na casa): no ar na versão 0.20.3.** Os anéis e amuletos que ainda caem de monstros continuam como antes (etapa 9).
 - **Etapa 5 (árvores raras, machado e marcenaria): no ar na versão 0.20.5.** Mesmo trabalho de 30 s da mineração, com 1 a 10 toras, sem gema. A joia de foco é feita na joalheria.
+- **Etapa 6 (runas e elementos): no ar na versão 0.20.7.** 8 pedras em volta das muralhas; a runa fica escrita no id do item. Escolhas feitas na implementação, fáceis de mudar:
+  - aceitam runa o cajado e as armaduras de conjunto, os anéis e os amuletos (livros e tecidos entram nas etapas 7 e 8);
+  - no cajado, runa de elemento da classe soma o bônus inteiro nas magias dele; a de fora soma 1/6 em todas as magias e dá resistência;
+  - resistência por peça: 1% (pequena e média), 2% (grande), 3% (gigante), até 60% por elemento, contra monstros daquele elemento (fogo, água e terra são os que existem hoje).
 - Medido no PC: abre em 19,5 s (antes cerca de 22 s), 11,5 mil nós (antes 25 mil). Falta medir na web e no celular.
 
 ## Ordem das etapas

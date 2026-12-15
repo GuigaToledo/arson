@@ -3,6 +3,7 @@ extends "res://scripts/character/player_p5.gd"
 
 const Viagem := preload("res://scripts/world/viagem.gd")
 const Joalheria := preload("res://scripts/game/joalheria.gd")
+const Runas := preload("res://scripts/game/runas.gd")
 
 
 func _roll_drop(src: String) -> void:
@@ -25,6 +26,7 @@ func _roll_drop(src: String) -> void:
 	var nm := maxi(int(mt.get("nivel", 1)), int(Rules.nivel_local.call(global_position)) if Rules.nivel_local.is_valid() else 0)
 	var ordem := Series.ordem_para(nm, level)
 	Joalheria.queda(self, nm, bool(mt.get("chefe", false)))
+	Runas.queda(self, mt, nm, el)
 	if mt.get("chefe", false):
 		_cair_serie(ordem, 1.0, true)  # chefe sempre deixa uma peça do conjunto do nível dele
 		_cair_anel(ordem, 0.5)
@@ -234,6 +236,9 @@ func take_damage(n: int, src: String, nv_atk: int = -1) -> void:
 	if src != "Boneco de Treino":
 		var nv_mon := nv_atk if nv_atk > 0 else level
 		n = Rules.mitigar(float(n), nv_mon, float(gear().get("defesa", 0)), int(skills.defesa[0]), buff_t > 0.0, Ajustes.classe(classe, "defesa"))
+		var resiste := Runas.resistencia(self, src)  # runas na armadura e nas joias
+		if resiste > 0.0:
+			n = maxi(1, int(round(n * (1.0 - resiste))))
 	cancelar_retorno("Retorno interrompido pelo golpe")
 	if shield_hp > 0.0:
 		# o escudo segura o golpe inteiro até acabar a proteção dele

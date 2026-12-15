@@ -5,6 +5,7 @@ const ITEMS_DIR := "res://data/items"
 const Series := preload("res://scripts/equipment/item_series.gd")
 const Aneis := preload("res://scripts/equipment/aneis.gd")
 const Amuletos := preload("res://scripts/equipment/amuletos.gd")
+const RUNAS := "res://scripts/game/runas.gd"
 
 var items: Dictionary = {}
 
@@ -51,7 +52,15 @@ func _aplicar_ajustes() -> void:
 func get_item(id) -> EquipmentItem:
 	var s := str(id)
 	var it: EquipmentItem = items.get(StringName(s))
-	if it == null and s.begins_with("anel."):
+	if it == null and s.contains("~"):
+		# item com runas gravadas: o base mais os bônus escritos no id
+		var base := get_item(s.get_slice("~", 0))
+		if base != null:
+			it = base.duplicate()
+			it.id = StringName(s)
+			load(RUNAS).aplicar(it, s)
+			items[it.id] = it
+	elif it == null and s.begins_with("anel."):
 		it = Aneis.montar(s)  # anel por nível (pode ter cópias: "anel.3#123")
 		if it != null:
 			items[it.id] = it

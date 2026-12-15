@@ -117,7 +117,7 @@ static func id_de(ordem: int, classe: String, peca: String) -> String:
 static func partes(id: String) -> Array:
 	if not id.begins_with("serie."):
 		return []
-	var p := id.get_slice("#", 0).split(".")
+	var p := id.get_slice("~", 0).get_slice("#", 0).split(".")
 	if p.size() != 4:
 		return []
 	var t := int(p[1])
@@ -262,6 +262,6 @@ static func sortear(bolsa: Array, ordem: int, classe: String) -> String:
 	var livres := []
 	for peca in PECAS:
 		var id := id_de(ordem, classe, peca)
-		if not bolsa.any(func(b): return String(b).get_slice("#", 0) == id):
+		if not bolsa.any(func(b): return String(b).get_slice("~", 0).get_slice("#", 0) == id):
 			livres.append(id)
 	return "" if livres.is_empty() else str(livres[randi() % livres.size()])

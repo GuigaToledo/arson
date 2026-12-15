@@ -257,7 +257,7 @@ func _padaria() -> void:
 
 ## Preço de um equipamento: o da tabela SHOP, ou nível e atributos. Chefe custa o triplo.
 static func item_price(id: String) -> int:
-	var o = Ajustes.secao("itens").get(id.get_slice("#", 0), {})
+	var o = Ajustes.secao("itens").get(id.get_slice("~", 0).get_slice("#", 0), {})
 	if o.has("preco"):
 		return int(o.preco)
 	for linha in SHOP:

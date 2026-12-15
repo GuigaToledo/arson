@@ -64,7 +64,7 @@ static func alheio(it: EquipmentItem, classe: String) -> bool:
 		if meus.has(e):
 			return false
 		outro = true
-	var base := String(it.id).get_slice("#", 0)
+	var base := String(it.id).get_slice("~", 0).get_slice("#", 0)
 	if not (MageClass.info(classe).itens as Array).has(base):
 		for c in MageClass.ORDER:
 			if c != classe and (MageClass.info(c).itens as Array).has(base):

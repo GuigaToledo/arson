@@ -640,6 +640,98 @@ func _teste_ferraria() -> void:
 	get_tree().quit()
 
 
+## Runas: pedras no mapa, queda, fundir, gravar, atributos, resistência, save e venda.
+func _teste_runas() -> void:
+	await get_tree().create_timer(2.0).timeout
+	for m in get_tree().get_nodes_in_group("monsters"):
+		if not m.info.get("dummy", false):
+			m.queue_free()
+	var R = load("res://scripts/game/runas.gd")
+	var pedras := get_tree().get_nodes_in_group("oficinas").filter(func(o): return o.tipo == "runa")
+	var livres := pedras.filter(func(o): return map.walkable_grid(Iso.to_grid(o.position))).size()
+	var centro := Vector2(CIDADE.position) + Vector2(CIDADE.size) * 0.5
+	var dist := pedras.map(func(o): return int(Iso.to_grid(o.position).distance_to(centro)))
+	print("RUNAS pedras=", pedras.size(), " livres=", livres, " distancias=", dist)
+	var ok := pedras.size() == 8 and livres == 8
+	player.prof = {}
+	player.loot = {}
+	player.bag.clear()
+	for sl in EquipSlot.all():
+		player.equipment.unequip(sl)
+	player.bag.clear()
+	# queda: comum pouco, chefe sempre
+	for i in 300:
+		R.queda(player, {"el": "gelo"}, 10, false)
+	var comuns := int(player.loot.get("frag_gelo_1", 0))
+	player.loot = {}
+	R.queda(player, {"chefe": true, "el": "fogo"}, 480, false)
+	var chefe := int(player.loot.get("frag_fogo_10", 0))
+	ok = ok and comuns > 0 and comuns < 40 and chefe >= 10 and chefe <= 15
+	print("RUNAS queda comuns(300)=", comuns, " chefe490=", chefe)
+	# fundir: 16 fragmentos = 1 runa média
+	player.loot = {"frag_fogo_1": 16}
+	for i in 4:
+		R.fundir(player, "fogo", 1, -1)
+	R.fundir(player, "fogo", 1, 0)
+	var media := int(player.loot.get("runa_fogo_1_1", 0))
+	ok = ok and media == 1 and not player.loot.has("frag_fogo_1") and not player.loot.has("runa_fogo_1_0")
+	# cajado de fogo: runa do elemento dá dano; de fora dá um pouco em tudo e protege
+	player.classe = "fogo"
+	var cajado := "serie.1.fogo.cajado"
+	player.give_item(cajado, true)
+	var antes: Dictionary = ItemDB.get_item(cajado).stats.duplicate()
+	var m1: String = R.gravar(player, cajado, "fogo", 1, 1)
+	var g1 := str(player.bag[0])
+	var it: EquipmentItem = ItemDB.get_item(g1)
+	var dano := int(it.stats.get("fogo", 0)) - int(antes.get("fogo", 0))
+	player.loot = {"runa_gelo_1_3": 1, "runa_agua_1_0": 1, "runa_fogo_2_0": 1}
+	var sem_vaga: String = R.falta(player, g1, "gelo", 1, 3)
+	var grau_alto: String = R.falta(player, g1, "fogo", 2, 0)
+	player.prof["marcenaria"] = 999999999
+	var muitas: int = R.vagas(player, g1)
+	R.gravar(player, g1, "gelo", 1, 3)
+	var g2 := str(player.bag[0])
+	var it2: EquipmentItem = ItemDB.get_item(g2)
+	var fora_ok: bool = int(it2.stats.get("magia", 0)) > int(antes.get("magia", 0)) and int(it2.stats.get("res_gelo", 0)) == 3 and int(it2.stats.get("fogo", 0)) == int(it.stats.fogo)
+	var serie_ok: bool = player.Series.partes(g2) == [1, "fogo", "cajado"] and ItemDB.get_item(cajado).stats == antes
+	print("RUNAS cajado msg=", m1, " dano=+", dano, " sem vaga='", sem_vaga, "' grau='", grau_alto, "' vagas_max=", muitas, " fora=", fora_ok, " serie=", serie_ok)
+	ok = ok and dano == 10 and sem_vaga.begins_with("sem vaga") and grau_alto.begins_with("o item só") and muitas == 8 and fora_ok and serie_ok
+	# armadura vestida: resistência reduz o golpe do monstro do elemento
+	var peito := "serie.1.fogo.peito"
+	player.level = 50
+	player.give_item(peito, true)
+	player.equipment.equip(ItemDB.get_item(peito))
+	player.loot = {"runa_fogo_1_3": 1}
+	R.gravar(player, peito, "fogo", 1, 3)
+	var vestido: EquipmentItem = player.equipment.get_item(EquipSlot.Slot.CHEST)
+	var de_fogo := ""
+	for k in Monster.TYPES:
+		if str(Monster.TYPES[k].get("el", "")) == "fogo":
+			de_fogo = str(Monster.TYPES[k].name)
+			break
+	var res: float = R.resistencia(player, de_fogo)
+	print("RUNAS armadura vestida=", String(vestido.id).contains("~"), " resiste ", de_fogo, "=", res, " fisico=", R.resistencia(player, "ninguem"))
+	ok = ok and String(vestido.id).contains("~") and player.bag.has(String(vestido.id)) and is_equal_approx(res, 0.03) and R.resistencia(player, "ninguem") == 0.0
+	# joia com gema + runa
+	var anel := "anel.1#j.safira.5"
+	player.give_item(anel, true)
+	player.loot = {"runa_terra_1_2": 1}
+	R.gravar(player, anel, "terra", 1, 2)
+	var anel2 := str(player.bag[player.bag.size() - 1])
+	var st_anel: Dictionary = ItemDB.get_item(anel2).stats
+	ok = ok and anel2.contains("#j.safira") and int(st_anel.get("res_terra", 0)) == 2
+	# salvar, carregar e vender em lote
+	var levados: Array = player.equipamentos_para_vender().filter(func(i): return str(i).contains("~"))
+	var bolsa: Array = player.bag.duplicate()
+	player.save()
+	player._load()
+	var salvo: bool = player.bag.has(g2) and player.bag.has(anel2) and ItemDB.get_item(g2) != null
+	print("RUNAS joia=", ItemDB.get_item(anel2).display_name, " ", st_anel, " salvo=", salvo, " lote=", levados.size())
+	ok = ok and salvo and levados.is_empty()
+	print("RUNAS OK" if ok else "RUNAS FALHOU")
+	get_tree().quit()
+
+
 ## Teste (--teste-joalheria): bancadas, kit, anel e colar com gemas, bônus, queda de gema,
 ## bancada na casa e o que fica salvo.
 func _teste_joalheria() -> void:

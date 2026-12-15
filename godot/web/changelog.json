@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.20.7",
+  "data": "2026-12-15",
+  "titulo": "Runas e pedras rúnicas",
+  "itens": [
+   "Monstros soltam fragmentos de elemento; 4 fundem uma runa e 4 runas iguais fundem a maior",
+   "8 pedras rúnicas em volta das muralhas gravam a runa no cajado, na armadura do conjunto, no anel ou no amuleto",
+   "No cajado a runa dá dano; na armadura e nas joias dá resistência. A profissão a cada 50 níveis abre mais um elemento"
+  ]
+ },
+ {
   "versao": "0.20.6",
   "data": "2026-12-14",
   "titulo": "Picareta e machado na mão",

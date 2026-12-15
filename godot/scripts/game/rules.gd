@@ -114,6 +114,8 @@ static func roll(power: float, def := 0.0) -> int:
 ## Habilidades: pontos para passar do nível l ao l+1 (elementos contam mana gasta; Defesa, golpes levados).
 ## Nome de uma habilidade: os elementos (fogo, lava, ..., luz) ou Defesa.
 static func skill_name(k: String) -> String:
+	if k.begins_with("res_"):
+		return "resistência a " + skill_name(k.substr(4))
 	if k == "defesa":
 		return "Defesa"
 	if k == "magia":
