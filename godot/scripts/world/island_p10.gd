@@ -1174,6 +1174,19 @@ func _teste_joalheria() -> void:
 	fixas[0].abrir(player)
 	var a: String = J.criar(player, 1, false, ["safira"])
 	var b: String = J.criar(player, 1, true, ["safira", "rubi"])
+	var sobra_loot: Dictionary = player.loot.duplicate()
+	player.loot = {"lingote_cobre": 6, "gema_safira": 3}
+	fixas[0]._render("")
+	var tem_tudo := false
+	var pilha: Array = [fixas[0]._painel]
+	while not pilha.is_empty():
+		var n: Node = pilha.pop_back()
+		if n is Button and str(n.text).begins_with("Anéis (3"):
+			tem_tudo = true
+		pilha.append_array(n.get_children())
+	print("JOALHERIA botao tudo=", tem_tudo)
+	ok = ok and tem_tudo
+	player.loot = sobra_loot
 	fixas[0]._render(b)
 	fixas[0].fechar()
 	var anel: Array = player.bag.filter(func(i): return str(i).begins_with("anel.1#j."))

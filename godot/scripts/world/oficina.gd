@@ -693,6 +693,19 @@ func _joalheria(lista: VBoxContainer) -> void:
 		_linha(lista, txt, [["Anel", _tr(float(Series_.nivel_confeccao(_ordem, "anel")), func(): return Joalheria.criar(_pl, _ordem, false, [g])), falta_a == ""],
 			["Colar", _tr(float(Series_.nivel_confeccao(_ordem, "amuleto")), func(): return Joalheria.criar(_pl, _ordem, true, colar)), falta_c == ""],
 			["Foco", _tr(float(Series_.nivel_confeccao(_ordem, "foco")), func(): return Joalheria.criar_foco(_pl, _ordem, g)), Joalheria.falta_foco(_pl, _ordem, g) == ""]])
+		var n_g := int(_pl.loot.get("gema_" + g, 0))
+		var n_l := int(_pl.loot.get("lingote_" + metal, 0))
+		var n_a := mini(n_g, n_l / Joalheria.LINGOTES)
+		var n_c := mini(n_g / colar.count(g), n_l / Joalheria.LINGOTES)
+		if colar.size() > 1:
+			n_c = mini(n_c, int(_pl.loot.get("gema_" + _segunda, 0)))
+		var n_f := mini(n_g, n_l)
+		var t_a := float(Series_.nivel_confeccao(_ordem, "anel"))
+		var t_c := float(Series_.nivel_confeccao(_ordem, "amuleto"))
+		var t_f := float(Series_.nivel_confeccao(_ordem, "foco"))
+		_linha(lista, "   Fazer tudo com %s" % d[0], [["Anéis (%d)" % n_a, _serie.bind(n_a, t_a, func(): return Joalheria.criar(_pl, _ordem, false, [g]), "Anel"), falta_a == "" and n_a > 1],
+			["Colares (%d)" % n_c, _serie.bind(n_c, t_c, func(): return Joalheria.criar(_pl, _ordem, true, colar), "Colar"), falta_c == "" and n_c > 1],
+			["Focos (%d)" % n_f, _serie.bind(n_f, t_f, func(): return Joalheria.criar_foco(_pl, _ordem, g), "Foco"), Joalheria.falta_foco(_pl, _ordem, g) == "" and n_f > 1]])
 
 
 func _trocar_segunda(minhas: Array) -> void:
