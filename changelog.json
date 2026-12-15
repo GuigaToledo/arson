@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.20.2",
+  "data": "2026-12-14",
+  "titulo": "Forja e bigorna",
+  "itens": [
+   "Compre um martelo com o Borin e use a forja e a bigorna dentro da ferraria",
+   "A forja funde o minério em lingotes; a bigorna faz capacete, peitoral, ombreiras, manoplas, grevas e botas dos 50 conjuntos",
+   "Cada faixa de conjuntos pede o seu metal e um material de monstro como acabamento; profissão de ferraria até o 500"
+  ]
+ },
+ {
   "versao": "0.20.1",
   "data": "2026-12-14",
   "titulo": "Mineração",
