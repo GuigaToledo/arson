@@ -164,6 +164,8 @@ func _recalc() -> void:
 	var f := 1.5 if fused else 1.0
 	var old := max_hp
 	max_hp = (100.0 + 12.0 * lv) * (1.0 + 0.03 * el_lv) * f
+	if is_instance_valid(owner_p) and owner_p.get("equipment") != null:
+		max_hp *= load("res://scripts/game/livros.gd").forca_tipo(owner_p, "invocacao")  # páginas do livro
 	if old > 0.0 and old != max_hp:
 		hp = hp * max_hp / old
 

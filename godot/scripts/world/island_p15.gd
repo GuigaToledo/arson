@@ -146,6 +146,9 @@ func _build_casas() -> void:
 	load("res://scripts/world/oficina.gd").criadouro(self)
 	load("res://scripts/world/colmeia.gd").espalhar(self)
 	add_child(load("res://scripts/game/relogio.gd").new())
+	load("res://scripts/world/oficina.gd").plantacao(self)
+	if predios.has("casa_elyra"):  # a biblioteca de Corvin
+		load("res://scripts/world/oficina.gd").bancada(self, predios["casa_elyra"], false, "livraria", "mov_estante", Vector2(-1, -1))
 	if predios.has("casa_tarek"):  # a tecelagem de Joana e Mara
 		load("res://scripts/world/oficina.gd").bancada(self, predios["casa_tarek"], false, "tear", "mov_mesa_longa", Vector2(-1, -1))
 		load("res://scripts/world/oficina.gd").bancada(self, predios["casa_tarek"], false, "corte", "mov_mesa_trabalho", Vector2(-1, -1), 1)

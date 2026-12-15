@@ -16,6 +16,18 @@ static func _load() -> Dictionary:
 	return raw
 
 
+## Materiais e peças de confecção (profissões): a venda automática NUNCA leva; só se vende
+## escolhendo cada bloco à mão.
+const CONFECCAO := ["min_", "lingote_", "tora_", "foco_", "gema_", "teia_", "tecido_", "colmeia_", "semente_", "papiro_", "fibra_", "folha_", "frag_", "runa_"]
+
+
+static func eh_confeccao(id: String) -> bool:
+	for p: String in CONFECCAO:
+		if id.begins_with(p):
+			return true
+	return false
+
+
 static func nome(id: String) -> String:
 	return str(DATA[id].nome) if DATA.has(id) else id
 

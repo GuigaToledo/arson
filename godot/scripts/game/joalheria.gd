@@ -74,11 +74,12 @@ static func queda(pl, nivel: int, chefe: bool) -> void:
 
 
 ## Por que ainda não dá para fazer ("" = pode). `gemas` = 1 para anel, 1 ou 2 para colar.
-static func falta(pl, ordem: int, gemas: Array) -> String:
+static func falta(pl, ordem: int, gemas: Array, colar := false) -> String:
 	if not pl.ferramentas.has(FERRAMENTA):
 		return "precisa do kit de joalheiro (Borin vende)"
-	if pl.nivel_de("joalheria") < ordem * 10:
-		return "joalheria nível %d" % (ordem * 10)
+	var nv: int = pl.Series.nivel_confeccao(ordem, "amuleto" if colar else "anel")
+	if pl.nivel_de("joalheria") < nv:
+		return "joalheria nível %d" % nv
 	var m := metal(ordem)
 	if int(pl.loot.get("lingote_" + m, 0)) < LINGOTES:
 		return "%d lingotes de %s" % [LINGOTES, m]
@@ -92,8 +93,9 @@ static func falta(pl, ordem: int, gemas: Array) -> String:
 static func falta_foco(pl, ordem: int, gema: String) -> String:
 	if not pl.ferramentas.has(FERRAMENTA):
 		return "precisa do kit de joalheiro (Borin vende)"
-	if pl.nivel_de("joalheria") < ordem * 10:
-		return "joalheria nível %d" % (ordem * 10)
+	var nv: int = pl.Series.nivel_confeccao(ordem, "foco")
+	if pl.nivel_de("joalheria") < nv:
+		return "joalheria nível %d" % nv
 	if int(pl.loot.get("lingote_" + metal(ordem), 0)) < 1:
 		return "1 lingote de %s" % metal(ordem)
 	if int(pl.loot.get("gema_" + gema, 0)) < 1:
@@ -116,7 +118,7 @@ static func criar_foco(pl, ordem: int, gema: String) -> String:
 
 
 static func criar(pl, ordem: int, colar: bool, gemas: Array) -> String:
-	var por_que := falta(pl, ordem, gemas)
+	var por_que := falta(pl, ordem, gemas, colar)
 	if por_que != "":
 		return "Falta: %s." % por_que
 	var id := "%s.%d#j.%s.%d" % ["amu" if colar else "anel", ordem, ".".join(PackedStringArray(gemas)), randi() % 1000000]

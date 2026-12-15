@@ -23,10 +23,9 @@ static func madeira_do_conjunto(ordem: int) -> String:
 ## Por que o cajado ainda não pode ser feito ("" = pode).
 static func falta(pl, ordem: int) -> String:
 	var w := madeira_do_conjunto(ordem)
-	if pl.owns_base(pl.Series.id_de(ordem, pl.classe, "cajado")):
-		return "você já tem esse cajado"
-	if pl.nivel_de("marcenaria") < ordem * 10:
-		return "marcenaria nível %d" % (ordem * 10)
+	var nv: int = pl.Series.nivel_confeccao(ordem, "cajado")
+	if pl.nivel_de("marcenaria") < nv:
+		return "marcenaria nível %d" % nv
 	if int(pl.loot.get("tora_" + w, 0)) < TORAS:
 		return "%d toras de %s (tem %d)" % [TORAS, Rocha.madeiras()[w].nome, int(pl.loot.get("tora_" + w, 0))]
 	var foco := "foco_" + Joalheria.metal(ordem)
@@ -41,7 +40,7 @@ static func fazer(pl, ordem: int) -> String:
 		return "Falta: %s." % por_que
 	var w := madeira_do_conjunto(ordem)
 	var id: String = pl.Series.id_de(ordem, pl.classe, "cajado")
-	if not pl.give_item(ItemVariants.sortear(id)):
+	if not pl.give_item(load("res://scripts/game/runas.gd").unico(ItemVariants.sortear(id))):
 		return "Sem espaço na mochila para o cajado."
 	pl._tirar_loot("tora_" + w, TORAS)
 	pl._tirar_loot("foco_" + Joalheria.metal(ordem), 1)

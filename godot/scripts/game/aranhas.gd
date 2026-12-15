@@ -251,8 +251,9 @@ static func tecer(pl, faixa: int, quantos: int) -> String:
 static func falta_peca(pl, ordem: int, peca: Array) -> String:
 	if not pl.ferramentas.has(TESOURA):
 		return "precisa da tesoura de corte (Borin vende)"
-	if pl.nivel_de("alfaiataria") < ordem * 10:
-		return "alfaiataria nível %d" % (ordem * 10)
+	var nv: int = pl.Series.nivel_confeccao(ordem, str(peca[0]))
+	if pl.nivel_de("alfaiataria") < nv:
+		return "alfaiataria nível %d" % nv
 	var id := "tecido_%d" % faixa_do_conjunto(ordem)
 	if int(pl.loot.get(id, 0)) < int(peca[2]):
 		return "%d × %s" % [int(peca[2]), Loot.nome(id)]
@@ -264,8 +265,8 @@ static func cortar(pl, ordem: int, peca: Array) -> String:
 	if por_que != "":
 		return "Falta: %s." % por_que
 	var id := "serie.%d.%s.%s" % [ordem, pl.classe, peca[0]]
-	if not pl.give_item(id):
-		return "Você já tem essa peça, ou não há espaço na mochila."
+	if not pl.give_item(load("res://scripts/game/runas.gd").unico(id)):
+		return "Sem espaço na mochila."
 	var faixa := faixa_do_conjunto(ordem)
 	pl._tirar_loot("tecido_%d" % faixa, int(peca[2]))
 	pl.ganhar_profissao("alfaiataria", "Alfaiataria", (8 + faixa) * int(peca[2]) * 2)

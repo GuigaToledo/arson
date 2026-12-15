@@ -79,6 +79,10 @@ var ferramentas: Array = []
 ## Criadouro de aranhas (game/aranhas.gd) e o último instante contado, em ms.
 var fazenda := {}
 var fazenda_tick := 0
+## Plantação de papiro (game/livros.gd).
+var plantio := {}
+## Coleta "sem parar" ligada ("mineracao" ou "corte"): fica salva e volta depois de recarregar.
+var coleta_auto := ""
 var quests_ilhas := 0  # quantas missões da fila das Ilhas do Fim já foram entregues
 ## Recompensas esperando escolha no balcão da Elyra (ids dos itens oferecidos).
 var premios: Array = []

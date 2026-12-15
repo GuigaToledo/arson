@@ -338,7 +338,7 @@ func cast_spell(id: String, world_pos = null) -> void:
 				col = (Spellbook.ELEMENTS[elem_a()].cor as Color).lerp(Spellbook.ELEMENTS[elem_b()].cor, 0.5)
 				_msg("Escudos fundidos: %s" % Spellbook.FUSOES[classe][0], col)
 			# protege o equivalente a 30% da vida (1º elemento), 60% (2º) ou 100% (fundido)
-			shield_hp = max_hp * fracao_escudo(els) * (1.2 if vk == "reforcado" else 1.0)
+			shield_hp = max_hp * fracao_escudo(els) * (1.2 if vk == "reforcado" else 1.0) * Livros.forca_tipo(self, "escudo")
 			shield_max = shield_hp
 			shield_boom = pw if vk == "explosivo" else 0.0
 			shield_t = float(s.dur)

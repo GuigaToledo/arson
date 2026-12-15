@@ -39,37 +39,13 @@ static func sortear_raridade() -> int:
 	return 1 if x < 0.55 else (2 if x < 0.9 else 3)
 
 
-## Três ofertas de espaços diferentes, perto do nível do jogador. Às vezes uma é peça de conjunto.
+## Duas ofertas: a arma (cajado) e o escudo (livro) do conjunto do nível que o jogador alcançou,
+## cada um com raridade sorteada. As outras peças vêm das profissões e dos chefes.
 static func ofertas(p: Player) -> Array:
-	var pool := []
-	for id in ItemDB.items:
-		var s := String(id)
-		var it: EquipmentItem = ItemDB.items[id]
-		if not s.contains("#") and not s.begins_with("chefe_") and not s.begins_with("serie.") and it.level_req <= p.level + 3 and not it.stats.is_empty():
-			pool.append(it)
-	# peças do conjunto por nível que o jogador alcança
-	var ordem := mini((p.level + 3) / 10, p.Series.QUANTOS)
-	if ordem >= 1:
-		for peca in p.Series.PECAS:
-			pool.append(ItemDB.get_item(p.Series.id_de(ordem, p.classe, peca)))
-	pool.shuffle()
-	# primeiro os itens mais próximos do nível (com um pouco de sorte no meio)
-	var nota := {}
-	for it in pool:
-		nota[it.id] = float(it.level_req) + randf() * 12.0
-	pool.sort_custom(func(a, b): return nota[a.id] > nota[b.id])
+	var ordem := clampi(p.level / 10, 1, p.Series.QUANTOS)
 	var out := []
-	var slots := {}
-	if randf() < 0.3:
-		var peca := ItemSets.sortear(p, 3)
-		if peca != "":
-			out.append(peca)
-			slots[ItemDB.get_item(peca).slot] = true
-	for it: EquipmentItem in pool:
-		if out.size() >= OPCOES:
-			break
-		if slots.has(it.slot):
-			continue
-		slots[it.slot] = true
-		out.append("%s#r.%d.%d" % [it.id, sortear_raridade(), randi() % 100000])
+	for peca in ["cajado", "livro"]:
+		var it := ItemDB.get_item(p.Series.id_de(ordem, p.classe, peca))
+		if it != null:
+			out.append("%s#r.%d.%d" % [it.id, sortear_raridade(), randi() % 100000])
 	return out

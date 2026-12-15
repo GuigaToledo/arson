@@ -1,6 +1,8 @@
 ## Parte 2 de 7 de player.gd (a classe foi dividida em arquivos curtos que se herdam em cadeia).
 extends "res://scripts/character/player_p1.gd"
 
+const Livros := preload("res://scripts/game/livros.gd")
+
 
 func _apply_test_max() -> void:
 	if not Rules.TESTE_NIVEL_100:
@@ -56,6 +58,8 @@ func _load() -> void:
 	ferramentas = []
 	fazenda = {}
 	fazenda_tick = 0
+	plantio = {}
+	coleta_auto = ""
 	var c := ConfigFile.new()
 	if c.load(Chars.path()) == OK:
 		chefes_mortos = Array(c.get_value("jogador", "chefes", []))
@@ -64,6 +68,9 @@ func _load() -> void:
 		prof = pf if pf is Dictionary else {}
 		var fz = c.get_value("jogador", "fazenda", {})
 		fazenda = fz if fz is Dictionary else {}
+		var pt = c.get_value("jogador", "plantio", {})
+		plantio = pt if pt is Dictionary else {}
+		coleta_auto = str(c.get_value("jogador", "coleta_auto", ""))
 		var pv = c.get_value("jogador", "pontos", {})
 		pontos = pv if pv is Dictionary else {}
 		xp = int(c.get_value("jogador", "xp", 0))
@@ -132,6 +139,8 @@ func save() -> void:
 	c.set_value("jogador", "profissoes", prof)
 	c.set_value("jogador", "ferramentas", ferramentas)
 	c.set_value("jogador", "fazenda", fazenda)
+	c.set_value("jogador", "plantio", plantio)
+	c.set_value("jogador", "coleta_auto", coleta_auto)
 	c.set_value("jogador", "pontos", pontos)
 	c.set_value("jogador", "classe", classe)
 	c.set_value("jogador", "nome", Chars.nome)
@@ -409,6 +418,7 @@ func spell_power(s: Dictionary) -> float:
 	var el := str(s.els[0])
 	p *= Ajustes.classe(classe, "cura" if el == "luz" else "dano")
 	p *= float(Ajustes.secao("elementos").get(el, {}).get("forca", 1.0))
+	p *= Livros.forca_tipo(self, Livros.tipo_de(s))  # páginas escritas no livro
 	return p * (1.25 if buff_t > 0.0 else 1.0) * gm_dano
 
 

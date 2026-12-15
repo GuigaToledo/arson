@@ -1,5 +1,20 @@
 [
  {
+  "versao": "0.21.0",
+  "data": "2026-12-15",
+  "titulo": "Papiro, livros, quedas novas e tempo de trabalho",
+  "itens": [
+   "Plantação de papiro ao sul da cidade; na biblioteca de Corvin: moer, prensar, montar o livro e escrever as páginas (+6% de força por página)",
+   "Tempo de trabalho: lingote 5 s; cada item leva 1 s por nível dele. Fechar o painel cancela sem gastar nada",
+   "Minerar e cortar: o que sai aparece aos poucos enquanto a barra sobe, dá para sair antes e levar o que saiu; atacado, pausa e volta sozinho depois da luta",
+   "Minerar/cortar sem parar fica ligado depois de atualizar o jogo, de morrer ou de encher a mochila",
+   "Equipamento só cai de chefes; monstros comuns, elites e baús dão materiais. Lojas vendem até o nível 250; missões dão só arma e escudo",
+   "Pode fabricar quantas peças iguais quiser (para vender, trocar ou subir de nível)",
+   "A venda automática do vendedor não leva itens nem materiais de confecção: só vendendo cada bloco à mão",
+   "Martelo 3D nas bancadas de ferraria, joalheria e marcenaria"
+  ]
+ },
+ {
   "versao": "0.20.8",
   "data": "2026-12-15",
   "titulo": "Aranhas, tear e roupas de pano",

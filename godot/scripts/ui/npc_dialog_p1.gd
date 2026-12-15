@@ -135,6 +135,8 @@ const Mineracao := preload("res://scripts/game/mineracao.gd")
 const Ferraria := preload("res://scripts/game/ferraria.gd")
 const Joalheria := preload("res://scripts/game/joalheria.gd")
 const Aranhas := preload("res://scripts/game/aranhas.gd")
+const Livros := preload("res://scripts/game/livros.gd")
+const LIMITE_LOJA := 25  # conjunto 25 = nível 250
 
 
 func _comprar_machado() -> void:
@@ -145,6 +147,39 @@ func _comprar_machado() -> void:
 	player.ferramentas.append("machado")
 	player.save()
 	call("_render", "Bom machado. Há Salgueiros na Vila dos Slimes e na Floresta dos Goblins.")
+
+
+func _comprar_ferramenta(id: String, preco: int, nome: String, aviso: String) -> void:
+	if player.gold < preco:
+		call("_render", "%s custa %d de ouro, e você tem %d." % [nome, preco, player.gold])
+		return
+	player.gold -= preco
+	player.ferramentas.append(id)
+	player.save()
+	call("_render", aviso)
+
+
+func _comprar_semente(faixa: int, quantas: int) -> void:
+	var preco := (2 + faixa / 4) * quantas
+	if player.gold < preco:
+		call("_render", "Isso custa %d de ouro, e você tem %d." % [preco, player.gold])
+		return
+	if not player.add_loot("semente_%d" % faixa, quantas):
+		call("_render", "Sua mochila está cheia.")
+		return
+	player.gold -= preco
+	player.save()
+	call("_render", "Boas sementes. Plante na plantação, ao sul da cidade.")
+
+
+## Corvin vende sementes dos papiros que o jogador já sabe cultivar.
+func _sementes() -> void:
+	_col.add_child(_lbl("Sementes de papiro (a plantação fica ao sul da cidade)", 14, Color(1, 0.85, 0.35)))
+	for faixa: int in Aranhas.FAIXAS:
+		if Livros.cultivo(player) < faixa:
+			continue
+		var preco := 2 + faixa / 4
+		_col.add_child(_row([_lbl("%s · %d de ouro" % [Livros.nome(faixa), preco], 13, DIM), _btn("×1", func(): _comprar_semente(faixa, 1)), _btn("×5", func(): _comprar_semente(faixa, 5))]))
 
 
 func _comprar_tesoura() -> void:
@@ -222,6 +257,14 @@ func _ferramentas() -> void:
 		_col.add_child(_lbl("Kit de joalheiro: você já tem.", 13, DIM))
 	else:
 		_col.add_child(_row([_btn("Kit de joalheiro (%d de ouro)" % Joalheria.PRECO_KIT, _comprar_kit)]))
+	if player.ferramentas.has(Livros.PILAO):
+		_col.add_child(_lbl("Pilão: você já tem. Moer e prensar papiro na biblioteca.", 13, DIM))
+	else:
+		_col.add_child(_row([_btn("Pilão (%d de ouro)" % Livros.PRECO_PILAO, func(): _comprar_ferramenta(Livros.PILAO, Livros.PRECO_PILAO, "O pilão", "Bom pilão. Ele serve para moer e prensar o papiro."))]))
+	if player.ferramentas.has(Livros.PENA):
+		_col.add_child(_lbl("Pena e tinta: você já tem.", 13, DIM))
+	else:
+		_col.add_child(_row([_btn("Pena e tinta (%d de ouro)" % Livros.PRECO_PENA, func(): _comprar_ferramenta(Livros.PENA, Livros.PRECO_PENA, "A pena e a tinta", "Boa pena. Escreva as páginas nos seus livros, na biblioteca."))]))
 	if player.ferramentas.has(Aranhas.TESOURA):
 		_col.add_child(_lbl("Tesoura de corte: você já tem.", 13, DIM))
 	else:
@@ -401,9 +444,9 @@ func _equip_shop() -> void:
 		if it is EquipmentItem and not String(it.id).contains("#") and not String(it.id).begins_with("serie."):
 			itens.append(it)
 	# conjuntos por nível da classe: o que o jogador já alcança e o próximo
-	var atual := clampi(player.level / 10, 1, player.Series.QUANTOS)
+	var atual := clampi(player.level / 10, 1, LIMITE_LOJA)  # as lojas vendem até o nível 250
 	var ordens := [atual]
-	if atual < player.Series.QUANTOS:
+	if atual < LIMITE_LOJA:
 		ordens.append(atual + 1)
 	for ordem in ordens:
 		for peca in player.Series.PECAS:

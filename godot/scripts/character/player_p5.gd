@@ -322,8 +322,8 @@ func equipamentos_para_vender() -> Array:
 	var res := []
 	for id in bag:
 		var it := ItemDB.get_item(str(id))
-		if it == null or vestidos.has(str(id)) or str(id).contains("~"):
-			continue  # item com runas só se vende um a um
+		if it == null or vestidos.has(str(id)) or str(id).contains("~") or str(id).contains("#j."):
+			continue  # itens de confecção (feitos, com runas ou joias) só se vendem um a um, à mão
 		if de_outro_elemento(it):
 			res.append(str(id))
 			continue

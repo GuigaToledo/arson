@@ -3292,5 +3292,245 @@
   "preco": 1832,
   "cor": "#f0b428",
   "forma": "gema"
+ },
+ "semente_1": {
+  "nome": "Semente de Papiro do Brejo",
+  "preco": 2,
+  "cor": "#9ab36a",
+  "forma": "gota"
+ },
+ "papiro_1": {
+  "nome": "Papiro do Brejo",
+  "preco": 7,
+  "cor": "#9ab36a",
+  "forma": "pano"
+ },
+ "fibra_1": {
+  "nome": "Fibra de Papiro do Brejo",
+  "preco": 14,
+  "cor": "#9ab36a",
+  "forma": "seda"
+ },
+ "folha_1": {
+  "nome": "Folha de Papiro do Brejo",
+  "preco": 28,
+  "cor": "#9ab36a",
+  "forma": "pano"
+ },
+ "semente_30": {
+  "nome": "Semente de Papiro Verde",
+  "preco": 9,
+  "cor": "#5ec870",
+  "forma": "gota"
+ },
+ "papiro_30": {
+  "nome": "Papiro Verde",
+  "preco": 36,
+  "cor": "#5ec870",
+  "forma": "pano"
+ },
+ "fibra_30": {
+  "nome": "Fibra de Papiro Verde",
+  "preco": 72,
+  "cor": "#5ec870",
+  "forma": "seda"
+ },
+ "folha_30": {
+  "nome": "Folha de Papiro Verde",
+  "preco": 144,
+  "cor": "#5ec870",
+  "forma": "pano"
+ },
+ "semente_70": {
+  "nome": "Semente de Papiro Dourado",
+  "preco": 19,
+  "cor": "#e8c84a",
+  "forma": "gota"
+ },
+ "papiro_70": {
+  "nome": "Papiro Dourado",
+  "preco": 76,
+  "cor": "#e8c84a",
+  "forma": "pano"
+ },
+ "fibra_70": {
+  "nome": "Fibra de Papiro Dourado",
+  "preco": 152,
+  "cor": "#e8c84a",
+  "forma": "seda"
+ },
+ "folha_70": {
+  "nome": "Folha de Papiro Dourado",
+  "preco": 304,
+  "cor": "#e8c84a",
+  "forma": "pano"
+ },
+ "semente_120": {
+  "nome": "Semente de Papiro Cinzento",
+  "preco": 32,
+  "cor": "#a8a8b8",
+  "forma": "gota"
+ },
+ "papiro_120": {
+  "nome": "Papiro Cinzento",
+  "preco": 126,
+  "cor": "#a8a8b8",
+  "forma": "pano"
+ },
+ "fibra_120": {
+  "nome": "Fibra de Papiro Cinzento",
+  "preco": 252,
+  "cor": "#a8a8b8",
+  "forma": "seda"
+ },
+ "folha_120": {
+  "nome": "Folha de Papiro Cinzento",
+  "preco": 504,
+  "cor": "#a8a8b8",
+  "forma": "pano"
+ },
+ "semente_150": {
+  "nome": "Semente de Papiro Rubro",
+  "preco": 39,
+  "cor": "#d8384a",
+  "forma": "gota"
+ },
+ "papiro_150": {
+  "nome": "Papiro Rubro",
+  "preco": 156,
+  "cor": "#d8384a",
+  "forma": "pano"
+ },
+ "fibra_150": {
+  "nome": "Fibra de Papiro Rubro",
+  "preco": 312,
+  "cor": "#d8384a",
+  "forma": "seda"
+ },
+ "folha_150": {
+  "nome": "Folha de Papiro Rubro",
+  "preco": 624,
+  "cor": "#d8384a",
+  "forma": "pano"
+ },
+ "semente_180": {
+  "nome": "Semente de Papiro Espectral",
+  "preco": 47,
+  "cor": "#9af0d8",
+  "forma": "gota"
+ },
+ "papiro_180": {
+  "nome": "Papiro Espectral",
+  "preco": 186,
+  "cor": "#9af0d8",
+  "forma": "pano"
+ },
+ "fibra_180": {
+  "nome": "Fibra de Papiro Espectral",
+  "preco": 372,
+  "cor": "#9af0d8",
+  "forma": "seda"
+ },
+ "folha_180": {
+  "nome": "Folha de Papiro Espectral",
+  "preco": 744,
+  "cor": "#9af0d8",
+  "forma": "pano"
+ },
+ "semente_250": {
+  "nome": "Semente de Papiro Temporal",
+  "preco": 64,
+  "cor": "#ffc870",
+  "forma": "gota"
+ },
+ "papiro_250": {
+  "nome": "Papiro Temporal",
+  "preco": 256,
+  "cor": "#ffc870",
+  "forma": "pano"
+ },
+ "fibra_250": {
+  "nome": "Fibra de Papiro Temporal",
+  "preco": 512,
+  "cor": "#ffc870",
+  "forma": "seda"
+ },
+ "folha_250": {
+  "nome": "Folha de Papiro Temporal",
+  "preco": 1024,
+  "cor": "#ffc870",
+  "forma": "pano"
+ },
+ "semente_350": {
+  "nome": "Semente de Papiro das Sombras",
+  "preco": 89,
+  "cor": "#8a5ae0",
+  "forma": "gota"
+ },
+ "papiro_350": {
+  "nome": "Papiro das Sombras",
+  "preco": 356,
+  "cor": "#8a5ae0",
+  "forma": "pano"
+ },
+ "fibra_350": {
+  "nome": "Fibra de Papiro das Sombras",
+  "preco": 712,
+  "cor": "#8a5ae0",
+  "forma": "seda"
+ },
+ "folha_350": {
+  "nome": "Folha de Papiro das Sombras",
+  "preco": 1424,
+  "cor": "#8a5ae0",
+  "forma": "pano"
+ },
+ "semente_400": {
+  "nome": "Semente de Papiro Glacial",
+  "preco": 102,
+  "cor": "#c8f0ff",
+  "forma": "gota"
+ },
+ "papiro_400": {
+  "nome": "Papiro Glacial",
+  "preco": 406,
+  "cor": "#c8f0ff",
+  "forma": "pano"
+ },
+ "fibra_400": {
+  "nome": "Fibra de Papiro Glacial",
+  "preco": 812,
+  "cor": "#c8f0ff",
+  "forma": "seda"
+ },
+ "folha_400": {
+  "nome": "Folha de Papiro Glacial",
+  "preco": 1624,
+  "cor": "#c8f0ff",
+  "forma": "pano"
+ },
+ "semente_450": {
+  "nome": "Semente de Papiro do Caos",
+  "preco": 114,
+  "cor": "#ff58b8",
+  "forma": "gota"
+ },
+ "papiro_450": {
+  "nome": "Papiro do Caos",
+  "preco": 456,
+  "cor": "#ff58b8",
+  "forma": "pano"
+ },
+ "fibra_450": {
+  "nome": "Fibra de Papiro do Caos",
+  "preco": 912,
+  "cor": "#ff58b8",
+  "forma": "seda"
+ },
+ "folha_450": {
+  "nome": "Folha de Papiro do Caos",
+  "preco": 1824,
+  "cor": "#ff58b8",
+  "forma": "pano"
  }
 }

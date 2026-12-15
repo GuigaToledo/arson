@@ -144,6 +144,8 @@ func _physics_process(delta: float) -> void:
 	if dead:
 		velocity = Vector2.ZERO
 		return
+	if coleta_auto != "" and (mineracao == null or not is_instance_valid(mineracao)):
+		_minerador().retomar(coleta_auto)  # o "sem parar" sobrevive à atualização do jogo
 	if captura == null and ferramentas.has("laco"):
 		captura = (load("res://scripts/game/captura.gd") as GDScript).new()
 		captura.pl = self

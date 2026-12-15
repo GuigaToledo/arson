@@ -468,6 +468,20 @@ def construir(arm, body, item_id, it):
             pecas.append(lo)
         # na mão direita: o cajado fica em pé com a mão um pouco abaixo do meio
         _segue_mao(s, arm, "hand_r", {"staff": (0, -0.03, -0.22), "rod": (0, -0.03, 0.18), "wand": (0, -0.04, 0.1)}[e])
+    elif e == "martelo":
+        # martelo de ferreiro: cabo de madeira e cabeça de ferro (golpe como o da picareta)
+        comp = 0.82
+        bpy.ops.mesh.primitive_cylinder_add(vertices=10, radius=0.03, depth=comp)
+        s = bpy.context.active_object
+        s.name = tag + "_haste"
+        s.data.materials.append(couro("madeira_" + tag, c))
+        top = comp * 0.5 - 0.05
+        cab = _cubo(tag + "_cabeca", (0.1, 0.34, 0.12), (0, 0.03, top), m_ouro, 0.012)
+        cab.parent = s
+        face = _cubo(tag + "_face", (0.115, 0.07, 0.135), (0, 0.2, top), m_ouro, 0.01)
+        face.parent = s
+        pecas += [s, cab, face]
+        _segue_mao(s, arm, "hand_r", (0, -0.03, 0.0))
     elif e in ("picareta", "machado"):
         # ferramenta de coleta: cabo de madeira (cor do item) e cabeça de ferro (cor de destaque).
         # Local: cabo em Z; o fio/ponta de ataque fica em +Y

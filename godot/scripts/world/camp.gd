@@ -77,9 +77,19 @@ func abrir() -> void:
 	player.hp_pot += pots
 	player.mp_pot += pots
 	CombatText.add(global_position + Vector2(0, -112), "+%d poções de cada" % pots, Color(0.8, 0.95, 1.0))
-	_dar_item()
-	player._cair_conjunto(Ajustes.geral("conjunto_bau"), true)
+	_dar_materiais()
 	player.save()
+
+
+## O baú agora dá materiais do nível do acampamento: minério, tora e fragmentos de runa.
+func _dar_materiais() -> void:
+	var Ferr = load("res://scripts/game/ferraria.gd")
+	var Marc = load("res://scripts/game/marcenaria.gd")
+	var Run = load("res://scripts/game/runas.gd")
+	var ordem: int = maxi(1, player.Series.ordem_para(nivel, player.level))
+	player.add_loot("min_" + Ferr.metal_do_conjunto(ordem), randi_range(3, 8))
+	player.add_loot("tora_" + Marc.madeira_do_conjunto(ordem), randi_range(2, 5))
+	player.add_loot(Run.frag(Run.ELEMENTOS[randi() % Run.ELEMENTOS.size()], Run.grau_do_nivel(ordem * 10)), randi_range(1, 3))
 
 
 func _dar_item() -> void:

@@ -59,12 +59,11 @@ static func fundir(pl, id: String, quantos: int) -> String:
 static func falta(pl, ordem: int, peca: Array) -> String:
 	var id := metal_do_conjunto(ordem)
 	var m: Dictionary = Rocha.metais()[id]
-	if pl.owns_base(pl.Series.id_de(ordem, pl.classe, str(peca[0]))):
-		return "você já tem essa peça"
 	if not pl.ferramentas.has(FERRAMENTA):
 		return "precisa de um martelo (Borin vende)"
-	if pl.nivel_de("ferraria") < ordem * 10:
-		return "ferraria nível %d" % (ordem * 10)
+	var nv: int = pl.Series.nivel_confeccao(ordem, str(peca[0]))
+	if pl.nivel_de("ferraria") < nv:
+		return "ferraria nível %d" % nv
 	if int(pl.loot.get("lingote_" + id, 0)) < int(peca[2]):
 		return "%d lingotes de %s (tem %d)" % [int(peca[2]), m.nome, int(pl.loot.get("lingote_" + id, 0))]
 	var acab: String = FAIXAS[id][2]
@@ -79,7 +78,7 @@ static func forjar(pl, ordem: int, peca: Array) -> String:
 		return "Falta: %s." % por_que
 	var id := metal_do_conjunto(ordem)
 	var item_id: String = pl.Series.id_de(ordem, pl.classe, str(peca[0]))
-	if not pl.give_item(ItemVariants.sortear(item_id)):
+	if not pl.give_item(load("res://scripts/game/runas.gd").unico(ItemVariants.sortear(item_id))):
 		return "Sem espaço na mochila para a peça."
 	pl._tirar_loot("lingote_" + id, int(peca[2]))
 	pl._tirar_loot(str(FAIXAS[id][2]), ACABAMENTOS)

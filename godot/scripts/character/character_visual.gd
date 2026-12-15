@@ -9,10 +9,10 @@ const Series := preload("res://scripts/equipment/item_series.gd")
 const AuraSerie := preload("res://scripts/character/aura_serie.gd")
 var _aura_serie: Node2D
 ## Animações com ritmo próprio (quadros por segundo).
-const RITMO := {"sleep": 2.2, "wake": 5.5, "dive": 12.0, "mine": 8.0 / 0.9, "chop": 8.0 / 0.9}
+const RITMO := {"sleep": 2.2, "wake": 5.5, "dive": 12.0, "mine": 8.0 / 0.9, "chop": 8.0 / 0.9, "forge": 8.0 / 0.8}
 ## Animações de coleta: a ferramenta toma o lugar da arma (e a mão esquerda fica livre no cabo).
 ## Vale também para os outros jogadores, que só recebem o nome da animação.
-const FERRAMENTAS := {"mine": "picareta", "chop": "machado"}
+const FERRAMENTAS := {"mine": "picareta", "chop": "machado", "forge": "martelo"}
 var na_mao := ""  # ferramenta empunhada agora ("" = o equipamento normal)
 ## Camada extra desenhada na frente (capuz/manto da capa).
 const CAPE_FRONT := 100

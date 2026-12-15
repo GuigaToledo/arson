@@ -20,6 +20,8 @@ static var ciclo := 30.0
 var pl: Node2D
 var rocha: Node2D            # a que está sendo minerada ou para onde vai
 var trabalhando := false
+var pausado := false         # atacado: espera os monstros acabarem e volta ao trabalho
+var _calma := 0.0
 var auto := false
 var _prof := "mineracao"    # o que está coletando: o automático só procura o mesmo
 var _falta := 0.0
@@ -61,10 +63,61 @@ func tocar(r: Node2D) -> void:
 ## O jogador fez outra coisa: larga a picareta e desliga o automático.
 func parar() -> void:
 	auto = false
+	pl.coleta_auto = ""
 	_soltar()
 
 
+## Volta a coletar sozinho depois de recarregar o jogo (o "sem parar" fica salvo).
+func retomar(prof: String) -> void:
+	_prof = prof
+	auto = true
+	_espera = 3.0
+
+
+## Atacado: larga o trabalho, deixa a rocha como está e volta quando a luta acabar.
+func _pausar() -> void:
+	trabalhando = false
+	pausado = true
+	_calma = 0.0
+	if pl != null and CharacterVisual.FERRAMENTAS.has(pl.anim):
+		pl.play_action("idle", 0.0)
+	queue_redraw()
+	pl.save()
+
+
+## Algum monstro vivo ainda está atrás do jogador?
+func _em_luta() -> bool:
+	if pl.foe != null and is_instance_valid(pl.foe) and not pl.foe.dead and Rules.gdist(pl.global_position, pl.foe.global_position) < 8.0:
+		return true
+	for m in get_tree().get_nodes_in_group("monsters"):
+		if not m.dead and m.foe == pl and Rules.gdist(pl.global_position, m.global_position) < 10.0:
+			return true
+	return false
+
+
+func _aguardar(delta: float) -> void:
+	if not is_instance_valid(rocha) or not rocha.cheia() or pl._direcao_entrada() != Vector2.ZERO:
+		pausado = false
+		_soltar()
+		return
+	var ferido: bool = pl.hp < _vida - pl.max_hp * 0.005
+	_vida = pl.hp
+	if ferido or _em_luta():
+		_calma = 0.0
+		return
+	_calma += delta
+	if _calma < 1.5:
+		return
+	pausado = false
+	if Rules.gdist(pl.global_position, rocha.global_position) <= ALCANCE:
+		_comecar()
+	else:
+		pl.target = rocha.global_position + (pl.global_position - rocha.global_position).limit_length(46.0)
+		pl.marker.show_at(pl.target)
+
+
 func _soltar() -> void:
+	pausado = false
 	if pl != null and CharacterVisual.FERRAMENTAS.has(pl.anim):
 		pl.play_action("idle", 0.0)  # guarda a ferramenta na hora
 	trabalhando = false
@@ -75,6 +128,7 @@ func _soltar() -> void:
 
 func alternar_auto() -> void:
 	auto = not auto
+	pl.coleta_auto = _prof if auto else ""
 	_espera = 0.0
 	if not auto and not trabalhando:
 		_soltar()
@@ -106,7 +160,11 @@ func _comecar() -> void:
 	pl.foe = null
 	_caminho = PackedVector2Array()
 	trabalhando = true
-	_falta = ciclo
+	if rocha.trab.is_empty():
+		# sorteia o que esta rocha dá: de 1 a 10 unidades, que saem aos poucos, e talvez uma gema
+		rocha.trab = {"qtd": randi_range(1, MAX_MINERIOS), "ent": 0, "prog": 0.0,
+			"gema": -1.0 if randf() >= float(rocha.metal.get("gema", CHANCE_GEMA)) else randf_range(0.3, 1.0)}
+	_falta = ciclo * (1.0 - float(rocha.trab.prog))
 	_golpe = 0.0
 	_onde = pl.global_position
 	_vida = pl.hp
@@ -116,11 +174,15 @@ func _comecar() -> void:
 func _physics_process(delta: float) -> void:
 	_atualizar_botao()
 	if pl.dead:
-		if auto or rocha != null:
-			parar()
+		# morreu: larga o trabalho, mas o "sem parar" continua ligado para quando voltar
+		if trabalhando or pausado or rocha != null:
+			_soltar()
 		return
 	if auto and pl._direcao_entrada() != Vector2.ZERO:
 		parar()
+		return
+	if pausado:
+		_aguardar(delta)
 		return
 	if trabalhando:
 		_trabalhar(delta)
@@ -140,13 +202,14 @@ func _trabalhar(delta: float) -> void:
 	if not is_instance_valid(rocha) or not rocha.cheia():
 		_soltar()
 		return
-	# andar, levar dano ou escolher outro alvo interrompe (no automático ele volta depois)
+	# levar dano pausa (e volta sozinho depois da luta); andar ou escolher outro alvo cancela
 	var ferido: bool = pl.hp < _vida - pl.max_hp * 0.02
-	if pl.global_position.distance_to(_onde) > 24.0 or pl.target != null or ferido:
+	if ferido:
+		_pausar()
+		pl._msg("Trabalho pausado: você está sendo atacado", Color(1.0, 0.6, 0.45))
+		return
+	if pl.global_position.distance_to(_onde) > 24.0 or pl.target != null:
 		_soltar()
-		if ferido:
-			_espera = 4.0
-			pl._msg("Trabalho interrompido: você está sendo atacado", Color(1.0, 0.6, 0.45))
 		return
 	_vida = pl.hp
 	_faisca += delta
@@ -157,26 +220,41 @@ func _trabalhar(delta: float) -> void:
 		pl.facing = Iso.dir_from_vector(rocha.global_position - pl.global_position)
 		pl.play_action("chop" if _prof == "corte" else "mine", GOLPE + 0.2)
 	_falta -= delta
+	var t: Dictionary = rocha.trab
+	t.prog = clampf(1.0 - _falta / ciclo, 0.0, 1.0)
+	# o que já deu tempo de sair: as unidades se espalham pela barra
+	while int(t.ent) < int(t.qtd) and float(t.prog) >= float(int(t.ent) + 1) / float(t.qtd):
+		if not _entregar(false):
+			return
+	if float(t.gema) >= 0.0 and float(t.prog) >= float(t.gema):
+		t.gema = -1.0
+		_entregar(true)
 	if _falta <= 0.0:
-		_colher()
+		rocha.esgotar()
+		pl.save()
+		_soltar()
 	queue_redraw()
 
 
-func _colher() -> void:
+## Entrega uma unidade (ou a gema). Devolve false se parou por falta de espaço.
+func _entregar(gema: bool) -> bool:
 	var m: Dictionary = rocha.metal
-	var quantos := randi_range(1, MAX_MINERIOS)
-	var item := str(m.get("item", "min_")) + str(m.id)
-	while quantos > 0 and not pl.add_loot(item, quantos):
-		quantos -= 1  # mochila quase cheia: leva o que couber
-	if quantos == 0:
-		parar()
-		return
-	if randf() < float(m.get("gema", CHANCE_GEMA)):
+	if gema:
+		# achar uma gema na rocha já rende experiência de joalheria (as de chefe não rendem)
 		pl.add_loot("gema_" + Joalheria.gema_para(int(m.nivel)))
-	pl.ganhar_profissao(str(m.get("prof", "mineracao")), str(m.get("prof_nome", "Mineração")), int(m.xp) * quantos)
-	rocha.esgotar()
-	pl.save()
-	_soltar()
+		pl.ganhar_profissao("joalheria", "Joalheria", (8 + int(m.nivel)) * 3)
+		return true
+	if not pl.add_loot(str(m.get("item", "min_")) + str(m.id)):
+		# mochila cheia: sem parar espera abrir espaço; senão, para
+		if auto:
+			_soltar()
+			_espera = 15.0
+		else:
+			parar()
+		return false
+	rocha.trab.ent = int(rocha.trab.ent) + 1
+	pl.ganhar_profissao(str(m.get("prof", "mineracao")), str(m.get("prof_nome", "Mineração")), int(m.xp))
+	return true
 
 
 ## Procura a próxima rocha, anda até ela desviando dos obstáculos e começa.
@@ -264,7 +342,7 @@ func _grade(centro: Vector2i) -> AStarGrid2D:
 
 
 func _atualizar_botao() -> void:
-	var ver: bool = (trabalhando or auto) and not pl.dead
+	var ver: bool = (trabalhando or auto or pausado) and not pl.dead
 	if _botao.visible != ver:
 		_botao.visible = ver
 	if not ver:

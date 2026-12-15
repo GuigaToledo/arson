@@ -8,8 +8,8 @@ func _sell_all() -> void:
 	if _loja() == "mercador":
 		# a comida fica na mochila: só a padaria compra
 		for k in player.loot.keys():
-			if Comida.eh(str(k)) or str(k).begins_with("frag_") or str(k).begins_with("runa_"):
-				continue
+			if Comida.eh(str(k)) or Loot.eh_confeccao(str(k)):
+				continue  # confecção só se vende bloco a bloco, à mão
 			g += int(player.loot[k]) * Loot.preco(str(k))
 			player.loot.erase(k)
 	var quantos := 0
@@ -30,13 +30,14 @@ func _sell_page() -> void:
 		_vender_comida()
 		return
 	# comida só se compra e se vende na padaria (Dona Berta)
-	var keys := player.loot.keys().filter(func(k): return not (Comida.eh(str(k)) or str(k).begins_with("frag_") or str(k).begins_with("runa_"))) if mercador else []
+	var todos := player.loot.keys().filter(func(k): return not Comida.eh(str(k))) if mercador else []
+	var keys := todos.filter(func(k): return not Loot.eh_confeccao(str(k)))  # o lote não leva materiais de confecção
 	var equips := _equips_do_lote()
-	if keys.is_empty() and equips.is_empty():
+	if todos.is_empty() and equips.is_empty():
 		_col.add_child(_lbl("Não há nada para vender em lote. Cace criaturas: elas deixam peles, ossos, gosmas e mais." if mercador else "Nada fraco ou de outro elemento para vender em lote.", 14, DIM))
 		_venda_avulsa()
 		return
-	keys.sort_custom(func(a, b): return Loot.preco(str(a)) > Loot.preco(str(b)))
+	todos.sort_custom(func(a, b): return Loot.preco(str(a)) > Loot.preco(str(b)))
 	var total := 0
 	for k in keys:
 		total += int(player.loot[k]) * Loot.preco(str(k))
@@ -56,7 +57,7 @@ func _sell_page() -> void:
 				_confirmando = false
 				_render(""))]))
 		return
-	var texto := "Vender todo o saque  (+%d ouro)" % (total + dos_equips)
+	var texto := "Vender o saque  (+%d ouro)" % (total + dos_equips)
 	if not equips.is_empty():
 		texto = ("Vender saque e %d equipamentos  (+%d ouro)" if mercador else "Vender %d equipamentos fracos  (+%d ouro)") % [equips.size(), total + dos_equips]
 	var pedir := func():
@@ -65,8 +66,11 @@ func _sell_page() -> void:
 		else:
 			_confirmando = true
 			_render("")
-	_col.add_child(UiKit.button(texto, pedir, 15, true))
-	for k in keys:
+	if not keys.is_empty() or not equips.is_empty():
+		_col.add_child(UiKit.button(texto, pedir, 15, true))
+	if todos.any(func(k): return Loot.eh_confeccao(str(k))):
+		_col.add_child(_lbl("Materiais de confecção não entram na venda em lote: venda cada bloco abaixo, à mão.", 12, DIM))
+	for k in todos:
 		var id := str(k)
 		var q := int(player.loot[k])
 		var h := HBoxContainer.new()
@@ -226,6 +230,7 @@ func _render(say: String) -> void:
 						_ferramentas()
 					elif loja == "biblioteca":
 						_licao_do_laco()
+						_sementes()
 					_equip_shop()
 			"vender":
 				_sell_page()

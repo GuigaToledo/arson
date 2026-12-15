@@ -265,6 +265,8 @@ Cada queda só muda quando a produção correspondente já estiver funcionando.
   - cada colmeia sustenta 4 aranhas da faixa dela ou abaixo; a capa continua sendo a peça de capa dos conjuntos, agora também costurada;
   - o tempo com o jogo fechado usa a hora do site; sem internet só conta o tempo com o jogo aberto;
   - no pano, metade da defesa e da vida vira mana, e o bônus de magia sobe 50%.
+- **Etapa 8 (papiro e livros): no ar na versão 0.20.9.** Plantação ao sul das muralhas (6 canteiros, +1 a cada 25 níveis de Cultivo); a mesa de encadernação fica na biblioteca de Corvin. Colheita de 3 papiros por canteiro; o couro do livro é Pele de Lobo; cada página custa 2 folhas.
+- **Etapas 8, 9 e 10 (papiro e livros, quedas, animações): no ar na versão 0.21.0.** Decisões tomadas na implementação: tempo de trabalho (lingote 5 s, item 1 s por nível); minério e madeira saem aos poucos; o "sem parar" é salvo no personagem; quedas só de chefe (peça de conjunto 40%, anel e amuleto 15%, conjunto especial 20%, item próprio 15%); lojas até o conjunto 25; missões oferecem cajado e livro do nível.
 - Medido no PC: abre em 19,5 s (antes cerca de 22 s), 11,5 mil nós (antes 25 mil). Falta medir na web e no celular.
 
 ## Ordem das etapas

@@ -14,6 +14,8 @@ var altura := 62.0
 
 var metal := {}
 var _cheia := true
+## O que já saiu desta rocha neste trabalho (sai aos poucos; quem vai embora antes leva só o que saiu).
+var trab := {}
 var _volta_em := 0
 var _sprite: Sprite2D
 var _t := 0.0
@@ -90,6 +92,7 @@ func cheia() -> bool:
 ## Minerada: apaga e volta depois.
 func esgotar() -> void:
 	_cheia = false
+	trab = {}
 	_volta_em = Time.get_ticks_msec() + int(metal.volta) * 1000
 	_sprite.texture = load(OBJ + str(metal.get("vazia", "rocha_vazia")) + ".png")
 	if metal.has("vazia"):

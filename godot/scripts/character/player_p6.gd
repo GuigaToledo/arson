@@ -27,37 +27,22 @@ func _roll_drop(src: String) -> void:
 	var ordem := Series.ordem_para(nm, level)
 	Joalheria.queda(self, nm, bool(mt.get("chefe", false)))
 	Runas.queda(self, mt, nm, el)
-	if mt.get("chefe", false):
-		_cair_serie(ordem, 1.0, true)  # chefe sempre deixa uma peça do conjunto do nível dele
-		_cair_anel(ordem, 0.5)
-		_cair_amuleto(ordem, 0.5)
-	else:
-		_cair_serie(ordem, 0.16 if el else 0.022)
-		_cair_anel(ordem, 0.08 if el else 0.012)
-		_cair_amuleto(ordem, 0.06 if el else 0.01)
-	if mt.get("chefe", false) and str(mt.get("drop", "")) != "":
-		_cair_conjunto(Ajustes.geral("conjunto_chefe"), true)
-		if randf() < float(mt.get("drop_chance", 0.3)):
-			var did := str(mt.drop)
-			if bag.has(did):
-				gold += 150
-				_msg("Já tem %s: +150 ouro" % ItemDB.get_item(did).display_name)
-			else:
-				give_item(did, true)
-				CombatText.add(global_position + Vector2(0, -170), "ITEM DE CHEFE!", Color(1, 0.4, 0.25), true)
+	# Equipamento só cai dos chefes (docs/producao.md, seção 13); comuns e elites dão materiais
+	# (e fragmentos de runa, acima), que se transformam em equipamento nas profissões.
+	if not mt.get("chefe", false):
 		return
-	if el:
-		_cair_conjunto(Ajustes.geral("conjunto_elite"))
-	var base_golem := 0.35 if lk.t == "golem" else 0.0
-	if randf() > (Ajustes.geral("drop_equip_elite") if el else maxf(base_golem, Ajustes.geral("drop_equip_comum"))):
-		return
-	var pool := []
-	for id in ItemDB.items:
-		var it: EquipmentItem = ItemDB.items[id]
-		if it.level_req > 1 and it.level_req <= level + 5 and not bag.has(String(id)) and not String(id).begins_with("chefe_") and not String(id).begins_with("serie.") and not String(id).contains("#"):
-			pool.append(String(id))
-	if not pool.is_empty():
-		give_item(ItemVariants.sortear(pool[randi() % pool.size()]))
+	_cair_serie(ordem, 0.40, true)  # peça do conjunto do nível dele: armadura, pano, cajado ou livro
+	_cair_anel(ordem, 0.15)
+	_cair_amuleto(ordem, 0.15)
+	_cair_conjunto(0.20, true)      # peça de conjunto especial
+	if str(mt.get("drop", "")) != "" and randf() < float(mt.get("drop_chance", 0.3)) * 0.5:
+		var did := str(mt.drop)
+		if bag.has(did):
+			gold += 150
+			_msg("Já tem %s: +150 ouro" % ItemDB.get_item(did).display_name)
+		else:
+			give_item(did, true)
+			CombatText.add(global_position + Vector2(0, -170), "ITEM DE CHEFE!", Color(1, 0.4, 0.25), true)
 
 
 ## Fica com uma das recompensas oferecidas (uma só vez).

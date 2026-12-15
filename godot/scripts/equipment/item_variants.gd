@@ -15,7 +15,7 @@ const ESTILOS := ["staff", "wand", "rod"]
 
 
 static func base_id(id: String) -> String:
-	return id.get_slice("#", 0)
+	return id.get_slice("~", 0).get_slice("#", 0)
 
 
 static func pode_variar(it: EquipmentItem) -> bool:

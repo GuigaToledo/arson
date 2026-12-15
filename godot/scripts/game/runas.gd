@@ -36,8 +36,29 @@ static func grau_do_nivel(nivel: int) -> int:
 	return clampi((nivel - 1) / 50 + 1, 1, 10)
 
 
+## Cada item fabricado é único (id com número depois do "~"), então dá para ter quantos iguais
+## quiser na mochila, para vender, trocar ou só subir o nível da profissão.
+static func unico(id: String) -> String:
+	return montar_id(id, [], [])
+
+
 static func base_de(id: String) -> String:
 	return id.get_slice("~", 0)
+
+
+## O que vem depois do "~": runas | páginas escritas | número. (Antes das páginas existirem
+## era só "runas.número"; ainda é lido.)
+static func escritas_de(id: String) -> Array:
+	if not id.contains("~"):
+		return []
+	return Array(id.get_slice("~", 1).get_slice("|", 1).split(".", false))
+
+
+static func montar_id(base: String, runas: Array, escritas: Array) -> String:
+	var partes := PackedStringArray()
+	for r: Array in runas:
+		partes.append("%s-%d-%d" % r)
+	return "%s~%s|%s|%d" % [base, ".".join(partes), ".".join(PackedStringArray(escritas)), randi() % 1000000]
 
 
 ## Runas gravadas num item: [[elemento, grau, tamanho], ...].
@@ -45,7 +66,7 @@ static func runas_de(id: String) -> Array:
 	var res := []
 	if not id.contains("~"):
 		return res
-	for parte: String in id.get_slice("~", 1).split("."):
+	for parte: String in id.get_slice("~", 1).get_slice("|", 0).split("."):
 		var p := parte.split("-")
 		if p.size() == 3 and ELEMENTOS.has(p[0]):
 			res.append([p[0], clampi(int(p[1]), 1, 10), clampi(int(p[2]), 0, 3)])
@@ -57,7 +78,7 @@ static func ordem_do_item(id: String) -> int:
 	var b := base_de(id)
 	var p := Series.partes(b)
 	if not p.is_empty():
-		return int(p[0]) if p[2] == "cajado" or PECAS_METAL.has(p[2]) or PECAS_PANO.has(p[2]) else 0
+		return int(p[0]) if p[2] == "cajado" or p[2] == "livro" or PECAS_METAL.has(p[2]) or PECAS_PANO.has(p[2]) else 0
 	if b.begins_with("anel.") or b.begins_with("amu."):
 		return int(b.get_slice("#", 0).get_slice(".", 1))
 	return 0
@@ -72,6 +93,8 @@ static func profissao_de(id: String) -> String:
 		return "joalheria"
 	if PECAS_PANO.has(p[2]):
 		return "alfaiataria"
+	if p[2] == "livro":
+		return "encadernacao"
 	return "marcenaria" if p[2] == "cajado" else "ferraria"
 
 
@@ -88,10 +111,17 @@ static func grau_maximo(id: String) -> int:
 ## pouco em todo o dano e ainda protege); nas armaduras e joias, resistência.
 static func aplicar(it: EquipmentItem, id: String) -> void:
 	var lista := runas_de(id)
+	var escritas := escritas_de(id)
+	var p := Series.partes(base_de(id))
+	if not escritas.is_empty():
+		var nomes_p := PackedStringArray()
+		for e: String in escritas:
+			nomes_p.append(str(load("res://scripts/game/livros.gd").TIPOS.get(e, e)))
+		it.detalhes = "%s Páginas: %s (+6%% cada)." % [it.detalhes, ", ".join(nomes_p)]
+		it.display_name = "%s ✎%d" % [it.display_name, escritas.size()]
 	if lista.is_empty():
 		return
-	var p := Series.partes(base_de(id))
-	var cajado: bool = not p.is_empty() and p[2] == "cajado"
+	var cajado: bool = not p.is_empty() and (p[2] == "cajado" or p[2] == "livro")
 	var meus: Array = Spellbook.elements_of(str(p[1])) if cajado else []
 	var st: Dictionary = it.stats.duplicate()
 	var nomes := PackedStringArray()
@@ -162,12 +192,9 @@ static func gravar(pl, id: String, el: String, grau: int, tam: int) -> String:
 	var at: int = pl.bag.find(id)
 	if por_que != "" or at < 0:
 		return "Não deu: %s." % (por_que if por_que != "" else "o item não está mais com você")
-	var partes := PackedStringArray()
-	for r: Array in runas_de(id):
-		if r[0] != el:
-			partes.append("%s-%d-%d" % r)
-	partes.append("%s-%d-%d" % [el, grau, tam])
-	var novo := "%s~%s.%d" % [base_de(id), ".".join(partes), randi() % 1000000]
+	var lista := runas_de(id).filter(func(r): return r[0] != el)
+	lista.append([el, grau, tam])
+	var novo := montar_id(base_de(id), lista, escritas_de(id))
 	var it := ItemDB.get_item(novo)
 	if it == null:
 		return "Não deu para gravar este item."

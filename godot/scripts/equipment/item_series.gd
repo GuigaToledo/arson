@@ -109,6 +109,16 @@ static func modelo(ordem: int, classe: String, peca: String) -> String:
 	return "tomo_ancestral" if ordem >= 18 else str(MODELOS[classe][1])
 
 
+## Nível de confecção: dentro de cada conjunto sobe de 1 a 10 (o conjunto seguinte começa no 11):
+## joias no começo, armaduras no meio, livro e cajado por último.
+const NIVEL_PECA := {"anel": 1, "amuleto": 2, "pes": 3, "sandalias": 3, "maos": 4, "luvas": 4, "cabeca": 5, "capuz": 5,
+	"ombros": 6, "capa": 6, "pernas": 7, "calca": 7, "peito": 8, "manto": 8, "livro": 9, "cajado": 10, "foco": 10}
+
+
+static func nivel_confeccao(ordem: int, peca: String) -> int:
+	return (ordem - 1) * 10 + int(NIVEL_PECA.get(peca, 10))
+
+
 static func nivel(ordem: int) -> int:
 	return ordem * 10
 
@@ -277,7 +287,7 @@ static func sortear(bolsa: Array, ordem: int, classe: String) -> String:
 	if ordem < 1 or not CLASSE.has(classe):
 		return ""
 	var livres := []
-	for peca in PECAS:
+	for peca in PECAS + PANO.keys():
 		var id := id_de(ordem, classe, peca)
 		if not bolsa.any(func(b): return String(b).get_slice("~", 0).get_slice("#", 0) == id):
 			livres.append(id)

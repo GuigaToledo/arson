@@ -18,6 +18,25 @@ static func agora() -> float:
 	return _maior
 
 
+static var _ticks := {}
+
+
+## Segundos a creditar a um estado salvo ("visto" = última hora do site vista): com a hora do site
+## vale o tempo fora até o limite; sem ela, só o tempo com o jogo aberto.
+static func credito(estado: Dictionary, chave: String, limite: float) -> float:
+	var tick := Time.get_ticks_msec()
+	var aberto := 0.0 if not _ticks.has(chave) else float(tick - int(_ticks[chave])) / 1000.0
+	_ticks[chave] = tick
+	var hora := agora()
+	var visto := float(estado.get("visto", 0.0))
+	if hora <= 0.0:
+		if visto > 0.0:
+			estado["visto"] = visto + aberto
+		return aberto
+	estado["visto"] = maxf(hora, visto)
+	return aberto if visto <= 0.0 else clampf(hora - visto, 0.0, maxf(limite, aberto))
+
+
 static func definir(segundos: float) -> void:
 	_base = segundos
 	_tick = Time.get_ticks_msec()

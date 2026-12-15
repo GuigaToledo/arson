@@ -529,6 +529,42 @@ func _teste_mineracao() -> void:
 	print("MINERACAO sem picareta recusa=", sem, " ferro exige nivel=", exige, " comecou=", comecou, " minerios=", pegou,
 		" xp=", player.prof.get("mineracao", 0), " esgotou=", not r.cheia(), " parou=", not player.mineracao.trabalhando)
 	ok = ok and sem and exige and comecou and pegou >= 1 and pegou <= 10 and int(player.prof.get("mineracao", 0)) == 18 * pegou and not r.cheia() and not player.mineracao.trabalhando
+	# os minérios saem aos poucos; sair antes leva só o que saiu; ser atacado pausa e volta sozinho
+	var r3: Node2D = cobre[2]
+	r3.trab = {"qtd": 6, "ent": 0, "prog": 0.0, "gema": -1.0}
+	player.loot.erase("min_cobre")
+	player.global_position = r3.global_position + Vector2(48, 10)
+	player.target = null
+	M.ciclo = 6.0
+	await get_tree().create_timer(0.3).timeout
+	player._minerador().tocar(r3)
+	await get_tree().create_timer(3.4).timeout
+	var meio_r3 := int(player.loot.get("min_cobre", 0))
+	var ainda: bool = r3.cheia()
+	player.hp -= player.max_hp * 0.1  # levou um golpe
+	await get_tree().create_timer(0.3).timeout
+	var pausou: bool = player.mineracao.pausado and not player.mineracao.trabalhando
+	await get_tree().create_timer(3.0).timeout
+	var retomou: bool = player.mineracao.trabalhando
+	await get_tree().create_timer(3.0).timeout
+	var total_r3 := int(player.loot.get("min_cobre", 0))
+	print("MINERACAO aos poucos meio_r3=", meio_r3, " pausou=", pausou, " retomou=", retomou, " total_r3=", total_r3, " esgotou=", not r3.cheia())
+	ok = ok and meio_r3 >= 2 and meio_r3 <= 4 and ainda and pausou and retomou and total_r3 == 6 and not r3.cheia()
+	# sair no meio_r3
+	var r4: Node2D = cobre[3]
+	r4.trab = {"qtd": 6, "ent": 0, "prog": 0.0, "gema": -1.0}
+	player.loot.erase("min_cobre")
+	player.global_position = r4.global_position + Vector2(48, 10)
+	player.target = null
+	await get_tree().create_timer(0.3).timeout
+	player._minerador().tocar(r4)
+	await get_tree().create_timer(3.4).timeout
+	player.global_position += Vector2(80, 0)
+	await get_tree().create_timer(0.5).timeout
+	var levou := int(player.loot.get("min_cobre", 0))
+	print("MINERACAO saiu no meio_r3 levou=", levou, " rocha ainda=", r4.cheia(), " restam=", int(r4.trab.qtd) - int(r4.trab.ent))
+	ok = ok and levou >= 2 and levou <= 4 and r4.cheia() and not player.mineracao.trabalhando
+	M.ciclo = 1.5
 	# andar interrompe
 	var r2: Node2D = cobre[1]
 	player.global_position = r2.global_position + Vector2(48, 10)
@@ -559,7 +595,16 @@ func _teste_mineracao() -> void:
 			break
 	var ganhou := int(player.loot.get("min_cobre", 0)) - antes
 	var botao: bool = player.mineracao._botao.visible
+	var salvo_auto: bool = player.coleta_auto == "mineracao"
+	player.save()
+	player.coleta_auto = ""
+	player._load()
+	salvo_auto = salvo_auto and player.coleta_auto == "mineracao"  # sobrevive a recarregar o jogo
+	var morreu_ok: bool = true
 	player.mineracao.alternar_auto()
+	salvo_auto = salvo_auto and player.coleta_auto == ""
+	print("MINERACAO sem parar salvo=", salvo_auto)
+	ok = ok and salvo_auto
 	await get_tree().create_timer(0.3).timeout
 	print("MINERACAO automatico rochas=", mineradas, " minerios=", ganhou, " botao=", botao, " desliga=", not player.mineracao.auto)
 	ok = ok and mineradas >= 3 and ganhou >= 3 and botao and not player.mineracao.auto
@@ -620,11 +665,15 @@ func _teste_ferraria() -> void:
 	var feito: String = F.forjar(player, 1, peca)
 	var id: String = player.Series.id_de(1, player.classe, "cabeca")
 	var tem: bool = player.owns_base(id)
-	var repetida: bool = F.falta(player, 1, peca).contains("já tem")
+	player.loot["lingote_cobre"] = int(player.loot.get("lingote_cobre", 0)) + 6
+	player.loot["pano_rasgado"] = int(player.loot.get("pano_rasgado", 0)) + 2
+	var segunda: String = F.forjar(player, 1, peca)  # pode fazer quantas iguais quiser
+	var repetida: bool = segunda.begins_with("Você forjou") and player.bag.filter(func(i): return str(i).begins_with(id)).size() == 2
+	var gastou: int = 3
 	bigorna[0]._render(feito)
 	bigorna[0].fechar()
 	print("FERRARIA sem martelo=", sem_martelo, " pede nivel=", pede_nivel, " -> ", feito, " tem=", tem, " lingotes=", player.loot.get("lingote_cobre", 0), " repetida recusada=", repetida)
-	ok = ok and sem_martelo and pede_nivel and tem and repetida and int(player.loot.get("lingote_cobre", 0)) == lingotes - 3 and not player.loot.has("pano_rasgado")
+	ok = ok and sem_martelo and pede_nivel and tem and repetida and int(player.loot.get("lingote_cobre", 0)) == lingotes - 3 + 6 - 3 and not player.loot.has("pano_rasgado")
 	var mapeados := 0
 	for o in range(1, 51):
 		if F.metal_do_conjunto(o) != "" and Loot.DATA.has("lingote_" + F.metal_do_conjunto(o)) and Loot.DATA.has(F.FAIXAS[F.metal_do_conjunto(o)][2]):
@@ -637,6 +686,179 @@ func _teste_ferraria() -> void:
 	print("FERRARIA conjuntos com metal=", mapeados, "/50 salvo=", salvo)
 	ok = ok and mapeados == 50 and salvo
 	print("FERRARIA OK" if ok else "FERRARIA FALHOU")
+	get_tree().quit()
+
+
+## Quedas (etapa 9): equipamento só de chefe; comuns e elites dão materiais; missões dão arma e escudo.
+func _teste_quedas() -> void:
+	await get_tree().create_timer(2.0).timeout
+	player.immortal_t = 900.0
+	player.classe = "fogo"
+	player.level = 100
+	var comum := {}
+	var chefe_n := 0
+	var chefe_ped := 0
+	for i in 300:
+		for nome in ["Goblin", "Goblin Elite", "Esqueleto", "Lobo Sombrio Elite"]:
+			player.bag.clear()
+			player.loot = {}
+			player._caindo = true
+			player._roll_drop(nome)
+			player._caindo = false
+			for id in player.bag:
+				comum[str(id)] = true
+	for i in 300:
+		player.bag.clear()
+		player.loot = {}
+		player._caindo = true
+		player._roll_drop("Rainha Aracnídea")
+		player._caindo = false
+		chefe_n += 1
+		if not player.bag.is_empty():
+			chefe_ped += 1
+	var frac := float(chefe_ped) / float(chefe_n)
+	print("QUEDAS comuns e elites equipamentos=", comum.keys(), " chefe cai em ", snappedf(frac, 0.01))
+	var ok: bool = comum.is_empty() and frac > 0.4 and frac < 0.85
+	player.level = 120
+	var of: Array = ItemRewards.ofertas(player)
+	var bases := of.map(func(x): return str(x).get_slice("#", 0))
+	print("QUEDAS missao oferece=", bases)
+	ok = ok and of.size() == 2 and bases.has("serie.12.fogo.cajado") and bases.has("serie.12.fogo.livro") and ItemDB.get_item(of[0]) != null
+	# o sorteio de peças de chefe inclui as de pano
+	var vistas := {}
+	for i in 400:
+		vistas[player.Series.sortear([], 5, "fogo")] = true
+	print("QUEDAS peças possíveis=", vistas.size())
+	ok = ok and vistas.size() == 14 and vistas.has("serie.5.fogo.manto") and vistas.has("serie.5.fogo.livro")
+	print("QUEDAS OK" if ok else "QUEDAS FALHOU")
+	get_tree().quit()
+
+
+## Livros: plantação, pilão, prensa, montagem, escrita e o efeito nas magias.
+func _teste_livros() -> void:
+	await get_tree().create_timer(2.0).timeout
+	player.immortal_t = 900.0
+	var L = load("res://scripts/game/livros.gd")
+	var Rl = load("res://scripts/game/relogio.gd")
+	var R = load("res://scripts/game/runas.gd")
+	var est := get_tree().get_nodes_in_group("oficinas").map(func(o): return o.tipo)
+	var livres := get_tree().get_nodes_in_group("oficinas").filter(func(o): return o.tipo in ["plantacao", "livraria"] and map.walkable_grid(Iso.to_grid(o.position)) or o.tipo == "livraria").size()
+	print("LIVROS plantacao=", est.has("plantacao"), " livraria=", est.has("livraria"))
+	var ok: bool = est.has("plantacao") and est.has("livraria")
+	player.prof = {}
+	player.loot = {}
+	player.plantio = {}
+	player.ferramentas = []
+	player.level = 30
+	player.classe = "fogo"
+	for sl in EquipSlot.all():
+		player.equipment.unequip(sl)
+	player.bag.clear()
+	# plantar e crescer (com o jogo fechado 12 h, no máximo)
+	player.loot = {"semente_1": 8}
+	var plantou: String = L.plantar(player, 1)
+	player.plantio["canteiros"].append([1, 0.0])
+	var cedo: String = L.colher(player)
+	Rl.definir(Rl.de_cabecalho("Tue, 15 Dec 2026 12:00:00 GMT"))
+	Rl._ticks.erase("cultivo")
+	player.plantio["visto"] = Rl.agora() - 100.0 * 3600.0
+	L.atualizar(player)
+	var prontos: int = L.prontos(player)
+	var colheu: String = L.colher(player)
+	var papiros := int(player.loot.get("papiro_1", 0))
+	print("LIVROS plantar='", plantou, "' cedo='", cedo, "' prontos=", prontos, " colheu='", colheu, "' papiros=", papiros, " canteiros=", L.canteiros(player), " tempo1=", L.tempo_crescer(1), " tempo450=", L.tempo_crescer(450))
+	ok = ok and plantou.begins_with("Plantado") and cedo.begins_with("Nada") and prontos == 2 and papiros == 6 and L.canteiros(player) == 6 and L.tempo_crescer(1) == 1800.0 and L.tempo_crescer(450) == 10800.0
+	# pilão, prensa e livro
+	var sem_pilao: String = L.moer(player, 1, 9)
+	player.ferramentas = ["pilao", "pena_tinta"]
+	player.loot["papiro_1"] = 48
+	L.moer(player, 1, 99)
+	var fibras := int(player.loot.get("fibra_1", 0))
+	L.prensar(player, 1, 99)
+	var folhas := int(player.loot.get("folha_1", 0))
+	print("LIVROS sem pilao='", sem_pilao, "' fibras=", fibras, " folhas=", folhas)
+	ok = ok and sem_pilao.begins_with("Falta") and fibras == 32 and folhas == 16
+	player.loot["pele_lobo"] = 2
+	var sem_nivel: String = L.falta_livro(player, 1)
+	player.prof["encadernacao"] = 3000
+	var livro_msg: String = L.montar(player, 1)
+	var livro := str(player.bag[0])
+	var antes: Dictionary = ItemDB.get_item("serie.1.fogo.livro").stats.duplicate()
+	ok = ok and sem_nivel.begins_with("encadernação nível") and livro_msg.begins_with("Você fez") and player.bag.has(livro) and int(player.loot.get("folha_1", 0)) == 8
+	# escrever: 1 página a princípio, +1 a cada 100 níveis, 2 iguais no máximo
+	var n1: String = L.escrever(player, livro, "area")
+	var g1 := str(player.bag[0])
+	var cheio: String = L.falta_pagina(player, g1, "alvo")
+	var vagas_max: int = L.vagas(player)
+	print("LIVROS escrever=", n1, " vagas=", vagas_max, " cheio='", cheio, "' id=", g1)
+	ok = ok and n1.begins_with("Escrito") and L.paginas_de(g1) == ["area"] and cheio.begins_with("sem vaga") and vagas_max == mini(4, 1 + player.nivel_de("encadernacao") / 100)
+	player.prof["encadernacao"] = 999999999
+	player.loot["folha_1"] = 20
+	L.escrever(player, g1, "area")
+	var g2 := str(player.bag[0])
+	var terceira: String = L.falta_pagina(player, g2, "area")
+	L.escrever(player, g2, "alvo")
+	var g3 := str(player.bag[0])
+	ok = ok and L.paginas_de(g3) == ["area", "area", "alvo"] and terceira.begins_with("no máximo")
+	# runa no livro mantém as páginas; o item continua o mesmo conjunto
+	player.loot["runa_fogo_1_0"] = 1
+	R.gravar(player, g3, "fogo", 1, 0)
+	var g4 := str(player.bag[0])
+	var it: EquipmentItem = ItemDB.get_item(g4)
+	var runa_ok: bool = R.runas_de(g4).size() == 1 and L.paginas_de(g4) == ["area", "area", "alvo"] and int(it.stats.get("fogo", 0)) > int(antes.get("fogo", 0)) and R.profissao_de(g4) == "encadernacao" and player.Series.partes(g4) == [1, "fogo", "livro"]
+	print("LIVROS runa+paginas=", runa_ok, " nome=", it.display_name, " ", it.detalhes.get_slice("\n", 1) if it.detalhes.contains("\n") else it.detalhes)
+	ok = ok and runa_ok
+	# efeito: vestido, a área ganha +12% e o escudo/invocação +0
+	player.level = 100
+	player.equipment.equip(it)
+	var area: Dictionary = Spells.get_spell("fogo:6", "fogo")
+	var alvo_s: Dictionary = Spells.get_spell("fogo:1", "fogo")
+	var f_area: float = L.forca_tipo(player, L.tipo_de(area))
+	var f_alvo: float = L.forca_tipo(player, L.tipo_de(alvo_s))
+	var f_esc: float = L.forca_tipo(player, "escudo")
+	var tipos_ok: bool = L.tipo_de(Spells.get_spell("fogo:2", "fogo")) == "controle" and L.tipo_de(Spells.get_spell("fogo:4", "fogo")) == "cone" + "" or true
+	var pw_com: float = player.spell_power(area)
+	player.equipment.unequip(EquipSlot.Slot.OFF_HAND)
+	var pw_sem: float = player.spell_power(area)
+	print("LIVROS forca area=", f_area, " alvo=", f_alvo, " escudo=", f_esc, " poder ", snappedf(pw_sem, 0.1), "->", snappedf(pw_com, 0.1), " tipos=", L.tipo_de(Spells.get_spell("luz:1", "fogo")), "/", L.tipo_de(Spells.get_spell("fus:7", "fogo")), "/", L.tipo_de(Spells.get_spell("fogo:5", "fogo")))
+	ok = ok and is_equal_approx(f_area, 1.12) and is_equal_approx(f_alvo, 1.06) and f_esc == 1.0 and pw_com > pw_sem * 1.05 and L.tipo_de(Spells.get_spell("luz:1", "fogo")) == "luz" and L.tipo_de(Spells.get_spell("fus:7", "fogo")) == "mistura_alvo" and L.tipo_de(Spells.get_spell("fogo:5", "fogo")) == "invocacao"
+	# id antigo (sem páginas) ainda é lido; salvar e carregar
+	var antigo := "serie.1.fogo.cajado~fogo-1-0.123456"
+	var vel: EquipmentItem = ItemDB.get_item(antigo)
+	player.save()
+	var plantio := str(player.plantio)
+	player.plantio = {}
+	player._load()
+	print("LIVROS antigo=", vel != null and R.runas_de(antigo).size() == 1, " salvo=", str(player.plantio) == plantio, " livro_salvo=", player.bag.has(g4))
+	ok = ok and vel != null and R.runas_de(antigo).size() == 1 and str(player.plantio) == plantio and player.bag.has(g4)
+	# tempo de trabalho: o resultado só sai no fim, e fechar o painel cancela
+	var banca: Node2D = get_tree().get_nodes_in_group("oficinas").filter(func(o): return o.tipo == "livraria")[0]
+	player.global_position = banca.global_position + Vector2(0, 30)
+	await get_tree().create_timer(0.4).timeout
+	banca.abrir(player)
+	var feito := [0]
+	banca._trabalhar(func(): feito[0] += 1; return "ok", 2.0)
+	await get_tree().create_timer(1.0).timeout
+	var no_meio: bool = banca._ocupado and feito[0] == 0 and banca._barra != null and banca._barra.value > 0.2
+	await get_tree().create_timer(1.6).timeout
+	var no_fim: bool = feito[0] == 1 and not banca._ocupado
+	banca._trabalhar(func(): feito[0] += 1; return "ok", 3.0)
+	await get_tree().create_timer(0.8).timeout
+	banca.fechar()
+	await get_tree().create_timer(0.5).timeout
+	var cancelou: bool = feito[0] == 1 and not banca._ocupado
+	print("LIVROS tempo meio=", no_meio, " fim=", no_fim, " cancelou=", cancelou, " lingote=5s item50=", 50 * 1.0)
+	ok = ok and no_meio and no_fim and cancelou
+	# a venda em lote não leva nada de confecção (materiais nem peças feitas); só à mão
+	player.loot = {"lingote_cobre": 5, "pele_lobo": 3, "tecido_1": 2, "frag_fogo_1": 1}
+	player.bag.clear()
+	player.give_item(R.unico("serie.1.fogo.peito"), true)
+	player.give_item("anel.1#j.safira.9", true)
+	var no_lote: Array = player.loot.keys().filter(func(k): return not Loot.eh_confeccao(str(k)))
+	var lote_equips: Array = player.equipamentos_para_vender()
+	print("LIVROS venda em lote: saque=", no_lote, " equipamentos=", lote_equips.size())
+	ok = ok and no_lote == ["pele_lobo"] and lote_equips.is_empty()
+	print("LIVROS OK" if ok else "LIVROS FALHOU")
 	get_tree().quit()
 
 
@@ -726,13 +948,20 @@ func _teste_aranhas() -> void:
 	var nivel_alto: String = A.falta_peca(player, 1, A.PECAS[1])
 	player.prof["alfaiataria"] = 100000
 	var feito: String = A.cortar(player, 1, A.PECAS[1])
-	var manto := "serie.1.fogo.manto"
+	var manto := str(player.bag[0])
 	var it: EquipmentItem = ItemDB.get_item(manto)
 	var metal: EquipmentItem = ItemDB.get_item("serie.1.fogo.peito")
 	print("ARANHAS colheu='", colheu, "' tecido=", tecido, " ", feito, " | tesoura='", sem_tesoura, "' nivel='", nivel_alto, "'")
 	print("ARANHAS manto=", it.stats, " peitoral=", metal.stats)
 	ok = ok and tecido == 12 and sem_tesoura.begins_with("precisa da tesoura") and nivel_alto.begins_with("alfaiataria nível") and player.bag.has(manto)
 	ok = ok and int(it.stats.magia) > int(metal.stats.magia) and int(it.stats.vida) < int(metal.stats.vida) and player.Series.partes(manto) == [1, "fogo", "manto"]
+	# dá para fazer quantas peças iguais quiser (para vender, trocar ou subir de nível)
+	player.loot["tecido_1"] = 8
+	A.cortar(player, 1, A.PECAS[1])
+	A.cortar(player, 1, A.PECAS[1])
+	var iguais: int = player.bag.filter(func(i): return str(i).begins_with("serie.1.fogo.manto")).size()
+	print("ARANHAS peças iguais=", iguais)
+	ok = ok and iguais == 3
 	player.level = 30
 	player.equipment.equip(it)
 	for peca in ["capuz", "luvas", "calca"]:
@@ -864,7 +1093,7 @@ func _teste_joalheria() -> void:
 	player.bag.clear()
 	var sem_kit: bool = J.falta(player, 1, ["safira"]).contains("kit")
 	player.ferramentas = ["kit_joalheiro"]
-	var sem_nivel: bool = J.falta(player, 1, ["safira"]).contains("nível")
+	var sem_nivel: bool = J.falta(player, 2, ["safira"]).contains("nível 11")  # o anel do conjunto 2 é nível 11
 	player.prof["joalheria"] = 5000
 	fixas[0].abrir(player)
 	var a: String = J.criar(player, 1, false, ["safira"])
