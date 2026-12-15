@@ -96,6 +96,19 @@ static func light_share() -> int:
 	return mini(n, 1) if is_mobile() else n
 
 
+## No computador toda a interface (e o mundo, com a câmera compensando) é desenhada 15% menor.
+const UI_PC := 0.85
+
+
+static func ui_pc() -> float:
+	return 1.0 if is_mobile() else UI_PC
+
+
+## Zoom da câmera já compensando a interface menor do computador (o mundo fica do mesmo tamanho).
+static func zoom_camera() -> float:
+	return zoom / ui_pc()
+
+
 static var _mobile := -1
 static var _leve := -1
 

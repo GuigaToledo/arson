@@ -68,7 +68,7 @@ func rocha_at(p: Vector2) -> Node2D:
 func set_zoom(z: float) -> void:
 	Settings.zoom = clampf(z, Settings.ZOOM_MIN, Settings.ZOOM_MAX)
 	if camera:
-		camera.zoom = Vector2.ONE * Settings.zoom
+		camera.zoom = Vector2.ONE * Settings.zoom_camera()
 
 
 ## O maior alcance entre as magias de ataque da barra (os summons puxam a luta até aqui).

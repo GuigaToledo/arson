@@ -260,6 +260,8 @@ func _entregar(gema: bool) -> bool:
 		return false
 	rocha.trab.ent = int(rocha.trab.ent) + 1
 	pl.ganhar_profissao(str(m.get("prof", "mineracao")), str(m.get("prof_nome", "Mineração")), int(m.xp))
+	if str(m.get("prof", "")) == "corte":
+		pl.ganhar_profissao("marcenaria", "Marcenaria", maxi(1, int(m.xp) / 3))  # cortar também ensina marcenaria
 	return true
 
 

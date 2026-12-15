@@ -74,7 +74,7 @@ func apply() -> void:
 	if lv >= 10 or no_computador():
 		win.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 		win.content_scale_size = Vector2i(BASE)
-		win.content_scale_factor = 1.0
+		win.content_scale_factor = Settings.ui_pc()
 		return
 	# altura real de desenho = altura da janela × fração do nível (nunca abaixo de 360 px)
 	var h := maxf(360.0, float(win.size.y) * float(Settings.LEVELS[lv]))
@@ -83,7 +83,7 @@ func apply() -> void:
 	var s := maxf(0.5, h / BASE.y)
 	win.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT
 	win.content_scale_size = Vector2i((BASE * s).round())
-	win.content_scale_factor = s
+	win.content_scale_factor = s * Settings.ui_pc()
 
 
 var _cull_t := 0.0

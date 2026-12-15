@@ -197,7 +197,7 @@ func _ready() -> void:
 	_load()
 	camera = Camera2D.new()
 	Settings.load_all()
-	camera.zoom = Vector2.ONE * Settings.zoom
+	camera.zoom = Vector2.ONE * Settings.zoom_camera()
 	camera.position_smoothing_enabled = true
 	camera.position_smoothing_speed = 6.0
 	camera.offset = Vector2(0, -30)
