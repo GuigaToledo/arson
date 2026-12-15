@@ -511,30 +511,58 @@ func _teste_mineracao() -> void:
 	player.global_position = r.global_position + Vector2(48, 10)
 	player.target = null
 	await get_tree().create_timer(0.3).timeout
-	var tinha: int = r.resta
+	var M = load("res://scripts/game/mineracao.gd")
+	M.ciclo = 1.5
 	player._minerador().tocar(r)
 	var comecou: bool = player.mineracao.trabalhando
-	await get_tree().create_timer(3.0 * tinha + 2.0).timeout
+	await get_tree().create_timer(2.6).timeout
 	var pegou := int(player.loot.get("min_cobre", 0))
-	print("MINERACAO sem picareta recusa=", sem, " ferro exige nivel=", exige, " comecou=", comecou, " minerios=", pegou, "/", tinha,
+	print("MINERACAO sem picareta recusa=", sem, " ferro exige nivel=", exige, " comecou=", comecou, " minerios=", pegou,
 		" xp=", player.prof.get("mineracao", 0), " esgotou=", not r.cheia(), " parou=", not player.mineracao.trabalhando)
-	ok = ok and sem and exige and comecou and pegou == tinha and int(player.prof.get("mineracao", 0)) == 18 * tinha and not r.cheia() and not player.mineracao.trabalhando
+	ok = ok and sem and exige and comecou and pegou >= 1 and pegou <= 10 and int(player.prof.get("mineracao", 0)) == 18 * pegou and not r.cheia() and not player.mineracao.trabalhando
 	# andar interrompe
 	var r2: Node2D = cobre[1]
 	player.global_position = r2.global_position + Vector2(48, 10)
 	player.target = null
 	await get_tree().create_timer(0.3).timeout
 	player._minerador().tocar(r2)
-	await get_tree().create_timer(0.5).timeout
+	await get_tree().create_timer(0.4).timeout
 	player.global_position += Vector2(60, 0)  # saiu andando
 	await get_tree().create_timer(0.4).timeout
 	var interrompe: bool = not player.mineracao.trabalhando
+	# sem parar: vai de rocha em rocha sozinho
+	player.global_position = r2.global_position + Vector2(48, 10)
+	player.target = null
+	await get_tree().create_timer(0.3).timeout
+	var antes := int(player.loot.get("min_cobre", 0))
+	player.run_toggle = true
+	player._minerador().tocar(r2)
+	player.mineracao.alternar_auto()
+	var mineradas := 0
+	var vistas := {}
+	for k in 90:
+		await get_tree().create_timer(1.0).timeout
+		for rr in cobre:
+			if not rr.cheia() and not vistas.has(rr) and rr != r:
+				vistas[rr] = true
+				mineradas += 1
+		if mineradas >= 3:
+			break
+	var ganhou := int(player.loot.get("min_cobre", 0)) - antes
+	var botao: bool = player.mineracao._botao.visible
+	player.mineracao.alternar_auto()
+	await get_tree().create_timer(0.3).timeout
+	print("MINERACAO automatico rochas=", mineradas, " minerios=", ganhou, " botao=", botao, " desliga=", not player.mineracao.auto)
+	ok = ok and mineradas >= 3 and ganhou >= 3 and botao and not player.mineracao.auto
+	M.ciclo = 30.0
+	var tinha := int(player.loot.get("min_cobre", 0))
+	var xp_fim := int(player.prof.get("mineracao", 0))
 	# salvar e carregar
 	player.save()
 	player.prof = {}
 	player.ferramentas = []
 	player._load()
-	var salvo: bool = player.ferramentas.has("picareta") and int(player.prof.get("mineracao", 0)) == 18 * tinha and int(player.loot.get("min_cobre", 0)) == tinha
+	var salvo: bool = player.ferramentas.has("picareta") and int(player.prof.get("mineracao", 0)) == xp_fim and int(player.loot.get("min_cobre", 0)) == tinha
 	var P = load("res://scripts/game/profissoes.gd")
 	var curva: bool = P.nivel(0) == 1 and P.nivel(P.para_subir(1)) == 2 and P.nivel(1000000000) == 500
 	print("MINERACAO andar interrompe=", interrompe, " salvo=", salvo, " curva=", curva)
@@ -616,7 +644,7 @@ func _teste_joalheria() -> void:
 	var dentro: bool = casas.all(func(o): return Rect2(o.predio.og, o.predio.medida()).has_point(Iso.to_grid(o.position)))
 	player.prof = {}
 	player.ferramentas = []
-	player.loot = {"lingote_prata": 6, "gema_safira": 2, "gema_rubi": 1}
+	player.loot = {"lingote_cobre": 6, "gema_safira": 2, "gema_rubi": 1}
 	player.bag.clear()
 	var sem_kit: bool = J.falta(player, 1, ["safira"]).contains("kit")
 	player.ferramentas = ["kit_joalheiro"]
@@ -634,12 +662,15 @@ func _teste_joalheria() -> void:
 	bonus = bonus and int(ItemDB.get_item(colar[0]).stats.magia) > int(ItemDB.get_item(player.Amuletos.id_de(1)).stats.magia)
 	print("JOALHERIA bancadas=", fixas.size(), "+", casas.size(), " dentro das casas=", dentro, " sem kit=", sem_kit, " pede nivel=", sem_nivel)
 	print("JOALHERIA ", a, " | ", b, " | bonus=", bonus, " sobra=", player.loot)
-	ok = ok and dentro and sem_kit and sem_nivel and bonus and int(player.loot.get("lingote_prata", 0)) == 2 and not player.loot.has("gema_safira") and not player.loot.has("gema_rubi")
+	ok = ok and dentro and sem_kit and sem_nivel and bonus and int(player.loot.get("lingote_cobre", 0)) == 2 and not player.loot.has("gema_safira") and not player.loot.has("gema_rubi")
 	# gema conforme o nível do monstro
 	var faixas: bool = J.gema_para(1) in ["quartzo", "ametista"] and J.gema_para(500) == "coracao_fim"
 	player.loot = {}
 	for i in 40:
-		J.queda(player, 200, false, true)
+		J.queda(player, 200, false)
+	faixas = faixas and player.loot.is_empty()  # monstro comum não solta gema
+	for i in 40:
+		J.queda(player, 200, true)
 	var caiu: int = player.loot.keys().filter(func(k): return str(k).begins_with("gema_")).size()
 	# bancada na casa: só aparece comprada e na casa própria
 	HouseStore.carregar()

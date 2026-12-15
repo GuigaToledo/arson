@@ -1,6 +1,7 @@
 extends RefCounted
 ## Joalheria (docs/producao.md, seção 11): 2 lingotes do metal de joia + gema = anel (1 encaixe)
-## ou colar (até 2). O metal depende do conjunto: prata até o 8, ouro até o 24, platina depois.
+## ou colar (até 2). O metal depende do conjunto: cobre até o 6, prata até o 8, ouro até o 24,
+## platina depois.
 ## A gema vai escrita no id do item ("anel.3#j.safira.123"), então bolsa, save e troca já servem.
 ## Sem class_name: quem usa faz preload.
 
@@ -8,6 +9,7 @@ const FERRAMENTA := "kit_joalheiro"
 const PRECO_KIT := 800
 const PRECO_BANCADA := 5000
 const LINGOTES := 2
+const CHANCE_CHEFE := 0.35
 ## id -> [nome, nível mínimo do monstro, cor, atributos que aumenta, fração, raridade]
 const GEMAS := {
 	"quartzo": ["Quartzo", 1, "#dfe8f2", ["vida"], 0.02, "comum"],
@@ -22,7 +24,7 @@ const GEMAS := {
 
 
 static func metal(ordem: int) -> String:
-	return "prata" if ordem <= 8 else ("ouro" if ordem <= 24 else "platina")
+	return "cobre" if ordem <= 6 else ("prata" if ordem <= 8 else ("ouro" if ordem <= 24 else "platina"))
 
 
 ## Gemas escritas no id de uma joia.
@@ -65,9 +67,9 @@ static func gema_para(nivel: int) -> String:
 	return str(ks[i])
 
 
-static func queda(pl, nivel: int, elite: bool, chefe: bool) -> void:
-	var vezes := randi_range(1, 2) if chefe else (1 if randf() < (0.15 if elite else 0.03) else 0)
-	for i in vezes:
+## Gemas vêm das rochas (mineracao.gd) e, às vezes, dos chefes.
+static func queda(pl, nivel: int, chefe: bool) -> void:
+	if chefe and randf() < CHANCE_CHEFE:
 		pl.add_loot("gema_" + gema_para(nivel))
 
 

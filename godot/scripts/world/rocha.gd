@@ -1,5 +1,5 @@
 extends Node2D
-## Rocha de minério no mundo: dá de 2 a 4 minérios, esgota e volta depois de um tempo. Cada jogador
+## Rocha de minério no mundo: um trabalho de mineração a esgota; volta depois de um tempo. Cada jogador
 ## tem as suas (não passam pela rede). Sem class_name: quem usa faz preload.
 
 const OBJ := "res://assets/objetos/"
@@ -10,7 +10,7 @@ const ESCALA := 0.5
 static var _metais := {}
 
 var metal := {}
-var resta := 0
+var _cheia := true
 var _volta_em := 0
 var _sprite: Sprite2D
 var _t := 0.0
@@ -61,21 +61,20 @@ func _ready() -> void:
 
 
 func _encher() -> void:
-	resta = randi_range(2, 4)
+	_cheia = true
 	_volta_em = 0
 	_sprite.texture = load(OBJ + "rocha_%s.png" % metal.id)
 
 
 func cheia() -> bool:
-	return resta > 0
+	return _cheia
 
 
-## Tira um minério; quando acaba, a rocha apaga e volta depois.
-func tirar() -> void:
-	resta -= 1
-	if resta <= 0:
-		_volta_em = Time.get_ticks_msec() + int(metal.volta) * 1000
-		_sprite.texture = load(OBJ + "rocha_vazia.png")
+## Minerada: apaga e volta depois.
+func esgotar() -> void:
+	_cheia = false
+	_volta_em = Time.get_ticks_msec() + int(metal.volta) * 1000
+	_sprite.texture = load(OBJ + "rocha_vazia.png")
 
 
 func _process(delta: float) -> void:

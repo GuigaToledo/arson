@@ -1,5 +1,16 @@
 [
  {
+  "versao": "0.20.4",
+  "data": "2026-12-14",
+  "titulo": "Mineração automática",
+  "itens": [
+   "Cada rocha agora é um trabalho de 30 segundos que rende de 1 a 10 minérios e às vezes uma gema",
+   "Botão Minerar sem parar: o personagem vai de rocha em rocha sozinho, desviando de água e montanhas",
+   "Gemas vêm das rochas e dos chefes; Pano Rasgado cai dos monstros humanoides",
+   "Joias dos primeiros conjuntos usam cobre"
+  ]
+ },
+ {
   "versao": "0.20.3",
   "data": "2026-12-14",
   "titulo": "Gemas e joalheria",

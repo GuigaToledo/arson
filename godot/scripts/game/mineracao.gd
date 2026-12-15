@@ -1,26 +1,51 @@
 extends Node2D
-## A ação de minerar do jogador: andar até a rocha tocada, bater com a picareta (desenhada por
-## código, sobre a pose de ataque) e receber minério e XP. Filho do jogador. Sem class_name.
+## Minerar: cada rocha é um trabalho de 30 segundos (picareta desenhada sobre a pose de ataque) que
+## rende de 1 a 10 minérios e às vezes uma gema. Com "minerar sem parar" ligado, o personagem
+## procura a próxima rocha, desvia de água e paredes e continua sozinho. Filho do jogador.
 
 const Profissoes := preload("res://scripts/game/profissoes.gd")
+const Joalheria := preload("res://scripts/game/joalheria.gd")
 const FERRAMENTA := "picareta"
 const PRECO := 100
-const ALCANCE := 1.9  # tiles
-const GOLPE := 0.9    # segundos entre batidas
+const ALCANCE := 1.9   # tiles
+const GOLPE := 0.9     # segundos entre batidas
+const MAX_MINERIOS := 10
+const CHANCE_GEMA := 0.12
+const BUSCA := 70      # tiles em volta onde procurar a próxima rocha
+## Segundos de trabalho numa rocha (os testes encurtam).
+static var ciclo := 30.0
 
 var pl: Node2D
-var rocha: Node2D           # a que está sendo minerada ou para onde vai
+var rocha: Node2D            # a que está sendo minerada ou para onde vai
 var trabalhando := false
+var auto := false
 var _falta := 0.0
 var _golpe := 0.0
 var _onde := Vector2.ZERO
 var _vida := 0.0
 var _faisca := 1.0
+var _caminho: PackedVector2Array = PackedVector2Array()  # pontos (tiles) até a rocha
+var _espera := 0.0           # pausa antes de procurar de novo
+var _parado := 0.0
+var _ultimo := Vector2.ZERO
+var _ignorar := {}           # rochas sem caminho: id -> volta a tentar em (ms)
+var _botao: Button
+var _camada: CanvasLayer
+
+
+func _ready() -> void:
+	_camada = CanvasLayer.new()
+	_camada.layer = 20
+	add_child(_camada)
+	_botao = UiKit.button("", alternar_auto, 15, true)
+	_botao.custom_minimum_size = Vector2(280, 44)
+	_botao.visible = false
+	_camada.add_child(_botao)
 
 
 ## Tocou numa rocha: vai até ela ou começa já.
 func tocar(r: Node2D) -> void:
-	parar()
+	_soltar()
 	rocha = r
 	if Rules.gdist(pl.global_position, r.global_position) <= ALCANCE:
 		_comecar()
@@ -29,29 +54,51 @@ func tocar(r: Node2D) -> void:
 		pl.marker.show_at(pl.target)
 
 
+## O jogador fez outra coisa: larga a picareta e desliga o automático.
 func parar() -> void:
+	auto = false
+	_soltar()
+
+
+func _soltar() -> void:
 	trabalhando = false
 	rocha = null
+	_caminho = PackedVector2Array()
 	queue_redraw()
 
 
-func _comecar() -> void:
-	var m: Dictionary = rocha.metal
-	var recusa := ""
+func alternar_auto() -> void:
+	auto = not auto
+	_espera = 0.0
+	if not auto and not trabalhando:
+		_soltar()
+		pl.target = null
+	pl._msg("Mineração automática %s" % ("ligada" if auto else "desligada"), Color(0.8, 0.95, 0.8))
+
+
+## Por que não dá para minerar esta rocha ("" = dá).
+func _recusa(r: Node2D) -> String:
+	var m: Dictionary = r.metal
 	if not pl.ferramentas.has(FERRAMENTA):
-		recusa = "Você precisa de uma picareta (Borin vende na ferraria)"
-	elif pl.nivel_de("mineracao") < int(m.nivel):
-		recusa = "%s: mineração nível %d (você tem %d)" % [m.nome, int(m.nivel), pl.nivel_de("mineracao")]
-	elif not rocha.cheia():
-		recusa = "Essa rocha está esgotada"
+		return "Você precisa de uma picareta (Borin vende na ferraria)"
+	if pl.nivel_de("mineracao") < int(m.nivel):
+		return "%s: mineração nível %d (você tem %d)" % [m.nome, int(m.nivel), pl.nivel_de("mineracao")]
+	if not r.cheia():
+		return "Essa rocha está esgotada"
+	return ""
+
+
+func _comecar() -> void:
+	var recusa := _recusa(rocha)
 	if recusa != "":
 		pl._msg(recusa, Color(1.0, 0.6, 0.45))
 		parar()
 		return
 	pl.target = null
 	pl.foe = null
+	_caminho = PackedVector2Array()
 	trabalhando = true
-	_falta = float(m.tempo)
+	_falta = ciclo
 	_golpe = 0.0
 	_onde = pl.global_position
 	_vida = pl.hp
@@ -59,21 +106,39 @@ func _comecar() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if rocha == null:
+	_atualizar_botao()
+	if pl.dead:
+		if auto or rocha != null:
+			parar()
 		return
-	if not is_instance_valid(rocha) or pl.dead:
+	if auto and pl._direcao_entrada() != Vector2.ZERO:
 		parar()
 		return
-	if not trabalhando:
-		# a caminho: começa ao chegar; outro toque no chão cancela
-		if Rules.gdist(pl.global_position, rocha.global_position) <= ALCANCE:
+	if trabalhando:
+		_trabalhar(delta)
+	elif auto:
+		_automatico(delta)
+	elif rocha != null:
+		# a caminho (toque): começa ao chegar; outro toque no chão cancela
+		if not is_instance_valid(rocha):
+			_soltar()
+		elif Rules.gdist(pl.global_position, rocha.global_position) <= ALCANCE:
 			_comecar()
 		elif pl.target == null or pl.target.distance_to(rocha.global_position) > 60.0:
 			rocha = null
+
+
+func _trabalhar(delta: float) -> void:
+	if not is_instance_valid(rocha) or not rocha.cheia():
+		_soltar()
 		return
-	# andar, levar dano ou escolher outro alvo interrompe
-	if pl.global_position.distance_to(_onde) > 24.0 or pl.target != null or pl.hp < _vida - pl.max_hp * 0.02 or not rocha.cheia():
-		parar()
+	# andar, levar dano ou escolher outro alvo interrompe (no automático ele volta depois)
+	var ferido: bool = pl.hp < _vida - pl.max_hp * 0.02
+	if pl.global_position.distance_to(_onde) > 24.0 or pl.target != null or ferido:
+		_soltar()
+		if ferido:
+			_espera = 4.0
+			pl._msg("Mineração interrompida: você está sendo atacado", Color(1.0, 0.6, 0.45))
 		return
 	_vida = pl.hp
 	_faisca += delta
@@ -91,21 +156,124 @@ func _physics_process(delta: float) -> void:
 
 func _colher() -> void:
 	var m: Dictionary = rocha.metal
-	if not pl.add_loot("min_" + str(m.id)):
+	var quantos := randi_range(1, MAX_MINERIOS)
+	while quantos > 0 and not pl.add_loot("min_" + str(m.id), quantos):
+		quantos -= 1  # mochila quase cheia: leva o que couber
+	if quantos == 0:
 		parar()
 		return
-	pl.ganhar_profissao("mineracao", "Mineração", int(m.xp))
-	rocha.tirar()
+	if randf() < CHANCE_GEMA:
+		pl.add_loot("gema_" + Joalheria.gema_para(int(m.nivel)))
+	pl.ganhar_profissao("mineracao", "Mineração", int(m.xp) * quantos)
+	rocha.esgotar()
 	pl.save()
-	if not rocha.cheia():
-		parar()
+	_soltar()
+
+
+## Procura a próxima rocha, anda até ela desviando dos obstáculos e começa.
+func _automatico(delta: float) -> void:
+	# em combate: deixa lutar e volta quando acabar
+	if pl.hp < _vida - pl.max_hp * 0.02:
+		_espera = 4.0
+	_vida = pl.hp
+	if pl.foe != null and is_instance_valid(pl.foe) and not pl.foe.dead and Rules.gdist(pl.global_position, pl.foe.global_position) < 6.0:
+		_espera = 2.0
+	if _espera > 0.0:
+		_espera -= delta
 		return
-	_falta = float(m.tempo)
+	if rocha == null or not is_instance_valid(rocha) or not rocha.cheia():
+		if not _proxima():
+			_espera = 5.0
+			pl._msg("Esperando uma rocha voltar por perto...", Color(0.75, 0.8, 0.9))
+		return
+	if Rules.gdist(pl.global_position, rocha.global_position) <= ALCANCE:
+		_comecar()
+		return
+	# segue o caminho ponto a ponto
+	var g := Iso.to_grid(pl.global_position)
+	while _caminho.size() > 1 and g.distance_to(_caminho[0]) < 0.8:
+		_caminho.remove_at(0)
+	if _caminho.is_empty():
+		rocha = null
+		return
+	pl.target = Iso.to_screen(_caminho[0])
+	# preso num tronco ou pedra: desiste desta por um tempo
+	_parado += delta
+	if _parado >= 2.0:
+		if pl.global_position.distance_to(_ultimo) < 24.0:
+			_ignorar[rocha.get_instance_id()] = Time.get_ticks_msec() + 60000
+			rocha = null
+			pl.target = null
+		_parado = 0.0
+		_ultimo = pl.global_position
+
+
+## Escolhe a rocha disponível mais perto que tenha caminho.
+func _proxima() -> bool:
+	var agora := Time.get_ticks_msec()
+	var eu := Iso.to_grid(pl.global_position)
+	var lista: Array = get_tree().get_nodes_in_group("rochas").filter(func(r):
+		return r.cheia() and _recusa(r) == "" and int(_ignorar.get(r.get_instance_id(), 0)) < agora and Iso.to_grid(r.global_position).distance_to(eu) < BUSCA)
+	lista.sort_custom(func(a, b): return Iso.to_grid(a.global_position).distance_squared_to(eu) < Iso.to_grid(b.global_position).distance_squared_to(eu))
+	if lista.is_empty():
+		return false
+	var meu := Vector2i(eu.floor())
+	var grade := _grade(meu)
+	for r: Node2D in lista.slice(0, 6):
+		var fim := Vector2i(Iso.to_grid(r.global_position).floor())
+		if not grade.is_in_boundsv(fim):
+			continue
+		var caminho := grade.get_id_path(meu, fim, true)
+		# vale o caminho que chega ao lado da rocha
+		if caminho.is_empty() or Vector2(caminho[caminho.size() - 1]).distance_to(Vector2(fim)) > 1.5:
+			_ignorar[r.get_instance_id()] = agora + 60000
+			continue
+		rocha = r
+		_caminho = PackedVector2Array()
+		for i in range(1, caminho.size()):
+			_caminho.append(Vector2(caminho[i]) + Vector2(0.5, 0.5))
+		if _caminho.is_empty():
+			_caminho.append(eu)
+		_parado = 0.0
+		_ultimo = pl.global_position
+		return true
+	return false
+
+
+## Grade de caminho em volta do personagem (só o que o mapa deixa andar).
+func _grade(centro: Vector2i) -> AStarGrid2D:
+	var a := AStarGrid2D.new()
+	a.region = Rect2i(centro - Vector2i(BUSCA, BUSCA), Vector2i(BUSCA, BUSCA) * 2)
+	a.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	a.update()
+	for y in range(a.region.position.y, a.region.end.y):
+		for x in range(a.region.position.x, a.region.end.x):
+			if not Actor.walkable.call(Iso.to_screen(Vector2(x + 0.5, y + 0.5))):
+				a.set_point_solid(Vector2i(x, y), true)
+	a.set_point_solid(centro, false)
+	return a
+
+
+func _atualizar_botao() -> void:
+	var ver: bool = (trabalhando or auto) and not pl.dead
+	if _botao.visible != ver:
+		_botao.visible = ver
+	if not ver:
+		return
+	var txt := "Minerar sem parar: LIGADO" if auto else "Minerar sem parar: desligado"
+	if _botao.text != txt:
+		_botao.text = txt
+	var vp := get_viewport().get_visible_rect().size
+	_botao.position = Vector2(vp.x * 0.5 - _botao.size.x * 0.5, vp.y - 165.0)
 
 
 func _draw() -> void:
 	if not trabalhando or rocha == null:
 		return
+	# quanto falta da rocha
+	var feito := 1.0 - _falta / ciclo
+	draw_rect(Rect2(-27, -122, 54, 7), Color(0, 0, 0, 0.75))
+	draw_rect(Rect2(-25, -120, 50.0 * feito, 3), Color.html(str(rocha.metal.cor)).lightened(0.2))
 	var lado := 1.0 if rocha.global_position.x >= pl.global_position.x else -1.0
 	var mao := Vector2(13.0 * lado, -52)
 	# levanta devagar e desce de uma vez

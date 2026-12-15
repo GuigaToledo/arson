@@ -24,7 +24,7 @@ func _roll_drop(src: String) -> void:
 	# no continente o mesmo bicho tem o nível da área
 	var nm := maxi(int(mt.get("nivel", 1)), int(Rules.nivel_local.call(global_position)) if Rules.nivel_local.is_valid() else 0)
 	var ordem := Series.ordem_para(nm, level)
-	Joalheria.queda(self, nm, el, bool(mt.get("chefe", false)))
+	Joalheria.queda(self, nm, bool(mt.get("chefe", false)))
 	if mt.get("chefe", false):
 		_cair_serie(ordem, 1.0, true)  # chefe sempre deixa uma peça do conjunto do nível dele
 		_cair_anel(ordem, 0.5)

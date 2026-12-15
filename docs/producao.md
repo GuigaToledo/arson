@@ -52,9 +52,9 @@ Cada profissão vai do nível 1 ao 500 e sobe separada. Um item ou recurso de n�
 | Caosita | lendário | 450–490 | Caos Primordial | 450 | 458 | 6 s / 8 min |
 | Ferro do Fim | lendário | 500 | Cidadela | 500 | 508 | 6 s / 10 min |
 
-Cada rocha dá de 2 a 4 minérios e depois se esgota.
+Cada rocha é um trabalho de **30 segundos**, rende de **1 a 10 minérios** e tem 12% de chance de soltar uma **gema**; depois se esgota. Há um botão de **mineração sem parar**. (A coluna "tempo" acima não vale mais.)
 
-**Metais de joia:** prata (conjuntos 10–80), ouro (90–240, rochas nas cavernas e no vulcão) e platina (250–500, nas ilhas).
+**Metais de joia:** cobre (conjuntos 10–60), prata (70–80), ouro (90–240, rochas nas cavernas e no vulcão) e platina (250–500, nas ilhas).
 
 **Lingote:** 3 minérios (4 a partir de Dracônio), na forja.
 
@@ -171,7 +171,7 @@ Cada página escrita fortalece um dos **8 tipos de magia** que o jogo já tem: a
 | Diamante | épico | 350+ | +6% de defesa e vida |
 | Coração do Fim | lendário | 450+ | +8% de dano de magia |
 
-**Chance de cair:** comum 3%, elite 15%, chefe 100% (1 ou 2). Cai a melhor gema que o nível do monstro permite, com 25% de chance de cair uma acima. Anel tem 1 encaixe; colar tem 2.
+**Chance de cair:** nas rochas (12% por trabalho) e nos chefes (35%). Monstros comuns não soltam gema. Vem a melhor que o nível da rocha ou do chefe permite, com 25% de chance de uma acima. Anel tem 1 encaixe; colar tem 2.
 
 ## 12. Runas e vários elementos
 
