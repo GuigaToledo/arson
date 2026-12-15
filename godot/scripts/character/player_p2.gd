@@ -54,12 +54,16 @@ func _load() -> void:
 	pontos = {}
 	prof = {}
 	ferramentas = []
+	fazenda = {}
+	fazenda_tick = 0
 	var c := ConfigFile.new()
 	if c.load(Chars.path()) == OK:
 		chefes_mortos = Array(c.get_value("jogador", "chefes", []))
 		ferramentas = Array(c.get_value("jogador", "ferramentas", []))
 		var pf = c.get_value("jogador", "profissoes", {})
 		prof = pf if pf is Dictionary else {}
+		var fz = c.get_value("jogador", "fazenda", {})
+		fazenda = fz if fz is Dictionary else {}
 		var pv = c.get_value("jogador", "pontos", {})
 		pontos = pv if pv is Dictionary else {}
 		xp = int(c.get_value("jogador", "xp", 0))
@@ -127,6 +131,7 @@ func save() -> void:
 	c.set_value("jogador", "chefes", chefes_mortos)
 	c.set_value("jogador", "profissoes", prof)
 	c.set_value("jogador", "ferramentas", ferramentas)
+	c.set_value("jogador", "fazenda", fazenda)
 	c.set_value("jogador", "pontos", pontos)
 	c.set_value("jogador", "classe", classe)
 	c.set_value("jogador", "nome", Chars.nome)

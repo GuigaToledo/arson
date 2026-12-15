@@ -134,6 +134,7 @@ func _rei_page(nm: String) -> void:
 const Mineracao := preload("res://scripts/game/mineracao.gd")
 const Ferraria := preload("res://scripts/game/ferraria.gd")
 const Joalheria := preload("res://scripts/game/joalheria.gd")
+const Aranhas := preload("res://scripts/game/aranhas.gd")
 
 
 func _comprar_machado() -> void:
@@ -144,6 +145,32 @@ func _comprar_machado() -> void:
 	player.ferramentas.append("machado")
 	player.save()
 	call("_render", "Bom machado. Há Salgueiros na Vila dos Slimes e na Floresta dos Goblins.")
+
+
+func _comprar_tesoura() -> void:
+	if player.gold < Aranhas.PRECO_TESOURA:
+		call("_render", "A tesoura custa %d de ouro, e você tem %d." % [Aranhas.PRECO_TESOURA, player.gold])
+		return
+	player.gold -= Aranhas.PRECO_TESOURA
+	player.ferramentas.append(Aranhas.TESOURA)
+	player.save()
+	call("_render", "Tesoura boa. O tear e a mesa de corte ficam na casa de Joana e Mara.")
+
+
+## Corvin ensina o Laço de Captura.
+func _licao_do_laco() -> void:
+	if player.ferramentas.has(Aranhas.LACO):
+		_col.add_child(_lbl("Laço de Captura: você já sabe. Atordoe, congele ou prenda a aranha e aperte C.", 13, DIM))
+	elif player.level < Aranhas.NIVEL_LACO:
+		_col.add_child(_lbl("Ensino o Laço de Captura a partir do nível %d." % Aranhas.NIVEL_LACO, 13, DIM))
+	else:
+		_col.add_child(_row([_btn("Aprender o Laço de Captura (de graça)", _aprender_laco)]))
+
+
+func _aprender_laco() -> void:
+	player.ferramentas.append(Aranhas.LACO)
+	player.save()
+	call("_render", "Atordoe a aranha, lance o laço e leve-a ao criadouro, a oeste da cidade. Para ela tecer, capture também uma colmeia.")
 
 
 func _comprar_kit() -> void:
@@ -195,6 +222,10 @@ func _ferramentas() -> void:
 		_col.add_child(_lbl("Kit de joalheiro: você já tem.", 13, DIM))
 	else:
 		_col.add_child(_row([_btn("Kit de joalheiro (%d de ouro)" % Joalheria.PRECO_KIT, _comprar_kit)]))
+	if player.ferramentas.has(Aranhas.TESOURA):
+		_col.add_child(_lbl("Tesoura de corte: você já tem.", 13, DIM))
+	else:
+		_col.add_child(_row([_btn("Tesoura de corte (%d de ouro)" % Aranhas.PRECO_TESOURA, _comprar_tesoura)]))
 	HouseStore.carregar()
 	if not HouseStore.bancada and not HouseStore.donas.is_empty():
 		_col.add_child(_row([_btn("Bancada de joalheiro para a sua casa (%d de ouro)" % Joalheria.PRECO_BANCADA, _comprar_bancada)]))

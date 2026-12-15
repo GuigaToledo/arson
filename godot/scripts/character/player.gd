@@ -5,6 +5,7 @@ extends "res://scripts/character/player_p6.gd"
 
 const Profissoes := preload("res://scripts/game/profissoes.gd")
 var mineracao: Node2D
+var captura: Node2D  # laço de captura e contagem do criadouro
 ## Forja ou bigorna para onde está indo (abre ao chegar).
 var _oficina: Node2D
 
@@ -143,6 +144,11 @@ func _physics_process(delta: float) -> void:
 	if dead:
 		velocity = Vector2.ZERO
 		return
+	if captura == null and ferramentas.has("laco"):
+		captura = (load("res://scripts/game/captura.gd") as GDScript).new()
+		captura.pl = self
+		captura.z_index = 2
+		add_child(captura)
 	_tick_empurrao(delta)
 	if _oficina != null and is_instance_valid(_oficina) and Rules.gdist(global_position, _oficina.global_position) <= _oficina.ALCANCE:
 		var chegou := _oficina

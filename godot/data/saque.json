@@ -3112,5 +3112,185 @@
   "preco": 3072,
   "cor": "#66d94d",
   "forma": "olho"
+ },
+ "teia_1": {
+  "nome": "Teia para Linho de Aranha",
+  "preco": 9,
+  "cor": "#d8d0bc",
+  "forma": "gota"
+ },
+ "tecido_1": {
+  "nome": "Linho de Aranha",
+  "preco": 27,
+  "cor": "#d8d0bc",
+  "forma": "pele"
+ },
+ "colmeia_1": {
+  "nome": "Colmeia de nível 1",
+  "preco": 36,
+  "cor": "#f0b428",
+  "forma": "gema"
+ },
+ "teia_30": {
+  "nome": "Teia para Seda",
+  "preco": 38,
+  "cor": "#e8d8f0",
+  "forma": "gota"
+ },
+ "tecido_30": {
+  "nome": "Seda",
+  "preco": 114,
+  "cor": "#e8d8f0",
+  "forma": "pele"
+ },
+ "colmeia_30": {
+  "nome": "Colmeia de nível 30",
+  "preco": 152,
+  "cor": "#f0b428",
+  "forma": "gema"
+ },
+ "teia_70": {
+  "nome": "Teia para Seda Grossa",
+  "preco": 78,
+  "cor": "#b8c8e8",
+  "forma": "gota"
+ },
+ "tecido_70": {
+  "nome": "Seda Grossa",
+  "preco": 234,
+  "cor": "#b8c8e8",
+  "forma": "pele"
+ },
+ "colmeia_70": {
+  "nome": "Colmeia de nível 70",
+  "preco": 312,
+  "cor": "#f0b428",
+  "forma": "gema"
+ },
+ "teia_120": {
+  "nome": "Teia para Veludo Sombrio",
+  "preco": 128,
+  "cor": "#6a5a78",
+  "forma": "gota"
+ },
+ "tecido_120": {
+  "nome": "Veludo Sombrio",
+  "preco": 384,
+  "cor": "#6a5a78",
+  "forma": "pele"
+ },
+ "colmeia_120": {
+  "nome": "Colmeia de nível 120",
+  "preco": 512,
+  "cor": "#f0b428",
+  "forma": "gema"
+ },
+ "teia_150": {
+  "nome": "Teia para Brocado Rubro",
+  "preco": 158,
+  "cor": "#d8384a",
+  "forma": "gota"
+ },
+ "tecido_150": {
+  "nome": "Brocado Rubro",
+  "preco": 474,
+  "cor": "#d8384a",
+  "forma": "pele"
+ },
+ "colmeia_150": {
+  "nome": "Colmeia de nível 150",
+  "preco": 632,
+  "cor": "#f0b428",
+  "forma": "gema"
+ },
+ "teia_180": {
+  "nome": "Teia para Seda Espectral",
+  "preco": 188,
+  "cor": "#9af0d8",
+  "forma": "gota"
+ },
+ "tecido_180": {
+  "nome": "Seda Espectral",
+  "preco": 564,
+  "cor": "#9af0d8",
+  "forma": "pele"
+ },
+ "colmeia_180": {
+  "nome": "Colmeia de nível 180",
+  "preco": 752,
+  "cor": "#f0b428",
+  "forma": "gema"
+ },
+ "teia_250": {
+  "nome": "Teia para Tecido Temporal",
+  "preco": 258,
+  "cor": "#ffc870",
+  "forma": "gota"
+ },
+ "tecido_250": {
+  "nome": "Tecido Temporal",
+  "preco": 774,
+  "cor": "#ffc870",
+  "forma": "pele"
+ },
+ "colmeia_250": {
+  "nome": "Colmeia de nível 250",
+  "preco": 1032,
+  "cor": "#f0b428",
+  "forma": "gema"
+ },
+ "teia_350": {
+  "nome": "Teia para Manto de Sombras",
+  "preco": 358,
+  "cor": "#8a5ae0",
+  "forma": "gota"
+ },
+ "tecido_350": {
+  "nome": "Manto de Sombras",
+  "preco": 1074,
+  "cor": "#8a5ae0",
+  "forma": "pele"
+ },
+ "colmeia_350": {
+  "nome": "Colmeia de nível 350",
+  "preco": 1432,
+  "cor": "#f0b428",
+  "forma": "gema"
+ },
+ "teia_400": {
+  "nome": "Teia para Seda Glacial",
+  "preco": 408,
+  "cor": "#c8f0ff",
+  "forma": "gota"
+ },
+ "tecido_400": {
+  "nome": "Seda Glacial",
+  "preco": 1224,
+  "cor": "#c8f0ff",
+  "forma": "pele"
+ },
+ "colmeia_400": {
+  "nome": "Colmeia de nível 400",
+  "preco": 1632,
+  "cor": "#f0b428",
+  "forma": "gema"
+ },
+ "teia_450": {
+  "nome": "Teia para Trama do Caos",
+  "preco": 458,
+  "cor": "#ff58b8",
+  "forma": "gota"
+ },
+ "tecido_450": {
+  "nome": "Trama do Caos",
+  "preco": 1374,
+  "cor": "#ff58b8",
+  "forma": "pele"
+ },
+ "colmeia_450": {
+  "nome": "Colmeia de nível 450",
+  "preco": 1832,
+  "cor": "#f0b428",
+  "forma": "gema"
  }
 }

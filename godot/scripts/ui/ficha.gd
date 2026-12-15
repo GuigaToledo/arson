@@ -73,7 +73,7 @@ static func dados(p: Player) -> Array:
 	var xp_joia := int(p.prof.get("joalheria", 0))
 	por.call("Profissões", "Joalheria", "nível %d" % Prof_.nivel(xp_joia), Prof_.nivel(xp_joia),
 		"%.1f%% para o próximo%s" % [100.0 * Prof_.progresso(xp_joia), "" if p.ferramentas.has("kit_joalheiro") else " · compre o kit com o Borin"])
-	for par in [["corte", "Corte de madeira"], ["marcenaria", "Marcenaria"]]:
+	for par in [["corte", "Corte de madeira"], ["marcenaria", "Marcenaria"], ["criacao", "Criação"], ["alfaiataria", "Alfaiataria"]]:
 		var xp_m := int(p.prof.get(par[0], 0))
 		por.call("Profissões", par[1], "nível %d" % Prof_.nivel(xp_m), Prof_.nivel(xp_m), "%.1f%% para o próximo" % (100.0 * Prof_.progresso(xp_m)))
 	# ---- vida e mana

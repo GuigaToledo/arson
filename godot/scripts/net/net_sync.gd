@@ -308,6 +308,14 @@ func _process(delta: float) -> void:
 				if m.idx == int(e.get("i", -1)):
 					m.take_damage(clampi(int(e.get("n", 0)), 0, 99999), who, true)
 					break
+		elif str(e.get("t", "")) in ["cap", "solta"]:
+			for m in _monsters():
+				if m.idx == int(e.get("i", -1)):
+					if str(e.t) == "cap":
+						m.capturado(true)
+					else:
+						m.escapou(true)
+					break
 		elif str(e.get("t", "")) == "ally":
 			# magia de Luz de um jogador para outro: o anfitrião repassa
 			send_to(str(e.get("to", "")), e)

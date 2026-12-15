@@ -71,7 +71,11 @@ const CLASSE := {
 }
 const SLOTS := {"cabeca": EquipSlot.Slot.HEAD, "peito": EquipSlot.Slot.CHEST, "ombros": EquipSlot.Slot.SHOULDERS,
 	"maos": EquipSlot.Slot.HANDS, "pernas": EquipSlot.Slot.LEGS, "pes": EquipSlot.Slot.FEET, "capa": EquipSlot.Slot.CAPE,
-	"cajado": EquipSlot.Slot.MAIN_HAND, "livro": EquipSlot.Slot.OFF_HAND}
+	"cajado": EquipSlot.Slot.MAIN_HAND, "livro": EquipSlot.Slot.OFF_HAND,
+	"capuz": EquipSlot.Slot.HEAD, "manto": EquipSlot.Slot.CHEST, "luvas": EquipSlot.Slot.HANDS,
+	"calca": EquipSlot.Slot.LEGS, "sandalias": EquipSlot.Slot.FEET}
+## Peças de pano (alfaiataria): contam para o mesmo conjunto, com mais magia e menos resistência.
+const PANO := {"capuz": "hood", "manto": "robe", "luvas": "gloves", "calca": "pants", "sandalias": "sandals"}
 ## estilo desenhado -> [nome da peça, item que empresta o ícone]
 const ESTILOS := {
 	"hood": ["Capuz", "capuz_aprendiz"], "helm": ["Elmo", "elmo_ferro"], "circlet": ["Diadema", "diadema_arcano"],
@@ -133,6 +137,8 @@ const METAL := [2, 4, 6, 7, 9, 14, 16, 17, 20, 23]
 
 
 static func estilo(ordem: int, classe: String, peca: String) -> String:
+	if PANO.has(peca):
+		return PANO[peca]
 	if true:  # todos os conjuntos usam a armadura de guerra; a cor vem do material
 		match peca:
 			"cabeca": return "helm"
@@ -156,7 +162,18 @@ static func estilo(ordem: int, classe: String, peca: String) -> String:
 ## Atributos de uma peça no nível do conjunto (a curva de item_curva.gd).
 static func atributos(ordem: int, classe: String, peca: String) -> Dictionary:
 	var els: Array = Spellbook.CLASS_ELEMENTS[classe] if peca == "cajado" or peca == "livro" else []
-	return Curva.atributos(SLOTS[peca], nivel(ordem), els)
+	var st: Dictionary = Curva.atributos(SLOTS[peca], nivel(ordem), els)
+	if PANO.has(peca):
+		# o pano troca metade da defesa e da vida por mana e magia
+		var tirado := 0
+		for k in ["defesa", "vida"]:
+			if st.has(k):
+				var fica := maxi(1, int(round(int(st[k]) * 0.5)))
+				tirado += int(st[k]) - fica
+				st[k] = fica
+		st["mana"] = int(st.get("mana", 0)) + tirado
+		st["magia"] = int(round(int(st.get("magia", 1)) * 1.5))
+	return st
 
 
 static func montar(id: String) -> EquipmentItem:
@@ -172,7 +189,7 @@ static func montar(id: String) -> EquipmentItem:
 	var it := EquipmentItem.new()
 	it.id = StringName(id)
 	it.display_name = "%s %s %s" % [ESTILOS[est][0], mat[0], cl.sufixo]
-	it.item_type = "arma" if peca == "cajado" else ("livro" if peca == "livro" else "armadura")
+	it.item_type = "arma" if peca == "cajado" else ("livro" if peca == "livro" else ("roupa" if PANO.has(peca) else "armadura"))
 	it.slot = SLOTS[peca]
 	it.level_req = nivel(ordem)
 	it.stats = atributos(ordem, classe, peca)

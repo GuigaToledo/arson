@@ -54,6 +54,10 @@ func montados() -> int:
 	return n
 
 
+## Áreas sem vegetação: (x, y, raio) em tiles.
+static var clareiras: Array[Vector3] = []
+
+
 func _montar(c: Vector2i) -> void:
 	var map: WorldMap = ilha.map
 	var ents: Node = ilha.entities
@@ -79,6 +83,9 @@ func _tile(map: WorldMap, x: int, y: int) -> void:
 	var ch := map.at(x, y)
 	if ch == "~" or ch == "=":
 		return
+	for c: Vector3 in clareiras:  # sem mato por cima do criadouro, das pedras e das colmeias
+		if absf(x - c.x) < c.z and absf(y - c.y) < c.z:
+			return
 	# a cidade murada e o entorno da muralha têm as próprias peças
 	if ilha.CIDADE.grow(3).has_point(Vector2i(x, y)):
 		return

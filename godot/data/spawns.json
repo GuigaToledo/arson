@@ -7488,5 +7488,805 @@
   "elite": false,
   "respawn": 0.0,
   "nivel": 247
+ },
+ {
+  "tipo": "aranha_jovem",
+  "pos": [
+   353.5,
+   319.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_jovem",
+  "pos": [
+   409.5,
+   339.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_jovem",
+  "pos": [
+   390.5,
+   323.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_jovem",
+  "pos": [
+   384.5,
+   346.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_jovem",
+  "pos": [
+   364.5,
+   312.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_jovem",
+  "pos": [
+   389.5,
+   383.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_jovem",
+  "pos": [
+   372.5,
+   310.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_jovem",
+  "pos": [
+   392.5,
+   375.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_gigante",
+  "pos": [
+   375.5,
+   417.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_gigante",
+  "pos": [
+   366.5,
+   437.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_gigante",
+  "pos": [
+   300.5,
+   412.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_gigante",
+  "pos": [
+   363.5,
+   422.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_gigante",
+  "pos": [
+   375.5,
+   408.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_gigante",
+  "pos": [
+   354.5,
+   361.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_gigante",
+  "pos": [
+   358.5,
+   435.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_gigante",
+  "pos": [
+   337.5,
+   424.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_cavernosa",
+  "pos": [
+   199.5,
+   442.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_cavernosa",
+  "pos": [
+   158.5,
+   440.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_cavernosa",
+  "pos": [
+   136.5,
+   431.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_cavernosa",
+  "pos": [
+   204.5,
+   425.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_cavernosa",
+  "pos": [
+   126.5,
+   450.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_cavernosa",
+  "pos": [
+   177.5,
+   405.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_cavernosa",
+  "pos": [
+   135.5,
+   465.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_cavernosa",
+  "pos": [
+   194.5,
+   466.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "tecela_rochosa",
+  "pos": [
+   200.5,
+   248.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "tecela_rochosa",
+  "pos": [
+   243.5,
+   247.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "tecela_rochosa",
+  "pos": [
+   219.5,
+   261.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "tecela_rochosa",
+  "pos": [
+   206.5,
+   266.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "tecela_rochosa",
+  "pos": [
+   241.5,
+   266.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "tecela_rochosa",
+  "pos": [
+   234.5,
+   270.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "tecela_rochosa",
+  "pos": [
+   233.5,
+   253.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "tecela_rochosa",
+  "pos": [
+   198.5,
+   259.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_rubra",
+  "pos": [
+   172.5,
+   189.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_rubra",
+  "pos": [
+   142.5,
+   221.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_rubra",
+  "pos": [
+   138.5,
+   190.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_rubra",
+  "pos": [
+   157.5,
+   241.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_rubra",
+  "pos": [
+   146.5,
+   195.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_rubra",
+  "pos": [
+   182.5,
+   193.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_rubra",
+  "pos": [
+   172.5,
+   198.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_rubra",
+  "pos": [
+   180.5,
+   235.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_espectral",
+  "pos": [
+   249.5,
+   130.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_espectral",
+  "pos": [
+   303.5,
+   140.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_espectral",
+  "pos": [
+   297.5,
+   100.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_espectral",
+  "pos": [
+   288.5,
+   115.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_espectral",
+  "pos": [
+   305.5,
+   154.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_espectral",
+  "pos": [
+   294.5,
+   135.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_espectral",
+  "pos": [
+   259.5,
+   142.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_espectral",
+  "pos": [
+   272.5,
+   155.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_eco",
+  "pos": [
+   558.5,
+   473.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_eco",
+  "pos": [
+   525.5,
+   458.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_eco",
+  "pos": [
+   545.5,
+   436.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_eco",
+  "pos": [
+   537.5,
+   481.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_eco",
+  "pos": [
+   576.5,
+   446.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_eco",
+  "pos": [
+   544.5,
+   444.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_eco",
+  "pos": [
+   522.5,
+   467.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_eco",
+  "pos": [
+   532.5,
+   453.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_sombria",
+  "pos": [
+   434.5,
+   130.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_sombria",
+  "pos": [
+   470.5,
+   88.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_sombria",
+  "pos": [
+   491.5,
+   105.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_sombria",
+  "pos": [
+   445.5,
+   110.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_sombria",
+  "pos": [
+   496.5,
+   127.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_sombria",
+  "pos": [
+   469.5,
+   97.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_sombria",
+  "pos": [
+   440.5,
+   120.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_sombria",
+  "pos": [
+   436.5,
+   106.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_gelida",
+  "pos": [
+   123.5,
+   94.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_gelida",
+  "pos": [
+   124.5,
+   112.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_gelida",
+  "pos": [
+   159.5,
+   136.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_gelida",
+  "pos": [
+   156.5,
+   94.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_gelida",
+  "pos": [
+   167.5,
+   120.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_gelida",
+  "pos": [
+   141.5,
+   126.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_gelida",
+  "pos": [
+   120.5,
+   137.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_gelida",
+  "pos": [
+   150.5,
+   136.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_caos",
+  "pos": [
+   18.5,
+   149.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_caos",
+  "pos": [
+   12.5,
+   169.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_caos",
+  "pos": [
+   42.5,
+   184.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_caos",
+  "pos": [
+   65.5,
+   157.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_caos",
+  "pos": [
+   19.5,
+   165.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_caos",
+  "pos": [
+   32.5,
+   165.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_caos",
+  "pos": [
+   57.5,
+   192.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
+ },
+ {
+  "tipo": "aranha_caos",
+  "pos": [
+   60.5,
+   170.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "gerado": "aranhas"
  }
 ]

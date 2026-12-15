@@ -147,6 +147,26 @@ func _die_visual() -> void:
 	tw.tween_callback(func(): visible = false)
 
 
+## Levada pelo Laço de Captura: some sem saque nem experiência de combate e renasce depois.
+func capturado(da_rede := false) -> void:
+	if dead:
+		return
+	dead = true
+	foe = null
+	_respawn = randf_range(120.0, 180.0)
+	_die_visual()
+	if fantoche() and not da_rede:
+		NetSync.inst.send({"t": "cap", "i": idx})
+
+
+## A aranha se soltou do laço: o controle acaba.
+func escapou(da_rede := false) -> void:
+	_stun_t = 0.0
+	_root_t = 0.0
+	if fantoche() and not da_rede:
+		NetSync.inst.send({"t": "solta", "i": idx})
+
+
 func _die(by: Node2D) -> void:
 	dead = true
 	foe = null

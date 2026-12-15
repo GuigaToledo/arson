@@ -260,6 +260,11 @@ Cada queda só muda quando a produção correspondente já estiver funcionando.
   - aceitam runa o cajado e as armaduras de conjunto, os anéis e os amuletos (livros e tecidos entram nas etapas 7 e 8);
   - no cajado, runa de elemento da classe soma o bônus inteiro nas magias dele; a de fora soma 1/6 em todas as magias e dá resistência;
   - resistência por peça: 1% (pequena e média), 2% (grande), 3% (gigante), até 60% por elemento, contra monstros daquele elemento (fogo, água e terra são os que existem hoje).
+- **Etapa 7 (captura, criadouro, tear e corte): no ar na versão 0.20.8.** Escolhas feitas na implementação:
+  - o Laço de Captura é uma magia com botão próprio (tecla C), que aparece com uma aranha controlada ou colmeia perto; não ocupa a barra de magias;
+  - cada colmeia sustenta 4 aranhas da faixa dela ou abaixo; a capa continua sendo a peça de capa dos conjuntos, agora também costurada;
+  - o tempo com o jogo fechado usa a hora do site; sem internet só conta o tempo com o jogo aberto;
+  - no pano, metade da defesa e da vida vira mana, e o bônus de magia sobe 50%.
 - Medido no PC: abre em 19,5 s (antes cerca de 22 s), 11,5 mil nós (antes 25 mil). Falta medir na web e no celular.
 
 ## Ordem das etapas

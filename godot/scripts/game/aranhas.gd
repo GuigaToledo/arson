@@ -1,0 +1,273 @@
+extends RefCounted
+## Criação de aranhas e alfaiataria (docs/producao.md, seções 6 a 8): captura, fazenda, teias,
+## tear e mesa de corte. A fazenda fica no save do jogador:
+##   {"aranhas": [[faixa, segundos da teia em curso]], "colmeias": [faixa], "teias": {"faixa": q}, "visto": s}
+## Sem class_name: quem usa faz preload.
+
+const Profissoes := preload("res://scripts/game/profissoes.gd")
+const Relogio := preload("res://scripts/game/relogio.gd")
+
+const LACO := "laco"
+const NIVEL_LACO := 20
+const MANA_LACO := 40
+const ALCANCE_LACO := 6.0  # tiles
+const TESOURA := "tesoura"
+const PRECO_TESOURA := 120
+const MAX_AUSENTE := 8 * 3600  # com o jogo fechado conta até 8 horas
+const TEIAS_POR_TECIDO := 2
+const FAIXAS := [1, 30, 70, 120, 150, 180, 250, 350, 400, 450]
+const TIPOS := {"aranha_jovem": 1, "aranha_gigante": 30, "aranha_cavernosa": 70, "tecela_rochosa": 120,
+	"aranha_rubra": 150, "aranha_espectral": 180, "aranha_eco": 250, "aranha_sombria": 350,
+	"aranha_gelida": 400, "aranha_caos": 450}
+const PECAS := [["capuz", "Capuz", 2], ["manto", "Manto", 4], ["luvas", "Luvas", 1],
+	["calca", "Calça", 3], ["sandalias", "Sandálias", 1], ["capa", "Capa", 2]]
+
+
+static func nome_tecido(faixa: int) -> String:
+	return Loot.nome("tecido_%d" % faixa)
+
+
+## Faixa de tecido de um conjunto (1 a 50).
+static func faixa_do_conjunto(ordem: int) -> int:
+	var f := 1
+	for x: int in FAIXAS:
+		if ordem * 10 >= x:
+			f = x
+	return f
+
+
+static func criacao(pl) -> int:
+	return pl.nivel_de("criacao")
+
+
+## Vagas da fazenda: 4, mais uma a cada 25 níveis de Criação, até 24.
+static func vagas(pl) -> int:
+	return mini(24, 4 + criacao(pl) / 25)
+
+
+static func vagas_colmeia(pl) -> int:
+	return int(ceil(vagas(pl) / 4.0))
+
+
+## Segundos que uma aranha leva para fazer uma teia (20 a 60 minutos).
+static func tempo_teia(faixa: int) -> float:
+	var i := maxi(0, FAIXAS.find(faixa))
+	return lerpf(1200.0, 3600.0, float(i) / float(FAIXAS.size() - 1))
+
+
+static func _fazenda(pl) -> Dictionary:
+	var f: Dictionary = pl.fazenda
+	for k in ["aranhas", "colmeias"]:
+		if not f.has(k):
+			f[k] = []
+	if not f.has("teias"):
+		f["teias"] = {}
+	return f
+
+
+## Quantas aranhas têm o que comer: cada colmeia alimenta 4 aranhas da faixa dela ou abaixo.
+## Devolve os índices das aranhas alimentadas.
+static func alimentadas(pl) -> Array:
+	var f := _fazenda(pl)
+	var lugares := []  # faixa de cada boca que as colmeias sustentam
+	for c in f.colmeias:
+		for i in 4:
+			lugares.append(int(c))
+	lugares.sort()
+	var ordem := range(f.aranhas.size())
+	ordem.sort_custom(func(a, b): return int(f.aranhas[a][0]) > int(f.aranhas[b][0]))
+	var res := []
+	for i: int in ordem:
+		var faixa := int(f.aranhas[i][0])
+		for j in lugares.size():
+			if int(lugares[j]) >= faixa:
+				lugares.remove_at(j)
+				res.append(i)
+				break
+	return res
+
+
+static func produzir(pl, segundos: float) -> void:
+	if segundos <= 0.0:
+		return
+	var f := _fazenda(pl)
+	for i: int in alimentadas(pl):
+		var a: Array = f.aranhas[i]
+		var faixa := int(a[0])
+		var t := float(a[1]) + segundos
+		var cada := tempo_teia(faixa)
+		var novas := int(t / cada)
+		a[1] = t - novas * cada
+		if novas > 0:
+			var k := str(faixa)
+			f.teias[k] = int(f.teias.get(k, 0)) + novas
+
+
+## Conta o tempo que passou. Com a hora do site, vale o tempo fora (até 8 h); sem ela, só o
+## tempo com o jogo aberto. O relógio do aparelho não entra na conta.
+static func atualizar(pl) -> void:
+	var f := _fazenda(pl)
+	var tick := Time.get_ticks_msec()
+	var aberto := 0.0 if pl.fazenda_tick == 0 else float(tick - pl.fazenda_tick) / 1000.0
+	pl.fazenda_tick = tick
+	var agora := Relogio.agora()
+	var visto := float(f.get("visto", 0.0))
+	if agora > 0.0:
+		if visto > 0.0:
+			# o que já passou com o jogo aberto conta inteiro; o resto (fechado) até o limite
+			produzir(pl, clampf(agora - visto, 0.0, maxf(MAX_AUSENTE, aberto)))
+		else:
+			produzir(pl, aberto)
+		f["visto"] = maxf(agora, visto)
+	else:
+		produzir(pl, aberto)
+		if visto > 0.0:
+			f["visto"] = visto + aberto
+
+
+static func teias_prontas(pl) -> int:
+	var n := 0
+	for k in _fazenda(pl).teias:
+		n += int(pl.fazenda.teias[k])
+	return n
+
+
+static func colher(pl) -> String:
+	atualizar(pl)
+	var f := _fazenda(pl)
+	var total := 0
+	var xp := 0
+	for k: String in f.teias.keys():
+		var q := int(f.teias[k])
+		while q > 0 and not pl.add_loot("teia_" + k, q):
+			q -= 1
+		if q <= 0:
+			continue
+		total += q
+		xp += (8 + int(k)) * q
+		f.teias[k] = int(f.teias[k]) - q
+		if int(f.teias[k]) <= 0:
+			f.teias.erase(k)
+	if total == 0:
+		return "Não há teias para colher." if teias_prontas(pl) == 0 else "Sem espaço na mochila."
+	pl.ganhar_profissao("criacao", "Criação", xp)
+	pl.save()
+	return "Você colheu %d teias." % total
+
+
+static func soltar(pl, faixa: int) -> String:
+	atualizar(pl)
+	var f := _fazenda(pl)
+	for i in f.aranhas.size():
+		if int(f.aranhas[i][0]) == faixa:
+			f.aranhas.remove_at(i)
+			pl.save()
+			return "Você soltou uma aranha."
+	return "Não há essa aranha no criadouro."
+
+
+static func por_colmeia(pl, faixa: int) -> String:
+	atualizar(pl)
+	var f := _fazenda(pl)
+	var id := "colmeia_%d" % faixa
+	if int(pl.loot.get(id, 0)) < 1:
+		return "Você não tem essa colmeia."
+	if f.colmeias.size() >= vagas_colmeia(pl):
+		# troca a colmeia mais fraca pela nova
+		f.colmeias.sort()
+		if int(f.colmeias[0]) >= faixa:
+			return "Sem vaga para outra colmeia."
+		f.colmeias.remove_at(0)
+	f.colmeias.append(faixa)
+	pl._tirar_loot(id, 1)
+	pl.save()
+	return "A colmeia já está no criadouro: as abelhas saíram."
+
+
+# ------------------------------------------------------------ captura
+## Por que não dá para capturar este monstro ("" = dá).
+static func falta_capturar(pl, m) -> String:
+	if m.dead:
+		return "essa já caiu"
+	if not TIPOS.has(m.mtype):
+		return "só aranhas de criação podem ser capturadas"
+	var faixa: int = TIPOS[m.mtype]
+	if not pl.ferramentas.has(LACO):
+		return "aprenda o Laço de Captura com Corvin, na biblioteca (nível %d)" % NIVEL_LACO
+	if criacao(pl) < faixa:
+		return "criação nível %d" % faixa
+	if _fazenda(pl).aranhas.size() >= vagas(pl):
+		return "criadouro cheio"
+	if m._stun_t <= 0.0 and m._root_t <= 0.0:
+		return "atordoe, congele ou prenda a aranha antes"
+	if pl.mp < MANA_LACO:
+		return "mana insuficiente"
+	return ""
+
+
+static func chance(pl, m) -> float:
+	var faixa: int = TIPOS.get(m.mtype, 1)
+	return minf(0.9, 0.35 + 0.01 * maxi(0, criacao(pl) - faixa) + 0.2 * clampf(1.0 - m.hp / m.max_hp, 0.0, 1.0))
+
+
+## Entra para o criadouro (a criatura em si some por conta de monster.capturado).
+static func guardar(pl, faixa: int) -> void:
+	atualizar(pl)
+	_fazenda(pl).aranhas.append([faixa, 0.0])
+	pl.ganhar_profissao("criacao", "Criação", 8 + faixa)
+	pl.save()
+
+
+static func capturar(pl, m) -> String:
+	var por_que := falta_capturar(pl, m)
+	if por_que != "":
+		return "Não deu: %s." % por_que
+	pl.mp -= MANA_LACO
+	if randf() >= chance(pl, m):
+		m.escapou()
+		return "A aranha se soltou do laço!"
+	var faixa: int = TIPOS[m.mtype]
+	m.capturado()
+	guardar(pl, faixa)
+	return "Capturada! Ela já está no seu criadouro."
+
+
+# ------------------------------------------------------------ tear e mesa de corte
+static func tecer(pl, faixa: int, quantos: int) -> String:
+	var teia := "teia_%d" % faixa
+	var n := mini(quantos, int(pl.loot.get(teia, 0)) / TEIAS_POR_TECIDO)
+	if pl.nivel_de("alfaiataria") < faixa:
+		return "Falta: alfaiataria nível %d." % faixa
+	if n <= 0:
+		return "Falta: %d teias." % TEIAS_POR_TECIDO
+	if not pl.add_loot("tecido_%d" % faixa, n):
+		return "Sem espaço na mochila."
+	pl._tirar_loot(teia, n * TEIAS_POR_TECIDO)
+	pl.ganhar_profissao("alfaiataria", "Alfaiataria", (8 + faixa) * n)
+	pl.save()
+	return "Você teceu: %d × %s." % [n, nome_tecido(faixa)]
+
+
+static func falta_peca(pl, ordem: int, peca: Array) -> String:
+	if not pl.ferramentas.has(TESOURA):
+		return "precisa da tesoura de corte (Borin vende)"
+	if pl.nivel_de("alfaiataria") < ordem * 10:
+		return "alfaiataria nível %d" % (ordem * 10)
+	var id := "tecido_%d" % faixa_do_conjunto(ordem)
+	if int(pl.loot.get(id, 0)) < int(peca[2]):
+		return "%d × %s" % [int(peca[2]), Loot.nome(id)]
+	return ""
+
+
+static func cortar(pl, ordem: int, peca: Array) -> String:
+	var por_que := falta_peca(pl, ordem, peca)
+	if por_que != "":
+		return "Falta: %s." % por_que
+	var id := "serie.%d.%s.%s" % [ordem, pl.classe, peca[0]]
+	if not pl.give_item(id):
+		return "Você já tem essa peça, ou não há espaço na mochila."
+	var faixa := faixa_do_conjunto(ordem)
+	pl._tirar_loot("tecido_%d" % faixa, int(peca[2]))
+	pl.ganhar_profissao("alfaiataria", "Alfaiataria", (8 + faixa) * int(peca[2]) * 2)
+	pl.save()
+	return "Você fez: %s." % ItemDB.get_item(id).display_name

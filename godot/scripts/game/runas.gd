@@ -15,6 +15,7 @@ const RESISTE := [1, 1, 2, 3]      # % de resistência por peça, por tamanho
 const TETO_RESISTE := 60
 const PARA_FUNDIR := 4
 const PECAS_METAL := ["cabeca", "peito", "ombros", "maos", "pernas", "pes"]
+const PECAS_PANO := ["capuz", "manto", "luvas", "calca", "sandalias", "capa"]
 
 static var _el_monstro := {}       # nome do monstro -> elemento dele
 
@@ -56,7 +57,7 @@ static func ordem_do_item(id: String) -> int:
 	var b := base_de(id)
 	var p := Series.partes(b)
 	if not p.is_empty():
-		return int(p[0]) if p[2] == "cajado" or PECAS_METAL.has(p[2]) else 0
+		return int(p[0]) if p[2] == "cajado" or PECAS_METAL.has(p[2]) or PECAS_PANO.has(p[2]) else 0
 	if b.begins_with("anel.") or b.begins_with("amu."):
 		return int(b.get_slice("#", 0).get_slice(".", 1))
 	return 0
@@ -69,6 +70,8 @@ static func profissao_de(id: String) -> String:
 	var p := Series.partes(base_de(id))
 	if p.is_empty():
 		return "joalheria"
+	if PECAS_PANO.has(p[2]):
+		return "alfaiataria"
 	return "marcenaria" if p[2] == "cajado" else "ferraria"
 
 

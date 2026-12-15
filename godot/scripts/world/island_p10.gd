@@ -640,6 +640,121 @@ func _teste_ferraria() -> void:
 	get_tree().quit()
 
 
+## Aranhas: captura, criadouro, abelhas, relógio, tear, mesa de corte e peças de pano.
+func _teste_aranhas() -> void:
+	await get_tree().create_timer(2.0).timeout
+	player.immortal_t = 900.0
+	for k in Settings.auto:
+		if typeof(Settings.auto[k]) == TYPE_BOOL:
+			Settings.auto[k] = false
+	var A = load("res://scripts/game/aranhas.gd")
+	var Rl = load("res://scripts/game/relogio.gd")
+	var colmeias := get_tree().get_nodes_in_group("colmeias")
+	var est := get_tree().get_nodes_in_group("oficinas").map(func(o): return o.tipo)
+	var especies := {}
+	for m in get_tree().get_nodes_in_group("monsters"):
+		if A.TIPOS.has(m.mtype):
+			especies[m.mtype] = int(especies.get(m.mtype, 0)) + 1
+	var col_livres := colmeias.filter(func(c): return map.walkable_grid(Iso.to_grid(c.position))).size()
+	print("ARANHAS especies=", especies.size(), " colmeias=", colmeias.size(), " livres=", col_livres, " criadouro=", est.has("criadouro"), " tear=", est.has("tear"), " corte=", est.has("corte"))
+	var ok := especies.size() == 10 and colmeias.size() == 40 and col_livres == 40 and est.has("criadouro") and est.has("tear") and est.has("corte")
+	player.prof = {}
+	player.loot = {}
+	player.fazenda = {}
+	player.fazenda_tick = 0
+	player.ferramentas = []
+	player.level = 20
+	player.classe = "fogo"
+	for sl in EquipSlot.all():
+		player.equipment.unequip(sl)
+	player.bag.clear()
+	player.mp = 9999.0
+	var jovem: Node2D = get_tree().get_nodes_in_group("monsters").filter(func(m): return m.mtype == "aranha_jovem" and not m.dead)[0]
+	player.global_position = jovem.global_position + Vector2(60, 0)
+	var sem_laco: String = A.falta_capturar(player, jovem)
+	player.ferramentas = ["laco"]
+	var solta: String = A.falta_capturar(player, jovem)
+	jovem._stun_t = 60.0
+	var pode: String = A.falta_capturar(player, jovem)
+	var c1: float = A.chance(player, jovem)
+	jovem.hp = jovem.max_hp * 0.1
+	var c2: float = A.chance(player, jovem)
+	await get_tree().create_timer(0.5).timeout
+	var botao: bool = player.captura != null and player.captura._botao.visible
+	for t in 40:
+		if jovem.dead:
+			break
+		jovem._stun_t = 60.0
+		player.mp = 9999.0
+		A.capturar(player, jovem)
+	var pegou: bool = jovem.dead and player.fazenda.aranhas.size() == 1
+	print("ARANHAS sem_laco='", sem_laco, "' solta='", solta, "' pode='", pode, "' chance=", c1, "->", c2, " botao=", botao, " capturou=", pegou, " xp=", player.prof.get("criacao", 0))
+	ok = ok and sem_laco.begins_with("aprenda") and solta.begins_with("atordoe") and pode == "" and is_equal_approx(c1, 0.35) and c2 > 0.5 and botao and pegou
+	# colmeia e produção
+	var colmeia: Node2D = colmeias.filter(func(c): return c.faixa == 1)[0]
+	player.global_position = colmeia.global_position + Vector2(60, 0)
+	player.mp = 9999.0
+	var msg: String = colmeia.capturar(player)
+	var sem_abelha: float = A.alimentadas(player).size()
+	A.produzir(player, 3600.0)
+	var nada: int = A.teias_prontas(player)
+	A.por_colmeia(player, 1)
+	A.produzir(player, 3600.0)
+	var hora: int = A.teias_prontas(player)
+	print("ARANHAS colmeia='", msg, "' sem abelha comem=", sem_abelha, " teias=", nada, " com colmeia 1h=", hora, " vagas=", A.vagas(player), "/", A.vagas_colmeia(player))
+	ok = ok and not colmeia.cheia() and sem_abelha == 0 and nada == 0 and hora == 3 and A.vagas(player) >= 4
+	# relógio: fora conta até 8 h; voltar a hora não dá nada
+	player.fazenda.teias = {}
+	player.fazenda.aranhas = [[1, 0.0]]
+	Rl.definir(Rl.de_cabecalho("Tue, 15 Dec 2026 12:00:00 GMT"))
+	player.fazenda_tick = 0
+	player.fazenda["visto"] = Rl.agora() - 100.0 * 3600.0
+	A.atualizar(player)
+	var oito: int = A.teias_prontas(player)
+	A.atualizar(player)
+	Rl.definir(Rl.agora() - 50000.0)
+	A.atualizar(player)
+	var volta: int = A.teias_prontas(player)
+	print("ARANHAS 100h fora=", oito, " depois de voltar o relogio=", volta)
+	ok = ok and oito == 24 and volta == 24
+	# colher, tecer, cortar e vestir
+	var colheu: String = A.colher(player)
+	A.tecer(player, 1, 99)
+	var tecido := int(player.loot.get("tecido_1", 0))
+	var sem_tesoura: String = A.falta_peca(player, 1, A.PECAS[1])
+	player.ferramentas.append("tesoura")
+	var nivel_alto: String = A.falta_peca(player, 1, A.PECAS[1])
+	player.prof["alfaiataria"] = 100000
+	var feito: String = A.cortar(player, 1, A.PECAS[1])
+	var manto := "serie.1.fogo.manto"
+	var it: EquipmentItem = ItemDB.get_item(manto)
+	var metal: EquipmentItem = ItemDB.get_item("serie.1.fogo.peito")
+	print("ARANHAS colheu='", colheu, "' tecido=", tecido, " ", feito, " | tesoura='", sem_tesoura, "' nivel='", nivel_alto, "'")
+	print("ARANHAS manto=", it.stats, " peitoral=", metal.stats)
+	ok = ok and tecido == 12 and sem_tesoura.begins_with("precisa da tesoura") and nivel_alto.begins_with("alfaiataria nível") and player.bag.has(manto)
+	ok = ok and int(it.stats.magia) > int(metal.stats.magia) and int(it.stats.vida) < int(metal.stats.vida) and player.Series.partes(manto) == [1, "fogo", "manto"]
+	player.level = 30
+	player.equipment.equip(it)
+	for peca in ["capuz", "luvas", "calca"]:
+		player.equipment.equip(ItemDB.get_item("serie.1.fogo." + peca))
+	var conj: Array = player.Series.completos(player.equipment)
+	player.loot["runa_fogo_1_0"] = 1
+	var R = load("res://scripts/game/runas.gd")
+	R.gravar(player, manto, "fogo", 1, 0)
+	var runa: EquipmentItem = player.equipment.get_item(EquipSlot.Slot.CHEST)
+	print("ARANHAS conjunto=", conj, " runa no pano=", runa.display_name, " profissao=", R.profissao_de(manto))
+	ok = ok and conj.size() == 1 and conj[0][2] == 4 and String(runa.id).contains("~") and R.profissao_de(manto) == "alfaiataria"
+	# salvar e carregar a fazenda
+	var antes := str(player.fazenda)
+	player.save()
+	player.fazenda = {}
+	player._load()
+	print("ARANHAS salvo=", str(player.fazenda) == antes)
+	ok = ok and str(player.fazenda) == antes
+	print("ARANHAS OK" if ok else "ARANHAS FALHOU")
+	get_tree().quit()
+
+
 ## Runas: pedras no mapa, queda, fundir, gravar, atributos, resistência, save e venda.
 func _teste_runas() -> void:
 	await get_tree().create_timer(2.0).timeout

@@ -76,6 +76,9 @@ var pontos := {}
 ## Profissões (nome -> XP) e ferramentas compradas.
 var prof := {}
 var ferramentas: Array = []
+## Criadouro de aranhas (game/aranhas.gd) e o último instante contado, em ms.
+var fazenda := {}
+var fazenda_tick := 0
 var quests_ilhas := 0  # quantas missões da fila das Ilhas do Fim já foram entregues
 ## Recompensas esperando escolha no balcão da Elyra (ids dos itens oferecidos).
 var premios: Array = []

@@ -143,6 +143,12 @@ func _build_casas() -> void:
 		load("res://scripts/world/oficina.gd").montar(self, ferraria)
 		load("res://scripts/world/oficina.gd").bancada(self, ferraria, false)
 	load("res://scripts/world/oficina.gd").pedras(self)
+	load("res://scripts/world/oficina.gd").criadouro(self)
+	load("res://scripts/world/colmeia.gd").espalhar(self)
+	add_child(load("res://scripts/game/relogio.gd").new())
+	if predios.has("casa_tarek"):  # a tecelagem de Joana e Mara
+		load("res://scripts/world/oficina.gd").bancada(self, predios["casa_tarek"], false, "tear", "mov_mesa_longa", Vector2(-1, -1))
+		load("res://scripts/world/oficina.gd").bancada(self, predios["casa_tarek"], false, "corte", "mov_mesa_trabalho", Vector2(-1, -1), 1)
 	if predios.has("casa_12"):  # a casa do Caio, o Lenhador, é a marcenaria
 		load("res://scripts/world/oficina.gd").bancada(self, predios["casa_12"], false, "marcenaria", "mov_mesa_trabalho", Vector2(-1, -1))
 	for casa_id in HouseStore.CASAS:
