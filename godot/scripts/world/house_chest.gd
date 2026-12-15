@@ -162,7 +162,7 @@ func _render() -> void:
 	sair.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	topo.add_child(sair)
 	_col.add_child(topo)
-	_col.add_child(UiKit.label("Baú: %d/%d espaços" % [HouseStore.usados(), HouseStore.capacidade()], 13, UiKit.DIM))
+	_col.add_child(UiKit.label("Baú sem limite · %d itens e %d pilhas guardados" % [HouseStore.itens.size(), HouseStore._pilhas(HouseStore.saque)] if HouseStore.ilimitado() else "Baú: %d/%d espaços" % [HouseStore.usados(), HouseStore.capacidade()], 13, UiKit.DIM))
 	if player.casa == id:
 		_col.add_child(UiKit.label("Você acorda aqui.", 13, Color(0.65, 1.0, 0.65)))
 	else:

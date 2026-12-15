@@ -1520,3 +1520,61 @@ func _teste_corte_arvores() -> void:
 	var ok: bool = comecou and perto <= 1.45 and toras >= 1 and caiu and toco and voltou_toco and crescendo and inteira and madeira != "" and raras >= 150
 	print("ARVORES OK" if ok else "ARVORES FALHOU")
 	get_tree().quit()
+
+
+func _teste_bau() -> void:
+	await get_tree().create_timer(2.0).timeout
+	player.immortal_t = 900.0
+	var Loj = load("res://scripts/game/lojas.gd")
+	player.prof = {}
+	player.loot = {}
+	player.bag.clear()
+	for sl in EquipSlot.all():
+		player.equipment.unequip(sl)
+	HouseStore.carregar()
+	HouseStore.donas = []
+	HouseStore.itens = []
+	HouseStore.saque = {}
+	# enche a mochila com materiais diferentes
+	var n := 0
+	for k in Loot.DATA.keys():
+		if player.cheia():
+			break
+		if str(k).begins_with("tora_") or str(k).begins_with("varinha_"):
+			continue
+		player.loot[k] = 1
+		n += 1
+	var cheia: bool = player.cheia()
+	var sem_casa: bool = not player.add_loot("tora_salgueiro", 5)
+	HouseStore.donas = ["casa_10"]
+	var com_casa: bool = player.add_loot("tora_salgueiro", 5) and int(HouseStore.saque.get("tora_salgueiro", 0)) == 5 and not player.loot.has("tora_salgueiro")
+	var id1: String = player.Series.id_de(1, player.classe, "cajado")
+	var item_bau: bool = player.give_item(id1) and HouseStore.itens.has(id1) and not player.bag.has(id1)
+	print("BAU cheia=", cheia, " sem casa=", sem_casa, " com casa=", com_casa, " item=", item_bau)
+	# vender do baú (lenhador compra tora)
+	var dlg := NpcDialog.inst
+	var tob: Npc = null
+	for nn in get_tree().get_nodes_in_group("npcs"):
+		if str(nn.display_name).begins_with("Tobias"):
+			tob = nn
+	player.gold = 0
+	dlg.open(tob, player)
+	dlg._sell_bau("tora_salgueiro", 3)
+	var vendeu: bool = player.gold == 3 * Loot.preco("tora_salgueiro") and int(HouseStore.saque.get("tora_salgueiro", 0)) == 2
+	dlg.close()
+	# bancada usa o baú: serra com toras do baú
+	HouseStore.saque["tora_salgueiro"] = 12
+	var ws: Array = get_tree().get_nodes_in_group("oficinas").filter(func(o): return o.tipo == "marcenaria")
+	ws[0].abrir(player)
+	var puxou: bool = int(player.loot.get("tora_salgueiro", 0)) == 12 and not HouseStore.saque.has("tora_salgueiro")
+	var msg: String = load("res://scripts/game/marcenaria.gd").serrar(player, 1)
+	ws[0].fechar()
+	var volta: bool = int(HouseStore.saque.get("tora_salgueiro", 0)) + int(player.loot.get("tora_salgueiro", 0)) == 9
+	var corpo: int = int(HouseStore.saque.get("varinha_salgueiro", 0)) + int(player.loot.get("varinha_salgueiro", 0))
+	print("BAU vendeu=", vendeu, " puxou=", puxou, " ", msg, " volta=", volta, " corpo=", corpo, " bau=", HouseStore.saque.get("tora_salgueiro", 0))
+	var ok: bool = cheia and sem_casa and com_casa and item_bau and vendeu and puxou and volta and corpo == 1
+	HouseStore.donas = []
+	HouseStore.itens = []
+	HouseStore.saque = {}
+	print("BAU OK" if ok else "BAU FALHOU")
+	get_tree().quit()

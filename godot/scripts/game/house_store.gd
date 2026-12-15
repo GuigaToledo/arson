@@ -70,6 +70,64 @@ static func tem(id: String) -> bool:
 	return donas.has(id)
 
 
+## Com uma casa comprada o baú não tem limite: o que não cabe na mochila vai para ele sozinho.
+static func ilimitado() -> bool:
+	carregar()
+	return not donas.is_empty()
+
+
+## Material que não coube na mochila vai para o baú. Devolve false se não há casa.
+static func transbordar_saque(id: String, q: int) -> bool:
+	if not ilimitado() or q <= 0:
+		return false
+	saque[id] = int(saque.get(id, 0)) + q
+	salvar()
+	return true
+
+
+## Item que não coube na mochila vai para o baú. Devolve false se não há casa ou já tem um igual.
+static func transbordar_item(id: String) -> bool:
+	if not ilimitado() or itens.has(id):
+		return false
+	itens.append(id)
+	salvar()
+	return true
+
+
+## Ao abrir uma bancada: os materiais de confecção do baú passam para a mochila (valem para a receita).
+static func puxar_materiais(p: Player) -> void:
+	if not ilimitado() or saque.is_empty():
+		return
+	var mexeu := false
+	for id in saque.keys():
+		if Loot.eh_confeccao(str(id)):
+			p.loot[id] = int(p.loot.get(id, 0)) + int(saque[id])
+			saque.erase(id)
+			mexeu = true
+	if mexeu:
+		salvar()
+
+
+## Ao fechar a bancada: o que passou do espaço da mochila volta para o baú.
+static func devolver_excedente(p: Player) -> void:
+	if not ilimitado():
+		return
+	var mexeu := false
+	while p.usados() > p.espacos() and not p.loot.is_empty():
+		var escolha := ""
+		for id in p.loot.keys():
+			if Loot.eh_confeccao(str(id)) and (escolha == "" or int(p.loot[id]) > int(p.loot[escolha])):
+				escolha = str(id)
+		if escolha == "":
+			escolha = str(p.loot.keys()[0])
+		saque[escolha] = int(saque.get(escolha, 0)) + int(p.loot[escolha])
+		p.loot.erase(escolha)
+		mexeu = true
+	if mexeu:
+		salvar()
+		p.save()
+
+
 ## Espaços do baú: o da melhor casa comprada.
 static func capacidade() -> int:
 	var n := 0
@@ -110,7 +168,7 @@ static func comprar(p: Player, id: String) -> String:
 static func guardar_item(p: Player, id: String) -> String:
 	if not p.bag.has(id) or p.equipment.to_ids().values().has(id):
 		return "Tire o item do corpo antes de guardar."
-	if usados() >= capacidade():
+	if not ilimitado() and usados() >= capacidade():
 		return "O baú está cheio."
 	p.bag.erase(id)
 	itens.append(id)
@@ -140,7 +198,7 @@ static func guardar_saque(p: Player, id: String) -> String:
 		return "Você não tem mais disso."
 	var novo := saque.duplicate()
 	novo[id] = int(novo.get(id, 0)) + q
-	if itens.size() + _pilhas(novo) > capacidade():
+	if not ilimitado() and itens.size() + _pilhas(novo) > capacidade():
 		return "O baú está cheio."
 	saque = novo
 	p.loot.erase(id)

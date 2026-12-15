@@ -125,6 +125,7 @@ func _vender_materiais() -> void:
 		_col.add_child(h)
 	if not achou:
 		_col.add_child(_lbl("Você não tem material que eu compre.", 14, DIM))
+	_venda_bau()
 
 
 func _buy(kind: String, q: int) -> void:

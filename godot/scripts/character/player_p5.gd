@@ -216,6 +216,11 @@ func add_loot(id: String, q := 1) -> bool:
 	var tem := int(loot.get(id, 0))
 	var novas := int(ceil(float(tem + q) / Loot.STACK)) - int(ceil(float(tem) / Loot.STACK))
 	if novas > 0 and usados() + novas > espacos():
+		# sem espaço: com casa comprada o material vai sozinho para o baú
+		if HouseStore.transbordar_saque(id, q):
+			Registro.add("saque", "Saque: +%d %s (foi para o baú)" % [q, Loot.nome(id)])
+			CombatText.add(global_position + Vector2(0, -136), "+%d %s (baú)" % [q, Loot.nome(id)], Loot.cor(id).lightened(0.3))
+			return true
 		avisar_cheia()
 		return false
 	loot[id] = tem + q
@@ -373,6 +378,12 @@ func give_item(id: String, forcar := false) -> bool:
 	if _caindo and ignora_saque(id):
 		return false
 	if not forcar and cheia():
+		if HouseStore.transbordar_item(id):
+			var ib := ItemDB.get_item(id)
+			CombatText.add(global_position + Vector2(0, -150), "%s (foi para o baú)" % ib.display_name, Color(1, 0.85, 0.35), true)
+			Registro.add("item", "Item: %s (nível %d) foi para o baú" % [ib.display_name, ib.level_req])
+			save()
+			return true
 		avisar_cheia()
 		return false
 	bag.append(id)

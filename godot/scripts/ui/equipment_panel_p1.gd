@@ -277,7 +277,7 @@ func _pick_bag(i: int) -> void:
 	_refresh()
 
 
-## Pilhas do saque em ordem (uma pilha por espaço, até 100 cada).
+## Pilhas do saque em ordem (uma pilha por espaço, até 999 cada).
 func _loot_list() -> Array:
 	var out := []
 	for k in player.loot.keys():

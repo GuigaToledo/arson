@@ -331,6 +331,8 @@ func _teste_casa() -> void:
 	print("CASA compra: '", r, "' ouro=", player.gold, " espacos=", HouseStore.capacidade())
 	ok = ok and r == "" and player.gold == 500
 	h.abrir(player)
+	player.bag.clear()
+	player.loot = {}
 	var id := ItemVariants.sortear("cajado_brasa")
 	player.give_item(id)
 	player.loot = {"teste_x": 7}

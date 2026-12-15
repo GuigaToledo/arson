@@ -1,8 +1,8 @@
 class_name Loot
 ## Saque das criaturas (data/saque.json): materiais que caem dos monstros e
-## são vendidos ao Brann. Os espaços vêm da mochila (mochilas.gd); cada um empilha até 100.
+## são vendidos ao Brann. Os espaços vêm da mochila (mochilas.gd); cada um empilha até 999.
 
-const STACK := 100
+const STACK := 999
 static var DATA := _load()
 
 

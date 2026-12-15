@@ -615,6 +615,7 @@ func _vender_comida() -> void:
 		_col.add_child(h)
 	if not achou:
 		_col.add_child(_lbl("Você não tem comida para vender.", 14, DIM))
+	_venda_bau()
 
 
 ## O que esta loja leva no "vender tudo": só o mercador leva o saque.
@@ -639,8 +640,91 @@ func _sell_item(id: String) -> void:
 	call("_render", "Fico com %s por %d de ouro." % [it.display_name, g])
 
 
+## Vende direto do baú da casa: materiais (o que a loja compra) e equipamentos.
+func _sell_bau(id: String, q: int) -> void:
+	q = mini(q, int(HouseStore.saque.get(id, 0)))
+	if q <= 0:
+		return
+	var g := q * Loot.preco(id)
+	var resta := int(HouseStore.saque[id]) - q
+	if resta > 0:
+		HouseStore.saque[id] = resta
+	else:
+		HouseStore.saque.erase(id)
+	HouseStore.salvar()
+	player.gold += g
+	player.save()
+	call("_render", "Negócio fechado (do baú): %d %s por %d de ouro." % [q, Loot.nome(id), g])
+
+
+func _sell_item_bau(id: String) -> void:
+	var chave := "bau:" + id
+	if _confirmar_item != chave:
+		_confirmar_item = chave
+		call("_render", "")
+		return
+	_confirmar_item = ""
+	var it := ItemDB.get_item(id)
+	if it == null or not HouseStore.itens.has(id) or not Lojas.compra(_loja(), it):
+		return
+	var g: int = player.preco_de_venda(it)
+	HouseStore.itens.erase(id)
+	HouseStore.salvar()
+	player.gold += g
+	player.save()
+	call("_render", "Fico com %s (do baú) por %d de ouro." % [it.display_name, g])
+
+
+func _venda_bau() -> void:
+	if not HouseStore.ilimitado():
+		return
+	HouseStore.carregar()
+	var loja := _loja()
+	var cabe := func(id: String) -> bool:
+		if loja == "mercador":
+			return not Comida.eh(id)
+		if loja == "padaria":
+			return Comida.eh(id)
+		return Lojas.aceita_material(loja, id)
+	var mats: Array = HouseStore.saque.keys().filter(func(k): return Loot.DATA.has(str(k)) and cabe.call(str(k)))
+	var itens: Array = HouseStore.itens.filter(func(i): return ItemDB.get_item(str(i)) != null and Lojas.compra(loja, ItemDB.get_item(str(i))))
+	if mats.is_empty() and itens.is_empty():
+		return
+	_col.add_child(_lbl("No baú da sua casa:", 14, Color(1, 0.82, 0.4)))
+	for k in mats:
+		var id := str(k)
+		var q := int(HouseStore.saque[k])
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 8)
+		var l := UiKit.label("%s ×%d\n%d ouro cada" % [Loot.nome(id), q, Loot.preco(id)], 13)
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.add_child(l)
+		var b1 := UiKit.button("Vender 1", func(): _sell_bau(id, 1), 13)
+		b1.custom_minimum_size = Vector2(86, 36)
+		h.add_child(b1)
+		var b2 := UiKit.button("Todos", func(): _sell_bau(id, int(HouseStore.saque.get(id, 0))), 13)
+		b2.custom_minimum_size = Vector2(70, 36)
+		h.add_child(b2)
+		_col.add_child(h)
+	for i in itens:
+		var id2 := str(i)
+		var it := ItemDB.get_item(id2)
+		var h2 := HBoxContainer.new()
+		h2.add_theme_constant_override("separation", 8)
+		var l2 := UiKit.label("%s  (nv %d)\n%d ouro" % [it.display_name, it.level_req, player.preco_de_venda(it)], 13)
+		l2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h2.add_child(l2)
+		var conf := _confirmar_item == "bau:" + id2
+		var b3 := UiKit.button("Confirmar?" if conf else "Vender", _sell_item_bau.bind(id2), 13, conf)
+		b3.custom_minimum_size = Vector2(96, 36)
+		h2.add_child(b3)
+		_col.add_child(h2)
+
+
 ## Equipamentos guardados que a loja aceita, um por um (com confirmação no segundo toque).
 func _venda_avulsa() -> void:
+	_venda_bau()
 	var loja := _loja()
 	var vestidos := player.equipment.to_ids().values()
 	var lista := []

@@ -349,7 +349,7 @@ func _testes() -> bool:
 		return false
 	_cancelar("teste", false)
 	# mochila cheia: coordenador recusa e não tira nada
-	player.loot = {"osso": 10000, "gosma_verde": 3}
+	player.loot = {"osso": 100000, "gosma_verde": 3}
 	var cheia := _foto()
 	enviados.clear()
 	pedir()

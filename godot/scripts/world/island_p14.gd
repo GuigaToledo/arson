@@ -50,6 +50,8 @@ func start_game(slot: int) -> void:
 		_teste_leilao.call_deferred()
 	if "--teste-corte" in OS.get_cmdline_user_args():
 		_teste_corte_arvores.call_deferred()
+	if "--teste-bau" in OS.get_cmdline_user_args():
+		_teste_bau.call_deferred()
 	if "--teste-livros" in OS.get_cmdline_user_args():
 		_teste_livros.call_deferred()
 	if "--teste-aranhas" in OS.get_cmdline_user_args():
