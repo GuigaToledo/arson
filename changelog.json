@@ -1,5 +1,18 @@
 [
  {
+  "versao": "0.23.0",
+  "data": "2026-12-15",
+  "titulo": "Zaira, Corvin, Tobias e Aveline ganham ofícios",
+  "itens": [
+   "Zaira, a Aguadeira: compra e vende papel e sementes, ensina a fazer papel e livros; a casa dela é a oficina de papel e livros (pilão, prensa e montagem)",
+   "Corvin, o Escriba: ensina a escrever nos livros e a encantá-los; a escrivaninha fica na biblioteca",
+   "Tobias, o Lenhador: vende machados, compra e vende madeira; a casa dele é a serraria, que faz o corpo da varinha de madeira. O corpo de metal sai na bigorna do Borin",
+   "Aveline, a Druida: ensina a juntar o corpo da varinha com a pedra e a encantar; compra todas as varinhas e vende varinhas até o nível 50, sem encantamentos. A junção e a gravação de runas pedem a aula dela (de graça)",
+   "Aulas gratuitas: peça a cada NPC a aula do ofício dele para usar a bancada",
+   "Guarda: o Davi, Lúcia, Jorge e os outros ganharam patentes"
+  ]
+ },
+ {
   "versao": "0.22.1",
   "data": "2026-12-15",
   "titulo": "Rei Goblin mais perto",
