@@ -163,7 +163,7 @@
  },
  {
   "nome": "Acampamento Goblin",
-  "desc": "Clareira cercada de paliçadas e tendas de couro a sudoeste. Goblins, xamãs e lanceiros servem ao Rei Goblin.",
+  "desc": "Clareira na floresta ao sul da cidade, antes do rio. Goblins, xamãs e lanceiros servem ao Rei Goblin.",
   "chars": "b",
   "dens": {
    "b": 0.07
@@ -180,8 +180,8 @@
    {
     "tipo": "rei_goblin",
     "pos": [
-     334.5,
-     415.5
+     336.5,
+     360.5
     ]
    }
   ]
