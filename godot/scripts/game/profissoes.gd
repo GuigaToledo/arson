@@ -7,6 +7,12 @@ const MAXIMO := 500
 static var _acumulado := PackedInt64Array()
 
 
+## XP de fazer um item: quanto maior o nível do item, mais XP (nível 50: o dobro; 500: onze vezes),
+## para subir mais rápido fazendo itens melhores.
+static func xp_item(base: int, nivel_do_item: int) -> int:
+	return int(round(float(base) * (1.0 + float(nivel_do_item) / 50.0)))
+
+
 ## XP para subir do nível n para o n + 1.
 static func para_subir(n: int) -> int:
 	return int(round((8.0 + n) * (7.2 + 0.144 * n)))

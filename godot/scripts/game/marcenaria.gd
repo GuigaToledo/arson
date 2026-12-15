@@ -53,7 +53,7 @@ static func serrar(pl, ordem: int) -> String:
 	if not pl.add_loot(corpo_id(ordem, "madeira")):
 		return "Sem espaço na mochila."
 	pl._tirar_loot("tora_" + w, TORAS)
-	pl.ganhar_profissao("marcenaria", "Marcenaria", int(Rocha.madeiras()[w].xp) * 2)
+	pl.ganhar_profissao("marcenaria", "Marcenaria", load("res://scripts/game/profissoes.gd").xp_item(int(Rocha.madeiras()[w].xp) * 2, pl.Series.nivel_confeccao(ordem, "cajado")))
 	pl.save()
 	return "Você serrou: %s." % Loot.nome(corpo_id(ordem, "madeira"))
 
@@ -85,6 +85,6 @@ static func fazer(pl, ordem: int, tipo := "madeira") -> String:
 	pl._tirar_loot(corpo_id(ordem, tipo), 1)
 	pl._tirar_loot("foco_" + Joalheria.metal(ordem), 1)
 	var w := madeira_do_conjunto(ordem)
-	pl.ganhar_profissao("marcenaria", "Marcenaria", int(Rocha.madeiras()[w].xp) * 2)
+	pl.ganhar_profissao("marcenaria", "Marcenaria", load("res://scripts/game/profissoes.gd").xp_item(int(Rocha.madeiras()[w].xp) * 2, pl.Series.nivel_confeccao(ordem, "cajado")))
 	pl.save()
 	return "Você juntou: %s." % ItemDB.get_item(id).display_name

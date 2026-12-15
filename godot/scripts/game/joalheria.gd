@@ -112,7 +112,7 @@ static func criar_foco(pl, ordem: int, gema: String) -> String:
 		return "Sem espaço na mochila."
 	pl._tirar_loot("lingote_" + metal(ordem), 1)
 	pl._tirar_loot("gema_" + gema, 1)
-	pl.ganhar_profissao("joalheria", "Joalheria", int(load("res://scripts/world/rocha.gd").metais()[metal(ordem)].xp) * 2)
+	pl.ganhar_profissao("joalheria", "Joalheria", load("res://scripts/game/profissoes.gd").xp_item(int(load("res://scripts/world/rocha.gd").metais()[metal(ordem)].xp) * 2, pl.Series.nivel_confeccao(ordem, "foco")))
 	pl.save()
 	return "Você fez: %s." % Loot.nome(id)
 
@@ -127,6 +127,6 @@ static func criar(pl, ordem: int, colar: bool, gemas: Array) -> String:
 	pl._tirar_loot("lingote_" + metal(ordem), LINGOTES)
 	for g: String in gemas:
 		pl._tirar_loot("gema_" + g, 1)
-	pl.ganhar_profissao("joalheria", "Joalheria", int(load("res://scripts/world/rocha.gd").metais()[metal(ordem)].xp) * 4)
+	pl.ganhar_profissao("joalheria", "Joalheria", load("res://scripts/game/profissoes.gd").xp_item(int(load("res://scripts/world/rocha.gd").metais()[metal(ordem)].xp) * 4, pl.Series.nivel_confeccao(ordem, "amuleto" if colar else "anel")))
 	pl.save()
 	return "Você fez: %s." % ItemDB.get_item(id).display_name

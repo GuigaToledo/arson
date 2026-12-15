@@ -188,7 +188,7 @@ static func variacao(secao: String, nome: String) -> float:
 func _texto(t: String, tam: int, cor: Color, quebra := false) -> Label:
 	var l := Label.new()
 	l.text = t
-	l.add_theme_font_size_override("font_size", tam)
+	l.add_theme_font_size_override("font_size", UiKit.fs(tam))
 	l.add_theme_color_override("font_color", cor)
 	l.mouse_filter = Control.MOUSE_FILTER_PASS
 	if quebra:

@@ -148,7 +148,7 @@ func _clear() -> CenterContainer:
 func _lbl(text: String, size: int, col: Color, center := true) -> Label:
 	var l := Label.new()
 	l.text = text
-	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_font_size_override("font_size", UiKit.fs(size))
 	l.add_theme_color_override("font_color", col)
 	l.add_theme_color_override("font_outline_color", Color.BLACK)
 	l.add_theme_constant_override("outline_size", 4)
@@ -175,7 +175,7 @@ func _button(text: String, cb: Callable, main := true, size := 16) -> Button:
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = Vector2(0, 40)
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	b.add_theme_font_size_override("font_size", size)
+	b.add_theme_font_size_override("font_size", UiKit.fs(size))
 	b.add_theme_color_override("font_color", Color(1, 0.9, 0.7) if main else DIM)
 	var c1 := Color(0.45, 0.16, 0.04) if main else Color(0.1, 0.07, 0.05)
 	var c2 := Color(1, 0.6, 0.25) if main else Color(0.4, 0.3, 0.2)
@@ -348,7 +348,7 @@ func _show_create(n: int) -> void:
 	_name.max_length = 16
 	_name.custom_minimum_size = Vector2(240, 42)
 	_name.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_name.add_theme_font_size_override("font_size", 16)
+	_name.add_theme_font_size_override("font_size", UiKit.fs(16))
 	_name.text_submitted.connect(func(_t): _create())
 	row.add_child(_name)
 	var go := _button("Criar e entrar", _create, true, 18)

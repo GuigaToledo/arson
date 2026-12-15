@@ -193,7 +193,7 @@ func _build() -> void:
 	var filtro := CheckBox.new()
 	filtro.text = "Só pegar equipamentos da minha classe, do meu nível para cima"
 	filtro.tooltip_text = "Equipamento de outra classe ou abaixo do seu nível que cair de monstro não vai para a bolsa. Itens únicos de chefe vêm sempre."
-	filtro.add_theme_font_size_override("font_size", 12)
+	filtro.add_theme_font_size_override("font_size", UiKit.fs(12))
 	filtro.add_theme_color_override("font_color", Color(0.92, 0.85, 0.65))
 	filtro.focus_mode = Control.FOCUS_NONE
 	filtro.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN

@@ -35,10 +35,15 @@ static func inner(bg := Color(0.11, 0.08, 0.06), border := Color(0.34, 0.25, 0.1
 	return sb
 
 
+## Tamanho de letra dos menus: no computador é 20% menor que no celular.
+static func fs(size: int) -> int:
+	return size if Settings.is_mobile() else maxi(8, roundi(float(size) * 0.8))
+
+
 static func label(text: String, size := 15, col := GOLD, outline := false) -> Label:
 	var l := Label.new()
 	l.text = text
-	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_font_size_override("font_size", UiKit.fs(size))
 	l.add_theme_color_override("font_color", col)
 	if outline:
 		l.add_theme_constant_override("outline_size", 5)
@@ -55,7 +60,7 @@ static func button(text: String, cb: Callable, size := 15, accent := false) -> B
 	b.text = text
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = Vector2(0, 40)
-	b.add_theme_font_size_override("font_size", size)
+	b.add_theme_font_size_override("font_size", UiKit.fs(size))
 	b.add_theme_color_override("font_color", GOLD)
 	b.add_theme_color_override("font_hover_color", Color(1, 0.9, 0.7))
 	var base := Color(0.36, 0.13, 0.04) if accent else Color(0.15, 0.1, 0.06)

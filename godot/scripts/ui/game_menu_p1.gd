@@ -62,7 +62,7 @@ func _style(bg: Color, border: Color, radius := 10, margin := 12) -> StyleBoxFla
 func _lbl(text: String, size := 15, col := GOLD) -> Label:
 	var l := Label.new()
 	l.text = text
-	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_font_size_override("font_size", UiKit.fs(size))
 	l.add_theme_color_override("font_color", col)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return l
@@ -211,7 +211,7 @@ func _btn(text: String, cb: Callable, size := 15) -> Button:
 	b.text = text
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = Vector2(0, 42)
-	b.add_theme_font_size_override("font_size", size)
+	b.add_theme_font_size_override("font_size", UiKit.fs(size))
 	b.add_theme_color_override("font_color", GOLD)
 	b.add_theme_color_override("font_hover_color", Color(1, 0.9, 0.7))
 	b.add_theme_stylebox_override("normal", _style(Color(0.12, 0.08, 0.05), Color(0.5, 0.38, 0.22), 8, 8))
@@ -260,7 +260,7 @@ func _page_diag() -> Control:
 	_diag_scroll.custom_minimum_size = Vector2(0, 280)
 	v.add_child(_diag_scroll)
 	_diag_lbl = Label.new()
-	_diag_lbl.add_theme_font_size_override("font_size", 11)
+	_diag_lbl.add_theme_font_size_override("font_size", UiKit.fs(11))
 	_diag_lbl.add_theme_color_override("font_color", Color(0.85, 0.8, 0.72))
 	_diag_lbl.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 	_diag_lbl.custom_minimum_size = Vector2(640, 0)
@@ -311,7 +311,7 @@ func _check(key: String, name: String, col: Color) -> CheckBox:
 	c.add_theme_color_override("font_pressed_color", col)
 	c.add_theme_color_override("font_hover_color", col.lightened(0.2))
 	c.add_theme_color_override("font_hover_pressed_color", col.lightened(0.2))
-	c.add_theme_font_size_override("font_size", 16)
+	c.add_theme_font_size_override("font_size", UiKit.fs(16))
 	c.add_theme_icon_override("checked", _box_icon(true))
 	c.add_theme_icon_override("unchecked", _box_icon(false))
 	c.toggled.connect(func(on):
@@ -325,7 +325,7 @@ func _trainer() -> Control:
 	v.add_child(_check("treino", "Treino de magia", Color(1, 0.93, 0.6)))
 	_train_opt = OptionButton.new()
 	_train_opt.focus_mode = Control.FOCUS_NONE
-	_train_opt.add_theme_font_size_override("font_size", 15)
+	_train_opt.add_theme_font_size_override("font_size", UiKit.fs(15))
 	_train_opt.custom_minimum_size = Vector2(0, 38)
 	_train_opt.item_selected.connect(func(i):
 		Settings.auto["treino_id"] = str(_train_opt.get_item_metadata(i))
@@ -414,7 +414,7 @@ func _page_graphics() -> Control:
 	v.add_child(_lbl("Resolução do mundo", 17))
 	var opt := OptionButton.new()
 	opt.focus_mode = Control.FOCUS_NONE
-	opt.add_theme_font_size_override("font_size", 15)
+	opt.add_theme_font_size_override("font_size", UiKit.fs(15))
 	opt.custom_minimum_size = Vector2(0, 40)
 	for i in Settings.LEVEL_NAMES.size():
 		opt.add_item(Settings.LEVEL_NAMES[i], i)

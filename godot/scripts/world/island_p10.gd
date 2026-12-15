@@ -1270,7 +1270,7 @@ func _teste_marcenaria() -> void:
 	var F = load("res://scripts/game/ferraria.gd")
 	player.loot = {"tora_salgueiro": 4, "lingote_cobre": 5, "gema_quartzo": 1}
 	player.ferramentas = ["machado", "kit_joalheiro", "martelo"]
-	var falta_corpo: bool = W.falta_corpo(player, 1).contains("marcenaria")
+	var falta_corpo: bool = W.falta_corpo(player, 2).contains("marcenaria") and not W.falta_corpo(player, 1).contains("marcenaria")
 	player.prof["marcenaria"] = 5000
 	player.prof["joalheria"] = 5000
 	player.prof["ferraria"] = 5000

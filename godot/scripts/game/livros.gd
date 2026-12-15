@@ -159,7 +159,7 @@ static func montar(pl, ordem: int) -> String:
 	var faixa := faixa_do_conjunto(ordem)
 	pl._tirar_loot("folha_%d" % faixa, FOLHAS_LIVRO)
 	pl._tirar_loot(COURO, 1)
-	pl.ganhar_profissao("encadernacao", "Encadernação", (8 + faixa) * FOLHAS_LIVRO)
+	pl.ganhar_profissao("encadernacao", "Encadernação", load("res://scripts/game/profissoes.gd").xp_item((8 + faixa) * FOLHAS_LIVRO, pl.Series.nivel_confeccao(ordem, "livro")))
 	pl.save()
 	return "Você fez: %s." % ItemDB.get_item(id).display_name
 
@@ -215,7 +215,7 @@ static func escrever(pl, id: String, tipo: String) -> String:
 			pl.equipment.equip_to(s, it)
 	var faixa := faixa_do_conjunto(Runas.ordem_do_item(id))
 	pl._tirar_loot("folha_%d" % faixa, FOLHAS_PAGINA)
-	pl.ganhar_profissao("encadernacao", "Encadernação", (8 + faixa) * FOLHAS_PAGINA * 2)
+	pl.ganhar_profissao("encadernacao", "Encadernação", load("res://scripts/game/profissoes.gd").xp_item((8 + faixa) * FOLHAS_PAGINA * 2, pl.Series.nivel_confeccao(Runas.ordem_do_item(id), "livro")))
 	pl.save()
 	return "Escrito: %s." % TIPOS[tipo]
 

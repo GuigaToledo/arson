@@ -96,7 +96,7 @@ static func varinha(pl, ordem: int) -> String:
 	if not pl.add_loot("varinha_" + id):
 		return "Sem espaço na mochila."
 	pl._tirar_loot("lingote_" + id, CORPO_LINGOTES)
-	pl.ganhar_profissao("ferraria", "Ferraria", int(Rocha.metais()[id].xp) * 2)
+	pl.ganhar_profissao("ferraria", "Ferraria", load("res://scripts/game/profissoes.gd").xp_item(int(Rocha.metais()[id].xp) * 2, pl.Series.nivel_confeccao(ordem, "cajado")))
 	pl.save()
 	return "Você forjou: %s." % Loot.nome("varinha_" + id)
 
@@ -111,6 +111,6 @@ static func forjar(pl, ordem: int, peca: Array) -> String:
 		return "Sem espaço na mochila para a peça."
 	pl._tirar_loot("lingote_" + id, int(peca[2]))
 	pl._tirar_loot(str(FAIXAS[id][2]), ACABAMENTOS)
-	pl.ganhar_profissao("ferraria", "Ferraria", int(Rocha.metais()[id].xp) * 4)
+	pl.ganhar_profissao("ferraria", "Ferraria", load("res://scripts/game/profissoes.gd").xp_item(int(Rocha.metais()[id].xp) * 4, pl.Series.nivel_confeccao(ordem, str(peca[0]))))
 	pl.save()
 	return "Você forjou: %s." % ItemDB.get_item(item_id).display_name

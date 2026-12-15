@@ -12,7 +12,7 @@ func _init() -> void:
 	size = Vector2(34, 34)
 	top_level = true
 	z_index = 200
-	add_theme_font_size_override("font_size", 16)
+	add_theme_font_size_override("font_size", UiKit.fs(16))
 	add_theme_color_override("font_color", Color(1.0, 0.85, 0.6))
 	add_theme_stylebox_override("normal", UiKit.inner(Color(0.22, 0.1, 0.07, 0.95), Color(0.66, 0.34, 0.22), 8, 2))
 	add_theme_stylebox_override("hover", UiKit.inner(Color(0.4, 0.14, 0.09, 1.0), Color(1.0, 0.5, 0.3), 8, 2))

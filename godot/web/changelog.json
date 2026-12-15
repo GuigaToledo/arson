@@ -1,5 +1,16 @@
 [
  {
+  "versao": "0.24.1",
+  "data": "2026-12-15",
+  "titulo": "Mais XP em itens melhores, menus menores e fundir tudo",
+  "itens": [
+   "Fazer itens de nível mais alto dá mais experiência de profissão (nível 50: o dobro; nível 500: onze vezes) em ferraria, joalheria, marcenaria, alfaiataria e encadernação",
+   "No computador, as letras dos menus ficaram 20% menores",
+   "Pedra rúnica: botão Tudo para fundir todos os fragmentos e runas de uma vez, um a um (5 s cada)",
+   "Varinha: a primeira se faz no nível 1 de marcenaria, a segunda no 10, e assim por diante (a pedra de foco segue a mesma regra)"
+  ]
+ },
+ {
   "versao": "0.24.0",
   "data": "2026-12-15",
   "titulo": "Todas as árvores podem ser cortadas",

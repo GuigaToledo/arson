@@ -269,6 +269,6 @@ static func cortar(pl, ordem: int, peca: Array) -> String:
 		return "Sem espaço na mochila."
 	var faixa := faixa_do_conjunto(ordem)
 	pl._tirar_loot("tecido_%d" % faixa, int(peca[2]))
-	pl.ganhar_profissao("alfaiataria", "Alfaiataria", (8 + faixa) * int(peca[2]) * 2)
+	pl.ganhar_profissao("alfaiataria", "Alfaiataria", load("res://scripts/game/profissoes.gd").xp_item((8 + faixa) * int(peca[2]) * 2, pl.Series.nivel_confeccao(ordem, str(peca[0]))))
 	pl.save()
 	return "Você fez: %s." % ItemDB.get_item(id).display_name

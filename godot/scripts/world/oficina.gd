@@ -396,7 +396,8 @@ func _pedra(lista: VBoxContainer) -> void:
 			if q == 0:
 				continue
 			algo = true
-			_linha(lista, "%s: %d" % [Loot.nome(id), q], [["Fundir 4", _tr(5.0, func(): return Runas.fundir(_pl, el, grau, tam)), q >= Runas.PARA_FUNDIR]])
+			var vezes := q / Runas.PARA_FUNDIR
+			_linha(lista, "%s: %d" % [Loot.nome(id), q], [["Fundir 4 (5 s)", _tr(5.0, func(): return Runas.fundir(_pl, el, grau, tam)), q >= Runas.PARA_FUNDIR], ["Tudo (%d)" % vezes, _serie.bind(vezes, 5.0, func(): return Runas.fundir(_pl, el, grau, tam), "Fusão"), vezes > 1]])
 	if not algo:
 		lista.add_child(UiKit.label("Você não tem fragmentos de %s. Eles caem dos monstros desse elemento (e, dos que não têm elemento, ao acaso)." % Spellbook.ELEMENTS[el].nome, 13))
 	lista.add_child(UiKit.sep())
@@ -751,7 +752,7 @@ func _trabalhar(fazer: Callable, segundos := 1.0) -> void:
 
 ## Vários de uma vez (lingotes): cada unidade leva `cada` segundos e sai pronta uma a uma, somando
 ## no total. Fechar o painel ou sair de perto para; o que já saiu fica com você.
-func _serie(quantos: int, cada: float, um: Callable) -> void:
+func _serie(quantos: int, cada: float, um: Callable, rotulo := "Lingote") -> void:
 	if _ocupado or quantos < 1:
 		return
 	_ocupado = true
@@ -780,16 +781,16 @@ func _serie(quantos: int, cada: float, um: Callable) -> void:
 				_pl.play_action("forge" if tipo in ["forja", "bigorna", "joalheria", "marcenaria", "runa", "uniao"] else "cast", 0.55)
 			if _barra != null and is_instance_valid(_barra):
 				_barra.value = t / cada
-				_barra_txt.text = "Lingote %d de %d · %d s · prontos: %d de %d" % [i + 1, quantos, int(ceil(cada - t)), feitos, quantos]
+				_barra_txt.text = "%s %d de %d · %d s · prontos: %d de %d" % [rotulo, i + 1, quantos, int(ceil(cada - t)), feitos, quantos]
 		ultimo = str(um.call())
-		if ultimo.begins_with("Faltam") or ultimo.contains("pede"):
+		if ultimo.begins_with("Falta") or ultimo.begins_with("Sem espaço") or ultimo.contains("pede"):
 			parou = true
 			break
 		feitos += 1
 	_ocupado = false
 	if CharacterVisual.FERRAMENTAS.has(_pl.anim):
 		_pl.play_action("idle", 0.0)
-	_render("%d de %d lingote(s) prontos." % [feitos, quantos] + (" " + ultimo if parou else ""))
+	_render("%d de %d prontos." % [feitos, quantos] + (" " + ultimo if parou else ""))
 
 
 ## Painel com a barra de tempo enquanto trabalha.

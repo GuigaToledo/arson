@@ -186,7 +186,7 @@ func _menu_btn(text: String, cb: Callable) -> Button:
 	b.text = text
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = Vector2(78, 40)
-	b.add_theme_font_size_override("font_size", 13)
+	b.add_theme_font_size_override("font_size", UiKit.fs(13))
 	b.add_theme_color_override("font_color", Color(0.92, 0.82, 0.6))
 	for st in ["normal", "hover", "pressed"]:
 		var sb := StyleBoxFlat.new()
