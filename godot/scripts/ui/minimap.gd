@@ -239,6 +239,9 @@ const SERVICOS := {
 	"tecelagem": ["T", Color(0.65, 0.5, 1.0), "Tecelagem"],
 	"padaria": ["P", Color(0.95, 0.75, 0.5), "Padaria"],
 	"biblioteca": ["B", Color(0.55, 0.75, 1.0), "Biblioteca"],
+	"papelaria": ["Z", Color(0.9, 0.9, 0.6), "Papel e livros"],
+	"lenhador": ["L", Color(0.6, 0.85, 0.35), "Serraria"],
+	"druida": ["D", Color(0.45, 0.9, 0.8), "Druida"],
 	"elfa": ["G", Color(0.45, 0.9, 0.55), "Guilda"],
 	"sacerdotisa": ["+", Color(0.6, 0.9, 1.0), "Templo"],
 }

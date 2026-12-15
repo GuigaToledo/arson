@@ -29,6 +29,9 @@ func _sell_page() -> void:
 	if _loja() == "padaria":
 		_vender_comida()
 		return
+	if Lojas.MATERIAIS.has(_loja()):
+		_vender_materiais()
+		return
 	# comida só se compra e se vende na padaria (Dona Berta)
 	var todos := player.loot.keys().filter(func(k): return not Comida.eh(str(k))) if mercador else []
 	var keys := todos.filter(func(k): return not Loot.eh_confeccao(str(k)))  # o lote não leva materiais de confecção
@@ -91,6 +94,37 @@ func _sell_page() -> void:
 		h.add_child(b2)
 		_col.add_child(h)
 	_venda_avulsa()
+
+
+## Lenhador e papelaria: compram só os materiais deles, bloco a bloco.
+func _vender_materiais() -> void:
+	var loja := _loja()
+	var achou := false
+	for k in player.loot.keys():
+		var id := str(k)
+		if not Lojas.aceita_material(loja, id):
+			continue
+		achou = true
+		var q := int(player.loot[k])
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 8)
+		var ic := ItemSlot.new()
+		ic.custom_minimum_size = Vector2(40, 40)
+		ic.set_loot(id, q)
+		ic.disabled = true
+		h.add_child(ic)
+		var l := UiKit.label("%s ×%d\n%d ouro cada" % [Loot.nome(id), q, Loot.preco(id)], 13)
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.add_child(l)
+		var b1 := UiKit.button("Vender 1", func(): _sell(id, 1), 13)
+		b1.custom_minimum_size = Vector2(86, 36)
+		h.add_child(b1)
+		var b2 := UiKit.button("Todos", func(): _sell(id, int(player.loot.get(id, 0))), 13)
+		b2.custom_minimum_size = Vector2(70, 36)
+		h.add_child(b2)
+		_col.add_child(h)
+	if not achou:
+		_col.add_child(_lbl("Você não tem material que eu compre.", 14, DIM))
 
 
 func _buy(kind: String, q: int) -> void:
@@ -225,12 +259,18 @@ func _render(say: String) -> void:
 			"itens":
 				if loja == "padaria":
 					_padaria()
+				elif loja == "lenhador":
+					_lenhador()
+				elif loja == "papelaria":
+					_papelaria()
 				else:
 					if loja == "ferreiro":
 						_ferramentas()
 					elif loja == "biblioteca":
 						_licao_do_laco()
-						_sementes()
+						_aula("aula_escrita", "Aprender a escrever e encantar livros (de graça)", "Escreva as páginas com folhas de papel (Zaira faz). Cada página dá força a um tipo de magia. A escrivaninha fica aqui, na biblioteca.")
+					elif loja == "druida":
+						_druida()
 					_equip_shop()
 			"vender":
 				_sell_page()

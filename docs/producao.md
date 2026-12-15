@@ -275,3 +275,5 @@ Cada queda só muda quando a produção correspondente já estiver funcionando.
 1. mapa novo (desenho aprovado, depois ligar ao jogo e o reset) · 2. minérios · 3. forja e armaduras · 4. gemas, joalheria e bancada na casa · 5. árvores e marcenaria · 6. runas e elementos · 7. captura, fazenda de aranhas, tear e corte · 8. papiro e livros · 9. quedas · 10. animações e acabamento.
 
 Cada etapa termina jogável, testada em headless com perfil separado, com commit e push. Nada pago é usado.
+
+- **Leilão e NPCs de ofício: no ar na versão 0.23.0.** Zaira (papel e livros), Corvin (escrita e encantamento de livros), Tobias (serraria, corpo da varinha de madeira) e Aveline (junta o corpo com a pedra, encanta e vende varinhas até o nível 50). Corpo de metal: bigorna do Borin.

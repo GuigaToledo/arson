@@ -183,8 +183,10 @@ func _profissao() -> String:
 		return "criacao"
 	if tipo == "plantacao":
 		return "cultivo"
-	if tipo == "livraria":
+	if tipo == "livraria" or tipo == "escrita":
 		return "encadernacao"
+	if tipo == "uniao":
+		return "marcenaria"
 	if tipo == "tear" or tipo == "corte":
 		return "alfaiataria"
 	return tipo if tipo in ["joalheria", "marcenaria"] else "ferraria"
@@ -323,7 +325,7 @@ func _render(aviso: String) -> void:
 		return
 	for f in _col.get_children():
 		f.queue_free()
-	_col.add_child(UiKit.title({"forja": "Forja", "bigorna": "Bigorna", "joalheria": "Bancada de joalheiro", "marcenaria": "Marcenaria", "runa": "Pedra rúnica", "criadouro": "Criadouro de aranhas", "tear": "Tear", "corte": "Mesa de corte", "plantacao": "Plantação de papiro", "livraria": "Encadernação"}[tipo]
+	_col.add_child(UiKit.title({"forja": "Forja", "bigorna": "Bigorna", "joalheria": "Bancada de joalheiro", "marcenaria": "Serraria", "uniao": "Junção e encantamento de varinhas", "escrita": "Escrita e encantamento de livros", "runa": "Pedra rúnica", "criadouro": "Criadouro de aranhas", "tear": "Tear", "corte": "Mesa de corte", "plantacao": "Plantação de papiro", "livraria": "Papel e livros"}[tipo]
 		+ (" de " + str(Spellbook.ELEMENTS[elemento].nome) if tipo == "runa" else ""), 22))
 	var prof: String = _profissao()
 	if tipo == "runa":
@@ -355,6 +357,10 @@ func _render(aviso: String) -> void:
 		_plantacao(lista)
 	elif tipo == "livraria":
 		_livraria(lista)
+	elif tipo == "escrita":
+		_escrita(lista)
+	elif tipo == "uniao":
+		_uniao(lista)
 	elif tipo == "tear":
 		_tear(lista)
 	elif tipo == "corte":
@@ -394,6 +400,9 @@ func _pedra(lista: VBoxContainer) -> void:
 	if not algo:
 		lista.add_child(UiKit.label("Você não tem fragmentos de %s. Eles caem dos monstros desse elemento (e, dos que não têm elemento, ao acaso)." % Spellbook.ELEMENTS[el].nome, 13))
 	lista.add_child(UiKit.sep())
+	if not _pl.ferramentas.has(Marcenaria.AULA):
+		lista.add_child(UiKit.label("Para gravar a runa, peça a aula de encantamento à Aveline, a Druida (de graça).", 13))
+		return
 	# gravar: a melhor runa deste elemento que cada item aceita
 	var vestidos: Array = _pl.equipment.to_ids().values()
 	var itens: Array = _pl.bag.filter(func(i): return Runas.profissao_de(str(i)) != "")
@@ -429,10 +438,13 @@ func _plantacao(lista: VBoxContainer) -> void:
 		if q > 0:
 			_linha(lista, "%s: %d sementes · cresce em %d min" % [Livros.nome(faixa), q, int(Livros.tempo_crescer(faixa) / 60.0)], [["Plantar", _tr(1.0, func(): return Livros.plantar(_pl, faixa)), true]])
 	if f.canteiros.is_empty():
-		lista.add_child(UiKit.label("Compre sementes com Corvin, na biblioteca. Elas crescem mesmo com o jogo fechado (até 12 horas).", 13))
+		lista.add_child(UiKit.label("Compre sementes com a Zaira, a Aguadeira. Elas crescem mesmo com o jogo fechado (até 12 horas).", 13))
 
 
 func _livraria(lista: VBoxContainer) -> void:
+	if not _pl.ferramentas.has(Marcenaria.AULA_PAPEL):
+		lista.add_child(UiKit.label("Peça a aula de papel e livros à Zaira, a Aguadeira (é de graça). Ela ensina a moer, prensar e montar o livro.", 14))
+		return
 	# moer e prensar
 	var algum := false
 	for faixa: int in Aranhas.FAIXAS:
@@ -443,7 +455,7 @@ func _livraria(lista: VBoxContainer) -> void:
 			_linha(lista, "%s (nível %d)\n%d papiros · %d fibras" % [Livros.nome(faixa), faixa, pap, fib],
 				[["Moer", _tr(5.0 * (pap / 3), func(): return Livros.moer(_pl, faixa, 99)), pap >= 3], ["Prensar", _tr(5.0 * (fib / 2), func(): return Livros.prensar(_pl, faixa, 99)), fib >= 2]])
 	if not algum:
-		lista.add_child(UiKit.label("Sem papiro. Plante na plantação, ao sul da cidade. Moer e prensar pedem o pilão (Borin).", 13))
+		lista.add_child(UiKit.label("Sem papiro. Plante na plantação, ao sul da cidade (a Zaira vende as sementes). Moer e prensar pedem o pilão (Borin).", 13))
 	lista.add_child(UiKit.sep())
 	# montar o livro do conjunto
 	var faixa_c: int = Livros.faixa_do_conjunto(_ordem)
@@ -462,8 +474,13 @@ func _livraria(lista: VBoxContainer) -> void:
 	var falta: String = Livros.falta_livro(_pl, _ordem)
 	_linha(lista, "Livro: %d × %s + 1 × %s%s" % [Livros.FOLHAS_LIVRO, Loot.nome("folha_%d" % faixa_c), Loot.nome(Livros.COURO), "" if falta == "" else "\nfalta: " + falta],
 		[["Montar", _tr(float(Series_.nivel_confeccao(_ordem, "livro")), func(): return Livros.montar(_pl, _ordem)), falta == ""]])
-	lista.add_child(UiKit.sep())
-	# escrever nos livros que o jogador tem
+
+
+## Biblioteca do Corvin: escrever páginas nos livros (cada página dá força a um tipo de magia).
+func _escrita(lista: VBoxContainer) -> void:
+	if not _pl.ferramentas.has(Marcenaria.AULA_ESCRITA):
+		lista.add_child(UiKit.label("Peça a aula de escrita ao Corvin, o Escriba (é de graça). Ele ensina a escrever nos livros e a encantá-los.", 14))
+		return
 	var livros: Array = _pl.bag.filter(func(i): return Livros.eh_livro(str(i)))
 	if livros.is_empty():
 		lista.add_child(UiKit.label("Nenhum livro de conjunto na mochila.", 13))
@@ -576,6 +593,11 @@ func _bigorna(lista: VBoxContainer) -> void:
 		if por_que != "":
 			texto += "\nfalta: " + por_que
 		_linha(lista, texto, [["Forjar", _tr(float(Series_.nivel_confeccao(_ordem, str(peca[0]))), func(): return Ferraria.forjar(_pl, _ordem, peca)), por_que == ""]])
+	var falta_v: String = Ferraria.falta_varinha(_pl, _ordem)
+	var tv := "Varinha de metal (sem pedra): %d lingotes de %s. A Aveline junta com a pedra." % [Ferraria.CORPO_LINGOTES, Ferraria.Rocha.metais()[metal].nome]
+	if falta_v != "":
+		tv += "\nfalta: " + falta_v
+	_linha(lista, tv, [["Forjar", _tr(5.0, func(): return Ferraria.varinha(_pl, _ordem)), falta_v == ""]])
 
 
 func _marcenaria(lista: VBoxContainer) -> void:
@@ -585,18 +607,53 @@ func _marcenaria(lista: VBoxContainer) -> void:
 	h.add_theme_constant_override("separation", 6)
 	for passo in [-5, -1]:
 		h.add_child(UiKit.button("‹" if passo == -1 else "«", _mudar.bind(passo), 16))
-	var t := UiKit.label("Cajado do conjunto %d · %s\nníveis %d a %d · madeira: %s" % [_ordem, mat[0], (_ordem - 1) * 10 + 1, _ordem * 10, Marcenaria.Rocha.madeiras()[madeira].nome], 14, mat[2])
+	var t := UiKit.label("Varinha do conjunto %d · %s\nníveis %d a %d · madeira: %s" % [_ordem, mat[0], (_ordem - 1) * 10 + 1, _ordem * 10, Marcenaria.Rocha.madeiras()[madeira].nome], 14, mat[2])
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	h.add_child(t)
 	for passo in [1, 5]:
 		h.add_child(UiKit.button("›" if passo == 1 else "»", _mudar.bind(passo), 16))
 	lista.add_child(h)
-	var por_que: String = Marcenaria.falta(_pl, _ordem)
-	var texto := "Cajado: %d toras + 1 × %s" % [Marcenaria.TORAS, Loot.nome("foco_" + Joalheria.metal(_ordem))]
+	var por_que: String = Marcenaria.falta_corpo(_pl, _ordem)
+	var texto := "Varinha de madeira (sem pedra): %d toras. A Aveline junta com a pedra e encanta." % Marcenaria.TORAS
 	if por_que != "":
 		texto += "\nfalta: " + por_que
-	_linha(lista, texto, [["Fazer", _tr(float(Series_.nivel_confeccao(_ordem, "cajado")), func(): return Marcenaria.fazer(_pl, _ordem)), por_que == ""]])
+	_linha(lista, texto, [["Serrar", _tr(5.0, func(): return Marcenaria.serrar(_pl, _ordem)), por_que == ""]])
+	lista.add_child(UiKit.label("Toras: %d de %s" % [int(_pl.loot.get("tora_" + madeira, 0)), Marcenaria.Rocha.madeiras()[madeira].nome], 13, UiKit.DIM))
+
+
+## Casa da Aveline: junta o corpo da varinha (madeira ou metal) com a pedra e grava runas.
+func _uniao(lista: VBoxContainer) -> void:
+	if elemento == "" or not Spellbook.ELEMENTS.has(elemento):
+		elemento = "fogo"
+	if not _pl.ferramentas.has(Marcenaria.AULA):
+		lista.add_child(UiKit.label("Peça a aula de junção à Aveline, a Druida (é de graça). Ela ensina a juntar a varinha com a pedra e a encantá-la.", 14))
+		return
+	var mat: Array = _pl.Series.MATERIAIS[_ordem - 1]
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 6)
+	for passo in [-5, -1]:
+		h.add_child(UiKit.button("‹" if passo == -1 else "«", _mudar.bind(passo), 16))
+	var t := UiKit.label("Cajado do conjunto %d · %s\nníveis %d a %d" % [_ordem, mat[0], (_ordem - 1) * 10 + 1, _ordem * 10], 14, mat[2])
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	h.add_child(t)
+	for passo in [1, 5]:
+		h.add_child(UiKit.button("›" if passo == 1 else "»", _mudar.bind(passo), 16))
+	lista.add_child(h)
+	for tipo_c in ["madeira", "metal"]:
+		var por_que: String = Marcenaria.falta(_pl, _ordem, tipo_c)
+		var texto := "Juntar: %s + %s" % [Loot.nome(Marcenaria.corpo_id(_ordem, tipo_c)), Loot.nome("foco_" + Joalheria.metal(_ordem))]
+		if por_que != "":
+			texto += "\nfalta: " + por_que
+		_linha(lista, texto, [["Juntar", _tr(float(Series_.nivel_confeccao(_ordem, "cajado")), func(): return Marcenaria.fazer(_pl, _ordem, tipo_c)), por_que == ""]])
+	lista.add_child(UiKit.sep())
+	lista.add_child(UiKit.label("Encantar: escolha o elemento da runa (toque para trocar)", 13, Color(1, 0.85, 0.35)))
+	var els: Array = Runas.ELEMENTOS
+	lista.add_child(UiKit.button("Elemento: " + str(Spellbook.ELEMENTS[elemento].nome), func():
+		elemento = els[(els.find(elemento) + 1) % els.size()]
+		_render(""), 13))
+	_pedra(lista)
 
 
 func _joalheria(lista: VBoxContainer) -> void:
@@ -682,7 +739,7 @@ func _trabalhar(fazer: Callable, segundos := 1.0) -> void:
 		if prox_golpe <= 0.0:
 			# forja, bigorna, joalheria, marcenaria e pedras: o golpe de martelo; o resto, o gesto de trabalho
 			prox_golpe = 0.4
-			_pl.play_action("forge" if tipo in ["forja", "bigorna", "joalheria", "marcenaria", "runa"] else "cast", 0.55)
+			_pl.play_action("forge" if tipo in ["forja", "bigorna", "joalheria", "marcenaria", "runa", "uniao"] else "cast", 0.55)
 		if _barra != null and is_instance_valid(_barra):
 			_barra.value = t / segundos
 			_barra_txt.text = "Trabalhando... %d s" % int(ceil(segundos - t))
@@ -720,7 +777,7 @@ func _serie(quantos: int, cada: float, um: Callable) -> void:
 			prox_golpe -= dt
 			if prox_golpe <= 0.0:
 				prox_golpe = 0.4
-				_pl.play_action("forge" if tipo in ["forja", "bigorna", "joalheria", "marcenaria", "runa"] else "cast", 0.55)
+				_pl.play_action("forge" if tipo in ["forja", "bigorna", "joalheria", "marcenaria", "runa", "uniao"] else "cast", 0.55)
 			if _barra != null and is_instance_valid(_barra):
 				_barra.value = t / cada
 				_barra_txt.text = "Lingote %d de %d · %d s · prontos: %d de %d" % [i + 1, quantos, int(ceil(cada - t)), feitos, quantos]

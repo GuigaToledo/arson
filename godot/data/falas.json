@@ -19,7 +19,7 @@
 "Cuide do que carrega: os carregadores da avenida são honestos, mas o vento não é.",
 "Bom passeio."
 ],
-"Caio, Soldado": [
+"Davi, Soldado": [
 "Oeste é só mar. Mesmo assim alguém precisa vigiar.",
 "Já vi golfinhos daqui. Contei para ninguém, não acreditam.",
 "Fique à vontade para olhar o mar."
@@ -72,9 +72,9 @@
 "Cuidado com o cemitério. Prefiro não contar o que vi lá."
 ],
 "Zaira, a Aguadeira": [
-"Busco água no poço da praça todo dia de manhã. É pesado, mas faz bem.",
-"Água limpa é o melhor remédio. Meu avô dizia isso, e ele viveu noventa anos.",
-"Se estiver ferido, descanse perto do templo."
+"Cuido da plantação de papiro, ao sul da cidade. Compro e vendo papel, e ensino a fazer papel e livros.",
+"Na minha casa ficam o pilão e a prensa. Peça a aula e eu mostro como moer, prensar e montar o livro.",
+"Quem escreve precisa de bom papel. Corvin ensina a escrever; eu ensino a fazer o que ele escreve."
 ],
 "Nadira, a Vendedora": [
 "Vendo de tudo um pouco na feira. Hoje o dia está fraco.",
@@ -96,15 +96,15 @@
 "Aço bom pede paciência. Pressa só entorta a lâmina.",
 "Fiz as dobradiças dos portões da cidade. Abrem sem ranger."
 ],
-"Aveline, a Noviça": [
-"Estudo no templo com a irmã Lira. Ainda me perco nas orações.",
-"A luz cura quem pede com sinceridade.",
-"Rezo todas as manhãs antes de o sol subir."
+"Aveline, a Druida": [
+"Ensino a juntar a varinha, de madeira ou de metal, com a pedra, e a encantá-la com runas. Faço isso na minha casa.",
+"Compro todas as varinhas. Vendo varinhas até o nível 50, mas sem encantamentos.",
+"A madeira vem da serraria do Tobias; a de metal, da bigorna do Borin."
 ],
 "Corvin, o Escriba": [
-"Copio documentos da cidade. Letra bonita é meu orgulho.",
-"Registro tudo o que a guilda anuncia. Se for importante, está nos meus livros.",
-"Um escriba descansado erra menos."
+"Eu ensino a escrever nos livros e a encantá-los. As páginas escritas dão força à magia.",
+"Para escrever você precisa de folhas de papel (Zaira faz) e de um livro montado.",
+"Letra bonita é meu orgulho. Cada página escrita guarda um tipo de magia."
 ],
 "Dona Hilda, a Cozinheira": [
 "Está sentindo o cheiro do ensopado? É receita de família.",
@@ -121,10 +121,10 @@
 "Fio bom e agulha fina resolvem quase tudo.",
 "Seu manto está com um rasgo. Não, é sério."
 ],
-"Tobias, o Mensageiro": [
-"Levo recados entre a vila e a cidade. Corro mais que a maioria dos lobos.",
-"Cartas importantes vão à noite. De dia, só as bobas.",
-"Tem recado para a Elyra? Eu levo."
+"Tobias, o Lenhador": [
+"Vendo machados e compro e vendo madeira. Minha casa é uma serraria: é lá que se faz a varinha.",
+"Madeira boa pede machado bom. Corte as árvores raras e traga as toras aqui.",
+"A varinha de madeira nasce na serraria; quem junta com a pedra e encanta é a Aveline."
 ],
 "Ilsa, a Lavadeira": [
 "Lavo roupa no poço. A água aqui é fria e limpa.",

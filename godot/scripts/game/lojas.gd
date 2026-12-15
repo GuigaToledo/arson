@@ -3,7 +3,7 @@ extends RefCounted
 ## Brann (e Nadira) vendem poções e itens de chefe e compram de tudo; Borin cuida do que é de
 ## metal, mais armas e a mão do escudo; Joana (e Mara) cuidam das roupas de tecido.
 
-const DONOS := {"Brann": "mercador", "Nadira": "mercador", "Borin": "ferreiro", "Joana": "tecelagem", "Mara": "tecelagem", "Dona Berta": "padaria", "Corvin": "biblioteca"}
+const DONOS := {"Brann": "mercador", "Nadira": "mercador", "Borin": "ferreiro", "Joana": "tecelagem", "Mara": "tecelagem", "Dona Berta": "padaria", "Corvin": "biblioteca", "Zaira": "papelaria", "Tobias": "lenhador", "Aveline": "druida"}
 ## Formas desenhadas que são de tecido.
 const TECIDO := ["hood", "wizardhat", "turban", "robe", "kilt", "wolfskirt", "pants", "cape", "wolfcape", "sandals", "apron"]
 const SAUDACAO := {
@@ -12,7 +12,28 @@ const SAUDACAO := {
 	"padaria": "Bom dia, %s! Pão quentinho, biscoito, queijo, torta e ensopado. Quem está de barriga cheia recupera vida e mana em dobro.",
 	"biblioteca": "Seja bem-vindo à biblioteca, %s. Livros de magia, grimórios e tomos: compro e vendo.",
 	"tecelagem": "Olá, %s! Chapéus, turbantes, mantos, saias, calças e capas: vendo e compro tecidos.",
+	"papelaria": "Bom dia, %s! Sou a Zaira. Compro e vendo papel, e ensino a fazer papel e livros na minha casa. Cuido da plantação de papiro.",
+	"lenhador": "Olá, %s! Sou o Tobias. Vendo machados e compro e vendo madeira. Minha casa é a serraria, onde se faz o corpo da varinha.",
+	"druida": "Que a natureza te guarde, %s. Compro todas as varinhas e vendo as de até o nível 50, sem encantamentos. Ensino a juntar a varinha com a pedra e a encantá-la.",
 }
+## Materiais que cada loja compra (prefixo do id) e o que vende por conta própria.
+const MATERIAIS := {"lenhador": ["tora_"], "papelaria": ["papiro_", "fibra_", "folha_"]}
+## O que a loja vende acima do preço de compra (multiplicador sobre o preço do material).
+const MARGEM := 3
+## A druida vende varinhas só até este nível, sem encantamentos.
+const NIVEL_DRUIDA := 50
+
+
+static func aceita_material(loja: String, id: String) -> bool:
+	for p: String in MATERIAIS.get(loja, []):
+		if id.begins_with(p):
+			return true
+	return false
+
+
+## Varinha ou cajado (tudo o que vai na mão principal).
+static func eh_varinha(it: EquipmentItem) -> bool:
+	return it.slot == EquipSlot.Slot.MAIN_HAND
 ## Menor preço de um item de chefe no Brann.
 const PRECO_CHEFE := 100000
 
@@ -39,18 +60,20 @@ static func de_chefe(it: EquipmentItem) -> bool:
 static func vende(loja: String, it: EquipmentItem) -> bool:
 	match loja:
 		"mercador": return de_chefe(it)
-		"ferreiro": return not de_chefe(it) and material(it) == "metal"
+		"ferreiro": return not de_chefe(it) and material(it) == "metal" and not eh_varinha(it)
 		"tecelagem": return not de_chefe(it) and material(it) == "tecido"
 		"biblioteca": return not de_chefe(it) and material(it) == "livro"
+		"druida": return eh_varinha(it) and not de_chefe(it) and it.level_req <= NIVEL_DRUIDA
 	return false
 
 
 static func compra(loja: String, it: EquipmentItem) -> bool:
 	match loja:
 		"mercador": return true
-		"ferreiro": return material(it) == "metal"
+		"ferreiro": return material(it) == "metal" and not eh_varinha(it)
 		"tecelagem": return material(it) == "tecido"
 		"biblioteca": return material(it) == "livro"
+		"druida": return eh_varinha(it)
 	return false
 
 

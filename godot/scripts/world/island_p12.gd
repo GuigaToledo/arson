@@ -36,6 +36,10 @@ func _morador(nome: String, modelo: String, pontos: Array, exato := false) -> vo
 		n.set_meta("loja", loja)
 		n.role = "mercador" if loja == "mercador" else "loja"
 		n.add_to_group("npcs")
+	if nome.begins_with("Tobias"):  # o lenhador carrega o machado
+		var mc := Node2D.new()
+		mc.set_script(load("res://scripts/character/machado_npc.gd"))
+		n.add_child(mc)
 	if nome.begins_with("Dona Berta"):
 		n.add_to_group("npcs")
 	if CityData.casa_de(nome) != "" and rotina != null:

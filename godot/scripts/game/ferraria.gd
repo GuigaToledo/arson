@@ -72,6 +72,35 @@ static func falta(pl, ordem: int, peca: Array) -> String:
 	return ""
 
 
+const CORPO_LINGOTES := 3
+
+
+## Corpo de varinha de metal (a Aveline junta com a pedra).
+static func falta_varinha(pl, ordem: int) -> String:
+	var id := metal_do_conjunto(ordem)
+	if not pl.ferramentas.has(FERRAMENTA):
+		return "precisa de um martelo (Borin vende)"
+	var nv: int = pl.Series.nivel_confeccao(ordem, "cajado")
+	if pl.nivel_de("ferraria") < nv:
+		return "ferraria nível %d" % nv
+	if int(pl.loot.get("lingote_" + id, 0)) < CORPO_LINGOTES:
+		return "%d lingotes de %s (tem %d)" % [CORPO_LINGOTES, Rocha.metais()[id].nome, int(pl.loot.get("lingote_" + id, 0))]
+	return ""
+
+
+static func varinha(pl, ordem: int) -> String:
+	var por_que := falta_varinha(pl, ordem)
+	if por_que != "":
+		return "Falta: %s." % por_que
+	var id := metal_do_conjunto(ordem)
+	if not pl.add_loot("varinha_" + id):
+		return "Sem espaço na mochila."
+	pl._tirar_loot("lingote_" + id, CORPO_LINGOTES)
+	pl.ganhar_profissao("ferraria", "Ferraria", int(Rocha.metais()[id].xp) * 2)
+	pl.save()
+	return "Você forjou: %s." % Loot.nome("varinha_" + id)
+
+
 static func forjar(pl, ordem: int, peca: Array) -> String:
 	var por_que := falta(pl, ordem, peca)
 	if por_que != "":

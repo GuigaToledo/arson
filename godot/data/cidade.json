@@ -335,7 +335,7 @@
    "face": "N"
   },
   {
-   "nome": "Caio, Soldado",
+   "nome": "Davi, Soldado",
    "rota": [
     [
      288.9,
@@ -466,7 +466,7 @@
    "casa": "ferraria"
   },
   {
-   "nome": "Aveline, a Noviça",
+   "nome": "Aveline, a Druida",
    "modelo": "sacerdotisa",
    "casa": "casa_lira"
   },
@@ -481,7 +481,7 @@
    "casa": "casa_9"
   },
   {
-   "nome": "Tobias, o Mensageiro",
+   "nome": "Tobias, o Lenhador",
    "modelo": "viajante",
    "casa": "casa_12"
   },
@@ -528,9 +528,9 @@
   "Zaira, a Aguadeira": "casa_zaira",
   "Samira, a Oleira": "casa_samira",
   "Tarek, o Carregador": "casa_9",
-  "Aveline, a Noviça": "casa_lira",
+  "Aveline, a Druida": "casa_lira",
   "Dona Hilda, a Cozinheira": "casa_9",
-  "Tobias, o Mensageiro": "casa_12",
+  "Tobias, o Lenhador": "casa_12",
   "Rufus, o Lenhador": "casa_9",
   "Ilsa, a Lavadeira": "casa_samira"
  },

@@ -147,12 +147,16 @@ func _build_casas() -> void:
 	load("res://scripts/world/colmeia.gd").espalhar(self)
 	add_child(load("res://scripts/game/relogio.gd").new())
 	load("res://scripts/world/oficina.gd").plantacao(self)
-	if predios.has("casa_elyra"):  # a biblioteca de Corvin
-		load("res://scripts/world/oficina.gd").bancada(self, predios["casa_elyra"], false, "livraria", "mov_estante", Vector2(-1, -1))
+	if predios.has("casa_elyra"):  # a biblioteca de Corvin: escrever e encantar livros
+		load("res://scripts/world/oficina.gd").bancada(self, predios["casa_elyra"], false, "escrita", "mov_estante", Vector2(-1, -1))
+	if predios.has("casa_zaira"):  # a casa da Zaira: papel e livros (pilão, prensa e montagem)
+		load("res://scripts/world/oficina.gd").bancada(self, predios["casa_zaira"], false, "livraria", "mov_estante", Vector2(-1, -1))
+	if predios.has("casa_lira"):  # a casa da Aveline: junta a varinha com a pedra e encanta
+		load("res://scripts/world/oficina.gd").bancada(self, predios["casa_lira"], false, "uniao", "mov_mesa_trabalho", Vector2(-1, -1))
 	if predios.has("casa_tarek"):  # a tecelagem de Joana e Mara
 		load("res://scripts/world/oficina.gd").bancada(self, predios["casa_tarek"], false, "tear", "mov_mesa_longa", Vector2(-1, -1))
 		load("res://scripts/world/oficina.gd").bancada(self, predios["casa_tarek"], false, "corte", "mov_mesa_trabalho", Vector2(-1, -1), 1)
-	if predios.has("casa_12"):  # a casa do Caio, o Lenhador, é a marcenaria
+	if predios.has("casa_12"):  # a casa do Caio e do Tobias, os lenhadores, é a serraria
 		load("res://scripts/world/oficina.gd").bancada(self, predios["casa_12"], false, "marcenaria", "mov_mesa_trabalho", Vector2(-1, -1))
 	for casa_id in HouseStore.CASAS:
 		if predios.has(casa_id):

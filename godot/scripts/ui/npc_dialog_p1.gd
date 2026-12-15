@@ -239,6 +239,68 @@ func _comprar_martelo() -> void:
 	call("_render", "Um bom martelo. A forja funde o minério e a bigorna faz a armadura.")
 
 
+## Tobias, o Lenhador: machado, madeira e a serraria.
+func _lenhador() -> void:
+	if player.ferramentas.has("machado"):
+		_col.add_child(_lbl("Machado: você já tem. Corte as árvores raras do mapa e traga as toras.", 13, DIM))
+	else:
+		_col.add_child(_row([_btn("Machado (100 de ouro)", _comprar_machado)]))
+	_col.add_child(_lbl("Madeira à venda (as que você já sabe cortar)", 14, Color(1, 0.85, 0.35)))
+	var Rc = load("res://scripts/world/rocha.gd")
+	for id: String in Rc.madeiras():
+		var m: Dictionary = Rc.madeiras()[id]
+		if player.nivel_de("corte") < int(m.nivel):
+			continue
+		_material_a_venda("tora_" + id)
+
+
+## Uma linha "comprar material" (a loja vende por MARGEM vezes o que paga).
+func _material_a_venda(id: String) -> void:
+	if not Loot.DATA.has(id):
+		return
+	var preco: int = Loot.preco(id) * Lojas.MARGEM
+	_col.add_child(_row([_lbl("%s · %d de ouro" % [Loot.nome(id), preco], 13, DIM), _btn("×1", func(): _comprar_material(id, 1)), _btn("×10", func(): _comprar_material(id, 10))]))
+
+
+func _comprar_material(id: String, q: int) -> void:
+	var preco: int = Loot.preco(id) * Lojas.MARGEM * q
+	if player.gold < preco:
+		call("_render", "Isso custa %d de ouro, e você tem %d." % [preco, player.gold])
+		return
+	if not player.add_loot(id, q):
+		call("_render", "Sua mochila está cheia.")
+		return
+	player.gold -= preco
+	player.save()
+	call("_render", "Negócio fechado: %d %s por %d de ouro." % [q, Loot.nome(id), preco])
+
+
+## Zaira, a Aguadeira: aula de papel e livros, sementes e folhas de papel.
+func _papelaria() -> void:
+	_aula("aula_papel", "Aprender a fazer papel e livros (de graça)", "Muito bem. O pilão e a prensa ficam aqui na minha casa; a plantação, ao sul da cidade.")
+	_sementes()
+	_col.add_child(_lbl("Papel à venda (os que você já sabe cultivar)", 14, Color(1, 0.85, 0.35)))
+	for faixa: int in Aranhas.FAIXAS:
+		if Livros.cultivo(player) >= faixa:
+			_material_a_venda("folha_%d" % faixa)
+
+
+## Aula grátis de um ofício: guarda a marca em player.ferramentas.
+func _aula(flag: String, rotulo: String, resposta: String) -> void:
+	if player.ferramentas.has(flag):
+		_col.add_child(_lbl("Aula: você já fez.", 13, DIM))
+		return
+	_col.add_child(_row([_btn(rotulo, func():
+		player.ferramentas.append(flag)
+		player.save()
+		call("_render", resposta))]))
+
+
+## Aveline, a Druida: aula de junção e encantamento.
+func _druida() -> void:
+	_aula("aula_uniao", "Aprender a juntar e encantar varinhas (de graça)", "Traga o corpo da varinha (serraria do Tobias ou bigorna do Borin) e a pedra. A junção e o encantamento se fazem na minha casa.")
+
+
 ## Ferramentas de ofício do Borin (ficam com o personagem, não ocupam espaço).
 func _ferramentas() -> void:
 	if player.ferramentas.has(Mineracao.FERRAMENTA):
@@ -249,10 +311,6 @@ func _ferramentas() -> void:
 		_col.add_child(_lbl("Martelo: você já tem. Use a forja e a bigorna aqui dentro.", 13, DIM))
 	else:
 		_col.add_child(_row([_btn("Martelo (%d de ouro)" % Ferraria.PRECO, _comprar_martelo)]))
-	if player.ferramentas.has("machado"):
-		_col.add_child(_lbl("Machado: você já tem. A marcenaria fica na casa do Caio, o Lenhador.", 13, DIM))
-	else:
-		_col.add_child(_row([_btn("Machado (100 de ouro)", _comprar_machado)]))
 	if player.ferramentas.has(Joalheria.FERRAMENTA):
 		_col.add_child(_lbl("Kit de joalheiro: você já tem.", 13, DIM))
 	else:
@@ -448,6 +506,8 @@ func _equip_shop() -> void:
 	var ordens := [atual]
 	if atual < LIMITE_LOJA:
 		ordens.append(atual + 1)
+	if _loja() == "druida":
+		ordens = range(1, Lojas.NIVEL_DRUIDA / 10 + 1)  # varinhas até o nível 50
 	for ordem in ordens:
 		for peca in player.Series.PECAS:
 			itens.append(ItemDB.get_item(player.Series.id_de(ordem, player.classe, peca)))

@@ -1264,27 +1264,42 @@ func _teste_marcenaria() -> void:
 	var xp := int(player.prof.get("corte", 0))
 	print("MARCENARIA arvores=", todas.size(), " presas=", bloqueadas, " sem machado=", sem, " cortadas=", cortadas.size(), " toras=", toras, " xp=", xp, " botao=", botao)
 	var ok: bool = todas.size() >= 150 and bloqueadas == 0 and sem and cortadas.size() >= 3 and toras >= 3 and xp == 18 * toras and botao.begins_with("Cortar") and not player.loot.keys().any(func(k): return str(k).begins_with("gema_"))
-	# joia de foco e cajado
+	# serraria (corpo), foco, junção com a Aveline e corpo de metal
 	var ws: Array = get_tree().get_nodes_in_group("oficinas").filter(func(o): return o.tipo == "marcenaria")
-	player.loot = {"tora_salgueiro": 4, "lingote_cobre": 2, "gema_quartzo": 1}
-	player.ferramentas = ["machado", "kit_joalheiro"]
-	var falta_foco: bool = W.falta(player, 1).contains("marcenaria")
+	var us: Array = get_tree().get_nodes_in_group("oficinas").filter(func(o): return o.tipo == "uniao")
+	var F = load("res://scripts/game/ferraria.gd")
+	player.loot = {"tora_salgueiro": 4, "lingote_cobre": 5, "gema_quartzo": 1}
+	player.ferramentas = ["machado", "kit_joalheiro", "martelo"]
+	var falta_corpo: bool = W.falta_corpo(player, 1).contains("marcenaria")
 	player.prof["marcenaria"] = 5000
 	player.prof["joalheria"] = 5000
-	falta_foco = falta_foco and W.falta(player, 1).contains("foco")
-	var a: String = J.criar_foco(player, 1, "quartzo")
+	player.prof["ferraria"] = 5000
 	ws[0].abrir(player)
-	var b: String = W.fazer(player, 1)
+	var b: String = W.serrar(player, 1)
 	ws[0]._render(b)
 	ws[0].fechar()
+	var sem_aula: bool = W.fazer(player, 1).contains("aula")
+	player.ferramentas.append(W.AULA)
+	var falta_foco: bool = W.falta(player, 1).contains("foco")
+	var a: String = J.criar_foco(player, 1, "quartzo")
+	us[0].abrir(player)
+	var c: String = W.fazer(player, 1)
+	us[0]._render(c)
+	us[0].fechar()
 	var id: String = player.Series.id_de(1, player.classe, "cajado")
+	var tem_cajado: bool = player.owns_base(id)
+	var ferro: String = F.varinha(player, 1)
+	player.loot["gema_quartzo"] = 1
+	var a2: String = J.criar_foco(player, 1, "quartzo")
+	var c2: String = W.fazer(player, 1, "metal")
 	var mapeados := 0
 	for o in range(1, 51):
 		var w: String = W.madeira_do_conjunto(o)
-		if w != "" and Loot.DATA.has("tora_" + w) and Loot.DATA.has("foco_" + J.metal(o)):
+		var m: String = F.metal_do_conjunto(o)
+		if w != "" and Loot.DATA.has("tora_" + w) and Loot.DATA.has("foco_" + J.metal(o)) and Loot.DATA.has("varinha_" + w) and Loot.DATA.has("varinha_" + m):
 			mapeados += 1
-	print("MARCENARIA ", a, " | ", b, " | oficinas=", ws.size(), " pede foco=", falta_foco, " tem cajado=", player.owns_base(id), " sobra=", player.loot, " conjuntos=", mapeados)
-	ok = ok and ws.size() == 1 and falta_foco and player.owns_base(id) and int(player.loot.get("tora_salgueiro", 0)) == 1 and not player.loot.has("foco_cobre") and mapeados == 50
+	print("MARCENARIA ", b, " | ", a, " | ", c, " | ", ferro, " | ", c2, " | serraria=", ws.size(), " uniao=", us.size(), " sem aula=", sem_aula, " pede foco=", falta_foco, " cajado=", tem_cajado, " sobra=", player.loot, " conjuntos=", mapeados)
+	ok = ok and ws.size() == 1 and us.size() == 1 and falta_corpo and sem_aula and falta_foco and tem_cajado and not player.loot.has("varinha_salgueiro") and int(player.loot.get("tora_salgueiro", 0)) == 1 and not player.loot.has("foco_cobre") and not player.loot.has("varinha_cobre") and c2.begins_with("Você juntou") and mapeados == 50
 	print("MARCENARIA OK" if ok else "MARCENARIA FALHOU")
 	get_tree().quit()
 

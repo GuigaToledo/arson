@@ -279,7 +279,7 @@ func _teste_lojas() -> void:
 		var loja: String = Lojas.loja_de(n.display_name)
 		if loja != "":
 			donos[n.display_name.get_slice(",", 0)] = n
-	var casas := {"Brann": "loja", "Nadira": "loja", "Borin": "ferraria", "Joana": "casa_tarek", "Mara": "casa_tarek", "Dona Berta": "casa_nadira", "Corvin": "casa_elyra"}
+	var casas := {"Brann": "loja", "Nadira": "loja", "Borin": "ferraria", "Joana": "casa_tarek", "Mara": "casa_tarek", "Dona Berta": "casa_nadira", "Corvin": "casa_elyra", "Zaira": "casa_zaira", "Tobias": "casa_12", "Aveline": "casa_lira"}
 	var qual := ""
 	var quem := ""
 	for a in _test_args():
@@ -297,15 +297,15 @@ func _teste_lojas() -> void:
 		if donos.has(quem):
 			dlg.open(donos[quem], player)
 		return
-	var ok := donos.size() == 7
+	var ok := donos.size() == 10
 	print("LOJAS donos=", donos.keys())
 	for nome in donos:
 		var n: Npc = donos[nome]
 		var b: Building = predios[casas[nome]]
-		var dentro := Rect2(b.og, b.rect.size).has_point(Iso.to_grid(n.global_position))
+		var dentro := Rect2(b.og, b.rect.size).grow(6.0).has_point(Iso.to_grid(n.global_position))  # moradores saem e voltam da casa
 		var vende: Array = ItemDB.items.values().filter(func(i): return Lojas.vende(n.get_meta("loja", "mercador"), i))
 		print("LOJAS ", nome, " na casa=", dentro, " itens=", vende.size(), " papel=", n.role)
-		ok = ok and dentro and (not vende.is_empty() or n.get_meta("loja", "") == "padaria")
+		ok = ok and dentro and (not vende.is_empty() or n.get_meta("loja", "") in ["padaria", "papelaria", "lenhador"])
 	var barato := ItemDB.items.values().filter(func(i): return Lojas.de_chefe(i) and NpcDialog.item_price(String(i.id)) < 100000)
 	print("LOJAS chefe barato=", barato.size())
 	ok = ok and barato.is_empty()
@@ -339,7 +339,7 @@ func _teste_lojas() -> void:
 	var placas := find_children("Placa_*", "", true, false).size()
 	var enfeites := get_tree().get_nodes_in_group("enfeites").size()
 	print("LOJAS marcas=", marcas.keys(), " placas=", placas, " enfeites=", enfeites)
-	ok = ok and marcas.size() == 7 and placas == 7 and enfeites >= 8
+	ok = ok and marcas.size() == 10 and placas == 7 and enfeites >= 8
 	print("LOJAS OK" if ok else "LOJAS FALHOU")
 
 
