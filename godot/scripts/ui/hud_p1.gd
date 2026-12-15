@@ -113,6 +113,37 @@ func _toque_mapa(e: InputEvent) -> void:
 	_mapa_toque = Time.get_ticks_msec()
 
 
+## Clique no minimapa: no computador leva o personagem até o ponto; no celular abre o mapa
+## grande para escolher o ponto.
+func _clique_minimapa(e: InputEvent) -> void:
+	if not ((e is InputEventMouseButton or e is InputEventScreenTouch) and e.pressed):
+		return
+	if e is InputEventMouseButton and e.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if Settings.is_mobile():
+		if _mapa_g == null:
+			_toque_mapa(e)
+		return
+	if minimap != null and player != null:
+		var alvo_mundo: Vector2 = minimap.local_para_mundo(e.position)
+		if alvo_mundo != Vector2.INF:
+			player.ir_para(alvo_mundo)
+
+
+## Clique no mapa grande: vai até o ponto e o mapa continua aberto (fecha no X ou na tecla M).
+func _clique_mapa_grande(e: InputEvent) -> void:
+	if not ((e is InputEventMouseButton or e is InputEventScreenTouch) and e.pressed):
+		return
+	if e is InputEventMouseButton and e.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if Time.get_ticks_msec() - _mapa_toque < 400 or _mapa_g == null or player == null:
+		return  # o segundo evento do mesmo toque (celular) não conta
+	var m: Control = _mapa_g.get_child(0)
+	var alvo_mundo: Vector2 = m.local_para_mundo(e.position - m.position)
+	if alvo_mundo != Vector2.INF:
+		player.ir_para(alvo_mundo)
+
+
 ## Mapa grande (tecla M ou toque no minimapa): tudo o que já foi explorado.
 func mapa_grande() -> void:
 	if _mapa_g != null:
@@ -124,7 +155,7 @@ func mapa_grande() -> void:
 	var fundo := ColorRect.new()
 	fundo.color = Color(0, 0, 0, 0.75)
 	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
-	fundo.gui_input.connect(_toque_mapa)
+	fundo.gui_input.connect(_clique_mapa_grande)
 	minimap_box.get_parent().add_child(fundo)
 	var tela := get_viewport().get_visible_rect().size
 	var m: Control = load("res://scripts/ui/minimap.gd").new()
@@ -134,7 +165,9 @@ func mapa_grande() -> void:
 	m.size = Vector2(tela.x * 0.92, tela.y * 0.9)
 	fundo.add_child(m)
 	m.setup(minimap.map, player)
+	UiKit.fechar_x(m, mapa_grande)
 	_mapa_g = fundo
+	_mapa_toque = Time.get_ticks_msec()
 
 
 func _label(size: int, col: Color) -> Label:

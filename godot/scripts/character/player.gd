@@ -6,6 +6,7 @@ extends "res://scripts/character/player_p6.gd"
 const Profissoes := preload("res://scripts/game/profissoes.gd")
 var mineracao: Node2D
 var captura: Node2D  # laço de captura e contagem do criadouro
+var caminho: Node    # ir até um ponto do mapa (game/caminho.gd)
 ## Forja ou bigorna para onde está indo (abre ao chegar).
 var _oficina: Node2D
 
@@ -38,6 +39,20 @@ func _minerador() -> Node2D:
 		mineracao.z_index = 2
 		add_child(mineracao)
 	return mineracao
+
+
+## Vai até um ponto do mundo pelo caminho que dá para andar (clique no mapa). Devolve "" ou o motivo.
+func ir_para(mundo: Vector2) -> String:
+	if caminho == null or not is_instance_valid(caminho):
+		caminho = (load("res://scripts/game/caminho.gd") as GDScript).new()
+		caminho.pl = self
+		add_child(caminho)
+	if mineracao != null and is_instance_valid(mineracao):
+		mineracao.parar()
+	var motivo: String = caminho.ir(mundo)
+	if motivo != "":
+		_msg(motivo, Color(1.0, 0.7, 0.5))
+	return motivo
 
 
 ## Rocha de minério tocada na posição `p`.

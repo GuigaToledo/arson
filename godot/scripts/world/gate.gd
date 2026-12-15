@@ -38,6 +38,7 @@ func build(island: Node2D, ents: Node2D) -> void:
 		r = Rect2(_center.x - 0.15, rect.position.y, 0.3, rect.size.y)
 	_cp.polygon = PackedVector2Array([Iso.to_screen(r.position), Iso.to_screen(Vector2(r.end.x, r.position.y)), Iso.to_screen(r.end), Iso.to_screen(Vector2(r.position.x, r.end.y))])
 	_body.add_child(_cp)
+	_body.add_to_group("portao")  # o caminho do mapa atravessa: abre quando o jogador chega
 	island.add_child(_body)
 
 

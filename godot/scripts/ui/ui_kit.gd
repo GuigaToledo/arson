@@ -21,6 +21,14 @@ static func box(bg := Color(0.07, 0.05, 0.04, 0.97), border := Color(0.66, 0.48,
 	return sb
 
 
+## Põe o "✕" de fechar no canto de cima à direita de uma janela.
+static func fechar_x(janela: Control, cb: Callable) -> Button:
+	var b: Button = load("res://scripts/ui/botao_x.gd").new()
+	b.fechar = cb
+	janela.add_child(b)
+	return b
+
+
 static func inner(bg := Color(0.11, 0.08, 0.06), border := Color(0.34, 0.25, 0.15), radius := 8, margin := 10) -> StyleBoxFlat:
 	var sb := box(bg, border, radius, margin, 1)
 	sb.shadow_size = 0

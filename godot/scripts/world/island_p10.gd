@@ -689,6 +689,82 @@ func _teste_ferraria() -> void:
 	get_tree().quit()
 
 
+## Mapa: ir até um ponto pelo caminho, clique no minimapa e no mapa grande, X para fechar.
+func _teste_mapa() -> void:
+	await get_tree().create_timer(2.0).timeout
+	player.immortal_t = 900.0
+	for m in get_tree().get_nodes_in_group("monsters"):
+		m.queue_free()
+	var pedra: Node2D = get_tree().get_nodes_in_group("oficinas").filter(func(o): return o.tipo == "runa" and o.elemento == "fogo")[0]
+	var hud: Node = find_children("*", "CanvasLayer", true, false).filter(func(n): return n.has_method("mapa_grande"))[0]
+	var mm = hud.minimap
+	# conversão ponto do mapa <-> mundo
+	var ida: Vector2 = mm._no_mapa(player.global_position)
+	var volta: Vector2 = mm.local_para_mundo(ida)
+	var conv: bool = volta.distance_to(player.global_position) < 2.0
+	# ir até a pedra, de dentro da cidade, pelo caminho
+	var t0 := Time.get_ticks_usec()
+	var motivo: String = player.ir_para(pedra.global_position)
+	var ms := (Time.get_ticks_usec() - t0) / 1000
+	var ativo: bool = player.caminho.ativo()
+	var chegou := false
+	for k in 90:
+		await get_tree().create_timer(1.0).timeout
+		if Rules.gdist(player.global_position, pedra.global_position) < 4.0:
+			chegou = true
+			break
+	print("MAPA conversao=", conv, " caminho='", motivo, "' ativo=", ativo, " calculo=", ms, "ms chegou=", chegou, " dist=", snappedf(Rules.gdist(player.global_position, pedra.global_position), 0.1))
+	var ok: bool = conv and motivo == "" and ativo and chegou
+	# clicar no mapa grande: vai até o ponto e o mapa NÃO fecha
+	hud.mapa_grande()
+	await get_tree().create_timer(0.6).timeout
+	var aberto: bool = hud._mapa_g != null
+	var grande: Control = hud._mapa_g.get_child(0)
+	var alvo2 := player.global_position + Iso.to_screen(Vector2(-14, 2))
+	var ev := InputEventMouseButton.new()
+	ev.button_index = MOUSE_BUTTON_LEFT
+	ev.pressed = true
+	ev.position = grande._no_mapa(alvo2) + grande.position
+	hud._clique_mapa_grande(ev)
+	await get_tree().create_timer(0.3).timeout
+	var andando: bool = player.caminho != null and player.caminho.ativo()
+	var continua: bool = hud._mapa_g != null
+	# o X fecha
+	var x_btn: Button
+	for c in grande.get_children():
+		if c is Button:
+			x_btn = c
+	var tem_x: bool = x_btn != null and x_btn.text == "✕"
+	if tem_x:
+		x_btn.pressed.emit()
+	await get_tree().create_timer(0.3).timeout
+	var fechou: bool = hud._mapa_g == null
+	# M abre e fecha de novo
+	hud.mapa_grande()
+	await get_tree().create_timer(0.3).timeout
+	var reabriu: bool = hud._mapa_g != null
+	hud.mapa_grande()
+	await get_tree().create_timer(0.3).timeout
+	# janela com X: a bancada
+	var banca: Node2D = pedra
+	player.caminho.cancelar()
+	player.target = null
+	player.global_position = banca.global_position + Vector2(0, 40)
+	await get_tree().create_timer(0.3).timeout
+	banca.abrir(player)
+	await get_tree().create_timer(0.3).timeout
+	var xs: Array = banca._painel.get_child(0).get_children().filter(func(c): return c is Button and c.text == "✕")
+	var janela_x: bool = xs.size() == 1
+	if janela_x:
+		xs[0].pressed.emit()
+	await get_tree().create_timer(0.3).timeout
+	var janela_fechou: bool = banca._painel == null
+	print("MAPA grande aberto=", aberto, " clique anda=", andando, " continua aberto=", continua, " X=", tem_x, " fechou=", fechou, " M reabre=", reabriu, " janela X=", janela_x, " fecha=", janela_fechou)
+	ok = ok and aberto and andando and continua and tem_x and fechou and reabriu and janela_x and janela_fechou
+	print("MAPA OK" if ok else "MAPA FALHOU")
+	get_tree().quit()
+
+
 ## Quedas (etapa 9): equipamento só de chefe; comuns e elites dão materiais; missões dão arma e escudo.
 func _teste_quedas() -> void:
 	await get_tree().create_timer(2.0).timeout

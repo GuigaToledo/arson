@@ -171,6 +171,7 @@ func abrir(pl) -> void:
 	caixa.position = r.position
 	caixa.size = r.size
 	_painel.add_child(caixa)
+	UiKit.fechar_x(caixa, fechar)
 	_col = VBoxContainer.new()
 	_col.add_theme_constant_override("separation", 6)
 	caixa.add_child(_col)

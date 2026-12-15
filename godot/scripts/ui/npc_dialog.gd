@@ -288,6 +288,7 @@ func open(n: Npc, p: Player) -> void:
 	_box = PanelContainer.new()
 	_box.add_theme_stylebox_override("panel", UiKit.box())
 	center.add_child(_box)
+	UiKit.fechar_x(_box, close)
 	_box.tree_exited.connect(center.queue_free)
 	var r := UiKit.center_rect(get_viewport().get_visible_rect().size, Vector2(600, 440))
 	_box.custom_minimum_size = Vector2(r.size.x, 0)

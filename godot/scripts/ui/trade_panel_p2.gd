@@ -208,6 +208,7 @@ func _montar_janela() -> void:
 	var caixa := PanelContainer.new()
 	caixa.add_theme_stylebox_override("panel", UiKit.box())
 	centro.add_child(caixa)
+	UiKit.fechar_x(caixa, func(): _cancelar("fechou", true))
 	var vp := get_viewport().get_visible_rect().size
 	var r := UiKit.center_rect(vp, Vector2(600, 440))
 	var rolagem := ScrollContainer.new()

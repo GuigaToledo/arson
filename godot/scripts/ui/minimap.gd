@@ -173,8 +173,8 @@ func _draw() -> void:
 	_moldura()
 	if inteiro:
 		var fonte := ThemeDB.fallback_font
-		draw_string_outline(fonte, Vector2(14, 24), "Mapa — só aparece o que você já percorreu (M fecha)", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, Color.BLACK)
-		draw_string(fonte, Vector2(14, 24), "Mapa — só aparece o que você já percorreu (M fecha)", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, MOLDURA)
+		draw_string_outline(fonte, Vector2(14, 24), "Mapa — toque num ponto para ir até lá · X ou M fecham", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, Color.BLACK)
+		draw_string(fonte, Vector2(14, 24), "Mapa — toque num ponto para ir até lá · X ou M fecham", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, MOLDURA)
 
 
 ## k deixa uns 45 tiles de raio na horizontal, seja qual for o size do Control.
@@ -202,6 +202,16 @@ func _projecao() -> void:
 func _no_mapa(tela: Vector2) -> Vector2:
 	var g: Vector2 = Iso.to_grid(tela)
 	return _origem + _ex * g.x + _ey * g.y
+
+
+## Ponto local do mapa -> posição no mundo (tela), pela mesma projeção do desenho.
+func local_para_mundo(p: Vector2) -> Vector2:
+	if player == null or not is_instance_valid(player):
+		return Vector2.INF
+	_projecao()
+	var d := p - _origem
+	var det := _ex.x * _ey.y - _ex.y * _ey.x
+	return Iso.to_screen(Vector2((d.x * _ey.y - d.y * _ey.x) / det, (_ex.x * d.y - _ex.y * d.x) / det))
 
 
 func _dentro(p: Vector2) -> bool:

@@ -45,9 +45,9 @@ func _build() -> void:
 	minimap_box.offset_right = -8
 	minimap_box.offset_top = 8
 	minimap_box.offset_bottom = 8 + MINIMAP
-	# tocar no minimapa abre o mapa grande
+	# clicar no minimapa leva até o ponto (computador); tocar nele abre o mapa grande (celular)
 	minimap_box.mouse_filter = Control.MOUSE_FILTER_STOP
-	minimap_box.gui_input.connect(_toque_mapa)
+	minimap_box.gui_input.connect(_clique_minimapa)
 	root.add_child(minimap_box)
 	var menu := VBoxContainer.new()
 	menu.set_anchors_preset(Control.PRESET_TOP_RIGHT)

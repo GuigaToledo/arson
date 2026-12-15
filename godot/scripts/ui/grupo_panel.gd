@@ -34,6 +34,7 @@ func toggle() -> void:
 	_caixa.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_caixa.grow_vertical = Control.GROW_DIRECTION_BOTH
 	add_child(_caixa)
+	UiKit.fechar_x(_caixa, toggle)
 	_col = VBoxContainer.new()
 	_col.add_theme_constant_override("separation", 8)
 	_col.custom_minimum_size = Vector2(380, 0)

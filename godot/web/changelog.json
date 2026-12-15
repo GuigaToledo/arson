@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.21.1",
+  "data": "2026-12-15",
+  "titulo": "Mapa clicável e botão X nas janelas",
+  "itens": [
+   "Clicar no mapa grande leva o personagem até o ponto, pelo caminho que dá para andar; o mapa não fecha mais ao clicar (fecha no X ou na tecla M)",
+   "No computador, clicar no minimapa leva até o ponto; no celular, tocar nele abre o mapa grande para escolher",
+   "Botão X no canto de cima à direita das janelas (menu, bolsa, conversas e lojas, bancadas, grupo, troca)"
+  ]
+ },
+ {
   "versao": "0.21.0",
   "data": "2026-12-15",
   "titulo": "Papiro, livros, quedas novas e tempo de trabalho",
