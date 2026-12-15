@@ -1,5 +1,16 @@
 [
  {
+  "versao": "0.20.8",
+  "data": "2026-12-15",
+  "titulo": "Aranhas, tear e roupas de pano",
+  "itens": [
+   "Laço de Captura: aprenda com Corvin (nível 20), atordoe a aranha e aperte C",
+   "Criadouro a oeste da cidade: as aranhas fazem teia se houver colmeia (também capturada com o laço)",
+   "Na casa de Joana e Mara: tear e mesa de corte (tesoura no Borin) fazem capuz, manto, luvas, calça, sandálias e capa dos conjuntos",
+   "7 aranhas novas, uma para cada tecido"
+  ]
+ },
+ {
   "versao": "0.20.7",
   "data": "2026-12-15",
   "titulo": "Runas e pedras rúnicas",
