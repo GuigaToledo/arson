@@ -5,6 +5,7 @@ extends Node2D
 const Ferraria := preload("res://scripts/game/ferraria.gd")
 const ALCANCE := 2.0  # tiles
 const Joalheria := preload("res://scripts/game/joalheria.gd")
+const Marcenaria := preload("res://scripts/game/marcenaria.gd")
 ## Bancada de joalheiro: imagem e onde fica na ferraria (nas casas, o primeiro canto livre).
 const BANCADA_FERRARIA := Vector2(5.9, 2.7)
 const BANCADA_TAM := Vector2(1.6, 0.8)
@@ -34,20 +35,20 @@ static func montar(isl: Node2D, b) -> void:
 
 
 ## Bancada de joalheiro: na ferraria (sempre) ou numa casa (só depois de comprada).
-static func bancada(isl: Node2D, b, casa: bool) -> void:
+static func bancada(isl: Node2D, b, casa: bool, qual := "joalheria", desenho := "mov_joalheria", lugar := BANCADA_FERRARIA) -> void:
 	var o = load("res://scripts/world/oficina.gd").new()
-	o.tipo = "joalheria"
+	o.tipo = qual
 	o.predio = b
 	o.em_casa = casa
-	var canto: Vector2 = _canto_livre(b) if casa else BANCADA_FERRARIA
+	var canto: Vector2 = _canto_livre(b) if casa or lugar.x < 0.0 else lugar
 	var og: Vector2 = b.og + b.local(canto)
 	o.position = Iso.to_screen(og + b.local(BANCADA_TAM) * 0.5)
 	var anc = JSON.parse_string(FileAccess.get_file_as_string("res://assets/objetos/ancoras.json"))
 	var img := Sprite2D.new()
-	img.texture = load("res://assets/objetos/mov_joalheria.png")
+	img.texture = load("res://assets/objetos/%s.png" % desenho)
 	img.centered = false
 	img.scale = Vector2(0.5, 0.5)
-	var a: Array = anc.get("mov_joalheria", [0, 0])
+	var a: Array = anc.get(desenho, [0, 0])
 	img.position = Iso.to_screen(og) - o.position - Vector2(float(a[0]), float(a[1])) * 0.5
 	o.add_child(img)
 	isl.entities.add_child(o)
@@ -90,7 +91,7 @@ func tocada(pl: Node2D, p: Vector2) -> bool:
 func abrir(pl) -> void:
 	fechar()
 	_pl = pl
-	_ordem = clampi(pl.nivel_de("joalheria" if tipo == "joalheria" else "ferraria") / 10, 1, 50)
+	_ordem = clampi(pl.nivel_de(_profissao()) / 10, 1, 50)
 	_painel = CanvasLayer.new()
 	_painel.layer = 60
 	add_child(_painel)
@@ -104,6 +105,10 @@ func abrir(pl) -> void:
 	_col.add_theme_constant_override("separation", 6)
 	caixa.add_child(_col)
 	_render("")
+
+
+func _profissao() -> String:
+	return tipo if tipo in ["joalheria", "marcenaria"] else "ferraria"
 
 
 func fechar() -> void:
@@ -141,8 +146,8 @@ func _render(aviso: String) -> void:
 		return
 	for f in _col.get_children():
 		f.queue_free()
-	_col.add_child(UiKit.title({"forja": "Forja", "bigorna": "Bigorna", "joalheria": "Bancada de joalheiro"}[tipo], 22))
-	var prof: String = "joalheria" if tipo == "joalheria" else "ferraria"
+	_col.add_child(UiKit.title({"forja": "Forja", "bigorna": "Bigorna", "joalheria": "Bancada de joalheiro", "marcenaria": "Marcenaria"}[tipo], 22))
+	var prof: String = _profissao()
 	_col.add_child(UiKit.label("%s nível %d" % [prof.capitalize(), _pl.nivel_de(prof)], 14, Color(1, 0.85, 0.35)))
 	if aviso != "":
 		_col.add_child(UiKit.label(aviso, 14, Color(0.75, 0.95, 0.7)))
@@ -159,6 +164,8 @@ func _render(aviso: String) -> void:
 		_forja(lista)
 	elif tipo == "bigorna":
 		_bigorna(lista)
+	elif tipo == "marcenaria":
+		_marcenaria(lista)
 	else:
 		_joalheria(lista)
 	_col.add_child(UiKit.button("Fechar", fechar, 15, true))
@@ -218,6 +225,27 @@ func _bigorna(lista: VBoxContainer) -> void:
 		_linha(lista, texto, [["Forjar", _trabalhar.bind(func(): return Ferraria.forjar(_pl, _ordem, peca)), por_que == ""]])
 
 
+func _marcenaria(lista: VBoxContainer) -> void:
+	var madeira := Marcenaria.madeira_do_conjunto(_ordem)
+	var mat: Array = _pl.Series.MATERIAIS[_ordem - 1]
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 6)
+	for passo in [-5, -1]:
+		h.add_child(UiKit.button("‹" if passo == -1 else "«", _mudar.bind(passo), 16))
+	var t := UiKit.label("Cajado do conjunto %d · %s\nnível %d · madeira: %s" % [_ordem, mat[0], _ordem * 10, Marcenaria.Rocha.madeiras()[madeira].nome], 14, mat[2])
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	h.add_child(t)
+	for passo in [1, 5]:
+		h.add_child(UiKit.button("›" if passo == 1 else "»", _mudar.bind(passo), 16))
+	lista.add_child(h)
+	var por_que: String = Marcenaria.falta(_pl, _ordem)
+	var texto := "Cajado: %d toras + 1 × %s" % [Marcenaria.TORAS, Loot.nome("foco_" + Joalheria.metal(_ordem))]
+	if por_que != "":
+		texto += "\nfalta: " + por_que
+	_linha(lista, texto, [["Fazer", _trabalhar.bind(func(): return Marcenaria.fazer(_pl, _ordem)), por_que == ""]])
+
+
 func _joalheria(lista: VBoxContainer) -> void:
 	var metal := Joalheria.metal(_ordem)
 	var h := HBoxContainer.new()
@@ -248,7 +276,8 @@ func _joalheria(lista: VBoxContainer) -> void:
 		if falta_a != "":
 			txt += "\nfalta: " + falta_a
 		_linha(lista, txt, [["Anel", _trabalhar.bind(func(): return Joalheria.criar(_pl, _ordem, false, [g])), falta_a == ""],
-			["Colar", _trabalhar.bind(func(): return Joalheria.criar(_pl, _ordem, true, colar)), falta_c == ""]])
+			["Colar", _trabalhar.bind(func(): return Joalheria.criar(_pl, _ordem, true, colar)), falta_c == ""],
+			["Foco", _trabalhar.bind(func(): return Joalheria.criar_foco(_pl, _ordem, g)), Joalheria.falta_foco(_pl, _ordem, g) == ""]])
 
 
 func _trocar_segunda(minhas: Array) -> void:

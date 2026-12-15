@@ -255,6 +255,7 @@ Cada queda só muda quando a produção correspondente já estiver funcionando.
 - **Etapa 2 (minérios e picareta): no ar na versão 0.20.1.** 16 minérios (os 14 do plano, mais ouro e platina para joias), 244 rochas, nível de mineração. Cada jogador tem as suas rochas (não são divididas no multiplayer).
 - **Etapa 3 (forja, bigorna e armaduras): no ar na versão 0.20.2.** Acabamento de cada faixa em `scripts/game/ferraria.gd`. As quedas de armadura ainda não mudaram (etapa 9).
 - **Etapa 4 (gemas, joalheria e bancada na casa): no ar na versão 0.20.3.** Os anéis e amuletos que ainda caem de monstros continuam como antes (etapa 9).
+- **Etapa 5 (árvores raras, machado e marcenaria): no ar na versão 0.20.5.** Mesmo trabalho de 30 s da mineração, com 1 a 10 toras, sem gema. A joia de foco é feita na joalheria.
 - Medido no PC: abre em 19,5 s (antes cerca de 22 s), 11,5 mil nós (antes 25 mil). Falta medir na web e no celular.
 
 ## Ordem das etapas

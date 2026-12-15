@@ -1,7 +1,8 @@
 extends Node2D
-## Minerar: cada rocha é um trabalho de 30 segundos (picareta desenhada sobre a pose de ataque) que
-## rende de 1 a 10 minérios e às vezes uma gema. Com "minerar sem parar" ligado, o personagem
-## procura a próxima rocha, desvia de água e paredes e continua sozinho. Filho do jogador.
+## Coleta (minerar rochas e cortar árvores raras): cada uma é um trabalho de 30 segundos, com a
+## ferramenta desenhada sobre a pose de ataque, que rende de 1 a 10 unidades (das rochas, às vezes
+## uma gema). Com "sem parar" ligado, o personagem procura a próxima, desvia de água e paredes e
+## continua sozinho. Filho do jogador.
 
 const Profissoes := preload("res://scripts/game/profissoes.gd")
 const Joalheria := preload("res://scripts/game/joalheria.gd")
@@ -19,6 +20,7 @@ var pl: Node2D
 var rocha: Node2D            # a que está sendo minerada ou para onde vai
 var trabalhando := false
 var auto := false
+var _prof := "mineracao"    # o que está coletando: o automático só procura o mesmo
 var _falta := 0.0
 var _golpe := 0.0
 var _onde := Vector2.ZERO
@@ -47,6 +49,7 @@ func _ready() -> void:
 func tocar(r: Node2D) -> void:
 	_soltar()
 	rocha = r
+	_prof = str(r.metal.get("prof", "mineracao"))
 	if Rules.gdist(pl.global_position, r.global_position) <= ALCANCE:
 		_comecar()
 	else:
@@ -73,18 +76,20 @@ func alternar_auto() -> void:
 	if not auto and not trabalhando:
 		_soltar()
 		pl.target = null
-	pl._msg("Mineração automática %s" % ("ligada" if auto else "desligada"), Color(0.8, 0.95, 0.8))
+	pl._msg("Coleta automática %s" % ("ligada" if auto else "desligada"), Color(0.8, 0.95, 0.8))
 
 
 ## Por que não dá para minerar esta rocha ("" = dá).
 func _recusa(r: Node2D) -> String:
 	var m: Dictionary = r.metal
-	if not pl.ferramentas.has(FERRAMENTA):
-		return "Você precisa de uma picareta (Borin vende na ferraria)"
-	if pl.nivel_de("mineracao") < int(m.nivel):
-		return "%s: mineração nível %d (você tem %d)" % [m.nome, int(m.nivel), pl.nivel_de("mineracao")]
+	var ferramenta := str(m.get("ferramenta", FERRAMENTA))
+	var prof := str(m.get("prof", "mineracao"))
+	if not pl.ferramentas.has(ferramenta):
+		return "Você precisa de %s (Borin vende na ferraria)" % ("um machado" if ferramenta == "machado" else "uma picareta")
+	if pl.nivel_de(prof) < int(m.nivel):
+		return "%s: %s nível %d (você tem %d)" % [m.nome, str(m.get("prof_nome", "Mineração")).to_lower(), int(m.nivel), pl.nivel_de(prof)]
 	if not r.cheia():
-		return "Essa rocha está esgotada"
+		return "Essa está esgotada"
 	return ""
 
 
@@ -138,7 +143,7 @@ func _trabalhar(delta: float) -> void:
 		_soltar()
 		if ferido:
 			_espera = 4.0
-			pl._msg("Mineração interrompida: você está sendo atacado", Color(1.0, 0.6, 0.45))
+			pl._msg("Trabalho interrompido: você está sendo atacado", Color(1.0, 0.6, 0.45))
 		return
 	_vida = pl.hp
 	_faisca += delta
@@ -157,14 +162,15 @@ func _trabalhar(delta: float) -> void:
 func _colher() -> void:
 	var m: Dictionary = rocha.metal
 	var quantos := randi_range(1, MAX_MINERIOS)
-	while quantos > 0 and not pl.add_loot("min_" + str(m.id), quantos):
+	var item := str(m.get("item", "min_")) + str(m.id)
+	while quantos > 0 and not pl.add_loot(item, quantos):
 		quantos -= 1  # mochila quase cheia: leva o que couber
 	if quantos == 0:
 		parar()
 		return
-	if randf() < CHANCE_GEMA:
+	if randf() < float(m.get("gema", CHANCE_GEMA)):
 		pl.add_loot("gema_" + Joalheria.gema_para(int(m.nivel)))
-	pl.ganhar_profissao("mineracao", "Mineração", int(m.xp) * quantos)
+	pl.ganhar_profissao(str(m.get("prof", "mineracao")), str(m.get("prof_nome", "Mineração")), int(m.xp) * quantos)
 	rocha.esgotar()
 	pl.save()
 	_soltar()
@@ -184,7 +190,7 @@ func _automatico(delta: float) -> void:
 	if rocha == null or not is_instance_valid(rocha) or not rocha.cheia():
 		if not _proxima():
 			_espera = 5.0
-			pl._msg("Esperando uma rocha voltar por perto...", Color(0.75, 0.8, 0.9))
+			pl._msg("Esperando voltar alguma por perto...", Color(0.75, 0.8, 0.9))
 		return
 	if Rules.gdist(pl.global_position, rocha.global_position) <= ALCANCE:
 		_comecar()
@@ -213,7 +219,7 @@ func _proxima() -> bool:
 	var agora := Time.get_ticks_msec()
 	var eu := Iso.to_grid(pl.global_position)
 	var lista: Array = get_tree().get_nodes_in_group("rochas").filter(func(r):
-		return r.cheia() and _recusa(r) == "" and int(_ignorar.get(r.get_instance_id(), 0)) < agora and Iso.to_grid(r.global_position).distance_to(eu) < BUSCA)
+		return str(r.metal.get("prof", "mineracao")) == _prof and r.cheia() and _recusa(r) == "" and int(_ignorar.get(r.get_instance_id(), 0)) < agora and Iso.to_grid(r.global_position).distance_to(eu) < BUSCA)
 	lista.sort_custom(func(a, b): return Iso.to_grid(a.global_position).distance_squared_to(eu) < Iso.to_grid(b.global_position).distance_squared_to(eu))
 	if lista.is_empty():
 		return false
@@ -260,7 +266,7 @@ func _atualizar_botao() -> void:
 		_botao.visible = ver
 	if not ver:
 		return
-	var txt := "Minerar sem parar: LIGADO" if auto else "Minerar sem parar: desligado"
+	var txt := ("Cortar" if _prof == "corte" else "Minerar") + " sem parar: " + ("LIGADO" if auto else "desligado")
 	if _botao.text != txt:
 		_botao.text = txt
 	var vp := get_viewport().get_visible_rect().size
@@ -283,8 +289,15 @@ func _draw() -> void:
 	var ponta := mao + dir * 30.0
 	draw_line(mao - dir * 5.0, ponta, Color(0.16, 0.09, 0.04), 5.0)
 	draw_line(mao - dir * 5.0, ponta, Color(0.55, 0.37, 0.18), 3.0)
-	# cabeça em 2,5D: duas faces
 	var n := dir.orthogonal()
+	if str(rocha.metal.get("ferramenta", FERRAMENTA)) == "machado":
+		var fio := n * lado  # a lâmina aponta para onde o golpe desce
+		draw_colored_polygon(PackedVector2Array([ponta - dir * 7, ponta + dir * 2, ponta + fio * 13 + dir * 7, ponta + fio * 16 - dir * 3, ponta + fio * 11 - dir * 11]), Color(0.66, 0.69, 0.76))
+		draw_polyline(PackedVector2Array([ponta + fio * 13 + dir * 7, ponta + fio * 16 - dir * 3, ponta + fio * 11 - dir * 11]), Color(0.95, 0.97, 1.0), 1.6)
+		draw_colored_polygon(PackedVector2Array([ponta - dir * 6, ponta + dir * 3, ponta - fio * 6 + dir * 3, ponta - fio * 6 - dir * 6]), Color(0.4, 0.42, 0.5))
+		draw_circle(mao, 3.2, Color(0.75, 0.55, 0.4))
+		return
+	# cabeça em 2,5D: duas faces
 	var a := ponta + n * 15.0 - dir * 4.0
 	var b := ponta - n * 15.0 - dir * 4.0
 	draw_colored_polygon(PackedVector2Array([a, ponta + dir * 4.0, ponta - dir * 2.0]), Color(0.72, 0.75, 0.82))

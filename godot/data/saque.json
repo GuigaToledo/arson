@@ -604,5 +604,113 @@
   "preco": 12000,
   "cor": "#ff2a90",
   "forma": "cristal"
+ },
+ "tora_salgueiro": {
+  "nome": "Tora de Salgueiro",
+  "preco": 6,
+  "cor": "#b7d86a",
+  "forma": "osso"
+ },
+ "tora_teca": {
+  "nome": "Tora de Teca",
+  "preco": 14,
+  "cor": "#e2b24a",
+  "forma": "osso"
+ },
+ "tora_ebano": {
+  "nome": "Tora de Ébano",
+  "preco": 30,
+  "cor": "#6a4a7a",
+  "forma": "osso"
+ },
+ "tora_cinzaviva": {
+  "nome": "Tora de Cinzaviva",
+  "preco": 42,
+  "cor": "#ff7a3a",
+  "forma": "osso"
+ },
+ "tora_pinho_gelo": {
+  "nome": "Tora de Pinho de Gelo",
+  "preco": 62,
+  "cor": "#9fdcff",
+  "forma": "osso"
+ },
+ "tora_sangueira": {
+  "nome": "Tora de Sangueira",
+  "preco": 84,
+  "cor": "#e0303a",
+  "forma": "osso"
+ },
+ "tora_assombro": {
+  "nome": "Tora de Assombro",
+  "preco": 115,
+  "cor": "#4ae0b0",
+  "forma": "osso"
+ },
+ "tora_anciao": {
+  "nome": "Tora de Ancião",
+  "preco": 150,
+  "cor": "#ffd24a",
+  "forma": "osso"
+ },
+ "tora_raiz_eco": {
+  "nome": "Tora de Raiz-Eco",
+  "preco": 180,
+  "cor": "#ffa870",
+  "forma": "osso"
+ },
+ "tora_cronomadeira": {
+  "nome": "Tora de Cronomadeira",
+  "preco": 230,
+  "cor": "#6a90ff",
+  "forma": "osso"
+ },
+ "tora_umbral": {
+  "nome": "Tora de Umbral",
+  "preco": 280,
+  "cor": "#a050e0",
+  "forma": "osso"
+ },
+ "tora_cristalina": {
+  "nome": "Tora de Cristalina",
+  "preco": 340,
+  "cor": "#e0ffff",
+  "forma": "osso"
+ },
+ "tora_caotica": {
+  "nome": "Tora de Caótica",
+  "preco": 410,
+  "cor": "#ff50c0",
+  "forma": "osso"
+ },
+ "tora_fim": {
+  "nome": "Tora de Árvore do Fim",
+  "preco": 500,
+  "cor": "#ff2838",
+  "forma": "osso"
+ },
+ "foco_cobre": {
+  "nome": "Joia de foco de cobre",
+  "preco": 90,
+  "cor": "#d97b3f",
+  "forma": "olho"
+ },
+ "foco_prata": {
+  "nome": "Joia de foco de prata",
+  "preco": 260,
+  "cor": "#e8eef8",
+  "forma": "olho"
+ },
+ "foco_ouro": {
+  "nome": "Joia de foco de ouro",
+  "preco": 520,
+  "cor": "#ffd23a",
+  "forma": "olho"
+ },
+ "foco_platina": {
+  "nome": "Joia de foco de platina",
+  "preco": 1600,
+  "cor": "#cfe8ff",
+  "forma": "olho"
  }
 }

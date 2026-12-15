@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.20.5",
+  "data": "2026-12-14",
+  "titulo": "Corte de madeira e marcenaria",
+  "itens": [
+   "14 árvores raras pelo mapa: compre um machado com o Borin e toque na árvore (também há Cortar sem parar)",
+   "Joalheria faz a joia de foco (1 lingote e 1 gema)",
+   "Na casa do Caio, o Lenhador, a marcenaria faz o cajado do conjunto com 3 toras e a joia de foco"
+  ]
+ },
+ {
   "versao": "0.20.4",
   "data": "2026-12-14",
   "titulo": "Mineração automática",

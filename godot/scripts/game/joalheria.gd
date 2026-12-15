@@ -88,6 +88,33 @@ static func falta(pl, ordem: int, gemas: Array) -> String:
 	return ""
 
 
+## Joia de foco (vai no cajado, na marcenaria): 1 lingote do metal do conjunto + 1 gema.
+static func falta_foco(pl, ordem: int, gema: String) -> String:
+	if not pl.ferramentas.has(FERRAMENTA):
+		return "precisa do kit de joalheiro (Borin vende)"
+	if pl.nivel_de("joalheria") < ordem * 10:
+		return "joalheria nível %d" % (ordem * 10)
+	if int(pl.loot.get("lingote_" + metal(ordem), 0)) < 1:
+		return "1 lingote de %s" % metal(ordem)
+	if int(pl.loot.get("gema_" + gema, 0)) < 1:
+		return "1 × %s" % GEMAS[gema][0]
+	return ""
+
+
+static func criar_foco(pl, ordem: int, gema: String) -> String:
+	var por_que := falta_foco(pl, ordem, gema)
+	if por_que != "":
+		return "Falta: %s." % por_que
+	var id := "foco_" + metal(ordem)
+	if not pl.add_loot(id):
+		return "Sem espaço na mochila."
+	pl._tirar_loot("lingote_" + metal(ordem), 1)
+	pl._tirar_loot("gema_" + gema, 1)
+	pl.ganhar_profissao("joalheria", "Joalheria", int(load("res://scripts/world/rocha.gd").metais()[metal(ordem)].xp) * 2)
+	pl.save()
+	return "Você fez: %s." % Loot.nome(id)
+
+
 static func criar(pl, ordem: int, colar: bool, gemas: Array) -> String:
 	var por_que := falta(pl, ordem, gemas)
 	if por_que != "":

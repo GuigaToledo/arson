@@ -1,0 +1,268 @@
+[
+ {
+  "id": "salgueiro",
+  "nome": "Salgueiro",
+  "nivel": 1,
+  "xp": 18,
+  "volta": 180,
+  "cor": "#b7d86a",
+  "prof": "corte",
+  "prof_nome": "Corte",
+  "ferramenta": "machado",
+  "item": "tora_",
+  "gema": 0.0,
+  "img": "rara_salgueiro",
+  "vazia": "rara_toco",
+  "apoio": [
+   181.0,
+   443.0
+  ]
+ },
+ {
+  "id": "teca",
+  "nome": "Teca",
+  "nivel": 30,
+  "xp": 38,
+  "volta": 240,
+  "cor": "#e2b24a",
+  "prof": "corte",
+  "prof_nome": "Corte",
+  "ferramenta": "machado",
+  "item": "tora_",
+  "gema": 0.0,
+  "img": "rara_teca",
+  "vazia": "rara_toco",
+  "apoio": [
+   200.0,
+   386.0
+  ]
+ },
+ {
+  "id": "ebano",
+  "nome": "Ébano",
+  "nivel": 70,
+  "xp": 78,
+  "volta": 300,
+  "cor": "#6a4a7a",
+  "prof": "corte",
+  "prof_nome": "Corte",
+  "ferramenta": "machado",
+  "item": "tora_",
+  "gema": 0.0,
+  "img": "rara_ebano",
+  "vazia": "rara_toco",
+  "apoio": [
+   177.0,
+   492.0
+  ]
+ },
+ {
+  "id": "cinzaviva",
+  "nome": "Cinzaviva",
+  "nivel": 90,
+  "xp": 98,
+  "volta": 300,
+  "cor": "#ff7a3a",
+  "prof": "corte",
+  "prof_nome": "Corte",
+  "ferramenta": "machado",
+  "item": "tora_",
+  "gema": 0.0,
+  "img": "rara_cinzaviva",
+  "vazia": "rara_toco",
+  "apoio": [
+   181.0,
+   443.0
+  ]
+ },
+ {
+  "id": "pinho_gelo",
+  "nome": "Pinho de Gelo",
+  "nivel": 120,
+  "xp": 128,
+  "volta": 360,
+  "cor": "#9fdcff",
+  "prof": "corte",
+  "prof_nome": "Corte",
+  "ferramenta": "machado",
+  "item": "tora_",
+  "gema": 0.0,
+  "img": "rara_pinho_gelo",
+  "vazia": "rara_toco",
+  "apoio": [
+   127.0,
+   414.0
+  ]
+ },
+ {
+  "id": "sangueira",
+  "nome": "Sangueira",
+  "nivel": 150,
+  "xp": 158,
+  "volta": 360,
+  "cor": "#e0303a",
+  "prof": "corte",
+  "prof_nome": "Corte",
+  "ferramenta": "machado",
+  "item": "tora_",
+  "gema": 0.0,
+  "img": "rara_sangueira",
+  "vazia": "rara_toco",
+  "apoio": [
+   177.0,
+   492.0
+  ]
+ },
+ {
+  "id": "assombro",
+  "nome": "Assombro",
+  "nivel": 180,
+  "xp": 188,
+  "volta": 420,
+  "cor": "#4ae0b0",
+  "prof": "corte",
+  "prof_nome": "Corte",
+  "ferramenta": "machado",
+  "item": "tora_",
+  "gema": 0.0,
+  "img": "rara_assombro",
+  "vazia": "rara_toco",
+  "apoio": [
+   186.0,
+   438.0
+  ]
+ },
+ {
+  "id": "anciao",
+  "nome": "Ancião",
+  "nivel": 230,
+  "xp": 238,
+  "volta": 480,
+  "cor": "#ffd24a",
+  "prof": "corte",
+  "prof_nome": "Corte",
+  "ferramenta": "machado",
+  "item": "tora_",
+  "gema": 0.0,
+  "img": "rara_anciao",
+  "vazia": "rara_toco",
+  "apoio": [
+   200.0,
+   386.0
+  ]
+ },
+ {
+  "id": "raiz_eco",
+  "nome": "Raiz-Eco",
+  "nivel": 250,
+  "xp": 258,
+  "volta": 480,
+  "cor": "#ffa870",
+  "prof": "corte",
+  "prof_nome": "Corte",
+  "ferramenta": "machado",
+  "item": "tora_",
+  "gema": 0.0,
+  "img": "rara_raiz_eco",
+  "vazia": "rara_toco",
+  "apoio": [
+   181.0,
+   443.0
+  ]
+ },
+ {
+  "id": "cronomadeira",
+  "nome": "Cronomadeira",
+  "nivel": 300,
+  "xp": 308,
+  "volta": 540,
+  "cor": "#6a90ff",
+  "prof": "corte",
+  "prof_nome": "Corte",
+  "ferramenta": "machado",
+  "item": "tora_",
+  "gema": 0.0,
+  "img": "rara_cronomadeira",
+  "vazia": "rara_toco",
+  "apoio": [
+   177.0,
+   492.0
+  ]
+ },
+ {
+  "id": "umbral",
+  "nome": "Umbral",
+  "nivel": 350,
+  "xp": 358,
+  "volta": 540,
+  "cor": "#a050e0",
+  "prof": "corte",
+  "prof_nome": "Corte",
+  "ferramenta": "machado",
+  "item": "tora_",
+  "gema": 0.0,
+  "img": "rara_umbral",
+  "vazia": "rara_toco",
+  "apoio": [
+   186.0,
+   438.0
+  ]
+ },
+ {
+  "id": "cristalina",
+  "nome": "Cristalina",
+  "nivel": 400,
+  "xp": 408,
+  "volta": 600,
+  "cor": "#e0ffff",
+  "prof": "corte",
+  "prof_nome": "Corte",
+  "ferramenta": "machado",
+  "item": "tora_",
+  "gema": 0.0,
+  "img": "rara_cristalina",
+  "vazia": "rara_toco",
+  "apoio": [
+   127.0,
+   414.0
+  ]
+ },
+ {
+  "id": "caotica",
+  "nome": "Caótica",
+  "nivel": 450,
+  "xp": 458,
+  "volta": 600,
+  "cor": "#ff50c0",
+  "prof": "corte",
+  "prof_nome": "Corte",
+  "ferramenta": "machado",
+  "item": "tora_",
+  "gema": 0.0,
+  "img": "rara_caotica",
+  "vazia": "rara_toco",
+  "apoio": [
+   200.0,
+   386.0
+  ]
+ },
+ {
+  "id": "fim",
+  "nome": "Árvore do Fim",
+  "nivel": 500,
+  "xp": 508,
+  "volta": 720,
+  "cor": "#ff2838",
+  "prof": "corte",
+  "prof_nome": "Corte",
+  "ferramenta": "machado",
+  "item": "tora_",
+  "gema": 0.0,
+  "img": "rara_fim",
+  "vazia": "rara_toco",
+  "apoio": [
+   180.0,
+   476.0
+  ]
+ }
+]

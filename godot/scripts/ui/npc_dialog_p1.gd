@@ -136,6 +136,16 @@ const Ferraria := preload("res://scripts/game/ferraria.gd")
 const Joalheria := preload("res://scripts/game/joalheria.gd")
 
 
+func _comprar_machado() -> void:
+	if player.gold < 100:
+		call("_render", "O machado custa 100 de ouro, e você tem %d." % player.gold)
+		return
+	player.gold -= 100
+	player.ferramentas.append("machado")
+	player.save()
+	call("_render", "Bom machado. Há Salgueiros na Vila dos Slimes e na Floresta dos Goblins.")
+
+
 func _comprar_kit() -> void:
 	if player.gold < Joalheria.PRECO_KIT:
 		call("_render", "O kit custa %d de ouro, e você tem %d." % [Joalheria.PRECO_KIT, player.gold])
@@ -177,6 +187,10 @@ func _ferramentas() -> void:
 		_col.add_child(_lbl("Martelo: você já tem. Use a forja e a bigorna aqui dentro.", 13, DIM))
 	else:
 		_col.add_child(_row([_btn("Martelo (%d de ouro)" % Ferraria.PRECO, _comprar_martelo)]))
+	if player.ferramentas.has("machado"):
+		_col.add_child(_lbl("Machado: você já tem. A marcenaria fica na casa do Caio, o Lenhador.", 13, DIM))
+	else:
+		_col.add_child(_row([_btn("Machado (100 de ouro)", _comprar_machado)]))
 	if player.ferramentas.has(Joalheria.FERRAMENTA):
 		_col.add_child(_lbl("Kit de joalheiro: você já tem.", 13, DIM))
 	else:

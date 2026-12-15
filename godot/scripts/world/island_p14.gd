@@ -40,6 +40,8 @@ func start_game(slot: int) -> void:
 		_teste_ferraria.call_deferred()
 	if "--teste-joalheria" in OS.get_cmdline_user_args():
 		_teste_joalheria.call_deferred()
+	if "--teste-marcenaria" in OS.get_cmdline_user_args():
+		_teste_marcenaria.call_deferred()
 	if "--teste-predios" in OS.get_cmdline_user_args():
 		_teste_predios.call_deferred()
 	if "--teste-morte-dragao" in OS.get_cmdline_user_args():

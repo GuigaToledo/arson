@@ -693,3 +693,76 @@ func _teste_joalheria() -> void:
 	ok = ok and faixas and caiu > 0 and escondida and aparece and salvo
 	print("JOALHERIA OK" if ok else "JOALHERIA FALHOU")
 	get_tree().quit()
+
+
+## Teste (--teste-marcenaria): árvores alcançáveis, cortar (e sem parar), joia de foco, cajado.
+func _teste_marcenaria() -> void:
+	await get_tree().create_timer(2.0).timeout
+	player.immortal_t = 900.0
+	for k in Settings.auto:
+		if typeof(Settings.auto[k]) == TYPE_BOOL:
+			Settings.auto[k] = false
+	for m in get_tree().get_nodes_in_group("monsters"):
+		if not m.info.get("dummy", false):
+			m.queue_free()
+	var M = load("res://scripts/game/mineracao.gd")
+	var W = load("res://scripts/game/marcenaria.gd")
+	var J = load("res://scripts/game/joalheria.gd")
+	var todas := get_tree().get_nodes_in_group("rochas").filter(func(r): return str(r.metal.get("prof", "")) == "corte")
+	var salg: Array = todas.filter(func(r): return r.metal.id == "salgueiro")
+	var bloqueadas := todas.filter(func(r): return not map.walkable_grid(Iso.to_grid(r.position))).size()
+	player.prof = {}
+	player.ferramentas = []
+	player.loot = {}
+	player.bag.clear()
+	for sl in EquipSlot.all():
+		player.equipment.unequip(sl)
+	player.bag.clear()
+	var r: Node2D = salg[0]
+	player.global_position = r.global_position + Vector2(48, 10)
+	await get_tree().create_timer(0.3).timeout
+	player._minerador().tocar(r)
+	var sem: bool = not player.mineracao.trabalhando
+	player.ferramentas = ["machado"]
+	M.ciclo = 1.5
+	player.run_toggle = true
+	player._minerador().tocar(r)
+	player.mineracao.alternar_auto()
+	var cortadas := {}
+	for k in 90:
+		await get_tree().create_timer(1.0).timeout
+		for a in salg:
+			if not a.cheia():
+				cortadas[a] = true
+		if cortadas.size() >= 3:
+			break
+	var botao: String = player.mineracao._botao.text
+	player.mineracao.parar()
+	M.ciclo = 30.0
+	var toras := int(player.loot.get("tora_salgueiro", 0))
+	var xp := int(player.prof.get("corte", 0))
+	print("MARCENARIA arvores=", todas.size(), " presas=", bloqueadas, " sem machado=", sem, " cortadas=", cortadas.size(), " toras=", toras, " xp=", xp, " botao=", botao)
+	var ok: bool = todas.size() >= 150 and bloqueadas == 0 and sem and cortadas.size() >= 3 and toras >= 3 and xp == 18 * toras and botao.begins_with("Cortar") and not player.loot.keys().any(func(k): return str(k).begins_with("gema_"))
+	# joia de foco e cajado
+	var ws: Array = get_tree().get_nodes_in_group("oficinas").filter(func(o): return o.tipo == "marcenaria")
+	player.loot = {"tora_salgueiro": 4, "lingote_cobre": 2, "gema_quartzo": 1}
+	player.ferramentas = ["machado", "kit_joalheiro"]
+	var falta_foco: bool = W.falta(player, 1).contains("marcenaria")
+	player.prof["marcenaria"] = 5000
+	player.prof["joalheria"] = 5000
+	falta_foco = falta_foco and W.falta(player, 1).contains("foco")
+	var a: String = J.criar_foco(player, 1, "quartzo")
+	ws[0].abrir(player)
+	var b: String = W.fazer(player, 1)
+	ws[0]._render(b)
+	ws[0].fechar()
+	var id: String = player.Series.id_de(1, player.classe, "cajado")
+	var mapeados := 0
+	for o in range(1, 51):
+		var w: String = W.madeira_do_conjunto(o)
+		if w != "" and Loot.DATA.has("tora_" + w) and Loot.DATA.has("foco_" + J.metal(o)):
+			mapeados += 1
+	print("MARCENARIA ", a, " | ", b, " | oficinas=", ws.size(), " pede foco=", falta_foco, " tem cajado=", player.owns_base(id), " sobra=", player.loot, " conjuntos=", mapeados)
+	ok = ok and ws.size() == 1 and falta_foco and player.owns_base(id) and int(player.loot.get("tora_salgueiro", 0)) == 1 and not player.loot.has("foco_cobre") and mapeados == 50
+	print("MARCENARIA OK" if ok else "MARCENARIA FALHOU")
+	get_tree().quit()

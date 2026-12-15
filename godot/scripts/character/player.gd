@@ -43,7 +43,7 @@ func _minerador() -> Node2D:
 func rocha_at(p: Vector2) -> Node2D:
 	for r in get_tree().get_nodes_in_group("rochas"):
 		var q: Vector2 = r.global_position
-		if r.visible and absf(p.x - q.x) < 32.0 and p.y < q.y + 10.0 and p.y > q.y - 62.0:
+		if r.visible and absf(p.x - q.x) < 32.0 and p.y < q.y + 10.0 and p.y > q.y - minf(r.altura, 110.0):
 			return r
 	return null
 
