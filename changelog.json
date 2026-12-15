@@ -1,5 +1,16 @@
 [
  {
+  "versao": "0.25.0",
+  "data": "2026-12-15",
+  "titulo": "Baú sem limite e pilhas de 999",
+  "itens": [
+   "Com uma casa comprada, o baú não tem mais limite: tudo o que for produzido, minerado, cortado ou dropado e não couber na mochila vai sozinho para o baú",
+   "Nas lojas dá para vender direto do baú (materiais e equipamentos)",
+   "As bancadas usam os materiais do baú: ao abrir, eles ficam disponíveis para a receita; ao fechar, o que passar do espaço da mochila volta para o baú",
+   "Materiais iguais agora empilham até 999 por espaço (antes eram 100)"
+  ]
+ },
+ {
   "versao": "0.24.3",
   "data": "2026-12-15",
   "titulo": "Serrar tudo",
