@@ -254,6 +254,7 @@ Cada queda só muda quando a produção correspondente já estiver funcionando.
 - **Etapa 1 (mapa novo): no ar na versão 0.20.0** (14/12/2026). Mapa 600×600, áreas, monstros por nível, portal de viagem, teleportes em sequência, aviso de perigo, reset de personagens e sala de rede nova.
 - **Etapa 2 (minérios e picareta): no ar na versão 0.20.1.** 16 minérios (os 14 do plano, mais ouro e platina para joias), 244 rochas, nível de mineração. Cada jogador tem as suas rochas (não são divididas no multiplayer).
 - **Etapa 3 (forja, bigorna e armaduras): no ar na versão 0.20.2.** Acabamento de cada faixa em `scripts/game/ferraria.gd`. As quedas de armadura ainda não mudaram (etapa 9).
+- **Etapa 4 (gemas, joalheria e bancada na casa): no ar na versão 0.20.3.** Os anéis e amuletos que ainda caem de monstros continuam como antes (etapa 9).
 - Medido no PC: abre em 19,5 s (antes cerca de 22 s), 11,5 mil nós (antes 25 mil). Falta medir na web e no celular.
 
 ## Ordem das etapas

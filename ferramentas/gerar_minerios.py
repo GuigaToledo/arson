@@ -48,6 +48,10 @@ saque = json.load(open(D + 'saque.json', encoding='utf-8'))
 for i, n, lv, xp, t, v, cor, preco, r, areas in METAIS:
     saque['min_' + i] = {'nome': 'Minério de ' + n, 'preco': preco, 'cor': cor, 'forma': 'cristal'}
     saque['lingote_' + i] = {'nome': 'Lingote de ' + n, 'preco': preco * 4, 'cor': cor, 'forma': 'pedra'}
+for g, (nome_g, preco_g, cor_g) in {'quartzo': ('Quartzo', 60, '#dfe8f2'), 'ametista': ('Ametista', 140, '#a960e0'), 'topazio': ('Topázio', 320, '#f0b030'),
+        'safira': ('Safira', 650, '#3a78ff'), 'esmeralda': ('Esmeralda', 1200, '#30c870'), 'rubi': ('Rubi', 2400, '#e8283c'),
+        'diamante': ('Diamante', 5000, '#f4feff'), 'coracao_fim': ('Coração do Fim', 12000, '#ff2a90')}.items():
+    saque['gema_' + g] = {'nome': nome_g, 'preco': preco_g, 'cor': cor_g, 'forma': 'cristal'}
 gravar('saque.json', saque, indent=1)
 
 # ---------------- rochas no mapa

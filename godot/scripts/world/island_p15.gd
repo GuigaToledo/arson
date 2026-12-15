@@ -141,6 +141,10 @@ func _build_casas() -> void:
 	var ferraria: Building = predios.get("ferraria")
 	if ferraria != null:
 		load("res://scripts/world/oficina.gd").montar(self, ferraria)
+		load("res://scripts/world/oficina.gd").bancada(self, ferraria, false)
+	for casa_id in HouseStore.CASAS:
+		if predios.has(casa_id):
+			load("res://scripts/world/oficina.gd").bancada(self, predios[casa_id], true)
 	for id in HouseStore.CASAS:
 		var b: Building = predios.get(id)
 		if b == null:

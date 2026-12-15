@@ -601,3 +601,64 @@ func _teste_ferraria() -> void:
 	ok = ok and mapeados == 50 and salvo
 	print("FERRARIA OK" if ok else "FERRARIA FALHOU")
 	get_tree().quit()
+
+
+## Teste (--teste-joalheria): bancadas, kit, anel e colar com gemas, bônus, queda de gema,
+## bancada na casa e o que fica salvo.
+func _teste_joalheria() -> void:
+	await get_tree().create_timer(2.0).timeout
+	player.immortal_t = 900.0
+	var J = load("res://scripts/game/joalheria.gd")
+	var bancadas := get_tree().get_nodes_in_group("oficinas").filter(func(o): return o.tipo == "joalheria")
+	var fixas: Array = bancadas.filter(func(o): return not o.em_casa)
+	var casas: Array = bancadas.filter(func(o): return o.em_casa)
+	var ok := fixas.size() == 1 and casas.size() == HouseStore.CASAS.size()
+	var dentro: bool = casas.all(func(o): return Rect2(o.predio.og, o.predio.medida()).has_point(Iso.to_grid(o.position)))
+	player.prof = {}
+	player.ferramentas = []
+	player.loot = {"lingote_prata": 6, "gema_safira": 2, "gema_rubi": 1}
+	player.bag.clear()
+	var sem_kit: bool = J.falta(player, 1, ["safira"]).contains("kit")
+	player.ferramentas = ["kit_joalheiro"]
+	var sem_nivel: bool = J.falta(player, 1, ["safira"]).contains("nível")
+	player.prof["joalheria"] = 5000
+	fixas[0].abrir(player)
+	var a: String = J.criar(player, 1, false, ["safira"])
+	var b: String = J.criar(player, 1, true, ["safira", "rubi"])
+	fixas[0]._render(b)
+	fixas[0].fechar()
+	var anel: Array = player.bag.filter(func(i): return str(i).begins_with("anel.1#j."))
+	var colar: Array = player.bag.filter(func(i): return str(i).begins_with("amu.1#j."))
+	var puro := ItemDB.get_item(player.Aneis.id_de(1))
+	var bonus: bool = anel.size() == 1 and colar.size() == 1 and int(ItemDB.get_item(anel[0]).stats.mana) > int(puro.stats.mana)
+	bonus = bonus and int(ItemDB.get_item(colar[0]).stats.magia) > int(ItemDB.get_item(player.Amuletos.id_de(1)).stats.magia)
+	print("JOALHERIA bancadas=", fixas.size(), "+", casas.size(), " dentro das casas=", dentro, " sem kit=", sem_kit, " pede nivel=", sem_nivel)
+	print("JOALHERIA ", a, " | ", b, " | bonus=", bonus, " sobra=", player.loot)
+	ok = ok and dentro and sem_kit and sem_nivel and bonus and int(player.loot.get("lingote_prata", 0)) == 2 and not player.loot.has("gema_safira") and not player.loot.has("gema_rubi")
+	# gema conforme o nível do monstro
+	var faixas: bool = J.gema_para(1) in ["quartzo", "ametista"] and J.gema_para(500) == "coracao_fim"
+	player.loot = {}
+	for i in 40:
+		J.queda(player, 200, false, true)
+	var caiu: int = player.loot.keys().filter(func(k): return str(k).begins_with("gema_")).size()
+	# bancada na casa: só aparece comprada e na casa própria
+	HouseStore.carregar()
+	var antes: Array = HouseStore.donas.duplicate()
+	var tinha: bool = HouseStore.bancada
+	HouseStore.bancada = false
+	HouseStore.donas = ["casa_10"]
+	await get_tree().create_timer(0.8).timeout
+	var escondida: bool = casas.all(func(o): return not o.visible)
+	HouseStore.bancada = true
+	await get_tree().create_timer(0.8).timeout
+	var aparece: bool = casas.filter(func(o): return o.visible).size() == 1
+	HouseStore.donas = antes
+	HouseStore.bancada = tinha
+	player.save()
+	player.prof = {}
+	player._load()
+	var salvo: bool = player.bag.has(anel[0]) and ItemDB.get_item(anel[0]) != null and int(player.prof.get("joalheria", 0)) > 5000
+	print("JOALHERIA faixas=", faixas, " gemas de chefe=", caiu, " casa escondida=", escondida, " aparece=", aparece, " salvo=", salvo)
+	ok = ok and faixas and caiu > 0 and escondida and aparece and salvo
+	print("JOALHERIA OK" if ok else "JOALHERIA FALHOU")
+	get_tree().quit()

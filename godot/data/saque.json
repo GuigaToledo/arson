@@ -556,5 +556,53 @@
   "preco": 2000,
   "cor": "#ff2030",
   "forma": "pedra"
+ },
+ "gema_quartzo": {
+  "nome": "Quartzo",
+  "preco": 60,
+  "cor": "#dfe8f2",
+  "forma": "cristal"
+ },
+ "gema_ametista": {
+  "nome": "Ametista",
+  "preco": 140,
+  "cor": "#a960e0",
+  "forma": "cristal"
+ },
+ "gema_topazio": {
+  "nome": "Topázio",
+  "preco": 320,
+  "cor": "#f0b030",
+  "forma": "cristal"
+ },
+ "gema_safira": {
+  "nome": "Safira",
+  "preco": 650,
+  "cor": "#3a78ff",
+  "forma": "cristal"
+ },
+ "gema_esmeralda": {
+  "nome": "Esmeralda",
+  "preco": 1200,
+  "cor": "#30c870",
+  "forma": "cristal"
+ },
+ "gema_rubi": {
+  "nome": "Rubi",
+  "preco": 2400,
+  "cor": "#e8283c",
+  "forma": "cristal"
+ },
+ "gema_diamante": {
+  "nome": "Diamante",
+  "preco": 5000,
+  "cor": "#f4feff",
+  "forma": "cristal"
+ },
+ "gema_coracao_fim": {
+  "nome": "Coração do Fim",
+  "preco": 12000,
+  "cor": "#ff2a90",
+  "forma": "cristal"
  }
 }

@@ -21,6 +21,8 @@ static var donas: Array = []
 static var itens: Array = []
 static var saque: Dictionary = {}
 static var ouro := 0
+## Bancada de joalheiro comprada (aparece nas casas próprias).
+static var bancada := false
 static var _lido := ""
 
 
@@ -32,6 +34,7 @@ static func carregar() -> void:
 	itens = []
 	saque = {}
 	ouro = 0
+	bancada = false
 	var c := ConfigFile.new()
 	if c.load(arquivo) != OK:
 		return
@@ -46,6 +49,7 @@ static func carregar() -> void:
 	var s = c.get_value("casa", "saque", {})
 	saque = s if s is Dictionary else {}
 	ouro = maxi(0, int(c.get_value("casa", "ouro", 0)))
+	bancada = bool(c.get_value("casa", "bancada", false))
 	for id in itens:
 		ItemDB.get_item(id)
 
@@ -57,6 +61,7 @@ static func salvar() -> void:
 	c.set_value("casa", "itens", itens)
 	c.set_value("casa", "saque", saque)
 	c.set_value("casa", "ouro", ouro)
+	c.set_value("casa", "bancada", bancada)
 	c.save(arquivo)
 
 

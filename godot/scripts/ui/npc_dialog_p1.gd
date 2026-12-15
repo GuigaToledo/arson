@@ -133,6 +133,28 @@ func _rei_page(nm: String) -> void:
 
 const Mineracao := preload("res://scripts/game/mineracao.gd")
 const Ferraria := preload("res://scripts/game/ferraria.gd")
+const Joalheria := preload("res://scripts/game/joalheria.gd")
+
+
+func _comprar_kit() -> void:
+	if player.gold < Joalheria.PRECO_KIT:
+		call("_render", "O kit custa %d de ouro, e você tem %d." % [Joalheria.PRECO_KIT, player.gold])
+		return
+	player.gold -= Joalheria.PRECO_KIT
+	player.ferramentas.append(Joalheria.FERRAMENTA)
+	player.save()
+	call("_render", "Alicate e cinzel. A bancada de joalheiro fica ali no canto.")
+
+
+func _comprar_bancada() -> void:
+	if player.gold < Joalheria.PRECO_BANCADA:
+		call("_render", "A bancada custa %d de ouro, e você tem %d." % [Joalheria.PRECO_BANCADA, player.gold])
+		return
+	player.gold -= Joalheria.PRECO_BANCADA
+	HouseStore.bancada = true
+	HouseStore.salvar()
+	player.save()
+	call("_render", "Mandei levar a bancada para a sua casa.")
 
 
 func _comprar_martelo() -> void:
@@ -155,6 +177,13 @@ func _ferramentas() -> void:
 		_col.add_child(_lbl("Martelo: você já tem. Use a forja e a bigorna aqui dentro.", 13, DIM))
 	else:
 		_col.add_child(_row([_btn("Martelo (%d de ouro)" % Ferraria.PRECO, _comprar_martelo)]))
+	if player.ferramentas.has(Joalheria.FERRAMENTA):
+		_col.add_child(_lbl("Kit de joalheiro: você já tem.", 13, DIM))
+	else:
+		_col.add_child(_row([_btn("Kit de joalheiro (%d de ouro)" % Joalheria.PRECO_KIT, _comprar_kit)]))
+	HouseStore.carregar()
+	if not HouseStore.bancada and not HouseStore.donas.is_empty():
+		_col.add_child(_row([_btn("Bancada de joalheiro para a sua casa (%d de ouro)" % Joalheria.PRECO_BANCADA, _comprar_bancada)]))
 
 
 func _comprar_picareta() -> void:

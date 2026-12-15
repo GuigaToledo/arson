@@ -5,6 +5,7 @@ extends RefCounted
 
 const Series := preload("res://scripts/equipment/item_series.gd")
 const Curva := preload("res://scripts/equipment/item_curva.gd")
+const Joalheria := preload("res://scripts/game/joalheria.gd")
 const QUANTOS := 50
 
 
@@ -46,4 +47,5 @@ static func montar(id: String) -> EquipmentItem:
 	it.placeholder_accent = mat[2]
 	it.glow = 0.15 + 0.4 * float(o - 1) / float(QUANTOS - 1) if o >= 8 else 0.0
 	it.detalhes = "Amuleto de nível %d. Cada nível tem o seu." % (o * 10)
+	Joalheria.aplicar(it, id)
 	return it

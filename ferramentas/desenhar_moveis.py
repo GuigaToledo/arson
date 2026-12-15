@@ -536,6 +536,28 @@ def armario(c):
     bloco(c, -0.03, -0.01, 2.12, 1.46, 0.64, 0.07, grao(MEL, 196))
 
 
+@movel('mov_joalheria', 1.6, 0.8, 1.5)
+def joalheria(c):
+    """Bancada de joalheiro: tampo escuro com feltro, gemas, lupa, ferramentas e vela."""
+    m = grao(NOGUEIRA, 201)
+    pernas(c, [(0.05, 0.05), (1.43, 0.05), (0.05, 0.63), (1.43, 0.63)], 0.78, 0.12, m)
+    bloco(c, 0.14, 0.62, 0.36, 1.32, 0.1, 0.34, tabuas(CARVALHO, 202, 2))
+    for x in (0.4, 0.95):
+        bloco(c, x, 0.72, 0.46, 0.22, 0.02, 0.05, metal(OURO))
+    bloco(c, 0, 0, 0.78, 1.6, 0.8, 0.12, m, tabuas(MEL, 203, 4))
+    z = 0.9
+    c.face((0.2, 0.16, z + 0.003), (0.8, 0, 0), (0, 0.48, 0), tecido(AZUL, 204, 0.1), 1.0)
+    for x, y, cor in ((0.34, 0.3, (0.85, 0.1, 0.18)), (0.5, 0.45, (0.15, 0.45, 0.95)), (0.66, 0.28, (0.12, 0.75, 0.35)), (0.8, 0.46, (0.9, 0.95, 1.0))):
+        bola(c, x, y, z + 0.05, 0.05, cor, brilho=0.9)
+    torno(c, 1.18, 0.3, z, 0.02, reto(0.13), metal(OURO))
+    bola(c, 1.18, 0.3, z + 0.09, 0.04, (0.65, 0.3, 0.9), brilho=0.9)
+    bloco(c, 1.05, 0.55, z, 0.36, 0.05, 0.04, metal(ACO))
+    bloco(c, 1.3, 0.14, z, 0.05, 0.3, 0.04, metal(ACO))
+    bloco(c, 0.06, 0.06, z, 0.07, 0.07, 0.4, metal(FERRO))
+    torno(c, 0.095, 0.095, z + 0.4, 0.05, cone(0.04, 0.1), metal(OURO))
+    vela(c, 1.45, 0.66, z, 0.2, 16)
+
+
 def desenhar(nomes=None):
     for n, fn in MOVEIS.items():
         if not nomes or n in nomes:

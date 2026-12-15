@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.20.3",
+  "data": "2026-12-14",
+  "titulo": "Gemas e joalheria",
+  "itens": [
+   "Monstros às vezes soltam gemas, e chefes sempre: quanto mais forte o monstro, melhor a gema",
+   "Com o kit de joalheiro, faça anéis e colares engastados na bancada da ferraria (prata, ouro e platina)",
+   "Quem tem casa pode comprar uma bancada de joalheiro para ela"
+  ]
+ },
+ {
   "versao": "0.20.2",
   "data": "2026-12-14",
   "titulo": "Forja e bigorna",

@@ -1,0 +1,101 @@
+extends RefCounted
+## Joalheria (docs/producao.md, seção 11): 2 lingotes do metal de joia + gema = anel (1 encaixe)
+## ou colar (até 2). O metal depende do conjunto: prata até o 8, ouro até o 24, platina depois.
+## A gema vai escrita no id do item ("anel.3#j.safira.123"), então bolsa, save e troca já servem.
+## Sem class_name: quem usa faz preload.
+
+const FERRAMENTA := "kit_joalheiro"
+const PRECO_KIT := 800
+const PRECO_BANCADA := 5000
+const LINGOTES := 2
+## id -> [nome, nível mínimo do monstro, cor, atributos que aumenta, fração, raridade]
+const GEMAS := {
+	"quartzo": ["Quartzo", 1, "#dfe8f2", ["vida"], 0.02, "comum"],
+	"ametista": ["Ametista", 30, "#a960e0", ["mana"], 0.03, "comum"],
+	"topazio": ["Topázio", 70, "#f0b030", ["defesa"], 0.03, "incomum"],
+	"safira": ["Safira", 120, "#3a78ff", ["mana"], 0.04, "incomum"],
+	"esmeralda": ["Esmeralda", 180, "#30c870", ["vida"], 0.05, "raro"],
+	"rubi": ["Rubi", 250, "#e8283c", ["magia"], 0.05, "muito raro"],
+	"diamante": ["Diamante", 350, "#f4feff", ["defesa", "vida"], 0.06, "épico"],
+	"coracao_fim": ["Coração do Fim", 450, "#ff2a90", ["magia"], 0.08, "lendário"],
+}
+
+
+static func metal(ordem: int) -> String:
+	return "prata" if ordem <= 8 else ("ouro" if ordem <= 24 else "platina")
+
+
+## Gemas escritas no id de uma joia.
+static func gemas_de(id: String) -> Array:
+	if not id.contains("#j."):
+		return []
+	return Array(id.get_slice("#j.", 1).split(".")).filter(func(g): return GEMAS.has(g))
+
+
+## Soma o bônus das gemas aos atributos da joia (o nível é o do item).
+static func aplicar(it: EquipmentItem, id: String) -> void:
+	var gemas := gemas_de(id)
+	if gemas.is_empty():
+		return
+	var l := float(it.level_req)
+	# quanto o personagem tem, mais ou menos, de cada atributo no nível: a fração é sobre isso
+	var base := {"vida": 30.0 + 6.0 * l, "mana": 30.0 + 4.0 * l, "defesa": 14.0 + 0.8 * l, "magia": 100.0}
+	var st: Dictionary = it.stats.duplicate()
+	var nomes := PackedStringArray()
+	for g: String in gemas:
+		var d: Array = GEMAS[g]
+		nomes.append(str(d[0]))
+		for a: String in d[3]:
+			st[a] = int(st.get(a, 0)) + maxi(1, int(round(float(base[a]) * float(d[4]))))
+	it.stats = st
+	it.display_name = "%s com %s" % [it.display_name, " e ".join(nomes)]
+	it.placeholder_accent = Color.html(str(GEMAS[gemas[0]][2]))
+	it.detalhes = "%s Engastado com %s." % [it.detalhes, " e ".join(nomes)]
+
+
+## Gema solta por um monstro: a melhor que o nível dele permite (25% de chance de uma acima).
+static func gema_para(nivel: int) -> String:
+	var ks := GEMAS.keys()
+	var i := 0
+	for k in ks.size():
+		if nivel >= int(GEMAS[ks[k]][1]):
+			i = k
+	if randf() < 0.25:
+		i = mini(i + 1, ks.size() - 1)
+	return str(ks[i])
+
+
+static func queda(pl, nivel: int, elite: bool, chefe: bool) -> void:
+	var vezes := randi_range(1, 2) if chefe else (1 if randf() < (0.15 if elite else 0.03) else 0)
+	for i in vezes:
+		pl.add_loot("gema_" + gema_para(nivel))
+
+
+## Por que ainda não dá para fazer ("" = pode). `gemas` = 1 para anel, 1 ou 2 para colar.
+static func falta(pl, ordem: int, gemas: Array) -> String:
+	if not pl.ferramentas.has(FERRAMENTA):
+		return "precisa do kit de joalheiro (Borin vende)"
+	if pl.nivel_de("joalheria") < ordem * 10:
+		return "joalheria nível %d" % (ordem * 10)
+	var m := metal(ordem)
+	if int(pl.loot.get("lingote_" + m, 0)) < LINGOTES:
+		return "%d lingotes de %s" % [LINGOTES, m]
+	for g: String in gemas:
+		if int(pl.loot.get("gema_" + g, 0)) < gemas.count(g):
+			return "%d × %s" % [gemas.count(g), GEMAS[g][0]]
+	return ""
+
+
+static func criar(pl, ordem: int, colar: bool, gemas: Array) -> String:
+	var por_que := falta(pl, ordem, gemas)
+	if por_que != "":
+		return "Falta: %s." % por_que
+	var id := "%s.%d#j.%s.%d" % ["amu" if colar else "anel", ordem, ".".join(PackedStringArray(gemas)), randi() % 1000000]
+	if not pl.give_item(id):
+		return "Sem espaço na mochila para a joia."
+	pl._tirar_loot("lingote_" + metal(ordem), LINGOTES)
+	for g: String in gemas:
+		pl._tirar_loot("gema_" + g, 1)
+	pl.ganhar_profissao("joalheria", "Joalheria", int(load("res://scripts/world/rocha.gd").metais()[metal(ordem)].xp) * 4)
+	pl.save()
+	return "Você fez: %s." % ItemDB.get_item(id).display_name
