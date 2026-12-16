@@ -127,6 +127,8 @@ func itens() -> Array:
 					out.append({"tipo": "praca", "i": i, "k": 0, "pos": _v(cam_p[i]), "nome": "caminho %d" % (i + 1)})
 			if cidade.has("pescador"):
 				out.append({"tipo": "pescador", "i": 0, "k": 0, "pos": _v(cidade.pescador), "nome": "pescador"})
+			for i in Runas.ELEMENTOS.size():
+				out.append({"tipo": "runa", "i": i, "k": 0, "pos": lugar_runa(i), "nome": "runa de " + str(Runas.ELEMENTOS[i])})
 			for chave in ["plantacao", "criadouro"]:
 				out.append({"tipo": chave, "i": 0, "k": 0, "pos": _v(cidade.get(chave, ESTACOES_PADRAO[chave])), "nome": "plantação de papiro" if chave == "plantacao" else "criadouro de aranhas"})
 		"pessoa":
@@ -221,6 +223,8 @@ func mover_sel(g: Vector2) -> void:
 			cidade.pescador = _a(g)
 		"plantacao", "criadouro":
 			cidade[str(sel.tipo)] = _a(g)
+		"runa":
+			por_runa(Runas.ELEMENTOS[i], g)
 		"guardas", "moradores":
 			if int(sel.k) >= 0:
 				cidade[sel.tipo][i].rota[sel.k] = _a(g)
@@ -254,6 +258,10 @@ func verificar() -> PackedStringArray:
 	for m in cidade.get("moradores", []):
 		if m.has("casa") and not ids.has(str(m.casa)):
 			erros.append("%s mora em \"%s\", que não existe." % [m.nome, m.casa])
+	for i in Runas.ELEMENTOS.size():
+		var rp := lugar_runa(i)
+		if WorldMap.BLOCKED.contains(letra(int(rp.x), int(rp.y))):
+			erros.append("A pedra rúnica de %s está em parede ou água." % Runas.ELEMENTOS[i])
 	var lugares: Array = []
 	for chave in ["moradores", "guardas"]:
 		for pe in cidade.get(chave, []):

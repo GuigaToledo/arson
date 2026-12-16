@@ -56,6 +56,10 @@ static func pedras(isl: Node2D) -> void:
 		var o = load("res://scripts/world/oficina.gd").new()
 		o.tipo = "runa"
 		o.elemento = Runas.ELEMENTOS[i]
+		# cidade.json "runas": {elemento: [x, y]} é o lugar escolhido no editor de mapas
+		var postas = CityData.tudo().get("runas", {})
+		if postas is Dictionary and postas.get(Runas.ELEMENTOS[i]) is Array:
+			alvo = CityData.v(postas[Runas.ELEMENTOS[i]])
 		var onde := _chao_livre(isl, alvo)
 		Decor.clareiras.append(Vector3(onde.x, onde.y, 3.5))
 		o.position = Iso.to_screen(onde)

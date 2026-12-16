@@ -22,7 +22,7 @@ const TERRENOS := [
 ]
 const FERRAMENTAS := [["terreno", "Terreno"], ["objeto", "Objetos"], ["predio", "Prédios"], ["portao", "Portões e portas"], ["ponto", "Pontos"], ["pessoa", "Pessoas"], ["spawn", "Monstros (onde nascem)"], ["chefe", "Chefes e acampamentos"]]
 const PONTOS := [["lampioes", "Lampião"], ["bonecos", "Boneco de treino"], ["praca", "Praça (roda da noite)"], ["pescador", "Pescador"],
-	["plantacao", "Plantação de papiro"], ["criadouro", "Criadouro de aranhas"]]
+	["plantacao", "Plantação de papiro"], ["criadouro", "Criadouro de aranhas"], ["runa", "Pedra rúnica"]]
 ## Larguras dos vãos que podem ser abertos numa muralha: [tiles, nome].
 const VAOS := [["4", "Portão grande (4 tiles)"], ["3", "Portão médio (3 tiles)"], ["2", "Porta (2 tiles)"]]
 const MODELOS := ["taverneira", "vendedora", "carregador", "aguadeira", "anfora", "sacerdotisa", "fregues", "mercador", "ferreiro", "viajante", "guarda"]
@@ -37,6 +37,7 @@ const GITHUB_API := "https://api.github.com/repos/guigatoledo/arson/commits?path
 ## Dentro das muralhas (ligar_mundo.py) o chão é calçamento; fora, grama.
 ## Onde o jogo põe as estações se o cidade.json não disser (oficina.gd).
 const ESTACOES_PADRAO := {"plantacao": [304.5, 383.5], "criadouro": [258.5, 322.5]}
+const Runas := preload("res://scripts/game/runas.gd")
 const CIDADE_MURADA := Rect2i(267, 296, 45, 77)
 
 var base := "res://data"
@@ -62,6 +63,7 @@ var spawn_novo := "rato"
 var spawn_elite := false
 var spawn_volta := 0.0
 var spawn_nivel := 0
+var runa_nova := "fogo"
 ## Tela de dados (monstros, personagens...) e a área do mapa.
 var dados: Control
 var _meio: HBoxContainer

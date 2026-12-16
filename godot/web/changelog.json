@@ -1,5 +1,13 @@
 [
  {
+  "versao": "0.26.8",
+  "data": "2026-12-16",
+  "titulo": "Pedras rúnicas no editor de mapas",
+  "itens": [
+   "As 8 pedras rúnicas agora podem ser movidas no editor de mapas (ferramenta Pontos); o jogo usa o lugar que o editor gravar"
+  ]
+ },
+ {
   "versao": "0.26.7",
   "data": "2026-12-16",
   "titulo": "Moradores no lugar certo e movíveis no editor",

@@ -370,6 +370,17 @@ func _teste() -> void:
 	ok = ok and salvar()
 	carregar()
 	ests = ests and cidade.plantacao == [330.5, 350.5] and cidade.criadouro == [336.5, 357.5]
+	ponto_novo = "runa"
+	runa_nova = "gelo"
+	criar(Vector2(325.5, 350.5))
+	sel = {"tipo": "runa", "i": 0, "k": 0}
+	mover_sel(Vector2(327.5, 352.5))
+	var runas_ok: bool = itens().filter(func(it): return str(it.tipo) == "runa").size() == 8
+	ok = ok and salvar()
+	carregar()
+	runas_ok = runas_ok and cidade.runas.gelo == [325.5, 350.5] and cidade.runas.fogo == [327.5, 352.5]
+	print("EDITOR runas=", runas_ok, " ", cidade.get("runas"))
+	ok = ok and runas_ok
 	print("EDITOR estacoes (plantacao e criadouro)=", ests, " ", cidade.get("plantacao"), cidade.get("criadouro"))
 	ok = ok and ests
 	print("EDITOR mundo=", mundo_ok, " imagem=", img_ok, " spawn com nivel=", nasceu, " painel=", painel_ok, " queda gravada=", queda_ok, " areas=", _zonas_centro.size(), " portais=", _portais_campo.size())

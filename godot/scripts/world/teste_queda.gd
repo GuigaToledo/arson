@@ -41,6 +41,7 @@ func _rodar() -> void:
 	print("QUEDA propria: cranio=", cranio_a, " osso=", osso_a, " | do tipo: osso=", osso_b)
 	# a plantação e o criadouro vão para onde o editor mandou (cidade.json)
 	var Of = load("res://scripts/world/oficina.gd")
+	CityData.tudo().erase("plantacao")
 	var sem: Vector2 = Of._lugar("plantacao", Vector2(1, 1))
 	CityData.tudo()["plantacao"] = [310.5, 390.5]
 	var com: Vector2 = Of._lugar("plantacao", Vector2(1, 1))

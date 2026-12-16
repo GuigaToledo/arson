@@ -65,6 +65,9 @@ func criar(g: Vector2) -> void:
 					cidade.praca.centro = _a(g)
 				"pescador":
 					cidade.pescador = _a(g)
+				"runa":
+					por_runa(runa_nova, g)
+					sel = {"tipo": "runa", "i": Runas.ELEMENTOS.find(runa_nova), "k": 0}
 				"plantacao", "criadouro":
 					cidade[ponto_novo] = _a(g)
 					sel = {"tipo": ponto_novo, "i": 0, "k": 0}
@@ -101,6 +104,23 @@ func criar(g: Vector2) -> void:
 				regioes[alvo].chefes.append({"tipo": chefe_novo, "pos": _a(g)})
 				sel = {"tipo": "chefe", "i": alvo, "k": regioes[alvo].chefes.size() - 1}
 	_montar_painel()
+
+
+## Lugar da pedra rúnica `i`: o gravado no cidade.json ou o anel de sempre em volta da cidade (oficina.gd).
+func lugar_runa(i: int) -> Vector2:
+	var postas: Dictionary = cidade.get("runas", {})
+	var el: String = Runas.ELEMENTOS[i]
+	if postas.has(el):
+		return Vector2(float(postas[el][0]), float(postas[el][1]))
+	var centro := Vector2(CIDADE_MURADA.position) + Vector2(CIDADE_MURADA.size) * 0.5
+	var ang := TAU * i / Runas.ELEMENTOS.size() + 0.4
+	return (centro + Vector2(cos(ang) * 33.0, sin(ang) * 49.0)).floor() + Vector2(0.5, 0.5)
+
+
+func por_runa(el: String, g: Vector2) -> void:
+	if not cidade.has("runas"):
+		cidade["runas"] = {}
+	cidade.runas[el] = _a(g)
 
 
 func apagar() -> void:
@@ -389,7 +409,10 @@ func _montar_painel() -> void:
 			painel.add_child(_escolha(ts.map(func(n): return [n, n]), predio_novo, func(v): predio_novo = v))
 		"ponto":
 			painel.add_child(_rotulo("Clique no vazio para colocar o item escolhido; arraste para mover."))
-			painel.add_child(_escolha(PONTOS, ponto_novo, func(v): ponto_novo = v))
+			painel.add_child(_escolha(PONTOS, ponto_novo, func(v): ponto_novo = v; _montar_painel()))
+			if ponto_novo == "runa":
+				painel.add_child(_rotulo("Qual pedra o clique põe (dá para arrastar qualquer uma):"))
+				painel.add_child(_escolha(Runas.ELEMENTOS.map(func(e): return [e, "Pedra de " + str(e)]), runa_nova, func(v): runa_nova = v))
 		"spawn":
 			painel.add_child(_rotulo("Clique no mapa para pôr um monstro que sempre nasce ali; arraste para mover. Ele usa o nível e os números da aba de dados."))
 			var ops2: Array = []
