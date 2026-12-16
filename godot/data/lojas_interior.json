@@ -263,5 +263,14 @@
    ]
   ],
   "enfeites": []
+ },
+ "casa_zaira": {
+  "placa": "Papelaria"
+ },
+ "casa_12": {
+  "placa": "Serraria"
+ },
+ "casa_lira": {
+  "placa": "Druida"
  }
 }

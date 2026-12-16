@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.26.2",
+  "data": "2026-12-16",
+  "titulo": "Só vale portal ativado, e o mapa mostra portais e estações",
+  "itens": [
+   "Os pontos de viagem liberados antes (só de andar pela área) foram apagados uma vez: agora só valem os portais que você ativar",
+   "O mapa mostra os portais (cheio = ativado, vazado = ainda não) e as estações de produção (forja, bigorna, joalheria, bancadas, pedras rúnicas, criadouro e plantação)",
+   "Papelaria, Serraria e Druida ganharam placa na porta, como as outras lojas"
+  ]
+ }, {
   "versao": "0.26.1",
   "data": "2026-12-15",
   "titulo": "Portais de cada área e quest para quem já tem casa",

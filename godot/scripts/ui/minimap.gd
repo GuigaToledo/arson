@@ -168,6 +168,8 @@ func _draw() -> void:
 		draw_set_transform_matrix(Transform2D())
 		_marcadores()
 		_lojas()
+		_portais()
+		_estacoes()
 		_seta()
 		_objetivo()
 	_moldura()
@@ -282,6 +284,73 @@ func _simbolo_mapa(p: Vector2, r: float, s: String) -> void:
 			draw_line(p + Vector2(-r * 0.7, -r * 0.2), p + Vector2(r * 0.7, -r * 0.2), c, 1.4)
 		_:
 			draw_circle(p, r * 0.5, c)
+
+
+## Portais: cheio = ativado, vazado = ainda não (o da cidade é roxo, os de área são verdes).
+func _portais() -> void:
+	var arvore := get_tree()
+	if arvore == null:
+		return
+	var fonte := ThemeDB.fallback_font
+	for n in arvore.get_nodes_in_group("portais"):
+		if not is_instance_valid(n) or not (n is Node2D):
+			continue
+		var p: Vector2 = _no_mapa((n as Node2D).global_position)
+		if not _dentro(p):
+			continue
+		var campo: bool = n.has_meta("area")
+		var ativo: bool = not campo or (player.get("pontos") is Dictionary and player.pontos.has(str(n.get_meta("area"))))
+		var cor := Color(0.3, 0.9, 0.7) if campo else Color(0.75, 0.5, 1.0)
+		var r := 4.2 if inteiro else 3.0
+		ElemArt.circle(self, p, r + 1.0, Color(0.03, 0.04, 0.06))
+		if ativo:
+			ElemArt.circle(self, p, r, cor)
+			ElemArt.circle(self, p, r * 0.45, Color(0.04, 0.1, 0.12))
+		else:
+			ElemArt.arc(self, p, r - 0.6, 0, TAU, 14, cor, 1.4)
+		if inteiro:
+			var nome: String = str(n.get_meta("area")) if campo else str(n.get("titulo"))
+			if not ativo:
+				nome += " (inativo)"
+			draw_string_outline(fonte, p + Vector2(r + 3, 4), nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 4, Color.BLACK)
+			draw_string(fonte, p + Vector2(r + 3, 4), nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, cor)
+
+
+const ESTACOES := {
+	"forja": "Forja", "bigorna": "Bigorna", "joalheria": "Joalheria", "marcenaria": "Serraria (bancada)",
+	"escrita": "Escrita de livros", "livraria": "Papel e livros", "uniao": "Junção de varinhas",
+	"tear": "Tear", "corte": "Mesa de corte", "runa": "Pedra rúnica", "criadouro": "Criadouro de aranhas",
+	"plantacao": "Plantação de papiro",
+}
+
+
+## Estações de produção (bancadas, forja, pedras, criadouro, plantação): losango dourado, nome no mapa grande.
+func _estacoes() -> void:
+	var arvore := get_tree()
+	if arvore == null:
+		return
+	var fonte := ThemeDB.fallback_font
+	var feitos: Array = []
+	var nomes := {}
+	for n in arvore.get_nodes_in_group("oficinas"):
+		if not is_instance_valid(n) or not (n is Node2D) or bool(n.get("em_casa")) or not ESTACOES.has(str(n.get("tipo"))):
+			continue
+		var g: Vector2 = Iso.to_grid((n as Node2D).global_position)
+		if neblina != null and not neblina.visto(g):
+			continue
+		var p: Vector2 = _no_mapa((n as Node2D).global_position)
+		if not _dentro(p) or feitos.any(func(q: Vector2): return q.distance_to(p) < 4.0):
+			continue
+		feitos.append(p)
+		var r := 3.4 if inteiro else 2.4
+		var cor := Color(0.95, 0.72, 0.25)
+		ElemArt.poly(self, PackedVector2Array([p + Vector2(0, -r - 1), p + Vector2(r + 1, 0), p + Vector2(0, r + 1), p + Vector2(-r - 1, 0)]), Color(0.06, 0.04, 0.02))
+		ElemArt.poly(self, PackedVector2Array([p + Vector2(0, -r), p + Vector2(r, 0), p + Vector2(0, r), p + Vector2(-r, 0)]), cor)
+		var nome: String = ESTACOES[str(n.get("tipo"))]
+		if inteiro and not nomes.has(nome):
+			nomes[nome] = true
+			draw_string_outline(fonte, p + Vector2(r + 3, 4), nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 4, Color.BLACK)
+			draw_string(fonte, p + Vector2(r + 3, 4), nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, cor)
 
 
 ## Aparecem sempre (mesmo em lugar não explorado); os ajudantes dividem a marca do dono.

@@ -67,6 +67,7 @@ func _montar_campo() -> void:
 		var p: Node2D = Portal_.new()
 		p.name = "PortalCampo_%d" % portais_campo.size()
 		p.cor = Color(0.3, 0.9, 0.7)
+		p.set_meta("area", n)
 		p.montar(isl, tile, tile, "Portal: " + n, 0)
 		p.ao_entrar = _ativar.bind(n, tile, p)
 		portais_campo[n] = p

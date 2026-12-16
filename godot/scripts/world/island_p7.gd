@@ -339,7 +339,7 @@ func _teste_lojas() -> void:
 	var placas := find_children("Placa_*", "", true, false).size()
 	var enfeites := get_tree().get_nodes_in_group("enfeites").size()
 	print("LOJAS marcas=", marcas.keys(), " placas=", placas, " enfeites=", enfeites)
-	ok = ok and marcas.size() == 10 and placas == 7 and enfeites >= 8
+	ok = ok and marcas.size() == 10 and placas == 10 and enfeites >= 8
 	print("LOJAS OK" if ok else "LOJAS FALHOU")
 
 

@@ -73,6 +73,8 @@ func _load() -> void:
 		coleta_auto = str(c.get_value("jogador", "coleta_auto", ""))
 		var pv = c.get_value("jogador", "pontos", {})
 		pontos = pv if pv is Dictionary else {}
+		if int(c.get_value("jogador", "portais_v", 0)) < 1:
+			pontos = {}  # só vale portal ativado: os pontos de antes (liberados andando) saem
 		xp = int(c.get_value("jogador", "xp", 0))
 		if int(c.get_value("jogador", "xp_v", 1)) < 2:
 			xp = Rules.convert_xp_v1(xp)  # curva nova: mantém o nível de quem já jogava
@@ -142,6 +144,7 @@ func save() -> void:
 	c.set_value("jogador", "plantio", plantio)
 	c.set_value("jogador", "coleta_auto", coleta_auto)
 	c.set_value("jogador", "pontos", pontos)
+	c.set_value("jogador", "portais_v", 1)
 	c.set_value("jogador", "classe", classe)
 	c.set_value("jogador", "nome", Chars.nome)
 	c.set_value("jogador", "casa", casa)
