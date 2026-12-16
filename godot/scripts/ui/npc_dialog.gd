@@ -150,6 +150,17 @@ func _rotulo_tarefa(pedir: String) -> String:
 	return "Receber recompensa" if int(tk.count) >= int(tk.need) else "Ver missão"
 
 
+func _quest_casa() -> void:
+	HouseStore.carregar()
+	if not HouseStore.donas.is_empty():
+		_render("Você já tem uma casa, filho(a). Que ela te abrigue bem.")
+		return
+	if not player.ferramentas.has("quest_casa"):
+		player.ferramentas.append("quest_casa")
+		player.save()
+	_render("O templo cuida de quem chega. Vá até a Casa do Beco, perto da praça: o baú na porta é seu. Toque nele e a casa será sua, sem custo. A missão aparece no canto da tela.")
+
+
 func _cure() -> void:
 	player.hp = player.max_hp
 	player.mp = player.max_mp
@@ -296,6 +307,13 @@ func _render(say: String) -> void:
 	else:
 		_col.add_child(_lbl("Que a luz te guarde, %s. As missões de caça ficam com a Elyra, na Guilda." % nm))
 		_col.add_child(_row([_btn("Curar", _cure)]))
+		if npc.role == "sacerdotisa":
+			if HouseStore.quest_casa_aceita(player):
+				_col.add_child(_lbl("Vá até a Casa do Beco: o baú da porta tem as chaves. Toque nele para receber a casa.", 13, DIM))
+			elif HouseStore.ilimitado() or player.ferramentas.has("quest_casa_ok"):
+				pass
+			else:
+				_col.add_child(_row([_btn("Preciso de um lugar para morar", _quest_casa)]))
 	if say != "":
 		_col.add_child(_lbl("“%s”" % say, 15, Color(1, 0.92, 0.75)))
 	_col.add_child(UiKit.sep())

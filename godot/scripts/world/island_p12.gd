@@ -42,7 +42,9 @@ func _morador(nome: String, modelo: String, pontos: Array, exato := false) -> vo
 		n.add_child(mc)
 	if nome.begins_with("Dona Berta"):
 		n.add_to_group("npcs")
-	if CityData.casa_de(nome) != "" and rotina != null:
+	if loja != "":
+		n.waypoints = []  # quem vende fica parado na sua loja
+	elif CityData.casa_de(nome) != "" and rotina != null:
 		rotina.registrar(n, CityData.casa_de(nome))
 
 

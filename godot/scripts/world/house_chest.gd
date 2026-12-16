@@ -145,6 +145,11 @@ func _render() -> void:
 		var t := UiKit.label("À venda por %d de ouro. Baú com %d espaços, dividido entre todos os seus personagens neste aparelho, e você pode acordar aqui.\nVocê tem %d de ouro." % [int(c[1]), int(c[2]), player.gold], 15, UiKit.DIM)
 		t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_col.add_child(t)
+		if id == HouseStore.CASA_PRESENTE and HouseStore.quest_casa_aceita(player):
+			var pr := UiKit.label("Presente do templo: Lira pediu que esta casa fosse sua, sem custo.", 14, Color(0.65, 1.0, 0.65))
+			pr.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			_col.add_child(pr)
+			_col.add_child(UiKit.button("Receber a casa (grátis)", func(): _fazer(HouseStore.receber_presente(player, id)), 15, true))
 		_col.add_child(UiKit.button("Comprar por %d ouro" % int(c[1]), func(): _fazer(HouseStore.comprar(player, id)), 15, true))
 		_col.add_child(UiKit.button("Fechar", fechar, 14))
 		return

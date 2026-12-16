@@ -7,6 +7,25 @@ var player: Player
 ## "caca", "mochila" ou "" (nenhuma seguida).
 var seguindo := ""
 var botoes := {}
+var _auto := false
+const Tut := preload("res://scripts/game/tutorial.gd")
+const Exclama := preload("res://scripts/character/exclama_npc.gd")
+
+
+## "!" amarelo em quem tem missão agora (a quest em sequência e a recepcionista da guilda).
+func _marcar() -> void:
+	var quem: String = Tut.npc_alvo(player)
+	var elyra_livre: bool = player.task.is_empty() or Quests.completa(player.task)
+	for n in get_tree().get_nodes_in_group("npcs"):
+		var ex: Node = n.get_node_or_null("Exclama")
+		var tem: bool = (quem != "" and str(n.display_name).begins_with(quem)) or (n.role == "elfa" and elyra_livre)
+		if ex == null:
+			if not tem:
+				continue
+			ex = Exclama.new()
+			ex.name = "Exclama"
+			n.add_child(ex)
+		ex.visible = tem
 
 
 func _init() -> void:
@@ -60,16 +79,24 @@ func _textos() -> Dictionary:
 	var mm: Dictionary = player.mochila_missao
 	if not mm.is_empty():
 		out["mochila"] = "Chefe: volte até Elyra" if bool(mm.feito) else "Chefe: derrote %s" % player.Mochilas.nome_chefe(int(mm.ordem))
+	var tt: String = Tut.texto(player)
+	if tt != "":
+		out["tut"] = tt
 	return out
 
 
 func atualizar() -> void:
 	if player == null:
 		return
+	Tut.conferir(player)
+	_marcar()
 	var textos := _textos()
+	if not _auto and textos.has("tut"):
+		_auto = true
+		seguindo = "tut"
 	if not textos.has(seguindo):
 		seguindo = ""
-	for chave in ["caca", "mochila"]:
+	for chave in ["caca", "mochila", "tut"]:
 		var b: Button = botoes.get(chave)
 		if not textos.has(chave):
 			if b != null:
@@ -89,6 +116,17 @@ func atualizar() -> void:
 ## Posição no mundo do objetivo seguido (Vector2.INF = nada a mostrar).
 func alvo() -> Vector2:
 	if player == null or seguindo == "":
+		return Vector2.INF
+	if seguindo == "tut":
+		if Tut.passo(player) == 0 and Tut.tem(player, "quest_casa"):
+			for c in get_tree().get_nodes_in_group("casas"):
+				if c.id == HouseStore.CASA_PRESENTE:
+					return c.global_position
+			return Vector2.INF
+		var quem: String = Tut.npc_alvo(player)
+		for n in get_tree().get_nodes_in_group("npcs"):
+			if quem != "" and str(n.display_name).begins_with(quem):
+				return n.global_position
 		return Vector2.INF
 	var feito := false
 	var tipo := ""

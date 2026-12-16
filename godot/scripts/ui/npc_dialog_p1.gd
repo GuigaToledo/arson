@@ -303,6 +303,12 @@ func _druida() -> void:
 
 ## Ferramentas de ofício do Borin (ficam com o personagem, não ocupam espaço).
 func _ferramentas() -> void:
+	var Tut = load("res://scripts/game/tutorial.gd")
+	if Tut.passo(player) == 1:
+		_col.add_child(_lbl("Missão: o templo pediu que eu lhe entregue o necessário para os ofícios.", 13, Color(1, 0.9, 0.4)))
+		_col.add_child(_row([_btn("Receber todas as ferramentas (missão)", func():
+			Tut.dar_ferramentas(player)
+			call("_render", "Picareta, martelo, kit de joalheiro, machado, pilão, pena e tinta, tesoura e o laço. Agora as aulas: Zaira (papel e livros), Corvin (escrita) e Aveline (junção). Depois faça o conjunto nível 1 a 10."))]))
 	if player.ferramentas.has(Mineracao.FERRAMENTA):
 		_col.add_child(_lbl("Picareta: você já tem. Toque numa rocha de minério para minerar.", 13, DIM))
 	else:

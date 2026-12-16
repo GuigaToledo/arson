@@ -1591,3 +1591,70 @@ func _teste_bau() -> void:
 	HouseStore.saque = {}
 	print("BAU OK" if ok else "BAU FALHOU")
 	get_tree().quit()
+
+
+## Teste (--teste-questcasa): quest inicial em sequência (casa, ferramentas, aulas, conjunto, fazenda, guilda).
+func _teste_questcasa() -> void:
+	await get_tree().create_timer(2.0).timeout
+	var Tut = load("res://scripts/game/tutorial.gd")
+	HouseStore.carregar()
+	HouseStore.donas = []
+	player.ferramentas = []
+	player.casa = ""
+	player.bag.clear()
+	player.fazenda = {}
+	player.plantio = {}
+	player.mochila_missao = {}
+	player.mochila = 0
+	var antes: String = HouseStore.receber_presente(player, "casa_10")
+	var sem_quest: bool = antes != "" and HouseStore.donas.is_empty() and Tut.passo(player) == 0 and Tut.npc_alvo(player) == "Lira"
+	player.ferramentas.append("quest_casa")
+	var outra: String = HouseStore.receber_presente(player, "casa_11")
+	var so_beco: bool = outra != "" and HouseStore.donas.is_empty()
+	var hud := preload("res://scripts/ui/quests_hud.gd").new()
+	hud.player = player
+	add_child(hud)
+	hud.atualizar()
+	var tem_botao: bool = hud.botoes.has("tut") and hud.botoes["tut"].visible and hud.seguindo == "tut"
+	var aponta: bool = hud.alvo() != Vector2.INF
+	var ok_msg: String = HouseStore.receber_presente(player, "casa_10")
+	var deu: bool = ok_msg == "" and HouseStore.tem("casa_10") and player.casa == "casa_10" and Tut.passo(player) == 1
+	var de_novo: bool = HouseStore.receber_presente(player, "casa_10") != ""
+	# passo 1: ferramentas do Borin
+	Tut.dar_ferramentas(player)
+	var ferr: bool = Tut.passo(player) == 2 and player.ferramentas.has("laco") and player.ferramentas.has("machado") and player.ferramentas.has("kit_joalheiro")
+	# passo 2: três aulas
+	for a in Tut.AULAS:
+		player.ferramentas.append(a)
+	var aulas: bool = Tut.passo(player) == 3
+	# passo 3: conjunto 1 completo (mochila + baú)
+	var classe: String = player.classe
+	for pc in ["cabeca", "peito", "maos", "pernas", "pes", "capa", "cajado", "livro"]:
+		player.bag.append("serie.1.%s.%s~||1" % [classe, pc])
+	var meio: bool = Tut.passo(player) == 3
+	player.bag.append("anel.1#j.safira.1")
+	HouseStore.itens.append("amu.1#j.rubi.2")
+	var conj: bool = Tut.passo(player) == 4
+	# passo 4: fazenda
+	player.fazenda = {"aranhas": [[1, 0.0]], "colmeias": [1]}
+	player.plantio = {"canteiros": [[1, 0.0]]}
+	var faz: bool = Tut.passo(player) == 5 and Tut.npc_alvo(player) == "Elyra"
+	# passo 5: guilda
+	player.mochila_missao = {"ordem": 1, "feito": false}
+	var ouro0: int = player.gold
+	hud.atualizar()
+	var fim: bool = Tut.passo(player) == 6 and player.ferramentas.has("tut_ok") and player.gold == ouro0 + Tut.RECOMPENSA
+	hud.atualizar()
+	var sem_texto: bool = not hud.botoes["tut"].visible and player.gold == ouro0 + Tut.RECOMPENSA
+	# "!" amarelo: Elyra sem missão ativa
+	var elfa: Npc = get_tree().get_nodes_in_group("npcs").filter(func(n): return n.role == "elfa")[0]
+	player.task = {}
+	hud.atualizar()
+	var exc: bool = elfa.get_node_or_null("Exclama") != null and elfa.get_node("Exclama").visible
+	# quem vende fica parado
+	var parados: bool = true
+	for n in get_tree().get_nodes_in_group("npcs"):
+		if n.has_meta("loja") and not n.waypoints.is_empty():
+			parados = false
+	print("QUESTCASA sem quest=", sem_quest, " so beco=", so_beco, " botao=", tem_botao, " seta=", aponta, " deu=", deu, " nao repete=", de_novo, " ferr=", ferr, " aulas=", aulas, " meio=", meio, " conj=", conj, " faz=", faz, " fim=", fim, " sem texto=", sem_texto, " exclama=", exc, " parados=", parados)
+	print("QUESTCASA OK" if sem_quest and so_beco and tem_botao and aponta and deu and de_novo and ferr and aulas and meio and conj and faz and fim and sem_texto and exc and parados else "QUESTCASA FALHOU")

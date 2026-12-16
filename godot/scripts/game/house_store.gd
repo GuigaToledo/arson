@@ -165,6 +165,27 @@ static func comprar(p: Player, id: String) -> String:
 	return ""
 
 
+## Casa do começo: presente do templo (quest de Lira). Vale só para a Casa do Beco.
+const CASA_PRESENTE := "casa_10"
+
+
+static func quest_casa_aceita(p: Player) -> bool:
+	return p.ferramentas.has("quest_casa") and not p.ferramentas.has("quest_casa_ok")
+
+
+static func receber_presente(p: Player, id: String) -> String:
+	carregar()
+	if id != CASA_PRESENTE or not quest_casa_aceita(p):
+		return "Esta casa não é um presente para você."
+	if not donas.has(id):
+		donas.append(id)
+		salvar()
+	p.ferramentas.append("quest_casa_ok")
+	p.casa = id
+	p.save()
+	return ""
+
+
 static func guardar_item(p: Player, id: String) -> String:
 	if not p.bag.has(id) or p.equipment.to_ids().values().has(id):
 		return "Tire o item do corpo antes de guardar."

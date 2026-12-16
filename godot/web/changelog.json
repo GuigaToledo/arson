@@ -1,5 +1,16 @@
 [
  {
+  "versao": "0.26.0",
+  "data": "2026-12-15",
+  "titulo": "Quest inicial em sequência",
+  "itens": [
+   "Lira, no templo, dá a primeira missão: a Casa do Beco é um presente (grátis); vá até o baú da porta e receba",
+   "Depois: Borin entrega todas as ferramentas, Zaira, Corvin e Aveline dão as aulas, e você faz o conjunto nível 1 a 10, monta a fazenda (aranha, colmeia e papiro) e termina na Guilda com a missão de Chefe (mochila) e a caça",
+   "Quem tem missão para você fica com um ! amarelo brilhante sobre a cabeça; a missão segue no canto da tela com seta no mapa",
+   "Quem vende fica parado na sua loja, sem passear pela cidade"
+  ]
+ },
+ {
   "versao": "0.25.1",
   "data": "2026-12-15",
   "titulo": "Fundir tudo na joalheria",
