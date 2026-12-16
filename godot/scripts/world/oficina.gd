@@ -485,6 +485,7 @@ func _escrita(lista: VBoxContainer) -> void:
 	if not _pl.ferramentas.has(Marcenaria.AULA_ESCRITA):
 		lista.add_child(UiKit.label("Peça a aula de escrita ao Corvin, o Escriba (é de graça). Ele ensina a escrever nos livros e a encantá-los.", 14))
 		return
+	_pl.compactar_bolsa()
 	var livros: Array = _pl.bag.filter(func(i): return Livros.eh_livro(str(i)))
 	if livros.is_empty():
 		lista.add_child(UiKit.label("Nenhum livro de conjunto na mochila.", 13))

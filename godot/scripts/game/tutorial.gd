@@ -18,17 +18,26 @@ static func tem(p, flag: String) -> bool:
 
 
 ## Peças do conjunto 1 (níveis 1 a 10) que o personagem tem: mochila, corpo e baú.
+## Não copia a mochila: o HUD chama isto o tempo todo, e uma mochila inchada travava o quadro.
 static func pecas_do_set(p) -> Array:
-	var ids: Array = Array(p.bag)
-	ids.append_array(p.equipment.to_ids().values())
-	HouseStore.carregar()
-	ids.append_array(HouseStore.itens)
 	var achadas := {}
-	for raw in ids:
+	_marcar_pecas(achadas, p.bag)
+	if achadas.size() < PECAS_SET.size() and p.equipment != null:
+		_marcar_pecas(achadas, p.equipment.to_ids().values())
+	if achadas.size() < PECAS_SET.size():
+		HouseStore.carregar()
+		_marcar_pecas(achadas, HouseStore.itens)
+	return achadas.keys()
+
+
+static func _marcar_pecas(achadas: Dictionary, lista: Array) -> void:
+	for raw in lista:
+		if achadas.size() >= PECAS_SET.size():
+			return
 		var s := str(raw).get_slice("~", 0)
 		var peca := ""
 		if s.begins_with("serie.1."):
-			peca = s.get_slice(".", 3)
+			peca = s.get_slice("#", 0).get_slice(".", 3)  # o cajado vem como "cajado#0.4.5" (variante)
 		elif s.begins_with("anel.1#"):
 			peca = "anel"
 		elif s.begins_with("amu.1#"):
@@ -36,7 +45,6 @@ static func pecas_do_set(p) -> Array:
 		if peca == "":
 			continue
 		achadas[IGUAL.get(peca, peca)] = true
-	return achadas.keys()
 
 
 static func fazenda_pronta(p) -> bool:
@@ -68,21 +76,72 @@ static func passo(p) -> int:
 	return PASSOS
 
 
-## Linha do HUD ("" = nenhuma missão).
+const NOME_PECA := {"cabeca": "cabeça", "peito": "peito", "maos": "mãos", "pernas": "pernas", "pes": "pés", "capa": "capa",
+	"cajado": "cajado", "livro": "livro", "anel": "anel", "amuleto": "amuleto"}
+## Onde cada peça se faz (a dica do que fazer agora).
+const ONDE_PECA := {
+	"cabeca": "forja do Borin (lingotes de cobre) ou tecelagem", "peito": "forja do Borin (lingotes de cobre) ou tecelagem",
+	"maos": "forja do Borin (lingotes de cobre) ou tecelagem", "pernas": "forja do Borin (lingotes de cobre) ou tecelagem",
+	"pes": "forja do Borin (lingotes de cobre) ou tecelagem", "capa": "mesa de corte da tecelagem (pano de teia de aranha)",
+	"cajado": "serraria do Tobias + foco da joalheria + junção da Aveline", "livro": "papel da Zaira + couro, na encadernação",
+	"anel": "joalheria da ferraria (2 lingotes de cobre + gema)", "amuleto": "joalheria da ferraria (2 lingotes de cobre + gema)",
+}
+
+
+static func ferramentas_tem(p) -> int:
+	return FERRAMENTAS.filter(func(f): return tem(p, f)).size()
+
+
+## Peças do conjunto 1 que ainda faltam (chaves de PECAS_SET).
+static func pecas_faltando(p) -> Array:
+	var tem_ := pecas_do_set(p)
+	return PECAS_SET.filter(func(k): return not tem_.has(k))
+
+
+## [aranhas, colmeias, canteiros] da fazenda inicial.
+static func fazenda_contagem(p) -> Array:
+	return [mini(1, Array(p.fazenda.get("aranhas", [])).size()), mini(1, Array(p.fazenda.get("colmeias", [])).size()), mini(1, Array(p.plantio.get("canteiros", [])).size())]
+
+
+## A missão está em andamento (aceita e ainda não concluída)?
+static func ativa(p) -> bool:
+	return tem(p, "quest_casa") and not tem(p, "tut_ok")
+
+
+## As aulas só abrem na etapa delas (ou depois, ou para quem nunca fez a missão).
+static func aula_liberada(p) -> bool:
+	return not ativa(p) or passo(p) >= 2
+
+
+## Texto do HUD: título da etapa com contador e, na linha de baixo, o que falta ("" = nenhuma missão).
 static func texto(p) -> String:
-	match passo(p):
+	var n := passo(p)
+	var cab := "Etapa %d/%d · " % [n + 1, PASSOS]
+	match n:
 		0:
-			return "Casa: vá até a Casa do Beco e receba as chaves" if tem(p, "quest_casa") else "Fale com Lira, no templo"
+			if not tem(p, "quest_casa"):
+				return cab + "Fale com Lira, no templo\nEla te leva até a sua primeira casa"
+			return cab + "Casa do Beco (0/1)\nEntre na casa e toque no baú para receber as chaves"
 		1:
-			return "Ferramentas: fale com Borin, o Ferreiro"
+			return cab + "Ferramentas (%d/%d)\nFale com Borin, o Ferreiro, na ferraria" % [ferramentas_tem(p), FERRAMENTAS.size()]
 		2:
-			return "Aulas grátis (%d/3): Zaira, Corvin e Aveline" % aulas_feitas(p)
+			var quem: Array = []
+			for a: String in AULAS:
+				if not tem(p, a):
+					quem.append(str(PROFESSORES[a]))
+			return cab + "Aulas grátis (%d/%d)\nFalta falar com: %s" % [aulas_feitas(p), AULAS.size(), ", ".join(quem)]
 		3:
-			return "Conjunto nível 1 a 10 (%d/%d peças): minere, funda, forje, teça e escreva" % [pecas_do_set(p).size(), PECAS_SET.size()]
+			var falta_: Array = pecas_faltando(p)
+			var nomes: Array = falta_.map(func(k): return NOME_PECA[k])
+			return cab + "Conjunto nível 1 a 10 (%d/%d peças)\nFalta: %s\nPróxima: %s" % [PECAS_SET.size() - falta_.size(), PECAS_SET.size(), ", ".join(nomes), ONDE_PECA[falta_[0]]]
 		4:
-			return "Fazenda: uma aranha no criadouro, uma colmeia e papiro plantado"
+			var c := fazenda_contagem(p)
+			return cab + "Fazenda (%d/3)\nAranha no criadouro %d/1 · Colmeia %d/1 · Papiro plantado %d/1" % [c[0] + c[1] + c[2], c[0], c[1], c[2]]
 		5:
-			return "Guilda: fale com Elyra, pegue a missão de Chefe (mochila) e cace monstros"
+			var nv: int = int(p.Mochilas.missao(1).nivel)
+			if p.level < nv:
+				return cab + "Guilda · nível %d/%d\nPeça missões de caça à Elyra e cace monstros até o nível %d; depois ela dá a missão de Chefe (mochila)" % [p.level, nv, nv]
+			return cab + "Missão de Chefe (0/1)\nFale com Elyra e toque em Missão de Chefe"
 	return ""
 
 

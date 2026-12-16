@@ -1,5 +1,26 @@
 [
  {
+  "versao": "0.26.4",
+  "data": "2026-12-16",
+  "titulo": "Quest inicial conferida de ponta a ponta",
+  "itens": [
+   "Cada etapa da missão mostra o que falta com contador (ferramentas 0/8, aulas 0/3, conjunto 0/10 com as peças que faltam e onde fazer, fazenda 0/3, nível 1/10) e a distância até o objetivo",
+   "Toque duas vezes na missão, embaixo do minimapa: o personagem anda sozinho até lá",
+   "O cajado nunca contava no conjunto 1 a 10 e a missão ficava parada nessa etapa: corrigido",
+   "A última etapa avisa que a missão de Chefe pede nível 10 e manda caçar com a Elyra até chegar lá",
+   "As aulas só abrem depois de pegar as ferramentas com o Borin (uma etapa termina antes de começar a próxima)",
+   "Andar até um lugar não trava mais ao sair do templo ou de dentro das lojas: o caminho confere as paredes e vai em linha reta quando dá"
+  ]
+ }, {
+  "versao": "0.26.3",
+  "data": "2026-12-16",
+  "titulo": "Mochila repetida não trava mais o jogo",
+  "itens": [
+   "Se a mochila tinha o mesmo item milhares de vezes, abrir a bolsa, vender no ferreiro ou equipar anel, colar e foco travava e fechava o jogo. Agora cada item fica uma vez, ao entrar",
+   "Equipar olha só o que está na mochila, e a missão do conjunto 1 a 10 para de reler a mochila inteira o tempo todo"
+  ]
+ },
+ {
   "versao": "0.26.2",
   "data": "2026-12-16",
   "titulo": "Só vale portal ativado, e o mapa mostra portais e estações",

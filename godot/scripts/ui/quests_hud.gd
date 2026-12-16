@@ -66,9 +66,30 @@ func _vestir(b: Button, ativa: bool) -> void:
 	b.set_meta("ativa", ativa)
 
 
+var _ult := {}  # chave -> instante (ms) do último toque
+
+
+## Um toque liga/desliga a seta; dois toques seguidos fazem o personagem andar até o objetivo.
 func seguir(chave: String) -> void:
+	var agora := Time.get_ticks_msec()
+	if agora - int(_ult.get(chave, -100000)) < 450:
+		_ult[chave] = -100000
+		seguindo = chave
+		atualizar()
+		andar()
+		return
+	_ult[chave] = agora
 	seguindo = "" if seguindo == chave else chave
 	atualizar()
+
+
+## Anda sozinho até o objetivo seguido. Devolve "" ou o motivo de não ir.
+func andar() -> String:
+	var a := alvo()
+	if a == Vector2.INF:
+		player._msg("Nada para ir agora.", Color(1.0, 0.7, 0.5))
+		return "sem destino"
+	return player.ir_para(a)
 
 
 ## As missões abertas: chave -> texto.
@@ -105,6 +126,10 @@ func atualizar() -> void:
 		if b == null:
 			b = _botao(chave)
 		var t: String = ("» " if seguindo == chave else "") + str(textos[chave])
+		if seguindo == chave:
+			var al := alvo()
+			if al != Vector2.INF:
+				t += "\nDistância: %d passos · toque 2x para ir" % int(Iso.to_grid(player.global_position).distance_to(Iso.to_grid(al)))
 		if b.text != t:
 			b.text = t
 			b.size = Vector2.ZERO

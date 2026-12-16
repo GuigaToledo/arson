@@ -92,6 +92,7 @@ func _load() -> void:
 		var bg = c.get_value("jogador", "bolsa", [])
 		if bg is Array and not bg.is_empty():
 			bag = bg.map(func(x): return str(x))
+			compactar_bolsa()  # cópias do mesmo id incham o arquivo e travam o ferreiro e a bolsa
 			for bid in bag:
 				ItemDB.get_item(bid)  # registra os itens únicos para os menus
 		var lt = c.get_value("jogador", "saque", {})
@@ -134,7 +135,32 @@ func _load() -> void:
 	mp = max_mp
 
 
+## Tira ids repetidos da mochila (cada item fabricado já é único; a mesma string várias vezes
+## é cópia). Devolve quantos saíram. Sem isso, a bolsa e o ferreiro criam um controle por cópia.
+func compactar_bolsa() -> int:
+	var vistos := {}
+	for id in bag:
+		var s := str(id)
+		if vistos.has(s):
+			var limpa: Array = []
+			vistos.clear()
+			for id2 in bag:
+				var s2 := str(id2)
+				if vistos.has(s2):
+					continue
+				vistos[s2] = true
+				limpa.append(s2)
+			var tirou := bag.size() - limpa.size()
+			bag = limpa
+			if tirou > 0 and is_inside_tree():
+				Registro.add("aviso", "A mochila tinha %d cópias do mesmo item. Cada item ficou uma vez." % tirou)
+			return tirou
+		vistos[s] = true
+	return 0
+
+
 func save() -> void:
+	compactar_bolsa()
 	var c := ConfigFile.new()
 	c.set_value("jogador", "mundo", Chars.MUNDO)
 	c.set_value("jogador", "chefes", chefes_mortos)

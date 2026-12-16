@@ -365,6 +365,7 @@ func _bag_list() -> Array:
 func _refresh() -> void:
 	if panel == null or not panel.visible:
 		return
+	player.compactar_bolsa()
 	for slot in buttons:
 		var it := player.equipment.get_item(slot)
 		buttons[slot].set_item(it, slot)

@@ -67,20 +67,150 @@ func _obstruido(t: Vector2i) -> bool:
 
 
 func _planejar(mundo: Vector2) -> String:
-	# acha o caminho e confere com a física; os tiles obstruídos viram parede e o caminho refaz
-	for volta in 12:
-		var motivo := _planejar_terreno(mundo)
-		if motivo != "":
-			return motivo
+	# a física (móveis, paredes) entra como custo dentro do A*; só emperrar de verdade vira parede (_bloqueios)
+	return _planejar_terreno(mundo)
+
+
+const VIZINHOS := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]
+const MAX_EXPANSOES := 60000
+const PENALIDADE_PAREDE := 25.0
+var _anda := {}      # tile -> andável (cache do plano atual)
+var _passos := {}    # (a, b) -> dá para ir de um tile ao outro sem bater em parede
+var _cheios := {}    # tile -> tem algo sólido em cima (móvel, pedra, árvore)
+
+
+func _andavel(t: Vector2i, caixa: Rect2i) -> bool:
+	if not caixa.has_point(t) or _bloqueios.has(t):
+		return false
+	if not _anda.has(t):
+		_anda[t] = Actor.walkable.call(Iso.to_screen(Vector2(t.x + 0.5, t.y + 0.5)))
+	return _anda[t]
+
+
+func _cheio(t: Vector2i) -> bool:
+	if not _cheios.has(t):
+		_cheios[t] = _obstruido(t)
+	return _cheios[t]
+
+
+## Do centro de um tile ao do vizinho há parede no meio? As paredes ficam entre os tiles: o mapa de
+## terreno não mostra, só a física. Monstros, jogadores e portões não contam.
+func _passa(a: Vector2i, b: Vector2i) -> bool:
+	var chave := Vector4i(a.x, a.y, b.x, b.y)
+	if _passos.has(chave):
+		return _passos[chave]
+	var espaco: PhysicsDirectSpaceState2D = pl.get_world_2d().direct_space_state
+	var q := PhysicsRayQueryParameters2D.create(Iso.to_screen(Vector2(a.x + 0.5, a.y + 0.5)), Iso.to_screen(Vector2(b.x + 0.5, b.y + 0.5)), pl.collision_mask)
+	var fora: Array[RID] = [pl.get_rid()]
+	var livre := true
+	for volta in 4:
+		q.exclude = fora
+		var r: Dictionary = espaco.intersect_ray(q)
+		if r.is_empty():
+			break
+		var c = r.collider
+		if (c is CharacterBody2D) or (c is Node and c.is_in_group("portao")):
+			fora.append(r.rid)
+			continue
+		livre = false
+		break
+	_passos[chave] = livre
+	_passos[Vector4i(b.x, b.y, a.x, a.y)] = livre
+	return livre
+
+
+## A* que confere cada passo com a física (só olha os tiles que visita). Devolve os tiles do caminho.
+func _achar(de: Vector2i, para: Vector2i, caixa: Rect2i) -> Array[Vector2i]:
+	_anda = {}
+	_passos = {}
+	_cheios = {}
+	var vazio: Array[Vector2i] = []
+	if not _andavel(para, caixa):
+		# o destino em si está tomado (baú, móvel): vale o tile livre mais perto dele
 		var achou := false
-		for p: Vector2 in _caminho:
-			var t := Vector2i(p.floor())
-			if not _bloqueios.has(t) and _obstruido(t):
-				_bloqueios[t] = true
-				achou = true
+		for r in range(1, 5):
+			for dy in range(-r, r + 1):
+				for dx in range(-r, r + 1):
+					var t := para + Vector2i(dx, dy)
+					if not achou and maxi(absi(dx), absi(dy)) == r and _andavel(t, caixa):
+						para = t
+						achou = true
+			if achou:
+				break
 		if not achou:
-			return ""
-	return ""
+			return vazio
+	var custo := {de: 0.0}
+	var veio := {}
+	var aberto: Array = [[0.0, de]]  # heap mínimo de [prioridade, tile]
+	var fechado := {}
+	var expansoes := 0
+	while not aberto.is_empty():
+		var topo: Array = _tirar(aberto)
+		var t: Vector2i = topo[1]
+		if fechado.has(t):
+			continue
+		fechado[t] = true
+		if t == para:
+			var rota: Array[Vector2i] = [t]
+			while veio.has(rota[0]):
+				rota.push_front(veio[rota[0]])
+			return rota
+		expansoes += 1
+		if expansoes > MAX_EXPANSOES:
+			break
+		for d: Vector2i in VIZINHOS:
+			var n := t + d
+			if fechado.has(n) or not _andavel(n, caixa):
+				continue
+			if d.x != 0 and d.y != 0 and not (_andavel(t + Vector2i(d.x, 0), caixa) and _andavel(t + Vector2i(0, d.y), caixa)):
+				continue  # diagonal só se os dois lados estão livres
+			# parede no meio do passo ou móvel no tile: não proíbe (o raio pode bater no batente de uma porta), só encarece
+			var c: float = float(custo[t]) + (1.4142 if d.x != 0 and d.y != 0 else 1.0)
+			if not _passa(t, n):
+				c += PENALIDADE_PAREDE
+			if _cheio(n):
+				c += PENALIDADE_PAREDE
+			if not custo.has(n) or c < float(custo[n]):
+				custo[n] = c
+				veio[n] = t
+				_por(aberto, [c + Vector2(n).distance_to(Vector2(para)), n])
+	return vazio
+
+
+func _por(h: Array, e: Array) -> void:
+	h.append(e)
+	var i := h.size() - 1
+	while i > 0:
+		var p := (i - 1) / 2
+		if float(h[p][0]) <= float(h[i][0]):
+			break
+		var tmp = h[p]
+		h[p] = h[i]
+		h[i] = tmp
+		i = p
+
+
+func _tirar(h: Array) -> Array:
+	var topo: Array = h[0]
+	var ult: Array = h.pop_back()
+	if not h.is_empty():
+		h[0] = ult
+		var i := 0
+		while true:
+			var l := i * 2 + 1
+			var r := l + 1
+			var m := i
+			if l < h.size() and float(h[l][0]) < float(h[m][0]):
+				m = l
+			if r < h.size() and float(h[r][0]) < float(h[m][0]):
+				m = r
+			if m == i:
+				break
+			var tmp = h[m]
+			h[m] = h[i]
+			h[i] = tmp
+			i = m
+	return topo
 
 
 func _planejar_terreno(mundo: Vector2) -> String:
@@ -96,19 +226,7 @@ func _planejar_terreno(mundo: Vector2) -> String:
 	caixa = Rect2i(inicio, caixa.end - inicio)
 	if caixa.get_area() > LIMITE:
 		return "Muito longe: escolha um ponto mais perto"
-	var a := AStarGrid2D.new()
-	a.region = caixa
-	a.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
-	a.update()
-	for y in range(caixa.position.y, caixa.end.y):
-		for x in range(caixa.position.x, caixa.end.x):
-			if not Actor.walkable.call(Iso.to_screen(Vector2(x + 0.5, y + 0.5))):
-				a.set_point_solid(Vector2i(x, y), true)
-	for b: Vector2i in _bloqueios:
-		if caixa.has_point(b):
-			a.set_point_solid(b, true)
-	a.set_point_solid(de, false)
-	var ids := a.get_id_path(de, para, true)
+	var ids := _achar(de, para, caixa)
 	if ids.is_empty():
 		return "Não há caminho até lá"
 	for i in range(1, ids.size()):
@@ -118,6 +236,20 @@ func _planejar_terreno(mundo: Vector2) -> String:
 	_ultimo = pl.global_position
 	pl.marker.show_at(destino)
 	return ""
+
+
+## O corpo vai em linha reta de `a` até `b` sem bater em nada sólido (monstros e portões não contam)?
+func _reto(espaco: PhysicsDirectSpaceState2D, a: Vector2, b: Vector2) -> bool:
+	var forma := CircleShape2D.new()
+	forma.radius = 9.0
+	var q := PhysicsShapeQueryParameters2D.new()
+	q.shape = forma
+	q.transform = Transform2D(0.0, a)
+	q.motion = b - a
+	q.collision_mask = pl.collision_mask
+	q.exclude = [pl.get_rid()]
+	var r: PackedFloat32Array = espaco.cast_motion(q)
+	return r.size() >= 2 and r[0] >= 1.0
 
 
 func _physics_process(delta: float) -> void:
@@ -135,6 +267,14 @@ func _physics_process(delta: float) -> void:
 		cancelar()
 		pl.target = null
 		return
+	# atalho: vai direto para o ponto mais longe do caminho que o corpo alcança em linha reta (não precisa
+	# passar no centro de cada tile; em loja cheia de móvel isso é o que destrava)
+	var espaco: PhysicsDirectSpaceState2D = pl.get_world_2d().direct_space_state
+	for i in range(mini(_caminho.size() - 1, 5), 0, -1):
+		if _reto(espaco, pl.global_position, Iso.to_screen(_caminho[i])):
+			for k in i:
+				_caminho.remove_at(0)
+			break
 	_meu = Iso.to_screen(_caminho[0])
 	pl.target = _meu
 	_parado += delta
@@ -144,7 +284,7 @@ func _physics_process(delta: float) -> void:
 			var mundo := destino
 			_tentativas += 1
 			_bloqueios[Vector2i(_caminho[0].floor())] = true
-			var re := "" if _tentativas <= 25 else "muitas tentativas"
+			var re := "" if _tentativas <= 80 else "muitas tentativas"
 			if re == "":
 				re = _planejar(mundo)
 			if re != "":

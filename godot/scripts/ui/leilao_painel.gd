@@ -203,8 +203,8 @@ func _entregar(k: String, x: String, q: int) -> void:
 	var id := x
 	if player.bag.has(id):
 		id = load("res://scripts/game/runas.gd").unico(id)
-	if not player.give_item(id, true):
-		player.bag.append(id)
+	# give_item recusa id repetido; acrescentar mesmo assim enchia a mochila com a mesma string
+	player.give_item(id, true)
 
 
 func _na_bolsa(id: String) -> bool:

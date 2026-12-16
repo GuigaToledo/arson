@@ -3,11 +3,31 @@ class_name EquipmentPanel
 extends "res://scripts/ui/equipment_panel_p1.gd"
 
 
+## O que a mochila tem para este espaço. Varrer o catálogo inteiro (cada joia fabricada fica
+## registrada) e a mochila de novo para cada um travava ao equipar anel, colar ou foco.
+func _opcoes_do_espaco(slot: int, so_nivel: bool) -> Array:
+	var out: Array = []
+	var ja := {}
+	for id in player.bag:
+		var s := str(id)
+		if ja.has(s):
+			continue
+		ja[s] = true
+		var it := ItemDB.get_item(s)
+		if it == null or not EquipSlot.cabe(it.slot, slot):
+			continue
+		if so_nivel and player.level < it.level_req:
+			continue
+		out.append(it)
+	out.sort_custom(func(a, b): return String(a.id) < String(b.id))
+	return out
+
+
 func _cycle(slot: int) -> void:
-	var options := ItemDB.for_slot(slot).filter(func(it): return player.owns(String(it.id)) and player.level >= it.level_req)
+	var options := _opcoes_do_espaco(slot, true)
 	if options.is_empty():
 		# tem o item mas não o nível: avisa em vez de não fazer nada
-		var locked := ItemDB.for_slot(slot).filter(func(it): return player.owns(String(it.id)))
+		var locked := _opcoes_do_espaco(slot, false)
 		_sel_loot = ""
 		if locked.is_empty():
 			info_label.text = "%s: você ainda não tem item para este espaço (compre nas lojas ou cace)." % EquipSlot.slot_name(slot)
@@ -33,7 +53,7 @@ func _cycle(slot: int) -> void:
 	if it:
 		info_label.text = "%s  ·  nv %d\n%s" % [it.display_name, it.level_req, _texto_item(it)]
 	else:
-		var n_own := ItemDB.for_slot(slot).filter(func(x): return player.owns(String(x.id))).size()
+		var n_own := _opcoes_do_espaco(slot, false).size()
 		info_label.text = "%s vazio  ·  você tem %d item(ns) para este espaço" % [EquipSlot.slot_name(slot), n_own]
 	_refresh()
 

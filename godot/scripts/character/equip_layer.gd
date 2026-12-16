@@ -141,7 +141,8 @@ func update_pose(dir: String, anim: String, frame: int, pose: Dictionary) -> voi
 		else:
 			_sprite.visible = false
 		position = item.dir_offsets.get(dir, Vector2.ZERO)
-	else:
+	elif slot == -1 or not body_colors.get("sprite_body", false):
+		# anel e amuleto no corpo em sprites não têm folha: redesenhar toda pose não pinta nada
 		queue_redraw()
 	if _light:
 		_light.position = PlaceholderPainter.glow_point(item, pose)

@@ -1225,6 +1225,15 @@ func _teste_joalheria() -> void:
 	var salvo: bool = player.bag.has(anel[0]) and ItemDB.get_item(anel[0]) != null and int(player.prof.get("joalheria", 0)) > 5000
 	print("JOALHERIA faixas=", faixas, " gemas de chefe=", caiu, " casa escondida=", escondida, " aparece=", aparece, " salvo=", salvo)
 	ok = ok and faixas and caiu > 0 and escondida and aparece and salvo
+	# a mesma joia/livro mil vezes não pode virar mil controles (foi o que travou ao equipar)
+	var livro := "serie.22.vento.livro~raio-1-1" + "|" + "|851263"
+	player.bag = [livro, livro, anel[0], livro]
+	for i in 4000:
+		player.bag.append(livro)
+	var tirou: int = player.compactar_bolsa()
+	var uma: bool = tirou == 4002 and player.bag.size() == 2 and str(player.bag[0]) == livro and str(player.bag[1]) == anel[0]
+	print("JOALHERIA repetidos=", tirou, " uma=", uma)
+	ok = ok and uma
 	print("JOALHERIA OK" if ok else "JOALHERIA FALHOU")
 	get_tree().quit()
 

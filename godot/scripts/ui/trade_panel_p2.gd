@@ -83,6 +83,8 @@ func _nome_item(id: String) -> String:
 
 
 func _listar_minha() -> void:
+	if player != null:
+		player.compactar_bolsa()
 	var itens: Array = minha["itens"]
 	var saque: Dictionary = minha["saque"]
 	if itens.is_empty() and saque.is_empty() and int(minha["ouro"]) == 0:

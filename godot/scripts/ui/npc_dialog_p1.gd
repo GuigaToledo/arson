@@ -290,6 +290,9 @@ func _aula(flag: String, rotulo: String, resposta: String) -> void:
 	if player.ferramentas.has(flag):
 		_col.add_child(_lbl("Aula: você já fez.", 13, DIM))
 		return
+	if not load("res://scripts/game/tutorial.gd").aula_liberada(player):
+		_col.add_child(_lbl("As aulas vêm depois das ferramentas: veja a missão no canto da tela.", 13, DIM))
+		return
 	_col.add_child(_row([_btn(rotulo, func():
 		player.ferramentas.append(flag)
 		player.save()
@@ -730,6 +733,7 @@ func _venda_bau() -> void:
 
 ## Equipamentos guardados que a loja aceita, um por um (com confirmação no segundo toque).
 func _venda_avulsa() -> void:
+	player.compactar_bolsa()
 	_venda_bau()
 	var loja := _loja()
 	var vestidos := player.equipment.to_ids().values()
