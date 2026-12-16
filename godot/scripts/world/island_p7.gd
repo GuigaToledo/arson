@@ -339,7 +339,14 @@ func _teste_lojas() -> void:
 	var placas := find_children("Placa_*", "", true, false).size()
 	var enfeites := get_tree().get_nodes_in_group("enfeites").size()
 	print("LOJAS marcas=", marcas.keys(), " placas=", placas, " enfeites=", enfeites)
-	ok = ok and marcas.size() == 10 and placas == 10 and enfeites >= 8
+	# quantos enfeites e placas há depende do que foi arrumado no editor de mapas
+	var quer_enfeites := 0
+	var quer_placas := 0
+	for c: Building in predios.values():
+		quer_enfeites += c.enfeites().size()
+		if not c.sem_porta and (c.nome_placa != "" or Building.loja_de(c.id).has("placa")):
+			quer_placas += 1
+	ok = ok and marcas.size() == 10 and placas == quer_placas and quer_placas >= 10 and enfeites == quer_enfeites
 	print("LOJAS OK" if ok else "LOJAS FALHOU")
 
 
