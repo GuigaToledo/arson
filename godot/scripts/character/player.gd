@@ -158,6 +158,15 @@ func _unhandled_input(ev: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_passo_fisico(delta)
+	# barreira da borda: vale para andar, voar, teleporte, empurrão e o modo do mestre
+	var preso := Actor.dentro_do_mapa(global_position)
+	if preso != global_position:
+		global_position = preso
+		velocity = Vector2.ZERO
+
+
+func _passo_fisico(delta: float) -> void:
 	if dead:
 		velocity = Vector2.ZERO
 		return

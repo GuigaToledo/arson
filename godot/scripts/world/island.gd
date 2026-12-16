@@ -8,6 +8,7 @@ func _ready() -> void:
 	Player.map_hash = FileAccess.get_file_as_string(MAP_PATH).hash()
 	Ilhas.anexar(map)  # depois do hash: quem já jogava continua no mesmo lugar
 	Actor.walkable = map.walkable
+	Actor.limite = Rect2(2.0, 2.0, map.w - 4.0, map.h - 4.0)  # a borda do mapa é uma barreira
 	Rules.sight_check = map.line_clear
 	# zona segura: só a cidade murada (antes valia '#' e 'I' em qualquer lugar, e bichos da vila ficavam intocáveis)
 	Rules.safe_check = func(pos: Vector2) -> bool:

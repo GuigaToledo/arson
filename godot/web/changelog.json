@@ -1,5 +1,13 @@
 [
  {
+  "versao": "0.26.11",
+  "data": "2026-12-16",
+  "titulo": "Barreira na borda do mapa",
+  "itens": [
+   "Ninguém sai mais dos limites do mapa, nem voando"
+  ]
+ },
+ {
   "versao": "0.26.10",
   "data": "2026-12-16",
   "titulo": "Girar casas e móveis",

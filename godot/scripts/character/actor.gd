@@ -103,6 +103,19 @@ func _tick_empurrao(delta: float) -> void:
 		global_position = np
 
 
+## Limite do mapa em tiles (a ilha define). Ninguém passa da borda, nem voando.
+static var limite := Rect2()
+
+
+## `p` (tela) trazido para dentro do mapa; igual se já está dentro.
+static func dentro_do_mapa(p: Vector2) -> Vector2:
+	if not limite.has_area():
+		return p
+	var g := Iso.to_grid(p)
+	var c := g.clamp(limite.position, limite.end)
+	return p if c == g else Iso.to_screen(c)
+
+
 ## Voando (magia Voar): passa por cima de água, paredes e obstáculos.
 var voando := false
 ## Voando por cima de um telhado (game/voo_telhado.gd).
