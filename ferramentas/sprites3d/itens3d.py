@@ -1,7 +1,8 @@
 # Itens do jogo modelados em 3D por cima do corpo Quaternius (mesmo esqueleto das animações).
 # Cada estilo (placeholder_style do .tres) vira uma ou mais peças que seguem os ossos.
 # Usado para os ícones (icones.py) e para as camadas vestidas nos personagens (camadas.py).
-import bpy, bmesh, math, re, os, glob
+import bpy
+import bmesh, bmesh, math, re, os, glob
 import roupas
 from roupas import casca, saia, capa, dobras, tecido, metal, cristal
 from roupas import _no_osso as _no_osso0
@@ -331,8 +332,20 @@ def construir(arm, body, item_id, it):
         s = saia(arm, tag + "_saia", m_pano)
         dobras(s, 0.014)
         pecas += [o, s, roupas.faixa_barra(arm, m_ouro), roupas.cinto(arm, m_couro if sum(c) > 0.3 else couro("cinto_" + tag, (0.08, 0.05, 0.03)), m_ouro)]
-    elif e in ("vest", "apron"):
-        frente = e == "apron"
+    elif e == "apron":
+        # avental: peitilho estreito, pano da frente até o joelho e cordão na cintura
+        pecas.append(_grosso(casca(body, tag + "_peitilho", {"pelvis", "spine_01", "spine_02", "spine_03"}, 0.45, 0.028, m_pano,
+            corta=lambda co: co.z > 1.34 or co.z < 0.98 or abs(co.x) > 0.13 or co.y > -0.02), 0.008))
+        s = saia(arm, tag + "_saia", m_pano, z_top=1.03, z_bot=0.55, r_top=(0.2, 0.16), r_bot=(0.27, 0.22), aneis=6)
+        bm = bmesh.new()
+        bm.from_mesh(s.data)
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.y > -0.04], context="VERTS")  # só a frente
+        bm.to_mesh(s.data)
+        bm.free()
+        dobras(s, 0.008)
+        pecas += [s, roupas.cinto(arm, m_pano, m_pano)]
+    elif e == "vest":
+        frente = False
         o = _grosso(casca(body, tag + "_colete", {"pelvis", "spine_01", "spine_02", "spine_03", "clavicle_l", "clavicle_r"}, 0.45, 0.024,
             m_pano if frente else m_couro, corta=lambda co: co.z > 1.52 or abs(co.x) > 0.24 or co.z < 0.9 or (frente and co.y > 0.0)), 0.01)
         pecas.append(o)

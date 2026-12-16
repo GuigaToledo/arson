@@ -62,9 +62,10 @@ func centrar(g: Vector2) -> void:
 func _porta_de(b: Dictionary, fora := 0.0) -> Vector2:
 	var giro := bool(b.get("giro", false))
 	var du := float(tipos.get(str(b.tipo), {}).get("porta", float(b.h if giro else b.w) * 0.5))
+	var atras := bool(b.get("atras", false))
 	if giro:
-		return Vector2(float(b.x) + float(b.w) + fora, float(b.y) + du)
-	return Vector2(float(b.x) + du, float(b.y) + float(b.h) + fora)
+		return Vector2(float(b.x) + (-fora if atras else float(b.w) + fora), float(b.y) + du)
+	return Vector2(float(b.x) + du, float(b.y) + (-fora if atras else float(b.h) + fora))
 
 
 ## Onde o jogo põe quem mora no prédio: o ponto "npc" do interior (interiores.json), com o giro do prédio.

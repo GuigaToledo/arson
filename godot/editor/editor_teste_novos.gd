@@ -263,6 +263,9 @@ static func rodar(ed) -> bool:
 		if str(ed.predios[q].id) == "casa_tarek":
 			ic = q
 	var pc: Dictionary = ed.predios[ic]
+	pc.erase("moveis")  # o teste parte da arrumação padrão, mesmo que a casa já tenha a dela
+	pc.erase("enfeites")
+	pc.erase("bancadas")
 	ed.centrar(Vector2(pc.x + pc.w * 0.5, pc.y + pc.h * 0.5))
 	await ed._usar_ferramenta("movel")
 	var it: Array = ed.itens().filter(func(o): return o.i == ic)
@@ -340,6 +343,9 @@ static func rodar(ed) -> bool:
 		if str(ed.predios[q].id) == "casa_tarek":
 			it9 = q
 	var p9: Dictionary = ed.predios[it9]
+	p9.erase("moveis")
+	p9.erase("enfeites")
+	p9.erase("bancadas")
 	var joana: Dictionary = ed.cidade.moradores.filter(func(m): return str(m.get("casa", "")) == "casa_tarek")[0]
 	joana["pos"] = ed._a(Vector2(p9.x + 1.5, p9.y + 3.0))
 	ed._usar_ferramenta("objeto")
@@ -355,7 +361,13 @@ static func rodar(ed) -> bool:
 	var levou: bool = bool(p9.giro) and jp.distance_to(para9 + Vector2(3.0, 1.5)) < 0.1 and bm.distance_to(para9 + Vector2(4.0, 2.0)) < 0.15 and bool(barril.flip)
 	ed.sel = {"tipo": "predio", "i": it9, "k": 0}
 	ed.girar()
-	levou = levou and not bool(p9.giro) and ed._v(joana.pos).distance_to(Vector2(p9.x + 1.5, p9.y + 3.0)) < 0.1
+	var fundos_ok: bool = not bool(p9.giro) and bool(p9.atras) and ed._porta_de(p9).y == float(p9.y)
+	ed.sel = {"tipo": "predio", "i": it9, "k": 0}
+	ed.girar()
+	fundos_ok = fundos_ok and bool(p9.giro) and bool(p9.atras) and ed._porta_de(p9).x == float(p9.x)
+	ed.sel = {"tipo": "predio", "i": it9, "k": 0}
+	ed.girar()
+	levou = levou and fundos_ok and not bool(p9.giro) and not bool(p9.atras) and ed._v(joana.pos).distance_to(Vector2(p9.x + 1.5, p9.y + 3.0)) < 0.1
 	rel.call("girar predio leva tudo", levou)
 	# arrastar também leva
 	var antes_j: Vector2 = ed._v(joana.pos)
@@ -399,5 +411,42 @@ static func rodar(ed) -> bool:
 	ed.girar()
 	rel.call("girar varios objetos", bool(ed.cidade.objetos[-1].flip) and bool(ed.cidade.objetos[-2].flip))
 	ed.varios = []
+	ed.carregar()
+	# casa à venda
+	ed.carregar()
+	ed._usar_ferramenta("predio")
+	ed.predio_novo = "casinha_a"
+	ed.criar(Vector2(330.0, 360.0))
+	var cv: Dictionary = ed.predios[-1]
+	ed.sel = {"tipo": "predio", "i": ed.predios.size() - 1, "k": 0}
+	ed.renomear(cv, "Chalé do Lago")
+	var ok_v: bool = ed.por_a_venda(cv, true, 4200, 60)
+	ed._montar_painel()
+	var loja_nao: bool = not ed.por_a_venda(ed.predios.filter(func(o): return str(o.id) == "ferraria")[0], true)
+	ed.salvar()
+	ed.carregar()
+	var casas: Dictionary = HouseStore.casas_de(ed.predios)
+	var idv := str(ed.predios[-1].id)
+	rel.call("casa a venda", ok_v and loja_nao and casas.has(idv) and casas[idv] == ["Chalé do Lago", 4200, 60] and casas.size() == HouseStore.CASAS.size() + 1)
+	ed.carregar()
+	# porta nos fundos no jogo: desenho próprio e sem móvel tapando a porta
+	ed.carregar()
+	for q in ed.predios.size():
+		ed.predios[q]["atras"] = true  # inclusive as casas já arrumadas à mão
+	var cp: Vector2 = Vector2(ed.predios[0].x, ed.predios[0].y)
+	ed.centrar(cp)
+	await ed.ver_como_no_jogo(true)
+	ed.atualizar_previa()
+	var sem_tampar := true
+	var tem_arte := true
+	for bf in ed.previa_mundo.predios.values():
+		tem_arte = tem_arte and ResourceLoader.exists("res://assets/objetos/%s_costas_frente.png" % bf.tipo) and ResourceLoader.exists("res://assets/objetos/%s_costas_fundo.png" % bf.tipo)
+		var vao := Rect2(bf.door_u - 0.7, 0.0, 1.4, 0.9)
+		for m in bf.moveis():
+			if vao.intersects(Rect2(float(m[1]), float(m[2]), float(m[3]), float(m[4]))):
+				sem_tampar = false
+				print("EDITOR novo tampa a porta: ", bf.id, " ", m)
+	rel.call("porta nos fundos", tem_arte and sem_tampar)
+	ed.ver_como_no_jogo(false)
 	ed.carregar()
 	return est["ok"]

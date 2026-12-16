@@ -59,39 +59,41 @@ func _teste_predios() -> void:
 	for id in predios:
 		var b: Building = predios[id]
 		var og: Vector2 = b.rect.position
-		var w := b.rect.size.x
-		var h := b.rect.size.y
+		var w := b.medida().x  # como foi desenhado (vale também girado e com a porta nos fundos)
+		var h := b.medida().y
 		var du: float = b.door_u
+		var no := func(u: float, v: float) -> Vector2: return og + b.local(Vector2(u, v))
+		var fora := func(f: float) -> Vector2: return no.call(du, -f if b.atras else h + f)
 		var erros: Array = []
-		player.global_position = Iso.to_screen(og + Vector2(du, h + 2.2))
+		player.global_position = Iso.to_screen(fora.call(2.2))
 		await get_tree().physics_frame
-		var ok_frente: bool = await _andar_ate(og + Vector2(du, h + 0.6))
+		var ok_frente: bool = await _andar_ate(fora.call(0.6))
 		if not ok_frente:  # um morador pode estar parado no caminho: tenta de novo uma vez
-			player.global_position = Iso.to_screen(og + Vector2(du, h + 2.2))
+			player.global_position = Iso.to_screen(fora.call(2.2))
 			await get_tree().create_timer(1.0).timeout
-			ok_frente = await _andar_ate(og + Vector2(du, h + 0.6))
+			ok_frente = await _andar_ate(fora.call(0.6))
 		if not ok_frente:
 			erros.append("não chegou na frente da porta")
-		if not await _andar_ate(og + Vector2(du, h - 1.4)):
+		if not await _andar_ate(fora.call(-1.4)):
 			erros.append("não atravessou a porta")
 		var sp := b.npc_spot()
 		if not await _andar_ate(sp + Vector2(0, 0.8), 40.0):
 			erros.append("não chegou ao morador")
 		var gp: Vector2 = Iso.to_grid(player.global_position)
-		if gp.x < og.x or gp.x > og.x + w or gp.y < og.y or gp.y > og.y + h:
+		if not Rect2(og, b.rect.size).has_point(gp):
 			erros.append("fora do prédio depois de entrar")
 		# volta pelo corredor da porta (o clique anda em linha reta, sem desviar de móveis)
-		player.global_position = Iso.to_screen(og + Vector2(du, h - 1.4))
+		player.global_position = Iso.to_screen(fora.call(-1.4))
 		await get_tree().physics_frame
-		if not await _andar_ate(og + Vector2(du, h + 1.4)):
+		if not await _andar_ate(fora.call(1.4)):
 			erros.append("não saiu pela porta")
 		# parede: da rua em frente a uma parede lateral, tentando ir direto ao interior
-		for lado in [Vector2(-1.5, h * 0.5), Vector2(w + 1.5, h * 0.5), Vector2(w * 0.5, -1.5)]:
-			player.global_position = Iso.to_screen(og + lado)
+		for lado in [Vector2(-1.5, h * 0.5), Vector2(w + 1.5, h * 0.5), Vector2(w * 0.5, h + 1.5 if b.atras else -1.5)]:
+			player.global_position = Iso.to_screen(no.call(lado.x, lado.y))
 			await get_tree().physics_frame
-			await _andar_ate(og + Vector2(w * 0.5, h * 0.5), 24.0, 240)
+			await _andar_ate(no.call(w * 0.5, h * 0.5), 24.0, 240)
 			var q: Vector2 = Iso.to_grid(player.global_position)
-			if q.x > og.x + 0.3 and q.x < og.x + w - 0.3 and q.y > og.y + 0.3 and q.y < og.y + h - 0.3:
+			if Rect2(og, b.rect.size).grow(-0.3).has_point(q):
 				erros.append("atravessou a parede em %s" % [lado])
 		if erros.is_empty():
 			print("TESTE_PREDIO PASS ", id)

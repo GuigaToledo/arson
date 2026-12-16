@@ -323,14 +323,16 @@ func _teste_casas() -> void:
 		var d1 := b.door_u + Building.DOOR_W * 0.5
 		var tw := Building.TW_T * 0.5
 		var furos: Array = []
+		var sem_vao := h - tw if b.atras else tw  # parede inteira
+		var com_vao := tw if b.atras else h - tw  # parede da porta
 		for i in 40:
 			var u := (i + 0.5) / 40.0
-			for p: Vector2 in [Vector2(u * w, tw), Vector2(tw, u * h), Vector2(w - tw, u * h)]:
+			for p: Vector2 in [Vector2(u * w, sem_vao), Vector2(tw, u * h), Vector2(w - tw, u * h)]:
 				if solido.call(b.og + b.local(p)).is_empty():
 					furos.append(p)
 			var px := u * w
-			if (px < d0 - 0.05 or px > d1 + 0.05) and solido.call(b.og + b.local(Vector2(px, h - tw))).is_empty():
-				furos.append(Vector2(px, h - tw))
+			if (px < d0 - 0.05 or px > d1 + 0.05) and solido.call(b.og + b.local(Vector2(px, com_vao))).is_empty():
+				furos.append(Vector2(px, com_vao))
 		var porta: Array = solido.call(b.porta(-0.15))
 		if not furos.is_empty() or not porta.is_empty():
 			falhas += 1

@@ -205,6 +205,9 @@ func girar() -> void:
 		b.y = ny
 		b.w = nw
 		b.h = nh
+		# quatro direções: a cada giro o desenho espelha; de dois em dois a porta troca de parede
+		if bool(b.get("giro", false)):
+			b["atras"] = not bool(b.get("atras", false))
 		b["giro"] = not bool(b.get("giro", false))
 		_piso(b, "I")
 		_tex.update(_img)
@@ -277,7 +280,7 @@ func _painel_sel() -> void:
 			var b: Dictionary = predios[i]
 			painel.add_child(_rotulo("Tipo: %s · %d × %d" % [b.tipo, int(b.w), int(b.h)]))
 			call("_campos_nome", b)
-			painel.add_child(_botao("Girar: porta para o outro lado (R)", girar))
+			painel.add_child(_botao("Girar (R): 4 direções", girar))
 			var cp := CheckBox.new()
 			cp.text = "Com porta que abre"
 			cp.button_pressed = bool(b.get("porta", true))

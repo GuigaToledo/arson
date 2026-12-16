@@ -43,16 +43,23 @@ func _layout_de(b: Dictionary) -> Dictionary:
 ## A lista que vale para este prédio (a própria; senão a da loja; senão a do tipo).
 func lista_dentro(i: int, chave: String) -> Array:
 	var b: Dictionary = predios[i]
-	if b.get(chave) is Array:
+	var porta_fundos: bool = chave == "moveis" and bool(b.get("atras", false))
+	if b.get(chave) is Array and not porta_fundos:
 		return b[chave]
 	var loja: Dictionary = _lojas_int().get(str(b.id), {}) if _lojas_int().get(str(b.id)) is Dictionary else {}
-	return loja.get(chave, _layout_de(b).get(chave, []) if chave == "moveis" else [])
+	var padrao: Array = loja.get(chave, _layout_de(b).get(chave, []) if chave == "moveis" else [])
+	if porta_fundos:  # o jogo tira da frente da porta dos fundos
+		if b.get(chave) is Array:
+			padrao = b[chave]
+		var du := float(tipos.get(str(b.tipo), {}).get("porta", _medida(b).x * 0.5))
+		return Building.livrar_porta(padrao, du, _medida(b))
+	return padrao
 
 
 ## A mesma lista, já copiada para dentro do prédio para poder mudar.
 func lista_propria(i: int, chave: String) -> Array:
 	var b: Dictionary = predios[i]
-	if not (b.get(chave) is Array):
+	if not (b.get(chave) is Array) or (chave == "moveis" and bool(b.get("atras", false))):
 		b[chave] = lista_dentro(i, chave).duplicate(true)
 	return b[chave]
 
@@ -438,11 +445,61 @@ func _escolha_predio(modelos: Array) -> void:
 func _campos_nome(b: Dictionary) -> void:
 	_campo("Nome da casa (placa na porta, aparece no jogo)", str(b.get("nome", "")), func(t):
 		renomear(b, t))
-	if IDS_DO_JOGO.has(str(b.id)):
+	if IDS_DO_JOGO.has(str(b.id)) or b.has("venda"):  # quem comprou é lembrado pelo identificador
 		painel.add_child(_rotulo("Identificador: %s (o jogo usa este, não muda)" % b.id, Color(0.6, 0.6, 0.6)))
 	else:
 		_campo("Identificador interno (sem espaços)", str(b.id), func(t):
 			trocar_id(b, t))
+	_campos_venda(b)
+
+
+## Casa à venda para os jogadores: preço e espaços do baú.
+func pode_vender(b: Dictionary) -> bool:
+	var id := str(b.id)
+	return not ["templo", "loja", "guilda", "salao", "ferraria"].has(id) and not BANCADAS.has(id) and not _lojas_int().has(id) \
+		and str(b.tipo).begins_with("cas")
+
+
+func por_a_venda(b: Dictionary, ligar: bool, preco := 2000, espacos := 50) -> bool:
+	if not pode_vender(b):
+		return false
+	marcar()
+	if ligar:
+		b["venda"] = {"preco": maxi(0, preco), "espacos": clampi(espacos, 1, 2000)}
+	else:
+		b.erase("venda")
+	return true
+
+
+func _campos_venda(b: Dictionary) -> void:
+	if HouseStore.CASAS.has(str(b.id)) and not b.has("venda"):
+		painel.add_child(_rotulo("Já é uma casa à venda (preço em Monstros, personagens e jogo → Casas à venda).", Color(0.6, 0.6, 0.6)))
+		return
+	if not pode_vender(b):
+		return
+	var cb := CheckBox.new()
+	cb.text = "À venda para os jogadores"
+	cb.button_pressed = b.has("venda")
+	cb.toggled.connect(func(v):
+		por_a_venda(b, v)
+		_montar_painel.call_deferred())
+	painel.add_child(cb)
+	if not b.has("venda"):
+		return
+	var v: Dictionary = b.venda
+	var caixas: Array = []
+	for par in [["Preço (ouro) ", "preco", 1000000], ["Espaços do baú ", "espacos", 2000]]:
+		var sp := SpinBox.new()
+		sp.max_value = par[2]
+		sp.min_value = 0 if par[1] == "preco" else 1
+		sp.value = float(v[par[1]])
+		sp.prefix = par[0]
+		painel.add_child(sp)
+		caixas.append(sp)
+	for sp in caixas:
+		sp.value_changed.connect(func(_x):
+			marcar()
+			b.venda = {"preco": int(caixas[0].value), "espacos": int(caixas[1].value)})
 
 
 func renomear(b: Dictionary, nome: String) -> void:

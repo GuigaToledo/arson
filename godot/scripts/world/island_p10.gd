@@ -1161,7 +1161,7 @@ func _teste_joalheria() -> void:
 	var bancadas := get_tree().get_nodes_in_group("oficinas").filter(func(o): return o.tipo == "joalheria")
 	var fixas: Array = bancadas.filter(func(o): return not o.em_casa)
 	var casas: Array = bancadas.filter(func(o): return o.em_casa)
-	var ok := fixas.size() == 1 and casas.size() == HouseStore.CASAS.size()
+	var ok := fixas.size() == 1 and casas.size() == HouseStore.casas().size()
 	var dentro: bool = casas.all(func(o): return Rect2(o.predio.og, o.predio.medida()).has_point(Iso.to_grid(o.position)))
 	player.prof = {}
 	player.ferramentas = []

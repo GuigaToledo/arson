@@ -215,8 +215,10 @@ def wall_tex(sty, w_m, h_m, seed):
     return timber_wall(w_m, h_m, seed=seed)
 
 
-def casco(name, Wt, Ht, estilo, door_w_t=1.7):
+def casco(name, Wt, Ht, estilo, door_w_t=1.7, atras=False):
+    """atras=True: a porta fica na parede dos fundos (y=0); gera <nome>_costas_fundo/_frente."""
     S = ESTILOS[estilo]
+    sufixo = '_costas' if atras else ''
     L, D, H = m(Wt), m(Ht), S['H']
     st, stl = stones()
     dark = wood_tex(seed=3, base=(0.18, 0.13, 0.09), planks=1)
@@ -225,6 +227,12 @@ def casco(name, Wt, Ht, estilo, door_w_t=1.7):
     hr = min(D * 0.3, 4.6)
     extra = (6.5 if S.get('tower') else 0.0) + (2.0 if S.get('chim') else 0.0)
     old = (dp.SS, dp.M, dp.EX, dp.EY, dp.EZ)
+    door_u = S['door']
+    dw = m(door_w_t)
+    dx0, dx1 = m(door_u) - dw / 2, m(door_u) + dw / 2
+    dh = 2.7              # topo do arco da porta
+    ra = dw / 2           # raio do arco (topo arredondado)
+    mola = dh - ra
     try:
         # ---------------------------------------------------------------- fundo
         c = cv(L, D, H + hr + extra, pad=50, extra_h=0.5)
@@ -233,32 +241,48 @@ def casco(name, Wt, Ht, estilo, door_w_t=1.7):
         for (rx, ry, rw, rh, ca, cb) in S.get('rugs', []):
             c.face((m(rx), m(ry), 0.01), (m(rw), 0, 0), (0, m(rh), 0), rug_tex(ca, cb), 0.95)
         # paredes dos fundos por dentro (y=0 e x=0)
-        c.box(0, 0, 0, L, TW, H, pl, stl, uv_side=(max(2, int(L / 2.5)), 1))
+        if not atras:
+            c.box(0, 0, 0, L, TW, H, pl, stl, uv_side=(max(2, int(L / 2.5)), 1))
         c.box(0, 0, 0, TW, D, H, pl, stl, uv_side=(max(2, int(D / 2.5)), 1))
+        if atras:  # parede dos fundos com o vão da porta: esquerda, direita e o arco por cima
+            c.box(0, 0, 0, dx0, TW, H, pl, stl, uv_side=(max(1, int(dx0 / 2.5)), 1))
+            c.box(dx1, 0, 0, L - dx1, TW, H, pl, stl, uv_side=(max(1, int((L - dx1) / 2.5)), 1))
+            NF = 14
+            fw = (dx1 - dx0) / NF
+            pedra = silharia(1.2, seed=11)
+            for i in range(NF):
+                xc = (i + 0.5) * fw - ra
+                zt = mola + math.sqrt(max(ra * ra - xc * xc, 0.0))
+                x_ = dx0 + i * fw
+                c.box(x_, 0, zt, fw + 0.005, TW, H - zt, pl, stl)
+                c.box(x_, -0.02, zt, fw + 0.005, TW + 0.07, 0.26, recorte(pedra, SIL_W, SIL_H, i * fw, (i + 1) * fw, 0, 0.26))
+            pedra_box(c, dx0 - 0.18, 0, 0, 0.23, TW + 0.05, mola, pedra)
+            pedra_box(c, dx1 - 0.05, 0, 0, 0.23, TW + 0.05, mola, pedra)
+            c.box(dx0 - 0.1, -0.4, 0, dx1 - dx0 + 0.2, 0.5 + TW, 0.12, st)
         # rodapé de madeira
-        c.face((TW, TW + 0.01, 0.9), (L - TW, 0, 0), (0, 0, -0.9), dark, 0.8)
+        if not atras:
+            c.face((TW, TW + 0.01, 0.9), (L - TW, 0, 0), (0, 0, -0.9), dark, 0.8)
+        else:
+            c.face((TW, TW + 0.01, 0.9), (dx0 - 0.18 - TW, 0, 0), (0, 0, -0.9), dark, 0.8)
+            c.face((dx1 + 0.18, TW + 0.01, 0.9), (L - dx1 - 0.18, 0, 0), (0, 0, -0.9), dark, 0.8)
         c.face((TW + 0.01, TW, 0.9), (0, D - TW, 0), (0, 0, -0.9), dark, 0.6)
         # janelas por dentro (claras: entra luz)
         for wx in S['win_f']:
-            if wx + 1.0 < Wt:
+            if wx + 1.0 < Wt and not (atras and m(wx) + 0.9 > dx0 - 0.3 and m(wx) < dx1 + 0.3):
                 c.face((m(wx), TW + 0.02, H - 0.7), (0.9, 0, 0), (0, 0, -1.0), win, 1.0, emit=True)
         for wy in S['win_l']:
             c.face((TW + 0.02, m(wy) + 0.9, H - 0.7), (0, -0.9, 0), (0, 0, -1.0), win, 0.9, emit=True)
         if S.get('banners'):
             ban = banner_tex((0.15, 0.25, 0.5) if estilo == 'guilda' else (0.55, 0.1, 0.1))
             for bx in S['banners']:
+                if atras and m(bx) + 0.8 > dx0 - 0.2 and m(bx) < dx1 + 0.2:
+                    continue
                 c.face((m(bx), TW + 0.03, H - 0.5), (0.8, 0, 0), (0, 0, -2.1), ban, 0.95)
         dp.ANCHORS.clear()
-        save(c, name + '_fundo')
+        save(c, name + sufixo + '_fundo')
 
         # ---------------------------------------------------------------- frente
         c = cv(L, D, H + hr + extra, pad=50, extra_h=0.5)
-        door_u = S['door']
-        dw = m(door_w_t)
-        dx0, dx1 = m(door_u) - dw / 2, m(door_u) + dw / 2
-        dh = 2.7              # topo do arco da porta
-        ra = dw / 2           # raio do arco (topo arredondado)
-        mola = dh - ra
         de_pedra = S['wall'] == 'stone'
         reboco = REBOCO.get(estilo, (0.7, 0.62, 0.48))
         clara = silharia(1.2, seed=11)
@@ -268,32 +292,39 @@ def casco(name, Wt, Ht, estilo, door_w_t=1.7):
         else:
             wt = enxaimel(L, H, reboco, 31)
             lado = enxaimel(D, H, reboco, 32)
-        # parede da frente (+y) em três partes: esquerda, direita e verga sobre a porta
-        c.box(0, D - TW, 0, dx0, TW, H, recorte(wt, L, H, 0, dx0, 0, H), stl)
-        c.box(dx1, D - TW, 0, L - dx1, TW, H, recorte(wt, L, H, dx1, L, 0, H), stl)
-        # parede sobre o vão em fatias, desenhando o arco (topo arredondado)
-        NF = 14
-        fw = (dx1 - dx0) / NF
-        for i in range(NF):
-            xc = (i + 0.5) * fw - ra
-            zt = mola + math.sqrt(max(ra * ra - xc * xc, 0.0))
-            x_ = dx0 + i * fw
-            c.box(x_, D - TW, zt, fw + 0.005, TW, H - zt, recorte(wt, L, H, x_, x_ + fw, zt, H), stl)
-            c.box(x_, D - TW - 0.05, zt, fw + 0.005, TW + 0.1, 0.26, recorte(clara, SIL_W, SIL_H, i * fw, (i + 1) * fw, 0, 0.26))   # aduela de pedra
-        # batentes de pedra
-        pedra_box(c, dx0 - 0.18, D - TW - 0.05, 0, 0.23, TW + 0.1, mola, clara)
-        pedra_box(c, dx1 - 0.05, D - TW - 0.05, 0, 0.23, TW + 0.1, mola, clara)
+        if atras:  # sem porta na frente: parede inteira
+            c.box(0, D - TW, 0, L, TW, H, wt, stl)
+        else:
+            # parede da frente (+y) em três partes: esquerda, direita e verga sobre a porta
+            c.box(0, D - TW, 0, dx0, TW, H, recorte(wt, L, H, 0, dx0, 0, H), stl)
+            c.box(dx1, D - TW, 0, L - dx1, TW, H, recorte(wt, L, H, dx1, L, 0, H), stl)
+            # parede sobre o vão em fatias, desenhando o arco (topo arredondado)
+            NF = 14
+            fw = (dx1 - dx0) / NF
+            for i in range(NF):
+                xc = (i + 0.5) * fw - ra
+                zt = mola + math.sqrt(max(ra * ra - xc * xc, 0.0))
+                x_ = dx0 + i * fw
+                c.box(x_, D - TW, zt, fw + 0.005, TW, H - zt, recorte(wt, L, H, x_, x_ + fw, zt, H), stl)
+                c.box(x_, D - TW - 0.05, zt, fw + 0.005, TW + 0.1, 0.26, recorte(clara, SIL_W, SIL_H, i * fw, (i + 1) * fw, 0, 0.26))   # aduela de pedra
+            # batentes de pedra
+            pedra_box(c, dx0 - 0.18, D - TW - 0.05, 0, 0.23, TW + 0.1, mola, clara)
+            pedra_box(c, dx1 - 0.05, D - TW - 0.05, 0, 0.23, TW + 0.1, mola, clara)
         # parede da direita (+x)
         c.box(L - TW, 0, 0, TW, D, H, lado, stl)
         if not de_pedra:  # esteio de carvalho na quina
             c.box(L - 0.09, D - 0.09, 0, 0.13, 0.13, H, carvalho(16, int(H * PPM), 45))
         # base de pedra em volta, interrompida na porta
         base = silharia(0.95, musgo=0.5, seed=3)
-        pedra_box(c, 0, D, 0, dx0 - 0.18, 0.09, 0.55, base)
-        pedra_box(c, dx1 + 0.18, D, 0, L - dx1 - 0.18, 0.09, 0.55, base)
+        if atras:
+            pedra_box(c, 0, D, 0, L, 0.09, 0.55, base)
+        else:
+            pedra_box(c, 0, D, 0, dx0 - 0.18, 0.09, 0.55, base)
+            pedra_box(c, dx1 + 0.18, D, 0, L - dx1 - 0.18, 0.09, 0.55, base)
         pedra_box(c, L, 0, 0, 0.09, D + 0.09, 0.55, base)
         # soleira da porta
-        c.box(dx0 - 0.1, D - 0.02, 0, dx1 - dx0 + 0.2, 0.5, 0.12, st)
+        if not atras:
+            c.box(dx0 - 0.1, D - 0.02, 0, dx1 - dx0 + 0.2, 0.5, 0.12, st)
         # janelas por fora, com peitoril, verga e venezianas
         folha = carvalho(30, 96, 40)
         for k in range(1, 4):
@@ -303,11 +334,11 @@ def casco(name, Wt, Ht, estilo, door_w_t=1.7):
         viga = carvalho(96, 14, 41, True)
         for wx in S['win_f']:
             wxm = m(wx)
-            if wxm + 0.9 < dx0 - 0.3 or wxm > dx1 + 0.3:
+            if atras or wxm + 0.9 < dx0 - 0.3 or wxm > dx1 + 0.3:
                 c.face((wxm, D - 0.02, H - 0.55), (0.9, 0, 0), (0, 0, -1.0), win, 1.0, emit=True)
                 if not de_pedra:
                     for sx in (wxm - 0.33, wxm + 0.92):
-                        if sx + 0.31 < dx0 - 0.2 or sx > dx1 + 0.2:
+                        if atras or sx + 0.31 < dx0 - 0.2 or sx > dx1 + 0.2:
                             c.face((sx, D + 0.03, H - 0.55), (0.31, 0, 0), (0, 0, -1.0), folha, 0.95)
                 c.box(wxm - 0.1, D, H - 0.55, 1.1, 0.1, 0.13, viga if not de_pedra else clara)
                 pedra_box(c, wxm - 0.1, D, H - 1.69, 1.1, 0.14, 0.14, clara)
@@ -324,10 +355,10 @@ def casco(name, Wt, Ht, estilo, door_w_t=1.7):
             ban = banner_tex((0.15, 0.25, 0.5))
             for bx in (S['banners'][0] + 1.0, S['banners'][1] - 1.0):
                 c.face((m(bx), D + 0.0, H - 0.5), (0.7, 0, 0), (0, 0, -1.6), ban, 0.95)
-        if S.get('sign'):
+        if S.get('sign') and not atras:
             from desenhar_cidade import poste_placa
             poste_placa(c, dx1 + 0.4, D, H - 0.9, sign_tex(S['sign']), 'y')
-        if S.get('awning'):
+        if S.get('awning') and not atras:
             aw = awning_tex()
             c.face((m(S['awning'][0]), D, H - 0.6), (m(S['awning'][1] - S['awning'][0]) + 0.2, 0, 0), (0, 0.95, -0.55), aw, 0.9)
         # telhado de duas águas, cumeeira ao longo de X, com beiral
@@ -364,7 +395,7 @@ def casco(name, Wt, Ht, estilo, door_w_t=1.7):
             pyramid(c, tx - 0.25, ty - 0.25, tx + TS + 0.25, ty + TS + 0.25, zr + th, 2.9, slate, uv=(2, 2))
             c.face((tx + TS * 0.5 - 0.3, ty + TS - 0.03, zr + th - 1.4), (0.6, 0, 0), (0, 0, -1.0), win, 1.0, emit=True)
         dp.ANCHORS.clear()
-        save(c, name + '_frente')
+        save(c, name + sufixo + '_frente')
     finally:
         dp.SS, dp.M, dp.EX, dp.EY, dp.EZ = old
 
@@ -385,3 +416,4 @@ if __name__ == '__main__':
         else:
             w, h, e = PREDIOS[n]
             casco(n, w, h, e)
+            casco(n, w, h, e, atras=True)

@@ -9,9 +9,32 @@ const CASAS := {
 	"casa_13": ["Sobrado do Sul", 6000, 100],
 }
 
+static var _casas := {}
+
+
+## Todas as casas à venda: as três de sempre mais as que o editor de mapas pôs à venda
+## (predios.json: "venda": {"preco", "espacos"}, com o "nome" da casa).
+static func casas() -> Dictionary:
+	if _casas.is_empty():
+		var lista = JSON.parse_string(FileAccess.get_file_as_string("res://data/predios.json"))
+		_casas = casas_de(lista if lista is Array else [])
+	return _casas
+
+
+static func casas_de(predios: Array) -> Dictionary:
+	var out := CASAS.duplicate(true)
+	for b in predios:
+		var v = b.get("venda")
+		if v is Dictionary:
+			var id := str(b.id)
+			var antes: Array = out.get(id, ["Casa", 1000, 40])
+			out[id] = [str(b.get("nome", antes[0])), int(v.get("preco", antes[1])), int(v.get("espacos", antes[2]))]
+	return out
+
+
 ## [nome, preço, espaços] de uma casa, com o que o editor mudou.
 static func dados(id: String) -> Array:
-	var b: Array = CASAS[id]
+	var b: Array = casas()[id]
 	var o = Ajustes.secao("casas").get(id, {})
 	return [str(o.get("nome", b[0])), int(o.get("preco", b[1])), int(o.get("espacos", b[2]))]
 
@@ -132,7 +155,7 @@ static func devolver_excedente(p: Player) -> void:
 static func capacidade() -> int:
 	var n := 0
 	for id in donas:
-		if CASAS.has(id):
+		if casas().has(id):
 			n = maxi(n, int(dados(id)[2]))
 	return n
 

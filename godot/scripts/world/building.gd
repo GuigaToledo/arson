@@ -32,6 +32,8 @@ var sem_porta := false   # ruínas da vila: só o vão, sem folha
 ## Girado: o prédio é espelhado (x e y trocados), com a porta virada para o outro lado
 ## (direita na tela, em vez da esquerda). "rect" já vem com a largura e a altura trocadas.
 var giro := false
+## Porta nos fundos (parede de trás no desenho). Com o giro, dá as quatro direções.
+var atras := false
 var _tiras: Array = []
 var _fade := 1.0
 var _open := 0.0
@@ -78,13 +80,25 @@ func usar_arrumacao(d: Dictionary) -> void:
 	enfeites_proprios = d.get("enfeites")
 	bancadas_proprias = d.get("bancadas", {})
 	nome_placa = str(d.get("nome", ""))
+	atras = bool(d.get("atras", false))
 
 
 ## Móveis deste prédio: [nome, x, y, largura, fundo, colide].
 func moveis() -> Array:
-	if moveis_proprios is Array:
-		return moveis_proprios
-	return loja_de(id).get("moveis", layout(tipo).get("moveis", []))
+	var lista: Array = moveis_proprios if moveis_proprios is Array else loja_de(id).get("moveis", layout(tipo).get("moveis", []))
+	return livrar_porta(lista, porta_de(tipo, medida().x), medida()) if atras else lista
+
+
+## Com a porta nos fundos, o móvel que taparia a porta vai para a parede da
+## frente (onde a porta deixou de estar).
+static func livrar_porta(lista: Array, du: float, tam: Vector2) -> Array:
+	var vao := Rect2(du - DOOR_W * 0.5 - 0.1, 0.0, DOOR_W + 0.2, 1.2)
+	return lista.map(func(m: Array) -> Array:
+		if not vao.intersects(Rect2(float(m[1]), float(m[2]), float(m[3]), float(m[4]))):
+			return m
+		var n := m.duplicate()
+		n[2] = tam.y - float(m[2]) - float(m[4])
+		return n)
 
 
 func enfeites() -> Array:
@@ -103,7 +117,7 @@ func local(p: Vector2) -> Vector2:
 
 ## Ponto diante da porta, a "fora" tiles para o lado de fora (negativo = para dentro).
 func porta(fora := 0.0) -> Vector2:
-	return og + local(Vector2(door_u, medida().y + fora))
+	return og + local(Vector2(door_u, -fora if atras else medida().y + fora))
 
 
 ## Ponto (em tiles) onde o morador do prédio fica.
@@ -116,7 +130,7 @@ func npc_spot() -> Vector2:
 ## Dá para passar voando pela parede neste ponto? "lado": 0 frente, 1 fundos, 2 e 3 laterais;
 ## "u": posição ao longo da parede, em tiles do desenho original.
 func passagem(lado: int, u: float) -> bool:
-	if lado == 0 and absf(u - door_u) <= DOOR_W * 0.5:
+	if lado == (1 if atras else 0) and absf(u - door_u) <= DOOR_W * 0.5:
 		return true
 	var f: Array = FACHADAS.get(tipo, [3.1, [], []])
 	for j: float in f[1 if lado < 2 else 2]:
@@ -175,7 +189,7 @@ func _grid(p: Vector2) -> Vector2:
 
 
 func _build_fundo(fundos: Node2D) -> void:
-	var nm := tipo + "_fundo"
+	var nm := tipo + ("_costas_fundo" if atras else "_fundo")
 	var tex: Texture2D = load(OBJ + nm + ".png")
 	if tex == null:
 		return
@@ -201,7 +215,7 @@ class Tira extends Node2D:
 
 
 func _build_frente(ents: Node2D) -> void:
-	var nm := tipo + "_frente"
+	var nm := tipo + ("_costas_frente" if atras else "_frente")
 	var tex: Texture2D = load(OBJ + nm + ".png")
 	if tex == null:
 		return
@@ -243,13 +257,15 @@ func _build_walls() -> void:
 	var h := medida().y
 	var body := StaticBody2D.new()
 	body.name = "Paredes_" + id
-	_poly(body, 0, 0, w, TW_T)
 	_poly(body, 0, 0, TW_T, h)
 	_poly(body, w - TW_T, 0, w, h)
 	var d0 := door_u - DOOR_W * 0.5
 	var d1 := door_u + DOOR_W * 0.5
-	_poly(body, 0, h - TW_T, d0, h)
-	_poly(body, d1, h - TW_T, w, h)
+	var inteira := h - TW_T if atras else 0.0  # a parede sem porta
+	var com_vao := 0.0 if atras else h - TW_T
+	_poly(body, 0, inteira, w, inteira + TW_T)
+	_poly(body, 0, com_vao, d0, com_vao + TW_T)
+	_poly(body, d1, com_vao, w, com_vao + TW_T)
 	isl.add_child(body)
 
 
@@ -261,6 +277,7 @@ class Porta extends Node2D:
 	var hy := 0.0
 	var open := 0.0
 	var giro := false
+	var dentro := -1.0  # para que lado (em y) a folha abre
 
 	func _p(gx: float, gy: float, z: float) -> Vector2:
 		return Iso.to_screen(og + (Vector2(gy, gx) if giro else Vector2(gx, gy))) - position + Vector2(0, -z)
@@ -285,7 +302,7 @@ class Porta extends Node2D:
 		var a := open * 1.65
 		var lw := Building.DOOR_W
 		var tx := hx + lw * cos(a)
-		var ty := hy - lw * sin(a)
+		var ty := hy + dentro * lw * sin(a)
 		var hgt := 2.7 * Building.PX_M
 		var al := 1.0 - 0.8 * open
 		var sh := 0.78 + 0.22 * cos(a * 0.9)
@@ -309,7 +326,8 @@ func _build_door(ents: Node2D) -> void:
 	d.og = og
 	d.u = door_u
 	d.giro = giro
-	d.hy = medida().y - TW_T * 0.5
+	d.hy = TW_T * 0.5 if atras else medida().y - TW_T * 0.5
+	d.dentro = 1.0 if atras else -1.0  # a folha abre para dentro da casa
 	d.position = Iso.to_screen(og + local(Vector2(door_u, d.hy + 0.02)))
 	d.name = "Porta_" + id
 	ents.add_child(d)

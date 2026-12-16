@@ -134,7 +134,10 @@ static func bancada(isl: Node2D, b, casa: bool, qual := "joalheria", desenho := 
 
 ## Primeiro lugar do interior sem móvel, longe da porta.
 static func _canto_livre(b, pular := 0) -> Vector2:
-	return canto_livre(b.moveis(), b.medida(), pular)
+	var ocupados: Array = b.moveis()
+	if b.atras:  # não pôr bancada na frente da porta dos fundos
+		ocupados = ocupados + [["porta", b.door_u - 0.9, 0.0, 1.8, 1.4]]
+	return canto_livre(ocupados, b.medida(), pular)
 
 
 static func canto_livre(moveis: Array, tam: Vector2, pular := 0) -> Vector2:

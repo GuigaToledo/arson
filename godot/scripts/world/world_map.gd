@@ -39,10 +39,11 @@ static func load_file(path: String) -> WorldMap:
 			if str(b.get("id", "")) == "templo":
 				var giro := bool(b.get("giro", false))
 				var porta := float(tipos["tipos"].get(str(b.get("tipo", "")), {}).get("porta", float(b.h if giro else b.w) * 0.5))
+				var atras := bool(b.get("atras", false))
 				if giro:
-					m.spawn = Vector2(float(b.x) + float(b.w) - 1.5, float(b.y) + porta)
+					m.spawn = Vector2(float(b.x) + (1.5 if atras else float(b.w) - 1.5), float(b.y) + porta)
 				else:
-					m.spawn = Vector2(float(b.x) + porta, float(b.y) + float(b.h) - 1.5)
+					m.spawn = Vector2(float(b.x) + porta, float(b.y) + (1.5 if atras else float(b.h) - 1.5))
 	return m
 
 
