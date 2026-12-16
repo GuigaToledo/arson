@@ -1,5 +1,13 @@
 [
  {
+  "versao": "0.26.6",
+  "data": "2026-12-16",
+  "titulo": "Plantação e criadouro no editor de mapas",
+  "itens": [
+   "A plantação de papiro e o criadouro de aranhas agora podem ser movidos no editor de mapas (ferramenta Pontos); o jogo usa o lugar que o editor gravar em cidade.json"
+  ]
+ },
+ {
   "versao": "0.26.5",
   "data": "2026-12-16",
   "titulo": "Editor de mapas no mundo novo",

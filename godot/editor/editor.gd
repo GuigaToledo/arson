@@ -342,6 +342,19 @@ func _teste() -> void:
 	carregar()
 	var grav: Dictionary = spawns[sp_i]
 	var queda_ok: bool = int(grav.nivel) == 77 and grav.saque.size() == 1 and str(grav.saque[0][0]) == "osso" and grav.itens.size() == 1
+	ferramenta = "ponto"
+	ponto_novo = "plantacao"
+	criar(Vector2(330.5, 350.5))
+	ponto_novo = "criadouro"
+	criar(Vector2(335.5, 356.5))
+	sel = {"tipo": "criadouro", "i": 0, "k": 0}
+	mover_sel(Vector2(336.5, 357.5))
+	var ests: bool = itens().filter(func(it): return str(it.tipo) in ["plantacao", "criadouro"]).size() == 2
+	ok = ok and salvar()
+	carregar()
+	ests = ests and cidade.plantacao == [330.5, 350.5] and cidade.criadouro == [336.5, 357.5]
+	print("EDITOR estacoes (plantacao e criadouro)=", ests, " ", cidade.get("plantacao"), cidade.get("criadouro"))
+	ok = ok and ests
 	print("EDITOR mundo=", mundo_ok, " imagem=", img_ok, " spawn com nivel=", nasceu, " painel=", painel_ok, " queda gravada=", queda_ok, " areas=", _zonas_centro.size(), " portais=", _portais_campo.size())
 	ok = ok and mundo_ok and img_ok and nasceu and painel_ok and queda_ok
 	print("EDITOR OK" if ok else "EDITOR FALHOU")

@@ -65,7 +65,7 @@ static func pedras(isl: Node2D) -> void:
 static func criadouro(isl: Node2D) -> void:
 	var o = load("res://scripts/world/oficina.gd").new()
 	o.tipo = "criadouro"
-	var onde := _chao_livre(isl, CRIADOURO)
+	var onde := _chao_livre(isl, _lugar("criadouro", CRIADOURO))
 	Decor.clareiras.append(Vector3(onde.x, onde.y, 6.0))
 	o.position = Iso.to_screen(onde)
 	isl.entities.add_child(o)
@@ -74,10 +74,16 @@ static func criadouro(isl: Node2D) -> void:
 static func plantacao(isl: Node2D) -> void:
 	var o = load("res://scripts/world/oficina.gd").new()
 	o.tipo = "plantacao"
-	var onde := _chao_livre(isl, PLANTACAO)
+	var onde := _chao_livre(isl, _lugar("plantacao", PLANTACAO))
 	Decor.clareiras.append(Vector3(onde.x, onde.y, 6.0))
 	o.position = Iso.to_screen(onde)
 	isl.entities.add_child(o)
+
+
+## Onde o editor de mapas pôs a estação (cidade.json); sem isso, o lugar de sempre.
+static func _lugar(chave: String, padrao: Vector2) -> Vector2:
+	var a = CityData.tudo().get(chave)
+	return CityData.v(a) if a is Array and a.size() >= 2 else padrao
 
 
 ## Chão aberto (3×3) mais perto de um ponto.

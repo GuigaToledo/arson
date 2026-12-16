@@ -39,5 +39,14 @@ func _rodar() -> void:
 	var osso_b := int(player.loot.get("osso", 0))
 	var ok := cranio_a >= 25 and osso_a == 0 and osso_b > 0
 	print("QUEDA propria: cranio=", cranio_a, " osso=", osso_a, " | do tipo: osso=", osso_b)
+	# a plantação e o criadouro vão para onde o editor mandou (cidade.json)
+	var Of = load("res://scripts/world/oficina.gd")
+	var sem: Vector2 = Of._lugar("plantacao", Vector2(1, 1))
+	CityData.tudo()["plantacao"] = [310.5, 390.5]
+	var com: Vector2 = Of._lugar("plantacao", Vector2(1, 1))
+	CityData.tudo().erase("plantacao")
+	var lugar_ok: bool = sem == Vector2(1, 1) and com == Vector2(310.5, 390.5)
+	print("QUEDA estacoes seguem o editor=", lugar_ok)
+	ok = ok and lugar_ok
 	print("QUEDA OK" if ok else "QUEDA FALHOU")
 	get_tree().quit()

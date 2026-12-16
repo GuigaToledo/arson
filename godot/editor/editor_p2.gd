@@ -65,6 +65,9 @@ func criar(g: Vector2) -> void:
 					cidade.praca.centro = _a(g)
 				"pescador":
 					cidade.pescador = _a(g)
+				"plantacao", "criadouro":
+					cidade[ponto_novo] = _a(g)
+					sel = {"tipo": ponto_novo, "i": 0, "k": 0}
 		"pessoa":
 			var nome := "Morador %d" % (cidade.moradores.size() + 1)
 			if modelo_novo == "guarda":

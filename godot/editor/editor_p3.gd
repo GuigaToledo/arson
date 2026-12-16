@@ -103,6 +103,8 @@ func itens() -> Array:
 					out.append({"tipo": "praca", "i": i, "k": 0, "pos": _v(cam_p[i]), "nome": "caminho %d" % (i + 1)})
 			if cidade.has("pescador"):
 				out.append({"tipo": "pescador", "i": 0, "k": 0, "pos": _v(cidade.pescador), "nome": "pescador"})
+			for chave in ["plantacao", "criadouro"]:
+				out.append({"tipo": chave, "i": 0, "k": 0, "pos": _v(cidade.get(chave, ESTACOES_PADRAO[chave])), "nome": "plantação de papiro" if chave == "plantacao" else "criadouro de aranhas"})
 		"pessoa":
 			for chave in ["guardas", "moradores"]:
 				var l2: Array = cidade.get(chave, [])
@@ -193,6 +195,8 @@ func mover_sel(g: Vector2) -> void:
 				cidade.praca.caminho[i] = _a(g)
 		"pescador":
 			cidade.pescador = _a(g)
+		"plantacao", "criadouro":
+			cidade[str(sel.tipo)] = _a(g)
 		"guardas", "moradores":
 			if int(sel.k) >= 0:
 				cidade[sel.tipo][i].rota[sel.k] = _a(g)
@@ -233,6 +237,10 @@ func verificar() -> PackedStringArray:
 			erros.append("Há um monstro posto no mapa que não existe: \"%s\"." % sp.tipo)
 		elif WorldMap.BLOCKED.contains(letra(int(sp.pos[0]), int(sp.pos[1]))):
 			erros.append("%s foi posto dentro de parede ou água." % _nome_monstro(str(sp.tipo)))
+	for chave in ["plantacao", "criadouro"]:
+		var e: Vector2 = _v(cidade.get(chave, ESTACOES_PADRAO[chave]))
+		if WorldMap.BLOCKED.contains(letra(int(e.x), int(e.y))):
+			erros.append("%s foi posta dentro de parede ou água." % ("A plantação de papiro" if chave == "plantacao" else "O criadouro de aranhas"))
 	for q0 in quests:
 		if not monstros.has(str(q0.monstro)):
 			erros.append("A missão \"%s\" pede um monstro que não existe." % q0.titulo)
@@ -591,6 +599,9 @@ func _desenhar_lojas() -> void:
 					_lojas_nomes[str(k)] = str(j[k].placa)
 	if zoom < 0.3 and ferramenta != "predio":
 		return
+	for chave in ["plantacao", "criadouro"]:  # o jogo abre uma clareira de 12×12 em volta
+		var e: Vector2 = _v(cidade.get(chave, ESTACOES_PADRAO[chave]))
+		tela.draw_polyline(call("_quadro", Rect2(e.x - 6.0, e.y - 6.0, 12.0, 12.0)), Color(0.55, 0.9, 0.4) if chave == "plantacao" else Color(0.85, 0.6, 0.95), 2.0)
 	var fonte := ThemeDB.fallback_font
 	for b in predios:
 		var id := str(b.id)
