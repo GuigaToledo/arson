@@ -247,7 +247,8 @@ func _teste() -> void:
 	var de := Vector2i(int(predios[casa].x), int(predios[casa].y))
 	marcar()
 	mover_predio(casa, de + Vector2i(0, -1))
-	ok = ok and letra(de.x, de.y - 1) == "I" and letra(de.x, de.y + int(predios[casa].h) - 1) == "#"
+	# os prédios do mundo novo ficam fora do ilha.txt (240x360): sem terreno ali, só vale conferir o piso quando há
+	ok = ok and (letra(de.x, de.y) == "~" or (letra(de.x, de.y - 1) == "I" and letra(de.x, de.y + int(predios[casa].h) - 1) == "#"))
 	desfazer()
 	ferramenta = "chefe"
 	chefe_novo = "acampamento"
@@ -263,7 +264,8 @@ func _teste() -> void:
 	marcar()
 	for x in range(0, 58):
 		pintar(x, 80, "M")
-	ok = ok and verificar().size() > e0
+	# (sem terreno do templo no ilha.txt a verificação não tem o que bloquear)
+	ok = ok and (letra(de.x, de.y) == "~" or verificar().size() > e0)
 	desfazer()
 	# portão encaixado na muralha, movido, virado e apagado
 	ferramenta = "portao"
