@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.26.7",
+  "data": "2026-12-16",
+  "titulo": "Moradores no lugar certo e movíveis no editor",
+  "itens": [
+   "Tarek e Dona Hilda ficavam um em cima do outro na casa; agora cada um tem seu lugar e dá para mover quem mora em casa no editor de mapas",
+   "Caio, Rufus e Ilsa andavam em rotas do mapa antigo (no mar) e o guarda Renan estava dentro de uma montanha: todos voltaram para as ruas da cidade",
+   "A verificação do editor aponta moradores no mesmo lugar e rotas que passam por parede ou água"
+  ]
+ },
+ {
   "versao": "0.26.6",
   "data": "2026-12-16",
   "titulo": "Plantação e criadouro no editor de mapas",

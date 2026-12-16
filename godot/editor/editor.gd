@@ -204,7 +204,7 @@ func _teste_dados() -> bool:
 func _teste() -> void:
 	var destino := "user://editor_teste"
 	DirAccess.make_dir_recursive_absolute(destino + "/maps")
-	for a in ARQUIVOS + ["tipos_predio.json", "continente.json", "niveis_zonas.json", "ilhas.json", "lojas_interior.json"]:
+	for a in ARQUIVOS + ["tipos_predio.json", "continente.json", "niveis_zonas.json", "ilhas.json", "lojas_interior.json", "interiores.json"]:
 		DirAccess.copy_absolute("res://data/" + a, destino + "/" + a)
 	base = destino
 	carregar()
@@ -342,6 +342,23 @@ func _teste() -> void:
 	carregar()
 	var grav: Dictionary = spawns[sp_i]
 	var queda_ok: bool = int(grav.nivel) == 77 and grav.saque.size() == 1 and str(grav.saque[0][0]) == "osso" and grav.itens.size() == 1
+	# moradores de casa: mover grava "pos"; dois no mesmo lugar são apontados pela verificação
+	ferramenta = "pessoa"
+	var hi := -1
+	for q in cidade.moradores.size():
+		if str(cidade.moradores[q].nome).begins_with("Dona Hilda"):
+			hi = q
+	var antes_h := lugar_morador(cidade.moradores[hi])
+	sel = {"tipo": "moradores", "i": hi, "k": -1}
+	mover_sel(antes_h + Vector2(1.0, 1.0))
+	var casa_ok: bool = cidade.moradores[hi].has("pos") and not cidade.moradores[hi].has("desvio") and lugar_morador(cidade.moradores[hi]).distance_to(antes_h + Vector2(1.0, 1.0)) < 0.6
+	var tarek: Dictionary = cidade.moradores.filter(func(q): return str(q.nome).begins_with("Tarek"))[0]
+	cidade.moradores[hi]["pos"] = _a(lugar_morador(tarek))
+	var junto: bool = Array(verificar()).any(func(e): return str(e).contains("no mesmo lugar"))
+	cidade.moradores[hi]["pos"] = _a(antes_h)
+	var limpo: bool = not Array(verificar()).any(func(e): return str(e).contains("no mesmo lugar") or str(e).contains("rota de"))
+	print("EDITOR moradores: mover=", casa_ok, " sobrepostos apontados=", junto, " dados sem problema=", limpo, " hilda=", antes_h, " tarek=", lugar_morador(tarek))
+	ok = ok and casa_ok and junto and limpo
 	ferramenta = "ponto"
 	ponto_novo = "plantacao"
 	criar(Vector2(330.5, 350.5))

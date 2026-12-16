@@ -65,6 +65,30 @@ func _porta_de(b: Dictionary, fora := 0.0) -> Vector2:
 	return Vector2(float(b.x) + du, float(b.y) + float(b.h) + fora)
 
 
+## Onde o jogo põe quem mora no prédio: o ponto "npc" do interior (interiores.json), com o giro do prédio.
+var _interiores := {}
+
+
+func _spot_casa(id: String) -> Vector2:
+	if _interiores.is_empty():
+		_interiores = _json("interiores.json", {"_": {}})
+	for b in predios:
+		if str(b.id) == id:
+			var lay: Dictionary = _interiores.get(str(b.tipo), {})
+			var n: Array = lay.get("npc", [float(b.w) * 0.5, float(b.h) * 0.5])
+			var l := Vector2(float(n[0]), float(n[1]))
+			return Vector2(float(b.x), float(b.y)) + (Vector2(l.y, l.x) if bool(b.get("giro", false)) else l)
+	return Vector2.ZERO
+
+
+## Onde fica de fato um morador (dentro da casa: "pos" escolhido, ou o ponto da casa + desvio).
+func lugar_morador(p: Dictionary) -> Vector2:
+	if p.get("pos") is Array:
+		return _v(p.pos)
+	var dv: Array = p.get("desvio", [0, 0])
+	return _spot_casa(str(p.casa)) + Vector2(float(dv[0]), float(dv[1]))
+
+
 func _casa_pos(id: String) -> Vector2:
 	for b in predios:
 		if str(b.id) == id:
@@ -112,7 +136,7 @@ func itens() -> Array:
 					var p: Dictionary = l2[i]
 					var nome := str(p.nome).get_slice(",", 0)
 					if p.has("casa"):
-						out.append({"tipo": chave, "i": i, "k": -1, "pos": _casa_pos(str(p.casa)), "nome": nome})
+						out.append({"tipo": chave, "i": i, "k": -1, "pos": lugar_morador(p), "nome": nome})
 					else:
 						for k in p.rota.size():
 							out.append({"tipo": chave, "i": i, "k": k, "pos": _v(p.rota[k]), "nome": nome if k == 0 else "%s %d" % [nome, k + 1]})
@@ -200,6 +224,9 @@ func mover_sel(g: Vector2) -> void:
 		"guardas", "moradores":
 			if int(sel.k) >= 0:
 				cidade[sel.tipo][i].rota[sel.k] = _a(g)
+			elif cidade[sel.tipo][i].has("casa"):  # morador de casa: o lugar dele dentro do prédio
+				cidade[sel.tipo][i]["pos"] = _a(g)
+				cidade[sel.tipo][i].erase("desvio")
 		"viajante":
 			cidade.viajante[sel.k] = _a(g)
 		"spawn":
@@ -227,6 +254,20 @@ func verificar() -> PackedStringArray:
 	for m in cidade.get("moradores", []):
 		if m.has("casa") and not ids.has(str(m.casa)):
 			erros.append("%s mora em \"%s\", que não existe." % [m.nome, m.casa])
+	var lugares: Array = []
+	for chave in ["moradores", "guardas"]:
+		for pe in cidade.get(chave, []):
+			var nome_pe := str(pe.nome).get_slice(",", 0)
+			if pe.has("casa"):
+				var lg := lugar_morador(pe)
+				for o in lugares:
+					if o[1].distance_to(lg) < 0.8:
+						erros.append("%s e %s estão no mesmo lugar (%s): mova um deles." % [nome_pe, o[0], pe.casa])
+				lugares.append([nome_pe, lg])
+			for pt in pe.get("rota", []):
+				if WorldMap.BLOCKED.contains(letra(int(_v(pt).x), int(_v(pt).y))):
+					erros.append("A rota de %s passa por parede ou água (%.0f, %.0f)." % [nome_pe, _v(pt).x, _v(pt).y])
+					break
 	for r0 in regioes:
 		for ch in r0.get("tabela", {}):
 			for t0 in r0.tabela[ch]:

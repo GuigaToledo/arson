@@ -145,7 +145,9 @@ func _spawn_characters(classe: String) -> void:
 	for m: Dictionary in CityData.lista("moradores"):
 		if m.has("casa"):
 			var desvio: Array = m.get("desvio", [0.0, 0.0])
-			_morador(str(m.nome), str(m.modelo), [_spot(str(m.casa)) + Vector2(float(desvio[0]), float(desvio[1]))], true)
+			# "pos": lugar escolhido no editor de mapas dentro da casa; sem ele, o ponto do prédio + desvio
+			var lugar: Vector2 = CityData.v(m.pos) if m.get("pos") is Array else _spot(str(m.casa)) + Vector2(float(desvio[0]), float(desvio[1]))
+			_morador(str(m.nome), str(m.modelo), [lugar], true)
 		else:
 			_morador(str(m.nome), str(m.modelo), CityData.pontos(m.rota))
 
