@@ -114,18 +114,20 @@ static func bancada(isl: Node2D, b, casa: bool, qual := "joalheria", desenho := 
 	o.predio = b
 	o.em_casa = casa
 	var canto: Vector2 = _canto_livre(b, pular) if casa or lugar.x < 0.0 else lugar
-	var proprio = b.bancadas_proprias.get(qual)  # posição escolhida no editor de mapas
+	var proprio = b.bancadas_proprias.get(qual)  # [x, y, virada] escolhidos no editor de mapas
+	var virada := false
 	if proprio is Array and proprio.size() >= 2:
 		canto = Vector2(float(proprio[0]), float(proprio[1]))
-	var og: Vector2 = b.og + b.local(canto)
-	o.position = Iso.to_screen(og + b.local(BANCADA_TAM) * 0.5)
+		virada = proprio.size() > 2 and int(proprio[2]) == 1
+	var ocupa := Vector2(BANCADA_TAM.y, BANCADA_TAM.x) if virada else BANCADA_TAM
+	o.position = Iso.to_screen(b.og + b.local(canto + ocupa * 0.5))
 	var anc = JSON.parse_string(FileAccess.get_file_as_string("res://assets/objetos/ancoras.json"))
 	var img := Sprite2D.new()
 	img.texture = load("res://assets/objetos/%s.png" % desenho)
 	img.centered = false
-	img.scale = Vector2(0.5, 0.5)
+	img.scale = Vector2(-0.5 if bool(b.giro) != virada else 0.5, 0.5)
 	var a: Array = anc.get(desenho, [0, 0])
-	img.position = Iso.to_screen(og) - o.position - Vector2(float(a[0]), float(a[1])) * 0.5
+	img.offset = (Iso.to_screen(b.og - BANCADA_TAM * 0.5) - Iso.to_screen(b.og)) / 0.5 - Vector2(float(a[0]), float(a[1]))
 	o.add_child(img)
 	isl.entities.add_child(o)
 

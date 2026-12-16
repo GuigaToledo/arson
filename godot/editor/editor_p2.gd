@@ -210,17 +210,7 @@ func girar() -> void:
 		_tex.update(_img)
 	elif tipo_sel == "objeto":
 		marcar()
-		var o: Dictionary = cidade.objetos[sel.i]
-		var c := Vector2(float(o.cx) + float(o.w) * 0.5, float(o.cy) + float(o.h) * 0.5)
-		var d := Vector2(float(o.x), float(o.y)) - c
-		var w0: float = float(o.w)
-		o.w = o.h
-		o.h = w0
-		o.cx = snappedf(c.x - float(o.w) * 0.5, 0.01)
-		o.cy = snappedf(c.y - float(o.h) * 0.5, 0.01)
-		o.x = snappedf(c.x + d.y, 0.01)
-		o.y = snappedf(c.y + d.x, 0.01)
-		o["flip"] = not bool(o.get("flip", false))
+		_girar_objeto(cidade.objetos[sel.i])
 	elif tipo_sel == "portoes":
 		marcar()
 		var pt: Dictionary = cidade.portoes[sel.i]
@@ -234,6 +224,20 @@ func girar() -> void:
 		_diz("Os próximos objetos e prédios nascem %s." % ("girados" if giro_novo else "na posição normal"))
 	_montar_painel()
 	tela.queue_redraw()
+
+
+## Espelha um objeto em torno do meio da colisão dele.
+func _girar_objeto(o: Dictionary) -> void:
+	var c := Vector2(float(o.cx) + float(o.w) * 0.5, float(o.cy) + float(o.h) * 0.5)
+	var d := Vector2(float(o.x), float(o.y)) - c
+	var w0: float = float(o.w)
+	o.w = o.h
+	o.h = w0
+	o.cx = snappedf(c.x - float(o.w) * 0.5, 0.01)
+	o.cy = snappedf(c.y - float(o.h) * 0.5, 0.01)
+	o.x = snappedf(c.x + d.y, 0.01)
+	o.y = snappedf(c.y + d.x, 0.01)
+	o["flip"] = not bool(o.get("flip", false))
 
 
 func _campo(titulo: String, valor: String, ao_mudar: Callable) -> void:

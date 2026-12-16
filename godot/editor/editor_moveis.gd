@@ -88,6 +88,18 @@ func canto_bancada(i: int, q: int) -> Vector2:
 	return Oficina_.canto_livre(lista_dentro(i, "moveis"), _medida(b), int(bc[2]))
 
 
+func tam_bancada(i: int, qual: String) -> Vector2:
+	var p: Array = predios[i].get("bancadas", {}).get(qual, [])
+	var t: Vector2 = Oficina_.BANCADA_TAM
+	return Vector2(t.y, t.x) if p.size() > 2 and int(p[2]) == 1 else t
+
+
+func _por_bancada(b: Dictionary, qual: String, canto: Vector2, virada: bool) -> void:
+	if not b.has("bancadas"):
+		b["bancadas"] = {}
+	b.bancadas[qual] = [canto.x, canto.y, 1] if virada else [canto.x, canto.y]
+
+
 func predio_em(g: Vector2) -> int:
 	for i in range(predios.size() - 1, -1, -1):
 		var b: Dictionary = predios[i]
@@ -116,7 +128,7 @@ func itens() -> Array:
 			out.append({"tipo": "enfeite", "i": i, "k": k, "pos": _no_mundo(b, Vector2(float(e[1]), float(e[2]))), "nome": str(NOMES_ENFEITE.get(str(e[0]), e[0]))})
 		var bcs: Array = BANCADAS.get(str(b.id), [])
 		for q in bcs.size():
-			var c := canto_bancada(i, q) + Oficina_.BANCADA_TAM * 0.5
+			var c := canto_bancada(i, q) + tam_bancada(i, str(bcs[q][0])) * 0.5
 			out.append({"tipo": "bancada", "i": i, "k": q, "pos": _no_mundo(b, c), "nome": str(NOMES_BANCADA.get(str(bcs[q][0]), bcs[q][0]))})
 	return out
 
@@ -158,10 +170,9 @@ func mover_sel(g: Vector2) -> void:
 			e[2] = novo.y
 		"bancada":
 			var qual: String = BANCADAS[str(b.id)][sel.k][0]
-			var c2 := _prender(b, local - Oficina_.BANCADA_TAM * 0.5, Oficina_.BANCADA_TAM)
-			if not b.has("bancadas"):
-				b["bancadas"] = {}
-			b.bancadas[qual] = [c2.x, c2.y]
+			var ocupa := tam_bancada(i, qual)
+			var c2 := _prender(b, local - ocupa * 0.5, ocupa)
+			_por_bancada(b, qual, c2, ocupa != Oficina_.BANCADA_TAM)
 
 
 func criar(g: Vector2) -> void:
@@ -264,6 +275,149 @@ func colar(onde: Vector2) -> int:
 	_montar_painel()
 	tela.queue_redraw()
 	return _area_copiada.size()
+
+
+# ------------------------------------------------------------ girar
+## Espelha um item de dentro da casa (ou um objeto da rua), sem registrar desfazer.
+func _girar_um(s: Dictionary) -> bool:
+	var i := int(s.i)
+	match str(s.tipo):
+		"objeto":
+			_girar_objeto(cidade.objetos[i])
+		"movel":
+			var b: Dictionary = predios[i]
+			var m: Array = lista_propria(i, "moveis")[int(s.k)]
+			var meio := Vector2(float(m[1]) + float(m[3]) * 0.5, float(m[2]) + float(m[4]) * 0.5)
+			var tam := Vector2(float(m[4]), float(m[3]))
+			var c := _prender(b, meio - tam * 0.5, tam)
+			while m.size() < 7:
+				m.append(0)
+			m[1] = c.x
+			m[2] = c.y
+			m[3] = tam.x
+			m[4] = tam.y
+			m[6] = 1 - int(m[6])
+		"enfeite":
+			var e: Array = lista_propria(i, "enfeites")[int(s.k)]
+			if e.size() < 4:
+				e.append(0.0)
+			while e.size() < 6:
+				e.append(e[1] if e.size() == 4 else e[2])
+			if e.size() < 7:
+				e.append(0)
+			e[6] = 1 - int(e[6])
+		"bancada":
+			var b2: Dictionary = predios[i]
+			var qual: String = BANCADAS[str(b2.id)][int(s.k)][0]
+			var velho := tam_bancada(i, qual)
+			var meio2 := canto_bancada(i, int(s.k)) + velho * 0.5
+			var novo := Vector2(velho.y, velho.x)
+			_por_bancada(b2, qual, _prender(b2, meio2 - novo * 0.5, novo), novo != Oficina_.BANCADA_TAM)
+		_:
+			return false
+	return true
+
+
+func girar() -> void:
+	if not varios.is_empty():
+		marcar()
+		var quantos := 0
+		for s in varios:
+			if _girar_um(s):
+				quantos += 1
+		_diz("%d item(ns) girado(s)." % quantos)
+	elif DENTRO.has(str(sel.get("tipo", ""))):
+		marcar()
+		_girar_um(sel)
+	elif str(sel.get("tipo", "")) == "predio":
+		var i: int = sel.i
+		var b: Dictionary = predios[i]
+		var dentro := _capturar(i)
+		var de := Vector2(float(b.x), float(b.y))
+		super()
+		var para := Vector2(float(b.x), float(b.y))
+		_levar(dentro, func(p: Vector2) -> Vector2: return para + Vector2(p.y - de.y, p.x - de.x), true)
+	else:
+		super()
+		return
+	_montar_painel()
+	tela.queue_redraw()
+
+
+# ------------------------------------------------------------ o que vai junto com o prédio
+var _conteudo := {}
+
+
+## Tudo o que está em cima do terreno do prédio (ou é de quem mora nele).
+func _capturar(i: int) -> Dictionary:
+	var b: Dictionary = predios[i]
+	var r := Rect2(float(b.x), float(b.y), float(b.w), float(b.h))
+	var c := {"i": i, "moradores": [], "objetos": [], "pontos": []}
+	for chave in ["moradores", "guardas"]:
+		for p in cidade.get(chave, []):
+			if p.has("casa"):
+				if str(p.casa) == str(b.id):
+					c.moradores.append(p)
+			else:
+				var rota: Array = p.get("rota", [])
+				for k in rota.size():
+					if r.has_point(_v(rota[k])):
+						c.pontos.append([rota, k])
+	for o in cidade.get("objetos", []):
+		if r.has_point(Vector2(float(o.cx) + float(o.w) * 0.5, float(o.cy) + float(o.h) * 0.5)):
+			c.objetos.append(o)
+	for lista in [cidade.get("lampioes", []), cidade.get("bonecos", []), cidade.get("viajante", [])]:
+		for k in lista.size():
+			if r.has_point(_v(lista[k])):
+				c.pontos.append([lista, k])
+	for s in spawns:
+		if r.has_point(_v(s.pos)):
+			c.pontos.append([s, "pos"])
+	return c
+
+
+## Leva o que foi capturado com a função `f` (posição antiga -> nova); `girando` espelha também.
+func _levar(c: Dictionary, f: Callable, girando: bool) -> void:
+	for m in c.moradores:
+		if m.has("pos"):
+			m.pos = _a(f.call(_v(m.pos)))
+		elif girando and m.has("desvio"):
+			m.desvio = [m.desvio[1], m.desvio[0]]
+	for o in c.objetos:
+		var meio := Vector2(float(o.cx) + float(o.w) * 0.5, float(o.cy) + float(o.h) * 0.5)
+		var d := Vector2(float(o.x), float(o.y)) - meio
+		var novo: Vector2 = f.call(meio)
+		if girando:
+			d = Vector2(d.y, d.x)
+			var w0: float = float(o.w)
+			o.w = o.h
+			o.h = w0
+			o["flip"] = not bool(o.get("flip", false))
+		o.cx = snappedf(novo.x - float(o.w) * 0.5, 0.01)
+		o.cy = snappedf(novo.y - float(o.h) * 0.5, 0.01)
+		o.x = snappedf(novo.x + d.x, 0.01)
+		o.y = snappedf(novo.y + d.y, 0.01)
+	for par in c.pontos:
+		var alvo = par[0]
+		alvo[par[1]] = _a(f.call(_v(alvo[par[1]])))
+
+
+## Arrastar o prédio leva junto o que estava nele quando o arraste começou (e não o que for
+## encontrando pelo caminho).
+func mover_predio(i: int, novo: Vector2i) -> void:
+	var b: Dictionary = predios[i]
+	if not _movendo or int(_conteudo.get("i", -1)) != i:
+		_conteudo = _capturar(i)
+	var de := Vector2(float(b.x), float(b.y))
+	super(i, novo)
+	var d := Vector2(float(b.x), float(b.y)) - de
+	if d != Vector2.ZERO:
+		_levar(_conteudo, func(p: Vector2) -> Vector2: return p + d, false)
+
+
+func _clicar(p: Vector2, alt: bool) -> void:
+	_conteudo = {}
+	super(p, alt)
 
 
 # ------------------------------------------------------------ criar e renomear casas
@@ -370,7 +524,11 @@ func _painel_sel() -> void:
 				meu.append(0)
 			meu[5] = 1 if v else 0)
 		painel.add_child(cb)
+		painel.add_child(_botao("Girar (R)", girar))
 		painel.add_child(_botao("Apagar (Del)", apagar))
+	elif str(sel.tipo) == "bancada":
+		painel.add_child(_botao("Girar (R)", girar))
 	elif str(sel.tipo) == "enfeite":
+		painel.add_child(_botao("Girar (R)", girar))
 		painel.add_child(_botao("Apagar (Del)", apagar))
 	painel.add_child(_botao("Voltar esta casa à arrumação padrão", arrumacao_padrao.bind(i)))

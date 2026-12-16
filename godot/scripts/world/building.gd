@@ -339,6 +339,8 @@ func _build_loja(ents: Node2D, loja: Dictionary) -> void:
 		var d: Node2D = Enfeite.new()
 		d.tipo = str(e[0])
 		d.position = Iso.to_screen(og + local(onde)) - base.position
+		if e.size() > 6 and int(e[6]) == 1:  # girado no editor de mapas
+			d.scale.x = -1.0
 		if e.size() > 3:
 			if e[3] is String:
 				d.cor = Color.html(e[3])
@@ -373,14 +375,17 @@ func _build_decor(ents: Node2D) -> void:
 			continue
 		var a := anchor(nm)
 		var corner := Vector2(float(m[1]), float(m[2]))
-		var center := corner + Vector2(float(m[3]), float(m[4])) * 0.5
+		var ocupa := Vector2(float(m[3]), float(m[4]))  # já trocado se o móvel foi girado
+		var virado: bool = m.size() > 6 and int(m[6]) == 1
+		var arte := Vector2(ocupa.y, ocupa.x) if virado else ocupa  # como foi desenhado
+		var center := corner + ocupa * 0.5
 		var sp := Sprite2D.new()
 		sp.texture = tex
 		sp.centered = false
-		sp.scale = Vector2(-0.5 if giro else 0.5, 0.5)
+		sp.scale = Vector2(-0.5 if giro != virado else 0.5, 0.5)
 		sp.position = Iso.to_screen(og + local(center))
 		# o recuo é medido no desenho original; a escala negativa espelha junto
-		sp.offset = (Iso.to_screen(og + corner) - Iso.to_screen(og + center)) / 0.5 - Vector2(float(a[0]), float(a[1]))
+		sp.offset = (Iso.to_screen(og - arte * 0.5) - Iso.to_screen(og)) / 0.5 - Vector2(float(a[0]), float(a[1]))
 		sp.name = "Deco_" + nm
 		ents.add_child(sp)
 		if m.size() > 5 and int(m[5]) == 1:

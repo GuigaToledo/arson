@@ -333,4 +333,71 @@ static func rodar(ed) -> bool:
 	print("EDITOR novo casa: ", antigo, " -> ", ed.predios[-1].id, " nome=", ed.predios[-1].get("nome"))
 	rel.call("criar e renomear casa", trocou and recusou_id and placa_ok and gravou_casa)
 	ed.carregar()
+	# girar: o prédio leva tudo que está nele; móveis, enfeites, bancadas e objetos giram
+	ed.carregar()
+	var it9 := -1
+	for q in ed.predios.size():
+		if str(ed.predios[q].id) == "casa_tarek":
+			it9 = q
+	var p9: Dictionary = ed.predios[it9]
+	var joana: Dictionary = ed.cidade.moradores.filter(func(m): return str(m.get("casa", "")) == "casa_tarek")[0]
+	joana["pos"] = ed._a(Vector2(p9.x + 1.5, p9.y + 3.0))
+	ed._usar_ferramenta("objeto")
+	ed.objeto_novo = "barril"
+	ed.criar(Vector2(p9.x + 2.0, p9.y + 4.0))
+	var barril: Dictionary = ed.cidade.objetos[-1]
+	var de9 := Vector2(p9.x, p9.y)
+	ed.sel = {"tipo": "predio", "i": it9, "k": 0}
+	ed.girar()
+	var para9 := Vector2(p9.x, p9.y)
+	var jp: Vector2 = ed._v(joana.pos)
+	var bm := Vector2(float(barril.cx) + float(barril.w) * 0.5, float(barril.cy) + float(barril.h) * 0.5)
+	var levou: bool = bool(p9.giro) and jp.distance_to(para9 + Vector2(3.0, 1.5)) < 0.1 and bm.distance_to(para9 + Vector2(4.0, 2.0)) < 0.15 and bool(barril.flip)
+	ed.sel = {"tipo": "predio", "i": it9, "k": 0}
+	ed.girar()
+	levou = levou and not bool(p9.giro) and ed._v(joana.pos).distance_to(Vector2(p9.x + 1.5, p9.y + 3.0)) < 0.1
+	rel.call("girar predio leva tudo", levou)
+	# arrastar também leva
+	var antes_j: Vector2 = ed._v(joana.pos)
+	ed.mover_predio(it9, Vector2i(int(p9.x), int(p9.y) - 1))
+	rel.call("mover predio leva tudo", ed._v(joana.pos).distance_to(antes_j + Vector2(0, -1)) < 0.05)
+	# móveis, enfeites e bancadas giram (e o jogo respeita)
+	ed.centrar(Vector2(p9.x + 3.5, p9.y + 3.0))
+	ed.zoom = 1.2
+	await ed._usar_ferramenta("movel")
+	var dentro: Array = ed.itens().filter(func(o): return o.i == it9)
+	var mv0: Dictionary = dentro.filter(func(o): return o.tipo == "movel")[0]
+	var orig: Array = ed.lista_dentro(it9, "moveis")[0].duplicate()
+	ed.sel = mv0
+	ed.girar()
+	var g1m: Array = p9.moveis[0]
+	var virou: bool = is_equal_approx(float(g1m[3]), float(orig[4])) and is_equal_approx(float(g1m[4]), float(orig[3])) and int(g1m[6]) == 1
+	ed.sel = dentro.filter(func(o): return o.tipo == "bancada")[0]
+	ed.girar()
+	ed.sel = dentro.filter(func(o): return o.tipo == "enfeite")[0]
+	ed.girar()
+	virou = virou and int(p9.enfeites[0][6]) == 1 and p9.bancadas.values()[0].size() == 3
+	ed.atualizar_previa()
+	var p3d = ed.previa_mundo.predios["casa_tarek"]
+	var nome_m := "Deco_" + str(g1m[0])
+	var sprite_ok := false
+	for n in ed.previa_mundo._partes_predio["casa_tarek"][1].get_children():
+		if str(n.name).begins_with(nome_m) and n is Sprite2D and n.scale.x < 0.0:
+			sprite_ok = true
+	ed.sel = mv0
+	ed.girar()
+	virou = virou and int(p9.moveis[0][6]) == 0 and is_equal_approx(float(p9.moveis[0][3]), float(orig[3]))
+	rel.call("girar moveis, enfeites e bancadas", virou and sprite_ok and p3d != null)
+	# vários objetos de uma vez
+	ed.ver_como_no_jogo(false)
+	ed._usar_ferramenta("objeto")
+	ed.criar(Vector2(320.0, 346.0))
+	ed.criar(Vector2(322.0, 346.0))
+	var no2: int = ed.cidade.objetos.size()
+	ed.varios = [{"tipo": "objeto", "i": no2 - 2, "k": 0}, {"tipo": "objeto", "i": no2 - 1, "k": 0}]
+	ed.sel = {}
+	ed.girar()
+	rel.call("girar varios objetos", bool(ed.cidade.objetos[-1].flip) and bool(ed.cidade.objetos[-2].flip))
+	ed.varios = []
+	ed.carregar()
 	return est["ok"]
