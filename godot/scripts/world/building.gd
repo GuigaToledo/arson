@@ -36,6 +36,13 @@ var _tiras: Array = []
 var _fade := 1.0
 var _open := 0.0
 var _lights: Array = []
+## Arrumação própria deste prédio (predios.json, feita no editor de mapas); null = a da loja ou do tipo.
+var moveis_proprios = null
+var enfeites_proprios = null
+## Nome dado à casa no editor de mapas: aparece na placa da porta.
+var nome_placa := ""
+## Onde ficam as bancadas de trabalho desta casa: {qual: [x, y]}, em tiles do desenho original.
+var bancadas_proprias := {}
 
 static var _layout := {}
 static var _tipos := {}
@@ -64,6 +71,24 @@ static func anchor(nm: String) -> Array:
 		_anchors = p if p is Dictionary else {"_": 0}
 	var a = _anchors.get(nm)
 	return a if a is Array else [0.0, 0.0]
+
+
+func usar_arrumacao(d: Dictionary) -> void:
+	moveis_proprios = d.get("moveis")
+	enfeites_proprios = d.get("enfeites")
+	bancadas_proprias = d.get("bancadas", {})
+	nome_placa = str(d.get("nome", ""))
+
+
+## Móveis deste prédio: [nome, x, y, largura, fundo, colide].
+func moveis() -> Array:
+	if moveis_proprios is Array:
+		return moveis_proprios
+	return loja_de(id).get("moveis", layout(tipo).get("moveis", []))
+
+
+func enfeites() -> Array:
+	return enfeites_proprios if enfeites_proprios is Array else loja_de(id).get("enfeites", [])
 
 
 ## Tamanho do prédio como foi desenhado (sem o giro).
@@ -305,7 +330,7 @@ static func loja_de(id_: String) -> Dictionary:
 
 ## Enfeites das lojas e a placa ao lado da porta.
 func _build_loja(ents: Node2D, loja: Dictionary) -> void:
-	for e: Array in loja.get("enfeites", []):
+	for e: Array in enfeites():
 		var onde := Vector2(float(e[1]), float(e[2]))
 		var apoio := Vector2(float(e[4]), float(e[5])) if e.size() > 5 else onde
 		var base := Node2D.new()
@@ -322,13 +347,15 @@ func _build_loja(ents: Node2D, loja: Dictionary) -> void:
 		base.add_child(d)
 		base.add_to_group("enfeites")
 		ents.add_child(base)
-	if loja.has("placa") and not sem_porta:
+	var placa := str(loja.get("placa", ""))  # o símbolo da loja
+	if (placa != "" or nome_placa != "") and not sem_porta:
 		var base := Node2D.new()
 		base.name = "Placa_" + id
 		base.position = Iso.to_screen(porta(0.35))
 		var p: Node2D = Enfeite.new()
 		p.tipo = "placa"
-		p.texto = str(loja.placa)
+		p.texto = placa
+		p.nome = nome_placa
 		p.eixo = Iso.to_screen(og + local(Vector2(1, 0))) - Iso.to_screen(og + local(Vector2.ZERO))
 		p.position = Vector2(0, -140)
 		base.add_child(p)
@@ -339,7 +366,7 @@ func _build_decor(ents: Node2D) -> void:
 	var lay := layout(tipo)
 	var loja := loja_de(id)
 	_build_loja(ents, loja)
-	for m in loja.get("moveis", lay.get("moveis", [])):
+	for m in moveis():
 		var nm: String = m[0]
 		var tex: Texture2D = load(OBJ + nm + ".png")
 		if tex == null:

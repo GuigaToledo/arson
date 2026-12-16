@@ -166,7 +166,7 @@ func _build_casas() -> void:
 		if b == null:
 			continue
 		var canto := b.medida() * 0.5
-		for mv in Building.layout(b.tipo).get("moveis", []):
+		for mv in b.moveis():
 			if str(mv[0]) == "mov_bau":
 				canto = Vector2(float(mv[1]) + float(mv[3]) * 0.5, float(mv[2]) + float(mv[4]) * 0.5)
 		var h := HouseChest.new()
@@ -250,6 +250,7 @@ func _build_cidade() -> void:
 		b.rect = Rect2(float(d["x"]), float(d["y"]), float(d["w"]), float(d["h"]))
 		b.sem_porta = b.id.begins_with("vila_") or not bool(d.get("porta", true))
 		b.giro = bool(d.get("giro", false))
+		b.usar_arrumacao(d)
 		# foto de teste (?teste=girar): vira duas casas só nesta partida
 		if "--teste-girar" in _test_args() and ["casa_nadira", "casa_tarek"].has(b.id):
 			b.giro = true

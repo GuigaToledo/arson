@@ -272,7 +272,7 @@ func _painel_sel() -> void:
 		"predio":
 			var b: Dictionary = predios[i]
 			painel.add_child(_rotulo("Tipo: %s · %d × %d" % [b.tipo, int(b.w), int(b.h)]))
-			_campo("Nome (id)", str(b.id), func(t): b.id = t.strip_edges())
+			call("_campos_nome", b)
 			painel.add_child(_botao("Girar: porta para o outro lado (R)", girar))
 			var cp := CheckBox.new()
 			cp.text = "Com porta que abre"
@@ -396,7 +396,7 @@ func _montar_painel() -> void:
 			painel.add_child(_rotulo("Clique no vazio para construir; arraste para mover. O traço verde é a porta. Selecione e aperte R para virar a porta para o outro lado."))
 			var ts: Array = tipos.keys()
 			ts.sort()
-			painel.add_child(_escolha(ts.map(func(n): return [n, n]), predio_novo, func(v): predio_novo = v))
+			call("_escolha_predio", ts)
 		"ponto":
 			painel.add_child(_rotulo("Clique no vazio para colocar o item escolhido; arraste para mover."))
 			painel.add_child(_escolha(PONTOS, ponto_novo, func(v): ponto_novo = v; _montar_painel()))

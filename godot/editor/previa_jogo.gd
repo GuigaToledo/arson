@@ -15,6 +15,8 @@ var camada_mato: Node2D
 var camada_gente: Node2D
 var camada_bichos: Node2D
 var _raiz_ents: Node2D
+var _marca_predio := {}
+var _partes_predio := {}
 var _mato: Node
 var _pedacos := {}      # Vector2i -> nós de vegetação
 var _vida := {}         # Vector2i -> nós de monstros
@@ -80,31 +82,58 @@ func _usar_dados(ed) -> void:
 	continente = ed.continente
 
 
-## Prédios (e a forja da ferraria).
+## Prédios, móveis, enfeites e bancadas. Só o prédio que mudou é montado de novo.
 func montar_predios(ed) -> void:
 	_usar_dados(ed)
-	for b in predios.values():
-		if is_instance_valid(b):
-			b.free()
-	predios = {}
-	for n in fundos.get_children():
-		n.free()
-	camada_predios = _nova_camada(camada_predios)
-	entities = camada_predios
+	if camada_predios == null:
+		camada_predios = _nova_camada(null)
+	var vivos := {}
 	for d in ed.predios:
+		var ident := str(d["id"])
+		vivos[ident] = true
+		var marca := hash(d)
+		if _marca_predio.get(ident) == marca:
+			continue
+		_soltar_predio(ident)
+		_marca_predio[ident] = marca
+		var cont := Node2D.new()  # tudo do prédio fica aqui dentro: apagar é uma linha
+		cont.y_sort_enabled = true
+		camada_predios.add_child(cont)
+		var fundo := Node2D.new()
+		fundos.add_child(fundo)
 		var b := Building.new()
-		b.id = str(d["id"])
+		b.id = ident
 		b.tipo = str(d["tipo"])
 		b.rect = Rect2(float(d["x"]), float(d["y"]), float(d["w"]), float(d["h"]))
 		b.sem_porta = b.id.begins_with("vila_") or not bool(d.get("porta", true))
 		b.giro = bool(d.get("giro", false))
+		b.usar_arrumacao(d)
 		add_child(b)
-		b.build(self, fundos, entities)
-		predios[b.id] = b
-	var ferraria: Building = predios.get("ferraria")
-	if ferraria != null:
-		OficinaJ.montar(self, ferraria)
+		b.build(cont, fundo, cont)
+		predios[ident] = b
+		_partes_predio[ident] = [b, cont, fundo]
+		entities = cont
+		if ident == "ferraria":
+			OficinaJ.montar(self, b)
+		for bc in ed.BANCADAS.get(ident, []):
+			var lugar: Vector2 = OficinaJ.BANCADA_FERRARIA if ident == "ferraria" else Vector2(-1, -1)
+			OficinaJ.bancada(self, b, false, str(bc[0]), str(bc[1]), lugar, int(bc[2]))
+		entities = _raiz_ents
+	for ident in _partes_predio.keys():
+		if not vivos.has(ident):
+			_soltar_predio(ident)
 	telhados(telhados_visiveis)
+
+
+func _soltar_predio(ident: String) -> void:
+	if not _partes_predio.has(ident):
+		return
+	for n in _partes_predio[ident]:
+		if is_instance_valid(n):
+			n.free()
+	_partes_predio.erase(ident)
+	_marca_predio.erase(ident)
+	predios.erase(ident)
 
 
 ## Muralhas, torres e portões (percorre o mapa inteiro: só quando o terreno ou um portão muda).
@@ -281,6 +310,6 @@ func contar() -> Dictionary:
 	for c in _vida:
 		bichos += _vida[c].size()
 	var cidade_n := 0
-	for n in [camada_predios, camada_muros, camada_enfeites]:
+	for n in [camada_predios, camada_muros, camada_enfeites]:  # prédios: um grupo cada
 		cidade_n += n.get_child_count() if n else 0
 	return {"predios": predios.size(), "cidade": cidade_n, "mato": mato, "monstros": bichos, "vida": camada_gente.get_child_count() if camada_gente else 0}

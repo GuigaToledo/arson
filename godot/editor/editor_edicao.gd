@@ -2,11 +2,11 @@
 ## e pintar as áreas do continente. Fica entre editor_extras.gd e editor.gd na cadeia de herança.
 extends "res://editor/editor_extras.gd"
 
-const ABAS := [["Mapa", ["terreno", "predio", "portao", "objeto", "ponto"]], ["Habitantes", ["pessoa", "spawn", "chefe"]], ["Áreas", ["area"]]]
+const ABAS := [["Mapa", ["terreno", "predio", "portao", "objeto", "ponto", "movel"]], ["Habitantes", ["pessoa", "spawn", "chefe"]], ["Áreas", ["area"]]]
 ## Tipos que dá para marcar em grupo (prédios mexem no piso e portões na muralha: um de cada vez).
-const EM_GRUPO := ["objeto", "lampioes", "bonecos", "spawn", "chefe", "acampamento", "guardas", "moradores"]
+const EM_GRUPO := ["movel", "enfeite", "objeto", "lampioes", "bonecos", "spawn", "chefe", "acampamento", "guardas", "moradores"]
 
-const NOMES_CURTOS := {"portao": "Portões", "spawn": "Monstros", "chefe": "Chefes"}
+const NOMES_CURTOS := {"movel": "Móveis", "portao": "Portões", "spawn": "Monstros", "chefe": "Chefes"}
 
 var _refazer_pilha: Array = []
 var varios: Array = []
@@ -365,6 +365,11 @@ func _icone(chave: String) -> Texture2D:
 		"portao":
 			img.fill_rect(Rect2i(1, 4, 18, 14), Color(0.6, 0.6, 0.65))
 			img.fill_rect(Rect2i(6, 8, 8, 10), Color(0.4, 0.22, 0.08))
+		"movel":
+			img.fill_rect(Rect2i(2, 9, 16, 6), Color(0.65, 0.3, 0.3))
+			img.fill_rect(Rect2i(2, 4, 4, 6), Color(0.8, 0.75, 0.65))
+			img.fill_rect(Rect2i(2, 15, 2, 4), Color(0.35, 0.2, 0.1))
+			img.fill_rect(Rect2i(16, 15, 2, 4), Color(0.35, 0.2, 0.1))
 		"objeto":
 			img.fill_rect(Rect2i(4, 3, 12, 15), Color(0.6, 0.4, 0.2))
 			img.fill_rect(Rect2i(4, 6, 12, 2), Color(0.25, 0.2, 0.15))

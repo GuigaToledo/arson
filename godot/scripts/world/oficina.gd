@@ -36,7 +36,7 @@ var _ocupado := false
 
 ## Cria as duas estações nos lugares da forja e da bigorna do interior.
 static func montar(isl: Node2D, b) -> void:
-	for mv in Building.layout(b.tipo).get("moveis", []):
+	for mv in b.moveis():
 		var t := "forja" if str(mv[0]) == "mov_forja" else ("bigorna" if str(mv[0]) == "mov_bigorna" else "")
 		if t == "":
 			continue
@@ -114,6 +114,9 @@ static func bancada(isl: Node2D, b, casa: bool, qual := "joalheria", desenho := 
 	o.predio = b
 	o.em_casa = casa
 	var canto: Vector2 = _canto_livre(b, pular) if casa or lugar.x < 0.0 else lugar
+	var proprio = b.bancadas_proprias.get(qual)  # posição escolhida no editor de mapas
+	if proprio is Array and proprio.size() >= 2:
+		canto = Vector2(float(proprio[0]), float(proprio[1]))
 	var og: Vector2 = b.og + b.local(canto)
 	o.position = Iso.to_screen(og + b.local(BANCADA_TAM) * 0.5)
 	var anc = JSON.parse_string(FileAccess.get_file_as_string("res://assets/objetos/ancoras.json"))
@@ -129,10 +132,13 @@ static func bancada(isl: Node2D, b, casa: bool, qual := "joalheria", desenho := 
 
 ## Primeiro lugar do interior sem móvel, longe da porta.
 static func _canto_livre(b, pular := 0) -> Vector2:
+	return canto_livre(b.moveis(), b.medida(), pular)
+
+
+static func canto_livre(moveis: Array, tam: Vector2, pular := 0) -> Vector2:
 	var ocupados: Array = []
-	for mv in Building.layout(b.tipo).get("moveis", []):
+	for mv in moveis:
 		ocupados.append(Rect2(float(mv[1]), float(mv[2]), float(mv[3]), float(mv[4])).grow(0.15))
-	var tam: Vector2 = b.medida()
 	var y := 0.6
 	while y < tam.y - 2.0:
 		var x := 0.5

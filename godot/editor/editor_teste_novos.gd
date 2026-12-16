@@ -255,4 +255,82 @@ static func rodar(ed) -> bool:
 	ed.ver_como_no_jogo(false)
 	rel.call("volta ao mapa", not ed.visao_jogo and not ed._vista.visible)
 	ed.carregar()
+	# móveis dentro das casas
+	ed.carregar()
+	ed.zoom = 1.2
+	var ic := -1
+	for q in ed.predios.size():
+		if str(ed.predios[q].id) == "casa_tarek":
+			ic = q
+	var pc: Dictionary = ed.predios[ic]
+	ed.centrar(Vector2(pc.x + pc.w * 0.5, pc.y + pc.h * 0.5))
+	await ed._usar_ferramenta("movel")
+	var it: Array = ed.itens().filter(func(o): return o.i == ic)
+	var mv: Array = it.filter(func(o): return o.tipo == "movel")
+	var bc: Array = it.filter(func(o): return o.tipo == "bancada")
+	var en: Array = it.filter(func(o): return o.tipo == "enfeite")
+	print("EDITOR novo dentro da casa_tarek: moveis=", mv.size(), " bancadas=", bc.size(), " enfeites=", en.size())
+	rel.call("casa mostra moveis, bancadas e enfeites", ed.visao_jogo and not ed.visao_telhados and mv.size() >= 3 and bc.size() == 2 and en.size() >= 1 and not pc.has("moveis"))
+	ed.atualizar_previa()
+	var meio := Vector2(pc.x + pc.w * 0.5, pc.y + pc.h * 0.5)
+	ed.sel = mv[0]
+	ed.marcar()
+	ed.mover_sel(meio)
+	var m0: Array = pc.moveis[0]
+	var onde: Vector2 = ed._no_mundo(pc, Vector2(float(m0[1]) + float(m0[3]) * 0.5, float(m0[2]) + float(m0[4]) * 0.5))
+	var andou: bool = onde.distance_to(meio) < 0.2
+	ed.mover_sel(Vector2(-500, -500))
+	andou = andou and float(pc.moveis[0][1]) >= 0.25 and float(pc.moveis[0][2]) >= 0.25
+	ed.mover_sel(meio)
+	ed.sel = bc[0]
+	ed.mover_sel(meio + Vector2(1, 1))
+	ed.sel = en[0]
+	ed.mover_sel(meio + Vector2(-1, 0))
+	var tmv := Time.get_ticks_msec()
+	var feito: Array = ed.atualizar_previa()
+	print("EDITOR novo previa movel_ms=", Time.get_ticks_msec() - tmv, " ", feito)
+	var b3d = ed.previa_mundo.predios["casa_tarek"]
+	var jogo_ok: bool = b3d.moveis()[0][1] == pc.moveis[0][1] and not b3d.bancadas_proprias.is_empty()
+	ed.movel_novo = "mov_vaso"
+	var antes_n: int = pc.moveis.size()
+	ed.criar(meio + Vector2(0.5, 1.0))
+	var criou: bool = pc.moveis.size() == antes_n + 1
+	ed.copiar()
+	ed.colar(meio + Vector2(1.5, 0.5))
+	criou = criou and pc.moveis.size() == antes_n + 2
+	ed.apagar()
+	criou = criou and pc.moveis.size() <= antes_n + 2
+	ed.movel_novo = ""
+	ed.salvar()
+	ed.carregar()
+	var gravado: bool = ed.predios[ic].has("moveis") and ed.predios[ic].has("bancadas") and ed.predios[ic].has("enfeites")
+	rel.call("mover, criar e gravar moveis", andou and jogo_ok and criou and gravado and feito.has("predios"))
+	ed.arrumacao_padrao(ic)
+	rel.call("voltar ao padrao", not ed.predios[ic].has("moveis") and not ed.predios[ic].has("bancadas"))
+	ed.ver_como_no_jogo(false)
+	ed.carregar()
+	# criar casa nova, dar nome e trocar o identificador
+	ed.carregar()
+	ed._usar_ferramenta("predio")
+	ed.predio_novo = "casinha_a"
+	ed._montar_painel()
+	var nb: int = ed.predios.size()
+	ed.criar(Vector2(330.0, 360.0))
+	var casa_n: Dictionary = ed.predios[-1]
+	ed.renomear(casa_n, "  Casa do Guiga ")
+	var antigo := str(casa_n.id)
+	ed.cidade.moradores[0]["casa"] = antigo
+	var trocou: bool = ed.trocar_id(casa_n, "Casa do Guiga")
+	var recusou_id: bool = not ed.trocar_id(casa_n, "templo") and not ed.trocar_id(ed.predios.filter(func(o): return str(o.id) == "ferraria")[0], "outra")
+	await ed.ver_como_no_jogo(true)
+	ed.atualizar_previa()
+	var nova3d = ed.previa_mundo.predios.get("casa_do_guiga")
+	var placa_ok: bool = nova3d != null and nova3d.nome_placa == "Casa do Guiga" and not nova3d.moveis().is_empty()
+	ed.ver_como_no_jogo(false)
+	ed.salvar()
+	ed.carregar()
+	var gravou_casa: bool = ed.predios.size() == nb + 1 and str(ed.predios[-1].nome) == "Casa do Guiga" and str(ed.cidade.moradores[0].casa) == "casa_do_guiga" and ed.buscar("casa do guiga").size() >= 1
+	print("EDITOR novo casa: ", antigo, " -> ", ed.predios[-1].id, " nome=", ed.predios[-1].get("nome"))
+	rel.call("criar e renomear casa", trocou and recusou_id and placa_ok and gravou_casa)
+	ed.carregar()
 	return est["ok"]

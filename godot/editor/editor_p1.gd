@@ -20,7 +20,7 @@ const TERRENOS := [
 	["l", "Lava", Color(0.95, 0.42, 0.08)], ["b", "Acampamento (bandidos)", Color(0.46, 0.38, 0.2)], ["o", "Acampamento (orcs)", Color(0.4, 0.28, 0.16)],
 	["y", "Chão dos ciclopes", Color(0.55, 0.46, 0.26)],
 ]
-const FERRAMENTAS := [["terreno", "Terreno"], ["objeto", "Objetos"], ["predio", "Prédios"], ["portao", "Portões e portas"], ["ponto", "Pontos"], ["pessoa", "Pessoas"], ["spawn", "Monstros (onde nascem)"], ["chefe", "Chefes e acampamentos"], ["area", "Áreas e níveis"]]
+const FERRAMENTAS := [["terreno", "Terreno"], ["objeto", "Objetos"], ["predio", "Prédios"], ["portao", "Portões e portas"], ["ponto", "Pontos"], ["movel", "Móveis das casas"], ["pessoa", "Pessoas"], ["spawn", "Monstros (onde nascem)"], ["chefe", "Chefes e acampamentos"], ["area", "Áreas e níveis"]]
 const PONTOS := [["lampioes", "Lampião"], ["bonecos", "Boneco de treino"], ["praca", "Praça (roda da noite)"], ["pescador", "Pescador"],
 	["plantacao", "Plantação de papiro"], ["criadouro", "Criadouro de aranhas"], ["runa", "Pedra rúnica"]]
 ## Larguras dos vãos que podem ser abertos numa muralha: [tiles, nome].

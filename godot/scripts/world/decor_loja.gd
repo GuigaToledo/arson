@@ -4,6 +4,8 @@ extends Node2D
 
 var tipo := ""
 var texto := ""
+## Nome dado à casa no editor de mapas, escrito na placa.
+var nome := ""
 ## Cor do manequim.
 var cor := Color(0.55, 0.12, 0.18)
 ## Altura (pixels) do tampo onde os pães ficam.
@@ -82,6 +84,11 @@ func _placa() -> void:
 	if u.x < 0.0:
 		u = -u
 	draw_set_transform_matrix(Transform2D(u, Vector2(0, 1), Vector2.ZERO))
+	if nome != "":
+		_placa_nome(52.0 if texto != "" else 0.0)  # com símbolo, o nome vai embaixo dele
+	if texto == "":
+		draw_set_transform_matrix(Transform2D())
+		return
 	var L := 74.0
 	var A := 74.0
 	var r := Rect2(-L * 0.5, -A * 0.5, L, A)
@@ -94,6 +101,17 @@ func _placa() -> void:
 		draw_circle(q, 2.2, Color(0.8, 0.65, 0.3))
 	_simbolo(texto, Vector2.ZERO, 26.0)
 	draw_set_transform_matrix(Transform2D())
+
+
+## Tábua com o nome da casa, na largura do texto.
+func _placa_nome(y: float) -> void:
+	var fonte := ThemeDB.fallback_font
+	var largo := fonte.get_string_size(nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 22.0
+	var r := Rect2(-largo * 0.5, y - 14.0, largo, 28.0)
+	draw_rect(r.grow(4), Color(0.1, 0.06, 0.03))
+	draw_rect(r.grow(2), Color(0.36, 0.21, 0.09))
+	draw_rect(r, Color(0.13, 0.09, 0.07))
+	draw_string(fonte, Vector2(-largo * 0.5 + 11.0, y + 6.0), nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1.0, 0.86, 0.45))
 
 
 ## Desenha o símbolo de um estabelecimento (moeda, bigorna, carretel, pão, espadas, cruz, livro).

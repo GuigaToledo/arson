@@ -164,6 +164,8 @@ func _indice_busca() -> Array:
 	for i in predios.size():
 		var b: Dictionary = predios[i]
 		var placa := str(_lojas_nomes.get(str(b.id), ""))
+		if str(b.get("nome", "")) != "":
+			placa = str(b.nome)
 		out.append({"nome": "Prédio: %s%s" % [b.id, (" (" + placa + ")") if placa != "" else ""],
 			"pos": Vector2(b.x + b.w * 0.5, b.y + b.h * 0.5), "ferr": "predio", "sel": {"tipo": "predio", "i": i, "k": 0}})
 	var antes := ferramenta

@@ -1,5 +1,5 @@
-## Parte 7 de 7 de editor.gd (a classe foi dividida em arquivos curtos que se herdam em cadeia).
-extends "res://editor/editor_jogo.gd"
+## Parte 8 de 8 de editor.gd (a classe foi dividida em arquivos curtos que se herdam em cadeia).
+extends "res://editor/editor_moveis.gd"
 
 
 # ------------------------------------------------------------ mouse e teclado
@@ -103,7 +103,7 @@ func _desenhar() -> void:
 			var ao_longo := Vector2(0, 0.8) if bool(b.get("giro", false)) else Vector2(0.8, 0)
 			tela.draw_line(na_tela(pp - ao_longo), na_tela(pp + ao_longo), Color(0.2, 1.0, 0.4), 4.0)
 		if zoom > 0.22 or ferramenta == "predio":
-			_texto(na_tela(r.get_center()), str(b.id), Color(1, 0.9, 0.75))
+			_texto(na_tela(r.get_center()), str(b.get("nome", b.id)), Color(1, 0.9, 0.75))
 	if not visao_jogo:
 		_desenhar_lojas()
 	# objetos desenhados
@@ -156,7 +156,7 @@ func _desenhar() -> void:
 		if it.tipo != "predio":
 			tela.draw_circle(p2, 7.0 if marcado2 else 4.5, Color.BLACK)
 			tela.draw_circle(p2, 5.5 if marcado2 else 3.2, Color(1, 0.95, 0.2) if marcado2 else cor)
-			if marcado2 or (ferramenta != "objeto" and zoom > 0.3) or zoom > 1.1:
+			if marcado2 or (ferramenta != "movel" and ((ferramenta != "objeto" and zoom > 0.3) or zoom > 1.1)):
 				_texto(p2 + Vector2(0, -10), str(it.nome))
 	# pincel
 	if ferramenta == "terreno" and _tile.x >= 0:

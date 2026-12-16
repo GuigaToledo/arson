@@ -666,7 +666,7 @@ func _desenhar_lojas() -> void:
 		var id := str(b.id)
 		var c := na_tela(Rect2(b.x, b.y, b.w, b.h).get_center())
 		var y := 14.0
-		if _lojas_nomes.has(id):
+		if _lojas_nomes.has(id) and str(b.get("nome", "")) == "":  # com nome próprio, ele já está escrito
 			_texto_loja(c + Vector2(0, y), "Loja: " + _lojas_nomes[id], Color(1, 0.85, 0.4))
 			y += 14.0
 		for e in ESTACOES_PREDIO.get(id, []):
