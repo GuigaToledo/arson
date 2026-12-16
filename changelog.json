@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.26.9",
+  "data": "2026-12-16",
+  "titulo": "Casas com nome e arrumação própria",
+  "itens": [
+   "As casas podem ter nome, escrito na placa da porta",
+   "Cada casa pode ter os móveis, enfeites e bancadas arrumados do seu jeito, pelo editor de mapas"
+  ]
+ },
+ {
   "versao": "0.26.8",
   "data": "2026-12-16",
   "titulo": "Pedras rúnicas no editor de mapas",
