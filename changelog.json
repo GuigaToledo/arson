@@ -1,5 +1,13 @@
 [
  {
+  "versao": "0.26.10",
+  "data": "2026-12-16",
+  "titulo": "Girar casas e móveis",
+  "itens": [
+   "No editor de mapas, girar uma casa leva junto quem mora nela e o que está em cima do terreno; móveis, enfeites e bancadas também podem ser girados"
+  ]
+ },
+ {
   "versao": "0.26.9",
   "data": "2026-12-16",
   "titulo": "Casas com nome e arrumação própria",
