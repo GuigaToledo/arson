@@ -1,9 +1,11 @@
-## Parte 4 de 5 de editor.gd (a classe foi dividida em arquivos curtos que se herdam em cadeia).
-extends "res://editor/editor_mundo.gd"
+## Parte 6 de 6 de editor.gd (a classe foi dividida em arquivos curtos que se herdam em cadeia).
+extends "res://editor/editor_edicao.gd"
 
 
 # ------------------------------------------------------------ mouse e teclado
 func _entrada(ev: InputEvent) -> void:
+	if _entrada_extra(ev):
+		return
 	var mb := ev as InputEventMouseButton
 	if mb:
 		if mb.button_index == MOUSE_BUTTON_WHEEL_UP or mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
@@ -33,6 +35,9 @@ func _entrada(ev: InputEvent) -> void:
 		elif _pintando:
 			pintar_pincel(_tile, terreno)
 		elif _movendo:
+			if _marcar_ao_mover:
+				_marcar_ao_mover = false
+				marcar()
 			mover_sel(g + _desloc)
 		status.text = "x %.1f  y %.1f  ·  %s    |    %s" % [g.x, g.y, _nome_terreno(letra(_tile.x, _tile.y)), AJUDA]
 		tela.queue_redraw()
@@ -40,6 +45,8 @@ func _entrada(ev: InputEvent) -> void:
 
 # ------------------------------------------------------------ desenho
 func _texto(p: Vector2, s: String, cor := Color.WHITE, tam := 12) -> void:
+	if not camadas.nomes:
+		return
 	var f := ThemeDB.fallback_font
 	var w := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
 	tela.draw_string_outline(f, p - Vector2(w * 0.5, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, 4, Color.BLACK)
@@ -110,7 +117,7 @@ func _desenhar() -> void:
 		var rr: Array = pt.vao
 		tela.draw_polyline(_quadro(Rect2(rr[0], rr[1], rr[2], rr[3])), Color(0.9, 0.4, 1.0), 3.0)
 	# rotas de quem anda
-	if ferramenta == "pessoa":
+	if ferramenta == "pessoa" and camadas.rotas:
 		var rotas: Array = []
 		for chave in ["guardas", "moradores"]:
 			for pe in cidade.get(chave, []):
@@ -124,6 +131,7 @@ func _desenhar() -> void:
 			if pts.size() > 1:
 				pts.append(pts[0])
 				tela.draw_polyline(pts, Color(rt[1], 0.6), 1.5)
+	_desenhar_monstros_fundo()
 	# acampamentos e chefes sempre à vista na ferramenta deles
 	for it in itens():
 		var p2 := na_tela(it.pos)
@@ -138,6 +146,7 @@ func _desenhar() -> void:
 	if ferramenta == "terreno" and _tile.x >= 0:
 		var m := pincel / 2
 		tela.draw_polyline(_quadro(Rect2(_tile.x - m, _tile.y - m, pincel, pincel)), Color(1, 1, 1, 0.9), 2.0)
+	_desenhar_extras()
 
 
 # ------------------------------------------------------------ teste sem janela
@@ -204,7 +213,7 @@ func _teste_dados() -> bool:
 func _teste() -> void:
 	var destino := "user://editor_teste"
 	DirAccess.make_dir_recursive_absolute(destino + "/maps")
-	for a in ARQUIVOS + ["tipos_predio.json", "continente.json", "niveis_zonas.json", "ilhas.json", "lojas_interior.json", "interiores.json"]:
+	for a in ARQUIVOS + ["tipos_predio.json", "ilhas.json", "lojas_interior.json", "interiores.json"]:
 		DirAccess.copy_absolute("res://data/" + a, destino + "/" + a)
 	base = destino
 	carregar()
@@ -279,7 +288,9 @@ func _teste() -> void:
 	mover_sel(Vector2(278.0, 296.5))
 	g1 = g1 and letra(int(pv[0]), 296) == "M" and letra(int(cidade.portoes[-1].vao[0]), 296) == "#"
 	var agora: Array = cidade.portoes[-1].vao.duplicate()
-	apagar()
+	apagar()  # pede confirmação: nada some sem o "sim"
+	g1 = g1 and cidade.portoes.size() == ng + 1 and is_instance_valid(_dlg_portao)
+	_apagar_portao(sel.i)
 	g1 = g1 and cidade.portoes.size() == ng and letra(int(agora[0]), 296) == "M"
 	criar(Vector2(320.0, 360.0))
 	g1 = g1 and cidade.portoes.size() == ng
@@ -385,6 +396,7 @@ func _teste() -> void:
 	ok = ok and ests
 	print("EDITOR mundo=", mundo_ok, " imagem=", img_ok, " spawn com nivel=", nasceu, " painel=", painel_ok, " queda gravada=", queda_ok, " areas=", _zonas_centro.size(), " portais=", _portais_campo.size())
 	ok = ok and mundo_ok and img_ok and nasceu and painel_ok and queda_ok
+	ok = (await load("res://editor/editor_teste_novos.gd").rodar(self)) and ok
 	print("EDITOR OK" if ok else "EDITOR FALHOU")
 	get_tree().quit()
 
@@ -406,19 +418,22 @@ func _ready() -> void:
 	var raiz := VBoxContainer.new()
 	raiz.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(raiz)
-	var topo := HBoxContainer.new()
-	topo.add_theme_constant_override("separation", 8)
+	var topo := HFlowContainer.new()  # quebra em duas linhas em tela estreita
+	topo.add_theme_constant_override("h_separation", 8)
 	raiz.add_child(topo)
 	_btn_modo = _botao("▶ Monstros, personagens e jogo", func(): modo_dados(not dados.visible))
 	_btn_modo.add_theme_color_override("font_color", Color(1, 0.85, 0.4))
 	topo.add_child(_btn_modo)
-	for b in [["Salvar", func(): _salvar_com_aviso()], ["Desfazer", func(): desfazer()], ["Verificar", func(): _mostrar_verificacao()],
+	for b in [["Salvar", func(): _salvar_com_aviso()], ["Desfazer", func(): desfazer()], ["Refazer", func(): refazer()], ["Verificar", func(): _mostrar_verificacao()],
 			["Trocar visão", func(): _trocar_visao()], ["Ir para a cidade", func(): centrar(Vector2(289, 364))], ["Dados (texto)", func(): _janela_texto()],
 			["Testar no jogo", func(): _testar()], ["Publicar", func(): _confirmar_publicar()], ["Recarregar", func(): carregar(); _montar_painel(); tela.queue_redraw(); if dados.visible: dados.atualizar()],
 			["Verificar GitHub", func(): _verificar_github()], ["Atualizar do GitHub", func(): _atualizar_do_github()]]:
 		topo.add_child(_botao(b[0], b[1]))
+	_montar_barra(topo)
 	aviso = Label.new()
 	aviso.add_theme_color_override("font_color", Color(1, 0.85, 0.4))
+	aviso.clip_text = true
+	aviso.custom_minimum_size = Vector2(380, 0)
 	topo.add_child(aviso)
 	var meio := HBoxContainer.new()
 	_meio = meio
@@ -438,12 +453,14 @@ func _ready() -> void:
 	tela.draw.connect(_desenhar)
 	tela.gui_input.connect(_entrada)
 	meio.add_child(tela)
+	_montar_minimapa()
 	dados = EditorDados.new()
 	dados.ed = self
 	dados.visible = false
 	raiz.add_child(dados)
 	status = Label.new()
 	status.text = AJUDA
+	status.clip_text = true
 	raiz.add_child(status)
 	# Carrega local primeiro para poder comparar
 	carregar()
@@ -453,6 +470,7 @@ func _ready() -> void:
 	# Atualização automática do GitHub ao abrir (não bloqueia a UI) — pula em testes
 	if not args.has("--teste-editor"):
 		_atualizar_github_automatico()
+		retomar_acompanhamento()
 	if args.has("--teste-editor"):
 		_teste()
 
@@ -460,6 +478,8 @@ func _ready() -> void:
 func _unhandled_key_input(ev: InputEvent) -> void:
 	var k := ev as InputEventKey
 	if k == null or not k.pressed:
+		return
+	if _tecla_extra(k):
 		return
 	if k.ctrl_pressed and k.keycode == KEY_Z:
 		desfazer()

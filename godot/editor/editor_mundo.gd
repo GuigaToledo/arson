@@ -5,6 +5,7 @@ extends "res://editor/editor_p3.gd"
 const LETRAS := "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghij"
 var mostrar_zonas := true
 var _zonas_tex: ImageTexture
+var _zonas_img: Image
 var _zonas_centro := {}   # nome da área -> centro (tiles)
 var _zonas_faixa := {}    # nome da área -> [nível mínimo, máximo]
 var _portais_campo := {}  # nome da área -> onde fica o portal dela
@@ -24,10 +25,9 @@ func _carregar_zonas() -> void:
 	_zonas_centro = {}
 	_portais_campo = {}
 	_ilhas_pts = []
-	var cont: Dictionary = _json("continente.json", {})
-	var grade: Array = cont.get("grade", [])
-	var nomes: Array = cont.get("zonas", [])
-	_zonas_faixa = _json("niveis_zonas.json", {})
+	var grade: Array = continente.get("grade", [])
+	var nomes: Array = continente.get("zonas", [])
+	_zonas_faixa = niveis
 	if grade.is_empty() or nomes.is_empty():
 		return
 	var ilhas_json: Dictionary = _json("ilhas.json", {})
@@ -48,7 +48,7 @@ func _carregar_zonas() -> void:
 			var z := LETRAS.find(linha[x])
 			if z <= 0 or z >= nomes.size():
 				continue
-			img.set_pixel(x, y, Color.from_hsv(fposmod(float(z) * 0.381966, 1.0), 0.65, 0.95, 0.38))
+			img.set_pixel(x, y, cor_zona(z))
 			var n := str(nomes[z])
 			soma[n] = Vector2(soma.get(n, Vector2.ZERO)) + Vector2(x, y)
 			qtd[n] = int(qtd.get(n, 0)) + 1
@@ -56,6 +56,7 @@ func _carregar_zonas() -> void:
 				if not amostras.has(n):
 					amostras[n] = []
 				amostras[n].append(Vector2(x, y))
+	_zonas_img = img
 	_zonas_tex = ImageTexture.create_from_image(img)
 	for n in soma:
 		var centro: Vector2 = Vector2(soma[n]) / float(qtd[n])
@@ -67,6 +68,10 @@ func _carregar_zonas() -> void:
 			if v.distance_to(centro) < melhor.distance_to(centro):
 				melhor = v
 		_portais_campo[n] = melhor + Vector2(0.5, 0.5)
+
+
+func cor_zona(z: int) -> Color:
+	return Color(0, 0, 0, 0) if z <= 0 else Color.from_hsv(fposmod(float(z) * 0.381966, 1.0), 0.65, 0.95, 0.38)
 
 
 func _desenhar_zonas() -> void:
@@ -95,17 +100,6 @@ func _desenhar_zonas() -> void:
 		_texto_loja(q + Vector2(0, -10), str(par[0]), Color(0.85, 0.65, 1.0))
 
 
-func _montar_painel() -> void:
-	super()
-	var cb := CheckBox.new()
-	cb.text = "Mostrar áreas, níveis e portais"
-	cb.button_pressed = mostrar_zonas
-	cb.focus_mode = Control.FOCUS_NONE
-	cb.toggled.connect(func(v): mostrar_zonas = v; tela.queue_redraw())
-	painel.add_child(cb)
-	painel.move_child(cb, 0)
-
-
 # ------------------------------------------------------------ imagens do que está selecionado
 ## Primeiro quadro parado do monstro (ou null se ele não tem desenho próprio).
 func imagem_monstro(tipo: String) -> Texture2D:
@@ -115,7 +109,10 @@ func imagem_monstro(tipo: String) -> Texture2D:
 	var sp := str(monstros.get(tipo, {}).get("sprite", ""))
 	if sp != "" and FileAccess.file_exists(sp):
 		var j = JSON.parse_string(FileAccess.get_file_as_string(sp))
-		var folha = load(sp.get_base_dir() + "/idle.webp")
+		var arq := sp.get_base_dir() + "/idle.webp"
+		if not ResourceLoader.exists(arq):  # parte dos monstros usa .png
+			arq = sp.get_base_dir() + "/idle.png"
+		var folha = load(arq) if ResourceLoader.exists(arq) else null
 		if j is Dictionary and folha is Texture2D and j.get("anims", {}).has("idle"):
 			var q: Array = j.anims.idle.quadro
 			var at := AtlasTexture.new()

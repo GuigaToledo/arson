@@ -23,6 +23,8 @@ func carregar() -> void:
 	falas = _json("falas.json", {})
 	ajustes = _json("ajustes.json", {})
 	spawns = _json("spawns.json", [])
+	continente = _json("continente.json", {})
+	niveis = _json("niveis_zonas.json", {})
 	_original = _fotos_dados()
 	_carimbo = {}
 	for a in ARQUIVOS:
@@ -244,6 +246,7 @@ func mover_sel(g: Vector2) -> void:
 ## Problemas que travariam o jogo: prédios sem caminho a partir do templo, coisas fora do mapa.
 func verificar() -> PackedStringArray:
 	var erros := PackedStringArray()
+	_locais = {}
 	var templo: Dictionary = {}
 	var ids := {}
 	for b in predios:
@@ -262,6 +265,7 @@ func verificar() -> PackedStringArray:
 		var rp := lugar_runa(i)
 		if WorldMap.BLOCKED.contains(letra(int(rp.x), int(rp.y))):
 			erros.append("A pedra rúnica de %s está em parede ou água." % Runas.ELEMENTOS[i])
+			_locais[erros[erros.size() - 1]] = rp
 	var lugares: Array = []
 	for chave in ["moradores", "guardas"]:
 		for pe in cidade.get(chave, []):
@@ -271,10 +275,12 @@ func verificar() -> PackedStringArray:
 				for o in lugares:
 					if o[1].distance_to(lg) < 0.8:
 						erros.append("%s e %s estão no mesmo lugar (%s): mova um deles." % [nome_pe, o[0], pe.casa])
+						_locais[erros[erros.size() - 1]] = lg
 				lugares.append([nome_pe, lg])
 			for pt in pe.get("rota", []):
 				if WorldMap.BLOCKED.contains(letra(int(_v(pt).x), int(_v(pt).y))):
 					erros.append("A rota de %s passa por parede ou água (%.0f, %.0f)." % [nome_pe, _v(pt).x, _v(pt).y])
+					_locais[erros[erros.size() - 1]] = _v(pt)
 					break
 	for r0 in regioes:
 		for ch in r0.get("tabela", {}):
@@ -285,11 +291,13 @@ func verificar() -> PackedStringArray:
 		if not monstros.has(str(sp.tipo)):
 			erros.append("Há um monstro posto no mapa que não existe: \"%s\"." % sp.tipo)
 		elif WorldMap.BLOCKED.contains(letra(int(sp.pos[0]), int(sp.pos[1]))):
-			erros.append("%s foi posto dentro de parede ou água." % _nome_monstro(str(sp.tipo)))
+			erros.append("%s foi posto dentro de parede ou água (%.0f, %.0f)." % [_nome_monstro(str(sp.tipo)), _v(sp.pos).x, _v(sp.pos).y])
+			_locais[erros[erros.size() - 1]] = _v(sp.pos)
 	for chave in ["plantacao", "criadouro"]:
 		var e: Vector2 = _v(cidade.get(chave, ESTACOES_PADRAO[chave]))
 		if WorldMap.BLOCKED.contains(letra(int(e.x), int(e.y))):
 			erros.append("%s foi posta dentro de parede ou água." % ("A plantação de papiro" if chave == "plantacao" else "O criadouro de aranhas"))
+			_locais[erros[erros.size() - 1]] = e
 	for q0 in quests:
 		if not monstros.has(str(q0.monstro)):
 			erros.append("A missão \"%s\" pede um monstro que não existe." % q0.titulo)
@@ -316,11 +324,13 @@ func verificar() -> PackedStringArray:
 			continue
 		if not livre.has(Vector2i(_porta_de(b, -1.5))):
 			erros.append("Não dá para chegar andando em %s." % b.id)
+			_locais[erros[erros.size() - 1]] = _porta_de(b, -1.5)
 	for r in regioes:
 		for c in r.get("chefes", []):
 			var p := Vector2i(_v(c.pos))
 			if not livre.has(p):
 				erros.append("Chefe %s está num lugar sem caminho." % _nome_monstro(str(c.tipo)))
+				_locais[erros[erros.size() - 1]] = Vector2(p)
 	return erros
 
 
@@ -492,7 +502,7 @@ func _clicar(p: Vector2, alt: bool) -> void:
 			criar(g)
 		else:
 			sel = it
-			marcar()
+			_marcar_ao_mover = true  # só entra no desfazer se o item for mesmo arrastado
 			_movendo = true
 			_desloc = Vector2.ZERO if ferramenta != "predio" else (it.pos as Vector2) - g
 			_montar_painel()
@@ -669,7 +679,7 @@ func _desenhar_lojas() -> void:
 
 # ------------------------------------------------------------ atualização automática
 const SYNC := "user://sync_github.json"
-const EXTRAS := ["continente.json", "niveis_zonas.json", "ilhas.json", "lojas_interior.json", "tipos_predio.json", "interiores.json",
+const EXTRAS := ["ilhas.json", "lojas_interior.json", "tipos_predio.json", "interiores.json",
 	"mochilas.json", "balanceamento.json", "madeiras.json", "metais.json", "rochas.json", "arvores.json", "colmeias.json", "categorias.json"]
 var _timer_github: Timer
 var _sync_fila: Array = []

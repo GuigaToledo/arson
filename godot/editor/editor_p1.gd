@@ -20,14 +20,14 @@ const TERRENOS := [
 	["l", "Lava", Color(0.95, 0.42, 0.08)], ["b", "Acampamento (bandidos)", Color(0.46, 0.38, 0.2)], ["o", "Acampamento (orcs)", Color(0.4, 0.28, 0.16)],
 	["y", "Chão dos ciclopes", Color(0.55, 0.46, 0.26)],
 ]
-const FERRAMENTAS := [["terreno", "Terreno"], ["objeto", "Objetos"], ["predio", "Prédios"], ["portao", "Portões e portas"], ["ponto", "Pontos"], ["pessoa", "Pessoas"], ["spawn", "Monstros (onde nascem)"], ["chefe", "Chefes e acampamentos"]]
+const FERRAMENTAS := [["terreno", "Terreno"], ["objeto", "Objetos"], ["predio", "Prédios"], ["portao", "Portões e portas"], ["ponto", "Pontos"], ["pessoa", "Pessoas"], ["spawn", "Monstros (onde nascem)"], ["chefe", "Chefes e acampamentos"], ["area", "Áreas e níveis"]]
 const PONTOS := [["lampioes", "Lampião"], ["bonecos", "Boneco de treino"], ["praca", "Praça (roda da noite)"], ["pescador", "Pescador"],
 	["plantacao", "Plantação de papiro"], ["criadouro", "Criadouro de aranhas"], ["runa", "Pedra rúnica"]]
 ## Larguras dos vãos que podem ser abertos numa muralha: [tiles, nome].
 const VAOS := [["4", "Portão grande (4 tiles)"], ["3", "Portão médio (3 tiles)"], ["2", "Porta (2 tiles)"]]
 const MODELOS := ["taverneira", "vendedora", "carregador", "aguadeira", "anfora", "sacerdotisa", "fregues", "mercador", "ferreiro", "viajante", "guarda"]
 ## Arquivos que o editor grava.
-const ARQUIVOS := ["maps/mundo.txt", "predios.json", "cidade.json", "regioes.json", "acampamentos.json", "monstros.json", "saque.json", "quests.json", "falas.json", "ajustes.json", "spawns.json"]
+const ARQUIVOS := ["maps/mundo.txt", "predios.json", "cidade.json", "regioes.json", "acampamentos.json", "monstros.json", "saque.json", "quests.json", "falas.json", "ajustes.json", "spawns.json", "continente.json", "niveis_zonas.json"]
 const EditorDados := preload("res://editor/editor_dados.gd")
 const TEXTOS := ["ilhas.json", "niveis_zonas.json", "lojas_interior.json", "mochilas.json", "balanceamento.json", "interiores.json", "madeiras.json", "metais.json", "rochas.json", "arvores.json", "categorias.json", "colmeias.json", "ajustes.json", "spawns.json", "regioes.json", "acampamentos.json", "cidade.json", "predios.json", "falas.json", "monstros.json", "quests.json", "saque.json"]
 ## URL do GitHub para verificação de versão (raw do repositório).
@@ -64,6 +64,13 @@ var spawn_elite := false
 var spawn_volta := 0.0
 var spawn_nivel := 0
 var runa_nova := "fogo"
+var continente := {}
+var niveis := {}
+var area_nova := 1
+var pincel_area := 7
+## Onde fica cada aviso da última verificação (texto do aviso -> posição no mapa).
+var _locais := {}
+var _marcar_ao_mover := false
 ## Tela de dados (monstros, personagens...) e a área do mapa.
 var dados: Control
 var _meio: HBoxContainer
@@ -118,7 +125,8 @@ func _fotos_dados() -> Dictionary:
 	return {"maps/mundo.txt": "\n".join(linhas), "predios.json": JSON.stringify(predios), "cidade.json": JSON.stringify(cidade),
 		"regioes.json": JSON.stringify(regioes), "acampamentos.json": JSON.stringify(acampamentos), "monstros.json": JSON.stringify(monstros),
 		"saque.json": JSON.stringify(saque), "quests.json": JSON.stringify(quests), "falas.json": JSON.stringify(falas),
-		"ajustes.json": JSON.stringify(ajustes), "spawns.json": JSON.stringify(spawns)}
+		"ajustes.json": JSON.stringify(ajustes), "spawns.json": JSON.stringify(spawns),
+		"continente.json": JSON.stringify(continente), "niveis_zonas.json": JSON.stringify(niveis)}
 
 
 ## Atualiza o catálogo de itens do editor com o que foi mudado (nomes e atributos).
@@ -220,6 +228,8 @@ func _texto_de(nome: String) -> String:
 		"saque.json": return JSON.stringify(_inteiros(saque), " ", false) + "\n"
 		"quests.json": return JSON.stringify(_inteiros(quests), " ", false) + "\n"
 		"falas.json": return JSON.stringify(falas, " ", false) + "\n"
+		"continente.json": return JSON.stringify(_inteiros(continente), "", false) + "\n"
+		"niveis_zonas.json": return JSON.stringify(_inteiros(niveis), " ", false) + "\n"
 		_: return JSON.stringify(_inteiros(ajustes), " ", false) + "\n"
 
 
@@ -255,9 +265,15 @@ func salvar() -> bool:
 
 
 # ------------------------------------------------------------ desfazer
+## Cópia de tudo o que o editor mexe, para desfazer e refazer.
+func _foto() -> Dictionary:
+	return {"l": linhas.duplicate(), "p": predios.duplicate(true), "c": cidade.duplicate(true), "r": regioes.duplicate(true), "a": acampamentos.duplicate(true),
+		"m": monstros.duplicate(true), "s": saque.duplicate(true), "q": quests.duplicate(true), "f": falas.duplicate(true), "j": ajustes.duplicate(true), "sp": spawns.duplicate(true),
+		"g": (continente.get("grade", []) as Array).duplicate(), "n": niveis.duplicate(true)}
+
+
 func marcar() -> void:
-	_desfazer.append({"l": linhas.duplicate(), "p": predios.duplicate(true), "c": cidade.duplicate(true), "r": regioes.duplicate(true), "a": acampamentos.duplicate(true),
-		"m": monstros.duplicate(true), "s": saque.duplicate(true), "q": quests.duplicate(true), "f": falas.duplicate(true), "j": ajustes.duplicate(true), "sp": spawns.duplicate(true)})
+	_desfazer.append(_foto())
 	if _desfazer.size() > 80:
 		_desfazer.pop_front()
 	sujo = true

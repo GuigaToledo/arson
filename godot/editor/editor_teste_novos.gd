@@ -1,0 +1,209 @@
+## Teste dos recursos do editor (roda dentro de --teste-editor, sobre a cópia dos dados).
+extends RefCounted
+
+
+static func rodar(ed) -> bool:
+	var est := {"ok": true}
+	var rel := func(rotulo: String, v: bool):
+		print("EDITOR novo ", rotulo, "=", v)
+		est["ok"] = est["ok"] and v
+	ed.carregar()
+
+	# 3: portão só some com o "sim"
+	ed._usar_ferramenta("portao")
+	var np: int = ed.cidade.portoes.size()
+	ed.sel = {"tipo": "portoes", "i": 0, "k": 0}
+	ed.apagar()
+	var perguntou: bool = ed.cidade.portoes.size() == np and is_instance_valid(ed._dlg_portao)
+	ed._dlg_portao.canceled.emit()
+	rel.call("portao pede confirmacao", perguntou and ed.cidade.portoes.size() == np)
+
+	# 4: camadas
+	for c in ed.CAMADAS:
+		ed._mudar_camada(c[0], false)
+	var desligou: bool = not ed.mostrar_zonas and not ed._mapinha.visible
+	ed._usar_ferramenta("pessoa")
+	ed.tela.queue_redraw()
+	await ed.get_tree().process_frame
+	for c in ed.CAMADAS:
+		ed._mudar_camada(c[0], true)
+	ed.tela.queue_redraw()
+	await ed.get_tree().process_frame
+	rel.call("camadas", desligou and ed.mostrar_zonas and ed._mapinha.visible)
+
+	# 7: aviso leva ao lugar
+	var sp0: Array = ed.spawns[0].pos.duplicate()
+	ed.spawns[0].pos = [1.5, 1.5]
+	var avisos: PackedStringArray = ed.verificar()
+	var msg := ""
+	for a in avisos:
+		if str(a).contains("(2, 2)") or str(a).contains("(1, 1)") or str(a).contains("(1, 2)"):
+			msg = str(a)
+	ed._mostrar_verificacao()
+	var abriu: bool = is_instance_valid(ed._dlg_avisos)
+	var foi: bool = msg != "" and ed._ir_para_aviso(msg)
+	rel.call("aviso clicavel", abriu and foi and ed.ferramenta == "spawn" and int(ed.sel.get("i", -1)) == 0)
+	ed.spawns[0].pos = sp0
+
+	# 5: busca
+	var r: Array = ed.buscar("hilda")
+	var b1: bool = r.size() >= 1
+	if b1:
+		ed.ir_para_resultado(r[0])
+		b1 = ed.ferramenta == "pessoa" and str(ed.sel.get("tipo", "")) == "moradores"
+	var r2: Array = ed.buscar("predio: ferraria")
+	var b2: bool = r2.size() == 1
+	if b2:
+		ed.ir_para_resultado(r2[0])
+		b2 = ed.ferramenta == "predio" and str(ed.predios[ed.sel.i].id) == "ferraria"
+	var r3: Array = ed.buscar("area: floresta dos goblins")
+	var b3: bool = r3.size() == 1
+	if b3:
+		ed.ir_para_resultado(r3[0])
+		b3 = ed.ferramenta == "area"
+	var r4: Array = ed.buscar("monstro: ")
+	var b4: bool = not r4.is_empty()
+	if b4:
+		ed.ir_para_resultado(r4[0])
+		b4 = ed.ferramenta == "spawn" and str(ed.spawns[ed.sel.i].tipo) == str(r4[0].monstro)
+	ed._atualizar_busca("tarek")
+	var lista: bool = ed._busca_lista.visible and ed._busca_lista.item_count >= 1
+	ed._atualizar_busca("")
+	rel.call("busca", b1 and b2 and b3 and b4 and lista and not ed._busca_lista.visible)
+
+	# 9: minimapa
+	ed.centrar(Vector2(289, 364))
+	var cam0: Vector2 = ed.cam
+	ed.centrar_minimapa(ed._mapinha.size * 0.1)
+	await ed.get_tree().process_frame
+	rel.call("minimapa", ed.cam.distance_to(cam0) > 100.0)
+
+	# 1: textos do andamento da publicação
+	var sha := "abcdef0123456789abcdef0123456789abcdef01"
+	var t1: String = ed.interpretar_publicacao("abcdef0", sha, {}, 9)
+	var t2: String = ed.interpretar_publicacao("1111111", sha, {"status": "in_progress", "conclusion": ""}, 3)
+	var t3: String = ed.interpretar_publicacao("1111111", sha, {"status": "completed", "conclusion": "failure"}, 3)
+	var t4: String = ed.interpretar_publicacao("", sha, {"status": "queued"}, 0)
+	rel.call("andamento da publicacao", t1.begins_with("✔") and t2.contains("compilando") and t3.begins_with("✖") and t4.contains("fila"))
+
+	# 8: refazer
+	ed.carregar()
+	ed._usar_ferramenta("objeto")
+	ed.objeto_novo = "barril"
+	var no: int = ed.cidade.objetos.size()
+	ed.criar(Vector2(320.0, 346.0))
+	ed.desfazer()
+	var sumiu: bool = ed.cidade.objetos.size() == no
+	ed.refazer()
+	rel.call("refazer", sumiu and ed.cidade.objetos.size() == no + 1)
+	ed.desfazer()
+
+	# 8: vários, copiar e colar (pelos eventos de mouse de verdade)
+	ed._usar_ferramenta("spawn")
+	ed.spawn_novo = "rato"
+	ed.criar(Vector2(320.0, 346.0))
+	ed.criar(Vector2(324.0, 346.0))
+	ed.sel = {}
+	var ns: int = ed.spawns.size()
+	ed.zoom = 1.0
+	ed.centrar(Vector2(322, 346))
+	var clique := func(g: Vector2, apertado: bool, shift: bool):
+		var ev := InputEventMouseButton.new()
+		ev.button_index = MOUSE_BUTTON_LEFT
+		ev.pressed = apertado
+		ev.shift_pressed = shift
+		ev.position = ed.na_tela(g)
+		ed._entrada(ev)
+	for p in [Vector2(320, 346), Vector2(324, 346)]:
+		clique.call(p, true, true)
+		clique.call(p, false, true)
+	var dois: bool = ed.varios.size() == 2
+	# arrastar um dos marcados leva os dois
+	clique.call(Vector2(320, 346), true, false)
+	var mov := InputEventMouseMotion.new()
+	mov.position = ed.na_tela(Vector2(321, 348))
+	ed._entrada(mov)
+	clique.call(Vector2(321, 348), false, false)
+	var andaram: bool = Vector2(ed.spawns[ns - 2].pos[0], ed.spawns[ns - 2].pos[1]).distance_to(Vector2(321, 348)) < 0.3 and Vector2(ed.spawns[ns - 1].pos[0], ed.spawns[ns - 1].pos[1]).distance_to(Vector2(325, 348)) < 0.3
+	var copiou: int = ed.copiar()
+	var colou: int = ed.colar(Vector2(330, 352))
+	var cresceu: bool = ed.spawns.size() == ns + 2 and ed.varios.size() == 2
+	ed.apagar_varios()
+	var voltou: bool = ed.spawns.size() == ns
+	ed.desfazer()
+	var desfez: bool = ed.spawns.size() == ns + 2
+	rel.call("varios copiar colar apagar", dois and andaram and copiou == 2 and colou == 2 and cresceu and voltou and desfez)
+	# caixa de seleção
+	ed.varios.clear()
+	ed._caixa_ini = ed.na_tela(Vector2(320, 346)) - Vector2(200, 200)
+	var solta := InputEventMouseButton.new()
+	solta.button_index = MOUSE_BUTTON_LEFT
+	solta.position = ed.na_tela(Vector2(325, 348)) + Vector2(200, 200)
+	ed._entrada(solta)
+	rel.call("caixa de selecao", ed.varios.size() >= 2)
+	# morador e prédio copiados ganham nome próprio
+	ed.carregar()
+	ed._usar_ferramenta("pessoa")
+	var h: Dictionary = ed.itens().filter(func(it): return str(it.nome).begins_with("Dona Hilda"))[0]
+	ed.sel = h
+	var nm: int = ed.cidade.moradores.size()
+	ed.copiar()
+	ed.colar(h.pos + Vector2(1, 0))
+	var novo: Dictionary = ed.cidade.moradores[-1]
+	var nomes_ok: bool = ed.cidade.moradores.size() == nm + 1 and str(novo.nome).contains("(cópia)") and novo.has("pos")
+	ed._usar_ferramenta("predio")
+	var npr: int = ed.predios.size()
+	ed.sel = {"tipo": "predio", "i": 0, "k": 0, "pos": Vector2(ed.predios[0].x + ed.predios[0].w * 0.5, ed.predios[0].y + ed.predios[0].h * 0.5)}
+	ed.copiar()
+	ed.colar(Vector2(330, 360))
+	nomes_ok = nomes_ok and ed.predios.size() == npr + 1 and str(ed.predios[-1].id) != str(ed.predios[0].id) and ed.letra(int(ed.predios[-1].x), int(ed.predios[-1].y)) == "I"
+	rel.call("copiar morador e predio", nomes_ok)
+
+	# 6: abas, ícones e miniaturas
+	ed.carregar()
+	var abas_ok := true
+	for f in ed.FERRAMENTAS:
+		ed._usar_ferramenta(f[0])
+		await ed.get_tree().process_frame
+		var tem_aba: bool = ed.painel.get_children().any(func(c): return c is TabBar and not c.is_queued_for_deletion())
+		abas_ok = abas_ok and tem_aba and ed._icone(f[0]) != null
+	var ev: Control = ed._escolha_visual("t", [["a", "Rato", null], ["b", "Lobo", null]], "b", func(_v): pass)
+	var campo: LineEdit = ev.get_child(0)
+	var il: ItemList = ev.get_child(1)
+	var antes: int = il.item_count
+	campo.text_changed.emit("lob")
+	abas_ok = abas_ok and antes == 2 and il.item_count == 1
+	ed._filtros.erase("t")
+	ev.free()
+	var sem_img: Array = []
+	for k in ed.monstros:
+		if str(ed.monstros[k].get("sprite", "")) != "" and ed.imagem_monstro(k) == null:
+			sem_img.append(k)
+	print("EDITOR novo monstros sem imagem: ", sem_img.size(), " ", sem_img.slice(0, 8))
+	rel.call("abas e miniaturas", abas_ok)
+
+	# 10: pintar áreas e mudar níveis
+	ed.carregar()
+	var arq_c: String = FileAccess.get_file_as_string(ed.base + "/continente.json").replace("\r\n", "\n")
+	var arq_n: String = FileAccess.get_file_as_string(ed.base + "/niveis_zonas.json").replace("\r\n", "\n")
+	var igual_c: bool = ed._texto_de("continente.json") == arq_c
+	var igual_n: bool = ed._texto_de("niveis_zonas.json").strip_edges() == arq_n.strip_edges()
+	print("EDITOR novo formato preservado: continente=", igual_c, " niveis=", igual_n)
+	ed._usar_ferramenta("area")
+	ed.area_nova = 3
+	ed.pincel_area = 3
+	var antes_l: String = str(ed.continente.grade[50])[50]
+	ed.marcar()
+	ed.pintar_area(Vector2i(50, 50))
+	var pintou: bool = str(ed.continente.grade[50])[50] == "D" and antes_l != "D"
+	ed.definir_nivel("Floresta dos Goblins", 9, 14)
+	ed.salvar()
+	ed.carregar()
+	var gravou: bool = str(ed.continente.grade[50])[50] == "D" and ed.niveis["Floresta dos Goblins"][0] == 9 and ed.niveis["Floresta dos Goblins"][1] == 14 and ed.continente.grade.size() == 600
+	ed.marcar()
+	ed.area_nova = 0
+	ed.pintar_area(Vector2i(50, 50))
+	ed.desfazer()
+	gravou = gravou and str(ed.continente.grade[50])[50] == "D"
+	rel.call("pintar areas e niveis", igual_c and igual_n and pintou and gravou)
+	return est["ok"]

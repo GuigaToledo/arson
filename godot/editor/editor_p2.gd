@@ -344,17 +344,7 @@ func _painel_sel() -> void:
 func _montar_painel() -> void:
 	for c in painel.get_children():
 		c.queue_free()
-	painel.add_child(_rotulo("Ferramenta", Color(1, 0.82, 0.4)))
-	for f in FERRAMENTAS:
-		var chave: String = f[0]
-		var b := _botao(f[1], func():
-			ferramenta = chave
-			sel = {}
-			_montar_painel()
-			tela.queue_redraw())
-		b.toggle_mode = true
-		b.button_pressed = chave == ferramenta
-		painel.add_child(b)
+	call("_barra_ferramentas")
 	painel.add_child(HSeparator.new())
 	match ferramenta:
 		"terreno":
@@ -391,7 +381,7 @@ func _montar_painel() -> void:
 						if not nomes.has(n):
 							nomes.append(n)
 			nomes.sort()
-			painel.add_child(_escolha(nomes.map(func(n): return [n, n]), objeto_novo, func(v): objeto_novo = v; _montar_painel()))
+			painel.add_child(call("_escolha_visual", "objeto", nomes.map(func(n): return [n, n, call("_tex_obj", n)]), objeto_novo, func(v): objeto_novo = v; _montar_painel.call_deferred(), 3))
 			var prev := TextureRect.new()
 			prev.texture = load("res://assets/objetos/%s.png" % objeto_novo)
 			prev.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -418,8 +408,8 @@ func _montar_painel() -> void:
 			var ops2: Array = []
 			for k2 in monstros:
 				if k2 != "boneco":
-					ops2.append([k2, "%s (nv %d)" % [_nome_monstro(k2), int(monstros[k2].get("nivel", 1))]])
-			painel.add_child(_escolha(ops2, spawn_novo, func(v): spawn_novo = v; _montar_painel()))
+					ops2.append([k2, "%s (nv %d)" % [_nome_monstro(k2), int(monstros[k2].get("nivel", 1))], call("imagem_monstro", k2)])
+			painel.add_child(call("_escolha_visual", "spawn", ops2, spawn_novo, func(v): spawn_novo = v; _montar_painel.call_deferred()))
 			painel.add_child(call("previa_monstro", spawn_novo))
 			painel.add_child(_rotulo("Nível dele (0 = o da área onde ele está)"))
 			var sn := SpinBox.new()
@@ -443,14 +433,14 @@ func _montar_painel() -> void:
 			painel.add_child(_rotulo("Clique no vazio para criar; arraste os pontos da rota."))
 			painel.add_child(_escolha(MODELOS.map(func(n): return [n, n]), modelo_novo, func(v): modelo_novo = v))
 		"chefe":
-			var ops: Array = [["acampamento", "Acampamento novo"]]
+			var ops: Array = [["acampamento", "Acampamento novo", null]]
 			for k in monstros:
 				if monstros[k] is Dictionary and monstros[k].get("chefe", false):
-					ops.append([k, "Chefe: " + _nome_monstro(k)])
+					ops.append([k, "Chefe: " + _nome_monstro(k), call("imagem_monstro", k)])
 			if chefe_novo == "":
 				chefe_novo = "acampamento"
 			painel.add_child(_rotulo("Clique no vazio para colocar; arraste para mover. Acampamentos sem posição fixa são sorteados pelo jogo."))
-			painel.add_child(_escolha(ops, chefe_novo, func(v): chefe_novo = v))
+			painel.add_child(call("_escolha_visual", "chefe", ops, chefe_novo, func(v): chefe_novo = v))
 			for i in acampamentos.size():
 				if not acampamentos[i].has("pos"):
 					var n: int = i
@@ -459,7 +449,9 @@ func _montar_painel() -> void:
 						acampamentos[n]["pos"] = _a(na_grade(tela.size * 0.5))
 						_montar_painel()
 						tela.queue_redraw()))
-	if not sel.is_empty():
+		"area":
+			call("_painel_area")
+	if not sel.is_empty() and ferramenta != "area":
 		_painel_sel()
 
 
@@ -467,7 +459,15 @@ func desfazer() -> void:
 	if _desfazer.is_empty():
 		_diz("Nada para desfazer.")
 		return
-	var s: Dictionary = _desfazer.pop_back()
+	_aplicar_foto(_desfazer.pop_back())
+	_montar_painel()
+
+
+func _aplicar_foto(s: Dictionary) -> void:
+	var zonas_mudaram: bool = continente.get("grade", []) != s.g or niveis != s.n
+	if not continente.is_empty():
+		continente["grade"] = s.g
+	niveis = s.n
 	linhas = s.l
 	predios = s.p
 	cidade = s.c
@@ -485,7 +485,8 @@ func desfazer() -> void:
 	sel = {}
 	sujo = true
 	_refazer_textura()
-	_montar_painel()
+	if zonas_mudaram:
+		call("_carregar_zonas")
 
 
 # ------------------------------------------------------------ dados

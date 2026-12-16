@@ -7,7 +7,7 @@ param([Parameter(Mandatory = $true)][string]$Repo, [string]$Arquivos = "", [int]
 $ErrorActionPreference = "Continue"
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 # atenção: não usar o nome do parâmetro (o PowerShell não diferencia maiúsculas)
-$alvos = @("maps/mundo.txt", "predios.json", "cidade.json", "regioes.json", "acampamentos.json", "falas.json", "monstros.json", "quests.json", "saque.json", "ajustes.json", "spawns.json", "ilhas.json", "niveis_zonas.json", "lojas_interior.json", "mochilas.json", "balanceamento.json", "interiores.json", "madeiras.json", "metais.json", "rochas.json", "arvores.json", "categorias.json", "colmeias.json") |
+$alvos = @("maps/mundo.txt", "predios.json", "cidade.json", "regioes.json", "acampamentos.json", "falas.json", "monstros.json", "quests.json", "saque.json", "ajustes.json", "spawns.json", "ilhas.json", "niveis_zonas.json", "lojas_interior.json", "mochilas.json", "balanceamento.json", "interiores.json", "madeiras.json", "metais.json", "rochas.json", "arvores.json", "categorias.json", "colmeias.json", "continente.json") |
     ForEach-Object { "godot/data/$_" }
 # o editor informa o que ele mesmo gravou: nada além disso é enviado
 if ($Arquivos -ne "") {
@@ -108,4 +108,4 @@ if (-not $ocupado -and $ramo -eq "main") {
 if (-not $emDia) { foreach ($f in $novos.Keys) { & git -C $Repo checkout -q $commit -- $f 2>$null } }
 $extra = ""
 if (-not $emDia) { $extra = "`nA pasta do projeto ficou um pouco para trás (isso não afeta o mapa)." }
-Sair 0 "Mapa enviado: $lista.`nO site e o app atualizam em alguns minutos.$extra"
+Sair 0 "Mapa enviado: $lista.`nO site e o app atualizam em alguns minutos.$extra`nCOMMIT $commit"
