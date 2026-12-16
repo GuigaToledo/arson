@@ -1,568 +1,83 @@
 {
  "portoes": [
-  {
-   "vao": [
-    287,
-    296,
-    4,
-    1
-   ],
-   "dentro": [
-    0,
-    1
-   ]
-  },
-  {
-   "vao": [
-    287,
-    372,
-    4,
-    1
-   ],
-   "dentro": [
-    0,
-    -1
-   ]
-  },
-  {
-   "vao": [
-    311,
-    329,
-    1,
-    4
-   ],
-   "dentro": [
-    -1,
-    0
-   ]
-  }
+  {"vao":[287,296,4,1],"dentro":[0,1]},
+  {"vao":[287,372,4,1],"dentro":[0,-1]},
+  {"vao":[311,341,1,4],"dentro":[-1,0]}
  ],
- "castelo": [
-  272,
-  344,
-  35,
-  27
- ],
+ "castelo": [272,344,35,27],
  "lampioes": [
-  [
-   286.4,
-   370
-  ],
-  [
-   291.6,
-   370
-  ],
-  [
-   275,
-   366
-  ],
-  [
-   303,
-   366
-  ],
-  [
-   275,
-   347
-  ],
-  [
-   303,
-   347
-  ],
-  [
-   286.4,
-   342
-  ],
-  [
-   291.6,
-   342
-  ],
-  [
-   286.4,
-   335
-  ],
-  [
-   291.6,
-   335
-  ],
-  [
-   286.4,
-   326
-  ],
-  [
-   291.6,
-   326
-  ],
-  [
-   286.4,
-   315
-  ],
-  [
-   291.6,
-   315
-  ],
-  [
-   286.4,
-   304
-  ],
-  [
-   291.6,
-   304
-  ],
-  [
-   270,
-   343
-  ],
-  [
-   308,
-   343
-  ]
+  [286.4,370],
+  [291.6,370],
+  [275,366],
+  [303,366],
+  [275,347],
+  [303,347],
+  [286.4,342],
+  [291.6,342],
+  [286.4,335],
+  [291.6,335],
+  [286.4,326],
+  [291.6,326],
+  [286.4,315],
+  [291.6,315],
+  [286.4,304],
+  [291.6,304],
+  [270,343],
+  [308,343]
  ],
  "objetos": [
-  {
-   "nome": "npc_anfora",
-   "x": 306.4,
-   "y": 343,
-   "cx": 306.24,
-   "cy": 342.84,
-   "w": 0.32,
-   "h": 0.32,
-   "flip": false,
-   "sombra": true,
-   "escala": 0.94
-  },
-  {
-   "nome": "banco",
-   "x": 276.5,
-   "y": 360.73,
-   "cx": 276.45,
-   "cy": 360.73,
-   "w": 1.16,
-   "h": 0.27,
-   "flip": false,
-   "sombra": true,
-   "escala": 1
-  },
-  {
-   "nome": "banco",
-   "x": 301.5,
-   "y": 360.73,
-   "cx": 301.45,
-   "cy": 360.73,
-   "w": 1.16,
-   "h": 0.27,
-   "flip": false,
-   "sombra": true,
-   "escala": 1
-  },
-  {
-   "nome": "banco",
-   "x": 276.5,
-   "y": 350.73,
-   "cx": 276.45,
-   "cy": 350.73,
-   "w": 1.16,
-   "h": 0.27,
-   "flip": false,
-   "sombra": true,
-   "escala": 1
-  },
-  {
-   "nome": "banco",
-   "x": 301.5,
-   "y": 350.73,
-   "cx": 301.45,
-   "cy": 350.73,
-   "w": 1.16,
-   "h": 0.27,
-   "flip": false,
-   "sombra": true,
-   "escala": 1
-  },
-  {
-   "nome": "poco",
-   "x": 283.7,
-   "y": 335.1,
-   "cx": 283.19,
-   "cy": 334.59,
-   "w": 1.02999997138977,
-   "h": 1.02999997138977,
-   "flip": false,
-   "sombra": true,
-   "escala": 1
-  },
-  {
-   "nome": "npc_balde",
-   "x": 284.3,
-   "y": 334.4,
-   "cx": 284.14,
-   "cy": 334.24,
-   "w": 0.319999992847443,
-   "h": 0.319999992847443,
-   "flip": false,
-   "sombra": true,
-   "escala": 1
-  },
-  {
-   "nome": "npc_balde2",
-   "x": 282.8,
-   "y": 335.6,
-   "cx": 282.64,
-   "cy": 335.44,
-   "w": 0.319999992847443,
-   "h": 0.319999992847443,
-   "flip": false,
-   "sombra": true,
-   "escala": 1
-  }
+  {"nome":"npc_anfora","x":306.4,"y":343,"cx":306.24,"cy":342.84,"w":0.32,"h":0.32,"flip":false,"sombra":true,"escala":0.94},
+  {"nome":"banco","x":276.5,"y":360.73,"cx":276.45,"cy":360.73,"w":1.16,"h":0.27,"flip":false,"sombra":true,"escala":1},
+  {"nome":"banco","x":301.5,"y":360.73,"cx":301.45,"cy":360.73,"w":1.16,"h":0.27,"flip":false,"sombra":true,"escala":1},
+  {"nome":"banco","x":276.5,"y":350.73,"cx":276.45,"cy":350.73,"w":1.16,"h":0.27,"flip":false,"sombra":true,"escala":1},
+  {"nome":"banco","x":301.5,"y":350.73,"cx":301.45,"cy":350.73,"w":1.16,"h":0.27,"flip":false,"sombra":true,"escala":1},
+  {"nome":"poco","x":283.7,"y":335.1,"cx":283.19,"cy":334.59,"w":1.02999997138977,"h":1.02999997138977,"flip":false,"sombra":true,"escala":1},
+  {"nome":"npc_balde","x":284.3,"y":334.4,"cx":284.14,"cy":334.24,"w":0.319999992847443,"h":0.319999992847443,"flip":false,"sombra":true,"escala":1},
+  {"nome":"npc_balde2","x":282.8,"y":335.6,"cx":282.64,"cy":335.44,"w":0.319999992847443,"h":0.319999992847443,"flip":false,"sombra":true,"escala":1}
  ],
  "guardas": [
-  {
-   "nome": "Jorge, Soldado",
-   "rota": [
-    [
-     289.7,
-     331.7
-    ],
-    [
-     302.3,
-     331.2
-    ],
-    [
-     302.4,
-     341.7
-    ],
-    [
-     290.1,
-     341
-    ]
-   ],
-   "face": "S"
-  },
-  {
-   "nome": "Marcos, Soldado",
-   "rota": [
-    [
-     282.5,
-     346.2
-    ],
-    [
-     288.1,
-     346.9
-    ],
-    [
-     286.9,
-     337.9
-    ]
-   ],
-   "face": "N"
-  },
-  {
-   "nome": "Tiago, Cabo",
-   "rota": [
-    [
-     286.3,
-     298.5
-    ]
-   ],
-   "face": "S"
-  },
-  {
-   "nome": "Bruno, Soldado",
-   "rota": [
-    [
-     291.7,
-     298.5
-    ]
-   ],
-   "face": "S"
-  },
-  {
-   "nome": "Helena, Sargento",
-   "rota": [
-    [
-     290,
-     346.9
-    ],
-    [
-     289.5,
-     315.3
-    ],
-    [
-     288.6,
-     301.5
-    ],
-    [
-     287.5,
-     314.6
-    ]
-   ],
-   "face": "S"
-  },
-  {
-   "nome": "Valéria, Tenente",
-   "rota": [
-    [
-     290.4,
-     358
-    ],
-    [
-     290.1,
-     352.1
-    ],
-    [
-     295.1,
-     353.6
-    ]
-   ],
-   "face": "N"
-  },
-  {
-   "nome": "Otávio, Tenente",
-   "rota": [
-    [
-     287.2,
-     357.3
-    ],
-    [
-     282.6,
-     353
-    ],
-    [
-     286,
-     352.2
-    ]
-   ],
-   "face": "N"
-  },
-  {
-   "nome": "Davi, Soldado",
-   "rota": [
-    [
-     288.9,
-     283.5
-    ],
-    [
-     288.9,
-     294.2
-    ]
-   ],
-   "face": "S"
-  },
-  {
-   "nome": "Lúcia, Cabo",
-   "rota": [
-    [
-     292.1,
-     307.8
-    ]
-   ],
-   "face": "S"
-  },
-  {
-   "nome": "Renan, Sargento",
-   "rota": [
-    [
-     321.9,
-     264.1
-    ],
-    [
-     312.3,
-     263.9
-    ]
-   ],
-   "face": "S"
-  }
+  {"nome":"Jorge, Soldado","rota":[[289.7,331.7],[302.3,331.2],[302.4,341.7],[290.1,341]],"face":"S"},
+  {"nome":"Marcos, Soldado","rota":[[282.5,346.2],[288.1,346.9],[286.9,337.9]],"face":"N"},
+  {"nome":"Tiago, Cabo","rota":[[286.3,298.5]],"face":"S"},
+  {"nome":"Bruno, Soldado","rota":[[291.7,298.5]],"face":"S"},
+  {"nome":"Helena, Sargento","rota":[[290,346.9],[289.5,315.3],[288.6,301.5],[287.5,314.6]],"face":"S"},
+  {"nome":"Valéria, Tenente","rota":[[290.4,358],[290.1,352.1],[295.1,353.6]],"face":"N"},
+  {"nome":"Otávio, Tenente","rota":[[287.2,357.3],[282.6,353],[286,352.2]],"face":"N"},
+  {"nome":"Davi, Soldado","rota":[[288.9,283.5],[288.9,294.2]],"face":"S"},
+  {"nome":"Lúcia, Cabo","rota":[[292.1,307.8]],"face":"S"},
+  {"nome":"Renan, Sargento","rota":[[321.9,264.1],[312.3,263.9]],"face":"S"}
  ],
  "viajante": [
-  [
-   288.5,
-   337
-  ],
-  [
-   288.5,
-   315
-  ],
-  [
-   288.5,
-   303
-  ],
-  [
-   288.5,
-   315
-  ],
-  [
-   289.3,
-   379.8
-  ],
-  [
-   288.5,
-   330.5
-  ],
-  [
-   309.8,
-   330.9
-  ],
-  [
-   288.5,
-   330.5
-  ]
+  [288.5,337],
+  [288.5,315],
+  [288.5,303],
+  [288.5,315],
+  [289.3,379.8],
+  [288.5,330.5],
+  [309.8,330.9],
+  [288.5,330.5]
  ],
- "pescador": [
-  287.3,
-  384.7
- ],
+ "pescador": [287.3,384.7],
  "moradores": [
-  {
-   "nome": "Dona Berta, a Padeira",
-   "modelo": "taverneira",
-   "casa": "casa_nadira"
-  },
-  {
-   "nome": "Joana, a Tecelã",
-   "modelo": "vendedora",
-   "casa": "casa_tarek"
-  },
-  {
-   "nome": "Caio, o Lenhador",
-   "modelo": "carregador",
-   "rota": [
-    [
-     30.8,
-     74.3
-    ],
-    [
-     48.3,
-     74.7
-    ]
-   ]
-  },
-  {
-   "nome": "Zaira, a Aguadeira",
-   "modelo": "aguadeira",
-   "casa": "casa_zaira"
-  },
-  {
-   "nome": "Nadira, a Vendedora",
-   "modelo": "vendedora",
-   "casa": "loja",
-   "desvio": [
-    -2,
-    0.8
-   ]
-  },
-  {
-   "nome": "Samira, a Oleira",
-   "modelo": "anfora",
-   "casa": "casa_samira"
-  },
-  {
-   "nome": "Tarek, o Carregador",
-   "modelo": "carregador",
-   "casa": "casa_9"
-  },
-  {
-   "nome": "Borin, o Ferreiro",
-   "modelo": "ferreiro",
-   "casa": "ferraria"
-  },
-  {
-   "nome": "Aveline, a Druida",
-   "modelo": "sacerdotisa",
-   "casa": "casa_lira"
-  },
-  {
-   "nome": "Corvin, o Escriba",
-   "modelo": "fregues",
-   "casa": "casa_elyra"
-  },
-  {
-   "nome": "Dona Hilda, a Cozinheira",
-   "modelo": "taverneira",
-   "casa": "casa_9"
-  },
-  {
-   "nome": "Tobias, o Lenhador",
-   "modelo": "viajante",
-   "casa": "casa_12"
-  },
-  {
-   "nome": "Rufus, o Lenhador",
-   "modelo": "fregues",
-   "rota": [
-    [
-     9.5,
-     64.4
-    ],
-    [
-     24.4,
-     64.2
-    ]
-   ]
-  },
-  {
-   "nome": "Mara, a Costureira",
-   "modelo": "vendedora",
-   "casa": "casa_tarek",
-   "desvio": [
-    2,
-    0.8
-   ]
-  },
-  {
-   "nome": "Ilsa, a Lavadeira",
-   "modelo": "aguadeira",
-   "rota": [
-    [
-     30,
-     64
-    ],
-    [
-     46,
-     64
-    ]
-   ]
-  }
+  {"nome":"Dona Berta, a Padeira","modelo":"taverneira","casa":"casa_nadira"},
+  {"nome":"Joana, a Tecelã","modelo":"vendedora","casa":"casa_tarek"},
+  {"nome":"Caio, o Lenhador","modelo":"carregador","rota":[[30.8,74.3],[48.3,74.7]]},
+  {"nome":"Zaira, a Aguadeira","modelo":"aguadeira","casa":"casa_zaira"},
+  {"nome":"Nadira, a Vendedora","modelo":"vendedora","casa":"loja","desvio":[-2,0.8]},
+  {"nome":"Samira, a Oleira","modelo":"anfora","casa":"casa_samira"},
+  {"nome":"Tarek, o Carregador","modelo":"carregador","casa":"casa_9"},
+  {"nome":"Borin, o Ferreiro","modelo":"ferreiro","casa":"ferraria"},
+  {"nome":"Aveline, a Druida","modelo":"sacerdotisa","casa":"casa_lira"},
+  {"nome":"Corvin, o Escriba","modelo":"fregues","casa":"casa_elyra"},
+  {"nome":"Dona Hilda, a Cozinheira","modelo":"taverneira","casa":"casa_9"},
+  {"nome":"Tobias, o Lenhador","modelo":"viajante","casa":"casa_12"},
+  {"nome":"Rufus, o Lenhador","modelo":"fregues","rota":[[9.5,64.4],[24.4,64.2]]},
+  {"nome":"Mara, a Costureira","modelo":"vendedora","casa":"casa_tarek","desvio":[2,0.8]},
+  {"nome":"Ilsa, a Lavadeira","modelo":"aguadeira","rota":[[30,64],[46,64]]}
  ],
- "dorme": {
-  "Caio, o Lenhador": "casa_12",
-  "Zaira, a Aguadeira": "casa_zaira",
-  "Samira, a Oleira": "casa_samira",
-  "Tarek, o Carregador": "casa_9",
-  "Aveline, a Druida": "casa_lira",
-  "Dona Hilda, a Cozinheira": "casa_9",
-  "Tobias, o Lenhador": "casa_12",
-  "Rufus, o Lenhador": "casa_9",
-  "Ilsa, a Lavadeira": "casa_samira"
- },
+ "dorme": {"Caio, o Lenhador":"casa_12","Zaira, a Aguadeira":"casa_zaira","Samira, a Oleira":"casa_samira","Tarek, o Carregador":"casa_9","Aveline, a Druida":"casa_lira","Dona Hilda, a Cozinheira":"casa_9","Tobias, o Lenhador":"casa_12","Rufus, o Lenhador":"casa_9","Ilsa, a Lavadeira":"casa_samira"},
  "bonecos": [
-  [
-   282.6,
-   339
-  ]
+  [282.6,339]
  ],
- "praca": {
-  "centro": [
-   289,
-   364
-  ],
-  "avenida": 289,
-  "caminho": [
-   [
-    289,
-    343
-   ],
-   [
-    289,
-    346.5
-   ],
-   [
-    278,
-    346.5
-   ],
-   [
-    278,
-    362
-   ]
-  ]
- }
+ "praca": {"centro":[289,364],"avenida":289,"caminho":[[289,343],[289,346.5],[278,346.5],[278,362]]}
 }
