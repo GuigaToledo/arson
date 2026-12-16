@@ -206,4 +206,53 @@ static func rodar(ed) -> bool:
 	ed.desfazer()
 	gravou = gravou and str(ed.continente.grade[50])[50] == "D"
 	rel.call("pintar areas e niveis", igual_c and igual_n and pintou and gravou)
+	# 2: só o que está na tela é desenhado
+	ed.carregar()
+	ed.zoom = 1.0
+	ed.centrar(Vector2(289, 364))
+	rel.call("fora da tela nao desenha", ed.visivel(ed.na_tela(Vector2(289, 364))) and not ed.visivel(ed.na_tela(Vector2(20, 20))))
+
+	# visão de jogo: o cenário de verdade, e editar nela atualiza
+	# fora da cidade, onde há mato e monstros
+	var fora := Vector2(ed.spawns[0].pos[0], ed.spawns[0].pos[1])
+	ed.centrar(fora)
+	var t0 := Time.get_ticks_msec()
+	await ed.ver_como_no_jogo(true)
+	print("EDITOR novo previa montada em ms=", Time.get_ticks_msec() - t0)
+	for i in 40:
+		ed.previa_mundo.atualizar_vista(ed.area_na_tela(), 4)
+		await ed.get_tree().process_frame
+	var c0: Dictionary = ed.previa_mundo.contar()
+	print("EDITOR novo previa conteudo ", c0)
+	rel.call("visao de jogo monta o cenario", ed.visao_jogo and ed._vista.visible and c0.predios == ed.predios.size() and c0.cidade > 50 and c0.vida >= 25 and c0.mato > 20 and c0.monstros >= 1)
+	ed._usar_ferramenta("objeto")
+	ed.objeto_novo = "barril"
+	ed.criar(fora + Vector2(2, 0))
+	var tm := Time.get_ticks_msec()
+	var f1: Array = ed.atualizar_previa()
+	print("EDITOR novo previa objeto_ms=", Time.get_ticks_msec() - tm)
+	ed._usar_ferramenta("spawn")
+	ed.spawn_novo = "rato"
+	ed.criar(fora + Vector2(0, 2))
+	tm = Time.get_ticks_msec()
+	var f2: Array = ed.atualizar_previa()
+	print("EDITOR novo previa monstro_ms=", Time.get_ticks_msec() - tm)
+	for i in 10:
+		ed.previa_mundo.atualizar_vista(ed.area_na_tela(), 8)
+		await ed.get_tree().process_frame
+	var c1: Dictionary = ed.previa_mundo.contar()
+	ed._usar_ferramenta("terreno")
+	ed.marcar()
+	ed.pintar_pincel(Vector2i(fora) + Vector2i(3, 3), "l")
+	var f3: Array = ed.atualizar_previa()
+	print("EDITOR novo previa refez: ", f1, f2, f3, " monstros ", c0.monstros, " -> ", c1.monstros)
+	rel.call("editar na visao de jogo", f1 == ["enfeites"] and f2 == ["bichos"] and f3.has("chao") and c1.monstros == c0.monstros + 1 and ed.atualizar_previa().is_empty())
+	ed.mostrar_telhados(false)
+	var casa9 = ed.previa_mundo.predios["casa_9"]
+	var escondeu: bool = not casa9._tiras.is_empty() and not casa9._tiras[0].visible
+	ed.mostrar_telhados(true)
+	rel.call("telhados", escondeu and casa9._tiras[0].visible)
+	ed.ver_como_no_jogo(false)
+	rel.call("volta ao mapa", not ed.visao_jogo and not ed._vista.visible)
+	ed.carregar()
 	return est["ok"]

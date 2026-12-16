@@ -1,5 +1,5 @@
-## Parte 6 de 6 de editor.gd (a classe foi dividida em arquivos curtos que se herdam em cadeia).
-extends "res://editor/editor_edicao.gd"
+## Parte 7 de 7 de editor.gd (a classe foi dividida em arquivos curtos que se herdam em cadeia).
+extends "res://editor/editor_jogo.gd"
 
 
 # ------------------------------------------------------------ mouse e teclado
@@ -70,25 +70,33 @@ func _desenhar() -> void:
 	var o := na_tela(Vector2.ZERO)
 	var ex := na_tela(Vector2(1, 0)) - o
 	var ey := na_tela(Vector2(0, 1)) - o
-	tela.draw_set_transform_matrix(Transform2D(ex, ey, o))
-	tela.draw_texture(_tex, Vector2.ZERO)
-	tela.draw_set_transform_matrix(Transform2D())
+	if not visao_jogo:  # na visão de jogo o cenário de verdade fica por baixo
+		tela.draw_set_transform_matrix(Transform2D(ex, ey, o))
+		tela.draw_texture(_tex, Vector2.ZERO)
+		tela.draw_set_transform_matrix(Transform2D())
 	# grade quando está perto
-	if zoom >= 0.9:
+	if zoom >= 0.9 and not visao_jogo:
 		var c := Vector2i(na_grade(tela.size * 0.5))
 		var n := int(22.0 / zoom) + 6
 		for x in range(maxi(0, c.x - n), mini(_w, c.x + n) + 1):
 			tela.draw_line(na_tela(Vector2(x, maxi(0, c.y - n))), na_tela(Vector2(x, mini(linhas.size(), c.y + n))), Color(0, 0, 0, 0.18))
 		for y in range(maxi(0, c.y - n), mini(linhas.size(), c.y + n) + 1):
 			tela.draw_line(na_tela(Vector2(maxi(0, c.x - n), y)), na_tela(Vector2(mini(_w, c.x + n), y)), Color(0, 0, 0, 0.18))
-	_desenhar_zonas()
+	if not visao_jogo:
+		_desenhar_zonas()
 	# prédios
 	for i in predios.size():
 		var b: Dictionary = predios[i]
 		var r := Rect2(b.x, b.y, b.w, b.h)
 		var marcado: bool = str(sel.get("tipo", "")) == "predio" and sel.i == i
 		var q := _quadro(r)
-		tela.draw_colored_polygon(q.slice(0, 4), Color(0.9, 0.6, 0.35, 0.35 if ferramenta == "predio" else 0.18))
+		if not visivel_quadro(q):
+			continue
+		if visao_jogo:  # só o contorno do que se pode mexer
+			if ferramenta != "predio" and not marcado:
+				continue
+		else:
+			tela.draw_colored_polygon(q.slice(0, 4), Color(0.9, 0.6, 0.35, 0.35 if ferramenta == "predio" else 0.18))
 		tela.draw_polyline(q, Color(1, 0.9, 0.2) if marcado else Color(0.25, 0.12, 0.05), 3.0 if marcado else 1.5)
 		if bool(b.get("porta", true)):
 			var pp := _porta_de(b)
@@ -96,11 +104,14 @@ func _desenhar() -> void:
 			tela.draw_line(na_tela(pp - ao_longo), na_tela(pp + ao_longo), Color(0.2, 1.0, 0.4), 4.0)
 		if zoom > 0.22 or ferramenta == "predio":
 			_texto(na_tela(r.get_center()), str(b.id), Color(1, 0.9, 0.75))
-	_desenhar_lojas()
+	if not visao_jogo:
+		_desenhar_lojas()
 	# objetos desenhados
-	for ob in cidade.get("objetos", []):
-		var t := _tex_obj(str(ob.nome))
+	for ob in ([] if visao_jogo else cidade.get("objetos", [])):
 		var p := na_tela(Vector2(ob.x, ob.y))
+		if not visivel(p):
+			continue
+		var t := _tex_obj(str(ob.nome))
 		if t != null and iso and zoom > 0.25:
 			var s: Vector2 = t.get_size() * 0.5 * float(ob.get("escala", 1.0)) * zoom
 			# largura negativa desenha espelhado
@@ -111,10 +122,13 @@ func _desenhar() -> void:
 				tela.draw_texture_rect(t, Rect2(canto, s), false)
 		else:
 			tela.draw_circle(p, 3.0, Color(0.95, 0.85, 0.5))
-	for l in cidade.get("lampioes", []):
-		tela.draw_circle(na_tela(_v(l)), 3.5, Color(1.0, 0.7, 0.2))
+	for l in ([] if visao_jogo else cidade.get("lampioes", [])):
+		if visivel(na_tela(_v(l))):
+			tela.draw_circle(na_tela(_v(l)), 3.5, Color(1.0, 0.7, 0.2))
 	for pt in cidade.get("portoes", []):
 		var rr: Array = pt.vao
+		if (visao_jogo and ferramenta != "portao") or not visivel_quadro(_quadro(Rect2(rr[0], rr[1], rr[2], rr[3]))):
+			continue
 		tela.draw_polyline(_quadro(Rect2(rr[0], rr[1], rr[2], rr[3])), Color(0.9, 0.4, 1.0), 3.0)
 	# rotas de quem anda
 	if ferramenta == "pessoa" and camadas.rotas:
@@ -135,6 +149,8 @@ func _desenhar() -> void:
 	# acampamentos e chefes sempre à vista na ferramenta deles
 	for it in itens():
 		var p2 := na_tela(it.pos)
+		if not visivel(p2):
+			continue
 		var marcado2: bool = not sel.is_empty() and it.tipo == sel.tipo and it.i == sel.i and it.k == sel.get("k", 0)
 		var cor := Color(1, 0.35, 0.3) if str(it.tipo) in ["chefe", "acampamento"] else (Color(1.0, 0.55, 0.15) if str(it.tipo) == "spawn" else Color(0.35, 0.9, 1.0))
 		if it.tipo != "predio":
@@ -433,7 +449,7 @@ func _ready() -> void:
 	aviso = Label.new()
 	aviso.add_theme_color_override("font_color", Color(1, 0.85, 0.4))
 	aviso.clip_text = true
-	aviso.custom_minimum_size = Vector2(380, 0)
+	aviso.custom_minimum_size = Vector2(470, 0)
 	topo.add_child(aviso)
 	var meio := HBoxContainer.new()
 	_meio = meio
@@ -497,6 +513,7 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	_processar_vista(delta)
 	if tela == null or dados.visible or get_viewport().gui_get_focus_owner() != null:
 		return
 	var d := Vector2.ZERO
