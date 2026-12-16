@@ -153,7 +153,12 @@ func _rotulo_tarefa(pedir: String) -> String:
 func _quest_casa() -> void:
 	HouseStore.carregar()
 	if not HouseStore.donas.is_empty():
-		_render("Você já tem uma casa, filho(a). Que ela te abrigue bem.")
+		# quem já tem casa pula o passo da casa e segue para a próxima etapa
+		for f in ["quest_casa", "quest_casa_ok"]:
+			if not player.ferramentas.has(f):
+				player.ferramentas.append(f)
+		player.save()
+		_render("Você já tem uma casa. Que ela te abrigue bem. Agora procure Borin, o Ferreiro: ele tem as ferramentas dos ofícios para você.")
 		return
 	if not player.ferramentas.has("quest_casa"):
 		player.ferramentas.append("quest_casa")
@@ -310,7 +315,7 @@ func _render(say: String) -> void:
 		if npc.role == "sacerdotisa":
 			if HouseStore.quest_casa_aceita(player):
 				_col.add_child(_lbl("Vá até a Casa do Beco: o baú da porta tem as chaves. Toque nele para receber a casa.", 13, DIM))
-			elif HouseStore.ilimitado() or player.ferramentas.has("quest_casa_ok"):
+			elif player.ferramentas.has("quest_casa_ok"):
 				pass
 			else:
 				_col.add_child(_row([_btn("Preciso de um lugar para morar", _quest_casa)]))

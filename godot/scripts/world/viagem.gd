@@ -12,6 +12,8 @@ var isl: Node2D
 var _t := 0.0
 var _area := ""
 var _painel: CanvasLayer
+## Portais espalhados pelas áreas do mapa: área -> Portal. Pisar neles ativa o destino no portal da cidade.
+var portais_campo := {}
 
 
 ## Nomes das ilhas e vales de teleporte, na ordem.
@@ -29,6 +31,58 @@ static func chefe_de_passagem(tipo: String) -> bool:
 	return tipo == PRIMEIRO_CHEFE or ilhas().any(func(i): return str(i.chefe) == tipo)
 
 
+func _ready() -> void:
+	_montar_campo.call_deferred()
+
+
+## Um portal em cada área do continente (no meio dela). Só quem passa por ele o libera na cidade.
+func _montar_campo() -> void:
+	isl.faixa_de_nivel(Vector2.ZERO)  # carrega as faixas de nível por área
+	var grade: Array = isl.continente.get("grade", [])
+	var nomes: Array = isl.continente.get("zonas", [])
+	var letras := "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghij"
+	var somas := {}
+	var lugares := {}
+	for y in range(0, grade.size(), 3):
+		var linha := str(grade[y])
+		for x in range(0, linha.length(), 3):
+			var z := letras.find(linha[x])
+			if z <= 0 or z >= nomes.size():
+				continue
+			var n := str(nomes[z])
+			if not isl._faixas.has(n) or ilhas().any(func(i): return str(i.nome) == n):
+				continue
+			somas[n] = Vector2(somas.get(n, Vector2.ZERO)) + Vector2(x, y)
+			if not lugares.has(n):
+				lugares[n] = []
+			lugares[n].append(Vector2(x, y))
+	var Portal_ = load("res://scripts/world/portal.gd")
+	for n: String in lugares:
+		var centro: Vector2 = Vector2(somas[n]) / float((lugares[n] as Array).size())
+		var melhor: Vector2 = lugares[n][0]
+		for v: Vector2 in lugares[n]:
+			if v.distance_to(centro) < melhor.distance_to(centro):
+				melhor = v
+		var tile: Vector2 = isl._free_tile(melhor + Vector2(0.5, 0.5))
+		var p: Node2D = Portal_.new()
+		p.name = "PortalCampo_%d" % portais_campo.size()
+		p.cor = Color(0.3, 0.9, 0.7)
+		p.montar(isl, tile, tile, "Portal: " + n, 0)
+		p.ao_entrar = _ativar.bind(n, tile, p)
+		portais_campo[n] = p
+
+
+## Pisou no portal da área: ele passa a valer como destino no portal da cidade.
+func _ativar(pl, area: String, tile: Vector2, _portal: Node2D) -> void:
+	if pl.pontos.has(area):
+		pl._msg("Portal de %s já está ativo: use o portal da cidade para voltar aqui." % area, Color(0.55, 0.95, 0.85))
+		return
+	pl.pontos[area] = [snappedf(tile.x, 0.1), snappedf(tile.y, 0.1)]
+	pl._msg("Portal ativado: %s! Agora ele aparece no portal da cidade." % area, Color(0.55, 0.95, 0.85))
+	SpellFx.ring(pl.get_parent(), pl.global_position, 1.8, Color(0.3, 0.9, 0.7), 0.6)
+	pl.save()
+
+
 func _process(delta: float) -> void:
 	_t -= delta
 	if _t > 0.0:
@@ -37,6 +91,8 @@ func _process(delta: float) -> void:
 	var pl = isl.get("player")
 	if pl == null or not is_instance_valid(pl) or pl.dead:
 		return
+	for n: String in portais_campo:
+		portais_campo[n].titulo = "Portal: %s%s" % [n, " (ativo)" if pl.pontos.has(n) else " (inativo)"]
 	var area: String = isl.nome_regiao(pl.global_position)
 	if area == "" or area == _area:
 		return
@@ -44,13 +100,8 @@ func _process(delta: float) -> void:
 	var faixa: Array = isl.faixa_de_nivel(pl.global_position)
 	if not faixa.is_empty() and int(faixa[0]) > pl.level + FOLGA_PERIGO:
 		pl._msg("Área perigosa: monstros do nível %d ou mais" % int(faixa[0]), Color(1.0, 0.35, 0.3))
-	# cada área visitada a pé vira um ponto de viagem (as de teleporte já têm o seu)
-	if faixa.is_empty() or pl.pontos.has(area) or ilhas().any(func(i): return str(i.nome) == area):
-		return
-	var g := Iso.to_grid(pl.global_position)
-	pl.pontos[area] = [snappedf(g.x, 0.1), snappedf(g.y, 0.1)]
-	pl._msg("Ponto de viagem liberado: %s" % area, Color(0.55, 0.95, 0.85))
-	pl.save()
+	if portais_campo.has(area) and not pl.pontos.has(area):
+		pl._msg("Há um portal nesta área: fique sobre ele para ativar", Color(0.55, 0.95, 0.85))
 
 
 ## Lista de destinos do portal da cidade.
@@ -92,9 +143,9 @@ func abrir_menu(pl) -> void:
 			var nome := str(Monster.TYPES.get(quem, {}).get("name", Monster.TYPES.get(quem, {}).get("nome", quem)))
 			lista.add_child(UiKit.label("%s: derrote %s" % [il.nome, nome], 13, Color(0.55, 0.5, 0.45)))
 	lista.add_child(UiKit.sep())
-	lista.add_child(UiKit.label("Lugares já visitados", 15))
+	lista.add_child(UiKit.label("Portais ativados", 15))
 	if pl.pontos.is_empty():
-		lista.add_child(UiKit.label("Ande pelo mundo para liberar pontos de viagem.", 13, Color(0.55, 0.5, 0.45)))
+		lista.add_child(UiKit.label("Encontre os portais espalhados pelas áreas do mapa e fique sobre eles para ativar.", 13, Color(0.55, 0.5, 0.45)))
 	var nomes: Array = pl.pontos.keys()
 	nomes.sort_custom(func(a, b): return int(isl._faixas.get(a, [0])[0]) < int(isl._faixas.get(b, [0])[0]))
 	for n: String in nomes:

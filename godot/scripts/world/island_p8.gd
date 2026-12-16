@@ -183,6 +183,11 @@ func _teste_ilhas() -> void:
 	# portal da cidade abre a escolha; ir, ficar e voltar
 	var viagem: Node = get_node("Viagem")
 	player.immortal_t = 999.0
+	player.chefes_mortos = []
+	player.gain_xp(1, 0, str(Monster.TYPES["dragao_vendaval"].name), 1, false)
+	var matou_libera: bool = player.chefes_mortos.has("dragao_vendaval")
+	print("ILHAS matar o dragao do vendaval libera o portal=", matou_libera)
+	ok = ok and matou_libera
 	player.chefes_mortos = ["dragao_vendaval"]
 	var primeira := Vector2(float(d.ilhas[0].chegada[0]), float(d.ilhas[0].chegada[1]))
 	player.global_position = Iso.to_screen(cidade + Vector2(4.0, 0.0))
@@ -196,16 +201,23 @@ func _teste_ilhas() -> void:
 	player.global_position = Iso.to_screen(Vector2(float(d.ilhas[0].volta[0]), float(d.ilhas[0].volta[1])))
 	await get_tree().create_timer(1.8).timeout
 	var voltou := Iso.to_grid(player.global_position).distance_to(cidade) < 4.0
-	# área visitada vira ponto de viagem
+	# andar pela área NÃO libera; só pisar no portal dela
 	player.pontos = {}
-	player.global_position = Iso.to_screen(Vector2(float(d.get("portal_cidade")[0]), float(d.get("portal_cidade")[1])))
 	for m: Monster in get_tree().get_nodes_in_group("monsters"):
 		if nome_regiao(m.home) == "Vila dos Slimes":
 			player.global_position = m.home
 			break
 	await get_tree().create_timer(2.5).timeout
-	var ponto: bool = player.pontos.has("Vila dos Slimes")
-	print("ILHAS menu=", menu, " chegou=", ficou, " voltou=", voltou, " ponto de viagem=", ponto)
+	var anda_nao: bool = not player.pontos.has("Vila dos Slimes")
+	var portal_campo: Node2D = viagem.portais_campo.get("Vila dos Slimes")
+	var tem_portais: int = viagem.portais_campo.size()
+	player.global_position = Iso.to_screen(cidade + Vector2(8.0, 0.0))
+	await get_tree().create_timer(0.5).timeout
+	player.global_position = Iso.to_screen(portal_campo.origem)
+	await get_tree().create_timer(2.0).timeout
+	var ponto: bool = anda_nao and portal_campo != null and player.pontos.has("Vila dos Slimes")
+	print("ILHAS portais de campo=", tem_portais, " andar nao libera=", anda_nao, " portal libera=", player.pontos.has("Vila dos Slimes"))
+	ok = ok and tem_portais >= 20
 	ok = ok and menu and ficou and voltou and ponto
 	# equipamentos até o 500
 	var S := player.Series
