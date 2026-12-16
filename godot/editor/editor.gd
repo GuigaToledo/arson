@@ -88,6 +88,7 @@ func _desenhar() -> void:
 			tela.draw_line(na_tela(pp - ao_longo), na_tela(pp + ao_longo), Color(0.2, 1.0, 0.4), 4.0)
 		if zoom > 0.22 or ferramenta == "predio":
 			_texto(na_tela(r.get_center()), str(b.id), Color(1, 0.9, 0.75))
+	_desenhar_lojas()
 	# objetos desenhados
 	for ob in cidade.get("objetos", []):
 		var t := _tex_obj(str(ob.nome))
@@ -345,7 +346,8 @@ func _ready() -> void:
 	topo.add_child(_btn_modo)
 	for b in [["Salvar", func(): _salvar_com_aviso()], ["Desfazer", func(): desfazer()], ["Verificar", func(): _mostrar_verificacao()],
 			["Trocar visão", func(): _trocar_visao()], ["Ir para a cidade", func(): centrar(Vector2(28, 98))], ["Dados (texto)", func(): _janela_texto()],
-			["Testar no jogo", func(): _testar()], ["Publicar", func(): _confirmar_publicar()], ["Recarregar", func(): carregar(); _montar_painel(); tela.queue_redraw(); if dados.visible: dados.atualizar()]]:
+			["Testar no jogo", func(): _testar()], ["Publicar", func(): _confirmar_publicar()], ["Recarregar", func(): carregar(); _montar_painel(); tela.queue_redraw(); if dados.visible: dados.atualizar()],
+			["Verificar GitHub", func(): _verificar_github()], ["Atualizar do GitHub", func(): _atualizar_do_github()]]:
 		topo.add_child(_botao(b[0], b[1]))
 	aviso = Label.new()
 	aviso.add_theme_color_override("font_color", Color(1, 0.85, 0.4))
@@ -375,10 +377,14 @@ func _ready() -> void:
 	status = Label.new()
 	status.text = AJUDA
 	raiz.add_child(status)
+	# Carrega local primeiro para poder comparar
 	carregar()
 	_montar_painel()
 	await get_tree().process_frame
 	centrar(Vector2(28, 98))
+	# Atualização automática do GitHub ao abrir (não bloqueia a UI) — pula em testes
+	if not args.has("--teste-editor"):
+		_atualizar_github_automatico()
 	if args.has("--teste-editor"):
 		_teste()
 

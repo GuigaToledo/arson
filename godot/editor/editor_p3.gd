@@ -440,3 +440,151 @@ func _clicar(p: Vector2, alt: bool) -> void:
 			_desloc = Vector2.ZERO if ferramenta != "predio" else (it.pos as Vector2) - g
 			_montar_painel()
 	tela.queue_redraw()
+
+
+# ------------------------------------------------------------ GitHub sync
+## Um só tratador para todas as respostas; _modo_github diz o que a resposta é.
+## "auto" só avisa que há versão nova (nunca sobrescreve sozinho: isso é do botão "Atualizar do GitHub").
+
+func _http_pronto() -> void:
+	if _http == null:
+		_http = HTTPRequest.new()
+		add_child(_http)
+		_http.request_completed.connect(_on_github_resposta)
+
+
+func _atualizar_github_automatico() -> void:
+	_http_pronto()
+	_modo_github = "auto"
+	_diz("Verificando atualizações no GitHub…")
+	_http.request(GITHUB_API, [], HTTPClient.METHOD_GET)
+
+
+func _verificar_github() -> void:
+	_http_pronto()
+	_modo_github = "verificar"
+	_diz("Verificando GitHub…")
+	_http.request(GITHUB_API, [], HTTPClient.METHOD_GET)
+
+
+func _on_github_resposta(_result: int, codigo: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	var txt := body.get_string_from_utf8()
+	if _modo_github == "baixar":
+		var nome: String = _github_current.get("arquivo", "")
+		if codigo == 200:
+			var f := FileAccess.open(base + "/" + nome, FileAccess.WRITE)
+			if f:
+				f.store_string(txt)
+				f.close()
+			_diz("OK: %s" % nome)
+		else:
+			_diz("Falha %s: %d" % [nome, codigo])
+		_baixar_proximo_github()
+		return
+	if codigo != 200:
+		if _modo_github == "verificar":
+			_popup("Erro ao verificar GitHub", "Código %d: %s" % [codigo, txt.left(500)])
+		else:
+			_diz("GitHub indisponível (código %d). Usando a versão local." % codigo)
+		return
+	var j: Variant = JSON.parse_string(txt)
+	if not (j is Array and j.size() > 0):
+		_diz("Resposta do GitHub inválida.")
+		return
+	var commit: Dictionary = j[0] as Dictionary
+	var sha: String = str(commit.get("sha", "?")).left(7)
+	var info: Dictionary = commit.get("commit", {}) if commit.get("commit") is Dictionary else {}
+	var msg: String = str(info.get("message", ""))
+	if _modo_github == "verificar":
+		var data: String = str((info.get("author", {}) as Dictionary).get("date", ""))
+		_popup("Última atualização no GitHub", "Commit: %s\nData: %s\nMensagem: %s" % [sha, data.left(19).replace("T", " "), msg.left(200)])
+		return
+	var local_sha := ""
+	var f2 := FileAccess.open("user://ultimo_github_sha.txt", FileAccess.READ)
+	if f2:
+		local_sha = f2.get_line().strip_edges()
+		f2.close()
+	if local_sha == sha:
+		_diz("Mapa já está atualizado (%s)." % sha)
+	else:
+		_diz("Há versão nova no GitHub (%s): %s. Use \"Atualizar do GitHub\" para baixar." % [sha, msg.left(50)])
+
+
+func _atualizar_do_github() -> void:
+	var d := ConfirmationDialog.new()
+	d.title = "Atualizar do GitHub"
+	d.dialog_text = "Isso vai baixar os arquivos de mapa mais recentes do GitHub e substituir os locais.\nMudanças não salvas no editor SERÃO PERDIDAS.\n\nContinuar?"
+	d.ok_button_text = "Atualizar"
+	d.cancel_button_text = "Cancelar"
+	d.min_size = Vector2i(480, 180)
+	add_child(d)
+	d.confirmed.connect(func(): d.queue_free(); _fazer_atualizacao_github())
+	d.canceled.connect(d.queue_free)
+	d.popup_centered()
+
+
+func _fazer_atualizacao_github() -> void:
+	_http_pronto()
+	_modo_github = "baixar"
+	_diz("Baixando do GitHub…")
+	_github_queue = ARQUIVOS.duplicate()
+	_github_queue.reverse()
+	_baixar_proximo_github()
+
+
+func _baixar_proximo_github() -> void:
+	if _github_queue.is_empty():
+		_modo_github = ""
+		_diz("Atualização do GitHub concluída.")
+		carregar()
+		_montar_painel()
+		tela.queue_redraw()
+		_popup("Atualizado", "Todos os arquivos foram baixados do GitHub e recarregados.")
+		return
+	var nome: String = _github_queue.pop_back()
+	_diz("Baixando %s…" % nome)
+	_github_current = {"arquivo": nome}
+	_http.request("%s/%s" % [GITHUB_RAW, nome], [], HTTPClient.METHOD_GET)
+
+
+# ------------------------------------------------------------ lojas e estações no mapa
+## Estações de produção que o jogo monta dentro de cada prédio: id do prédio -> nomes.
+const ESTACOES_PREDIO := {
+	"ferraria": ["Forja", "Bigorna"], "casa_elyra": ["Escrita de livros"], "casa_zaira": ["Papel e livros"],
+	"casa_lira": ["Junção de varinhas"], "casa_tarek": ["Tear", "Mesa de corte"], "casa_12": ["Serraria (bancada)"],
+}
+var _lojas_nomes := {}
+
+
+## Placa de cada prédio (lojas_interior.json) e as estações dele, escritas sobre o prédio.
+func _texto_loja(p: Vector2, s: String, cor: Color) -> void:
+	var f := ThemeDB.fallback_font
+	var w := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+	tela.draw_string_outline(f, p - Vector2(w * 0.5, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 4, Color.BLACK)
+	tela.draw_string(f, p - Vector2(w * 0.5, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, cor)
+
+
+func _desenhar_lojas() -> void:
+	if _lojas_nomes.is_empty():
+		var arq := base + "/lojas_interior.json"
+		var j = JSON.parse_string(FileAccess.get_file_as_string(arq)) if FileAccess.file_exists(arq) else {}
+		if j is Dictionary:
+			for k in j:
+				if j[k] is Dictionary and (j[k] as Dictionary).has("placa"):
+					_lojas_nomes[str(k)] = str(j[k].placa)
+	if zoom < 0.3 and ferramenta != "predio":
+		return
+	var fonte := ThemeDB.fallback_font
+	for b in predios:
+		var id := str(b.id)
+		var c := na_tela(Rect2(b.x, b.y, b.w, b.h).get_center())
+		var y := 14.0
+		if _lojas_nomes.has(id):
+			_texto_loja(c + Vector2(0, y), "Loja: " + _lojas_nomes[id], Color(1, 0.85, 0.4))
+			y += 14.0
+		for e in ESTACOES_PREDIO.get(id, []):
+			var w := fonte.get_string_size(str(e), HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+			var q := c + Vector2(-w * 0.5 - 9, y - 4)
+			tela.draw_colored_polygon(PackedVector2Array([q + Vector2(0, -5), q + Vector2(5, 0), q + Vector2(0, 5), q + Vector2(-5, 0)]), Color(0.95, 0.72, 0.25))
+			_texto_loja(c + Vector2(0, y), str(e), Color(0.95, 0.72, 0.25))
+			y += 14.0

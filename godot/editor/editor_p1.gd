@@ -29,6 +29,9 @@ const MODELOS := ["taverneira", "vendedora", "carregador", "aguadeira", "anfora"
 const ARQUIVOS := ["maps/ilha.txt", "predios.json", "cidade.json", "regioes.json", "acampamentos.json", "monstros.json", "saque.json", "quests.json", "falas.json", "ajustes.json", "spawns.json"]
 const EditorDados := preload("res://editor/editor_dados.gd")
 const TEXTOS := ["ajustes.json", "spawns.json", "regioes.json", "acampamentos.json", "cidade.json", "predios.json", "falas.json", "monstros.json", "quests.json", "saque.json"]
+## URL do GitHub para verificação de versão (raw do repositório).
+const GITHUB_RAW := "https://raw.githubusercontent.com/guigatoledo/arson/main/godot/data"
+const GITHUB_API := "https://api.github.com/repos/guigatoledo/arson/commits?path=godot/data&per_page=1"
 
 var base := "res://data"
 var linhas: PackedStringArray = PackedStringArray()
@@ -95,6 +98,10 @@ var aviso: Label
 
 var _envio: Thread
 var _espera: AcceptDialog
+var _http: HTTPRequest
+var _github_queue: Array = []
+var _github_current: Dictionary = {}
+var _modo_github := ""
 
 
 ## O conteúdo atual de cada arquivo, em forma comparável.
