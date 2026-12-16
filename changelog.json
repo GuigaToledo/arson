@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.26.5",
+  "data": "2026-12-16",
+  "titulo": "Editor de mapas no mundo novo",
+  "itens": [
+   "Monstros postos no editor podem ter queda própria (materiais e itens com a chance de cada um) e nível próprio",
+   "O editor de mapas agora abre o mundo de 600x600 (antes mostrava o mapa antigo), com as áreas, os níveis e os portais de campo, as placas das lojas e as estações de produção"
+  ]
+ },
+ {
   "versao": "0.26.4",
   "data": "2026-12-16",
   "titulo": "Quest inicial conferida de ponta a ponta",
