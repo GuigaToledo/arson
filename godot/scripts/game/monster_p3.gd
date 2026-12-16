@@ -196,7 +196,12 @@ func _die(by: Node2D) -> void:
 		var sorteado: Node2D = grupo[randi() % grupo.size()]
 		for p in grupo:
 			var parte := maxi(1, int(round(float(info.xp) * Rules.nivel_xp(level, level_of(p)) / float(grupo.size()))))
+			if p == sorteado:  # a queda própria do monstro (editor) vale só para quem sorteou
+				p.set("saque_fixo", saque_fixo)
+				p.set("itens_fixo", itens_fixo)
 			p.gain_xp(parte, parte_ouro, display_name, grupo.size(), p == sorteado)
+			p.set("saque_fixo", null)
+			p.set("itens_fixo", null)
 
 
 func take_damage(n: int, by: Node2D, from_net := false, els: Array = []) -> void:

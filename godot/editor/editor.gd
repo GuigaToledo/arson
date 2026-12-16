@@ -1,5 +1,5 @@
-## Parte 4 de 4 de editor.gd (a classe foi dividida em arquivos curtos que se herdam em cadeia).
-extends "res://editor/editor_p3.gd"
+## Parte 4 de 5 de editor.gd (a classe foi dividida em arquivos curtos que se herdam em cadeia).
+extends "res://editor/editor_mundo.gd"
 
 
 # ------------------------------------------------------------ mouse e teclado
@@ -74,6 +74,7 @@ func _desenhar() -> void:
 			tela.draw_line(na_tela(Vector2(x, maxi(0, c.y - n))), na_tela(Vector2(x, mini(linhas.size(), c.y + n))), Color(0, 0, 0, 0.18))
 		for y in range(maxi(0, c.y - n), mini(linhas.size(), c.y + n) + 1):
 			tela.draw_line(na_tela(Vector2(maxi(0, c.x - n), y)), na_tela(Vector2(mini(_w, c.x + n), y)), Color(0, 0, 0, 0.18))
+	_desenhar_zonas()
 	# prédios
 	for i in predios.size():
 		var b: Dictionary = predios[i]
@@ -174,7 +175,7 @@ func _teste_dados() -> bool:
 	ferramenta = "spawn"
 	spawn_novo = "rato_gigante"
 	spawn_elite = true
-	criar(Vector2(82.5, 40.5))
+	criar(Vector2(320.5, 346.5))
 	ok = ok and salvar()
 	carregar()
 	ok = ok and int(monstros.rato_gigante.hp) == 999 and monstros.rato_gigante.itens_caem.size() == 1 and float(ajustes.magias["fogo:1"].mana) == 55.0
@@ -203,7 +204,7 @@ func _teste_dados() -> bool:
 func _teste() -> void:
 	var destino := "user://editor_teste"
 	DirAccess.make_dir_recursive_absolute(destino + "/maps")
-	for a in ARQUIVOS + ["tipos_predio.json"]:
+	for a in ARQUIVOS + ["tipos_predio.json", "continente.json", "niveis_zonas.json", "ilhas.json", "lojas_interior.json"]:
 		DirAccess.copy_absolute("res://data/" + a, destino + "/" + a)
 	base = destino
 	carregar()
@@ -219,26 +220,26 @@ func _teste() -> void:
 	for f in FERRAMENTAS:
 		ferramenta = f[0]
 		_montar_painel()
-		centrar(Vector2(28, 98))
+		centrar(Vector2(289, 364))
 		await get_tree().process_frame
 		await get_tree().process_frame
 	ferramenta = "terreno"
 	terreno = "~"
 	pincel = 3
-	_clicar(na_tela(Vector2(80.5, 20.5)), false)
+	_clicar(na_tela(Vector2(320.5, 345.5)), false)
 	_pintando = false
-	var pintou := letra(80, 20) == "~" and letra(79, 19) == "~"
+	var pintou := letra(320, 345) == "~" and letra(319, 344) == "~"
 	desfazer()
-	pintou = pintou and letra(80, 20) != "~"
+	pintou = pintou and letra(320, 345) != "~"
 	print("EDITOR pintar e desfazer=", pintou)
 	ok = ok and pintou
 	ferramenta = "objeto"
 	objeto_novo = "barril"
 	var n: int = cidade.objetos.size()
-	criar(Vector2(80.0, 20.0))
-	mover_sel(Vector2(82.0, 21.0))
+	criar(Vector2(320.0, 346.0))
+	mover_sel(Vector2(322.0, 347.0))
 	var obj: Dictionary = cidade.objetos[n]
-	ok = ok and cidade.objetos.size() == n + 1 and absf(float(obj.x) - 82.0) < 0.01 and absf(float(obj.cx) - 81.65) < 0.02
+	ok = ok and cidade.objetos.size() == n + 1 and absf(float(obj.x) - 322.0) < 0.01 and absf(float(obj.cx) - 321.65) < 0.02
 	ferramenta = "predio"
 	var casa := -1
 	for i in predios.size():
@@ -247,39 +248,40 @@ func _teste() -> void:
 	var de := Vector2i(int(predios[casa].x), int(predios[casa].y))
 	marcar()
 	mover_predio(casa, de + Vector2i(0, -1))
-	# os prédios do mundo novo ficam fora do ilha.txt (240x360): sem terreno ali, só vale conferir o piso quando há
-	ok = ok and (letra(de.x, de.y) == "~" or (letra(de.x, de.y - 1) == "I" and letra(de.x, de.y + int(predios[casa].h) - 1) == "#"))
+	ok = ok and letra(de.x, de.y - 1) == "I" and letra(de.x, de.y + int(predios[casa].h) - 1) == "#"
 	desfazer()
 	ferramenta = "chefe"
 	chefe_novo = "acampamento"
-	criar(Vector2(80.0, 25.0))
+	criar(Vector2(320.0, 352.0))
 	ok = ok and acampamentos.size() > 0 and acampamentos[-1].has("pos")
 	ferramenta = "pessoa"
 	modelo_novo = "viajante"
-	criar(Vector2(28.0, 80.0))
+	criar(Vector2(300.0, 350.0))
 	ok = ok and str(cidade.moradores[-1].modelo) == "viajante"
 	apagar()
 	# muralha em volta do templo: a verificação precisa reclamar
 	ferramenta = "terreno"
 	marcar()
-	for x in range(0, 58):
-		pintar(x, 80, "M")
-	# (sem terreno do templo no ilha.txt a verificação não tem o que bloquear)
-	ok = ok and (letra(de.x, de.y) == "~" or verificar().size() > e0)
+	var pt0 := Vector2i(_porta_de(predios[predios.map(func(q): return str(q.id)).find("templo")], -1.5))
+	for x in range(pt0.x - 3, pt0.x + 4):
+		for y in range(pt0.y - 3, pt0.y + 4):
+			if Vector2i(x, y) != pt0:
+				pintar(x, y, "M")
+	ok = ok and verificar().size() > e0
 	desfazer()
 	# portão encaixado na muralha, movido, virado e apagado
 	ferramenta = "portao"
 	vao_novo = 2
 	var ng: int = cidade.portoes.size()
-	criar(Vector2(14.0, 60.5))
+	criar(Vector2(272.0, 296.5))
 	var pv: Array = cidade.portoes[-1].vao
-	var g1: bool = cidade.portoes.size() == ng + 1 and int(pv[2]) == 2 and int(pv[1]) == 60 and letra(int(pv[0]), 60) == "#" and letra(int(pv[0]) + 1, 60) == "#"
-	mover_sel(Vector2(18.0, 60.5))
-	g1 = g1 and letra(int(pv[0]), 60) == "M" and letra(int(cidade.portoes[-1].vao[0]), 60) == "#"
+	var g1: bool = cidade.portoes.size() == ng + 1 and int(pv[2]) == 2 and int(pv[1]) == 296 and letra(int(pv[0]), 296) == "#" and letra(int(pv[0]) + 1, 296) == "#"
+	mover_sel(Vector2(278.0, 296.5))
+	g1 = g1 and letra(int(pv[0]), 296) == "M" and letra(int(cidade.portoes[-1].vao[0]), 296) == "#"
 	var agora: Array = cidade.portoes[-1].vao.duplicate()
 	apagar()
-	g1 = g1 and cidade.portoes.size() == ng and letra(int(agora[0]), 60) == "M"
-	criar(Vector2(80.0, 40.0))
+	g1 = g1 and cidade.portoes.size() == ng and letra(int(agora[0]), 296) == "M"
+	criar(Vector2(320.0, 360.0))
 	g1 = g1 and cidade.portoes.size() == ng
 	print("EDITOR portao=", g1)
 	ferramenta = "predio"
@@ -319,6 +321,29 @@ func _teste() -> void:
 				await get_tree().process_frame
 		print("EDITOR tela ", c[0], " entradas=", ents.size(), " campos=", dados._form.get_child_count())
 		ok = ok and not ents.is_empty() and dados._form.get_child_count() > 1
+	# mundo novo: áreas, portais, imagem do monstro, nível e queda própria de um monstro posto
+	carregar()
+	var mundo_ok: bool = _zonas_centro.size() >= 20 and _portais_campo.size() >= 10 and _zonas_tex != null and linhas.size() >= 600 and _w >= 600
+	var img_ok: bool = imagem_monstro("esqueleto") != null
+	ferramenta = "spawn"
+	spawn_novo = "esqueleto"
+	spawn_nivel = 77
+	criar(Vector2(320.5, 346.5))
+	spawn_nivel = 0
+	var sp_i: int = spawns.size() - 1
+	var nasceu: bool = int(spawns[sp_i].get("nivel", 0)) == 77 and str(spawns[sp_i].tipo) == "esqueleto"
+	sel = {"tipo": "spawn", "i": sp_i, "k": 0}
+	_montar_painel()
+	spawns[sp_i]["saque"] = [["osso", 0.9]]
+	spawns[sp_i]["itens"] = [["elmo_ferro", 0.5]]
+	_montar_painel()
+	var painel_ok: bool = painel.get_child_count() > 8
+	ok = ok and salvar()
+	carregar()
+	var grav: Dictionary = spawns[sp_i]
+	var queda_ok: bool = int(grav.nivel) == 77 and grav.saque.size() == 1 and str(grav.saque[0][0]) == "osso" and grav.itens.size() == 1
+	print("EDITOR mundo=", mundo_ok, " imagem=", img_ok, " spawn com nivel=", nasceu, " painel=", painel_ok, " queda gravada=", queda_ok, " areas=", _zonas_centro.size(), " portais=", _portais_campo.size())
+	ok = ok and mundo_ok and img_ok and nasceu and painel_ok and queda_ok
 	print("EDITOR OK" if ok else "EDITOR FALHOU")
 	get_tree().quit()
 
@@ -347,7 +372,7 @@ func _ready() -> void:
 	_btn_modo.add_theme_color_override("font_color", Color(1, 0.85, 0.4))
 	topo.add_child(_btn_modo)
 	for b in [["Salvar", func(): _salvar_com_aviso()], ["Desfazer", func(): desfazer()], ["Verificar", func(): _mostrar_verificacao()],
-			["Trocar visão", func(): _trocar_visao()], ["Ir para a cidade", func(): centrar(Vector2(28, 98))], ["Dados (texto)", func(): _janela_texto()],
+			["Trocar visão", func(): _trocar_visao()], ["Ir para a cidade", func(): centrar(Vector2(289, 364))], ["Dados (texto)", func(): _janela_texto()],
 			["Testar no jogo", func(): _testar()], ["Publicar", func(): _confirmar_publicar()], ["Recarregar", func(): carregar(); _montar_painel(); tela.queue_redraw(); if dados.visible: dados.atualizar()],
 			["Verificar GitHub", func(): _verificar_github()], ["Atualizar do GitHub", func(): _atualizar_do_github()]]:
 		topo.add_child(_botao(b[0], b[1]))
@@ -383,7 +408,7 @@ func _ready() -> void:
 	carregar()
 	_montar_painel()
 	await get_tree().process_frame
-	centrar(Vector2(28, 98))
+	centrar(Vector2(289, 364))
 	# Atualização automática do GitHub ao abrir (não bloqueia a UI) — pula em testes
 	if not args.has("--teste-editor"):
 		_atualizar_github_automatico()

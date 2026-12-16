@@ -4,7 +4,7 @@ extends Control
 ## EDITOR DE MAPA do Arson (programa do computador; não vai para o site nem para o app).
 ## Abre pelo atalho "Arson - Editor de Mapa" (ferramentas/editor/instalar.ps1) ou:
 ##   Godot --path godot res://editor/editor.tscn
-## Mexe em: terreno (ilha.txt), prédios (predios.json), cidade (cidade.json: objetos, lampiões,
+## Mexe em: terreno (mundo.txt, 600x600), prédios (predios.json), cidade (cidade.json: objetos, lampiões,
 ## portões, bonecos, praça, pescador, guardas e moradores), chefes (regioes.json) e
 ## acampamentos (acampamentos.json). Os demais dados abrem como texto ("Dados").
 
@@ -26,12 +26,15 @@ const PONTOS := [["lampioes", "Lampião"], ["bonecos", "Boneco de treino"], ["pr
 const VAOS := [["4", "Portão grande (4 tiles)"], ["3", "Portão médio (3 tiles)"], ["2", "Porta (2 tiles)"]]
 const MODELOS := ["taverneira", "vendedora", "carregador", "aguadeira", "anfora", "sacerdotisa", "fregues", "mercador", "ferreiro", "viajante", "guarda"]
 ## Arquivos que o editor grava.
-const ARQUIVOS := ["maps/ilha.txt", "predios.json", "cidade.json", "regioes.json", "acampamentos.json", "monstros.json", "saque.json", "quests.json", "falas.json", "ajustes.json", "spawns.json"]
+const ARQUIVOS := ["maps/mundo.txt", "predios.json", "cidade.json", "regioes.json", "acampamentos.json", "monstros.json", "saque.json", "quests.json", "falas.json", "ajustes.json", "spawns.json"]
 const EditorDados := preload("res://editor/editor_dados.gd")
-const TEXTOS := ["ajustes.json", "spawns.json", "regioes.json", "acampamentos.json", "cidade.json", "predios.json", "falas.json", "monstros.json", "quests.json", "saque.json"]
+const TEXTOS := ["ilhas.json", "niveis_zonas.json", "lojas_interior.json", "mochilas.json", "balanceamento.json", "interiores.json", "madeiras.json", "metais.json", "rochas.json", "arvores.json", "categorias.json", "colmeias.json", "ajustes.json", "spawns.json", "regioes.json", "acampamentos.json", "cidade.json", "predios.json", "falas.json", "monstros.json", "quests.json", "saque.json"]
 ## URL do GitHub para verificação de versão (raw do repositório).
 const GITHUB_RAW := "https://raw.githubusercontent.com/guigatoledo/arson/main/godot/data"
 const GITHUB_API := "https://api.github.com/repos/guigatoledo/arson/commits?path=godot/data&per_page=1"
+
+## Dentro das muralhas (ligar_mundo.py) o chão é calçamento; fora, grama.
+const CIDADE_MURADA := Rect2i(267, 296, 45, 77)
 
 var base := "res://data"
 var linhas: PackedStringArray = PackedStringArray()
@@ -55,6 +58,7 @@ var _original := {}
 var spawn_novo := "rato"
 var spawn_elite := false
 var spawn_volta := 0.0
+var spawn_nivel := 0
 ## Tela de dados (monstros, personagens...) e a área do mapa.
 var dados: Control
 var _meio: HBoxContainer
@@ -106,7 +110,7 @@ var _modo_github := ""
 
 ## O conteúdo atual de cada arquivo, em forma comparável.
 func _fotos_dados() -> Dictionary:
-	return {"maps/ilha.txt": "\n".join(linhas), "predios.json": JSON.stringify(predios), "cidade.json": JSON.stringify(cidade),
+	return {"maps/mundo.txt": "\n".join(linhas), "predios.json": JSON.stringify(predios), "cidade.json": JSON.stringify(cidade),
 		"regioes.json": JSON.stringify(regioes), "acampamentos.json": JSON.stringify(acampamentos), "monstros.json": JSON.stringify(monstros),
 		"saque.json": JSON.stringify(saque), "quests.json": JSON.stringify(quests), "falas.json": JSON.stringify(falas),
 		"ajustes.json": JSON.stringify(ajustes), "spawns.json": JSON.stringify(spawns)}
@@ -201,7 +205,7 @@ func _bonito(v) -> String:
 
 func _texto_de(nome: String) -> String:
 	match nome:
-		"maps/ilha.txt": return "\n".join(linhas) + "\n"
+		"maps/mundo.txt": return "\n".join(linhas) + "\n"
 		"predios.json": return _bonito(predios) + "\n"
 		"cidade.json": return _bonito(cidade) + "\n"
 		"acampamentos.json": return _bonito(acampamentos) + "\n"

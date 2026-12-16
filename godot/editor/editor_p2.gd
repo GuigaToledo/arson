@@ -75,6 +75,8 @@ func criar(g: Vector2) -> void:
 				sel = {"tipo": "moradores", "i": cidade.moradores.size() - 1, "k": 0}
 		"spawn":
 			spawns.append({"tipo": spawn_novo, "pos": _a(g), "elite": spawn_elite, "respawn": spawn_volta})
+			if spawn_nivel > 0:
+				spawns[-1]["nivel"] = spawn_nivel
 			sel = {"tipo": "spawn", "i": spawns.size() - 1, "k": 0}
 		"chefe":
 			if chefe_novo == "acampamento":
@@ -111,7 +113,7 @@ func apagar() -> void:
 			var chave := "objetos" if sel.tipo == "objeto" else str(sel.tipo)
 			cidade[chave].remove_at(i)
 		"predio":
-			_piso(predios[i], "#" if int(predios[i].x) < 58 and int(predios[i].y) >= 60 else ".")
+			_piso(predios[i], "#" if CIDADE_MURADA.has_point(Vector2i(int(predios[i].x), int(predios[i].y))) else ".")
 			_tex.update(_img)
 			predios.remove_at(i)
 		"guardas", "moradores":
@@ -175,7 +177,7 @@ func girar() -> void:
 		var nh := int(b.w)
 		var nx := clampi(roundi(meio.x - nw * 0.5), 0, _w - nw)
 		var ny := clampi(roundi(meio.y - nh * 0.5), 0, linhas.size() - nh)
-		_piso(b, "#" if int(b.x) < 58 and int(b.y) >= 60 else ".")
+		_piso(b, "#" if CIDADE_MURADA.has_point(Vector2i(int(b.x), int(b.y))) else ".")
 		b.x = nx
 		b.y = ny
 		b.w = nw
@@ -232,7 +234,7 @@ func _painel_sel() -> void:
 	match str(sel.tipo):
 		"objeto":
 			var o: Dictionary = cidade.objetos[i]
-			painel.add_child(_rotulo(str(o.nome)))
+			painel.add_child(call("previa", call("_tex_obj", str(o.nome)), str(o.nome)))
 			painel.add_child(_botao("Girar (R)", girar))
 			for par in [["sombra", "Faz sombra"]]:
 				var k: String = par[0]
@@ -293,15 +295,17 @@ func _painel_sel() -> void:
 			var ops3: Array = []
 			for k3 in monstros:
 				ops3.append([k3, _nome_monstro(k3)])
-			painel.add_child(_escolha(ops3, str(sp2.tipo), func(v): marcar(); sp2.tipo = v; tela.queue_redraw()))
+			painel.add_child(_escolha(ops3, str(sp2.tipo), func(v): marcar(); sp2.tipo = v; tela.queue_redraw(); _montar_painel()))
 			var ce2 := CheckBox.new()
 			ce2.text = "Elite"
 			ce2.button_pressed = bool(sp2.get("elite", false))
 			ce2.toggled.connect(func(v): marcar(); sp2["elite"] = v; tela.queue_redraw())
 			painel.add_child(ce2)
 			_campo("Segundos para voltar (0 = normal)", str(sp2.get("respawn", 0)), func(t): sp2["respawn"] = maxf(0.0, t.to_float()))
+			call("painel_spawn", sp2)
 		"chefe":
-			painel.add_child(_rotulo("%s (região %s)" % [_nome_monstro(str(regioes[i].chefes[sel.k].tipo)), regioes[i].nome]))
+			painel.add_child(call("previa_monstro", str(regioes[i].chefes[sel.k].tipo)))
+			painel.add_child(_rotulo("Região %s" % regioes[i].nome))
 		"acampamento":
 			var a: Dictionary = acampamentos[i]
 			_campo("Nome", str(a.nome), func(t): a.nome = t)
@@ -389,7 +393,14 @@ func _montar_painel() -> void:
 			for k2 in monstros:
 				if k2 != "boneco":
 					ops2.append([k2, "%s (nv %d)" % [_nome_monstro(k2), int(monstros[k2].get("nivel", 1))]])
-			painel.add_child(_escolha(ops2, spawn_novo, func(v): spawn_novo = v))
+			painel.add_child(_escolha(ops2, spawn_novo, func(v): spawn_novo = v; _montar_painel()))
+			painel.add_child(call("previa_monstro", spawn_novo))
+			painel.add_child(_rotulo("Nível dele (0 = o da área onde ele está)"))
+			var sn := SpinBox.new()
+			sn.max_value = 250
+			sn.value = spawn_nivel
+			sn.value_changed.connect(func(v): spawn_nivel = int(v))
+			painel.add_child(sn)
 			var ce := CheckBox.new()
 			ce.text = "Nasce como Elite"
 			ce.button_pressed = spawn_elite

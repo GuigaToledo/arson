@@ -299,6 +299,10 @@ func _spawn_fixos(n: int) -> int:
 		var tela := Iso.to_screen(gp)
 		var m := Monster.new().configure(t, tela, bool(s.get("elite", false)), 999, nivel_do_posto(t, tela, gp, int(s.get("nivel", 0))))
 		m.respawn_fixo = float(s.get("respawn", 0.0))
+		if s.get("saque") is Array:
+			m.saque_fixo = s.saque
+		if s.get("itens") is Array:
+			m.itens_fixo = s.itens
 		m.name = "Fixo_%d" % n
 		m.idx = n
 		entities.add_child(m)

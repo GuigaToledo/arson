@@ -8,7 +8,7 @@ func _json(nome: String, padrao):
 
 
 func carregar() -> void:
-	linhas = _ler("maps/ilha.txt").trim_suffix("\n").split("\n")
+	linhas = _ler("maps/mundo.txt").trim_suffix("\n").split("\n")
 	_w = 0
 	for l in linhas:
 		_w = maxi(_w, l.length())
@@ -155,7 +155,7 @@ func mover_predio(i: int, novo: Vector2i) -> void:
 	var b: Dictionary = predios[i]
 	if novo == Vector2i(int(b.x), int(b.y)) or novo.x < 0 or novo.y < 0 or novo.x + int(b.w) > _w or novo.y + int(b.h) > linhas.size():
 		return
-	_piso(b, "#" if int(b.x) < 58 and int(b.y) >= 60 else ".")
+	_piso(b, "#" if CIDADE_MURADA.has_point(Vector2i(int(b.x), int(b.y))) else ".")
 	b.x = novo.x
 	b.y = novo.y
 	_piso(b, "I")
@@ -444,7 +444,9 @@ func _clicar(p: Vector2, alt: bool) -> void:
 
 # ------------------------------------------------------------ GitHub sync
 ## Um só tratador para todas as respostas; _modo_github diz o que a resposta é.
-## "auto" só avisa que há versão nova (nunca sobrescreve sozinho: isso é do botão "Atualizar do GitHub").
+## "auto" confere o GitHub ao abrir e a cada poucos minutos e baixa sozinho o que mudou, mas só quando
+## isso não pisa em nada: sem mudança não salva ou não publicada, e sem arquivo que você mexeu por fora.
+## Tudo o mais é só avisado; o botão "Atualizar do GitHub" força (e pede confirmação).
 
 func _http_pronto() -> void:
 	if _http == null:
@@ -455,6 +457,16 @@ func _http_pronto() -> void:
 
 func _atualizar_github_automatico() -> void:
 	_http_pronto()
+	if _timer_github == null:
+		_timer_github = Timer.new()
+		_timer_github.wait_time = 180.0
+		_timer_github.timeout.connect(func():
+			if _modo_github == "" or _modo_github == "auto":
+				_atualizar_github_automatico())
+		add_child(_timer_github)
+		_timer_github.start()
+	if _modo_github != "" and _modo_github != "auto":
+		return
 	_modo_github = "auto"
 	_diz("Verificando atualizações no GitHub…")
 	_http.request(GITHUB_API, [], HTTPClient.METHOD_GET)
@@ -469,6 +481,9 @@ func _verificar_github() -> void:
 
 func _on_github_resposta(_result: int, codigo: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
 	var txt := body.get_string_from_utf8()
+	if _modo_github == "sync":
+		_sync_recebido(codigo, txt)
+		return
 	if _modo_github == "baixar":
 		var nome: String = _github_current.get("arquivo", "")
 		if codigo == 200:
@@ -499,15 +514,17 @@ func _on_github_resposta(_result: int, codigo: int, _headers: PackedStringArray,
 		var data: String = str((info.get("author", {}) as Dictionary).get("date", ""))
 		_popup("Última atualização no GitHub", "Commit: %s\nData: %s\nMensagem: %s" % [sha, data.left(19).replace("T", " "), msg.left(200)])
 		return
-	var local_sha := ""
-	var f2 := FileAccess.open("user://ultimo_github_sha.txt", FileAccess.READ)
-	if f2:
-		local_sha = f2.get_line().strip_edges()
-		f2.close()
-	if local_sha == sha:
+	_modo_github = ""
+	var memoria := _sync_ler()
+	if str(memoria.get("sha", "")) == sha:
 		_diz("Mapa já está atualizado (%s)." % sha)
-	else:
-		_diz("Há versão nova no GitHub (%s): %s. Use \"Atualizar do GitHub\" para baixar." % [sha, msg.left(50)])
+		return
+	if base != "res://data":
+		return
+	if sujo or not pendentes().is_empty():
+		_diz("Há versão nova no GitHub (%s), mas você tem mudanças ainda não publicadas: publique e use \"Atualizar do GitHub\"." % sha)
+		return
+	_sync_comecar(sha)
 
 
 func _atualizar_do_github() -> void:
@@ -588,3 +605,91 @@ func _desenhar_lojas() -> void:
 			tela.draw_colored_polygon(PackedVector2Array([q + Vector2(0, -5), q + Vector2(5, 0), q + Vector2(0, 5), q + Vector2(-5, 0)]), Color(0.95, 0.72, 0.25))
 			_texto_loja(c + Vector2(0, y), str(e), Color(0.95, 0.72, 0.25))
 			y += 14.0
+
+
+# ------------------------------------------------------------ atualização automática
+const SYNC := "user://sync_github.json"
+const EXTRAS := ["continente.json", "niveis_zonas.json", "ilhas.json", "lojas_interior.json", "tipos_predio.json", "interiores.json",
+	"mochilas.json", "balanceamento.json", "madeiras.json", "metais.json", "rochas.json", "arvores.json", "colmeias.json", "categorias.json"]
+var _timer_github: Timer
+var _sync_fila: Array = []
+var _sync_atual := ""
+var _sync_sha := ""
+var _sync_mudou: Array = []
+var _sync_conflitos: Array = []
+var _sync_memoria := {}
+
+
+func _sync_ler() -> Dictionary:
+	var j = JSON.parse_string(FileAccess.get_file_as_string(SYNC)) if FileAccess.file_exists(SYNC) else {}
+	return j if j is Dictionary else {}
+
+
+func _sync_gravar() -> void:
+	var f := FileAccess.open(SYNC, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify(_sync_memoria))
+		f.close()
+
+
+func _texto_local(nome: String) -> String:
+	return FileAccess.get_file_as_string(base + "/" + nome).replace("\r\n", "\n")
+
+
+func _sync_comecar(sha: String) -> void:
+	_sync_memoria = _sync_ler()
+	if not _sync_memoria.has("md5"):
+		_sync_memoria["md5"] = {}
+	_sync_sha = sha
+	_sync_mudou = []
+	_sync_conflitos = []
+	_sync_fila = ARQUIVOS.duplicate()
+	_sync_fila.append_array(EXTRAS)
+	_sync_fila.reverse()
+	_modo_github = "sync"
+	_sync_proximo()
+
+
+func _sync_proximo() -> void:
+	if _sync_fila.is_empty():
+		_modo_github = ""
+		_sync_memoria["sha"] = _sync_sha
+		_sync_gravar()
+		if not _sync_mudou.is_empty():
+			carregar()
+			_montar_painel()
+			tela.queue_redraw()
+		var msg := "Atualizado do GitHub (%s): %d arquivo(s) novo(s)." % [_sync_sha, _sync_mudou.size()] if not _sync_mudou.is_empty() else "Mapa já está atualizado (%s)." % _sync_sha
+		if not _sync_conflitos.is_empty():
+			msg += " Não mexi em %s (mudaram aqui e no GitHub): use \"Atualizar do GitHub\" se quiser a versão de lá." % ", ".join(_sync_conflitos)
+		print("EDITOR sync: ", msg)
+		_diz(msg)
+		return
+	_sync_atual = _sync_fila.pop_back()
+	_http.request("%s/%s" % [GITHUB_RAW, _sync_atual], [], HTTPClient.METHOD_GET)
+
+
+func _sync_recebido(codigo: int, txt: String) -> void:
+	var nome := _sync_atual
+	if codigo == 200 and txt != "":
+		var remoto := txt.replace("\r\n", "\n")
+		var local := _texto_local(nome)
+		var md_local := local.md5_text()
+		var md_remoto := remoto.md5_text()
+		var md: Dictionary = _sync_memoria["md5"]
+		var conhecido := str(md.get(nome, ""))
+		if md_local == md_remoto:
+			md[nome] = md_remoto
+		else:
+			var no_git := DirAccess.dir_exists_absolute(ProjectSettings.globalize_path("res://").path_join("../.git")) or FileAccess.file_exists(ProjectSettings.globalize_path("res://").path_join("../.git"))
+			# só troco o que ninguém mexeu desde a última vez; num clone do git quem decide é o git
+			if (conhecido != "" and conhecido == md_local) or (conhecido == "" and (local == "" or not no_git)):
+				var f := FileAccess.open(base + "/" + nome, FileAccess.WRITE)
+				if f:
+					f.store_string(remoto.replace("\n", "\r\n") if FileAccess.get_file_as_string(base + "/" + nome).contains("\r\n") else remoto)
+					f.close()
+					md[nome] = md_remoto
+					_sync_mudou.append(nome)
+			else:
+				_sync_conflitos.append(nome)
+	_sync_proximo()

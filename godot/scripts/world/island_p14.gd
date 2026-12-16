@@ -40,6 +40,8 @@ func start_game(slot: int) -> void:
 		_teste_ferraria.call_deferred()
 	if "--teste-questfim" in OS.get_cmdline_user_args():
 		add_child.call_deferred(load("res://scripts/world/teste_quest.gd").new())
+	if "--teste-queda" in OS.get_cmdline_user_args():
+		add_child.call_deferred(load("res://scripts/world/teste_queda.gd").new())
 	if "--teste-joalheria" in OS.get_cmdline_user_args():
 		_teste_joalheria.call_deferred()
 	if "--teste-marcenaria" in OS.get_cmdline_user_args():

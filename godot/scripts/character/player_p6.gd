@@ -6,6 +6,11 @@ const Joalheria := preload("res://scripts/game/joalheria.gd")
 const Runas := preload("res://scripts/game/runas.gd")
 
 
+## Queda própria do monstro que acabou de morrer (monstro posto no editor); null = a do tipo.
+var saque_fixo = null
+var itens_fixo = null
+
+
 func _roll_drop(src: String) -> void:
 	var lk := Monster.lookup(src)
 	if lk.is_empty() or lk.t == "boneco":
@@ -15,11 +20,11 @@ func _roll_drop(src: String) -> void:
 	var comida: Array = Comida.queda(str(lk.t), str(mt.get("body", "humano")), el) if not mt.get("chefe", false) else []
 	if not comida.is_empty() and randf() < float(comida[1]):
 		add_loot(str(comida[0]))
-	for pair in mt.get("saque", []):
+	for pair in (saque_fixo if saque_fixo is Array else mt.get("saque", [])):
 		if randf() < float(pair[1]) * (1.6 if el else 1.0):
 			add_loot(str(pair[0]), 2 if el and randf() < 0.4 else 1)
 	# itens extras definidos no editor: [id, chance]
-	for par in mt.get("itens_caem", []):
+	for par in (itens_fixo if itens_fixo is Array else mt.get("itens_caem", [])):
 		if randf() < float(par[1]) and ItemDB.get_item(str(par[0])) != null:
 			give_item(ItemVariants.sortear(str(par[0])))
 	# no continente o mesmo bicho tem o nível da área
