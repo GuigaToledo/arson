@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.26.1",
+  "data": "2026-12-15",
+  "titulo": "Portais de cada área e quest para quem já tem casa",
+  "itens": [
+   "Cada área do mapa tem um portal no meio dela: fique sobre ele para ativar. Só os portais ativados aparecem como destino no portal da cidade; andar pela área não libera mais",
+   "Quem já tem casa também faz a quest da Lira (ela pula o passo da casa e manda procurar o Borin)",
+   "Conferido: derrotar o Dragão do Vendaval libera o teleporte para a Ilha dos Ecos Antigos (nível 250)"
+  ]
+ },
+ {
   "versao": "0.26.0",
   "data": "2026-12-15",
   "titulo": "Quest inicial em sequência",
