@@ -2,6 +2,27 @@
 extends "res://scripts/game/prim_ctl_p1.gd"
 
 
+## Lança Solar: pulsos de 1 s no feixe; ao fim, o ponto de impacto fica em chamas por 5 s.
+func _tick_solar(delta: float) -> void:
+	if solar.is_empty():
+		return
+	var par := pl.get_parent()
+	var a := Iso.to_grid(pl.global_position)
+	var b := Iso.to_grid(solar.fim)
+	var pulso := float(solar.pw) / 5.0
+	solar.t = float(solar.t) - delta
+	solar.tick = float(solar.tick) - delta
+	if float(solar.tick) <= 0.0:
+		solar.tick = 1.0
+		SpellFx.line(par, pl.global_position + Vector2(0, -48), solar.fim + Vector2(0, -30), solar.s.color, true)
+		for m in _mons():
+			if _dist_linha(Iso.to_grid(m.global_position), a, b) <= 1.0:
+				_dano(m, pulso, ["fogo", "lava"])
+	if float(solar.t) <= 0.0:
+		_zona("lanca", solar.fim, 2.5, 5.0, pulso, solar.s)
+		solar = {}
+
+
 func _tick_cata(delta: float) -> void:
 	if cata.is_empty():
 		return
@@ -111,7 +132,7 @@ func monstro_morreu(m: Node2D) -> void:
 
 
 func _tem_visual() -> bool:
-	return prismas_t > 0.0 or not colapso.is_empty() or not zonas.is_empty() or not marcas.is_empty() or not elos.is_empty() or not essencias.is_empty() or pl.acel_t > 0.0 or pl.eco_t > 0.0
+	return prismas_t > 0.0 or not colapso.is_empty() or not solar.is_empty() or not zonas.is_empty() or not marcas.is_empty() or not elos.is_empty() or not essencias.is_empty() or pl.acel_t > 0.0 or pl.eco_t > 0.0
 
 
 func _tick_essencias(delta: float) -> void:
@@ -238,6 +259,11 @@ func _tick_zonas(delta: float) -> void:
 						if not Actor.walkable.is_valid() or Actor.walkable.call(np):
 							m.global_position = np
 					m._root_t = 0.3  # a Singularidade prende sempre: é o princípio da magia
+			"lanca":
+				if float(z.tick) <= 0.0:
+					z.tick = 0.5
+					for m in _perto(pos, raio):
+						_dano(m, pw * 0.5, ["fogo", "lava"])
 			"genese":
 				if float(z.tick) <= 0.0:
 					z.tick = 1.0
@@ -274,6 +300,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_t += delta
 	_tick_cata(delta)
+	_tick_solar(delta)
 	# voo: gasta mana e para quando acaba
 	if pl.voando:
 		pl.mp = maxf(0.0, pl.mp - 10.0 * delta)

@@ -16,6 +16,8 @@ var marcas: Array = []
 var elos: Array = []
 var colapso := {}
 var cata := {}
+## Lança Solar: canal de 5 s e depois chão em chamas {t, tick, pw, s, fim}.
+var solar := {}
 var essencias: Array = []
 var ascensoes: Array = []
 var _voo_y := 0.0
@@ -93,6 +95,15 @@ func _draw() -> void:
 		draw_circle(o, r, Color(c2.lightened(0.3), 0.85))
 		draw_circle(o, r * 0.5, Color(1, 1, 1, 0.9))
 		SpellArt.ellipse(self, pl.global_position, (3.0 + 0.9 * clampf(t, 0.5, 10.0)) * 64.0, Color(c2, 0.35), false, 2.0)
+	# canal da Lança Solar
+	if not solar.is_empty():
+		var cs: Color = solar.s.color
+		var a_s: Vector2 = pl.global_position + Vector2(0, -48)
+		var b_s: Vector2 = solar.fim + Vector2(0, -30)
+		var pulso := 0.7 + 0.3 * sin(_t * 18.0)
+		draw_line(a_s, b_s, Color(cs, 0.30), 26.0 * pulso, true)
+		draw_line(a_s, b_s, Color(cs, 0.85), 9.0 * pulso, true)
+		draw_line(a_s, b_s, Color(1, 1, 0.95, 0.95), 3.0, true)
 	for z in zonas:
 		var pos: Vector2 = z.pos
 		var rx := float(z.raio) * 64.0
@@ -122,6 +133,9 @@ func _draw() -> void:
 			"genese":
 				SpellArt.ellipse(self, pos, rx, Color(cz, 0.1 * al))
 				SpellArt.ellipse(self, pos, rx, Color(cz, 0.5 * al), false, 2.5)
+			"lanca":
+				SpellArt.ellipse(self, pos, rx, Color(cz, 0.28 * al))
+				SpellArt.ellipse(self, pos, rx, Color(cz, 0.8 * al), false, 2.5)
 	for m in marcas:
 		if is_instance_valid(m) and m.has_meta("ruina"):
 			var d: Dictionary = m.get_meta("ruina")
@@ -189,6 +203,42 @@ func _perto(p: Vector2, r: float) -> Array:
 func _cor_els() -> Color:
 	var e := Spellbook.elements_of(pl.classe)
 	return (Spellbook.ELEMENTS[e[0]].cor as Color).lerp(Spellbook.ELEMENTS[e[1]].cor, 0.5)
+
+
+## Distância (em tiles) de um ponto ao segmento a->b.
+static func _dist_linha(p: Vector2, a: Vector2, b: Vector2) -> float:
+	var ab: Vector2 = b - a
+	var den := ab.length_squared()
+	if den < 0.001:
+		return p.distance_to(a)
+	var t := clampf((p - a).dot(ab) / den, 0.0, 1.0)
+	return p.distance_to(a + ab * t)
+
+
+## Lança Solar: 5 s de feixe que atravessa os inimigos; o chão fica em chamas por mais 5 s.
+func _lanca(aim: Vector2, pw: float, s: Dictionary) -> bool:
+	var fim: Vector2 = _aqui(aim, 10.0)
+	solar = {"t": 5.0, "tick": 0.0, "pw": pw, "s": s, "fim": fim}
+	SpellFx.line(pl.get_parent(), pl.global_position + Vector2(0, -48), fim + Vector2(0, -30), s.color, true)
+	pl._msg("Lança Solar!", s.color)
+	return true
+
+
+## Renascimento Primordial: revive aliados caídos, cura o grupo, limpa debuffs e dá 3 s de imunidade.
+func _renasc(pw: float, s: Dictionary) -> bool:
+	var cura := int(maxf(pw, pl.max_hp * 0.30))
+	pl.debuffs.clear()
+	pl.immortal_t = maxf(pl.immortal_t, 3.0)
+	pl._heal(float(cura), s.color)
+	for sm in pl.summons.values():
+		if is_instance_valid(sm):
+			sm.heal(cura)
+	for rp in get_tree().get_nodes_in_group("remote_players"):
+		pl._ally(rp, {"k": "renasc", "n": cura})
+	SpellFx.ring(pl.get_parent(), pl.global_position, 6.0, s.color, 0.9)
+	SpellFx.burst(pl.get_parent(), pl.global_position + Vector2(0, -60), 50, 200.0, 0.9, 0.07, Color(1, 1, 1), s.color)
+	pl._msg("Renascimento Primordial! +%d" % cura, s.color)
+	return true
 
 
 ## Cataclismo Primordial: por 6 s caem meteoros dos dois elementos na área e ondas de choque saem de você.
@@ -437,4 +487,6 @@ func lancar(id: String, s: Dictionary, aim: Vector2, pw: float) -> bool:
 			return true
 		"transposicao": return _transposicao(aim, pw, s)
 		"dizimo": return _dizimo(aim, s)
+		"lanca": return _lanca(aim, pw, s)
+		"renasc": return _renasc(pw, s)
 	return false

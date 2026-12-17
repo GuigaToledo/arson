@@ -56,9 +56,9 @@ O cÃ³digo atual nÃ£o contradiz nenhuma decisÃ£o fechada do briefing.
   - [x] 6d ganho/uso de magia por pilar ativo: `_ganho_el`/`_announce_spells` usam pilar/evolução via `Pilares`; `magic_mult`/`magic_level`/`spell_req` suportam evolução de qualquer pilar; `primordiais.gd` resolve els pelo pilar dono e não bloqueia por classe; `--teste-pilares` prova 2 pilares ativos e `spell_unlocked` (base/evolução). Carga headless OK; `--teste-primordial`/`--teste-autoluz` imprimiram OK (processos mortos após timeout). Falta: barra/treino multi-pilar (6e) e fusões multi-pilar (não verificadas).
   - [x] 6e barra/árvore/treino com pilares ativos: `elementos_ativos()` em `player_p2.gd` (base+evolução de cada pilar ativo + Luz); treino (`game_menu_p1.gd`) e árvore (`spell_tree_p2.gd`) usam essa lista. `--teste-pilares` confirma `bar[0]="agua:1"` e `bar_spell`/`spell_unlocked` OK, elementos=`[fogo,lava,agua,gelo,luz]`. Carga headless OK. NÃO verificado em tela.
   - [x] 6f textos "Mago": `MageClass.display_name()` retorna "Mago" e passou a ser usado na ficha (`ui/ficha.gd`), menu (`ui/game_menu_p1.gd`), HUD (`ui/hud.gd`) e nos cartões da tela inicial (`ui/title_screen_p1.gd`: criação e lista de personagens). `classe` e `MageClass.DATA` intactos (`valid("fogo")` e `elementos` preservados). `--teste-pilares` imprime `MAGO nome=Mago unico=true classe_ok=true`; carga headless OK. NÃO verificado em tela/janela.
-- [~] 7 Lança Solar e Renascimento (em andamento)
+- [x] 7 Lança Solar e Renascimento (concluído)
   - [x] 7a catálogo/centrais: `lanca` e `renasc` em `game/primordiais.gd` `DADOS`, com os números exatos de `Pilares.NOVAS` e do protótipo; `ids(classe, true)` passa a incluir as duas sem alterar os 10 slots legados. `--teste-primordial` imprime `NOVAS lanca=Lança Solar renasc=Renascimento Primordial dados_ok=true centrais_ok=true` e segue com `PRIM OK`. Carga headless OK. NÃO verificado em tela.
-  - [ ] 7b efeitos: canal de 5 s/queimadura (Lança Solar) e cura/ressurreição/invulnerabilidade (Renascimento) em `prim_ctl*`, com teste de lançamento.
+  - [x] 7b efeitos: Lança Solar canaliza 5 s de feixe que atravessa inimigos, pulsa dano (60+10/nível em 5 golpes) e deixa chão em chamas 5 s; Renascimento revive caídos a 50%, cura o grupo, limpa debuffs e dá 3 s de invulnerabilidade. `--teste-primordial`: `NOVAS libera lanca=true renasc=true` / `NOVAS lanca canal=true dano=true` / `NOVAS lanca chao_em_chamas=true` / `NOVAS renasc hp=2000 limpo=true imune=3.0` / `PRIM OK`; carga `--check` sem erros. NÃO verificado em janela; aliados remotos e bloqueio de canalização não verificados.
 - [ ] 8 Itens misturados
 - [ ] 9 Reset (aguardando ordem)
 
@@ -66,5 +66,5 @@ O cÃ³digo atual nÃ£o contradiz nenhuma decisÃ£o fechada do briefing.
 `prompts/magias-anime-e-grande-sabio.md`: Fase 1 (Grande SÃ¡bio) concluÃ­da e publicada (c2f4073). B1/B2 publicadas (e6a0675, 27715f6). Fases B3-B5 abertas; estado em `Arson-Checkpoint.md`.
 
 ## PrÃ³ximo passo para quem retomar
-**Use `docs/opencode-continuar.md`** (prompt completo para o OpenCode, com regras, comandos e a rotina por etapa) e registre tudo em `docs/opencode-log.md`. PrÃ³xima: etapa 6b (nivel_el por pilar ativo) na Frente A; intercalar com B3 quando houver bloco leve.
+**Use `docs/opencode-continuar.md`** (prompt completo para o OpenCode, com regras, comandos e a rotina por etapa) e registre tudo em `docs/opencode-log.md`. PrÃ³xima: etapa 8 (itens misturados) na Frente A; B3/B4/B5 depois. Nunca etapa 9 sem ordem escrita.
 

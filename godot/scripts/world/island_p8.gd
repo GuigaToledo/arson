@@ -517,6 +517,41 @@ func _teste_primordial() -> void:
 				for m in alvos:
 					if m.has_meta("ruina"):
 						m.remove_meta("ruina")  # a ruína guarda o dano: as próximas magias não mostrariam o golpe
+	# 7b: efeitos das duas centrais novas (fora dos 10 slots legados do painel)
+	player.classe = "fogo"
+	player.niveis_el = {}
+	for e in Spellbook.ELEMENTS:
+		player.niveis_el[e] = [120, 0.0]
+	player.mago_real = true
+	player.cds.clear()
+	player.mp = player.max_mp
+	var lib_l: bool = player.spell_unlocked("prim:lanca")
+	var lib_r: bool = player.spell_unlocked("prim:renasc")
+	print("NOVAS libera lanca=", lib_l, " renasc=", lib_r)
+	ok = ok and lib_l and lib_r
+	for m in alvos:
+		m.global_position = player.global_position + Vector2(130 + alvos.find(m) * 8, 10 - alvos.find(m) * 8)
+		m.hp = m.max_hp
+	player.cast_spell("prim:lanca", alvos[0].global_position)
+	var canal_ok: bool = not player.prim.solar.is_empty()
+	await get_tree().create_timer(1.2).timeout
+	var dano_lanca: bool = alvos.any(func(m): return m.hp < m.max_hp)
+	print("NOVAS lanca canal=", canal_ok, " dano=", dano_lanca)
+	ok = ok and canal_ok and dano_lanca
+	await get_tree().create_timer(4.2).timeout
+	var chao_ok: bool = player.prim.zonas.any(func(z): return str(z.tipo) == "lanca")
+	print("NOVAS lanca chao_em_chamas=", chao_ok)
+	ok = ok and chao_ok
+	player.prim.zonas.clear()
+	player.hp = player.max_hp * 0.25
+	player.debuffs = {"lento": 5.0}
+	player.immortal_t = 0.0
+	player.cds.clear()
+	player.mp = player.max_mp
+	player.cast_spell("prim:renasc")
+	var renasc_ok: bool = player.hp > player.max_hp * 0.25 and player.debuffs.is_empty() and player.immortal_t >= 2.9
+	print("NOVAS renasc hp=", int(player.hp), " limpo=", player.debuffs.is_empty(), " imune=", snappedf(player.immortal_t, 0.1))
+	ok = ok and renasc_ok
 	# eco repete as magias
 	player.classe = "fogo"
 	player.cds.clear()

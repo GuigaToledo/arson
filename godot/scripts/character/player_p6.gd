@@ -449,6 +449,18 @@ func receive_ally(e: Dictionary) -> void:
 		if caido_t > 0.0:
 			_levantar(de)
 		return
+	if str(e.get("k", "")) == "renasc":
+		var n := clampf(float(e.get("n", 0)), 0, 99999)
+		if caido_t > 0.0:
+			_levantar(de)
+			hp = max_hp * 0.5
+		if dead:
+			return
+		debuffs.clear()
+		immortal_t = maxf(immortal_t, 3.0)
+		_heal(n, Color(1.0, 0.969, 0.8), false)
+		SpellFx.heal(get_parent(), global_position)
+		return
 	if dead:
 		return
 	match str(e.get("k", "")):
