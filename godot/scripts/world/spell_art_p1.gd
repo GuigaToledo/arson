@@ -507,7 +507,7 @@ static func jag(n: CanvasItem, a: Vector2, b: Vector2, col: Color, w: float, seg
 static func estagio_overlay(parent: Node, pos: Vector2, el: String, estagio: int) -> void:
 	if estagio <= 1:
 		return
-	var c := cor(el)
+	var c := MagiaFx.cor(el)
 	match estagio:
 		2:
 			# Dois anéis concêntricos
