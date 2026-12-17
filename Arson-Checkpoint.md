@@ -162,3 +162,7 @@ Ruído alto: a mesma configuração deu 20 e 39 fps em rodadas diferentes. Só v
 ## Grande Sabio / Visual B1 (2026-12-17)
 - B1 (leve) concluido: opcao "Clarao de impacto" ligavel/desligavel em godot/scripts/game/settings.gd (clarao_impacto, padrao ligado, helper Settings.clarao_impacto()) e toggle na aba Graficos (godot/scripts/ui/game_menu_p1.gd). So chave/interruptor; clarão visual nao implementado (conforme B1).
 - Verificacao: carga headless Godot 4.7.2 (--headless --path . --quit-after 25, APPDATA separado) => exit= script_errors=0 (2x). Nao verificado em tela.
+
+## Grande Sabio / Visual B2 (2026-12-17)
+- B2 (leve) concluido: funcao de estagio visual por nivel do elemento em godot/scripts/world/estagio_fx.gd (estagio 1-5: 1-99/100-249/250-499/500-999/1000+; estagio_fusao usa menor nivel). Teste simples godot/scripts/tests/teste_estagio_fx.gd.
+- Verificacao: --script res://scripts/tests/teste_estagio_fx.gd => B2 nomes=Fraco,Médio,Forte,Absurdo,Lendário + B2 OK (script_errors=0). --editor --quit-after 40 e carga --quit-after 25 => script_errors=0. Nao ligado a efeitos visuais ainda.

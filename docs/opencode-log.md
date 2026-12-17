@@ -16,3 +16,13 @@
 - Dúvidas / bloqueios: primeira tentativa de verificação com `--teste-gm` não produziu saída/ficou presa em background; matei o processo e usei carga headless com `--quit-after 25` (1 tentativa de correção, conforme regra) que confirmou sem SCRIPT ERROR.
 - Commit: 2b05ab7
 
+
+## 2026-12-17 - Frente B / B2 - Big Pickle (OpenCode)
+- Arquivos: godot/scripts/world/estagio_fx.gd, godot/scripts/tests/teste_estagio_fx.gd, docs/opencode-log.md, Arson-Checkpoint.md
+- Comandos de verificação e resultado (cole a linha de saída): cd godot; C:\Users\mirc_\AppData\Roaming=C:\Users\mirc_\AppData\Local\Temp+"\arson-appdata"; Start-Process Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://scripts/tests/teste_estagio_fx.gd (stdout/stderr capturados) => exit= script_errors=0 + B2 nomes=Fraco,Médio,Forte,Absurdo,Lendário + B2 OK. Depois --headless --editor --quit-after 40 --path . => exit= script_errors=0; repeti o teste script => B2 OK; carga do projeto --headless --path . --quit-after 25 => exit= script_errors=0.
+- Verificado: sim (função de estágio por limites 1-99/100-249/250-499/500-999/1000+ e fusão usando menor nível, via teste script; projeto carrega sem SCRIPT ERROR). O que NÃO foi verificado: uso real no visual das magias (nenhum efeito ligado ainda, conforme B2).
+- Decisões tomadas e por quê: criei EstagioFx separado em world/estagio_fx.gd com API simples (estagio, 
+ome_nivel, estagio_fusao) para B3/B4 reutilizarem sem mexer em spell_fx.gd; teste unitário simples em godot/scripts/tests/teste_estagio_fx.gd.
+- Dúvidas / bloqueios: --script isolado exigiu atenção ao cache; rodei --editor --quit-after 40 para registrar class_name antes de seguir (ok). Rodar Godot 4.7.2 gerou ~393 .import modificados; restaurei todos antes do commit.
+- Commit: b11fac5
+
