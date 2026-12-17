@@ -503,7 +503,7 @@ static func jag(n: CanvasItem, a: Vector2, b: Vector2, col: Color, w: float, seg
 
 
 # ------------------------------------------------------------ estágio visual (B3)
-## Overlay de estágio para projéteis e áreas: 1=anel fraco, 2=dois anéis, 3=faíscas, 4=runa, 5=onda de choque
+## Overlay de estágio para projéteis e areas: 1=sem efeito, 2=dois anéis (nív. >=100), 3=faíscas (nív. >=200), 4=runa (nív. >=300), 5=onda de choque (nív. >=400)
 static func estagio_overlay(parent: Node, pos: Vector2, el: String, estagio: int) -> void:
 	if estagio <= 1:
 		return

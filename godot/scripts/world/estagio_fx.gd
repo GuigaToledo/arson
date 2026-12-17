@@ -8,11 +8,11 @@ const NOMES := ["", "Fraco", "Médio", "Forte", "Absurdo", "Lendário"]
 
 static func estagio(nivel: int) -> int:
 	var n := maxi(0, nivel)
-	if n >= 1000:
+	if n >= 400:
 		return 5
-	if n >= 500:
+	if n >= 300:
 		return 4
-	if n >= 250:
+	if n >= 200:
 		return 3
 	if n >= 100:
 		return 2
