@@ -516,3 +516,30 @@ func _teste_primordial() -> void:
 	if "--teste-verprim" in _test_args():
 		player.cast_spell("prim:refracao")
 		player.prim.colapso = {}
+
+
+func _teste_pilares() -> void:
+	await get_tree().create_timer(2.5).timeout
+	var ok := true
+	player.immortal_t = 99999.0
+	player.max_mp = 99999.0
+	player.max_hp = 2000.0
+	player.hp = 2000.0
+	player.skills.magia = [120, 0.0]
+	player.mago_real = true
+	player.level = 200
+	player.classe = "fogo"
+	player.pilares_ativos = {}
+	player.niveis_el = {"fogo": [1, 0.0], "luz": [1, 0.0]}
+	var fogo0: bool = player.spell_unlocked("fogo:1") and not player.spell_unlocked("lava:1")
+	var ativou: bool = player.ativar_pilar("agua") and player.pilar_ativo("agua") and player.pilar_ativo("fogo") and player.pilar_ativo("luz")
+	print("PILARES ativou=", ativou, " fogo_base=", fogo0)
+	ok = ok and ativou and fogo0
+	var agua1: bool = player.spell_unlocked("agua:1")
+	player.niveis_el.erase("gelo")
+	var gelo_travado: bool = not player.spell_unlocked("gelo:1")
+	player.niveis_el.agua = [31, 0.0]
+	var gelo1: bool = player.spell_unlocked("gelo:1")
+	print("PILARES agua1=", agua1, " gelo_travado=", gelo_travado, " gelo1=", gelo1)
+	ok = ok and agua1 and gelo_travado and gelo1
+	print("PILARES OK" if ok else "PILARES FALHOU")

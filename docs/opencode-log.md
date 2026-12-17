@@ -68,3 +68,12 @@ ivel(id, classe)==0 e passei a resolver els pelo pilar dono da primordial (fallb
 b/bn); corrigi tipando String (1 tentativa) e recarregou OK. --teste-primordial/--teste-autoluz não encerram sozinhos no timeout (matei após OK).
 - Commit: 7cafa6e
 
+
+## 2026-12-17 - Frente A / 6d (teste de pilares) - Big Pickle (OpenCode)
+- Arquivos: godot/scripts/world/island_p8.gd, godot/scripts/world/island_p14.gd, docs/grimorio-espiral-plano.md, docs/opencode-log.md
+- Comandos de verificação e resultado (cole a linha de saída): cd godot; C:\Users\mirc_\AppData\Roaming=C:\Users\mirc_\AppData\Local\Temp+"\arson-appdata"; Start-Process Godot_v4.7.2-stable_win64_console.exe --headless --path . --quit-after 25 (capturado) => exit= script_errors=0. --headless --path . -- --teste-pilares (APPDATA separado, timeout 60s, processo morto após imprimir) => script_errors=0, saída: PILARES ativou=true fogo_base=true / PILARES agua1=true gelo_travado=true gelo1=true / PILARES OK.
+- Verificado: sim (carga headless; ativação de 2 pilares e liberação de magia base/evolução por spell_unlocked). O que NÃO foi verificado: uso em tela/UI; fusões multi-pilar; barra/treino com pilares ativos (6e); persistência após activate+save/reload.
+- Decisões tomadas e por quê: completei a subetapa 6d com teste isolado --teste-pilares (padrão de _teste_primordial), sem custo nem limite: começa com pilares_ativos={} (classe fogo + luz implícitos), ativa água, confirma base fogo já liberada, água liberada, evolução gelo travada até base 31 e liberada ao chegar a 31. Nenhuma regra de custo/limite foi introduzida.
+- Dúvidas / bloqueios: processo de teste não encerra sozinho (matei após as linhas OK). Não rodados nesta subetapa: --teste-magias, --teste-primordial, --teste-autoluz.
+- Commit: 89834e9
+
