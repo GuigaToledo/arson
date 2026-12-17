@@ -355,11 +355,11 @@ func _paint() -> void:
 		var pr := Rect2(_px[i], 0, _pw, _treeh)
 		c.draw_rect(pr, Color(0, 0, 0, 0.9), false, 3.0)
 		c.draw_rect(pr.grow(-2), Color(0.5, 0.38, 0.2, 0.9), false, 1.0)
-	# um só nível mágico: as três placas mostram o mesmo número e a mesma barra
-	var mg := player.magia()
-	_plaque(c, font, 0, Spellbook.ELEMENTS[ea].nome, mg, player.skills.magia, ea)
-	_plaque(c, font, 1, Spellbook.ELEMENTS[eb].nome + ("" if lb > 0 else " (31)"), mg, player.skills.magia, eb)
-	_plaque(c, font, 2, "Luz", mg, player.skills.magia, "luz")
+	# cada elemento com o próprio nível e a própria barra
+	var _sk := func(el: String) -> Array: return player.niveis_el.get(el, [player.elem_level(el), 0.0])
+	_plaque(c, font, 0, Spellbook.ELEMENTS[ea].nome, la, _sk.call(ea), ea)
+	_plaque(c, font, 1, Spellbook.ELEMENTS[eb].nome + ("" if lb > 0 else " (base 31)"), lb, _sk.call(eb), eb)
+	_plaque(c, font, 2, "Luz", player.elem_level("luz"), _sk.call("luz"), "luz")
 
 	# setas dentro de cada elemento (acendem quando a magia de destino libera)
 	for side in 2:

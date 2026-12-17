@@ -47,7 +47,7 @@ O código atual não contradiz nenhuma decisão fechada do briefing.
 - [x] 1 Dados dos pilares (`godot/scripts/game/pilares.gd`, testado com load headless; sem ligar a regras)
 - [x] 2 HUD espiral (leitura): `ui/grimorio_espiral.gd` + aba "Grimório" no menu. Só carregamento headless verificado; desenho NÃO visto na tela, conferir no jogo
 - [~] 3 Catálogo e texto "Mago": ADIADO e fundido na etapa 6. Os nomes "Mago do Fogo/da Água/..." (game/mage_class.gd) são a tela de escolha de classe; trocar só o texto deixaria a interface incoerente. As centrais já estão em pilares.gd
-- [~] 4 Níveis por elemento + migração: MODO SOMBRA feito (`niveis_el`, `nivel_el(el)`, `_ganho_el` em player_p2.gd; salvo no cfg; semeado pela regra antiga; o HUD já lê). FALTA: trocar `magia()` por esses níveis ao liberar magias (`spell_unlocked`, `magic_req`, `_announce_spells`, `spell_up`) e a evolução despertar com a base 31
+- [x] 4 Níveis por elemento + migração: `elem_level(el)` agora é o nível PRÓPRIO do elemento (`niveis_el`, semeado pela regra antiga ao primeiro ganho; GM e nível 100 usam a regra antiga). `spell_unlocked`, `magic_req`, `spell_req` e as placas da árvore usam o nível do elemento. A evolução desperta quando a base chega ao 31. Primordiais ainda usam `magia()` (etapa 5). Verificado só com carga headless + `--teste-autoluz`; progressão real NÃO testada em jogo
 - [ ] 5 Liberação por pilar
 - [ ] 6 Qualquer pilar
 - [ ] 7 Lança Solar e Renascimento
@@ -58,4 +58,4 @@ O código atual não contradiz nenhuma decisão fechada do briefing.
 `prompts/magias-anime-e-grande-sabio.md`: Fase 1 (Grande Sábio) concluída e publicada (c2f4073). Fases 2 a 6 (visual das magias) abertas; estado em `Arson-Checkpoint.md`.
 
 ## Próximo passo para quem retomar
-Etapa 4, parte 2: fazer a liberação de magias usar `nivel_el(el)` no lugar de `magia()` (player_p2: `spell_unlocked`, `magic_req`, `spell_up`, `_announce_spells`, `spell_power`), mantendo o nível único como reserva até a etapa 5. Teste base: `--teste-autoluz` (com `APPDATA` separado): hoje dá "renovadas=[bencao, aura, espirito]" e FALHA só na ascensão (falha antiga, não é regressão).
+Etapa 5: liberação por pilar. `spell_unlocked` de `prim:` hoje usa `magia() >= Primordiais.nivel`; trocar por: promoção do rei + árvore do pilar completa + nível do elemento base no marco (71/81/91, Luz 76/86/96), central quando as 3 primordiais do pilar abrem, Cataclismo com as 5 centrais (dados em `game/pilares.gd`). Tirar o escudo fundido (`FUSOES[...][0]`, `FUS_REQ[3]`). Teste base: `--teste-autoluz` com `APPDATA` separado (falha só na ascensão, antiga).

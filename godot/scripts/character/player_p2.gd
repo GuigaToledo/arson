@@ -316,8 +316,17 @@ func magia() -> int:
 	return int(skills.magia[0]) if skills.has("magia") else 1
 
 
-## Nível efetivo de um elemento (fogo, lava, ..., luz) ou da Defesa.
+## Nível efetivo de um elemento (fogo, lava, ..., luz) ou da Defesa. Cada elemento tem o próprio nível
+## (Grimório dos Cinco Pilares); a Defesa continua em skills.
 func elem_level(el: String) -> int:
+	if Spellbook.ELEMENTS.has(el):
+		return nivel_el(el)
+	return _elem_level_antigo(el)
+
+
+## Regra antiga (nível mágico único): base e Luz = magia(); segundo elemento = magia() - 30.
+## Ainda vale como ponto de partida de personagens antigos e nos modos de teste (GM, nível 100).
+func _elem_level_antigo(el: String) -> int:
 	if el == elem_a() or el == "luz":
 		return magia()
 	if el == elem_b():
@@ -336,8 +345,8 @@ func magic_req(id: String) -> int:
 		return 999
 	var t := int(s.tier)
 	if id.begins_with("fus:"):
-		return 30 + int(FUS_REQ.get(t, 30))
-	return tier_req(t) + (30 if str(s.els[0]) == elem_b() else 0)
+		return int(FUS_REQ.get(t, 30))  # nível do segundo elemento
+	return tier_req(t)  # nível do próprio elemento
 
 
 ## A magia (id) está liberada para este personagem?
@@ -347,7 +356,9 @@ func spell_unlocked(id: String) -> bool:
 		return false
 	if id.begins_with("prim:"):
 		return mago_real and magia() >= Primordiais.nivel(id, classe)
-	return magia() >= magic_req(id)
+	if id.begins_with("fus:"):
+		return elem_level(elem_b()) >= magic_req(id)
+	return elem_level(str(s.els[0])) >= magic_req(id)
 
 
 ## Melhorias da magia (1 a 5): a magia nasce na melhoria 1 e ganha +1 a cada nível do elemento,
@@ -416,10 +427,11 @@ func spell_req(id: String) -> String:
 		return "nível mágico %d (Mago Primordial)" % Primordiais.nivel(id, classe) if mago_real else "ser promovido a Mago Primordial (rei, nível 60)"
 	var nb: String = Spellbook.ELEMENTS[elem_b()].nome
 	if id.begins_with("fus:"):
-		return "nível mágico %d (magia suprema)" % magic_req(id)
+		return "%s nível %d (magia suprema)" % [nb, magic_req(id)]
+	var en: String = Spellbook.ELEMENTS[str(s.els[0])].nome
 	if str(s.els[0]) == elem_b():
-		return "nível mágico %d (%s desperta no 31)" % [magic_req(id), nb]
-	return "nível mágico %d" % magic_req(id)
+		return "%s nível %d (%s desperta quando %s chega ao 31)" % [en, magic_req(id), nb, Spellbook.ELEMENTS[elem_a()].nome]
+	return "%s nível %d" % [en, magic_req(id)]
 
 
 ## Nível de magia que vale para o dano/cura: o segundo elemento vem depois do primeiro (mais forte);
@@ -495,24 +507,43 @@ var sabio_mortos := {}
 
 
 func nivel_el(el: String) -> int:
+	# modos de teste (GM, nível 100) trocam as habilidades: lá vale a regra antiga
+	if not _real.is_empty():
+		return _elem_level_antigo(el)
 	if niveis_el.has(el):
 		return int(niveis_el[el][0])
 	if el == elem_a() or el == elem_b() or el == "luz":
-		return elem_level(el)
+		var antigo := _elem_level_antigo(el)
+		# a evolução desperta quando a base chega ao 31 (mesmo sem registro antigo)
+		if el == elem_b() and nivel_el(elem_a()) >= 31:
+			return maxi(antigo, 1)
+		return antigo
 	return 0
 
 
 func _ganho_el(el: String, amt: float) -> void:
+	if not _real.is_empty():
+		return
 	if not niveis_el.has(el):
-		var ini := elem_level(el) if (el == elem_a() or el == elem_b() or el == "luz") else 1
+		var ini := nivel_el(el)
 		if ini <= 0:
-			return  # elemento ainda dormente (evolução antes do nível 31)
+			return  # elemento ainda dormente (evolução antes do base chegar ao 31)
 		niveis_el[el] = [ini, 0.0]
 	var sk: Array = niveis_el[el]
 	sk[1] = float(sk[1]) + amt
+	var subiu := false
 	while float(sk[1]) >= Rules.skill_need("magia", int(sk[0])):
 		sk[1] = float(sk[1]) - Rules.skill_need("magia", int(sk[0]))
 		sk[0] = int(sk[0]) + 1
+		subiu = true
+	if subiu:
+		var col: Color = Spellbook.ELEMENTS[el].cor
+		CombatText.add(global_position + Vector2(0, -118), "%s %d!" % [Spellbook.ELEMENTS[el].nome, int(sk[0])], col.lightened(0.2), true)
+		_announce_spells(el)
+		if el == elem_a() and int(sk[0]) == 31:
+			var c2: Color = Spellbook.ELEMENTS[elem_b()].cor
+			CombatText.add(global_position + Vector2(0, -150), "NOVO ELEMENTO: %s!" % Spellbook.ELEMENTS[elem_b()].nome, c2, true)
+			SpellFx.level_up(get_parent(), global_position, c2)
 
 
 func skill_gain(k: String, amt: float) -> void:
@@ -534,14 +565,7 @@ func skill_gain(k: String, amt: float) -> void:
 		var col: Color = Spellbook.ELEMENTS[elem_a()].cor if k == "magia" else Color(1, 0.78, 0.25)
 		CombatText.add(global_position + Vector2(0, -118), "%s %d!" % [Rules.skill_name(k), sk[0]], col.lightened(0.2), true)
 		SpellFx.level_up(get_parent(), global_position, col)
-		if k == "magia":
-			for e3 in [elem_a(), elem_b(), "luz"]:
-				_announce_spells(e3)
-		# nível mágico 31: desperta o segundo elemento
-		if k == "magia" and int(sk[0]) == 31:
-			var c2: Color = Spellbook.ELEMENTS[elem_b()].cor
-			CombatText.add(global_position + Vector2(0, -150), "NOVO ELEMENTO: %s!" % Spellbook.ELEMENTS[elem_b()].nome, c2, true)
-			SpellFx.level_up(get_parent(), global_position, c2)
+		# os avisos de magia nova e o despertar do segundo elemento vêm do nível de cada elemento (_ganho_el)
 
 
 func _heal(v: float, col := Color(0.4, 1, 0.5), contar := true) -> void:

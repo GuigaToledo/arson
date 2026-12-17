@@ -106,6 +106,8 @@ func explosao_de_ki() -> void:
 	xp = maxi(xp, Rules.xp_to_reach(novo))
 	level = Rules.level_for(xp)
 	skills.magia = [magia() + 50, 0.0]
+	for el in niveis_el:
+		niveis_el[el][0] = int(niveis_el[el][0]) + 50
 	_recalc()
 	hp = max_hp
 	mp = max_mp
