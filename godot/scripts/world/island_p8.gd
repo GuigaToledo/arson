@@ -392,6 +392,22 @@ func _teste_primordial() -> void:
 	player.skills.magia = [120, 0.0]
 	player.global_position = Iso.to_screen(_free_tile(CAMPO_TESTE))
 	var ok := true
+	# 7a: as duas centrais autorizadas existem no catálogo com os dados de Pilares.NOVAS
+	var sl := Spells.get_spell("prim:lanca", player.classe)
+	var sr := Spells.get_spell("prim:renasc", player.classe)
+	var novas_ok: bool = not sl.is_empty() and not sr.is_empty()
+	if novas_ok:
+		var nl: Array = Pilares.NOVAS["prim:lanca"]
+		var nr: Array = Pilares.NOVAS["prim:renasc"]
+		novas_ok = (is_equal_approx(float(sl.mana), float(nl[2])) and is_equal_approx(float(sl.cd), float(nl[3]))
+			and is_equal_approx(float(sl.base), float(nl[4])) and is_equal_approx(float(sl.perL), float(nl[5]))
+			and is_equal_approx(float(sr.mana), float(nr[2])) and is_equal_approx(float(sr.cd), float(nr[3]))
+			and is_equal_approx(float(sr.base), float(nr[4])) and is_equal_approx(float(sr.perL), float(nr[5]))
+			and (sl.els as Array).has("fogo") and (sr.els as Array).has("luz"))
+	var ids_novas: Array = P.ids("fogo", true)
+	var centrais_ok: bool = ids_novas.has("prim:lanca") and ids_novas.has("prim:renasc") and P.ids("fogo").size() == 10
+	print("NOVAS lanca=", str(sl.get("nome", "")), " renasc=", str(sr.get("nome", "")), " dados_ok=", novas_ok, " centrais_ok=", centrais_ok)
+	ok = ok and novas_ok and centrais_ok
 	# libera pelo pilar: promoção do rei + árvore completa + nível do elemento base no marco (71/81/91)
 	player.level = 200
 	player.classe = "agua"

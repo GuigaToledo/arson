@@ -95,3 +95,12 @@ b/bn); corrigi tipando String (1 tentativa) e recarregou OK. --teste-primordial/
 - Dúvidas / bloqueios: processo de teste não encerra sozinho (matei após as linhas OK). Em island_p14.gd:370 há um MageClass.info(cl).nome em estado de jogador remoto de teste (nome placeholder, não rótulo de classe do jogador) — deixado intacto por ser fora do escopo.
 - Commit: bd62e70
 
+
+## 2026-12-17 - Frente A / 7a (catálogo das centrais novas) - Big Pickle (OpenCode)
+- Arquivos: godot/scripts/game/primordiais.gd, godot/scripts/world/island_p8.gd, docs/grimorio-espiral-plano.md, docs/opencode-log.md
+- Comandos de verificação e resultado (cole a linha de saída): `cd godot; $env:APPDATA=$env:TEMP+"\arson-appdata"; Start-Process Godot_v4.7.2-stable_win64_console.exe --headless --path . --quit-after 25` (capturado) => `exit= script_errors=0`. `--headless --path . -- --teste-primordial` (APPDATA separado, timeout 120s, processo morto após imprimir) => `script_errors=0`, saída: `NOVAS lanca=Lança Solar renasc=Renascimento Primordial dados_ok=true centrais_ok=true` / `PRIM libera trancada=true antes_marco=true pilar=true` / `PRIM OK`.
+- Verificado: sim (catálogo retorna as duas magias com mana/recarga/base/por nível idênticos a `Pilares.NOVAS`, elementos `fogo/lava` e `luz/luz`; `ids(classe,true)` contém as duas e `ids(classe)` continua com 10 entradas). O que NÃO foi verificado: efeitos em jogo (7b), aparência na tela, Cataclismo liberado por todas as centrais em jogo real.
+- Decisões tomadas e por quê: usei TEXTUALMENTE os números e descrições do protótipo (`docs/hud-magias-espiral.html:124-125`, `docs/prompt-grimorio-espiral.md:71-73`) e de `Pilares.NOVAS` — nenhum número novo. `ids(classe, incluir_centrais := false)` ganhou parâmetro opcional: as duas centrais entram só quando pedido, para não quebrar o painel legado de 10 slots (`spell_tree_p2.gd:89`). `spell()` já resolvia os elementos pelo pilar dono via `_pilar_de`, que cobre `.central` — sem mudança. Efeitos ficam para 7b.
+- Dúvidas / bloqueios: processo de teste não encerra sozinho (matei após `PRIM OK`). Ao editar o checklist, as linhas de etapa 8 e 9 foram sobrescritas por engano e restauradas na mesma rodada (conferido). Nenhum `.import` modificado.
+- Commit: 7de97b9
+

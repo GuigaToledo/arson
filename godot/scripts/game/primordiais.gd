@@ -36,11 +36,15 @@ const DADOS := {
 	"eco": ["Eco da Eternidade", "Tempo", "Por 30 s, toda magia que você lançar é repetida por uma reprodução espectral com 50% do dano.", 120, 90.0, Color(0.55, 0.85, 1.0), 0.0, 0.0],
 	"transposicao": ["Transposição", "Espaço · mobilidade", "Troca de lugar com o summon ativo ou com o inimigo alvo. A chegada libera uma grande onda de impacto.", 80, 25.0, Color(0.5, 0.95, 1.0), 70.0, 9.0],
 	"dizimo": ["Dízimo da Morte", "Morte · drenagem", "Cria um vínculo de drenagem com um inimigo, roubando 5% da vida total dele por segundo. Se ele morrer, toda a vida drenada vai para você. Continua enquanto o alvo viver, e você pode lançar outras magias.", 100, 30.0, Color(0.7, 0.2, 0.45), 0.0, 0.0],
+	# Centrais autorizadas (dados em Pilares.NOVAS; números a validar no balanceamento).
+	"lanca": ["Lança Solar", "Fogo · linha", "Por 5 s você canaliza um feixe solar que varre o campo à frente, atravessa os inimigos, ignora escudos e deixa o chão em chamas por mais 5 s. Dano 60 + 10 por nível.", 160, 60.0, Color(1.0, 0.753, 0.302), 60.0, 10.0],
+	"renasc": ["Renascimento Primordial", "Luz · grupo", "Reanima todos os aliados caídos com 50% da vida, cura o grupo em 30% da vida máxima, remove debuffs e dá 3 s de invulnerabilidade. Cura 40 + 8 por nível.", 200, 180.0, Color(1.0, 0.969, 0.8), 40.0, 8.0],
 }
 
 
-## Ids ("prim:...") em ordem de liberação para uma classe.
-static func ids(classe: String) -> Array:
+## Ids ("prim:...") em ordem de liberação para uma classe. `incluir_centrais` acrescenta as duas
+## centrais novas sem mudar os 10 slots do painel legado (que ainda desenha `ids(classe)`).
+static func ids(classe: String, incluir_centrais := false) -> Array:
 	var out := []
 	var c: Array = CLASSE.get(classe, CLASSE["fogo"])
 	var ci := 0
@@ -54,6 +58,9 @@ static func ids(classe: String) -> Array:
 			li += 1
 		else:
 			out.append("prim:" + o)
+	if incluir_centrais:
+		out.append("prim:lanca")
+		out.append("prim:renasc")
 	return out
 
 

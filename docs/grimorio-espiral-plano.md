@@ -56,7 +56,9 @@ O cÃ³digo atual nÃ£o contradiz nenhuma decisÃ£o fechada do briefing.
   - [x] 6d ganho/uso de magia por pilar ativo: `_ganho_el`/`_announce_spells` usam pilar/evolução via `Pilares`; `magic_mult`/`magic_level`/`spell_req` suportam evolução de qualquer pilar; `primordiais.gd` resolve els pelo pilar dono e não bloqueia por classe; `--teste-pilares` prova 2 pilares ativos e `spell_unlocked` (base/evolução). Carga headless OK; `--teste-primordial`/`--teste-autoluz` imprimiram OK (processos mortos após timeout). Falta: barra/treino multi-pilar (6e) e fusões multi-pilar (não verificadas).
   - [x] 6e barra/árvore/treino com pilares ativos: `elementos_ativos()` em `player_p2.gd` (base+evolução de cada pilar ativo + Luz); treino (`game_menu_p1.gd`) e árvore (`spell_tree_p2.gd`) usam essa lista. `--teste-pilares` confirma `bar[0]="agua:1"` e `bar_spell`/`spell_unlocked` OK, elementos=`[fogo,lava,agua,gelo,luz]`. Carga headless OK. NÃO verificado em tela.
   - [x] 6f textos "Mago": `MageClass.display_name()` retorna "Mago" e passou a ser usado na ficha (`ui/ficha.gd`), menu (`ui/game_menu_p1.gd`), HUD (`ui/hud.gd`) e nos cartões da tela inicial (`ui/title_screen_p1.gd`: criação e lista de personagens). `classe` e `MageClass.DATA` intactos (`valid("fogo")` e `elementos` preservados). `--teste-pilares` imprime `MAGO nome=Mago unico=true classe_ok=true`; carga headless OK. NÃO verificado em tela/janela.
-- [ ] 7 LanÃ§a Solar e Renascimento
+- [~] 7 Lança Solar e Renascimento (em andamento)
+  - [x] 7a catálogo/centrais: `lanca` e `renasc` em `game/primordiais.gd` `DADOS`, com os números exatos de `Pilares.NOVAS` e do protótipo; `ids(classe, true)` passa a incluir as duas sem alterar os 10 slots legados. `--teste-primordial` imprime `NOVAS lanca=Lança Solar renasc=Renascimento Primordial dados_ok=true centrais_ok=true` e segue com `PRIM OK`. Carga headless OK. NÃO verificado em tela.
+  - [ ] 7b efeitos: canal de 5 s/queimadura (Lança Solar) e cura/ressurreição/invulnerabilidade (Renascimento) em `prim_ctl*`, com teste de lançamento.
 - [ ] 8 Itens misturados
 - [ ] 9 Reset (aguardando ordem)
 
