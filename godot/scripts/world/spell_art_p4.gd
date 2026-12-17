@@ -86,7 +86,7 @@ static func bit(n: CanvasItem, el: String, p: Vector2, rot: float, a: float) -> 
 			pass
 
 
-static func projectile(parent: Node, from: Vector2, target: Node2D, el: String, big: bool, els: Array, on_hit: Callable, spd := 0.0) -> void:
+static func projectile(parent: Node, from: Vector2, target: Node2D, el: String, big: bool, els: Array, on_hit: Callable, spd := 0.0, estagio: int = 1) -> void:
 	if not els.is_empty() and Spellbook.ELEMENTS.has(el):
 		MagiaFx.carga(parent, from, els, 1.7 if big else 1.0)
 	if el == "raio":
@@ -112,12 +112,15 @@ static func projectile(parent: Node, from: Vector2, target: Node2D, el: String, 
 	var pr := Proj.new()
 	pr.el = el
 	pr.els = els
+	pr.estagio = estagio
 	pr.target = target
 	pr.big = big
 	pr.on_hit = on_hit
 	pr.speed = spd if spd > 0.0 else (380.0 if el == "terra" else 560.0)
 	pr.global_position = from
 	parent.add_child(pr)
+	# Estágio visual do projétil (B3)
+	estagio_overlay(parent, from, el, estagio)
 
 
 # ------------------------------------------------------------ cone e linha (magia 4)

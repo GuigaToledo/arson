@@ -319,11 +319,13 @@ static func _area_old(parent: Node, center: Vector2, radius: float, el: String, 
 			on_impact.call()
 
 
-static func area(parent: Node, center: Vector2, radius: float, el: String, on_impact: Callable, els := []) -> void:
+static func area(parent: Node, center: Vector2, radius: float, el: String, on_impact: Callable, els := [], estagio: int = 1) -> void:
 	var rx := radius * RX
 	var tree := parent.get_tree()
 	var fused := els.size() > 1
 	MagiaFx.area(parent, center, rx, els if not els.is_empty() else [el], boost)
+	# Estágio visual da área (B3)
+	estagio_overlay(parent, center, el, estagio)
 	var key: String = el if not fused else "fus_" + str(els[0])
 	match key:
 		"agua":  # Dilúvio: chuva pesada de pingos variados e respingos por todo lado

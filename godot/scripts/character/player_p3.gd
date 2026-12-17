@@ -54,7 +54,7 @@ func _nearest_to(p: Vector2, r_tiles: float, skip: Dictionary) -> Node2D:
 
 
 ## Projétil de alvo único num monstro.
-func _atirar(tgt: Node2D, pel: String, big: bool, els: Array, pw: float, origem = null) -> void:
+func _atirar(tgt: Node2D, pel: String, big: bool, els: Array, pw: float, origem = null, estagio: int = 1) -> void:
 	var de: Vector2 = staff_tip() if origem == null else origem
 	SpellArt.projectile(get_parent(), de, tgt, pel, big, els, func():
 		if is_instance_valid(tgt) and origem == null and conjunto("arcanista"):
@@ -64,13 +64,13 @@ func _atirar(tgt: Node2D, pel: String, big: bool, els: Array, pw: float, origem 
 				if prox == null:
 					break
 				vistos[prox] = true
-				_atirar(prox, pel, false, els, pw * 0.5, tgt.global_position + Vector2(0, -34))
+				_atirar(prox, pel, false, els, pw * 0.5, tgt.global_position + Vector2(0, -34), estagio)
 		if is_instance_valid(tgt) and not tgt.dead:
 			tgt.take_damage(Rules.roll(pw, float(tgt.info.def)), self, false, els)
 			for e in els:
 				tgt.apply_effect(e, pw, self, big)
 				SpellArt.impact(tgt.get_parent(), tgt.global_position, e, big)
-			ElemZone.atingir(tgt.get_parent(), tgt.global_position, 1.2 if big else 0.9, els, pw, self))
+			ElemZone.atingir(tgt.get_parent(), tgt.global_position, 1.2 if big else 0.9, els, pw, self), 0.0, estagio)
 
 
 ## Chain Lightning: raio que salta de alvo em alvo (cada salto até 2/3 do alcance do primeiro tiro,
@@ -118,14 +118,14 @@ func _onda(els: Array, pw: float, raio: float) -> void:
 
 
 ## Segunda explosão de uma magia em área (conjunto Cataclismo).
-func _eco(onde: Vector2, tela: Vector2, rad: float, els: Array, pw: float, msg: Dictionary) -> void:
+func _eco(onde: Vector2, tela: Vector2, rad: float, els: Array, pw: float, msg: Dictionary, estagio: int = 1) -> void:
 	if dead or not is_inside_tree():
 		return
 	var boom := func():
 		for m in _monsters():
 			if Iso.to_grid(m.global_position).distance_to(onde) <= rad + 0.3:
 				m.take_damage(Rules.roll(pw, float(m.info.def)), self, false, els)
-	SpellArt.area(get_parent(), tela, rad, els[0], boom, els)
+	SpellArt.area(get_parent(), tela, rad, els[0], boom, els, estagio)
 	if NetSync.inst:
 		NetSync.inst.send(msg)
 
@@ -214,11 +214,12 @@ func cast_spell(id: String, world_pos = null) -> void:
 				# visual do nome: Pedrada = pedra em arco, Espinho = espinhos, Faísca = raio...
 				var pel: String = els[els.size() - 1] if big else els[0]
 				facing = Iso.dir_from_vector(tgt.global_position - global_position)
-				_atirar(tgt, pel, big, els, pw)
+				var estagio_proj := EstagioFx.estagio(elem_level(pel))
+				_atirar(tgt, pel, big, els, pw, null, estagio_proj)
 				if vk == "dupla":
 					var outro := _nearest_to(tgt.global_position, 5.0, {tgt: true})
 					if outro != null and Rules.gdist(global_position, outro.global_position) <= float(s.range) + 1.5:
-						_atirar(outro, pel, big, els, pw)
+						_atirar(outro, pel, big, els, pw, null, estagio_proj)
 						if NetSync.inst:
 							var f2 := fxd.duplicate()
 							f2["ax"] = snappedf(outro.global_position.x, 0.1)
@@ -304,6 +305,7 @@ func cast_spell(id: String, world_pos = null) -> void:
 				if lado == Vector2.ZERO:
 					lado = Vector2(1, -1).normalized()
 				centros = [cg, cg + lado * rad * 1.25, cg - lado * rad * 1.25]
+			var estagio_area := EstagioFx.estagio(elem_level(els[0]))
 			for k in centros.size():
 				var onde: Vector2 = centros[k]
 				var tela := Iso.to_screen(onde)
@@ -314,12 +316,12 @@ func cast_spell(id: String, world_pos = null) -> void:
 							for e in els:
 								m2.apply_effect(e, pw, self, true)
 					ElemZone.atingir(get_parent(), tela, rad * 0.85, els, pw, self)
-				SpellArt.area(get_parent(), tela, rad, els[0], boom, els)
+				SpellArt.area(get_parent(), tela, rad, els[0], boom, els, estagio_area)
 				if conjunto("cataclismo"):
 					var msg := fxd.duplicate()
 					msg["ax"] = snappedf(tela.x, 0.1)
 					msg["ay"] = snappedf(tela.y, 0.1)
-					get_tree().create_timer(1.2).timeout.connect(func(): _eco(onde, tela, rad, els, pw * 0.5, msg))
+					get_tree().create_timer(1.2).timeout.connect(func(): _eco(onde, tela, rad, els, pw * 0.5, msg, estagio_area))
 				# a primeira explosão vai na mensagem principal; as outras, em mensagens próprias
 				if k > 0 and NetSync.inst:
 					var f3 := fxd.duplicate()
