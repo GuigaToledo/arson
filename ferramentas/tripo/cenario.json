@@ -1,0 +1,16 @@
+{
+ "estilo": "realistic dark fantasy medieval game asset, weathered materials, highly detailed PBR textures, single object, complete, centered, no character, no ground plane, no base",
+ "negativo": "cartoon, toy, low poly, modern, person, character, pedestal, stand, ground, landscape, multiple objects, text",
+ "itens": {
+  "cen_portao": "Massive medieval city gate in a stone arch, two heavy reinforced oak doors with black iron bands and studs, carved keystone, iron torch holders on both sides",
+  "cen_muralha": "Straight modular segment of a tall medieval city wall, large irregular grey stone blocks with moss, crenellated top with battlements, flat matching ends",
+  "cen_torre": "Round medieval city watchtower, stone base with arrow slits, wooden gallery and pointed dark slate roof with a small banner",
+  "cen_portal": "Ancient magic portal, freestanding circular arch of dark carved stone with glowing blue runes, broken floating stone fragments, roots at the foot",
+  "cen_casa_enxaimel": "Two story medieval half timbered house, dark wooden beams, aged cream plaster walls, steep dark slate roof, stone chimney, front door and small lit windows",
+  "cen_casa_pedra": "Small medieval cottage built of rough stone with a thick mossy thatched roof, arched wooden door, two small shuttered windows",
+  "cen_carvalho": "Large old oak tree with thick gnarled trunk, exposed roots and dense dark green canopy",
+  "cen_arvore_morta": "Tall dead twisted tree with bare crooked branches, cracked grey bark and a hollow in the trunk",
+  "cen_fonte": "Medieval stone town fountain, octagonal basin with water, central carved pillar with a hooded statue, moss",
+  "cen_barraca": "Medieval market stall with a striped cloth awning on wooden poles, wooden counter full of crates, sacks and hanging goods"
+ }
+}

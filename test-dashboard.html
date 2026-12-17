@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent Test - Clean</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: #1a1a1a;
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { max-width: 900px; margin: 0 auto; }
+        h1 { 
+            color: #00d9ff;
+            margin-bottom: 10px;
+            font-size: 1.5rem;
+        }
+        .subtitle { color: #888; margin-bottom: 25px; font-size: 0.9rem; }
+        
+        .model-card {
+            background: #252525;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 15px;
+            border-left: 4px solid #00d9ff;
+        }
+        .model-card h3 { color: #fff; margin-bottom: 8px; font-size: 1rem; }
+        .model-card p { color: #888; font-size: 0.85rem; }
+        .status { 
+            display: inline-block; 
+            padding: 3px 10px; 
+            border-radius: 12px; 
+            font-size: 0.75rem;
+            margin-top: 8px;
+        }
+        .status.ok { background: #2d7d3d; color: #4caf50; }
+        .status.err { background: #5a2d2d; color: #f44336; }
+        
+        .btn-test {
+            background: #00d9ff;
+            color: #000;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        .btn-test:hover { opacity: 0.9; }
+        
+        .result {
+            background: #1e1e1e;
+            border-radius: 6px;
+            padding: 12px;
+            margin-top: 10px;
+            font-family: 'Consolas', monospace;
+            font-size: 0.8rem;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+        }
+        .section h2 { 
+            color: #00d9ff; 
+            margin-bottom: 15px; 
+            font-size: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Agent Test</h1>
+        <p class="subtitle">Teste rápido dos modelos conectados - resultado direto</p>
+        
+        <div class="section">
+            <h2>Modelos Disponíveis</h2>
+            
+            <div class="model-card">
+                <h3>opencode/big-pickle</h3>
+                <p>OpenCode Zen (gratuito)</p>
+                <button class="btn-test" onclick="testModel('opencode', 'big-pickle')">Testar</button>
+                <div id="result-opencode" class="result" style="display:none;"></div>
+            </div>
+            
+            <div class="model-card">
+                <h3>ollama/qwen3:8b</h3>
+                <p>Modelo local Ollama (gratuito)</p>
+                <button class="btn-test" onclick="testModel('ollama', 'qwen3:8b')">Testar</button>
+                <div id="result-ollama" class="result" style="display:none;"></div>
+            </div>
+            
+            <div class="model-card">
+                <h3>freellmapi/auto</h3>
+                <p>Roteador FreeLLMAPI (gratuito)</p>
+                <button class="btn-test" onclick="testModel('freellmapi', 'auto')">Testar</button>
+                <div id="result-freellmapi" class="result" style="display:none;"></div>
+            </div>
+            
+            <div class="model-card">
+                <h3>anthropic/claude-sonnet-4-5</h3>
+                <p>Claude via API (pode ter custo)</p>
+                <button class="btn-test" onclick="testModel('anthropic', 'claude-sonnet-4-5')">Testar</button>
+                <div id="result-anthropic" class="result" style="display:none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function testModel(provider, model) {
+            const btn = event.target;
+            const resultDiv = document.getElementById(`result-${provider}`);
+            
+            btn.style.opacity = '0.6';
+            btn.textContent = 'Testando...';
+            resultDiv.style.display = 'block';
+            resultDiv.textContent = 'Conectando...';
+            
+            try {
+                const response = await fetch('/api/test', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ provider, model, test: true })
+                });
+                
+                const data = await response.json();
+                resultDiv.textContent = data.success ? `✅ OK: ${data.message}` : `❌ Erro: ${data.error}`;
+                resultDiv.style.color = data.success ? '#4caf50' : '#f44336';
+            } catch (e) {
+                resultDiv.textContent = `❌ Erro de conexão: ${e.message}`;
+                resultDiv.style.color = '#f44336';
+            }
+            
+            btn.style.opacity = '1';
+            btn.textContent = 'Testar';
+        }
+        
+        // Teste rápido via proxy local (funciona quando aberto no localhost)
+        // Abra este arquivo no navegador ou use: npx serve test-dashboard.html
+    </script>
+</body>
+</html>
