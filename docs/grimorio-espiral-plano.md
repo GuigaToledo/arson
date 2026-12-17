@@ -52,7 +52,7 @@ O cÃ³digo atual nÃ£o contradiz nenhuma decisÃ£o fechada do briefing.
 - [~] 6 Qualquer pilar (em andamento)
   - [x] 6a `pilares_ativos` (pilar->true) salvo/carregado em `player_p2.gd`; Luz e pilar da classe ativos (terra mapeada para natureza). Carga headless OK; `--teste-primordial` imprimiu `PRIM OK` (processo nÃ£o encerrou sozinho em 180s, morto apÃ³s sucesso). `--teste-magias`/`--teste-autoluz` nÃ£o rodados nesta subetapa.
   - [ ] 6b `nivel_el`/liberaÃ§Ã£o por pilar ativo (elemento ativo sem registro comeÃ§a em 1)
-  - [ ] 6c aÃ§Ã£o de ativar pilar (botÃ£o no GrimÃ³rio)
+  - [x] 6c ação de ativar pilar: botão "Seguir este pilar" no `ui/grimorio_espiral.gd` (visível quando pilar selecionado está inativo); chama `player.ativar_pilar(pid)` + `player.save()` sem custo/limite. Carga headless OK (script_errors=0). NÃO verificado em tela/clique real.
   - [ ] 6d ganho/uso de magia por pilar ativo (`_ganho_el`, `_announce_spells`, `Spells._padrao`/`get_spell`)
   - [ ] 6e barra aceita magias de pilares ativos
   - [ ] 6f textos "Mago" (sem apagar parÃ¢metro classe)

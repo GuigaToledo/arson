@@ -48,3 +48,12 @@ ivel_el() para só liberar nível de elemento se o pilar estiver ativo (ou compa
 - Dúvidas / bloqueios: --teste-autoluz não encerrou sozinho após imprimir OK (matei). git pull --rebase --autostash não rodado nesta etapa ainda (farei antes do push).
 - Commit: 09ab318
 
+
+## 2026-12-17 - Frente A / 6c - Big Pickle (OpenCode)
+- Arquivos: godot/scripts/ui/grimorio_espiral.gd, docs/grimorio-espiral-plano.md, docs/opencode-log.md
+- Comandos de verificação e resultado (cole a linha de saída): cd godot; C:\Users\mirc_\AppData\Roaming=C:\Users\mirc_\AppData\Local\Temp+"\arson-appdata"; Start-Process Godot_v4.7.2-stable_win64_console.exe --headless --path . --quit-after 25 (capturado) => exit= script_errors=0.
+- Verificado: sim (carga headless sem SCRIPT ERROR/Parse Error após mudança no HUD). O que NÃO foi verificado: clique real no botão "Seguir este pilar" em janela; persistência visual/UX no menu; --teste-magias/--teste-primordial/--teste-autoluz nesta subetapa.
+- Decisões tomadas e por quê: 6c mínima: adicionei botão "Seguir este pilar" no grimorio_espiral.gd (aparece só quando nó selecionado pertence a pilar inativo). Ao pressionar chama player.ativar_pilar(pid) e player.save() (sem custo, sem limite). Mantive desenho/leitura existente; só acrescentei ação explícita e indicação "Pilar ativo/inativo" no texto.
+- Dúvidas / bloqueios: sem teste automatizado de UI; validação visual pendente.
+- Commit: d8e2efd
+

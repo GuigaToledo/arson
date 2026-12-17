@@ -10,16 +10,23 @@ const Prim := preload("res://scripts/game/primordiais.gd")
 const OURO := Color(1.0, 0.82, 0.38)
 
 var player: Player
-var _nos: Array = []  # {pos, forma, on, nome, tipo, req, cor, braco}
+var _nos: Array = []  # {pos, forma, on, nome, tipo, req, cor, braco, pid}
 var _hover := -1
 var _sel := -1
 var _t := 0.0
+var _btn: Button
 
 
 func _ready() -> void:
 	custom_minimum_size = Vector2(520, 420)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	clip_contents = true
+	_btn = Button.new()
+	_btn.text = "Seguir este pilar"
+	_btn.visible = false
+	_btn.focus_mode = Control.FOCUS_NONE
+	_btn.pressed.connect(_seguir_pilar)
+	add_child(_btn)
 
 
 func _process(d: float) -> void:
@@ -27,6 +34,7 @@ func _process(d: float) -> void:
 		return
 	_t += d
 	_montar()
+	_atualizar_botao()
 	queue_redraw()
 
 
@@ -82,10 +90,12 @@ func _montar() -> void:
 			var ang := -PI * 0.5 + TAU * float(k) / 5.0 + 1.15 * (1.0 - tt)
 			lista[i].pos = c + Vector2(cos(ang), sin(ang)) * r
 			lista[i].braco = k
+			lista[i].pid = pid
 			_nos.append(lista[i])
 	var cat := _no("Cataclismo Primordial", "anel", centrais_on == 5, "As 5 magias centrais", Color(1.0, 0.65, 0.95))
 	cat.pos = c
 	cat.braco = -1
+	cat.pid = ""
 	_nos.append(cat)
 
 
@@ -97,7 +107,41 @@ func _nome_prim(id: String) -> String:
 
 
 func _no(nome: String, forma: String, on: bool, req: String, cor: Color) -> Dictionary:
-	return {"nome": nome, "forma": forma, "on": on, "req": req, "cor": cor, "pos": Vector2.ZERO, "braco": 0}
+	return {"nome": nome, "forma": forma, "on": on, "req": req, "cor": cor, "pos": Vector2.ZERO, "braco": 0, "pid": ""}
+
+
+func _pilar_sel() -> String:
+	var info: Dictionary = _nos[_sel] if _sel >= 0 and _sel < _nos.size() else {}
+	return str(info.get("pid", ""))
+
+
+func _seguir_pilar() -> void:
+	if player == null:
+		return
+	var pid := _pilar_sel()
+	if pid == "" or not Pilares.PILARES.has(pid):
+		return
+	if player.ativar_pilar(pid):
+		player.save()
+		player._msg("Pilar seguido: %s" % str(Pilares.PILARES[pid].nome), Color(0.7, 1.0, 0.8))
+	_montar()
+	_atualizar_botao()
+	queue_redraw()
+
+
+func _atualizar_botao() -> void:
+	if _btn == null:
+		return
+	var pid := _pilar_sel()
+	var mostrar := pid != "" and player != null and Pilares.PILARES.has(pid) and not player.pilar_ativo(pid)
+	_btn.visible = mostrar
+	if not mostrar:
+		return
+	_btn.text = "Seguir este pilar"
+	var bw := 170.0
+	var bh := 30.0
+	_btn.position = Vector2((size.x - bw) * 0.5, size.y - 56.0)
+	_btn.size = Vector2(bw, bh)
 
 
 func _gui_input(e: InputEvent) -> void:
@@ -110,8 +154,9 @@ func _gui_input(e: InputEvent) -> void:
 				best = dd
 				h = i
 		_hover = h
-		if e is InputEventMouseButton and e.pressed:
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 			_sel = h
+			_atualizar_botao()
 
 
 func _draw() -> void:
@@ -136,7 +181,11 @@ func _draw() -> void:
 		draw_string(f, Vector2(14, size.y - 28), "Toque ou passe o mouse numa runa. Modo leitura: o grimório novo ainda não muda as regras.", HORIZONTAL_ALIGNMENT_LEFT, size.x - 28, fs - 2, Color(0.7, 0.8, 0.95, 0.8))
 	else:
 		draw_string(f, Vector2(14, size.y - 38), "%s  ·  %s" % [info.nome, "liberada" if info.on else "bloqueada"], HORIZONTAL_ALIGNMENT_LEFT, size.x - 28, fs, OURO)
-		draw_string(f, Vector2(14, size.y - 16), "Requisito: " + str(info.req), HORIZONTAL_ALIGNMENT_LEFT, size.x - 28, fs - 2, Color(0.75, 0.9, 1.0))
+		var pid := str(info.get("pid", ""))
+		var extra := ""
+		if pid != "" and player != null and Pilares.PILARES.has(pid):
+			extra = "  ·  Pilar ativo" if player.pilar_ativo(pid) else "  ·  Pilar inativo"
+		draw_string(f, Vector2(14, size.y - 16), "Requisito: " + str(info.req) + extra, HORIZONTAL_ALIGNMENT_LEFT, size.x - 28, fs - 2, Color(0.75, 0.9, 1.0))
 
 
 func _desenhar_no(n: Dictionary, forte: bool) -> void:
