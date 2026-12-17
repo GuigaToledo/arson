@@ -18,7 +18,7 @@ const ELEMENTO := {7: 0.55, 8: 0.45}
 
 ## "elementos": os que o item fortalece (só arma e mão secundária). Sem nenhum, o mesmo dano
 ## vai para o bônus de magia, que vale para qualquer classe.
-static func atributos(espaco: int, nivel: int, elementos: Array = []) -> Dictionary:
+static func atributos(espaco: int, nivel: int, elementos: Array = [], misturar := false) -> Dictionary:
 	var l := float(nivel)
 	var st := {}
 	var por := func(nome: String, total: float, fracao: float):
@@ -31,6 +31,13 @@ static func atributos(espaco: int, nivel: int, elementos: Array = []) -> Diction
 	var elem: float = (4.0 + 0.2 * l) * float(ELEMENTO.get(espaco, 0.0))
 	if elementos.is_empty():
 		magia += elem * 1.2
+	# Peças misturadas de armadura: metade da magia da peça vira dano dos elementos pedidos.
+	# Só quando pedido (`misturar`) — itens de um pilar só e `reforcar` ficam como eram.
+	if misturar and not elementos.is_empty() and not ELEMENTO.has(espaco):
+		var parte: float = magia * 0.5
+		magia -= parte
+		for e in elementos:
+			st[str(e)] = maxi(1, int(round(parte / float(elementos.size()))))
 	por.call("magia", magia, 1.0)
 	if espaco == 7:
 		por.call("ataque", 10.0 + 1.2 * l, 1.0)

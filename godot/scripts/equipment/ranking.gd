@@ -16,10 +16,13 @@ const PESO_ATAQUE := 0.3
 static func notas(stats: Dictionary, classe: String) -> Array:
 	var meus := Spellbook.elements_of(classe)
 	var dano := float(stats.get("magia", 0)) * PESO_MAGIA + float(stats.get("ataque", 0)) * PESO_ATAQUE
-	for e in meus:
-		dano += float(stats.get(e, 0)) * PESO_ELEMENTO
-	if not meus.has("luz"):
-		dano += float(stats.get("luz", 0)) * PESO_LUZ
+	# Etapa 8: conta todos os elementos do item, não só os dois da classe — assim um cajado/conjunto
+	# misturado vale para qualquer pilar que ele fortalece. Luz mantém o peso antigo.
+	for e in Spellbook.ELEMENTS:
+		var peso := PESO_ELEMENTO
+		if str(e) == "luz" and not meus.has("luz"):
+			peso = PESO_LUZ
+		dano += float(stats.get(e, 0)) * peso
 	return [dano, float(stats.get("defesa", 0)), float(stats.get("velocidade", 0)), float(stats.get("mana", 0)), float(stats.get("vida", 0))]
 
 
@@ -54,7 +57,13 @@ static func total(escolha: Dictionary) -> Dictionary:
 static func alheio(it: EquipmentItem, classe: String) -> bool:
 	var p := Series.partes(String(it.id))
 	if not p.is_empty():
-		return p[1] != classe
+		if p[1] == classe:
+			return false
+		var meus_pilar := Spellbook.elements_of(classe)
+		for k in it.stats:
+			if meus_pilar.has(str(k)):
+				return false
+		return true
 	var meus := Spellbook.elements_of(classe)
 	var outro := false
 	for k in it.stats:

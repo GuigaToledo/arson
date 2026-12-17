@@ -6,6 +6,7 @@ extends RefCounted
 ## Sem class_name: quem usa faz preload.
 
 const Curva := preload("res://scripts/equipment/item_curva.gd")
+const Pilares := preload("res://scripts/game/pilares.gd")
 const QUANTOS := 50
 const PECAS := ["cabeca", "peito", "ombros", "maos", "pernas", "pes", "capa", "cajado", "livro"]
 const CLASSES := ["fogo", "agua", "vento", "terra"]
@@ -138,9 +139,15 @@ static func partes(id: String) -> Array:
 	if p.size() != 4:
 		return []
 	var t := int(p[1])
-	if t < 1 or t > QUANTOS or not CLASSE.has(p[2]) or not SLOTS.has(p[3]):
+	# Etapa 8: `fogo+agua` no lugar da classe pede uma peça com os elementos dos dois pilares.
+	# A classe antiga continua igual; extras vão no 4º item do retorno (consumidores antigos ignoram).
+	var classes := String(p[2]).split("+")
+	for c in classes:
+		if not CLASSE.has(c):
+			return []
+	if t < 1 or t > QUANTOS or not SLOTS.has(p[3]):
 		return []
-	return [t, p[2], p[3]]
+	return [t, classes[0], p[3], classes.slice(1)]
 
 
 ## Forma da peça: muda de um nível para o outro (e entre as classes no mesmo nível).
@@ -172,10 +179,17 @@ static func estilo(ordem: int, classe: String, peca: String) -> String:
 	return "mimic" if i % 5 == 3 else "book"
 
 
-## Atributos de uma peça no nível do conjunto (a curva de item_curva.gd).
-static func atributos(ordem: int, classe: String, peca: String) -> Dictionary:
-	var els: Array = Spellbook.CLASS_ELEMENTS[classe] if peca == "cajado" or peca == "livro" else []
-	var st: Dictionary = Curva.atributos(SLOTS[peca], nivel(ordem), els)
+## Atributos de uma peça no nível do conjunto (a curva de item_curva.gd). `extras` são pilares
+## misturados: entram como elementos da peça sem mudar os ids nem os itens de um pilar só.
+static func atributos(ordem: int, classe: String, peca: String, extras: Array = []) -> Dictionary:
+	var els: Array = []
+	if peca == "cajado" or peca == "livro":
+		els.append_array(Spellbook.CLASS_ELEMENTS[classe])
+	for c in extras:
+		for e in Pilares.elementos(str(c)):
+			if not els.has(e):
+				els.append(e)
+	var st: Dictionary = Curva.atributos(SLOTS[peca], nivel(ordem), els, not extras.is_empty())
 	if PANO.has(peca):
 		# o pano troca metade da defesa e da vida por mana e magia
 		var tirado := 0
@@ -196,6 +210,7 @@ static func montar(id: String) -> EquipmentItem:
 	var ordem: int = p[0]
 	var classe: String = p[1]
 	var peca: String = p[2]
+	var extras: Array = p[3] if p.size() > 3 else []
 	var mat: Array = MATERIAIS[ordem - 1]
 	var cl: Dictionary = CLASSE[classe]
 	var est := estilo(ordem, classe, peca)
@@ -205,7 +220,7 @@ static func montar(id: String) -> EquipmentItem:
 	it.item_type = "arma" if peca == "cajado" else ("livro" if peca == "livro" else ("roupa" if PANO.has(peca) else "armadura"))
 	it.slot = SLOTS[peca]
 	it.level_req = nivel(ordem)
-	it.stats = atributos(ordem, classe, peca)
+	it.stats = atributos(ordem, classe, peca, extras)
 	it.placeholder_style = StringName(est)
 	var forca := float(ordem - 1) / float(QUANTOS - 1)
 	# o material manda na cor; o elemento tinge um pouco o corpo e domina o detalhe
@@ -230,6 +245,14 @@ static func montar(id: String) -> EquipmentItem:
 		it.glow = 0.3
 	it.detalhes = "Conjunto %s %s (nível %d)\n4 peças vestidas: +%d vida e +%d%% magias" % [mat[0], cl.sufixo,
 		nivel(ordem), bonus_vida(ordem), bonus_magia(ordem)]
+	if not extras.is_empty():
+		var mist := ""
+		for c in [classe] + extras:
+			for e in Pilares.elementos(str(c)):
+				var nm: String = str(Spellbook.ELEMENTS[e].nome) if Spellbook.ELEMENTS.has(e) else str(e)
+				if not mist.contains(nm):
+					mist += (", " if mist != "" else "") + nm
+		it.detalhes += "\nMistura: " + mist
 	it.set_meta("icone", str(ESTILOS[est][1]))
 	it.set_meta("tinta", (mat[1] as Color).lerp(cl.cor, 0.35))
 	it.set_meta("cor_serie", ac)

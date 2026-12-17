@@ -60,12 +60,11 @@ O cÃ³digo atual nÃ£o contradiz nenhuma decisÃ£o fechada do briefing.
   - [x] 7a catálogo/centrais: `lanca` e `renasc` em `game/primordiais.gd` `DADOS`, com os números exatos de `Pilares.NOVAS` e do protótipo; `ids(classe, true)` passa a incluir as duas sem alterar os 10 slots legados. `--teste-primordial` imprime `NOVAS lanca=Lança Solar renasc=Renascimento Primordial dados_ok=true centrais_ok=true` e segue com `PRIM OK`. Carga headless OK. NÃO verificado em tela.
   - [x] 7b efeitos: Lança Solar canaliza 5 s de feixe que atravessa inimigos, pulsa dano (60+10/nível em 5 golpes) e deixa chão em chamas 5 s; Renascimento revive caídos a 50%, cura o grupo, limpa debuffs e dá 3 s de invulnerabilidade. `--teste-primordial`: `NOVAS libera lanca=true renasc=true` / `NOVAS lanca canal=true dano=true` / `NOVAS lanca chao_em_chamas=true` / `NOVAS renasc hp=2000 limpo=true imune=3.0` / `PRIM OK`; carga `--check` sem erros. NÃO verificado em janela; aliados remotos e bloqueio de canalização não verificados.
   - [x] 7c Cataclismo alcançável: com as duas centrais no catálogo, `--teste-primordial` imprime `NOVAS cata liberada=true` (todas as 5 centrais liberadas com nível 120) e segue com `PRIM OK`. Carga headless sem erros.
-- [ ] 8 Itens misturados
+- [x] 8 Itens misturados: `item_series.gd` aceita `serie.N.fogo+agua.peca` (classe antiga intacta); cajado/livro e armadura ganham os elementos dos pilares pedidos (`Curva.atributos(..., misturar)`), `ranking.gd` pontua qualquer elemento do item e aceita peça mista de outro token quando ela tem elemento da classe. `--teste-conjuntos`: `CONJUNTOS mistura cajado=true ganho_nota_agua=1.2 armadura_ok=true` / `CONJUNTOS OK` (4 conjuntos antigos com bônus intactos); `--teste-bolsa` sem erros; `--check` sem erros. NÃO verificado em tela (cores/ícones do item misto).
 - [ ] 9 Reset (aguardando ordem)
 
 ## Outra frente em andamento (nÃ£o misturar)
 `prompts/magias-anime-e-grande-sabio.md`: Fase 1 (Grande SÃ¡bio) concluÃ­da e publicada (c2f4073). B1/B2 publicadas (e6a0675, 27715f6). Fases B3-B5 abertas; estado em `Arson-Checkpoint.md`.
 
 ## PrÃ³ximo passo para quem retomar
-**Use `docs/opencode-continuar.md`** (prompt completo para o OpenCode, com regras, comandos e a rotina por etapa) e registre tudo em `docs/opencode-log.md`. PrÃ³xima: etapa 8 (itens misturados) na Frente A; B3/B4/B5 depois. Nunca etapa 9 sem ordem escrita.
-
+**Use `docs/opencode-continuar.md`** (prompt completo para o OpenCode, com regras, comandos e a rotina por etapa) e registre tudo em `docs/opencode-log.md`. Frente A concluída exceto etapa 9 (reset: nunca sem ordem escrita e backup); próxima: Frente B3.

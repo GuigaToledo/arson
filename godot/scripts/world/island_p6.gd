@@ -539,6 +539,32 @@ func _teste_conjuntos(hud: Hud) -> void:
 	await get_tree().create_timer(2.2).timeout
 	print("CONJUNTOS cataclismo eco feridos=", feridos.call(v1))
 	ok = ok and feridos.call(v1) >= 1
+	# Etapa 8: um cajado/peito de dois pilares, sem mudar o item de um pilar só
+	var S = player.Series
+	var R = player.Ranking
+	var it_simples = S.montar(S.id_de(1, "fogo", "cajado"))
+	var it_misto = S.montar("serie.1.fogo+agua.cajado")
+	var misto_ok: bool = it_simples != null and it_misto != null
+	if misto_ok:
+		var st0: Dictionary = it_simples.stats
+		var st1: Dictionary = it_misto.stats
+		misto_ok = st0.has("fogo") and st0.has("lava") and not st0.has("agua") and not st0.has("gelo")
+		misto_ok = misto_ok and st1.has("fogo") and st1.has("lava") and st1.has("agua") and st1.has("gelo")
+		var total0: float = float(st0.get("fogo", 0)) + float(st0.get("lava", 0))
+		var total1: float = float(st1.get("fogo", 0)) + float(st1.get("lava", 0)) + float(st1.get("agua", 0)) + float(st1.get("gelo", 0))
+		misto_ok = misto_ok and absf(total1 - total0) <= 2.0
+		var nota0: float = R.notas(st0, "agua")[0]
+		var nota1: float = R.notas(st1, "agua")[0]
+		misto_ok = misto_ok and nota1 > nota0
+		misto_ok = misto_ok and not R.alheio(it_misto, "agua") and R.alheio(it_simples, "agua")
+		var it_armadura = S.montar("serie.1.fogo+agua.peito")
+		var it_armadura_simples = S.montar(S.id_de(1, "fogo", "peito"))
+		var armadura_ok: bool = it_armadura != null and it_armadura.stats.has("agua") and it_armadura.stats.has("gelo")
+		misto_ok = misto_ok and armadura_ok and it_armadura_simples != null and not it_armadura_simples.stats.has("agua")
+		var db_misto = ItemDB.get_item("serie.1.fogo+agua.cajado")
+		misto_ok = misto_ok and db_misto != null and db_misto.stats.has("agua")
+		print("CONJUNTOS mistura cajado=", misto_ok, " ganho_nota_agua=", snappedf(nota1 - nota0, 0.1), " armadura_ok=", armadura_ok)
+	ok = ok and misto_ok
 	var sorteada := ItemSets.sortear(player)
 	print("CONJUNTOS sorteio=", sorteada)
 	hud.panel.toggle()
