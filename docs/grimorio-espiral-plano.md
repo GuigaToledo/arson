@@ -58,4 +58,4 @@ O código atual não contradiz nenhuma decisão fechada do briefing.
 `prompts/magias-anime-e-grande-sabio.md`: Fase 1 (Grande Sábio) concluída e publicada (c2f4073). Fases 2 a 6 (visual das magias) abertas; estado em `Arson-Checkpoint.md`.
 
 ## Próximo passo para quem retomar
-Etapa 5: liberação por pilar. `spell_unlocked` de `prim:` hoje usa `magia() >= Primordiais.nivel`; trocar por: promoção do rei + árvore do pilar completa + nível do elemento base no marco (71/81/91, Luz 76/86/96), central quando as 3 primordiais do pilar abrem, Cataclismo com as 5 centrais (dados em `game/pilares.gd`). Tirar o escudo fundido (`FUSOES[...][0]`, `FUS_REQ[3]`). Teste base: `--teste-autoluz` com `APPDATA` separado (falha só na ascensão, antiga).
+**Use `docs/opencode-continuar.md`** (prompt completo para o OpenCode, com regras, comandos e a rotina por etapa) e registre tudo em `docs/opencode-log.md`. Próxima: etapa 6 (Mago com qualquer pilar), sub-passos 6a a 6f.
