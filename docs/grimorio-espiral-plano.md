@@ -44,7 +44,7 @@ O código atual não contradiz nenhuma decisão fechada do briefing.
 9. **Reset dos salvamentos**, só com ordem do dono e backup.
 
 ## Checklist (marque ao concluir; anote o commit)
-- [ ] 1 Dados dos pilares
+- [x] 1 Dados dos pilares (`godot/scripts/game/pilares.gd`, testado com load headless; sem ligar a regras)
 - [ ] 2 HUD espiral (leitura)
 - [ ] 3 Catálogo e texto "Mago"
 - [ ] 4 Níveis por elemento + migração
@@ -56,3 +56,6 @@ O código atual não contradiz nenhuma decisão fechada do briefing.
 
 ## Outra frente em andamento (não misturar)
 `prompts/magias-anime-e-grande-sabio.md`: Fase 1 (Grande Sábio) concluída e publicada (c2f4073). Fases 2 a 6 (visual das magias) abertas; estado em `Arson-Checkpoint.md`.
+
+## Próximo passo para quem retomar
+Etapa 2: HUD espiral em modo leitura. Ler `Pilares` (ordem, marcos, centrais) e o estado do personagem; desenhar no estilo de `docs/hud-magias-espiral.html`; ligar em `ui/spell_tree_p1/p2` sem mexer em regra. Depois seguir o checklist.
