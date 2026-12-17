@@ -110,7 +110,7 @@ func _build() -> void:
 	var t := _lbl("ARSON", 24, Color(1, 0.62, 0.22))
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	side.add_child(t)
-	var names := ["Personagem", "Magias", "Inventário", "Grande Sábio", "Gráficos", "Progresso", "Diagnóstico", "Grimório"]
+	var names := ["Personagem", "Magias", "Inventário", "Grande Sábio", "Gráficos", "Progresso", "Diagnóstico"]
 	for i in names.size():
 		var b := _btn(names[i], func(): _tab(i), 16)
 		_tab_btns.append(b)
@@ -133,7 +133,7 @@ func _build() -> void:
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	content.add_theme_stylebox_override("panel", _style(Color(0.09, 0.065, 0.05), Color(0.35, 0.26, 0.15), 8, 14))
 	row.add_child(content)
-	for pg in [_page_char(), _page_spells(), _page_equip(), _page_auto(), _page_graphics(), _page_save(), _page_diag(), _page_grimorio()]:
+	for pg in [_page_char(), _page_spells(), _page_equip(), _page_auto(), _page_graphics(), _page_save(), _page_diag()]:
 		content.add_child(pg)
 		_pages.append(pg)
 	# X no canto de cima à direita (por cima de tudo, só o botão recebe toque)

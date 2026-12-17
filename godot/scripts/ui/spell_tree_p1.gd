@@ -287,10 +287,10 @@ static func _ground(n: CanvasItem, p: Vector2, s: float, col: Color) -> void:
 ## Medalhão redondo das fusões: as duas cores da classe, uma de cada lado.
 static func medal(n: CanvasItem, p: Vector2, rad: float, id: String, classe: String, ok: bool, t := 0.0) -> void:
 	_gray = not ok
-	var els := Spellbook.elements_of(classe)
+	var els: Array = Spells.get_spell(id, classe).get("els", Spellbook.elements_of(classe))
 	var ca: Color = Spellbook.ELEMENTS[els[0]].cor
 	var cb: Color = Spellbook.ELEMENTS[els[1]].cor
-	var tier := int(id.split(":")[1])
+	var tier := id.split(":")[1].get_slice("@", 0).to_int()
 	ElemArt.circle(n, p, rad + 3, Color(0, 0, 0, 0.9))
 	ElemArt.circle(n, p, rad, _g(Color(0.75, 0.58, 0.3)))
 	ElemArt.circle(n, p, rad - 2.5, _g(ca.darkened(0.75)))

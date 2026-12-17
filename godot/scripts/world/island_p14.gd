@@ -203,6 +203,8 @@ func start_game(slot: int) -> void:
 		_teste_carga()
 	if "--teste-primordial" in _test_args() or "--teste-verprim" in _test_args():
 		_teste_primordial()
+	if "--teste-espiral" in _test_args():
+		_teste_espiral()
 	if "--teste-pilares" in _test_args():
 		_teste_pilares()
 	if "--teste-grupo" in _test_args():

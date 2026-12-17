@@ -587,7 +587,9 @@ func _teste_pilares() -> void:
 	player.pilares_ativos = {}
 	player.niveis_el = {"fogo": [1, 0.0], "luz": [1, 0.0]}
 	var fogo0: bool = player.spell_unlocked("fogo:1") and not player.spell_unlocked("lava:1")
-	var ativou: bool = player.ativar_pilar("agua") and player.pilar_ativo("agua") and player.pilar_ativo("fogo") and player.pilar_ativo("luz")
+	var ativou: bool = player.pilar_ativo("agua") and player.pilar_ativo("vento") and player.pilar_ativo("natureza") and player.pilar_ativo("fogo") and player.pilar_ativo("luz")
+	var fus_agua: bool = str(Spells.get_spell("fus:7@agua", "fogo").get("nome", "")) == "Lança de Granizo" and str(Spells.get_spell("fus:5@natureza", "fogo").get("nome", "")) == "Guardião Ancestral"
+	ativou = ativou and fus_agua
 	print("PILARES ativou=", ativou, " fogo_base=", fogo0)
 	ok = ok and ativou and fogo0
 	var agua1: bool = player.spell_unlocked("agua:1")
@@ -606,3 +608,66 @@ func _teste_pilares() -> void:
 	print("MAGO nome=", MageClass.display_name(), " unico=", nome_unico, " classe_ok=", classe_ok)
 	ok = ok and nome_unico and classe_ok
 	print("PILARES OK" if ok else "PILARES FALHOU")
+
+
+## Teste (--teste-espiral): a aba Magias em espiral monta as 89 runas, todas com magia no catálogo, desenha sem
+## erro e arrastar uma runa liberada para uma casa da barra funciona.
+func _teste_espiral() -> void:
+	await get_tree().create_timer(2.5).timeout
+	var ok := true
+	player.classe = "fogo"
+	player.niveis_el = {}
+	player.skills.magia = [40, 0.0]
+	player.bar = ["", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""]
+	var g := GrimorioEspiral.new()
+	g.player = player
+	g.size = Vector2(900, 560)
+	var cl := CanvasLayer.new()
+	cl.layer = 100
+	add_child(cl)
+	cl.add_child(g)
+	g.size = Vector2(900, 560)
+	await get_tree().create_timer(0.6).timeout
+	var vazias: Array = []
+	for n in g._nos:
+		if Spells.get_spell(str(n.id), player.classe).is_empty():
+			vazias.append(n.id)
+	print("ESPIRAL runas=", g._nos.size(), " sem_magia=", vazias)
+	ok = ok and g._nos.size() == 89 and vazias.is_empty()
+	# qualquer pilar: Água e Vento (fora da classe) também liberam a magia 1
+	var qualquer: bool = player.spell_unlocked("agua:1") and player.spell_unlocked("vento:1") and player.spell_unlocked("natureza:1")
+	print("ESPIRAL qualquer_pilar=", qualquer)
+	ok = ok and qualquer
+	# arrastar a runa de agua:1 para a casa 3
+	var alvo := -1
+	for i in g._nos.size():
+		if str(g._nos[i].id) == "agua:1":
+			alvo = i
+	var p0: Vector2 = g._nos[alvo].pos
+	var casa: Rect2 = g._slots[2]
+	var ev := InputEventMouseButton.new()
+	ev.button_index = MOUSE_BUTTON_LEFT
+	ev.pressed = true
+	ev.position = p0
+	g._gui_input(ev)
+	var mv := InputEventMouseMotion.new()
+	mv.position = p0 + Vector2(40, 40)
+	g._gui_input(mv)
+	mv = InputEventMouseMotion.new()
+	mv.position = casa.get_center()
+	g._gui_input(mv)
+	var up := InputEventMouseButton.new()
+	up.button_index = MOUSE_BUTTON_LEFT
+	up.pressed = false
+	up.position = casa.get_center()
+	g._gui_input(up)
+	var na_barra: bool = str(player.bar[2]) == "agua:1"
+	print("ESPIRAL arrastou=", na_barra, " barra[2]=", player.bar[2])
+	ok = ok and na_barra
+	# treinar: lançar a magia sobe o elemento Água sem mexer no nível mágico dos outros
+	var antes := player.elem_level("agua")
+	player.skill_gain("agua", 99999.0)
+	var treinou: bool = player.elem_level("agua") > antes and player.elem_level("vento") == 1
+	print("ESPIRAL treinou=", treinou, " agua=", player.elem_level("agua"), " vento=", player.elem_level("vento"))
+	ok = ok and treinou
+	print("ESPIRAL OK" if ok else "ESPIRAL FALHOU")

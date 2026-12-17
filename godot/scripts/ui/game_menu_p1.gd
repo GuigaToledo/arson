@@ -21,7 +21,7 @@ var _pages: Array[Control] = []
 var _tab_btns: Array[Button] = []
 var _cur := 0
 var _char_box: VBoxContainer
-var _tree: SpellTree
+var _tree
 var _q_info: Label
 var _zoom_slider: HSlider
 var _box: PanelContainer
@@ -270,7 +270,7 @@ func _page_diag() -> Control:
 
 # ------------------------------------------------------------ Magias
 func _page_spells() -> Control:
-	_tree = SpellTree.new()
+	_tree = GrimorioEspiral.new()
 	_tree.player = player
 	_tree.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_tree.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -470,12 +470,3 @@ func _export_code() -> String:
 	if f == null:
 		return ""
 	return "ARSON2:" + Marshalls.utf8_to_base64(f.get_as_text())
-
-
-# ------------------------------------------------------------ Grimório em espiral (modo leitura)
-func _page_grimorio() -> Control:
-	var g := GrimorioEspiral.new()
-	g.player = player
-	g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	g.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	return g

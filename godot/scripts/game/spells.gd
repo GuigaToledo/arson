@@ -31,15 +31,23 @@ static func _padrao(id: String, classe: String) -> Dictionary:
 	var el := parts[0]
 	if el == "prim":
 		return load("res://scripts/game/primordiais.gd").spell(id, classe)
-	var t := int(parts[1])
+	# fusões: "fus:7" (pilar da classe, ids antigos) ou "fus:7@agua" (pilar escolhido: o Mago usa todos)
+	var t := parts[1].get_slice("@", 0).to_int()
 	var s := {"id": id, "tier": t}
 	if el == "fus":
-		var els := Spellbook.elements_of(classe)
-		var names: Array = Spellbook.FUSOES[classe]
+		var chave := classe
+		if parts[1].contains("@"):
+			chave = parts[1].get_slice("@", 1)
+		if chave == "natureza":
+			chave = "terra"
+		if not Spellbook.FUSOES.has(chave):
+			return {}
+		var els := Spellbook.elements_of(chave)
+		var names: Array = Spellbook.FUSOES[chave]
 		s.els = els
 		s.color = (Spellbook.ELEMENTS[els[0]].cor as Color).lerp(Spellbook.ELEMENTS[els[1]].cor, 0.5)
 		match t:
-			5: s.merge({"nome": Spellbook.SUMMON_FUSION[classe], "type": "summon", "mana": 120, "cd": 30.0})
+			5: s.merge({"nome": Spellbook.SUMMON_FUSION[chave], "type": "summon", "mana": 120, "cd": 30.0})
 			3: s.merge({"nome": names[0], "type": "shield", "mana": 50, "cd": 8.0, "base": 90.0, "perL": 16.0, "dur": 60.0})
 			7: s.merge({"nome": names[1], "type": "single", "mana": 45, "cd": 4.0, "base": 70.0, "perL": 9.0, "range": 8.0, "big": true})
 			8: s.merge({"nome": names[2], "type": "area", "mana": 100, "cd": 10.0, "base": 75.0, "perL": 9.0, "range": 8.0, "radius": 3.0, "delay": 0.6})

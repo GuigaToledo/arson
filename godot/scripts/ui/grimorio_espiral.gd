@@ -1,220 +1,395 @@
 class_name GrimorioEspiral
-extends Control
-## Grimório dos Cinco Pilares (HUD em espiral), MODO LEITURA: só mostra o que o personagem já tem.
-## Desenho e regras de liberação: docs/hud-magias-espiral.html. Dados: game/pilares.gd.
-## Ainda não muda nenhuma regra do jogo (as regras novas entram nas etapas seguintes do plano).
-## Cada pilar é um braço da espiral; da borda para o centro: base (6), evolução (6), misturas (2),
-## summon fundido, 3 primordiais, central. No meio, o Cataclismo.
+extends "res://scripts/ui/spell_tree_p2.gd"
+## Aba Magias do Mago: o Grimório dos Cinco Pilares em espiral. Substitui a árvore antiga (SpellTree).
+## Desenho e regras: docs/hud-magias-espiral.html. Dados: game/pilares.gd. O Mago é um só e usa qualquer
+## pilar: toda magia liberada pode ir para a barra (arrastando ou clicando na runa e depois na casa) e
+## treina o próprio elemento. Cada pilar é um braço; da borda para o centro: base, evolução, misturas,
+## summon fundido, 3 primordiais e a central; no meio, o Cataclismo.
 
-const Prim := preload("res://scripts/game/primordiais.gd")
-const OURO := Color(1.0, 0.82, 0.38)
+const OURO := Color(0.85, 0.72, 0.42)
+const ROUT := 412.0
+const RIN := 130.0
+const GIRO := 4.2  # giro total do braço (rad), como no protótipo
+const BARRA_ALTURA := 84.0
 
-var player: Player
-var _nos: Array = []  # {pos, forma, on, nome, tipo, req, cor, braco, pid}
-var _hover := -1
+var _nos: Array = []  # {id, pid, k, pos, r, cor, ok, ...}
+var _geo := Vector2.ZERO
+var _lado := 400.0
+var _centro := Vector2.ZERO
 var _sel := -1
-var _t := 0.0
-var _btn: Button
+var _hov := -1
+var _drag_id := ""
+var _drag_de := -1  # casa de onde o arraste saiu (-1 = veio da espiral)
+var _drag_on := false
+var _press := Vector2.ZERO
+var _mouse := Vector2.ZERO
+var _estrelas: PackedVector2Array
+var _arcos := {}
 
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(520, 420)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	clip_contents = true
-	_btn = Button.new()
-	_btn.text = "Seguir este pilar"
-	_btn.visible = false
-	_btn.focus_mode = Control.FOCUS_NONE
-	_btn.pressed.connect(_seguir_pilar)
-	add_child(_btn)
+	custom_minimum_size = Vector2(640, 430)
+	_canvas = Control.new()
+	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_canvas.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_canvas.draw.connect(_paint)
+	add_child(_canvas)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	for i in 90:
+		_estrelas.append(Vector2(rng.randf(), rng.randf()))
 
 
 func _process(d: float) -> void:
-	if not is_visible_in_tree():
-		return
-	_t += d
-	_montar()
-	_atualizar_botao()
-	queue_redraw()
+	if is_visible_in_tree():
+		_t += d
+		_canvas.queue_redraw()
 
 
-func _lv(el: String) -> int:
-	return player.nivel_el(el) if el != "" else 0
+# ------------------------------------------------------------ geometria
+func _arm(i: int, s: float) -> Vector2:
+	var th := deg_to_rad(i * 72.0 - 90.0) + GIRO * s
+	var r := ROUT - (ROUT - RIN) * s
+	return Vector2(cos(th), sin(th)) * r  # em unidades do protótipo (centro em 0,0, raio 500)
+
+
+## Posições (parâmetro s) espaçadas pelo COMPRIMENTO do braço: as runas nunca se sobrepõem.
+func _espacar(n: int) -> Array:
+	if _arcos.has(n):
+		return _arcos[n]
+	var pts := 600
+	var cum: Array = [0.0]
+	var prev := _arm(0, 0.0)
+	for k in range(1, pts + 1):
+		var q := _arm(0, float(k) / pts)
+		cum.append(float(cum[k - 1]) + prev.distance_to(q))
+		prev = q
+	var total: float = cum[pts]
+	var out: Array = []
+	var k2 := 0
+	for j in n:
+		var alvo := total * float(j) / float(n - 1)
+		while k2 < pts and float(cum[k2]) < alvo:
+			k2 += 1
+		out.append(float(k2) / pts)
+	_arcos[n] = out
+	return out
 
 
 func _montar() -> void:
 	_nos.clear()
-	if player == null:
-		return
-	var c := Vector2(size.x * 0.5, (size.y - 64.0) * 0.5 + 6.0)
-	var raio := minf(size.x * 0.5, (size.y - 64.0) * 0.5) - 30.0
-	var centrais_on := 0
-	for k in Pilares.ORDEM.size():
-		var pid: String = Pilares.ORDEM[k]
+	var u := _lado / 1000.0
+	for i in Pilares.ORDEM.size():
+		var pid: String = Pilares.ORDEM[i]
 		var p: Dictionary = Pilares.PILARES[pid]
-		var lista: Array = []
 		var base := str(p.base)
 		var evo := str(p.evolucao)
-		var lb := _lv(base)
-		var le := _lv(evo)
-		var cor: Color = Spellbook.ELEMENTS[base].cor
-		var fim_arvore := true
-		var n_base := 8 if pid == "luz" else 6
+		var lista: Array = []
+		var ca: Color = Spellbook.ELEMENTS[base].cor
+		var n_base: int = (Spellbook.ELEMENTS[base].magias as Array).size()
 		for t in range(1, n_base + 1):
-			var on := lb >= Player.tier_req(t)
-			lista.append(_no(str(Spellbook.ELEMENTS[base].magias[t - 1]), "hex" if t == 3 else ("losango" if t == 5 else "circ"), on, "%s: nível %d" % [Spellbook.ELEMENTS[base].nome, Player.tier_req(t)], cor))
-			fim_arvore = on
+			lista.append({"id": "%s:%d" % [base, t], "k": "e", "t": t, "el": base, "cor": ca})
 		if evo != "":
-			var ce: Color = Spellbook.ELEMENTS[evo].cor
+			var cb: Color = Spellbook.ELEMENTS[evo].cor
 			for t in range(1, 7):
-				var on := le >= Player.tier_req(t)
-				lista.append(_no(str(Spellbook.ELEMENTS[evo].magias[t - 1]), "hex" if t == 3 else ("losango" if t == 5 else "circ"), on, "%s: nível %d" % [Spellbook.ELEMENTS[evo].nome, Player.tier_req(t)], ce))
-			var ms := Pilares.misturas(pid)
-			for i in ms.size():
-				lista.append(_no(str(ms[i]), "circ", le >= int(Pilares.NIVEL_MISTURA[i]), "%s: nível %d (provisório)" % [Spellbook.ELEMENTS[evo].nome, Pilares.NIVEL_MISTURA[i]], cor.lerp(Spellbook.ELEMENTS[evo].cor, 0.5)))
-			var fon := le >= Pilares.NIVEL_SUMMON_FUNDIDO
-			lista.append(_no(Pilares.summon_fundido(pid), "losango", fon, "%s: nível %d (provisório)" % [Spellbook.ELEMENTS[evo].nome, Pilares.NIVEL_SUMMON_FUNDIDO], cor))
-			fim_arvore = fon
-		var prim_on := 0
-		for i in 3:
-			var on := player.mago_real and fim_arvore and lb >= int(p.marcos[i])
-			prim_on += 1 if on else 0
-			lista.append(_no(_nome_prim(str(p.prim[i])), "pont", on, "Falar com o rei (nível %d) e %s nível %d" % [Pilares.NIVEL_REI, Spellbook.ELEMENTS[base].nome, p.marcos[i]], cor))
-		var cen_on := prim_on == 3
-		centrais_on += 1 if cen_on else 0
-		lista.append(_no(_nome_prim(str(p.central)), "pont", cen_on, "As 3 primordiais de %s" % p.nome, cor))
-		var n := lista.size()
-		for i in n:
-			var tt := float(i) / float(n - 1)
-			var r := lerpf(raio, raio * 0.17, tt)
-			var ang := -PI * 0.5 + TAU * float(k) / 5.0 + 1.15 * (1.0 - tt)
-			lista[i].pos = c + Vector2(cos(ang), sin(ang)) * r
-			lista[i].braco = k
-			lista[i].pid = pid
-			_nos.append(lista[i])
-	var cat := _no("Cataclismo Primordial", "anel", centrais_on == 5, "As 5 magias centrais", Color(1.0, 0.65, 0.95))
-	cat.pos = c
-	cat.braco = -1
-	cat.pid = ""
-	_nos.append(cat)
+				lista.append({"id": "%s:%d" % [evo, t], "k": "e", "t": t, "el": evo, "cor": cb})
+			var mix := ca.lerp(cb, 0.5)
+			lista.append({"id": "fus:7@%s" % pid, "k": "m", "t": 7, "el": evo, "cor": mix})
+			lista.append({"id": "fus:8@%s" % pid, "k": "m", "t": 8, "el": evo, "cor": mix})
+			lista.append({"id": "fus:5@%s" % pid, "k": "f", "t": 5, "el": evo, "cor": mix})
+		for k in 3:
+			lista.append({"id": str(p.prim[k]), "k": "p", "t": k, "el": base, "cor": ca})
+		lista.append({"id": str(p.central), "k": "c", "t": 3, "el": base, "cor": ca})
+		var ss := _espacar(lista.size())
+		for j in lista.size():
+			var n: Dictionary = lista[j]
+			n.pid = pid
+			n.i = i
+			n.j = j
+			n.s = ss[j]
+			n.pos = _centro + _arm(i, float(n.s)) * u
+			n.ok = player.spell_unlocked(str(n.id))
+			n.r = u * (20.0 if n.k == "p" else (19.0 if n.k == "c" else (16.0 if n.k == "f" else 15.0))) * 1.3
+			_nos.append(n)
+	_nos.append({"id": Pilares.CATACLISMO, "pid": "", "k": "k", "t": 9, "el": "luz", "cor": Color(1.0, 0.65, 0.95), "pos": _centro,
+		"ok": player.spell_unlocked(Pilares.CATACLISMO), "r": u * 30.0 * 1.2, "i": -1, "j": 0, "s": 0.0})
 
 
-func _nome_prim(id: String) -> String:
-	if Pilares.NOVAS.has(id):
-		return str(Pilares.NOVAS[id][0]) + " (nova)"
-	var d: Array = Prim.DADOS.get(id.trim_prefix("prim:"), [])
-	return str(d[0]) if not d.is_empty() else id
-
-
-func _no(nome: String, forma: String, on: bool, req: String, cor: Color) -> Dictionary:
-	return {"nome": nome, "forma": forma, "on": on, "req": req, "cor": cor, "pos": Vector2.ZERO, "braco": 0, "pid": ""}
-
-
-func _pilar_sel() -> String:
-	var info: Dictionary = _nos[_sel] if _sel >= 0 and _sel < _nos.size() else {}
-	return str(info.get("pid", ""))
-
-
-func _seguir_pilar() -> void:
-	if player == null:
+func _layout() -> void:
+	if size == _geo and not _nos.is_empty():
+		for n in _nos:
+			n.ok = player.spell_unlocked(str(n.id))
 		return
-	var pid := _pilar_sel()
-	if pid == "" or not Pilares.PILARES.has(pid):
-		return
-	if player.ativar_pilar(pid):
-		player.save()
-		player._msg("Pilar seguido: %s" % str(Pilares.PILARES[pid].nome), Color(0.7, 1.0, 0.8))
+	_geo = size
+	_lado = maxf(minf(size.x - 330.0, size.y - BARRA_ALTURA - 8.0), 300.0)
+	_centro = Vector2(_lado * 0.5 + 2.0, _lado * 0.5 + 2.0)
 	_montar()
-	_atualizar_botao()
-	queue_redraw()
 
 
-func _atualizar_botao() -> void:
-	if _btn == null:
-		return
-	var pid := _pilar_sel()
-	var mostrar := pid != "" and player != null and Pilares.PILARES.has(pid) and not player.pilar_ativo(pid)
-	_btn.visible = mostrar
-	if not mostrar:
-		return
-	_btn.text = "Seguir este pilar"
-	var bw := 170.0
-	var bh := 30.0
-	_btn.position = Vector2((size.x - bw) * 0.5, size.y - 56.0)
-	_btn.size = Vector2(bw, bh)
+# ------------------------------------------------------------ entrada
+func _no_em(p: Vector2) -> int:
+	var melhor := -1
+	var d_melhor := 1e9
+	for i in _nos.size():
+		var d: float = (_nos[i].pos as Vector2).distance_to(p)
+		if d <= float(_nos[i].r) + 4.0 and d < d_melhor:
+			melhor = i
+			d_melhor = d
+	return melhor
+
+
+func _casa_em(p: Vector2) -> int:
+	for j in _slots.size():
+		if (_slots[j] as Rect2).has_point(p):
+			return j
+	return -1
 
 
 func _gui_input(e: InputEvent) -> void:
-	if e is InputEventMouseMotion or e is InputEventMouseButton:
-		var h := -1
-		var best := 18.0
-		for i in _nos.size():
-			var dd: float = (_nos[i].pos as Vector2).distance_to(e.position)
-			if dd < best:
-				best = dd
-				h = i
-		_hover = h
-		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
-			_sel = h
-			_atualizar_botao()
-
-
-func _draw() -> void:
-	var f := ThemeDB.fallback_font
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.03, 0.08, 0.9))
-	if _nos.is_empty():
+	if player == null:
 		return
-	# fios entre magias seguidas do mesmo braço (acendem quando as duas estão liberadas)
-	for i in range(1, _nos.size() - 1):
-		var a: Dictionary = _nos[i - 1]
-		var b: Dictionary = _nos[i]
-		if a.braco != b.braco:
-			continue
-		var luz := bool(a.on) and bool(b.on)
-		var col: Color = b.cor if luz else Color(0.3, 0.34, 0.45)
-		draw_line(a.pos, b.pos, Color(col.r, col.g, col.b, 0.8 if luz else 0.35), 2.0 if luz else 1.0)
-	for i in _nos.size():
-		_desenhar_no(_nos[i], i == _hover or i == _sel)
-	var info: Dictionary = _nos[_sel] if _sel >= 0 else (_nos[_hover] if _hover >= 0 else {})
-	var fs := UiKit.fs(14)
-	if info.is_empty():
-		draw_string(f, Vector2(14, size.y - 28), "Toque ou passe o mouse numa runa. Modo leitura: o grimório novo ainda não muda as regras.", HORIZONTAL_ALIGNMENT_LEFT, size.x - 28, fs - 2, Color(0.7, 0.8, 0.95, 0.8))
+	if e is InputEventMouseMotion:
+		_mouse = e.position
+		_hov = _no_em(e.position)
+		if _drag_id != "" and not _drag_on and e.position.distance_to(_press) > 8.0:
+			_drag_on = true
+		return
+	if not (e is InputEventMouseButton) or e.button_index != MOUSE_BUTTON_LEFT:
+		return
+	_mouse = e.position
+	if e.pressed:
+		_press = e.position
+		_drag_on = false
+		_drag_id = ""
+		_drag_de = -1
+		for ch in _chips:
+			if (ch[0] as Rect2).grow(3).has_point(e.position) and _sel_id != "":
+				player.escolher_variante(_sel_id, str(ch[1]))
+				return
+		var j := _casa_em(e.position)
+		if j >= 0:
+			if _sel_id != "":
+				player.set_bar(j, _sel_id)  # clicou numa casa com uma magia escolhida: coloca
+				_sel_id = ""
+				return
+			var bid := str(player.bar[j]) if j < player.bar.size() else ""
+			if bid != "":
+				_drag_id = bid
+				_drag_de = j
+			return
+		var i := _no_em(e.position)
+		_sel = i
+		if i >= 0:
+			var n: Dictionary = _nos[i]
+			_sel_id = str(n.id) if bool(n.ok) else ""
+			if bool(n.ok):
+				_drag_id = str(n.id)
+		else:
+			_sel_id = ""
 	else:
-		draw_string(f, Vector2(14, size.y - 38), "%s  ·  %s" % [info.nome, "liberada" if info.on else "bloqueada"], HORIZONTAL_ALIGNMENT_LEFT, size.x - 28, fs, OURO)
-		var pid := str(info.get("pid", ""))
-		var extra := ""
-		if pid != "" and player != null and Pilares.PILARES.has(pid):
-			extra = "  ·  Pilar ativo" if player.pilar_ativo(pid) else "  ·  Pilar inativo"
-		draw_string(f, Vector2(14, size.y - 16), "Requisito: " + str(info.req) + extra, HORIZONTAL_ALIGNMENT_LEFT, size.x - 28, fs - 2, Color(0.75, 0.9, 1.0))
+		if _drag_on and _drag_id != "":
+			var j2 := _casa_em(e.position)
+			if j2 >= 0:
+				player.set_bar(j2, _drag_id)
+				_sel_id = ""
+			elif _drag_de >= 0:
+				player.bar[_drag_de] = ""  # arrastou a magia para fora da barra: tira
+				player.save()
+		_drag_id = ""
+		_drag_on = false
+		_drag_de = -1
 
 
-func _desenhar_no(n: Dictionary, forte: bool) -> void:
-	var p: Vector2 = n.pos
-	var cor: Color = n.cor if n.on else Color(0.35, 0.38, 0.5)
-	var r := 9.0 if n.forma != "anel" else 17.0
-	if forte:
-		r += 3.0
-	if n.on:
-		var pulso := 0.5 + 0.5 * sin(_t * 3.0 + p.x * 0.05)
-		draw_circle(p, r + 5.0, Color(cor.r, cor.g, cor.b, 0.10 + 0.12 * pulso))
-	var cheio := Color(cor.r, cor.g, cor.b, 0.85 if n.on else 0.25)
-	match str(n.forma):
-		"hex":
-			var pts := PackedVector2Array()
-			for k in 6:
-				pts.append(p + Vector2(cos(k * TAU / 6.0), sin(k * TAU / 6.0)) * r)
-			draw_colored_polygon(pts, cheio)
-		"losango":
-			draw_colored_polygon(PackedVector2Array([p + Vector2(0, -r - 2), p + Vector2(r + 2, 0), p + Vector2(0, r + 2), p + Vector2(-r - 2, 0)]), cheio)
-		"pont":
-			draw_arc(p, r, 0.0, TAU, 20, cor, 2.0)
-			for k in 10:
-				draw_circle(p + Vector2(cos(k * TAU / 10.0), sin(k * TAU / 10.0)) * (r - 4.0), 1.2, cheio)
-		"anel":
-			draw_arc(p, r, 0.0, TAU, 40, cor, 3.0)
-			draw_arc(p, r - 6.0, 0.0, TAU, 40, cor, 2.0)
-			draw_circle(p, 4.0, cheio)
-		_:
-			draw_circle(p, r, cheio)
-	if forte:
-		draw_arc(p, r + 3.0, 0.0, TAU, 24, OURO, 1.5)
+# ------------------------------------------------------------ desenho
+func _draw_nivel(_c: Control, _font: Font, _y: float) -> void:
+	pass  # o nível agora é de cada elemento (painel da direita)
+
+
+func _forma(c: Control, n: Dictionary, p: Vector2, r: float, cor: Color, w: float) -> void:
+	var tier := int(n.t)
+	if str(n.k) == "e" and tier == 3 and str(n.el) != "luz":
+		var pts := PackedVector2Array()
+		for k in 7:
+			var a := deg_to_rad(k * 60.0 - 90.0)
+			pts.append(p + Vector2(cos(a), sin(a)) * (r + 2.0))
+		c.draw_polyline(pts, cor, w)
+	elif (str(n.k) == "e" and tier == 5) or str(n.k) == "f":
+		var q := r * 1.25
+		c.draw_polyline(PackedVector2Array([p + Vector2(0, -q), p + Vector2(q, 0), p + Vector2(0, q), p + Vector2(-q, 0), p + Vector2(0, -q)]), cor, w)
+	elif str(n.k) == "p":
+		c.draw_arc(p, r + 3.0, 0.0, TAU, 28, cor, w)
+		for k in 14:
+			var a2 := TAU * k / 14.0 + _t * 0.15
+			c.draw_circle(p + Vector2(cos(a2), sin(a2)) * (r + 7.0), 1.4, cor)
+	elif str(n.k) == "c" or str(n.k) == "k":
+		c.draw_arc(p, r + 4.0, 0.0, TAU, 32, cor, w)
+		if str(n.k) == "k":
+			c.draw_arc(p, r + 9.0, 0.0, TAU, 40, OURO, w)
+	else:
+		c.draw_arc(p, r + 1.0, 0.0, TAU, 24, cor, w)
+
+
+func _paint() -> void:
+	if player == null:
+		return
+	_layout()
+	var c := _canvas
+	var font := ThemeDB.fallback_font
+	var u := _lado / 1000.0
+	# fundo: céu escuro, estrelas, anéis dourados e pentagrama lento
+	c.draw_rect(Rect2(Vector2.ZERO, size), Color(0.025, 0.02, 0.06))
+	for s in _estrelas:
+		var br := 0.15 + 0.35 * (0.5 + 0.5 * sin(_t * 0.8 + s.x * 40.0))
+		c.draw_circle(Vector2(s.x * size.x, s.y * size.y), 0.8 + s.y, Color(1, 1, 1, br))
+	for ra in [[496.0, 0.35], [440.0, 0.12], [300.0, 0.09], [190.0, 0.12], [90.0, 0.3]]:
+		c.draw_arc(_centro, float(ra[0]) * u, 0.0, TAU, 72, Color(OURO.r, OURO.g, OURO.b, float(ra[1])), 1.0)
+	for k in 5:
+		var a := deg_to_rad(k * 72.0 - 90.0 + _t * 1.2)
+		var b := deg_to_rad(((k + 2) % 5) * 72.0 - 90.0 + _t * 1.2)
+		c.draw_line(_centro + Vector2(cos(a), sin(a)) * 440.0 * u, _centro + Vector2(cos(b), sin(b)) * 440.0 * u, Color(OURO.r, OURO.g, OURO.b, 0.12), 1.0)
+	# braços: trilha, parte já liberada acesa e fio até o centro quando o braço está completo
+	var completos := 0
+	for i in Pilares.ORDEM.size():
+		var pid: String = Pilares.ORDEM[i]
+		var col: Color = Spellbook.ELEMENTS[str(Pilares.PILARES[pid].base)].cor
+		var ns := _nos.filter(func(n): return str(n.pid) == pid)
+		var ult := -1
+		for n in ns:
+			if bool(n.ok):
+				ult = int(n.j)
+		var pts := PackedVector2Array()
+		for k in 61:
+			pts.append(_centro + _arm(i, float(k) / 60.0) * u)
+		c.draw_polyline(pts, Color(col.r, col.g, col.b, 0.28), 1.2)
+		if ult > 0:
+			var acesa := PackedVector2Array()
+			var s_fim: float = ns[ult].s
+			for k in 61:
+				acesa.append(_centro + _arm(i, s_fim * float(k) / 60.0) * u)
+			c.draw_polyline(acesa, Color(col.r, col.g, col.b, 0.9), 3.5)
+		var completo: bool = ult == ns.size() - 1
+		if completo:
+			completos += 1
+		c.draw_line(_centro + _arm(i, 1.0) * u, _centro, Color(col.r, col.g, col.b, 0.8 if completo else 0.15), 2.5 if completo else 1.0)
+		var ponta := _centro + _arm(i, 0.0) * u
+		_ctext(c, font, ponta + (ponta - _centro).normalized() * 16.0, str(Pilares.PILARES[pid].nome), 12, col.lightened(0.3))
+	c.draw_circle(_centro, 110.0 * u, Color(1.0, 0.65, 0.95, 0.04 + 0.04 * completos))
+	# runas
+	for i in _nos.size():
+		var n: Dictionary = _nos[i]
+		var p: Vector2 = n.pos
+		var ok := bool(n.ok)
+		var cor: Color = n.cor if ok else (n.cor as Color).darkened(0.55)
+		var r: float = n.r
+		if ok:
+			c.draw_circle(p, r + 6.0, Color(n.cor.r, n.cor.g, n.cor.b, 0.10 + 0.08 * sin(_t * 2.5 + float(i))))
+		c.draw_circle(p, r, Color(0.04, 0.03, 0.08, 0.92))
+		SpellTree.icon_round(c, p, r * 0.86, str(n.id), player.classe, ok, _t)
+		_forma(c, n, p, r, cor, 2.4 if ok else 1.2)
+		if i == _sel or (_drag_id == str(n.id) and _drag_de < 0):
+			c.draw_arc(p, r + 8.0, 0.0, TAU, 32, Color(1, 0.9, 0.5), 2.0)
+		elif i == _hov:
+			c.draw_arc(p, r + 6.0, 0.0, TAU, 32, Color(1, 1, 1, 0.7), 1.5)
+	_painel(c, font)
+	_draw_bar(c, font)
+	if _drag_on and _drag_id != "":
+		var gp := _mouse
+		icon(c, Rect2(gp - Vector2(17, 17), Vector2(34, 34)), _drag_id, player.classe, true, _t)
+		c.draw_rect(Rect2(gp - Vector2(17, 17), Vector2(34, 34)), Color(1, 0.85, 0.4), false, 2.0)
+
+
+# ------------------------------------------------------------ painel de detalhes
+func _descricao(n: Dictionary, sp: Dictionary) -> String:
+	var els: Array = sp.get("els", [])
+	match str(n.k):
+		"e":
+			return Spellbook.spell_desc(str(n.el), int(n.t))
+		"m":
+			if els.size() > 1:
+				return "Mistura de %s e %s, %s. Magia suprema do pilar." % [Spellbook.ELEMENTS[els[0]].nome, Spellbook.ELEMENTS[els[1]].nome, "num alvo só" if int(n.t) == 7 else "em área"]
+			return ""
+		"f":
+			if els.size() > 1:
+				return "Funde os summons de %s e %s num só, aprimorado. Os dois separados continuam existindo. Liberar este abre o caminho das primordiais." % [Spellbook.ELEMENTS[els[0]].nome, Spellbook.ELEMENTS[els[1]].nome]
+			return ""
+	return "%s. %s" % [sp.get("kind", ""), sp.get("desc", "")]
+
+
+func _painel(c: Control, font: Font) -> void:
+	_chips.clear()
+	var x0 := _lado + 16.0
+	var w := size.x - x0 - 6.0
+	var box := Rect2(x0, 4.0, w, size.y - BARRA_ALTURA - 12.0)
+	c.draw_rect(box, Color(0.04, 0.03, 0.07, 0.93))
+	c.draw_rect(box, Color(OURO.r, OURO.g, OURO.b, 0.7), false, 1.5)
+	var i := _sel if _sel >= 0 else _hov
+	if i < 0 or i >= _nos.size():
+		_ctext(c, font, box.get_center() + Vector2(0, -60), "Grimório dos Cinco Pilares", 16, Color(1, 0.88, 0.6))
+		c.draw_multiline_string(font, box.position + Vector2(12, box.size.y * 0.5 - 30), "Toque numa runa para ver a magia.\nArraste uma magia liberada para uma casa da barra (ou toque nela e depois na casa).\nUsar a magia treina o elemento dela.", HORIZONTAL_ALIGNMENT_LEFT, w - 24, 13, 8, Color(0.8, 0.78, 0.9))
+		return
+	var n: Dictionary = _nos[i]
+	var sid := str(n.id)
+	var sp := Spells.get_spell(sid, player.classe)
+	var ok := bool(n.ok)
+	var cor: Color = n.cor
+	var y := box.position.y + 22.0
+	c.draw_string(font, Vector2(x0 + 12, y), str(sp.get("nome", sid)), HORIZONTAL_ALIGNMENT_LEFT, w - 24, 17, Color(1, 0.88, 0.6))
+	y += 20.0
+	var tipo := str(sp.get("kind", ""))
+	if str(n.k) == "e":
+		tipo = "Magia %d · %s" % [int(n.t), Spellbook.TIER_KIND[int(n.t)] if str(n.el) != "luz" else Spellbook.ELEMENTS.luz.nome]
+	elif str(n.k) == "m":
+		tipo = Spellbook.TIER_KIND[int(n.t)]
+	elif str(n.k) == "f":
+		tipo = "Invocação fundida"
+	c.draw_string(font, Vector2(x0 + 12, y), tipo, HORIZONTAL_ALIGNMENT_LEFT, w - 24, 12, cor.lightened(0.3))
+	y += 18.0
+	c.draw_string(font, Vector2(x0 + 12, y), "Liberada" if ok else "Bloqueada", HORIZONTAL_ALIGNMENT_LEFT, w - 24, 13, Color(0.5, 1, 0.55) if ok else Color(1, 0.55, 0.4))
+	if not ok:
+		y += 16.0
+		c.draw_multiline_string(font, Vector2(x0 + 12, y), "Requer: " + player.spell_req(sid), HORIZONTAL_ALIGNMENT_LEFT, w - 24, 12, 3, Color(1, 0.7, 0.55))
+		y += 38.0
+	else:
+		y += 8.0
+	y += 8.0
+	c.draw_multiline_string(font, Vector2(x0 + 12, y), _descricao(n, sp), HORIZONTAL_ALIGNMENT_LEFT, w - 24, 13, 6, Color(0.85, 0.82, 0.75))
+	y += 86.0
+	if ok and not sp.is_empty():
+		c.draw_multiline_string(font, Vector2(x0 + 12, y), _numeros(sid, sp), HORIZONTAL_ALIGNMENT_LEFT, w - 24, 12, 3, Color(1.0, 0.9, 0.62))
+		y += 40.0
+		c.draw_string(font, Vector2(x0 + 12, y), "Melhoria %d/5" % player.spell_up(sid), HORIZONTAL_ALIGNMENT_LEFT, w - 24, 12, Color(0.7, 0.85, 1))
+		y += 16.0
+		var comp := _contra(sp)
+		c.draw_string(font, Vector2(x0 + 12, y), str(comp[0]), HORIZONTAL_ALIGNMENT_LEFT, w - 24, 11, Color(0.55, 1.0, 0.6))
+		y += 14.0
+		c.draw_string(font, Vector2(x0 + 12, y), str(comp[1]), HORIZONTAL_ALIGNMENT_LEFT, w - 24, 11, Color(1.0, 0.62, 0.5))
+		y += 16.0
+		# variantes (a partir da melhoria 3), como na árvore antiga
+		var ops: Array = Variantes.opcoes(str(sp.get("type", "")))
+		if sid == _sel_id and not ops.is_empty() and player.spell_up(sid) >= Variantes.MELHORIA:
+			var atual := player.variante_de(sid)
+			var chaves: Array = [""] + ops
+			var cw := minf(100.0, (w - 24.0) / chaves.size())
+			for k in chaves.size():
+				var ch: String = chaves[k]
+				var r := Rect2(x0 + 12 + cw * k, y, cw - 4, 22)
+				_chips.append([r, ch])
+				c.draw_rect(r, Color(0.34, 0.24, 0.08) if ch == atual else Color(0.09, 0.07, 0.05))
+				c.draw_rect(r, Color(1, 0.82, 0.35) if ch == atual else Color(0.5, 0.38, 0.22), false, 1.5 if ch == atual else 1.0)
+				_ctext(c, font, r.get_center() + Vector2(0, 5), "Normal" if ch == "" else str(Variantes.LISTA[ch].nome), 11, Color(1, 0.94, 0.8))
+	# nível do elemento da magia (cada elemento treina separado)
+	var el := str(n.el)
+	if Spellbook.ELEMENTS.has(el) and str(n.k) != "k":
+		var lv := player.elem_level(el)
+		var sk: Array = player.niveis_el.get(el, [lv, 0.0])
+		var f := clampf(float(sk[1]) / float(Rules.skill_need("magia", maxi(1, int(sk[0])))), 0.0, 1.0)
+		var by := box.end.y - 30.0
+		var cel: Color = Spellbook.ELEMENTS[el].cor
+		var txt := "%s: nível %d" % [Spellbook.ELEMENTS[el].nome, lv] if lv > 0 else "%s: desperta com o nível %d do pilar" % [Spellbook.ELEMENTS[el].nome, Pilares.DESPERTA_EVOLUCAO]
+		c.draw_string(font, Vector2(x0 + 12, by), txt, HORIZONTAL_ALIGNMENT_LEFT, w - 24, 12, cel.lightened(0.3))
+		var bar := Rect2(x0 + 12, by + 6, w - 24, 8)
+		c.draw_rect(bar, Color(0, 0, 0, 0.8))
+		c.draw_rect(Rect2(bar.position, Vector2(bar.size.x * f, bar.size.y)), cel)
+		c.draw_rect(bar, Color(0.5, 0.38, 0.22), false, 1.0)

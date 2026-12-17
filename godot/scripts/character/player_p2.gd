@@ -420,7 +420,7 @@ func spell_unlocked(id: String) -> bool:
 	if id == "fus:3":
 		return false  # escudo fundido removido (Grimório dos Cinco Pilares)
 	if id.begins_with("fus:"):
-		return elem_level(elem_b()) >= magic_req(id)
+		return elem_level(str(s.els[1])) >= magic_req(id)
 	return elem_level(str(s.els[0])) >= magic_req(id)
 
 
@@ -436,7 +436,7 @@ func spell_up(id: String) -> int:
 	var lv: int
 	var req: int
 	if id.begins_with("fus:"):
-		lv = elem_level(elem_b())
+		lv = elem_level(str(s.els[1]))
 		req = int(FUS_REQ.get(t, 30))
 	else:
 		lv = elem_level(str(s.els[0]))
@@ -516,7 +516,7 @@ func spell_req(id: String) -> String:
 func magic_level(s: Dictionary) -> float:
 	var id := str(s.get("id", ""))
 	if id.begins_with("fus:"):
-		return float(elem_level(elem_a()) + elem_level(elem_b()))
+		return float(elem_level(str(s.els[0])) + elem_level(str(s.els[1])))
 	var el := str(s.els[0])
 	if _is_evo_el(el) and el != "luz":
 		return float(elem_level(el)) + 25.0
@@ -588,7 +588,7 @@ func _announce_spells(k: String) -> void:
 	if k == evo and evo != "":
 		for t in FUS_REQ:
 			if lv == int(FUS_REQ[t]):
-				var fs := Spells.get_spell("fus:%d" % t, classe)
+				var fs := Spells.get_spell("fus:%d@%s" % [t, Pilares.do_elemento(k)], classe)
 				if not fs.is_empty():
 					CombatText.add(global_position + Vector2(0, -190), "MAGIA SUPREMA: %s!" % fs.nome, Color(1, 0.85, 0.4), true)
 
@@ -611,10 +611,8 @@ func _pilar_classe() -> String:
 
 
 func pilar_ativo(pid: String) -> bool:
-	pid = str(pid)
-	if pilares_ativos.is_empty():
-		return pid == "luz" or pid == _pilar_classe()
-	return pilares_ativos.has(pid)
+	# Mago único: todos os pilares estão sempre disponíveis (qualquer magia pode ir para a barra e treina o seu elemento)
+	return Pilares.PILARES.has(str(pid))
 
 
 func ativar_pilar(pid: String) -> bool:
