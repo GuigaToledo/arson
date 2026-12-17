@@ -468,3 +468,12 @@ func _export_code() -> String:
 	if f == null:
 		return ""
 	return "ARSON2:" + Marshalls.utf8_to_base64(f.get_as_text())
+
+
+# ------------------------------------------------------------ Grimório em espiral (modo leitura)
+func _page_grimorio() -> Control:
+	var g := GrimorioEspiral.new()
+	g.player = player
+	g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	g.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	return g
