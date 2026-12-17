@@ -117,6 +117,18 @@ func _load() -> void:
 			for ek in ne:
 				if Spellbook.ELEMENTS.has(str(ek)) and ne[ek] is Array and ne[ek].size() == 2:
 					niveis_el[str(ek)] = [maxi(1, int(ne[ek][0])), float(ne[ek][1])]
+		var pa = c.get_value("jogador", "pilares_ativos", {})
+		pilares_ativos = {}
+		if pa is Dictionary:
+			for pk in pa:
+				if Pilares.PILARES.has(str(pk)) and bool(pa[pk]):
+					pilares_ativos[str(pk)] = true
+		pilares_ativos["luz"] = true
+		var pid_classe := str(classe)
+		if pid_classe == "terra":
+			pid_classe = "natureza"
+		if pid_classe != "" and not pilares_ativos.has(pid_classe) and Pilares.PILARES.has(pid_classe):
+			pilares_ativos[pid_classe] = true
 		saciedade = clampf(float(c.get_value("jogador", "saciedade", 0.0)), 0.0, Comida.MAXIMO)
 		sede = clampf(float(c.get_value("jogador", "sede", 100.0)), 0.0, 100.0)
 		mago_real = bool(c.get_value("jogador", "mago_real", false))
@@ -192,6 +204,7 @@ func save() -> void:
 	c.set_value("jogador", "pocao_mana", mp_pot)
 	c.set_value("jogador", "habilidades", _real.get("skills", skills))
 	c.set_value("jogador", "niveis_el", niveis_el)
+	c.set_value("jogador", "pilares_ativos", pilares_ativos)
 	c.set_value("jogador", "sabio_mortos", sabio_mortos.keys())
 	c.set_value("jogador", "barra", bar)
 	c.set_value("jogador", "tarefa", task)
@@ -562,6 +575,8 @@ func _announce_spells(k: String) -> void:
 ## dele. Por enquanto só é registrado e lido pelo HUD; quem libera magia continua sendo o nível mágico único
 ## (`magia()`). Elemento -> [nível, xp]. Quando ainda não há registro, vale a regra antiga (elem_level).
 var niveis_el := {}
+## Pilares ativos (etapa 6a): pilar -> true. Luz e o pilar da classe atual começam ativos.
+var pilares_ativos := {}
 ## Tipos de monstro que o jogador já matou (o Grande Sábio só analisa cada tipo até a primeira morte).
 var sabio_mortos := {}
 

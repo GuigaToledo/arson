@@ -49,13 +49,19 @@ O código atual não contradiz nenhuma decisão fechada do briefing.
 - [~] 3 Catálogo e texto "Mago": ADIADO e fundido na etapa 6. Os nomes "Mago do Fogo/da Água/..." (game/mage_class.gd) são a tela de escolha de classe; trocar só o texto deixaria a interface incoerente. As centrais já estão em pilares.gd
 - [x] 4 Níveis por elemento + migração: `elem_level(el)` agora é o nível PRÓPRIO do elemento (`niveis_el`, semeado pela regra antiga ao primeiro ganho; GM e nível 100 usam a regra antiga). `spell_unlocked`, `magic_req`, `spell_req` e as placas da árvore usam o nível do elemento. A evolução desperta quando a base chega ao 31. Primordiais ainda usam `magia()` (etapa 5). Verificado só com carga headless + `--teste-autoluz`; progressão real NÃO testada em jogo
 - [x] 5 Liberação por pilar: `prim_liberada`, `pilar_completo`, `prim_marco` em player_p2.gd; escudo fundido (`fus:3`) bloqueado; `FUS_REQ[5]` = 31 (summon fundido). `--teste-primordial` reescrito para a regra nova e dá PRIM OK. Lança Solar e Renascimento ainda não existem (Cataclismo depende deles: etapa 7)
-- [ ] 6 Qualquer pilar
+- [~] 6 Qualquer pilar (em andamento)
+  - [x] 6a `pilares_ativos` (pilar->true) salvo/carregado em `player_p2.gd`; Luz e pilar da classe ativos (terra mapeada para natureza). Carga headless OK; `--teste-primordial` imprimiu `PRIM OK` (processo não encerrou sozinho em 180s, morto após sucesso). `--teste-magias`/`--teste-autoluz` não rodados nesta subetapa.
+  - [ ] 6b `nivel_el`/liberação por pilar ativo (elemento ativo sem registro começa em 1)
+  - [ ] 6c ação de ativar pilar (botão no Grimório)
+  - [ ] 6d ganho/uso de magia por pilar ativo (`_ganho_el`, `_announce_spells`, `Spells._padrao`/`get_spell`)
+  - [ ] 6e barra aceita magias de pilares ativos
+  - [ ] 6f textos "Mago" (sem apagar parâmetro classe)
 - [ ] 7 Lança Solar e Renascimento
 - [ ] 8 Itens misturados
 - [ ] 9 Reset (aguardando ordem)
 
 ## Outra frente em andamento (não misturar)
-`prompts/magias-anime-e-grande-sabio.md`: Fase 1 (Grande Sábio) concluída e publicada (c2f4073). Fases 2 a 6 (visual das magias) abertas; estado em `Arson-Checkpoint.md`.
+`prompts/magias-anime-e-grande-sabio.md`: Fase 1 (Grande Sábio) concluída e publicada (c2f4073). B1/B2 publicadas (e6a0675, 27715f6). Fases B3-B5 abertas; estado em `Arson-Checkpoint.md`.
 
 ## Próximo passo para quem retomar
-**Use `docs/opencode-continuar.md`** (prompt completo para o OpenCode, com regras, comandos e a rotina por etapa) e registre tudo em `docs/opencode-log.md`. Próxima: etapa 6 (Mago com qualquer pilar), sub-passos 6a a 6f.
+**Use `docs/opencode-continuar.md`** (prompt completo para o OpenCode, com regras, comandos e a rotina por etapa) e registre tudo em `docs/opencode-log.md`. Próxima: etapa 6b (nivel_el por pilar ativo) na Frente A; intercalar com B3 quando houver bloco leve.

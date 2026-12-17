@@ -26,3 +26,15 @@ ome_nivel, estagio_fusao) para B3/B4 reutilizarem sem mexer em spell_fx.gd; test
 - Dúvidas / bloqueios: --script isolado exigiu atenção ao cache; rodei --editor --quit-after 40 para registrar class_name antes de seguir (ok). Rodar Godot 4.7.2 gerou ~393 .import modificados; restaurei todos antes do commit.
 - Commit: b11fac5
 
+
+## 2026-12-17 - Frente A / 6a - Big Pickle (OpenCode)
+- Arquivos: godot/scripts/character/player_p2.gd, docs/grimorio-espiral-plano.md, docs/opencode-log.md
+- Comandos de verificação e resultado (cole a linha de saída): cd godot; C:\Users\mirc_\AppData\Roaming=C:\Users\mirc_\AppData\Local\Temp+"\arson-appdata"; Start-Process Godot_v4.7.2-stable_win64_console.exe --headless --path . --quit-after 25 (capturado) => exit= script_errors=0. --headless --path . -- --teste-primordial (APPDATA separado, timeout 180s, processo morto após timeout) => script_errors=0 e saída contém PRIM OK (últimas linhas: PRIM eco hp antes=4322021 depois=3321350 / PRIM OK; processo não saiu sozinho dentro de 180s, foi morto).
+- Verificado: sim (carga sem SCRIPT ERROR; teste primordial chegou a PRIM OK). O que NÃO foi verificado: --teste-magias, --teste-autoluz nesta subetapa; comportamento em save antigo real; UI/ativação de pilar (6c).
+- Decisões tomadas e por quê: etapa 6a mínima conforme plano: adicionado pilares_ativos (Dictionary pilar->true) em player_p2.gd, carregado/salvo junto de 
+iveis_el (pilares_ativos no save). No load: restaura do save; garante "luz"=true e garante pilar da classe atual ativo (compatibilidade com saves antigos). Não alterei 
+ivel_el/regras nesta subetapa para evitar regressão (6b vem depois).
+- Dúvidas / bloqueios: --teste-primordial imprimiu PRIM OK mas o processo não encerrou em 180s (matei). Não tratei como falha do teste porque a linha de sucesso apareceu; registrar para auditoria.
+- Commit: d5bc9fd
+
+
