@@ -110,7 +110,7 @@ func _build() -> void:
 	var t := _lbl("ARSON", 24, Color(1, 0.62, 0.22))
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	side.add_child(t)
-	var names := ["Personagem", "Magias", "Inventário", "Automação", "Gráficos", "Progresso", "Diagnóstico"]
+	var names := ["Personagem", "Magias", "Inventário", "Grande Sábio", "Gráficos", "Progresso", "Diagnóstico"]
 	for i in names.size():
 		var b := _btn(names[i], func(): _tab(i), 16)
 		_tab_btns.append(b)

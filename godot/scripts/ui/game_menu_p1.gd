@@ -371,6 +371,12 @@ func _pct(key: String, name: String, when: String, col: Color) -> Control:
 func _page_auto() -> Control:
 	var v := _vbox(12)
 	v.add_child(_lbl("Ligue só o que quiser. Vale na hora e fica salvo.", 14, DIM))
+	v.add_child(_toggle("sabio", "Grande Sábio (avisos e análise)", "Painel discreto com avisos de vida, mana, golpes de chefe e missão, e a análise do monstro.", Color(0.35, 0.92, 1.0)))
+	var perg := HBoxContainer.new()
+	perg.add_theme_constant_override("separation", 8)
+	for q in [["O que faço agora?", 0], ["Como fico mais forte?", 1], ["Onde acho o monstro?", 2]]:
+		perg.add_child(_btn(q[0], func(): player.sabio_pergunta(int(q[1])), 14))
+	v.add_child(perg)
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 22)

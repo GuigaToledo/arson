@@ -44,6 +44,8 @@ static func tick(m, delta: float) -> void:
 	if Rules.gdist(m.global_position, alvo.global_position) > ALCANCE or Rules.is_safe(alvo.global_position):
 		return
 	m.golpe_estado.cd = float(ESPERA[clampi(m.fase - 1, 0, 2)])
+	if alvo.has_method("sabio_fala"):
+		alvo.sabio_fala("Aviso", "%s prepara %s! Saia da área marcada no chão." % [str(m.display_name), str(g.get("nome", "um golpe"))], "chefe", 4.0)
 	usar(m, g, alvo)
 
 

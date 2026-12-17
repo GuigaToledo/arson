@@ -340,20 +340,80 @@ func lancar_auto(id: String) -> bool:
 	return false
 
 
+## Grande Sábio: quantos inimigos vivos estão juntos do alvo (1 a 5), para pesar magias de área, cone e linha.
+func _sabio_vizinhos() -> int:
+	if not _alive_foe():
+		return 1
+	var n := 0
+	for m in _monsters():
+		if not m.dead and Rules.gdist(foe.global_position, m.global_position) <= 3.0:
+			n += 1
+	return clampi(n, 1, 5)
+
+
+var _sabio_cc := {}
+
+
+## Grande Sábio: um controle (prender, congelar, atordoar, enraizar) no alvo mais perigoso por perto.
+## Respeita mana, recarga e alcance; pula o controle que o elemento do monstro ignora (docs/magias.md).
+func _sabio_controle() -> bool:
+	var alvo = null
+	var mx := 0.0
+	for m in _monsters():
+		if m.dead or _boneco(m) or Rules.is_safe(m.global_position) or not on_screen(m):
+			continue
+		if Rules.gdist(global_position, m.global_position) > 7.5:
+			continue
+		var a := Sabio.ameaca(m)
+		if a > mx:
+			mx = a
+			alvo = m
+	if alvo == null:
+		return false
+	var agora := Time.get_ticks_msec()
+	if agora < int(_sabio_cc.get(alvo.get_instance_id(), 0)):
+		return false
+	var el := str(alvo.info.get("el", ""))
+	var dd := Rules.gdist(global_position, alvo.global_position)
+	for casa in bar:
+		var id := str(casa)
+		var s := magia_variada(id)
+		if s.is_empty() or str(s.type) != "cc" or not spell_unlocked(id):
+			continue
+		if float(cds.get(id, 0.0)) > 0.0 or mp < float(s.mana) or dd > float(s.get("range", 7.0)) + 0.3:
+			continue
+		if el != "" and (s.get("els", []) as Array).has(el) and ["fogo", "agua", "gelo", "raio"].has(el):
+			continue
+		var antes = foe
+		foe = alvo
+		if lancar_auto(id):
+			_sabio_cc[alvo.get_instance_id()] = agora + 9000
+			return true
+		foe = antes
+	return false
+
+
 ## Magias de ataque da barra prontas e ao alcance: [{id, tipo, forca, mana, recarga}].
 ## "folga" aceita as que ficam prontas dentro desse tempo.
 func _ataques(dd: float, folga := 0.0) -> Array:
 	var res := []
+	var vizinhos := _sabio_vizinhos()
 	for casa in bar:
 		var id := str(casa)
 		var s := magia_variada(id)
 		if s.is_empty() or not Spells.is_attack(s) or not spell_unlocked(id):
 			continue
+		# Grande Sábio: fraqueza/resistência do alvo e quantidade de inimigos pesam na escolha
+		var peso := 1.0
+		if _alive_foe():
+			peso = Rules.elem_mult(foe.info, s.get("els", []))
+			if ["area", "cone", "line"].has(str(s.type)):
+				peso *= 1.0 + 0.35 * float(vizinhos - 1)
 		var recarga := float(cds.get(id, 0.0))
 		if recarga > folga or dd > float(s.get("range", 7.0)) + 0.3 or Time.get_ticks_msec() < int(_falhou.get(id, 0)):
 			continue
 		res.append({"id": id, "tipo": str(s.type), "mana": float(s.mana), "recarga": recarga,
-			"forca": spell_power(s) * Variantes.dano(variante_de(id))})
+			"forca": spell_power(s) * Variantes.dano(variante_de(id)) * peso})
 	return res
 
 

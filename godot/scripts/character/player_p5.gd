@@ -9,6 +9,7 @@ func _auto_play(delta: float) -> void:
 		return
 	_auto_t = 0.15
 	var A := Settings.auto
+	_sabio_tick()
 	var hp_pct := hp * 100.0 / max_hp
 	# cura: a magia de cura (Luz 1 ou 4) que estiver na barra
 	var heal_id := ""
@@ -81,6 +82,8 @@ func _auto_play(delta: float) -> void:
 	# no ataque automático, as magias de Luz entram sozinhas (cura, bênçãos e proteções)
 	if A.ataque and not na_cidade and _action_time <= 0.0 and _auto_luz():
 		return
+	if A.ataque and not na_cidade and _action_time <= 0.0 and _sabio_controle():
+		return
 	if A.ataque and not na_cidade and _alive_foe() and _action_time <= 0.0 and _auto_prim():
 		return
 	if not A.ataque or not _alive_foe() or _action_time > 0.0:
@@ -95,6 +98,43 @@ func _auto_play(delta: float) -> void:
 		escolha = escolher_ataque(dd)
 	if escolha != "":
 		lancar_auto(escolha)
+
+
+## Grande Sábio: painel (criado na primeira fala) e fala com etiqueta (Aviso, Análise, Resposta).
+var sabio_ui = null
+var _sabio_foe_id := 0
+var _sabio_missao := false
+
+
+func sabio_fala(etiqueta: String, texto: String, chave := "", espera := 0.0) -> void:
+	if not bool(Settings.auto.get("sabio", true)):
+		return
+	if sabio_ui == null or not is_instance_valid(sabio_ui):
+		sabio_ui = (load("res://scripts/ui/sabio_painel.gd") as GDScript).new()
+		add_child(sabio_ui)
+	sabio_ui.nivel = level
+	sabio_ui.falar(etiqueta, texto, chave, espera)
+
+
+## Resposta do guia (0 = o que faço agora, 1 = como fico mais forte, 2 = onde acho o monstro).
+func sabio_pergunta(i: int) -> void:
+	sabio_fala("Resposta", Sabio.guia(self, i))
+
+
+func _sabio_tick() -> void:
+	if not bool(Settings.auto.get("sabio", true)):
+		return
+	if hp * 100.0 / max_hp <= 25.0:
+		sabio_fala("Aviso", "Sua vida está baixa. Recue ou use uma cura.", "vida", 12.0)
+	if mp * 100.0 / max_mp <= 15.0:
+		sabio_fala("Aviso", "Sua mana está acabando.", "mana", 15.0)
+	var feita := not task.is_empty() and Quests.completa(task)
+	if feita and not _sabio_missao:
+		sabio_fala("Aviso", "Missão cumprida! Volte até Elyra.", "quest", 5.0)
+	_sabio_missao = feita
+	if _alive_foe() and not _boneco(foe) and foe.get_instance_id() != _sabio_foe_id:
+		_sabio_foe_id = foe.get_instance_id()
+		sabio_fala("Análise", Sabio.analise(foe, level), "analise", 4.0)
 
 
 func _process(delta: float) -> void:

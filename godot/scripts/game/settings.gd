@@ -7,6 +7,7 @@ const PATH := "user://arson_config.cfg"
 ## Automação (menu → Automação). Porcentagens de 5 a 95.
 static var auto := {
 	"alvo": false, "ataque": false,
+	"sabio": true,
 	"cura": false, "cura_pct": 60,
 	"pocao_vida": false, "pocao_vida_pct": 35,
 	"pocao_mana": false, "pocao_mana_pct": 25,

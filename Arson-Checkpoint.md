@@ -1,0 +1,160 @@
+# Arson — Checkpoint Oficial (PC / FPS)
+
+> **Arquivo único de progresso.** Toda IA que trabalhar no Arson deve ler este arquivo antes e
+> atualizá-lo ao final de cada etapa. Não criar outros checkpoints/perf/plano soltos: este é o
+> único. `checkpoint.md` na raiz é de outro assunto (config de modelos) e não deve ser usado.
+
+Última atualização: 2026-12-11 (sessão OpenCode)
+
+---
+
+## Objetivo atual (PC — celular depois)
+
+**Chegar a 100 fps no jogo normal e no mínimo 60 fps em batalha pesada no PC**, medindo com:
+- muitos monstros por perto;
+- combo de **todas** as magias, sem esperar recarga;
+- personagem **vento/raio nível 500**.
+
+Celular fica para outra etapa (não mexer no comportamento mobile sem pedido).
+
+---
+
+## Onde o trabalho parou
+
+Último commit publicado: **v0.19.197** (`d45a313`), todos os builds verdes, nada pendente de envio.
+
+A sessão anterior (Claude Code) otimizou celular e criou a opção **Modo 60 fps**. Resultado medido
+no PC com o combo pesado (nível 600, qualidade 3, boneco de teste):
+
+| Cenário (PC, mesma máquina) | fps |
+|---|---|
+| Parado (vila/rua) | ~77 |
+| Combo sem Modo 60 fps | 22–24 |
+| Combo com Modo 60 fps | **34** |
+| Sem HUD e telas (parado) | 153 |
+| Sem luzes (parado) | 109 |
+| Combo — desenhos por quadro | ~1.146 → 384 com Modo 60 |
+
+O próximo corte indicado na sessão anterior: **os próprios desenhos das magias e as invocações**.
+Foi exatamente onde parou.
+
+---
+
+## O que já foi feito (resumo do que NÃO precisa refazer)
+
+- v0.19.125: cenário longe da tela escondido.
+- v0.19.123: LOD de equipamento quando o FPS cai.
+- v0.19.150: 10 níveis de qualidade, clima otimizado.
+- v0.19.175: rede 20x/s, medição de FPS por partes (`Prof`).
+- v0.19.188: carregamento 3x mais rápido, celular mais leve.
+- v0.19.189: celular não desenha chão/enfeites fora da tela.
+- v0.19.192: celular desenha só monstros perto da tela.
+- v0.19.194: varreduras do mapa divididas entre quadros.
+- v0.19.195: nomes e botões de magia desenhados em lote.
+- v0.19.196: opção **Modo 60 fps** (Menu → Gráficos).
+- v0.19.197: toque no minimapa abre o mapa grande no celular.
+
+Infra já existente em `godot/scripts/game/perf.gd`:
+- dormir monstros longe (`_dormir_monstros`), esconder cenário longe (`_cull_cenario`),
+  apagar luzes longe (`_cull_lights`), LOD de personagem, resolução automática,
+  estatísticas via `Prof` (`ARSONPERF`, `ARSONQ`), censo de nós (`ARSONCENSO`).
+
+---
+
+## Como medir (benchmark oficial)
+
+Godot usado: `C:\Godot\Godot_v4.7.2-stable_win64_console.exe`.
+
+- Teste de FPS já existente (parado, por locais + desligando partes): flag `--teste-fps`
+  (código em `godot/scripts/world/island_p6.gd`).
+- **Batalha pesada:** flag `--teste-fps-combate` (adicionada nesta etapa — ver abaixo).
+  Ela monta vento/raio nível 500, enche a tela de monstros e solta o combo completo,
+  medindo fps/mediana/p90 com Modo 60 desligado e ligado. É a régua oficial do objetivo.
+
+Rodar a partir de `godot/`:
+
+```powershell
+$S = "$env:TEMP\arson-perf"; New-Item -ItemType Directory -Force $S | Out-Null
+& C:\Godot\Godot_v4.7.2-stable_win64_console.exe --max-fps 0 -- --teste-fps-combate 2>&1 |
+  Tee-Object "$S\combate.log"
+```
+
+Observações:
+- Não usar `--headless` para medir fps de desenho: headless não renderiza.
+- `--fixed-fps` também distorce a medição; só usar para testes de lógica.
+- O benchmark NÃO altera arquivos do jogo (diferente dos scripts soltos da sessão antiga).
+- Sempre registrar o número medido neste checkpoint (data + resultado).
+
+---
+
+## Próximos passos (em ordem)
+
+1. [ ] Criar benchmark permanente `--teste-fps-combate` (sem patch temporário em `island_p7`).
+2. [ ] Medir baseline atual com ele e registrar aqui.
+3. [ ] Otimizar desenhos das magias (partículas/poças/traços) no PC — medir de novo.
+4. [ ] Otimizar invocações (quantidade e desenho) — medir de novo.
+5. [ ] Repetir até 100 fps normal / ≥60 fps no combo pesado.
+6. [ ] (Depois) levar os ganhos seguros para o celular.
+
+---
+
+## Regras para não deixar arquivos soltos
+
+- Não criar `bench.js`, `corpoN.gd`, `teste_*` temporários na raiz nem em `godot/scripts`.
+  Benchmark oficial = `--teste-fps-combate` dentro do projeto.
+- Se precisar de um teste pontual, usar a pasta temporária do sistema e apagar depois.
+- Commits e changelog seguem o padrão do projeto (`v0.19.xxx: ...`).
+- Antes de publicar: rodar o teste de regressão `--teste-gm` e checar `git status`.
+- Perfil de teste separado: definir `APPDATA` para uma pasta temporária, para não sujar o save real.
+
+---
+
+## Ambiente / pegadinhas conhecidas
+
+- Rodar de `E:\Claude Jobs\arson\godot` (onde está `project.godot`).
+- Em teste headless o jogo usa `island.tscn`; builds `arsonpc` usam `app_inicio.tscn`.
+- A cidade tem ~25 mil nós; o censo (`ARSONCENSO`) só aparece com `--prof`.
+- Save/config ficam em `%APPDATA%\Godot\app_userdata\Arson\arson_config.cfg`.
+- Nada de GUI/janela em testes automáticos de lógica; para fps de verdade, janela normal.
+
+---
+
+## 2026-12-11 — Claude Code: física dos monstros (monitor esquerdo, --max-fps 60, 40 monstros parados)
+
+Ruído alto: a mesma configuração deu 20 e 39 fps em rodadas diferentes. Só valem diferenças grandes.
+- `ocultar` (esconder visual), `nomes`, `luzes` desligados: sem ganho mensurável (22–26 fps).
+- `colisao` desligada: 20 → 24 fps, fis 12,8 → 9,8 ms.
+- `phys30` (física a 30 Hz): 20 → 35 fps, passos/quadro 2,8 → 0,85.
+- `inerte` (monstros não pensam nem andam): fis 4 ms; com `colisao` junto: 48 fps.
+- Conclusão: o custo é o passo de física/IA dos 40 monstros (≈8 ms por passo, repetido 2–3x por quadro quando cai). Caminho: passo menor para monstros longe do jogador, e colisão monstro×monstro mais barata.
+- Opencode tinha editado de novo `project.godot`, `settings.gd`, `prof.gd`, `perf.gd`, `island.gd` (autoloads/class_name); revertido. Não repetir.
+
+## 2026-12-14 — monitor 1, tela cheia, sem limite de fps (180 Hz), 40 monstros atacando
+- Publicado v0.19.198: monstro que pensa de 3 em 3 andava a 1/3 (273 px → 91 px em 2 s); corrigido em `_deslizar`.
+- Base 12–14 fps; física dos monstros desligada: 63 fps, fis 0,66 ms (contra ~15 ms/passo, 3 passos/quadro).
+- IA 1/2/3: sem diferença (9–10 fps, com habilidades). Sem habilidades: 12. Efeitos congelados: sem ganho.
+- Sem colisão monstro×monstro: 12 → 12–15 fps, fis 20 → 16 ms. Ganho pequeno; não aplicado.
+- Cenário vazio: 97 fps.
+- Próximo: medir com 15 monstros (luta realista); perfilar o passo de física por dentro.
+
+### 2026-12-14 (tarde) — rampa de monstros, PC, monitor 1. TESTES PAUSADOS a pedido
+- Monstros atacando, sem magias (fps nível 1 / nível 10): 1: 116/108; 4: 106/79; 8: 63/60; 12: 52/46; 16: 41/37; 24: 26/19; 32: 19/15; 40: 16/12.
+- Com combo de todas as magias (nível 1): 1: 55; 2: 41; 4: 24–44; 8: 29–31; 16: 19–24; 40: 11–13.
+- Janela 640x360 = tela cheia: limite é o processador, não a placa.
+- 40 monstros: quadro ~70 ms; física ~15 ms/passo x3; renderização CPU 15 ms, GPU 8 ms.
+- Física 30 Hz no PC: 40 monstros 14→17,5 fps sem magias; sem ganho (ou pior) no combo. Não aplicado.
+- Benchmark: `--teste-fps=rampa|rampacombo --bench-nivel=N --bench-rampa=4,16,40` (island_p6.gd, sem commit).
+
+### 2026-12-14 — v0.19.199 publicada
+- Física a 30 Hz no PC em batalha com fps < 35: 24 monstros 15 → 32 fps; 40: 13 → 19.
+- Descartado (sem ganho): efeitos adaptativos, IA espaçada, lote de triângulos, pré-alocação (cópia em E:\Claude Jobs\backup-opencode\descartado-2026-12-14.patch).
+
+### 2026-12-14 — v0.19.200: dano somado por segundo
+- Combo (nível 1, 1/1/1/8/16 monstros): antes ~56-61/41-43/40/27-29/22-25; depois 58-66/42-46/41-45/32-33/23-24 fps. Ganho dentro do ruído; o ganho é de leitura.
+- Limite de enfeites em luta (cheio > 5): ~4%, ruído; descartado. Falta testar redesenho 3x mais lento em luta pesada.
+- `--teste-bonecos` já falhava antes (rato protegido=false) e não se encerra sozinho.
+
+## Grande Sábio — Fase 1 (2026-12-16)
+- Automação virou Grande Sábio (aba do menu). Só usa as magias que já existem; nada de magia nova, dano, mana ou recarga mudados.
+- Escolha de ataque pesa fraqueza/resistência do alvo e nº de inimigos juntos (área/cone/linha); controle (cc) no alvo mais perigoso, sem controle que o elemento do monstro ignora. Código: player_p4.gd (`_ataques`, `_sabio_controle`), player_p5.gd (`_sabio_tick`).
+- Painel `ui/sabio_painel.gd` (《Aviso》《Análise》《Resposta》, letra por letra, brilho por estágio) e textos em `game/sabio.gd`. Opção "sabio" em Settings.auto. Pendente: testar no jogo; fases 2 a 6 (só visual das magias existentes).
