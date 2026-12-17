@@ -86,3 +86,12 @@ b/bn); corrigi tipando String (1 tentativa) e recarregou OK. --teste-primordial/
 - Dúvidas / bloqueios: processo de teste não encerra sozinho (matei após linhas OK). Árvore tem 3 painéis fixos: com vários pilares ativos mostra os dois primeiros não-Luz + Luz; isso é limitação visual conhecida, não bloqueio para a barra.
 - Commit: e9a0ffb
 
+
+## 2026-12-17 - Frente A / 6f - Big Pickle (OpenCode)
+- Arquivos: godot/scripts/game/mage_class.gd, godot/scripts/ui/ficha.gd, godot/scripts/ui/game_menu_p1.gd, godot/scripts/ui/hud.gd, godot/scripts/ui/title_screen_p1.gd, godot/scripts/world/island_p8.gd, docs/grimorio-espiral-plano.md, docs/opencode-log.md
+- Comandos de verificação e resultado (cole a linha de saída): cd godot; $env:APPDATA=$env:TEMP+"\arson-appdata"; Start-Process Godot_v4.7.2-stable_win64_console.exe --headless --path . --quit-after 25 (capturado) => exit= script_errors=0. --headless --path . -- --teste-pilares (APPDATA separado, timeout 60s, processo morto após imprimir) => script_errors=0, saída: PILARES ativou=true fogo_base=true / PILARES agua1=true gelo_travado=true gelo1=true / PILARES barra=true elementos=["fogo", "lava", "agua", "gelo", "luz"] / MAGO nome=Mago unico=true classe_ok=true / PILARES OK.
+- Verificado: sim (carga headless; MageClass.display_name() retorna "Mago"; alid("fogo") e info("fogo").elementos.size()==2 seguem OK). O que NÃO foi verificado: aparência em janela/cartões da tela inicial, ficha, HUD e menu em execução; --teste-magias, --teste-primordial, --teste-autoluz nesta subetapa.
+- Decisões tomadas e por quê: unifiquei apenas o TEXTO visível com MageClass.display_name() -> "Mago", sem apagar classe, ORDER ou DATA. Os 5 pontos que mostravam a classe ao jogador (ficha, menu, HUD, cartão de criação e cartão de personagem salvo) passaram a usar o helper; DATA[c].nome permanece como dado (não é mais exibido como rótulo de classe). Cartões de criação continuam distinguíveis pela linha de elementos (Fogo · Lava · Luz), coerente com "Mago com qualquer pilar" (etapa 6). Também marquei 6b no checklist: o commit d45b8fc existe, mas a caixa estava desmarcada.
+- Dúvidas / bloqueios: processo de teste não encerra sozinho (matei após as linhas OK). Em island_p14.gd:370 há um MageClass.info(cl).nome em estado de jogador remoto de teste (nome placeholder, não rótulo de classe do jogador) — deixado intacto por ser fora do escopo.
+- Commit: bd62e70
+

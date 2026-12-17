@@ -288,7 +288,7 @@ func _class_card(c: String) -> Control:
 	emb.custom_minimum_size = Vector2(0, 86)
 	emb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(emb)
-	v.add_child(_lbl(d.nome, 18, d.cor.lightened(0.15)))
+	v.add_child(_lbl(MageClass.display_name(), 18, d.cor.lightened(0.15)))
 	v.add_child(_lbl("%s · %s · Luz" % d.elementos, 13, GOLD))
 	var ds := _lbl(d.desc, 12, DIM)
 	ds.custom_minimum_size = Vector2(194, 0)
@@ -384,7 +384,7 @@ func _slot_card(n: int) -> Control:
 	av.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(av)
 	v.add_child(_lbl(inf.nome, 19, Color(1, 0.92, 0.78)))
-	v.add_child(_lbl(d.nome, 14, d.cor.lightened(0.15)))
+	v.add_child(_lbl(MageClass.display_name(), 14, d.cor.lightened(0.15)))
 	v.add_child(_lbl("Nível %d" % inf.nivel, 14, GOLD))
 	var sp3 := Control.new()
 	sp3.size_flags_vertical = Control.SIZE_EXPAND_FILL

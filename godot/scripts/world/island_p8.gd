@@ -546,4 +546,8 @@ func _teste_pilares() -> void:
 	print("PILARES agua1=", agua1, " gelo_travado=", gelo_travado, " gelo1=", gelo1)
 	print("PILARES barra=", na_barra, " elementos=", els)
 	ok = ok and agua1 and gelo_travado and gelo1 and na_barra and els.has("fogo") and els.has("agua") and els.has("luz")
+	var nome_unico: bool = MageClass.display_name() == "Mago"
+	var classe_ok: bool = MageClass.valid("fogo") and MageClass.info("fogo").elementos.size() == 2
+	print("MAGO nome=", MageClass.display_name(), " unico=", nome_unico, " classe_ok=", classe_ok)
+	ok = ok and nome_unico and classe_ok
 	print("PILARES OK" if ok else "PILARES FALHOU")

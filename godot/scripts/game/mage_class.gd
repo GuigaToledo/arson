@@ -55,3 +55,9 @@ static func info(c: String) -> Dictionary:
 
 static func valid(c: String) -> bool:
 	return DATA.has(c)
+
+
+## Nome visível único: com qualquer pilar ativo o personagem é "Mago". `classe` segue como
+## parâmetro extensível (visual, itens e elementos iniciais); apenas o texto é unificado.
+static func display_name() -> String:
+	return "Mago"

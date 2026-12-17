@@ -51,11 +51,11 @@ O cÃ³digo atual nÃ£o contradiz nenhuma decisÃ£o fechada do briefing.
 - [x] 5 LiberaÃ§Ã£o por pilar: `prim_liberada`, `pilar_completo`, `prim_marco` em player_p2.gd; escudo fundido (`fus:3`) bloqueado; `FUS_REQ[5]` = 31 (summon fundido). `--teste-primordial` reescrito para a regra nova e dÃ¡ PRIM OK. LanÃ§a Solar e Renascimento ainda nÃ£o existem (Cataclismo depende deles: etapa 7)
 - [~] 6 Qualquer pilar (em andamento)
   - [x] 6a `pilares_ativos` (pilar->true) salvo/carregado em `player_p2.gd`; Luz e pilar da classe ativos (terra mapeada para natureza). Carga headless OK; `--teste-primordial` imprimiu `PRIM OK` (processo nÃ£o encerrou sozinho em 180s, morto apÃ³s sucesso). `--teste-magias`/`--teste-autoluz` nÃ£o rodados nesta subetapa.
-  - [ ] 6b `nivel_el`/liberaÃ§Ã£o por pilar ativo (elemento ativo sem registro comeÃ§a em 1)
+  - [x] 6b `nivel_el`/liberaÃ§Ã£o por pilar ativo (elemento ativo sem registro comeÃ§a em 1)
   - [x] 6c ação de ativar pilar: botão "Seguir este pilar" no `ui/grimorio_espiral.gd` (visível quando pilar selecionado está inativo); chama `player.ativar_pilar(pid)` + `player.save()` sem custo/limite. Carga headless OK (script_errors=0). NÃO verificado em tela/clique real.
   - [x] 6d ganho/uso de magia por pilar ativo: `_ganho_el`/`_announce_spells` usam pilar/evolução via `Pilares`; `magic_mult`/`magic_level`/`spell_req` suportam evolução de qualquer pilar; `primordiais.gd` resolve els pelo pilar dono e não bloqueia por classe; `--teste-pilares` prova 2 pilares ativos e `spell_unlocked` (base/evolução). Carga headless OK; `--teste-primordial`/`--teste-autoluz` imprimiram OK (processos mortos após timeout). Falta: barra/treino multi-pilar (6e) e fusões multi-pilar (não verificadas).
   - [x] 6e barra/árvore/treino com pilares ativos: `elementos_ativos()` em `player_p2.gd` (base+evolução de cada pilar ativo + Luz); treino (`game_menu_p1.gd`) e árvore (`spell_tree_p2.gd`) usam essa lista. `--teste-pilares` confirma `bar[0]="agua:1"` e `bar_spell`/`spell_unlocked` OK, elementos=`[fogo,lava,agua,gelo,luz]`. Carga headless OK. NÃO verificado em tela.
-  - [ ] 6f textos "Mago" (sem apagar parÃ¢metro classe)
+  - [x] 6f textos "Mago": `MageClass.display_name()` retorna "Mago" e passou a ser usado na ficha (`ui/ficha.gd`), menu (`ui/game_menu_p1.gd`), HUD (`ui/hud.gd`) e nos cartões da tela inicial (`ui/title_screen_p1.gd`: criação e lista de personagens). `classe` e `MageClass.DATA` intactos (`valid("fogo")` e `elementos` preservados). `--teste-pilares` imprime `MAGO nome=Mago unico=true classe_ok=true`; carga headless OK. NÃO verificado em tela/janela.
 - [ ] 7 LanÃ§a Solar e Renascimento
 - [ ] 8 Itens misturados
 - [ ] 9 Reset (aguardando ordem)
