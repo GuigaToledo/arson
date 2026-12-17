@@ -349,13 +349,63 @@ func magic_req(id: String) -> int:
 	return tier_req(t)  # nível do próprio elemento
 
 
+## Grimório dos Cinco Pilares: posição de uma primordial no pilar ({pilar, idx}; idx 3 = central).
+func _prim_pos(id: String) -> Dictionary:
+	for pid in Pilares.PILARES:
+		var p: Dictionary = Pilares.PILARES[pid]
+		var i: int = (p.prim as Array).find(id)
+		if i >= 0:
+			return {"pilar": pid, "idx": i}
+		if str(p.central) == id:
+			return {"pilar": pid, "idx": 3}
+	return {}
+
+
+## A árvore do pilar está completa? (Luz: as 8 magias; os outros: summon fundido.)
+func pilar_completo(pid: String) -> bool:
+	var p: Dictionary = Pilares.PILARES[pid]
+	if pid == "luz":
+		return elem_level("luz") >= tier_req(8)
+	return elem_level(str(p.evolucao)) >= int(FUS_REQ.get(5, Pilares.NIVEL_SUMMON_FUNDIDO))
+
+
+## Primordial, central ou Cataclismo liberado: rei (Mago Primordial) + árvore do pilar completa + nível do
+## elemento base no marco; a central abre com as 3 primordiais do pilar; o Cataclismo, com as 5 centrais.
+func prim_liberada(id: String) -> bool:
+	if id == Pilares.CATACLISMO:
+		for pid in Pilares.ORDEM:
+			if not prim_liberada(str(Pilares.PILARES[pid].central)):
+				return false
+		return true
+	var pos := _prim_pos(id)
+	if pos.is_empty():
+		return false
+	var p: Dictionary = Pilares.PILARES[pos.pilar]
+	if int(pos.idx) == 3:
+		for k in p.prim:
+			if not prim_liberada(str(k)):
+				return false
+		return true
+	return mago_real and pilar_completo(str(pos.pilar)) and elem_level(str(p.base)) >= int(p.marcos[int(pos.idx)])
+
+
+## Nível do elemento base que abre a primordial (marco); a central usa o último marco.
+func prim_marco(id: String) -> int:
+	var pos := _prim_pos(id)
+	if pos.is_empty():
+		return 0
+	return int(Pilares.PILARES[pos.pilar].marcos[mini(int(pos.idx), 2)])
+
+
 ## A magia (id) está liberada para este personagem?
 func spell_unlocked(id: String) -> bool:
 	var s := Spells.get_spell(id, classe)
 	if s.is_empty():
 		return false
 	if id.begins_with("prim:"):
-		return mago_real and magia() >= Primordiais.nivel(id, classe)
+		return prim_liberada(id)
+	if id == "fus:3":
+		return false  # escudo fundido removido (Grimório dos Cinco Pilares)
 	if id.begins_with("fus:"):
 		return elem_level(elem_b()) >= magic_req(id)
 	return elem_level(str(s.els[0])) >= magic_req(id)
@@ -368,7 +418,7 @@ func spell_up(id: String) -> int:
 	if s.is_empty() or not spell_unlocked(id):
 		return 0
 	if id.begins_with("prim:"):
-		return clampi(magia() - Primordiais.nivel(id, classe) + 1, 1, 5)
+		return clampi(elem_level(str(Pilares.PILARES[str(_prim_pos(id).get("pilar", "fogo"))].base)) - prim_marco(id) + 1, 1, 5) if id != Pilares.CATACLISMO else 5
 	var t := int(s.tier)
 	var lv: int
 	var req: int
@@ -424,7 +474,17 @@ func spell_req(id: String) -> String:
 	if s.is_empty():
 		return ""
 	if id.begins_with("prim:"):
-		return "nível mágico %d (Mago Primordial)" % Primordiais.nivel(id, classe) if mago_real else "ser promovido a Mago Primordial (rei, nível 60)"
+		if not mago_real:
+			return "ser promovido a Mago Primordial (rei, nível 60)"
+		var pos := _prim_pos(id)
+		if id == Pilares.CATACLISMO:
+			return "as 5 magias centrais liberadas"
+		if pos.is_empty():
+			return "pilar ainda não disponível"
+		var pp: Dictionary = Pilares.PILARES[pos.pilar]
+		if int(pos.idx) == 3:
+			return "as 3 primordiais de %s" % pp.nome
+		return "árvore de %s completa e %s nível %d" % [pp.nome, Spellbook.ELEMENTS[str(pp.base)].nome, prim_marco(id)]
 	var nb: String = Spellbook.ELEMENTS[elem_b()].nome
 	if id.begins_with("fus:"):
 		return "%s nível %d (magia suprema)" % [nb, magic_req(id)]

@@ -121,7 +121,7 @@ func _ctext(c: Control, font: Font, p: Vector2, s: String, fs: int, col: Color) 
 
 func _req_lv(id: String) -> String:
 	if id.begins_with("prim:"):
-		return str(Primordiais.nivel(id, player.classe))
+		return str(player.prim_marco(id))
 	return str(player.magic_req(id))
 
 

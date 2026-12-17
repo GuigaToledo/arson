@@ -392,21 +392,25 @@ func _teste_primordial() -> void:
 	player.skills.magia = [120, 0.0]
 	player.global_position = Iso.to_screen(_free_tile(CAMPO_TESTE))
 	var ok := true
-	# libera só com a promoção e no nível certo
+	# libera pelo pilar: promoção do rei + árvore completa + nível do elemento base no marco (71/81/91)
 	player.level = 200
-	player.skills.magia = [120, 0.0]
+	player.classe = "agua"
 	player.mago_real = false
-	var trancada: bool = not player.spell_unlocked("prim:fenda")
+	player.niveis_el = {"agua": [95, 0.0], "gelo": [31, 0.0], "luz": [1, 0.0]}
+	var trancada: bool = not player.spell_unlocked("prim:eco")
 	player.mago_real = true
-	player.skills.magia = [60, 0.0]
-	var nivel_59: bool = not player.spell_unlocked("prim:fenda")
-	player.skills.magia = [61, 0.0]
-	var nivel_60: bool = player.spell_unlocked("prim:fenda") and not player.spell_unlocked("prim:escudo") and player.spell_up("prim:fenda") == 1
-	player.skills.magia = [66, 0.0]
-	nivel_60 = nivel_60 and player.spell_unlocked("prim:escudo") and player.spell_up("prim:fenda") == 5
+	player.niveis_el = {"agua": [70, 0.0], "gelo": [31, 0.0], "luz": [1, 0.0]}
+	var nivel_59: bool = not player.spell_unlocked("prim:eco")
+	player.niveis_el.agua = [71, 0.0]
+	var nivel_60: bool = player.spell_unlocked("prim:eco") and not player.spell_unlocked("prim:transposicao") and player.spell_up("prim:eco") == 1
+	player.niveis_el.agua = [91, 0.0]
+	nivel_60 = nivel_60 and player.spell_unlocked("prim:dizimo") and player.spell_unlocked("prim:fenda") and not player.spell_unlocked("prim:cata")
+	player.niveis_el.gelo = [30, 0.0]
+	nivel_60 = nivel_60 and not player.spell_unlocked("prim:eco")  # sem o summon fundido a árvore não está completa
+	player.niveis_el = {}
 	player.level = 200
 	player.skills.magia = [120, 0.0]
-	print("PRIM libera trancada=", trancada, " nv59=", nivel_59, " nv60=", nivel_60)
+	print("PRIM libera trancada=", trancada, " antes_marco=", nivel_59, " pilar=", nivel_60)
 	ok = ok and trancada and nivel_59 and nivel_60
 	# o rei promove
 	var rei: Npc = null
@@ -434,8 +438,14 @@ func _teste_primordial() -> void:
 	var erros := []
 	for classe in ["fogo", "agua", "vento", "terra"]:
 		player.classe = classe
+		player.niveis_el = {}
+		for e in Spellbook.ELEMENTS:
+			player.niveis_el[e] = [120, 0.0]
 		player.mp = player.max_mp
 		for id in P.ids(classe):
+			if not player.spell_unlocked(id):
+				print("PRIM pulada (central de outro pilar, só na etapa 6): ", classe, " ", id)
+				continue
 			player.cds.clear()
 			player.mp = player.max_mp
 			player.global_position = Iso.to_screen(_free_tile(CAMPO_TESTE))

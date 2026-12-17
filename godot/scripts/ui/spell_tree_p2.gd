@@ -92,7 +92,7 @@ func _paint_primordiais(c: Control, font: Font) -> void:
 		var col := i % 3 if i < 9 else 1  # a décima fica sozinha, embaixo no meio
 		var row := i / 3 if i < 9 else 3
 		var p := Vector2(_ppx + _ppw * (0.22 + 0.28 * col), HEAD + 6 + (_treeh - HEAD - 12) * (0.10 + 0.27 * row))
-		var info := {"id": id, "fus": 1, "nome": sp.nome, "kind": "Primordial", "desc": "%s · nível mágico %d. %s" % [sp.kind, Primordiais.nivel(id, player.classe), sp.desc], "req": player.spell_req(id)}
+		var info := {"id": id, "fus": 1, "nome": sp.nome, "kind": "Primordial", "desc": "%s. %s" % [sp.kind, sp.desc], "req": player.spell_req(id)}
 		_node(c, font, p, id, false, info)
 	if not player.mago_real:
 		var rr := Rect2(_ppx + 6, _treeh - 56, _ppw - 12, 48)

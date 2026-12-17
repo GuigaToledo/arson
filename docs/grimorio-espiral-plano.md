@@ -48,7 +48,7 @@ O código atual não contradiz nenhuma decisão fechada do briefing.
 - [x] 2 HUD espiral (leitura): `ui/grimorio_espiral.gd` + aba "Grimório" no menu. Só carregamento headless verificado; desenho NÃO visto na tela, conferir no jogo
 - [~] 3 Catálogo e texto "Mago": ADIADO e fundido na etapa 6. Os nomes "Mago do Fogo/da Água/..." (game/mage_class.gd) são a tela de escolha de classe; trocar só o texto deixaria a interface incoerente. As centrais já estão em pilares.gd
 - [x] 4 Níveis por elemento + migração: `elem_level(el)` agora é o nível PRÓPRIO do elemento (`niveis_el`, semeado pela regra antiga ao primeiro ganho; GM e nível 100 usam a regra antiga). `spell_unlocked`, `magic_req`, `spell_req` e as placas da árvore usam o nível do elemento. A evolução desperta quando a base chega ao 31. Primordiais ainda usam `magia()` (etapa 5). Verificado só com carga headless + `--teste-autoluz`; progressão real NÃO testada em jogo
-- [ ] 5 Liberação por pilar
+- [x] 5 Liberação por pilar: `prim_liberada`, `pilar_completo`, `prim_marco` em player_p2.gd; escudo fundido (`fus:3`) bloqueado; `FUS_REQ[5]` = 31 (summon fundido). `--teste-primordial` reescrito para a regra nova e dá PRIM OK. Lança Solar e Renascimento ainda não existem (Cataclismo depende deles: etapa 7)
 - [ ] 6 Qualquer pilar
 - [ ] 7 Lança Solar e Renascimento
 - [ ] 8 Itens misturados
