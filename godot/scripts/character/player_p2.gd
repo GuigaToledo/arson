@@ -498,32 +498,44 @@ func spell_req(id: String) -> String:
 		if int(pos.idx) == 3:
 			return "as 3 primordiais de %s" % pp.nome
 		return "árvore de %s completa e %s nível %d" % [pp.nome, Spellbook.ELEMENTS[str(pp.base)].nome, prim_marco(id)]
-	var nb: String = Spellbook.ELEMENTS[elem_b()].nome
 	if id.begins_with("fus:"):
+		var el_fus := str(s.els[1]) if s.els.size() > 1 else elem_b()
+		var nb: String = str(Spellbook.ELEMENTS[el_fus].nome) if Spellbook.ELEMENTS.has(el_fus) else el_fus
 		return "%s nível %d (magia suprema)" % [nb, magic_req(id)]
-	var en: String = Spellbook.ELEMENTS[str(s.els[0])].nome
-	if str(s.els[0]) == elem_b():
-		return "%s nível %d (%s desperta quando %s chega ao 31)" % [en, magic_req(id), nb, Spellbook.ELEMENTS[elem_a()].nome]
+	var el := str(s.els[0])
+	var en: String = str(Spellbook.ELEMENTS[el].nome) if Spellbook.ELEMENTS.has(el) else el
+	if _is_evo_el(el):
+		var pid := Pilares.do_elemento(el)
+		var base := str(Pilares.PILARES[pid].base) if pid != "" else elem_a()
+		var bn: String = str(Spellbook.ELEMENTS[base].nome) if Spellbook.ELEMENTS.has(base) else base
+		return "%s nível %d (%s desperta quando %s chega ao %d)" % [en, magic_req(id), en, bn, Pilares.DESPERTA_EVOLUCAO]
 	return "%s nível %d" % [en, magic_req(id)]
 
 
-## Nível de magia que vale para o dano/cura: o segundo elemento vem depois do primeiro (mais forte);
-## as misturas somam os dois.
+## Nível de magia que vale para o dano/cura: evolução é mais forte; misturas somam os dois.
 func magic_level(s: Dictionary) -> float:
 	var id := str(s.get("id", ""))
 	if id.begins_with("fus:"):
 		return float(elem_level(elem_a()) + elem_level(elem_b()))
 	var el := str(s.els[0])
-	if el == elem_b() and el != "luz":
+	if _is_evo_el(el) and el != "luz":
 		return float(elem_level(el)) + 25.0
 	return float(elem_level(el))
+
+
+func _is_evo_el(el: String) -> bool:
+	var pid := Pilares.do_elemento(el)
+	if pid == "":
+		return false
+	return str(Pilares.PILARES[pid].get("evolucao", "")) == el
 
 
 func magic_mult(s: Dictionary) -> float:
 	var id := str(s.get("id", ""))
 	if id.begins_with("fus:"):
 		return 2.0 if int(s.tier) >= 7 else 1.3
-	return 1.35 if str(s.els[0]) == elem_b() and str(s.els[0]) != "luz" else 1.0
+	var el := str(s.els[0]) if not s.els.is_empty() else ""
+	return 1.35 if _is_evo_el(el) and el != "luz" else 1.0
 
 
 ## Poder (dano e cura): vem do nível de MAGIA do elemento, não do nível do personagem
@@ -563,7 +575,17 @@ func _announce_spells(k: String) -> void:
 			CombatText.add(global_position + Vector2(0, -170), "NOVA MAGIA: %s!" % sp.nome, col.lightened(0.3), true)
 		elif lv > tier_req(t) and lv <= tier_req(t) + 4:
 			CombatText.add(global_position + Vector2(0, -170), "%s: melhoria %d/5" % [sp.nome, spell_up(id)], col.lightened(0.3), true)
-	if k == elem_b():
+	var pid := Pilares.do_elemento(k)
+	if pid == "":
+		return
+	var p: Dictionary = Pilares.PILARES.get(pid, {})
+	var base := str(p.get("base", ""))
+	var evo := str(p.get("evolucao", ""))
+	if k == base and lv == Pilares.DESPERTA_EVOLUCAO and evo != "" and Spellbook.ELEMENTS.has(evo):
+		var c2: Color = Spellbook.ELEMENTS[evo].cor
+		CombatText.add(global_position + Vector2(0, -150), "NOVO ELEMENTO: %s!" % Spellbook.ELEMENTS[evo].nome, c2, true)
+		SpellFx.level_up(get_parent(), global_position, c2)
+	if k == evo and evo != "":
 		for t in FUS_REQ:
 			if lv == int(FUS_REQ[t]):
 				var fs := Spells.get_spell("fus:%d" % t, classe)
@@ -638,7 +660,7 @@ func _ganho_el(el: String, amt: float) -> void:
 	if not niveis_el.has(el):
 		var ini := nivel_el(el)
 		if ini <= 0:
-			return  # elemento ainda dormente (evolução antes do base chegar ao 31)
+			return  # elemento/pilar ainda não ativo (ou evolução antes do base chegar ao 31)
 		niveis_el[el] = [ini, 0.0]
 	var sk: Array = niveis_el[el]
 	sk[1] = float(sk[1]) + amt
@@ -651,10 +673,6 @@ func _ganho_el(el: String, amt: float) -> void:
 		var col: Color = Spellbook.ELEMENTS[el].cor
 		CombatText.add(global_position + Vector2(0, -118), "%s %d!" % [Spellbook.ELEMENTS[el].nome, int(sk[0])], col.lightened(0.2), true)
 		_announce_spells(el)
-		if el == elem_a() and int(sk[0]) == 31:
-			var c2: Color = Spellbook.ELEMENTS[elem_b()].cor
-			CombatText.add(global_position + Vector2(0, -150), "NOVO ELEMENTO: %s!" % Spellbook.ELEMENTS[elem_b()].nome, c2, true)
-			SpellFx.level_up(get_parent(), global_position, c2)
 
 
 func skill_gain(k: String, amt: float) -> void:

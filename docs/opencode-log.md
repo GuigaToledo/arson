@@ -57,3 +57,14 @@ ivel_el() para só liberar nível de elemento se o pilar estiver ativo (ou compa
 - Dúvidas / bloqueios: sem teste automatizado de UI; validação visual pendente.
 - Commit: d8e2efd
 
+
+## 2026-12-17 - Frente A / 6d (parcial) - Big Pickle (OpenCode)
+- Arquivos: godot/scripts/character/player_p2.gd, godot/scripts/game/primordiais.gd, docs/grimorio-espiral-plano.md, docs/opencode-log.md
+- Comandos de verificação e resultado (cole a linha de saída): cd godot; C:\Users\mirc_\AppData\Roaming=C:\Users\mirc_\AppData\Local\Temp+"\arson-appdata"; Start-Process Godot_v4.7.2-stable_win64_console.exe --headless --path . --quit-after 25 (capturado) => exit= script_errors=0 (após correção de parse). --headless --path . -- --teste-primordial (APPDATA separado, timeout 180s, processo morto após timeout) => script_errors=0 e saída contém PRIM OK (últimas linhas incluem PRIM eco hp antes=4315271 depois=2980983 / PRIM OK). --headless --path . -- --teste-autoluz (APPDATA separado, timeout 150s, processo morto após timeout) => script_errors=0 e saída contém AUTOLUZ OK.
+- Verificado: sim (carga sem SCRIPT ERROR; primordial e autoluz chegaram a OK antes do timeout do processo). O que NÃO foi verificado: --teste-magias; ativação real de segundo pilar em gameplay; barra/UI de treino com pilares mistos; comportamento de fusões para pilares não-classe além do caminho existente.
+- Decisões tomadas e por quê: 6d mínima segura: _ganho_el/_announce_spells passaram a usar pilar/evolução por Pilares (despertar/aviso de “novo elemento” e suprema por pilar), magic_mult/magic_level/spell_req deixaram de depender de elem_b() fixo da classe para evolução. Em primordiais.gd removi o gate por 
+ivel(id, classe)==0 e passei a resolver els pelo pilar dono da primordial (fallback classe) para não bloquear primordiais de pilares ativos fora da classe. Não mudei default_bar nem adicionei --teste-pilares ainda.
+- Dúvidas / bloqueios: primeira carga falhou com Parse Error em player_p2.gd (tipo inferido de 
+b/bn); corrigi tipando String (1 tentativa) e recarregou OK. --teste-primordial/--teste-autoluz não encerram sozinhos no timeout (matei após OK).
+- Commit: 7cafa6e
+

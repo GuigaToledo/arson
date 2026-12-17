@@ -66,11 +66,30 @@ static func nivel(id: String, classe: String) -> int:
 ## A magia no formato do catálogo de magias (ver game/spells.gd).
 static func spell(id: String, classe: String) -> Dictionary:
 	var nome := id.get_slice(":", 1)
-	if not DADOS.has(nome) or nivel(id, classe) == 0:
+	if not DADOS.has(nome):
 		return {}
 	var d: Array = DADOS[nome]
-	var els := Spellbook.elements_of(classe)
+	# elementos visuais: usa o pilar dono da primordial (ou a classe como fallback)
+	var pid := _pilar_de(nome)
+	var els: Array
+	if pid != "" and Pilares.PILARES.has(pid):
+		var p: Dictionary = Pilares.PILARES[pid]
+		els = [str(p.base), str(p.evolucao)]
+		if pid == "luz":
+			els = ["luz", "luz"]
+	else:
+		els = Spellbook.elements_of(classe)
 	var s := {"id": id, "tier": 7, "nome": d[0], "type": "prim", "kind": d[1], "desc": d[2], "mana": d[3], "cd": d[4], "color": d[5],
 		"els": els, "base": d[6], "perL": d[7]}
 	s.curto = Spells.short(str(d[0]))
 	return s
+
+
+static func _pilar_de(nome: String) -> String:
+	for pid in Pilares.PILARES:
+		var p: Dictionary = Pilares.PILARES[pid]
+		if (p.prim as Array).has("prim:" + nome) or str(p.get("central", "")) == "prim:" + nome:
+			return str(pid)
+	if nome == "cata":
+		return "cataclismo"
+	return ""
