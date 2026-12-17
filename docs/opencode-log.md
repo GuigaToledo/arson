@@ -113,3 +113,11 @@ b/bn); corrigi tipando String (1 tentativa) e recarregou OK. --teste-primordial/
 - Dúvidas / bloqueios: processo de teste não encerra sozinho (morto após `PRIM OK`, como nas etapas anteriores). `.import`: nenhum modificado. Próxima etapa: 8 (itens misturados); etapa 9 permanece bloqueada sem ordem escrita.
 - Commit: 79fef53
 
+
+## 2026-12-17 - Frente A / 7c (prova do Cataclismo) - Big Pickle (OpenCode)
+- Arquivos: godot/scripts/world/island_p8.gd, docs/grimorio-espiral-plano.md, docs/opencode-log.md
+- Comando e resultado: `cd godot; $env:APPDATA=$env:TEMP+"\arson-appdata"; Godot_v4.7.2-stable_win64_console.exe --headless --path . -- --teste-primordial` (APPDATA separado, timeout 180s, morto após imprimir) => `script_errors=0`, saída `NOVAS libera lanca=true renasc=true` / `NOVAS cata liberada=true` / `NOVAS lanca canal=true dano=true` / `NOVAS lanca chao_em_chamas=true` / `NOVAS renasc hp=2000 limpo=true imune=3.0` / `PRIM OK`.
+- Verificado: sim, `spell_unlocked("prim:cata")` passa a ser verdadeiro quando as cinco centrais estão liberadas (as duas novas inclusive). Não verificado: lançamento do Cataclismo em partida real.
+- Decisão: apenas uma asserção nova no teste; nenhuma regra de liberação alterada. Nenhum `.import` modificado.
+- Commit: 751f05b
+

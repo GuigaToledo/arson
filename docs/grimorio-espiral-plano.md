@@ -59,6 +59,7 @@ O cÃ³digo atual nÃ£o contradiz nenhuma decisÃ£o fechada do briefing.
 - [x] 7 Lança Solar e Renascimento (concluído)
   - [x] 7a catálogo/centrais: `lanca` e `renasc` em `game/primordiais.gd` `DADOS`, com os números exatos de `Pilares.NOVAS` e do protótipo; `ids(classe, true)` passa a incluir as duas sem alterar os 10 slots legados. `--teste-primordial` imprime `NOVAS lanca=Lança Solar renasc=Renascimento Primordial dados_ok=true centrais_ok=true` e segue com `PRIM OK`. Carga headless OK. NÃO verificado em tela.
   - [x] 7b efeitos: Lança Solar canaliza 5 s de feixe que atravessa inimigos, pulsa dano (60+10/nível em 5 golpes) e deixa chão em chamas 5 s; Renascimento revive caídos a 50%, cura o grupo, limpa debuffs e dá 3 s de invulnerabilidade. `--teste-primordial`: `NOVAS libera lanca=true renasc=true` / `NOVAS lanca canal=true dano=true` / `NOVAS lanca chao_em_chamas=true` / `NOVAS renasc hp=2000 limpo=true imune=3.0` / `PRIM OK`; carga `--check` sem erros. NÃO verificado em janela; aliados remotos e bloqueio de canalização não verificados.
+  - [x] 7c Cataclismo alcançável: com as duas centrais no catálogo, `--teste-primordial` imprime `NOVAS cata liberada=true` (todas as 5 centrais liberadas com nível 120) e segue com `PRIM OK`. Carga headless sem erros.
 - [ ] 8 Itens misturados
 - [ ] 9 Reset (aguardando ordem)
 

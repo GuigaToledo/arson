@@ -529,6 +529,10 @@ func _teste_primordial() -> void:
 	var lib_r: bool = player.spell_unlocked("prim:renasc")
 	print("NOVAS libera lanca=", lib_l, " renasc=", lib_r)
 	ok = ok and lib_l and lib_r
+	# com as duas centrais existindo, o Cataclismo passa a ser alcançável pelas 5 centrais
+	var lib_c: bool = player.spell_unlocked("prim:cata")
+	print("NOVAS cata liberada=", lib_c)
+	ok = ok and lib_c
 	for m in alvos:
 		m.global_position = player.global_position + Vector2(130 + alvos.find(m) * 8, 10 - alvos.find(m) * 8)
 		m.hp = m.max_hp
