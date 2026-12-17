@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.26.12",
+  "data": "2026-12-16",
+  "titulo": "Portas em quatro direções, casas novas à venda e avental",
+  "itens": [
+   "As construções podem ter a porta nas quatro direções (tecla R no editor de mapas)",
+   "Casas criadas no editor podem ser postas à venda, com preço e espaços no baú",
+   "O avental da taverna agora aparece no personagem"
+  ]
+ },
+ {
   "versao": "0.26.11",
   "data": "2026-12-16",
   "titulo": "Barreira na borda do mapa",
