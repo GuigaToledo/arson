@@ -266,8 +266,7 @@ func _select(c: String) -> void:
 			Color(0.1, 0.07, 0.05, 0.95) if on else Color(0.05, 0.04, 0.035, 0.88),
 			d.cor if on else Color(0.3, 0.24, 0.16), 3 if on else 2))
 		_cards[k].modulate = Color.WHITE if on else Color(0.75, 0.75, 0.75)
-	var d2 := MageClass.info(c)
-	_desc.text = "Efeitos: %s\nInvocações: %s" % [d2.efeitos, d2.summon]
+	_desc.text = "Cada magia que você usa treina o próprio elemento. Monte a barra com qualquer magia do Grimório."
 
 
 func _class_card(c: String) -> Control:
@@ -289,8 +288,8 @@ func _class_card(c: String) -> Control:
 	emb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(emb)
 	v.add_child(_lbl(MageClass.display_name(), 18, d.cor.lightened(0.15)))
-	v.add_child(_lbl("%s · %s · Luz" % d.elementos, 13, GOLD))
-	var ds := _lbl(d.desc, 12, DIM)
+	v.add_child(_lbl("Todos os elementos", 13, GOLD))
+	var ds := _lbl("Um só mago, todos os pilares. Novas classes virão depois.", 12, DIM)
 	ds.custom_minimum_size = Vector2(194, 0)
 	v.add_child(ds)
 	return p
@@ -321,13 +320,13 @@ func _show_create(n: int) -> void:
 	col.add_theme_constant_override("separation", 10)
 	center.add_child(col)
 	col.add_child(_lbl("Novo personagem (vaga %d)" % n, 30, Color(1, 0.62, 0.22)))
-	col.add_child(_lbl("Escolha a classe de mago — todas também dominam a magia de Luz", 15, DIM))
+	col.add_child(_lbl("Classe: Mago — domina todos os elementos (Fogo, Água, Vento, Natureza e Luz)", 15, DIM))
 	var grid := HBoxContainer.new()
 	grid.add_theme_constant_override("separation", 10)
 	grid.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.add_child(grid)
 	_cards.clear()
-	for c in MageClass.ORDER:
+	for c in MageClass.CRIAVEIS:
 		var card := _class_card(c)
 		grid.add_child(card)
 		_cards[c] = card

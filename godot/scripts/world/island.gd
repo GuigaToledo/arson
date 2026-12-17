@@ -139,7 +139,8 @@ func _ready() -> void:
 		await get_tree().create_timer(0.5).timeout
 		Chars.delete(3)
 		ts._show_create(3)
-		ts._select("agua")
+		ts._select(MageClass.CRIAVEIS[0])
+		print("TESTE titulo cartas=", ts._cards.size(), " criaveis=", MageClass.CRIAVEIS)
 		ts._name.text = "Aguinha"
 		ts._create()
 		await get_tree().create_timer(0.5).timeout

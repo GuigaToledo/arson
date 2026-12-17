@@ -138,3 +138,8 @@ b/bn); corrigi tipando String (1 tentativa) e recarregou OK. --teste-primordial/
 - Testes (APPDATA separado): `--teste-espiral` (novo, island_p8.gd) ESPIRAL OK: 89 runas, todas com magia, qualquer pilar libera a magia 1, arraste para a casa 3, treino só no elemento usado. `--teste-pilares` PILARES OK (atualizado: sem ativar pilar; confere `fus:7@agua` = Lança de Granizo). `--teste-primordial` PRIM OK. Erros de script: 0.
 - NÃO verificado: o desenho em janela real (headless não mostra pixels): legibilidade, tamanho das runas e do painel em telas pequenas/celular; arraste com o dedo (só mouse foi simulado; o toque depende do emulador de mouse do Godot). `_forma` hex/losango e o ícone de `prim:lanca`/`prim:renasc` (sem glifo próprio) não foram vistos.
 - Pendente: tela inicial ainda escolhe 1 de 4 "classes" (`mage_class.gd`; o texto já mostra "Mago", falta escolher só o elemento inicial ou nada); `Spells.default_bar(classe)`; ícone próprio das 2 centrais novas; ajustar tamanhos depois de olhar na tela.
+
+## 2026-12-17 — Claude Code (Sonnet 5.5) — Tela inicial: só "Mago"
+- A criação de personagem mostra uma única carta "Mago" (todos os elementos); sem escolha de elemento/classe. Internamente a chave continua "fogo" (guarda o kit inicial: cajado_brasa, barra com Fogo e Luz) para não quebrar ids/itens/saves. `MageClass.CRIAVEIS` lista as classes oferecidas na criação; novas classes entram ali.
+- Testes: `--teste-titulo` (agora seleciona CRIAVEIS[0]): cartas=1, vaga criada, classe=fogo, cajado_brasa. `--teste-pilares` PILARES OK. Erros de script 0.
+- NÃO verificado em janela: o visual da carta única (centralização, texto).

@@ -4,6 +4,9 @@ extends RefCounted
 ## Regras completas em docs/magias.md.
 
 const ORDER := ["fogo", "agua", "vento", "terra"]
+## Classes que a tela inicial oferece. Hoje só o "Mago" (internamente a chave "fogo", que guarda o kit inicial);
+## o Mago usa todos os pilares. Novas classes entram aqui quando existirem.
+const CRIAVEIS := ["fogo"]
 
 const DATA := {
 	"fogo": {
