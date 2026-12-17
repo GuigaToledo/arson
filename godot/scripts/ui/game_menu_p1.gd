@@ -417,6 +417,8 @@ func _page_graphics() -> Control:
 		_refresh_quality())
 	v.add_child(m60)
 	v.add_child(_lbl("Batalha mais simples para o jogo correr liso: menos faíscas, círculos e poças das magias, sem chuva ou neve durante a luta, uma luz só e resolução um pouco menor.", 13, DIM))
+	v.add_child(_check("clarao_impacto", "Clarão de impacto", Color(1.0, 0.95, 0.7)))
+	v.add_child(_lbl("Mostra um clarão rápido quando uma magia atinge. Não muda dano nem gameplay (só visual).", 13, DIM))
 	v.add_child(_lbl("Resolução do mundo", 17))
 	var opt := OptionButton.new()
 	opt.focus_mode = Control.FOCUS_NONE

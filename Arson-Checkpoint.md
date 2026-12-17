@@ -158,3 +158,7 @@ Ruído alto: a mesma configuração deu 20 e 39 fps em rodadas diferentes. Só v
 - Automação virou Grande Sábio (aba do menu). Só usa as magias que já existem; nada de magia nova, dano, mana ou recarga mudados.
 - Escolha de ataque pesa fraqueza/resistência do alvo e nº de inimigos juntos (área/cone/linha); controle (cc) no alvo mais perigoso, sem controle que o elemento do monstro ignora. Código: player_p4.gd (`_ataques`, `_sabio_controle`), player_p5.gd (`_sabio_tick`).
 - Painel `ui/sabio_painel.gd` (《Aviso》《Análise》《Resposta》, letra por letra, brilho por estágio) e textos em `game/sabio.gd`. Opção "sabio" em Settings.auto. Pendente: testar no jogo; fases 2 a 6 (só visual das magias existentes).
+
+## Grande Sabio / Visual B1 (2026-12-17)
+- B1 (leve) concluido: opcao "Clarao de impacto" ligavel/desligavel em godot/scripts/game/settings.gd (clarao_impacto, padrao ligado, helper Settings.clarao_impacto()) e toggle na aba Graficos (godot/scripts/ui/game_menu_p1.gd). So chave/interruptor; clarão visual nao implementado (conforme B1).
+- Verificacao: carga headless Godot 4.7.2 (--headless --path . --quit-after 25, APPDATA separado) => exit= script_errors=0 (2x). Nao verificado em tela.

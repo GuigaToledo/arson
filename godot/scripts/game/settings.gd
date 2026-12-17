@@ -17,6 +17,7 @@ static var auto := {
 	"escudo_auto": true,
 	"so_meu_nivel": false,
 	"modo60": false,
+	"clarao_impacto": true,
 	"treino": false, "treino_id": "luz:1",
 }
 static var zoom := 1.9
@@ -38,6 +39,11 @@ const LEVEL_NAMES := ["Automática", "1 · mínima", "2 · muito leve", "3 · le
 ## chegar perto de 60 quadros por segundo.
 static func modo60() -> bool:
 	return bool(auto["modo60"])
+
+
+## Clarão rápido quando uma magia acerta (só visual). Padrão ligado; pode desligar no menu.
+static func clarao_impacto() -> bool:
+	return bool(auto.get("clarao_impacto", true))
 
 
 ## Os 10 níveis para os sistemas antigos, que pensavam em 6 (faixas de luzes, pós-processamento, redesenho).
