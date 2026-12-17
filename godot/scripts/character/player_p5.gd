@@ -132,7 +132,7 @@ func _sabio_tick() -> void:
 	if feita and not _sabio_missao:
 		sabio_fala("Aviso", "Missão cumprida! Volte até Elyra.", "quest", 5.0)
 	_sabio_missao = feita
-	if _alive_foe() and not _boneco(foe) and foe.get_instance_id() != _sabio_foe_id:
+	if _alive_foe() and not _boneco(foe) and not sabio_mortos.has(str(foe.mtype)) and foe.get_instance_id() != _sabio_foe_id:
 		_sabio_foe_id = foe.get_instance_id()
 		sabio_fala("Análise", Sabio.analise(foe, level), "analise", 4.0)
 

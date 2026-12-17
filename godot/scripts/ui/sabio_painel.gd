@@ -23,22 +23,22 @@ func _ready() -> void:
 	_box = Control.new()
 	_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_box.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_box.position = Vector2(-170, 74)
-	_box.size = Vector2(340, 76)
+	_box.position = Vector2(-128, 6)
+	_box.size = Vector2(255, 66)
 	_box.modulate.a = 0.0
 	_box.draw.connect(_desenhar)
 	add_child(_box)
 	_tag = Label.new()
-	_tag.position = Vector2(16, 6)
-	_tag.add_theme_font_size_override("font_size", UiKit.fs(13))
+	_tag.position = Vector2(12, 4)
+	_tag.add_theme_font_size_override("font_size", UiKit.fs(10))
 	_tag.add_theme_color_override("font_color", OURO)
 	_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_box.add_child(_tag)
 	_txt = Label.new()
-	_txt.position = Vector2(16, 26)
-	_txt.size = Vector2(308, 44)
+	_txt.position = Vector2(12, 20)
+	_txt.size = Vector2(231, 42)
 	_txt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_txt.add_theme_font_size_override("font_size", UiKit.fs(13))
+	_txt.add_theme_font_size_override("font_size", UiKit.fs(10))
 	_txt.add_theme_color_override("font_color", Color(0.82, 0.96, 1.0))
 	_txt.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_box.add_child(_txt)
@@ -80,7 +80,7 @@ func _process(d: float) -> void:
 
 func _desenhar() -> void:
 	var s := _box.size
-	var c := 10.0  # canto cortado
+	var c := 8.0  # canto cortado
 	var p := PackedVector2Array([Vector2(c, 0), Vector2(s.x - c, 0), Vector2(s.x, c), Vector2(s.x, s.y - c), Vector2(s.x - c, s.y), Vector2(c, s.y), Vector2(0, s.y - c), Vector2(0, c)])
 	_box.draw_colored_polygon(p, Color(0.03, 0.07, 0.17, 0.78))
 	# brilho cresce com o estágio
@@ -94,4 +94,4 @@ func _desenhar() -> void:
 	# detalhes dourados nos cantos cortados e friso embaixo da etiqueta
 	for q in [[p[0], p[7]], [p[1], p[2]], [p[4], p[3]], [p[5], p[6]]]:
 		_box.draw_line(q[0], q[1], OURO, 2.0)
-	_box.draw_line(Vector2(16, 24), Vector2(s.x - 16, 24), Color(OURO.r, OURO.g, OURO.b, 0.35), 1.0)
+	_box.draw_line(Vector2(12, 18), Vector2(s.x - 12, 18), Color(OURO.r, OURO.g, OURO.b, 0.35), 1.0)

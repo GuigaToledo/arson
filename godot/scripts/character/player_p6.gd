@@ -67,6 +67,8 @@ func gain_xp(n: int, g: int, _src: String, dividido := 1, rolar := true) -> void
 		_caindo = false
 	var morto := str(Monster.lookup(_src).get("t", ""))
 	_contar_chefe_mochila(morto)
+	if morto != "":
+		sabio_mortos[morto] = true
 	if Viagem.chefe_de_passagem(morto) and not chefes_mortos.has(morto):
 		chefes_mortos.append(morto)
 		CombatText.add(global_position + Vector2(0, -160), "Novo teleporte liberado no portal da cidade!", Color(0.6, 0.9, 1.0), true)

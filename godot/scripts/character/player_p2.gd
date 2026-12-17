@@ -108,6 +108,15 @@ func _load() -> void:
 		var mm = c.get_value("jogador", "mochila_missao", {})
 		mochila_missao = mm if mm is Dictionary and int(mm.get("ordem", 0)) == mochila + 1 else {}
 		premios = Array(c.get_value("jogador", "premios", [])).map(func(x): return str(x))
+		var ne = c.get_value("jogador", "niveis_el", {})
+		niveis_el = {}
+		sabio_mortos = {}
+		for mt in Array(c.get_value("jogador", "sabio_mortos", [])):
+			sabio_mortos[str(mt)] = true
+		if ne is Dictionary:
+			for ek in ne:
+				if Spellbook.ELEMENTS.has(str(ek)) and ne[ek] is Array and ne[ek].size() == 2:
+					niveis_el[str(ek)] = [maxi(1, int(ne[ek][0])), float(ne[ek][1])]
 		saciedade = clampf(float(c.get_value("jogador", "saciedade", 0.0)), 0.0, Comida.MAXIMO)
 		sede = clampf(float(c.get_value("jogador", "sede", 100.0)), 0.0, 100.0)
 		mago_real = bool(c.get_value("jogador", "mago_real", false))
@@ -182,6 +191,8 @@ func save() -> void:
 	c.set_value("jogador", "pocao_vida", hp_pot)
 	c.set_value("jogador", "pocao_mana", mp_pot)
 	c.set_value("jogador", "habilidades", _real.get("skills", skills))
+	c.set_value("jogador", "niveis_el", niveis_el)
+	c.set_value("jogador", "sabio_mortos", sabio_mortos.keys())
 	c.set_value("jogador", "barra", bar)
 	c.set_value("jogador", "tarefa", task)
 	c.set_value("jogador", "missoes", quests_done)
@@ -475,9 +486,39 @@ func _announce_spells(k: String) -> void:
 					CombatText.add(global_position + Vector2(0, -190), "MAGIA SUPREMA: %s!" % fs.nome, Color(1, 0.85, 0.4), true)
 
 
+## Grimório dos Cinco Pilares (etapa 4, modo sombra): nível PRÓPRIO de cada elemento, que só sobe usando magia
+## dele. Por enquanto só é registrado e lido pelo HUD; quem libera magia continua sendo o nível mágico único
+## (`magia()`). Elemento -> [nível, xp]. Quando ainda não há registro, vale a regra antiga (elem_level).
+var niveis_el := {}
+## Tipos de monstro que o jogador já matou (o Grande Sábio só analisa cada tipo até a primeira morte).
+var sabio_mortos := {}
+
+
+func nivel_el(el: String) -> int:
+	if niveis_el.has(el):
+		return int(niveis_el[el][0])
+	if el == elem_a() or el == elem_b() or el == "luz":
+		return elem_level(el)
+	return 0
+
+
+func _ganho_el(el: String, amt: float) -> void:
+	if not niveis_el.has(el):
+		var ini := elem_level(el) if (el == elem_a() or el == elem_b() or el == "luz") else 1
+		if ini <= 0:
+			return  # elemento ainda dormente (evolução antes do nível 31)
+		niveis_el[el] = [ini, 0.0]
+	var sk: Array = niveis_el[el]
+	sk[1] = float(sk[1]) + amt
+	while float(sk[1]) >= Rules.skill_need("magia", int(sk[0])):
+		sk[1] = float(sk[1]) - Rules.skill_need("magia", int(sk[0]))
+		sk[0] = int(sk[0]) + 1
+
+
 func skill_gain(k: String, amt: float) -> void:
 	# qualquer magia (dos dois elementos e da Luz) sobe o mesmo nível mágico
 	if Spellbook.ELEMENTS.has(k):
+		_ganho_el(k, amt)
 		k = "magia"
 	if not skills.has(k) or int(skills[k][0]) <= 0:
 		return

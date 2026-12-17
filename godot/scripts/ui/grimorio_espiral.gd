@@ -31,7 +31,7 @@ func _process(d: float) -> void:
 
 
 func _lv(el: String) -> int:
-	return player.elem_level(el) if el != "" else 0
+	return player.nivel_el(el) if el != "" else 0
 
 
 func _montar() -> void:
