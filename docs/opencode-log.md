@@ -38,3 +38,13 @@ ivel_el/regras nesta subetapa para evitar regressão (6b vem depois).
 - Commit: d5bc9fd
 
 
+
+## 2026-12-17 - Frente A / 6b - Big Pickle (OpenCode)
+- Arquivos: godot/scripts/character/player_p2.gd, docs/grimorio-espiral-plano.md, docs/opencode-log.md
+- Comandos de verificação e resultado (cole a linha de saída): cd godot; C:\Users\mirc_\AppData\Roaming=C:\Users\mirc_\AppData\Local\Temp+"\arson-appdata"; Start-Process Godot_v4.7.2-stable_win64_console.exe --headless --path . --quit-after 25 (capturado) => exit= script_errors=0 (2x). --headless --path . -- --teste-autoluz (APPDATA separado, timeout 150s, processo morto após timeout) => script_errors=0 e saída contém AUTOLUZ renovadas=["ascensao", "bencao", "aura", "espirito"] curou=true + AUTOLUZ OK (processo não encerrou sozinho no timeout).
+- Verificado: sim (carga sem SCRIPT ERROR; autoluz chegou a AUTOLUZ OK). O que NÃO foi verificado: --teste-primordial/--teste-magias nesta subetapa; progressão real de pilar novo em jogo; 6c-6f.
+- Decisões tomadas e por quê: implementei pilar_ativo()/tivar_pilar() (helper de 6c, sem UI) e mudei 
+ivel_el() para só liberar nível de elemento se o pilar estiver ativo (ou compatibilidade quando pilares_ativos vazio). Elemento de pilar ativo sem registro começa em 1 pela regra antiga (maxi(_elem_level_antigo,1)), evolução só desperta com base >=31. Mantive regra antiga em modo teste (_real).
+- Dúvidas / bloqueios: --teste-autoluz não encerrou sozinho após imprimir OK (matei). git pull --rebase --autostash não rodado nesta etapa ainda (farei antes do push).
+- Commit: 09ab318
+

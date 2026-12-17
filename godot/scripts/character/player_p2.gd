@@ -581,19 +581,55 @@ var pilares_ativos := {}
 var sabio_mortos := {}
 
 
+func _pilar_classe() -> String:
+	var pid := str(classe)
+	if pid == "terra":
+		pid = "natureza"
+	return pid if Pilares.PILARES.has(pid) else ""
+
+
+func pilar_ativo(pid: String) -> bool:
+	pid = str(pid)
+	if pilares_ativos.is_empty():
+		return pid == "luz" or pid == _pilar_classe()
+	return pilares_ativos.has(pid)
+
+
+func ativar_pilar(pid: String) -> bool:
+	pid = str(pid)
+	if not Pilares.PILARES.has(pid) or pilar_ativo(pid):
+		return false
+	if pilares_ativos.is_empty():
+		# materializa o padrão antigo antes de adicionar um novo pilar
+		pilares_ativos["luz"] = true
+		var pc := _pilar_classe()
+		if pc != "":
+			pilares_ativos[pc] = true
+	pilares_ativos[pid] = true
+	return true
+
+
 func nivel_el(el: String) -> int:
 	# modos de teste (GM, nível 100) trocam as habilidades: lá vale a regra antiga
 	if not _real.is_empty():
 		return _elem_level_antigo(el)
 	if niveis_el.has(el):
 		return int(niveis_el[el][0])
-	if el == elem_a() or el == elem_b() or el == "luz":
-		var antigo := _elem_level_antigo(el)
-		# a evolução desperta quando a base chega ao 31 (mesmo sem registro antigo)
-		if el == elem_b() and nivel_el(elem_a()) >= 31:
-			return maxi(antigo, 1)
-		return antigo
-	return 0
+	var pid := Pilares.do_elemento(el)
+	var ativo := pilar_ativo(pid) if pid != "" else (el == elem_a() or el == elem_b() or el == "luz")
+	if not ativo:
+		return 0
+	if pid == "":
+		return _elem_level_antigo(el)
+	var p: Dictionary = Pilares.PILARES.get(pid, {})
+	var base := str(p.get("base", ""))
+	var evo := str(p.get("evolucao", ""))
+	if el == evo:
+		if nivel_el(base) >= Pilares.DESPERTA_EVOLUCAO:
+			return maxi(_elem_level_antigo(el), 1)
+		return 0
+	# base/luz de pilar ativo, sem registro: preserva regra antiga e começa em 1
+	return maxi(_elem_level_antigo(el), 1)
 
 
 func _ganho_el(el: String, amt: float) -> void:
