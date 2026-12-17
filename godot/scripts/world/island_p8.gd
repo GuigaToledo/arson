@@ -664,6 +664,47 @@ func _teste_espiral() -> void:
 	var na_barra: bool = str(player.bar[2]) == "agua:1"
 	print("ESPIRAL arrastou=", na_barra, " barra[2]=", player.bar[2])
 	ok = ok and na_barra
+	# tirar da barra: arrastar a magia da casa 3 para fora da barra (sobre o painel) a remove
+	var fora := Vector2(g._lado + 60.0, 120.0)
+	ev = InputEventMouseButton.new()
+	ev.button_index = MOUSE_BUTTON_LEFT
+	ev.pressed = true
+	ev.position = casa.get_center()
+	g._gui_input(ev)
+	mv = InputEventMouseMotion.new()
+	mv.position = fora
+	g._gui_input(mv)
+	up = InputEventMouseButton.new()
+	up.button_index = MOUSE_BUTTON_LEFT
+	up.pressed = false
+	up.position = fora
+	g._gui_input(up)
+	var removeu: bool = str(player.bar[2]) == ""
+	# runa escolhida + clique numa casa com magia continua colocando; arrastar a casa ocupada para outra a troca
+	player.bar[2] = "agua:1"
+	player.bar[4] = "fogo:1"
+	var c4: Rect2 = g._slots[4]
+	for passo in 3:
+		var pe := InputEventMouseButton.new()
+		pe.button_index = MOUSE_BUTTON_LEFT
+		pe.pressed = passo != 2
+		pe.position = casa.get_center() if passo != 2 else c4.get_center()
+		if passo == 1:
+			var m2 := InputEventMouseMotion.new()
+			m2.position = c4.get_center()
+			g._gui_input(m2)
+			pe.position = c4.get_center()
+		if passo == 0:
+			g._gui_input(pe)
+			var m1 := InputEventMouseMotion.new()
+			m1.position = c4.get_center()
+			g._gui_input(m1)
+		elif passo == 1:
+			pe.pressed = false
+			g._gui_input(pe)
+	var trocou: bool = str(player.bar[2]) == "fogo:1" and str(player.bar[4]) == "agua:1"
+	print("ESPIRAL removeu=", removeu, " trocou=", trocou, " barra=", player.bar.slice(0, 5))
+	ok = ok and removeu and trocou
 	# treinar: lançar a magia sobe o elemento Água sem mexer no nível mágico dos outros
 	var antes := player.elem_level("agua")
 	player.skill_gain("agua", 99999.0)

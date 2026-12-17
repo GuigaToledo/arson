@@ -143,3 +143,8 @@ b/bn); corrigi tipando String (1 tentativa) e recarregou OK. --teste-primordial/
 - A criação de personagem mostra uma única carta "Mago" (todos os elementos); sem escolha de elemento/classe. Internamente a chave continua "fogo" (guarda o kit inicial: cajado_brasa, barra com Fogo e Luz) para não quebrar ids/itens/saves. `MageClass.CRIAVEIS` lista as classes oferecidas na criação; novas classes entram ali.
 - Testes: `--teste-titulo` (agora seleciona CRIAVEIS[0]): cartas=1, vaga criada, classe=fogo, cajado_brasa. `--teste-pilares` PILARES OK. Erros de script 0.
 - NÃO verificado em janela: o visual da carta única (centralização, texto).
+
+## 2026-12-17 — Claude Code (Sonnet 5.5) — Tirar magia da barra arrastando para fora
+- `grimorio_espiral.gd`: arrastar a magia de uma casa e soltar fora da barra a remove (antes só funcionava sem runa escolhida; com runa escolhida o clique na casa sempre colocava e bloqueava o arraste). Agora o arraste vale sempre e o clique simples (sem arrastar) com runa escolhida continua colocando (`_pend_casa`). Dica visual ao arrastar para fora: X vermelho e "Soltar aqui tira da barra".
+- `--teste-espiral` ampliado: removeu=true (soltar sobre o painel), trocou=true (arrastar casa ocupada para outra troca), ESPIRAL OK, 0 erros de script.
+- NÃO verificado: o arraste real com mouse/dedo em janela (só eventos simulados); soltar fora da janela do jogo.

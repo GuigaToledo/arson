@@ -21,6 +21,7 @@ var _hov := -1
 var _drag_id := ""
 var _drag_de := -1  # casa de onde o arraste saiu (-1 = veio da espiral)
 var _drag_on := false
+var _pend_casa := -1
 var _press := Vector2.ZERO
 var _mouse := Vector2.ZERO
 var _estrelas: PackedVector2Array
@@ -170,10 +171,9 @@ func _gui_input(e: InputEvent) -> void:
 				return
 		var j := _casa_em(e.position)
 		if j >= 0:
-			if _sel_id != "":
-				player.set_bar(j, _sel_id)  # clicou numa casa com uma magia escolhida: coloca
-				_sel_id = ""
-				return
+			# arraste a partir da casa: tira ou troca de lugar. Se havia uma runa escolhida, um simples
+			# clique (sem arrastar) coloca a magia escolhida na casa.
+			_pend_casa = j if _sel_id != "" else -1
 			var bid := str(player.bar[j]) if j < player.bar.size() else ""
 			if bid != "":
 				_drag_id = bid
@@ -195,8 +195,13 @@ func _gui_input(e: InputEvent) -> void:
 				player.set_bar(j2, _drag_id)
 				_sel_id = ""
 			elif _drag_de >= 0:
-				player.bar[_drag_de] = ""  # arrastou a magia para fora da barra: tira
+				player.bar[_drag_de] = ""  # soltou fora da barra: tira a magia da casa
 				player.save()
+				_sel_id = ""
+		elif _pend_casa >= 0 and _casa_em(e.position) == _pend_casa and _sel_id != "":
+			player.set_bar(_pend_casa, _sel_id)  # clique na casa com uma magia escolhida: coloca
+			_sel_id = ""
+		_pend_casa = -1
 		_drag_id = ""
 		_drag_on = false
 		_drag_de = -1
@@ -298,6 +303,12 @@ func _paint() -> void:
 		var gp := _mouse
 		icon(c, Rect2(gp - Vector2(17, 17), Vector2(34, 34)), _drag_id, player.classe, true, _t)
 		c.draw_rect(Rect2(gp - Vector2(17, 17), Vector2(34, 34)), Color(1, 0.85, 0.4), false, 2.0)
+		if _drag_de >= 0 and _casa_em(gp) < 0:
+			# solto fora da barra = a magia sai da casa
+			c.draw_rect(Rect2(gp - Vector2(17, 17), Vector2(34, 34)), Color(1, 0.3, 0.25, 0.35))
+			c.draw_line(gp - Vector2(10, 10), gp + Vector2(10, 10), Color(1, 0.35, 0.3), 3.0)
+			c.draw_line(gp + Vector2(-10, 10), gp + Vector2(10, -10), Color(1, 0.35, 0.3), 3.0)
+			c.draw_string(font, gp + Vector2(22, 4), "Soltar aqui tira da barra", HORIZONTAL_ALIGNMENT_LEFT, 200, 12, Color(1, 0.6, 0.5))
 
 
 # ------------------------------------------------------------ painel de detalhes
