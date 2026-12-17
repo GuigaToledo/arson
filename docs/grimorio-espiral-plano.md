@@ -54,7 +54,7 @@ O cÃ³digo atual nÃ£o contradiz nenhuma decisÃ£o fechada do briefing.
   - [ ] 6b `nivel_el`/liberaÃ§Ã£o por pilar ativo (elemento ativo sem registro comeÃ§a em 1)
   - [x] 6c ação de ativar pilar: botão "Seguir este pilar" no `ui/grimorio_espiral.gd` (visível quando pilar selecionado está inativo); chama `player.ativar_pilar(pid)` + `player.save()` sem custo/limite. Carga headless OK (script_errors=0). NÃO verificado em tela/clique real.
   - [x] 6d ganho/uso de magia por pilar ativo: `_ganho_el`/`_announce_spells` usam pilar/evolução via `Pilares`; `magic_mult`/`magic_level`/`spell_req` suportam evolução de qualquer pilar; `primordiais.gd` resolve els pelo pilar dono e não bloqueia por classe; `--teste-pilares` prova 2 pilares ativos e `spell_unlocked` (base/evolução). Carga headless OK; `--teste-primordial`/`--teste-autoluz` imprimiram OK (processos mortos após timeout). Falta: barra/treino multi-pilar (6e) e fusões multi-pilar (não verificadas).
-  - [ ] 6e barra aceita magias de pilares ativos
+  - [x] 6e barra/árvore/treino com pilares ativos: `elementos_ativos()` em `player_p2.gd` (base+evolução de cada pilar ativo + Luz); treino (`game_menu_p1.gd`) e árvore (`spell_tree_p2.gd`) usam essa lista. `--teste-pilares` confirma `bar[0]="agua:1"` e `bar_spell`/`spell_unlocked` OK, elementos=`[fogo,lava,agua,gelo,luz]`. Carga headless OK. NÃO verificado em tela.
   - [ ] 6f textos "Mago" (sem apagar parÃ¢metro classe)
 - [ ] 7 LanÃ§a Solar e Renascimento
 - [ ] 8 Itens misturados

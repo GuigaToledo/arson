@@ -540,6 +540,10 @@ func _teste_pilares() -> void:
 	var gelo_travado: bool = not player.spell_unlocked("gelo:1")
 	player.niveis_el.agua = [31, 0.0]
 	var gelo1: bool = player.spell_unlocked("gelo:1")
+	player.bar[0] = "agua:1"
+	var na_barra: bool = player.bar_spell(0).get("id", "") == "agua:1" and player.spell_unlocked("agua:1")
+	var els: Array = player.elementos_ativos()
 	print("PILARES agua1=", agua1, " gelo_travado=", gelo_travado, " gelo1=", gelo1)
-	ok = ok and agua1 and gelo_travado and gelo1
+	print("PILARES barra=", na_barra, " elementos=", els)
+	ok = ok and agua1 and gelo_travado and gelo1 and na_barra and els.has("fogo") and els.has("agua") and els.has("luz")
 	print("PILARES OK" if ok else "PILARES FALHOU")

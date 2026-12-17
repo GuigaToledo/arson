@@ -631,6 +631,23 @@ func ativar_pilar(pid: String) -> bool:
 	return true
 
 
+## Elementos que o jogador pode usar na árvore/barra: primeiro os pilares ativos (base e evolução),
+## depois Luz. Serve para qualquer pilar, sem apagar o parâmetro `classe`.
+func elementos_ativos() -> Array:
+	var out: Array = []
+	for pid in Pilares.ORDEM:
+		if str(pid) == "luz" or not pilar_ativo(str(pid)):
+			continue
+		for el in Pilares.elementos(str(pid)):
+			if not out.has(str(el)):
+				out.append(str(el))
+	if not out.has("luz") and pilar_ativo("luz"):
+		out.append("luz")
+	if out.is_empty() and elem_a() != "":
+		out.append(elem_a())
+	return out
+
+
 func nivel_el(el: String) -> int:
 	# modos de teste (GM, nível 100) trocam as habilidades: lá vale a regra antiga
 	if not _real.is_empty():

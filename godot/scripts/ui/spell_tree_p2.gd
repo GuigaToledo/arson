@@ -336,9 +336,9 @@ func _paint() -> void:
 	_nodes.clear()
 	var c := _canvas
 	var font := ThemeDB.fallback_font
-	var els := Spellbook.elements_of(player.classe)
-	var ea: String = els[0]
-	var eb: String = els[1]
+	var els := player.elementos_ativos()
+	var ea: String = els[0] if els.size() > 0 else player.elem_a()
+	var eb: String = els[1] if els.size() > 1 else "luz"
 	var la := player.elem_level(ea)
 	var lb := player.elem_level(eb)
 	var pe := [ea, eb, "luz"]

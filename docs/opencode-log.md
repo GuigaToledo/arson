@@ -77,3 +77,12 @@ b/bn); corrigi tipando String (1 tentativa) e recarregou OK. --teste-primordial/
 - Dúvidas / bloqueios: processo de teste não encerra sozinho (matei após as linhas OK). Não rodados nesta subetapa: --teste-magias, --teste-primordial, --teste-autoluz.
 - Commit: 89834e9
 
+
+## 2026-12-17 - Frente A / 6e - Big Pickle (OpenCode)
+- Arquivos: godot/scripts/character/player_p2.gd, godot/scripts/ui/game_menu_p1.gd, godot/scripts/ui/spell_tree_p2.gd, godot/scripts/world/island_p8.gd, docs/grimorio-espiral-plano.md, docs/opencode-log.md
+- Comandos de verificação e resultado (cole a linha de saída): cd godot; C:\Users\mirc_\AppData\Roaming=C:\Users\mirc_\AppData\Local\Temp+"\arson-appdata"; Start-Process Godot_v4.7.2-stable_win64_console.exe --headless --path . --quit-after 25 (capturado) => exit= script_errors=0. --headless --path . -- --teste-pilares (APPDATA separado, timeout 60s, processo morto após imprimir) => script_errors=0, saída: PILARES ativou=true fogo_base=true / PILARES agua1=true gelo_travado=true gelo1=true / PILARES barra=true elementos=["fogo", "lava", "agua", "gelo", "luz"] / PILARES OK.
+- Verificado: sim (carga headless; barra com magia de pilar ativo e lista de elementos ativos). O que NÃO foi verificado: aparência da árvore/treino em janela; uso de fusões de outro pilar; --teste-magias, --teste-primordial, --teste-autoluz nesta subetapa.
+- Decisões tomadas e por quê: elementos_ativos() (pilar base+evolução, depois Luz) passou a alimentar lista de treino e árvore de magias, mantendo classe como parâmetro. Barra em si já aceitava qualquer id elemento:nível; teste agora prova ar[0]="agua:1" com ar_spell/spell_unlocked. Não alterei default_bar (initial continua coerente com o pilar da classe) nem custos/limites.
+- Dúvidas / bloqueios: processo de teste não encerra sozinho (matei após linhas OK). Árvore tem 3 painéis fixos: com vários pilares ativos mostra os dois primeiros não-Luz + Luz; isso é limitação visual conhecida, não bloqueio para a barra.
+- Commit: e9a0ffb
+

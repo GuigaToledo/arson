@@ -177,7 +177,7 @@ func _fill_trainer() -> void:
 		return
 	_train_opt.clear()
 	var cur := str(Settings.auto.get("treino_id", "luz:1"))
-	var els := Spellbook.elements_of(player.classe) + ["luz"]
+	var els := player.elementos_ativos()
 	var ids := []
 	for e in els:
 		for t in range(1, 9):
