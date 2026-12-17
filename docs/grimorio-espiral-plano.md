@@ -46,7 +46,7 @@ O código atual não contradiz nenhuma decisão fechada do briefing.
 ## Checklist (marque ao concluir; anote o commit)
 - [x] 1 Dados dos pilares (`godot/scripts/game/pilares.gd`, testado com load headless; sem ligar a regras)
 - [x] 2 HUD espiral (leitura): `ui/grimorio_espiral.gd` + aba "Grimório" no menu. Só carregamento headless verificado; desenho NÃO visto na tela, conferir no jogo
-- [ ] 3 Catálogo e texto "Mago"
+- [~] 3 Catálogo e texto "Mago": ADIADO e fundido na etapa 6. Os nomes "Mago do Fogo/da Água/..." (game/mage_class.gd) são a tela de escolha de classe; trocar só o texto deixaria a interface incoerente. As centrais já estão em pilares.gd
 - [ ] 4 Níveis por elemento + migração
 - [ ] 5 Liberação por pilar
 - [ ] 6 Qualquer pilar
@@ -58,4 +58,4 @@ O código atual não contradiz nenhuma decisão fechada do briefing.
 `prompts/magias-anime-e-grande-sabio.md`: Fase 1 (Grande Sábio) concluída e publicada (c2f4073). Fases 2 a 6 (visual das magias) abertas; estado em `Arson-Checkpoint.md`.
 
 ## Próximo passo para quem retomar
-Etapa 3: catálogo e texto "Mago" (renomear a classe na interface; marcar Fenda/Escudo/Voar/Cataclismo como "centrais" só nos dados de `pilares.gd`, sem mudar quando liberam). Depois etapa 4 (níveis por elemento, a mais arriscada: manter a regra antiga funcionando e só ler as novas). O HUD espiral usa `player.elem_level(el)` e `Player.tier_req(t)`; quando os níveis por elemento existirem, só `_lv()` em `grimorio_espiral.gd` precisa mudar.
+Etapa 4 (níveis por elemento, a mais arriscada). Etapa 3 foi fundida na 6. Manter a regra antiga funcionando e só ler as novas. O HUD espiral usa `player.elem_level(el)` e `Player.tier_req(t)`; quando os níveis por elemento existirem, só `_lv()` em `grimorio_espiral.gd` precisa mudar.
