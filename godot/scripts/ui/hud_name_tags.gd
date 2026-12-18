@@ -2,6 +2,7 @@
 ## vida), anel no alvo selecionado e números de dano/experiência.
 class_name NameTags
 extends Control
+const ElemArt := preload("res://scripts/world/elem_art.gd")
 var foe: Node2D = null
 var player: Node2D = null
 ## Atores perto da tela, refeita 4x/s: percorrer os mais de mil atores do mundo a cada quadro

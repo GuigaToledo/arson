@@ -4,6 +4,7 @@ extends Button
 ## Equipamento: forma pelo espaço (elmo, capa, cajado...), cores do próprio item.
 ## Saque: forma do material (gota, osso, pele, dente...).
 
+const ElemArt := preload("res://scripts/world/elem_art.gd")
 const IconeSet := preload("res://scripts/ui/icone_set.gd")
 const AuraSet := preload("res://scripts/character/aura_serie.gd")
 

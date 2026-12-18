@@ -4,6 +4,8 @@ extends Node2D
 ## está na tela, e redesenhado só quando a câmera anda ou o chão muda. É só visual.
 ## Sem class_name: quem usa faz preload.
 
+const LightKit := preload("res://scripts/world/light_kit.gd")
+
 const Vento := preload("res://scripts/world/vento_arvores.gd")
 const CEL := 150.0                 # um sorteio de poça/neve a cada tantos pixels
 const TERRENO := ".,:fjngr"        # chão ao ar livre (fora água, piso de casa, lava e parede)

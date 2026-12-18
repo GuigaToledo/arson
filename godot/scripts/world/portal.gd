@@ -2,6 +2,9 @@ extends Node2D
 ## Portal: quem fica em cima por um instante vai para o destino. Só mexe no jogador local
 ## (a posição chega aos outros pela rede, como em qualquer passo). Sem class_name.
 
+const LightKit := preload("res://scripts/world/light_kit.gd")
+const SpellFx := preload("res://scripts/world/spell_fx.gd")
+
 const ESPERA := 1.0
 const RAIO := 1.1
 const OBJ := "res://assets/objetos/"

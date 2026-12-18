@@ -1,6 +1,10 @@
 ## Parte 2 de 16 de island.gd (a classe foi dividida em arquivos curtos que se herdam em cadeia).
 extends "res://scripts/world/island_p1.gd"
 
+const SpellArt := preload("res://scripts/world/spell_art.gd")
+const MagiaFx := preload("res://scripts/world/magia_fx.gd")
+const LightKit := preload("res://scripts/world/light_kit.gd")
+
 
 ## Acampamentos (data/acampamentos.json), sempre na mesma ordem: os índices dos monstros são iguais
 ## em todos os jogadores.
@@ -273,7 +277,7 @@ func _teste_efeitos() -> void:
 			await get_tree().create_timer(0.6).timeout
 			if rodada >= 8:
 				await get_tree().create_timer(4.0).timeout
-				print("EFEITOS OK rodadas=", rodada, " marcas=", SpellArt.MagiaFx._marcas, " claroes=", SpellArt.MagiaFx._claroes)
+				print("EFEITOS OK rodadas=", rodada, " marcas=", MagiaFx._marcas, " claroes=", MagiaFx._claroes)
 				return
 		else:
 			await get_tree().create_timer(1.1).timeout

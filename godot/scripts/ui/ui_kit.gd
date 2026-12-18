@@ -1,4 +1,6 @@
 class_name UiKit
+extends RefCounted
+const Settings := preload("res://scripts/game/settings.gd")
 ## Estilo comum dos menus (inventário, loja, menu do jogo): couro escuro, borda dourada,
 ## sombra e cantos arredondados, como as janelas do Diablo 2 com cara de desenho.
 

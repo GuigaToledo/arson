@@ -5,6 +5,8 @@ const Vento := preload("res://scripts/world/vento_arvores.gd")
 ## pilar, lareira). ARTE PROVISÓRIA desenhada por formas; a colisão, a sombra
 ## (LightOccluder2D) e a transparência quando o jogador passa atrás já são as finais.
 
+const ElemArt := preload("res://scripts/world/elem_art.gd")
+
 var kind := "box"
 var gpos := Vector2.ZERO
 var gsize := Vector2.ONE

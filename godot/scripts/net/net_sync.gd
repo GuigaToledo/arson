@@ -2,6 +2,8 @@ class_name NetSync
 extends Node
 
 const BossPhases := preload("res://scripts/game/boss_phases.gd")
+const SpellArt := preload("res://scripts/world/spell_art.gd")
+const SpellFx := preload("res://scripts/world/spell_fx.gd")
 ## Ponte entre o jogo e a rede do navegador (web/arson_net.js, PeerJS).
 ## Envia o estado do jogador 10x/s e cria/atualiza/remove os outros jogadores.
 ## Monstros compartilhados: quem hospeda roda a inteligência dos monstros e envia o

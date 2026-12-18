@@ -1,6 +1,9 @@
 ## Parte 1 de 2 de placeholder_painter.gd (a classe foi dividida em arquivos curtos que se herdam em cadeia).
 extends RefCounted
 
+const SpellArt := preload("res://scripts/world/spell_art.gd")
+const ElemArt := preload("res://scripts/world/elem_art.gd")
+
 
 ## Membro com duas partes (braço: ombro-cotovelo-mão / perna: quadril-joelho-pé), com volume:
 ## músculo mais grosso perto da junta de cima, afinando na ponta, contorno escuro e realce no

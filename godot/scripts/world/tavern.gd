@@ -3,6 +3,9 @@ extends Node2D
 ## lareira e tochas com luz e sombra, móveis com colisão e transparência,
 ## jogador (Mago das Chamas) e dois NPCs.
 
+const ElemArt := preload("res://scripts/world/elem_art.gd")
+const LightKit := preload("res://scripts/world/light_kit.gd")
+
 const W := 12
 const H := 10
 const WALL_H := 230.0

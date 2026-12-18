@@ -3,6 +3,9 @@ extends Node2D
 ## Projétil teleguiado (ataque básico do mago, flecha de fogo dos cultistas).
 ## Ao chegar no alvo chama `on_hit` e some.
 
+const LightKit := preload("res://scripts/world/light_kit.gd")
+const ElemArt := preload("res://scripts/world/elem_art.gd")
+
 const HEIGHT := 46.0
 
 var target: Node2D

@@ -1,6 +1,9 @@
 ## Parte 1 de 2 de prim_ctl.gd (a classe foi dividida em arquivos curtos que se herdam em cadeia).
 extends Node2D
 
+const SpellArt := preload("res://scripts/world/spell_art.gd")
+const SpellFx := preload("res://scripts/world/spell_fx.gd")
+
 ## Controle das Magias Primordiais do Mago Primordial (data em game/primordiais.gd). Fica como filho do
 ## jogador (criado na primeira magia) e cuida do que dura no tempo: prismas, zonas, marcas,
 ## vínculos, o voo e a carga do Colapso. Desenha no mundo (top_level). Sem class_name.

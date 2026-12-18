@@ -1,6 +1,8 @@
 ## Parte 1 de 2 de game_master.gd (a classe foi dividida em arquivos curtos que se herdam em cadeia).
 extends Node2D
 
+const SpellFx := preload("res://scripts/world/spell_fx.gd")
+
 ## Game Master (etapa 1): ativação secreta pelo chat, transformação em GM e restauração do personagem.
 ## IMPORTANTE (limite conhecido): o jogo ainda não tem contas nem servidor com autoridade; por isso a
 ## "autorização" aqui é só o comando secreto no cliente. Banimentos e permissões reais dependem do servidor

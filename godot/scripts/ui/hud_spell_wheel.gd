@@ -1,6 +1,7 @@
 ## Celular: magias em leque em volta do botão principal (casa 1), poções no alto do leque.
 class_name SpellWheel
 extends Control
+const ElemArt := preload("res://scripts/world/elem_art.gd")
 var player: Player
 var _flash := {}
 const M := Vector2(262, 262)

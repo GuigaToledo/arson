@@ -1,6 +1,9 @@
 ## Parte 3 de 7 de player.gd (a classe foi dividida em arquivos curtos que se herdam em cadeia).
 extends "res://scripts/character/player_p2.gd"
 
+const SpellFx := preload("res://scripts/world/spell_fx.gd")
+const SpellArt := preload("res://scripts/world/spell_art.gd")
+
 
 ## Quantas invocações o Mago mantém ao mesmo tempo (quaisquer duas: dois elementos, ou uma fundida + uma separada).
 const MAX_SUMMONS := 2

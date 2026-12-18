@@ -1,8 +1,13 @@
 class_name GlowProps
 extends RefCounted
+const Settings := preload("res://scripts/game/settings.gd")
 ## Coisas do mapa que brilham sozinhas, desenhadas por código: cogumelos verdes nas florestas,
 ## cristais de várias cores nas cavernas e poças de lava nos morros de pedra.
 ## Cada uma tem uma luz própria que ilumina o chão em volta (aparece muito mais à noite).
+
+const ElemArt := preload("res://scripts/world/elem_art.gd")
+const LightKit := preload("res://scripts/world/light_kit.gd")
+const SpellArt := preload("res://scripts/world/spell_art.gd")
 
 const CRYSTAL_COLS := [Color(0.35, 0.8, 1.0), Color(1.0, 0.35, 0.85), Color(0.4, 1.0, 0.5), Color(1.0, 0.72, 0.25), Color(0.65, 0.45, 1.0), Color(1.0, 0.3, 0.3)]
 

@@ -1,6 +1,7 @@
 ## Botão redondo de ação.
 class_name RoundButton
 extends Control
+const ElemArt := preload("res://scripts/world/elem_art.gd")
 var text := ""
 var color := Color.RED
 var active := false

@@ -4,7 +4,10 @@ extends RefCounted
 ## convidado vê os mesmos avisos pela rede.
 ## Sem class_name: quem usa faz preload.
 
+const ElemArt := preload("res://scripts/world/elem_art.gd")
 const BossPhases := preload("res://scripts/game/boss_phases.gd")
+const SpellArt := preload("res://scripts/world/spell_art.gd")
+const MagiaFx := preload("res://scripts/world/magia_fx.gd")
 const PRIMEIRO := 4.0
 const ESPERA := [11.0, 9.0, 7.5]  # por fase
 const ALCANCE := 9.0
@@ -60,7 +63,7 @@ static func apresentar(m) -> void:
 	var cor: Color = (GOLPES.get(m.mtype, {}) as Dictionary).get("cor", BossPhases.cor_de(str(m.info.get("el", ""))))
 	CombatText.add(m.global_position + Vector2(0, -130.0 * sc), "☠ %s ☠" % str(m.display_name).to_upper(), cor.lightened(0.25), true)
 	m._roar_fx(cor)
-	SpellArt.MagiaFx.circulo(m.get_parent(), m.global_position, 70.0 * sc, [str(m.info.get("el", "terra")) if str(m.info.get("el", "")) != "" else "terra"], 1.3)
+	MagiaFx.circulo(m.get_parent(), m.global_position, 70.0 * sc, [str(m.info.get("el", "terra")) if str(m.info.get("el", "")) != "" else "terra"], 1.3)
 	SpellArt.shake(m.get_parent(), 5.0, 0.5)
 
 
@@ -74,7 +77,7 @@ static func queda(m) -> void:
 	if el == "":
 		el = str((GOLPES.get(m.mtype, {}) as Dictionary).get("el", "luz"))
 	var pos: Vector2 = m.global_position
-	SpellArt.MagiaFx.area(pai, pos, 80.0 * sc, [el, "luz"], 2)
+	MagiaFx.area(pai, pos, 80.0 * sc, [el, "luz"], 2)
 	CombatText.add(pos + Vector2(0, -140.0 * sc), "%s foi derrotado!" % str(m.display_name), Color(1, 0.88, 0.45), true)
 
 
@@ -108,7 +111,7 @@ static func usar(m, g: Dictionary, alvo) -> void:
 			tw.tween_callback(func():
 				m.visual.position.y = 0.0
 				SpellArt.shake(m.get_parent(), 8.0, 0.4)
-				SpellArt.MagiaFx.marca(m.get_parent(), m.global_position, el, 110.0, 5.0))
+				MagiaFx.marca(m.get_parent(), m.global_position, el, 110.0, 5.0))
 		"bombas":
 			var pts := [para]
 			for i in int(g.get("quantos", 5)) - 1 + (m.fase - 1):
@@ -141,9 +144,9 @@ static func usar(m, g: Dictionary, alvo) -> void:
 			_depois(m, 1.3, func(): _avisar(m, [para], el, cor, 1.5, 1.1, sk))
 			# e some, reaparecendo longe do alvo
 			var fuga := _chao(Iso.to_screen(ga + (Iso.to_grid(de) - ga).normalized() * 5.0), de)
-			SpellArt.MagiaFx.clarao(m.get_parent(), de, "trevas", 1.6)
+			MagiaFx.clarao(m.get_parent(), de, "trevas", 1.6)
 			m.global_position = fuga
-			SpellArt.MagiaFx.clarao(m.get_parent(), fuga, "trevas", 1.6)
+			MagiaFx.clarao(m.get_parent(), fuga, "trevas", 1.6)
 		"sombra":
 			# some na fumaça e surge atrás do alvo
 			var atras := _chao(para + (para - de).normalized() * 70.0, de)
@@ -176,7 +179,7 @@ static func usar(m, g: Dictionary, alvo) -> void:
 			var pts := []
 			for i in range(1, 9):
 				pts.append(Iso.to_screen(Iso.to_grid(de) + dir * i * 1.15))
-			SpellArt.MagiaFx.carga(m.get_parent(), de + Vector2(0, -60.0 * sc), [el], 3.0)
+			MagiaFx.carga(m.get_parent(), de + Vector2(0, -60.0 * sc), [el], 3.0)
 			_avisar(m, pts, el, cor, 0.9, 1.3, sk)
 			_depois(m, 1.3, func():
 				var pai: Node = m.get_parent()
@@ -254,4 +257,4 @@ static func _lancar(pai: Node, de: Vector2, ate: Vector2, cor: Color, dur: float
 			n.draw_line(p, p + (de - ate).normalized() * 26.0, Color(0.9, 0.92, 0.86, 0.6), 1.5)
 		else:
 			ElemArt.circle(n, p, 7.0, Color(0.1, 0.08, 0.08))
-			SpellArt.MagiaFx.brilho(n, p + Vector2(4, -7), 9.0 + 3.0 * sin(n.t * 40.0), Color(cor, 0.95)), false, 6)
+			MagiaFx.brilho(n, p + Vector2(4, -7), 9.0 + 3.0 * sin(n.t * 40.0), Color(cor, 0.95)), false, 6)

@@ -5,7 +5,11 @@ extends RefCounted
 ## espinhos, Raízes brotam do chão, Tornado gira, Tempestade de Raios cai do céu, etc.
 ## Tudo desenhado por código (sem imagens), com gravidade nas partículas.
 
+const ElemArt := preload("res://scripts/world/elem_art.gd")
 const MagiaFx := preload("res://scripts/world/magia_fx.gd")
+const SpellFx := preload("res://scripts/world/spell_fx.gd")
+const LightKit := preload("res://scripts/world/light_kit.gd")
+const Settings := preload("res://scripts/game/settings.gd")
 const RX := 90.5  # raio de 1 tile na tela (semieixo x da elipse isométrica)
 ## Melhorias da magia sendo lançada (0 a 5): mais partículas e efeitos extras.
 static var boost := 0
@@ -155,21 +159,21 @@ class Proj:
 	## Halo em volta do projétil, rastro de luz e, nas magias fundidas, o segundo elemento em órbita.
 	func _desenhar_halo() -> void:
 		var s := 1.8 if big else 1.0
-		var c := SpellArt.MagiaFx.cor(el)
+		var c := MagiaFx.cor(el)
 		var cabeca: Vector2 = _trail[0] - global_position if _trail.size() > 0 else Vector2(0, -44)
 		for i in range(_trail.size() - 1, -1, -1):
 			var q: Vector2 = _trail[i] - global_position
-			SpellArt.MagiaFx.brilho(_halo, q, (24.0 - i * 4.0) * s, Color(c, 0.34 - i * 0.07))
-		SpellArt.MagiaFx.brilho(_halo, cabeca, (13.0 + 2.0 * sin(_t * 30.0)) * s, Color(c.lerp(Color.WHITE, 0.5), 0.6))
+			MagiaFx.brilho(_halo, q, (24.0 - i * 4.0) * s, Color(c, 0.34 - i * 0.07))
+		MagiaFx.brilho(_halo, cabeca, (13.0 + 2.0 * sin(_t * 30.0)) * s, Color(c.lerp(Color.WHITE, 0.5), 0.6))
 		if els.size() > 1:
-			var c2 := SpellArt.MagiaFx.cor(str(els[1] if str(els[0]) == el else els[0]))
+			var c2 := MagiaFx.cor(str(els[1] if str(els[0]) == el else els[0]))
 			var dir := (_last - _from).normalized()
 			var lado := Vector2(-dir.y, dir.x)
 			for i in 8:
 				var a := _t * 17.0 - i * 0.55
 				var q := cabeca - dir * i * 6.0 * s + lado * sin(a) * 15.0 * s + dir * cos(a) * 5.0
-				SpellArt.MagiaFx.brilho(_halo, q, (8.0 - i * 0.7) * s, Color(c2, 0.9 - i * 0.1))
-				SpellArt.MagiaFx.brilho(_halo, cabeca * 2.0 - q - dir * i * 12.0 * s, (6.0 - i * 0.55) * s, Color(c2, 0.7 - i * 0.08))
+				MagiaFx.brilho(_halo, q, (8.0 - i * 0.7) * s, Color(c2, 0.9 - i * 0.1))
+				MagiaFx.brilho(_halo, cabeca * 2.0 - q - dir * i * 12.0 * s, (6.0 - i * 0.55) * s, Color(c2, 0.7 - i * 0.08))
 
 	func _process(delta: float) -> void:
 		_t += delta
@@ -396,7 +400,7 @@ static func fxg(parent: Node, pos: Vector2, life: float, f: Callable) -> DrawFx:
 	return n
 
 
-## Partículas com gravidade (g > 0 cai).
+## Partículas com gravidade (g > 0 cai) - CPU version.
 static func parts(parent: Node, pos: Vector2, amount: int, speed: float, life: float, size: float, a: Color, b: Color, g := 0.0, spread := 180.0, dir := Vector2.UP, add := true) -> CPUParticles2D:
 	var p := CPUParticles2D.new()
 	if not cabe_emissor():
@@ -430,6 +434,52 @@ static func parts(parent: Node, pos: Vector2, amount: int, speed: float, life: f
 		p.get_tree().create_timer(life + 0.3).timeout.connect(p.queue_free)
 	else:
 		p.queue_free()  # o lugar onde ia aparecer está saindo de cena
+	return p
+
+
+## Partículas GPU para performance máxima - faíscas e efeitos simples
+## Usa GPU em vez de CPU para cálculos de partículas (milhares vs centenas)
+static func parts_gpu(parent: Node, pos: Vector2, amount: int, speed: float, life: float, size: float, a: Color, b: Color, g := -160.0, spread := 180.0) -> GPUParticles2D:
+	var p := GPUParticles2D.new()
+	if not cabe_emissor():
+		p.queue_free()
+		return p
+	
+	p.amount = maxi(2, int(amount * (1.0 + 0.25 * boost) * (0.6 if MOBILE else 1.0)))
+	if _emissores >= (MAX_EMISSORES_CEL if MOBILE else MAX_EMISSORES):
+		p.amount = maxi(2, p.amount / 4)
+	if Settings.modo60():
+		p.amount = maxi(1, p.amount / 2)
+	contar_emissor(p)
+	
+	p.lifetime = life
+	p.one_shot = true
+	p.explosiveness = 1.0
+	p.texture = LightKit.radial()
+	p.position = pos
+	p.z_index = 5
+	
+	# Material de processamento GPU
+	var mat := GPUParticlesProcessMaterial.new()
+	mat.emission_shape = GPUParticlesProcessMaterial.EMISSION_SHAPE_SPHERE
+	mat.direction = Vector3(0, -1, 0)  # Emitem para cima
+	mat.spread = spread
+	mat.gravity = Vector3(0, g, 0)  # Gravidade (negativo = subindo)
+	mat.initial_velocity_min = speed * 0.35
+	mat.initial_velocity_max = speed
+	mat.scale_min = size * 0.3
+	mat.scale_max = size
+	mat.color = SpellFx._ramp(a, b)
+	
+	p.process_material = mat
+	
+	parent.add_child(p)
+	p.emitting = true
+	
+	if p.is_inside_tree():
+		p.get_tree().create_timer(life + 0.5).timeout.connect(p.queue_free)
+	else:
+		p.queue_free()
 	return p
 
 

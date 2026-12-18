@@ -1,6 +1,7 @@
 ## Retrato + barras de vida e mana.
 class_name StatusBars
 extends Control
+const ElemArt := preload("res://scripts/world/elem_art.gd")
 var portrait: Texture2D
 var fps := 0
 ## Invocações vivas: [cor, vida (0-1), cor do detalhe]. Vazio = nada é desenhado.

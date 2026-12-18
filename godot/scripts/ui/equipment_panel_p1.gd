@@ -8,6 +8,7 @@ extends CanvasLayer
 ## Tocar num espaço de equipamento troca pelo próximo item seu; tocar num item da bolsa equipa;
 ## tocar num material mostra o nome e o preço no Brann.
 
+const ElemArt := preload("res://scripts/world/elem_art.gd")
 ## Espaços: coluna da esquerda, coluna da direita e as duas mãos embaixo.
 const LEFT := [EquipSlot.Slot.HEAD, EquipSlot.Slot.CHEST, EquipSlot.Slot.HANDS, EquipSlot.Slot.LEGS, EquipSlot.Slot.FEET]
 const RIGHT := [EquipSlot.Slot.ACCESSORIES, EquipSlot.Slot.SHOULDERS, EquipSlot.Slot.CAPE]

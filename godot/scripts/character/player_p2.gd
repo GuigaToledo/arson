@@ -1,7 +1,10 @@
 ## Parte 2 de 7 de player.gd (a classe foi dividida em arquivos curtos que se herdam em cadeia).
 extends "res://scripts/character/player_p1.gd"
 
+const LightKit := preload("res://scripts/world/light_kit.gd")
 const Livros := preload("res://scripts/game/livros.gd")
+const MagiaFx := preload("res://scripts/world/magia_fx.gd")
+const SpellFx := preload("res://scripts/world/spell_fx.gd")
 
 
 func _apply_test_max() -> void:
@@ -73,8 +76,6 @@ func _load() -> void:
 		coleta_auto = str(c.get_value("jogador", "coleta_auto", ""))
 		var pv = c.get_value("jogador", "pontos", {})
 		pontos = pv if pv is Dictionary else {}
-		if int(c.get_value("jogador", "portais_v", 0)) < 1:
-			pontos = {}  # só vale portal ativado: os pontos de antes (liberados andando) saem
 		xp = int(c.get_value("jogador", "xp", 0))
 		if int(c.get_value("jogador", "xp_v", 1)) < 2:
 			xp = Rules.convert_xp_v1(xp)  # curva nova: mantém o nível de quem já jogava
@@ -90,7 +91,7 @@ func _load() -> void:
 			spell_pts = spn
 		casa = str(c.get_value("jogador", "casa", ""))
 		var bg = c.get_value("jogador", "bolsa", [])
-		if bg is Array and not bg.is_empty():
+		if bg is Array:
 			bag = bg.map(func(x): return str(x))
 			compactar_bolsa()  # cópias do mesmo id incham o arquivo e travam o ferreiro e a bolsa
 			for bid in bag:
@@ -133,7 +134,7 @@ func _load() -> void:
 		sede = clampf(float(c.get_value("jogador", "sede", 100.0)), 0.0, 100.0)
 		mago_real = bool(c.get_value("jogador", "mago_real", false))
 		var bb = c.get_value("jogador", "barra", [])
-		if bb is Array and (bb.size() == 8 or bb.size() == 16 or bb.size() == BARRA):
+		if bb is Array and bb.size() <= BARRA:
 			bar = bb.map(func(x): return str(x))
 			if bar.size() == 16:
 				# barra antiga (8 + 8): a fileira de cima passa a começar na casa 13
@@ -725,6 +726,6 @@ static func conjurar_fx(pai: Node, pos: Vector2, id: String, tier: int, els: Arr
 	var fundida := id.begins_with("fus:")
 	if tier < 2 and not fundida:
 		return
-	SpellArt.MagiaFx.circulo(pai, pos, 40.0 + tier * 5.0 + (22.0 if fundida else 0.0), els, 0.9, 0.9)
+	MagiaFx.circulo(pai, pos, 40.0 + tier * 5.0 + (22.0 if fundida else 0.0), els, 0.9, 0.9)
 	if tier >= 6 or fundida:
-		SpellArt.MagiaFx.carga(pai, pos + Vector2(0, -40), els, 2.2)
+		MagiaFx.carga(pai, pos + Vector2(0, -40), els, 2.2)

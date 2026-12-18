@@ -2,6 +2,9 @@ class_name PostFx
 extends CanvasLayer
 ## Pós-processamento do mundo (fica entre o mundo e a interface) + poeira flutuando no ar.
 
+const LightKit := preload("res://scripts/world/light_kit.gd")
+const SpellFx := preload("res://scripts/world/spell_fx.gd")
+
 ## Instância da cena, usada pelas magias de estágio alto e golpes de chefe (B5).
 static var inst: PostFx
 
@@ -98,9 +101,9 @@ func _desenhar_hex() -> void:
 ## cartão com o nome e aproxima a câmera SEM tremer. Só em estágio 4+ e fora do Modo 60.
 ## Não altera dano, mana, recarga, nem o zoom salvo pelo jogador.
 func cena(el: String, estagio: int, nome: String = "") -> void:
-	if estagio < 4 or not is_inside_tree() or not _rect.visible:
+	if estagio < 4 or not is_inside_tree() or not _rect.visible or not Settings.cinema():
 		return
-	if Settings.modo60() or Settings.is_mobile() or not Settings.cinema():
+	if Settings.modo60() or Settings.is_mobile():
 		return
 	if _cena_t > 0.0:
 		return

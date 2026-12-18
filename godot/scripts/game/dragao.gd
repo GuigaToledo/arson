@@ -1,4 +1,6 @@
 extends RefCounted
+const SpellArt := preload("res://scripts/world/spell_art.gd")
+const LightKit := preload("res://scripts/world/light_kit.gd")
 ## Jeito de dragão (todo monstro com o corpo "dragao"): dorme encolhido enquanto não há ninguém
 ## por perto, acorda sacudindo as asas, abre as asas ao soltar magia e, na luta, levanta voo e
 ## passa em rasante soltando rajadas do elemento dele.

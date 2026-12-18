@@ -1,5 +1,6 @@
 ## Parte 1 de 2 de game_menu.gd (a classe foi dividida em arquivos curtos que se herdam em cadeia).
 extends CanvasLayer
+const Settings := preload("res://scripts/game/settings.gd")
 
 ## Menu único do jogo (botão "Menu" ou Esc). Abas na lateral: Personagem, Magias (árvore),
 ## Equipamento, Automação, Gráficos, Progresso; e atalhos para Chat e Tela cheia.

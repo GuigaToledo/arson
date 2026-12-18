@@ -2,6 +2,7 @@ extends Control
 ## Minimapa (canto de cima à direita do HUD).
 ## Textura de 1 pixel por tile, no mesmo losango isométrico da tela, centrada no jogador.
 
+const ElemArt := preload("res://scripts/world/elem_art.gd")
 ## WorldMap (godot/scripts/world/world_map.gd): .w, .h, .at(x, y) -> String (1 caractere por tile).
 var map
 ## Jogador (Player): .global_position, .facing (String "E","SE","S",...), .dead.

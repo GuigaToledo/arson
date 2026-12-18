@@ -1,26 +1,26 @@
 ## Parte 4 de 6 de spell_art.gd (a classe foi dividida em arquivos curtos que se herdam em cadeia).
 extends "res://scripts/world/spell_art_p3.gd"
 
+const SpellFx := preload("res://scripts/world/spell_fx.gd")
+const WaveFx := preload("res://scripts/world/wave_fx.gd")
+
 
 ## Efeito extra das melhorias: 1 anel de brilho, 2 dois anéis, 3 faíscas subindo, 4 runa no chão, 5 onda de choque e clarão.
 static func upgrade_fx(parent: Node, pos: Vector2, col: Color, up: int) -> void:
-	return
 	if up >= 1:
 		SpellFx.ring(parent, pos, 0.6, col.lightened(0.3), 0.5)
 	if up >= 2:
 		SpellFx.ring(parent, pos, 1.0, col, 0.7)
 	if up >= 3:
-		parts(parent, pos + Vector2(0, -20), 24, 90.0, 0.9, 0.05, col.lightened(0.5), col, -160.0)
+		## GPU: partículas de faísca mais eficientes que CPU version
+		SpellArt.parts_gpu(parent, pos + Vector2(0, -20), 30, 90.0, 0.9, 0.05, col.lightened(0.5), col, -160.0, 180.0)
 	if up >= 4:
-		fxg(parent, pos, 1.0, func(n: DrawFx, k: float):
-			var a := 1.0 - k
-			_no(n, Vector2.ZERO, RX * 1.2, Color(col, 0.6 * a), false, 2.0)
-			for i in 6:
-				var t := TAU * i / 6.0 + k * 2.0
-				n.draw_line(Vector2(cos(t), sin(t) * 0.5) * RX * 1.2, Vector2(cos(t + 2.1), sin(t + 2.1) * 0.5) * RX * 1.2, Color(col.lightened(0.3), a * 0.8), 1.5, SpellArt.AA))
+		WaveFx.rune_particles(parent, pos, col, 12, 0.8)
 	if up >= 5:
-		fx(parent, pos, 0.6, func(n: DrawFx, k: float): _no(n, Vector2.ZERO, RX * (0.5 + k * 2.5), Color(1, 1, 1, (1.0 - k) * 0.7), false, 4.0 * (1.0 - k)))
-		_no(parent, pos + Vector2(0, -30), col, 3.0, 2.0, 0.5)
+		## GPU: onda de choque radial
+		WaveFx.shockwave(parent, pos, RX * 0.5, col, 0.6)
+		## Clarão extra
+		WaveFx.flash(parent, pos + Vector2(0, -30), col, 3.0, 2.0, 0.5)
 
 
 ## Polígono com volume: escurece do lado oposto à luz (vem do alto à esquerda) e clareia o lado da luz.

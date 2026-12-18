@@ -2,6 +2,8 @@ extends RefCounted
 ## A assinatura visual de cada chefe: o formato e as cores das explosões, ondas e estouros dele.
 ## Só desenho (o dano continua em monster_p2 / boss_phases). Sem class_name: quem usa faz preload.
 
+const SpellArt := preload("res://scripts/world/spell_art.gd")
+
 ## Muitos efeitos ao mesmo tempo (anéis de avisos) não somam: acima disto o novo não é desenhado.
 const MAXIMO := 16
 

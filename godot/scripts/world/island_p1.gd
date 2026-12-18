@@ -1,5 +1,6 @@
 ## Parte 1 de 16 de island.gd (a classe foi dividida em arquivos curtos que se herdam em cadeia).
 extends Node2D
+const LightKit := preload("res://scripts/world/light_kit.gd")
 const Rocha_ := preload("res://scripts/world/rocha.gd")
 
 ## O mundo: um continente de 600x600 com a cidade murada no meio, ilhas e vales que só se

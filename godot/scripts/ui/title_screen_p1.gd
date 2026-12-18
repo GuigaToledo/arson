@@ -1,6 +1,8 @@
 ## Parte 1 de 2 de title_screen.gd (a classe foi dividida em arquivos curtos que se herdam em cadeia).
 extends CanvasLayer
 
+const ElemArt := preload("res://scripts/world/elem_art.gd")
+
 ## Tela inicial: 4 vagas de personagem. Vaga vazia → criar (escolher a classe de mago e o nome).
 ## O mundo aparece escuro ao fundo.
 

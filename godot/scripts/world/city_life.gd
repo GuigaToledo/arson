@@ -6,6 +6,8 @@ extends Node
 ##   madrugada (23h30–06h): cada um em casa
 ## O caminho segue as ruas: porta de casa → rua → avenida → praça.
 
+const LightKit := preload("res://scripts/world/light_kit.gd")
+
 const FOFOCAS := [
 	"Viu os acampamentos lá fora? Dizem que tem baú cheio.",
 	"O Brann aumentou o preço da poção de novo, aposto.",

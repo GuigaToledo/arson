@@ -4,6 +4,9 @@ extends Node
 ## (celular ou PC lento), e sobe de novo quando sobra desempenho. A interface fica do mesmo tamanho;
 ## só o mundo é desenhado com menos pixels e ampliado.
 
+const SpellArt := preload("res://scripts/world/spell_art.gd")
+const Settings := preload("res://scripts/game/settings.gd")
+
 const BASE := Vector2(960, 540)
 
 var _acc := 0.0

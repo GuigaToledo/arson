@@ -4,6 +4,9 @@ extends RefCounted
 ## de área. Só desenho. É chamado de dentro do SpellArt, então vale também para os amigos.
 ## Sem class_name: o SpellArt usa com preload.
 
+const ElemArt := preload("res://scripts/world/elem_art.gd")
+const SpellArt := preload("res://scripts/world/spell_art.gd")
+const LightKit := preload("res://scripts/world/light_kit.gd")
 const MAX_MARCAS := 12
 const MAX_CLAROES := 4
 const CLARO := {"fogo": Color(1.0, 0.72, 0.28), "lava": Color(1.0, 0.55, 0.12), "agua": Color(0.55, 0.82, 1.0),
