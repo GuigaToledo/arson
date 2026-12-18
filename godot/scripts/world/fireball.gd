@@ -2,9 +2,6 @@ class_name Fireball
 extends Node2D
 ## Bola de fogo: voa no chão isométrico, ilumina o caminho e explode no fim.
 
-const ElemArt := preload("res://scripts/world/elem_art.gd")
-const LightKit := preload("res://scripts/world/light_kit.gd")
-
 const SPEED := 420.0
 const LIFE := 0.85
 const HEIGHT := 48.0

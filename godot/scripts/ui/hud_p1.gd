@@ -1,6 +1,5 @@
 ## Parte 1 de 3 de hud.gd (a classe foi dividida em arquivos curtos que se herdam em cadeia).
 extends CanvasLayer
-const Settings := preload("res://scripts/game/settings.gd")
 
 ## Controles pensados para o celular (e que também funcionam no PC):
 ## - joystick à esquerda embaixo (ou toque no chão para andar)

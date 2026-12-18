@@ -1,7 +1,6 @@
 ## Parte 2 de 2 de placeholder_painter.gd (a classe foi dividida em arquivos curtos que se herdam em cadeia).
 class_name PlaceholderPainter
 extends "res://scripts/character/placeholder_painter_p1.gd"
-const SpellArt := preload("res://scripts/world/spell_art.gd")
 
 
 static func draw_item(ci: CanvasItem, p: Dictionary, it: EquipmentItem) -> void:
@@ -89,7 +88,7 @@ static func draw_item(ci: CanvasItem, p: Dictionary, it: EquipmentItem) -> void:
 			if p.toward:
 				ElemArt.circle(ci, p.head + fwd(p, 5) + Vector2(0, -4), 1.7, acc)
 		"kilt":
-			SpellArt.spoly(ci, vol(p, p.shC + Vector2(0, -3), p.w * 0.6, 5.0, p.kneeC + Vector2(0, -2), p.w * 1.05, 7.0), col)
+			SpellArt.spoly(ci, vol(p, p.hipC + Vector2(0, -3), p.w * 0.6, 5.0, p.kneeC + Vector2(0, -2), p.w * 1.05, 7.0), col)
 			for i in 5:
 				var tk := (i + 0.5) / 5.0
 				ci.draw_line((p.hipL as Vector2).lerp(p.hipR, tk), ((p.kneeL as Vector2) + lat(p, -3)).lerp((p.kneeR as Vector2) + lat(p, 3), tk), col.darkened(0.3), 1.0, SpellArt.AA)

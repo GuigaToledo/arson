@@ -4,9 +4,6 @@ extends Node2D
 ## O baú abre quando o líder está morto e um jogador chega perto (o saque é de cada jogador);
 ## fecha de novo quando o líder volta.
 
-const LightKit := preload("res://scripts/world/light_kit.gd")
-const ElemArt := preload("res://scripts/world/elem_art.gd")
-
 ## Segundos até o grupo (e o baú) voltarem depois de derrotados.
 const VOLTA := 240.0
 const ALCANCE := 1.7  # tiles

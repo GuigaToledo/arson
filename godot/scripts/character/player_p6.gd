@@ -1,7 +1,6 @@
 ## Parte 6 de 7 de player.gd (a classe foi dividida em arquivos curtos que se herdam em cadeia).
 extends "res://scripts/character/player_p5.gd"
 
-const SpellArt := preload("res://scripts/world/spell_art.gd")
 const Viagem := preload("res://scripts/world/viagem.gd")
 const Joalheria := preload("res://scripts/game/joalheria.gd")
 const Runas := preload("res://scripts/game/runas.gd")

@@ -5,11 +5,7 @@ extends RefCounted
 ## espinhos, Raízes brotam do chão, Tornado gira, Tempestade de Raios cai do céu, etc.
 ## Tudo desenhado por código (sem imagens), com gravidade nas partículas.
 
-const ElemArt := preload("res://scripts/world/elem_art.gd")
 const MagiaFx := preload("res://scripts/world/magia_fx.gd")
-const SpellFx := preload("res://scripts/world/spell_fx.gd")
-const LightKit := preload("res://scripts/world/light_kit.gd")
-const Settings := preload("res://scripts/game/settings.gd")
 const RX := 90.5  # raio de 1 tile na tela (semieixo x da elipse isométrica)
 ## Melhorias da magia sendo lançada (0 a 5): mais partículas e efeitos extras.
 static var boost := 0
@@ -142,7 +138,7 @@ class Proj:
 	var _spawn := 0.0
 
 	func _ready() -> void:
-		material = SpellFx._add_mat() if el == "fogo" or el == "raio" else null
+		material = null  # sólido; o brilho vai no _halo (aditivo)
 		z_index = 5
 		_from = global_position
 		_last = target.global_position
@@ -159,21 +155,18 @@ class Proj:
 	## Halo em volta do projétil, rastro de luz e, nas magias fundidas, o segundo elemento em órbita.
 	func _desenhar_halo() -> void:
 		var s := 1.8 if big else 1.0
-		var c := MagiaFx.cor(el)
 		var cabeca: Vector2 = _trail[0] - global_position if _trail.size() > 0 else Vector2(0, -44)
-		for i in range(_trail.size() - 1, -1, -1):
-			var q: Vector2 = _trail[i] - global_position
-			MagiaFx.brilho(_halo, q, (24.0 - i * 4.0) * s, Color(c, 0.34 - i * 0.07))
-		MagiaFx.brilho(_halo, cabeca, (13.0 + 2.0 * sin(_t * 30.0)) * s, Color(c.lerp(Color.WHITE, 0.5), 0.6))
+		# brilho anime do elemento (world/anime_art.gd), maior conforme o estágio
+		AnimeArt.projetil(_halo, cabeca, (_last - _from).normalized(), s * float(AnimeArt.ESCALA[clampi(estagio, 1, 5)]), _t, el, true)
 		if els.size() > 1:
-			var c2 := MagiaFx.cor(str(els[1] if str(els[0]) == el else els[0]))
+			var c2 := SpellArt.MagiaFx.cor(str(els[1] if str(els[0]) == el else els[0]))
 			var dir := (_last - _from).normalized()
 			var lado := Vector2(-dir.y, dir.x)
 			for i in 8:
 				var a := _t * 17.0 - i * 0.55
 				var q := cabeca - dir * i * 6.0 * s + lado * sin(a) * 15.0 * s + dir * cos(a) * 5.0
-				MagiaFx.brilho(_halo, q, (8.0 - i * 0.7) * s, Color(c2, 0.9 - i * 0.1))
-				MagiaFx.brilho(_halo, cabeca * 2.0 - q - dir * i * 12.0 * s, (6.0 - i * 0.55) * s, Color(c2, 0.7 - i * 0.08))
+				SpellArt.MagiaFx.brilho(_halo, q, (8.0 - i * 0.7) * s, Color(c2, 0.9 - i * 0.1))
+				SpellArt.MagiaFx.brilho(_halo, cabeca * 2.0 - q - dir * i * 12.0 * s, (6.0 - i * 0.55) * s, Color(c2, 0.7 - i * 0.08))
 
 	func _process(delta: float) -> void:
 		_t += delta
@@ -278,6 +271,9 @@ class Proj:
 		var s := 1.8 if big else 1.0
 		for bt in _bits:
 			SpellArt.bit(self, el, bt[0] - global_position, float(bt[4]), float(bt[2]) / float(bt[3]))
+		if AnimeArt.tem(el):
+			AnimeArt.projetil(self, c, dir, s * float(AnimeArt.ESCALA[clampi(estagio, 1, 5)]), _t, el, false)
+			return
 		match el:
 			"fogo":
 				# bola de fogo redonda com chamas curtinhas para trás
@@ -400,7 +396,7 @@ static func fxg(parent: Node, pos: Vector2, life: float, f: Callable) -> DrawFx:
 	return n
 
 
-## Partículas com gravidade (g > 0 cai) - CPU version.
+## Partículas com gravidade (g > 0 cai).
 static func parts(parent: Node, pos: Vector2, amount: int, speed: float, life: float, size: float, a: Color, b: Color, g := 0.0, spread := 180.0, dir := Vector2.UP, add := true) -> CPUParticles2D:
 	var p := CPUParticles2D.new()
 	if not cabe_emissor():
@@ -434,52 +430,6 @@ static func parts(parent: Node, pos: Vector2, amount: int, speed: float, life: f
 		p.get_tree().create_timer(life + 0.3).timeout.connect(p.queue_free)
 	else:
 		p.queue_free()  # o lugar onde ia aparecer está saindo de cena
-	return p
-
-
-## Partículas GPU para performance máxima - faíscas e efeitos simples
-## Usa GPU em vez de CPU para cálculos de partículas (milhares vs centenas)
-static func parts_gpu(parent: Node, pos: Vector2, amount: int, speed: float, life: float, size: float, a: Color, b: Color, g := -160.0, spread := 180.0) -> GPUParticles2D:
-	var p := GPUParticles2D.new()
-	if not cabe_emissor():
-		p.queue_free()
-		return p
-	
-	p.amount = maxi(2, int(amount * (1.0 + 0.25 * boost) * (0.6 if MOBILE else 1.0)))
-	if _emissores >= (MAX_EMISSORES_CEL if MOBILE else MAX_EMISSORES):
-		p.amount = maxi(2, p.amount / 4)
-	if Settings.modo60():
-		p.amount = maxi(1, p.amount / 2)
-	contar_emissor(p)
-	
-	p.lifetime = life
-	p.one_shot = true
-	p.explosiveness = 1.0
-	p.texture = LightKit.radial()
-	p.position = pos
-	p.z_index = 5
-	
-	# Material de processamento GPU
-	var mat := GPUParticlesProcessMaterial.new()
-	mat.emission_shape = GPUParticlesProcessMaterial.EMISSION_SHAPE_SPHERE
-	mat.direction = Vector3(0, -1, 0)  # Emitem para cima
-	mat.spread = spread
-	mat.gravity = Vector3(0, g, 0)  # Gravidade (negativo = subindo)
-	mat.initial_velocity_min = speed * 0.35
-	mat.initial_velocity_max = speed
-	mat.scale_min = size * 0.3
-	mat.scale_max = size
-	mat.color = SpellFx._ramp(a, b)
-	
-	p.process_material = mat
-	
-	parent.add_child(p)
-	p.emitting = true
-	
-	if p.is_inside_tree():
-		p.get_tree().create_timer(life + 0.5).timeout.connect(p.queue_free)
-	else:
-		p.queue_free()
 	return p
 
 
@@ -554,37 +504,34 @@ static func jag(n: CanvasItem, a: Vector2, b: Vector2, col: Color, w: float, seg
 
 # ------------------------------------------------------------ estágio visual (B3)
 ## Overlay de estágio para projéteis e areas: 1=sem efeito, 2=dois anéis (nív. >=100), 3=faíscas (nív. >=200), 4=runa (nív. >=300), 5=onda de choque (nív. >=400)
-static func estagio_overlay(parent: Node, pos: Vector2, el: String, estagio: int, escala := 1.0) -> void:
+static func estagio_overlay(parent: Node, pos: Vector2, el: String, estagio: int) -> void:
 	if estagio <= 1:
 		return
 	var c := MagiaFx.cor(el)
-	# B5: cena curta só em estágio 4+ (sem tremor; respeita Modo 60 e a opção de cena)
-	if estagio >= 4 and PostFx.inst != null:
-		PostFx.inst.cena(el, estagio, EstagioFx.nome(estagio))
 	match estagio:
 		2:
 			# Dois anéis concêntricos
-			SpellFx.ring(parent, pos, 14.0 * escala, c.lightened(0.3), 0.4)
-			SpellFx.ring(parent, pos, 26.0 * escala, c, 0.6)
+			SpellFx.ring(parent, pos, 14.0, c.lightened(0.3), 0.4)
+			SpellFx.ring(parent, pos, 26.0, c, 0.6)
 		3:
 			# Faíscas subindo
-			parts(parent, pos + Vector2(0, -40), 35, 120.0, 0.7, 0.06 * escala, c.lightened(0.5), c, -90.0, 180.0)
-			SpellFx.ring(parent, pos, 16.0 * escala, c.lightened(0.4), 0.5)
+			parts(parent, pos + Vector2(0, -40), 35, 120.0, 0.7, 0.06, c.lightened(0.5), c, -90.0, 180.0)
+			SpellFx.ring(parent, pos, 16.0, c.lightened(0.4), 0.5)
 		4:
 			# Runa no chão
 			fxg(parent, pos, 1.2, func(n: DrawFx, k: float):
 				var a := 1.0 - k
-				_no(n, Vector2.ZERO, RX * 1.2 * escala, Color(c, 0.6 * a), false, 2.0)
+				_no(n, Vector2.ZERO, RX * 1.2, Color(c, 0.6 * a), false, 2.0)
 				for i in 6:
 					var t := TAU * i / 6.0 + k * 2.0
-					n.draw_line(Vector2(cos(t), sin(t) * 0.5) * RX * 1.2 * escala, Vector2(cos(t + 2.1), sin(t + 2.1) * 0.5) * RX * 1.2 * escala, Color(c.lightened(0.3), a * 0.8), 1.5, SpellArt.AA))
+					n.draw_line(Vector2(cos(t), sin(t) * 0.5) * RX * 1.2, Vector2(cos(t + 2.1), sin(t + 2.1) * 0.5) * RX * 1.2, Color(c.lightened(0.3), a * 0.8), 1.5, SpellArt.AA))
 			# Anel de fundo
-			SpellFx.ring(parent, pos, 34.0 * escala, c, 0.5)
+			SpellFx.ring(parent, pos, 34.0, c, 0.5)
 		5:
 			# Onda de choque e clarão
 			fx(parent, pos, 0.6, func(n: DrawFx, k: float):
-				_no(n, Vector2.ZERO, RX * (0.5 + k * 2.5) * escala, Color(1, 1, 1, (1.0 - k) * 0.7), false, 4.0 * (1.0 - k)))
-			_no(parent, pos + Vector2(0, -30), c, 3.0 * escala, 2.0 * escala, 0.5)
-			SpellFx.ring(parent, pos, 44.0 * escala, c, 0.6)
+				_no(n, Vector2.ZERO, RX * (0.5 + k * 2.5), Color(1, 1, 1, (1.0 - k) * 0.7), false, 4.0 * (1.0 - k)))
+			_no(parent, pos + Vector2(0, -30), c, 3.0, 2.0, 0.5)
+			SpellFx.ring(parent, pos, 44.0, c, 0.6)
 			# Clarão extra
-			MagiaFx.clarao(parent, pos, el, 0.45 * escala, 45.0)
+			MagiaFx.clarao(parent, pos, el, 0.45, 45.0)

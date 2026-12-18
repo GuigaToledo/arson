@@ -18,7 +18,6 @@ static var auto := {
 	"so_meu_nivel": false,
 	"modo60": false,
 	"clarao_impacto": true,
-	"cinema": true,
 	"treino": false, "treino_id": "luz:1",
 }
 static var zoom := 1.9
@@ -45,11 +44,6 @@ static func modo60() -> bool:
 ## Clarão rápido quando uma magia acerta (só visual). Padrão ligado; pode desligar no menu.
 static func clarao_impacto() -> bool:
 	return bool(auto.get("clarao_impacto", true))
-
-
-## Cena curta (escurecer, cartão, aberração e zoom) só em magias de estágio alto e golpes de chefe (B5).
-static func cinema() -> bool:
-	return bool(auto.get("cinema", true))
 
 
 ## Os 10 níveis para os sistemas antigos, que pensavam em 6 (faixas de luzes, pós-processamento, redesenho).

@@ -9,7 +9,6 @@ extends Node2D
 ## O dano e os efeitos são do jogador que criou a marca; as marcas dos outros jogadores
 ## aparecem sem dano, mas reagem com as suas magias (combos em dupla).
 
-const ElemArt := preload("res://scripts/world/elem_art.gd")
 const FogoArvore := preload("res://scripts/world/fogo_arvore.gd")
 const MAXIMO := 14
 const DURA := {"chamas": 4.5, "poca": 9.0, "gelo": 6.0, "vapor": 5.0, "choque": 3.5, "lama": 8.0, "incendio": 6.0}

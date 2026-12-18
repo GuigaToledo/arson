@@ -1,8 +1,6 @@
 ## Parte 2 de 6 de spell_art.gd (a classe foi dividida em arquivos curtos que se herdam em cadeia).
 extends "res://scripts/world/spell_art_p1.gd"
 
-const MagiaFx := preload("res://scripts/world/magia_fx.gd")
-
 
 static func cor(el: String) -> Color:
 	return Spellbook.ELEMENTS[el].cor if Spellbook.ELEMENTS.has(el) else Color.WHITE

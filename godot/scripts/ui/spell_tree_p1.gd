@@ -8,7 +8,6 @@ extends Control
 ## painéis dos dois elementos, como medalhões das duas cores, com setas vindo dos dois lados.
 ## Toque/passe o mouse numa magia para ver a descrição; toque e depois uma casa da barra para colocá-la.
 
-const ElemArt := preload("res://scripts/world/elem_art.gd")
 var player: Player
 var _nodes: Array = []  # [Rect2, info]
 var _hover := -1

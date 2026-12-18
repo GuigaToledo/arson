@@ -1,10 +1,6 @@
 ## Parte 2 de 16 de island.gd (a classe foi dividida em arquivos curtos que se herdam em cadeia).
 extends "res://scripts/world/island_p1.gd"
 
-const SpellArt := preload("res://scripts/world/spell_art.gd")
-const MagiaFx := preload("res://scripts/world/magia_fx.gd")
-const LightKit := preload("res://scripts/world/light_kit.gd")
-
 
 ## Acampamentos (data/acampamentos.json), sempre na mesma ordem: os índices dos monstros são iguais
 ## em todos os jogadores.
@@ -267,7 +263,7 @@ func _teste_efeitos() -> void:
 		alvo.global_position = c + Vector2(330, 40)
 		Player.conjurar_fx(pai, c, "fus:8", 8, f)
 		SpellArt.area(pai, c + Vector2(-300, 20), 2.6, str(f[0]), func(): pass, f)
-		SpellArt.projectile(pai, player.staff_tip(), alvo, str(f[1]), true, f, 1.0, func(): SpellArt.impact(pai, alvo.global_position, str(f[1]), true))
+		SpellArt.projectile(pai, player.staff_tip(), alvo, str(f[1]), true, f, func(): SpellArt.impact(pai, alvo.global_position, str(f[1]), true))
 		SpellArt.cc(pai, c + Vector2(260, -150), 1.6, e)
 		SpellArt.line(pai, c, c + Vector2(180, 190), e)
 		SpellArt.cone(pai, c, Vector2(-0.4, -0.9).normalized(), 220.0, 0.6, e)
@@ -277,7 +273,7 @@ func _teste_efeitos() -> void:
 			await get_tree().create_timer(0.6).timeout
 			if rodada >= 8:
 				await get_tree().create_timer(4.0).timeout
-				print("EFEITOS OK rodadas=", rodada, " marcas=", MagiaFx._marcas, " claroes=", MagiaFx._claroes)
+				print("EFEITOS OK rodadas=", rodada, " marcas=", SpellArt.MagiaFx._marcas, " claroes=", SpellArt.MagiaFx._claroes)
 				return
 		else:
 			await get_tree().create_timer(1.1).timeout
@@ -304,7 +300,7 @@ func _teste_peso() -> void:
 		var f: Array = Spellbook.CLASS_ELEMENTS[["fogo", "agua", "vento", "terra"][rodada % 4]]
 		alvo.global_position = c + Vector2(330, 40)
 		SpellArt.area(pai, c + Vector2(-250, 20), 2.6, str(f[0]), func(): pass, f)
-		SpellArt.projectile(pai, player.staff_tip(), alvo, str(f[1]), true, f, 1.0, func(): SpellArt.impact(pai, alvo.global_position, str(f[1]), true))
+		SpellArt.projectile(pai, player.staff_tip(), alvo, str(f[1]), true, f, func(): SpellArt.impact(pai, alvo.global_position, str(f[1]), true))
 		SpellArt.cc(pai, c + Vector2(220, -130), 1.6, e)
 		SpellArt.line(pai, c, c + Vector2(180, 170), e)
 		for q in 90:

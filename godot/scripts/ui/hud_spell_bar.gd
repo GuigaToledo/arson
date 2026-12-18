@@ -1,7 +1,6 @@
 ## Barra de atalhos: 6 magias + 2 poções. Mostra recarga, nível bloqueado e falta de mana.
 class_name SpellBar
 extends Control
-const ElemArt := preload("res://scripts/world/elem_art.gd")
 const SZ := 31.0
 const GAP := 4.0
 ## Casas de magia da fileira de baixo (depois delas, as 2 poções).

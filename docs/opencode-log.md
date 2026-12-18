@@ -3,3 +3,10 @@
 - Comandos de verificação: cena temporal headless em estagio 5 passou (B5 CENA OK), --teste-primordial continua PRIM OK sem SCRIPT ERROR/Parse Error
 - Decisao: reaproveitou PostFx existente + shader post.gdshader para uniformes cena_; zoom em Camera2D sem chamar SpellArt.shake; toggle cinema em Settings.auto para ligar/desligar; toggle Cena de magia forte em game_menu_p1.gd; disposta em estagio 4+ via estagio_overlay() e boss golpes; nao altera dano/mana/recarga nem usa tremor
 - Duvidas / bloqueios: toggle de cena nao afeta FPS nem gameplay; zoom sem tremor mantem consistencia visual
+
+## 2026-12-18 — Claude Code (Sonnet 5.5) — Auditoria do OpenCode: jogo quebrado, revertido; magias anime refeitas
+- ACHADO: o GitHub estava com o jogo sem carregar (erros de compilação em spell_art_p1/p2/p4, magia_fx, post_fx; `GPUParticlesProcessMaterial` não existe no Godot 4; wave_fx/spell_particles_gpu quebrados). Também: regra de portais revertida ("persistence fix") e fusão 7 virando linha (mudança de magia não pedida). B3 só aparecia a partir do nível 100.
+- AÇÃO: `godot/scripts` e `godot/shaders` voltaram ao estado verificado 151f5b9; reaplicado só o `explosaoinstantanea` (95104f6). B4/B5 e GPU descartados (histórico no git: 151f5b9..d061e47). Regra para próximas IAs: NÃO marcar pronto sem rodar o projeto e conferir 0 SCRIPT ERROR.
+- NOVO: `world/anime_art.gd` (porte dos 16 desenhos da prévia: projétil e área dos 8 elementos, desde o estágio 1), ligado em spell_art_p1 (Proj), p3 (area) e p4 (raio). Dano e tempos inalterados.
+- Testes: `--teste-arte` (novo) 28/28 impactos, 0 erros; fotos em janela conferidas (áreas e projéteis). `--teste-espiral`, `--teste-pilares`, `--teste-primordial` OK.
+- PENDENTE: fusões 7 (projétil), escudos, Luz, controle, cone/linha, invocações, golpes de chefe (Fases 4 a 6) e cena de magia forte (B5) no estilo anime; alguns brilhos ainda fortes (gelo/água).

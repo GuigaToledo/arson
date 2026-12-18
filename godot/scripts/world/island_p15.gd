@@ -1,8 +1,6 @@
 ## Parte 15 de 16 de island.gd (a classe foi dividida em arquivos curtos que se herdam em cadeia).
 extends "res://scripts/world/island_p14.gd"
 
-const Settings := preload("res://scripts/game/settings.gd")
-
 
 func _tex_array(names: Array, normals := false) -> Texture2D:
 	# PC (navegador ou não): sempre 1024, a qualidade máxima fica guardada; celular 512

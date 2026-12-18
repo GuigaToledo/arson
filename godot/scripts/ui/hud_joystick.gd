@@ -1,7 +1,6 @@
 ## Joystick virtual: base redonda e "pino" que segue o dedo.
 class_name Joystick
 extends Control
-const ElemArt := preload("res://scripts/world/elem_art.gd")
 const R := 62.0
 var knob := Vector2.ZERO
 

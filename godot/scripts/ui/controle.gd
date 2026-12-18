@@ -1,5 +1,4 @@
 extends Control
-const Settings := preload("res://scripts/game/settings.gd")
 ## Controle (Xbox) no computador: ao usar o controle o jogo mostra os controles de celular; ao
 ## usar teclado ou mouse volta ao visual de PC. Com uma tela aberta (bolsa, menu, conversa...),
 ## o analógico move um cursor, A clica e B fecha.

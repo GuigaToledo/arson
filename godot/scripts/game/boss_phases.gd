@@ -3,8 +3,6 @@ extends RefCounted
 ## Sem class_name: quem usa faz preload. O dano do estouro só roda no jogo
 ## que hospeda os monstros; o convidado recebe o mesmo desenho pela rede.
 
-const ElemArt := preload("res://scripts/world/elem_art.gd")
-const SpellArt := preload("res://scripts/world/spell_art.gd")
 const BossMagia := preload("res://scripts/game/boss_magia.gd")
 const LIMIAR_2 := 66
 const LIMIAR_3 := 33

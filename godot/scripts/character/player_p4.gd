@@ -298,11 +298,10 @@ func _auto_attack(delta: float) -> void:
 	# ataque básico com a cara do elemento (bola de fogo pequena, espinho, jato...), sem bola de luz
 	var ea := elem_a()
 	var estagio_proj := EstagioFx.estagio(elem_level(ea))
-	SpellArt.projectile(get_parent(), global_position, tgt, ea, false, [ea], 1.0, func():
+	SpellArt.projectile(get_parent(), global_position, tgt, ea, false, [ea], func():
 		if is_instance_valid(tgt) and not tgt.dead:
 			var ml := float(elem_level(elem_a()))
-			tgt.take_damage(Rules.roll((9.0 + 1.3 * ml + float(gear().get("ataque", 0))) * Ajustes.classe(classe, "dano") * (1.0 + 0.02 * ml) * (1.25 if buff_t > 0.0 else 1.0), float(tgt.info.def)), self, false, [ea])
-	), 0.0, estagio_proj
+			tgt.take_damage(Rules.roll((9.0 + 1.3 * ml + float(gear().get("ataque", 0))) * Ajustes.classe(classe, "dano") * (1.0 + 0.02 * ml) * (1.25 if buff_t > 0.0 else 1.0), float(tgt.info.def)), self, false, [ea]), 0.0, estagio_proj)
 
 
 ## No ataque automático, as magias primordiais da barra entram quando há inimigo por perto.

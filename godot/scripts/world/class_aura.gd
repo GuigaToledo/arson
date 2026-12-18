@@ -3,8 +3,6 @@ extends Node2D
 ## Aura do mago, na cara do elemento da classe:
 ## fogo = brasas subindo; água = gotas e flocos de gelo; vento = redemoinho com faíscas; terra = folhas e poeira.
 
-const LightKit := preload("res://scripts/world/light_kit.gd")
-
 var classe := ""
 var _p: Array[CPUParticles2D] = []
 

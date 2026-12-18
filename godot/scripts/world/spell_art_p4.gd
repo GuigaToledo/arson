@@ -1,26 +1,26 @@
 ## Parte 4 de 6 de spell_art.gd (a classe foi dividida em arquivos curtos que se herdam em cadeia).
 extends "res://scripts/world/spell_art_p3.gd"
 
-const SpellFx := preload("res://scripts/world/spell_fx.gd")
-const WaveFx := preload("res://scripts/world/wave_fx.gd")
-
 
 ## Efeito extra das melhorias: 1 anel de brilho, 2 dois anéis, 3 faíscas subindo, 4 runa no chão, 5 onda de choque e clarão.
 static func upgrade_fx(parent: Node, pos: Vector2, col: Color, up: int) -> void:
+	return
 	if up >= 1:
 		SpellFx.ring(parent, pos, 0.6, col.lightened(0.3), 0.5)
 	if up >= 2:
 		SpellFx.ring(parent, pos, 1.0, col, 0.7)
 	if up >= 3:
-		## GPU: partículas de faísca mais eficientes que CPU version
-		SpellArt.parts_gpu(parent, pos + Vector2(0, -20), 30, 90.0, 0.9, 0.05, col.lightened(0.5), col, -160.0, 180.0)
+		parts(parent, pos + Vector2(0, -20), 24, 90.0, 0.9, 0.05, col.lightened(0.5), col, -160.0)
 	if up >= 4:
-		WaveFx.rune_particles(parent, pos, col, 12, 0.8)
+		fxg(parent, pos, 1.0, func(n: DrawFx, k: float):
+			var a := 1.0 - k
+			_no(n, Vector2.ZERO, RX * 1.2, Color(col, 0.6 * a), false, 2.0)
+			for i in 6:
+				var t := TAU * i / 6.0 + k * 2.0
+				n.draw_line(Vector2(cos(t), sin(t) * 0.5) * RX * 1.2, Vector2(cos(t + 2.1), sin(t + 2.1) * 0.5) * RX * 1.2, Color(col.lightened(0.3), a * 0.8), 1.5, SpellArt.AA))
 	if up >= 5:
-		## GPU: onda de choque radial
-		WaveFx.shockwave(parent, pos, RX * 0.5, col, 0.6)
-		## Clarão extra
-		WaveFx.flash(parent, pos + Vector2(0, -30), col, 3.0, 2.0, 0.5)
+		fx(parent, pos, 0.6, func(n: DrawFx, k: float): _no(n, Vector2.ZERO, RX * (0.5 + k * 2.5), Color(1, 1, 1, (1.0 - k) * 0.7), false, 4.0 * (1.0 - k)))
+		_no(parent, pos + Vector2(0, -30), col, 3.0, 2.0, 0.5)
 
 
 ## Polígono com volume: escurece do lado oposto à luz (vem do alto à esquerda) e clareia o lado da luz.
@@ -86,26 +86,16 @@ static func bit(n: CanvasItem, el: String, p: Vector2, rot: float, a: float) -> 
 			pass
 
 
-static func projectile(parent: Node, from: Vector2, target: Node2D, el: String, big: bool, els: Array, pw := 1.0, on_hit: Callable, spd := 0.0, estagio: int = 1) -> void:
+static func projectile(parent: Node, from: Vector2, target: Node2D, el: String, big: bool, els: Array, on_hit: Callable, spd := 0.0, estagio: int = 1) -> void:
 	if not els.is_empty() and Spellbook.ELEMENTS.has(el):
 		MagiaFx.carga(parent, from, els, 1.7 if big else 1.0)
-	# Fusão tier 7: projétil se transforma em ataque de linha para elementos LINE
-	if big and Spells.LINE.has(el):
-		var dir := (target.global_position - from).normalized()
-		var end := from + dir * 640.0 * 1.6
-		SpellArt.line(parent, from, end, el)
-		if is_instance_valid(target):
-			var p0 := target.global_position
-			# line() já chama impact() para "raio", só precisamos chamar para lava/terra
-			if el != "raio":
-				impact(parent, p0, el, big)
-			ElemZone.atingir(parent, p0, 1.2 if big else 0.9, els, pw, null)
-		on_hit.call()
-		return
 	if el == "raio":
+		var esc: float = AnimeArt.ESCALA[clampi(estagio, 1, 5)] * (1.6 if big else 1.0)
 		fx(parent, Vector2.ZERO, 0.32, func(n: DrawFx, k: float):
 			if is_instance_valid(target):
-				ElemArt.bolt(n, from + Vector2(0, -50), target.global_position + Vector2(0, -40), n.seed_v + int(n.t * 24.0), 2.0 if big else 1.4, 1.0 - k))
+				var de := from + Vector2(0, -50)
+				var para := target.global_position + Vector2(0, -40)
+				AnimeArt.projetil(n, de.lerp(para, minf(1.0, k * 2.5)), (para - de).normalized(), esc, n.t, "raio", true))
 		parent.get_tree().create_timer(0.05).timeout.connect(func():
 			on_hit.call()
 			if is_instance_valid(target):

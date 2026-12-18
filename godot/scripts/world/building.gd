@@ -4,8 +4,6 @@ extends Node
 ## tiras ordenadas pela profundidade (somem quando o jogador entra), paredes com colisão, porta
 ## que abre e móveis sem colisão. Arte gerada por ferramentas/desenhar_interiores.py.
 
-const LightKit := preload("res://scripts/world/light_kit.gd")
-
 const OBJ := "res://assets/objetos/"
 const TW_T := 0.27          # espessura da parede em tiles (0,42 m)
 const DOOR_W := 1.7         # largura do vão da porta em tiles

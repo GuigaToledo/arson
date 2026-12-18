@@ -1,9 +1,6 @@
 ## Parte 3 de 7 de player.gd (a classe foi dividida em arquivos curtos que se herdam em cadeia).
 extends "res://scripts/character/player_p2.gd"
 
-const SpellFx := preload("res://scripts/world/spell_fx.gd")
-const SpellArt := preload("res://scripts/world/spell_art.gd")
-
 
 ## Quantas invocações o Mago mantém ao mesmo tempo (quaisquer duas: dois elementos, ou uma fundida + uma separada).
 const MAX_SUMMONS := 2
@@ -78,7 +75,7 @@ func _nearest_to(p: Vector2, r_tiles: float, skip: Dictionary) -> Node2D:
 ## Projétil de alvo único num monstro.
 func _atirar(tgt: Node2D, pel: String, big: bool, els: Array, pw: float, origem = null, estagio: int = 1) -> void:
 	var de: Vector2 = staff_tip() if origem == null else origem
-	SpellArt.projectile(get_parent(), de, tgt, pel, big, els, pw, func():
+	SpellArt.projectile(get_parent(), de, tgt, pel, big, els, func():
 		if is_instance_valid(tgt) and origem == null and conjunto("arcanista"):
 			var vistos := {tgt: true}
 			for i in 2:
@@ -92,8 +89,7 @@ func _atirar(tgt: Node2D, pel: String, big: bool, els: Array, pw: float, origem 
 			for e in els:
 				tgt.apply_effect(e, pw, self, big)
 				SpellArt.impact(tgt.get_parent(), tgt.global_position, e, big)
-			ElemZone.atingir(tgt.get_parent(), tgt.global_position, 1.2 if big else 0.9, els, pw, self)
-	), 0.0, estagio
+			ElemZone.atingir(tgt.get_parent(), tgt.global_position, 1.2 if big else 0.9, els, pw, self), 0.0, estagio)
 
 
 ## Chain Lightning: raio que salta de alvo em alvo (cada salto até 2/3 do alcance do primeiro tiro,
@@ -397,7 +393,6 @@ func cast_spell(id: String, world_pos = null) -> void:
 					pts.append(sm.global_position + Vector2(0, -40))
 			pts.append(global_position + Vector2(0, -40))
 			SpellFx.lightning(get_parent(), pts, Color(1, 0.95, 0.6))
-			SpellArt.light_chain(get_parent(), pts)
 			get_tree().create_timer(0.5).timeout.connect(func(): if not dead: _heal(Rules.roll(pw * 0.8)))
 		"hot":
 			hot_t = float(s.dur)
@@ -407,7 +402,6 @@ func cast_spell(id: String, world_pos = null) -> void:
 			_msg("Bênção: cura contínua por 1 minuto", col)
 		"spirit":
 			spirit_t = float(s.dur)
-			SpellArt.light(get_parent(), "spirit", global_position)
 			_msg("Espírito de Luz por 5 minutos", col)
 		"buff":
 			buff_t = float(s.dur)
@@ -423,7 +417,6 @@ func cast_spell(id: String, world_pos = null) -> void:
 			immortal_t = float(s.dur)
 			_msg("ASCENSÃO! Imortal por 30 s", col)
 			SpellFx.level_up(get_parent(), global_position, col)
-			SpellArt.light(get_parent(), "ascensao", global_position)
 	var up := spell_up(id) - 1
 	SpellArt.boost = 0
 	if not ok:

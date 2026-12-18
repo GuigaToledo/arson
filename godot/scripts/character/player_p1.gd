@@ -1,10 +1,6 @@
 ## Parte 1 de 7 de player.gd (a classe foi dividida em arquivos curtos que se herdam em cadeia).
 extends Actor
 
-const ElemArt := preload("res://scripts/world/elem_art.gd")
-const SpellArt := preload("res://scripts/world/spell_art.gd")
-const SpellFx := preload("res://scripts/world/spell_fx.gd")
-
 ## Jogador: clique/toque para andar (segurar = seguir o dedo), botão direito ou 1 = bola de fogo,
 ## WASD/setas também andam, R liga e desliga a corrida, Shift dá um dash. Espaço mira o monstro mais próximo; clicar num
 ## monstro também o seleciona. O ataque básico sai sozinho quando o alvo está ao alcance.

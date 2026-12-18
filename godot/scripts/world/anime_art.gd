@@ -1,0 +1,558 @@
+class_name AnimeArt
+extends RefCounted
+## Desenho anime das magias de elemento, portado da referência aprovada (prompts/arson-magias-previa.html,
+## objeto V): projétil (magia 1) e área (magia 6) dos 8 elementos. Duas camadas: sólida (pedra, gelo,
+## folhas) e brilho aditivo. Aparece já no estágio 1; o estágio (nível do elemento) aumenta tamanho e quantidade.
+## Só desenha: dano e tempos continuam em spell_art_p3/p4.
+
+const PAL := {
+	"fogo": [Color8(255, 112, 28), Color8(255, 226, 130), Color8(120, 20, 6)],
+	"lava": [Color8(240, 70, 16), Color8(255, 190, 80), Color8(50, 14, 8)],
+	"agua": [Color8(60, 140, 255), Color8(200, 240, 255), Color8(10, 40, 120)],
+	"gelo": [Color8(170, 232, 255), Color8(255, 255, 255), Color8(40, 110, 190)],
+	"vento": [Color8(160, 245, 200), Color8(240, 255, 250), Color8(30, 130, 110)],
+	"raio": [Color8(160, 150, 255), Color8(255, 250, 190), Color8(50, 30, 150)],
+	"terra": [Color8(200, 150, 84), Color8(255, 225, 160), Color8(80, 50, 24)],
+	"natureza": [Color8(100, 220, 80), Color8(230, 255, 150), Color8(20, 90, 30)],
+}
+## Tamanho/quantidade por estágio (1 Fraco ... 5 Lendário).
+const ESCALA := [1.0, 1.0, 1.12, 1.24, 1.36, 1.5]
+## Duração da área (s): o impacto de cada uma cai no tempo em que o dano é aplicado.
+const DURACAO := {"fogo": 1.7, "lava": 1.45, "agua": 1.5, "gelo": 1.8, "vento": 1.9, "raio": 1.4, "terra": 1.8, "natureza": 1.7}
+
+
+static func tem(el: String) -> bool:
+	return PAL.has(el)
+
+
+static func _rn(i: float) -> float:
+	var x := sin(i * 127.1 + 311.7) * 43758.5453
+	return x - floor(x)
+
+
+static func _sg(ph: float, a: float, z: float) -> float:
+	return clampf((ph - a) / (z - a), 0.0, 1.0)
+
+
+static func _ez(x: float) -> float:
+	return 1.0 - pow(1.0 - x, 3.0)
+
+
+static func _a(c: Color, a: float) -> Color:
+	return Color(c.r, c.g, c.b, clampf(a, 0.0, 1.0))
+
+
+# ------------------------------------------------------------ primitivas
+static func _soft(n: CanvasItem, p: Vector2, r: float, c: Color, a: float) -> void:
+	if r > 0.5 and a > 0.01:
+		n.draw_texture_rect(LightKit.radial(), Rect2(p - Vector2(r, r), Vector2(r, r) * 2.0), false, _a(c, a))
+
+
+static func _pool(n: CanvasItem, p: Vector2, r: float, c: Color, a: float) -> void:
+	if r > 0.5 and a > 0.01:
+		n.draw_texture_rect(LightKit.radial(), Rect2(p - Vector2(r, r * 0.5), Vector2(r * 2.0, r)), false, _a(c, a))
+
+
+static func _dot(n: CanvasItem, p: Vector2, r: float, c: Color, a := 1.0) -> void:
+	if a > 0.01 and r > 0.2:
+		n.draw_circle(p, r, _a(c, a))
+
+
+static func _ln(n: CanvasItem, p: Vector2, q: Vector2, c: Color, w: float, a: float) -> void:
+	if a > 0.01:
+		n.draw_line(p, q, _a(c, a), maxf(0.8, w))
+
+
+static func _path(n: CanvasItem, pts: PackedVector2Array, c: Color, w: float, a: float) -> void:
+	if a > 0.01 and pts.size() > 1:
+		n.draw_polyline(pts, _a(c, a), maxf(0.8, w))
+
+
+static func _pol(n: CanvasItem, pts: Array, c: Color, a := 1.0) -> void:
+	if a > 0.01:
+		SpellArt.poly(n, PackedVector2Array(pts), _a(c, a))
+
+
+static func _ell(n: CanvasItem, p: Vector2, rx: float, c: Color, w: float, a: float, a0 := 0.0, a1 := TAU) -> void:
+	if a <= 0.01 or rx <= 1.0:
+		return
+	var pts := PackedVector2Array()
+	var passos := 36
+	for i in passos + 1:
+		var t := a0 + (a1 - a0) * i / passos
+		pts.append(p + Vector2(cos(t) * rx, sin(t) * rx * 0.5))
+	n.draw_polyline(pts, _a(c, a), maxf(0.8, w))
+
+
+static func _anel(n: CanvasItem, p: Vector2, r: float, c: Color, w: float, a: float) -> void:
+	_ell(n, p, r, c, w * 3.0, a * 0.25)
+	_ell(n, p, r, c, w, a)
+	_ell(n, p, r, Color.WHITE, w * 0.4, a * 0.8)
+
+
+## Onda de choque (camada de brilho): anel que abre e some.
+static func _choque(n: CanvasItem, p: Vector2, e: float, r: float, c: Color) -> void:
+	if e <= 0.0 or e >= 1.0:
+		return
+	var q := _ez(e)
+	_anel(n, p, r * q, c, 7.0 * (1.0 - e) + 1.5, 1.0 - e)
+	_pool(n, p, r * q * 0.9, c, 0.25 * (1.0 - e))
+
+
+static func _fita(n: CanvasItem, pts: PackedVector2Array, w0: float, w1: float, c: Color, a: float) -> void:
+	if pts.size() < 2 or a <= 0.01:
+		return
+	var esq: Array = []
+	var dir_: Array = []
+	for i in pts.size():
+		var d := (pts[mini(pts.size() - 1, i + 1)] - pts[maxi(0, i - 1)]).normalized()
+		var w := lerpf(w0, w1, float(i) / (pts.size() - 1))
+		var nrm := Vector2(-d.y, d.x) * w
+		esq.append(pts[i] + nrm)
+		dir_.push_front(pts[i] - nrm)
+	_pol(n, esq + dir_, c, a)
+
+
+static func _chama(n: CanvasItem, base: Vector2, w: float, h: float, sem: float, t: float, pal: Array, a: float) -> void:
+	if h < 2.0 or a <= 0.01:
+		return
+	var cores := [pal[2], pal[0], pal[1]]
+	for j in 3:
+		var sc := 1.0 - j * 0.27
+		var esq: Array = []
+		var dir_: Array = []
+		for i in 9:
+			var q := i / 8.0
+			var sway := sin(t * 9.0 + sem * 3.0 + q * 5.0) * w * 0.5 * q + sin(t * 15.0 + sem + q * 9.0) * w * 0.2 * q
+			var meia := w * sc * pow(1.0 - q, 0.7) * (1.0 + 0.3 * sin(q * 6.0 + sem))
+			var p := base + Vector2(sway, -q * h * sc)
+			esq.append(p + Vector2(-meia, 0))
+			dir_.push_front(p + Vector2(meia, 0))
+		_pol(n, esq + dir_, cores[j], a * (0.55 if j == 0 else 0.8))
+
+
+static func _raio(n: CanvasItem, a_: Vector2, b: Vector2, sem: int, w: float, c: Color, a: float, t: float) -> void:
+	var base_i := int(t * 16.0) + sem
+	var pts := PackedVector2Array([a_])
+	for i in range(1, 11):
+		var q := i / 11.0
+		pts.append(a_.lerp(b, q) + Vector2((_rn(base_i + i) - 0.5) * 40.0 * (1.0 - absf(q - 0.5) * 0.6), (_rn(base_i + i + 60) - 0.5) * 24.0))
+	pts.append(b)
+	_path(n, pts, c, w * 3.5, a * 0.28)
+	_path(n, pts, c, w * 1.6, a * 0.8)
+	_path(n, pts, Color.WHITE, w * 0.6, a)
+
+
+static func _lasca(n: CanvasItem, base: Vector2, h: float, w: float, ang: float, c: Color, a: float) -> void:
+	var s := sin(ang)
+	var k := cos(ang)
+	var ponta := base + Vector2(s * h, -k * h)
+	var l := base + Vector2(-k * w, -s * w)
+	var r := base + Vector2(k * w, s * w)
+	_pol(n, [ponta, l, base + Vector2(0, 1)], c.lerp(Color.WHITE, 0.35), a)
+	_pol(n, [ponta, r, base + Vector2(0, 1)], c.lerp(Color8(0, 20, 60), 0.35), a)
+	_path(n, PackedVector2Array([l, ponta, r]), Color.WHITE, 1.2, a * 0.8)
+	_ln(n, ponta, base, Color.WHITE, 1.0, a * 0.5)
+
+
+static func _detritos(n: CanvasItem, p: Vector2, e: float, qtd: int, c: Color, sp: float, t: float) -> void:
+	if e <= 0.0 or e >= 1.0:
+		return
+	for i in qtd:
+		var an := 3.5 + _rn(i + 3) * 2.5
+		var v := (60.0 + _rn(i) * 210.0) * sp
+		var q := p + Vector2(cos(an) * v * e * 1.5, sin(an) * v * e - 40.0 + 280.0 * e * e - _rn(i + 9) * 14.0)
+		var r := (3.0 + _rn(i + 7) * 8.0) * (1.0 - e * 0.5)
+		var ang := t * 7.0 + i
+		_pol(n, [q + Vector2.from_angle(ang) * r, q + Vector2.from_angle(ang + 2.2) * r, q + Vector2.from_angle(ang + 4.0) * r * 1.3], c, 1.0 - e * e)
+
+
+# ------------------------------------------------------------ área (magia 6)
+## Desenha a área do elemento centrada em `center` (raio `rx` na tela). `fase0` começa a animação já no
+## meio (usado pela Erupção, sem o meteoro caindo).
+static func area(parent: Node, center: Vector2, rx: float, el: String, estagio: int, fase0 := 0.0) -> void:
+	if not tem(el):
+		return
+	var e := clampi(estagio, 1, 5)
+	var esc: float = ESCALA[e]
+	var vida: float = DURACAO[el] * (1.0 - fase0)
+	SpellArt.fx(parent, center, vida, func(n, k: float):
+		_area(n, fase0 + (1.0 - fase0) * k, rx, esc, el, n.t, false), false, 3)
+	SpellArt.fx(parent, center, vida, func(n, k: float):
+		_area(n, fase0 + (1.0 - fase0) * k, rx, esc, el, n.t, true), true, 4)
+
+
+static func _area(n: CanvasItem, ph: float, rx: float, esc: float, el: String, t: float, luz: bool) -> void:
+	var c: Color = PAL[el][0]
+	var h: Color = PAL[el][1]
+	var d: Color = PAL[el][2]
+	var u := rx / 200.0  # as medidas do protótipo são para um raio de 200
+	var k := esc
+	var r := rx * (0.95 + 0.05 * esc)
+	var f := 1.0 - _sg(ph, 0.85, 1.0)
+	var o := Vector2.ZERO
+	match el:
+		"fogo":
+			if luz:
+				_pool(n, o, r * 1.3, c, 0.35 * minf(1.0, ph * 6.0) * f)
+			for i in roundi(14 * k):
+				var s := _rn(i) * 0.5
+				var q := clampf((ph * 1.5 - s) / 0.4, 0.0, 1.0)
+				var x := (_rn(i + 3) - 0.5) * r * 1.9
+				var y := (_rn(i + 7) - 0.5) * r * 0.9
+				var alvo := Vector2(x, y)
+				if q > 0.0 and q < 1.0:
+					var p := Vector2(x - 70 * u * (1 - q), lerpf(y - 420.0 * u, y, q * q))
+					if luz:
+						var rabo := p + Vector2(-70 * u * (1 - q), -120 * u * (1 - q) - 10)
+						_ln(n, rabo, p, c, 10 * u, 0.4)
+						_ln(n, rabo, p, h, 3 * u, 0.9)
+						_soft(n, p, 46 * u * k, h, 0.9)
+					else:
+						_dot(n, p, 9 * u * k, Color(1, 1, 0.92))
+				elif q >= 1.0:
+					var e2 := clampf((ph * 1.5 - s - 0.4) * 3.0, 0.0, 1.0)
+					if luz:
+						_choque(n, alvo, e2, 100 * u * k, c)
+						_chama(n, alvo, 18 * u * k, (80 + _rn(i) * 90) * u * k * (1.0 - _sg(ph, 0.8, 1.0)) * (1.0 if e2 > 0.1 else e2 * 10), i, t, PAL.fogo, 0.85)
+						_soft(n, alvo + Vector2(0, -20 * u), 60 * u * k, c, 0.4 * (1 - e2 * 0.6))
+					else:
+						_detritos(n, alvo, e2, 5, Color8(90, 40, 20), 0.5 * u, t)
+		"lava":
+			var hit := 0.42
+			if ph < hit:
+				var q := ph / hit
+				var p := Vector2(lerpf(-440 * u, 0.0, q * q), lerpf(-668 * u, -20 * u, q * q))
+				if luz:
+					for i in range(12, 0, -1):
+						_soft(n, p - Vector2(26, 34) * i * u * (1 - q * 0.3), (58 - i * 3) * u * k, h.lerp(c, i / 12.0), 0.5 * (1 - i / 14.0))
+					_soft(n, p, 110 * u * k, c, 0.6)
+					for i in 7:
+						_ln(n, p, p + Vector2.from_angle(i * 0.9 + t) * 46 * u * k, h, 3 * u, 0.9)
+				else:
+					var pts: Array = []
+					for i in 10:
+						pts.append(p + Vector2.from_angle(i * 0.63 + t * 3) * 46 * u * k * (0.85 + _rn(i) * 0.3))
+					_pol(n, pts, d)
+				return
+			var e2 := (ph - hit) / (1.0 - hit)
+			var pr := _ez(clampf(e2 * 2.2, 0.0, 1.0))
+			if luz:
+				_choque(n, o, e2 * 1.3, r * 1.8, c)
+				_choque(n, o, e2 * 1.1 - 0.1, r * 1.3, h)
+				_pool(n, o, r * pr * 1.15, c, 0.55 * (1 - e2 * 0.5))
+				for i in 14:
+					var a := i * 0.449 + _rn(i)
+					_ln(n, Vector2(cos(a) * 30 * u, sin(a) * 15 * u), Vector2(cos(a) * r * pr * 1.1 + _rn(i + 4) * 20, sin(a) * r * pr * 0.55), h, 2.6 * u, 0.9 * (1 - e2 * 0.4))
+				for i in 6:
+					var a := i * 1.05
+					var p := Vector2(cos(a) * r * 0.55, sin(a) * r * 0.28)
+					var alt := (120 + _rn(i) * 160) * u * k * sin(minf(1.0, e2 * 1.4) * PI * 0.9)
+					_chama(n, p, 26 * u * k, alt, i, t, PAL.lava, 0.9)
+					for j in 6:
+						var q := fmod(e2 * 1.6 + j * 0.13, 1.0)
+						_dot(n, p + Vector2(sin(j * 2.0) * 40 * q * u, -alt * 0.5 - q * 140 * u + q * q * 190 * u), 4 * u * (1 - q), h, 1 - q)
+			else:
+				var pts: Array = []
+				for i in 28:
+					var a := i * 0.2244
+					var rr := r * pr * (0.85 + _rn(i) * 0.25)
+					pts.append(Vector2(cos(a) * rr, sin(a) * rr * 0.5))
+				_pol(n, pts, d, 0.85 * (1 - e2 * 0.3) * f)
+				_detritos(n, o, e2, roundi(20 * k), Color8(70, 30, 20), k * 1.2 * u, t)
+		"agua":
+			var vivo := minf(1.0, ph * 5.0) * f
+			if luz:
+				for i in roundi(70 * k):
+					var sx := (_rn(i) - 0.5) * r * 3.0
+					var q := fmod(t * 2.4 + _rn(i + 3), 1.0)
+					var y := -480.0 * u + q * 510.0 * u + (_rn(i + 8) - 0.5) * r * 0.5
+					_ln(n, Vector2(sx - 30 * u, y - 60 * u), Vector2(sx, y), h, 1.6, 0.55 * vivo)
+				for w in 4:
+					_choque(n, o, clampf(ph * 1.5 - w * 0.18, 0.0, 1.0), r * (1.5 + w * 0.35), h if w % 2 else c)
+				_pool(n, o, r * 1.4 * _ez(clampf(ph * 2.0, 0.0, 1.0)), c, 0.3 * f)
+				for i in roundi(30 * k):
+					var q := fmod(ph * 1.3 + _rn(i), 1.0)
+					var a := _rn(i + 4) * TAU
+					var rr := _rn(i + 9) * r * 1.3
+					_dot(n, Vector2(cos(a) * rr, sin(a) * rr * 0.5 - sin(q * PI) * 120 * u * k), 4 * u * (1 - q * 0.6), h, 0.9 * f)
+				for i in 3:
+					var e2 := clampf(ph * 1.2 - i * 0.1, 0.0, 1.0)
+					_anel(n, o, r * (0.3 + e2 * 0.9), Color.WHITE, 2.0, 0.5 * (1 - e2))
+			else:
+				for i in roundi(20 * k):
+					var a := i * 0.2856
+					var fase := fmod(ph * 1.6 + i * 0.11, 1.0)
+					var rr := r * (0.6 + 0.5 * fase)
+					var p := Vector2(cos(a) * rr, sin(a) * rr * 0.5)
+					var alt := (30 + _rn(i) * 60) * u * k * sin(fase * PI) * f
+					if alt > 2.0:
+						_fita(n, PackedVector2Array([p, p + Vector2(0, -alt * 0.5), p + Vector2(cos(a) * 14 * u, -alt)]), 7 * u * k, 1.0, h, 0.65)
+		"gelo":
+			var vivo := minf(1.0, ph * 5.0) * f
+			if luz:
+				_pool(n, o, r * 1.4, c, 0.18 * minf(1.0, ph * 4.0) * f)
+				_soft(n, Vector2(0, -100 * u), r * 1.2, d, 0.3 * f)
+				for i in roundi(90 * k):
+					var a := t * (1.6 + _rn(i)) + i
+					var rr := _rn(i + 3) * r * 1.5 * (1 - 0.2 * sin(t + i))
+					var p := Vector2(cos(a) * rr, -_rn(i + 6) * 220 * u + sin(a) * rr * 0.4)
+					_ln(n, p, p + Vector2(-26, -8) * u, Color8(230, 248, 255), 1.4, 0.7 * vivo)
+				for i in 26:
+					var q := fmod(t * 0.6 + _rn(i), 1.0)
+					var p := Vector2((_rn(i + 2) - 0.5) * r * 2.4, -q * 220 * u)
+					var s := (3.0 * sin(q * PI) + 0.3) * u * 2.0
+					_ln(n, p - Vector2(s, 0), p + Vector2(s, 0), Color.WHITE, 1.2, 0.9 * vivo)
+					_ln(n, p - Vector2(0, s), p + Vector2(0, s), Color.WHITE, 1.2, 0.9 * vivo)
+				_anel(n, o, r * _ez(clampf(ph * 2.0, 0.0, 1.0)), c, 5.0, (1 - ph * 0.6) * f)
+			else:
+				for i in roundi(24 * k):
+					var s := _rn(i) * 0.4
+					var q := _ez(clampf((ph * 1.5 - s) * 2.5, 0.0, 1.0))
+					var a := _rn(i + 3) * TAU
+					var rr := _rn(i + 8) * r * 1.2
+					var alt := (50 + _rn(i + 1) * 150) * u * k * q * (1.0 - _sg(ph, 0.9, 1.0))
+					if alt > 3.0:
+						_lasca(n, Vector2(cos(a) * rr, sin(a) * rr * 0.5), alt, (8 * u + alt * 0.09), (_rn(i + 5) - 0.5) * 0.5, c.darkened(0.12), f * 0.85)
+		"vento":
+			var vivo := minf(1.0, ph * 3.0) * f
+			if luz:
+				_pool(n, o, r * 1.3, c, 0.2 * vivo)
+				for i in 26:
+					var q := i / 25.0
+					var rr := (22 * u + q * r * 0.95) * vivo
+					var a := fmod(t * (7.0 - q * 3.0) + i * 0.7, TAU)
+					_ell(n, Vector2(sin(t * 2.0 + q * 5.0) * 20 * q * u, -q * 380 * u * k * vivo), rr, c if i % 3 else h, (3.5 - q * 1.8), 0.6 * vivo, a, a + 4.2)
+				for i in roundi(50 * k):
+					var q := fmod(t * 0.55 + _rn(i), 1.0)
+					var a := t * (5.0 - q * 2.0) + i
+					var rr := (30 * u + q * r * 0.95) * vivo
+					var p := Vector2(cos(a) * rr, -q * 360 * u * k * vivo + sin(a) * rr * 0.5)
+					_ln(n, p, p + Vector2(-sin(a) * 34, cos(a) * 14) * u, Color.WHITE, 1.6, 0.7 * vivo)
+				_choque(n, o, clampf(ph * 1.6, 0.0, 1.0), r * 1.5, h)
+			else:
+				for i in roundi(18 * k):
+					var q := fmod(t * 0.5 + _rn(i), 1.0)
+					var a := t * (4.0 - q) + i * 0.9
+					var rr := (40 * u + q * r) * vivo
+					var p := Vector2(cos(a) * rr, -q * 300 * u * vivo + sin(a) * rr * 0.5)
+					var pts: Array = []
+					for j in 5:
+						pts.append(p + Vector2.from_angle(j * 1.26 + t * 3.0) * (4 + _rn(i) * 7) * u * 1.4)
+					_pol(n, pts, Color8(110, 100, 80), 0.9 * vivo)
+		"raio":
+			var vivo := minf(1.0, ph * 4.0) * (1.0 - _sg(ph, 0.88, 1.0))
+			if not luz:
+				_soft(n, Vector2(0, -150 * u), r * 2.0, Color8(8, 6, 28), 0.55 * vivo)
+				for i in 8:
+					_soft(n, Vector2((_rn(i) - 0.5) * r * 2.6, -480 * u + _rn(i + 4) * 60 * u), (150 + _rn(i + 6) * 90) * u, Color(0.16 + _rn(i) * 0.15, 0.12, 0.43), 0.65 * vivo)
+				return
+			for i in roundi(9 * k):
+				if sin(t * 12.0 + i * 4.0) <= -0.35 or vivo <= 0.05:
+					continue
+				var p := Vector2((_rn(i + 11) - 0.5) * r * 2.1, (_rn(i + 12) - 0.5) * r * 0.9)
+				_raio(n, Vector2(p.x + (_rn(i) - 0.5) * 60 * u, -470 * u), p, i * 17, 2.8 * k, c, vivo, t)
+				_soft(n, p, 80 * u * k, h, 0.8 * vivo)
+				var q := fmod(t * 3.0 + i, 1.0)
+				_anel(n, p, (70 * k + q * 60) * u, c, 3.0 * u, 0.7 * (1 - q) * vivo)
+			for i in 40:
+				var q := fmod(t * 0.9 + _rn(i), 1.0)
+				var a := _rn(i + 3) * TAU
+				var rr := _rn(i + 8) * r * 1.4
+				var p := Vector2(cos(a) * rr, sin(a) * rr * 0.5)
+				_ln(n, p, p + Vector2((_rn(i + 5) - 0.5) * 40, -q * 60) * u, h, 1.6, (1 - q) * vivo)
+			_pool(n, o, r * 1.3, c, 0.25 * vivo)
+		"terra":
+			var fim := 1.0 - _sg(ph, 0.88, 1.0)
+			var e2 := clampf(ph * 2.4, 0.0, 1.0)
+			if luz:
+				_pool(n, o, r * 1.3, Color8(200, 120, 50), 0.3 * fim)
+				for i in 16:
+					var a := i * 0.3927 + _rn(i) * 0.2
+					var comp := r * 1.5 * _ez(e2)
+					var pts := PackedVector2Array([o])
+					for j in range(1, 8):
+						pts.append(Vector2(cos(a) * comp * j / 7.0 + (_rn(i * 9 + j) - 0.5) * 18 * u, sin(a) * comp * j / 7.0 * 0.5 + (_rn(i * 9 + j + 3) - 0.5) * 8 * u))
+					_path(n, pts, Color8(255, 150, 60), 7 * u, 0.35 * fim)
+					_path(n, pts, Color8(255, 230, 160), 2 * u, 0.95 * fim)
+				_choque(n, o, clampf(ph * 1.5, 0.0, 1.0), r * 1.7, Color8(210, 180, 130))
+				_choque(n, o, clampf(ph * 1.5 - 0.15, 0.0, 1.0), r * 1.2, h)
+			else:
+				for i in roundi(13 * k):
+					var s := _rn(i) * 0.4
+					var q := _ez(clampf((ph * 1.6 - s) * 2.4, 0.0, 1.0))
+					var a := _rn(i + 3) * TAU
+					var rr := _rn(i + 8) * r * 1.1
+					var p := Vector2(cos(a) * rr, sin(a) * rr * 0.5)
+					var alt := (70 + _rn(i + 1) * 150) * u * k * q * fim
+					if alt > 3.0:
+						var v := 26 * u * k
+						_pol(n, [p + Vector2(-v, 0), p + Vector2(-v * 0.7, -alt * 0.85), p + Vector2(-v * 0.23, -alt), p + Vector2(v * 0.4, -alt * 0.9), p + Vector2(v * 1.08, 0)], c.lerp(d, 0.4))
+						_pol(n, [p + Vector2(v * 0.4, -alt * 0.9), p + Vector2(v * 1.08, 0), p + Vector2(v * 0.23, 0)], d, 0.7)
+						_path(n, PackedVector2Array([p + Vector2(-v, 0), p + Vector2(-v * 0.7, -alt * 0.85), p + Vector2(-v * 0.23, -alt), p + Vector2(v * 0.4, -alt * 0.9), p + Vector2(v * 1.08, 0)]), h, 1.3, 0.6)
+				_detritos(n, o, clampf(ph * 1.4, 0.0, 1.0), roundi(22 * k), Color8(110, 80, 50), k * 1.3 * u, t)
+		"natureza":
+			var fim := 1.0 - _sg(ph, 0.88, 1.0)
+			if luz:
+				_pool(n, o, r * 1.3, c, 0.28 * minf(1.0, ph * 4.0) * fim)
+				for i in roundi(32 * k):
+					var q := fmod(ph * 1.4 + _rn(i), 1.0)
+					var p := Vector2((_rn(i + 4) - 0.5) * r * 2.4, -590 * u + q * (590 + _rn(i + 9) * 60) * u)
+					_ln(n, p + Vector2(-8, -30) * u, p, h, 2.4 * u, 0.9 * minf(1.0, ph * 5.0) * fim)
+				_choque(n, o, clampf(ph * 1.6, 0.0, 1.0), r * 1.5, c)
+			else:
+				for i in roundi(14 * k):
+					var s := _rn(i) * 0.35
+					var q := _ez(clampf((ph * 1.6 - s) * 2.4, 0.0, 1.0))
+					var a := _rn(i + 3) * TAU
+					var rr := _rn(i + 8) * r * 1.1
+					var p := Vector2(cos(a) * rr, sin(a) * rr * 0.5)
+					var alt := (80 + _rn(i + 1) * 140) * u * k * q * fim
+					if alt < 3.0:
+						continue
+					var pts := PackedVector2Array()
+					for j in 11:
+						var w := j / 10.0
+						pts.append(p + Vector2(sin(w * 5.0 + i) * 26 * u * w * (1 - w * 0.3) + sin(t * 3.0 + i) * 5 * u * w, -w * alt))
+					_fita(n, pts, 9 * u * k, 1.2, Color8(40, 130, 40), 0.95)
+					for j in range(2, 10, 2):
+						var p0 := pts[j]
+						var sd := 1.0 if j % 4 else -1.0
+						_pol(n, [p0, p0 + Vector2(sd * 20, -6) * u, p0 + Vector2(0, -10) * u], h, 0.95)
+				for i in 26:
+					var q := fmod(t * 0.5 + _rn(i), 1.0)
+					var a := t * 3.0 + i
+					var p := Vector2(cos(a) * r * q * 1.2, -q * 200 * u + sin(a) * 40 * u)
+					_pol(n, [p, p + Vector2(9, -4) * u, p + Vector2(3, 8) * u], c if i % 3 else Color8(255, 170, 220), 1 - q)
+
+
+# ------------------------------------------------------------ projétil (magia 1)
+## Desenha o projétil com a ponta em `p` (coordenadas do nó) indo na direção `dir`. `s` = tamanho.
+static func projetil(n: CanvasItem, p: Vector2, dir: Vector2, s: float, t: float, el: String, luz: bool) -> void:
+	if not tem(el):
+		return
+	var c: Color = PAL[el][0]
+	var h: Color = PAL[el][1]
+	var d: Color = PAL[el][2]
+	var k := s * 1.15
+	var nr := Vector2(-dir.y, dir.x)
+	var ang := dir.angle()
+	match el:
+		"fogo":
+			if luz:
+				for i in range(14, 0, -1):
+					var q := i / 14.0
+					_soft(n, p - dir * q * 85 * k + nr * sin(t * 9 + q * 7) * 6 * k, (36 - q * 30) * k, h.lerp(c, q), 0.6 * (1 - q))
+				_soft(n, p, 60 * k, c, 0.55)
+				_soft(n, p, 34 * k, h, 0.95)
+				_dot(n, p, 11 * k, Color(1, 1, 0.94))
+				for i in 14:
+					var q := fmod(t * 1.7 + _rn(i), 1.0)
+					_dot(n, p - dir * q * 95 * k + nr * ((_rn(i + 4) - 0.5) * 50 * k * q), 3 * k * (1 - q), h, 1 - q)
+		"lava":
+			if luz:
+				for i in range(10, 0, -1):
+					var q := i / 10.0
+					_soft(n, p - dir * q * 60 * k + Vector2(0, q * q * 40 * k), (30 - q * 22) * k, h.lerp(c, q), 0.6 * (1 - q))
+				_soft(n, p, 55 * k, c, 0.55)
+				for i in 6:
+					var a := i * 1.05 + t * 5.0
+					_ln(n, p, p + Vector2.from_angle(a) * 18 * k, h, 2.4 * k, 0.9)
+				for i in 10:
+					var q := fmod(t * 1.3 + _rn(i), 1.0)
+					_dot(n, p - dir * q * 45 * k + Vector2(0, q * q * 110 * k), 3.5 * k * (1 - q), h, 1 - q)
+			else:
+				var pts: Array = []
+				for i in 9:
+					pts.append(p + Vector2.from_angle(i * 0.7 + t * 5.0) * 18 * k * (0.8 + _rn(i) * 0.4))
+				_pol(n, pts, d)
+		"agua":
+			for lado in [0, 1]:
+				var pts := PackedVector2Array()
+				for i in 18:
+					var q := i / 17.0
+					pts.append(p - dir * q * 120 * k + nr * sin(q * 9.0 - t * 14.0 + lado * PI) * 22 * k * (1 - q * 0.6))
+				if not luz:
+					_fita(n, pts, 11 * k, 1.0, c if lado else h, 0.75)
+			if luz:
+				_soft(n, p, 40 * k, c, 0.32)
+				_dot(n, p, 9 * k, Color8(230, 250, 255))
+				for i in 18:
+					var q := fmod(t * 1.8 + _rn(i), 1.0)
+					_dot(n, p - dir * q * 90 * k + nr * ((_rn(i + 3) - 0.5) * 60 * k * q), 3 * k * (1 - q), h, 1 - q)
+		"gelo":
+			if luz:
+				for i in range(12, 0, -1):
+					var q := i / 12.0
+					_soft(n, p - dir * q * 90 * k, (40 - q * 34) * k, h.lerp(c, q), 0.35 * (1 - q))
+				_soft(n, p, 55 * k, c, 0.5)
+				for i in 12:
+					var q := fmod(t * 1.4 + _rn(i), 1.0)
+					var sp := p - dir * q * 110 * k + nr * ((_rn(i + 5) - 0.5) * 50 * q * k)
+					_ln(n, sp - Vector2(4, 0), sp + Vector2(4, 0), Color.WHITE, 1.3, 1 - q)
+					_ln(n, sp - Vector2(0, 4), sp + Vector2(0, 4), Color.WHITE, 1.3, 1 - q)
+			else:
+				var tip := p + dir * 48 * k
+				var cauda := p - dir * 40 * k
+				_pol(n, [tip, p + nr * 11 * k, cauda, p - nr * 11 * k], c.lerp(Color.WHITE, 0.3))
+				_pol(n, [tip, p - nr * 11 * k, p - dir * 7 * k], Color.WHITE, 0.9)
+				_pol(n, [p + nr * 11 * k, cauda, p - dir * 7 * k], d, 0.7)
+		"vento":
+			if luz:
+				for b in 3:
+					var centro := p - dir * b * 12 * k + nr * (b - 1) * 14 * k
+					var pts := PackedVector2Array()
+					for i in 13:
+						var q := i / 12.0
+						var a := q * 2.4 - 1.2 + ang + (b - 1) * 0.5
+						pts.append(centro + Vector2.from_angle(a) * 32 * k)
+					_fita(n, pts, 1.0, 7 * k, c, 0.8)
+					_path(n, pts, Color.WHITE, 1.4, 0.8)
+				for i in 8:
+					var q := i / 8.0
+					var base := p - dir * q * 70 * k + nr * sin(t * 12.0 + i) * 8 * k
+					_ln(n, base, base - dir * 26 * k, h, 2.0, 0.55 * (1 - q))
+				_soft(n, p, 48 * k, c, 0.4)
+		"raio":
+			if luz:
+				var a0 := p - dir * 110 * k
+				var meio := p - dir * 55 * k
+				_raio(n, a0, meio, 3, 2.4 * k, c, 0.9, t)
+				_raio(n, meio, p, 11, 2.8 * k, c, 1.0, t)
+				for q in [a0, meio, p]:
+					_soft(n, q, 34 * k, c, 0.7)
+					_dot(n, q, 4 * k, Color.WHITE)
+				_soft(n, p, 62 * k, h, 0.35)
+		"terra":
+			if luz:
+				for i in range(8, 0, -1):
+					var q := i / 8.0
+					_soft(n, p - dir * q * 55 * k + Vector2(0, q * 12 * k), (30 - q * 20) * k, Color8(200, 170, 120), 0.4 * (1 - q))
+				_soft(n, p, 44 * k, h, 0.3)
+			else:
+				for j in 3:
+					var a := t * 6.0 + j * 2.1
+					var s2 := (15.0 - j * 4.0) * k
+					var o := Vector2(cos(a) * 16 * k, sin(a) * 12 * k) if j else Vector2.ZERO
+					var pts: Array = []
+					for i in 8:
+						pts.append(p + o + Vector2.from_angle(i * 0.785 + a) * s2 * (0.8 + _rn(i + j) * 0.4))
+					_pol(n, pts, c.lerp(d, j * 0.3))
+		"natureza":
+			if luz:
+				for i in range(12, 0, -1):
+					var q := i / 12.0
+					_soft(n, p - dir * q * 90 * k + nr * sin(q * 9.0 + t * 4.0) * 9 * k, (20 - q * 16) * k, c, 0.4 * (1 - q))
+				_soft(n, p, 40 * k, h, 0.4)
+			else:
+				var tip := p + dir * 54 * k
+				var cauda := p - dir * 36 * k
+				_pol(n, [tip, p - nr * 6 * k, cauda, p + nr * 6 * k], c)
+				for i in 5:
+					var base := p + dir * (i * 10.0 - 26.0) * k
+					for lado in [-1.0, 1.0]:
+						_pol(n, [base + nr * lado * 4 * k, base + dir * 5 * k + nr * lado * 13 * k, base + dir * 8 * k + nr * lado * 4 * k], h)
+				for i in 8:
+					var q := fmod(t * 1.2 + _rn(i), 1.0)
+					var sp := p - dir * q * 80 * k + nr * sin(i + q * 5.0) * 14 * k
+					_pol(n, [sp, sp + Vector2(7, -3) * k, sp + Vector2(3, 6) * k], h, 1 - q)

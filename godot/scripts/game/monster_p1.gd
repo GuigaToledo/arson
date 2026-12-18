@@ -9,7 +9,6 @@ const BossPhases := preload("res://scripts/game/boss_phases.gd")
 const BossMagia := preload("res://scripts/game/boss_magia.gd")
 const Dragao := preload("res://scripts/game/dragao.gd")
 const Golpes := preload("res://scripts/game/boss_golpes.gd")
-const ElemArt := preload("res://scripts/world/elem_art.gd")
 ## Golpe próprio do chefe: apresentação feita e tempo até o próximo.
 var golpe_estado := {}
 ## Dragões: sono, asas, voo rasante (scripts/game/dragao.gd). Nulo nos outros monstros.

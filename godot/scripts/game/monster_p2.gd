@@ -291,10 +291,10 @@ func _attack() -> void:
 				continue
 			var mh := float(t2.get("max_hp")) if t2.get("max_hp") != null else 100.0 + 10.0 * (int(t2.get("level")) - 1)
 			var dmg := maxi(1, int(ceil(mh * 0.01)))
-			SpellArt.projectile(get_parent(), global_position, t2, "lasca", false, ["lasca"], 1.0, func(): if _valid_foe(t2): t2.take_damage(dmg, display_name), 520.0)
+			SpellArt.projectile(get_parent(), global_position, t2, "lasca", false, ["lasca"], func(): if _valid_foe(t2): t2.take_damage(dmg, display_name), 520.0)
 		return
 	if info.has("proj"):
-		SpellArt.projectile(get_parent(), global_position, tgt, _shot_kind(), false, [], 1.0, func(): _hit(tgt), 380.0)
+		SpellArt.projectile(get_parent(), global_position, tgt, _shot_kind(), false, [], func(): _hit(tgt), 380.0)
 	else:
 		_hit(tgt)
 		_contar_empurrao(tgt)
@@ -474,7 +474,7 @@ func _do_skill(s: Dictionary) -> void:
 			_busy = 0.35
 			var th := _theme(s)
 			var pel := th if th != "vento" else "terra"
-			SpellArt.projectile(get_parent(), global_position, tgt, pel, float(s.get("tamanho", 1.0)) > 1.5, [pel], float(s.get("poder", 1.0)), _bolt_hit.bind(tgt, s, col), float(s.get("vel", 360.0)))
+			SpellArt.projectile(get_parent(), global_position, tgt, pel, float(s.get("tamanho", 1.0)) > 1.5, [pel], _bolt_hit.bind(tgt, s, col), float(s.get("vel", 360.0)))
 		"dreno":
 			play_action("attack", 0.5)
 			_busy = 0.45

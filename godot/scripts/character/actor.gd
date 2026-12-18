@@ -3,8 +3,6 @@ extends CharacterBody2D
 ## Base de jogador e NPCs: corpo físico + equipamento + visual em camadas.
 ## Movimento em 8 direções com velocidade uniforme no chão isométrico.
 
-const Settings := preload("res://scripts/game/settings.gd")
-
 @export var walk_speed := 120.0
 @export var run_speed := 210.0
 

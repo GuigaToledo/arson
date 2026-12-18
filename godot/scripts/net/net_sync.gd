@@ -2,8 +2,6 @@ class_name NetSync
 extends Node
 
 const BossPhases := preload("res://scripts/game/boss_phases.gd")
-const SpellArt := preload("res://scripts/world/spell_art.gd")
-const SpellFx := preload("res://scripts/world/spell_fx.gd")
 ## Ponte entre o jogo e a rede do navegador (web/arson_net.js, PeerJS).
 ## Envia o estado do jogador 10x/s e cria/atualiza/remove os outros jogadores.
 ## Monstros compartilhados: quem hospeda roda a inteligência dos monstros e envia o
@@ -446,12 +444,11 @@ func _show_spell_inner(caster, e: Dictionary) -> void:
 			if caster.has_method("staff_tip"):
 				caster.facing = Iso.dir_from_vector(tgt.global_position - pos)
 				pos = caster.staff_tip()
-			SpellArt.projectile(parent, pos, tgt, pel, big, els, 1.0, func():
+			SpellArt.projectile(parent, pos, tgt, pel, big, els, func():
 				if is_instance_valid(alvo):
 					for el in els:
 						SpellArt.impact(parent, alvo.global_position, el, big)
-					ElemZone.atingir(parent, alvo.global_position, 1.2 if big else 0.9, els, 1.0, null)
-			)
+					ElemZone.atingir(parent, alvo.global_position, 1.2 if big else 0.9, els, 0.0, null))
 			if temp:
 				get_tree().create_timer(4.0).timeout.connect(func(): if is_instance_valid(alvo): alvo.queue_free())
 		"cc":
@@ -479,13 +476,10 @@ func _show_spell_inner(caster, e: Dictionary) -> void:
 			SpellArt.light(parent, "heal", pos)
 		"hot":
 			SpellArt.light(parent, "bless", pos)
-		"spirit":
-			SpellArt.light(parent, "spirit", pos)
 		"buff":
 			SpellArt.light(parent, "brave", pos)
 		"invis":
 			SpellArt.light(parent, "veil", pos)
 		"immortal":
 			SpellFx.level_up(parent, pos, sp.color)
-			SpellArt.light(parent, "ascensao", pos)
 	SpellArt.boost = 0

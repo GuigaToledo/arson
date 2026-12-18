@@ -1,9 +1,6 @@
 ## Parte 1 de 2 de summon.gd (a classe foi dividida em arquivos curtos que se herdam em cadeia).
 extends Actor
 
-const SpellArt := preload("res://scripts/world/spell_art.gd")
-const SpellFx := preload("res://scripts/world/spell_fx.gd")
-
 ## Invocação (magia 5 de cada elemento, ou a fundida): um tanque que luta como monge shaolin do norte
 ## (mãos, pés e cabeçada) com dano físico imbuído no elemento. Segue o dono, sobe de nível com ele,
 ## fica vivo até morrer e pode ser curado. Agressivo (ataca sozinho) ou passivo (só revida).

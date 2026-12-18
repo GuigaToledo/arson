@@ -5,8 +5,6 @@ extends Node2D
 ## Nas bordas (onde a lava encontra o chão) a malha vai escurecendo em crosta, com um contorno
 ## irregular. Sem class_name: quem usa faz preload.
 
-const LightKit := preload("res://scripts/world/light_kit.gd")
-
 const BLOCO := 20
 const SHADER := """
 shader_type canvas_item;

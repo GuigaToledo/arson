@@ -4,8 +4,6 @@ extends Node2D
 ## sincronizadas na mesma direção/animação/quadro e reordena as camadas
 ## conforme a direção (capa atrás ou na frente, escudo do lado certo...).
 
-const LightKit := preload("res://scripts/world/light_kit.gd")
-
 const FPS := 10.0
 const Series := preload("res://scripts/equipment/item_series.gd")
 const AuraSerie := preload("res://scripts/character/aura_serie.gd")

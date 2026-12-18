@@ -2,8 +2,6 @@ class_name Fx
 extends RefCounted
 ## Efeitos: fogo (lareira, tochas, fogueira).
 
-const LightKit := preload("res://scripts/world/light_kit.gd")
-
 
 static func fire(parent: Node2D, at: Vector2, size: float) -> void:
 	var g := Gradient.new()

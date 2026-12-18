@@ -4,7 +4,6 @@ extends CharacterVisual
 ## slime, quadrúpede (lobo, urso, felino, onça), morcego, aranha e fantasma.
 ## Mesmo "contrato" do CharacterVisual (tick, modulate, scale), então o Monster não muda.
 
-const ElemArt := preload("res://scripts/world/elem_art.gd")
 var body := "slime"
 var variant := ""
 var c_main := Color(0.4, 0.75, 0.3)

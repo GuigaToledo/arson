@@ -1,6 +1,5 @@
 class_name GroundDecals
 extends Node2D
-const Settings := preload("res://scripts/game/settings.gd")
 ## Visual Factory, vegetação e detalhes do chão: tufos de grama, florzinhas, folhas caídas,
 ## gravetos, pedrinhas, musgo, raízes e grama seca, espalhados conforme o tipo de chão.
 ## Nada vai em cima de casas, portas ou no meio das estradas (só nas beiras).

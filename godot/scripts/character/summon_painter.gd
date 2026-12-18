@@ -1,7 +1,5 @@
 class_name SummonPainter
 extends RefCounted
-const SpellArt := preload("res://scripts/world/spell_art.gd")
-const ElemArt := preload("res://scripts/world/elem_art.gd")
 ## Corpo de cada invocação, com o mesmo esqueleto articulado dos personagens (dá para socar,
 ## chutar, girar, dar cabeçada e agarrar), mas feito do próprio elemento:
 ## golem de terra/lava/gelo = blocos; fogo = chamas flutuando; vento = fitas de vento e redemoinho;

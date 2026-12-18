@@ -325,109 +325,56 @@ static func area(parent: Node, center: Vector2, radius: float, el: String, on_im
 	var fused := els.size() > 1
 	MagiaFx.area(parent, center, rx, els if not els.is_empty() else [el], boost)
 	# Estágio visual da área (B3): acompanha o tamanho da área
-	estagio_overlay(parent, center, el, estagio, maxf(1.0, radius / 2.0))
-	var key: String = el if not fused else "fus_" + str(els[0])
-	match key:
-		"agua":  # Dilúvio: chuva pesada de pingos variados e respingos por todo lado
-			fx(parent, center, 1.4, func(n: DrawFx, k: float):
-				var rng := _rs(n.seed_v)
-				for i in 55:
-					var p := Vector2(rng.randf_range(-1, 1) * rx, rng.randf_range(-0.5, 0.5) * rx)
-					var sp := rng.randf_range(700, 1100)
-					var y := -220.0 + fmod(n.t * sp + i * 37.0, 220.0)
-					var ln := rng.randf_range(8, 20)
-					n.draw_line(p + Vector2(3, y - ln), p + Vector2(0, y), Color(0.65, 0.85, 1, rng.randf_range(0.3, 0.7)), rng.randf_range(1.0, 2.0)), false)
-			for i in 10:
-				var p := center + Vector2(randf_range(-1, 1) * rx * 0.8, randf_range(-0.4, 0.4) * rx)
-				tree.create_timer(randf_range(0.15, 1.1)).timeout.connect(func(): splash(parent, p, 7, 60.0, Color(0.6, 0.85, 1.0, 0.85), 4.0, 0.5))
-			cloud(parent, center + Vector2(0, -170), rx, Color(0.45, 0.5, 0.6, 0.35), 8, 1.4, 0.0)
-			tree.create_timer(0.4).timeout.connect(on_impact)
-		"gelo", "fus_agua":  # Nevasca / Granizo: flocos de tamanhos diferentes no vento, névoa
-			fx(parent, center, 1.7, func(n: DrawFx, k: float):
-				var rng := _rs(n.seed_v)
-				for i in 50:
-					var p := Vector2(rng.randf_range(-1, 1) * rx, rng.randf_range(-0.5, 0.5) * rx)
-					var y := -190.0 + fmod(n.t * rng.randf_range(120, 260) + i * 41.0, 190.0)
-					var drift := sin(n.t * 2.0 + i) * 12.0 + (190.0 + y) * 0.25
-					ElemArt.flake(n, p + Vector2(drift, y), rng.randf_range(2, 5) * (1.4 if fused else 1.0), n.t * rng.randf_range(-3, 3), Color(1, 1, 1, 0.85)))
-			cloud(parent, center, rx, Color(0.9, 0.97, 1.0, 0.35), 10, 1.8, 6.0)
+	estagio_overlay(parent, center, el, estagio)
+	if not AnimeArt.tem(el):
+		_area_old(parent, center, radius, el, on_impact, els)
+		return
+	# desenho anime (world/anime_art.gd); nas misturas vale o elemento forte do pilar, somado ao segundo
+	var art := el
+	var fase0 := 0.0
+	if fused:
+		match el:
+			"fogo":
+				art = "lava"  # Erupção: a lava já sai do chão, sem meteoro caindo
+				fase0 = 0.42
+			"agua":
+				art = "gelo"  # Tempestade de Granizo
+			"vento":
+				AnimeArt.area(parent, center, rx, "raio", estagio)  # Furacão Elétrico
+			"natureza", "terra":
+				art = "terra"
+				AnimeArt.area(parent, center, rx, "natureza", estagio)  # Floresta Petrificada
+	AnimeArt.area(parent, center, rx, art, estagio, fase0)
+	# tempos de impacto (os mesmos de antes; o dano não muda)
+	match art:
+		"fogo":
+			tree.create_timer(0.6).timeout.connect(on_impact)
+		"lava":
 			if fused:
-				for i in 9:
-					var p := center + Vector2(randf_range(-1, 1) * rx * 0.8, randf_range(-0.4, 0.4) * rx)
-					tree.create_timer(randf_range(0, 0.7)).timeout.connect(func():
-						_fall(parent, p, Color(0.85, 0.95, 1), 0.3, "gelo")
-						tree.create_timer(0.3).timeout.connect(func(): debris(parent, p, "gelo", 5, 70.0, 0.6, 140.0)))
+				cc(parent, center, radius, "lava")
+				tree.create_timer(0.3).timeout.connect(on_impact)
+			else:
+				tree.create_timer(0.6).timeout.connect(func():
+					impact(parent, center, "lava", true)
+					cc(parent, center, radius * 0.8, "lava")
+					on_impact.call())
+		"agua":
+			tree.create_timer(0.4).timeout.connect(on_impact)
+		"gelo":
 			tree.create_timer(0.5).timeout.connect(func():
 				cc(parent, center, radius * 0.8, "gelo")
 				on_impact.call())
-		"vento", "fus_vento":  # Tornado: funil de fitas girando, poeira, folhas e pedrinhas subindo
-			fx(parent, center, 1.8, func(n: DrawFx, k: float):
-				var a := minf(1.0, k * 4.0) * (1.0 - maxf(0, k - 0.75) / 0.25)
-				var rng := _rs(n.seed_v)
-				for i in 16:
-					var y := -i * 11.0
-					var r := rx * (0.18 + i * 0.055)
-					var lp := PackedVector2Array()
-					var t0 := n.t * (9.0 - i * 0.2) + i * 0.8
-					for j in 10:
-						var ang := t0 + j * 0.32
-						lp.append(Vector2(cos(ang) * r + sin(n.t * 3.0 + i * 0.4) * 8.0, y + sin(ang) * r * 0.28))
-					ElemArt.ribbon(n, lp, 0.6, 3.5, Color(0.86, 0.98, 0.94, 0.45 * a), true)
-					if fused and i % 4 == 0:
-						ElemArt.bolt(n, lp[0], lp[lp.size() - 1] + Vector2(0, -14), rng.randi() + int(n.t * 12.0), 0.8, a)
-				for i in 14:
-					var f := fmod(n.t * 0.5 + i * 0.13, 1.0)
-					var ang := n.t * 8.0 + i * 1.7
-					var r := rx * (0.2 + f * 0.8)
-					var p := Vector2(cos(ang) * r, -f * 170.0 + sin(ang) * r * 0.28)
-					if i % 3 == 0:
-						ElemArt.boulder(n, p, 3.0, i, ang, Color(0.45, 0.4, 0.32), a)
-					else:
-						ElemArt.leaf(n, p, Vector2.from_angle(ang), 4.0, Color(0.4, 0.62, 0.2, a)))
-			cloud(parent, center, rx * 0.8, Color(0.72, 0.66, 0.56, 0.4), 9, 1.6, 30.0)
+		"vento":
 			tree.create_timer(0.5).timeout.connect(on_impact)
-		"raio":  # Tempestade de Raios: raios com galhos caindo do céu, um por vez
-			cloud(parent, center + Vector2(0, -260), rx * 1.1, Color(0.25, 0.25, 0.35, 0.5), 9, 1.1, 0.0)
-			for i in 7:
-				var p := center + Vector2(randf_range(-1, 1) * rx * 0.8, randf_range(-0.4, 0.4) * rx)
-				tree.create_timer(i * 0.09).timeout.connect(func():
-					var sky := p + Vector2(randf_range(-50, 50), -420)
-					fx(parent, Vector2.ZERO, 0.3, func(n: DrawFx, k: float): ElemArt.bolt(n, sky, p, n.seed_v, 2.2, 1.0 - k))
-					impact(parent, p, "raio"))
+		"raio":
 			tree.create_timer(0.35).timeout.connect(on_impact)
-		"terra", "fus_terra":  # Terremoto / Floresta Petrificada
-			shake(parent, 9.0, 0.8)
+		"terra":
 			cc(parent, center, radius, "terra")
-			if fused:
-				fxn(parent, center, 2.4, func(n: DrawFx, k: float):
-					var g := minf(1.0, k * 3.0)
-					var al := 1.0 - maxf(0, k - 0.8) / 0.2
-					var rng := _rs(n.seed_v)
-					for i in 7:
-						var p := Vector2(rng.randf_range(-1, 1) * rx * 0.75, rng.randf_range(-0.38, 0.38) * rx)
-						var h := rng.randf_range(40, 70) * g
-						var lp := PackedVector2Array()
-						for j in 8:
-							lp.append(p + Vector2(sin(j * 0.8 + i) * 4.0, -h * j / 7.0))
-						ElemArt.ribbon(n, lp, 6.0, 2.5, Color(0.46, 0.43, 0.4, al))
-						for j in 3:
-							var bp: Vector2 = lp[3 + j]
-							ElemArt.ribbon(n, PackedVector2Array([bp, bp + Vector2((j % 2 * 2 - 1) * 16, -14) * g]), 2.5, 0.8, Color(0.5, 0.47, 0.44, al))
-						ElemArt.boulder(n, lp[lp.size() - 1], 10.0 * g, i, 0.0, Color(0.42, 0.5, 0.36), al))
 			tree.create_timer(0.25).timeout.connect(on_impact)
-		"natureza":  # Chuva de Espinhos: espinhos de tamanhos variados caindo, folhas e cipós
-			fxn(parent, center, 1.2, func(n: DrawFx, k: float):
-				var rng := _rs(n.seed_v)
-				for i in 28:
-					var p := Vector2(rng.randf_range(-1, 1) * rx, rng.randf_range(-0.5, 0.5) * rx)
-					var y := -230.0 + fmod(n.t * rng.randf_range(550, 800) + i * 53.0, 230.0)
-					var ln := rng.randf_range(10, 20)
-					thorn(n, p + Vector2(3, y - ln), p + Vector2(0, y), rng.randf_range(1.5, 3.0), Color(0.3, 0.55, 0.18).lerp(Color(0.5, 0.4, 0.2), rng.randf())))
+		"natureza":
 			tree.create_timer(0.45).timeout.connect(func():
 				cc(parent, center, radius * 0.7, "natureza")
 				on_impact.call())
-		_:
-			_area_old(parent, center, radius, el, on_impact, els)
 
 
 ## Polígono seguro: pula os sem área (ex.: espinho com altura 0) e conserta os torcidos (capa de lado).

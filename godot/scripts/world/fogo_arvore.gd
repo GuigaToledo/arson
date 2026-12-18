@@ -4,9 +4,6 @@ extends Node2D
 ## minuto para voltar ao normal (o mapa nunca perde árvores). É só visual.
 ## Filho da própria árvore (Prop). Usado com preload (sem class_name).
 
-const ElemArt := preload("res://scripts/world/elem_art.gd")
-const LightKit := preload("res://scripts/world/light_kit.gd")
-
 const Vento := preload("res://scripts/world/vento_arvores.gd")
 const MAXIMO := 7  # árvores queimando ao mesmo tempo (cada uma custa centenas de desenhos por quadro)
 const LUZES := 4

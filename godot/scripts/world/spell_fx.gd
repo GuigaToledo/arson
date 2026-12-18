@@ -5,10 +5,6 @@ extends RefCounted
 
 ## raio em tiles -> semieixo horizontal da elipse na tela (losango 128x64)
 const TILE_RX := 90.5
-const ElemArt := preload("res://scripts/world/elem_art.gd")
-const LightKit := preload("res://scripts/world/light_kit.gd")
-const SpellArt := preload("res://scripts/world/spell_art.gd")
-const Settings := preload("res://scripts/game/settings.gd")
 
 
 static func _add_mat() -> CanvasItemMaterial:

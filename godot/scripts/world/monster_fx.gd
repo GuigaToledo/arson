@@ -3,8 +3,6 @@ extends Node2D
 ## Efeitos rápidos das habilidades dos monstros: onda no chão (anel que se abre)
 ## e feixe entre dois corpos (dreno de vida).
 
-const ElemArt := preload("res://scripts/world/elem_art.gd")
-
 var kind := "ring"
 var color := Color.WHITE
 var radius := 1.0  # em tiles

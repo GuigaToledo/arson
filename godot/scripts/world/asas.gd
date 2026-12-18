@@ -1,6 +1,4 @@
 extends Node2D
-const SpellArt := preload("res://scripts/world/spell_art.gd")
-const ElemArt := preload("res://scripts/world/elem_art.gd")
 ## Asas da Ascensão: saem das costas e giram com o personagem (uma de cada elemento do mago).
 ## Há duas camadas: a que fica atrás do corpo e a que fica na frente; cada asa é desenhada na
 ## camada certa conforme a direção para onde o personagem está virado. Usado com preload.

@@ -571,7 +571,6 @@ func _teste_primordial() -> void:
 	if "--teste-verprim" in _test_args():
 		player.cast_spell("prim:refracao")
 		player.prim.colapso = {}
-	get_tree().quit(0 if ok else 1)
 
 
 func _teste_pilares() -> void:
@@ -814,3 +813,52 @@ func _teste_espiral() -> void:
 	ok = ok and li0 == 0 and normal_nao_pronto and ligou and instantaneo and voltou
 	print("ESPIRAL OK" if ok else "ESPIRAL FALHOU")
 	get_tree().quit(0 if ok else 1)
+
+
+## Teste (--teste-arte): projétil e área dos 8 elementos (mais as misturas em área). Confere que todo impacto
+## chama o dano e, com janela e "--fotos=pasta", salva uma foto de cada um no meio da animação.
+func _teste_arte() -> void:
+	await get_tree().create_timer(2.5).timeout
+	var pasta := ""
+	for a in _test_args():
+		if str(a).begins_with("--fotos="):
+			pasta = str(a).trim_prefix("--fotos=")
+	var foto := pasta != "" and DisplayServer.get_name() != "headless"
+	player.immortal_t = 99999.0
+	player.global_position = Iso.to_screen(_free_tile(CAMPO_TESTE))
+	for m in get_tree().get_nodes_in_group("monsters"):
+		m.queue_free()
+	await get_tree().create_timer(1.0).timeout
+	var alvo := Monster.new().configure("ogro", player.global_position + Vector2(250, -60))
+	entities.add_child(alvo)
+	alvo.max_hp = 1e9
+	alvo.hp = 1e9
+	alvo.set_physics_process(false)
+	var impactos := [0]
+	var conta := func(): impactos[0] += 1
+	var feitos := 0
+	var tempos := {"fogo": 0.8, "lava": 0.45, "agua": 0.6, "gelo": 0.8, "vento": 0.8, "raio": 0.4, "terra": 0.7, "natureza": 0.8}
+	for el in AnimeArt.PAL:
+		for est in ([] if "--so-proj" in _test_args() else [1, 4]):
+			SpellArt.area(entities, player.global_position + Vector2(230, 10), 2.3, el, conta, [el], est)
+			feitos += 1
+			await get_tree().create_timer(tempos[el]).timeout
+			if foto:
+				get_viewport().get_texture().get_image().save_png(pasta + "/area_%s_%d.png" % [el, est])
+			await get_tree().create_timer(2.6).timeout
+		SpellArt.projectile(entities, player.global_position, alvo, el, false, [el], conta)
+		feitos += 1
+		await get_tree().create_timer(0.22).timeout
+		if foto:
+			get_viewport().get_texture().get_image().save_png(pasta + "/proj_%s.png" % el)
+		await get_tree().create_timer(1.6).timeout
+	for els in ([] if "--so-proj" in _test_args() else [["fogo", "lava"], ["agua", "gelo"], ["vento", "raio"], ["natureza", "terra"]]):
+		SpellArt.area(entities, player.global_position + Vector2(230, 10), 3.0, els[0], conta, els, 3)
+		feitos += 1
+		await get_tree().create_timer(0.8).timeout
+		if foto:
+			get_viewport().get_texture().get_image().save_png(pasta + "/mix_%s.png" % els[0])
+		await get_tree().create_timer(2.4).timeout
+	print("ARTE lancados=", feitos, " impactos=", impactos[0])
+	print("ARTE OK" if impactos[0] >= feitos else "ARTE FALHOU")
+	get_tree().quit()

@@ -4,8 +4,6 @@ extends Node2D
 ## frente; nos conjuntos altos entram também a luz no chão, as fagulhas e as luzes em órbita.
 ## Só desenho. Usado com preload (sem class_name).
 
-const LightKit := preload("res://scripts/world/light_kit.gd")
-
 const Series := preload("res://scripts/equipment/item_series.gd")
 const MINIMA := 5  # a partir do conjunto 5 (nível 50): luz no chão e fagulhas
 
