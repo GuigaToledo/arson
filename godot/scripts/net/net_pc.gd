@@ -31,6 +31,9 @@ func fechar() -> void:
 
 func _ao_sdp(tipo: String, sdp: String) -> void:
 	if dono and is_instance_valid(dono):
+		# Mark that the offer/answer was received via signal
+		if dono._conns.has(cid):
+			dono._conns[cid]._offer_sent = true
 		dono._on_sdp(tipo, sdp, cid, peer_id)
 
 

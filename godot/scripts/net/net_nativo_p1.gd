@@ -431,13 +431,37 @@ func _connect_to_host() -> void:
 	if ch == null:
 		ch = pc.create_data_channel(cid)
 	no.ch = ch
-	_conns[cid] = {"pc": pc, "ch": ch, "peer": _host_id(), "uid": "", "open": false, "t0": Time.get_ticks_msec(), "st": -1, "nc": 0, "nh": 0, "ns": 0, "no": no}
+	_conns[cid] = {"pc": pc, "ch": ch, "peer": _host_id(), "uid": "", "open": false, "t0": Time.get_ticks_msec(), "st": -1, "nc": 0, "nh": 0, "ns": 0, "no": no, "_offer_sent": false}
 	_host_conn = cid
 	_diag("Entrando… canal %s" % ["ok" if ch != null else "NULO"])
 	var eo := pc.create_offer()
-	pc.poll()
+	# Poll to let the session_description_created signal fire and send SDP via WebSocket.
+	# In Godot 4 WebRTC native extension, we may need to poll multiple times OR
+	# directly get the SDP and send it manually to ensure it reaches the host.
+	for i in range(30):
+		pc.poll()
+		if eo == OK and _has_offer_sent(cid):
+			break
+	# Fallback: get local description directly and send if not sent via signal
+	if eo == OK and not _has_offer_sent(cid):
+		_send_offer_directly(pc, cid)
 	if eo != OK:
 		_diag("Entrando… oferta falhou (%d)" % eo)
+
+func _has_offer_sent(cid: String) -> bool:
+	# Check if the offer was already sent via the session_description_created signal
+	return _conns.get(cid, {}).has("_offer_sent") and _conns[cid]._offer_sent
+
+func _send_offer_directly(pc: WebRTCPeerConnection, cid: String) -> void:
+	# On native Godot 4 WebRTC, we need to get the local description and send it
+	# The native extension may not emit the signal reliably, so we send directly
+	var sdp := pc.get_local_description("offer")
+	if sdp and typeof(sdp) == TYPE_DICTIONARY:
+		var sdp_str := sdp.get("sdp", "")
+		var tipo := sdp.get("type", "offer")
+		if sdp_str != "":
+			_on_sdp(tipo, sdp_str, cid, _host_id())
+			_conns[cid]._offer_sent = true
 
 
 ## Anfitrião: alguém pediu para entrar.
@@ -449,7 +473,7 @@ func _on_offer(src: String, p) -> void:
 	var cid := str(p.get("connectionId", "dc_" + _rnd(12)))
 	var no := _novo_no(cid, src)
 	var pc: WebRTCPeerConnection = no.pc
-	_conns[cid] = {"pc": pc, "ch": null, "peer": src, "uid": "", "open": false, "t0": Time.get_ticks_msec(), "nc": 0, "nh": 0, "ns": 0, "no": no}
+	_conns[cid] = {"pc": pc, "ch": null, "peer": src, "uid": "", "open": false, "t0": Time.get_ticks_msec(), "nc": 0, "nh": 0, "ns": 0, "no": no, "_offer_sent": true}
 	var sdp: Dictionary = p.get("sdp", {})
 	pc.set_remote_description("offer", str(sdp.get("sdp", "")))
 	pc.poll()
