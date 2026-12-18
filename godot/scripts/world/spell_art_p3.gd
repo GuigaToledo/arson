@@ -100,6 +100,9 @@ static func cc(parent: Node, center: Vector2, radius: float, el: String) -> void
 	MagiaFx.circulo(parent, center, rx, [el], 1.4)
 	MagiaFx.marca(parent, center, el, rx * 0.75, 4.5)
 	MagiaFx.clarao(parent, center, el, 1.2, 10.0)
+	if AnimeArt.tem(el):
+		AnimeArt.controle(parent, center, rx, el)  # desenho anime (world/anime_art.gd)
+		return
 	match el:
 		"fogo", "lava":
 			_cc_old(parent, center, radius, el)

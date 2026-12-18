@@ -102,15 +102,19 @@ static func _choque(n: CanvasItem, p: Vector2, e: float, r: float, c: Color) -> 
 static func _fita(n: CanvasItem, pts: PackedVector2Array, w0: float, w1: float, c: Color, a: float) -> void:
 	if pts.size() < 2 or a <= 0.01:
 		return
-	var esq: Array = []
-	var dir_: Array = []
+	# um quadrilátero por trecho: uma fita que se cruza não vira um borrão preenchido
+	var ant_e := Vector2.ZERO
+	var ant_d := Vector2.ZERO
 	for i in pts.size():
 		var d := (pts[mini(pts.size() - 1, i + 1)] - pts[maxi(0, i - 1)]).normalized()
 		var w := lerpf(w0, w1, float(i) / (pts.size() - 1))
 		var nrm := Vector2(-d.y, d.x) * w
-		esq.append(pts[i] + nrm)
-		dir_.push_front(pts[i] - nrm)
-	_pol(n, esq + dir_, c, a)
+		var esq := pts[i] + nrm
+		var dir_ := pts[i] - nrm
+		if i > 0:
+			_pol(n, [ant_e, esq, dir_, ant_d], c, a)
+		ant_e = esq
+		ant_d = dir_
 
 
 static func _chama(n: CanvasItem, base: Vector2, w: float, h: float, sem: float, t: float, pal: Array, a: float) -> void:
@@ -434,7 +438,7 @@ static func projetil(n: CanvasItem, p: Vector2, dir: Vector2, s: float, t: float
 	var c: Color = PAL[el][0]
 	var h: Color = PAL[el][1]
 	var d: Color = PAL[el][2]
-	var k := s * 1.15
+	var k := minf(s, 1.35) * 1.15  # a mistura (s grande) não vira um clarão branco
 	var nr := Vector2(-dir.y, dir.x)
 	var ang := dir.angle()
 	match el:
@@ -742,3 +746,241 @@ static func corrente(parent: Node, pontos: Array) -> void:
 					var u := fmod(n.t * 0.8 + _rn(j + i), 1.0)
 					var s := p + Vector2((_rn(j) - 0.5) * 36.0, -u * 90.0)
 					_ln(n, s, s + Vector2(0, -10), Color8(200, 255, 200), 2.0, (1.0 - u) * f), true, 5)
+
+
+# ------------------------------------------------------------ controle (magia 2): prisão do elemento
+static func controle(parent: Node, center: Vector2, rx: float, el: String) -> void:
+	SpellArt.fx(parent, center, 1.9, func(n, k: float):
+		_controle(n, k, n.t, rx, el, false), false, 3)
+	SpellArt.fx(parent, center, 1.9, func(n, k: float):
+		_controle(n, k, n.t, rx, el, true), true, 4)
+
+
+static func _controle(n: CanvasItem, ph: float, t: float, rx: float, el: String, luz: bool) -> void:
+	var c: Color = PAL[el][0]
+	var h: Color = PAL[el][1]
+	var d: Color = PAL[el][2]
+	var f := _sg(ph, 0.0, 0.12) * (1.0 - _sg(ph, 0.78, 1.0))
+	var abre := _ez(clampf(ph * 3.0, 0.0, 1.0))
+	var r := rx * (0.75 + 0.1 * sin(t * 4.0)) * abre
+	if luz:
+		_pool(n, Vector2.ZERO, rx * 1.2, c, 0.28 * f)
+		_anel(n, Vector2.ZERO, r, c, 2.5, f)
+		_ell(n, Vector2.ZERO, r * 0.62, h, 1.2, 0.7 * f)
+		_choque(n, Vector2.ZERO, clampf(ph * 2.2, 0.0, 1.0), rx * 1.4, c)
+	var total := 10
+	for i in total:
+		var a := i * TAU / total + t * (1.4 if el in ["vento", "agua", "raio"] else 0.0)
+		var p := Vector2(cos(a) * r, sin(a) * r * 0.5)
+		match el:
+			"fogo", "lava":
+				if luz:
+					_chama(n, p, 9.0, 46.0 * f * (0.8 + 0.3 * sin(t * 7.0 + i)), i, t, PAL[el], 0.9 * f)
+					_soft(n, p, 18.0, c, 0.45 * f)
+				elif el == "lava":
+					_pol(n, [p + Vector2(-9, 0), p + Vector2(0, -7), p + Vector2(10, 1), p + Vector2(0, 6)], d, f)
+			"gelo":
+				if not luz:
+					_lasca(n, p, (38.0 + _rn(i) * 26.0) * _ez(clampf(ph * 4.0 - _rn(i), 0.0, 1.0)), 9.0, -cos(a) * 0.35, c.darkened(0.1), f)
+				else:
+					_soft(n, p, 14.0, c, 0.35 * f)
+			"agua":
+				if not luz:
+					var pts := PackedVector2Array()
+					for j in 9:
+						var q := j / 8.0
+						var aa := a + q * 1.8
+						pts.append(Vector2(cos(aa) * r * (1.0 - q * 0.35), sin(aa) * r * 0.5 - q * 62.0 * f))
+					_fita(n, pts, 6.0, 1.0, c if i % 2 else h, 0.7 * f)
+				else:
+					_dot(n, p + Vector2(0, -fmod(t * 60.0 + i * 13.0, 70.0)), 2.4, h, f)
+			"vento":
+				if luz:
+					var alto := fmod(t * 0.7 + i * 0.1, 1.0)
+					_ell(n, Vector2(0, -alto * 80.0), r * (0.35 + alto * 0.55), c if i % 2 else h, 2.0, (1.0 - alto) * f, a, a + 2.6)
+			"raio":
+				if luz:
+					var b := Vector2(cos(a + TAU / total) * r, sin(a + TAU / total) * r * 0.5)
+					_raio(n, p + Vector2(0, -40.0 * f), b + Vector2(0, -12), i * 7, 1.3, c, f, t)
+					_raio(n, p, p + Vector2(0, -44.0 * f), i * 13, 1.0, c, f * 0.8, t)
+					_soft(n, p, 12.0, h, 0.6 * f)
+			"terra":
+				if not luz:
+					var alt := (30.0 + _rn(i + 1) * 30.0) * _ez(clampf(ph * 4.0 - _rn(i), 0.0, 1.0)) * f
+					var v := 10.0
+					_pol(n, [p + Vector2(-v, 0), p + Vector2(-v * 0.4, -alt), p + Vector2(v * 0.5, -alt * 0.85), p + Vector2(v, 0)], c.lerp(d, 0.45))
+					_path(n, PackedVector2Array([p + Vector2(-v, 0), p + Vector2(-v * 0.4, -alt), p + Vector2(v * 0.5, -alt * 0.85), p + Vector2(v, 0)]), h, 1.2, 0.6 * f)
+				else:
+					_soft(n, p, 16.0, Color8(255, 140, 50), 0.35 * f)
+			"natureza":
+				if not luz:
+					var pts := PackedVector2Array()
+					for j in 10:
+						var q := j / 9.0
+						var aa := a + q * 2.2
+						pts.append(Vector2(cos(aa) * r * (1.0 - q * 0.45), sin(aa) * r * 0.5 - q * 58.0 * abre * f + sin(q * 9.0 + t * 4.0) * 4.0))
+					_fita(n, pts, 5.0, 1.2, Color8(40, 130, 40), 0.95 * f)
+					_pol(n, [pts[6], pts[6] + Vector2(10, -3), pts[6] + Vector2(1, -8)], h, f)
+
+
+# ------------------------------------------------------------ cone e linha (magia 4)
+## Onda do elemento abrindo em cone a partir do mago (`dir` = direção na tela).
+static func cone(parent: Node, pos: Vector2, dir: Vector2, comprimento: float, meio_ang: float, el: String) -> void:
+	SpellArt.fx(parent, pos, 0.95, func(n, k: float):
+		_cone(n, k, n.t, dir.angle(), comprimento, meio_ang, el, false), false, 4)
+	SpellArt.fx(parent, pos, 0.95, func(n, k: float):
+		_cone(n, k, n.t, dir.angle(), comprimento, meio_ang, el, true), true, 5)
+
+
+static func _pt(ang: float, dist: float) -> Vector2:
+	return Vector2(cos(ang) * dist, sin(ang) * dist * 0.55 - 26.0)
+
+
+static func _cone(n: CanvasItem, ph: float, t: float, base: float, comp: float, meio: float, el: String, luz: bool) -> void:
+	var c: Color = PAL[el][0]
+	var h: Color = PAL[el][1]
+	var d: Color = PAL[el][2]
+	var f := 1.0 - _sg(ph, 0.72, 1.0)
+	var frente := comp * _ez(clampf(ph * 1.5, 0.0, 1.0))
+	if luz:
+		for i in 3:
+			var rr := frente * (1.0 - i * 0.2)
+			var pts := PackedVector2Array()
+			for j in 13:
+				pts.append(_pt(base - meio + meio * 2.0 * j / 12.0, rr))
+			_path(n, pts, c if i else h, 6.0 - i * 1.5, (0.9 - i * 0.25) * f)
+		_soft(n, _pt(base, frente * 0.6), comp * 0.35, c, 0.3 * f)
+	for i in 34:
+		var q := fmod(_rn(i) + t * 1.3, 1.0)
+		var dist := frente * q
+		var a := base + (_rn(i + 3) - 0.5) * meio * 2.0
+		var p := _pt(a, dist)
+		var tam := (0.6 + _rn(i + 7)) * (0.5 + q)
+		match el:
+			"fogo", "lava":
+				if luz:
+					_soft(n, p, 17.0 * tam, h.lerp(c, q), 0.75 * f)
+				elif i % 4 == 0:
+					_chama(n, p + Vector2(0, 14), 8.0 * tam, 30.0 * tam, i, t, PAL[el], 0.9 * f)
+				elif el == "lava" and i % 3 == 0:
+					_dot(n, p, 4.0 * tam, d, f)
+			"agua":
+				if luz:
+					_dot(n, p, 2.6 * tam, h, f)
+				elif i % 2 == 0:
+					_fita(n, PackedVector2Array([_pt(a, dist - 30), _pt(a, dist - 14) + Vector2(0, -8), p]), 1.0, 7.0 * tam, c, 0.7 * f)
+			"gelo":
+				if not luz and i % 2 == 0:
+					_lasca(n, p + Vector2(0, 12), 22.0 * tam, 5.0 * tam, cos(a) * 0.9, c.darkened(0.08), f)
+				elif luz:
+					_estrela(n, p, 4.0 * tam, h, f * (1.0 - q))
+			"vento":
+				if luz:
+					_ell(n, p, 12.0 * tam, c if i % 2 else h, 1.8, 0.7 * f, t * 8.0 + i, t * 8.0 + i + 3.6)
+					_ln(n, _pt(a, dist - 30), p, Color.WHITE, 1.2, 0.5 * f)
+			"raio":
+				if luz and i % 3 == 0:
+					_raio(n, _pt(a, dist * 0.45), p, i * 11, 1.6, c, f, t)
+					_dot(n, p, 2.6, Color.WHITE, f)
+			"terra":
+				if not luz:
+					var pts: Array = []
+					for j in 6:
+						pts.append(p + Vector2.from_angle(j * 1.05 + t * 6.0 + i) * 6.0 * tam)
+					_pol(n, pts, c.lerp(d, _rn(i) * 0.6), f)
+				elif i % 2 == 0:
+					_soft(n, p, 12.0 * tam, Color8(200, 170, 120), 0.3 * f)
+			"natureza":
+				if not luz:
+					var ax := Vector2.from_angle(a)
+					_pol(n, [p + ax * 9.0 * tam, p + ax.orthogonal() * 3.5 * tam, p - ax * 7.0 * tam, p - ax.orthogonal() * 3.5 * tam], c if i % 3 else h, f)
+				elif i % 3 == 0:
+					_soft(n, p, 10.0 * tam, c, 0.35 * f)
+
+
+## Feixe do elemento em linha, com explosões em sequência até o alvo.
+static func linha(parent: Node, a: Vector2, b: Vector2, el: String) -> void:
+	var rel := b - a
+	SpellArt.fx(parent, a, 0.95, func(n, k: float):
+		_linha(n, k, n.t, rel, el, false), false, 4)
+	SpellArt.fx(parent, a, 0.95, func(n, k: float):
+		_linha(n, k, n.t, rel, el, true), true, 5)
+
+
+static func _linha(n: CanvasItem, ph: float, t: float, rel: Vector2, el: String, luz: bool) -> void:
+	var c: Color = PAL[el][0]
+	var h: Color = PAL[el][1]
+	var d: Color = PAL[el][2]
+	var f := 1.0 - _sg(ph, 0.7, 1.0)
+	var ate := _ez(clampf(ph * 2.2, 0.0, 1.0))
+	var alto := Vector2(0, -34)
+	var fim := rel * ate
+	var nr := Vector2(-rel.y, rel.x).normalized()
+	if luz:
+		if el == "raio":
+			_raio(n, alto, alto + fim, 5, 3.4, c, f, t)
+			_raio(n, alto, alto + fim, 41, 1.8, c, f * 0.8, t)
+		else:
+			_path(n, PackedVector2Array([alto, alto + fim]), c, 18.0, 0.28 * f)
+			_path(n, PackedVector2Array([alto, alto + fim]), h, 4.0, 0.75 * f)
+		_soft(n, alto + fim, 34.0, h, 0.7 * f)
+	for i in 8:
+		var q := (i + 1) / 8.0
+		if q > ate:
+			continue
+		var p := rel * q
+		var idade := clampf(ph * 2.2 - q, 0.0, 1.0)
+		var sobe := sin(minf(1.0, idade * 1.3) * PI)
+		if luz:
+			_choque(n, p, idade, 40.0, c)
+		match el:
+			"fogo", "lava":
+				if luz:
+					_chama(n, p, 13.0, 66.0 * sobe, i, t, PAL[el], 0.95 * f)
+				elif el == "lava":
+					_pol(n, [p + Vector2(-16, 0), p + Vector2(0, -8), p + Vector2(17, 1), p + Vector2(0, 9)], d, 0.85 * f)
+			"agua":
+				if not luz:
+					for lado in [-1.0, 1.0]:
+						_fita(n, PackedVector2Array([p, p + nr * lado * 10.0 + Vector2(0, -34.0 * sobe), p + nr * lado * 26.0 + Vector2(0, -12.0 * sobe)]), 6.0, 1.0, c, 0.8 * f)
+			"gelo":
+				if not luz:
+					_lasca(n, p, 52.0 * _ez(minf(1.0, idade * 3.0)), 10.0, (_rn(i) - 0.5) * 0.6, c.darkened(0.08), f)
+			"vento":
+				if luz:
+					for j in 3:
+						_ell(n, p + Vector2(0, -j * 16.0), 10.0 + j * 8.0, c if j % 2 else h, 2.0, sobe * f, t * 9.0 + j + i, t * 9.0 + j + i + 3.8)
+			"raio":
+				if luz:
+					_raio(n, p + Vector2((_rn(i) - 0.5) * 40.0, -90.0), p, i * 9, 1.6, c, sobe * f, t)
+			"terra":
+				if not luz:
+					var alt := (34.0 + _rn(i) * 22.0) * _ez(minf(1.0, idade * 3.0))
+					_pol(n, [p + Vector2(-13, 0), p + Vector2(-5, -alt), p + Vector2(7, -alt * 0.8), p + Vector2(14, 0)], c.lerp(d, 0.4), f)
+					_path(n, PackedVector2Array([p + Vector2(-13, 0), p + Vector2(-5, -alt), p + Vector2(7, -alt * 0.8), p + Vector2(14, 0)]), h, 1.2, 0.6 * f)
+					_detritos(n, p, idade, 3, Color8(110, 80, 50), 0.35, t)
+			"natureza":
+				if not luz:
+					var alt := (44.0 + _rn(i) * 26.0) * _ez(minf(1.0, idade * 3.0))
+					var pts := PackedVector2Array()
+					for j in 8:
+						var w := j / 7.0
+						pts.append(p + Vector2(sin(w * 6.0 + i) * 9.0 * w, -w * alt))
+					_fita(n, pts, 6.0, 1.0, Color8(40, 130, 40), 0.95 * f)
+					_pol(n, [pts[4], pts[4] + Vector2(12, -4), pts[4] + Vector2(1, -9)], h, f)
+
+
+# ------------------------------------------------------------ mistura de alvo único (magia 7)
+## Hélice das duas cores atrás do projétil (camada de brilho).
+static func helice(n: CanvasItem, p: Vector2, dir: Vector2, s: float, t: float, el1: String, el2: String) -> void:
+	if not tem(el1) or not tem(el2):
+		return
+	var nr := Vector2(-dir.y, dir.x)
+	for i in range(20, -1, -1):
+		var q := i / 20.0
+		for lado in [0, 1]:
+			var cor: Color = PAL[el1 if lado == 0 else el2][0]
+			var pos := p - dir * q * 130.0 * s + nr * sin(q * 14.0 - t * 14.0 + lado * PI) * 26.0 * s * (1.0 - q * 0.4)
+			_soft(n, pos, (11.0 - q * 8.0) * s, cor, 0.95 * (1.0 - q * 0.7))
+			_dot(n, pos, 3.2 * s * (1.0 - q), Color.WHITE, 0.8 * (1.0 - q))
+	_soft(n, p, 40.0 * s, (PAL[el1][0] as Color).lerp(PAL[el2][0], 0.5), 0.5)

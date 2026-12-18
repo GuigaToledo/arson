@@ -910,3 +910,53 @@ func _teste_arte2() -> void:
 	print("ARTE2 escudos=", escudos)
 	print("ARTE2 OK" if escudos == 8 else "ARTE2 FALHOU")
 	get_tree().quit()
+
+
+## Teste (--teste-arte3): controle, cone e linha dos 8 elementos e o projétil das 4 misturas. Com janela e
+## "--fotos=pasta" salva uma foto de cada.
+func _teste_arte3() -> void:
+	await get_tree().create_timer(2.5).timeout
+	var pasta := ""
+	for a in _test_args():
+		if str(a).begins_with("--fotos="):
+			pasta = str(a).trim_prefix("--fotos=")
+	var foto := pasta != "" and DisplayServer.get_name() != "headless"
+	player.immortal_t = 99999.0
+	player.global_position = Iso.to_screen(_free_tile(CAMPO_TESTE))
+	for m in get_tree().get_nodes_in_group("monsters"):
+		m.queue_free()
+	await get_tree().create_timer(1.0).timeout
+	var p := player.global_position
+	var feitos := 0
+	for el in AnimeArt.PAL:
+		SpellArt.cc(entities, p + Vector2(200, 0), 1.6, el)
+		await get_tree().create_timer(0.8).timeout
+		if foto:
+			get_viewport().get_texture().get_image().save_png(pasta + "/cc_%s.png" % el)
+		await get_tree().create_timer(1.6).timeout
+		SpellArt.cone(entities, p, Vector2.RIGHT, 300.0, 0.6, el)
+		await get_tree().create_timer(0.4).timeout
+		if foto:
+			get_viewport().get_texture().get_image().save_png(pasta + "/cone_%s.png" % el)
+		await get_tree().create_timer(1.4).timeout
+		SpellArt.line(entities, p, p + Vector2(330, 20), el)
+		await get_tree().create_timer(0.45).timeout
+		if foto:
+			get_viewport().get_texture().get_image().save_png(pasta + "/linha_%s.png" % el)
+		await get_tree().create_timer(1.6).timeout
+		feitos += 3
+	var alvo := Monster.new().configure("ogro", p + Vector2(330, -40))
+	entities.add_child(alvo)
+	alvo.max_hp = 1e9
+	alvo.hp = 1e9
+	alvo.set_physics_process(false)
+	var impactos := [0]
+	for els in [["fogo", "lava"], ["agua", "gelo"], ["vento", "raio"], ["natureza", "terra"]]:
+		SpellArt.projectile(entities, p, alvo, els[0], true, els, func(): impactos[0] += 1)
+		await get_tree().create_timer(0.24).timeout
+		if foto:
+			get_viewport().get_texture().get_image().save_png(pasta + "/fus_%s.png" % els[0])
+		await get_tree().create_timer(1.8).timeout
+	print("ARTE3 feitos=", feitos, " impactos_mistura=", impactos[0])
+	print("ARTE3 OK" if feitos == 24 and impactos[0] == 4 else "ARTE3 FALHOU")
+	get_tree().quit()

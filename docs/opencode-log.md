@@ -16,3 +16,8 @@
 - Teste `--teste-arte2`: 8 escudos OK; fotos em janela (monitor 1) conferidas.
 - PENDENTE: Espírito de Luz, Véu, Ascensão, fusões 7 (projétil), controle, cone/linha, invocações, golpes de chefe, cena de magia forte.
 - ALERTA: o commit local f43e6f5 (WebRTC, não é do Claude) NÃO compila (`sdp`/`sdp_str`/`tipo` sem tipo e `_on_sdp()` inexistente em net_nativo_p1.gd) e NÃO foi enviado ao GitHub.
+
+## 2026-12-18 — Claude Code (Sonnet 5.5) — Visual anime 3: controle, cone, linha e misturas
+- `anime_art.gd`: `controle()` (magia 2 dos 8 elementos; também o anel de chão das áreas), `cone()`, `linha()` (magia 4) e `helice()` (duas cores no projétil das misturas). Ligados em spell_art_p3 (cc), p4 (cone/line) e p1 (Proj). Sem tremor de tela nesses efeitos. `_fita` desenha trecho a trecho (fitas cruzadas viravam borrão).
+- Teste `--teste-arte3` OK (24 efeitos + 4 misturas); fotos conferidas no monitor 1.
+- PENDENTE: Espírito de Luz, Véu, Ascensão, invocações, golpes de chefe, cena de magia forte.

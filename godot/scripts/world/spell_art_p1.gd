@@ -159,14 +159,7 @@ class Proj:
 		# brilho anime do elemento (world/anime_art.gd), maior conforme o estágio
 		AnimeArt.projetil(_halo, cabeca, (_last - _from).normalized(), s * float(AnimeArt.ESCALA[clampi(estagio, 1, 5)]), _t, el, true)
 		if els.size() > 1:
-			var c2 := SpellArt.MagiaFx.cor(str(els[1] if str(els[0]) == el else els[0]))
-			var dir := (_last - _from).normalized()
-			var lado := Vector2(-dir.y, dir.x)
-			for i in 8:
-				var a := _t * 17.0 - i * 0.55
-				var q := cabeca - dir * i * 6.0 * s + lado * sin(a) * 15.0 * s + dir * cos(a) * 5.0
-				SpellArt.MagiaFx.brilho(_halo, q, (8.0 - i * 0.7) * s, Color(c2, 0.9 - i * 0.1))
-				SpellArt.MagiaFx.brilho(_halo, cabeca * 2.0 - q - dir * i * 12.0 * s, (6.0 - i * 0.55) * s, Color(c2, 0.7 - i * 0.08))
+			AnimeArt.helice(_halo, cabeca, (_last - _from).normalized(), s * 0.8, _t, el, str(els[1] if str(els[0]) == el else els[0]))
 
 	func _process(delta: float) -> void:
 		_t += delta

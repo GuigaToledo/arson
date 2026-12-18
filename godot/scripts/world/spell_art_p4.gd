@@ -347,6 +347,9 @@ static func _rastro(parent: Node, de: Vector2, v: Vector2, el: String, passos: A
 
 static func cone(parent: Node, pos: Vector2, dir: Vector2, length_px: float, half_ang: float, el: String) -> void:
 	_rastro(parent, pos, Vector2(dir.x, dir.y * 0.55) * length_px, el, [0.45, 0.85])
+	if AnimeArt.tem(el):
+		AnimeArt.cone(parent, pos, dir, length_px, half_ang, el)
+		return
 	match el:
 		"fogo", "lava":
 			_cone_old(parent, pos, dir, length_px, half_ang, el)
@@ -408,6 +411,11 @@ static func cone(parent: Node, pos: Vector2, dir: Vector2, length_px: float, hal
 static func line(parent: Node, a: Vector2, b: Vector2, el: String) -> void:
 	var d := b - a
 	_rastro(parent, a, d, el, [0.3, 0.55, 0.8, 1.0])
+	if AnimeArt.tem(el):
+		AnimeArt.linha(parent, a, b, el)
+		if el == "raio":
+			impact(parent, b, "raio")
+		return
 	match el:
 		"raio":  # Corrente Elétrica: raio principal com galhos e um segundo raio tremendo
 			fx(parent, Vector2.ZERO, 0.45, func(n: DrawFx, k: float):
