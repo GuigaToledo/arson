@@ -263,7 +263,7 @@ func _teste_efeitos() -> void:
 		alvo.global_position = c + Vector2(330, 40)
 		Player.conjurar_fx(pai, c, "fus:8", 8, f)
 		SpellArt.area(pai, c + Vector2(-300, 20), 2.6, str(f[0]), func(): pass, f)
-		SpellArt.projectile(pai, player.staff_tip(), alvo, str(f[1]), true, f, func(): SpellArt.impact(pai, alvo.global_position, str(f[1]), true))
+		SpellArt.projectile(pai, player.staff_tip(), alvo, str(f[1]), true, f, 1.0, func(): SpellArt.impact(pai, alvo.global_position, str(f[1]), true))
 		SpellArt.cc(pai, c + Vector2(260, -150), 1.6, e)
 		SpellArt.line(pai, c, c + Vector2(180, 190), e)
 		SpellArt.cone(pai, c, Vector2(-0.4, -0.9).normalized(), 220.0, 0.6, e)
@@ -300,7 +300,7 @@ func _teste_peso() -> void:
 		var f: Array = Spellbook.CLASS_ELEMENTS[["fogo", "agua", "vento", "terra"][rodada % 4]]
 		alvo.global_position = c + Vector2(330, 40)
 		SpellArt.area(pai, c + Vector2(-250, 20), 2.6, str(f[0]), func(): pass, f)
-		SpellArt.projectile(pai, player.staff_tip(), alvo, str(f[1]), true, f, func(): SpellArt.impact(pai, alvo.global_position, str(f[1]), true))
+		SpellArt.projectile(pai, player.staff_tip(), alvo, str(f[1]), true, f, 1.0, func(): SpellArt.impact(pai, alvo.global_position, str(f[1]), true))
 		SpellArt.cc(pai, c + Vector2(220, -130), 1.6, e)
 		SpellArt.line(pai, c, c + Vector2(180, 170), e)
 		for q in 90:

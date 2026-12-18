@@ -86,9 +86,22 @@ static func bit(n: CanvasItem, el: String, p: Vector2, rot: float, a: float) -> 
 			pass
 
 
-static func projectile(parent: Node, from: Vector2, target: Node2D, el: String, big: bool, els: Array, on_hit: Callable, spd := 0.0, estagio: int = 1) -> void:
+static func projectile(parent: Node, from: Vector2, target: Node2D, el: String, big: bool, els: Array, pw := 1.0, on_hit: Callable, spd := 0.0, estagio: int = 1) -> void:
 	if not els.is_empty() and Spellbook.ELEMENTS.has(el):
 		MagiaFx.carga(parent, from, els, 1.7 if big else 1.0)
+	# Fusão tier 7: projétil se transforma em ataque de linha para elementos LINE
+	if big and Spells.LINE.has(el):
+		var dir := (target.global_position - from).normalized()
+		var end := from + dir * 640.0 * 1.6
+		SpellArt.line(parent, from, end, el)
+		if is_instance_valid(target):
+			var p0 := target.global_position
+			# line() já chama impact() para "raio", só precisamos chamar para lava/terra
+			if el != "raio":
+				impact(parent, p0, el, big)
+			ElemZone.atingir(parent, p0, 1.2 if big else 0.9, els, pw, null)
+		on_hit.call()
+		return
 	if el == "raio":
 		fx(parent, Vector2.ZERO, 0.32, func(n: DrawFx, k: float):
 			if is_instance_valid(target):

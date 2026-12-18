@@ -75,7 +75,7 @@ func _nearest_to(p: Vector2, r_tiles: float, skip: Dictionary) -> Node2D:
 ## Projétil de alvo único num monstro.
 func _atirar(tgt: Node2D, pel: String, big: bool, els: Array, pw: float, origem = null, estagio: int = 1) -> void:
 	var de: Vector2 = staff_tip() if origem == null else origem
-	SpellArt.projectile(get_parent(), de, tgt, pel, big, els, func():
+	SpellArt.projectile(get_parent(), de, tgt, pel, big, els, pw, func():
 		if is_instance_valid(tgt) and origem == null and conjunto("arcanista"):
 			var vistos := {tgt: true}
 			for i in 2:
@@ -89,7 +89,8 @@ func _atirar(tgt: Node2D, pel: String, big: bool, els: Array, pw: float, origem 
 			for e in els:
 				tgt.apply_effect(e, pw, self, big)
 				SpellArt.impact(tgt.get_parent(), tgt.global_position, e, big)
-			ElemZone.atingir(tgt.get_parent(), tgt.global_position, 1.2 if big else 0.9, els, pw, self), 0.0, estagio)
+			ElemZone.atingir(tgt.get_parent(), tgt.global_position, 1.2 if big else 0.9, els, pw, self)
+	), 0.0, estagio
 
 
 ## Chain Lightning: raio que salta de alvo em alvo (cada salto até 2/3 do alcance do primeiro tiro,

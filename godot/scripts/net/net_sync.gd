@@ -444,11 +444,12 @@ func _show_spell_inner(caster, e: Dictionary) -> void:
 			if caster.has_method("staff_tip"):
 				caster.facing = Iso.dir_from_vector(tgt.global_position - pos)
 				pos = caster.staff_tip()
-			SpellArt.projectile(parent, pos, tgt, pel, big, els, func():
+			SpellArt.projectile(parent, pos, tgt, pel, big, els, 1.0, func():
 				if is_instance_valid(alvo):
 					for el in els:
 						SpellArt.impact(parent, alvo.global_position, el, big)
-					ElemZone.atingir(parent, alvo.global_position, 1.2 if big else 0.9, els, 0.0, null))
+					ElemZone.atingir(parent, alvo.global_position, 1.2 if big else 0.9, els, 1.0, null)
+			)
 			if temp:
 				get_tree().create_timer(4.0).timeout.connect(func(): if is_instance_valid(alvo): alvo.queue_free())
 		"cc":
