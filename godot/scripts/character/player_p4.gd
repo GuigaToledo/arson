@@ -177,18 +177,22 @@ func _tick_retorno(delta: float) -> void:
 
 
 ## Invocação automática: se a invocação está na barra e não está viva (ou morreu), invoca de novo.
-## Se a fundida está na barra e liberada, só ela (para não ficar trocando com as separadas).
+## Mantém até MAX_SUMMONS vivas (nunca troca uma viva por outra da barra).
 func _auto_summon() -> void:
 	var ids := []
 	for id in bar:
 		var s := Spells.get_spell(str(id), classe)
 		if not s.is_empty() and s.type == "summon" and spell_unlocked(str(id)):
 			ids.append(str(id))
-	if ids.has("fus:5"):
-		ids = ["fus:5"]
+	var vivas := 0
+	for sm in summons.values():
+		if is_instance_valid(sm) and not sm.dead:
+			vivas += 1
+	if vivas >= MAX_SUMMONS:
+		return
 	for id in ids:
 		var s2 := Spells.get_spell(id, classe)
-		var key := "fus" if id.begins_with("fus:") else str(s2.els[0])
+		var key := _summon_key(id, s2)
 		var cur = summons.get(key)
 		if cur != null and is_instance_valid(cur) and not cur.dead:
 			continue

@@ -153,3 +153,11 @@ b/bn); corrigi tipando String (1 tentativa) e recarregou OK. --teste-primordial/
 - `player_p6.gd`: `explosao_de_ki()` agora soma +50 ao nível de TODOS os elementos (os 9, não só os já registrados); evoluções que dormiam acordam se a base passa do 31. `acabou_o_ki()` volta todos os elementos ao nível 1 e as evoluções voltam a dormir (nível 0). Continuam mexendo também no nível do personagem e no nível mágico único.
 - Teste: `--teste-espiral` ganhou "ESPIRAL ki": subiu_todos, evo_acordou, zerou, evo_dorme = true; ESPIRAL OK; 0 erros de script.
 - NÃO verificado: digitar os comandos no chat do jogo (só chamei as funções).
+
+## 2026-12-17 — Claude Code (Sonnet 5.5) — explosaodemateria, explosaodefarm e 2 summons quaisquer
+- `explosaodemateria` (`player_p6.gd:explosao_de_materia`): +50 de cada item de confecção (`Loot.eh_confeccao`) no baú (`HouseStore.saque`). Sem casa comprada o baú não abre na interface (o aviso diz isso), mas o material fica guardado.
+- `explosaodefarm` (`explosao_de_farm`): enche as vagas de aranhas (10 faixas em rodízio), as colmeias na faixa 450 (máxima) e todos os canteiros de papiro já prontos. Respeita os LIMITES do personagem (vagas = 4 + 1 por 25 níveis de Criação; canteiros = 6 + 1 por 25 de Cultivo): no nível 1 dá 4 aranhas, 1 colmeia, 6 canteiros.
+- Summons: até `MAX_SUMMONS = 2` ao mesmo tempo, de QUAISQUER elementos; a 3ª invocada dispensa a mais antiga. A fundida não exclui mais as separadas (chave `fus:<pilar>`, helper `_summon_key`); a invocação automática mantém até 2 sem ficar trocando.
+- Comandos ligados em `ui/hud_p1.gd` (TEMPORÁRIOS, como os de ki).
+- Testes: `--teste-espiral` ESPIRAL OK: materia=true, farm=true, summons dois=true, fundida_junto=true; 0 erros de script.
+- NÃO verificado: digitar os comandos no chat; a aparência das fazendas/colmeias cheias; combate real com 2 summons; `--teste-summon` (só imprime, não conferi o resultado).

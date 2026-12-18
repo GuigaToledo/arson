@@ -146,6 +146,44 @@ func acabou_o_ki() -> void:
 	save()
 
 
+## TEMPORÁRIO (testes): 50 de cada material de confecção no baú da casa (todos os "min_", "lingote_", "tecido_"...).
+func explosao_de_materia() -> void:
+	HouseStore.carregar()
+	var tipos := 0
+	for id in Loot.DATA:
+		if Loot.eh_confeccao(str(id)):
+			HouseStore.saque[str(id)] = int(HouseStore.saque.get(str(id), 0)) + 50
+			tipos += 1
+	HouseStore.salvar()
+	CombatText.add(global_position + Vector2(0, -126), "EXPLOSÃO DE MATÉRIA! +50 de %d materiais no baú" % tipos, Color(0.6, 1.0, 0.7), true)
+	Registro.add("aviso", "Explosão de matéria: +50 de cada um dos %d materiais de confecção no baú%s" % [tipos, "" if HouseStore.ilimitado() else " (compre uma casa para abrir o baú)"])
+	SpellFx.level_up(get_parent(), global_position, Color(0.6, 1.0, 0.7))
+
+
+## TEMPORÁRIO (testes): enche a fazenda de aranhas e as colmeias no nível máximo, e a plantação de papiro
+## (pronto para colher). Respeita o limite de vagas e de canteiros do personagem.
+func explosao_de_farm() -> void:
+	var Aranhas := preload("res://scripts/game/aranhas.gd")
+	var Livros := preload("res://scripts/game/livros.gd")
+	var maxima: int = Aranhas.FAIXAS[Aranhas.FAIXAS.size() - 1]
+	var f: Dictionary = Aranhas._fazenda(self)
+	f.colmeias = []
+	for i in Aranhas.vagas_colmeia(self):
+		f.colmeias.append(maxima)
+	f.aranhas = []
+	for i in Aranhas.vagas(self):
+		f.aranhas.append([Aranhas.FAIXAS[i % Aranhas.FAIXAS.size()], 0.0])
+	var pl_: Dictionary = Livros._plantio(self)
+	pl_.canteiros = []
+	for i in Livros.canteiros(self):
+		var faixa: int = Aranhas.FAIXAS[i % Aranhas.FAIXAS.size()]
+		pl_.canteiros.append([faixa, Livros.tempo_crescer(faixa)])
+	CombatText.add(global_position + Vector2(0, -126), "EXPLOSÃO DE FARM! %d aranhas · %d colmeias · %d canteiros prontos" % [f.aranhas.size(), f.colmeias.size(), pl_.canteiros.size()], Color(1.0, 0.85, 0.4), true)
+	Registro.add("aviso", "Explosão de farm: %d aranhas, %d colmeias nível máximo, %d canteiros de papiro prontos" % [f.aranhas.size(), f.colmeias.size(), pl_.canteiros.size()])
+	SpellFx.level_up(get_parent(), global_position, Color(1.0, 0.85, 0.4))
+	save()
+
+
 ## Esquivando, imortal ou na cidade ninguém é empurrado.
 func empurrar(v: Vector2, t := 0.3) -> void:
 	if dead or _esq_imune > 0.0 or immortal_t > 0.0 or Rules.is_safe(global_position):

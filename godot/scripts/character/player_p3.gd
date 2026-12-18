@@ -2,15 +2,34 @@
 extends "res://scripts/character/player_p2.gd"
 
 
-## Invoca (ou cura, se já estiver viva). A fundida desfaz as separadas e vice-versa.
+## Quantas invocações o Mago mantém ao mesmo tempo (quaisquer duas: dois elementos, ou uma fundida + uma separada).
+const MAX_SUMMONS := 2
+
+
+## Chave da invocação no dicionário: o elemento, ou "fus:<pilar>" para a fundida de cada pilar.
+func _summon_key(id: String, s: Dictionary) -> String:
+	if id.begins_with("fus:"):
+		var pil := id.get_slice("@", 1) if id.contains("@") else str(classe)
+		return "fus:" + pil
+	return str(s.els[0])
+
+
+## Invoca (ou cura, se já estiver viva). Até MAX_SUMMONS ao mesmo tempo, de quaisquer elementos: ao invocar
+## a terceira, a mais antiga é dispensada.
 func _summon(id: String, s: Dictionary) -> bool:
-	var key := "fus" if id.begins_with("fus:") else str(s.els[0])
+	var key := _summon_key(id, s)
 	for k in summons.keys():
 		var other = summons[k]
-		if (key == "fus") != (k == "fus") and is_instance_valid(other):
-			other.queue_free()
+		if not is_instance_valid(other) or other.dead or k == key:
+			if is_instance_valid(other):
+				other.queue_free()
 			summons.erase(k)
-	var sm := Summon.make(self, s.els, key == "fus", str(s.nome))
+	while summons.size() >= MAX_SUMMONS:
+		var velho = summons.keys()[0]
+		if is_instance_valid(summons[velho]):
+			summons[velho].queue_free()
+		summons.erase(velho)
+	var sm := Summon.make(self, s.els, id.begins_with("fus:"), str(s.nome))
 	sm.position = global_position + Vector2(-50, 24)
 	get_parent().add_child(sm)
 	summons[key] = sm
@@ -157,7 +176,7 @@ func cast_spell(id: String, world_pos = null) -> void:
 	s = Variantes.aplicar(s, vk)
 	# invocação já viva: o mesmo botão a desfaz
 	if s.type == "summon":
-		var key := "fus" if id.begins_with("fus:") else str(s.els[0])
+		var key := _summon_key(id, s)
 		var cur = summons.get(key)
 		if cur != null and is_instance_valid(cur) and not cur.dead:
 			SpellFx.burst(get_parent(), cur.global_position + Vector2(0, -40), 30, 90.0, 0.6, 0.08, (s.color as Color).lightened(0.4), s.color)

@@ -277,6 +277,12 @@ func _on_submit(text: String) -> void:
 	elif text.to_lower() == "acaboumeuki" and not GameMaster.ativo():
 		player.acabou_o_ki()  # TEMPORÁRIO (testes): remover depois
 		text = ""
+	elif text.to_lower() == "explosaodemateria" and not GameMaster.ativo():
+		player.explosao_de_materia()  # TEMPORÁRIO (testes): remover depois
+		text = ""
+	elif text.to_lower() == "explosaodefarm" and not GameMaster.ativo():
+		player.explosao_de_farm()  # TEMPORÁRIO (testes): remover depois
+		text = ""
 	if text != "":
 		net.say(text)
 	chat_input.text = ""

@@ -727,4 +727,43 @@ func _teste_espiral() -> void:
 	var evo_dorme: bool = player.elem_level("lava") == 0 and player.elem_level("terra") == 0
 	print("ESPIRAL ki subiu_todos=", subiu_todos, " evo_acordou=", evo_acordou, " zerou=", zerou, " evo_dorme=", evo_dorme)
 	ok = ok and subiu_todos and evo_acordou and zerou and evo_dorme
+	# explosaodemateria / explosaodefarm / até 2 invocações de quaisquer elementos
+	var Ar := preload("res://scripts/game/aranhas.gd")
+	var Li := preload("res://scripts/game/livros.gd")
+	var craft := ""
+	for id in Loot.DATA:
+		if Loot.eh_confeccao(str(id)):
+			craft = str(id)
+			break
+	var antes_mat := int(HouseStore.saque.get(craft, 0))
+	player.explosao_de_materia()
+	var materia: bool = int(HouseStore.saque.get(craft, 0)) == antes_mat + 50
+	player.explosao_de_farm()
+	var f: Dictionary = player.fazenda
+	var farm: bool = f.aranhas.size() == Ar.vagas(player) and f.colmeias.size() == Ar.vagas_colmeia(player) and f.colmeias.all(func(x): return int(x) == 450)
+	farm = farm and player.plantio.canteiros.size() == Li.canteiros(player) and Li.prontos(player) == Li.canteiros(player)
+	print("ESPIRAL explosoes materia=", materia, " (", craft, ") farm=", farm, " aranhas=", f.aranhas.size(), " colmeias=", f.colmeias.size(), " canteiros=", player.plantio.canteiros.size())
+	ok = ok and materia and farm
+	player.max_mp = 99999.0
+	for e2 in Spellbook.ELEMENTS:
+		player.niveis_el[e2] = [120, 0.0]
+	for sm in player.summons.values():
+		if is_instance_valid(sm):
+			sm.queue_free()
+	player.summons = {}
+	for id2 in ["fogo:5", "agua:5", "vento:5"]:
+		player.mp = player.max_mp
+		player.cds.clear()
+		player.cast_spell(id2)
+	var vivos := 0
+	for sm in player.summons.values():
+		if is_instance_valid(sm) and not sm.dead:
+			vivos += 1
+	var dois_quaisquer: bool = vivos == 2 and player.summons.has("vento") and player.summons.has("agua") and not player.summons.has("fogo")
+	player.mp = player.max_mp
+	player.cds.clear()
+	player.cast_spell("fus:5@natureza")
+	var com_fundida: bool = player.summons.size() == 2 and player.summons.has("fus:natureza")
+	print("ESPIRAL summons dois=", dois_quaisquer, " fundida_junto=", com_fundida, " chaves=", player.summons.keys())
+	ok = ok and dois_quaisquer and com_fundida
 	print("ESPIRAL OK" if ok else "ESPIRAL FALHOU")
