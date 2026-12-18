@@ -508,6 +508,9 @@ static func estagio_overlay(parent: Node, pos: Vector2, el: String, estagio: int
 	if estagio <= 1:
 		return
 	var c := MagiaFx.cor(el)
+	# B5: cena curta só em estágio 4+ (sem tremor; respeita Modo 60 e a opção de cena)
+	if estagio >= 4 and PostFx.inst != null:
+		PostFx.inst.cena(el, estagio, EstagioFx.nome(estagio))
 	match estagio:
 		2:
 			# Dois anéis concêntricos

@@ -9,6 +9,12 @@ uniform float full = 1.0;
 uniform float fog_amount = 0.10;
 uniform float fog_on = 1.0;
 uniform vec3 fog_col = vec3(0.42, 0.44, 0.48);
+// B5: cartão de cena (escurecer e aberração curtos), gradação soft-light do elemento e clarão suave.
+uniform float cena_dark = 0.0;
+uniform float cena_aberra = 0.0;
+uniform float cena_luz = 0.0;
+uniform float cena_flash = 0.0;
+uniform vec3 cena_cor = vec3(1.0);
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vnoise(vec2 p) {
@@ -21,6 +27,11 @@ float vnoise(vec2 p) {
 void fragment() {
 	vec2 uv = SCREEN_UV;
 	vec3 c = texture(screen_tex, uv).rgb;
+	if (cena_aberra > 0.001) {
+		// aberração de cor curta (lente), sem mexer na geometria da cena
+		vec2 off = SCREEN_PIXEL_SIZE * vec2(7.0 * cena_aberra, 1.5 * cena_aberra);
+		c = mix(c, vec3(texture(screen_tex, uv + off).r, c.g, texture(screen_tex, uv - off).b), cena_aberra);
+	}
 	if (full > 0.5) {
 		// brilho: média borrada das áreas claras ao redor
 		vec2 px = SCREEN_PIXEL_SIZE * 6.0;
@@ -49,6 +60,13 @@ void fragment() {
 	// vinheta
 	vec2 d = uv - 0.5;
 	c *= 1.0 - dot(d, d) * 0.9;
+	// B5: soft-light na cor do elemento, cena escurecida e clarão suave
+	if (cena_luz > 0.001) {
+		vec3 sl = c * (cena_cor * 2.0 - 1.0) + 2.0 * c * (1.0 - c) * (cena_cor - 0.5);
+		c = mix(c, sl, cena_luz * 0.45);
+	}
+	c *= 1.0 - 0.55 * cena_dark;
+	c += vec3(cena_flash);
 	// granulação fina
 	if (full > 0.5) {
 		c += (hash(uv * 1000.0 + TIME) - 0.5) * 0.025;

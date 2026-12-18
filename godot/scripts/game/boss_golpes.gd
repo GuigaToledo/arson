@@ -91,6 +91,9 @@ static func usar(m, g: Dictionary, alvo) -> void:
 		sk["efeito"] = g.efeito
 	m.facing = Iso.dir_from_vector(para - de)
 	CombatText.add(de + Vector2(0, -112.0 * sc), str(g.nome), cor.lightened(0.2), true)
+	# B5: cena curta do golpe de chefe (aviso no chão continua antes do dano)
+	if PostFx.inst != null:
+		PostFx.inst.cena(el, 4, str(g.nome))
 	match str(g.tipo):
 		"salto":
 			# pula no lugar onde o alvo está: o círculo mostra onde vai cair
