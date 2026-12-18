@@ -92,6 +92,11 @@ static func gdist(a: Vector2, b: Vector2) -> float:
 ## Dano com variação (75% a 100%) menos a defesa, mínimo 1.
 ## Multiplicador de dano de um monstro contra elementos mágicos (média quando a magia mistura dois):
 ## fraqueza = x1.4, resistência = x0.55 (campos "fraco" e "resiste" de monstros.json).
+## Comando "explosaoinstantanea" (testes): todo craft sai na hora (sem barra de trabalho, plantas prontas, teias a cada
+## atualização). Só vale na sessão; digitar o comando de novo volta ao normal.
+static var craft_instantaneo := false
+
+
 const ELEM_FRACO := 1.4
 const ELEM_RESISTE := 0.55
 

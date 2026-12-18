@@ -61,6 +61,9 @@ static func _plantio(pl) -> Dictionary:
 
 static func atualizar(pl) -> void:
 	var f := _plantio(pl)
+	if Rules.craft_instantaneo:
+		for c: Array in f.canteiros:
+			c[1] = tempo_crescer(int(c[0]))  # tudo pronto para colher
 	var seg := Relogio.credito(f, "cultivo", MAX_AUSENTE)
 	if seg <= 0.0:
 		return
@@ -86,7 +89,7 @@ static func plantar(pl, faixa: int) -> String:
 	if int(pl.loot.get("semente_%d" % faixa, 0)) < 1:
 		return "Falta: semente de %s." % nome(faixa)
 	pl._tirar_loot("semente_%d" % faixa, 1)
-	f.canteiros.append([faixa, 0.0])
+	f.canteiros.append([faixa, tempo_crescer(faixa) if Rules.craft_instantaneo else 0.0])
 	pl.save()
 	return "Plantado: %s." % nome(faixa)
 

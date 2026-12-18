@@ -184,6 +184,19 @@ func explosao_de_farm() -> void:
 	save()
 
 
+## TEMPORÁRIO (testes): liga/desliga o craft instantâneo (sem tempo de trabalho, plantas prontas, teias na hora).
+## Digitar o mesmo comando de novo volta tudo ao normal.
+func explosao_instantanea() -> void:
+	Rules.craft_instantaneo = not Rules.craft_instantaneo
+	if Rules.craft_instantaneo:
+		preload("res://scripts/game/livros.gd").atualizar(self)
+		preload("res://scripts/game/aranhas.gd").produzir(self, 1.0)
+		save()
+	var txt := "CRAFT INSTANTÂNEO LIGADO" if Rules.craft_instantaneo else "Craft normal de volta"
+	CombatText.add(global_position + Vector2(0, -126), txt, Color(1.0, 0.9, 0.4) if Rules.craft_instantaneo else Color(0.8, 0.85, 1.0), true)
+	Registro.add("aviso", txt)
+
+
 ## Esquivando, imortal ou na cidade ninguém é empurrado.
 func empurrar(v: Vector2, t := 0.3) -> void:
 	if dead or _esq_imune > 0.0 or immortal_t > 0.0 or Rules.is_safe(global_position):

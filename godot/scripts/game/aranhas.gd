@@ -96,6 +96,8 @@ static func produzir(pl, segundos: float) -> void:
 		var faixa := int(a[0])
 		var t := float(a[1]) + segundos
 		var cada := tempo_teia(faixa)
+		if Rules.craft_instantaneo:
+			t = maxf(t, cada)  # uma teia pronta por aranha a cada atualização
 		var novas := int(t / cada)
 		a[1] = t - novas * cada
 		if novas > 0:

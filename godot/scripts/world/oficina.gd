@@ -759,7 +759,7 @@ func _trabalhar(fazer: Callable, segundos := 1.0) -> void:
 	_ocupado = true
 	_trabalho += 1
 	var meu := _trabalho
-	segundos = maxf(segundos, 1.0)
+	segundos = 0.0 if Rules.craft_instantaneo else maxf(segundos, 1.0)
 	_pl.facing = Iso.dir_from_vector(global_position - _pl.global_position)
 	_render_ocupado(segundos)
 	var t := 0.0
@@ -794,6 +794,8 @@ func _trabalhar(fazer: Callable, segundos := 1.0) -> void:
 func _serie(quantos: int, cada: float, um: Callable, rotulo := "Lingote") -> void:
 	if _ocupado or quantos < 1:
 		return
+	if Rules.craft_instantaneo:
+		cada = 0.0
 	_ocupado = true
 	_trabalho += 1
 	var meu := _trabalho

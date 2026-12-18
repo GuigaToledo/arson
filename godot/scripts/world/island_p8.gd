@@ -767,6 +767,8 @@ func _teste_espiral() -> void:
 	print("ESPIRAL summons dois=", dois_quaisquer, " fundida_junto=", com_fundida, " chaves=", player.summons.keys())
 	ok = ok and dois_quaisquer and com_fundida
 	# aranha derrotada fica nocauteada por 10 s e pode ser capturada; depois disso já caiu
+	# fora das muralhas: dentro da cidade o dano não pega
+	player.global_position = Iso.to_screen(Vector2(CIDADE.position.x - 8.0, CIDADE.position.y + 20.0))
 	player.ferramentas.append(Ar.LACO)
 	player.skills["criacao"] = [100, 0.0]
 	player.fazenda = {}
@@ -792,4 +794,22 @@ func _teste_espiral() -> void:
 	var expirou: bool = ar2.dead and ar2.nocaute_t == 0.0 and Ar.falta_capturar(player, ar2) == "essa já caiu"
 	print("ESPIRAL nocaute caiu=", caiu, " capturou=", pegou, " criadouro=", no_criadouro, " expirou_10s=", expirou)
 	ok = ok and caiu and pegou and no_criadouro and expirou
+	# explosaoinstantanea: liga/desliga (plantas prontas e teias na hora; ao desligar volta ao normal)
+	player.fazenda = {"aranhas": [[1, 0.0]], "colmeias": [450], "teias": {}}
+	player.plantio = {}
+	player.loot["semente_1"] = 9
+	player.skills["cultivo"] = [10, 0.0]
+	var li0: int = Li.prontos(player)
+	Li.plantar(player, 1)
+	var normal_nao_pronto: bool = Li.prontos(player) == 0
+	player.explosao_instantanea()
+	var ligou: bool = Rules.craft_instantaneo and Li.prontos(player) == 1 and int(player.fazenda.teias.get("1", 0)) >= 1
+	Li.plantar(player, 1)
+	var instantaneo: bool = Li.prontos(player) == 2
+	player.explosao_instantanea()
+	Li.plantar(player, 1)
+	var voltou: bool = (not Rules.craft_instantaneo) and Li.prontos(player) == 2
+	print("ESPIRAL instantaneo normal=", normal_nao_pronto, " ligou=", ligou, " na_hora=", instantaneo, " voltou=", voltou)
+	ok = ok and li0 == 0 and normal_nao_pronto and ligou and instantaneo and voltou
 	print("ESPIRAL OK" if ok else "ESPIRAL FALHOU")
+	get_tree().quit(0 if ok else 1)
