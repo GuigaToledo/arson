@@ -476,10 +476,13 @@ func _show_spell_inner(caster, e: Dictionary) -> void:
 			SpellArt.light(parent, "heal", pos)
 		"hot":
 			SpellArt.light(parent, "bless", pos)
+		"spirit":
+			SpellArt.light(parent, "spirit", pos)
 		"buff":
 			SpellArt.light(parent, "brave", pos)
 		"invis":
 			SpellArt.light(parent, "veil", pos)
 		"immortal":
 			SpellFx.level_up(parent, pos, sp.color)
+			SpellArt.light(parent, "ascensao", pos)
 	SpellArt.boost = 0

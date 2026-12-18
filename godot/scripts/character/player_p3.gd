@@ -393,6 +393,7 @@ func cast_spell(id: String, world_pos = null) -> void:
 					pts.append(sm.global_position + Vector2(0, -40))
 			pts.append(global_position + Vector2(0, -40))
 			SpellFx.lightning(get_parent(), pts, Color(1, 0.95, 0.6))
+			SpellArt.light_chain(get_parent(), pts)
 			get_tree().create_timer(0.5).timeout.connect(func(): if not dead: _heal(Rules.roll(pw * 0.8)))
 		"hot":
 			hot_t = float(s.dur)
@@ -402,6 +403,7 @@ func cast_spell(id: String, world_pos = null) -> void:
 			_msg("Bênção: cura contínua por 1 minuto", col)
 		"spirit":
 			spirit_t = float(s.dur)
+			SpellArt.light(get_parent(), "spirit", global_position)
 			_msg("Espírito de Luz por 5 minutos", col)
 		"buff":
 			buff_t = float(s.dur)
@@ -417,6 +419,7 @@ func cast_spell(id: String, world_pos = null) -> void:
 			immortal_t = float(s.dur)
 			_msg("ASCENSÃO! Imortal por 30 s", col)
 			SpellFx.level_up(get_parent(), global_position, col)
+			SpellArt.light(get_parent(), "ascensao", global_position)
 	var up := spell_up(id) - 1
 	SpellArt.boost = 0
 	if not ok:

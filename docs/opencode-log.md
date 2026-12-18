@@ -175,3 +175,10 @@ b/bn); corrigi tipando String (1 tentativa) e recarregou OK. --teste-primordial/
 - Decisoes: `estagio_overlay(parent, pos, el, estagio, escala=1.0)` (antes so 4 args); area passa `maxf(1.0, radius/2.0)` para acompanhar o tamanho. Projeteis seguem escala 1. Sem tremor de tela. Sem alteracao de dano/mana/recarga.
 - Dividas / bloqueios: nenhum. .import restaurados (393 arquivos) antes do commit.
 - Commit: (pendente)
+## 2026-12-18 - Frente B / B4 (parcial) - Fase 5 Luz - Big Pickle (OpenCode)
+- Arquivos: godot/scripts/world/spell_art_p5.gd, godot/scripts/character/player_p3.gd, godot/scripts/net/net_sync.gd, Arson-Checkpoint.md, docs/opencode-log.md
+- Comandos e resultado: cena temporaria es://tests/b4_light_test.tscn headless => B4 LIGHT OK, exit=0, sem SCRIPT ERROR/Parse Error; --headless --path . -- --teste-primordial (APPDATA separado) => PRIM OK, exit=0, sem SCRIPT ERROR. Cena temporaria removida depois.
+- Verificado: sim (execucao dos efeitos). Nao verificado: desenho real na tela, toque/controle, online, restante da B4.
+- Decisoes: light_chain(parent, pts) para correntes entre aliados; light("spirit") e light("ascensao") para conjuracao. Espelho de spirit/immortal em net_sync; chainheal remoto continua com light("heal") por nao receber os pontos da corrente. Escudo fundido NAO desenhado conforme briefing. Sem alteracao de balanceamento.
+- Dividas / bloqueios: nenhum. Restante da B4 (Fase 4 fusoes, Fase 6 controle/cone/linha/invocacoes/golpes de chefe) pendente.
+- Commit: (pendente)

@@ -48,8 +48,54 @@ static func light(parent: Node, kind: String, pos: Vector2) -> void:
 					var ang := rng.randf() * TAU + k * 2.0
 					var p := Vector2(cos(ang) * 22.0, -40 + sin(ang) * 36.0)
 					ElemArt.star(n, p, rng.randf_range(2, 4.5) * sin(fmod(k * 3.0 + i * 0.3, 1.0) * PI), Color(0.9, 0.95, 1, 0.9), k * 4.0))
+		"spirit":  # Espírito de Luz: pequena estrela que desce e pousa no ombro (B4)
+			fx(parent, pos, 1.2, func(n: DrawFx, k: float):
+				var a := sin(k * PI)
+				var p := Vector2(16, -140 + (1.0 - pow(1.0 - k, 2.0)) * 62.0 + sin(k * 8.0) * 3.0)
+				ElemArt.circle(n, p, 13.0 * a, Color(1, 0.95, 0.65, 0.22 * a))
+				ElemArt.circle(n, p, 6.0 * a, Color(1, 1, 0.9, 0.5 * a))
+				ElemArt.star(n, p, 5.0 * a, Color(1, 1, 0.85, a), k * 5.0)
+				for i in 6:
+					var f := fmod(k * 1.7 + i / 6.0, 1.0)
+					ElemArt.star(n, p + Vector2(sin(i * 2.3) * 18.0, 12.0 - f * 40.0), 2.5 * (1.0 - f) * a, Color(1, 0.98, 0.8, a), k * 4.0 + i))
+		"ascensao":  # Ascensão: asas de luz que se abrem e coluna dourada (B4)
+			MagiaFx.coluna(parent, pos, "luz", 150.0, 26.0, 1.4)
+			fx(parent, pos, 1.4, func(n: DrawFx, k: float):
+				var a := sin(k * PI)
+				var ab := minf(1.0, k * 3.0) * a
+				for s in [-1.0, 1.0]:
+					var pts := PackedVector2Array()
+					for j in 5:
+						var f := float(j) / 4.0
+						pts.append(Vector2(s * (12.0 + f * 46.0 * ab), -46.0 - f * (34.0 + 12.0 * sin(f * PI)) + f * f * 18.0))
+					ElemArt.ribbon(n, pts, 1.0, 12.0 * ab, Color(1, 0.96, 0.75, 0.5 * a))
+					for j in 3:
+						var f := 0.35 + j * 0.22
+						ElemArt.star(n, Vector2(s * (12.0 + f * 46.0 * ab), -46.0 - f * 34.0), 4.0 * ab, Color(1, 1, 0.9, a), k * 3.0 + j)
+				ElemArt.circle(n, Vector2(0, -48), 10.0 * ab, Color(1, 1, 0.85, 0.3 * a)))
 		_:
 			_light_old(parent, kind, pos)
+
+
+## Corrente de Luz (luz:3): fitas douradas ligando os aliados curados (B4).
+static func light_chain(parent: Node, pts: Array) -> void:
+	if pts.size() < 2:
+		return
+	fx(parent, Vector2.ZERO, 1.1, func(n: DrawFx, k: float):
+		var a := sin(k * PI)
+		for i in pts.size() - 1:
+			var p: Vector2 = pts[i]
+			var q: Vector2 = pts[i + 1]
+			var passos := maxi(3, int(p.distance_to(q) / 18.0))
+			var linha := PackedVector2Array()
+			for j in passos + 1:
+				var f := float(j) / passos
+				linha.append(p.lerp(q, f) + Vector2(0, sin(f * 14.0 + k * 10.0 + i * 2.0) * 3.0 * a))
+			ElemArt.ribbon(n, linha, 2.0 + 1.5 * a, 1.0, Color(1, 1, 0.8, 0.45 * a))
+			ElemArt.ribbon(n, linha, 5.0, 1.0, Color(1, 0.9, 0.5, 0.12 * a))
+			for j in 3:
+				var f := fmod(k * 1.6 + j / 3.0 + i * 0.2, 1.0)
+				ElemArt.star(n, p.lerp(q, f), 3.0 * (1.0 - f) * a, Color(1, 1, 0.9, a), k * 4.0 + i + j))
 
 
 ## Ponto na borda da chama, em coordenadas locais (ainda sem somar o centro).
