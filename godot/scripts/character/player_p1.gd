@@ -383,9 +383,7 @@ class StatusAura:
 				var k := fmod(_t * 0.6 + i / 3.0, 1.0)
 				ElemArt.circle(self, Vector2(sin(_t * 2 + i * 2.1) * 14, -10 - k * 60), 2.0, Color(1, 0.95, 0.6, 1.0 - k))
 		if spirit:
-			var p := Vector2(16 + sin(_t * 2.0) * 4, -78 + cos(_t * 3.0) * 4)
-			ElemArt.circle(self, p, 9, Color(1, 0.95, 0.65, 0.25))
-			ElemArt.circle(self, p, 4, Color(1, 0.98, 0.85))
+			AnimeArt.espirito(self, _t)
 
 
 ## Efeitos ruins no corpo do jogador: veneno (bolhas verdes estourando e pingando de partes

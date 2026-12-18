@@ -46,6 +46,7 @@ static func tick(m, delta: float) -> void:
 	m.golpe_estado.cd = float(ESPERA[clampi(m.fase - 1, 0, 2)])
 	if alvo.has_method("sabio_fala"):
 		alvo.sabio_fala("Aviso", "%s prepara %s! Saia da área marcada no chão." % [str(m.display_name), str(g.get("nome", "um golpe"))], "chefe", 4.0)
+	AnimeArt.cena(m.get_tree(), str(g.get("nome", m.display_name)), g.get("cor", Color(1, 0.5, 0.3)))
 	usar(m, g, alvo)
 
 
@@ -60,8 +61,11 @@ static func apresentar(m) -> void:
 	var cor: Color = (GOLPES.get(m.mtype, {}) as Dictionary).get("cor", BossPhases.cor_de(str(m.info.get("el", ""))))
 	CombatText.add(m.global_position + Vector2(0, -130.0 * sc), "☠ %s ☠" % str(m.display_name).to_upper(), cor.lightened(0.25), true)
 	m._roar_fx(cor)
+	var el_chefe := str(m.info.get("el", ""))
+	AnimeArt.invocacao(m.get_parent(), m.global_position, [el_chefe if AnimeArt.tem(el_chefe) else "terra"], true)
+	AnimeArt.cena(m.get_tree(), str(m.display_name), cor)
 	SpellArt.MagiaFx.circulo(m.get_parent(), m.global_position, 70.0 * sc, [str(m.info.get("el", "terra")) if str(m.info.get("el", "")) != "" else "terra"], 1.3)
-	SpellArt.shake(m.get_parent(), 5.0, 0.5)
+	pass
 
 
 ## Queda de um chefe: clarão, colunas em volta e o chão marcado.
@@ -104,7 +108,7 @@ static func usar(m, g: Dictionary, alvo) -> void:
 			tw.parallel().tween_method(func(k: float): m.visual.position.y = -sin(k * PI) * 150.0, 0.0, 1.0, 0.75)
 			tw.tween_callback(func():
 				m.visual.position.y = 0.0
-				SpellArt.shake(m.get_parent(), 8.0, 0.4)
+				pass
 				SpellArt.MagiaFx.marca(m.get_parent(), m.global_position, el, 110.0, 5.0))
 		"bombas":
 			var pts := [para]
@@ -214,7 +218,7 @@ static func _investir(m, g: Dictionary, vezes: int, sk: Dictionary) -> void:
 	tw.tween_property(m, "global_position", fim, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.tween_callback(func():
 		SpellArt.cloud(m.get_parent(), m.global_position, 50.0, Color(0.55, 0.47, 0.38, 0.5), 9, 0.9)
-		SpellArt.shake(m.get_parent(), 5.0, 0.25))
+		pass)
 	if vezes > 1:
 		_depois(m, 1.5, func(): _investir(m, g, vezes - 1, sk))
 

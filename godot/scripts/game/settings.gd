@@ -18,6 +18,7 @@ static var auto := {
 	"so_meu_nivel": false,
 	"modo60": false,
 	"clarao_impacto": true,
+	"cinema": true,  # cena (tela escurecida e cartão) nas magias fortes e golpes de chefe
 	"treino": false, "treino_id": "luz:1",
 }
 static var zoom := 1.9
@@ -42,6 +43,10 @@ static func modo60() -> bool:
 
 
 ## Clarão rápido quando uma magia acerta (só visual). Padrão ligado; pode desligar no menu.
+static func cinema() -> bool:
+	return bool(auto.get("cinema", true))
+
+
 static func clarao_impacto() -> bool:
 	return bool(auto.get("clarao_impacto", true))
 

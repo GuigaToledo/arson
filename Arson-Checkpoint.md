@@ -181,3 +181,6 @@ Ruído alto: a mesma configuração deu 20 e 39 fps em rodadas diferentes. Só v
 ## Grande Sabio / Visual B5 (2026-12-18)
 - B5 (médio) concluido: cena curta de magia forte e golpe de chefe em godot/scripts/world/post_fx.gd (`cena()`: escurecimento, aberração curta de lente, gradação soft-light na cor do elemento, cartão com nome e hexágonos do estágio lendário, zoom de câmera sem tremor). Toggle em Settings.auto (`cinema`) e game_menu_p1.gd. Disparado em estagio 4+ via `estagio_overlay()` e boss golpes; não altera dano/mana/recarga nem usa tremor. Toggle "Cena de magia forte" controla se o efeito roda (padrão ligado). Verificacao: cena temporal headless com efeito em estagio 5 passou (`B5 CENA OK`), `--teste-primordial` continua `PRIM OK` sem SCRIPT ERROR/Parse Error. Toggle e shader normalizados antes do commit; .import restaurado.
 - Decisao: reaproveitou PostFx existente + shader post.gdshader para uniformes cena_*; zoom em Camera2D sem chamar SpellArt.shake; opçao toggle para ligar/desligar em tela; não afeta balanceamento.
+## Magias anime — visual concluído (2026-12-18)
+- `world/anime_art.gd`: projétil, área, controle, cone, linha, escudos, Luz, misturas, invocações, chefes e cena de magia forte; testes `--teste-arte*` (0 erros).
+- Pendente: bloom/câmera (Fase 2) e medir FPS (docs/prompt-gpu-desempenho.md).

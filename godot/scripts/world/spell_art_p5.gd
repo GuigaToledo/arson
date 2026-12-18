@@ -3,6 +3,12 @@ extends "res://scripts/world/spell_art_p4.gd"
 
 
 static func light(parent: Node, kind: String, pos: Vector2) -> void:
+	if kind == "veil":
+		AnimeArt.veu(parent, pos)
+		return
+	if kind == "ascensao":
+		AnimeArt.ascensao(parent, pos)
+		return
 	if kind in ["heal", "ring", "bless", "brave"]:
 		# desenho anime (world/anime_art.gd); o Círculo Sagrado cobre a área de cura
 		AnimeArt.luz(parent, pos, kind, RX * 2.6)

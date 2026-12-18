@@ -180,6 +180,16 @@ func _ready() -> void:
 	collision_mask = 0
 	var lk: Dictionary = LOOK[els[0]]
 	visual.scale = Vector2.ONE * float(lk.scale) * (1.2 if fused else 1.0)
+	if fused:
+		# aura própria das invocações fundidas (world/anime_art.gd)
+		var halo := Node2D.new()
+		halo.material = SpellFx._add_mat()
+		halo.show_behind_parent = true
+		halo.draw.connect(func(): AnimeArt.aura_fundida(halo, els, Time.get_ticks_msec() / 1000.0))
+		add_child(halo)
+		var pisca := halo.create_tween().set_loops()
+		pisca.tween_interval(0.05)
+		pisca.tween_callback(halo.queue_redraw)
 	_aura = ClassAura.new()
 	add_child(_aura)
 	var cl := "fogo"

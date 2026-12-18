@@ -743,7 +743,7 @@ static func corrente(parent: Node, pontos: Array) -> void:
 				var p: Vector2 = rel[i + 1]
 				_anel(n, p, 26.0 + fmod(n.t * 2.0, 1.0) * 20.0, Color8(255, 236, 150), 2.0, 0.8 * f)
 				for j in 8:
-					var u := fmod(n.t * 0.8 + _rn(j + i), 1.0)
+					var u: float = fmod(n.t * 0.8 + _rn(j + i), 1.0)
 					var s := p + Vector2((_rn(j) - 0.5) * 36.0, -u * 90.0)
 					_ln(n, s, s + Vector2(0, -10), Color8(200, 255, 200), 2.0, (1.0 - u) * f), true, 5)
 
@@ -984,3 +984,140 @@ static func helice(n: CanvasItem, p: Vector2, dir: Vector2, s: float, t: float, 
 			_soft(n, pos, (11.0 - q * 8.0) * s, cor, 0.95 * (1.0 - q * 0.7))
 			_dot(n, pos, 3.2 * s * (1.0 - q), Color.WHITE, 0.8 * (1.0 - q))
 	_soft(n, p, 40.0 * s, (PAL[el1][0] as Color).lerp(PAL[el2][0], 0.5), 0.5)
+
+
+# ------------------------------------------------------------ Véu, Espírito, Ascensão
+## Véu de Luz: cortina cintilante subindo em volta do corpo.
+static func veu(parent: Node, pos: Vector2) -> void:
+	SpellArt.fx(parent, pos, 1.2, func(n, k: float):
+		var f := _sg(k, 0.0, 0.2) * (1.0 - _sg(k, 0.6, 1.0))
+		var c := Color8(200, 225, 255)
+		for i in 9:
+			var a: float = i * TAU / 9.0 + n.t * 1.6
+			var base := Vector2(cos(a) * 30.0, sin(a) * 13.0)
+			var alt := 96.0 * _ez(clampf(k * 2.5 - _rn(i) * 0.4, 0.0, 1.0))
+			_ln(n, base, base + Vector2(0, -alt), c, 9.0, 0.16 * f)
+			_ln(n, base, base + Vector2(0, -alt), Color.WHITE, 1.4, 0.55 * f)
+			_estrela(n, base + Vector2(0, -alt * fmod(n.t + i * 0.2, 1.0)), 4.0, c, f)
+		_anel(n, Vector2.ZERO, 34.0, c, 2.0, f), true, 5)
+
+
+## Espírito de Luz no ombro: orbe com halo, asinhas e rastro. Desenhado a cada quadro no nó de aura.
+static func espirito(n: CanvasItem, t: float) -> void:
+	var c := Color8(255, 236, 150)
+	var p := Vector2(20.0 + sin(t * 2.0) * 7.0, -82.0 + cos(t * 3.0) * 6.0)
+	for i in range(8, 0, -1):
+		var tt := t - i * 0.07
+		var q := Vector2(20.0 + sin(tt * 2.0) * 7.0, -82.0 + cos(tt * 3.0) * 6.0)
+		_soft(n, q, 7.0 - i * 0.6, c, 0.5 * (1.0 - i / 9.0))
+	_soft(n, p, 17.0, c, 0.65)
+	_dot(n, p, 4.0, Color.WHITE)
+	var bate := sin(t * 14.0) * 4.0
+	for lado in [-1.0, 1.0]:
+		_pol(n, [p + Vector2(lado * 3.0, 0), p + Vector2(lado * 14.0, -7.0 - bate), p + Vector2(lado * 11.0, 2.0)], Color.WHITE, 0.75)
+	_ell(n, p + Vector2(0, -9), 6.0, c, 1.2, 0.9)
+
+
+## Ascensão: raios, coluna e estrelas quando as asas abrem.
+static func ascensao(parent: Node, pos: Vector2) -> void:
+	SpellArt.fx(parent, pos, 2.0, func(n, k: float):
+		var c := Color8(255, 236, 150)
+		var f := _sg(k, 0.0, 0.12) * (1.0 - _sg(k, 0.65, 1.0))
+		var sobe := _ez(clampf(k * 2.2, 0.0, 1.0))
+		_runa(n, 90.0 * sobe, c, f, n.t)
+		_ln(n, Vector2(0, -420), Vector2.ZERO, c, 60.0, 0.12 * f)
+		_ln(n, Vector2(0, -420), Vector2.ZERO, Color.WHITE, 16.0, 0.22 * f)
+		for i in 14:
+			var a: float = i * TAU / 14.0 + n.t * 0.3
+			var de := Vector2(0, -70)
+			_pol(n, [de, de + Vector2.from_angle(a - 0.05) * 190.0 * sobe, de + Vector2.from_angle(a + 0.05) * 190.0 * sobe], c, 0.14 * f)
+		_soft(n, Vector2(0, -70), 120.0 * sobe, c, 0.4 * f)
+		for i in 34:
+			var q: float = fmod(n.t * 0.6 + _rn(i), 1.0)
+			_estrela(n, Vector2((_rn(i + 4) - 0.5) * 190.0, -260.0 + q * 260.0), 5.0 * (1.0 - q * 0.5), c, f), true, 5)
+
+
+# ------------------------------------------------------------ invocações
+## Entrada da invocação: círculo mágico nas cores dela, pilar de luz e brasas do elemento.
+static func invocacao(parent: Node, pos: Vector2, els: Array, fundida: bool) -> void:
+	if els.is_empty() or not tem(str(els[0])):
+		return
+	var e1 := str(els[0])
+	var e2 := str(els[els.size() - 1]) if tem(str(els[els.size() - 1])) else e1
+	var esc := 1.35 if fundida else 1.0
+	SpellArt.fx(parent, pos, 1.6, func(n, k: float):
+		var c1: Color = PAL[e1][0]
+		var c2: Color = PAL[e2][0]
+		var f := _sg(k, 0.0, 0.12) * (1.0 - _sg(k, 0.7, 1.0))
+		var abre := _ez(clampf(k * 3.0, 0.0, 1.0))
+		_runa(n, 62.0 * esc * abre, c1, f, n.t)
+		if fundida:
+			_runa(n, 42.0 * esc * abre, c2, f, -n.t)
+		_ln(n, Vector2(0, -230.0 * esc), Vector2.ZERO, c1, 40.0 * esc * (1.0 - k), 0.3 * f)
+		_ln(n, Vector2(0, -230.0 * esc), Vector2.ZERO, Color.WHITE, 10.0 * esc * (1.0 - k), 0.55 * f)
+		_choque(n, Vector2.ZERO, clampf(k * 1.8 - 0.2, 0.0, 1.0), 110.0 * esc, c2)
+		for i in 30:
+			var q: float = fmod(n.t * 0.9 + _rn(i), 1.0)
+			var a := _rn(i + 3) * TAU
+			var rr := _rn(i + 8) * 55.0 * esc
+			var p := Vector2(cos(a) * rr, sin(a) * rr * 0.5 - q * 140.0 * esc)
+			_soft(n, p, 9.0 * (1.0 - q), c1 if i % 2 else c2, f)
+			_dot(n, p, 2.0 * (1.0 - q), PAL[e1][1], f), true, 4)
+
+
+## Aura própria das invocações fundidas: dois anéis no chão e orbes das duas cores girando.
+static func aura_fundida(n: CanvasItem, els: Array, t: float) -> void:
+	if els.size() < 2 or not tem(str(els[0])) or not tem(str(els[1])):
+		return
+	var c1: Color = PAL[str(els[0])][0]
+	var c2: Color = PAL[str(els[1])][0]
+	_pool(n, Vector2.ZERO, 58.0, c1, 0.22)
+	_anel(n, Vector2.ZERO, 34.0 + 2.0 * sin(t * 3.0), c1, 1.8, 0.8)
+	_ell(n, Vector2.ZERO, 44.0, c2, 1.6, 0.75, t * 1.5, t * 1.5 + 4.4)
+	for i in 6:
+		var a := t * 2.0 + i * TAU / 6.0
+		var p := Vector2(cos(a) * 40.0, sin(a) * 18.0 - 30.0 - 22.0 * sin(t * 1.7 + i))
+		var c := c1 if i % 2 else c2
+		_soft(n, p, 9.0, c, 0.9)
+		_dot(n, p, 2.2, Color.WHITE, 0.9)
+
+
+# ------------------------------------------------------------ cena de magia forte
+static var _cena_ate := 0
+
+
+## Tela escurecida, cartão com o nome e clarão curto (Fase 2: só magias de nível alto e golpes de chefe).
+## Sem tremor. Desligável em Gráficos; no máximo uma a cada 6 s.
+static func cena(tree: SceneTree, nome: String, cor: Color) -> void:
+	if tree == null or not Settings.cinema() or Time.get_ticks_msec() < _cena_ate:
+		return
+	_cena_ate = Time.get_ticks_msec() + 6000
+	var camada := CanvasLayer.new()
+	camada.layer = 15
+	var no := Control.new()
+	no.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	no.set_anchors_preset(Control.PRESET_FULL_RECT)
+	camada.add_child(no)
+	tree.root.add_child(camada)
+	var inicio := Time.get_ticks_msec()
+	no.draw.connect(func():
+		var k := clampf((Time.get_ticks_msec() - inicio) / 1500.0, 0.0, 1.0)
+		var f := _sg(k, 0.0, 0.15) * (1.0 - _sg(k, 0.72, 1.0))
+		var s := no.size
+		no.draw_rect(Rect2(Vector2.ZERO, s), Color(0.02, 0.01, 0.07, 0.34 * f))
+		if Settings.clarao_impacto():
+			no.draw_rect(Rect2(Vector2.ZERO, s), Color(cor.r, cor.g, cor.b, 0.16 * (1.0 - _sg(k, 0.0, 0.14))))
+		var fonte := ThemeDB.fallback_font
+		var tam := 30
+		var larg := maxf(360.0, fonte.get_string_size(nome, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x + 90.0)
+		var x := s.x * 0.5 - larg * 0.5 - (1.0 - _ez(_sg(k, 0.0, 0.22))) * 60.0
+		var y := s.y * 0.17
+		var corte := 14.0
+		var cartao := PackedVector2Array([Vector2(x + corte, y), Vector2(x + larg, y), Vector2(x + larg - corte, y + 56), Vector2(x, y + 56)])
+		no.draw_colored_polygon(cartao, Color(0.03, 0.05, 0.14, 0.86 * f))
+		no.draw_polyline(cartao + PackedVector2Array([cartao[0]]), Color(cor.r, cor.g, cor.b, f), 2.0)
+		no.draw_line(Vector2(x + 30, y + 46), Vector2(x + larg - 30, y + 46), Color(1.0, 0.82, 0.38, 0.8 * f), 1.5)
+		no.draw_string(fonte, Vector2(x, y + 37), nome, HORIZONTAL_ALIGNMENT_CENTER, larg, tam, Color(1, 1, 1, f)))
+	var cron := tree.create_tween()
+	cron.tween_method(func(_v: float): no.queue_redraw(), 0.0, 1.0, 1.5)
+	cron.tween_callback(camada.queue_free)

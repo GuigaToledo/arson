@@ -21,3 +21,10 @@
 - `anime_art.gd`: `controle()` (magia 2 dos 8 elementos; também o anel de chão das áreas), `cone()`, `linha()` (magia 4) e `helice()` (duas cores no projétil das misturas). Ligados em spell_art_p3 (cc), p4 (cone/line) e p1 (Proj). Sem tremor de tela nesses efeitos. `_fita` desenha trecho a trecho (fitas cruzadas viravam borrão).
 - Teste `--teste-arte3` OK (24 efeitos + 4 misturas); fotos conferidas no monitor 1.
 - PENDENTE: Espírito de Luz, Véu, Ascensão, invocações, golpes de chefe, cena de magia forte.
+
+## 2026-12-18 — Claude Code (Sonnet 5.5) — Visual anime 4: fim do visual das magias
+- `anime_art.gd`: `veu()`, `espirito()`, `ascensao()`, `invocacao()`, `aura_fundida()` e `cena()` (tela escurece, cartão com o nome, clarão curto; 1 a cada 6 s; Gráficos → "Cena de magia forte", chave `cinema`).
+- Ligações: spell_art_p5 (light), player_p1 (espírito), player_p3 (ascensão, invocação, cena em fus:8/fus:5/primordiais fortes), summon_p1 (aura das fundidas), boss_golpes (entrada e nome do golpe; tremores removidos), boss_phases (golpe com raio >= 1,2 usa a área anime; o aviso no chão continua antes do dano).
+- Testes: espiral, pilares, primordial, arte, arte3, arte4 OK, 0 erros; fotos conferidas no monitor 1.
+- NÃO verificado: FPS em luta cheia; visual no celular e no export web; golpes de chefe jogando de verdade.
+- PENDENTE: bloom/câmera/aberração da Fase 2 (ver junto com docs/prompt-gpu-desempenho.md).

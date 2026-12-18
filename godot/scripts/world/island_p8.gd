@@ -960,3 +960,68 @@ func _teste_arte3() -> void:
 	print("ARTE3 feitos=", feitos, " impactos_mistura=", impactos[0])
 	print("ARTE3 OK" if feitos == 24 and impactos[0] == 4 else "ARTE3 FALHOU")
 	get_tree().quit()
+
+
+## Teste (--teste-arte4): Véu, Espírito, Ascensão, invocação simples e fundida, golpe e entrada de chefe e a
+## cena de magia forte. Com janela e "--fotos=pasta" salva uma foto de cada.
+func _teste_arte4() -> void:
+	await get_tree().create_timer(2.5).timeout
+	var pasta := ""
+	for a in _test_args():
+		if str(a).begins_with("--fotos="):
+			pasta = str(a).trim_prefix("--fotos=")
+	var foto := pasta != "" and DisplayServer.get_name() != "headless"
+	var tirar := func(nome: String):
+		if foto:
+			get_viewport().get_texture().get_image().save_png(pasta + "/x_%s.png" % nome)
+	player.mago_real = true
+	player.max_mp = 99999.0
+	player.max_hp = 99999.0
+	player.hp = 99999.0
+	player.global_position = Iso.to_screen(_free_tile(CAMPO_TESTE))
+	for m in get_tree().get_nodes_in_group("monsters"):
+		m.queue_free()
+	for e in Spellbook.ELEMENTS:
+		player.niveis_el[e] = [120, 0.0]
+	await get_tree().create_timer(1.0).timeout
+	var p := player.global_position
+	SpellArt.light(entities, "veil", p)
+	await get_tree().create_timer(0.5).timeout
+	tirar.call("veu")
+	await get_tree().create_timer(1.2).timeout
+	player.spirit_t = 30.0
+	await get_tree().create_timer(1.0).timeout
+	tirar.call("espirito")
+	player.spirit_t = 0.0
+	player.mp = player.max_mp
+	player.cds.clear()
+	player.cast_spell("luz:8")
+	await get_tree().create_timer(0.6).timeout
+	tirar.call("ascensao")
+	var ascendeu: bool = player.immortal_t > 0.0
+	await get_tree().create_timer(2.0).timeout
+	var invocou := 0
+	for id in ["agua:5", "fus:5@fogo"]:
+		player.mp = player.max_mp
+		player.cds.clear()
+		player.cast_spell(id)
+		invocou += 1
+		await get_tree().create_timer(0.45).timeout
+		tirar.call("invocar_%d" % invocou)
+		await get_tree().create_timer(2.0).timeout
+	tirar.call("fundida_aura")
+	var n_sum: int = player.summons.size()
+	preload("res://scripts/game/boss_phases.gd").por(entities, p + Vector2(230, 0), "gelo", null, true, 2.0, 0.8)
+	await get_tree().create_timer(1.25).timeout
+	tirar.call("golpe_chefe")
+	await get_tree().create_timer(5.0).timeout
+	var chefe := Monster.new().configure("rei_goblin", p + Vector2(230, -20))
+	entities.add_child(chefe)
+	chefe.set_physics_process(false)
+	preload("res://scripts/game/boss_golpes.gd").apresentar(chefe)
+	await get_tree().create_timer(0.5).timeout
+	tirar.call("chefe_entrada")
+	await get_tree().create_timer(2.0).timeout
+	print("ARTE4 ascendeu=", ascendeu, " summons=", n_sum)
+	print("ARTE4 OK" if ascendeu and n_sum == 2 else "ARTE4 FALHOU")
+	get_tree().quit()

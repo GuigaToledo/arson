@@ -290,6 +290,8 @@ class Aviso:
 				BossMagia.explodir(pai, global_position, raio * 0.8, chefe, raio < 1.3)
 			else:
 				SpellArt.impact(pai, global_position, tema, true)
+		if pai != null and raio >= 1.2:
+			AnimeArt.area(pai, global_position, raio * 90.5, tema, 1)  # o golpe no visual das magias (o aviso no chão vem antes)
 		if so_visual or dono == null or not is_instance_valid(dono) or dono.dead:
 			return
 		if dono.has_method("_atingir_aviso"):
