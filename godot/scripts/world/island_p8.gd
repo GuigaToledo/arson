@@ -862,3 +862,51 @@ func _teste_arte() -> void:
 	print("ARTE lancados=", feitos, " impactos=", impactos[0])
 	print("ARTE OK" if impactos[0] >= feitos else "ARTE FALHOU")
 	get_tree().quit()
+
+
+## Teste (--teste-arte2): escudos dos 8 elementos, magias de Luz e a Corrente de Luz. Com janela e
+## "--fotos=pasta" salva uma foto de cada.
+func _teste_arte2() -> void:
+	await get_tree().create_timer(2.5).timeout
+	var pasta := ""
+	for a in _test_args():
+		if str(a).begins_with("--fotos="):
+			pasta = str(a).trim_prefix("--fotos=")
+	var foto := pasta != "" and DisplayServer.get_name() != "headless"
+	player.immortal_t = 0.0
+	player.mago_real = true
+	player.max_mp = 99999.0
+	player.global_position = Iso.to_screen(_free_tile(CAMPO_TESTE))
+	for m in get_tree().get_nodes_in_group("monsters"):
+		m.queue_free()
+	for e in Spellbook.ELEMENTS:
+		player.niveis_el[e] = [120, 0.0]
+	await get_tree().create_timer(1.0).timeout
+	var escudos := 0
+	for el in AnimeArt.PAL:
+		player.shield_hp = 0.0
+		player.cds.clear()
+		player.mp = player.max_mp
+		player.cast_spell(el + ":3")
+		await get_tree().create_timer(1.2).timeout
+		escudos += 1 if player.shield_hp > 0.0 else 0
+		if foto:
+			get_viewport().get_texture().get_image().save_png(pasta + "/escudo_%s.png" % el)
+	player.shield_hp = 0.0
+	player.shield_t = 0.0
+	await get_tree().create_timer(1.0).timeout
+	for tipo in ["heal", "ring", "bless", "brave"]:
+		SpellArt.light(entities, tipo, player.global_position)
+		await get_tree().create_timer(0.6).timeout
+		if foto:
+			get_viewport().get_texture().get_image().save_png(pasta + "/luz_%s.png" % tipo)
+		await get_tree().create_timer(1.4).timeout
+	var p := player.global_position
+	AnimeArt.corrente(entities, [p, p + Vector2(160, -40), p + Vector2(260, 70), p + Vector2(40, 110), p])
+	await get_tree().create_timer(0.55).timeout
+	if foto:
+		get_viewport().get_texture().get_image().save_png(pasta + "/luz_corrente.png")
+	await get_tree().create_timer(1.0).timeout
+	print("ARTE2 escudos=", escudos)
+	print("ARTE2 OK" if escudos == 8 else "ARTE2 FALHOU")
+	get_tree().quit()

@@ -392,7 +392,7 @@ func cast_spell(id: String, world_pos = null) -> void:
 					sm.heal(pw * 0.8)
 					pts.append(sm.global_position + Vector2(0, -40))
 			pts.append(global_position + Vector2(0, -40))
-			SpellFx.lightning(get_parent(), pts, Color(1, 0.95, 0.6))
+			AnimeArt.corrente(get_parent(), pts)
 			get_tree().create_timer(0.5).timeout.connect(func(): if not dead: _heal(Rules.roll(pw * 0.8)))
 		"hot":
 			hot_t = float(s.dur)

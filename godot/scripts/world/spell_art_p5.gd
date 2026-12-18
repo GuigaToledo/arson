@@ -4,43 +4,10 @@ extends "res://scripts/world/spell_art_p4.gd"
 
 static func light(parent: Node, kind: String, pos: Vector2) -> void:
 	if kind in ["heal", "ring", "bless", "brave"]:
-		MagiaFx.circulo(parent, pos, RX * 2.6 if kind == "ring" else 62.0, ["luz"], 1.3)
-	if kind in ["bless", "brave"]:
-		MagiaFx.coluna(parent, pos, "luz", 110.0, 20.0, 0.9)
+		# desenho anime (world/anime_art.gd); o Círculo Sagrado cobre a área de cura
+		AnimeArt.luz(parent, pos, kind, RX * 2.6)
+		return
 	match kind:
-		"heal":  # raios de luz descendo e brilhos subindo pelo corpo
-			fx(parent, pos, 1.0, func(n: DrawFx, k: float):
-				var a := sin(k * PI)
-				var rng := _rs(n.seed_v)
-				for i in 5:
-					var x := rng.randf_range(-18, 18)
-					ElemArt.ribbon(n, PackedVector2Array([Vector2(x * 2.5, -300), Vector2(x, -10)]), rng.randf_range(3, 8), 1.5, Color(1, 0.96, 0.75, 0.22 * a))
-				for i in 10:
-					var f := fmod(k * 1.3 + i * 0.1, 1.0)
-					ElemArt.star(n, Vector2(rng.randf_range(-18, 18), -10 - f * 90.0), rng.randf_range(2, 5) * (1.0 - f), Color(1, 1, 0.85, a), f * 4.0))
-		"ring":  # Círculo Sagrado: colunas de luz subindo em volta e brilhos
-			fx(parent, pos, 1.3, func(n: DrawFx, k: float):
-				var a := sin(k * PI)
-				for i in 10:
-					var t := TAU * i / 10.0 + k * 0.8
-					var b := Vector2(cos(t), sin(t) * 0.5) * RX * 2.6
-					ElemArt.ribbon(n, PackedVector2Array([b, b + Vector2(0, -60 - 30 * sin(i * 1.3 + k * 6.0))]), 4.0, 0.5, Color(1, 0.92, 0.6, 0.4 * a), true)
-					ElemArt.star(n, b + Vector2(0, -70 * k), 4.0, Color(1, 1, 0.85, a), k * 5.0 + i))
-		"bless":  # penas de luz e brilho subindo
-			fx(parent, pos, 1.1, func(n: DrawFx, k: float):
-				var rng := _rs(n.seed_v)
-				for i in 8:
-					var f := fmod(k + i * 0.125, 1.0)
-					var p := Vector2(rng.randf_range(-22, 22) + sin(k * 8.0 + i) * 6.0, -20 - f * 100.0)
-					ElemArt.leaf(n, p, Vector2.from_angle(-PI * 0.5 + sin(k * 6.0 + i) * 0.6), 5.0, Color(1, 0.97, 0.85, 1.0 - f))
-					ElemArt.star(n, p + Vector2(6, 4), 2.5, Color(1, 0.95, 0.7, 1.0 - f), f * 6.0))
-		"brave":  # chamas douradas subindo pelo corpo
-			fx(parent, pos, 1.0, func(n: DrawFx, k: float):
-				var a := sin(k * PI)
-				for i in 6:
-					var x := (i - 2.5) * 6.0
-					flame(n, Vector2(x, -10 - absf(x)), 26.0 + 10.0 * sin(i * 1.7), 6.0, n.t, i * 1.9, a * 0.8))
-			parts(parent, pos + Vector2(0, -30), 20, 60.0, 1.0, 0.05, Color(1, 0.95, 0.6), Color(1, 0.6, 0.1), -150.0)
 		"veil":  # cintilar azulado em volta do corpo
 			fx(parent, pos, 1.0, func(n: DrawFx, k: float):
 				var rng := _rs(n.seed_v)

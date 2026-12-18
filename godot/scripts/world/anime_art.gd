@@ -556,3 +556,189 @@ static func projetil(n: CanvasItem, p: Vector2, dir: Vector2, s: float, t: float
 					var q := fmod(t * 1.2 + _rn(i), 1.0)
 					var sp := p - dir * q * 80 * k + nr * sin(i + q * 5.0) * 14 * k
 					_pol(n, [sp, sp + Vector2(7, -3) * k, sp + Vector2(3, 6) * k], h, 1 - q)
+
+
+# ------------------------------------------------------------ escudo (magia 3): cúpula isométrica
+## Cúpula em volta do mago, com hexágonos, meridianos, anel no chão e partículas do elemento.
+## `n` é um nó aditivo centrado nos pés do personagem; chamado a cada quadro.
+static func escudo(n: CanvasItem, el: String, t: float) -> void:
+	if not tem(el):
+		return
+	var c: Color = PAL[el][0]
+	var h: Color = PAL[el][1]
+	var rx := 40.0
+	var alt := 92.0
+	var pulso := 1.0 + 0.025 * sin(t * 3.0)
+	rx *= pulso
+	alt *= pulso
+	# casca: preenchimento fraco no meio e mais forte na borda
+	var casca := PackedVector2Array()
+	for i in 25:
+		var a := PI + PI * i / 24.0
+		casca.append(Vector2(cos(a) * rx, sin(a) * alt))
+	for i in 13:
+		var a := PI * i / 12.0
+		casca.append(Vector2(cos(a) * rx, sin(a) * rx * 0.5))
+	SpellArt.poly(n, casca, _a(c, 0.13))
+	_path(n, casca, c, 2.0, 0.75)
+	# paralelos e meridianos
+	for i in range(1, 4):
+		var q := i / 4.0
+		_ell(n, Vector2(0, -q * alt * 0.92), rx * sqrt(1.0 - q * q), h, 1.0, 0.28)
+	for i in 6:
+		var th := i * PI / 3.0 + t * 0.6
+		var pts := PackedVector2Array()
+		for j in 10:
+			var f := j / 9.0 * PI * 0.5
+			pts.append(Vector2(cos(th) * cos(f) * rx, -sin(f) * alt + sin(th) * cos(f) * rx * 0.5))
+		_path(n, pts, c, 1.0, 0.3)
+	# hexágonos da casca, piscando em ondas
+	for i in 14:
+		var th := i * 2.399 + t * 0.35
+		var f := 0.15 + _rn(i) * 0.95
+		var p := Vector2(cos(th) * cos(f) * rx, -sin(f) * alt + sin(th) * cos(f) * rx * 0.3)
+		var brilho := 0.15 + 0.55 * maxf(0.0, sin(t * 2.2 - f * 5.0 + i))
+		var hx := PackedVector2Array()
+		for k in 7:
+			hx.append(p + Vector2.from_angle(k * PI / 3.0) * Vector2(6.0, 5.0))
+		_path(n, hx, h, 1.0, brilho)
+	_anel(n, Vector2.ZERO, rx * 1.12, c, 2.5, 0.8)
+	_pool(n, Vector2.ZERO, rx * 1.5, c, 0.22)
+	# partículas do elemento em órbita
+	for i in 16:
+		var th := t * (1.0 + _rn(i)) * (1.0 if i % 2 else -1.0) + i
+		var rr := rx * (0.95 + 0.15 * _rn(i + 3))
+		var p := Vector2(cos(th) * rr, -absf(sin(th * 1.3 + i)) * alt * 0.8 + sin(th) * rr * 0.3)
+		match el:
+			"fogo", "lava":
+				_soft(n, p, 7.0, h if i % 3 == 0 else c, 0.85)
+			"agua":
+				_dot(n, p, 2.2, h, 0.85)
+			"gelo":
+				_lasca(n, p, 10.0, 3.0, sin(th), c, 0.85)
+			"vento":
+				_ln(n, p, p + Vector2(10.0 * cos(th + 1.6), 4.0), h, 1.4, 0.8)
+			"raio":
+				if i % 3 == 0:
+					_raio(n, p, p + Vector2.from_angle(th) * 16.0, i, 1.0, c, 0.9, t)
+			"terra":
+				var pts: Array = []
+				for k in 5:
+					pts.append(p + Vector2.from_angle(k * 1.26 + th) * (2.5 + _rn(i) * 3.0))
+				_pol(n, pts, c, 0.95)
+			"natureza":
+				_pol(n, [p, p + Vector2(7, -3), p + Vector2(2, 6)], c, 0.95)
+
+
+# ------------------------------------------------------------ Luz
+static func _estrela(n: CanvasItem, p: Vector2, r: float, c: Color, a: float) -> void:
+	if a > 0.01 and r > 0.5:
+		_ln(n, p - Vector2(r, 0), p + Vector2(r, 0), c, 1.4, a)
+		_ln(n, p - Vector2(0, r), p + Vector2(0, r), c, 1.4, a)
+		_dot(n, p, r * 0.3, Color.WHITE, a)
+
+
+static func _runa(n: CanvasItem, r: float, c: Color, a: float, t: float) -> void:
+	_pool(n, Vector2.ZERO, r * 1.25, c, a * 0.35)
+	_ell(n, Vector2.ZERO, r, c, 2.0, a)
+	_ell(n, Vector2.ZERO, r * 0.86, c, 1.0, a * 0.7)
+	_ell(n, Vector2.ZERO, r * 0.5, c, 1.4, a)
+	for i in 12:
+		var an := i * TAU / 12.0 + t * 0.7
+		var p := Vector2(cos(an) * r * 0.93, sin(an) * r * 0.465)
+		_ln(n, p + Vector2(-3, -2), p + Vector2(3, 2), c, 1.4, a * 0.9)
+	for k in 2:
+		var pts := PackedVector2Array()
+		for i in 4:
+			var an := i * TAU / 3.0 + t * 0.5 * (1.0 if k == 0 else -1.0) + k * PI / 3.0
+			pts.append(Vector2(cos(an) * r * 0.86, sin(an) * r * 0.43))
+		_path(n, pts, c, 1.0, a * 0.6)
+
+
+## Efeitos de Luz: "heal" (Cura Maior), "ring" (Círculo Sagrado), "bless" (Bênção) e "brave" (Aura de Bravura).
+static func luz(parent: Node, pos: Vector2, tipo: String, raio_area: float) -> void:
+	var vida := 1.6 if tipo == "ring" else 1.3
+	SpellArt.fx(parent, pos, vida, func(n, k: float):
+		_luz(n, k, n.t, tipo, raio_area), true, 4)
+
+
+static func _luz(n: CanvasItem, ph: float, t: float, tipo: String, raio_area: float) -> void:
+	var c := Color8(255, 236, 150)
+	var f := _sg(ph, 0.0, 0.15) * (1.0 - _sg(ph, 0.75, 1.0))
+	var abre := _ez(clampf(ph * 3.0, 0.0, 1.0))
+	match tipo:
+		"ring":
+			var r := raio_area * abre
+			_runa(n, r, c, f, t)
+			_runa(n, r * 0.6, Color.WHITE, f * 0.5, -t)
+			for i in 8:
+				var an := i * TAU / 8.0 + t * 0.3
+				var p := Vector2(cos(an) * r * 0.8, sin(an) * r * 0.4)
+				var alt := (110.0 + sin(t * 3.0 + i) * 18.0) * abre
+				_ln(n, p, p + Vector2(0, -alt), c, 18.0, 0.14 * f)
+				_ln(n, p, p + Vector2(0, -alt), Color.WHITE, 3.0, 0.55 * f)
+				_soft(n, p + Vector2(0, -alt), 22.0, c, 0.75 * f)
+			for i in 40:
+				var q := fmod(t * 0.5 + _rn(i), 1.0)
+				var an := _rn(i + 3) * TAU
+				var rr := _rn(i + 7) * r * 0.9
+				_estrela(n, Vector2(cos(an) * rr, sin(an) * rr * 0.5 - q * 150.0), 5.0 * (1.0 - q), c, f * (1.0 - q))
+		"heal":
+			_runa(n, 46.0 * abre, c, f, t)
+			_ln(n, Vector2(0, -260), Vector2.ZERO, c, 44.0, 0.10 * f)
+			_ln(n, Vector2(0, -260), Vector2.ZERO, Color.WHITE, 12.0, 0.18 * f)
+			_soft(n, Vector2(0, -36), 58.0, c, 0.45 * f)
+			for i in 26:
+				var q := fmod(t * 0.9 + _rn(i), 1.0)
+				var p := Vector2((_rn(i + 4) - 0.5) * 66.0, -q * 120.0)
+				_estrela(n, p, 6.0 * (1.0 - q), c, f * (1.0 - q))
+				if i % 3 == 0:  # cruzes verdes de cura
+					_ln(n, p + Vector2(-4, 9), p + Vector2(4, 9), Color8(160, 255, 170), 2.6, f * (1.0 - q))
+					_ln(n, p + Vector2(0, 5), p + Vector2(0, 13), Color8(160, 255, 170), 2.6, f * (1.0 - q))
+		"bless", "brave":
+			var cor := c if tipo == "bless" else Color8(255, 170, 70)
+			_runa(n, 52.0 * abre, cor, f, t)
+			_ln(n, Vector2(0, -200), Vector2.ZERO, cor, 36.0, 0.12 * f)
+			for i in 3:
+				var q := fmod(ph * 1.6 + i / 3.0, 1.0)
+				_anel(n, Vector2(0, -q * 90.0), 34.0 * (1.0 - q * 0.35), cor, 2.0, f * (1.0 - q))
+			for i in 20:
+				var q := fmod(t * 0.8 + _rn(i), 1.0)
+				var an := t * 2.5 + i
+				var p := Vector2(cos(an) * 30.0, -q * 100.0 + sin(an) * 8.0)
+				if tipo == "bless":
+					_pol(n, [p, p + Vector2(9, -4), p + Vector2(3, 8)], Color.WHITE, f * (1.0 - q))
+				else:
+					_chama(n, p, 5.0, 18.0 * (1.0 - q), i, t, PAL.fogo, f * 0.8)
+				_estrela(n, p + Vector2(8, 4), 3.5, cor, f * (1.0 - q))
+
+
+## Corrente de Luz: arco dourado que salta de aliado em aliado, em ordem (pontos na tela).
+static func corrente(parent: Node, pontos: Array) -> void:
+	if pontos.size() < 2:
+		return
+	var origem: Vector2 = pontos[0]
+	var rel: Array = pontos.map(func(p): return (p as Vector2) - origem)
+	SpellArt.fx(parent, origem, 1.1, func(n, k: float):
+		var f := 1.0 - _sg(k, 0.75, 1.0)
+		var passo := _sg(k, 0.0, 0.65) * (rel.size() - 1)
+		for i in rel.size() - 1:
+			var q := clampf(passo - i, 0.0, 1.0)
+			if q <= 0.0:
+				continue
+			var a: Vector2 = rel[i] + Vector2(0, -44)
+			var b: Vector2 = rel[i + 1] + Vector2(0, -44)
+			var pts := PackedVector2Array()
+			for j in 13:
+				var w := q * j / 12.0
+				pts.append(a.lerp(b, w) + Vector2(0, -sin(w * PI) * 46.0))
+			_path(n, pts, Color8(255, 236, 150), 11.0, 0.3 * f)
+			_path(n, pts, Color.WHITE, 2.6, f)
+			_soft(n, pts[pts.size() - 1], 30.0, Color8(255, 236, 150), 0.8 * f)
+			if passo > i + 1:
+				var p: Vector2 = rel[i + 1]
+				_anel(n, p, 26.0 + fmod(n.t * 2.0, 1.0) * 20.0, Color8(255, 236, 150), 2.0, 0.8 * f)
+				for j in 8:
+					var u := fmod(n.t * 0.8 + _rn(j + i), 1.0)
+					var s := p + Vector2((_rn(j) - 0.5) * 36.0, -u * 90.0)
+					_ln(n, s, s + Vector2(0, -10), Color8(200, 255, 200), 2.0, (1.0 - u) * f), true, 5)

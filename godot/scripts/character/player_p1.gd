@@ -306,6 +306,9 @@ class StatusAura:
 
 	## Escudo com a cara do elemento.
 	func _draw_shield(el: String) -> void:
+		if AnimeArt.tem(el):
+			AnimeArt.escudo(self, el, _t)
+			return
 		var c := Vector2(0, -36)
 		match el:
 			"fogo":  # Escudo de Chamas: línguas de fogo em volta

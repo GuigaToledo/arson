@@ -10,3 +10,9 @@
 - NOVO: `world/anime_art.gd` (porte dos 16 desenhos da prévia: projétil e área dos 8 elementos, desde o estágio 1), ligado em spell_art_p1 (Proj), p3 (area) e p4 (raio). Dano e tempos inalterados.
 - Testes: `--teste-arte` (novo) 28/28 impactos, 0 erros; fotos em janela conferidas (áreas e projéteis). `--teste-espiral`, `--teste-pilares`, `--teste-primordial` OK.
 - PENDENTE: fusões 7 (projétil), escudos, Luz, controle, cone/linha, invocações, golpes de chefe (Fases 4 a 6) e cena de magia forte (B5) no estilo anime; alguns brilhos ainda fortes (gelo/água).
+
+## 2026-12-18 — Claude Code (Sonnet 5.5) — Visual anime 2: escudos e Luz
+- `anime_art.gd`: `escudo()` (cúpula isométrica com hexágonos e partículas do elemento; ligado em `player_p1.gd:_draw_shield`), `luz()` (Cura Maior, Círculo Sagrado, Bênção, Aura; ligado em `spell_art_p5.gd:light`) e `corrente()` (Corrente de Luz; `player_p3.gd`).
+- Teste `--teste-arte2`: 8 escudos OK; fotos em janela (monitor 1) conferidas.
+- PENDENTE: Espírito de Luz, Véu, Ascensão, fusões 7 (projétil), controle, cone/linha, invocações, golpes de chefe, cena de magia forte.
+- ALERTA: o commit local f43e6f5 (WebRTC, não é do Claude) NÃO compila (`sdp`/`sdp_str`/`tipo` sem tipo e `_on_sdp()` inexistente em net_nativo_p1.gd) e NÃO foi enviado ao GitHub.
