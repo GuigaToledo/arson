@@ -435,33 +435,19 @@ func _connect_to_host() -> void:
 	_host_conn = cid
 	_diag("Entrando… canal %s" % ["ok" if ch != null else "NULO"])
 	var eo := pc.create_offer()
-	# Poll to let the session_description_created signal fire and send SDP via WebSocket.
-	# In Godot 4 WebRTC native extension, we may need to poll multiple times OR
-	# directly get the SDP and send it manually to ensure it reaches the host.
+	# consulta algumas vezes para a oferta sair logo (sinal session_description_created); se não sair agora,
+	# sai nos próximos quadros, que também consultam a conexão (_poll_conn)
 	for i in range(30):
 		pc.poll()
 		if eo == OK and _has_offer_sent(cid):
 			break
-	# Fallback: get local description directly and send if not sent via signal
-	if eo == OK and not _has_offer_sent(cid):
-		_send_offer_directly(pc, cid)
 	if eo != OK:
 		_diag("Entrando… oferta falhou (%d)" % eo)
 
 func _has_offer_sent(cid: String) -> bool:
 	# Check if the offer was already sent via the session_description_created signal
-	return _conns.get(cid, {}).has("_offer_sent") and _conns[cid]._offer_sent
+	return bool(_conns.get(cid, {}).get("_offer_sent", false))
 
-func _send_offer_directly(pc: WebRTCPeerConnection, cid: String) -> void:
-	# On native Godot 4 WebRTC, we need to get the local description and send it
-	# The native extension may not emit the signal reliably, so we send directly
-	var sdp := pc.get_local_description("offer")
-	if sdp and typeof(sdp) == TYPE_DICTIONARY:
-		var sdp_str := sdp.get("sdp", "")
-		var tipo := sdp.get("type", "offer")
-		if sdp_str != "":
-			_on_sdp(tipo, sdp_str, cid, _host_id())
-			_conns[cid]._offer_sent = true
 
 
 ## Anfitrião: alguém pediu para entrar.
