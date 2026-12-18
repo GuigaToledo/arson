@@ -167,3 +167,11 @@ b/bn); corrigi tipando String (1 tentativa) e recarregou OK. --teste-primordial/
 - `aranhas.gd:falta_capturar`: aranha nocauteada dispensa atordoar/prender (continua pedindo Laço, nível de Criação, vaga e 40 de mana). `captura.gd`: o botão/tecla C também acham a nocauteada; CLIQUE na aranha caída (≤ 56 px, ≤ 6 tiles) lança o laço; anel pulsando com contagem regressiva e texto "Nocauteada · clique para laçar (N)".
 - Teste `--teste-espiral` ESPIRAL OK: caiu (nocaute_t > 8 e capturável), capturou (entrou no criadouro), expirou_10s (depois de 10 s: "essa já caiu"). 0 erros de script.
 - NÃO verificado: o clique real (o teste chama `Aranhas.capturar`; `_unhandled_input` precisa do mouse), o visual do anel/texto, a posição da aranha deitada, capturar aranha de outro jogador pela rede (mensagem "cap" já existente, não testada com a nocauteada).
+
+## 2026-12-17 - Frente B / B3 - Big Pickle (OpenCode)
+- Arquivos: godot/scripts/world/spell_art_p1.gd, godot/scripts/world/spell_art_p3.gd, Arson-Checkpoint.md, docs/opencode-log.md
+- Comandos e resultado: `--headless --path . -- --teste-primordial` (APPDATA separado) => termina com `PRIM OK`, sem SCRIPT ERROR/Parse Error; `NOVAS lanca canal=true dano=true` / `NOVAS renasc hp=2000 limpo=true imune=3.0`. Limites de fps do headless (16-25) sao do teste, nao falha.
+- Verificado: sim. Nao verificado: desenho real na tela (legibilidade/tamanho dos anéis e da runa), toque/controle, online, e teste de desempenho (proibido no briefing).
+- Decisoes: `estagio_overlay(parent, pos, el, estagio, escala=1.0)` (antes so 4 args); area passa `maxf(1.0, radius/2.0)` para acompanhar o tamanho. Projeteis seguem escala 1. Sem tremor de tela. Sem alteracao de dano/mana/recarga.
+- Dividas / bloqueios: nenhum. .import restaurados (393 arquivos) antes do commit.
+- Commit: (pendente)

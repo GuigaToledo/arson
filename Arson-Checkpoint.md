@@ -165,4 +165,9 @@ Ruído alto: a mesma configuração deu 20 e 39 fps em rodadas diferentes. Só v
 
 ## Grande Sabio / Visual B2 (2026-12-17)
 - B2 (leve) concluido: funcao de estagio visual por nivel do elemento em godot/scripts/world/estagio_fx.gd (estagio 1-5: 1-99/100-249/250-499/500-999/1000+; estagio_fusao usa menor nivel). Teste simples godot/scripts/tests/teste_estagio_fx.gd.
-- Verificacao: --script res://scripts/tests/teste_estagio_fx.gd => B2 nomes=Fraco,Médio,Forte,Absurdo,Lendário + B2 OK (script_errors=0). --editor --quit-after 40 e carga --quit-after 25 => script_errors=0. Nao ligado a efeitos visuais ainda.
+- Verificacao: --script res://scripts/tests/teste_estagio_fx.gd => B2 nomes=Fraco,Médio,Forte,Absurdo,Lendário + B2 OK (script_errors=0). --editor --quit-after 40 e carga --quit-after 25 => script_errors=0. Nao ligado a efeitos visuais ainda. Limites depois ajustados a pedido para 100/200/300/400 (estagio 1 <100; 2 >=100; 3 >=200; 4 >=300; 5 >=400) e o teste atualizado.
+
+## Grande Sabio / Visual B3 (2026-12-17)
+- B3 (médio) concluido: overlay de estagio ligado a projetil e area de todos os elementos em godot/scripts/world/spell_art_p1.gd (`estagio_overlay`, estagio 2=dois anéis, 3=faíscas+anel, 4=runa+anel, 5=onda+clarão) e godot/scripts/world/spell_art_p3.gd (`area` chama o overlay com escala proporcional ao raio). Estagio vem de `EstagioFx.estagio(elem_level(el))` nos pontos de spawn (`player_p3.gd`/`player_p4.gd`). Sem tremor de tela; respeita emissores/Modo 60.
+- Verificacao: `--headless --path . -- --teste-primordial` (APPDATA separado) => termina sozinho com `PRIM OK`, sem SCRIPT ERROR/Parse Error; `NOVAS lanca/renasc/cata` e magias de fogo/agua/vento/terra/forcing todas com `lancou=true`. Limites headless sao metrica do teste, nao falha. Nao verificado: aparencia real na tela (cores/tamanho dos anéis e da runa em combate),arraste/toque, online.
+- Decisao: `estagio_overlay` ganhou parametro `escala` (padrao 1.0) para areas grandes nao ficarem com anel minúsculo; nada de dano/mana/recarga alterado. Testes `--teste-fps-combate` NAO rodados (regra do briefing).

@@ -504,34 +504,34 @@ static func jag(n: CanvasItem, a: Vector2, b: Vector2, col: Color, w: float, seg
 
 # ------------------------------------------------------------ estágio visual (B3)
 ## Overlay de estágio para projéteis e areas: 1=sem efeito, 2=dois anéis (nív. >=100), 3=faíscas (nív. >=200), 4=runa (nív. >=300), 5=onda de choque (nív. >=400)
-static func estagio_overlay(parent: Node, pos: Vector2, el: String, estagio: int) -> void:
+static func estagio_overlay(parent: Node, pos: Vector2, el: String, estagio: int, escala := 1.0) -> void:
 	if estagio <= 1:
 		return
 	var c := MagiaFx.cor(el)
 	match estagio:
 		2:
 			# Dois anéis concêntricos
-			SpellFx.ring(parent, pos, 14.0, c.lightened(0.3), 0.4)
-			SpellFx.ring(parent, pos, 26.0, c, 0.6)
+			SpellFx.ring(parent, pos, 14.0 * escala, c.lightened(0.3), 0.4)
+			SpellFx.ring(parent, pos, 26.0 * escala, c, 0.6)
 		3:
 			# Faíscas subindo
-			parts(parent, pos + Vector2(0, -40), 35, 120.0, 0.7, 0.06, c.lightened(0.5), c, -90.0, 180.0)
-			SpellFx.ring(parent, pos, 16.0, c.lightened(0.4), 0.5)
+			parts(parent, pos + Vector2(0, -40), 35, 120.0, 0.7, 0.06 * escala, c.lightened(0.5), c, -90.0, 180.0)
+			SpellFx.ring(parent, pos, 16.0 * escala, c.lightened(0.4), 0.5)
 		4:
 			# Runa no chão
 			fxg(parent, pos, 1.2, func(n: DrawFx, k: float):
 				var a := 1.0 - k
-				_no(n, Vector2.ZERO, RX * 1.2, Color(c, 0.6 * a), false, 2.0)
+				_no(n, Vector2.ZERO, RX * 1.2 * escala, Color(c, 0.6 * a), false, 2.0)
 				for i in 6:
 					var t := TAU * i / 6.0 + k * 2.0
-					n.draw_line(Vector2(cos(t), sin(t) * 0.5) * RX * 1.2, Vector2(cos(t + 2.1), sin(t + 2.1) * 0.5) * RX * 1.2, Color(c.lightened(0.3), a * 0.8), 1.5, SpellArt.AA))
+					n.draw_line(Vector2(cos(t), sin(t) * 0.5) * RX * 1.2 * escala, Vector2(cos(t + 2.1), sin(t + 2.1) * 0.5) * RX * 1.2 * escala, Color(c.lightened(0.3), a * 0.8), 1.5, SpellArt.AA))
 			# Anel de fundo
-			SpellFx.ring(parent, pos, 34.0, c, 0.5)
+			SpellFx.ring(parent, pos, 34.0 * escala, c, 0.5)
 		5:
 			# Onda de choque e clarão
 			fx(parent, pos, 0.6, func(n: DrawFx, k: float):
-				_no(n, Vector2.ZERO, RX * (0.5 + k * 2.5), Color(1, 1, 1, (1.0 - k) * 0.7), false, 4.0 * (1.0 - k)))
-			_no(parent, pos + Vector2(0, -30), c, 3.0, 2.0, 0.5)
-			SpellFx.ring(parent, pos, 44.0, c, 0.6)
+				_no(n, Vector2.ZERO, RX * (0.5 + k * 2.5) * escala, Color(1, 1, 1, (1.0 - k) * 0.7), false, 4.0 * (1.0 - k)))
+			_no(parent, pos + Vector2(0, -30), c, 3.0 * escala, 2.0 * escala, 0.5)
+			SpellFx.ring(parent, pos, 44.0 * escala, c, 0.6)
 			# Clarão extra
-			MagiaFx.clarao(parent, pos, el, 0.45, 45.0)
+			MagiaFx.clarao(parent, pos, el, 0.45 * escala, 45.0)
