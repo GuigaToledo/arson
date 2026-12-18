@@ -571,6 +571,7 @@ func _teste_primordial() -> void:
 	if "--teste-verprim" in _test_args():
 		player.cast_spell("prim:refracao")
 		player.prim.colapso = {}
+	get_tree().quit(0 if ok else 1)
 
 
 func _teste_pilares() -> void:
