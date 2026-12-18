@@ -711,4 +711,20 @@ func _teste_espiral() -> void:
 	var treinou: bool = player.elem_level("agua") > antes and player.elem_level("vento") == 1
 	print("ESPIRAL treinou=", treinou, " agua=", player.elem_level("agua"), " vento=", player.elem_level("vento"))
 	ok = ok and treinou
+	# comandos de teste: explosaodeki sobe TODOS os elementos; acaboumeuki volta todos ao nível 1
+	player.niveis_el = {}
+	player.skills.magia = [1, 0.0]
+	player.explosao_de_ki()
+	var els_todos := ["fogo", "agua", "vento", "natureza", "luz"]
+	var subiu_todos := true
+	for el in els_todos:
+		subiu_todos = subiu_todos and player.elem_level(el) == 51
+	var evo_acordou: bool = player.elem_level("lava") == 50 and player.elem_level("gelo") == 50 and player.elem_level("raio") == 50 and player.elem_level("terra") == 50
+	player.acabou_o_ki()
+	var zerou := true
+	for el in els_todos:
+		zerou = zerou and player.elem_level(el) == 1
+	var evo_dorme: bool = player.elem_level("lava") == 0 and player.elem_level("terra") == 0
+	print("ESPIRAL ki subiu_todos=", subiu_todos, " evo_acordou=", evo_acordou, " zerou=", zerou, " evo_dorme=", evo_dorme)
+	ok = ok and subiu_todos and evo_acordou and zerou and evo_dorme
 	print("ESPIRAL OK" if ok else "ESPIRAL FALHOU")

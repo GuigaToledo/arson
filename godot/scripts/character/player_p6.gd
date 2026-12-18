@@ -105,9 +105,18 @@ func explosao_de_ki() -> void:
 	var novo := level + 50
 	xp = maxi(xp, Rules.xp_to_reach(novo))
 	level = Rules.level_for(xp)
+	# todos os elementos ganham +50 (o nível mágico único também, para a regra antiga e os modos de teste)
+	var antes := {}
+	for el in Spellbook.ELEMENTS:
+		antes[el] = nivel_el(el)
 	skills.magia = [magia() + 50, 0.0]
-	for el in niveis_el:
-		niveis_el[el][0] = int(niveis_el[el][0]) + 50
+	for el in Spellbook.ELEMENTS:
+		niveis_el[el] = [int(antes[el]) + 50, 0.0]
+	# a evolução que ainda dormia acorda se a base já passou do 31
+	for pid in Pilares.PILARES:
+		var evo := str(Pilares.PILARES[pid].evolucao)
+		if evo != "" and int(antes[evo]) == 0 and int(niveis_el[str(Pilares.PILARES[pid].base)][0]) < Pilares.DESPERTA_EVOLUCAO:
+			niveis_el.erase(evo)  # base ainda abaixo do 31: continua dormente
 	_recalc()
 	hp = max_hp
 	mp = max_mp
@@ -122,6 +131,13 @@ func acabou_o_ki() -> void:
 	xp = 0
 	level = 1
 	skills.magia = [1, 0.0]
+	# todos os elementos voltam ao nível 1 (as evoluções voltam a dormir até a base chegar ao 31)
+	niveis_el = {}
+	for el in Spellbook.ELEMENTS:
+		var pid := Pilares.do_elemento(el)
+		var dorme: bool = pid != "" and str(Pilares.PILARES[pid].evolucao) == el
+		if not dorme:
+			niveis_el[el] = [1, 0.0]
 	_recalc()
 	hp = max_hp
 	mp = max_mp

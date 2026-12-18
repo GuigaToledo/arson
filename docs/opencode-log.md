@@ -148,3 +148,8 @@ b/bn); corrigi tipando String (1 tentativa) e recarregou OK. --teste-primordial/
 - `grimorio_espiral.gd`: arrastar a magia de uma casa e soltar fora da barra a remove (antes só funcionava sem runa escolhida; com runa escolhida o clique na casa sempre colocava e bloqueava o arraste). Agora o arraste vale sempre e o clique simples (sem arrastar) com runa escolhida continua colocando (`_pend_casa`). Dica visual ao arrastar para fora: X vermelho e "Soltar aqui tira da barra".
 - `--teste-espiral` ampliado: removeu=true (soltar sobre o painel), trocou=true (arrastar casa ocupada para outra troca), ESPIRAL OK, 0 erros de script.
 - NÃO verificado: o arraste real com mouse/dedo em janela (só eventos simulados); soltar fora da janela do jogo.
+
+## 2026-12-17 — Claude Code (Sonnet 5.5) — explosaodeki / acaboumeuki por elemento
+- `player_p6.gd`: `explosao_de_ki()` agora soma +50 ao nível de TODOS os elementos (os 9, não só os já registrados); evoluções que dormiam acordam se a base passa do 31. `acabou_o_ki()` volta todos os elementos ao nível 1 e as evoluções voltam a dormir (nível 0). Continuam mexendo também no nível do personagem e no nível mágico único.
+- Teste: `--teste-espiral` ganhou "ESPIRAL ki": subiu_todos, evo_acordou, zerou, evo_dorme = true; ESPIRAL OK; 0 erros de script.
+- NÃO verificado: digitar os comandos no chat do jogo (só chamei as funções).
