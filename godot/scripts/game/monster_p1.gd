@@ -52,6 +52,8 @@ var _busy := 0.0
 var _buff_t := 0.0
 ## Tempo restante da animação de morte (só corpos em sprite).
 var _death_t := 0.0
+## Aranha de criação derrotada: fica nocauteada (caída) por 10 s e pode ser capturada com o laço (clique).
+var nocaute_t := 0.0
 var _death_tw: Tween
 
 

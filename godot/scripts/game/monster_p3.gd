@@ -1,6 +1,10 @@
 ## Parte 3 de 4 de monster.gd (a classe foi dividida em arquivos curtos que se herdam em cadeia).
 extends "res://scripts/game/monster_p2.gd"
 
+const _Aranhas := preload("res://scripts/game/aranhas.gd")
+## Tempo que a aranha derrotada fica nocauteada, disponível para o Laço de Captura.
+const NOCAUTE := 10.0
+
 
 # ------------------------------------------------------------ habilidades dos monstros
 func _skill(dist: float) -> bool:
@@ -124,7 +128,8 @@ func _die_organic(tw: Tween) -> void:
 		fx.queue_free())
 
 
-func _die_visual() -> void:
+func _die_visual(nocaute := true) -> void:
+	nocaute_t = NOCAUTE if (nocaute and not boss and not reserva and _Aranhas.TIPOS.has(mtype) and body_path.ends_with(".json")) else 0.0
 	if boss and not reserva:
 		Golpes.queda(self)
 	golpe_estado = {}
@@ -142,19 +147,20 @@ func _die_visual() -> void:
 		if boss and str(info.get("el", "")) == "fogo":
 			_die_organic(tw)
 			return
-		tw.tween_interval(2.6)
+		tw.tween_interval(NOCAUTE if nocaute_t > 0.0 else 2.6)
 	tw.tween_property(visual, "modulate", Color(0.2, 0.2, 0.2, 0.0), 0.8)
 	tw.tween_callback(func(): visible = false)
 
 
 ## Levada pelo Laço de Captura: some sem saque nem experiência de combate e renasce depois.
 func capturado(da_rede := false) -> void:
-	if dead:
+	if dead and nocaute_t <= 0.0:
 		return
 	dead = true
 	foe = null
 	_respawn = randf_range(120.0, 180.0)
-	_die_visual()
+	nocaute_t = 0.0
+	_die_visual(false)
 	if fantoche() and not da_rede:
 		NetSync.inst.send({"t": "cap", "i": idx})
 
@@ -315,6 +321,7 @@ func _revive_visual() -> void:
 
 
 func _revive() -> void:
+	nocaute_t = 0.0
 	_clear_status()
 	dead = false
 	hp = max_hp
@@ -330,6 +337,8 @@ func _physics_inner(delta: float) -> void:
 		foe = null
 		move(global_position - medo_de, true, delta)
 		return
+	if dead and nocaute_t > 0.0:
+		nocaute_t = maxf(0.0, nocaute_t - delta)
 	if dead and _death_t > 0.0 and not reserva:
 		# corpo em sprite: toca a queda até o último quadro (depois fica parado nele)
 		_death_t -= delta

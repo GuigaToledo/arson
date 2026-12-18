@@ -161,3 +161,9 @@ b/bn); corrigi tipando String (1 tentativa) e recarregou OK. --teste-primordial/
 - Comandos ligados em `ui/hud_p1.gd` (TEMPORÁRIOS, como os de ki).
 - Testes: `--teste-espiral` ESPIRAL OK: materia=true, farm=true, summons dois=true, fundida_junto=true; 0 erros de script.
 - NÃO verificado: digitar os comandos no chat; a aparência das fazendas/colmeias cheias; combate real com 2 summons; `--teste-summon` (só imprime, não conferi o resultado).
+
+## 2026-12-17 — Claude Code (Sonnet 5.5) — Aranhas derrotadas ficam nocauteadas 10 s (captura)
+- `monster_p1.gd`: `nocaute_t`. `monster_p3.gd`: `_die_visual(nocaute := true)`: aranha de criação (`Aranhas.TIPOS`) derrotada, não chefe, com corpo em sprite, fica caída (animação de morte, sem sumir) por `NOCAUTE = 10.0` s; contagem em `_physics_inner`; `capturado()` aceita aranha nocauteada e faz sumir; `_revive` zera. Sem saque novo: xp/queda continuam na morte.
+- `aranhas.gd:falta_capturar`: aranha nocauteada dispensa atordoar/prender (continua pedindo Laço, nível de Criação, vaga e 40 de mana). `captura.gd`: o botão/tecla C também acham a nocauteada; CLIQUE na aranha caída (≤ 56 px, ≤ 6 tiles) lança o laço; anel pulsando com contagem regressiva e texto "Nocauteada · clique para laçar (N)".
+- Teste `--teste-espiral` ESPIRAL OK: caiu (nocaute_t > 8 e capturável), capturou (entrou no criadouro), expirou_10s (depois de 10 s: "essa já caiu"). 0 erros de script.
+- NÃO verificado: o clique real (o teste chama `Aranhas.capturar`; `_unhandled_input` precisa do mouse), o visual do anel/texto, a posição da aranha deitada, capturar aranha de outro jogador pela rede (mensagem "cap" já existente, não testada com a nocauteada).

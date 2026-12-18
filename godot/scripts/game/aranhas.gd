@@ -187,7 +187,8 @@ static func por_colmeia(pl, faixa: int) -> String:
 # ------------------------------------------------------------ captura
 ## Por que não dá para capturar este monstro ("" = dá).
 static func falta_capturar(pl, m) -> String:
-	if m.dead:
+	var nocauteada: bool = m.dead and float(m.nocaute_t) > 0.0
+	if m.dead and not nocauteada:
 		return "essa já caiu"
 	if not TIPOS.has(m.mtype):
 		return "só aranhas de criação podem ser capturadas"
@@ -198,8 +199,8 @@ static func falta_capturar(pl, m) -> String:
 		return "criação nível %d" % faixa
 	if _fazenda(pl).aranhas.size() >= vagas(pl):
 		return "criadouro cheio"
-	if m._stun_t <= 0.0 and m._root_t <= 0.0:
-		return "atordoe, congele ou prenda a aranha antes"
+	if not nocauteada and m._stun_t <= 0.0 and m._root_t <= 0.0:
+		return "atordoe, congele ou prenda a aranha antes (ou capture uma nocauteada)"
 	if pl.mp < MANA_LACO:
 		return "mana insuficiente"
 	return ""

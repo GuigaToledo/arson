@@ -31,7 +31,8 @@ func _procurar() -> Node2D:
 	var melhor: Node2D = null
 	var menor := Aranhas.ALCANCE_LACO
 	for m in get_tree().get_nodes_in_group("monsters"):
-		if m.dead or not Aranhas.TIPOS.has(m.mtype) or (m._stun_t <= 0.0 and m._root_t <= 0.0):
+		var caida: bool = m.dead and float(m.nocaute_t) > 0.0
+		if (m.dead and not caida) or not Aranhas.TIPOS.has(m.mtype) or (not caida and m._stun_t <= 0.0 and m._root_t <= 0.0):
 			continue
 		var d := Rules.gdist(pl.global_position, m.global_position)
 		if m == pl.foe:
@@ -49,7 +50,17 @@ func _procurar() -> Node2D:
 	return melhor
 
 
+var _lista: Array = []
+var _lista_t := 0.0
+
+
 func _process(delta: float) -> void:
+	_lista_t -= delta
+	if _lista_t <= 0.0:
+		_lista_t = 0.1
+		_lista = _caidas()
+	if not _lista.is_empty():
+		queue_redraw()
 	if _laco > 0.0:
 		_laco -= delta
 		queue_redraw()
@@ -76,6 +87,39 @@ func _process(delta: float) -> void:
 	var vp := get_viewport().get_visible_rect().size
 	_botao.position = Vector2(vp.x * 0.5 - _botao.size.x * 0.5, vp.y - 215.0)
 
+
+
+## Aranhas derrotadas que ainda estão nocauteadas (10 s): dá para clicar nelas e capturar com o laço.
+func _caidas() -> Array:
+	var r := []
+	for m in get_tree().get_nodes_in_group("monsters"):
+		if m.dead and float(m.nocaute_t) > 0.0 and Aranhas.TIPOS.has(m.mtype):
+			r.append(m)
+	return r
+
+
+func _unhandled_input(ev: InputEvent) -> void:
+	var b := ev as InputEventMouseButton
+	if b == null or not b.pressed or b.button_index != MOUSE_BUTTON_LEFT or pl.dead:
+		return
+	var ponto: Vector2 = pl.get_global_mouse_position()
+	var melhor: Node2D = null
+	var menor := 56.0
+	for m in _lista:
+		if not is_instance_valid(m) or not m.dead or float(m.nocaute_t) <= 0.0:
+			continue
+		var d: float = (m.global_position + Vector2(0, -14)).distance_to(ponto)
+		if d < menor:
+			menor = d
+			melhor = m
+	if melhor == null:
+		return
+	get_viewport().set_input_as_handled()
+	if Rules.gdist(pl.global_position, melhor.global_position) > Aranhas.ALCANCE_LACO:
+		pl._msg("Chegue mais perto para laçar a aranha nocauteada", Color(1, 0.8, 0.5))
+		return
+	alvo = melhor
+	usar()
 
 func _unhandled_key_input(ev: InputEvent) -> void:
 	var k := ev as InputEventKey
@@ -104,6 +148,19 @@ func usar() -> void:
 
 
 func _draw() -> void:
+	# aranhas nocauteadas: anel pulsando e o tempo que resta para capturar
+	for m in _lista:
+		if not is_instance_valid(m) or not m.dead or float(m.nocaute_t) <= 0.0:
+			continue
+		var p := to_local(m.global_position) + Vector2(0, -6)
+		var t: float = m.nocaute_t
+		var f := t / 10.0
+		var pulso := 0.6 + 0.4 * sin(Time.get_ticks_msec() * 0.01)
+		draw_set_transform(p, 0.0, Vector2(1.0, 0.55))
+		draw_arc(Vector2.ZERO, 26.0, 0.0, TAU, 28, Color(1.0, 0.93, 0.5, 0.35 + 0.5 * pulso), 2.5)
+		draw_arc(Vector2.ZERO, 32.0, -PI * 0.5, -PI * 0.5 + TAU * f, 28, Color(1.0, 0.7, 0.3, 0.9), 2.0)
+		draw_set_transform(Vector2.ZERO)
+		draw_string(ThemeDB.fallback_font, p + Vector2(-60, -34), "Nocauteada · clique para laçar (%d)" % int(ceil(t)), HORIZONTAL_ALIGNMENT_CENTER, 120, 11, Color(1.0, 0.95, 0.7))
 	if _laco <= 0.0:
 		return
 	var fim := to_local(_ponto) + Vector2(0, -16)

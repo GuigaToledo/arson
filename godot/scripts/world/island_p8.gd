@@ -766,4 +766,30 @@ func _teste_espiral() -> void:
 	var com_fundida: bool = player.summons.size() == 2 and player.summons.has("fus:natureza")
 	print("ESPIRAL summons dois=", dois_quaisquer, " fundida_junto=", com_fundida, " chaves=", player.summons.keys())
 	ok = ok and dois_quaisquer and com_fundida
+	# aranha derrotada fica nocauteada por 10 s e pode ser capturada; depois disso já caiu
+	player.ferramentas.append(Ar.LACO)
+	player.skills["criacao"] = [100, 0.0]
+	player.fazenda = {}
+	player.mp = player.max_mp
+	player.max_mp = 99999.0
+	var ar := Monster.new().configure("aranha_jovem", player.global_position + Vector2(100, 0))
+	entities.add_child(ar)
+	ar.take_damage(99999999, player)
+	await get_tree().create_timer(0.3).timeout
+	var caiu: bool = ar.dead and ar.nocaute_t > 8.0 and Ar.falta_capturar(player, ar) == ""
+	var pegou := false
+	for tent in 40:
+		player.mp = player.max_mp
+		var msg: String = Ar.capturar(player, ar)
+		if msg.begins_with("Capturada"):
+			pegou = true
+			break
+	var no_criadouro: bool = player.fazenda.get("aranhas", []).size() == 1 and ar.nocaute_t == 0.0
+	var ar2 := Monster.new().configure("aranha_jovem", player.global_position + Vector2(110, 10))
+	entities.add_child(ar2)
+	ar2.take_damage(99999999, player)
+	await get_tree().create_timer(10.6).timeout
+	var expirou: bool = ar2.dead and ar2.nocaute_t == 0.0 and Ar.falta_capturar(player, ar2) == "essa já caiu"
+	print("ESPIRAL nocaute caiu=", caiu, " capturou=", pegou, " criadouro=", no_criadouro, " expirou_10s=", expirou)
+	ok = ok and caiu and pegou and no_criadouro and expirou
 	print("ESPIRAL OK" if ok else "ESPIRAL FALHOU")
