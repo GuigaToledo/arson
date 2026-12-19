@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Arson · Bola de Fogo (piloto anime v2)</title>
+<style>
+  html,body{margin:0;height:100%;background:#07060c;overflow:hidden;font-family:Georgia,serif;color:#e8dfc8}
+  canvas{display:block;width:100vw;height:100vh}
+  #ui{position:fixed;left:12px;bottom:12px;display:flex;gap:8px;font-size:13px}
+  button{background:#15111fcc;color:#e8dfc8;border:1px solid #d9b86a66;padding:6px 12px;border-radius:4px;cursor:pointer;font:inherit}
+  #fase{position:fixed;left:12px;top:10px;font-size:15px;letter-spacing:.1em;text-shadow:0 0 6px #000}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="fase"></div>
+<div id="ui">
+  <button id="pausa">Pausar</button>
+  <button data-v="1">Normal</button>
+  <button data-v="0.3">Câmera lenta</button>
+</div>
+<script id="fs" type="x-shader/x-fragment">
+precision highp float;
+uniform vec2 res; uniform float T;
+
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*noise(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return v;}
+float ease(float x){x=clamp(x,0.,1.);return 1.-pow(1.-x,3.);}
+float seg(float a,float b){return clamp((T-a)/(b-a),0.,1.);}
+mat2 rot(float a){return mat2(cos(a),-sin(a),sin(a),cos(a));}
+float capsula(vec2 p,vec2 a,vec2 b,float r){vec2 pa=p-a,ba=b-a;return length(pa-ba*clamp(dot(pa,ba)/dot(ba,ba),0.,1.))-r;}
+
+// ruído que "escorre": dá o movimento de líquido das chamas de anime
+float fluxo(vec2 p,vec2 v){
+  vec2 w=vec2(fbm(p+v*.6),fbm(p+vec2(5.2,1.3)-v*.4));
+  return fbm(p+w*1.9+v);
+}
+// paleta pintada: vermelho fundo -> laranja -> ouro -> creme, com bordas levemente suaves
+vec3 cor(float h){
+  vec3 c=vec3(.42,.02,.03);
+  c=mix(c,vec3(.93,.13,.01),smoothstep(.04,.16,h));
+  c=mix(c,vec3(1.,.42,.0),smoothstep(.24,.34,h));
+  c=mix(c,vec3(1.,.70,.04),smoothstep(.46,.56,h));
+  c=mix(c,vec3(1.,.90,.28),smoothstep(.66,.74,h));
+  c=mix(c,vec3(1.,.99,.82),smoothstep(.86,.98,h));
+  return c;
+}
+void fogo(inout vec3 col,float h){ col=mix(col,cor(h),smoothstep(-.02,.05,h)); col+=vec3(1.,.3,.0)*.22*smoothstep(-.35,0.,h)*(1.-smoothstep(0.,.1,h)); }
+
+// brasas subindo
+vec3 brasas(vec2 p,float forca,float camada){
+  vec3 s=vec3(0.);
+  for(int i=0;i<3;i++){ float fi=float(i)+camada;
+    float esc=9.+fi*6.;
+    vec2 q=p*esc+vec2(sin(p.y*7.+T*2.+fi)*.35,-T*(2.2+fi*.8));
+    vec2 id=floor(q), f=fract(q)-.5; float h=hash(id+fi*17.);
+    if(h>.945){ f+=vec2(hash(id+2.)-.5,hash(id+5.)-.5)*.6;
+      float d=length(f*vec2(1.3,.75));
+      s+=vec3(1.,.55+.4*hash(id),.1)*(smoothstep(.11,.02,d)+.25*smoothstep(.4,0.,d))*(.6+.4*sin(T*11.+h*40.)); } }
+  return s*forca;
+}
+// parede/massa de fogo que sobe (impacto e personagem em chamas)
+float massa(vec2 p,vec2 c,float larg,float alt,float t){
+  vec2 q=p-c; q.x/=larg; q.y/=alt;
+  float n=fluxo(vec2(q.x*2.1,q.y*1.7-t*2.3),vec2(0.,-t*1.1));
+  float linguas=fluxo(vec2(q.x*5.+sin(q.y*4.-t*7.)*.45,q.y*2.2-t*4.4),vec2(t*.3,-t));
+  float base=1.-length(vec2(q.x*(1.+max(q.y,0.)*.9),q.y<0.?q.y*2.6:q.y*.82));
+  return base*1.25+(n-.5)*1.15+(linguas-.5)*1.0*smoothstep(-.3,.6,q.y);
+}
+
+void main(){
+  vec2 uv=(gl_FragCoord.xy-.5*res)/res.y;
+  float asp=res.x/res.y, S=min(1.,asp/1.6);
+  vec2 p=uv/S;
+  float treme=(1.-seg(2.75,3.5))*step(2.75,T);
+  p+=vec2(noise(vec2(T*55.,1.))-.5,noise(vec2(T*55.,9.))-.5)*.045*treme;
+
+  const float chao=-.27;
+  vec2 boca=vec2(-.535,-.055), alvo=vec2(.46,-.08);
+
+  // quanto de luz o fogo joga na cena
+  float luz = .25*seg(.3,1.2) + .55*seg(1.25,2.0) + .2*seg(2.75,2.9);
+  luz *= 1.-.85*seg(4.4,5.6);
+
+  // ===== cenário =====
+  vec3 col=mix(vec3(.10,.07,.17),vec3(.02,.03,.09),smoothstep(-.1,.5,p.y));
+  col=mix(col,col*.6+vec3(.55,.17,.04),luz*.6*(1.-smoothstep(-.2,.55,p.y)));
+  float m1=chao+.17+fbm(vec2(p.x*2.3,1.))*.2, m2=chao+.07+fbm(vec2(p.x*5.+9.,3.))*.13;
+  col=mix(col,vec3(.05,.035,.09)+vec3(.16,.04,.01)*luz,smoothstep(.004,-.004,p.y-m1));
+  col=mix(col,vec3(.028,.02,.05)+vec3(.09,.02,.0)*luz,smoothstep(.004,-.004,p.y-m2));
+  if(p.y<chao+.02){
+    vec3 terra=vec3(.075,.05,.07)*(.8+.4*fbm(p*vec2(9.,30.)));
+    float foco=exp(-length((p-vec2(mix(boca.x,alvo.x,ease(seg(1.25,2.75))),chao))*vec2(1.1,3.))*2.6);
+    terra+=vec3(1.,.38,.05)*luz*(.25+foco*1.1)*(.6+.8*fbm(p*vec2(5.,22.)));
+    col=mix(col,terra,smoothstep(chao+.02,chao-.01,p.y));
+  }
+  // marca queimada
+  vec2 mq=(p-vec2(alvo.x,chao-.02))*vec2(1.,3.4);
+  float queim=smoothstep(.03,-.03,length(mq)-.28-fbm(mq*9.)*.14)*step(2.75,T)*(1.-seg(5.3,5.9));
+  col=mix(col,vec3(.02,.008,.006),queim*.8);
+  col+=vec3(1.,.36,.02)*queim*smoothstep(.06,.0,abs(fbm(mq*15.)-.5))*(1.-seg(3.8,5.4));
+
+  // ===== inimigo (silhueta) =====
+  float vivo=1.-seg(3.3,3.9);
+  { vec2 e=p-vec2(alvo.x+.06+.09*ease(seg(2.75,3.2)),chao);
+    float d=capsula(e,vec2(0.,.1),vec2(.03,.2),.066);
+    d=min(d,length(e-vec2(-.035,.285))-.048);
+    d=min(d,capsula(e,vec2(-.05,0.),vec2(-.01,.11),.026)); d=min(d,capsula(e,vec2(.07,0.),vec2(.03,.11),.026));
+    d=min(d,capsula(e,vec2(-.02,.2),vec2(-.13,.14),.022));
+    d=min(d,capsula(e,vec2(-.06,.31),vec2(-.1,.38),.011)); d=min(d,capsula(e,vec2(-.01,.32),vec2(.01,.4),.011));
+    float a=smoothstep(.004,-.002,d)*vivo;
+    col=mix(col,vec3(.03,.012,.025),a);
+    col+=vec3(1.,.45,.08)*smoothstep(.016,.0,abs(d))*step(e.x,.0)*luz*vivo;
+    col+=vec3(1.,.15,.05)*smoothstep(.012,.004,length(e-vec2(-.052,.29)))*vivo;
+  }
+
+  // ===== círculo de fogo diante da boca =====
+  float fc=seg(.15,.6)*(1.-seg(2.3,2.75));
+  if(fc>0.){
+    vec2 q=(p-(boca+vec2(.075,0.)))*vec2(3.1,1.);
+    float R=.16*ease(seg(.15,.8)), d=length(q), a=atan(q.y,q.x);
+    float n=fluxo(vec2(a*2.4+T*1.5,d*18.),vec2(T,-T*2.));
+    float aro=1.-abs(d-R)/.022 + (n-.5)*1.7;
+    float aro2=1.-abs(d-R*.68)/.007;
+    float filigrana=step(R*.72,d)*step(d,R*.96)*smoothstep(.07,.0,abs(fluxo(vec2(a*5.-T*3.,d*40.),vec2(0.))-.5));
+    col+=vec3(1.,.4,.02)*exp(-abs(d-R)*22.)*.55*fc;
+    col=mix(col,cor(aro*.9+.1),smoothstep(0.,.08,aro)*fc);
+    col+=vec3(1.,.82,.3)*(max(aro2,0.)+filigrana*.9)*fc;
+  }
+
+  // ===== mago (silhueta com luz de contorno) =====
+  { float sopro=seg(1.15,1.35)*(1.-seg(2.5,2.9));
+    vec2 g=p-vec2(-.6,chao);
+    g.x+=sopro*g.y*.12;
+    float d=capsula(g,vec2(0.,.11),vec2(.02,.19),.034);                      // tronco
+    d=min(d,length(g-vec2(.04,.235))-.034);                                   // cabeça
+    d=min(d,capsula(g,vec2(-.075,0.),vec2(-.015,.11),.018));                  // pernas
+    d=min(d,capsula(g,vec2(.07,0.),vec2(.01,.11),.018));
+    d=min(d,capsula(g,vec2(.02,.19),vec2(.06,.205),.015));                    // braço
+    float vento=fbm(vec2(g.x*14.-T*6.,g.y*11.))-.5;
+    d=min(d,capsula(g+vec2(0.,vento*.06*smoothstep(0.,-.12,g.x)),vec2(0.,.17),vec2(-.13,.09),.028)); // capa
+    d=min(d,capsula(g,vec2(-.015,.265),vec2(.085,.27),.008));                 // aba do chapéu
+    d=min(d,capsula(g,vec2(.03,.275),vec2(.0,.335),.017));
+    col=mix(col,vec3(.028,.014,.035),smoothstep(.003,-.002,d));
+    col+=vec3(1.,.5,.08)*smoothstep(.011,.0,abs(d+.002))*smoothstep(-.02,.09,g.x)*min(1.,luz*1.8+.1);
+  }
+
+  // energia sugada na conjuração
+  if(T<1.4){ vec2 q=p-(boca+vec2(.075,0.)); float a=atan(q.y,q.x), d=length(q), id=floor(a*9.), h=hash(vec2(id,3.));
+    float r=.38*(1.-fract(h+T*1.7));
+    col+=vec3(1.,.7,.2)*step(.4,h)*smoothstep(.004,.0,abs(fract(a*9.)-.5)*d*.11)*smoothstep(.08,0.,abs(d-r))*seg(.1,.4)*(1.-seg(1.1,1.35))*1.5; }
+
+  // ===== a GRANDE bola de fogo =====
+  if(T>1.2&&T<2.95){
+    float cres=ease(seg(1.2,2.15)), voa=seg(2.05,2.75); voa*=voa;
+    float R=(.035+.34*cres)*(1.+.02*sin(T*24.));
+    vec2 C=mix(boca+vec2(.1+R*.85,.0+R*.22),alvo+vec2(0.,.08),voa);
+    float some=1.-seg(2.75,2.9);
+    // jato saindo da boca
+    vec2 ab=C-boca; float h=clamp(dot(p-boca,ab)/dot(ab,ab),0.,1.);
+    float dj=length(p-boca-ab*h);
+    float jato=1.-dj/(.012+.075*h*h) + (fluxo(vec2(h*9.-T*11.,dj*30.),vec2(-T*3.,0.))-.5)*1.3;
+    if(T<2.35) fogo(col,jato*(1.-seg(2.15,2.35))*.95);
+
+    vec2 q=(p-C)/R; float d=length(q), a=atan(q.y,q.x);
+    col+=vec3(1.,.36,.0)*exp(-max(d-.85,0.)*2.6)*.6*some;
+    // labaredas da borda, maiores atrás
+    float tras=smoothstep(-.2,1.,dot(normalize(q+.0001),vec2(-1.,.25)));
+    vec2 rq=rot(d*1.9-T*3.4)*q;                                     // enrola em espiral
+    float n=fluxo(rq*2.1,vec2(T*.7,-T*1.3)), n2=fluxo(rq*4.6+3.,vec2(-T*1.6,T));
+    float borda=(1.-d)*1.5+(n-.5)*(.9+1.5*tras)+(n2-.5)*(.35+.8*tras)+.14;
+    float alfa=smoothstep(-.03,.06,borda)*some;
+    // corpo esférico com faixas curvas de fogo
+    float z=sqrt(max(0.,1.-min(d*d,1.)));
+    vec2 sp=vec2(atan(q.x,z+.25)+T*2.6, asin(clamp(q.y,-1.,1.)));
+    float torce=fbm(sp*2.3+vec2(0.,-T*1.5));
+    float faixa=sin(sp.x*4.2+sp.y*3.6+torce*6.5);
+    float fina=sin(sp.x*9.-sp.y*5.+n2*7.-T*5.);
+    float tom=.40 + .25*smoothstep(-.15,.35,faixa) + .17*smoothstep(.55,.9,fina)*z
+            + .30*exp(-dot(q-vec2(-.12,.05),q-vec2(-.12,.05))*2.6)
+            - .28*smoothstep(.62,1.05,d) + (n-.5)*.35;
+    tom=mix(borda*.75,tom,smoothstep(.02,.35,1.-d));
+    col=mix(col,cor(tom),alfa);
+    col+=vec3(1.,.55,.08)*smoothstep(.12,0.,abs(d-.93+(n2-.5)*.18))*.45*some;   // brilho de contorno
+    col+=vec3(1.,.9,.6)*exp(-d*d*5.)*.22*some;
+    // fitas de vento claras contornando a esfera
+    for(int i=0;i<4;i++){ float fi=float(i);
+      vec2 w=rot(-.35+fi*.23)*(p-C);
+      float yy=(fi-1.5)*R*.72+sin(w.x/(R+.001)*2.4-T*7.+fi*1.9)*R*.22;
+      float faz=smoothstep(.2,.9,fbm(vec2(w.x*3.5-T*5.+fi*4.,fi)))*smoothstep(R*2.5,R*.6,abs(w.x+R*.6));
+      col=mix(col,vec3(1.,.93,.78),smoothstep(R*.045+.002,0.,abs(w.y-yy))*faz*.62*some);
+    }
+    col+=brasas((p-C)*1.+vec2(T*.5,0.),smoothstep(R*2.6,R,length(p-C))*some,0.);
+  }
+
+  // ===== IMPACTO: muralha de fogo =====
+  if(T>=2.75){
+    float t=T-2.75;
+    float sobe=ease(t/.42), baixa=seg(3.9,5.2);
+    float larg=(.16+.34*sobe)*(1.-.35*baixa), alt=(.14+.56*sobe)*(1.-.72*baixa);
+    vec2 c=vec2(alvo.x,chao+.07);
+    float h=massa(p,c,larg,alt,T)-baixa*1.0;
+    // fumaça escura com borda acesa por trás
+    float fu=massa(p,c+vec2(.02,.05+t*.12),larg*1.4,alt*1.28,T*.45+7.)-.1-seg(4.6,5.7)*1.2;
+    float fa=smoothstep(.0,.06,fu)*smoothstep(.05,.5,t);
+    vec3 fum=mix(vec3(.11,.035,.045),vec3(.95,.24,.01),smoothstep(.22,.02,fu)*(1.-seg(3.8,4.8)));
+    col=mix(col,fum,fa*.93);
+    col+=vec3(1.,.34,.0)*exp(-length((p-c)*vec2(1.,.8))*2.6)*.55*(1.-baixa);
+    fogo(col,h*.82);
+    // línguas compridas subindo (asas de fogo)
+    for(int i=0;i<2;i++){ float s=float(i)*2.-1.;
+      vec2 w=p-c; float y=clamp(w.y/(alt*1.45),0.,1.);
+      float x=s*(larg*(.18+.95*sin(y*2.5))-.04*sin(y*9.-T*9.));
+      float lw=.055*(1.-y)*smoothstep(0.,.15,y)*sobe*(1.-baixa);
+      float l=1.-abs(w.x-x)/max(lw,.0001)+(fluxo(vec2(w.x*13.,w.y*9.-T*9.),vec2(0.,-T*2.))-.5)*1.6;
+      if(lw>.002&&w.y>0.) fogo(col,l*.62);
+    }
+    // anel no chão
+    vec2 g=(p-vec2(alvo.x,chao))*vec2(1.,3.6); float Rg=.85*ease(t/.6);
+    col+=vec3(1.,.75,.25)*smoothstep(.045*(1.-seg(2.9,3.5)),0.,abs(length(g)-Rg))*(1.-seg(3.0,3.6));
+    col+=vec3(1.,.9,.6)*exp(-length(p-c-vec2(0.,.12))*3.)*(1.-seg(2.8,3.4));
+    col=mix(col,vec3(1.,.97,.85),(1.-seg(2.76,2.98))*.95);         // clarão
+  }
+
+  col+=brasas(p,clamp(luz*1.1+seg(2.75,3.)*(1.-seg(4.8,5.9))*.7,0.,1.)*.85,3.);
+  col+=vec3(.09,.028,.0)*luz;
+  col*=1.-.42*dot(uv/vec2(asp,1.),uv/vec2(asp,1.));
+  gl_FragColor=vec4(col,1.);
+}
+</script>
+<script>
+const cv=document.getElementById('c'), gl=cv.getContext('webgl',{preserveDrawingBuffer:true});
+const DUR=6.0;
+const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);
+  if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o};
+const pr=gl.createProgram();
+gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'));
+gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,document.getElementById('fs').textContent));
+gl.linkProgram(pr);gl.useProgram(pr);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+const uR=gl.getUniformLocation(pr,'res'),uT=gl.getUniformLocation(pr,'T');
+let t=0,vel=1,pausa=false,ant=null;
+function desenhar(){
+  const k=Math.min(devicePixelRatio,1.25), w=Math.round(innerWidth*k), h=Math.round(innerHeight*k);
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  gl.viewport(0,0,w,h);gl.uniform2f(uR,w,h);gl.uniform1f(uT,t);gl.drawArrays(gl.TRIANGLES,0,3);
+  document.getElementById('fase').textContent=t<1.2?'1 · Conjuração':t<2.1?'2 · A grande esfera':t<2.75?'3 · Disparo':t<4.4?'4 · Muralha de fogo':'5 · Brasas';
+}
+function quadro(ms){if(ant!==null&&!pausa)t=(t+Math.min(.05,(ms-ant)/1000)*vel)%DUR;ant=ms;desenhar();requestAnimationFrame(quadro)}
+document.getElementById('pausa').onclick=e=>{pausa=!pausa;e.target.textContent=pausa?'Continuar':'Pausar'};
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{vel=+b.dataset.v;pausa=false;document.getElementById('pausa').textContent='Pausar'});
+window.irPara=x=>{pausa=true;t=x;desenhar()};
+requestAnimationFrame(quadro);
+</script>
+</body>
+</html>
