@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.26.16",
+  "data": "2026-12-19",
+  "titulo": "Sem tela escurecida nas magias fortes",
+  "itens": [
+   "Magias de nível alto, Ascensão e golpes de chefe não escurecem mais a tela nem mostram o cartão com o nome",
+   "O aviso de texto para sair da área do golpe do chefe continua"
+  ]
+ },
+ {
   "versao": "0.26.15",
   "data": "2026-12-19",
   "titulo": "Vulkan no Windows: o jogo ficou bem mais leve",
