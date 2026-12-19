@@ -323,6 +323,7 @@ static func _area_old(parent: Node, center: Vector2, radius: float, el: String, 
 
 
 static func area(parent: Node, center: Vector2, radius: float, el: String, on_impact: Callable, els := [], estagio: int = 1) -> void:
+	on_impact = seguro(on_impact)
 	var rx := radius * RX
 	var tree := parent.get_tree()
 	var fused := els.size() > 1

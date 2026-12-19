@@ -1,5 +1,13 @@
 [
  {
+  "versao": "0.26.13",
+  "data": "2026-12-19",
+  "titulo": "Jogo não fecha mais no impacto de uma magia",
+  "itens": [
+   "Corrigida uma queda do jogo quando um ataque chegava ao alvo depois de quem o lançou já ter sumido"
+  ]
+ },
+ {
   "versao": "0.26.12",
   "data": "2026-12-16",
   "titulo": "Portas em quatro direções, casas novas à venda e avental",

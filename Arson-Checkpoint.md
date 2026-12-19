@@ -205,3 +205,6 @@ Física por dentro: o script dos monstros soma só ~4 ms por quadro nos medidore
 Queda encontrada: 12 rodadas fecharam com signal 11 em spell_art_p1.gd:217 (`on_hit.is_valid()` de um projétil cujo dono já foi apagado). Reproduzida em projeto mínimo (3/3); guardar `on_hit.get_object_id()` e testar `is_instance_id_valid` evitou a queda (3/3). Correção ainda NÃO aplicada no jogo.
 
 Aguardando aprovação da ordem.
+
+Ordem aprovada pelo dono (19/12/2026): 1 queda, 2 física/ataques dos monstros, 3 Vulkan (Forward+ x Mobile, dono escolhe), 4 efeitos na placa, 5 remover Web/Android, 6 resto. Testes futuros: tela cheia e zoom no máximo afastamento.
+- Item 1 feito (v0.26.13): `SpellArt.seguro()` + dono em DrawFx. Testes arte*, espiral, pilares OK; `--teste-gm` já falhava antes da correção. Os jogadores recebem Godot 4.4.1 (workflows), a queda e a correção foram conferidas em 4.4.1 e 4.7.2.

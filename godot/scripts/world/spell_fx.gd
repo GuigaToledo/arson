@@ -144,6 +144,7 @@ static func cone(parent: Node, pos: Vector2, dir: Vector2, length_px: float, hal
 
 ## Meteoro: cai do céu em `delay` segundos e chama `on_impact`.
 static func meteor(parent: Node, at: Vector2, delay: float, radius_tiles: float, on_impact: Callable, col := Color(-1, 0, 0)) -> void:
+	on_impact = SpellArt.seguro(on_impact)
 	var m := Meteor.new()
 	if col.r >= 0.0:
 		m.col = col

@@ -55,6 +55,8 @@ const FX_CHEIO := 22
 class DrawFx:
 	extends Node2D
 	var fn: Callable
+	## Dono de `fn`: se ele sumir do jogo, o efeito acaba (chamar a função dele derruba o Godot).
+	var fn_dono := 0
 	var life := 1.0
 	var t := 0.0
 	var seed_v := 0
@@ -103,6 +105,9 @@ class DrawFx:
 
 	func _draw() -> void:
 		var t0 := Prof.t()
+		if not is_instance_id_valid(fn_dono):
+			queue_free()
+			return
 		fn.call(self, t / life)
 		_desenhado = true
 		Prof.add("efeitos", t0)
@@ -364,9 +369,19 @@ class DashGhost:
 		PlaceholderPainter.ellipse(self, Vector2(0, -70), 7.0, 8.0, Color(0.7, 0.85, 1.0, a))
 
 
+## Ação para chamar mais tarde (impacto de magia). Se quem a criou já saiu do jogo, não faz nada:
+## perguntar `is_valid()` à função de um objeto apagado fecha o Godot (signal 11, 4.4.1 e 4.7.2).
+static func seguro(cb: Callable) -> Callable:
+	var id := cb.get_object_id()
+	return func():
+		if is_instance_id_valid(id) and cb.is_valid():
+			cb.call()
+
+
 static func fx(parent: Node, pos: Vector2, life: float, f: Callable, add := true, z := 4) -> DrawFx:
 	var n := DrawFx.new()
 	n.fn = f
+	n.fn_dono = f.get_object_id()
 	n.life = life
 	n.position = pos
 	n.z_index = z
