@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.26.18",
+  "data": "2026-12-19",
+  "titulo": "Arson agora é só para Windows",
+  "itens": [
+   "O site virou a página de download do instalador; a versão de navegador e o app Android saíram",
+   "O menu de progresso ficou com Copiar código e Importar"
+  ]
+ },
+ {
   "versao": "0.26.16",
   "data": "2026-12-19",
   "titulo": "Sem tela escurecida nas magias fortes",
