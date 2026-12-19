@@ -73,8 +73,33 @@ static func _pol(n: CanvasItem, pts: Array, c: Color, a := 1.0) -> void:
 		SpellArt.poly(n, PackedVector2Array(pts), _a(c, a))
 
 
+## Círculo de raio 1 pronto: o círculo inteiro (o caso comum) só é esticado e movido, sem 37 senos e
+## cossenos por vez.
+static var _volta := PackedVector2Array()
+## Triângulos de uma faixa (pares esquerda/direita), prontos por tamanho.
+static var _faixas := {}
+
+
+static func _faixa_idx(pares: int) -> PackedInt32Array:
+	var idx = _faixas.get(pares)
+	if idx == null:
+		var novo := PackedInt32Array()
+		for i in pares - 1:
+			var o := i * 2
+			novo.append_array(PackedInt32Array([o, o + 2, o + 3, o, o + 3, o + 1]))
+		_faixas[pares] = novo
+		return novo
+	return idx
+
+
 static func _ell(n: CanvasItem, p: Vector2, rx: float, c: Color, w: float, a: float, a0 := 0.0, a1 := TAU) -> void:
 	if a <= 0.01 or rx <= 1.0:
+		return
+	if a0 == 0.0 and a1 == TAU:
+		if _volta.is_empty():
+			for i in 37:
+				_volta.append(Vector2(cos(TAU * i / 36), sin(TAU * i / 36)))
+		n.draw_polyline(Transform2D(Vector2(rx, 0), Vector2(0, rx * 0.5), p) * _volta, _a(c, a), maxf(0.8, w))
 		return
 	var pts := PackedVector2Array()
 	var passos := 36
@@ -102,19 +127,17 @@ static func _choque(n: CanvasItem, p: Vector2, e: float, r: float, c: Color) -> 
 static func _fita(n: CanvasItem, pts: PackedVector2Array, w0: float, w1: float, c: Color, a: float) -> void:
 	if pts.size() < 2 or a <= 0.01:
 		return
-	# um quadrilátero por trecho: uma fita que se cruza não vira um borrão preenchido
-	var ant_e := Vector2.ZERO
-	var ant_d := Vector2.ZERO
-	for i in pts.size():
-		var d := (pts[mini(pts.size() - 1, i + 1)] - pts[maxi(0, i - 1)]).normalized()
-		var w := lerpf(w0, w1, float(i) / (pts.size() - 1))
-		var nrm := Vector2(-d.y, d.x) * w
-		var esq := pts[i] + nrm
-		var dir_ := pts[i] - nrm
-		if i > 0:
-			_pol(n, [ant_e, esq, dir_, ant_d], c, a)
-		ant_e = esq
-		ant_d = dir_
+	# um quadrilátero por trecho (uma fita que se cruza não vira um borrão), entregue já em triângulos:
+	# sem o motor recortar polígono nenhum
+	var m := pts.size()
+	var v := PackedVector2Array()
+	v.resize(m * 2)
+	for i in m:
+		var d := (pts[mini(m - 1, i + 1)] - pts[maxi(0, i - 1)]).normalized()
+		var nrm := Vector2(-d.y, d.x) * lerpf(w0, w1, float(i) / (m - 1))
+		v[i * 2] = pts[i] + nrm
+		v[i * 2 + 1] = pts[i] - nrm
+	ElemArt.tris(n, v, _faixa_idx(m), _a(c, a))
 
 
 static func _chama(n: CanvasItem, base: Vector2, w: float, h: float, sem: float, t: float, pal: Array, a: float) -> void:
@@ -123,16 +146,19 @@ static func _chama(n: CanvasItem, base: Vector2, w: float, h: float, sem: float,
 	var cores := [pal[2], pal[0], pal[1]]
 	for j in 3:
 		var sc := 1.0 - j * 0.27
-		var esq: Array = []
-		var dir_: Array = []
+		var v := PackedVector2Array()
+		v.resize(18)
 		for i in 9:
 			var q := i / 8.0
 			var sway := sin(t * 9.0 + sem * 3.0 + q * 5.0) * w * 0.5 * q + sin(t * 15.0 + sem + q * 9.0) * w * 0.2 * q
 			var meia := w * sc * pow(1.0 - q, 0.7) * (1.0 + 0.3 * sin(q * 6.0 + sem))
 			var p := base + Vector2(sway, -q * h * sc)
-			esq.append(p + Vector2(-meia, 0))
-			dir_.push_front(p + Vector2(meia, 0))
-		_pol(n, esq + dir_, cores[j], a * (0.55 if j == 0 else 0.8))
+			v[i * 2] = p + Vector2(-meia, 0)
+			v[i * 2 + 1] = p + Vector2(meia, 0)
+		var al := a * (0.55 if j == 0 else 0.8)
+		if al > 0.01:
+			# uma chamada só, já em triângulos (mesmo custo de vídeo do polígono, sem recortar)
+			RenderingServer.canvas_item_add_triangle_array(n.get_canvas_item(), _faixa_idx(9), v, PackedColorArray([_a(cores[j], al)]))
 
 
 static func _raio(n: CanvasItem, a_: Vector2, b: Vector2, sem: int, w: float, c: Color, a: float, t: float) -> void:

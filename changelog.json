@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.26.14",
+  "data": "2026-12-19",
+  "titulo": "Magias de fogo e personagens mais leves",
+  "itens": [
+   "Chamas, fitas e círculos das magias custam bem menos para desenhar",
+   "Com o jogo lento, a pose dos personagens deixa de ser calculada duas vezes no mesmo quadro"
+  ]
+ },
+ {
   "versao": "0.26.13",
   "data": "2026-12-19",
   "titulo": "Jogo não fecha mais no impacto de uma magia",

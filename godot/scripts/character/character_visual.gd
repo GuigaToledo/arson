@@ -219,9 +219,21 @@ func _atualizar_aura() -> void:
 		_aura_serie.definir(melhor[0], melhor[1])
 
 
+## Jogo lento: a física roda 2 ou 3 vezes por quadro e a pose era calculada em todas, mas só a
+## última aparece na tela. Guarda o tempo das repetidas e aplica junto na próxima.
+var _tick_quadro := -1
+var _tick_sobra := 0.0
+
+
 func tick(delta: float, new_dir: String, new_anim: String, speed: float) -> void:
+	var quadro := Engine.get_process_frames()
+	if quadro == _tick_quadro and new_anim == anim and new_dir == dir and Engine.is_in_physics_frame():
+		_tick_sobra += delta
+		return
+	_tick_quadro = quadro
 	var t0 := Prof.t()
-	_tick_inner(delta, new_dir, new_anim, speed)
+	_tick_inner(delta + _tick_sobra, new_dir, new_anim, speed)
+	_tick_sobra = 0.0
 	Prof.add("pose_personagens", t0)
 
 
