@@ -256,6 +256,9 @@ static func cloud(parent: Node, pos: Vector2, rx: float, col: Color, count := 7,
 
 
 static func impact(parent: Node, pos: Vector2, el: String, big := false) -> void:
+	if el == "lava":
+		preload("res://scripts/world/lava_fx.gd").explosao(parent, pos, big)
+		return
 	if el == "fogo":
 		preload("res://scripts/world/fogo_fx.gd").explosao(parent, pos, big)
 		return

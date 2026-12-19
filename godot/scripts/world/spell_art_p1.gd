@@ -151,6 +151,18 @@ class Proj:
 		_from = global_position
 		_last = target.global_position
 		_dist = maxf(1.0, _from.distance_to(_last))
+		if el == "lava" and els == ["lava"]:
+			var lava := preload("res://scripts/world/lava_fx.gd")
+			speed *= 1.35
+			_raio_px = (22.0 + 3.0 * clampi(estagio - 1, 0, 4)) * (1.45 if big else 1.0)
+			var rumo := (_last - _from).normalized()
+			_bola = lava.bola(self, _raio_px, rumo)
+			_bola.position = Vector2(0, -44)
+			_bola.scale = Vector2.ONE * 0.45
+			preload("res://scripts/world/fogo_fx.gd").selo_em_pe(get_parent(), _from + Vector2(0, -44) + rumo * 10.0, rumo, _raio_px * 1.9, 0.45)
+			_light = LightKit.make(SpellArt.cor(el), 1.4 if big else 1.0, 0.9, false, 0.2)
+			add_child(_light)
+			return
 		if el == "fogo" and els == ["fogo"]:
 			var fx := preload("res://scripts/world/fogo_fx.gd")
 			speed *= 1.35   # pedido do dono: ataque à distância mais rápido
@@ -198,6 +210,8 @@ class Proj:
 			global_position = p
 			_light.position = Vector2(0, -44)
 			_bola.scale = Vector2.ONE * minf(1.0, 0.45 + _t * 5.0)
+			if el == "lava":
+				preload("res://scripts/world/lava_fx.gd").cauda(_bola, p.distance_to(_from), _raio_px)
 			if k >= 1.0:
 				if on_hit.is_valid() and is_instance_valid(target):
 					on_hit.call()

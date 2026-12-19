@@ -96,6 +96,9 @@ static func _cc_old(parent: Node, center: Vector2, radius: float, el: String) ->
 
 
 static func cc(parent: Node, center: Vector2, radius: float, el: String) -> void:
+	if el == "lava":
+		preload("res://scripts/world/lava_fx.gd").lago(parent, center, radius)
+		return
 	var rx := radius * RX
 	MagiaFx.circulo(parent, center, rx, [el], 1.4)
 	MagiaFx.marca(parent, center, el, rx * 0.75, 4.5)
@@ -331,6 +334,13 @@ static func area(parent: Node, center: Vector2, radius: float, el: String, on_im
 		# Chuva de Fogo no visual novo; o dano continua em 0,6 s
 		preload("res://scripts/world/fogo_fx.gd").chuva(parent, center, radius)
 		tree.create_timer(0.6).timeout.connect(on_impact)
+		return
+	if el == "lava" and not fused:
+		# Meteoro no visual novo; o dano continua em 0,6 s
+		preload("res://scripts/world/lava_fx.gd").meteoro(parent, center, radius)
+		tree.create_timer(0.6).timeout.connect(func():
+			shake(parent, 7.0, 0.6)
+			on_impact.call())
 		return
 	MagiaFx.area(parent, center, rx, els if not els.is_empty() else [el], boost)
 	# Estágio visual da área (B3): acompanha o tamanho da área
