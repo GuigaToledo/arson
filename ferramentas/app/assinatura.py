@@ -24,6 +24,9 @@ for g in sorted(raiz.rglob("*.gdextension")):
     if ".godot" not in g.parts:
         partes.append("ext:" + g.relative_to(raiz).as_posix() + ":" + hashlib.md5(g.read_bytes()).hexdigest())
 partes.append("godot:" + (sys.argv[2] if len(sys.argv) > 2 else "4.4.1"))
+# o renderizador é lido do próprio app ao abrir: quando muda no Windows, precisa do instalador novo
+if len(sys.argv) > 3 and sys.argv[3] == "windows":
+    partes.append("render:" + " ".join(re.findall(r"^(?:renderer/rendering_method|rendering_device/driver)\.windows=.*$", proj, re.M)))
 sig = hashlib.md5("\n".join(partes).encode()).hexdigest()[:12]
 (raiz / "app").mkdir(exist_ok=True)
 (raiz / "app/assinatura.txt").write_text(sig + "\n")

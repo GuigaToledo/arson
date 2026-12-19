@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.26.15",
+  "data": "2026-12-19",
+  "titulo": "Vulkan no Windows: o jogo ficou bem mais leve",
+  "itens": [
+   "O jogo instalado agora usa Vulkan (Forward+) e a placa de vídeo faz mais do trabalho; o instalador baixa e atualiza sozinho uma vez",
+   "O chão e a lava não mostram mais emendas no Vulkan",
+   "Quem tiver placa sem Vulkan continua jogando em OpenGL"
+  ]
+ },
+ {
   "versao": "0.26.14",
   "data": "2026-12-19",
   "titulo": "Magias de fogo e personagens mais leves",

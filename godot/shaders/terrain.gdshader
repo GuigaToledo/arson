@@ -20,7 +20,9 @@ uniform int q = 2;
 
 varying vec2 grid;
 
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+// só números inteiros dentro do seno: no Vulkan, com 127.1 e 311.7, o mesmo ponto dava valores
+// diferentes dos dois lados da célula do ruído e o chão aparecia com emendas
+float hash(vec2 p) { p = mod(p, 512.0); return fract(sin(p.x * 127.0 + p.y * 311.0) * 43758.5453); }
 float vnoise(vec2 p) {
 	vec2 i = floor(p);
 	vec2 f = fract(p);

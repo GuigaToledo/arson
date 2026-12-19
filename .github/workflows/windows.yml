@@ -49,7 +49,7 @@ jobs:
         run: |
           echo "${GITHUB_SHA::7}" > godot/app/jogo.txt
           cp godot/web/changelog.json godot/app/changelog.json
-          python3 ferramentas/app/assinatura.py godot ${GODOT_VERSION}
+          python3 ferramentas/app/assinatura.py godot ${GODOT_VERSION} windows
 
       - name: Importar
         run: $HOME/godot --headless --path godot --import 2>&1 | tail -5 || true

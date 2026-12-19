@@ -330,9 +330,10 @@ func _teste_ui(ui: EquipmentPanel, dlg: NpcDialog, gm: GameMenu) -> void:
 	gm.toggle()
 	gm._show(1)
 	# teste da barra: põe uma magia em cada uma das 8 casas tocando na tela de verdade
-	var tr: SpellTree = gm._tree
+	# a aba Magias é a espiral (grimorio_espiral.gd, testada em --teste-espiral); a barra antiga só se existir
+	var tr: SpellTree = gm._tree as SpellTree
 	var res := []
-	for j in 8:
+	for j in (8 if tr != null else 0):
 		tr._sel_id = "luz:1" if j % 2 == 0 else "%s:1" % player.elem_a()
 		var want := tr._sel_id
 		for f in 3:
@@ -358,7 +359,7 @@ func _teste_ui(ui: EquipmentPanel, dlg: NpcDialog, gm: GameMenu) -> void:
 			res.append("%d:FALHOU bar=%s em=%s" % [j + 1, player.bar, hits])
 		else:
 			res.append("%d:ok" % (j + 1))
-	print("TESTE barra ", res, " arvore=", tr.get_global_rect(), " tela=", get_viewport().get_visible_rect().size)
+	print("TESTE barra ", res, " arvore=", tr.get_global_rect() if tr != null else Rect2(), " tela=", get_viewport().get_visible_rect().size)
 	gm.toggle()
 	var lv := {}
 	for m in get_tree().get_nodes_in_group("monsters"):

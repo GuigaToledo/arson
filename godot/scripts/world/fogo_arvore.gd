@@ -28,7 +28,7 @@ uniform float amp = 1.5;
 varying vec4 tom;
 void vertex() {
 	tom = COLOR;" + Vento.VERTICE + "}
-float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float h(vec2 p) { p = mod(p, 512.0); return fract(sin(p.x * 127.0 + p.y * 311.0) * 43758.5453); }
 float ruido(vec2 p) {
 	vec2 i = floor(p);
 	vec2 f = fract(p);

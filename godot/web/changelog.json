@@ -1,5 +1,32 @@
 [
  {
+  "versao": "0.26.15",
+  "data": "2026-12-19",
+  "titulo": "Vulkan no Windows: o jogo ficou bem mais leve",
+  "itens": [
+   "O jogo instalado agora usa Vulkan (Forward+) e a placa de vídeo faz mais do trabalho; o instalador baixa e atualiza sozinho uma vez",
+   "O chão e a lava não mostram mais emendas no Vulkan",
+   "Quem tiver placa sem Vulkan continua jogando em OpenGL"
+  ]
+ },
+ {
+  "versao": "0.26.14",
+  "data": "2026-12-19",
+  "titulo": "Magias de fogo e personagens mais leves",
+  "itens": [
+   "Chamas, fitas e círculos das magias custam bem menos para desenhar",
+   "Com o jogo lento, a pose dos personagens deixa de ser calculada duas vezes no mesmo quadro"
+  ]
+ },
+ {
+  "versao": "0.26.13",
+  "data": "2026-12-19",
+  "titulo": "Jogo não fecha mais no impacto de uma magia",
+  "itens": [
+   "Corrigida uma queda do jogo quando um ataque chegava ao alvo depois de quem o lançou já ter sumido"
+  ]
+ },
+ {
   "versao": "0.26.12",
   "data": "2026-12-16",
   "titulo": "Portas em quatro direções, casas novas à venda e avental",
