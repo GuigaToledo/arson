@@ -12,6 +12,8 @@ const METEORO := preload("res://shaders/fogo_meteoro.gdshader")
 const MARCA := preload("res://shaders/fogo_marca.gdshader")
 const TEX_SELO := preload("res://assets/vf/magia/selo_fogo.png")
 const TEX_HALO := preload("res://assets/vf/magia/selo_fogo_halo.png")
+const TEX_AGUA := preload("res://assets/vf/magia/selo_agua.png")
+const TEX_AGUA_HALO := preload("res://assets/vf/magia/selo_agua_halo.png")
 
 const U := 330.0            # pixels por unidade do shader
 const TILE_RX := 90.5       # raio de 1 quadrado na tela (losango 128x64)
@@ -87,19 +89,19 @@ static func _plano_em_pe(dir: Vector2) -> Vector4:
 
 
 ## Círculo em pé na frente do cajado. Fica por cima da magia, que parece sair de dentro dele.
-static func selo_em_pe(pai: Node, pos: Vector2, dir: Vector2, raio_px := 46.0, dur := 0.6) -> void:
+static func selo_em_pe(pai: Node, pos: Vector2, dir: Vector2, raio_px := 46.0, dur := 0.6, azul := false) -> void:
 	var r := raio_px / U
 	var q := _quadro(pai, pos, SELO, _quad(raio_px * 1.7, raio_px * 1.7), dur,
-		{"selo": TEX_SELO, "halo": TEX_HALO, "plano": _plano_em_pe(dir), "raio": r}, 7)
+		{"selo": TEX_AGUA if azul else TEX_SELO, "halo": TEX_AGUA_HALO if azul else TEX_HALO, "plano": _plano_em_pe(dir), "raio": r, "azul": azul}, 7)
 	q.usa_forca = true
 	q.entra = 0.08
 	q.sai = dur * 0.4
 
 
 ## Círculo deitado no chão.
-static func selo_chao(pai: Node, pos: Vector2, raio_px: float, dur: float, colunas := true) -> void:
+static func selo_chao(pai: Node, pos: Vector2, raio_px: float, dur: float, colunas := true, azul := false) -> void:
 	var q := _quadro(pai, pos, SELO, Rect2(-raio_px * 1.4, -raio_px * 1.1, raio_px * 2.8, raio_px * 1.9), dur,
-		{"selo": TEX_SELO, "halo": TEX_HALO, "plano": Vector4(1, 0, 0, 2), "raio": raio_px / U, "colunas": colunas}, -3)
+		{"selo": TEX_AGUA if azul else TEX_SELO, "halo": TEX_AGUA_HALO if azul else TEX_HALO, "azul": azul, "plano": Vector4(1, 0, 0, 2), "raio": raio_px / U, "colunas": colunas}, -3)
 	q.usa_forca = true
 	q.entra = 0.25
 	q.sai = minf(0.6, dur * 0.3)

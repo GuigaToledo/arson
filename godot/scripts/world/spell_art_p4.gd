@@ -350,6 +350,10 @@ static func cone(parent: Node, pos: Vector2, dir: Vector2, length_px: float, hal
 	if el == "fogo":
 		preload("res://scripts/world/fogo_fx.gd").sopro(parent, pos, dir, length_px, half_ang)
 		return
+	if el == "agua":
+		preload("res://scripts/world/agua_fx.gd").onda(parent, pos, dir, length_px, half_ang)
+		shake(parent, 3.0, 0.4)
+		return
 	_rastro(parent, pos, Vector2(dir.x, dir.y * 0.55) * length_px, el, [0.45, 0.85])
 	if AnimeArt.tem(el):
 		AnimeArt.cone(parent, pos, dir, length_px, half_ang, el)

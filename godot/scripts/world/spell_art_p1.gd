@@ -151,6 +151,14 @@ class Proj:
 		_from = global_position
 		_last = target.global_position
 		_dist = maxf(1.0, _from.distance_to(_last))
+		if el == "agua" and els == ["agua"]:
+			speed *= 1.35
+			preload("res://scripts/world/agua_fx.gd").jato(get_parent(), _from, target, maxf(0.08, _dist / speed))
+			_bola = Node2D.new()   # o desenho é o jato; este nó só acompanha a chegada
+			add_child(_bola)
+			_light = LightKit.make(SpellArt.cor(el), 1.4 if big else 1.0, 0.9, false, 0.2)
+			add_child(_light)
+			return
 		if el == "lava" and els == ["lava"]:
 			var lava := preload("res://scripts/world/lava_fx.gd")
 			speed *= 1.35

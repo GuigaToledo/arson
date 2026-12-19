@@ -96,6 +96,9 @@ static func _cc_old(parent: Node, center: Vector2, radius: float, el: String) ->
 
 
 static func cc(parent: Node, center: Vector2, radius: float, el: String) -> void:
+	if el == "agua":
+		preload("res://scripts/world/agua_fx.gd").mare(parent, center, radius)
+		return
 	if el == "lava":
 		preload("res://scripts/world/lava_fx.gd").lago(parent, center, radius)
 		return
@@ -340,6 +343,13 @@ static func area(parent: Node, center: Vector2, radius: float, el: String, on_im
 		preload("res://scripts/world/lava_fx.gd").meteoro(parent, center, radius)
 		tree.create_timer(0.6).timeout.connect(func():
 			shake(parent, 7.0, 0.6)
+			on_impact.call())
+		return
+	if el == "agua" and not fused:
+		# Dilúvio no visual novo; o dano continua em 0,4 s
+		preload("res://scripts/world/agua_fx.gd").diluvio(parent, center, radius)
+		tree.create_timer(0.4).timeout.connect(func():
+			shake(parent, 6.0, 0.6)
 			on_impact.call())
 		return
 	MagiaFx.area(parent, center, rx, els if not els.is_empty() else [el], boost)

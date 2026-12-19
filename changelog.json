@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.26.22",
+  "data": "2026-12-19",
+  "titulo": "Magias de Água em estilo anime",
+  "itens": [
+   "Jato, Maré Sufocante, Onda e Dilúvio com visual novo e círculos rúnicos azuis",
+   "O Jato bate de frente no alvo e espirra; no Dilúvio a água respeita quem está na frente ou atrás",
+   "Escudo de Água ganhou anéis de correnteza e explode numa onda quando acaba (a explosão é só visual)"
+  ]
+ },
+ {
   "versao": "0.26.21",
   "data": "2026-12-19",
   "titulo": "Magias de Lava em estilo anime",
