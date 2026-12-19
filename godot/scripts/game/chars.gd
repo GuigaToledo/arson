@@ -39,14 +39,6 @@ static func _migrar_antigo() -> void:
 	if FileAccess.file_exists(OLD_PATH) and not FileAccess.file_exists(path(1)):
 		DirAccess.copy_absolute(OLD_PATH, path(1))
 		DirAccess.remove_absolute(OLD_PATH)
-		# o nome que já era usado na rede vira o nome do personagem 1
-		if OS.has_feature("web") and JavaScriptBridge.eval("typeof window.ArsonNet !== 'undefined'", true):
-			var nm := str(JavaScriptBridge.get_interface("ArsonNet").savedName()).strip_edges()
-			if nm != "":
-				var c := ConfigFile.new()
-				if c.load(path(1)) == OK:
-					c.set_value("jogador", "nome", nm)
-					c.save(path(1))
 
 
 static func info(n: int) -> Dictionary:

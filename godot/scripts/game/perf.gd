@@ -48,9 +48,9 @@ func _ready() -> void:
 	apply()
 
 
-## Jogo instalado ou rodando direto no computador (nem navegador, nem celular).
+## Jogo instalado ou rodando direto no computador.
 static func no_computador() -> bool:
-	return not OS.has_feature("web") and not OS.has_feature("mobile")
+	return not OS.has_feature("mobile")
 
 
 ## Teto da qualidade automática. No celular para no nível 3 (acima disso o FPS cai pela metade).

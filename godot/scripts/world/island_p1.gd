@@ -109,14 +109,9 @@ func _exit_tree() -> void:
 	CombatText.items.clear()
 
 
-## Ganchos de teste: linha de comando (-- --teste-x) ou, no navegador, ?teste=x,y=1 (vira --teste-x, --teste-y=1).
+## Ganchos de teste: linha de comando (-- --teste-x).
 func _test_args() -> Array:
-	var out: Array = Array(OS.get_cmdline_user_args())
-	if OS.has_feature("web"):
-		var q := str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('teste') || ''", true))
-		for t in q.split(",", false):
-			out.append("--teste-" + t)
-	return out
+	return Array(OS.get_cmdline_user_args())
 
 
 func _free_tile(near: Vector2) -> Vector2:

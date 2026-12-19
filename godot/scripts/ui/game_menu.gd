@@ -3,32 +3,17 @@ class_name GameMenu
 extends "res://scripts/ui/game_menu_p1.gd"
 
 
-func _download() -> void:
-	var code := _export_code()
-	if OS.has_feature("web"):
-		JavaScriptBridge.download_buffer(code.to_utf8_buffer(), "arson-%s-%s.txt" % [Chars.nome, Time.get_date_string_from_system()], "text/plain")
-	else:
-		DisplayServer.clipboard_set(code)
-	CombatText.add(player.global_position + Vector2(0, -130), "Progresso exportado", Color(1, 0.85, 0.4), true)
-
-
 func _copy() -> void:
 	DisplayServer.clipboard_set(_export_code())
 	CombatText.add(player.global_position + Vector2(0, -130), "Código copiado", Color(1, 0.85, 0.4), true)
 
 
 func _go_title() -> void:
-	if OS.has_feature("web"):
-		JavaScriptBridge.eval("location.reload()")
-	else:
-		get_tree().reload_current_scene()
+	get_tree().reload_current_scene()
 
 
 func _alert(t: String) -> void:
-	if OS.has_feature("web"):
-		JavaScriptBridge.eval("alert(%s)" % JSON.stringify(t))
-	else:
-		push_warning(t)
+	push_warning(t)
 
 
 func import_code(code: String) -> void:
@@ -54,24 +39,16 @@ func import_code(code: String) -> void:
 
 
 func _paste() -> void:
-	if not OS.has_feature("web"):
-		import_code(DisplayServer.clipboard_get())
-		return
-	var s = JavaScriptBridge.eval("prompt('Cole aqui o código de progresso (começa com ARSON2:)') || ''", true)
-	if str(s).strip_edges() == "":
-		return
-	var ok = JavaScriptBridge.eval("confirm('Importar vai substituir o progresso DESTE personagem. Continuar?')", true)
-	if ok:
-		import_code(str(s))
+	import_code(DisplayServer.clipboard_get())
 
 
 # ------------------------------------------------------------ Progresso
 func _page_save() -> Control:
 	var v := _vbox(12)
-	v.add_child(_lbl("O progresso é salvo sozinho neste navegador a cada poucos segundos. Para não perder nada se o navegador limpar os dados (ou para jogar em outro aparelho), exporte e guarde o código ou o arquivo.", 14, DIM))
+	v.add_child(_lbl("O progresso é salvo sozinho neste computador a cada poucos segundos. Para ter uma cópia (ou jogar em outro computador), copie o código e guarde.", 14, DIM))
 	var h1 := HBoxContainer.new()
 	h1.add_theme_constant_override("separation", 8)
-	for b in [_btn("Baixar arquivo de progresso", _download), _btn("Copiar código", _copy), _btn("Importar (colar código)", _paste)]:
+	for b in [_btn("Copiar código", _copy), _btn("Importar (colar código)", _paste)]:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		h1.add_child(b)
 	v.add_child(h1)

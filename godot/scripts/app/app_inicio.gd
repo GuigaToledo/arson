@@ -1,5 +1,5 @@
 extends Control
-## App (Android e Windows): primeira tela. Confere atualização e, se o app fechou sozinho da última vez,
+## Jogo instalado: primeira tela. Confere atualização e, se o app fechou sozinho da última vez,
 ## mostra onde parou (para mandar print) antes de abrir o jogo em modo leve.
 
 const GAME := "res://scenes/island.tscn"

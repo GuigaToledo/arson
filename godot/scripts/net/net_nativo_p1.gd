@@ -1,11 +1,11 @@
 ## Parte 1 de 2 de net_nativo.gd (a classe foi dividida em arquivos curtos que se herdam em cadeia).
 extends Node
 
-## Rede do app (celular/computador), compatível com a rede do navegador (web/arson_net.js):
+## Rede do jogo (PeerJS com WebRTC):
 ## fala o mesmo protocolo do PeerJS (servidor de salas 0.peerjs.com por WebSocket, dados por WebRTC
 ## com mensagens JSON), então o app entra no mesmo mundo que os jogadores do navegador.
 ## O primeiro a chegar vira o anfitrião (ID fixo); os outros se conectam nele.
-## Mesmas funções que o NetSync chama no ArsonNet do navegador.
+## Funções que o NetSync chama.
 ## Precisa da extensão WebRTC nativa (addons/webrtc_native).
 
 const SERVIDOR := "wss://arson-sinal.arson-rpg.workers.dev/peerjs"
@@ -202,7 +202,7 @@ func _try_host() -> void:
 	_open_ws(_host_id())
 
 
-# ------------------------------------------------------------ API (igual ao ArsonNet do navegador)
+# ------------------------------------------------------------ API
 func start(nome: String) -> void:
 	if _running:
 		return
@@ -345,14 +345,6 @@ func saveName(n: String) -> void:
 	var f := FileAccess.open("user://nome.txt", FileAccess.WRITE)
 	if f:
 		f.store_string(n.substr(0, 16))
-
-
-func updateReady() -> bool:
-	return false  # o app se atualiza pelo AppUpdate
-
-
-func reloadForUpdate(_slot) -> void:
-	pass
 
 
 func _join() -> void:

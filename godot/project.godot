@@ -7,7 +7,6 @@ config/name="Arson"
 config/description="RPG isométrico 2D de fantasia medieval realista."
 config/icon="res://icon.png"
 run/main_scene="res://scenes/island.tscn"
-run/main_scene.android="res://scenes/app_inicio.tscn"
 run/main_scene.arsonpc="res://scenes/app_inicio.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")
 
@@ -24,7 +23,6 @@ window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/size/mode.arsonpc=3
 window/size/initial_position_type.arsonpc=1
-window/handheld/orientation=4
 
 [debug]
 
@@ -37,10 +35,9 @@ common/max_physics_steps_per_frame=3
 [rendering]
 
 renderer/rendering_method="gl_compatibility"
-; Windows (instalador): Forward+ com Vulkan. Web e Android continuam em gl_compatibility.
+; Windows (instalador): Forward+ com Vulkan. A base gl_compatibility vale para o editor e o servidor.
 renderer/rendering_method.windows="forward_plus"
 rendering_device/driver.windows="vulkan"
-renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
 
 textures/canvas_textures/default_texture_filter=1

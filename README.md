@@ -1,17 +1,12 @@
 # Arson
 
-MMORPG online no navegador. Todos os jogadores ficam no mesmo mundo.
+MMORPG 2D isométrico (Godot 4) para Windows. Todos os jogadores ficam no mesmo mundo.
 
-**Jogar:** https://guigatoledo.github.io/arson/ (versão Godot)
+**Baixar:** https://guigatoledo.github.io/arson/ (instale uma vez; o jogo se atualiza sozinho)
+
+As versões de navegador e Android foram removidas em 19/12/2026 (continuam no histórico do git).
 
 **Versão 3D antiga (congelada):** https://guigatoledo.github.io/arson/3d/
-
-- Movimento livre (WASD / setas)
-- Espaço seleciona alvo · Numpad 1–6 lança magias · Q/E poções · Enter abre o chat
-- Mago: Ignis, Sopro de Chamas (cone), Corrente Elétrica (chain lightning), Meteoro (área), Nova Flamejante
-- Mundo em 3D com personagens e monstros animados por esqueleto; o chão e o cenário são gerados por código.
-
-Rede: PeerJS. O primeiro jogador hospeda o mundo e, se ele sair, outro assume automaticamente.
 
 ## Nova versão (Godot 4, 2D isométrico) — em construção
 

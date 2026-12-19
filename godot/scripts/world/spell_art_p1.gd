@@ -11,10 +11,10 @@ const RX := 90.5  # raio de 1 tile na tela (semieixo x da elipse isométrica)
 static var boost := 0
 ## Celular/tablet: efeitos com menos partículas e redesenho mais espaçado.
 static var MOBILE := Settings.is_mobile()
-## Linhas suavizadas: na web a imagem já é desenhada com o dobro de pixels, então não precisa (e pesa).
-static var AA := not OS.has_feature("web")
+## Linhas suavizadas.
+static var AA := true
 ## Intervalo normal entre redesenhos de um efeito.
-static var PASSO_BASE := 1.0 / 20.5 if MOBILE or OS.has_feature("web") else 1.0 / 30.5
+static var PASSO_BASE := 1.0 / 20.5 if MOBILE else 1.0 / 30.5
 ## Intervalo entre redesenhos dos efeitos; o Perf aumenta quando o FPS cai (menos desenho, mais fôlego).
 static var PASSO := PASSO_BASE
 ## Quantas explosões de partículas existem agora (acima do limite as novas ficam bem menores).

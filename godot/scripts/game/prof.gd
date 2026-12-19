@@ -9,7 +9,7 @@ static var count := {}
 ## O teste de desempenho liga isto para o registro periódico do Perf não zerar os medidores no meio da medida.
 static var segurar := false
 ## Também no app do Windows: o registro (e os relatórios de "jogo lento") passam a trazer onde o quadro gasta tempo.
-static var on := OS.has_feature("android") or OS.has_feature("editor") or OS.has_feature("arsonpc") or "--prof" in OS.get_cmdline_user_args()
+static var on := OS.has_feature("editor") or OS.has_feature("arsonpc") or "--prof" in OS.get_cmdline_user_args()
 
 
 static func t() -> int:

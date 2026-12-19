@@ -49,7 +49,7 @@ static var lod := false
 const LOD_SLOTS := [S.SHOULDERS, S.HANDS, S.FEET, S.CAPE]
 var _draw_acc := 1.0
 ## Quantas vezes por segundo o desenho é refeito (no navegador o desenho por código é mais lento).
-var draw_hz := 24.0 if OS.has_feature("web") else 30.0
+var draw_hz := 30.0
 ## O personagem do jogador sempre anima liso; os outros seguem a qualidade.
 var is_main := false
 var _eye_light: PointLight2D

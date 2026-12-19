@@ -128,8 +128,6 @@ static func safe_mode() -> bool:
 		var boot = (Engine.get_main_loop() as SceneTree).root.get_node_or_null("Boot")
 		if boot and boot.crashes >= 1:
 			_leve = 1
-		if OS.has_feature("web"):
-			_leve = 1 if str(JavaScriptBridge.eval("(function(){try{return localStorage.getItem('arson-leve')||''}catch(e){return ''}})()", true)) == "1" else 0
 	return _leve == 1
 
 
@@ -139,11 +137,8 @@ static func very_safe() -> bool:
 	return boot != null and boot.crashes >= 2
 
 
-## Celular/tablet? (Android, iPhone, iPad — inclusive o iPad que se diz "Mac").
+## Celular/tablet? O jogo é só para PC; fica para os ajustes leves que ainda perguntam.
 static func is_mobile() -> bool:
 	if _mobile < 0:
-		var m := OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios")
-		if not m and OS.has_feature("web"):
-			m = bool(JavaScriptBridge.eval("/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent))", true))
-		_mobile = 1 if m else 0
+		_mobile = 1 if OS.has_feature("mobile") else 0
 	return _mobile == 1

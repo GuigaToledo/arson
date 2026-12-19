@@ -200,11 +200,7 @@ func _versao() -> String:
 
 
 func _wiki() -> void:
-	if OS.has_feature("web"):
-		# no navegador abre em outra aba, sem sair do jogo
-		JavaScriptBridge.eval("window.open('%s', '_blank') || location.assign('%s')" % [WIKI, WIKI])
-	else:
-		OS.shell_open(WIKI)
+	OS.shell_open(WIKI)
 
 
 ## Página com tudo o que já foi feito, da versão mais recente para a mais antiga.

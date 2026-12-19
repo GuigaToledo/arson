@@ -1,7 +1,7 @@
 ﻿# AGENTS.md — Arson (modo equipe)
 
 ## Projeto
-- MMORPG web (raiz = versão web/Godot export; `godot/` = projeto Godot 4; `servidor-jogo/` = servidor; `3d/` = versão antiga congelada).
+- MMORPG web (só Windows; raiz = site de download; `godot/` = projeto Godot 4; `servidor-jogo/` = servidor; `3d/` = versão antiga congelada).
 - Leia `README.md` antes de mudanças grandes. Não reabra/refatore a versão 3D antiga sem pedido.
 
 ## Estado Atual (Active)
@@ -49,7 +49,7 @@ Ajustando organização visual para maior clareza e foco.
 - **skills de documento (docx/pdf/xlsx/pptx/docs)**: só quando o entregável for esse formato.
 
 ## Fluxo de trabalho (Arson)
-1. **Mapear**: explore identifica arquivos-alvo e dependências (Godot: `godot/scripts/`, `godot/data/`; web: `index.html`, `arson_net.js`; servidor: `servidor-jogo/`).
+1. **Mapear**: explore identifica arquivos-alvo e dependências (Godot: `godot/scripts/`, `godot/data/`; site: `godot/web/`; servidor: `servidor-jogo/`).
 2. **Planejar**: separar trabalho por arquivo/módulo. Mudanças independentes podem ir em paralelo (general/grok -Isolated em repo git); núcleo compartilhado fica com um agente só.
 3. **Implementar**: mudanças pequenas e consistentes com o estilo existente. Não mexer em assets grandes/binários sem necessidade.
 4. **Verificar (obrigatório para código)**: carregar `code-verify` e executar checks/testes reais. Para Godot, preferir testes/execução headless; nunca abrir janela/GUI.

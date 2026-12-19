@@ -1,9 +1,9 @@
-"""Assinatura do app Android: muda quando o APK precisa ser reinstalado.
+"""Assinatura do jogo instalado: muda quando o instalador precisa ser rodado de novo.
 
 O app baixa só o pacote do jogo (.pck). Isso funciona enquanto não mudam coisas lidas quando
 o Godot abre: nomes de classe (class_name), autoloads, a versão do Godot e o boot.gd.
-Esta assinatura junta tudo isso; se o pacote novo tiver outra assinatura, o app pede para
-baixar o APK novo em vez do pacote.
+Esta assinatura junta tudo isso; se o pacote novo tiver outra assinatura, o jogo baixa
+o instalador novo em vez do pacote.
 Uso: python3 ferramentas/app/assinatura.py godot  (escreve godot/app/assinatura.txt)
 """
 import hashlib, pathlib, re, sys
@@ -19,7 +19,7 @@ proj = (raiz / "project.godot").read_text(encoding="utf-8")
 auto = re.search(r"\[autoload\](.*?)(\n\[|\Z)", proj, re.S)
 partes.append("autoload:" + (auto.group(1).strip() if auto else ""))
 partes.append("boot:" + hashlib.md5((raiz / "scripts/app/boot.gd").read_bytes()).hexdigest())
-# extensões nativas (ex.: WebRTC do multijogador) vão dentro do APK
+# extensões nativas (ex.: WebRTC do multijogador) vão dentro do instalador
 for g in sorted(raiz.rglob("*.gdextension")):
     if ".godot" not in g.parts:
         partes.append("ext:" + g.relative_to(raiz).as_posix() + ":" + hashlib.md5(g.read_bytes()).hexdigest())

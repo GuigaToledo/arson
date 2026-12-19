@@ -172,8 +172,6 @@ func _recalc() -> void:
 
 func _ready() -> void:
 	super()
-	if OS.has_feature("web"):
-		visual.draw_hz = 15.0
 	if not puppet:
 		add_to_group("summons")
 	collision_layer = 0

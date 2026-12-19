@@ -1,15 +1,14 @@
 class_name AppUpdate
 extends CanvasLayer
 ## Atualização automática: o jogo reinicia sozinho e volta no mesmo lugar (hora_boa, guardar_retorno).
-## App (Android e Windows): ao abrir, confere se tem versão nova do jogo. Se tiver, mostra um aviso no topo
-## com o botão "Atualizar", que baixa só o pacote do jogo e reinicia. Se a mudança exigir o app
-## novo (APK), o botão abre o download do app.
+## Jogo instalado no Windows: ao abrir, confere se tem versão nova do jogo. Se tiver, mostra um aviso no topo
+## com o botão "Atualizar", que baixa só o pacote do jogo e reinicia. Se a mudança exigir o
+## instalador novo, ele é baixado e instalado sozinho.
 
 ## Terminou: sem novidade, sem internet ou o jogador tocou em "Depois".
 signal done
 
-const BASE_CEL := "https://github.com/guigatoledo/arson/releases/download/app/"
-const BASE_PC := "https://github.com/guigatoledo/arson/releases/download/pc/"
+const BASE := "https://github.com/guigatoledo/arson/releases/download/pc/"
 ## Windows: marca que o jogo está abrindo com o pacote baixado (apagada quando abre bem).
 const PC_ABRINDO := "user://pc_abrindo.txt"
 const PC_PASTA := "user://pacotes"
@@ -23,23 +22,13 @@ var _row: HBoxContainer
 var _remote := {}
 var _baixando := false
 ## Dentro do jogo: confere sozinho a cada minuto e, se tiver versão nova, baixa e reinicia no mesmo
-## personagem (igual ao navegador). Na abertura (em_jogo = false) a confere uma vez.
+## personagem. Na abertura (em_jogo = false) confere uma vez.
 var em_jogo := false
 const RETOMAR := "user://retomar.txt"
-var _aviso_apk := false
 
 
 static func no_pc() -> bool:
 	return OS.has_feature("arsonpc")
-
-
-## App instalado (celular ou Windows): rede própria e atualização pelo pacote.
-static func nativo() -> bool:
-	return OS.has_feature("android") or no_pc()
-
-
-static func base_url() -> String:
-	return BASE_PC if no_pc() else BASE_CEL
 
 
 ## Argumentos para o Windows reabrir o jogo usando um pacote baixado.
@@ -145,7 +134,7 @@ func _ready() -> void:
 	_http = HTTPRequest.new()
 	_http.timeout = 20.0
 	# baixa fora do desenho da tela e em blocos grandes (antes um pacote levava mais de um minuto)
-	_http.use_threads = not OS.has_feature("web")
+	_http.use_threads = true
 	_http.download_chunk_size = 1 << 20
 	add_child(_http)
 	if em_jogo:
@@ -162,7 +151,7 @@ func _checar() -> void:
 	if _baixando or _box != null:
 		return
 	_http.request_completed.connect(_on_versao)
-	_http.request(base_url() + "versao.json?t=%d" % Time.get_unix_time_from_system())
+	_http.request(BASE + "versao.json?t=%d" % Time.get_unix_time_from_system())
 
 
 func _process(_d: float) -> void:
@@ -199,7 +188,7 @@ func _on_versao(result: int, code: int, _h: PackedStringArray, body: PackedByteA
 		return
 	var boot := get_node_or_null("/root/Boot")
 	var sig: String = boot.app_sig if boot else ""
-	if no_pc() and str(_info().get("jogo", "")) == str(d.get("jogo", "")) and FileAccess.file_exists(str(_info().get("arquivo", ""))):
+	if str(_info().get("jogo", "")) == str(d.get("jogo", "")) and FileAccess.file_exists(str(_info().get("arquivo", ""))):
 		if not em_jogo:
 			done.emit()
 		return
@@ -209,17 +198,8 @@ func _on_versao(result: int, code: int, _h: PackedStringArray, body: PackedByteA
 		if not em_jogo:
 			_show("Atualizando o jogo…", "Atualizar", _baixar)
 		_baixar()
-	elif no_pc():
-		_instalar_pc()
-	elif em_jogo:
-		# app novo (APK) precisa de confirmação do Android: avisa uma vez, sem parar o jogo
-		if not _aviso_apk:
-			_aviso_apk = true
-			_show("Saiu uma versão nova do app. Baixe e instale por cima (seu progresso continua).", "Baixar app", func():
-				OS.shell_open(base_url() + str(_remote.get("apk", "arson.apk"))))
 	else:
-		_show("Saiu uma versão nova do app. Baixe e instale por cima (seu progresso continua).", "Baixar app", func():
-			OS.shell_open(base_url() + str(d.get("apk", "arson.apk"))))
+		_instalar_pc()
 
 
 ## Windows: quando a atualização precisa do instalador, baixa e instala sozinho, e o jogo reabre.
@@ -230,7 +210,7 @@ func _instalar_pc() -> void:
 	_http.download_file = "user://Arson-Instalador.exe"
 	_http.timeout = 0.0
 	_http.request_completed.connect(_on_instalador, CONNECT_ONE_SHOT)
-	_http.request(base_url() + "Arson-Instalador.exe?t=%d" % Time.get_unix_time_from_system())
+	_http.request(BASE + "Arson-Instalador.exe?t=%d" % Time.get_unix_time_from_system())
 
 
 func _on_instalador(result: int, code: int, _h: PackedStringArray, _b: PackedByteArray) -> void:
@@ -259,8 +239,7 @@ func _on_instalador(result: int, code: int, _h: PackedStringArray, _b: PackedByt
 
 
 func _show(text: String, label: String, cb: Callable) -> void:
-	# esperando a escolha do jogador (Atualizar / Baixar app / Depois): se fechar aqui (inclusive para
-	# instalar o app novo por cima), não é queda. Se travar depois, as etapas seguintes vêm depois deste ok.
+	# esperando a escolha do jogador (Atualizar / Depois): se fechar aqui, não é queda. Se travar depois, as etapas seguintes vêm depois deste ok.
 	var bt0 := get_node_or_null("/root/Boot")
 	if bt0:
 		bt0.step("ok")
@@ -332,7 +311,7 @@ func _baixar() -> void:
 	_http.download_file = "user://jogo_novo.pck"
 	_http.timeout = 0.0
 	_http.request_completed.connect(_on_pack)
-	_http.request(base_url() + "jogo.pck?t=%d" % Time.get_unix_time_from_system())
+	_http.request(BASE + "jogo.pck?t=%d" % Time.get_unix_time_from_system())
 
 
 func _on_pack(result: int, code: int, _h: PackedStringArray, _b: PackedByteArray) -> void:
@@ -355,10 +334,8 @@ func _on_pack(result: int, code: int, _h: PackedStringArray, _b: PackedByteArray
 		_bar.visible = false
 		_baixando = false
 		return
-	var destino := Boot.PACK
-	if no_pc():
-		DirAccess.make_dir_recursive_absolute(PC_PASTA)
-		destino = "%s/jogo_%s.pck" % [PC_PASTA, str(_remote.get("jogo", "novo"))]
+	DirAccess.make_dir_recursive_absolute(PC_PASTA)
+	var destino := "%s/jogo_%s.pck" % [PC_PASTA, str(_remote.get("jogo", "novo"))]
 	if FileAccess.file_exists(destino):
 		DirAccess.remove_absolute(destino)
 	DirAccess.rename_absolute(novo, destino)
@@ -367,11 +344,10 @@ func _on_pack(result: int, code: int, _h: PackedStringArray, _b: PackedByteArray
 	_http.timeout = 20.0
 	# "base": a versão que veio instalada (no Windows, reinstalar descarta o pacote baixado)
 	var base := Boot._read("res://app/jogo.txt")
-	if no_pc() and OS.get_cmdline_user_args().has("--pacote"):
+	if OS.get_cmdline_user_args().has("--pacote"):
 		base = str(_info().get("base", ""))
-	if no_pc():
-		# guarda só o que está em uso e o novo (cada pacote ocupa ~60 MB)
-		_limpar_pacotes(destino, str(_info().get("arquivo", "")))
+	# guarda só o que está em uso e o novo (cada pacote ocupa ~60 MB)
+	_limpar_pacotes(destino, str(_info().get("arquivo", "")))
 	var inf := FileAccess.open(Boot.INFO, FileAccess.WRITE)
 	inf.store_string(JSON.stringify({"jogo": _remote.get("jogo", ""), "assinatura": _remote.get("assinatura", ""), "base": base, "arquivo": destino}))
 	inf = null
@@ -407,8 +383,5 @@ func _reiniciar(destino: String) -> void:
 	var bt := get_node_or_null("/root/Boot")
 	if bt:
 		bt.step("ok")
-	if no_pc():
-		OS.set_restart_on_exit(true, args_pc(destino))
-	else:
-		OS.set_restart_on_exit(true)
+	OS.set_restart_on_exit(true, args_pc(destino))
 	get_tree().quit()

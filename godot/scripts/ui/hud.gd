@@ -239,7 +239,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 		_open_chat()
 		get_viewport().set_input_as_handled()
 	# Alt + M: minimiza o jogo (só no computador)
-	if k and k.pressed and not k.echo and k.alt_pressed and k.physical_keycode == KEY_M and not OS.has_feature("web") and not OS.has_feature("mobile"):
+	if k and k.pressed and not k.echo and k.alt_pressed and k.physical_keycode == KEY_M and not OS.has_feature("mobile"):
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MINIMIZED)
 		get_viewport().set_input_as_handled()
 		return

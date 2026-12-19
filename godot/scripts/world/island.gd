@@ -84,34 +84,27 @@ func _ready() -> void:
 		start_game(1)
 		return
 	# app: confere atualização desde a tela inicial e a cada minuto, e se atualiza sozinho
-	if AppUpdate.nativo():
+	if AppUpdate.no_pc():
 		var up := AppUpdate.new()
 		up.em_jogo = true
 		add_child(up)
 	# voltou de uma atualização automática: entra direto no mesmo personagem e no mesmo lugar
 	var volta := AppUpdate.ler_retorno()
 	var r := int(volta.get("slot", 0))
-	if OS.has_feature("web") and JavaScriptBridge.eval("typeof window.ArsonNet !== 'undefined'", true):
-		var rw := int(JavaScriptBridge.get_interface("ArsonNet").takeResume())
-		r = rw if rw >= 1 else r
 	if r >= 1 and r <= Chars.MAX and Chars.info(r).existe:
 		Chars.use(r)
 		start_game(r)
 		_voltar_ao_lugar(volta, r)
 		_mark_ok()
 		return
-	# ?autoteste=classe (só para testes automáticos): pula a tela inicial na vaga 4
-	# (no computador, sem janela: --autoteste=classe na linha de comando)
+	# --autoteste=classe (só para testes automáticos): pula a tela inicial na vaga 4
 	var at := ""
 	for ua in OS.get_cmdline_user_args():
 		if str(ua).begins_with("--autoteste="):
 			at = str(ua).split("=")[1]
-	if OS.has_feature("web") or at != "":
-		if OS.has_feature("web"):
-			at = str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('autoteste') || ''", true))
+	if at != "":
 		if MageClass.valid(at):
-			var nm2 := str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('nome') || 'Teste'", true)) if OS.has_feature("web") else "Teste"
-			Chars.create(4, at, nm2)
+			Chars.create(4, at, "Teste")
 			Chars.use(4)
 			start_game(4)
 			for k in player.skills:
@@ -123,7 +116,7 @@ func _ready() -> void:
 				player.cast_spell("luz:2"))
 			return
 	var ts := TitleScreen.new()
-	ts.inicio_app = AppUpdate.nativo() or "--teste-inicio-app" in _test_args()
+	ts.inicio_app = AppUpdate.no_pc() or "--teste-inicio-app" in _test_args()
 	add_child(ts)
 	ts.setup()
 	Boot.step("tela inicial montada")

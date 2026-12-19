@@ -123,7 +123,7 @@ func _refresh_diag() -> void:
 			if is_instance_valid(rp):
 				nomes.append("%s (nv %d)" % [rp.display_name, int(rp.level)])
 		t.append("outros jogadores: %s" % (", ".join(nomes) if nomes.size() > 0 else "nenhum"))
-	if AppUpdate.nativo() or OS.get_cmdline_user_args().has("--rede"):
+	if AppUpdate.no_pc() or OS.get_cmdline_user_args().has("--rede"):
 		t.append(load("res://scripts/net/net_nativo.gd").teste_webrtc())
 	var rede := Array(NetSync.diag_lines)
 	t.append("-- registro da rede (%d linhas) --" % rede.size())
@@ -429,9 +429,6 @@ func _page_graphics() -> Control:
 	opt.select(Settings.quality)
 	opt.item_selected.connect(func(i):
 		Settings.quality = i
-		# escolher a qualidade na mão desliga o modo leve de segurança
-		if OS.has_feature("web"):
-			JavaScriptBridge.eval("try{localStorage.removeItem('arson-leve')}catch(e){}", true)
 		if i == 0:
 			Settings.level_now = 1
 		Settings.save()

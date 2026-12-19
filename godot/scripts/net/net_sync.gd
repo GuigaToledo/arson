@@ -2,7 +2,7 @@ class_name NetSync
 extends Node
 
 const BossPhases := preload("res://scripts/game/boss_phases.gd")
-## Ponte entre o jogo e a rede do navegador (web/arson_net.js, PeerJS).
+## Ponte entre o jogo e a rede (net_nativo.gd: PeerJS com WebRTC nativo).
 ## Envia o estado do jogador 10x/s e cria/atualiza/remove os outros jogadores.
 ## Monstros compartilhados: quem hospeda roda a inteligência dos monstros e envia o
 ## estado deles; os outros só espelham. Dano em monstro vai para o anfitrião; a
@@ -70,76 +70,39 @@ static func is_puppet() -> bool:
 func setup(p: Player, w: Node2D) -> void:
 	player = p
 	world = w
-	if not OS.has_feature("web"):
-		# app (celular): mesma rede do navegador, em GDScript com WebRTC nativo. No computador só
-		# com --rede (testes), e --sala=x usa uma sala separada.
-		var args := OS.get_cmdline_user_args()
-		var quer: bool = AppUpdate.nativo() or args.has("--rede") or servidor()
-		var NN = load("res://scripts/net/net_nativo.gd")
-		if not quer or not NN.disponivel():
-			status = "offline" if not quer else "offline (rede indisponível)"
-			return
-		_net = NN.new()
-		_srv = servidor()
-		_net.servidor = _srv
-		for a in args:
-			if str(a).begins_with("--sala="):
-				_net.sala = str(a).split("=")[1]
-		add_child(_net)
-		if args.has("--teste-reserva"):
-			_net._reserva = true
-		if args.has("--teste-congela"):
-			get_tree().create_timer(20.0).timeout.connect(func(): _congela = true)
-		enabled = true
-		var nm0 := player.display_name if player.display_name != "" else str(_net.savedName())
-		if nm0 == "":
-			nm0 = "Mago %d" % randi_range(100, 999)
-		_net.saveName(nm0)
-		player.display_name = nm0
-		_net.start(nm0)
+	# só o jogo instalado entra na rede; rodando pelo projeto, com --rede (testes), e --sala=x usa uma sala separada
+	var args := OS.get_cmdline_user_args()
+	var quer: bool = AppUpdate.no_pc() or args.has("--rede") or servidor()
+	var NN = load("res://scripts/net/net_nativo.gd")
+	if not quer or not NN.disponivel():
+		status = "offline" if not quer else "offline (rede indisponível)"
 		return
-	if not JavaScriptBridge.eval("typeof window.ArsonNet !== 'undefined'", true):
-		status = "offline (rede não carregou)"
-		return
-	_net = JavaScriptBridge.get_interface("ArsonNet")
+	_net = NN.new()
+	_srv = servidor()
+	_net.servidor = _srv
+	for a in args:
+		if str(a).begins_with("--sala="):
+			_net.sala = str(a).split("=")[1]
+	add_child(_net)
+	if args.has("--teste-reserva"):
+		_net._reserva = true
+	if args.has("--teste-congela"):
+		get_tree().create_timer(20.0).timeout.connect(func(): _congela = true)
 	enabled = true
-	debug = bool(JavaScriptBridge.eval("/[?&]debug=1/.test(location.search)", true))
-	var nm := str(_net.savedName()).strip_edges()
-	if nm == "":
-		nm = str(JavaScriptBridge.eval("(prompt('Nome do seu personagem:', '') || '')", true)).strip_edges().substr(0, 16)
-		if nm == "":
-			nm = "Mago %d" % randi_range(100, 999)
-		_net.saveName(nm)
-	player.display_name = nm
-	_net.setInst(PlayerIdentity.instalacao_id())
-	_net.start(nm)
+	var nm0 := player.display_name if player.display_name != "" else str(_net.savedName())
+	if nm0 == "":
+		nm0 = "Mago %d" % randi_range(100, 999)
+	_net.saveName(nm0)
+	player.display_name = nm0
+	_net.start(nm0)
 
 
-var _upd_t := 5.0
 ## Teste (--teste-congela): o anfitrião para de calcular os monstros depois de 20 s.
 var _congela := false
 ## Sou o servidor dedicado (sem personagem).
 var _srv := false
 ## Casa de leilões (só no servidor dedicado).
 var _leilao = null
-
-
-func _check_update(delta: float) -> void:
-	_upd_t -= delta
-	if _upd_t > 0.0 or _net == null:
-		return
-	_upd_t = 5.0
-	if _net.updateReady():
-		_upd_t = 1e9
-		_atualizar_navegador()
-
-
-func _atualizar_navegador() -> void:
-	await AppUpdate.esperar_hora_boa(get_tree())
-	AppUpdate.guardar_retorno(get_tree())
-	CombatText.add(player.global_position + Vector2(0, -140), "Atualizando o jogo… você volta no mesmo lugar", Color(1, 0.85, 0.4), true)
-	await get_tree().create_timer(2.0).timeout
-	_net.reloadForUpdate(Chars.slot)
 
 
 func say(text: String) -> void:
@@ -233,7 +196,6 @@ func _enviar_eu() -> void:
 func _process(delta: float) -> void:
 	if not enabled:
 		return
-	_check_update(delta)
 	_acc += delta
 	_acc_mundo += delta
 	# o meu estado vai 20x/s (o anfitrião repassa na hora); os monstros seguem 10x/s

@@ -15,8 +15,6 @@ func start_game(slot: int) -> void:
 			print("RELATORIO arquivos=", d.get_files().size() if d else 0))
 	var inf := Chars.info(slot)
 	var nome: String = inf.get("nome", "")
-	if nome != "" and OS.has_feature("web") and JavaScriptBridge.eval("typeof window.ArsonNet !== 'undefined'", true):
-		JavaScriptBridge.get_interface("ArsonNet").saveName(nome)
 	_spawn_characters(inf.get("classe", "fogo"))
 	if nome != "":
 		player.display_name = nome
