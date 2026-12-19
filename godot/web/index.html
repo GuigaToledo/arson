@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arson — baixar para Windows</title>
+<link rel="icon" href="godot/icon.png">
+<link rel="stylesheet" href="site.css">
+<style>
+.topo { text-align: center; padding: 6vh 0 10px; }
+.logo { font-family: 'Cinzel', serif; font-weight: 900; font-size: clamp(56px, 13vw, 120px); letter-spacing: .14em; margin: 0;
+  background: linear-gradient(180deg, #ffe2a0 0%, #f39b3a 45%, #8a2a0c 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.baixar { display: inline-block; margin: 18px 0 10px; font-family: 'Cinzel', serif; font-weight: 700; font-size: clamp(18px, 4vw, 26px);
+  letter-spacing: .12em; color: #1b0b03; text-decoration: none; padding: 16px 44px; border-radius: 6px;
+  background: linear-gradient(180deg, #ffcf73, #e07a24 55%, #a8430f); box-shadow: 0 0 0 2px #3b1a08, 0 0 0 4px #c98b3c, 0 10px 40px rgba(255, 110, 30, .45); }
+.baixar:hover { filter: brightness(1.1); }
+</style>
+</head>
+<body>
+<header><div class="in">
+  <a class="brand" href="./">ARSON</a>
+  <nav><a href="atualizacoes.html">Atualizações</a><a href="wiki.html">Wiki</a></nav>
+</div></header>
+<main>
+  <div class="topo">
+    <h1 class="logo">ARSON</h1>
+    <p>RPG online de fantasia sombria</p>
+    <a class="baixar" href="https://github.com/guigatoledo/arson/releases/download/pc/Arson-Instalador.exe">Baixar para Windows</a>
+    <p class="muted">Instale uma vez; depois o jogo se atualiza sozinho.<br>Windows 10 ou 11, 64 bits.</p>
+    <p class="muted" id="ver"></p>
+  </div>
+  <div class="card" id="news" style="display:none">
+    <h2 id="titulo" style="margin-top:0"></h2>
+    <ul id="itens"></ul>
+  </div>
+</main>
+<script>
+fetch('changelog.json', { cache: 'no-store' }).then(r => r.json()).then(log => {
+  const v = log[0];
+  document.getElementById('ver').textContent = 'Versão ' + v.versao + ' · ' + v.data;
+  document.getElementById('titulo').textContent = v.titulo || 'Novidades';
+  for (const t of v.itens || []) {
+    const li = document.createElement('li');
+    li.textContent = t;
+    document.getElementById('itens').appendChild(li);
+  }
+  document.getElementById('news').style.display = '';
+}).catch(() => {});
+</script>
+</body>
+</html>

@@ -54,6 +54,26 @@ jobs:
       - name: Importar
         run: $HOME/godot --headless --path godot --import 2>&1 | tail -5 || true
 
+      - name: Testes de erro (a versão só é publicada se passarem)
+        run: |
+          g="$HOME/godot --headless --path godot"
+          timeout 120 $g --quit-after 300 2>&1 | tee run.log || true
+          # continente: leva o jogador aos campos, à caverna e ao acampamento goblin (monstros usam magias)
+          timeout 120 $g --quit-after 900 -- --teste-continente 2>&1 | tee -a run.log || true
+          # inventário, loja e saque
+          timeout 120 $g --quit-after 400 -- --teste-ui --teste-noite 2>&1 | tee -a run.log || true
+          # todas as magias de todas as classes
+          timeout 200 $g --fixed-fps 30 --quit-after 3600 -- --teste-magias 2>&1 | tee -a run.log || true
+          # magias de fogo e lava
+          for m in fogo:1 fogo:2 fogo:4 fogo:6 lava:1 lava:2 lava:4 lava:6; do
+            timeout 60 $g --quit-after 240 -- --teste-vermagia=$m 2>&1 | tee -a run.log || true
+          done
+          grep -q "TESTE UI ok" run.log || { echo "::error::teste do inventário não terminou"; exit 1; }
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|Invalid call|Invalid access" run.log; then
+            echo "::error::erros de script encontrados"
+            exit 1
+          fi
+
       - name: Exportar jogo e pacote
         run: |
           mkdir -p saida/jogo

@@ -1,0 +1,44 @@
+name: Site
+
+# Publica o site (/arson/): página de download do instalador, atualizações, wiki e a versão
+# atual (version.json, que o servidor dedicado usa para saber quando reiniciar).
+on:
+  push:
+    branches: [main]
+    paths: ["godot/**", "arte/**", "ferramentas/**", ".github/workflows/site.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: site
+  cancel-in-progress: true
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # as peças geradas ficam no repositório para o projeto abrir localmente já com elas
+      - name: Peças de cenário (remove fundo)
+        run: |
+          pip install --quiet pillow numpy
+          python3 ferramentas/desenhar_pecas.py
+          python3 ferramentas/processar_objetos.py arte/objetos godot/assets/objetos
+
+      - name: Montar o site
+        run: |
+          cp godot/web/index.html godot/web/atualizacoes.html godot/web/wiki.html godot/web/site.css godot/web/changelog.json .
+          python3 ferramentas/gerar_wiki.py wiki.json
+          echo "{\"v\":\"${GITHUB_SHA::7}\"}" > version.json
+
+      - name: Publicar em /arson/
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -A index.html atualizacoes.html wiki.html site.css changelog.json wiki.json version.json godot/assets arte
+          if git diff --cached --quiet; then echo "Nada mudou"; exit 0; fi
+          git commit -m "build: site (${GITHUB_SHA::7})"
+          for i in 1 2 3; do git pull --rebase origin main && git push && break; sleep 5; done
