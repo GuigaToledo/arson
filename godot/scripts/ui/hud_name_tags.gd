@@ -8,19 +8,21 @@ var player: Node2D = null
 ## custava uns 2 ms só no laço.
 var _perto: Array = []
 var _perto_t := 0
-## Largura de cada texto já medido (texto + tamanho -> largura).
-var _larg := {}
+## Textos já preparados (texto + tamanho -> TextLine). O cache da própria fonte é pequeno: numa
+## luta cheia ele preparava todos os nomes de novo a cada quadro (4 vezes mais caro).
+var _linhas := {}
 
 
-func _largura(font: Font, txt: String, fs: int) -> float:
+func _linha(font: Font, txt: String, fs: int) -> TextLine:
 	var k := txt + "|" + str(fs)
-	var w = _larg.get(k)
-	if w == null:
-		if _larg.size() > 2000:
-			_larg.clear()
-		w = font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		_larg[k] = w
-	return w
+	var l: TextLine = _linhas.get(k)
+	if l == null:
+		if _linhas.size() > 600:
+			_linhas.clear()
+		l = TextLine.new()
+		l.add_string(txt, font, fs)
+		_linhas[k] = l
+	return l
 
 
 func _atores_perto() -> Array:
@@ -66,7 +68,7 @@ func _draw_tags() -> void:
 	# o vídeo junta numa chamada só o que é desenhado em sequência com a mesma textura: por isso
 	# primeiro todas as barras, depois todos os contornos e só então todos os textos (alternando
 	# nome por nome eram umas 80 chamadas por quadro)
-	var textos: Array = []   # [posição, texto, tamanho, cor, grossura do contorno]
+	var textos: Array = []   # [posição do canto de cima, TextLine, cor, grossura do contorno]
 	var bordas: Array = []   # [retângulo, cor]
 	var baloes: Array = []
 	for a in _atores_perto():
@@ -108,9 +110,9 @@ func _draw_tags() -> void:
 			edge = Color(1, 0.35, 0.25) if mon.boss else (Color(1, 0.82, 0.3) if mon.elite else col)
 			if mon.boss:
 				fs = 10
-		var w := _largura(font, txt, fs)
-		var at := pos + Vector2(-w * 0.5, 0)
-		textos.append([at, txt, fs, col, 3])
+		var ln := _linha(font, txt, fs)
+		var at := pos + Vector2(-ln.get_line_width() * 0.5, -ln.get_line_ascent())
+		textos.append([at, ln, col, 3])
 		if mon == null and actor.fala != "" and Time.get_ticks_msec() < actor.fala_ate:
 			baloes.append([pos + Vector2(0, -20), actor.fala, actor.fala_ate - Time.get_ticks_msec()])
 		if mon:
@@ -129,16 +131,17 @@ func _draw_tags() -> void:
 		var k: float = it.t / life
 		var p: Vector2 = ct * it.p + Vector2(0, -k * 36.0)
 		var sz := 9 if it.big else 7
-		var tw := _largura(font, it.text, sz)
+		var ln := _linha(font, it.text, sz)
 		var c2: Color = it.c
 		# total ainda somando fica inteiro; só some depois que fecha
 		c2.a = clampf((life - float(it.t)) / 0.4, 0.0, 1.0) if it.has("soma") else 1.0 - k * k
-		textos.append([p + Vector2(-tw * 0.5, 0), it.text, sz, c2, 2])
+		textos.append([p + Vector2(-ln.get_line_width() * 0.5, -ln.get_line_ascent()), ln, c2, 2])
 	for b in bordas:
 		draw_rect(b[0], b[1], false, 1.0)
+	var rid := get_canvas_item()
 	for t in textos:
-		draw_string_outline(font, t[0], t[1], HORIZONTAL_ALIGNMENT_LEFT, -1, t[2], t[4], Color(0, 0, 0, 0.9 * t[3].a))
+		(t[1] as TextLine).draw_outline(rid, t[0], t[3], Color(0, 0, 0, 0.9 * t[2].a))
 	for t in textos:
-		draw_string(font, t[0], t[1], HORIZONTAL_ALIGNMENT_LEFT, -1, t[2], t[3])
+		(t[1] as TextLine).draw(rid, t[0], t[2])
 	for b in baloes:
 		_balao(font, b[0], b[1], b[2])
