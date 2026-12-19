@@ -46,7 +46,6 @@ static func tick(m, delta: float) -> void:
 	m.golpe_estado.cd = float(ESPERA[clampi(m.fase - 1, 0, 2)])
 	if alvo.has_method("sabio_fala"):
 		alvo.sabio_fala("Aviso", "%s prepara %s! Saia da área marcada no chão." % [str(m.display_name), str(g.get("nome", "um golpe"))], "chefe", 4.0)
-	AnimeArt.cena(m.get_tree(), str(g.get("nome", m.display_name)), g.get("cor", Color(1, 0.5, 0.3)))
 	usar(m, g, alvo)
 
 
@@ -63,7 +62,6 @@ static func apresentar(m) -> void:
 	m._roar_fx(cor)
 	var el_chefe := str(m.info.get("el", ""))
 	AnimeArt.invocacao(m.get_parent(), m.global_position, [el_chefe if AnimeArt.tem(el_chefe) else "terra"], true)
-	AnimeArt.cena(m.get_tree(), str(m.display_name), cor)
 	SpellArt.MagiaFx.circulo(m.get_parent(), m.global_position, 70.0 * sc, [str(m.info.get("el", "terra")) if str(m.info.get("el", "")) != "" else "terra"], 1.3)
 	pass
 

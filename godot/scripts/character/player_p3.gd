@@ -418,15 +418,11 @@ func cast_spell(id: String, world_pos = null) -> void:
 			immortal_t = float(s.dur)
 			_msg("ASCENSÃO! Imortal por 30 s", col)
 			AnimeArt.ascensao(get_parent(), global_position)
-			AnimeArt.cena(get_tree(), "Ascensão", col)
 			SpellFx.level_up(get_parent(), global_position, col)
 	var up := spell_up(id) - 1
 	SpellArt.boost = 0
 	if not ok:
 		return
-	# Fase 2: cena (tela escurece e cartão com o nome) só nas magias de nível alto
-	if id.begins_with("fus:8") or id.begins_with("fus:5") or id in ["prim:cata", "prim:lanca", "prim:renasc", "prim:genese", "prim:singularidade", "prim:colapso"]:
-		AnimeArt.cena(get_tree(), str(s.nome), col)
 	cancelar_retorno("Retorno cancelado: você lançou uma magia")
 	if not usou.is_empty():
 		combo = {}
