@@ -1,5 +1,13 @@
 [
  {
+  "versao": "0.26.19",
+  "data": "2026-12-19",
+  "titulo": "Lutas cheias um pouco mais leves",
+  "itens": [
+   "Os nomes, níveis e números de dano custam menos da metade para desenhar quando há muitos na tela"
+  ]
+ },
+ {
   "versao": "0.26.18",
   "data": "2026-12-19",
   "titulo": "Arson agora é só para Windows",
