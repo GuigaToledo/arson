@@ -219,3 +219,9 @@ Godot 4.4.1 (motor dos jogadores), tela cheia 1080p, zoom mínimo, 3 rodadas. fp
 Escolha: Forward+ (empate em fps com o Mobile; precisão de cor cheia num jogo escuro). Correção junto: ruído `fract(sin(dot(p, 127.1,311.7)))` abria emendas no chão no Vulkan; agora usa argumento inteiro (terrain.gdshader, lava_campo, fogo_arvore). O desenho das manchas do chão mudou de posição, o estilo não.
 A assinatura do app Windows inclui o renderizador: os instalados baixam o instalador novo sozinhos. Saída de emergência: `Arson.exe --rendering-method gl_compatibility --rendering-driver opengl3`.
 Visto e não investigado: 1 queda do motor em OpenGL 4.4.1 (`Index p_index = 1 is out of bounds`, 1 em 15 rodadas). Build web estava quebrado desde 18/12 por teste antigo da aba Magias (island_p12), corrigido.
+
+## 19/12/2026 (tarde): só Windows, sem tela escurecida, nomes mais leves
+- v0.26.16: removida a cena de magia forte (tela escurecida + cartão) e a opção do menu. Pedido do dono.
+- v0.26.17/18: site vira página de download (`godot/web/index.html`, workflow `site.yml`, mantém `version.json`, atualizações e wiki); testes de erro passaram para `windows.yml` (versão com erro não é publicada). Removidos os workflows web/Android, os presets, `godot/shell`, `arson_net.js`, o build web da raiz e os ramos de navegador no código. O lançamento "app" (APK) não foi apagado. `boot.gd` não foi mexido (mudá-lo força instalador novo); sobra nele código de Android sem efeito no PC.
+- v0.26.19: `NameTags` guarda os `TextLine` (o cache da fonte estoura acima de ~60 textos). Sem janela, 40 monstros: nomes 4,1→2,0 ms (parados) e 5,5→2,2 ms (combo). Falta medir fps com janela.
+- Sem janela, 40 monstros (ms por quadro, depois dos nomes): monstros 6–7, efeitos 2,6–3,4, pose 1,7–2,6, nomes 2. Parados e sem desenho ainda dão ~21 ms de mediana.
