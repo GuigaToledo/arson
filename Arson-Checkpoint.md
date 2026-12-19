@@ -183,4 +183,4 @@ Ruído alto: a mesma configuração deu 20 e 39 fps em rodadas diferentes. Só v
 - Decisao: reaproveitou PostFx existente + shader post.gdshader para uniformes cena_*; zoom em Camera2D sem chamar SpellArt.shake; opçao toggle para ligar/desligar em tela; não afeta balanceamento.
 ## Magias anime — visual concluído (2026-12-18)
 - `world/anime_art.gd`: projétil, área, controle, cone, linha, escudos, Luz, misturas, invocações, chefes e cena de magia forte; testes `--teste-arte*` (0 erros).
-- Pendente: bloom/câmera (Fase 2) e medir FPS (docs/prompt-gpu-desempenho.md).
+- Pendente: bloom/câmera (Fase 2) e medir FPS (docs/prompt-otimizacao-pc.md).
