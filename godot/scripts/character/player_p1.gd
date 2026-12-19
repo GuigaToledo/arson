@@ -362,7 +362,7 @@ class StatusAura:
 				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 	func _draw() -> void:
-		if shield:
+		if shield and not (get_parent() != null and get_parent().has_meta("fogo_cupula")):
 			# escudo mágico: aura de ki envolvendo o corpo todo, nas cores do(s) elemento(s) do escudo
 			var c1: Color = shield_col
 			var c2: Color = shield_col.lightened(0.5)

@@ -347,6 +347,9 @@ static func _rastro(parent: Node, de: Vector2, v: Vector2, el: String, passos: A
 
 
 static func cone(parent: Node, pos: Vector2, dir: Vector2, length_px: float, half_ang: float, el: String) -> void:
+	if el == "fogo":
+		preload("res://scripts/world/fogo_fx.gd").sopro(parent, pos, dir, length_px, half_ang)
+		return
 	_rastro(parent, pos, Vector2(dir.x, dir.y * 0.55) * length_px, el, [0.45, 0.85])
 	if AnimeArt.tem(el):
 		AnimeArt.cone(parent, pos, dir, length_px, half_ang, el)

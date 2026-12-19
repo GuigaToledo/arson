@@ -272,8 +272,13 @@ func cast_spell(id: String, world_pos = null) -> void:
 			var center := Iso.to_screen(c2)
 			fxd["ax"] = snappedf(center.x, 0.1)
 			fxd["ay"] = snappedf(center.y, 0.1)
-			for e in els:
-				SpellArt.cc(get_parent(), center, float(s.radius), e)
+			if id == "fogo:2":
+				# Marca Ardente no visual novo: símbolo no peito de cada alvo na área
+				var presos := _monsters().filter(func(m3): return Iso.to_grid(m3.global_position).distance_to(c2) <= float(s.radius) + 0.3)
+				preload("res://scripts/world/fogo_fx.gd").marca(get_parent(), global_position, center, presos)
+			else:
+				for e in els:
+					SpellArt.cc(get_parent(), center, float(s.radius), e)
 			ElemZone.atingir(get_parent(), center, float(s.radius), els, pw, self)
 			for m in _monsters():
 				if Iso.to_grid(m.global_position).distance_to(c2) <= float(s.radius) + 0.3:

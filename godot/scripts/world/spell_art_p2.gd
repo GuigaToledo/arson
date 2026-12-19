@@ -256,6 +256,9 @@ static func cloud(parent: Node, pos: Vector2, rx: float, col: Color, count := 7,
 
 
 static func impact(parent: Node, pos: Vector2, el: String, big := false) -> void:
+	if el == "fogo":
+		preload("res://scripts/world/fogo_fx.gd").explosao(parent, pos, big)
+		return
 	var s := 1.6 if big else 1.0
 	if Spellbook.ELEMENTS.has(el):
 		MagiaFx.clarao(parent, pos, el, 1.45 if big else 0.8)

@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.26.20",
+  "data": "2026-12-19",
+  "titulo": "Magias de Fogo em estilo anime",
+  "itens": [
+   "Bola de Fogo, Sopro de Chamas e Chuva de Fogo com visual novo, círculos rúnicos e projétil mais rápido",
+   "Marca Ardente grava um símbolo no peito do alvo, com um corte de luz no impacto",
+   "Escudo de Chamas virou uma cúpula que explode quando acaba (a explosão é só visual)"
+  ]
+ },
+ {
   "versao": "0.26.19",
   "data": "2026-12-19",
   "titulo": "Lutas cheias um pouco mais leves",

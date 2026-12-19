@@ -141,6 +141,9 @@ class Proj:
 	## pedacinhos soltos: [pos global, vel, vida, vida_max, rot, giro]
 	var _bits := []
 	var _spawn := 0.0
+	## Bola de Fogo no visual novo (world/fogo_fx.gd): esfera em shader saindo de um círculo
+	var _bola: Node2D
+	var _raio_px := 30.0
 
 	func _ready() -> void:
 		material = null  # sólido; o brilho vai no _halo (aditivo)
@@ -148,6 +151,18 @@ class Proj:
 		_from = global_position
 		_last = target.global_position
 		_dist = maxf(1.0, _from.distance_to(_last))
+		if el == "fogo" and els == ["fogo"]:
+			var fx := preload("res://scripts/world/fogo_fx.gd")
+			speed *= 1.35   # pedido do dono: ataque à distância mais rápido
+			_raio_px = (30.0 + 4.0 * clampi(estagio - 1, 0, 4)) * (1.45 if big else 1.0)
+			var dir := (_last - _from).normalized()
+			_bola = fx.esfera(self, _raio_px, dir)
+			_bola.position = Vector2(0, -44)
+			_bola.scale = Vector2.ONE * 0.45
+			fx.selo_em_pe(get_parent(), _from + Vector2(0, -44) + dir * 10.0, dir, _raio_px * 1.5, 0.45)
+			_light = LightKit.make(SpellArt.cor(el), 1.4 if big else 1.0, 0.9, false, 0.2)
+			add_child(_light)
+			return
 		_light = LightKit.make(SpellArt.cor(el), 0.8 if not big else 1.4, 0.7, false, 0.2)
 		_light.visible = el == "fogo" or el == "lava" or (Spellbook.ELEMENTS.has(el) and not SpellArt.MOBILE)
 		add_child(_light)
@@ -178,6 +193,15 @@ class Proj:
 			SpellArt.impact(get_parent(), global_position, el, big)
 			_detach_bits()
 			queue_free()
+			return
+		if _bola != null:
+			global_position = p
+			_light.position = Vector2(0, -44)
+			_bola.scale = Vector2.ONE * minf(1.0, 0.45 + _t * 5.0)
+			if k >= 1.0:
+				if on_hit.is_valid() and is_instance_valid(target):
+					on_hit.call()
+				queue_free()
 			return
 		var h := 44.0
 		if el == "terra":
@@ -263,6 +287,8 @@ class Proj:
 				draw_primitive(PackedVector2Array([a0, b1, b0]), cs, PackedVector2Array())
 
 	func _draw() -> void:
+		if _bola != null:
+			return
 		var c: Vector2 = _trail[0] - global_position if _trail.size() > 0 else Vector2(0, -44)
 		var dir := (_last - _from).normalized()
 		var nrm := Vector2(-dir.y, dir.x)

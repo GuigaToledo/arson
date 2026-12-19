@@ -327,6 +327,11 @@ static func area(parent: Node, center: Vector2, radius: float, el: String, on_im
 	var rx := radius * RX
 	var tree := parent.get_tree()
 	var fused := els.size() > 1
+	if el == "fogo" and not fused:
+		# Chuva de Fogo no visual novo; o dano continua em 0,6 s
+		preload("res://scripts/world/fogo_fx.gd").chuva(parent, center, radius)
+		tree.create_timer(0.6).timeout.connect(on_impact)
+		return
 	MagiaFx.area(parent, center, rx, els if not els.is_empty() else [el], boost)
 	# Estágio visual da área (B3): acompanha o tamanho da área
 	estagio_overlay(parent, center, el, estagio)

@@ -414,8 +414,11 @@ func _show_spell_inner(caster, e: Dictionary) -> void:
 			if temp:
 				get_tree().create_timer(4.0).timeout.connect(func(): if is_instance_valid(alvo): alvo.queue_free())
 		"cc":
-			for el in els:
-				SpellArt.cc(parent, aim, float(sp.radius), el)
+			if str(e.get("id", "")) == "fogo:2":
+				preload("res://scripts/world/fogo_fx.gd").marca(parent, pos, aim, [])
+			else:
+				for el in els:
+					SpellArt.cc(parent, aim, float(sp.radius), el)
 			ElemZone.atingir(parent, aim, float(sp.radius), els, 0.0, null)
 		"cone", "line":
 			var sd := Vector2(float(e.get("dx", 1.0)), float(e.get("dy", 0.0)))

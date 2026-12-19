@@ -248,6 +248,8 @@ func _tick_states(delta: float) -> void:
 		_aura.shield_col = shield_col
 		_aura.shield_els = shield_els
 		_aura.spirit = spirit_t > 0.0
+		# Escudo de Chamas: cúpula enquanto durar, explosão quando acaba
+		preload("res://scripts/world/fogo_fx.gd").escudo_estado(self, shield_hp > 0.0 and shield_els.has("fogo") and not dead)
 		_aura.immortal = immortal_t > 0.0 and not photo_mode
 		_aura.wing_cols = [Spellbook.ELEMENTS[elem_a()].cor, Spellbook.ELEMENTS[elem_b()].cor]
 		_aura.hot = hot_t > 0.0
