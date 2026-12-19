@@ -208,3 +208,6 @@ Aguardando aprovação da ordem.
 
 Ordem aprovada pelo dono (19/12/2026): 1 queda, 2 física/ataques dos monstros, 3 Vulkan (Forward+ x Mobile, dono escolhe), 4 efeitos na placa, 5 remover Web/Android, 6 resto. Testes futuros: tela cheia e zoom no máximo afastamento.
 - Item 1 feito (v0.26.13): `SpellArt.seguro()` + dono em DrawFx. Testes arte*, espiral, pilares OK; `--teste-gm` já falhava antes da correção. Os jogadores recebem Godot 4.4.1 (workflows), a queda e a correção foram conferidas em 4.4.1 e 4.7.2.
+
+### CORREÇÃO da Etapa 0 (19/12/2026)
+Duas leituras estavam erradas. (1) `fis`/`proc` do benchmark são o PIOR passo de cada segundo (monitores do Godot), não a média; os "15 ms de física" de 14/12 também devem ser máximos. (2) O Perf zerava os medidores `Prof` a cada 5 s no meio do teste. Sem janela, na média: script dos monstros ~4 ms por passo, todos os scripts de física 4 a 6 ms, colisão do motor ~2 ms. Logo, a conclusão "física dos monstros é o maior custo" NÃO está confirmada: desligar a física também desliga ataques e efeitos. Medidores corrigidos no teste, que agora roda em tela cheia e zoom mínimo. Falta repetir com janela antes de otimizar o item 2.

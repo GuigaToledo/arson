@@ -84,6 +84,10 @@ var _bench_monstros_target := 40
 
 func _teste_fps_combate() -> void:
 	await get_tree().create_timer(6.0).timeout
+	# pedido do dono (19/12): medir como o jogador vê, em tela cheia e com o zoom mais afastado
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+	player.set_zoom(Settings.ZOOM_MIN)
+	Prof.segurar = true
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
 	player.immortal_t = 1.0e9
@@ -121,7 +125,7 @@ func _teste_fps_combate() -> void:
 	_bench_tipos = Monster.TYPES.keys().filter(func(k): return not Monster.TYPES[k].get("dummy", false))
 	_bench_tipos.sort_custom(func(a, b): return int(Monster.TYPES[a].get("nivel", 1)) < int(Monster.TYPES[b].get("nivel", 1)))
 	var ids: Array = _ids_combate(player.classe)
-	print("BENCH inicio magias=%d classe=%s nivel=%d tela=%dx%d headless=%s" % [
+	print("BENCH inicio zoom=%.2f magias=%d classe=%s nivel=%d tela=%dx%d headless=%s" % [player.camera.zoom.x,
 		ids.size(), player.classe, player.level,
 		DisplayServer.window_get_size().x, DisplayServer.window_get_size().y,
 		str(DisplayServer.get_name() == "headless")])
@@ -305,7 +309,7 @@ func _medir_combate(rot: String, seg: float, combo: bool, ids: Array, monstros :
 	for x in q:
 		soma += x
 	var fps := q.size() * 1000.0 / maxf(0.001, soma)
-	print("BENCH %-20s fps=%5.1f mediana=%5.2fms p90=%5.2fms pior=%6.2fms proc=%5.2fms fis=%5.2fms desenhos=%5d objs=%5d nos=%d passos=%4.2f | magias=%d" % [
+	print("BENCH %-20s fps=%5.1f mediana=%5.2fms p90=%5.2fms pior=%6.2fms proc_pior=%5.2fms fis_pior=%5.2fms desenhos=%5d objs=%5d nos=%d passos=%4.2f | magias=%d" % [
 		rot, fps, q[q.size() / 2], q[int(q.size() * 0.9)], q[q.size() - 1],
 		prc / float(n), fis / float(n), int(des / float(n)), int(obj / float(n)),
 		int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
