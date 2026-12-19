@@ -184,3 +184,24 @@ Ruído alto: a mesma configuração deu 20 e 39 fps em rodadas diferentes. Só v
 ## Magias anime — visual concluído (2026-12-18)
 - `world/anime_art.gd`: projétil, área, controle, cone, linha, escudos, Luz, misturas, invocações, chefes e cena de magia forte; testes `--teste-arte*` (0 erros).
 - Pendente: bloom/câmera (Fase 2) e medir FPS (docs/prompt-otimizacao-pc.md).
+
+## Otimização PC — Etapa 0 (medida em 2026-12-19; docs/prompt-otimizacao-pc.md)
+Godot 4.7.2, gl_compatibility, janela 960x540 no monitor 1, nível de qualidade 8, sem limite de fps, perfil separado, cópia do projeto com medidores extras. Valores = mediana de 3 rodadas (n=2 ou 1 onde houve queda do Godot). p90 = tempo de quadro.
+
+| Cenário | fps | quadro mediano / p90 (ms) |
+|---|---|---|
+| vazio | 119 | 7,3 / 9,2 |
+| 1 / 4 / 8 / 12 monstros, sem magias | 104 / 113 / 81 / 59 | 9/11, 8/10, 12/16, 15/25 |
+| 16 / 24 / 32 / 40 monstros, sem magias | 46 / 43 / 29 / 25 | até 37/57 |
+| combo com 1 / 8 / 16 / 40 monstros | 47 / 31 / 19 / 12,6 | até 75/98 |
+
+Combo, 40 monstros (base 12,5 fps, n=2), desligando uma parte: física dos monstros 32,5; colisão 17,4; ataques 14,9; HUD 15,1; nomes 13,7; efeitos congelados 13,3; partículas 13,0; visual dos monstros 12,7; cenário 12,2; luzes 11,9. Do HUD para baixo a diferença está dentro do ruído.
+Parados, 40 monstros: base 23,5 (n=1); sem física 96 (n=2); sem ataques 41; sem colisão 31.
+
+Efeitos anime (18/12) contra os antigos (scripts de 95104f6), combo: 1 monstro 58→47; 4: 42→35; 16: 24→18,5; 24: 19→16; 40: 14,4→12,6. Os efeitos novos custam de 8% a 23% do fps em combate.
+
+Física por dentro: o script dos monstros soma só ~4 ms por quadro nos medidores; o resto do custo da física (fis ~22 ms) NÃO foi identificado.
+
+Queda encontrada: 12 rodadas fecharam com signal 11 em spell_art_p1.gd:217 (`on_hit.is_valid()` de um projétil cujo dono já foi apagado). Reproduzida em projeto mínimo (3/3); guardar `on_hit.get_object_id()` e testar `is_instance_id_valid` evitou a queda (3/3). Correção ainda NÃO aplicada no jogo.
+
+Aguardando aprovação da ordem.
