@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.26.24",
+  "data": "2026-12-19",
+  "titulo": "Magias de Vento em estilo anime",
+  "itens": [
+   "Lâmina de Vento, Rajada, Vendaval e Tornado com pinceladas de ar, anéis de choque e folhas",
+   "Rajada prende cada monstro numa esfera de ar do tamanho dele antes de estourar",
+   "Escudo de Vento ganhou esfera e aros girando e estoura quando acaba (o estouro é só visual)"
+  ]
+ },
+ {
   "versao": "0.26.23",
   "data": "2026-12-19",
   "titulo": "Magias de Gelo em estilo anime",

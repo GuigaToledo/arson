@@ -96,6 +96,9 @@ static func _cc_old(parent: Node, center: Vector2, radius: float, el: String) ->
 
 
 static func cc(parent: Node, center: Vector2, radius: float, el: String) -> void:
+	if el == "vento":
+		preload("res://scripts/world/vento_fx.gd").rajada(parent, center, radius)
+		return
 	if el == "gelo":
 		preload("res://scripts/world/gelo_fx.gd").congelar(parent, center, radius)
 		return
@@ -347,6 +350,11 @@ static func area(parent: Node, center: Vector2, radius: float, el: String, on_im
 		tree.create_timer(0.6).timeout.connect(func():
 			shake(parent, 7.0, 0.6)
 			on_impact.call())
+		return
+	if el == "vento" and not fused:
+		# Tornado no visual novo; o dano continua em 0,5 s
+		preload("res://scripts/world/vento_fx.gd").tornado(parent, center, radius)
+		tree.create_timer(0.5).timeout.connect(on_impact)
 		return
 	if el == "gelo" and not fused:
 		# Nevasca no visual novo; o dano continua em 0,5 s
