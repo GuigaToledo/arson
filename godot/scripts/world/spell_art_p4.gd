@@ -350,6 +350,10 @@ static func cone(parent: Node, pos: Vector2, dir: Vector2, length_px: float, hal
 	if el == "fogo":
 		preload("res://scripts/world/fogo_fx.gd").sopro(parent, pos, dir, length_px, half_ang)
 		return
+	if el == "gelo":
+		preload("res://scripts/world/gelo_fx.gd").rajada(parent, pos, dir, length_px)
+		shake(parent, 3.0, 0.4)
+		return
 	if el == "agua":
 		preload("res://scripts/world/agua_fx.gd").onda(parent, pos, dir, length_px, half_ang)
 		shake(parent, 3.0, 0.4)

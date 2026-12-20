@@ -1,5 +1,5 @@
 # Desenha o círculo mágico das magias de Fogo (R = anel externo, G = estrelas, B = mandala) e o halo.
-# Uso: python ferramentas/gerar_selo_fogo.py [agua]   (agua: gota no centro, grava selo_agua*.png)
+# Uso: python ferramentas/gerar_selo_fogo.py [agua|gelo]   (gota ou floco no centro; grava selo_agua*.png ou selo_gelo*.png)
 import math, os, sys
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
 N, S = 1024, 2
@@ -85,12 +85,18 @@ aro(d, .2, 5); aro(d, .17, 2)
 runas(im, .135, 12, .05, 11)
 aro(d, .1, 3)
 P = lambda x, y: (M + x * U, M + y * U)
-if 'agua' in sys.argv:   # gota
+if 'gelo' in sys.argv:   # floco de seis braços
+    for i in range(6):
+        a = TAU * i / 6 - math.pi / 2
+        linha(d, [pt(0, a), pt(.09, a)], 6)
+        for r in (.038, .064):
+            linha(d, [pt(r + .022, a - .34), pt(r, a), pt(r + .022, a + .34)], 4)
+elif 'agua' in sys.argv:   # gota
     linha(d, bez(P(0, -.088), P(.03, -.035), P(.062, -.005), P(.062, .028)) + [P(math.cos(a / 20 * math.pi) * .062, .028 + math.sin(a / 20 * math.pi) * .062) for a in range(21)] + bez(P(-.062, .028), P(-.062, -.005), P(-.03, -.035), P(0, -.088)), 6)
 else:
     linha(d, bez(P(0, -.085), P(.09, -.01), P(.055, .075), P(0, .075)) + bez(P(0, .075), P(-.06, .075), P(-.08, .01), P(-.03, -.03)) + bez(P(-.03, -.03), P(-.02, .01), P(.02, -.02), P(0, -.085)), 6)
 
-nome = 'selo_agua' if 'agua' in sys.argv else 'selo_fogo'
+nome = 'selo_gelo' if 'gelo' in sys.argv else 'selo_agua' if 'agua' in sys.argv else 'selo_fogo'
 base = Image.merge('RGB', canais).resize((N, N), Image.LANCZOS)
 destino = os.path.join(os.path.dirname(__file__), '..', 'godot', 'assets', 'vf', 'magia')
 base.save(os.path.join(destino, nome + '.png'))

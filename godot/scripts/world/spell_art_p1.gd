@@ -159,6 +159,16 @@ class Proj:
 			_light = LightKit.make(SpellArt.cor(el), 1.4 if big else 1.0, 0.9, false, 0.2)
 			add_child(_light)
 			return
+		if el == "gelo" and els == ["gelo"]:
+			var gelo := preload("res://scripts/world/gelo_fx.gd")
+			speed *= 1.35
+			var para := (_last - _from).normalized()
+			_bola = gelo.cometa(self, para, big)
+			_bola.position = Vector2(0, -44)
+			preload("res://scripts/world/fogo_fx.gd").selo_em_pe(get_parent(), _from + Vector2(0, -44) + para * 10.0, para, 46.0, 0.45, true, true)
+			_light = LightKit.make(SpellArt.cor(el), 1.4 if big else 1.0, 0.9, false, 0.2)
+			add_child(_light)
+			return
 		if el == "lava" and els == ["lava"]:
 			var lava := preload("res://scripts/world/lava_fx.gd")
 			speed *= 1.35
@@ -220,6 +230,8 @@ class Proj:
 			_bola.scale = Vector2.ONE * minf(1.0, 0.45 + _t * 5.0)
 			if el == "lava":
 				preload("res://scripts/world/lava_fx.gd").cauda(_bola, p.distance_to(_from), _raio_px)
+			elif el == "gelo":
+				preload("res://scripts/world/gelo_fx.gd").cauda(_bola, p.distance_to(_from))
 			if k >= 1.0:
 				if on_hit.is_valid() and is_instance_valid(target):
 					on_hit.call()

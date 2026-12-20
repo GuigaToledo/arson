@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.26.23",
+  "data": "2026-12-19",
+  "titulo": "Magias de Gelo em estilo anime",
+  "itens": [
+   "Estilhaço virou um cometa de neve; Congelar prende o alvo num prisma de gelo",
+   "Rajada Glacial e Nevasca misturam cristais de gelo, neve em pó e flocos, com círculo rúnico próprio",
+   "Armadura de Gelo ganhou arcos de cristais e estilhaça quando acaba (o estouro é só visual)"
+  ]
+ },
+ {
   "versao": "0.26.22",
   "data": "2026-12-19",
   "titulo": "Magias de Água em estilo anime",
