@@ -114,6 +114,20 @@ por script e é o mais pesado até agora.
 - [ ] Desempenho e travada no primeiro lançamento.
 - Ficou só na prévia: o monstro virando casca de árvore (mudança no próprio desenho dele).
 
+## Terra — v0.26.28 (Pedrada, Caixão de Areia, Escudo de Areia, Gládio de Rocha, Palmas da Terra)
+
+Arquivos: `godot/scripts/world/terra_fx.gd`, `godot/shaders/terra_*`. Os shaders compilam e desenham num
+projeto de teste isolado, mas **nunca foram testados no jogo**.
+
+- [ ] Pedrada: dano em 5 batidas junto das pedras; abate no meio das batidas não quebra nada.
+- [ ] Caixão: aparece em cada monstro preso e segue o monstro; tamanho bom em monstro grande.
+- [ ] Escudo: fica enquanto há escudo, reage ao levar golpe e desfaz quando quebra; o mago continua visível.
+- [ ] Gládio: conferir as 8 direções; a espada cai no sentido da linha e o dano vem no corte. Para o fundo da
+      tela a espada fica atrás do mago. Ver se a ponta sai da tela com o zoom usado.
+- [ ] Palmas: mãos batem junto com o dano (1,07 s); tamanho com área ampliada (variante).
+- [ ] Desempenho e travada no primeiro lançamento (as folhas da espada são grandes: 3072x2304).
+- [ ] Online: o outro jogador vê as magias, sem dano duplicado.
+
 ## Problema em aberto
 
 No teste da Água, efeitos de Fogo e Lava disparavam sozinhos no personagem (um brilho branco grande
@@ -124,4 +138,4 @@ equipamento ou primordial.
 
 ## Próximas levas (ainda não portadas)
 
-Terra, Luz, misturas e primordiais. Acrescentar uma seção aqui a cada uma publicada.
+Luz, misturas e primordiais. Acrescentar uma seção aqui a cada uma publicada.

@@ -362,6 +362,14 @@ static func area(parent: Node, center: Vector2, radius: float, el: String, on_im
 		preload("res://scripts/world/natureza_fx.gd").demoniacos(parent, center, radius)
 		tree.create_timer(0.45).timeout.connect(on_impact)
 		return
+	if el == "terra" and not fused:
+		# Palmas da Terra: o dano vem quando as mãos batem
+		var terra := preload("res://scripts/world/terra_fx.gd")
+		terra.palmas(parent, center, radius)
+		tree.create_timer(terra.GOLPE_PALMAS).timeout.connect(func():
+			shake(parent, 9.0, 0.7)
+			on_impact.call())
+		return
 	if el == "raio" and not fused:
 		# Tempestade no visual novo; o dano continua em 0,35 s
 		preload("res://scripts/world/raio_fx.gd").tempestade(parent, center, radius)

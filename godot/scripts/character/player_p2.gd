@@ -723,7 +723,7 @@ func _heal(v: float, col := Color(0.4, 1, 0.5), contar := true) -> void:
 ## Círculo no chão em volta de quem conjura: maior quanto mais alta a magia.
 static func conjurar_fx(pai: Node, pos: Vector2, id: String, tier: int, els: Array) -> void:
 	var fundida := id.begins_with("fus:")
-	if (tier < 2 and not fundida) or id in ["fogo:2", "fogo:3", "fogo:4", "fogo:6", "lava:2", "lava:3", "lava:4", "lava:6", "agua:2", "agua:3", "agua:4", "agua:6", "gelo:2", "gelo:3", "gelo:4", "gelo:6", "vento:2", "vento:3", "vento:4", "vento:6", "raio:1", "raio:2", "raio:3", "raio:4", "raio:6", "natureza:1", "natureza:2", "natureza:3", "natureza:4", "natureza:6"]:   # estas têm o círculo novo (fogo_fx.gd)
+	if (tier < 2 and not fundida) or id in ["fogo:2", "fogo:3", "fogo:4", "fogo:6", "lava:2", "lava:3", "lava:4", "lava:6", "agua:2", "agua:3", "agua:4", "agua:6", "gelo:2", "gelo:3", "gelo:4", "gelo:6", "vento:2", "vento:3", "vento:4", "vento:6", "raio:1", "raio:2", "raio:3", "raio:4", "raio:6", "natureza:1", "natureza:2", "natureza:3", "natureza:4", "natureza:6", "terra:1", "terra:2", "terra:3", "terra:4", "terra:6"]:   # estas têm o círculo novo (fogo_fx.gd)
 		return
 	SpellArt.MagiaFx.circulo(pai, pos, 40.0 + tier * 5.0 + (22.0 if fundida else 0.0), els, 0.9, 0.9)
 	if tier >= 6 or fundida:

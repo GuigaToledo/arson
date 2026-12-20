@@ -390,6 +390,12 @@ func _show_spell_inner(caster, e: Dictionary) -> void:
 		"single" when str(e.get("id", "")) == "natureza:1":
 			if caster is Node2D:
 				preload("res://scripts/world/natureza_fx.gd").invocar_planta(caster, 0.0, float(sp.range), false)
+		"single" when str(e.get("id", "")) == "terra:1":
+			var ti2 := int(e.get("ti", -1))
+			for m in _monsters():
+				if m.idx == ti2:
+					preload("res://scripts/world/terra_fx.gd").pedrada(parent, m, pos)
+					break
 		"single", "chain":
 			var tgt: Node2D = null
 			var ti := int(e.get("ti", -1))
@@ -417,7 +423,9 @@ func _show_spell_inner(caster, e: Dictionary) -> void:
 			if temp:
 				get_tree().create_timer(4.0).timeout.connect(func(): if is_instance_valid(alvo): alvo.queue_free())
 		"cc":
-			if str(e.get("id", "")) == "fogo:2":
+			if str(e.get("id", "")) == "terra:2":
+				preload("res://scripts/world/terra_fx.gd").caixao(parent, pos, aim, float(sp.radius))
+			elif str(e.get("id", "")) == "fogo:2":
 				preload("res://scripts/world/fogo_fx.gd").marca(parent, pos, aim, [])
 			else:
 				for el in els:

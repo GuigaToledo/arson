@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.26.28",
+  "data": "2026-12-20",
+  "titulo": "Magias de Terra: areia, rocha e gigantes",
+  "itens": [
+   "Pedrada: pedras saem da terra em volta do alvo e batem uma atrás da outra",
+   "Novos nomes e visuais: Caixão de Areia, Escudo de Areia, Gládio de Rocha e Palmas da Terra",
+   "O gládio corta o chão e as palmas esmagam a área; o dano chega junto com o golpe"
+  ]
+ },
+ {
   "versao": "0.26.27",
   "data": "2026-12-20",
   "titulo": "Magias de Natureza vindas do inferno",

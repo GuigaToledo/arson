@@ -74,6 +74,41 @@ func _nearest_to(p: Vector2, r_tiles: float, skip: Dictionary) -> Node2D:
 
 
 ## Projétil de alvo único num monstro.
+## Dano de cone ou linha saindo de "de" na direção "gd" (grade).
+func _dano_reto(s: Dictionary, de: Vector2, gd: Vector2, pw: float, els: Array, hard: bool) -> void:
+	for m in _monsters():
+		var v := Iso.to_grid(m.global_position) - Iso.to_grid(de)
+		var hit := false
+		if s.type == "cone":
+			hit = v.length() <= float(s.range) + 0.3 and (v.length() < 0.7 or absf(v.angle_to(gd)) <= float(s.ang) + 0.15)
+		else:
+			var along := v.dot(gd)
+			hit = along >= -0.3 and along <= float(s.range) + 0.3 and absf(v.cross(gd)) <= 0.9
+		if hit:
+			m.take_damage(Rules.roll(pw, float(m.info.def)), self, false, els)
+			for e in els:
+				m.apply_effect(e, pw, self, hard)
+
+
+## Pedrada de Terra: o dano de um golpe, repartido pelas pedras que batem.
+func _pedrada(tgt: Node2D, pw: float, els: Array, big: bool) -> void:
+	var fx := preload("res://scripts/world/terra_fx.gd")
+	fx.pedrada(get_parent(), tgt, global_position)
+	var total := Rules.roll(pw, float(tgt.info.def))
+	var tempos: Array = fx.GOLPES_PEDRADA
+	var parte := maxi(1, total / tempos.size())
+	for i in tempos.size():
+		var dano := parte if i < tempos.size() - 1 else maxi(1, total - parte * (tempos.size() - 1))
+		get_tree().create_timer(float(tempos[i])).timeout.connect(func():
+			if not is_instance_valid(tgt) or tgt.dead:
+				return
+			tgt.take_damage(dano, self, false, els)
+			if i == 0:
+				for e in els:
+					tgt.apply_effect(e, pw, self, big)
+				ElemZone.atingir(tgt.get_parent(), tgt.global_position, 1.2 if big else 0.9, els, pw, self))
+
+
 func _atirar(tgt: Node2D, pel: String, big: bool, els: Array, pw: float, origem = null, estagio: int = 1) -> void:
 	var de: Vector2 = staff_tip() if origem == null else origem
 	SpellArt.projectile(get_parent(), de, tgt, pel, big, els, func():
@@ -234,12 +269,34 @@ func cast_spell(id: String, world_pos = null) -> void:
 				fxd["ay"] = snappedf(aim.y, 0.1)
 				fxd["ti"] = int(tgt.get("idx")) if tgt.get("idx") != null else -1
 				var big: bool = s.get("big", false)
+				if id == "terra:1":
+					# Pedrada: as pedras saem da terra em volta do alvo; o dano vem dividido nas batidas
+					_pedrada(tgt, pw, els, big)
+					if conjunto("arcanista"):
+						var vistos := {tgt: true}
+						for i in 2:
+							var prox := _nearest_to(tgt.global_position, 4.0, vistos)
+							if prox == null:
+								break
+							vistos[prox] = true
+							_pedrada(prox, pw * 0.5, els, false)
+					if vk == "dupla":
+						var segundo := _nearest_to(tgt.global_position, 5.0, {tgt: true})
+						if segundo != null and Rules.gdist(global_position, segundo.global_position) <= float(s.range) + 1.5:
+							_pedrada(segundo, pw, els, big)
+							if NetSync.inst:
+								var f3 := fxd.duplicate()
+								f3["ax"] = snappedf(segundo.global_position.x, 0.1)
+								f3["ay"] = snappedf(segundo.global_position.y, 0.1)
+								f3["ti"] = int(segundo.get("idx")) if segundo.get("idx") != null else -1
+								NetSync.inst.send(f3)
 				# visual do nome: Pedrada = pedra em arco, Espinho = espinhos, Faísca = raio...
 				var pel: String = els[els.size() - 1] if big else els[0]
 				facing = Iso.dir_from_vector(tgt.global_position - global_position)
 				var estagio_proj := EstagioFx.estagio(elem_level(pel))
-				_atirar(tgt, pel, big, els, pw, null, estagio_proj)
-				if vk == "dupla":
+				if id != "terra:1":
+					_atirar(tgt, pel, big, els, pw, null, estagio_proj)
+				if vk == "dupla" and id != "terra:1":
 					var outro := _nearest_to(tgt.global_position, 5.0, {tgt: true})
 					if outro != null and Rules.gdist(global_position, outro.global_position) <= float(s.range) + 1.5:
 						_atirar(outro, pel, big, els, pw, null, estagio_proj)
@@ -275,7 +332,10 @@ func cast_spell(id: String, world_pos = null) -> void:
 			var center := Iso.to_screen(c2)
 			fxd["ax"] = snappedf(center.x, 0.1)
 			fxd["ay"] = snappedf(center.y, 0.1)
-			if id == "fogo:2":
+			if id == "terra:2":
+				# Caixão de Areia: brota em volta de cada alvo na área
+				preload("res://scripts/world/terra_fx.gd").caixao(get_parent(), global_position, center, float(s.radius))
+			elif id == "fogo:2":
 				# Marca Ardente no visual novo: símbolo no peito de cada alvo na área
 				var presos := _monsters().filter(func(m3): return Iso.to_grid(m3.global_position).distance_to(c2) <= float(s.radius) + 0.3)
 				preload("res://scripts/world/fogo_fx.gd").marca(get_parent(), global_position, center, presos)
@@ -305,18 +365,14 @@ func cast_spell(id: String, world_pos = null) -> void:
 				SpellArt.line(get_parent(), global_position, end, els[0])
 			for frac in ([0.55] if s.type == "cone" else [0.35, 0.8]):
 				ElemZone.atingir(get_parent(), Iso.to_screen(Iso.to_grid(global_position) + gd * float(s.range) * frac), 1.4 if s.type == "cone" else 1.0, els, pw, self)
-			for m in _monsters():
-				var v := Iso.to_grid(m.global_position) - Iso.to_grid(global_position)
-				var hit := false
-				if s.type == "cone":
-					hit = v.length() <= float(s.range) + 0.3 and (v.length() < 0.7 or absf(v.angle_to(gd)) <= float(s.ang) + 0.15)
-				else:
-					var along := v.dot(gd)
-					hit = along >= -0.3 and along <= float(s.range) + 0.3 and absf(v.cross(gd)) <= 0.9
-				if hit:
-					m.take_damage(Rules.roll(pw, float(m.info.def)), self, false, els)
-					for e in els:
-						m.apply_effect(e, pw, self, hard)
+			# Gládio de Rocha: o dano espera a espada cortar o chão
+			if id == "terra:4":
+				var de := global_position
+				get_tree().create_timer(preload("res://scripts/world/terra_fx.gd").GOLPE_GLADIO).timeout.connect(func():
+					if is_inside_tree():
+						_dano_reto(s, de, gd, pw, els, hard))
+			else:
+				_dano_reto(s, global_position, gd, pw, els, hard)
 		"area":
 			var cg := Iso.to_grid(global_position)
 			var tg := Iso.to_grid(aim) - cg

@@ -255,6 +255,7 @@ func _tick_states(delta: float) -> void:
 		preload("res://scripts/world/gelo_fx.gd").escudo_estado(self, shield_hp > 0.0 and shield_els.has("gelo") and not shield_els.has("agua") and not dead)
 		preload("res://scripts/world/vento_fx.gd").escudo_estado(self, shield_hp > 0.0 and shield_els.has("vento") and not dead)
 		preload("res://scripts/world/raio_fx.gd").escudo_estado(self, shield_hp > 0.0 and shield_els.has("raio") and not shield_els.has("vento") and not dead)
+		preload("res://scripts/world/terra_fx.gd").escudo_estado(self, shield_hp > 0.0 and shield_els.has("terra") and not shield_els.has("natureza") and not dead, shield_hp)
 		preload("res://scripts/world/casca_fx.gd").escudo_estado(self, visual, shield_hp > 0.0 and shield_els.has("natureza") and not dead)
 		_aura.immortal = immortal_t > 0.0 and not photo_mode
 		_aura.wing_cols = [Spellbook.ELEMENTS[elem_a()].cor, Spellbook.ELEMENTS[elem_b()].cor]

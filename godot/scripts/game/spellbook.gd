@@ -20,7 +20,7 @@ const ELEMENTS := {
 	"raio": {"nome": "Raio", "cor": Color(0.7, 0.65, 1.0), "efeito": "eletrizado: choques contínuos + paralisia",
 		"magias": ["Chain Lightning", "Paralisia", "Escudo Elétrico", "Corrente Elétrica", "Elemental de Raio", "Tempestade de Raios"]},
 	"terra": {"nome": "Terra", "cor": Color(0.78, 0.58, 0.32), "efeito": "atordoamento",
-		"magias": ["Pedrada", "Tremor", "Pele de Pedra", "Fenda", "Golem de Terra", "Terremoto"]},
+		"magias": ["Pedrada", "Caixão de Areia", "Escudo de Areia", "Gládio de Rocha", "Golem de Terra", "Palmas da Terra"]},
 	"natureza": {"nome": "Natureza", "cor": Color(0.4, 0.85, 0.3), "efeito": "raízes com espinhos prendem e ferem",
 		"magias": ["Espinho", "Raízes", "Casca de Árvore", "Trepadeiras", "Guardião de Raízes", "Espinhos Demoníacos"]},
 	"luz": {"nome": "Luz", "cor": Color(1.0, 0.93, 0.6), "efeito": "cura e proteção",
