@@ -71,6 +71,21 @@ Arquivos: `godot/scripts/world/vento_fx.gd`, `godot/shaders/vento_*`.
 - [ ] Tom acinzentado e transparente; sem círculos pequenos no chão.
 - Ficou só na prévia: os monstros levantados e girando em volta do Tornado.
 
+## Raio — v0.26.25
+
+Arquivos: `godot/scripts/world/raio_fx.gd`, `godot/shaders/raio_*`; o salto do Chain Lightning está em
+`godot/scripts/character/player_p3.gd` (`_cadeia`).
+**Nunca foi testado no jogo** (só a importação headless). Testar junto com o Vento.
+
+- [ ] Todos os shaders compilam: `raio_comum.gdshaderinc` foi convertido da prévia por script.
+- [ ] Chain Lightning, Paralisia, Escudo, Corrente e Tempestade.
+- [ ] Chain: os saltos ligam o cajado e os monstros certos, inclusive para outro jogador online.
+- [ ] Chain e Paralisia **não** colocam fogo nos monstros; Corrente e Tempestade colocam (só visual).
+- [ ] Tempestade: só raios verticais.
+- [ ] Desempenho: são os shaders mais pesados até agora. Medir na Tempestade e na Corrente, e ver se há
+      travada no primeiro lançamento (compilação).
+- Ficou só na prévia: o monstro eletrizado e em brasa (mudança de cor no próprio desenho dele).
+
 ## Problema em aberto
 
 No teste da Água, efeitos de Fogo e Lava disparavam sozinhos no personagem (um brilho branco grande
@@ -81,4 +96,4 @@ equipamento ou primordial.
 
 ## Próximas levas (ainda não portadas)
 
-Raio, Natureza, Terra, Luz, misturas e primordiais. Acrescentar uma seção aqui a cada uma publicada.
+Natureza, Terra, Luz, misturas e primordiais. Acrescentar uma seção aqui a cada uma publicada.

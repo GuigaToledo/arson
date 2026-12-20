@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.26.25",
+  "data": "2026-12-19",
+  "titulo": "Magias de Raio com raios realistas",
+  "itens": [
+   "Chain Lightning, Paralisia, Corrente e Tempestade com raios ramificados e marcas em brasa no chão",
+   "Na Corrente e na Tempestade os alvos pegam fogo (só visual); a Corrente deixa um rastro queimado",
+   "Escudo Elétrico ganhou gaiola e descargas, e dispara para todos os lados quando acaba (só visual)"
+  ]
+ },
+ {
   "versao": "0.26.24",
   "data": "2026-12-19",
   "titulo": "Magias de Vento em estilo anime",

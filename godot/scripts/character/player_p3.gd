@@ -105,9 +105,9 @@ func _cadeia(primeiro: Node2D, pw: float, els: Array, alcance: float) -> void:
 		vistos[atual] = true
 		var para := atual.global_position + Vector2(0, -30)
 		var origem := de
-		SpellArt.fx(get_parent(), origem, 0.28, func(nd, k: float):
-			var f := 1.0 - k
-			SpellArt.jag(nd, Vector2.ZERO, para - origem, Color(0.7, 0.8, 1.0, f), 2.4, 8, 10.0))
+		if n == 0:
+			preload("res://scripts/world/fogo_fx.gd").selo_em_pe(get_parent(), origem, (para - origem).normalized(), 46.0, 0.45, false, false, false, true)
+		preload("res://scripts/world/raio_fx.gd").elo(get_parent(), origem, para)
 		if not atual.dead:
 			atual.take_damage(Rules.roll(pw, float(atual.info.def)), self, false, els)
 			for e in els:

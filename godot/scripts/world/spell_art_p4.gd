@@ -425,6 +425,10 @@ static func cone(parent: Node, pos: Vector2, dir: Vector2, length_px: float, hal
 
 
 static func line(parent: Node, a: Vector2, b: Vector2, el: String) -> void:
+	if el == "raio":
+		preload("res://scripts/world/raio_fx.gd").corrente(parent, a, b)
+		shake(parent, 3.0, 0.5)
+		return
 	if el == "lava":
 		preload("res://scripts/world/lava_fx.gd").rio(parent, a, b)
 		shake(parent, 3.0, 0.5)

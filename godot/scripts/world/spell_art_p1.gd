@@ -159,6 +159,14 @@ class Proj:
 			_light = LightKit.make(SpellArt.cor(el), 1.4 if big else 1.0, 0.9, false, 0.2)
 			add_child(_light)
 			return
+		if el == "raio" and els == ["raio"]:
+			preload("res://scripts/world/raio_fx.gd").elo(get_parent(), _from + Vector2(0, -44), _last + Vector2(0, -36))
+			speed *= 3.0
+			_bola = Node2D.new()   # o desenho é o próprio raio; este nó só acompanha a chegada
+			add_child(_bola)
+			_light = LightKit.make(SpellArt.cor(el), 1.4 if big else 1.0, 0.9, false, 0.2)
+			add_child(_light)
+			return
 		if el == "vento" and els == ["vento"]:
 			var vento := preload("res://scripts/world/vento_fx.gd")
 			speed *= 1.35

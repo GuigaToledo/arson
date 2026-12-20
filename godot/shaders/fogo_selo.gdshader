@@ -8,6 +8,7 @@ uniform vec4 plano = vec4(1.0, 0.0, 0.0, 2.0);
 uniform float raio = 0.2;
 uniform float forca = 1.0;
 uniform bool colunas = false;
+uniform bool violeta = false;  // círculo das magias de Raio
 uniform bool cinza = false;    // círculo das magias de Vento: cinza esverdeado
 uniform bool azul = false;     // círculo das magias de Água: as mesmas cores com vermelho e azul trocados
 float camada(vec2 q, float giro, int canal) {
@@ -49,5 +50,6 @@ void fragment() {
 	}
 	COLOR = s * forca;
 	if (azul) COLOR.rgb = COLOR.bgr;
+	if (violeta) COLOR.rgb = dot(COLOR.rgb, vec3(0.45, 0.45, 0.1)) * vec3(0.72, 0.56, 1.25);
 	if (cinza) COLOR.rgb = dot(COLOR.rgb, vec3(0.45, 0.45, 0.1)) * vec3(0.8, 0.98, 0.91);
 }

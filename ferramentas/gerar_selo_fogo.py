@@ -85,7 +85,9 @@ aro(d, .2, 5); aro(d, .17, 2)
 runas(im, .135, 12, .05, 11)
 aro(d, .1, 3)
 P = lambda x, y: (M + x * U, M + y * U)
-if 'vento' in sys.argv:   # redemoinho de três braços
+if 'raio' in sys.argv:   # relâmpago
+    linha(d, [(M + x * U, M + y * U) for x, y in [(.035, -.095), (-.045, .012), (-.004, .012), (-.035, .095), (.05, -.022), (.008, -.022), (.035, -.095)]], 6)
+elif 'vento' in sys.argv:   # redemoinho de três braços
     for i in range(3):
         linha(d, [pt(.004 + .092 * k / 24, TAU * i / 3 + 3.4 * k / 24) for k in range(25)], 6)
 elif 'gelo' in sys.argv:   # floco de seis braços
@@ -99,7 +101,7 @@ elif 'agua' in sys.argv:   # gota
 else:
     linha(d, bez(P(0, -.085), P(.09, -.01), P(.055, .075), P(0, .075)) + bez(P(0, .075), P(-.06, .075), P(-.08, .01), P(-.03, -.03)) + bez(P(-.03, -.03), P(-.02, .01), P(.02, -.02), P(0, -.085)), 6)
 
-nome = 'selo_vento' if 'vento' in sys.argv else 'selo_gelo' if 'gelo' in sys.argv else 'selo_agua' if 'agua' in sys.argv else 'selo_fogo'
+nome = 'selo_raio' if 'raio' in sys.argv else 'selo_vento' if 'vento' in sys.argv else 'selo_gelo' if 'gelo' in sys.argv else 'selo_agua' if 'agua' in sys.argv else 'selo_fogo'
 base = Image.merge('RGB', canais).resize((N, N), Image.LANCZOS)
 destino = os.path.join(os.path.dirname(__file__), '..', 'godot', 'assets', 'vf', 'magia')
 base.save(os.path.join(destino, nome + '.png'))

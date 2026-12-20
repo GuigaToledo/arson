@@ -18,6 +18,8 @@ const TEX_GELO := preload("res://assets/vf/magia/selo_gelo.png")
 const TEX_GELO_HALO := preload("res://assets/vf/magia/selo_gelo_halo.png")
 const TEX_VENTO := preload("res://assets/vf/magia/selo_vento.png")
 const TEX_VENTO_HALO := preload("res://assets/vf/magia/selo_vento_halo.png")
+const TEX_RAIO := preload("res://assets/vf/magia/selo_raio.png")
+const TEX_RAIO_HALO := preload("res://assets/vf/magia/selo_raio_halo.png")
 
 const U := 330.0            # pixels por unidade do shader
 const TILE_RX := 90.5       # raio de 1 quadrado na tela (losango 128x64)
@@ -93,19 +95,19 @@ static func _plano_em_pe(dir: Vector2) -> Vector4:
 
 
 ## Círculo em pé na frente do cajado. Fica por cima da magia, que parece sair de dentro dele.
-static func selo_em_pe(pai: Node, pos: Vector2, dir: Vector2, raio_px := 46.0, dur := 0.6, azul := false, gelo := false, vento := false) -> void:
+static func selo_em_pe(pai: Node, pos: Vector2, dir: Vector2, raio_px := 46.0, dur := 0.6, azul := false, gelo := false, vento := false, raio := false) -> void:
 	var r := raio_px / U
 	var q := _quadro(pai, pos, SELO, _quad(raio_px * 1.7, raio_px * 1.7), dur,
-		{"cinza": vento, "selo": TEX_VENTO if vento else TEX_GELO if gelo else TEX_AGUA if azul else TEX_SELO, "halo": TEX_VENTO_HALO if vento else TEX_GELO_HALO if gelo else TEX_AGUA_HALO if azul else TEX_HALO, "plano": _plano_em_pe(dir), "raio": r, "azul": azul}, 7)
+		{"violeta": raio, "cinza": vento, "selo": TEX_RAIO if raio else TEX_VENTO if vento else TEX_GELO if gelo else TEX_AGUA if azul else TEX_SELO, "halo": TEX_RAIO_HALO if raio else TEX_VENTO_HALO if vento else TEX_GELO_HALO if gelo else TEX_AGUA_HALO if azul else TEX_HALO, "plano": _plano_em_pe(dir), "raio": r, "azul": azul}, 7)
 	q.usa_forca = true
 	q.entra = 0.08
 	q.sai = dur * 0.4
 
 
 ## Círculo deitado no chão.
-static func selo_chao(pai: Node, pos: Vector2, raio_px: float, dur: float, colunas := true, azul := false, gelo := false, vento := false) -> void:
+static func selo_chao(pai: Node, pos: Vector2, raio_px: float, dur: float, colunas := true, azul := false, gelo := false, vento := false, raio := false) -> void:
 	var q := _quadro(pai, pos, SELO, Rect2(-raio_px * 1.4, -raio_px * 1.1, raio_px * 2.8, raio_px * 1.9), dur,
-		{"cinza": vento, "selo": TEX_VENTO if vento else TEX_GELO if gelo else TEX_AGUA if azul else TEX_SELO, "halo": TEX_VENTO_HALO if vento else TEX_GELO_HALO if gelo else TEX_AGUA_HALO if azul else TEX_HALO, "azul": azul, "plano": Vector4(1, 0, 0, 2), "raio": raio_px / U, "colunas": colunas}, -3)
+		{"violeta": raio, "cinza": vento, "selo": TEX_RAIO if raio else TEX_VENTO if vento else TEX_GELO if gelo else TEX_AGUA if azul else TEX_SELO, "halo": TEX_RAIO_HALO if raio else TEX_VENTO_HALO if vento else TEX_GELO_HALO if gelo else TEX_AGUA_HALO if azul else TEX_HALO, "azul": azul, "plano": Vector4(1, 0, 0, 2), "raio": raio_px / U, "colunas": colunas}, -3)
 	q.usa_forca = true
 	q.entra = 0.25
 	q.sai = minf(0.6, dur * 0.3)
