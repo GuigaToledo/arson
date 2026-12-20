@@ -1,0 +1,84 @@
+# Testar as magias novas (para rodar no VS Code)
+
+**Quando rodar:** só depois que todas as levas de magias estiverem prontas. O dono vai pedir.
+
+**Para o agente do VS Code:** leia este arquivo inteiro. Teste cada item no jogo, corrija o que estiver
+quebrado e marque o resultado aqui. Não mude o visual aprovado sem pedir: a referência de cada elemento
+é a prévia em `prompts/previa-<elemento>-isometrico.html`.
+
+## Como testar
+
+- Godot **4.7.2** (`C:\Godot\Godot_v4.7.2-stable_win64_console.exe`), não o 4.4.1.
+- Use um `APPDATA` separado, para não mexer no perfil real do jogador.
+- Com janela, em tela cheia no monitor 1 (`--fullscreen --screen 0`), com o zoom mais afastado.
+- Procure `SCRIPT ERROR` e `SHADER ERROR` no log. Importação headless sem erro **não** compila os shaders.
+- Para fotografar um efeito sozinho: script temporário chamado por um argumento `--teste-...` em
+  `godot/scripts/world/island_p14.gd`, num ponto sem monstros nem invocações. Apague o script e
+  desfaça a mudança no final.
+- O `--import` reescreve centenas de arquivos `.import`: desfaça os que não são seus.
+
+## Para todas as magias
+
+- [ ] Magia 1 (projétil), 2 (controle), 3 (escudo), 4 (cone ou linha) e 6 (área) aparecem como na prévia.
+- [ ] O círculo rúnico aparece só ao conjurar, alinhado com a direção do mago, e nunca viaja até o alvo.
+- [ ] Quem está na frente ou atrás do efeito é desenhado na ordem certa.
+- [ ] O escudo some junto com o escudo do jogo e o estouro não causa dano.
+- [ ] A magia 5 (invocação) continua a mesma de antes.
+- [ ] Magias fundidas, chefes e monstros que usam o mesmo elemento continuam funcionando.
+- [ ] Online: o que outro jogador vê. Os escudos novos só aparecem para quem os lançou.
+- [ ] FPS: nunca foi medido. Medir com várias magias ao mesmo tempo, em tela cheia e zoom longe.
+
+## Fogo — v0.26.20
+
+Arquivos: `godot/scripts/world/fogo_fx.gd`, `godot/shaders/fogo_*`.
+
+- [ ] Bola, Marca Ardente, Escudo de Chamas, Sopro e Chuva de Fogo.
+
+## Lava — v0.26.21
+
+Arquivos: `godot/scripts/world/lava_fx.gd`, `godot/shaders/lava_*`.
+Foi testada com capturas e sem erro de script ou shader.
+
+- [ ] Projétil, Poça, Cúpula, Rio (deve endurecer no fim, sem voltar para trás) e Meteoro.
+
+## Água — v0.26.22
+
+Arquivos: `godot/scripts/world/agua_fx.gd`, `godot/shaders/agua_*`.
+Foi testada com capturas e sem erro, mas **Onda e Dilúvio ficaram encobertos** por outros efeitos.
+
+- [ ] Onda: sem círculo depois que a onda passa.
+- [ ] Dilúvio: quem está atrás do centro fica atrás da água que cai; quem está na frente, na frente.
+- [ ] Jato e Maré Sufocante: o jato passa por cima do monstro; sem coroas de água no impacto.
+
+## Gelo — v0.26.23
+
+Arquivos: `godot/scripts/world/gelo_fx.gd`, `godot/shaders/gelo_*`, `godot/assets/vf/magia/gelo_cristais.png`.
+Foi testado com capturas. **Depois do teste o clarão dos estouros foi reduzido** e não foi conferido.
+
+- [ ] Estilhaço, Congelar, Armadura, Rajada Glacial e Nevasca.
+- [ ] O clarão dos estouros não esconde o monstro por muito tempo.
+- Ficou só na prévia: a neve acumulada na cabeça e nos ombros do monstro.
+
+## Vento — v0.26.24
+
+Arquivos: `godot/scripts/world/vento_fx.gd`, `godot/shaders/vento_*`.
+**Nunca foi testado no jogo** (só a importação headless). Começar por aqui.
+
+- [ ] Todos os shaders compilam: `vento_comum.gdshaderinc` foi convertido da prévia por script.
+- [ ] Lâmina, Rajada, Escudo, Vendaval e Tornado.
+- [ ] Rajada: a esfera cobre o monstro inteiro, inclusive chefes grandes.
+- [ ] Vendaval: o último anel, o maior, passa atrás dos alvos.
+- [ ] Tom acinzentado e transparente; sem círculos pequenos no chão.
+- Ficou só na prévia: os monstros levantados e girando em volta do Tornado.
+
+## Problema em aberto
+
+No teste da Água, efeitos de Fogo e Lava disparavam sozinhos no personagem (um brilho branco grande
+apareceu também no teste do Gelo). Origem não identificada: suspeitos são invocação, conjunto de
+equipamento ou primordial.
+
+- [ ] Descobrir o que dispara esses efeitos e se isso é esperado.
+
+## Próximas levas (ainda não portadas)
+
+Raio, Natureza, Terra, Luz, misturas e primordiais. Acrescentar uma seção aqui a cada uma publicada.
