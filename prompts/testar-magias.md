@@ -98,6 +98,22 @@ Arquivos: `godot/scripts/world/casca_fx.gd`, `CharacterVisual.vestir`, `godot/as
 - [ ] Celular: folhas em meia resolução.
 - As outras magias de Natureza ainda não foram portadas.
 
+## Natureza — v0.26.27 (Espinho, Raízes, Trepadeiras, Espinhos Demoníacos)
+
+Arquivos: `godot/scripts/world/natureza_fx.gd`, `planta_espinho.gd`, `godot/shaders/natureza_*`.
+**Nunca foi testado no jogo** (só a importação headless). `natureza_comum.gdshaderinc` foi convertido da prévia
+por script e é o mais pesado até agora.
+
+- [ ] Todos os shaders compilam.
+- [ ] Espinho: a planta nasce à frente, atira no alvo mais próximo a cada 0,6 s por 60 s; cada disparo causa 1/3
+      do dano antigo; a cada 5 disparos prende. Lançar de novo faz a anterior secar.
+- [ ] Planta: some ao morrer o personagem e ao trocar de mapa; XP e saque dos abates vão para o dono.
+- [ ] Planta online: o outro jogador vê a planta (sem dano duplicado).
+- [ ] Balanceamento: conferir se o dano por minuto da planta não ficou alto demais.
+- [ ] Raízes, Trepadeiras e Espinhos Demoníacos aparecem nos lugares certos e na ordem certa (frente/atrás).
+- [ ] Desempenho e travada no primeiro lançamento.
+- Ficou só na prévia: o monstro virando casca de árvore (mudança no próprio desenho dele).
+
 ## Problema em aberto
 
 No teste da Água, efeitos de Fogo e Lava disparavam sozinhos no personagem (um brilho branco grande
@@ -108,4 +124,4 @@ equipamento ou primordial.
 
 ## Próximas levas (ainda não portadas)
 
-Natureza, Terra, Luz, misturas e primordiais. Acrescentar uma seção aqui a cada uma publicada.
+Terra, Luz, misturas e primordiais. Acrescentar uma seção aqui a cada uma publicada.

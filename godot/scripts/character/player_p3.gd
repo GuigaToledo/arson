@@ -216,6 +216,9 @@ func cast_spell(id: String, world_pos = null) -> void:
 	# visual da magia para os outros jogadores (só o desenho; o dano é calculado no anfitrião)
 	var fxd := {"t": "sp", "id": id, "c": classe, "up": SpellArt.boost, "f": facing, "rm": raio_mult, "v": vk}
 	match s.type:
+		"single" when id == "natureza:1":
+			# Espinho: uma planta nasce à frente e cospe espinhos sozinha; a anterior seca
+			preload("res://scripts/world/natureza_fx.gd").invocar_planta(self, pw, float(s.range), true)
 		"single":
 			var tgt: Node2D = foe if _alive_foe() and Rules.gdist(global_position, foe.global_position) <= float(s.range) + 0.5 else _nearest_to(aim, 3.0, {})
 			if tgt == null or Rules.gdist(global_position, tgt.global_position) > float(s.range) + 0.5:

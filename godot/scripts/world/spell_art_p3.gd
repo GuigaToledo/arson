@@ -96,6 +96,9 @@ static func _cc_old(parent: Node, center: Vector2, radius: float, el: String) ->
 
 
 static func cc(parent: Node, center: Vector2, radius: float, el: String) -> void:
+	if el == "natureza":
+		preload("res://scripts/world/natureza_fx.gd").raizes(parent, center, radius)
+		return
 	if el == "raio":
 		preload("res://scripts/world/raio_fx.gd").paralisia(parent, center, radius)
 		return
@@ -353,6 +356,11 @@ static func area(parent: Node, center: Vector2, radius: float, el: String, on_im
 		tree.create_timer(0.6).timeout.connect(func():
 			shake(parent, 7.0, 0.6)
 			on_impact.call())
+		return
+	if el == "natureza" and not fused:
+		# Espinhos Demoníacos no visual novo; o dano continua em 0,45 s
+		preload("res://scripts/world/natureza_fx.gd").demoniacos(parent, center, radius)
+		tree.create_timer(0.45).timeout.connect(on_impact)
 		return
 	if el == "raio" and not fused:
 		# Tempestade no visual novo; o dano continua em 0,35 s

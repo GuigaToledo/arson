@@ -22,7 +22,7 @@ const ELEMENTS := {
 	"terra": {"nome": "Terra", "cor": Color(0.78, 0.58, 0.32), "efeito": "atordoamento",
 		"magias": ["Pedrada", "Tremor", "Pele de Pedra", "Fenda", "Golem de Terra", "Terremoto"]},
 	"natureza": {"nome": "Natureza", "cor": Color(0.4, 0.85, 0.3), "efeito": "raízes com espinhos prendem e ferem",
-		"magias": ["Espinho", "Raízes", "Casca de Árvore", "Trepadeiras", "Guardião de Raízes", "Chuva de Espinhos"]},
+		"magias": ["Espinho", "Raízes", "Casca de Árvore", "Trepadeiras", "Guardião de Raízes", "Espinhos Demoníacos"]},
 	"luz": {"nome": "Luz", "cor": Color(1.0, 0.93, 0.6), "efeito": "cura e proteção",
 		"magias": ["Cura Maior", "Bênção", "Corrente de Luz", "Círculo Sagrado", "Espírito de Luz", "Aura de Bravura", "Véu de Luz", "Ascensão"]},
 }
@@ -66,7 +66,7 @@ static func spell_desc(el: String, tier: int) -> String:
 		return LUZ_DESC[tier - 1]
 	var e: Dictionary = ELEMENTS[el]
 	match tier:
-		1: return "Ataque num alvo; fica mais forte com o nível. Efeito: %s." % e.efeito if el != "raio" else "Raio em cadeia: acerta o primeiro alvo (alcance máximo de magia) e salta de monstro em monstro (2/3 desse alcance), sem repetir, até não haver mais ninguém perto. Efeito: %s." % e.efeito
+		1: return "Planta que nasce à sua frente e cospe espinhos sozinha por 1 minuto; lançar de novo troca a planta. Efeito: %s." % e.efeito if el == "natureza" else "Ataque num alvo; fica mais forte com o nível. Efeito: %s." % e.efeito if el != "raio" else "Raio em cadeia: acerta o primeiro alvo (alcance máximo de magia) e salta de monstro em monstro (2/3 desse alcance), sem repetir, até não haver mais ninguém perto. Efeito: %s." % e.efeito
 		2: return "Controle de grupo e enfraquecimento: %s em vários inimigos." % e.efeito
 		3: return "Escudo mágico de %s que absorve dano." % e.nome
 		4: return "Ataque em cone ou em linha com %s." % e.efeito

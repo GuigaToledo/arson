@@ -387,6 +387,9 @@ func _show_spell_inner(caster, e: Dictionary) -> void:
 	SpellArt.boost = clampi(int(e.get("up", 0)), 0, 4)
 	Player.conjurar_fx(parent, pos, str(e.get("id", "")), int(sp.get("tier", 1)), els)
 	match str(sp.type):
+		"single" when str(e.get("id", "")) == "natureza:1":
+			if caster is Node2D:
+				preload("res://scripts/world/natureza_fx.gd").invocar_planta(caster, 0.0, float(sp.range), false)
 		"single", "chain":
 			var tgt: Node2D = null
 			var ti := int(e.get("ti", -1))

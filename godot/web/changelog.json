@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.26.27",
+  "data": "2026-12-20",
+  "titulo": "Magias de Natureza vindas do inferno",
+  "itens": [
+   "Espinho agora é uma planta que cospe espinhos por 1 minuto; lançar de novo faz a anterior secar e nascer outra",
+   "Raízes, Trepadeiras e Espinhos Demoníacos (antiga Chuva de Espinhos) com raízes, flores e bocas carnívoras"
+  ]
+ },
+ {
   "versao": "0.26.26",
   "data": "2026-12-20",
   "titulo": "Casca de Árvore vira armadura",

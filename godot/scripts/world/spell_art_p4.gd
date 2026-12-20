@@ -347,6 +347,10 @@ static func _rastro(parent: Node, de: Vector2, v: Vector2, el: String, passos: A
 
 
 static func cone(parent: Node, pos: Vector2, dir: Vector2, length_px: float, half_ang: float, el: String) -> void:
+	if el == "natureza":
+		preload("res://scripts/world/natureza_fx.gd").trepadeiras(parent, pos, dir, length_px)
+		shake(parent, 3.0, 0.4)
+		return
 	if el == "fogo":
 		preload("res://scripts/world/fogo_fx.gd").sopro(parent, pos, dir, length_px, half_ang)
 		return
