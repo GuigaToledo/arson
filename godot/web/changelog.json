@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.26.26",
+  "data": "2026-12-20",
+  "titulo": "Casca de Árvore vira armadura",
+  "itens": [
+   "Enquanto o escudo de Natureza durar, o personagem veste uma armadura de casca de árvore",
+   "Máscara de bico, ombreiras com hera, tabardo e grevas; anda, corre e lança magia vestido"
+  ]
+ },
+ {
   "versao": "0.26.25",
   "data": "2026-12-19",
   "titulo": "Magias de Raio com raios realistas",

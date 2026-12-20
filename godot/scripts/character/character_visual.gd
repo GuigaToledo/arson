@@ -122,8 +122,27 @@ var corpo_extra: EquipmentItem
 var ritmo_extra := {}
 
 
+## Armadura que substitui o corpo e as roupas enquanto durar (Casca de Árvore). Arma e mão esquerda continuam.
+var armadura: EquipmentItem
+const FORA_DA_ARMADURA := [-1, S.MAIN_HAND, S.OFF_HAND]
+
+
+func vestir(it: EquipmentItem) -> void:
+	if it == armadura or body_item == null or so_corpo:
+		return
+	armadura = it
+	if layers.has(-1):
+		layers[-1].set_item(corpo_atual())
+	for s2 in layers:
+		if not FORA_DA_ARMADURA.has(s2):
+			layers[s2].visible = it == null and layers[s2].item != null
+	_draw_acc = 1.0
+
+
 ## Corpo desenhado agora: o corpo base ganha a mão esquerda fechada quando há escudo.
 func corpo_atual() -> EquipmentItem:
+	if armadura != null and na_mao == "":   # coletando, volta o corpo normal (a armadura não tem a animação)
+		return armadura
 	if body_item != null and com_escudo() and body_item == Actor.sprite_body(Actor.CORPO_BASE):
 		var outro := Actor.sprite_body(EquipLayer.CORPO_ESCUDO)
 		if outro != null:
@@ -286,6 +305,10 @@ func _tick_inner(delta: float, new_dir: String, new_anim: String, speed: float) 
 		if layers.has(sl):
 			var ly: EquipLayer = layers[sl]
 			ly.visible = ly.item != null and not (lod and not is_main)
+	if armadura != null and na_mao == "":
+		for s3 in layers:
+			if not FORA_DA_ARMADURA.has(s3):
+				layers[s3].visible = false
 	if _eye_light:
 		_eye_light.visible = pose.toward
 		_eye_light.position = pose.head + Vector2(0, 0.5)

@@ -86,6 +86,18 @@ Arquivos: `godot/scripts/world/raio_fx.gd`, `godot/shaders/raio_*`; o salto do C
       travada no primeiro lançamento (compilação).
 - Ficou só na prévia: o monstro eletrizado e em brasa (mudança de cor no próprio desenho dele).
 
+## Natureza — v0.26.26 (só a Casca de Árvore)
+
+Arquivos: `godot/scripts/world/casca_fx.gd`, `CharacterVisual.vestir`, `godot/assets/personagens/casca/`.
+**Nunca foi testado no jogo.**
+
+- [ ] A armadura aparece quando o escudo de Natureza liga e some quando ele acaba ou o personagem morre.
+- [ ] Arma e mão esquerda continuam alinhadas; as outras roupas ficam escondidas, inclusive após trocar equipamento.
+- [ ] Coletando (picareta, machado, martelo) volta o corpo normal e depois a armadura retorna.
+- [ ] Outro jogador online também vê a armadura.
+- [ ] Celular: folhas em meia resolução.
+- As outras magias de Natureza ainda não foram portadas.
+
 ## Problema em aberto
 
 No teste da Água, efeitos de Fogo e Lava disparavam sozinhos no personagem (um brilho branco grande

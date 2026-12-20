@@ -83,6 +83,7 @@ func apply_state(s: Dictionary) -> void:
 		_aura.shield_col = Spellbook.ELEMENTS[e0].cor if Spellbook.ELEMENTS.has(e0) else Color.WHITE
 	elif _aura != null:
 		_aura.shield = false
+	preload("res://scripts/world/casca_fx.gd").escudo_estado(self, visual, sh is Array and sh.has("natureza"))
 	_age = 0.0
 	dead = int(s.get("d", 0)) == 1
 	level = int(s.get("l", 1))
