@@ -10,6 +10,36 @@ var _t := 0.0
 
 const ALTURA := 56.0  # onde as asas nascem (altura das omoplatas)
 
+# Ascensão: asas pintadas, renderizadas presas ao osso das costas (ferramentas/sprites3d/asas_luz.py)
+const PASTA := "res://assets/vf/magia/luz/"
+const DIRS := ["E", "SE", "S", "SW", "W", "NW", "N", "NE"]
+static var _meta: Dictionary = {}
+var _aberta := 0.0
+
+
+func _desenha_ascensao() -> void:
+	if _meta.is_empty():
+		_meta = JSON.parse_string(FileAccess.get_file_as_string(PASTA + "asas.json"))
+	var corpo = pl.get("visual")
+	if corpo == null:
+		return
+	var di: int = maxi(0, DIRS.find(str(corpo.dir)))
+	# de frente as asas ficam atrás do corpo (e da roupa); de lado e de costas, por cima
+	if frente == (str(corpo.dir) in ["S", "SE", "SW"]):
+		return
+	var anim: String = corpo.anim
+	var k: int = corpo._frame
+	if _aberta < 0.4 or pl.immortal_t < 0.4:
+		anim = "abrir"
+		k = clampi(int(minf(_aberta, pl.immortal_t) / 0.1), 0, 3)
+	elif not _meta.anims.has(anim):
+		anim = "idle"
+	var m: Dictionary = _meta.anims[anim]
+	var q := Vector2(m.quadro[0], m.quadro[1])
+	var esc: float = _meta.escala
+	draw_texture_rect_region(preload("res://scripts/world/luz_tex.gd").tex("asas_" + anim), Rect2(-Vector2(m.pe[0], m.pe[1]) * esc, q * esc),
+		Rect2(Vector2((k % int(m.n)) * q.x, di * q.y), q))
+
 
 func _ready() -> void:
 	z_index = 3 if frente else -1
@@ -17,6 +47,7 @@ func _ready() -> void:
 
 func _process(d: float) -> void:
 	_t += d
+	_aberta = _aberta + d if pl != null and pl.immortal_t > 0.0 else 0.0
 	visible = pl != null and (pl.immortal_t > 0.0 or pl.voando) and not pl.dead and not pl.get("sem_asas")
 	if visible:
 		var corpo: Node2D = pl.get("visual")
@@ -26,6 +57,9 @@ func _process(d: float) -> void:
 
 func _draw() -> void:
 	if pl == null:
+		return
+	if pl.immortal_t > 0.0:
+		_desenha_ascensao()
 		return
 	var tela := Iso.dir_vector(pl.facing)
 	if tela.length() < 0.01:

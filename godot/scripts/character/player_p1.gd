@@ -190,6 +190,23 @@ var spirit_t := 0.0
 var _spirit_acc := 0.0
 var buff_t := 0.0
 var invis := false
+## Retorno da Luz: golpes e veneno dos últimos JANELA_DANO segundos [instante em ms, dano].
+var _dano_rec: Array = []
+const JANELA_DANO := 6.0
+
+
+func anotar_dano(n: int) -> void:
+	if n > 0:
+		_dano_rec.append([Time.get_ticks_msec(), n])
+
+
+func dano_recente() -> int:
+	var limite := Time.get_ticks_msec() - int(JANELA_DANO * 1000.0)
+	_dano_rec = _dano_rec.filter(func(d): return int(d[0]) >= limite)
+	var total := 0
+	for d in _dano_rec:
+		total += int(d[1])
+	return total
 var immortal_t := 0.0
 ## Fotos da inspeção visual: imortal sem desenhar as asas.
 var photo_mode := false
@@ -378,12 +395,6 @@ class StatusAura:
 			# e por cima, a cara de cada elemento (chamas, rocha com lava, bolha, cristais, vento, raios, pedra, vinhas)
 			for e in shield_els:
 				_draw_shield(str(e))
-		if hot:
-			for i in 3:
-				var k := fmod(_t * 0.6 + i / 3.0, 1.0)
-				ElemArt.circle(self, Vector2(sin(_t * 2 + i * 2.1) * 14, -10 - k * 60), 2.0, Color(1, 0.95, 0.6, 1.0 - k))
-		if spirit:
-			AnimeArt.espirito(self, _t)
 
 
 ## Efeitos ruins no corpo do jogador: veneno (bolhas verdes estourando e pingando de partes

@@ -445,17 +445,18 @@ func _show_spell_inner(caster, e: Dictionary) -> void:
 			SpellArt.area(parent, aim, float(sp.radius), els[0], func(): pass, els)
 			ElemZone.atingir(parent, aim, float(sp.radius) * 0.85, els, 0.0, null)
 		"heal":
-			SpellArt.light(parent, "heal", pos)
 			if sp.has("ring"):
-				SpellArt.light(parent, "ring", pos)
+				preload("res://scripts/world/luz_fx.gd").circulo(parent, pos, float(sp.ring))
+			else:
+				preload("res://scripts/world/luz_fx.gd").cura(parent, pos)
 		"chainheal":
-			SpellArt.light(parent, "heal", pos)
+			preload("res://scripts/world/luz_fx.gd").cura(parent, pos)
 		"hot":
-			SpellArt.light(parent, "bless", pos)
+			preload("res://scripts/world/luz_fx.gd").cura(parent, pos)
 		"buff":
-			SpellArt.light(parent, "brave", pos)
-		"invis":
-			SpellArt.light(parent, "veil", pos)
+			preload("res://scripts/world/luz_fx.gd").aura(parent, pos)
+		"retorno":
+			preload("res://scripts/world/luz_fx.gd").lotus(parent, pos)
 		"immortal":
-			SpellFx.level_up(parent, pos, sp.color)
+			preload("res://scripts/world/luz_fx.gd").ascensao(parent, pos)
 	SpellArt.boost = 0

@@ -71,7 +71,7 @@ static func _padrao(id: String, classe: String) -> Dictionary:
 			4: s.merge({"type": "heal", "mana": 45, "cd": 8.0, "base": 35.0, "perL": 5.0, "ring": 3.0})
 			5: s.merge({"type": "spirit", "mana": 70, "cd": 120.0, "dur": 300.0})
 			6: s.merge({"type": "buff", "mana": 80, "cd": 180.0, "dur": 300.0})
-			7: s.merge({"type": "invis", "mana": 50, "cd": 30.0})
+			7: s.merge({"type": "retorno", "mana": 50, "cd": 30.0})
 			8: s.merge({"type": "immortal", "mana": 120, "cd": 300.0, "dur": 30.0})
 		return s
 	match t:

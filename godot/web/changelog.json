@@ -1,5 +1,17 @@
 [
  {
+  "versao": "0.26.29",
+  "data": "2026-12-20",
+  "titulo": "Magias de Luz: fênix, lótus, vitral, fada e asas de anjo",
+  "itens": [
+   "Todas as 8 magias de Luz com visual novo: chama turquesa, anel de runas, vitral no chão e aura de coragem",
+   "Corrente de Luz agora é uma fênix que voa de aliado em aliado",
+   "O Espírito de Luz é uma fadinha que voa ao seu lado nas 8 direções",
+   "Ascensão dá asas de anjo presas às costas, nas 8 direções",
+   "Novo: Retorno da Luz substitui o Véu de Luz (invisibilidade). Um lótus devolve o dano dos últimos 6 s e tira veneno e atordoamento"
+  ]
+ },
+ {
   "versao": "0.26.28",
   "data": "2026-12-20",
   "titulo": "Magias de Terra: areia, rocha e gigantes",

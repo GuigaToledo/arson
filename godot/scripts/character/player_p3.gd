@@ -43,11 +43,30 @@ func _allies(r: float) -> Array:
 	return get_tree().get_nodes_in_group("remote_players").filter(func(rp): return not rp.dead and Rules.gdist(global_position, rp.global_position) <= r)
 
 
+const LuzFx := preload("res://scripts/world/luz_fx.gd")
+
+
+## Retorno da Luz: devolve o dano levado nos últimos segundos e tira veneno e atordoamento.
+func _retorno_da_luz(col: Color) -> void:
+	var envenenado := debuffs.has("veneno")
+	var volta := dano_recente()
+	debuffs.erase("veneno")
+	debuffs.erase("atordoado")
+	_dano_rec.clear()
+	LuzFx.lotus(get_parent(), global_position, self, envenenado)
+	if volta > 0:
+		_heal(volta, Color(0.7, 1.0, 0.9))
+	_msg("Retorno da Luz: o dano recente voltou", col)
+
+
 ## Manda uma magia de Luz para um amigo (pela rede) e mostra o brilho nele.
 func _ally(rp: Node2D, e: Dictionary) -> void:
-	SpellFx.heal(get_parent(), rp.global_position)
 	if str(e.get("k", "")) == "heal":
+		LuzFx.fio(get_parent(), global_position, rp.global_position)
+		LuzFx.cura(get_parent(), rp.global_position, rp)
 		Medidor.cura(int(e.get("n", 0)))
+	else:
+		SpellFx.heal(get_parent(), rp.global_position)
 	if NetSync.inst:
 		e["t"] = "ally"
 		e["to"] = rp.uid
@@ -438,9 +457,10 @@ func cast_spell(id: String, world_pos = null) -> void:
 			for sm in summons.values():
 				if is_instance_valid(sm):
 					sm.heal(pw)
-			SpellArt.light(get_parent(), "heal", global_position)
-			if s.has("ring"):
-				SpellArt.light(get_parent(), "ring", global_position)
+			if not s.has("ring"):
+				LuzFx.cura(get_parent(), global_position, self)
+			else:
+				LuzFx.circulo(get_parent(), global_position, float(s.ring))
 				for rp in _allies(float(s.ring)):
 					_ally(rp, {"k": "heal", "n": int(Rules.roll(pw))})
 		"chainheal":
@@ -457,11 +477,10 @@ func cast_spell(id: String, world_pos = null) -> void:
 					sm.heal(pw * 0.8)
 					pts.append(sm.global_position + Vector2(0, -40))
 			pts.append(global_position + Vector2(0, -40))
-			AnimeArt.corrente(get_parent(), pts)
+			LuzFx.corrente(get_parent(), pts)
 			get_tree().create_timer(0.5).timeout.connect(func(): if not dead: _heal(Rules.roll(pw * 0.8)))
 		"hot":
 			hot_t = float(s.dur)
-			SpellArt.light(get_parent(), "bless", global_position)
 			for rp in _allies(8.0):
 				_ally(rp, {"k": "hot", "d": float(s.dur)})
 			_msg("Bênção: cura contínua por 1 minuto", col)
@@ -470,19 +489,17 @@ func cast_spell(id: String, world_pos = null) -> void:
 			_msg("Espírito de Luz por 5 minutos", col)
 		"buff":
 			buff_t = float(s.dur)
-			SpellArt.light(get_parent(), "brave", global_position)
+			LuzFx.aura(get_parent(), global_position, self)
 			for rp in _allies(8.0):
+				LuzFx.aura(get_parent(), rp.global_position, rp)
 				_ally(rp, {"k": "buff", "d": float(s.dur)})
 			_msg("Aura de Bravura: +25% ataque e defesa", col)
-		"invis":
-			invis = true
-			SpellArt.light(get_parent(), "veil", global_position)
-			_msg("Invisível até atacar", col)
+		"retorno":
+			_retorno_da_luz(col)
 		"immortal":
 			immortal_t = float(s.dur)
 			_msg("ASCENSÃO! Imortal por 30 s", col)
-			AnimeArt.ascensao(get_parent(), global_position)
-			SpellFx.level_up(get_parent(), global_position, col)
+			LuzFx.ascensao(get_parent(), global_position, self)
 	var up := spell_up(id) - 1
 	SpellArt.boost = 0
 	if not ok:

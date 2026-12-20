@@ -128,6 +128,21 @@ projeto de teste isolado, mas **nunca foram testados no jogo**.
 - [ ] Desempenho e travada no primeiro lançamento (as folhas da espada são grandes: 3072x2304).
 - [ ] Online: o outro jogador vê as magias, sem dano duplicado.
 
+## Luz (v0.26.29) — prévia: prompts/previa-luz-isometrico.html
+
+- [ ] Cura Maior: chama turquesa envolve e acompanha o mago andando.
+- [ ] Bênção: anel de runas nos pés apaga no sentido horário e some em 60 s.
+- [ ] Corrente de Luz: a fênix voa de aliado em aliado virada para o lado certo e some no fim.
+- [ ] Círculo Sagrado: vitral do tamanho da área de cura (3 quadrados) e fachos caindo.
+- [ ] Espírito de Luz: fadinha ao lado da cabeça nas 8 direções, sem passar na frente do mago.
+- [ ] Aura de Bravura: aparece em você e nos aliados.
+- [ ] Retorno da Luz: devolve o dano dos últimos 6 s, tira veneno e atordoamento, lótus abre e fecha.
+- [ ] Retorno da Luz no automático: só entra com veneno, atordoado ou dano alto recente.
+- [ ] Ascensão: asas presas às costas parado, andando, correndo e conjurando, nas 8 direções;
+      abrem ao ativar e recolhem no fim. Conferir com roupa, capa e escudo equipados.
+- [ ] Voar (primordial) continua com as asas antigas.
+- [ ] Online: aliado vê cura, lótus, vitral e a abertura da Ascensão (asas e fadinha não vão pela rede).
+
 ## Problema em aberto
 
 No teste da Água, efeitos de Fogo e Lava disparavam sozinhos no personagem (um brilho branco grande
@@ -138,4 +153,4 @@ equipamento ou primordial.
 
 ## Próximas levas (ainda não portadas)
 
-Luz, misturas e primordiais. Acrescentar uma seção aqui a cada uma publicada.
+Misturas e primordiais. Acrescentar uma seção aqui a cada uma publicada.

@@ -24,7 +24,7 @@ const ELEMENTS := {
 	"natureza": {"nome": "Natureza", "cor": Color(0.4, 0.85, 0.3), "efeito": "raízes com espinhos prendem e ferem",
 		"magias": ["Espinho", "Raízes", "Casca de Árvore", "Trepadeiras", "Guardião de Raízes", "Espinhos Demoníacos"]},
 	"luz": {"nome": "Luz", "cor": Color(1.0, 0.93, 0.6), "efeito": "cura e proteção",
-		"magias": ["Cura Maior", "Bênção", "Corrente de Luz", "Círculo Sagrado", "Espírito de Luz", "Aura de Bravura", "Véu de Luz", "Ascensão"]},
+		"magias": ["Cura Maior", "Bênção", "Corrente de Luz", "Círculo Sagrado", "Espírito de Luz", "Aura de Bravura", "Retorno da Luz", "Ascensão"]},
 }
 
 const LUZ_DESC := [
@@ -34,8 +34,8 @@ const LUZ_DESC := [
 	"Cura média numa área grande.",
 	"Espírito de luz no seu ombro: cura leve a cada 2 s em quem tiver menos vida, por 5 minutos.",
 	"Aumenta o ataque e a defesa do grupo por 5 minutos.",
-	"Fica invisível até lançar um ataque (cura não conta).",
-	"Imortal por 30 s, com asas de anjo dos seus elementos.",
+	"Um lótus devolve o dano dos últimos 6 s e tira veneno e atordoamento.",
+	"Imortal por 30 s, com asas de anjo.",
 ]
 
 ## Fusões de cada classe: escudo fundido (3), mistura alvo único (7) e mistura em área (8).

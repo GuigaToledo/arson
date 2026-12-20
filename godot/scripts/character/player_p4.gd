@@ -248,6 +248,8 @@ func _tick_states(delta: float) -> void:
 		_aura.shield_col = shield_col
 		_aura.shield_els = shield_els
 		_aura.spirit = spirit_t > 0.0
+		preload("res://scripts/world/luz_fx.gd").espirito_estado(self, spirit_t > 0.0 and not dead)
+		preload("res://scripts/world/luz_fx.gd").bencao_estado(self, hot_t > 0.0 and not dead, hot_t / 60.0)
 		# Escudo de Chamas: cúpula enquanto durar, explosão quando acaba
 		preload("res://scripts/world/fogo_fx.gd").escudo_estado(self, shield_hp > 0.0 and shield_els.has("fogo") and not dead)
 		preload("res://scripts/world/lava_fx.gd").escudo_estado(self, shield_hp > 0.0 and shield_els.has("lava") and not shield_els.has("fogo") and not dead)
@@ -483,7 +485,7 @@ func escolher_ataque(dd: float) -> String:
 
 ## Ataque automático: usa todas as magias de Luz liberadas (estejam ou não na barra).
 ## Bênção, espírito e aura são renovados quando acabam; as curas entram quando alguém está
-## ferido; o véu esconde na hora do aperto; a Ascensão vai quando há luta. Devolve true se lançou.
+## ferido; o Retorno da Luz devolve o dano e limpa o veneno; a Ascensão vai quando há luta. Devolve true se lançou.
 func _auto_luz() -> bool:
 	var A := Settings.auto
 	var vida := hp * 100.0 / max_hp
@@ -497,8 +499,10 @@ func _auto_luz() -> bool:
 		if rp.hp_pct < 70:
 			ferido_perto = true
 	var querer: Array = []
+	if debuffs.has("veneno") or debuffs.has("atordoado") or dano_recente() > max_hp * 0.3:
+		querer.append(7)  # Retorno da Luz
 	if vida <= 25.0:
-		querer.append_array([8, 7])  # aperto: imortalidade ou esconder
+		querer.append_array([8, 7])  # aperto: imortalidade ou devolver o dano
 	if vida <= limite:
 		querer.append_array([4, 1, 3])
 	elif ferido_perto:
@@ -517,7 +521,7 @@ func _auto_luz() -> bool:
 		var s := magia_variada(id)
 		if s.is_empty() or not spell_unlocked(id) or float(cds.get(id, 0.0)) > 0.0:
 			continue
-		if n == 7 and (invis or immortal_t > 0.0):
+		if n == 7 and immortal_t > 0.0:
 			continue
 		if mp < float(s.mana):
 			if A.pocao_mana and _pot_cd <= 0.0:

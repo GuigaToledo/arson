@@ -251,6 +251,7 @@ func _tick_debuffs(delta: float) -> void:
 			_poison_acc = 0.0
 			var n := maxi(1, int(debuffs.veneno[1]))
 			hp -= n
+			anotar_dano(n)
 			CombatText.add(global_position + Vector2(0, -88), str(n), Color(0.5, 0.95, 0.3))
 			if hp <= 0.0:
 				_die(str(debuffs.veneno[2]))
@@ -312,6 +313,7 @@ func take_damage(n: int, src: String, nv_atk: int = -1) -> void:
 		if n <= 0:
 			return
 	hp -= n
+	anotar_dano(n)
 	SpellArt.blood(get_parent(), global_position, float(n) / max_hp)
 	skill_gain("defesa", 1.0)
 	CombatText.add(global_position + Vector2(0, -88), str(n), Color(1, 0.15, 0.1))
@@ -533,7 +535,7 @@ func receive_ally(e: Dictionary) -> void:
 	match str(e.get("k", "")):
 		"heal":
 			_heal(clampf(float(e.get("n", 0)), 0, 99999), Color(0.4, 1, 0.5), false)
-			SpellFx.heal(get_parent(), global_position)
+			preload("res://scripts/world/luz_fx.gd").cura(get_parent(), global_position, self)
 		"hot":
 			hot_t = maxf(hot_t, clampf(float(e.get("d", 0)), 0, 60))
 			_msg("Bênção de %s" % de, Color(1, 0.95, 0.6))
