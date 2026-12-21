@@ -86,6 +86,12 @@ static func run(ilha) -> void:
 			while Time.get_ticks_msec() - t0 < alvo:
 				await tree.process_frame
 			var img := await _foto(tree)
+			if OS.get_cmdline_user_args().has("--debug-nos") and alvo == 600:
+				for ci in ilha.find_children("*", "CanvasItem", true, false):
+					if ci.is_visible_in_tree() and ci.get("material") != null and ci.get("material") is ShaderMaterial:
+						print("DBG %s shader=%s script=%s" % [id, (ci.material as ShaderMaterial).shader.resource_path.get_file(), str(ci.get_script().resource_path) if ci.get_script() else "-"])
+					elif ci is CPUParticles2D and ci.emitting:
+						print("DBG %s particulas pai=%s amount=%d tex=%s scale=%s cor=%s pos=%s mat=%s" % [id, str(ci.get_parent().name), ci.amount, str(ci.texture.resource_path) if ci.texture else "-", str(ci.scale_amount_max), str(ci.color), str(ci.global_position), str(ci.material.blend_mode) if ci.material is CanvasItemMaterial else "-"])
 			_bordas(ilha, base, img, str(id), alvo)
 			var r := _analisa(base, img)
 			r["img"] = img
