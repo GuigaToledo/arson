@@ -16,9 +16,9 @@ void funil(inout vec4 s,vec2 p,vec2 base,float alt,float forca,float lado){
   float xc=clamp(x,-1.,1.);
   float an=lado>0.?asin(xc):3.1416-asin(xc);
   float e=an+h*9.-T*9.;                                             // hélice subindo
-  vec2 u=vec2(cos(e),sin(e));
-  float n=fbm(u*1.7+vec2(h*9.-T*2.2,h*5.));
-  float fio=pow(1.-abs(2.*noise(u*3.+vec2(h*46.-T*7.,n*3.))-1.),4.);
+  vec2 uq=vec2(cos(e),sin(e));
+  float n=fbm(uq*1.7+vec2(h*9.-T*2.2,h*5.));
+  float fio=pow(1.-abs(2.*noise(uq*3.+vec2(h*46.-T*7.,n*3.))-1.),4.);
   float borda=smoothstep(1.3,.82,abs(x)+(.5-n)*.55);
   float lim=borda*smoothstep(-.06,.03,h+x*x*.02)*smoothstep(alt*1.1,alt*.8,h+(n-.5)*.14);
   float quina=smoothstep(.35,1.,abs(xc));

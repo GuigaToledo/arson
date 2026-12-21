@@ -35,11 +35,11 @@ void descarga(inout vec4 sai_,vec2 p,vec2 a,vec2 b,float w,float amp,float forca
   float incl=(quebra(x+.004,s)-quebra(x,s))*amp*pino/.004;
   float dist=abs(y-o)/sqrt(1.+incl*incl*.6);
   dist=max(dist,max(-x,x-L));
-  float ry=y-o, cel=floor(x*75.), u=fract(x*75.+hash(vec2(cel,s)));
+  float ry=y-o, cel=floor(x*75.), uu=fract(x*75.+hash(vec2(cel,s)));
   if(hash(vec2(cel,s+1.))>.45&&abs(ry)<.03&&x>0.&&x<L){
     float lado=hash(vec2(cel,s+2.))<.5?-1.:1., comp=.008+.024*hash(vec2(cel,s+3.));
     float v=ry*lado;
-    if(v>0.&&v<comp) dist=min(dist,abs(u/75.-v*.9-linha1(v*260.+cel)*.006)*.75+w*(.55+.5*v/comp)); }
+    if(v>0.&&v<comp) dist=min(dist,abs(uu/75.-v*.9-linha1(v*260.+cel)*.006)*.75+w*(.55+.5*v/comp)); }
   fio(sai_,dist,w*(1.-.35*k*(1.-pino)),forca);
 }
 float quina(float x,float s){ return linha1(x*42.+s)+linha1(x*125.+s*3.)*.45; }
@@ -54,12 +54,12 @@ void raio(inout vec4 sai_,vec2 p,vec2 a,vec2 b,float w,float amp,float forca,flo
   float galho=1e3;
   for(int j=0;j<3;j++){
     float n=floor(x/.07)-float(j); if(n<0.) continue;
-    float x0=(n+hash(vec2(n,pisca)))*.07, u=x-x0, len=.05+.12*hash(vec2(n,pisca+2.));
-    if(x0>L*.92||u<0.||u>len) continue;
+    float x0=(n+hash(vec2(n,pisca)))*.07, uu=x-x0, len=.05+.12*hash(vec2(n,pisca+2.));
+    if(x0>L*.92||uu<0.||uu>len) continue;
     float lado=hash(vec2(n,pisca+4.))<.5?-1.:1., k0=x0/L;
     float yb=quebra(x0,pisca)*amp*smoothstep(0.,.12,k0)*smoothstep(1.,.88,k0)
-      +lado*(.4+hash(vec2(n,pisca+6.)))*u+(quina(u,n*9.+pisca)-quina(0.,n*9.+pisca))*.03;
-    galho=min(galho,abs(y-yb)*.68+u/len*w*.45); }
+      +lado*(.4+hash(vec2(n,pisca+6.)))*uu+(quina(uu,n*9.+pisca)-quina(0.,n*9.+pisca))*.03;
+    galho=min(galho,abs(y-yb)*.68+uu/len*w*.45); }
   fio(sai_,galho,w*.2,forca*.85);
   fio(sai_,dt,w*(1.-.3*k),forca);
 }
@@ -88,18 +88,18 @@ void raioReal(inout vec4 sai_,vec2 p,vec2 a,vec2 b,float w,float amp,float forca
   for(int j=0;j<3;j++){
     float n=floor(x/c)-float(j); if(n<0.) continue;
     float x0=(n+hash(vec2(n,s)))*c; if(x0>L*.93) continue;
-    float u=x-x0, len=(.07+.17*hash(vec2(n,s+2.)))*(1.-.45*x0/L);
-    if(u<0.||u>len) continue;
+    float uu=x-x0, len=(.07+.17*hash(vec2(n,s+2.)))*(1.-.45*x0/L);
+    if(uu<0.||uu>len) continue;
     float lado=hash(vec2(n,s+4.))<.5?-1.:1., incl=.45+.95*hash(vec2(n,s+6.));
     // o galho nasce no tronco: desconta o desvio do próprio tronco na raiz
     float raiz=serra(x0,s)*amp*smoothstep(0.,.1,x0/L)*smoothstep(1.,.9,x0/L);
-    float yb=raiz+lado*incl*u+(quina(u,s+n*9.)-quina(0.,s+n*9.))*.036;
-    float resto=1.-u/len;
+    float yb=raiz+lado*incl*uu+(quina(uu,s+n*9.)-quina(0.,s+n*9.))*.036;
+    float resto=1.-uu/len;
     grosso=min(grosso,abs(y-yb)*.66+(1.-resto)*w*.55);
     // raminhos saindo do galho
     float c2=.028, ry=y-yb;
-    for(int i=0;i<2;i++){ float m=floor(u/c2)-float(i); if(m<0.) continue;
-      float u0=(m+hash(vec2(m,n+s)))*c2, v=u-u0, len2=(.02+.05*hash(vec2(m,n+7.)))*resto+.008;
+    for(int i=0;i<2;i++){ float m=floor(uu/c2)-float(i); if(m<0.) continue;
+      float u0=(m+hash(vec2(m,n+s)))*c2, v=uu-u0, len2=(.02+.05*hash(vec2(m,n+7.)))*resto+.008;
       if(v<0.||v>len2) continue;
       float l2=hash(vec2(m,n+3.))<.5?-1.:1.;
       float yr=l2*(.6+.9*hash(vec2(m,n+5.)))*v+(quina(v*1.7,m*4.+n)-quina(0.,m*4.+n))*.016;
@@ -107,9 +107,9 @@ void raioReal(inout vec4 sai_,vec2 p,vec2 a,vec2 b,float w,float amp,float forca
   }
   forca*=smoothstep(-.04,0.,x)*smoothstep(L+.03,L,x)*smoothstep(.4,.22,abs(y));
   soma(sai_,vec3(.25,.1,.9)*exp(-dt/(w*5.+.008))*.2*forca*smoothstep(.2,.08,dt));
-  { float cel=floor(x*90.), u=fract(x*90.+hash(vec2(cel,s+8.)));
+  { float cel=floor(x*90.), uu=fract(x*90.+hash(vec2(cel,s+8.)));
     float lado=hash(vec2(cel,s+9.))<.5?-1.:1., v=r*lado, comp=.008+.026*hash(vec2(cel,s+10.));
-    if(v>0.&&v<comp&&x>0.&&x<L&&hash(vec2(cel,s+11.))>.35) fino=min(fino,abs(u/90.-v*.85-linha1(v*280.+cel)*.006)*.75+v/comp*w*.25); }
+    if(v>0.&&v<comp&&x>0.&&x<L&&hash(vec2(cel,s+11.))>.35) fino=min(fino,abs(uu/90.-v*.85-linha1(v*280.+cel)*.006)*.75+v/comp*w*.25); }
   fio(sai_,fino,w*.09,forca*.8);
   fio(sai_,grosso,w*.24,forca*.95);
   fio(sai_,dt,w*(.95-.4*k),forca);
@@ -159,20 +159,20 @@ void lichtenberg(inout vec4 sai_,vec2 p,vec2 c,float r,float forca,float s,float
   for(int i=0;i<1;i++){ float fi=setor;
     float an=(fi+.5)*.698-3.14159+(hash(vec2(fi,s))-.5)*.3;
     vec2 e=vec2(cos(an),sin(an));
-    float u=dot(q,e), v=dot(q,vec2(-e.y,e.x));
+    float uu=dot(q,e), v=dot(q,vec2(-e.y,e.x));
     float L=r*(.6+.6*hash(vec2(fi,s+1.)));
-    if(u<0.||u>L) continue;
-    v-=(quebra(u*.8,s+fi*5.)*.09+linha1(u*90.+fi)*.009)*smoothstep(0.,.1,u);
-    float k=u/L, av=abs(v), w=.0055*(1.-k)+.001;
+    if(uu<0.||uu>L) continue;
+    v-=(quebra(uu*.8,s+fi*5.)*.09+linha1(uu*90.+fi)*.009)*smoothstep(0.,.1,uu);
+    float k=uu/L, av=abs(v), w=.0055*(1.-k)+.001;
     claro=max(claro,smoothstep(w*1.8,w*.5,av));
     queima=max(queima,smoothstep(w*8.,0.,av)*(1.-k*.8));
     // galhos e raminhos
-    float t1=u-av*.8+linha1(av*55.+fi+s)*.012;
+    float t1=uu-av*.8+linha1(av*55.+fi+s)*.012;
     float cel=abs(fract(t1*13.+hash(vec2(fi,7.))+(v>0.?.5:0.))-.5)/13.;
     float lim=r*.24*(1.-k);
     if(av<lim){ float g=smoothstep(.0032,.0006,cel)*(1.-av/lim);
       claro=max(claro,g*.9); queima=max(queima,g*.55);
-      float t2=av+t1*.7+linha1(u*140.+s)*.006;
+      float t2=av+t1*.7+linha1(uu*140.+s)*.006;
       fina=max(fina,smoothstep(.0021,.0005,abs(fract(t2*42.)-.5)/42.)*smoothstep(.016,.002,cel)*(1.-av/lim)); } }
   float calor=clamp(1.05-idade*.42,0.,1.);                 // esfria em uns 2,5 s
   float gr=noise(q*170.), rach=noise(q*55.+s);
@@ -218,9 +218,9 @@ void arco(inout vec4 sai_,vec2 p,vec2 c,float rx,float ry,float tomba,float fase
   if(forca<=0.||rx<.01) return;
   vec2 q=rot(tomba)*(p-c);
   if(frente>0.&&q.y>0.) return; if(frente<0.&&q.y<=0.) return;
-  vec2 u=q/vec2(rx,ry); float d=length(u); if(abs(d-1.)>.6) return;
-  float a=atan(u.y,u.x); float k=mod(a-fase,6.2832)/vao; if(k>1.) return;
-  float g=length(u/vec2(rx,ry))/max(d,.01);
+  vec2 uu=q/vec2(rx,ry); float d=length(uu); if(abs(d-1.)>.6) return;
+  float a=atan(uu.y,uu.x); float k=mod(a-fase,6.2832)/vao; if(k>1.) return;
+  float g=length(uu/vec2(rx,ry))/max(d,.01);
   float o=quebra(a*rx*1.3,floor(T*16.)*3.7+fase)*.16*sin(3.1416*k)*.9;
   fio(sai_,abs(d-1.-o)/max(g,.01),w*sin(3.1416*k),forca);
 }
@@ -242,14 +242,14 @@ void plasma(inout vec4 sai_,vec2 p,vec2 c,float r,float forca,float s){
   estrelaRaios(sai_,p,c,r*.6,r*4.5,9.,.0022,forca*.85,s+floor(T*16.));
 }
 // faíscas riscando para fora
-void faiscas(inout vec4 sai_,vec2 p,vec2 c,float t,float e,float s){
-  if(t<0.||t>.9) return;
-  float f=1.-smoothstep(.35,.85,t);
+void faiscas(inout vec4 sai_,vec2 p,vec2 c,float tt,float e,float s){
+  if(tt<0.||tt>.9) return;
+  float f=1.-smoothstep(.35,.85,tt);
   for(int i=0;i<18;i++){ float fi=float(i)+s, an=float(i)*2.399, v=(.35+.6*hash(vec2(fi,2.)))*e;
     vec2 vel=vec2(cos(an)*v,sin(an)*v*.6+.25*e);
-    vec2 o=c+vel*t+vec2(0.,-.9*t*t*e);
-    vec2 dir=normalize(vel+vec2(0.,-1.8*t*e));
-    vec2 q=p-o; float h=clamp(dot(q,-dir),0.,.045*(1.-t)); float d=length(q+dir*h);
+    vec2 o=c+vel*tt+vec2(0.,-.9*tt*tt*e);
+    vec2 dir=normalize(vel+vec2(0.,-1.8*tt*e));
+    vec2 q=p-o; float h=clamp(dot(q,-dir),0.,.045*(1.-tt)); float d=length(q+dir*h);
     soma(sai_,VIOLETA*exp(-d*260.)*.6*f);
     over(sai_,CLARAO,smoothstep(.0035,.001,d)*f); }
 }

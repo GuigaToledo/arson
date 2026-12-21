@@ -1,11 +1,11 @@
 shader_type canvas_item;
 render_mode unshaded, blend_premul_alpha;
 #include "res://shaders/natureza_comum.gdshaderinc"
-void prende(inout vec4 sai_,vec2 p,vec2 pe,float t0,float some,float s,float frente){
+void prende(inout vec4 sai_,vec2 p,vec2 pe,float t0,float some,float s,float fr){
   float k=ease(seg(t0,t0+.9)); if(k<=0.) return;
   float aperta=ease(seg(t0+.9,t0+1.5));
   float R=.13-.028*aperta;
-  if(frente<.5){
+  if(fr<.5){
     helice(sai_,p,pe,R,.32,1.9,.024,k,some,s,-1.);
     raiz(sai_,p,pe+vec2(-.16,.05),pe+vec2(-.03,.3),.032,k,some,s+1.);
   } else {

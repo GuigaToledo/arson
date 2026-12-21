@@ -63,9 +63,9 @@ void fita(inout vec4 s,vec2 p,vec2 c,float rx,float ry,float tomba,float fase,fl
   if(forca<=0.||rx<.005||ry<.003) return;
   vec2 q=rot(tomba)*(p-c);
   if(frente>0.&&q.y>0.) return; if(frente<0.&&q.y<=0.) return;
-  vec2 u=q/vec2(rx,ry); float d=length(u); if(abs(d-1.)>.7) return;
-  float k=mod(atan(u.y,u.x)-fase,6.2832)/arco; if(k>1.) return;
-  float g=length(u/vec2(rx,ry))/max(d,.01);          // converte para distância na tela
+  vec2 uu=q/vec2(rx,ry); float d=length(uu); if(abs(d-1.)>.7) return;
+  float k=mod(atan(uu.y,uu.x)-fase,6.2832)/arco; if(k>1.) return;
+  float g=length(uu/vec2(rx,ry))/max(d,.01);          // converte para distância na tela
   tinta(s,k,(d-1.)/max(g,.01),larg*1.35,forca,fase*.37+rx*40.);
 }
 // anel de choque em pé, atravessado no caminho, com a borda de fora estourando em pontas
@@ -139,9 +139,9 @@ void varrido(inout vec4 s,vec2 p,vec2 c,float r,float forca,float gira){
   if(forca<=0.||r<.01) return;
   vec2 q=plano(p,c); float d=length(q), a=atan(q.y,q.x); if(d>r*1.4) return;
   float e=a+d*gira-T*4.;
-  vec2 u=vec2(cos(e),sin(e));
-  float n=fbm(u*2.4+vec2(d*5.-T*1.5,d*3.));
-  float fio=pow(1.-abs(2.*noise(u*5.+d*9.-T*2.)-1.),4.);
+  vec2 uu=vec2(cos(e),sin(e));
+  float n=fbm(uu*2.4+vec2(d*5.-T*1.5,d*3.));
+  float fio=pow(1.-abs(2.*noise(uu*5.+d*9.-T*2.)-1.),4.);
   float env=smoothstep(r*1.3,r*.55,d)*smoothstep(.0,r*.3,d);
   over(s,vec3(0.354,0.480,0.430),smoothstep(.45,.75,n)*env*forca*.45);
   over(s,AR,fio*smoothstep(.4,.7,n)*env*forca*.75);
@@ -154,10 +154,10 @@ void folhasSoltas(inout vec4 s,vec2 p,vec2 a,vec2 b,float abre,float forca,float
     folha(s,p,o,T*(6.+hash(vec2(fi,5.))*6.)+fi,.016+.012*hash(vec2(fi,6.)),forca*smoothstep(0.,.1,k)*smoothstep(1.,.8,k),fi); }
 }
 // folhas e poeira jogadas para fora num golpe
-void estouroVento(inout vec4 s,vec2 p,vec2 c,float t,float e,float sem){
-  if(t<0.||t>1.2) return;
-  float f=1.-smoothstep(.55,1.15,t);
+void estouroVento(inout vec4 s,vec2 p,vec2 c,float tt,float e,float sem){
+  if(tt<0.||tt>1.2) return;
+  float f=1.-smoothstep(.55,1.15,tt);
   for(int i=0;i<14;i++){ float fi=float(i)+sem, an=float(i)*2.399+hash(vec2(fi,1.)), v=(.25+.45*hash(vec2(fi,2.)))*e;
-    vec2 o=c+vec2(cos(an)*v,sin(an)*v*.6+(.2+.3*hash(vec2(fi,3.)))*e)*t+vec2(0.,-.62*t*t*e);
-    folha(s,p,o,an+t*11.,.018+.014*hash(vec2(fi,4.)),f,fi); }
+    vec2 o=c+vec2(cos(an)*v,sin(an)*v*.6+(.2+.3*hash(vec2(fi,3.)))*e)*tt+vec2(0.,-.62*tt*tt*e);
+    folha(s,p,o,an+tt*11.,.018+.014*hash(vec2(fi,4.)),f,fi); }
 }

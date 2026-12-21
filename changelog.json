@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.26.30",
+  "data": "2026-12-21",
+  "titulo": "Correção: magias de Raio, Vento e Natureza voltam a aparecer",
+  "itens": [
+   "Corrigido erro nos desenhos de Raio, Vento e Natureza que impedia vários efeitos de aparecer e deixava o jogo pesado",
+   "Conferidos todos os 78 desenhos de magia do jogo: nenhum com erro"
+  ]
+ },
+ {
   "versao": "0.26.29",
   "data": "2026-12-20",
   "titulo": "Magias de Luz: fênix, lótus, vitral, fada e asas de anjo",
@@ -234,7 +243,8 @@
    "As aulas só abrem depois de pegar as ferramentas com o Borin (uma etapa termina antes de começar a próxima)",
    "Andar até um lugar não trava mais ao sair do templo ou de dentro das lojas: o caminho confere as paredes e vai em linha reta quando dá"
   ]
- }, {
+ },
+ {
   "versao": "0.26.3",
   "data": "2026-12-16",
   "titulo": "Mochila repetida não trava mais o jogo",
@@ -252,7 +262,8 @@
    "O mapa mostra os portais (cheio = ativado, vazado = ainda não) e as estações de produção (forja, bigorna, joalheria, bancadas, pedras rúnicas, criadouro e plantação)",
    "Papelaria, Serraria e Druida ganharam placa na porta, como as outras lojas"
   ]
- }, {
+ },
+ {
   "versao": "0.26.1",
   "data": "2026-12-15",
   "titulo": "Portais de cada área e quest para quem já tem casa",

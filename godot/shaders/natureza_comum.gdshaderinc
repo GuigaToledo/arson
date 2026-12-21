@@ -48,11 +48,11 @@ void flor(inout vec4 sai_,vec2 p,vec2 c,float r,float alfa,float s,float tipo){
   if(alfa<=0.||r<.004) return;
   vec2 q=p-c; if(dot(q,q)>r*r*2.4) return;
   float incl=.66+.3*hash(vec2(s,3.));                        // cada uma virada para um lado
-  vec2 u=rot(hash(vec2(s,5.))*6.283*step(tipo,4.5)+sin(T*1.3+s)*.06)*vec2(q.x,q.y/(tipo>4.5&&tipo<5.5?.95:incl));
-  u/=r*2.2;
-  if(abs(u.x)>.5||abs(u.y)>.5){ over(sai_,vec3(0.0),1.0-(1.-.35*smoothstep(1.5,.9,length(q)/r)*alfa)); return; }
-  float t=mod(floor(tipo+.5),10.);
-  vec4 f=texture(flores,(vec2(mod(t,4.),floor(t/4.))+u+.5)*.25,-.4);
+  vec2 uf=rot(hash(vec2(s,5.))*6.283*step(tipo,4.5)+sin(T*1.3+s)*.06)*vec2(q.x,q.y/(tipo>4.5&&tipo<5.5?.95:incl));
+  uf/=r*2.2;
+  if(abs(uf.x)>.5||abs(uf.y)>.5){ over(sai_,vec3(0.0),1.0-(1.-.35*smoothstep(1.5,.9,length(q)/r)*alfa)); return; }
+  float ti=mod(floor(tipo+.5),10.);
+  vec4 f=texture(flores,(vec2(mod(ti,4.),floor(ti/4.))+uf+.5)*.25,-.4);
   over(sai_,vec3(0.0),1.0-(1.-.5*smoothstep(1.35,.6,length(q-vec2(r*.12,-r*.18))/r)*alfa*(1.-f.a)));
   vec3 luz=mix(vec3(1.25,.72,.55),vec3(.92,.98,1.08),smoothstep(-r,r,q.y));   // brasa por baixo
   { float a_=f.a*alfa; sai_.rgb=sai_.rgb*(1.-a_)+f.rgb*luz*alfa; sai_.a=sai_.a*(1.-a_)+a_; }
@@ -82,17 +82,17 @@ void boca(inout vec4 sai_,vec2 p,vec2 c,float r,float ang,float abre,float alfa)
     fora=mix(fora,mix(vec3(.008,.0,.0),vec3(.22,.0,.01),smoothstep(-.3,.75,-q.x+abs(q.y)))*(.7+.6*fino),dentro);
     // dentes tortos, de tamanhos diferentes
     for(int j=0;j<2;j++){ float fj=float(j), qx=q.x+fj*.09+(q.y>0.?.04:0.)+(abs(q.y)-fenda)*(noise(vec2(q.x*5.,fj))-.5)*.6;
-      float passo=j==0?4.3:8.7, cel=floor(qx*passo), u=abs(fract(qx*passo)-.5);
+      float passo=j==0?4.3:8.7, cel=floor(qx*passo), uq=abs(fract(qx*passo)-.5);
       float lim=fenda*smoothstep(1.05,.35,q.x), dist=lim-abs(q.y);
       float comp=(j==0?.36:.17)*(.45+1.1*hash(vec2(cel,q.y>0.?1.+fj:3.+fj)));
-      float dente=smoothstep(-px,px,.32*(1.-dist/comp)*(1.-dist/comp*.3)-u)*step(0.,dist)*step(dist,comp)*step(q.x,.4)*step(-.9,q.x);
+      float dente=smoothstep(-px,px,.32*(1.-dist/comp)*(1.-dist/comp*.3)-uq)*step(0.,dist)*step(dist,comp)*step(q.x,.4)*step(-.9,q.x);
       vec3 dc=mix(vec3(.3,.12,.05),vec3(.86,.8,.62),smoothstep(.0,.55,dist/comp))*(.65+.7*noise(vec2(q.x*40.,dist*8.)));
-      fora=mix(fora,dc*(1.-.45*u*2.),dente); }
+      fora=mix(fora,dc*(1.-.45*uq*2.),dente); }
     fora*=1.-.6*smoothstep(.22,0.,m);
     over(sai_,fora,smoothstep(-px,px,m)*alfa); }
   // espinhos na beirada
-  float u=abs(fract(a*13./6.2832+noise(vec2(a*4.,2.))*.5)-.5); float sai=d-borda;
-  if(sai>0.&&sai<.3&&q.x>-.75) over(sai_,vec3(.55,.08,.14),smoothstep(.0,px,.22*(1.-sai/.3)-u)*alfa);
+  float uq=abs(fract(a*13./6.2832+noise(vec2(a*4.,2.))*.5)-.5); float sai=d-borda;
+  if(sai>0.&&sai<.3&&q.x>-.75) over(sai_,vec3(.55,.08,.14),smoothstep(.0,px,.22*(1.-sai/.3)-uq)*alfa);
 }
 // o que brota rente ao chão: galhos de espinho e flores, sem caule
 void canteiro(inout vec4 sai_,vec2 p,vec2 c,float r,float brota,float forca,float s){
@@ -208,15 +208,15 @@ void raiz(inout vec4 sai_,vec2 p,vec2 a,vec2 b,float larg,float cresce,float for
   // raízes secundárias e radículas
   for(int j=0;j<3;j++){
     float n=floor(x/.075)-float(j); if(n<0.) continue;
-    float x0=(n+.25+.5*hash(vec2(n,s)))*.075, u=x-x0;
+    float x0=(n+.25+.5*hash(vec2(n,s)))*.075, uq=x-x0;
     float len=(.06+.11*hash(vec2(n,s+2.)))*(1.-.4*x0/L)*clamp((fimX-x0)*7.,0.,1.);
-    if(x0>L*.9||u<0.||u>len) continue;
+    if(x0>L*.9||uq<0.||uq>len) continue;
     float lado=hash(vec2(n,s+4.))<.5?-1.:1., incl=.5+.9*hash(vec2(n,s+6.));
     float o0=(noise(vec2(x0*9.,s))-.5)*.075*smoothstep(0.,.06,x0)+(noise(vec2(x0*27.,s+4.))-.5)*.02;
-    float yb=o0+lado*incl*u+(noise(vec2(u*38.,n+s))-noise(vec2(0.,n+s)))*.03;
-    float r=1.-u/len;
+    float yb=o0+lado*incl*uq+(noise(vec2(uq*38.,n+s))-noise(vec2(0.,n+s)))*.03;
+    float r=1.-uq/len;
     // cabelinhos
-    float cel=floor(u*90.), uu=fract(u*90.+hash(vec2(cel,n)))-.5, lh=hash(vec2(cel,n+1.))<.5?-1.:1., v=(y-yb)*lh;
+    float cel=floor(uq*90.), uu=fract(uq*90.+hash(vec2(cel,n)))-.5, lh=hash(vec2(cel,n+1.))<.5?-1.:1., v=(y-yb)*lh;
     if(v>0.&&v<.014*r+.004) over(sai_,vec3(.42,.32,.24),smoothstep(px*.9,0.,abs(uu/90.-v*.8))*forca*.85*(1.-v/.018));
     toco(sai_,y-yb,larg*.42*(1.-.75*x0/L)*r+.0012,x*1.3+n,forca,n+s*2.); }
   toco(sai_,y-o,w,x,forca,s);
@@ -276,8 +276,8 @@ void helice(inout vec4 sai_,vec2 p,vec2 base,float R,float alt,float voltas,floa
   float d=(x-xs)/sqrt(1.+incl*incl*.8);
   float w=larg*(1.-.55*clamp(y/alt,0.,1.))*smoothstep(topo+.001,topo-.07,y)*(frente>0.?1.:.82);
   float v=(y+fase*.1)/.035, cel=floor(v), lado=hash(vec2(cel,fase))<.5?-1.:1.;
-  float u=fract(v)-.5, sai=d*lado-w*.7, h=.02;
-  if(sai>0.&&sai<h) over(sai_,mix(vec3(.16,.08,.03),vec3(.86,.82,.7),sai/h),smoothstep(.42*(1.-sai/h),.25*(1.-sai/h),abs(u))*forca);
+  float uq=fract(v)-.5, sai=d*lado-w*.7, h=.02;
+  if(sai>0.&&sai<h) over(sai_,mix(vec3(.16,.08,.03),vec3(.86,.82,.7),sai/h),smoothstep(.42*(1.-sai/h),.25*(1.-sai/h),abs(uq))*forca);
   corpo(sai_,d,w,y*2.+x,.35,forca*(frente<0.?.85:1.),fase);
 }
 // chão rachado com musgo: um ramo por setor
@@ -296,23 +296,23 @@ void rachas(inout vec4 sai_,vec2 p,vec2 c,float r,float forca,float s){
   float setor=floor((atan(q.y,q.x)+3.14159)/.698);
   float an=(setor+.5)*.698-3.14159+(hash(vec2(setor,s))-.5)*.3;
   vec2 e=vec2(cos(an),sin(an));
-  float u=dot(q,e), v=dot(q,vec2(-e.y,e.x)); float L=r*(.8+.5*hash(vec2(setor,s+1.)));
-  if(u<0.||u>L) return;
-  v-=(noise(vec2(u*26.,setor+s))-.5)*.05+(noise(vec2(u*80.,setor))-.5)*.012;
-  float w=.008*(1.-u/L)+.0012;
+  float uq=dot(q,e), v=dot(q,vec2(-e.y,e.x)); float L=r*(.8+.5*hash(vec2(setor,s+1.)));
+  if(uq<0.||uq>L) return;
+  v-=(noise(vec2(uq*26.,setor+s))-.5)*.05+(noise(vec2(uq*80.,setor))-.5)*.012;
+  float w=.008*(1.-uq/L)+.0012;
   soma(sai_,vec3(.8,.1,.0)*smoothstep(w*6.,0.,abs(v))*forca*.35);
   over(sai_,vec3(1.,.42,.05),smoothstep(w*1.8,w*.4,abs(v))*forca);
-  float g=smoothstep(.0025,.0006,abs(fract((u-abs(v)*.8)*14.)-.5)/14.)*smoothstep(r*.2*(1.-u/L),0.,abs(v));
+  float g=smoothstep(.0025,.0006,abs(fract((uq-abs(v)*.8)*14.)-.5)/14.)*smoothstep(r*.2*(1.-uq/L),0.,abs(v));
   over(sai_,vec3(.75,.16,.02),g*forca*.9);
 }
 // lascas, terra e folhas voando de um golpe
-void estouroMata(inout vec4 sai_,vec2 p,vec2 c,float t,float e,float s){
-  if(t<0.||t>1.1) return;
-  float f=1.-smoothstep(.5,1.05,t);
+void estouroMata(inout vec4 sai_,vec2 p,vec2 c,float tt,float e,float s){
+  if(tt<0.||tt>1.1) return;
+  float f=1.-smoothstep(.5,1.05,tt);
   for(int i=0;i<10;i++){ float fi=float(i)+s, an=float(i)*2.399+hash(vec2(fi,1.)), v=(.22+.42*hash(vec2(fi,2.)))*e;
-    vec2 o=c+vec2(cos(an)*v,sin(an)*v*.6+(.2+.28*hash(vec2(fi,3.)))*e)*t+vec2(0.,-.7*t*t*e);
-    if(mod(fi,2.)<1.) folha(sai_,p,o,an+t*10.,.018+.012*hash(vec2(fi,4.)),f,fi);
-    else espinho(sai_,p,o,vec2(cos(an+t*12.),sin(an+t*12.)),.035+.03*hash(vec2(fi,5.)),.007,f,fi); }
+    vec2 o=c+vec2(cos(an)*v,sin(an)*v*.6+(.2+.28*hash(vec2(fi,3.)))*e)*tt+vec2(0.,-.7*tt*tt*e);
+    if(mod(fi,2.)<1.) folha(sai_,p,o,an+tt*10.,.018+.012*hash(vec2(fi,4.)),f,fi);
+    else espinho(sai_,p,o,vec2(cos(an+tt*12.),sin(an+tt*12.)),.035+.03*hash(vec2(fi,5.)),.007,f,fi); }
 }
 // pólen e farpas de um pixel subindo
 void polen(inout vec4 sai_,vec2 p,vec2 c,float larg,float alt,float forca){

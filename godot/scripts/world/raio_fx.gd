@@ -33,7 +33,7 @@ static func elo(pai: Node, de: Vector2, para: Vector2) -> void:
 
 static func marca(pai: Node, pos: Vector2, raio_px: float, dur := 3.0, fogo := false) -> void:
 	Fx._quadro(pai, pos, MARCA, Rect2(-raio_px * 1.5, -raio_px * 1.1, raio_px * 3.0, raio_px * 1.8), dur,
-		{"raio_m": raio_px / Fx.U, "dur": dur, "semente": _semente(), "fogo": fogo}, -3)
+		{"raio_m": raio_px / Fx.U, "dur": dur, "semente": _semente(), "com_fogo": fogo}, -3)
 
 
 static func _estalo(pai: Node, pos: Vector2, escala := 1.0) -> void:
