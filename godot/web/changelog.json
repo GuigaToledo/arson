@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.26.32",
+  "data": "2026-12-21",
+  "titulo": "Magias de Vento, Raio e Natureza voltam a aparecer no Vulkan",
+  "itens": [
+   "Corrigido o quadrado cinza e branco que aparecia no lugar de várias magias de Vento, Raio e Natureza: sete efeitos não compilavam no Vulkan (o OpenGL aceitava, o Vulkan não)",
+   "O teste de shaders do GitHub agora usa Vulkan, para esse erro não passar de novo"
+  ]
+ },
+ {
   "versao": "0.26.31",
   "data": "2026-12-21",
   "titulo": "Fim dos quadrados nas magias",

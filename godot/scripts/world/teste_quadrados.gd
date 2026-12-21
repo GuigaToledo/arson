@@ -11,9 +11,12 @@ static func run(ilha) -> void:
 	var saida := "user://quadrados"
 	var so: Array = []
 	var nivel := 500
+	var melhoria := 0   # --up=1..5: nível de cada magia ajustado para ela estar nessa melhoria
 	for a in OS.get_cmdline_user_args():
 		if str(a).begins_with("--saida="):
 			saida = str(a).split("=", true, 1)[1]
+		elif str(a).begins_with("--up="):
+			melhoria = int(str(a).split("=")[1])
 		elif str(a).begins_with("--nivel="):
 			nivel = int(str(a).split("=")[1])
 		elif str(a).begins_with("--teste-quadrados="):
@@ -25,9 +28,7 @@ static func run(ilha) -> void:
 	player.mago_real = true
 	player.level = nivel
 	player.xp = Rules.xp_to_reach(nivel)
-	for k in player.skills:
-		player.skills[k] = [nivel, 0.0]
-	player._recalc()
+	_nivel(player, nivel)
 	for k in Settings.auto:
 		if typeof(Settings.auto[k]) == TYPE_BOOL:
 			Settings.auto[k] = false
@@ -55,6 +56,13 @@ static func run(ilha) -> void:
 	var folha: Image = null
 	var n := 0
 	for id in ids:
+		_limpa(ilha, player)
+		if melhoria > 0:
+			var sp := Spells.get_spell(str(id), player.classe)
+			var lv := 1
+			if not str(id).begins_with("prim:"):
+				lv = player.magic_req(str(id)) + melhoria - 1
+			_nivel(player, lv)
 		player.global_position = boneco.global_position + Vector2(150, 50)
 		player.foe = boneco
 		player.camera.position_smoothing_enabled = false
@@ -63,12 +71,18 @@ static func run(ilha) -> void:
 		player.mp = 9999.0
 		player.hp = player.max_hp
 		player.cds.clear()
-		await tree.create_timer(0.6).timeout
+		player._atk_cd = 1.0e9   # sem ataque básico (a bola de fogo) atrapalhando a foto
+		await tree.create_timer(1.6).timeout
+		if OS.get_cmdline_user_args().has("--debug-nos"):
+			var lista: Array = []
+			for c in player.get_children():
+				lista.append("%s:%s" % [c.get_class(), str(c.get_script().resource_path.get_file()) if c.get_script() else "-"])
+			print("NOS player(%d)=%s | mundo=%d" % [player.get_child_count(), str(lista), ilha.find_children("*", "", true, false).size()])
 		var base := await _foto(tree)
 		player.cast_spell(str(id), boneco.global_position)
 		var melhor := {"area": -1.0, "quadrado": false}
 		var t0 := Time.get_ticks_msec()
-		for alvo in [150, 450, 900, 1500]:
+		for alvo in [150, 600, 1300]:
 			while Time.get_ticks_msec() - t0 < alvo:
 				await tree.process_frame
 			var img := await _foto(tree)
@@ -81,18 +95,17 @@ static func run(ilha) -> void:
 			img.save_jpg("%s/%s_%d.jpg" % [saida, str(id).replace(":", "_"), alvo], 0.9)
 		print("QUAD %-12s area=%.3f quadrado=%s caixa=%s fill=%.2f borda=%.2f reta=%d ms=%d" % [id, melhor.area, str(melhor.quadrado), str(melhor.caixa), melhor.fill, melhor.borda, melhor.reta, melhor.ms])
 		# foto de cada magia, em folha de 6 colunas
-		var mini: Image = (melhor.img as Image).duplicate()
-		mini.resize(320, 180)
+		var mini: Image = (melhor.img as Image).get_region(Rect2i(240, 120, 480, 270))
 		if folha == null:
-			folha = Image.create(320 * 6, 180 * 6, false, Image.FORMAT_RGB8)
-		folha.blit_rect(mini, Rect2i(0, 0, 320, 180), Vector2i((n % 6) * 320, ((n / 6) % 6) * 180))
+			folha = Image.create(480 * 4, 270 * 4, false, Image.FORMAT_RGB8)
+		folha.blit_rect(mini, Rect2i(0, 0, 480, 270), Vector2i((n % 4) * 480, ((n / 4) % 4) * 270))
 		n += 1
-		if n % 36 == 0:
-			folha.save_png("%s/folha_%02d.png" % [saida, n / 36])
+		if n % 16 == 0:
+			folha.save_jpg("%s/folha_%02d.jpg" % [saida, n / 16], 0.85)
 			folha = null
-		await tree.create_timer(1.8).timeout
+		await tree.create_timer(1.3).timeout
 	if folha != null:
-		folha.save_png("%s/folha_%02d.png" % [saida, n / 36 + 1])
+		folha.save_jpg("%s/folha_%02d.jpg" % [saida, n / 16 + 1], 0.85)
 	print("QUAD fim")
 	tree.quit()
 
@@ -245,3 +258,29 @@ static func _dif(a: Image, b: Image, p: Vector2) -> float:
 	var ca := a.get_pixelv(Vector2i(p))
 	var cb := b.get_pixelv(Vector2i(p))
 	return maxf(absf(ca.r - cb.r), maxf(absf(ca.g - cb.g), absf(ca.b - cb.b)))
+
+
+## Deixa a cena limpa para a próxima magia: sem escudo, auras, invocações nem efeitos da anterior.
+static func _limpa(ilha, player) -> void:
+	player.shield_t = 0.0
+	player.shield_hp = 0.0
+	player.buff_t = 0.0
+	player.spirit_t = 0.0
+	player.invis = false
+	for sm in ilha.get_tree().get_nodes_in_group("summons"):
+		sm.queue_free()
+	player.summons.clear()
+	for n in ilha.find_children("*", "Node2D", true, false):
+		if "area" in n and "dur" in n and n.material is ShaderMaterial:
+			n.queue_free()
+		elif n is SpellArt.DrawFx:
+			n.queue_free()
+
+
+## Põe todos os elementos (e a Luz) no mesmo nível.
+static func _nivel(player, lv: int) -> void:
+	for k in player.skills:
+		player.skills[k] = [lv, 0.0]
+	for el in Spellbook.ELEMENTS.keys() + ["luz"]:
+		player.niveis_el[el] = [lv, 0.0]
+	player._recalc()

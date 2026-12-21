@@ -222,7 +222,7 @@ void raiz(inout vec4 sai_,vec2 p,vec2 a,vec2 b,float larg,float cresce,float for
   toco(sai_,y-o,w,x,forca,s);
 }
 // montinho de terra jogada para fora onde a raiz rompe o chão. frente=0: cova e parte de trás; 1: borda da frente
-void terra(inout vec4 sai_,vec2 p,vec2 c,float r,float forca,float s,float frente){
+void terra(inout vec4 sai_,vec2 p,vec2 c,float r,float forca,float s,float lado_){
   if(forca<=0.||r<.012) return;
   vec2 q=(p-c)/vec2(r,r*.5); float d=length(q); if(d>2.3) return;
   float px=pixel();
@@ -235,7 +235,7 @@ void terra(inout vec4 sai_,vec2 p,vec2 c,float r,float forca,float s,float frent
     over(sai_,mix(vec3(.03,.016,.012),vec3(.27,.17,.11),clamp(.45+f.y*1.6-f.x*.6,0.,1.))*(.6+.8*noise(g*5.)),smoothstep(-.03,.03,m)*forca); }
   float borda=1.15+(noise(vec2(atan(q.y,q.x)*4.,s))-.5)*.55+(noise(q*5.+s)-.5)*.3;
   if(d>borda) return;
-  if(frente>.5&&(q.y>-.08||d<.42)) return;
+  if(lado_>.5&&(q.y>-.08||d<.42)) return;
   // o monte: torrões claros em cima, escuros embaixo
   float torrao=noise(q*vec2(6.,4.5)+s), fino=noise(q*17.+s);
   float alto=sin(3.1416*clamp((d-.25)/(borda-.25),0.,1.));
@@ -265,20 +265,20 @@ void feixe(inout vec4 sai_,vec2 p,vec2 c,vec2 raioA,vec2 raioB,float n,float lar
   if(raioA.x<raioB.x) terra(sai_,p,c,monte,forca,s,1.);
 }
 // cipó em hélice em volta de um alvo: frente>0 só a metade da frente
-void helice(inout vec4 sai_,vec2 p,vec2 base,float R,float alt,float voltas,float larg,float cresce,float forca,float fase,float frente){
+void helice(inout vec4 sai_,vec2 p,vec2 base,float R,float alt,float voltas,float larg,float cresce,float forca,float fase,float lado_){
   if(forca<=0.||cresce<=0.) return;
   float y=p.y-base.y; float topo=alt*cresce; if(y<-larg||y>topo+larg*.5) return;
   float x=p.x-base.x; if(abs(x)>R*1.5+larg*3.) return;
   float k=voltas*6.2832/alt, ang=y*k+fase;
   float raio=R*(1.05-.22*clamp(y/alt,0.,1.));
-  if((cos(ang)>0.?1.:-1.)!=frente) return;
+  if((cos(ang)>0.?1.:-1.)!=lado_) return;
   float xs=raio*sin(ang), incl=raio*k*cos(ang);
   float d=(x-xs)/sqrt(1.+incl*incl*.8);
-  float w=larg*(1.-.55*clamp(y/alt,0.,1.))*smoothstep(topo+.001,topo-.07,y)*(frente>0.?1.:.82);
+  float w=larg*(1.-.55*clamp(y/alt,0.,1.))*smoothstep(topo+.001,topo-.07,y)*(lado_>0.?1.:.82);
   float v=(y+fase*.1)/.035, cel=floor(v), lado=hash(vec2(cel,fase))<.5?-1.:1.;
   float uq=fract(v)-.5, sai=d*lado-w*.7, h=.02;
   if(sai>0.&&sai<h) over(sai_,mix(vec3(.16,.08,.03),vec3(.86,.82,.7),sai/h),smoothstep(.42*(1.-sai/h),.25*(1.-sai/h),abs(uq))*forca);
-  corpo(sai_,d,w,y*2.+x,.35,forca*(frente<0.?.85:1.),fase);
+  corpo(sai_,d,w,y*2.+x,.35,forca*(lado_<0.?.85:1.),fase);
 }
 // chão rachado com musgo: um ramo por setor
 void rachas(inout vec4 sai_,vec2 p,vec2 c,float r,float forca,float s){

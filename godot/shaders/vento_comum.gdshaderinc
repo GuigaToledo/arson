@@ -59,10 +59,10 @@ void corrente(inout vec4 s,vec2 p,vec2 a,vec2 b,float la,float lb,float forca,fl
   over(s,AR,clamp(fio*env*(.35+n),0.,1.)*forca*.65);
 }
 // fita: pincelada em elipse; frente>0 só a metade da frente, <0 só a de trás
-void fita(inout vec4 s,vec2 p,vec2 c,float rx,float ry,float tomba,float fase,float arco,float larg,float forca,float frente){
+void fita(inout vec4 s,vec2 p,vec2 c,float rx,float ry,float tomba,float fase,float arco,float larg,float forca,float lado_){
   if(forca<=0.||rx<.005||ry<.003) return;
   vec2 q=rot(tomba)*(p-c);
-  if(frente>0.&&q.y>0.) return; if(frente<0.&&q.y<=0.) return;
+  if(lado_>0.&&q.y>0.) return; if(lado_<0.&&q.y<=0.) return;
   vec2 uu=q/vec2(rx,ry); float d=length(uu); if(abs(d-1.)>.7) return;
   float k=mod(atan(uu.y,uu.x)-fase,6.2832)/arco; if(k>1.) return;
   float g=length(uu/vec2(rx,ry))/max(d,.01);          // converte para distância na tela
@@ -95,16 +95,16 @@ void lascas(inout vec4 s,vec2 p,vec2 c,float larg,float alt,float forca,float se
   over(s,vec3(0.077,0.085,0.077),smoothstep(-.02,.04,m)*forca*(1.-q.y/alt));
 }
 // esfera de fios enrolados
-void novelo(inout vec4 s,vec2 p,vec2 c,float R,float forca,float frente){
+void novelo(inout vec4 s,vec2 p,vec2 c,float R,float forca,float lado_){
   if(forca<=0.||R<.02) return;
   float d=length(p-c); if(d>R*1.5) return;
-  if(frente<0.){ soma(s,vec3(0.420,0.697,0.602)*exp(-max(d-R,0.)/(R*.18))*.16*forca);
+  if(lado_<0.){ soma(s,vec3(0.420,0.697,0.602)*exp(-max(d-R,0.)/(R*.18))*.16*forca);
     over(s,vec3(0.373,0.532,0.479),smoothstep(R,R*.8,d)*forca*.14); }
   else {   // película e borda: o monstro fica dentro
     over(s,vec3(.72,1.,.87),smoothstep(R*.62,R,d)*smoothstep(R*1.01,R*.98,d)*forca*.3);
     over(s,vec3(1.),smoothstep(.0045,.001,abs(d-R))*forca*.65); }
   for(int i=0;i<9;i++){ float fi=float(i);
-    fita(s,p,c,R*(.9+.12*hash(vec2(fi,1.))),R*(.2+.75*hash(vec2(fi,2.))),fi*.7+T*.7,T*(7.+fi*.8)+fi*2.1,3.6+hash(vec2(fi,3.))*1.6,R*.04,forca,frente); }
+    fita(s,p,c,R*(.9+.12*hash(vec2(fi,1.))),R*(.2+.75*hash(vec2(fi,2.))),fi*.7+T*.7,T*(7.+fi*.8)+fi*2.1,3.6+hash(vec2(fi,3.))*1.6,R*.04,forca,lado_); }
 }
 // folha real: duas curvas, nervura e cor de folha arrancada
 void folha(inout vec4 s,vec2 p,vec2 c,float ang,float tam,float alfa,float sem){

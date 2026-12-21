@@ -187,12 +187,12 @@ void lichtenberg(inout vec4 sai_,vec2 p,vec2 c,float r,float forca,float s,float
   soma(sai_,brasa(.7)*step(.86,noise(q*120.+floor(T*5.)*.17))*queimado*calor*forca*.8);
 }
 // rastro contínuo queimado no chão, de a até b; idade conta a partir de quando a frente passou
-void rastroQueimado(inout vec4 sai_,vec2 p,vec2 a,vec2 b,float ate,float idade,float forca){
-  if(forca<=0.||ate<=0.) return;
+void rastroQueimado(inout vec4 sai_,vec2 p,vec2 a,vec2 b,float fim_,float idade,float forca){
+  if(forca<=0.||fim_<=0.) return;
   vec2 A=a*vec2(1.,2.), B=b*vec2(1.,2.), q=p*vec2(1.,2.);
   vec2 ab=B-A; float L=length(ab); vec2 d=ab/L, w=q-A;
   float x=dot(w,d), y=dot(w,vec2(-d.y,d.x));
-  float fimX=L*ate; if(x<-.08||x>fimX+.08||abs(y)>.24) return;
+  float fimX=L*fim_; if(x<-.08||x>fimX+.08||abs(y)>.24) return;
   float ponta=smoothstep(-.06,.05,x)*smoothstep(fimX+.06,fimX-.05,x);
   float o=quebra(x*.75,4.)*.09, v=y-o, av=abs(v);
   float gr=noise(q*170.), rach=noise(q*55.);
@@ -214,10 +214,10 @@ void rastroQueimado(inout vec4 sai_,vec2 p,vec2 a,vec2 b,float ate,float idade,f
   soma(sai_,brasa(.7)*step(.84,noise(q*120.+floor(T*5.)*.17))*queimado*calor*forca*.85);
 }
 // arcos elétricos em elipse; frente>0 metade da frente, <0 a de trás
-void arco(inout vec4 sai_,vec2 p,vec2 c,float rx,float ry,float tomba,float fase,float vao,float w,float forca,float frente){
+void arco(inout vec4 sai_,vec2 p,vec2 c,float rx,float ry,float tomba,float fase,float vao,float w,float forca,float lado_){
   if(forca<=0.||rx<.01) return;
   vec2 q=rot(tomba)*(p-c);
-  if(frente>0.&&q.y>0.) return; if(frente<0.&&q.y<=0.) return;
+  if(lado_>0.&&q.y>0.) return; if(lado_<0.&&q.y<=0.) return;
   vec2 uu=q/vec2(rx,ry); float d=length(uu); if(abs(d-1.)>.6) return;
   float a=atan(uu.y,uu.x); float k=mod(a-fase,6.2832)/vao; if(k>1.) return;
   float g=length(uu/vec2(rx,ry))/max(d,.01);
@@ -225,13 +225,13 @@ void arco(inout vec4 sai_,vec2 p,vec2 c,float rx,float ry,float tomba,float fase
   fio(sai_,abs(d-1.-o)/max(g,.01),w*sin(3.1416*k),forca);
 }
 // gaiola de eletricidade em volta do alvo
-void gaiola(inout vec4 sai_,vec2 p,vec2 c,float R,float forca,float frente){
+void gaiola(inout vec4 sai_,vec2 p,vec2 c,float R,float forca,float lado_){
   if(forca<=0.||R<.02) return;
   float d=length(p-c); if(d>R*1.5) return;
-  if(frente<0.){ soma(sai_,VIOLETA*exp(-max(d-R,0.)/(R*.2))*.2*forca); over(sai_,vec3(.14,.1,.34),smoothstep(R,R*.75,d)*forca*.28); }
+  if(lado_<0.){ soma(sai_,VIOLETA*exp(-max(d-R,0.)/(R*.2))*.2*forca); over(sai_,vec3(.14,.1,.34),smoothstep(R,R*.75,d)*forca*.28); }
   else soma(sai_,vec3(.6,.62,1.)*smoothstep(R*.72,R,d)*smoothstep(R*1.02,R*.98,d)*forca*.2);
   for(int i=0;i<8;i++){ float fi=float(i);
-    arco(sai_,p,c,R*(.92+.1*hash(vec2(fi,1.))),R*(.2+.75*hash(vec2(fi,2.))),fi*.79+T*.5,T*(8.+fi)+fi*2.,4.2,.0042,forca,frente); }
+    arco(sai_,p,c,R*(.92+.1*hash(vec2(fi,1.))),R*(.2+.75*hash(vec2(fi,2.))),fi*.79+T*.5,T*(8.+fi)+fi*2.,4.2,.0042,forca,lado_); }
 }
 // núcleo de plasma
 void plasma(inout vec4 sai_,vec2 p,vec2 c,float r,float forca,float s){

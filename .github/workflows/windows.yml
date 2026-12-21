@@ -54,14 +54,22 @@ jobs:
       - name: Importar
         run: $HOME/godot --headless --path godot --import 2>&1 | tail -5 || true
 
-      # shader que não compila vira um quadrado cinza-rosado no jogo; o modo sem tela não compila shader,
-      # então este teste usa tela virtual com OpenGL por software (o erro de sintaxe é o mesmo no Vulkan)
+      # shader que não compila vira um quadrado branco/cinza no jogo. O modo sem tela não compila shader, e o
+      # GLSL do Vulkan (o que o jogo usa no Windows) recusa coisas que o OpenGL aceita; por isso o teste usa
+      # tela virtual com Vulkan por software (lavapipe). Se o Vulkan não subir, cai para OpenGL.
       - name: Compilar todos os shaders (a versão só é publicada se compilarem)
         run: |
-          sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libxcursor1 libxinerama1 libxrandr2 libxi6 > /dev/null
-          LIBGL_ALWAYS_SOFTWARE=1 timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" $HOME/godot --path godot --rendering-driver opengl3 -s res://scripts/world/teste_shaders.gd 2>&1 | tee shaders.log || true
+          sudo apt-get install -y -qq xvfb mesa-vulkan-drivers libvulkan1 libgl1-mesa-dri libglx-mesa0 libxcursor1 libxinerama1 libxrandr2 libxi6 > /dev/null
+          testar() {
+            LIBGL_ALWAYS_SOFTWARE=1 timeout 300 xvfb-run -a -s "-screen 0 1280x720x24" $HOME/godot --path godot "$@" -s res://scripts/world/teste_shaders.gd 2>&1 | tee shaders.log || true
+          }
+          testar --rendering-method forward_plus --rendering-driver vulkan
+          if ! grep -q "SHADERS ok" shaders.log; then
+            echo "::warning::Vulkan por software indisponível; testando com OpenGL (não pega erros só do Vulkan)"
+            testar --rendering-driver opengl3
+          fi
           grep -q "SHADERS ok" shaders.log || { echo "::error::o teste de shaders não terminou"; exit 1; }
-          if grep -E "SHADER ERROR" shaders.log; then echo "::error::há shader que não compila"; exit 1; fi
+          if grep -E "SHADER ERROR|Error compiling|Failed parse" shaders.log; then echo "::error::há shader que não compila"; exit 1; fi
 
       - name: Testes de erro (a versão só é publicada se passarem)
         run: |

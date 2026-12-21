@@ -56,6 +56,9 @@ func _alvo() -> Node2D:
 
 func _process(delta: float) -> void:
 	_t += delta
+	if _q == null or not is_instance_valid(_q):
+		queue_free()
+		return
 	if _morrendo < 0.0 and (_t >= VIDA or dono == null or not is_instance_valid(dono) or dono.dead):
 		murchar()
 	_cospe = maxf(0.0, _cospe - delta * 4.0)
