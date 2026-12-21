@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.26.31",
+  "data": "2026-12-21",
+  "titulo": "Fim dos quadrados nas magias",
+  "itens": [
+   "Confirmado: o quadrado com véu cinza e brilho estourado vinha das magias de Raio, Vento e Natureza que não carregavam (corrigido na 0.26.30). As 78 magias foram testadas no mundo e nenhuma deixa mais quadrado",
+   "Toda nova versão agora só é publicada se todos os shaders compilarem"
+  ]
+ },
+ {
   "versao": "0.26.30",
   "data": "2026-12-21",
   "titulo": "Correção: magias de Raio, Vento e Natureza voltam a aparecer",
