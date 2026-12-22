@@ -357,6 +357,17 @@ static func area(parent: Node, center: Vector2, radius: float, el: String, on_im
 			shake(parent, 7.0, 0.6)
 			on_impact.call())
 		return
+	if el == "fogo" and fused:
+		# Erupção: o cometa abre a cratera e o vulcão sobe; o dano continua em 0,6 s
+		preload("res://scripts/world/magma_fx.gd").erupcao(parent, center, radius,
+			func(forca: float, dur: float):
+				if is_instance_valid(parent):
+					shake(parent, forca, dur))
+		tree.create_timer(0.6).timeout.connect(func():
+			shake(parent, 9.0, 0.5)
+			cc(parent, center, radius, "lava")
+			on_impact.call())
+		return
 	if el == "natureza" and not fused:
 		# Espinhos Demoníacos no visual novo; o dano continua em 0,45 s
 		preload("res://scripts/world/natureza_fx.gd").demoniacos(parent, center, radius)

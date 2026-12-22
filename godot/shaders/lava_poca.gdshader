@@ -13,7 +13,7 @@ void fragment() {
 	float forca = 1.0 - smoothstep(dur - 0.9, dur, t);
 	vec4 s = vec4(0.0);
 	if (r > 0.005 && d < r * 1.9) {
-		float R = r * (1.0 + (fbm(vec2(a * 2.3, t * 0.3)) - 0.5) * 0.75 + (fbm(q * 11.0) - 0.5) * 0.35);
+		float R = r * (1.0 + (fbm(vec2(cos(a), sin(a)) * 2.3 + vec2(t * 0.21, -t * 0.17)) - 0.5) * 0.75 + (fbm(q * 11.0) - 0.5) * 0.35);
 		over(s, vec3(0.03, 0.006, 0.006), 0.7 * forca * smoothstep(R * 1.5, R, d));
 		float rach = 1.0 - smoothstep(0.0, 0.035, abs(fbm(q * 7.0 + 3.0) - 0.5));
 		soma(s, vec3(1.0, 0.34, 0.0) * rach * smoothstep(R * 1.75, R * 1.05, d) * forca * 0.85);

@@ -143,6 +143,14 @@ projeto de teste isolado, mas **nunca foram testados no jogo**.
 - [ ] Voar (primordial) continua com as asas antigas.
 - [ ] Online: aliado vê cura, lótus, vitral e a abertura da Ascensão (asas e fadinha não vão pela rede).
 
+## Fogo + Lava: Cometa de Magma e Erupção (v0.26.33)
+
+- [ ] Cometa de Magma: a rocha cai no alvo (inclusive andando), o dano vem no impacto e a lava esguicha.
+- [ ] Erupção: cometa, vulcão subindo, erupção e sumiço; o dano vem na batida do cometa.
+- [ ] Tamanho do vulcão e da nuvem na tela cheia com o zoom mais longe; monstros atrás do cone.
+- [ ] Queda de FPS durante a erupção, e com dois vulcões ao mesmo tempo.
+- [ ] Online: aliado vê o cometa e o vulcão.
+
 ## Problema em aberto
 
 No teste da Água, efeitos de Fogo e Lava disparavam sozinhos no personagem (um brilho branco grande
