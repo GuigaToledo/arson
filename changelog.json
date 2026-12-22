@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.26.33",
+  "data": "2026-12-22",
+  "titulo": "Cometa de Magma e Erupção com visual próprio",
+  "itens": [
+   "Cometa de Magma: uma rocha em brasa cai do céu no alvo, abre a cratera e esguicha lava em volta",
+   "Erupção: o cometa bate no chão e um vulcão sobe da cratera, com coluna de lava, nuvem de cinza com raios, chuva de brasas e golfadas que viram poças ao redor",
+   "Corrigido um corte reto na borda das poças de lava"
+  ]
+ },
+ {
   "versao": "0.26.32",
   "data": "2026-12-21",
   "titulo": "Magias de Vento, Raio e Natureza voltam a aparecer no Vulkan",
