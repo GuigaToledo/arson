@@ -400,11 +400,10 @@ static func lanca(pai: Node, mago: Node2D, fim: Vector2, dur: float) -> void:
 		var b := _un(est.ponta - est.de) + Vector2(0.0, 0.02)
 		var e := (b - c).normalized() if b.distance_to(c) > 0.01 else Vector2.RIGHT
 		return {"c": c, "b": b, "e": e, "f": c + e * 0.09, "plano": Vector4(e.x / 0.74, -e.y, e.y / 0.74, e.x)}
-	var sol := Fx._quadro(pai, est.de + Vector2(0, -1), SOL, Rect2(-380, -575, 760, 720), total, {"u_disco": 0.38}, 0)
+	var sol := Fx._quadro(pai, est.de + Vector2(0, -1), SOL, Rect2(-380, -575, 760, 720), total, {"u_disco": 0.19}, 0)
 	var fachos := Fx._quadro(pai, est.de, RAIOS, Fx._quad(420, 420), total, {"u_comp": 0.5, "u_sem": 8.0, "u_f": 0.0}, 1)
-	var selos := []
-	for r: float in [0.384, 0.2]:
-		selos.append(Fx._quadro(pai, est.de, Fx.SELO, Fx._quad(r * 1.4 * Fx.U, r * 1.4 * Fx.U), total, {"selo": Fx.TEX_SELO, "halo": Fx.TEX_HALO, "raio": r, "forca": 0.0}, 6))
+	var r := 0.192                     # menor que o sol (0,235): ele aparece em toda a volta do círculo
+	var selo := Fx._quadro(pai, est.de, Fx.SELO, Fx._quad(r * 1.4 * Fx.U, r * 1.4 * Fx.U), total, {"selo": Fx.TEX_SELO, "halo": Fx.TEX_HALO, "raio": r, "forca": 0.0}, 6)
 	var raio := Fx._quadro(pai, est.de, FEIXE, Rect2(0, 0, 1, 1), total, {"u_f": 0.0}, 7)
 	var chao := Fx._quadro(pai, est.de, VIDRO, Rect2(0, 0, 1, 1), total, {"u_raio": 0.25, "u_f": 0.0}, -3)
 	sol.mover = func(t: float):
@@ -421,11 +420,9 @@ static func lanca(pai: Node, mago: Node2D, fim: Vector2, dur: float) -> void:
 			_p(sol, par[0], par[1])
 		fachos.global_position = est.de + Vector2(g.c.x, -g.c.y) * Fx.U
 		_p(fachos, "u_f", l * (0.35 + 0.3 * f))
-		for i in 2:
-			var c: Vector2 = g.f + g.e * 0.07 * i
-			selos[i].global_position = est.de + Vector2(c.x, -c.y) * Fx.U
-			_p(selos[i], "plano", g.plano)
-			_p(selos[i], "forca", vi)
+		selo.global_position = est.de + Vector2(g.f.x, -g.f.y) * Fx.U
+		_p(selo, "plano", g.plano)
+		_p(selo, "forca", vi)
 		var a: Vector2 = g.f + g.e * 0.04
 		raio.global_position = est.de
 		raio.area = Rect2(Vector2(a.x, -a.y) * Fx.U, Vector2.ZERO).expand(Vector2(g.b.x, -g.b.y) * Fx.U).grow(135.0)
