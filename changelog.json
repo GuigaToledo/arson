@@ -1,5 +1,16 @@
 [
  {
+  "versao": "0.26.36",
+  "data": "2026-12-22",
+  "titulo": "Estaca de Espinhos e Floresta Petrificada com visual próprio",
+  "itens": [
+   "Estaca de Espinhos: uma raiz gigante com ponta de pedra mergulha na frente do mago, corre por baixo da terra levantando o piso, salta por trás do alvo e o atravessa",
+   "Floresta Petrificada: árvores retorcidas rompem o chão e agarram os monstros; uma onda transforma tudo em pedra, racha em verde e se estilhaça. Do entulho nascem musgo e flores",
+   "O dano da Estaca vem quando a raiz atravessa o alvo (0,8 s) e o da Floresta quando ela se parte (1,6 s), com o mesmo valor e a mesma área. Prender e petrificar é só visual",
+   "Corrigida uma moldura quadrada que aparecia em volta das flores nas magias de Natureza"
+  ]
+ },
+ {
   "versao": "0.26.35",
   "data": "2026-12-22",
   "titulo": "Lança da Tempestade e Furacão Elétrico com visual próprio",
