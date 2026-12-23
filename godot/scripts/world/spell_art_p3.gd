@@ -382,6 +382,15 @@ static func area(parent: Node, center: Vector2, radius: float, el: String, on_im
 		preload("res://scripts/world/natureza_fx.gd").demoniacos(parent, center, radius)
 		tree.create_timer(0.45).timeout.connect(on_impact)
 		return
+	if el == "terra" and fused:
+		# Floresta Petrificada: o dano vem quando a floresta de pedra se parte
+		var floresta := preload("res://scripts/world/floresta_fx.gd")
+		floresta.floresta(parent, center, radius,
+			func(forca: float, dur: float):
+				if is_instance_valid(parent):
+					shake(parent, forca, dur))
+		tree.create_timer(floresta.BUM).timeout.connect(on_impact)
+		return
 	if el == "terra" and not fused:
 		# Palmas da Terra: o dano vem quando as mãos batem
 		var terra := preload("res://scripts/world/terra_fx.gd")

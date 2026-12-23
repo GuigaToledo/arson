@@ -102,6 +102,10 @@ static func projectile(parent: Node, from: Vector2, target: Node2D, el: String, 
 		# Lança da Tempestade: a broca de vento fura o alvo e o raio corre pelo túnel; o dano vem com o raio
 		preload("res://scripts/world/tempestade_fx.gd").lanca(parent, from, target, on_hit)
 		return
+	if big and els.size() > 1 and str(els[0]) == "terra":
+		# Estaca de Espinhos: a raiz corre por baixo da terra e atravessa o alvo; o dano vem na perfuração
+		preload("res://scripts/world/floresta_fx.gd").estaca(parent, from, target, on_hit)
+		return
 	if el == "raio":
 		var esc: float = AnimeArt.ESCALA[clampi(estagio, 1, 5)] * (1.6 if big else 1.0)
 		fx(parent, Vector2.ZERO, 0.32, func(n: DrawFx, k: float):

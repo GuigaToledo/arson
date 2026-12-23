@@ -176,6 +176,19 @@ projeto de teste isolado, mas **nunca foram testados no jogo**.
 - [ ] Conjunto Cataclismo e área tripla: a repetição sai na versão leve.
 - [ ] Online: aliado vê a lança, a corrente e o furacão.
 
+## Terra + Natureza: Estaca de Espinhos e Floresta Petrificada (v0.26.36)
+
+- [ ] Estaca: mergulho na frente do mago, corrida por baixo da terra, salto por trás e perfuração; o dano vem na perfuração (0,8 s), inclusive com o alvo andando.
+- [ ] Estaca com o alvo colado e nas 8 direções: metade da raiz atrás e metade na frente do monstro.
+- [ ] Floresta: árvores, galhos agarrando, onda de pedra, rachaduras verdes e estilhaço; o dano vem no estilhaço (1,6 s).
+- [ ] O monstro vira estátua e volta ao normal, também se morrer, renascer ou receber duas florestas seguidas (monstro comum, criatura e chefe grande).
+- [ ] O atraso do dano da Floresta: dá para acertar monstro andando sem frustrar?
+- [ ] Árvores cobrindo jogador e monstros; tela cheia com o zoom mais longe.
+- [ ] Queda de FPS com a floresta e com duas ao mesmo tempo; engasgo na primeira conjuração.
+- [ ] Conjunto Cataclismo e área tripla: a repetição sai na versão leve (3 árvores).
+- [ ] Flores das magias de Natureza (Trepadeiras, planta do Espinho) sem moldura quadrada.
+- [ ] Online: aliado vê a raiz e a floresta.
+
 ## Problema em aberto
 
 No teste da Água, efeitos de Fogo e Lava disparavam sozinhos no personagem (um brilho branco grande

@@ -1,0 +1,187 @@
+<script id="florestalib" type="x-shader/x-fragment">
+// ===== peças 3D da mistura (ferramentas/sprites3d/floresta_pecas.py) =====
+uniform sampler2D uRaiz, uArv0, uArv1;
+const vec3 VERDE=vec3(.32,1.,.26);
+// raiz-broca percorrendo uma curva: a cabeça está a h de distância do começo; k = escala; [de,ate] = trecho da curva a desenhar
+void raizArco(inout vec3 col,vec2 p,vec2 a,vec2 c,vec2 b,float h,float k,float de,float ate,float giro,float alfa,float borda){
+  vec2 lo=min(min(a,b),c)-k*.6, hi=max(max(a,b),c)+k*.6; if(alfa<=0.||p.x<lo.x||p.x>hi.x||p.y<lo.y||p.y>hi.y) return;
+  float melhor=1e3, sm=0., dm=0., s=0., um=0.; vec2 ant=a;
+  for(int i=1;i<=26;i++){ float u=float(i)/26.; vec2 q=mix(mix(a,c,u),mix(c,b,u),u), e=q-ant; float L=length(e); e/=L;
+    float x=dot(p-ant,e), t=clamp(x,0.,L); float dd=length(p-ant-e*t);
+    if(dd<melhor&&!(i==1&&x<0.)&&!(i==26&&x>L)){ melhor=dd; sm=s+t; dm=dot(p-ant,vec2(-e.y,e.x)); um=(float(i)-1.+t/L)/26.; }
+    s+=L; ant=q; }
+  if(melhor>k*.55||um<de||um>ate) return;
+  float x=(sm-h)/k+1.; if(x>.99||x<-6.98) return;
+  float fino=smoothstep(-7.,-4.6,x);                                   // a cauda afina
+  float y=dm/k/mix(.25,1.,fino)*sign(b.x-a.x); if(abs(y)>.495) return;
+  float q=mod(floor(giro),8.);
+  vec4 f=texture2D(uRaiz,vec2((x+7.)/8.,(q+.5-y)/8.));
+  f.rgb*=mix(vec3(.80,.68,.56),vec3(1.12),smoothstep(-.15,.1,x)); f.rgb+=vec3(.10,.22,.06)*f.a*exp(-abs(x-.1)*3.);
+  float bc=min(sm,s-sm)+(noise(p*70.)-.5)*.035*borda; f*=mix(1.,smoothstep(.004,.022,bc),borda); f.rgb*=mix(1.,smoothstep(-.02,.13,bc),borda);   // some dentro da terra, sem corte reto
+  col*=1.-.45*alfa*(1.-f.a)*smoothstep(.5,.25,abs(y))*smoothstep(.99,.5,x);
+  col=col*(1.-f.a*alfa)+f.rgb*alfa;
+}
+// árvore: cresce 0..1; pedra 0..1 sobe do pé à copa; cai = segundos desde que partiu (<0: inteira); racha 0..1 = fendas acesas
+vec4 quadroArv(vec2 g,float tipo,float n){ vec2 uv=(vec2(mod(n,5.),floor(n/5.))+vec2(g.x,1.-g.y))/vec2(5.,4.); return tipo<.5?texture2D(uArv0,uv):texture2D(uArv1,uv); }
+void arvore(inout vec3 col,vec2 p,vec2 pe,float tam,float tipo,float esp,float cresce,float pedra,float racha,float cai,float alfa,float luz){
+  if(cresce<=0.||alfa<=0.) return;
+  vec2 g=(p-pe)*vec2(esp,1.)/(tam*vec2(1.,1.2))+vec2(.5,.17);
+  col*=1.-.55*alfa*min(1.,cresce*2.)*smoothstep(1.,.2,length((p-pe-vec2(tam*.05,0.))/vec2(tam*.42,tam*.17)));
+  if(g.x<.004||g.x>.996||g.y<.004||g.y>.996) return;
+  vec4 f;
+  if(cai>=0.){ float i=0.; i=cai<.07?cai/.07:cai<.16?1.+(cai-.07)/.09:cai<.28?2.+(cai-.16)/.12:cai<.42?3.+(cai-.28)/.14:cai<.58?4.+(cai-.42)/.16:cai<.80?5.+(cai-.58)/.22:6.+min((cai-.80)/.35,.999);
+    float k=fract(i); f=mix(quadroArv(g,tipo,11.+floor(i)),quadroArv(g,tipo,min(12.+floor(i),18.)),smoothstep(.3,.7,k)); }
+  else { float n=clamp(cresce,0.,1.)*9.; vec4 m=mix(quadroArv(g,tipo,floor(n)),quadroArv(g,tipo,min(floor(n)+1.,9.)),smoothstep(.2,.8,fract(n)));
+    m.rgb*=vec3(.98,.84,.72); f=m;
+    if(pedra>0.){ float h=(g.y-.12)/.75+(fbm(g*vec2(9.,12.)+tipo*7.)-.5)*.28, lim=pedra*1.35-.12; vec4 r=quadroArv(g,tipo,10.);
+      f=mix(m,r,smoothstep(lim+.02,lim-.02,h));
+      f.rgb+=VERDE*f.a*(smoothstep(.07,0.,abs(h-lim))*.75)*step(pedra,.999); }
+    if(racha>0.){ vec4 q=quadroArv(g,tipo,11.); f=mix(f,q,racha); f.rgb+=vec3(.1,.5,.08)*q.a*smoothstep(.45,.9,q.g-q.r*.6)*racha; } }
+  float bx=smoothstep(.004,.07,g.x)*smoothstep(.996,.93,g.x); if(cai>=0.) f*=bx;
+  f.rgb*=(.95+luz);
+  col=col*(1.-f.a*alfa)+f.rgb*alfa;
+}
+// o monstro vira estátua: pedra subindo dos pés, com trincas; racha = fendas verdes
+void petrifica(inout vec3 col,vec2 p,vec2 c,float f,float racha){
+  if(f<=0.) return;
+  vec4 a=amostra(uIni,p,c,.00235,vec2(240.,330.9),480.); if(a.a<.01) return;
+  float h=(p.y-c.y)/.36+(fbm(p*30.)-.5)*.35, lim=f*1.4-.15, l=dot(a.rgb,vec3(.4,.4,.2));
+  float n=noise(p*150.), tr=abs(noise((p-c)*26.+fbm((p-c)*40.)*1.2)-.5);
+  vec3 s=mix(vec3(.05,.05,.052),vec3(.66,.65,.61),clamp(l*1.35+(n-.5)*.22,0.,1.));
+  s*=1.-.75*smoothstep(.045,.01,tr); s=mix(s,vec3(.12,.2,.09),smoothstep(.62,.75,fbm(p*22.+3.))*.6);
+  col=mix(col,s,a.a*smoothstep(lim+.03,lim-.03,h));
+  col+=VERDE*a.a*smoothstep(.08,0.,abs(h-lim))*.8*step(f,.999);
+  col+=(VERDE*smoothstep(.06,.0,tr)*.9+vec3(.7,1.,.6)*smoothstep(.02,.0,tr))*a.a*racha;
+}
+void clarao(inout vec3 col,vec2 p,vec2 c,vec3 cor_,float r,float f){ if(f>0.) col+=cor_*exp(-length(p-c)*r)*f; }
+void aroChao(inout vec3 col,vec2 p,vec2 c,float R,float w,float f){
+  if(f<=0.) return; vec2 q=plano(p,c); float d=length(q)-R+(fbm(q*12.)-.5)*.05; col+=VERDE*(smoothstep(w,0.,abs(d))*.8+exp(-abs(d)*22.)*.3)*f; }
+void lascas(inout vec3 col,vec2 p,vec2 c,float t,float e,float s){   // farpas de madeira e espinhos arrancados
+  if(t<0.||t>1.) return; float f=1.-smoothstep(.6,1.,t);
+  for(int i=0;i<12;i++){ float fi=float(i)+s, an=float(i)*2.399+hash(vec2(fi,1.)), v=(.3+.5*hash(vec2(fi,2.)))*e;
+    vec2 o=c+vec2(cos(an)*v,sin(an)*v*.7+(.15+.3*hash(vec2(fi,3.)))*e)*t+vec2(0.,-1.1*t*t*e); float g=an+t*11.;
+    espinho(col,p,o,vec2(cos(g),sin(g)),.03+.03*hash(vec2(fi,5.)),.006,f,fi); } }
+void ceu(inout vec3 col,vec2 p,float f){ if(f<=0.) return; col=mix(col,col*vec3(.8,.98,.78)+vec3(.004,.012,.003),f); float n=fbm(p*vec2(2.4,4.)+vec2(T*.12,0.)); col+=vec3(.03,.06,.022)*smoothstep(.45,.85,n)*f*smoothstep(-.15,.45,p.y); }
+</script>
+
+<!-- 7 · Estaca de Espinhos -->
+<script class="cena" data-nome="7 · Estaca de Espinhos" data-dur="6.4" type="x-shader/x-fragment">
+const float SAI1=.95, SAI2=2.42, BATE=2.58;
+void frenteCova(inout vec3 col,vec2 p,vec2 c,float r,float f,float s){ terra(col,p,c,r,f,s,1.); }
+void main(){
+  vec2 p=quadroTela(gl_FragCoord.xy)*1.12+vec2(.06,.05); vec2 d=normalize(E-M);
+  vec2 A0=M+vec2(.20,.015), A1=M+d*.47, B=E+vec2(.215,.105), F=E+vec2(-.27,-.125), peito=E+vec2(0.,.19);
+  vec2 C1=mix(A0,A1,.5)+vec2(-.02,.78), C2=2.*(peito+vec2(.004,.012))-.5*(B+F);
+  float K=.135, some=1.-seg(5.3,6.2), t=T-BATE, fura=step(0.,t)*(1.-seg(3.35,3.55));
+  float corre=seg(1.35,2.42), mexe=step(1.35,T)*(1.-step(SAI2,T));
+  p+=treme(.012*seg(.8,.95)*(1.-seg(1.3,1.5))+.010*mexe+.055*step(0.,t)*(1.-clamp(t/.4,0.,1.))+.012*fura);
+  vec3 col=chaoIso(p,.05*seg(.2,.8)*some,E); ceu(col,p,.8*seg(.2,1.)*some);
+  // covas e o rastro do que passa por baixo
+  float alem=seg(1.35,2.42);
+  fenda(col,p,A1,B,.018,alem,some,3.);
+  for(int i=0;i<11;i++){ float fi=float(i), u=(fi+.6)/11.6; vec2 o=mix(A1,B,u)+vec2(-d.y,d.x)*.034*(hash(vec2(fi,2.))-.5)*2.; float tt=T-mix(1.35,2.42,u);
+    if(tt<-.12) continue; float sobe=smoothstep(-.12,.0,tt)*(1.-.62*smoothstep(.02,.35,tt));
+    if(mod(fi,2.)<.5) monte(col,p,o,.05+.03*sobe,some*smoothstep(-.12,.02,tt)*.9,fi*5.);
+    if(hash(vec2(fi,7.))>.35) laje(col,p,o,.040+.012*hash(vec2(fi,3.)),.055*sobe,hash(vec2(fi,4.))*2.-1.,.5,some*smoothstep(-.1,.0,tt),fi*3.); }
+  terra(col,p,A0,.085*ease(seg(.85,1.1)),some,2.,0.); terra(col,p,A1,.085*ease(seg(1.18,1.4)),some,5.,0.);
+  terra(col,p,B,.10*ease(seg(2.34,2.5)),some,8.,0.); terra(col,p,F,.10*ease(seg(2.66,2.85)),some,11.,0.);
+  rachas(col,p,B,.26*ease(seg(2.36,2.55)),some,4.); rachas(col,p,F,.26*ease(seg(2.68,2.9)),some,9.);
+  canteiro(col,p,E,.30,ease(seg(3.7,4.7)),some,4.);
+  // primeiro mergulho, na frente do mago
+  float L1=.83, h1=(T-SAI1)*2.0; h1=min(h1,L1+.02)+max(0.,(T-1.37))*2.4;
+  mago(col,p,0.,.12*seg(.3,.9)*some);
+  sombraP(col,p,mix(A0,A1,.5),.17,.6*step(SAI1,T)*(1.-seg(1.7,1.85)));
+  float giro=T*30.;
+  raizArco(col,p,A0,C1,A1,h1,K,0.,1.,giro,step(SAI1,T)*(1.-step(L1+8.*K,h1)),1.);
+  frenteCova(col,p,A0,.085*ease(seg(.85,1.1)),some,2.); frenteCova(col,p,A1,.085*ease(seg(1.18,1.4)),some,5.);
+  po(col,p,A0+vec2(0.,.02),.12,.06,seg(.85,.95)*(1.-seg(1.1,1.7)),3.); estouroPedra(col,p,A0,T-.93,.7,3.,10);
+  po(col,p,A1+vec2(0.,.02),.13,.06,seg(1.3,1.4)*(1.-seg(1.75,2.2)),6.); estouroPedra(col,p,A1,T-1.36,.8,20.,12);
+  { vec2 o=mix(A1,B,corre); po(col,p,o+vec2(0.,.02),.10,.05,mexe*.9,T); estouroPedra(col,p,mix(A1,B,.33),T-1.72,.5,40.,7); estouroPedra(col,p,mix(A1,B,.66),T-2.06,.5,50.,7); }
+  // salto por trás: fura e, com o corpo dentro, gira devagar abrindo o buraco
+  float L2=.80, h2=max(0.,T-SAI2)*2.5; h2=min(h2,L2+.10)+max(0.,T-2.78)*.30+max(0.,T-3.2)*2.6;
+  float viva=step(SAI2,T)*(1.-step(L2+8.*K,h2));
+  sombraP(col,p,mix(B,F,.5),.26,.6*viva);
+  raizArco(col,p,B,C2,F,h2,K,0.,.50,giro,viva,1.);
+  vec2 v=(d*-.03*ease(t/.1)*step(0.,t)*(1.-seg(3.4,3.7))+vec2(sin(T*71.),sin(T*53.)*.5)*.008*fura+vec2(0.,.03)*fura)*1.;
+  inimigo(col,p,E+v,.08+.35*step(0.,t)*(1.-clamp(t/.3,0.,1.)));
+  { vec2 f=E+v+vec2(.004,.20); float r=length((p-f)*vec2(1.,1.15)); float ab=step(0.,t)*(1.-seg(3.5,4.2)); col=mix(col,vec3(.012,.004,.003),smoothstep(.058,.040,r+(noise(p*60.)-.5)*.02)*ab);}
+  raizArco(col,p,B,C2,F,h2,K,.47,1.,giro,viva,1.);
+  frenteCova(col,p,B,.10*ease(seg(2.34,2.5)),some,8.); frenteCova(col,p,F,.10*ease(seg(2.66,2.85)),some,11.);
+  po(col,p,B+vec2(0.,.03),.17,.09,seg(2.36,2.44)*(1.-seg(2.7,3.4)),9.); estouroPedra(col,p,B,T-2.40,1.0,60.,16);
+  po(col,p,F+vec2(0.,.02),.17,.08,seg(2.70,2.78)*(1.-seg(3.5,4.1)),12.); estouroPedra(col,p,F,T-2.74,1.0,80.,16);
+  if(t>0.){ vec2 f=peito+vec2(-.03,-.005);
+    lascas(col,p,f,t,1.1,3.); lascas(col,p,f,t-.06,.8,33.); estouroPedra(col,p,f,t,.7,95.,10);
+    for(int i=0;i<3;i++){ float fi=float(i); lascas(col,p,f,T-2.85-fi*.16,.55,60.+fi*13.); }
+    po(col,p,f,.06+.14*ease(t/.3),.05+.10*ease(t/.3),(1.-clamp(t/.5,0.,1.))*.8,15.);
+    clarao(col,p,f,vec3(.95,1.,.7),16.,(1.-clamp(t/.14,0.,1.))*1.4); clarao(col,p,f,vec3(.35,.8,.2),7.,(1.-clamp(t/.4,0.,1.))*.5);
+    anel(col,p,E,t,.42); anel(col,p,F,T-2.76,.38); }
+  // espinhos brotam das covas no fim
+  for(int i=0;i<9;i++){ float fi=float(i), an=fi*.7+.3, k=ease(seg(3.45+fi*.03,3.7+fi*.03))*(1.-seg(5.0,5.6)); vec2 o=F+vec2(cos(an)*.085,sin(an)*.042), e=normalize(vec2(cos(an)*.8,.9+.3*sin(an))); espinho(col,p,o,e,(.09+.06*hash(vec2(fi,3.)))*k,.013,some,fi*3.); }
+  circulo(col,p,M+vec2(.14,.24),emPe(E-M),.13*ease(seg(.1,.5)),seg(.1,.35)*(1.-seg(1.2,1.6)));
+  polen(col,p,E-vec2(0.,.05),.4,.5,seg(3.8,4.6)*some);
+  gl_FragColor=fim(col);
+}
+</script>
+
+<!-- 8 · Floresta Petrificada -->
+<script class="cena" data-nome="8 · Floresta Petrificada" data-dur="10" type="x-shader/x-fragment">
+const float RACHA=5.75, BUM=6.35;
+const vec2 A=vec2(.20,-.03);
+vec4 lugar(int i){ // posição, tamanho, tipo (negativo: espelhada)
+  if(i==0) return vec4(.00,.225,.86,1.); if(i==1) return vec4(.40,.19,.80,0.); if(i==2) return vec4(-.32,.12,.74,-1.);
+  if(i==3) return vec4(.60,.01,.78,-2.); if(i==4) return vec4(-.50,-.03,.58,0.);
+  if(i==5) return vec4(-.27,-.29,.42,1.); return vec4(.50,-.23,.50,-1.); }
+void uma(inout vec3 col,vec2 p,int i,float some){
+  vec4 l=lugar(i); float fi=float(i), t0=1.15+fi*.17-step(4.5,fi)*.35, d=length(l.xy*vec2(1.,2.)); vec2 pe=A+l.xy; float r=l.z*.17;
+  float nasce=ease(seg(t0-.15,t0+.25));
+  terra(col,p,pe,r*nasce,some,fi*3.+1.,0.);
+  float k=seg(t0,t0+1.25); k=k*k*(3.-2.*k);
+  float ped=seg(3.75+d*.55,4.75+d*.55), fr=step(RACHA,T)*(.55+.45*step(.4,hash(vec2(floor(T*17.),fi))));
+  arvore(col,p,pe,l.z,abs(l.w)>1.5?0.:abs(l.w),l.w<0.?-1.:1.,k,ped,T<BUM?fr:0.,T-BUM-.05*hash(vec2(fi,1.)),1.-seg(7.7+.4*hash(vec2(fi,4.)),8.8),.25*seg(RACHA,BUM)*(1.-seg(BUM,BUM+.5)));
+  terra(col,p,pe,r*nasce,some*(1.-step(.0,T-BUM)),fi*3.+1.,1.);
+  po(col,p,pe+vec2(0.,.02),r*1.6,r*.7,seg(t0-.1,t0+.05)*(1.-seg(t0+.5,t0+1.2)),fi*7.); estouroPedra(col,p,pe,T-t0,.75,fi*17.,8);
+}
+void preso(inout vec3 col,vec2 p,vec2 c,float s){
+  float d=length(plano(c,A)), k=ease(seg(2.5,3.3)), ped=seg(3.85+d*.55,4.7+d*.55), fr=step(RACHA,T)*(1.-step(BUM,T)), vivo=1.-step(BUM,T), t=T-BUM;
+  vec2 v=vec2(sin(T*61.+s),0.)*.005*seg(2.6,3.)*(1.-ped)*vivo+treme(.06*step(0.,t)*(1.-clamp(t/.5,0.,1.)));
+  terra(col,p,c,.12*k,(1.-seg(8.4,9.2)),s,0.);
+  inimigo(col,p,c+v,.10+.5*step(0.,t)*(1.-clamp(t/.4,0.,1.)));
+  if(vivo>0.) petrifica(col,p,c+v,ped,fr*(.5+.5*step(.4,hash(vec2(floor(T*17.),s)))));
+  if(vivo>0.&&k>0.){ vec3 cip=col;
+    for(int i=0;i<3;i++){ float fi=float(i), kk=clamp(k*2.0-fi*.45,0.,1.), l=mod(fi,2.)<.5?1.:-1., y=.055+fi*.078, w=.074+.007*fi; if(kk<=0.) continue;
+      raizArco(cip,p,c+vec2(-w*l,y+.018),c+vec2(0.,y-.052),c+vec2(w*l,y+.040),.24,.050-.004*fi,0.,kk,fi*2.+s,1.,.8); }
+    float dif=step(.004,length(cip-col)), hh=(p.y-c.y)/.36; vec3 cz=vec3(dot(cip,vec3(.4,.4,.2)))*1.25*vec3(1.,.99,.95);
+    col=mix(col,mix(cip*.8,cz,smoothstep(hh-.05,hh+.05,ped*1.3-.1)),dif); col+=VERDE*dif*fr*.18; }
+  if(t>0.){ CINZA=1.; vec2 b=c+vec2(0.,.15); estouroPedra(col,p,b,t,.95,s*9.,14); estouroPedra(col,p,b,t-.04,.6,s*13.,8); po(col,p,b,.09+.12*ease(t/.4),.08+.08*ease(t/.4),(1.-clamp(t/.7,0.,1.))*.8,s);
+    CINZA=0.; clarao(col,p,b,vec3(.6,1.,.45),13.,(1.-clamp(t/.2,0.,1.))*1.1); }
+}
+void main(){
+  vec2 p=quadroTela(gl_FragCoord.xy)*1.42+vec2(.09,.15); float t=T-BUM, bum=step(0.,t), some=1.-seg(8.9,9.8);
+  float nasce=seg(1.,1.3)*(1.-seg(2.6,3.2)), mudo=seg(5.0,5.4)*(1.-step(BUM,T));
+  p+=treme(.016*nasce+.006*seg(3.8,4.)*(1.-seg(5.,5.2))+.012*seg(RACHA,BUM)*(1.-bum)+.08*bum*(1.-clamp(t/.7,0.,1.)));
+  float cl=bum*(1.-clamp(t/.45,0.,1.));
+  vec3 col=chaoIso(p,.06*seg(.2,1.)*some,A); ceu(col,p,seg(.3,1.6)*some); col*=1.-.42*mudo;
+  circulo(col,p,A,DEITADO,.60*ease(seg(.2,1.)),seg(.2,.6)*(1.-seg(2.0,2.7)));
+  // chão: rachaduras, depois a onda de pedra, depois musgo e flores
+  rachas(col,p,A,.95*ease(seg(1.,1.9)),some*.9,7.);
+  float R=1.25*seg(3.6,4.9); { vec2 q=plano(p,A); float dq=length(q)+(fbm(q*7.)-.5)*.14, m=smoothstep(.04,-.04,dq-min(R,1.12))*step(.001,R)*some*(1.-.75*seg(6.6,8.));
+    float l=dot(col,vec3(.4,.4,.2)), tr=abs(noise(q*9.+fbm(q*14.)*1.3)-.5); vec3 s=vec3(.075,.076,.074)+l*vec3(1.35,1.33,1.25)+.10*(fbm(q*24.)-.45); s*=1.-.65*smoothstep(.045,.01,tr);
+    s+=(VERDE*smoothstep(.06,0.,tr)*.55)*seg(RACHA,BUM)*(1.-seg(BUM,BUM+.8)); col=mix(col,s,m); }
+  aroChao(col,p,A,R,.035,step(.001,R)*(1.-seg(4.6,4.95)));
+  { vec2 q=plano(p,A); float dq=length(q), v=seg(6.8,8.0), n=fbm(q*8.+3.), m=smoothstep(.40,.56,n+v*.35-.16)*smoothstep(1.02,.55,dq+(n-.5)*.4)*v*some;   // musgo tomando a pedra
+    col=mix(col,mix(vec3(.018,.045,.014),vec3(.11,.20,.055),noise(q*90.)*.6+.6*(fbm(q*30.)-.2)),m*.92); }
+  canteiro(col,p,A,.95,ease(seg(6.9,8.3)),some,11.);
+  for(int i=0;i<10;i++){
+    bool bicho=i==3||i==6||i==7;
+    if(bicho){ vec2 c=A+(i==3?vec2(.17,.055):i==6?vec2(-.10,-.07):vec2(.30,-.13)); if(abs(p.x-c.x)<.42&&p.y>c.y-.2&&p.y<c.y+.62) preso(col,p,c,float(i)*2.+1.); }
+    else { int k=i<3?i:i<6?i-1:i-3; vec4 l=lugar(k); vec2 q=p-A-l.xy; if(abs(q.x)<l.z*.62&&q.y>-l.z*.3&&q.y<l.z*1.05) uma(col,p,k,some); }
+  }
+  mago(col,p,0.,.12*seg(.2,1.)*some+.25*cl);
+  if(bum>0.){
+    for(int i=0;i<12;i++){ float fi=float(i), an=fi*.5236+.2; vec2 o=A+vec2(cos(an),sin(an)*.5)*(.12+.75*ease(t/.8)*(.6+.5*hash(vec2(fi,2.))));
+      po(col,p,o+vec2(0.,.04+.05*t),.15+.08*t,.08+.05*t,(1.-clamp(t/1.7,0.,1.))*.75,fi*9.); }
+    clarao(col,p,A+vec2(0.,.15),vec3(.45,1.,.35),3.6,cl*cl*.95); anel(col,p,A,t,1.05); aroChao(col,p,A,1.3*ease(t/.6),.05,1.-clamp(t/.6,0.,1.)); }
+  polen(col,p,A-vec2(0.,.3),.8,.9,seg(6.9,7.8)*some); polen(col,p,A-vec2(0.,.3),.8,.9,.7*seg(RACHA-.2,BUM)*(1.-bum));
+  gl_FragColor=fim(col);
+}
+</script>

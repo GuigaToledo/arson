@@ -52,10 +52,11 @@ void flor(inout vec4 sai_,vec2 p,vec2 c,float r,float alfa,float s,float tipo){
   uf/=r*2.2;
   if(abs(uf.x)>.5||abs(uf.y)>.5){ over(sai_,vec3(0.0),1.0-(1.-.35*smoothstep(1.5,.9,length(q)/r)*alfa)); return; }
   float ti=mod(floor(tipo+.5),10.);
-  vec4 f=texture(flores,(vec2(mod(ti,4.),floor(ti/4.))+uf+.5)*.25,-.4);
+  float lod_=max(0.,log2(float(textureSize(flores,0).x)*.25/(r*2.2*u))-.4);          // nível fixo: a derivada na beirada fazia uma moldura
+  vec4 f=textureLod(flores,(vec2(mod(ti,4.),floor(ti/4.))+uf+.5)*.25,lod_);
   over(sai_,vec3(0.0),1.0-(1.-.5*smoothstep(1.35,.6,length(q-vec2(r*.12,-r*.18))/r)*alfa*(1.-f.a)));
   vec3 luz=mix(vec3(1.25,.72,.55),vec3(.92,.98,1.08),smoothstep(-r,r,q.y));   // brasa por baixo
-  { float a_=f.a*alfa; sai_.rgb=sai_.rgb*(1.-a_)+f.rgb*luz*alfa; sai_.a=sai_.a*(1.-a_)+a_; }
+  { float a_=f.a*alfa; sai_.rgb=sai_.rgb*(1.-a_)+f.rgb*luz*a_; sai_.a=sai_.a*(1.-a_)+a_; }
 }
 void lirio(inout vec4 sai_,vec2 p,vec2 pe,float alt,float abre,float alfa,float s){
   flor(sai_,p,pe+vec2(sin(s*7.)*alt*.1,alt*.35*abre),alt*.46*abre,alfa,s,8.);
