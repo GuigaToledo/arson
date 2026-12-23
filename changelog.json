@@ -1,5 +1,13 @@
 [
  {
+  "versao": "0.26.39",
+  "data": "2026-12-23",
+  "titulo": "Lança Solar sem círculo mágico",
+  "itens": [
+   "A Lança Solar não tem mais círculo mágico: o sol aparece inteiro e o raio jorra direto de dentro dele"
+  ]
+ },
+ {
   "versao": "0.26.38",
   "data": "2026-12-23",
   "titulo": "Lança Solar com o sol à mostra",
