@@ -1,5 +1,16 @@
 [
  {
+  "versao": "0.26.40",
+  "data": "2026-12-23",
+  "titulo": "As quatro primordiais de Água ganharam visual próprio",
+  "itens": [
+   "Eco da Eternidade: seu reflexo se levanta de um espelho d'água, anda ao seu lado por 30 s e é ele quem repete as magias",
+   "Transposição: uma onda se fecha sobre você e o alvo, os dois trocam por baixo do chão e a sua chegada estoura numa coroa d'água que congela e se quebra",
+   "Dízimo da Morte: o coração do alvo sai do peito preso por uma corrente e ele continua andando. Depois de 10 s o coração explode: a vida roubada volta para você e o alvo congela e fica lento (chefes só ficam lentos). Se ele morrer antes, explode em pedaços de gelo e a vida também volta",
+   "Fenda Dimensional: você mergulha no chão, corre por baixo de uma esteira de ondas e salta do outro lado"
+  ]
+ },
+ {
   "versao": "0.26.39",
   "data": "2026-12-23",
   "titulo": "Lança Solar sem círculo mágico",
