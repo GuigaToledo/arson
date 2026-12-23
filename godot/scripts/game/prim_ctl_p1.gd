@@ -9,12 +9,16 @@ const FogoFx := preload("res://scripts/world/primordial_fogo_fx.gd")
 const AguaFx := preload("res://scripts/world/primordial_agua_fx.gd")
 const VentoFx := preload("res://scripts/world/primordial_vento_fx.gd")
 const NaturezaFx := preload("res://scripts/world/primordial_natureza_fx.gd")
+const LuzFx := preload("res://scripts/world/primordial_luz_fx.gd")
 const Nuvem := preload("res://scripts/world/nuvem_voadora.gd")
 const DIZIMO_DUR := 10.0   # segundos até o coração explodir com o alvo vivo
 var pl: Player
 var _t := 0.0
 var _redesenho := 0.0
 var prismas_t := 0.0
+## Hora (ms) em que saiu cada leva recente dos cristais: é o que faz eles acenderem.
+var levas: Array = []
+var _abre_prismas := false   # a própria Refração não se repete
 var dominio_t := 0.0
 ## Zonas: {tipo, pos (tela), raio (tiles), t, dur, ...}
 var zonas: Array = []
@@ -57,43 +61,18 @@ func _ready() -> void:
 
 func _pos_prisma(i: int) -> Vector2:
 	var a := _t * 0.9 + TAU * float(i) / 12.0
-	return pl.global_position + Vector2(cos(a) * 66.0, sin(a) * 33.0 - 52.0)
+	return pl.global_position + Vector2(cos(a) * 66.0, sin(a) * 33.0 - 52.0 + LuzFx._alto(pl))
 
 
 # ------------------------------------------------------------ desenho
 func _draw() -> void:
 	if not is_instance_valid(pl):
 		return
-	# prismas
-	if prismas_t > 0.0:
-		var a := minf(1.0, prismas_t / 2.0)
-		for i in 12:
-			var p := _pos_prisma(i)
-			var c := Color.from_hsv(float(i) / 12.0, 0.45, 1.0, 0.95 * a)
-			draw_circle(p, 9.0, Color(c, 0.25 * a))
-			draw_colored_polygon(PackedVector2Array([p + Vector2(0, -9), p + Vector2(6, 0), p + Vector2(0, 9), p + Vector2(-6, 0)]), c)
-			draw_polyline(PackedVector2Array([p + Vector2(0, -9), p + Vector2(6, 0), p + Vector2(0, 9), p + Vector2(-6, 0), p + Vector2(0, -9)]), Color(1, 1, 1, 0.8 * a), 1.2)
-	for z in zonas:
-		var pos: Vector2 = z.pos
-		var rx := float(z.raio) * 64.0
-		var k := float(z.t) / float(z.dur)
-		var cz: Color = z.cor
-		var al := minf(1.0, float(z.t) * 4.0) * (1.0 - maxf(0.0, k - 0.9) / 0.1)
-		match str(z.tipo):
-			"silencio":
-				SpellArt.ellipse(self, pos, rx, Color(cz, 0.12 * al))
-				SpellArt.ellipse(self, pos, rx, Color(cz, 0.6 * al), false, 3.0)
-				SpellArt.ellipse(self, pos, rx * (0.4 + 0.15 * sin(_t * 3.0)), Color(1, 1, 1, 0.2 * al), false, 2.0)
 	for m in marcas:
 		if is_instance_valid(m) and m.has_meta("ruina"):
 			var d: Dictionary = m.get_meta("ruina")
 			var p2: Vector2 = m.global_position + Vector2(0, -90)
 			draw_string(ThemeDB.fallback_font, p2 + Vector2(-20, -16), str(int(d.acc)), HORIZONTAL_ALIGNMENT_CENTER, 40, 12, Color(1, 0.8, 0.5))
-	for es in essencias:
-		var ep: Vector2 = es.pos
-		var br := 0.6 + 0.4 * sin(_t * 8.0)
-		draw_circle(ep, 9.0, Color(0.55, 0.25, 0.75, 0.3 * br))
-		draw_circle(ep, 4.5, Color(0.8, 0.6, 1.0, 0.95))
 
 
 # ------------------------------------------------------------ utilidades
@@ -165,10 +144,20 @@ func _renasc(pw: float, s: Dictionary) -> bool:
 	for sm in pl.summons.values():
 		if is_instance_valid(sm):
 			sm.heal(cura)
+	# a fênix cura quem está de pé na hora; os caídos se levantam quando a pena toca neles
+	var penas := []
 	for rp in get_tree().get_nodes_in_group("remote_players"):
-		pl._ally(rp, {"k": "renasc", "n": cura})
-	SpellFx.ring(pl.get_parent(), pl.global_position, 6.0, s.color, 0.9)
-	SpellFx.burst(pl.get_parent(), pl.global_position + Vector2(0, -60), 50, 200.0, 0.9, 0.07, Color(1, 1, 1), s.color)
+		if int(rp.get("caido")) > 0:
+			penas.append(rp)
+		else:
+			pl._ally(rp, {"k": "renasc", "n": cura})
+			if _g(pl.global_position, rp.global_position) < 12.0:
+				LuzFx.protegido(pl.get_parent(), rp, 3.0)
+	var ctl := self
+	LuzFx.protegido(pl.get_parent(), pl, 3.0)
+	LuzFx.fenix(pl.get_parent(), pl, penas, func(rp: Node2D):
+		if is_instance_valid(ctl) and is_instance_valid(ctl.pl):
+			ctl.pl._ally(rp, {"k": "renasc", "n": cura}))
 	pl._msg("Renascimento Primordial! +%d" % cura, s.color)
 	return true
 
@@ -256,16 +245,15 @@ func _voar() -> bool:
 
 func _morte(pw: float, s: Dictionary) -> bool:
 	dominio_t = 12.0
-	var c: Color = s.color
-	SpellFx.ring(pl.get_parent(), pl.global_position, 9.0, c, 0.9)
-	SpellArt.fx(pl.get_parent(), pl.global_position, 0.9, func(n, k):
-		var r: float = 9.0 * 64.0 * k
-		SpellArt.ellipse(n, Vector2.ZERO, r, Color(c, 0.35 * (1.0 - k)), false, 6.0)
-		SpellArt.ellipse(n, Vector2.ZERO, r * 0.8, Color(0.1, 0.0, 0.15, 0.25 * (1.0 - k)), true))
+	var par := pl.get_parent()
+	LuzFx.eclipse(par, pl, 12.0, 9.0)
 	for m in _perto(pl.global_position, 9.0):
 		m.fraco_t = 12.0
-		_dano(m, pw * 0.5, ["luz"])
-		SpellFx.burst(pl.get_parent(), m.global_position + Vector2(0, -36), 10, 70.0, 0.6, 0.05, c.lightened(0.4), c.darkened(0.4))
+		# o dano e a sombra vêm com a onda
+		get_tree().create_timer(LuzFx.eclipse_chega(_g(pl.global_position, m.global_position), 9.0)).timeout.connect(func():
+			if is_instance_valid(m) and not m.dead and is_instance_valid(pl):
+				LuzFx.eclipse_alvo(m.get_parent(), m, func() -> bool: return m.fraco_t > 0.0)
+				_dano(m, pw * 0.5, ["luz"]))
 	return true
 
 
@@ -315,6 +303,8 @@ func _zona(tipo: String, pos: Vector2, raio: float, dur: float, pw: float, s: Di
 		VentoFx.caos(par, pl, pos, raio, z)
 	elif tipo == "sing":
 		NaturezaFx.singularidade(par, pos, dur, raio)
+	elif tipo == "silencio":
+		LuzFx.silencio(par, pos, raio, dur)
 	elif tipo == "genese":
 		z["amigos"] = []
 		NaturezaFx.genese(par, pos, raio, dur, func() -> Array: return z.amigos)
@@ -407,8 +397,9 @@ func lancar(id: String, s: Dictionary, aim: Vector2, pw: float) -> bool:
 		"voar": return _voar()
 		"refracao":
 			prismas_t = 30.0
-			SpellFx.ring(pl.get_parent(), pl.global_position, 2.5, s.color, 0.8)
-			SpellFx.burst(pl.get_parent(), pl.global_position + Vector2(0, -50), 30, 140.0, 0.8, 0.07, Color(1, 1, 0.9), s.color)
+			_abre_prismas = true
+			if not LuzFx.cristais_vivos(self):
+				LuzFx.cristais(pl.get_parent(), pl, self)
 			return true
 		"morte": return _morte(pw, s)
 		"silencio": return _zona("silencio", _aqui(aim, 7.0), 5.0, 12.0, pw, s)

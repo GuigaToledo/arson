@@ -474,6 +474,8 @@ func _do_skill(s: Dictionary) -> void:
 			_busy = 0.35
 			var th := _theme(s)
 			var pel := th if th != "vento" else "terra"
+			if Prim.silenciado(get_parent(), global_position, tgt, col):
+				return
 			SpellArt.projectile(get_parent(), global_position, tgt, pel, float(s.get("tamanho", 1.0)) > 1.5, [pel], _bolt_hit.bind(tgt, s, col), float(s.get("vel", 360.0)))
 		"dreno":
 			play_action("attack", 0.5)

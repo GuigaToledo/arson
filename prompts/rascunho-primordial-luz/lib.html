@@ -1,0 +1,76 @@
+<script id="primlib" type="x-shader/x-fragment">
+// ===== primordiais de Luz =====
+uniform sampler2D uFen, uCai, uPena, uGente;
+const float MT=.1733;
+void por(inout vec3 col,vec4 f,float a){ col=col*(1.-f.a*a)+f.rgb*a; }          // cor já multiplicada pelo alfa
+void clarao(inout vec3 col,vec2 p,vec2 c,vec3 k,float r,float f){ if(f>0.) col+=k*exp(-length(p-c)*r)*f; }
+vec4 cel(sampler2D s,vec2 u,vec2 g,float n){ if(u.x<.004||u.x>.996||u.y<.004||u.y>.996) return vec4(0.); return texture2D(s,(vec2(mod(n,g.x),floor(n/g.x+.001))+u)/g); }
+vec4 vulto(vec2 p,vec2 pe,float n,float g){ vec2 m=pe+vec2(0.,.10); vec2 q=m+rot(g)*(p-m)-pe; return cel(uGente,vec2(.5,.90)+vec2(q.x,-q.y)/(MT*3.),vec2(8.,5.),n); }
+void pessoa(inout vec3 col,vec2 p,vec2 pe,float n,float g,float luz,vec3 k){
+  vec4 a=vulto(p,pe,n,g); float b=clamp(a.a-vulto(p+vec2(.006,.004),pe,n,g).a,0.,1.); col=col*(1.-a.a)+a.rgb*(.66+k*luz*.8); col+=k*b*min(1.,luz*1.2); }
+// raio colorido
+void fioC(inout vec3 col,float d,float w,float f,vec3 k){
+  float px=pixel(); w=max(min(w,.0032)+max(w-.0032,0.)*.48,px*.55); if(d>w*16.+.06) return; float ap=smoothstep(w*16.+.06,w*8.+.02,d);
+  col+=k*exp(-d/(w*3.4+.007))*.42*f*ap; col=mix(col,k,smoothstep(w*1.8+px,w*1.8-px,d)*f*.9); col=mix(col,mix(k,vec3(1.),.55),smoothstep(w*1.15+px,w*1.15-px,d)*f); col=mix(col,vec3(1.),smoothstep(w*.6+px*.7,w*.6-px*.7,d)*f); }
+void raioC(inout vec3 col,vec2 p,vec2 a,vec2 b,float w,float amp,float f,float s,vec3 k){
+  if(f<=0.) return; vec2 ab=b-a; float L=length(ab); if(L<.02) return; vec2 d=ab/L, q=p-a; float x=dot(q,d), y=dot(q,vec2(-d.y,d.x)), alc=amp+.13; if(x<-.04||x>L+.03||abs(y)>alc) return;
+  float pis=floor(T*15.)*7.31+s, u=clamp(x/L,0.,1.); f*=smoothstep(-.04,0.,x)*smoothstep(L+.03,L,x)*smoothstep(alc,alc*.6,abs(y));
+  float dt=max(abs(y-quebra(x,pis)*amp*smoothstep(0.,.12,u)*smoothstep(1.,.88,u))*.8,max(-x,x-L)), ga=1e3;
+  for(int j=0;j<2;j++){ float n=floor(x/.07)-float(j); if(n<0.) continue; float x0=(n+hash(vec2(n,pis)))*.07, v=x-x0, len=.05+.11*hash(vec2(n,pis+2.)); if(x0>L*.92||v<0.||v>len) continue;
+    float lado=hash(vec2(n,pis+4.))<.5?-1.:1., k0=x0/L, yb=quebra(x0,pis)*amp*smoothstep(0.,.12,k0)*smoothstep(1.,.88,k0)+lado*(.4+hash(vec2(n,pis+6.)))*v+(quina(v,n*9.+pis)-quina(0.,n*9.+pis))*.03; ga=min(ga,abs(y-yb)*.68+v/len*w*.45); }
+  fioC(col,ga,w*.25,f*.85,k); fioC(col,dt,w*(1.-.3*u),f,k); }
+// explosão de energia: núcleo claro, rolo colorido e fumaça roxa, com rasgos
+void estouroC(inout vec3 col,vec2 p,vec2 c,float t,float R,vec3 k,float s){
+  if(t<0.||t>1.1) return; vec2 q=(p-c)/R; q.y*=1.12; float d=length(q); if(d>2.3) return; float cr=.30+.80*ease(t/.26), n=fbm(q*2.6+s-T*.6+fbm(q*3.+s)*1.3), l=fbm(q*2.6+s-T*.6+vec2(.16,-.22)+fbm(q*3.+s)*1.3), h=1.-d/cr+(n-.5)*1.9;
+  float vivo=1.-smoothstep(.35,1.1,t+(n-.5)*.5), q_=1.-clamp(t/.55,0.,1.); vec3 f=mix(vec3(.028,.012,.05),vec3(.30,.18,.42),clamp(.5+(n-l)*3.6,0.,1.)); f=mix(f,k*.95,smoothstep(.10,.75,h)*q_); f=mix(f,mix(k,vec3(1.),.75),smoothstep(.45,1.05,h)*q_*q_*1.3);
+  col+=k*exp(-d*1.7)*q_*q_*.85; col=mix(col,f,smoothstep(.0,.20,h)*vivo*.94);
+  float a=atan(q.y,q.x), sec=floor(a*1.75), me=(sec+.5+(hash(vec2(sec,s))-.5)*.5)/1.75, rr=length(p-c), RR=R*(.9+.8*hash(vec2(sec,s+2.)))*ease(t/.14); if(t<.42&&rr<RR) fioC(col,abs((a-me)*rr-quebra(rr,sec*5.+s+floor(T*18.))*.06*smoothstep(.0,.05,rr))+smoothstep(RR*.6,RR,rr)*.004,.0042*(1.-rr/RR),1.-t/.42,mix(k,vec3(.8,.7,1.),.2)); }
+void centelha(inout vec3 col,vec2 p,vec2 c,float r,vec3 k,float f){ if(f<=0.) return; float d=length(p-c); if(d>r*9.) return; col+=k*exp(-d/r*1.1)*f*.8*smoothstep(9.,6.,d/r); col=mix(col,vec3(1.),smoothstep(r*.6,r*.2,d)*f); }
+const vec3 TURQ=vec3(.16,.95,.86), OURO=vec3(1.,.74,.26), VIO=vec3(.52,.24,1.);
+vec3 matiz(float h,float s){ vec3 k=clamp(abs(mod(h*6.+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.); return mix(vec3(1.),k,s); }
+vec3 arcoiris(float x){ return matiz(clamp(x*.5+.5,0.,1.)*.80,.88); }      // -1 vermelho .. 1 violeta
+vec4 cai_(vec2 p,vec2 pe,float n){ return cel(uCai,vec2(.5,.66)+vec2(p.x-pe.x,pe.y-p.y)/(MT*3.6),vec2(12.,2.),n); }
+void caido(inout vec3 col,vec2 p,vec2 pe,float n,float luz,vec3 k,float viv){
+  vec4 a=cai_(p,pe,n); float b=clamp(a.a-cai_(p+vec2(.006,.004),pe,n).a,0.,1.); vec3 c=a.rgb*(.62+k*luz*.8); c=mix(vec3(dot(c,vec3(.33)))*vec3(.75,.8,.95),c,viv); col=col*(1.-a.a)+c; col+=k*b*min(1.,luz*1.2); }
+// monstro: gris = sem cor, some = quanto já virou pó
+vec4 bichoA(vec2 p,vec2 c){ return amostra(uIni,p,c,.00235,vec2(240.,330.9),480.); }
+void bicho(inout vec3 col,vec2 p,vec2 c,float luz,vec3 k,float gris,float some){
+  vec4 a=bichoA(p,c); if(a.a<.003) return; vec2 q=p-c; float n=noise(q*42.)*.55+noise(q*95.)*.3+q.y*.55, lim=some*1.35-.12, v=smoothstep(lim-.02,lim+.02,n); if(some<=0.) v=1.;
+  float b=clamp(a.a-bichoA(p+vec2(.006,.004),c).a,0.,1.); vec3 cr=a.rgb*(.62+k*luz); cr=mix(cr,vec3(dot(cr,vec3(.33)))*vec3(.92,.86,1.12),gris);
+  cr+=k*b*min(1.,luz*1.3); if(some>0.) cr+=(k*.9+.4)*smoothstep(.12,.0,n-lim); col=mix(col,cr,a.a*v); }
+void penaT(inout vec3 col,vec2 p,vec2 c,float an,float L,float vira,float f){
+  if(f<=0.) return; vec2 q=p-c; if(dot(q,q)>L*L*1.2) return; col+=OURO*exp(-length(q)/L*5.)*.30*f; q=rot(an)*q/L; q.y/=.35+.65*abs(cos(vira)); vec2 u=vec2(q.x+.5,.5-q.y*2.4); if(u.x<0.||u.x>1.||u.y<0.||u.y>1.) return; vec4 t=texture2D(uPena,u); t.rgb*=.82+.35*sin(vira+1.); por(col,t,f); }
+// chama de luz: ouro por fora, branca por dentro, fios turquesa
+void chamaOuro(inout vec3 col,vec2 p,vec2 c,float rx,float ry,float f,float s,float opaca){
+  if(f<=.003||rx<.004) return; vec2 q=(p-c)/vec2(rx,ry); if(abs(q.x)>1.7||q.y<-.45||q.y>1.75) return; float y=max(q.y,0.);
+  vec2 g=vec2(q.x*1.7+s,q.y*1.25-T*2.4); g+=(vec2(fbm(g*1.3),fbm(g*1.3+4.))-.5)*1.1; float n=fbm(g*vec2(1.7,.95)); float larg=1.-abs(q.x)*(1.+.45*y); float h=larg*1.10-.60*y+(n-.5)*(1.1+1.5*y)-smoothstep(0.,-.35,q.y)*1.3; h*=f;
+  vec3 k=mix(vec3(.80,.34,.04),OURO,smoothstep(.02,.26,h)); k=mix(k,vec3(1.,.95,.72),smoothstep(.25,.55,h)); k=mix(k,vec3(1.),smoothstep(.55,.85,h)); k=mix(k,TURQ,smoothstep(.07,.0,abs(h-.07))*.45*smoothstep(.45,.6,n)*f); col+=OURO*exp(-dot(q*vec2(1.,.7)-vec2(0.,.3),q*vec2(1.,.7)-vec2(0.,.3))*1.6)*.25*f*smoothstep(1.7,.9,abs(q.x))*smoothstep(1.75,.9,q.y)*smoothstep(-.45,-.1,q.y); col=mix(col,k,smoothstep(0.,.10,h)*opaca*smoothstep(1.75,1.35,q.y)*smoothstep(1.7,1.3,abs(q.x))); }
+void estrela4(inout vec3 col,vec2 p,vec2 c,float r,vec3 k,float f){ if(f<=0.) return; vec2 q=abs(p-c)/r; if(q.x+q.y>9.) return; float d=length(q); col+=(k*exp(-d*1.8)*.9+vec3(1.)*exp(-d*5.)+mix(k,vec3(1.),.6)*(exp(-q.y*16.-q.x*.75)+exp(-q.x*16.-q.y*.95)))*f*smoothstep(9.,5.,q.x+q.y); }
+void folhaT(inout vec3 col,vec2 p,vec2 c,float ang,float tam,float alfa,float s,float tl){
+  if(alfa<=0.) return;
+  vec2 q=rot(ang)*(p-c)/tam; q.y/=.35+.65*abs(cos(tl*7.+s*3.));
+  if(abs(q.x)>1.3||abs(q.y)>.9) return;
+  float larg=.5*(1.-q.x*q.x)*(1.-.25*q.x);
+  float m=(larg-abs(q.y-.1*q.x*q.x))*tam;
+  float dentro=smoothstep(-.0018,.0018,m)*step(abs(q.x),1.);
+  vec3 c_=mix(vec3(0.265,0.375,0.257),vec3(0.564,0.632,0.442),hash(vec2(s,3.)));
+  if(hash(vec2(s,7.))>.72) c_=vec3(0.567,0.507,0.377);
+  c_*=q.y>0.?1.15:.78;
+  c_+=vec3(0.280,0.318,0.242)*smoothstep(.09,0.,abs(q.y-.1*q.x*q.x));
+  c_+=vec3(0.237,0.275,0.237)*smoothstep(.04,.0,abs(fract(q.x*3.-abs(q.y)*2.)-.5)-.0)*.6;
+  col=mix(col,c_,dentro*alfa);
+  col=mix(col,c_*.8,smoothstep(.05,.0,abs(q.y))*step(1.,q.x)*step(q.x,1.28)*alfa);
+}
+// o que pertence a um lugar parado perde a cor inteiro, mesmo a parte que passa da beirada
+vec3 prata(vec3 c){ float l=dot(c,vec3(.32,.52,.16)); return pow(vec3(l),vec3(1.02))*vec3(.94,1.02,1.12)*1.08+.008; }
+void semcor(inout vec3 col,vec3 antes,float g){ if(g<=0.) return; col=mix(col,mix(antes,prata(col),smoothstep(.03,.22,length(col-antes))),g); }
+// cristal lapidado de verdade: 12 faces (duas pirâmides de seis lados), com as faces de trás vistas por dentro
+// q = posição, já com o eixo do cristal em y; H = meia altura; giro em torno do eixo; ac = luz passando
+void gema(inout vec3 col,vec2 q,float H,float W,float giro,float tomba,vec3 k,float ac,float f){
+  q/=H; if(abs(q.x)>1.3||abs(q.y)>1.3||f<=0.) return; float px=pixel()/H, ct=cos(tomba), st=sin(tomba); vec3 o=vec3(q.x,q.y*ct,q.y*st), d=vec3(0.,-st,ct); float tn=-9., t2=-9., tf=9., tg=9.; vec3 nn=vec3(0.), nf=vec3(0.);
+  for(int i=0;i<12;i++){ float a=float(i)*1.0472+giro, sy=i<6?1.:-1.; vec3 g=vec3(cos(a)/W,sy,sin(a)/W); float gd=dot(g,d), t=(1.-dot(g,o))/(abs(gd)<1e-4?1e-4:gd); if(gd<0.){ if(t>tn){ t2=tn; tn=t; nn=g; } else t2=max(t2,t); } else { if(t<tf){ tg=tf; tf=t; nf=g; } else tg=min(tg,t); } }
+  float gr=tf-tn, al=smoothstep(0.,px*7.,gr)*f; if(al<=0.) return; nn=normalize(nn); nf=normalize(nf); vec3 lz=normalize(vec3(-.45,.75,-.62)), v=-d;
+  float di=max(dot(nn,lz),0.), fr=pow(1.-max(dot(nn,v),0.),2.5), bt=pow(max(dot(reflect(-lz,nn),v),0.),9.), dn=max(dot(-nf,normalize(vec3(.5,-.35,-.6))),0.), it=.5+.5*sin(dot(nf,vec3(7.,11.,5.))+gr*3.);
+  vec3 c=k*k*(.16+.62*di); c+=k*(.30*dn+.34*it*smoothstep(0.,.9,gr)); c=mix(c,matiz(fract(dot(nn,vec3(.31,.53,.27))+dot(nf,vec3(.2,.4,.3))+giro*.05),.6),.20); c+=mix(k,vec3(1.),.6)*fr*.55+vec3(1.)*bt*.55;
+  float ef=smoothstep(.075+px*2.,.0,tn-t2), et=smoothstep(.06+px*2.,.0,tg-tf); c+=mix(k,vec3(1.),.75)*(ef*.75+et*.22); c+=vec3(1.)*smoothstep(px*8.+.05,0.,gr)*.25; c=mix(c,vec3(1.),ac*(.55+.4*it)); col=mix(col,c,al*.96); }
+</script>

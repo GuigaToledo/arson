@@ -1,0 +1,193 @@
+
+<!-- 1 · Refração Infinita -->
+<script class="cena" data-nome="1 · Refração Infinita" data-dur="9" type="x-shader/x-fragment">
+const vec2 PE=vec2(-.10,-.20);
+const float INI=1.1, CADA=.62, PASSO=.032, VOO=.42, QTD=9.;      // nove magias seguidas, cada uma com a sua leva
+float lanc(float n){ return INI+CADA*n; }
+vec3 magia(float n){ n=mod(n,5.); return n<.5?vec3(1.,.42,.10):n<1.5?vec3(.35,.80,1.):n<2.5?vec3(.62,.38,1.):n<3.5?vec3(.30,1.,.45):vec3(1.,.82,.35); }      // fogo, gelo, raio, natureza, luz
+vec2 prisma(float i,float t){ float a=t*.9+.5236*i; return PE+vec2(cos(a)*.247,sin(a)*-.124+.195); }
+vec2 alvo(float j){ return j<.5?vec2(.52,.12):j<1.5?vec2(-.62,.14):vec2(.44,-.44); }
+float qual(float i,float s){ return mod(i*5.+s,3.); }
+// os mesmos cristais do jogo (cores, tamanho e órbita), agora lapidados em 3D e girando em volta do próprio eixo
+void cristal(inout vec3 col,vec2 p,float i,float ac){ vec2 c=prisma(i,T)+vec2(0.,.004*sin(T*2.3+i*1.7)), q=p-c; if(dot(q,q)>.05) return; vec3 k=matiz(i/12.,.62); float g=length(q); col+=k*exp(-g*34.)*(.20+.55*ac);
+  gema(col,rot(.10*sin(i*2.1+T*.8))*q,.046,.56,T*1.5+i*1.3,.42,k,ac*.75,1.); float br=pow(max(0.,sin(T*2.1+i*2.4)),24.); estrela4(col,p,c+vec2(-.006,.020),.012,vec3(1.),br*.8); estrela4(col,p,c,.022,k,ac*.9); }
+// feixe de prisma: branco no meio, as cores abrindo dos lados
+void feixe(inout vec3 col,vec2 p,vec2 a,vec2 b,float w,float f){ if(f<=.01) return; vec2 ab=b-a; float L=length(ab); vec2 d=ab/L, q=p-a; float x=dot(q,d), y=dot(q,vec2(-d.y,d.x)); if(x<-.02||x>L+.02||abs(y)>w*7.) return; float e=smoothstep(-.012,.0,x)*smoothstep(L+.012,L,x); col+=arcoiris(clamp(y/w*.45,-1.,1.))*exp(-abs(y)/w*1.1)*f*e*.8; col=mix(col,vec3(1.),smoothstep(w*.5,w*.12,abs(y))*f*e); }
+vec2 curva(vec2 a,vec2 m,vec2 b,float u){ return mix(mix(a,m,u),mix(m,b,u),u); }
+// projétil: lança de cristal lapidada puxando uma fita que se abre no arco-íris
+void lanca(inout vec3 col,vec2 p,float i,float s,float t0){
+  float ts=t0+PASSO*i+.10, t=T-ts; if(t<0.||t>VOO+.42) return; vec2 a=prisma(i,ts), b=alvo(qual(i,s))+vec2((hash(vec2(i,s))-.5)*.07,.13+(hash(vec2(s,i))-.5)*.08), o=normalize((a-PE-vec2(0.,.195))*vec2(1.,1.7)+vec2(0.,.03)), m=a+o*.30; m+=(b-a)*.12;
+  vec3 k=mix(matiz(i/12.,.62),magia(s),.6); float u=clamp(t/VOO,0.,1.); u=u*u*(1.6-.6*u); { vec2 mi=min(min(a,b),m)-.12, ma=max(max(a,b),m)+.12; if(p.x<mi.x||p.y<mi.y||p.x>ma.x||p.y>ma.y) return; } float cauda=max(0.,u-.52), some=1.-seg(ts+VOO,ts+VOO+.40);
+  float md=9., my=0., mu=0.; vec2 q0=curva(a,m,b,u);
+  for(int n=1;n<=9;n++){ float v=mix(u,cauda,float(n)/9.); vec2 q1=curva(a,m,b,v), e=q1-q0, r=p-q0; float g=clamp(dot(r,e)/max(dot(e,e),1e-6),0.,1.); vec2 z=r-e*g; float d=length(z); if(d<md){ md=d; my=sign(e.x*r.y-e.y*r.x)*d; mu=(float(n)-1.+g)/9.; } q0=q1; }
+  float w=mix(.0045,.030,pow(mu,.8)); if(md<w*4.+.02){ float y=my/w, on=.75+.25*sin(mu*38.+T*30.); float f=(1.-mu)*some*smoothstep(0.,.05,t);
+    vec3 fx=arcoiris(clamp(y,-1.,1.)); float lin=.70+.30*sin(y*9.+noise(vec2(mu*7.-T*6.,i))*5.); col+=mix(k,fx,.5)*exp(-abs(y)*1.4)*.28*f; col=mix(col,fx*(.75+.45*lin),smoothstep(1.05,.75,abs(y))*f*.88*on); col=mix(col,vec3(1.),smoothstep(.42,.05,abs(y))*f*smoothstep(.75,.0,mu)); }
+  if(t<VOO){ vec2 h=curva(a,m,b,u), d=normalize(curva(a,m,b,min(1.,u+.02))-curva(a,m,b,u-.02)), q=p-h; vec2 l=vec2(dot(q,d),dot(q,vec2(-d.y,d.x))); float px=pixel(); if(dot(q,q)<.03){
+      col+=k*exp(-length(l*vec2(.6,1.))*48.)*.85; gema(col,vec2(l.y,l.x-.006),.056,.27,T*13.+i,.30,mix(k,vec3(1.),.15),.28,1.); estrela4(col,p,h+d*.034,.011,vec3(1.),.8); } }
+}
+// a luz se parte no alvo: estilhaços de prisma, aro de cores e pó
+void parte(inout vec3 col,vec2 p,float i,float s,float t0){ float t=T-(t0+PASSO*i+.10+VOO); if(t<0.||t>.75) return; vec2 b=alvo(qual(i,s))+vec2((hash(vec2(i,s))-.5)*.07,.13+(hash(vec2(s,i))-.5)*.08), q=p-b; if(dot(q,q)>.12) return; vec3 k=mix(matiz(i/12.,.62),magia(s),.6); float f=1.-t/.75;
+  estrela4(col,p,b,.030*(1.+t),k,pow(1.-clamp(t/.30,0.,1.),1.5)); float r=length(q), R=.21*ease(t/.35); { vec2 e=q/max(r,.001); float ra=smoothstep(.50,.80,noise(e*5.+i*3.1+s)*.65+noise(e*15.+i)*.35), x=r/max(R,.001); col+=mix(vec3(1.),arcoiris(clamp(x*2.2-1.1,-1.,1.)),smoothstep(.0,.35,x))*ra*smoothstep(1.,.35,x)*smoothstep(.0,.12,x)*f*f*1.15; }
+  for(int n=0;n<7;n++){ float h=hash(vec2(float(n),i+s*3.)), an=float(n)*.8976+h*.9+i; vec2 e=vec2(cos(an),sin(an)); vec2 c=b+e*(.05+.16*h)*ease(t/.5)-vec2(0.,.30*t*t), l=rot(an+T*(4.+6.*h))*(p-c)/(.013+.012*h); float d=1.-abs(l.x)-abs(l.y)*2.1; vec3 g=mix(matiz(fract(i/12.+h*.5),.7),vec3(1.),step(0.,l.y)*.6); col=mix(col,g,smoothstep(-.1,.1,d)*f); } }
+void main(){
+  vec2 p=quadroTela(gl_FragCoord.xy)*1.24+vec2(0.,.06); vec3 col=chaoIso(p,0.,PE); float nasc=1.;
+  // luz colorida dos cristais dançando no chão
+  float ac=seg(INI,INI+.3)*(1.-seg(lanc(QTD-1.)+.7,lanc(QTD-1.)+1.5)), nq=clamp(floor((T-INI)/CADA),-1.,QTD-1.), tq=T-lanc(max(nq,0.));
+  { vec2 g=plano(p,PE); float a=atan(g.y,g.x), d=length(g); vec2 e=g/max(d,.001); float n=noise(e*4.5+vec2(T*.8,d*3.))*noise(e*9.+vec2(d*4.,-T*.7)); col+=matiz(fract(a/6.283-T*.14),.7)*n*(.10+.75*ac)*smoothstep(.75,.15,d)*smoothstep(.05,.22,d); }
+  for(int j=0;j<3;j++){ vec2 a=alvo(float(j)); float bt=seg(INI+.5,INI+.8)*(1.-seg(lanc(QTD-1.)+1.,lanc(QTD-1.)+1.4)); sombra(col,p,a,.13,.55); vec2 tr=vec2(noise(vec2(T*40.,float(j)))-.5,0.)*.018*bt; bicho(col,p,a+tr,bt*.55,mix(vec3(.9),magia(max(nq,0.)),.7),0.,0.); }
+  // qual cristal está com a luz agora
+  for(int L=0;L<2;L++){
+    for(int i=0;i<12;i++){ float fi=float(i); bool tras=sin(T*.9+.5236*fi)<0.; if((L==0)!=tras) continue; float g=0.; if(nq>=0.) for(int c=0;c<2;c++){ float t=tq+CADA*float(c)-PASSO*fi; if(t>0.) g=max(g,exp(-t*8.)); } cristal(col,p,fi,g); }
+    if(L==0){ sombra(col,p,PE,.11,.55); float k=fract((T-INI)/CADA+.35), on=step(INI-.22,T)*step(T,lanc(QTD-1.)+.40); pessoa(col,p,PE,on>.5?32.+floor(1.+k*5.9):0.,0.,ac*.8,vec3(.8,.95,1.)); } }
+  for(int c=0;c<3;c++){ float s=floor((T-INI+.22)/CADA)-float(c); if(s<0.||s>QTD-1.) continue; float t0=lanc(s); vec3 el=magia(s);
+    // a magia sai do cajado: uma segue para o alvo, a outra entra nos cristais e se multiplica
+    { vec2 m=PE+vec2(.10,.17), a=prisma(0.,t0); float u=seg(t0-.20,t0); if(u>0.&&u<1.){ vec2 h=mix(m,a,u); centelha(col,p,h,.014,el,1.); feixe(col,p,m,h,.006,.8); }
+      float w=seg(t0-.15,t0+.35); if(w>0.&&w<1.){ vec2 b=alvo(mod(s,3.))+vec2(0.,.14), h=mix(m,b,w), dv=normalize(b-m), q=p-h; float x=dot(q,dv), y=dot(q,vec2(-dv.y,dv.x)), n=fbm(vec2(x*20.-T*11.,y*32.+s)), la=.030*smoothstep(-.26,.0,x)*smoothstep(.032,.0,x), hh=(la-abs(y+(n-.5)*.045))/.03; col+=el*exp(-abs(y)*30.)*smoothstep(-.30,0.,x)*smoothstep(.09,0.,x)*.65; col=mix(col,mix(el,vec3(1.),smoothstep(.15,.75,hh)),smoothstep(0.,.12,hh)); centelha(col,p,h,.015,el,1.); } }
+    for(int i=0;i<11;i++){ float fi=float(i), t=T-(t0+PASSO*fi); if(t<0.||t>.7) continue; feixe(col,p,prisma(fi,T),mix(prisma(fi,T),prisma(fi+1.,T),clamp(t/PASSO,0.,1.)),.0046,exp(-t*6.)); }
+    for(int i=0;i<12;i++) lanca(col,p,float(i),s,t0); for(int i=0;i<12;i++) parte(col,p,float(i),s,t0); }
+  gl_FragColor=fim(col);
+}
+</script>
+
+<!-- 2 · Domínio da Morte -->
+<script class="cena" data-nome="2 · Domínio da Morte — Eclipse" data-dur="12" type="x-shader/x-fragment">
+const vec2 PE=vec2(-.04,-.26); const vec2 SOL=PE+vec2(0.,.66);
+const float COBRE=1.75, ONDA=2.05, FIM_=10.6;
+vec2 ini(float j){ return j<.5?vec2(.50,.04):j<1.5?vec2(-.58,.02):vec2(.50,-.44); }
+float bate(float j){ return ONDA+length(plano(ini(j),PE))/1.05; }
+float morre(float j){ return j<.5?4.5:j<1.5?5.6:99.; }
+// sol negro: disco, coroa de fios de luz e proeminências
+void eclipse(inout vec3 col,vec2 p,vec2 c,float R,float f,float s){
+  if(f<=.003) return; vec2 q=(p-c)/R; float r=length(q); if(r>6.5) return; vec2 e=q/max(r,.001); float px=pixel()/R;
+  float lg=fbm(e*1.5+s), me=fbm(e*4.5+s+vec2(T*.10,-T*.07)), fi=noise(e*17.+s*3.+vec2(r*.45,-r*.3))*.6+noise(e*41.+s+vec2(r*.8,r*.5))*.4;
+  float al=.35+1.9*smoothstep(.30,.72,lg)+.5*me, x=max(r-1.,0.), k=exp(-x/al*2.1), fio_=mix(1.,.30+1.25*fi,smoothstep(.05,.7,x)); float co=k*fio_*smoothstep(6.5,3.5,r);
+  col+=(mix(vec3(.42,.20,.95),vec3(.95,.86,1.),smoothstep(.12,.75,k))*co*.95+vec3(1.,.95,.85)*exp(-x*9.)*.9)*f; col+=VIO*exp(-x*.9)*.16*f*smoothstep(6.5,3.,r);
+  float pr=smoothstep(.62,.80,noise(e*6.+s*5.+T*.15)); col+=vec3(1.,.28,.55)*exp(-x*22.)*pr*1.3*f*step(1.,r); col=mix(col,vec3(.010,.004,.022),smoothstep(1.+px*1.5,1.-px*1.5,r)*f); col+=vec3(1.,.97,.93)*exp(-abs(r-1.01)*42.)*.95*f; }
+// onda: cortina de sombra com crista acesa
+void cortina(inout vec3 col,vec2 p,vec2 c,float R,float H,float f,float lado){
+  if(f<=.003||R<.03) return; float x=(p.x-c.x)/R; if(abs(x)>1.) return; float yb=c.y+lado*.5*R*sqrt(1.-x*x), h=(p.y-yb)/H; if(h<-.35||h>1.9) return; float a=atan(lado*sqrt(1.-x*x),x); vec2 g=vec2(a*5.*(R+.35),h*1.1-T*1.9); g+=(vec2(fbm(g*1.4),fbm(g*1.4+7.))-.5)*.9; float n=fbm(g*1.6); float d=.95-h*.85+(n-.5)*2.1; float bo=smoothstep(1.,.93,abs(x));
+  vec3 k=mix(vec3(.75,.55,1.),VIO*.85,smoothstep(.0,.16,d)); k=mix(k,vec3(.045,.012,.10),smoothstep(.10,.36,d)); k=mix(k,vec3(.012,.004,.03),smoothstep(.4,.8,d)); float ba=smoothstep(-.32,.05,h+(n-.5)*.3); col+=VIO*exp(-abs(h)*2.2)*.22*f*bo*ba; col=mix(col,k,smoothstep(0.,.08,d)*f*bo*.94*ba); }
+// sombra viva agarrada nos pés: poça de fumaça escura e labaredas negras que sobem pelas pernas
+void agarra(inout vec3 col,vec2 p,vec2 c,float f,float s,float lado){
+  if(f<=.003) return; vec2 g=plano(p,c); float d=length(g); if(d>.9) return;
+  if(lado<.5){ vec2 w=vec2(fbm(g*7.+vec2(T*.25,s)),fbm(g*7.+vec2(s,-T*.22)))-.5; float po=.20*f-d+w.x*.13; col=mix(col,vec3(.012,.004,.03),smoothstep(-.05,.07,po)*.92); float fi=fbm(g*13.+w*3.-T*.2); col+=VIO*smoothstep(.09,.0,abs(po))*smoothstep(.35,.7,fi)*.55*f; }
+  vec2 q=(p-c+vec2(0.,lado<.5?-.02:.035))/vec2(.115,.165*f); if(abs(q.x)>1.6||q.y<-.3||q.y>1.6) return; float y=max(q.y,0.); vec2 h=vec2(q.x*2.1+s*3.+lado*5.,q.y*1.5-T*1.15); h+=(vec2(fbm(h*1.3),fbm(h*1.3+6.))-.5)*1.3; float n=fbm(h*vec2(1.8,1.)); float cv=lado<.5?1.-abs(q.x)*.9:.25+abs(q.x)*.75-max(abs(q.x)-.95,0.)*3.; float k=cv*1.0-y*.85+(n-.5)*2.-smoothstep(0.,-.3,q.y)*1.2-(lado<.5?.10:.18);
+  vec3 z=mix(vec3(.78,.58,1.),VIO*.8,smoothstep(0.,.10,k)); z=mix(z,vec3(.03,.008,.07),smoothstep(.07,.24,k)); z=mix(z,vec3(.010,.003,.024),smoothstep(.3,.6,k)); col=mix(col,z,smoothstep(0.,.06,k)*f*.95*smoothstep(-.22,.10,q.y+(n-.5)*.35)); }
+void main(){
+  vec2 p=quadroTela(gl_FragCoord.xy)*1.30+vec2(0.,.12); float no=seg(.5,COBRE)*(1.-seg(FIM_,FIM_+1.)), t=T-ONDA, fl=T>COBRE?exp(-(T-COBRE)*3.2):0.; p+=treme(.012*fl);
+  vec3 col=chaoIso(p,0.,PE); vec2 g=plano(p,PE); float d=length(g); vec3 noite=col*vec3(.62,.50,1.02)*(.85+.9*exp(-d*2.)); col=mix(col,noite,no); col+=VIO*.035*no;
+  // raios da coroa varrendo o chão
+  { float a=atan(g.y,g.x); float rz=smoothstep(.55,.85,noise(vec2(cos(a),sin(a))*5.+vec2(T*.12,0.))); col+=vec3(.55,.42,.95)*rz*exp(-d*2.6)*.20*no; }
+  float R=1.05*max(t,0.), fo=no*(1.-seg(ONDA+.95,ONDA+1.45))*step(0.,t);
+  // chão por onde a onda passou fica manchado de sombra
+  { float m=smoothstep(R,R-.25,d)*step(0.,t)*(1.-seg(FIM_-.6,FIM_+.6)); float v=fbm(g*4.+vec2(T*.12,-T*.08)); col=mix(col,col*vec3(.40,.32,.62),m*smoothstep(.35,.65,v)*.85); col+=VIO*smoothstep(.025,.0,abs(v-.5))*m*.16*smoothstep(1.1,.3,d); }
+  // sol que nasce e a lua que o cobre
+  { float ns=ease(seg(.25,1.)), sb=1.-seg(FIM_,FIM_+.9); vec2 c=SOL+vec2(0.,-.10*(1.-ns)); float Rs=.098*ns*(1.-pow(1.-sb,2.)); sb=smoothstep(0.,.12,sb); vec2 q=(p-c)/max(Rs,.001); float r=length(q), cob=seg(.9,COBRE), total=smoothstep(.92,1.,cob);
+    if(ns>.01){ vec2 l=vec2(1.,.55)*2.3*(1.-cob); float px=pixel()/Rs, so=smoothstep(1.+px,1.-px,r), lua=smoothstep(1.03+px,1.03-px,length(q-l)); float gr=fbm(q*4.+T*.2); vec3 cs=mix(vec3(1.,.74,.26),vec3(1.,.99,.90),smoothstep(1.05,.3,r+(gr-.5)*.5)); col+=vec3(1.,.80,.42)*exp(-max(r-1.,0.)*1.7)*(1.-cob*.85)*.85*sb; col=mix(col,cs,so*(1.-total)*sb); col=mix(col,vec3(.012,.005,.025),so*lua*sb);
+      eclipse(col,p,c,Rs*1.03,total*sb,2.); vec2 di=c+normalize(vec2(-1.,-.55))*Rs; estrela4(col,p,di,.05,vec3(1.,.93,1.),(exp(-abs(T-COBRE)*4.)*1.5+.16*total*(1.+.3*sin(T*3.)))*sb*step(.6,T)); } }
+  cortina(col,p,PE,R,.13,fo,1.);
+  for(int L=0;L<2;L++){
+    for(int j=0;j<3;j++){ if((j==2)!=(L==1)) continue; float fj=float(j); vec2 a=ini(fj); float b=bate(fj), gr=seg(b,b+.35)*(1.-seg(FIM_,FIM_+.8)), mo=seg(morre(fj),morre(fj)+1.1), hit=exp(-max(T-morre(fj)+.05,0.)*6.)*step(morre(fj)-.05,T); vec2 tr=vec2(noise(vec2(T*45.,fj))-.5,0.)*(.020*seg(b,b+.1)*(1.-seg(b+.3,b+.7))+.03*hit);
+      sombra(col,p,a,.13,.5*(1.-mo)); { float ag=gr*(1.-seg(morre(fj)+.3,morre(fj)+1.)); agarra(col,p,a,ag,fj*2.+1.,0.); if(mo<1.) bicho(col,p,a+tr,.20*gr+hit*.8,VIO,gr*.9,mo); agarra(col,p,a,ag,fj*2.+1.,1.); }
+      if(mo>0.){ for(int n=0;n<12;n++){ float fn=float(n), h=hash(vec2(fn,fj)), tp=T-morre(fj)-h*.8; if(tp<0.||tp>1.3) continue; centelha(col,p,a+vec2((h-.5)*.17+sin(tp*4.+fn)*.02,.03+.20*hash(vec2(fj,fn))+tp*.14),.0045,mix(VIO,vec3(1.,.9,1.),h),1.-tp/1.3); } } }
+    if(L==0){ sombra(col,p,PE,.11,.55); float ct=T<3.6?seg(.35,2.3):T<5.?seg(4.0,4.7):seg(5.1,5.8); float qd=ct>0.&&ct<1.?((T<3.6||T>5.)?24.:32.)+floor((T<3.6?min(ct*1.6,1.)*.62:ct)*7.9):T<3.6?2.:0.; pessoa(col,p,PE,qd,0.,.55*no,vec3(.72,.55,1.)); }
+  }
+  // golpes de luz que matam os dois primeiros
+  for(int j=0;j<2;j++){ float fj=float(j), m=morre(fj); float u=seg(m-.30,m); if(u>0.&&T<m+.25){ vec2 a=PE+vec2(j==0?.12:-.06,.20), b=ini(fj)+vec2(0.,.13), h=mix(a,b,u); vec2 dv=normalize(b-a), q=p-h; float x=dot(q,dv), y=dot(q,vec2(-dv.y,dv.x)); if(T<m){ col+=TURQ*exp(-abs(y)*70.)*smoothstep(-.22,0.,x)*smoothstep(.02,0.,x)*.8; col=mix(col,vec3(1.),smoothstep(.007,.002,abs(y))*smoothstep(-.14,0.,x)*smoothstep(.012,.0,x)); centelha(col,p,h,.013,TURQ,1.); } else estrela4(col,p,b,.05,TURQ,1.-(T-m)/.25); } }
+  cortina(col,p,PE,R,.15,fo,-1.);
+  // essências: pequenos eclipses que esperam e voam para o mago
+  for(int j=0;j<2;j++){ float fj=float(j), n0=morre(fj)+.55, t2=T-n0; if(t2<0.) continue; vec2 a=ini(fj)+vec2(0.,.12+.012*sin(T*3.+fj)), b=PE+vec2(0.,.13); float u=seg(n0+2.,n0+2.75); u*=u; vec2 m=mix(a,b,.45)+vec2(0.,.20), h=mix(mix(a,m,u),mix(m,b,u),u); float f=ease(t2/.5)*(1.-step(1.,u)), RR=.021*(1.-.35*u);
+    if(u>0.&&u<1.) for(int k=1;k<11;k++){ float v=max(0.,u-float(k)*.022); vec2 z=mix(mix(a,m,v),mix(m,b,v),v); float dz=length(p-z); col+=mix(vec3(1.,.9,1.),VIO,float(k)/11.)*exp(-dz*dz*3800.*(1.+float(k)*.12))*.42*(1.-float(k)/11.); }
+    eclipse(col,p,h,RR,f,fj*3.+5.); for(int k=0;k<5;k++){ float fk=float(k), an=fk*1.2566+T*2.4; centelha(col,p,h+vec2(cos(an)*.045,sin(an)*.02)*(1.-.5*u),.0028,vec3(.8,.6,1.),f*.8); }
+    float ch=T-n0-2.75; if(ch>0.&&ch<.8){ float dd=length((p-b)*vec2(1.,.8)); col+=vec3(.6,.6,1.)*exp(-dd*14.)*(1.-ch/.8)*.7; for(int k=0;k<8;k++){ float fk=float(k), h2=hash(vec2(fk,fj+7.)); centelha(col,p,PE+vec2((h2-.5)*.18,.02+.25*fract(h2*7.)+ch*.16),.0035,vec3(.55,.65,1.),1.-ch/.8); } } }
+  col+=vec3(.9,.8,1.)*fl*.30; gl_FragColor=fim(col);
+}
+</script>
+
+<!-- 3 · Silêncio Absoluto -->
+<script class="cena" data-nome="3 · Silêncio Absoluto — Mundo Parado" data-dur="11" type="x-shader/x-fragment">
+const vec2 Z=vec2(-.12,-.20); const float RZ=.92, CALA=1.7, VOLTA=9., VO=1.9;
+const vec2 A1=vec2(.32,.12), A2=vec2(-.62,.12), A3=vec2(.92,-.36);
+const vec2 MAO=vec2(-.13,.17);
+float toca(vec2 g){ return CALA+length(plano(g,Z))/VO; }
+// relógio de cada lugar: corre, para quando a onda passa e volta no fim
+float hora(vec2 g){ if(length(plano(g,Z))>RZ) return T; float h=toca(g), v=VOLTA+(RZ-length(plano(g,Z)))/VO; return T<h?T:T<v?h:h+(T-v); }
+float parado(vec2 g){ float d=length(plano(g,Z)); return d>RZ?0.:step(toca(g),T)*(1.-step(VOLTA+(RZ-d)/VO,T)); }
+// bola de fogo; tl = tempo dela, pó = quanto já virou cinza
+void bola(inout vec3 col,vec2 p,vec2 c,float r,float tl,vec2 dr,float po,float s){
+  if(r<.004||po>=1.) return; vec2 q=(p-c)/r; if(dot(q,q)>22.) return; float x=dot(q,-dr), y=dot(q,vec2(-dr.y,dr.x)); float cd=length(dr)>.5?1.:0.; if(cd<.5){ x=-q.y*-1.; y=q.x; }
+  float al=max(x,0.)*mix(.55,.33,cd); vec2 g=vec2(x*.9-tl*4.6,y*1.25+s); g+=(vec2(fbm(g*1.2),fbm(g*1.2+3.))-.5)*1.3; float n=fbm(g*1.35), h=1.05-length(vec2(x<0.?x:x*.12,y*(1.+al*.35)))-al*.62+(n-.5)*(.8+1.3*min(al,1.4));
+  float er=noise(q*4.5+s)*.6+noise(q*11.+s)*.4, v=smoothstep(po*1.25-.12,po*1.25-.06,er); vec3 k=mix(vec3(.65,.08,.01),vec3(1.,.36,.04),smoothstep(0.,.22,h)); k=mix(k,vec3(1.,.76,.22),smoothstep(.2,.48,h)); k=mix(k,vec3(1.,.98,.86),smoothstep(.48,.85,h)); if(po>0.) k+=vec3(1.)*smoothstep(.10,.0,er-po*1.25+.06);
+  col+=vec3(1.,.42,.10)*exp(-dot(q,q)*.28)*.45*(1.-po); col=mix(col,k,smoothstep(0.,.09,h)*v); }
+void cinzas(inout vec3 col,vec2 p,vec2 c,float t,float R,float s){ if(t<0.||t>2.6) return; for(int i=0;i<22;i++){ float fi=float(i), h=hash(vec2(fi,s)), h2=hash(vec2(s,fi)), tp=t-h*.7; if(tp<0.) continue; float an=fi*2.4; vec2 q=c+vec2(cos(an),sin(an))*R*sqrt(h2)*(1.+.35*ease(tp))+vec2(sin(tp*1.4+fi)*.012,-.045*tp-.02*tp*tp); vec2 l=rot(fi+tp*.8)*(p-q)/(.0045+.006*h); float d=1.-abs(l.x)-abs(l.y)*1.6; float f=smoothstep(0.,.15,tp)*(1.-seg(0.,1.)*0.)*clamp((2.3-t+h*.3)/.8,0.,1.); col+=vec3(.75,.95,1.)*exp(-dot(l,l)*.35)*.22*f; col=mix(col,vec3(.93,.98,1.),smoothstep(-.15,.15,d)*f); } }
+void main(){
+  vec2 p=quadroTela(gl_FragCoord.xy)*1.52+vec2(0.,.06), p0=p; vec2 g=plano(p,Z); float d=length(g), Rf=min(RZ,VO*max(T-CALA,0.)), Ra=T>VOLTA?max(0.,RZ-VO*0.-0.):RZ; float dentro=T>CALA?smoothstep(Rf+.004,Rf-.004,d):0.; if(T>VOLTA) dentro*=1.-smoothstep(RZ-VO*(T-VOLTA)-.01,RZ-VO*(T-VOLTA)+.01,d);
+  float bd=T>CALA?(T<VOLTA?Rf:max(0.,RZ-VO*(T-VOLTA))):-9.; float on=T>CALA&&T<VOLTA+.5?1.:0.;
+  p+=normalize(g+.0001)*vec2(1.,.5)*.030*exp(-abs(d-bd)*26.)*on*sign(d-bd);      // o ar entorta na beirada
+  vec3 col=chaoIso(p,0.,Z)*2.0; { float gr=smoothstep(.40,.60,fbm(vec2(p.x,p.y*2.)*2.3+3.)), fi=noise(vec2(p.x*130.,p.y*48.)), fi2=noise(vec2(p.x*60.+9.,p.y*26.)); vec3 v=mix(vec3(.045,.13,.035),vec3(.17,.36,.07),fi*.6+fi2*.4); col=mix(col*vec3(1.35,1.02,.72),v,gr*.92); vec2 ce=vec2(p.x,p.y*2.)*13., id=floor(ce), fr=fract(ce)-.5; float h=hash(id+4.); if(h>.80&&gr>.5){ vec2 o=fr-(vec2(hash(id+1.),hash(id+2.))-.5)*.5; o.y*=.8; float an=atan(o.y,o.x), pt=.13+.05*cos(an*5.+h*9.); vec3 fk=h>.93?vec3(1.,.30,.36):h>.86?vec3(1.,.78,.20):vec3(.62,.45,1.); float r=length(o); col=mix(col,fk*(.6+.5*smoothstep(0.,pt,r)),smoothstep(pt,pt-.05,r)); col=mix(col,vec3(1.,.9,.5),smoothstep(.05,.02,r)); } }
+  col=mix(col,prata(col)*1.15,dentro);
+  // folhas, poeira e monstros, cada um no relógio do lugar onde está
+  float t1=hora(A1), t2=hora(A2);
+  p=p0; float z1=parado(A1), z2=parado(A2); vec3 an_=col;
+  sombra(col,p,A1,.13,.55); sombra(col,p,A2,.13,.55); sombra(col,p,A3,.13,.55);
+  an_=col; bicho(col,p,A2+vec2(0.,.004*sin(t2*5.)),.15,vec3(1.,.5,.15),0.,0.); semcor(col,an_,z2);
+  an_=col; bicho(col,p,A1+vec2(0.,.004*sin(t1*5.)),.35*seg(.4,1.4),vec3(1.,.5,.15),0.,0.); bola(col,p,A1+MAO,.056*ease(clamp((t1-.4)/1.3,0.,1.)),t1,vec2(0.),seg(3.,4.3),2.); semcor(col,an_,z1);
+  bicho(col,p,A3+vec2(0.,.004*sin(T*5.)),.45*seg(3.4,4.2)*(1.-seg(4.3,4.6)),vec3(1.,.5,.15),0.,0.);
+  // o de fora atira; ao entrar na área a magia para no ar e perde a cor
+  { float t=T-4.3; vec2 a=A3+vec2(-.13,.18), dr=normalize(vec2(-1.,.24)); if(t<0.&&t>-.9) bola(col,p,a,.055*ease((t+.9)/.8),T,vec2(0.),0.,5.); if(t>=0.&&t<2.7){ float s=t<.30?t*1.15:.345+.17*(1.-exp(-(t-.30)*6.)); float tl=t<.30?T:4.6+.12*(1.-exp(-(t-.30)*6.)); an_=col; bola(col,p,a+dr*s,.056,tl,dr,seg(5.7,7.),5.); semcor(col,an_,seg(4.6,4.95)); } }
+  for(int i=0;i<34;i++){ float fi=float(i), h=hash(vec2(fi,3.)), h2=hash(vec2(3.,fi)); vec2 b=vec2((h-.5)*2.1,(h2-.5)*1.15-.12); float tl=hora(b), c0=fract(tl*(.16+.08*h2)+h*3.7), al=.52*(1.-c0); vec2 c=b+vec2(sin(tl*2.+fi)*.05,al); if(length(p-c)>.09) continue; an_=col; folhaT(col,p,c,tl*(1.2+h)+fi*2.,.032+.014*h2,smoothstep(0.,.08,c0)*smoothstep(1.,.95,c0),fi,tl); semcor(col,an_,parado(b)); }
+  for(int i=0;i<46;i++){ float fi=float(i), h=hash(vec2(fi,8.)), h2=hash(vec2(8.,fi)); vec2 b=vec2((h-.5)*2.1,(h2-.5)*1.2-.10); float tl=hora(b), pa=parado(b); vec2 c=b+vec2(sin(tl*1.3+fi*2.)*.06,.06+.34*fract(h*7.+tl*.12)); centelha(col,p,c,(.0024+.0026*h2)*(1.+.35*pa),mix(vec3(1.,.75,.35),vec3(.8,.95,1.),pa),.35+.6*pa); }
+  // runas paradas e ondas de água imóvel no chão
+  { float f=dentro*seg(CALA,CALA+.8), n=fbm(g*3.)*.10; col+=vec3(.65,.9,1.)*pow(.5+.5*sin((d+n)*46.),16.)*.075*f*smoothstep(.05,.3,d); vec2 q=g/(RZ*1.0); vec2 L=vec2(0.); if(length(q)<1.06){ L.x=min(camada(q*.98,.4,0,0.)+camada(q*.98,1.1,1,0.)*.6,1.); L.y=camada(q*.98,.4,0,3.5); } col+=(vec3(.85,.98,1.)*L.x*.13+vec3(.4,.8,.95)*L.y*.05)*f; }
+  // beirada: vidro com um fio de cores
+  { float e=d-bd; col+=(vec3(.85,.98,1.)*exp(-abs(e)*150.)*.75+arcoiris(clamp(e/.03,-1.,1.))*smoothstep(.03,.015,abs(e))*.28+vec3(.55,.85,1.)*exp(-abs(e)*20.)*.09)*on*(.8+.2*noise(vec2(atan(g.y,g.x)*9.,1.)));
+    if(on>.5&&bd>.05){ float x=(p0.x-Z.x)/bd; if(abs(x)<1.){ float yb=Z.y+.5*bd*sqrt(1.-x*x), h=(p0.y-yb)/.34; if(h>0.&&h<1.) col+=vec3(.55,.85,.95)*(1.-h)*(1.-h)*(.05+.10*smoothstep(.55,.8,noise(vec2(x*16./max(.2,sqrt(1.-x*x)*.6+.4),1.))))*smoothstep(1.,.9,abs(x)); } } }
+  cinzas(col,p,A1+MAO+vec2(0.,.03),T-3.,.075,1.); cinzas(col,p,A3+vec2(-.13,.18)+normalize(vec2(-1.,.24))*.50,T-5.7,.08,2.);
+  // só o mago continua com cor
+  { float ct=T<4.?seg(1.1,1.95):seg(7.0,7.6); float lz=seg(CALA-.3,CALA)*(1.-seg(VOLTA+.3,VOLTA+1.)); float qd=ct>0.&&ct<1.?32.+floor(ct*7.9):0.; vec2 q=(p-Z-vec2(0.,.12)); col+=mix(OURO,TURQ,.45)*exp(-dot(q*vec2(1.,.75),q*vec2(1.,.75))*32.)*.22*lz; sombra(col,p,Z,.11,.45); pessoa(col,p,Z,qd,0.,.55*lz,mix(OURO,vec3(1.),.35));
+    if(T>.9&&T<CALA+.5) estrela4(col,p,Z+vec2(.10,.24),.045,vec3(.8,1.,1.),seg(.9,CALA)*(1.-seg(CALA,CALA+.5))); }
+  // e a magia dele voa normalmente
+  { float t0=7.3, u=seg(t0,t0+.45); vec2 a=Z+vec2(.13,.18), b=A1+vec2(0.,.13), dr=normalize(b-a); if(u>0.&&u<1.){ vec2 h=mix(a,b,u), q=p-h; float x=dot(q,dr), y=dot(q,vec2(-dr.y,dr.x)), n=fbm(vec2(x*22.-T*9.,y*30.)), w=.020*smoothstep(-.28,0.,x)*smoothstep(.03,.0,x); col+=OURO*exp(-abs(y)*42.)*smoothstep(-.3,0.,x)*smoothstep(.06,0.,x)*.7; col=mix(col,mix(TURQ,vec3(1.),smoothstep(.0,.012,w-abs(y+(n-.5)*.03))),smoothstep(-.001,.002,w-abs(y+(n-.5)*.03))); centelha(col,p,h,.017,OURO,1.); }
+    float t=T-t0-.45; if(t>0.&&t<.9){ estrela4(col,p,b,.06,OURO,pow(1.-t/.9,2.)); for(int i=0;i<12;i++){ float fi=float(i), an=fi*.5236+.2; vec2 e=vec2(cos(an),sin(an)); centelha(col,p,b+e*.17*ease(t/.6)*(.6+.4*hash(vec2(fi,1.)))-vec2(0.,.10*t*t),.005,mix(OURO,TURQ,hash(vec2(fi,2.))),1.-t/.9); } } }
+  gl_FragColor=fim(col);
+}
+</script>
+
+<!-- 4 · Renascimento Primordial -->
+<script class="cena" data-nome="4 · Renascimento — Fênix da Aurora" data-dur="11.5" type="x-shader/x-fragment">
+const vec2 PE=vec2(0.,-.18); const float NASCE=.8, ALTO=2.0, DESF=3.5;
+vec2 ali(float j){ return j<.5?vec2(-.56,-.02):j<1.5?vec2(.52,.04):vec2(.36,-.46); }
+float toque(float j){ return DESF+1.05+j*.28; }
+void fenix(inout vec3 col,vec2 p,vec2 c,float S,float abre,float bat,float f,float po){
+  if(f<=0.||S<.02) return; vec2 q=(p-c)/S; if(abs(q.x)>.62||abs(q.y)>.62) return; float ax=abs(q.x); q.y-=(1.-abre)*ax*.9; q.x/=mix(.42,1.,abre); ax=abs(q.x); q.y-=bat*pow(ax*2.,1.7)*.10; float cd=smoothstep(-.02,-.36,q.y); q.x+=sin(q.y*13.+T*5.5)*.030*cd; vec2 w=vec2(noise(q*9.+vec2(0.,-T*3.)),noise(q*9.+vec2(7.,-T*3.)))-.5; q+=w*.030*(cd+smoothstep(.22,.5,ax));
+  vec2 u=vec2(.5+q.x,.42-q.y*1.4993); if(u.x<.002||u.x>.998||u.y<.002||u.y>.998) return; vec4 t=texture2D(uFen,u), m=texture2D(uFen,u,4.); float er=fbm(q*13.+fbm(q*9.)*2.)*.75+noise(q*70.)*.25-(.12-abs(q.x)*.35), v=po<=0.?1.:smoothstep(po*1.5-.32,po*1.5-.24,er); if(po>0.) t.rgb+=t.a*vec3(1.,.9,.6)*smoothstep(.12,0.,er-po*1.5+.24); float co=.90+.25*noise(q*7.+vec2(0.,-T*4.)); t.rgb*=co; col+=mix(OURO,TURQ,.25)*m.a*.32*f*(1.-po); por(col,t,v*f); }
+void main(){
+  vec2 p=quadroTela(gl_FragCoord.xy)*1.40+vec2(0.,.17); float voa=seg(NASCE,NASCE+.4)*(1.-seg(DESF+.5,DESF+1.4)), fl=T>DESF?exp(-(T-DESF)*2.6):0.; p+=treme(.008*seg(.5,1.)*(1.-seg(1.4,1.9)));
+  vec3 col=chaoIso(p,0.,PE); vec2 g=plano(p,PE); float d=length(g), am=.65*voa+.9*fl+.25*seg(DESF,5.)*(1.-seg(10.3,11.3)); col*=1.+vec3(4.2,2.9,1.3)*am*(exp(-d*2.)*.9+.12);
+  // chão em brasa de luz de onde ela sai
+  { float f=seg(.35,.9)*(1.-seg(2.6,3.8)), R=.30*ease(seg(.35,1.2)); float n=fbm(g*8.-vec2(0.,T*.5)); col=mix(col,mix(OURO,vec3(1.,.97,.85),n),smoothstep(R,R-.10,d+(n-.5)*.18)*f*.75); col+=OURO*exp(-abs(d-R+(n-.5)*.10)*16.)*(.15+1.1*smoothstep(.4,.7,fbm(g*11.+T*.4)))*.6*f; float R2=1.3*ease(seg(1.1,2.3)); col+=(OURO*exp(-abs(d-R2)*20.)*.55+TURQ*exp(-abs(d-R2+.05)*40.)*.35)*seg(1.1,1.2)*(1.-seg(1.5,2.3)); }
+  // aliados caídos se levantam quando a pena toca
+  for(int L=0;L<2;L++){
+    for(int j=0;j<3;j++){ if((j==2)!=(L==1)) continue; float fj=float(j), tq=toque(fj), up=seg(tq+.15,tq+1.15), t=T-tq; vec2 a=ali(fj); float viv=seg(tq,tq+.5), pr=seg(tq+1.,tq+1.3)*(1.-seg(tq+4.2,tq+4.6)); sombra(col,p,a,.12,.45);
+      float cf=smoothstep(0.,.12,t)*(1.-smoothstep(.9,1.7,t)); { vec2 z=plano(p,a); float r=length(z); col+=(OURO*exp(-abs(r-.34*ease(clamp(t/.9,0.,1.))+(noise(z*22.)-.5)*.05)*22.)*(.2+1.1*smoothstep(.4,.7,noise(z*15.+T)))*.8+vec3(1.,.85,.5)*exp(-r*7.)*.6)*cf; }
+      chamaOuro(col,p,a+vec2(0.,-.01),.17*(.6+.4*viv),.36,cf*.95,fj*3.,.85); float ln=mod(fj,2.)*12.; caido(col,p,a,ln+floor((1.-up)*11.+.5),.15+1.1*cf+.55*pr,mix(OURO,vec3(1.,.95,.8),.4),viv);
+      if(cf>0.) chamaOuro(col,p,a+vec2(0.,-.045),.12,.17,cf*.7,fj*3.+1.,.55);
+      // três segundos sem poder ser ferido: penas girando em volta
+      for(int n=0;n<5;n++){ float an=float(n)*1.2566+T*2.1; float fr=sin(an); vec2 c=a+vec2(cos(an)*.115,-fr*.045+.13+.02*sin(T*2.+float(n))); penaT(col,p,c,1.35+.25*cos(an),.105,an*.5,pr*(fr>0.?1.:.55)); }
+      col+=OURO*exp(-abs(length((p-a-vec2(0.,.12))*vec2(1.25,.8))-.125)*60.)*.22*pr; }
+    if(L==0){ float ct=seg(.2,DESF); sombra(col,p,PE,.11,.5); chamaOuro(col,p,PE+vec2(0.,-.01),.24,.50,seg(.55,.95)*(1.-seg(1.6,2.3)),4.,.9); pessoa(col,p,PE,ct>0.&&ct<1.?24.+floor(min(ct*3.,.62)*7.9):2.,0.,.9*voa+.5*seg(DESF,DESF+.4)*(1.-seg(8.5,9.)),mix(OURO,vec3(1.),.4)); }
+  }
+  // a fênix
+  { float sb=ease(seg(NASCE,ALTO)), ab=smoothstep(1.35,2.15,T), S=mix(.35,1.26,ease(seg(NASCE,ALTO+.3))); vec2 c=PE+vec2(0.,mix(.02,.63,sb)+.015*sin(T*3.)); float bat=sin((T-ALTO)*5.2)*(.55+.2*step(DESF-.5,T)); float po=seg(DESF,DESF+.85);
+    if(T>NASCE&&po<1.){ col+=mix(OURO,vec3(1.,.95,.8),.4)*exp(-length((p-c)*vec2(.8,1.2))*3.2)*.55*voa; { vec2 q=p-c; float a=atan(q.y,q.x); float rz=smoothstep(.45,.9,noise(vec2(cos(a),sin(a))*4.+vec2(T*.25,0.))); col+=OURO*rz*exp(-length(q)*2.4)*.30*ab*(1.-po); } fenix(col,p,c,S,ab,bat,seg(NASCE,NASCE+.35),po); }
+    // faíscas que sobem junto
+    for(int i=0;i<18;i++){ float fi=float(i), h=hash(vec2(fi,2.)), t=T-NASCE-h*2.2; if(t<0.||t>1.3) continue; centelha(col,p,PE+vec2((hash(vec2(fi,4.))-.5)*.55+sin(t*5.+fi)*.02,.02+t*(.35+.3*h)),.0042,mix(OURO,TURQ,step(.7,h)),1.-t/1.3); }
+    // desfeita em penas: três vão para os caídos, o resto cai devagar
+    if(T>DESF){ col+=vec3(1.,.93,.70)*exp(-length(p-c)*3.4)*fl*1.1; float t=T-DESF;
+      for(int i=0;i<26;i++){ float fi=float(i), h=hash(vec2(fi,6.)), h2=hash(vec2(6.,fi)); float t3=t-h*.25; if(t3<0.||t3>3.6) continue; vec2 o=vec2((h-.5)*1.15,(h2-.45)*.42-abs(h-.5)*-.25), q=c+o*(.85+.25*ease(t3))+vec2(sin(t3*2.3+fi)*.055,-.135*t3-.012*t3*t3); penaT(col,p,q,sin(t3*2.3+fi+1.57)*.7+(h2>.5?.3:2.8),.085+.045*h2,t3*2.6+fi,smoothstep(0.,.12,t3)*(1.-smoothstep(2.4,3.5,t3))); }
+      for(int j=0;j<3;j++){ float fj=float(j), tq=toque(fj), u=seg(DESF+.15+fj*.12,tq); if(u<=0.||T>tq+.12) continue; float e=u*u*(3.-2.*u); vec2 b=ali(fj)+vec2(0.,.06), a=c+vec2(fj<.5?-.34:fj<1.5?.34:.10,.02), m=mix(a,b,.5)+vec2(fj<.5?-.16:.16,.14); vec2 h=mix(mix(a,m,e),mix(m,b,e),e), h1=mix(mix(a,m,e-.03),mix(m,b,e-.03),e-.03); vec2 dv=normalize(h-h1+.0001);
+        for(int k=1;k<12;k++){ float v=max(0.,e-float(k)*.028); vec2 z=mix(mix(a,m,v),mix(m,b,v),v); float dz=length(p-z); col+=mix(vec3(1.,.95,.7),TURQ,float(k)/12.)*exp(-dz*dz*(1500.+260.*float(k)))*.34*(1.-float(k)/12.); } penaT(col,p,h,atan(dv.y,dv.x)*-1.*-1.,.19,sin(T*6.)*.6,1.); estrela4(col,p,h,.020,OURO,.7); } } }
+  for(int j=0;j<3;j++){ float t=T-toque(float(j)); if(t>0.&&t<.5) estrela4(col,p,ali(float(j))+vec2(0.,.07),.085,vec3(1.,.88,.5),pow(1.-t/.5,1.5)); }
+  col+=vec3(1.,.9,.65)*fl*.22; gl_FragColor=fim(col);
+}
+</script>

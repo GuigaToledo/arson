@@ -60,7 +60,9 @@ def gira(chao): R.pivot.rotation_euler = (0, 0, chao + math.pi / 2)            #
 def oito(d): a = d * math.pi / 4; return math.atan2(-math.sin(a) * 2, math.cos(a))
 CIMAB = [b.name for b in arm.data.bones if b.name == "spine_01" or "spine_01" in [p.name for p in b.parent_recursive]]
 def pose(jogo, k, n):
-    if jogo == "cast":
+    if jogo == "death":
+        f = R.animacao("Death01"); R.quadro(1 + round(k * (f - 1) / (n - 1)))
+    elif jogo == "cast":
         f = R.animacao("Spell_Simple_Shoot"); R.quadro(1 + round(k * (f - 1) / (n - 1)))
     else:
         f = R.animacao({"idle": "Idle_Loop", "run": "Jog_Fwd_Loop"}[jogo]); R.quadro(1 + round(k * (f - 1) / n))
@@ -142,6 +144,14 @@ def fazer_gente(nome="gente"):
     for li, (jogo, d) in enumerate(LINHAS):
         if SO and li not in SO: continue
         for k in range(8): gira(oito(k if d is None else d)); pose(jogo, 0 if d is None else k, 8); foto("%s_%02d" % (nome, li * 8 + k))
+
+def fazer_caido():
+    """caindo (ao contrário: levantando) em duas direções: SE e SW, 12 quadros cada"""
+    camera(3.6, 1., (.5, .66)); tom(True)
+    for li, d in enumerate((1, 3)):
+        for k in range(12):
+            if SO and li * 12 + k not in SO: continue
+            gira(oito(d)); pose("death", k, 12); foto("caido_%02d" % (li * 12 + k))
 
 def fazer_asas():
     """linhas 0-7: parado em cada direção, batendo · 8-11: poses de LINHAS[1:] · 12: abrindo, virado para SE"""
@@ -240,4 +250,4 @@ def fazer_asasjogo():
                 foto("asasj_%s_%d_%02d" % (jogo, d, k))
                 for o in os_: o.hide_render = True
 
-{"asasjogo": fazer_asasjogo, "gente": fazer_gente, "asas": fazer_asas, "sentado": fazer_sentado}[QUAL]()
+{"asasjogo": fazer_asasjogo, "gente": fazer_gente, "caido": fazer_caido, "asas": fazer_asas, "sentado": fazer_sentado}[QUAL]()

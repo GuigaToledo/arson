@@ -527,6 +527,7 @@ func receive_ally(e: Dictionary) -> void:
 		if caido_t > 0.0:
 			_levantar(de)
 			hp = max_hp * 0.5
+			preload("res://scripts/world/primordial_luz_fx.gd").renascido(get_parent(), self)
 		if dead:
 			return
 		debuffs.clear()

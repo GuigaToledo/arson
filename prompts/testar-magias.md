@@ -240,6 +240,19 @@ Arquivos: `godot/scripts/world/primordial_natureza_fx.gd`, `guardiao_fx.gd`, `go
 - [ ] Dois jogadores: o outro vê a armadura e a quebra. Planeta, colunas e árvore ainda não aparecem para o outro
 - [ ] Desempenho em multidão com a Gênese e a Singularidade ligadas
 
+## Primordiais de Luz (v0.26.43)
+
+Arquivos: `godot/scripts/world/primordial_luz_fx.gd`, `godot/shaders/primluz_*`, `godot/assets/vf/magia/primluz_*`, regras em `prim_ctl.gd` e `prim_ctl_p1.gd`.
+
+- [ ] Refração: cada magia solta a leva (ataque, cura, escudo, bênção, invocação, outra primordial); lançar a própria Refração não solta; levas se sobrepõem; sem inimigo a 10 tiles não sai
+- [ ] Refração: dano de cada projétil sai na chegada (25%); conferir se o total não ficou forte demais com magias de recarga curta e com Aceleração e Eco ligados
+- [ ] Cristais passam na frente e atrás do personagem, acompanham o voo e voltam ao trocar de mapa
+- [ ] Domínio da Morte: dano junto com a onda; sombra e corpo sem cor por 12 s; quem morre vira pó (chefe e aranha nocauteada mantêm a queda normal); essência voa e devolve 4% de mana
+- [ ] Silêncio: monstro que entra perde a cor e para de conjurar, e volta ao normal ao sair; disparo contra quem está dentro para na beirada; corpo a corpo continua funcionando
+- [ ] Renascimento: cura e proteção na hora; aliado caído só levanta quando a pena chega (cerca de 2 s); penas em volta por 3 s
+- [ ] Dois jogadores: o aliado levantado vê as chamas em si. Cristais, eclipse, silêncio e fênix ainda não aparecem para o outro
+- [ ] Desempenho em multidão com a Refração ligada lançando magias sem parar
+
 ## Problema em aberto
 
 No teste da Água, efeitos de Fogo e Lava disparavam sozinhos no personagem (um brilho branco grande

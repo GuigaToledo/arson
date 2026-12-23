@@ -1,5 +1,17 @@
 [
  {
+  "versao": "0.26.43",
+  "data": "2026-12-23",
+  "titulo": "As quatro primordiais de Luz ganharam visual próprio",
+  "itens": [
+   "Refração Infinita: os 12 cristais agora são pedras lapidadas em 3D. A luz corre de um para o outro e cada um dispara uma lança de prisma que se parte em cores no alvo",
+   "Mudança de regra na Refração: enquanto ela durar, qualquer magia que você lançar (ataque, cura, escudo, invocação) solta junto uma leva de 12 projéteis, com 25% do poder dela cada um. As levas se sobrepõem. Sem inimigo por perto, a leva não sai",
+   "Domínio da Morte: um sol nasce sobre você e entra em eclipse. Uma onda de chamas negras varre o chão, e é ela que leva o dano. A sombra agarra os inimigos, e quem morre vira pó e deixa um pequeno eclipse que devolve mana",
+   "Silêncio Absoluto: o mundo para. A área perde a cor e as folhas ficam suspensas no ar. Mudança de regra: disparos mágicos dos monstros contra quem está dentro param no ar e viram cinza",
+   "Renascimento Primordial: a Fênix da Aurora sobe de uma chama dourada e se desfaz em penas. Cada aliado caído se levanta quando a pena toca nele, e quem foi curado fica com penas girando em volta enquanto está protegido"
+  ]
+ },
+ {
   "versao": "0.26.42",
   "data": "2026-12-23",
   "titulo": "As quatro primordiais de Natureza ganharam visual próprio",

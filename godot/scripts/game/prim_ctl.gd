@@ -112,33 +112,57 @@ func _colapso_bate(pos: Vector2, raio: float, t: float, pw: float, c: Color) -> 
 
 
 # ------------------------------------------------------------ hooks
-## Chamado depois de cada magia que o jogador lança (refração dos prismas).
+## Mundo Parado: a magia lançada contra quem está dentro de um silêncio para no ar e não chega.
+static func silenciado(pai: Node, de: Vector2, alvo: Node2D, cor: Color) -> bool:
+	if not is_instance_valid(alvo) or not pai.is_inside_tree():
+		return false
+	for c in pai.get_tree().get_nodes_in_group("prim_morte"):
+		for z in c.zonas:
+			if str(z.tipo) == "silencio" and Rules.gdist(alvo.global_position, z.pos) <= float(z.raio):
+				LuzFx.barrada(pai, de, alvo.global_position, z.pos, float(z.raio), cor)
+				return true
+	return false
+
+
+## Chamado depois de cada magia que o jogador lança, seja qual for: enquanto os cristais durarem, cada uma
+## solta junto uma leva de 12 projéteis (as levas se sobrepõem).
 func ao_lancar(s: Dictionary, pw: float) -> void:
-	if prismas_t <= 0.0 or not Spells.is_attack(s):
+	if _abre_prismas:
+		_abre_prismas = false
 		return
-	var alvos: Array = _perto(pl.global_position, 10.0)
-	if alvos.is_empty():
+	if prismas_t <= 0.0:
+		return
+	var perto: Array = _perto(pl.global_position, 10.0)
+	if perto.is_empty():
 		return
 	var els: Array = s.els
-	var par := pl.get_parent()
+	if pw <= 0.0:
+		# magias sem número próprio (bênção, invocação...): vale a força de uma magia básica
+		var basica := s.duplicate()
+		basica["base"] = 45.0
+		basica["perL"] = 6.0
+		pw = pl.spell_power(basica)
+	var alvos := []
 	for i in 12:
-		var origem := _pos_prisma(i)
-		var m: Node2D = alvos[(i * 5 + randi()) % alvos.size()]
-		var cor: Color = Spellbook.ELEMENTS[els[0]].cor
-		get_tree().create_timer(0.05 * i + 0.1).timeout.connect(func():
-			if is_instance_valid(m) and not m.dead:
-				SpellFx.line(par, origem, m.global_position + Vector2(0, -30), cor, false)
-				SpellFx.burst(par, m.global_position + Vector2(0, -30), 6, 60.0, 0.3, 0.05, cor.lightened(0.5), cor)
-				_dano(m, pw * 0.25, els))
+		alvos.append(perto[(i * 5 + randi()) % perto.size()])
+	var agora := Time.get_ticks_msec()
+	levas = levas.filter(func(h): return agora - int(h) < 1500)
+	levas.append(agora)
+	LuzFx.leva(pl.get_parent(), pl, self, alvos, Spellbook.ELEMENTS[els[0]].cor, func(i: int):
+		if is_instance_valid(alvos[i]):
+			_dano(alvos[i], pw * 0.25, els))
 
 
 func monstro_morreu(m: Node2D) -> void:
 	if dominio_t > 0.0 and is_instance_valid(pl) and _g(pl.global_position, m.global_position) < 16.0:
-		essencias.append({"pos": m.global_position + Vector2(0, -10), "t": 0.0})
+		var es := {"pos": m.global_position + Vector2(0, -10), "t": 0.0}
+		essencias.append(es)
+		LuzFx.morte_po(pl.get_parent(), m)
+		LuzFx.essencia(pl.get_parent(), pl, es)
 
 
 func _tem_visual() -> bool:
-	return prismas_t > 0.0 or not solar.is_empty() or not zonas.is_empty() or not marcas.is_empty() or not essencias.is_empty()
+	return not marcas.is_empty()
 
 
 func _tick_essencias(delta: float) -> void:
@@ -149,6 +173,7 @@ func _tick_essencias(delta: float) -> void:
 			if to.length() < 14.0:
 				pl.mp = minf(pl.max_mp, pl.mp + pl.max_mp * 0.04)
 				CombatText.add(pl.global_position + Vector2(0, -120), "+mana", Color(0.6, 0.7, 1.0))
+				e["fim"] = true
 				essencias.erase(e)
 			else:
 				e.pos = e.pos + to.normalized() * 380.0 * delta
@@ -251,6 +276,10 @@ func _tick_zonas(delta: float) -> void:
 		match str(z.tipo):
 			"silencio":
 				for m in _perto(pos, raio):
+					if float(z.t) < LuzFx.silencio_chega(_g(pos, m.global_position), raio):
+						continue      # a onda ainda não chegou nele
+					if m.silencio_t <= 0.0:
+						LuzFx.calado(pl.get_parent(), m, func() -> bool: return m.silencio_t > 0.0, m._busy > 0.0)
 					m.silencio_t = 0.4
 					m._busy = 0.0
 					m._buff_t = 0.0
@@ -369,6 +398,8 @@ func _physics_process(delta: float) -> void:
 		pl.visual.position.y = _voo_y
 	if prismas_t > 0.0:
 		prismas_t -= delta
+		if prismas_t > 1.0 and not pl.dead and not LuzFx.cristais_vivos(self):
+			LuzFx.cristais(pl.get_parent(), pl, self)      # mudou de mapa: os cristais nascem de novo
 	if dominio_t > 0.0:
 		dominio_t -= delta
 	_tick_essencias(delta)
