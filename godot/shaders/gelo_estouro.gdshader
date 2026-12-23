@@ -28,6 +28,6 @@ void fragment() {
 		vec2 f = vec2(cos(an + 1.0), sin(an + 1.0) * 0.7) * (0.14 + 0.16 * hash(vec2(fi, 71.0))) * ease3(t / 0.45) + vec2(0.0, -0.13 * t * t);
 		floco(s, p, f, 0.016 + 0.02 * hash(vec2(fi, 72.0)), t * 3.0 + fi, vec2(1.0), 1.0, 1.0 - smoothstep(0.5, 1.2, t), fi * 6.0);
 	}
-	soma(s, vec3(0.75, 0.94, 1.0) * exp(-length(p) * 9.0) * (1.0 - clamp(t / 0.3, 0.0, 1.0)) * 1.4);
+	soma(s, vec3(0.75, 0.94, 1.0) * exp(-length(p) * 9.0) * smoothstep(0.38, 0.12, length(p)) * (1.0 - clamp(t / 0.3, 0.0, 1.0)) * 1.4);
 	COLOR = s * borda_quadro(UV);
 }

@@ -94,6 +94,10 @@ static func projectile(parent: Node, from: Vector2, target: Node2D, el: String, 
 		# Cometa de Magma: cai do céu no alvo; o dano vem no impacto
 		preload("res://scripts/world/magma_fx.gd").cometa(parent, target, on_hit)
 		return
+	if big and els.size() > 1 and str(els[0]) == "agua":
+		# Lança de Granizo: o jato congela no meio do caminho e dispara; o dano vem no impacto
+		preload("res://scripts/world/granizo_fx.gd").lanca(parent, from, target, on_hit)
+		return
 	if el == "raio":
 		var esc: float = AnimeArt.ESCALA[clampi(estagio, 1, 5)] * (1.6 if big else 1.0)
 		fx(parent, Vector2.ZERO, 0.32, func(n: DrawFx, k: float):

@@ -151,6 +151,18 @@ projeto de teste isolado, mas **nunca foram testados no jogo**.
 - [ ] Queda de FPS durante a erupção, e com dois vulcões ao mesmo tempo.
 - [ ] Online: aliado vê o cometa e o vulcão.
 
+## Água + Gelo: Lança e Tempestade de Granizo (v0.26.34)
+
+- [ ] Lança de Granizo: jato, congelamento, pausa e disparo; o dano vem no impacto (0,6 s), inclusive com o alvo andando.
+- [ ] Lança de perto (alvo colado) e de longe: tamanho da lança e do jato.
+- [ ] Tempestade de Granizo: alaga, tromba, congela, trinca, explode e solta lanças em 360 graus; o dano vem na explosão (1,3 s).
+- [ ] O atraso do dano (era 0,5 s): dá para acertar monstro andando sem frustrar?
+- [ ] Monstros atrás e na frente da tromba; tela cheia com o zoom mais longe.
+- [ ] Queda de FPS na explosão (28 lanças) e com duas tempestades; engasgo na primeira conjuração.
+- [ ] Conjunto Cataclismo e área tripla: a repetição sai na versão leve.
+- [ ] Online: aliado vê as duas magias.
+- [ ] Estilhaço de Gelo e fim do Escudo d'Água continuam bonitos (brilho e coroa mexidos).
+
 ## Problema em aberto
 
 No teste da Água, efeitos de Fogo e Lava disparavam sozinhos no personagem (um brilho branco grande

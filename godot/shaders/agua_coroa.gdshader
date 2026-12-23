@@ -23,9 +23,9 @@ void fragment() {
 		float y = q.y - base - (abs(x) * x) * 0.02;
 		if (y >= -0.02 && y <= alto * 1.15) {
 			float n = fluxo(vec2(x * 9.0, y / R * 3.0 - t * 5.0), vec2(0.0, -t));
-			float h = 1.0 - y / max(alto, 0.001) + (n - 0.5) * 0.9 - smoothstep(1.0, 1.2, abs(x));
+			float h = 1.0 - y / max(alto, 0.001) + (n - 0.5) * 0.9 - smoothstep(0.95, 1.2, abs(x)) * 3.0;
 			h *= smoothstep(-0.02, 0.005, y);
-			liquido(s, h * 0.55 - 0.02, 0.22 + 0.5 * (y / max(alto, 0.001)) + (n - 0.5) * 0.3, frente > 0.5 ? 0.8 : 0.92);
+			liquido(s, h * 0.55 - 0.02, 0.22 + 0.5 * (y / max(alto, 0.001)) + (n - 0.5) * 0.3, (frente > 0.5 ? 0.8 : 0.92) * (1.0 - smoothstep(0.97, 1.06, abs(x))));
 		}
 	}
 	COLOR = s * borda_quadro(UV);

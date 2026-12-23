@@ -1,5 +1,16 @@
 [
  {
+  "versao": "0.26.34",
+  "data": "2026-12-22",
+  "titulo": "Lança e Tempestade de Granizo com visual próprio",
+  "itens": [
+   "Lança de Granizo: o jato d'água congela no meio do caminho, vira uma lança de gelo e dispara; no impacto sobe uma coroa d'água e a poça congela em volta do alvo",
+   "Tempestade de Granizo: o chão alaga, sobe uma tromba d'água que congela em pleno giro, trinca, explode e dispara lanças de gelo em 360 graus",
+   "O dano da Tempestade de Granizo agora vem na explosão da tromba (1,3 s), com o mesmo valor e a mesma área",
+   "Corrigido um quadrado claro que aparecia no impacto do Estilhaço de Gelo e as pontas retas da coroa d'água"
+  ]
+ },
+ {
   "versao": "0.26.33",
   "data": "2026-12-22",
   "titulo": "Cometa de Magma e Erupção com visual próprio",

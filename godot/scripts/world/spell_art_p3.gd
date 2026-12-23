@@ -368,6 +368,15 @@ static func area(parent: Node, center: Vector2, radius: float, el: String, on_im
 			cc(parent, center, radius, "lava")
 			on_impact.call())
 		return
+	if el == "agua" and fused:
+		# Tempestade de Granizo: o dano vem quando a tromba congelada explode
+		var granizo := preload("res://scripts/world/granizo_fx.gd")
+		granizo.tempestade(parent, center, radius,
+			func(forca: float, dur: float):
+				if is_instance_valid(parent):
+					shake(parent, forca, dur))
+		tree.create_timer(granizo.BUM).timeout.connect(on_impact)
+		return
 	if el == "natureza" and not fused:
 		# Espinhos Demoníacos no visual novo; o dano continua em 0,45 s
 		preload("res://scripts/world/natureza_fx.gd").demoniacos(parent, center, radius)

@@ -1,0 +1,239 @@
+<script id="gelo3dlib" type="x-shader/x-fragment">
+uniform sampler2D uPedra, uLanca, uBroto;   // peças modeladas em 3D (ferramentas/sprites3d/gelo_pecas.py)
+void bloco(inout vec3 col,vec2 p,vec2 c,float R,float giro,float alfa){
+  float L=R*2.9; vec2 g=rot(giro)*(p-c)/L; if(alfa<=0.||abs(g.x)>.49||abs(g.y)>.49) return;
+  vec4 t=texture2D(uPedra,vec2(g.x+.5,.5-g.y));
+  col=mix(col,t.rgb*1.12,t.a*alfa);
+}
+// lança com a ponta em 'bico', voltada para dir; k = quanto já congelou (da ponta para trás)
+void lancaGelo(inout vec3 col,vec2 p,vec2 bico,vec2 dir,float comp,float k){
+  if(k<=0.) return;
+  float L=comp/.94; vec2 n=vec2(-dir.y,dir.x), q=p-bico; vec2 g=vec2(dot(q,dir)/L+.456,dot(q,n)/L*1.25);
+  if(abs(g.x)>.49||abs(g.y)>.49) return;
+  vec4 t=texture2D(uLanca,vec2(g.x+.5,.5-g.y));
+  float corte=.5-1.04*k+(noise(vec2(g.y*22.,3.))-.5)*.1;
+  float a=t.a*smoothstep(corte-.01,corte+.01,g.x);
+  col=mix(col,t.rgb*1.15+vec3(.6,.9,1.)*smoothstep(.07,0.,g.x-corte)*(1.-step(.999,k)),a);
+}
+// touceira que brota do chão; c = pé, alt = altura do cristal maior
+void broto(inout vec3 col,vec2 p,vec2 c,float alt,float cresce,float alfa,float lado){
+  if(cresce<=0.02||alfa<=0.) return;
+  float L=alt/.62; vec2 q=(p-c)*vec2(lado,1.)/vec2(mix(.6,1.,cresce),cresce);
+  vec2 g=q/L-vec2(0.,.19); if(abs(g.x)>.49||abs(g.y)>.49) return;
+  vec4 t=texture2D(uBroto,vec2(g.x+.5,.5-g.y));
+  col*=1.-.4*alfa*smoothstep(1.2,.5,length((p-c)/vec2(.3,.13)/L));
+  col=mix(col,t.rgb*1.1,t.a*alfa);
+}
+// lascas 3D voando para fora
+void lascas(inout vec3 col,vec2 p,vec2 c,float t,float e,float s,int n){
+  if(t<0.||t>1.2) return;
+  for(int i=0;i<16;i++){ if(i>=n) break;
+    float fi=float(i)+s, an=float(i)*2.399+hash(vec2(fi,1.)), v=(.22+.42*hash(vec2(fi,2.)))*e;
+    vec2 o=c+vec2(cos(an)*v,sin(an)*v*.6+(.24+.3*hash(vec2(fi,3.)))*e)*t+vec2(0.,-.8*t*t*e);
+    bloco(col,p,o,(.009+.02*pow(hash(vec2(fi,4.)),2.))*e,T*(4.+5.*hash(vec2(fi,5.)))+fi,1.-smoothstep(.7,1.15,t)); }
+}
+</script>
+
+<!-- 7 · Lança de Granizo -->
+<script class="cena" data-nome="7 · Lança de Granizo" data-dur="6.4" type="x-shader/x-fragment">
+void main(){
+  vec2 p=quadroTela(gl_FragCoord.xy);
+  vec2 boca=M+vec2(.10,.27), peito=E+vec2(0.,.17), dir=normalize(peito-boca), aroC=boca+dir*.06, n=vec2(-dir.y,dir.x);
+  // jato sai (0,8) · congela no meio (1,45) · pausa · dispara (1,95) · bate (2,15) · poça congela (2,7)
+  float sai=seg(.8,1.4), gela=ease(seg(1.42,1.68)), dispara=seg(1.95,2.15);
+  float bate=step(2.15,T), t=T-2.15, some=1.-seg(5.3,6.2);
+  p+=treme(.014*step(1.42,T)*(1.-seg(1.42,1.6))+.06*bate*(1.-seg(2.15,2.75)));
+  vec2 meio=mix(aroC,peito,.56), alvo=peito-dir*.02;
+  vec2 ponta=mix(aroC,meio,ease(sai));
+  ponta+=dir*.012*seg(1.45,1.9)*(1.-dispara);
+  ponta=mix(ponta,alvo,dispara*dispara);
+  float antes=step(.8,T)*(1.-bate);
+  float luz=.2*seg(.2,.7)+.4*antes+.45*bate*some;
+  vec3 col=chaoIso(p,luz*.8,bate>0.?E:vec2(ponta.x,ponta.y-.2));
+  ceuAgua(col,p,(.4*seg(.2,1.0)+.3*bate)*some*(1.-.6*seg(2.7,3.2)));
+  ambiente(col,p,.6*seg(2.7,3.3)*some);
+  // poça que sobe no impacto e vira gelo de dentro para fora
+  float poca=.38*ease(t/.45)*bate, frio=seg(2.75,3.35);
+  lago(col,p,E,poca*(1.-.35*frio),some*(1.-.85*frio));
+  geada(col,p,E,.42*ease(seg(2.7,3.4)),some);
+  monte(col,p,E,.26*ease(seg(2.9,3.8)),some);
+  // coroa d'água de trás
+  float coroa=bate*(1.-seg(2.55,2.95)), alta=.3*sin(3.1416*clamp(t/.75,0.,1.));
+  respingo(col,p,E,.24+.08*ease(t/.4),alta,0.,coroa,1.);
+  float cresce=ease(seg(2.75,3.2));
+  broto(col,p,E+vec2(-.12,.05),.24,cresce,some,1.);
+  broto(col,p,E+vec2(.15,.03),.19,ease(seg(2.85,3.3)),some,-1.);
+  inimigo(col,p,E,luz*.6);
+  congelado(col,p,E,.85*seg(2.75,3.15)*some);
+  capaNeve(col,p,E,ease(seg(2.9,3.6))*some);
+  broto(col,p,E+vec2(-.15,-.055),.13,ease(seg(2.95,3.4)),some,-1.);
+  broto(col,p,E+vec2(.12,-.075),.1,ease(seg(3.05,3.5)),some,1.);
+  respingo(col,p,E,.24+.08*ease(t/.4),alta*.75,1.,coroa,4.);
+  // em voo: água enrolada atrás; a partir de 1,42 a cabeça vira gelo
+  if(antes>0.){
+    vec2 cauda=mix(aroC,ponta-dir*.62,dispara);
+    float agua_=1.-.45*gela;
+    fita(col,p,cauda,ponta-dir*.3*gela,.06*agua_,.012,0.,1.);
+    fita(col,p,cauda,ponta-dir*.2*gela,.02,.03+.035*seg(1.3,1.8),0.,1.);
+    fita(col,p,cauda,ponta-dir*.2*gela,.018,.03+.035*seg(1.3,1.8),3.14,1.);
+    if(T<1.68) redemoinho(col,p,ponta,.12*(1.-gela),11.,1.-gela,0.,1.);
+    lancaGelo(col,p,ponta+dir*.05,dir,.44,gela);
+    // o gelo estala em volta quando congela
+    float tc=T-1.45;
+    col+=vec3(.75,.95,1.)*exp(-length(p-ponta+dir*.1)*10.)*step(0.,tc)*(1.-clamp(tc/.3,0.,1.))*1.5;
+    if(tc>0.&&tc<.6){ anel(col,p,ponta-dir*.1,.04+.3*ease(tc/.5),.012,1.-tc/.6);
+      for(int i=0;i<8;i++){ float fi=float(i), an=fi*.785+.3; vec2 e=vec2(cos(an),sin(an));
+        floco(col,p,ponta-dir*.12+e*(.05+.18*ease(tc/.45)),.022,T*4.+fi,vec2(1.),1.,1.-tc/.6,fi*5.); } }
+    col+=cintila(p,ponta-dir*.18,.26,gela);
+    col+=gotas(p,ponta,.6*(1.-gela));
+  }
+  circulo(col,p,aroC,emPe(E-M),.13*ease(seg(.1,.6)),seg(.1,.4)*(1.-seg(1.6,2.1)));
+  mago(col,p,0.,luz*.7);
+  if(bate>0.){
+    vec2 choque=peito-dir*.05;
+    float abre=ease(t/.16), fica=1.-smoothstep(.45,.85,t);
+    for(int i=0;i<7;i++){ float fi=float(i), an=fi*.8976+hash(vec2(fi,2.))*.3; vec2 e=vec2(cos(an),sin(an));
+      float comp=(.11+.14*hash(vec2(fi,5.)))*abre;
+      cristal(col,p,choque+e*(.012+.1*t),e,comp,comp*.1,fica,fi*4.+40.); }
+    lascas(col,p,choque,t,1.25,5.,16);
+    col+=vec3(.75,.94,1.)*exp(-length(p-choque)*8.)*(1.-clamp(t/.32,0.,1.))*2.;
+    col+=gotas(p,choque,1.-clamp(t/.9,0.,1.));
+    nevoa(col,p,choque,.24+t*.16,.17+t*.1,(1.-clamp(t/.9,0.,1.))*.7);
+    cascalho(col,p,E,.3,some*ease(t/.3),3.);
+    col+=cintila(p,choque,.4,some);
+  }
+  col+=neve(p,.45*seg(2.8,3.4)*some,.25);
+  brilho(col,p,bate>0.?peito:ponta,(antes+bate*some)*.8);
+  gl_FragColor=fim(col);
+}
+</script>
+
+<!-- 8 · Tempestade de Granizo -->
+<script class="cena" data-nome="8 · Tempestade de Granizo" data-dur="8" type="x-shader/x-fragment">
+uniform sampler2D uTromba;   // atlas: metade esquerda = cor (alfa), direita = sulcos com água
+// tromba d'água; só existe acima de 'corte' (abaixo já virou gelo)
+void tromba(inout vec3 col,vec2 p,vec2 c,float alt,float r,float forca,float frente,float corte){
+  if(forca<=0.||alt<.02) return;
+  vec2 q=p-c; float y=q.y/alt; if(y<-.12||y>1.25) return;
+  float yc=clamp(y,0.,1.); float raio=r*(.30+.92*pow(1.-yc,3.2)+.52*pow(smoothstep(.45,1.,yc),1.35))*1.08;   // mesma silhueta do gelo
+  float x=(q.x+sin(y*5.-T*5.)*.022)/raio; if(abs(x)>1.4) return;
+  float z=sqrt(max(0.,1.-min(x*x,1.)));
+  float an=frente>.5?asin(clamp(x,-1.,1.)):3.1416-asin(clamp(x,-1.,1.));
+  float n=fluxo(vec2(an*2.2-T*6.+y*3.,y*7.-T*2.5),vec2(T*.3,0.));
+  float fita_=.5+.5*sin(an*2.+y*17.-T*13.+n*4.);
+  float h=smoothstep(.45,.92,fita_)*1.1+(n-.5)*1.3-.5+pow(abs(x),4.)*.5-smoothstep(.95,1.2,y+(n-.5)*.3)*1.5-smoothstep(1.,1.3,abs(x))*2.-(1.-forca);
+  float acima=smoothstep(-.03,.03,q.y-corte+(noise(vec2(x*7.,T*3.))-.5)*.04);
+  float veu=smoothstep(1.08,.95,abs(x))*smoothstep(-.08,.05,y)*smoothstep(1.15,.85,y);
+  col=mix(col,vec3(.02,.3,.66),veu*forca*acima*(frente>.5?.16:.5));
+  liquido(col,h*.7,.2+.35*fita_,forca*acima*(frente>.5?.85:.95)*(.6+.4*(1.-z*frente*.5)));
+}
+// tromba congelada modelada em 3D; L = lado da imagem. O gelo sobe do pé até a boca, com a frente dentada
+vec2 boca(vec2 b,float L){ return b+vec2(0.,.43*L); }
+void congelada(inout vec3 col,vec2 p,vec2 b,float L,float sobe,float forca,float acesa,float trinca){
+  if(sobe<=0.||forca<=0.) return;
+  vec2 q=p-b;
+  col*=1.-.5*forca*sobe*smoothstep(1.25,.7,length(q/vec2(.40,.20)/L));
+  vec2 g=(q-vec2(0.,.2057*L))/L;
+  if(abs(g.x)>.497||abs(g.y)>.497) return;
+  vec2 uv=vec2(g.x+.5,.5-g.y);
+  vec4 c=texture2D(uTromba,vec2(uv.x*.5,uv.y));
+  float frente=mix(-.25,.62,sobe)*L+(noise(vec2(q.x*34.,2.))-.5)*.07+(noise(vec2(q.x*90.,5.))-.5)*.03;
+  float a=c.a*smoothstep(frente+.005,frente-.005,q.y)*forca;
+  if(a<.01) return;
+  float m=texture2D(uTromba,vec2(uv.x*.5+.5,uv.y)).r;
+  vec3 cr=c.rgb;
+  // água acesa correndo dentro dos sulcos, no sentido do giro
+  float corre=crista(vec2(q.x*16.-q.y*9.-T*1.3,q.y*26.-q.x*7.-T*2.2));
+  vec3 agu=mix(vec3(.01,.22,.62),vec3(.25,.85,1.),smoothstep(.35,.8,corre));
+  agu=mix(agu,NEVE,smoothstep(.72,1.,corre)*.8);
+  cr=mix(cr,agu,smoothstep(.2,.8,m)*acesa*.6);
+  // trincas acesas que se espalham antes de explodir
+  if(trinca>0.){ float r1=abs(fbm(q*9.+3.)-.5), r2=abs(fbm(q*21.+8.)-.5);
+    cr+=vec3(.55,.9,1.)*(smoothstep(.034*trinca,0.,r1)*1.5+smoothstep(.026*trinca,0.,r2)*.8*trinca)+vec3(.1,.35,.7)*trinca*trinca*.7; }
+  cr+=vec3(.55,.85,1.)*smoothstep(.05,0.,frente-q.y)*(1.-step(.999,sobe));
+  col=mix(col,cr,a);
+  col+=vec3(.05,.35,.8)*smoothstep(.2,.8,m)*acesa*.12*a;
+}
+const float BUM=4.8;
+// uma lança do anel de 360 graus: sai do meio da tromba e vai reto até o chão (ou some longe, se fura=1)
+void disparo(inout vec3 col,vec2 p,vec2 A,float an,float R,float sai,float voo,float fura,float s,float some){
+  float t=T-sai; if(t<0.) return;
+  vec2 rumo=vec2(cos(an),sin(an)*.5), de=A+vec2(0.,.07)+rumo*.1, ate=A+rumo*R+vec2(0.,.12*fura), dir=normalize(ate-de);
+  float k=t/voo;
+  if(k<1.){
+    vec2 bico=mix(de,ate,k*(.55+.45*k));
+    float comp=mix(.22,.31,abs(dir.x))*smoothstep(0.,.12,k);          // encurta quando aponta para o fundo ou para a frente
+    vec2 rabo=max(0.,dot(bico-de,dir)-.46)*dir+de;
+    rastroNeve(col,p,rabo,bico-dir*comp*.5,.004,.02,.55*(1.-fura*smoothstep(.8,1.,k)));
+    lancaGelo(col,p,bico,dir,comp,1.);
+    col+=vec3(.2,.6,1.)*exp(-length(p-bico)*26.)*.5*smoothstep(.1,.4,k);
+  } else if(fura<.5&&some>0.){
+    float d=t-voo;
+    geada(col,p,ate,.12*ease(d/.25),some*.8);
+    broto(col,p,ate,.12+.06*hash(vec2(s,8.)),ease(d/.16),some,hash(vec2(s,2.))>.5?1.:-1.);
+    lascas(col,p,ate+vec2(0.,.03),d,.65,s,6);
+    col+=vec3(.75,.94,1.)*exp(-length(p-ate-vec2(0.,.03))*15.)*(1.-clamp(d/.25,0.,1.))*1.4;
+    po(col,p,ate+vec2(0.,.02),.07+.09*d,.04+.05*d,1.-clamp(d/.6,0.,1.),s*7.);
+  }
+}
+// ondas de lanças; frente=0 desenha as que vão para o fundo, 1 as que vêm para a frente.
+// os ângulos deixam o mago sempre no vão entre duas lanças
+void leque(inout vec3 col,vec2 p,vec2 A,float frente,float some){
+  if(T<BUM) return;
+  for(int i=0;i<16;i++){ float fi=float(i), an=.1+fi*.3927; if(step(sin(an),0.)!=frente) continue;
+    disparo(col,p,A,an,.74*(.94+.14*hash(vec2(fi,1.))),BUM+.03*hash(vec2(fi,3.)),.46,0.,fi*3.+1.,some); }
+  for(int i=0;i<12;i++){ float fi=float(i), an=.035+fi*.5236; if(step(sin(an),0.)!=frente) continue;
+    disparo(col,p,A,an,1.5,BUM+.34+.04*hash(vec2(fi,4.)),.6,1.,fi*3.+60.,1.); }
+}
+void main(){
+  vec2 p=quadroTela(gl_FragCoord.xy);
+  vec2 A=vec2(.06,-.09); float W=.84;
+  float conj=seg(.25,1.1), ceu=seg(.5,1.9);
+  float sobe=ease(seg(1.4,2.4)), gelo=ease(seg(2.9,3.9)), carga=seg(4.0,BUM); carga*=carga;
+  float t=T-BUM, bum=step(0.,t), some=1.-seg(6.9,7.8);
+  p+=treme(.014*sobe*(1.-gelo)+.02*carga*(1.-bum)+.085*bum*(1.-seg(BUM,BUM+.8)));
+  float luz=.2*conj+.45*sobe*some+.4*carga*(1.-bum)+.25*bum*(1.-clamp(t/.8,0.,1.));
+  vec3 col=chaoIso(p,luz*.8,A);
+  ceuAgua(col,p,ceu*some*(1.-gelo));
+  ambiente(col,p,ceu*some*gelo);
+  circulo(col,p,A,DEITADO,.55*ease(seg(.25,1.1)),seg(.25,.6)*(1.-seg(1.5,2.1)));
+  lago(col,p,A,.62*ease(seg(.9,2.2)),1.-seg(3.5,4.2));
+  redemoinho(col,p,A,.6*ease(seg(1.1,2.2)),4.5,seg(1.1,1.6)*(1.-seg(3.2,3.9)),.2,2.);
+  geada(col,p,A,.62*ease(seg(2.9,4.0))+.16*ease(t/.5)*bum,some);
+  monte(col,p,A,.5*ease(seg(3.4,4.8)),some*.6);
+  // energia sugada para o centro antes de explodir
+  if(carga>0.&&bum<.5) for(int i=0;i<2;i++){ float k=fract((T-4.)*1.6+float(i)*.5); anel(col,p,A,.7*(1.-k)+.05,.012,k*carga*.9); }
+  if(bum>.5){ anel(col,p,A,.1+1.1*ease(t/.55),.03,1.-clamp(t/.6,0.,1.)); anel(col,p,A,.05+.8*ease((t-.24)/.55),.02,step(.24,t)*(1.-clamp((t-.24)/.6,0.,1.))); }
+  col*=1.-.62*bum*(1.-seg(BUM+.55,BUM+1.3));   // o mundo escurece para as lanças lerem
+  leque(col,p,A,0.,some);
+  float bate=BUM+.44;
+  inimigo(col,p,E,luz*.8);
+  congelado(col,p,E,.85*seg(bate,bate+.25)*some); capaNeve(col,p,E,ease(seg(bate+.1,bate+1.))*some);
+  float alt=.46*W*sobe, forca=sobe*(1.-seg(3.7,4.1)), corte=mix(-.25,.62,gelo)*W;
+  tromba(col,p,A,alt,W*.25,forca,0.,corte);
+  redemoinho(col,p,A+vec2(0.,alt),.25*sobe,7.,sobe*(1.-gelo),.2,2.6);
+  // explode: sobra só o toco quebrado do pé
+  congelada(col,p,A,W,mix(gelo,.36,bum),some,gelo*(.5+.5*carga)*(1.-.7*bum),carga*(1.-bum));
+  tromba(col,p,A,alt,W*.25,forca,1.,corte);
+  vec2 meio=A+vec2(0.,.17);
+  if(bum<.5){ col+=vec3(.4,.8,1.)*exp(-length((p-meio)*vec2(1.3,1.))*6.)*carga*.55;
+    col+=vec3(.75,.95,1.)*exp(-length((p-meio)*vec2(1.,1.3))*4.)*step(3.85,T)*(1.-clamp((T-3.85)/.3,0.,1.))*.8; }
+  leque(col,p,A,1.,some);
+  inimigo(col,p,A+vec2(.5,-.14),luz*.8);
+  congelado(col,p,A+vec2(.5,-.14),.85*seg(bate-.05,bate+.2)*some); capaNeve(col,p,A+vec2(.5,-.14),ease(seg(bate+.1,bate+1.))*some);
+  mago(col,p,0.,luz*.7);
+  if(bum>.5){
+    lascas(col,p,A+vec2(-.1,.2),t,1.5,3.,16); lascas(col,p,A+vec2(.1,.22),t,1.6,19.,16);
+    lascas(col,p,A+vec2(0.,.32),t,1.8,37.,16); lascas(col,p,A+vec2(0.,.08),t-.03,1.3,53.,16);
+    
+    col+=vec3(.75,.93,1.)*exp(-length(p-meio)*3.4)*pow(1.-clamp(t/.2,0.,1.),2.)*1.7;
+  }
+  float chove=seg(1.2,2.2)*(1.-gelo);
+  col+=vec3(.45,.72,.95)*(chuvaRisco(p,11.,9.)*.5+chuvaRisco(p+3.7,19.,13.)*.32)*chove;
+  col+=vec3(.25,.45,.6)*step(.95,noise(vec2(T*9.,3.)))*ceu*(1.-gelo)*smoothstep(-.1,.5,p.y);
+  col+=neve(p,seg(3.2,4.2)*some*.8,.15);
+  col+=cintila(p,meio,.75,gelo*some);
+  brilho(col,p,A,sobe*some);
+  gl_FragColor=fim(col);
+}
+</script>
