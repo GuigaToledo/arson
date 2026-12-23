@@ -131,7 +131,7 @@ func monstro_morreu(m: Node2D) -> void:
 
 
 func _tem_visual() -> bool:
-	return prismas_t > 0.0 or not colapso.is_empty() or not solar.is_empty() or not zonas.is_empty() or not marcas.is_empty() or not elos.is_empty() or not essencias.is_empty() or pl.acel_t > 0.0 or pl.eco_t > 0.0
+	return prismas_t > 0.0 or not colapso.is_empty() or not solar.is_empty() or not zonas.is_empty() or not marcas.is_empty() or not essencias.is_empty() or pl.acel_t > 0.0
 
 
 func _tick_essencias(delta: float) -> void:
@@ -165,13 +165,15 @@ func _tick_elos(delta: float) -> void:
 		if not is_instance_valid(m):
 			elos.erase(e)
 			continue
-		if m.dead or pl.dead or _g(pl.global_position, m.global_position) > 18.0:
-			if m.dead and not pl.dead and float(e.acc) > 0.0:
-				pl._heal(float(e.acc), e.cor)
-				pl._msg("Dízimo: +%d vida" % int(e.acc), e.cor)
-				SpellFx.burst(pl.get_parent(), pl.global_position + Vector2(0, -40), 24, 100.0, 0.7, 0.06, Color(1, 0.6, 0.8), e.cor)
+		if pl.dead or _g(pl.global_position, m.global_position) > 18.0:
+			e.fim = 3            # vínculo perdido: o coração se parte e a vida não volta
 			elos.erase(e)
 			continue
+		if m.dead or float(e.t) >= float(e.dur):
+			elos.erase(e)
+			_explodir_coracao(m, e)
+			continue
+		e.t = float(e.t) + delta
 		e.tick = float(e.tick) + delta
 		if float(e.tick) >= 0.5:
 			e.tick = 0.0
@@ -180,6 +182,31 @@ func _tick_elos(delta: float) -> void:
 			e.acc = float(e.acc) + float(dreno)
 			if m.dead:
 				continue
+
+
+## O coração do Dízimo explode: a vida roubada volta para o mago; o alvo vivo congela e fica lento (chefe só
+## fica lento, para não gastar a imunidade a controles dele) e o morto se parte em pedaços.
+func _explodir_coracao(m: Node2D, e: Dictionary) -> void:
+	var par := pl.get_parent()
+	e.fim = 2 if m.dead else 1
+	AguaFx.dizimo_fim(par, pl, m, e)
+	if m.dead:
+		# o corpo já virou pedaços; quem está nocauteado continua visível, para o Laço de Captura
+		if m.nocaute_t <= 0.0:
+			m.visual.modulate.a = 0.0
+	elif m.fantoche():
+		m.apply_effect("gelo", 0.0, pl, not m.boss)   # quem calcula é o anfitrião
+	elif str(m.info.get("el", "")) != "gelo":
+		m._slow_t = maxf(m._slow_t, 5.0)
+		var congelou: bool = not m.boss and m.cc_stun(AguaFx.CONGELADO, "congelar")
+		CombatText.add(m.global_position + Vector2(0, -100 * float(m.info.scale)), "Congelado" if congelou else "Lento", Color(0.7, 0.92, 1.0))
+	var cura := float(e.acc)
+	if cura <= 0.0:
+		return
+	get_tree().create_timer(AguaFx.CHEGA).timeout.connect(func():
+		if is_instance_valid(pl) and not pl.dead:
+			pl._heal(cura, e.cor)
+			pl._msg("Dízimo: +%d vida" % int(cura), e.cor))
 
 
 func _tick_ascensoes(delta: float) -> void:
@@ -342,6 +369,8 @@ func _physics_process(delta: float) -> void:
 			sm.ritmo_x = 10.0 if acel else 1.0
 	if pl.eco_t > 0.0:
 		pl.eco_t -= delta
+		if pl.eco_t > 1.0 and not pl.dead and not AguaFx.eco_vivo(pl):
+			AguaFx.eco(pl.get_parent(), pl)      # mudou de mapa: o reflexo nasce de novo
 	_redesenho -= delta
 	if _redesenho <= 0.0 and _tem_visual():
 		_redesenho = 1.0 / 30.0

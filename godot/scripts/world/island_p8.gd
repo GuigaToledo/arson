@@ -381,6 +381,70 @@ func _teste_carga() -> void:
 	print("CARGA quadros=", n, " process medio=", snappedf(soma / n, 0.1), "ms pior=", snappedf(pior, 0.1), "ms nos=", int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)), " objetos=", int(Performance.get_monitor(Performance.OBJECT_COUNT)))
 
 
+## Dízimo da Morte: aos 10 s o coração explode (comum congela e fica lento, chefe só fica lento); se o alvo
+## morre antes, explode na hora. Nos três casos a vida roubada volta para o mago.
+func _teste_dizimo() -> bool:
+	var ok := true
+	player.immortal_t = 99999.0
+	player.mago_real = true
+	player.level = 200
+	player.max_mp = 99999.0
+	player.global_position = Iso.to_screen(_free_tile(CAMPO_TESTE))
+	player.classe = "agua"
+	player.niveis_el = {}
+	for el in Spellbook.ELEMENTS:
+		player.niveis_el[el] = [120, 0.0]
+	player.eco_t = 0.0
+	if player.prim:      # o controlador só nasce na primeira primordial
+		player.prim.elos.clear()
+	for caso in ["comum", "chefe", "morto"]:
+		var m := Monster.new().configure("troll_das_pedras", player.global_position + Vector2(130, 20))
+		entities.add_child(m)
+		m.carregar_corpo()
+		m.boss = caso == "chefe"
+		m.max_hp = 1.0e7
+		m.hp = m.max_hp
+		player.cds.clear()
+		player.mp = player.max_mp
+		player.max_hp = 1.0e7
+		player.hp = 1000.0
+		player.foe = m
+		m._stun_t = 0.0
+		player.cast_spell("prim:dizimo", m.global_position)
+		var prendeu: bool = m._stun_t > 0.0
+		await get_tree().create_timer(1.2).timeout
+		var solto: bool = not prendeu and player.prim.elos.size() == 1
+		if not solto:
+			print("PRIM dizimo ", caso, " nao vinculou ou prendeu o alvo: stun=", m._stun_t, " elos=", player.prim.elos.size() if player.prim else -1, " morto=", m.dead, " foe=", player.foe == m, " d=", Iso.to_grid(player.global_position).distance_to(Iso.to_grid(m.global_position)), " hp=", m.hp, " cds=", player.cds, " debuffs=", player.debuffs, " morto_eu=", player.dead)
+			ok = false
+			player.prim.elos.clear()
+			continue
+		var e: Dictionary = player.prim.elos[0]
+		if caso == "morto":
+			m.hp = 1.0
+			m.take_damage(10, player, false, ["agua"])
+		else:
+			e.t = float(e.dur)
+		# a explosão é medida no mesmo quadro: outros magos da arena também congelam
+		m._stun_t = 0.0
+		m._slow_t = 0.0
+		m._cc_cd = {}
+		player.prim._tick_elos(0.001)
+		var preso: bool = m._stun_t > 0.0
+		var lento: bool = m._slow_t > 0.0
+		await get_tree().create_timer(1.4).timeout
+		var curou: bool = player.hp >= minf(player.max_hp, 1000.0 + float(e.acc) * 0.5) and float(e.acc) > 0.0
+		var certo: bool = player.prim.elos.is_empty() and curou
+		match caso:
+			"comum": certo = certo and preso and lento
+			"chefe": certo = certo and not preso and lento
+			"morto": certo = certo and m.dead and m.visual.modulate.a < 0.05
+		print("PRIM dizimo ", caso, " preso=", preso, " lento=", lento, " curou=", curou, " vida=", int(player.hp), "/", int(player.max_hp), " roubada=", int(e.acc), " ok=", certo)
+		ok = ok and certo
+		m.queue_free()
+	return ok
+
+
 ## Teste (--teste-primordial): promoção a Mago Real e as 18 magias primordiais (9 de cada classe).
 func _teste_primordial() -> void:
 	await get_tree().create_timer(2.5).timeout
@@ -567,6 +631,7 @@ func _teste_primordial() -> void:
 	var vezes := 0
 	print("PRIM eco hp antes=", int(hp_antes), " depois=", int(alvos[0].hp))
 	await get_tree().create_timer(2.0).timeout
+	ok = await _teste_dizimo() and ok
 	print("PRIM OK" if ok else "PRIM FALHOU")
 	if "--teste-verprim" in _test_args():
 		player.cast_spell("prim:refracao")

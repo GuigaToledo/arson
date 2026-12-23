@@ -199,6 +199,10 @@ func start_game(slot: int) -> void:
 			_foto_ilhas(str(a).split("=")[1])
 	if "--teste-carga" in _test_args():
 		_teste_carga()
+	if "--teste-dizimo" in _test_args():
+		await get_tree().create_timer(2.5).timeout
+		print("DIZIMO OK" if await _teste_dizimo() else "DIZIMO FALHOU")
+		get_tree().quit()
 	if "--teste-primordial" in _test_args() or "--teste-verprim" in _test_args():
 		_teste_primordial()
 	if "--teste-arte4" in _test_args():

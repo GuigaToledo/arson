@@ -202,6 +202,17 @@ projeto de teste isolado, mas **nunca foram testados no jogo**.
 - [ ] FPS com as quatro ao mesmo tempo, tela cheia e zoom mais longe; engasgo na primeira conjuração.
 - [ ] Online: ver o que aparece para o aliado (as primordiais não são sincronizadas hoje).
 
+## Primordiais de Água (v0.26.40)
+
+- [ ] Eco da Eternidade: o reflexo se levanta ao lado do mago, tem o mesmo equipamento, acompanha quem anda e afunda no fim dos 30 s; a repetição sai dele.
+- [ ] Transposição: os dois somem dentro das ondas e reaparecem trocados; a coroa estoura no lugar onde o mago chega.
+- [ ] Dízimo da Morte: o alvo continua andando com o coração preso pela corrente; a corrente sai do peito em humanoides, quadrúpedes e monstros grandes.
+- [ ] Dízimo aos 10 s: monstro comum congela e fica lento, chefe só fica lento, e a vida volta para o mago.
+- [ ] Dízimo com o alvo morto antes: o corpo se parte em blocos de gelo e o monstro volta visível quando renasce.
+- [ ] Fenda Dimensional: esteira do ponto de partida até a chegada, com o mago escondido no caminho.
+- [ ] Marca da Ruína: a cor no corpo do monstro aparece (o tingimento passou a alcançar o sprite).
+- [ ] FPS com o reflexo do Eco ativo (desenha um segundo personagem).
+
 ## Problema em aberto
 
 No teste da Água, efeitos de Fogo e Lava disparavam sozinhos no personagem (um brilho branco grande

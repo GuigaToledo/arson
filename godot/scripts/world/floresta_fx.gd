@@ -165,10 +165,13 @@ static func _vestir_pedra(visual: Node2D, m: ShaderMaterial) -> void:
 		if visual.material != null or visual.has_meta("estatua"):
 			return
 		var filhos := []
-		for f in visual.get_children():
+		var fila: Array = visual.get_children()   # o sprite do corpo é neto: a camada fica no meio do caminho
+		while not fila.is_empty():
+			var f = fila.pop_back()
 			if f is CanvasItem and not (f is Light2D) and f.material == null and not f.use_parent_material:
 				f.use_parent_material = true
 				filhos.append(f.get_instance_id())
+				fila.append_array(f.get_children())
 		visual.material = m
 		visual.set_meta("estatua", filhos)
 	elif visual.has_meta("estatua"):

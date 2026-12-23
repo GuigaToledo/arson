@@ -6,6 +6,8 @@ extends Node2D
 ## vínculos, o voo e a carga do Colapso. Desenha no mundo (top_level). Sem class_name.
 
 const FogoFx := preload("res://scripts/world/primordial_fogo_fx.gd")
+const AguaFx := preload("res://scripts/world/primordial_agua_fx.gd")
+const DIZIMO_DUR := 10.0   # segundos até o coração explodir com o alvo vivo
 var pl: Player
 var _t := 0.0
 var _redesenho := 0.0
@@ -130,15 +132,6 @@ func _draw() -> void:
 			var d: Dictionary = m.get_meta("ruina")
 			var p2: Vector2 = m.global_position + Vector2(0, -90)
 			draw_string(ThemeDB.fallback_font, p2 + Vector2(-20, -16), str(int(d.acc)), HORIZONTAL_ALIGNMENT_CENTER, 40, 12, Color(1, 0.8, 0.5))
-	for e in elos:
-		if is_instance_valid(e.m):
-			var a2: Vector2 = pl.global_position + Vector2(0, -50)
-			var b2: Vector2 = e.m.global_position + Vector2(0, -40)
-			var cl: Color = e.cor
-			draw_line(a2, b2, Color(cl, 0.35), 7.0, true)
-			draw_line(a2, b2, Color(cl.lightened(0.4), 0.9), 2.0, true)
-			var fl := fmod(_t * 1.6, 1.0)
-			draw_circle(b2.lerp(a2, fl), 4.0, Color(1, 0.6, 0.8, 0.9))
 	for es in essencias:
 		var ep: Vector2 = es.pos
 		var br := 0.6 + 0.4 * sin(_t * 8.0)
@@ -146,8 +139,6 @@ func _draw() -> void:
 		draw_circle(ep, 4.5, Color(0.8, 0.6, 1.0, 0.95))
 	if pl.acel_t > 0.0:
 		SpellArt.ellipse(self, pl.global_position, 50.0 + 6.0 * sin(_t * 12.0), Color(1, 0.9, 0.4, 0.5), false, 3.0)
-	if pl.eco_t > 0.0:
-		SpellArt.ellipse(self, pl.global_position, 38.0 + 4.0 * sin(_t * 5.0), Color(0.6, 0.85, 1.0, 0.45), false, 2.0)
 
 
 # ------------------------------------------------------------ utilidades
@@ -251,12 +242,9 @@ func _fenda() -> bool:
 	if dest == Vector2.INF:
 		pl._msg("Sem espaço para a fenda")
 		return false
-	var c := Color(0.62, 0.45, 1.0)
-	SpellFx.ring(pl.get_parent(), pl.global_position, 1.8, c, 0.5)
-	SpellFx.burst(pl.get_parent(), pl.global_position + Vector2(0, -40), 26, 150.0, 0.6, 0.06, Color(1, 1, 1), c)
+	var saiu := pl.global_position
 	pl.global_position = dest
-	SpellFx.ring(pl.get_parent(), dest, 1.8, c, 0.5)
-	SpellFx.burst(pl.get_parent(), dest + Vector2(0, -40), 26, 150.0, 0.6, 0.06, Color(1, 1, 1), c)
+	AguaFx.fenda(pl.get_parent(), pl, saiu, dest)
 	pl.reset_physics_interpolation()
 	pl.camera.reset_smoothing()
 	return true
@@ -406,22 +394,32 @@ func _transposicao(aim: Vector2, pw: float, s: Dictionary) -> bool:
 	if alvo == null:
 		pl._msg("Sem summon nem alvo para trocar")
 		return false
+	# as ondas se fecham sobre os dois; quando cobrem os corpos, eles trocam de lugar
+	AguaFx.transposicao(pl.get_parent(), pl, alvo)
+	get_tree().create_timer(AguaFx.TROCA).timeout.connect(_trocar.bind(alvo, pw))
+	return true
+
+
+func _trocar(alvo, pw: float) -> void:   # sem tipo: o alvo pode ter sumido no meio
+	if not is_instance_valid(pl) or pl.dead or not is_instance_valid(alvo) or alvo.dead:
+		return
 	var par := pl.get_parent()
 	var a := pl.global_position
-	var b := alvo.global_position
-	SpellFx.burst(par, a + Vector2(0, -36), 20, 120.0, 0.5, 0.06, Color(1, 1, 1), s.color)
+	var b: Vector2 = alvo.global_position
 	pl.global_position = b
 	alvo.global_position = a
 	pl.reset_physics_interpolation()
+	alvo.reset_physics_interpolation()
 	pl.camera.reset_smoothing()
-	SpellFx.explosion(par, b, 3.5)
-	SpellFx.ring(par, b, 3.5, s.color, 0.6)
-	SpellFx.burst(par, a + Vector2(0, -36), 20, 120.0, 0.5, 0.06, Color(1, 1, 1), s.color)
-	for m in _perto(b, 3.5):
-		if m != alvo:
-			_dano(m, pw * 2.2, ["agua", "gelo"])
-			m.cc_stun(1.0, "congelar")
-	return true
+	AguaFx.troca_feita(par, a, b, 3.5)
+	get_tree().create_timer(AguaFx.ONDA - AguaFx.TROCA).timeout.connect(func():
+		if not is_instance_valid(pl):
+			return
+		for m in _perto(b, 3.5):
+			if not is_same(m, alvo):
+				_dano(m, pw * 2.2, ["agua", "gelo"])
+				if not m.dead and m.cc_stun(1.0, "congelar"):
+					AguaFx._congelar(par, m, 1.0))
 
 
 func _dizimo(aim: Vector2, s: Dictionary) -> bool:
@@ -432,8 +430,10 @@ func _dizimo(aim: Vector2, s: Dictionary) -> bool:
 	for e in elos:
 		if e.m == m:
 			return false
-	elos.append({"m": m, "acc": 0.0, "tick": 0.0, "cor": s.color})
+	var elo := {"m": m, "acc": 0.0, "tick": 0.0, "t": 0.0, "dur": DIZIMO_DUR, "fim": 0, "cor": s.color}
+	elos.append(elo)
 	pl.foe = m
+	AguaFx.dizimo(pl.get_parent(), pl, m, elo)
 	return true
 
 
@@ -469,7 +469,7 @@ func lancar(id: String, s: Dictionary, aim: Vector2, pw: float) -> bool:
 		"genese": return _zona("genese", _aqui(aim, 8.0), 4.0, 5.0, pw, s)
 		"eco":
 			pl.eco_t = 30.0
-			SpellFx.ring(pl.get_parent(), pl.global_position, 2.5, s.color, 0.7)
+			AguaFx.eco(pl.get_parent(), pl)
 			return true
 		"transposicao": return _transposicao(aim, pw, s)
 		"dizimo": return _dizimo(aim, s)

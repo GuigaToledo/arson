@@ -548,7 +548,11 @@ func cast_spell(id: String, world_pos = null) -> void:
 	if attack:
 		facing = Iso.dir_from_vector(aim - global_position) if (aim - global_position).length() > 4.0 else facing
 	conjurar_fx(get_parent(), global_position, id, int(s.tier), els)
-	play_action("cast", 0.45 / (5.0 if acel_t > 0.0 else 1.0))
+	if not (_eco_replay and AguaFx.eco_vivo(self)):   # na repetição, quem faz o gesto é o reflexo
+		play_action("cast", 0.45 / (5.0 if acel_t > 0.0 else 1.0))
+
+
+const AguaFx := preload("res://scripts/world/primordial_agua_fx.gd")
 
 
 ## Repete uma magia (Eco da Eternidade): sem custo e com metade do dano.
@@ -559,9 +563,21 @@ func _eco_magia(id: String, aim: Vector2) -> void:
 	var cd0 := float(cds.get(id, 0.0))
 	mp = max_mp
 	cds[id] = 0.0
+	# a repetição sai do reflexo; se ele estiver longe demais do alvo, sai do mago
+	var aqui := global_position
+	var olhava := facing
+	var alcance := float(Spells.get_spell(id, classe).get("range", 0.0))
+	var mira: Vector2 = foe.global_position if _alive_foe() else aim
+	var de_la := AguaFx.eco_lugar(self)
+	if de_la != Vector2.INF and Rules.gdist(de_la, mira) <= maxf(Rules.gdist(aqui, mira), alcance):
+		global_position = de_la
 	_eco_replay = true
 	_eco_x = 0.5
 	cast_spell(id, aim)
+	global_position = aqui
+	if de_la != Vector2.INF:
+		facing = olhava
+		AguaFx.eco_gesto(self, mira)
 	_eco_replay = false
 	_eco_x = 1.0
 	mp = mp0
