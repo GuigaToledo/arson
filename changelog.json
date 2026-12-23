@@ -1,5 +1,17 @@
 [
  {
+  "versao": "0.26.41",
+  "data": "2026-12-23",
+  "titulo": "As quatro primordiais de Vento ganharam visual próprio",
+  "itens": [
+   "Colapso Primordial: um dragão de vento cresce enrolado em você enquanto a magia carrega. Ao soltar, ele sobe, faz a curva e mergulha de cabeça no chão: a explosão e o dano vêm nessa batida, 1,3 s depois",
+   "Caos Original: uma esfera instável paira sobre a zona, cospe raios de todas as cores e implode no fim. Dá para ver quem ficou com a direção invertida, quem anda sem rumo e quem perdeu a magia",
+   "Corrigido: a direção invertida do Caos Original nunca acontecia, e agora cada efeito dura até o fim antes do próximo sorteio",
+   "Aceleração Ancestral: asas de trovão com penas saem das suas costas, batem e acompanham o corpo em todas as direções; correndo, você deixa vultos para trás",
+   "Voar: uma nuvem dourada vem buscar você, que voa sentado de pernas cruzadas com o cajado nas costas. A nuvem deixa rastro, inclina nas curvas e se desfaz no pouso"
+  ]
+ },
+ {
   "versao": "0.26.40",
   "data": "2026-12-23",
   "titulo": "As quatro primordiais de Água ganharam visual próprio",
