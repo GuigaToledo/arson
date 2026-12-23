@@ -299,6 +299,10 @@ func _tick_zonas(delta: float) -> void:
 						if not Actor.walkable.is_valid() or Actor.walkable.call(np):
 							m.global_position = np
 					m._root_t = 0.3  # a Singularidade prende sempre: é o princípio da magia
+					# raízes seguram quem já chegou perto do núcleo
+					if not z.passos.has(m.get_instance_id()) and (to.length() < 110.0 or float(z.t) > 3.2):
+						z.passos[m.get_instance_id()] = true
+						NaturezaFx.enlaca(pl.get_parent(), m, func() -> bool: return float(z.t) < float(z.dur))
 			"lanca":
 				if float(z.tick) <= 0.0:
 					z.tick = 0.5
@@ -307,27 +311,35 @@ func _tick_zonas(delta: float) -> void:
 			"genese":
 				if float(z.tick) <= 0.0:
 					z.tick = 1.0
-					SpellArt.cc(pl.get_parent(), pos, raio, "natureza")
 					var total := 0.0
 					for m in _perto(pos, raio):
-						m.cc_root(1.4)
+						if not m.boss:      # o chefe não fica preso: anda com as raízes agarradas, perdendo vida
+							m.cc_root(1.4)
+						if not z.passos.has(m.get_instance_id()):
+							z.passos[m.get_instance_id()] = true
+							var quem: Node2D = m
+							NaturezaFx.genese_alvo(pl.get_parent(), pos, m, func() -> bool:
+								return is_instance_valid(quem) and float(z.t) < float(z.dur) and _g(quem.global_position, pos) <= raio + 0.5)
 						var dreno := int(float(m.max_hp) / m.vida_mult * 0.10)
 						m.take_damage(maxi(1, dreno), pl, false, ["natureza"])
 						total += float(dreno)
 					if total > 0.0:
 						var cura := minf(total * 0.5, pl.max_hp * 0.25)
 						pl._heal(cura, Color(0.5, 1, 0.4))
+						z.amigos = [pl]
 						for rp in pl._allies(10.0):
+							z.amigos.append(rp)
 							pl._ally(rp, {"k": "heal", "n": int(cura)})
 						for sm in pl.summons.values():
 							if is_instance_valid(sm):
 								sm.heal(cura)
+								z.amigos.append(sm)
+						for quem2 in z.amigos:
+							NaturezaFx.curado(quem2, maxf(1.2, float(z.dur) - float(z.t)))
+					else:
+						z.amigos = []
 		if float(z.t) >= float(z.dur):
 			if str(z.tipo) == "sing":
-				var par := pl.get_parent()
-				SpellFx.explosion(par, pos, 3.5)
-				SpellFx.ring(par, pos, 3.5, z.cor, 0.7)
-				SpellFx.burst(par, pos + Vector2(0, -20), 50, 200.0, 0.8, 0.09, Color(1, 1, 1), z.cor)
 				pl._msg("IMPLOSÃO!", z.cor)
 				for m in _perto(pos, 3.6):
 					_dano(m, pw * 6.0, ["terra", "natureza"])

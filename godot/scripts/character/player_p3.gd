@@ -193,12 +193,14 @@ func _cadeia(primeiro: Node2D, pw: float, els: Array, alcance: float, do_alvo :=
 
 
 ## Onda em volta do personagem: dano e controle (conjuntos e escudo explosivo).
-func _onda(els: Array, pw: float, raio: float) -> void:
+## `mudo`: o desenho já foi feito por quem chamou (Escudo Primordial).
+func _onda(els: Array, pw: float, raio: float, mudo := false) -> void:
 	if els.is_empty():
 		return
-	for e in els:
-		SpellArt.cc(get_parent(), global_position, raio, e)
-	if NetSync.inst:
+	if not mudo:
+		for e in els:
+			SpellArt.cc(get_parent(), global_position, raio, e)
+	if NetSync.inst and not mudo:
 		NetSync.inst.send({"t": "sp", "id": "%s:2" % els[0], "c": classe, "up": 0, "f": facing,
 			"ax": snappedf(global_position.x, 0.1), "ay": snappedf(global_position.y, 0.1), "rm": raio / 2.0})
 	for m in _monsters():
@@ -464,6 +466,7 @@ func cast_spell(id: String, world_pos = null) -> void:
 			shield_max = shield_hp
 			shield_boom = pw if vk == "explosivo" else 0.0
 			shield_t = float(s.dur)
+			shield_prim = false
 			shield_col = col
 			shield_els = els.duplicate()
 			_msg("%s (%d)" % [s.nome, int(shield_hp)], col)

@@ -227,6 +227,19 @@ Arquivos: `godot/scripts/world/primordial_vento_fx.gd`, `nuvem_voadora.gd`, `asa
 - [ ] Dois jogadores: o outro vê a nuvem e a pose sentada. O dragão, o caos e as asas ainda não aparecem para o outro
 - [ ] Desempenho em multidão com o Caos Original ligado
 
+## Primordiais de Natureza (v0.26.42)
+
+Arquivos: `godot/scripts/world/primordial_natureza_fx.gd`, `guardiao_fx.gd`, `godot/shaders/primnat_*`, `godot/assets/personagens/guardiao`.
+
+- [ ] Singularidade: núcleo, pedras subindo, planeta se fechando; o dano sai junto com a explosão (6 s); raízes em quem chega perto e somem no fim ou se o monstro morre
+- [ ] Lei da Matéria nas 8 direções: colunas bloqueiam o caminho por 10 s, correntes ligadas entre vizinhas, parede em pé na tela, terreno que impede alguma coluna; monstro encostado faz brilhar
+- [ ] Gênese: monstro comum fica preso; chefe anda com as raízes agarradas e perde vida; raízes acompanham quem se move e soltam quem sai da área; cura em você, aliados e invocações
+- [ ] Escudo Primordial: placas encaixam nas 8 direções; andando, encaixam de uma vez; armadura em todas as animações, com livro, cajado e escudo na mão, coletando e morrendo
+- [ ] Escudo: golpe acende as placas de luz; com menos de 30% aparecem rachaduras; ao quebrar, estoura nas cores dos dois elementos; ao acabar o tempo, vira folhas; o equipamento volta sempre
+- [ ] Escudo + Voar (sentado na nuvem), + Aceleração (asas), + Casca de Árvore antes e depois, trocar equipamento e trocar de mapa com ele ligado
+- [ ] Dois jogadores: o outro vê a armadura e a quebra. Planeta, colunas e árvore ainda não aparecem para o outro
+- [ ] Desempenho em multidão com a Gênese e a Singularidade ligadas
+
 ## Problema em aberto
 
 No teste da Água, efeitos de Fogo e Lava disparavam sozinhos no personagem (um brilho branco grande

@@ -84,7 +84,13 @@ func apply_state(s: Dictionary) -> void:
 		_aura.shield_col = Spellbook.ELEMENTS[e0].cor if Spellbook.ELEMENTS.has(e0) else Color.WHITE
 	elif _aura != null:
 		_aura.shield = false
-	preload("res://scripts/world/casca_fx.gd").escudo_estado(self, visual, sh is Array and sh.has("natureza"))
+	# Escudo Primordial do outro jogador: veste a armadura; se sumiu com pouca vida, foi quebrado
+	const Guardiao := preload("res://scripts/world/guardiao_fx.gd")
+	var prim: bool = sh is Array and not sh.is_empty() and int(s.get("shp", 0)) == 1
+	if not prim and has_meta("guardiao") and is_instance_valid(get_meta("guardiao")) and get_meta("guardiao").forca < 0.35:
+		Guardiao.quebrar(self, visual, get_meta("guardiao").els)
+	Guardiao.estado(self, visual, prim, float(s.get("shf", 1.0)), sh if sh is Array else [])
+	preload("res://scripts/world/casca_fx.gd").escudo_estado(self, visual, sh is Array and sh.has("natureza") and not prim)
 	_age = 0.0
 	dead = int(s.get("d", 0)) == 1
 	level = int(s.get("l", 1))

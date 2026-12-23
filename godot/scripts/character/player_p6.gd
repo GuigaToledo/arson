@@ -273,7 +273,7 @@ func _tick_debuffs(delta: float) -> void:
 func _explodir_escudo() -> void:
 	var pw := shield_boom * 1.2
 	shield_boom = 0.0
-	_onda(shield_els.duplicate(), pw, 2.5)
+	_onda(shield_els.duplicate(), pw, 2.5, shield_prim)
 
 
 ## Escudo zerado: quebra em cacos com a cor do elemento.
@@ -281,9 +281,13 @@ func _break_shield() -> void:
 	shield_hp = 0.0
 	shield_t = 0.0
 	CombatText.add(global_position + Vector2(0, -110), "Escudo quebrou!", shield_col.lightened(0.3), true)
-	SpellArt.shield_break(get_parent(), global_position, shield_col, shield_els)
+	if shield_prim:
+		preload("res://scripts/world/guardiao_fx.gd").quebrar(self, visual, shield_els)
+	else:
+		SpellArt.shield_break(get_parent(), global_position, shield_col, shield_els)
 	if shield_boom > 0.0:
 		_explodir_escudo()
+	shield_prim = false
 
 
 func take_damage(n: int, src: String, nv_atk: int = -1) -> void:

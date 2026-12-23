@@ -209,6 +209,7 @@ func _tick_states(delta: float) -> void:
 		if shield_t <= 0.0:
 			shield_hp = 0.0
 			shield_boom = 0.0
+			shield_prim = false
 	if hot_t > 0.0:
 		hot_t -= delta
 		var ganho := minf(maxf(0.0, max_hp - hp), max_hp * 0.05 * delta)
@@ -250,15 +251,18 @@ func _tick_states(delta: float) -> void:
 		_aura.spirit = spirit_t > 0.0
 		preload("res://scripts/world/luz_fx.gd").espirito_estado(self, spirit_t > 0.0 and not dead)
 		preload("res://scripts/world/luz_fx.gd").bencao_estado(self, hot_t > 0.0 and not dead, hot_t / 60.0)
+		# Escudo Primordial: a armadura do Guardião fica no lugar das cúpulas dos elementos
+		preload("res://scripts/world/guardiao_fx.gd").estado(self, visual, shield_prim and shield_hp > 0.0 and not dead, shield_hp / maxf(1.0, shield_max), shield_els)
+		var comum := shield_hp > 0.0 and not shield_prim
 		# Escudo de Chamas: cúpula enquanto durar, explosão quando acaba
-		preload("res://scripts/world/fogo_fx.gd").escudo_estado(self, shield_hp > 0.0 and shield_els.has("fogo") and not dead)
-		preload("res://scripts/world/lava_fx.gd").escudo_estado(self, shield_hp > 0.0 and shield_els.has("lava") and not shield_els.has("fogo") and not dead)
-		preload("res://scripts/world/agua_fx.gd").escudo_estado(self, shield_hp > 0.0 and shield_els.has("agua") and not dead)
-		preload("res://scripts/world/gelo_fx.gd").escudo_estado(self, shield_hp > 0.0 and shield_els.has("gelo") and not shield_els.has("agua") and not dead)
-		preload("res://scripts/world/vento_fx.gd").escudo_estado(self, shield_hp > 0.0 and shield_els.has("vento") and not dead)
-		preload("res://scripts/world/raio_fx.gd").escudo_estado(self, shield_hp > 0.0 and shield_els.has("raio") and not shield_els.has("vento") and not dead)
-		preload("res://scripts/world/terra_fx.gd").escudo_estado(self, shield_hp > 0.0 and shield_els.has("terra") and not shield_els.has("natureza") and not dead, shield_hp)
-		preload("res://scripts/world/casca_fx.gd").escudo_estado(self, visual, shield_hp > 0.0 and shield_els.has("natureza") and not dead)
+		preload("res://scripts/world/fogo_fx.gd").escudo_estado(self, comum and shield_els.has("fogo") and not dead)
+		preload("res://scripts/world/lava_fx.gd").escudo_estado(self, comum and shield_els.has("lava") and not shield_els.has("fogo") and not dead)
+		preload("res://scripts/world/agua_fx.gd").escudo_estado(self, comum and shield_els.has("agua") and not dead)
+		preload("res://scripts/world/gelo_fx.gd").escudo_estado(self, comum and shield_els.has("gelo") and not shield_els.has("agua") and not dead)
+		preload("res://scripts/world/vento_fx.gd").escudo_estado(self, comum and shield_els.has("vento") and not dead)
+		preload("res://scripts/world/raio_fx.gd").escudo_estado(self, comum and shield_els.has("raio") and not shield_els.has("vento") and not dead)
+		preload("res://scripts/world/terra_fx.gd").escudo_estado(self, comum and shield_els.has("terra") and not shield_els.has("natureza") and not dead, shield_hp)
+		preload("res://scripts/world/casca_fx.gd").escudo_estado(self, visual, comum and shield_els.has("natureza") and not dead)
 		_aura.immortal = immortal_t > 0.0 and not photo_mode
 		_aura.wing_cols = [Spellbook.ELEMENTS[elem_a()].cor, Spellbook.ELEMENTS[elem_b()].cor]
 		_aura.hot = hot_t > 0.0

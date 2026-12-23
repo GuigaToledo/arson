@@ -1,0 +1,212 @@
+<script id="primlib" type="x-shader/x-fragment">
+// ===== primordiais de Natureza (peças: ferramentas/sprites3d/primordial_natureza_pecas.py e armadura_tartaruga.py) =====
+uniform sampler2D uPlaA, uPlaB, uPed, uCol, uArv, uGar, uRai, uTar, uVes, uGente;
+const float MT=.1733;      // um metro do mundo na tela
+const vec3 JADE=vec3(.22,1.,.52), VIO=vec3(.58,.22,1.);
+void por(inout vec3 col,vec4 f,float a){ col=col*(1.-f.a*a)+f.rgb*a; }          // cor já multiplicada pelo alfa
+void clarao(inout vec3 col,vec2 p,vec2 c,vec3 k,float r,float f){ if(f>0.) col+=k*exp(-length(p-c)*r)*f; }
+vec4 cel(sampler2D s,vec2 u,vec2 g,float n){ if(u.x<.004||u.x>.996||u.y<.004||u.y>.996) return vec4(0.); return texture2D(s,(vec2(mod(n,g.x),floor(n/g.x+.001))+u)/g); }
+vec4 vulto(vec2 p,vec2 pe,float n,float g){ vec2 m=pe+vec2(0.,.10); vec2 q=m+rot(g)*(p-m)-pe; return cel(uGente,vec2(.5,.90)+vec2(q.x,-q.y)/(MT*3.),vec2(8.,5.),n); }
+void pessoa(inout vec3 col,vec2 p,vec2 pe,float n,float g,float luz,vec3 k){
+  vec4 a=vulto(p,pe,n,g); float b=clamp(a.a-vulto(p+vec2(.006,.004),pe,n,g).a,0.,1.); col=col*(1.-a.a)+a.rgb*(.66+k*luz*.8); col+=k*b*min(1.,luz*1.2); }
+// raio colorido
+void fioC(inout vec3 col,float d,float w,float f,vec3 k){
+  float px=pixel(); w=max(min(w,.0032)+max(w-.0032,0.)*.48,px*.55); if(d>w*16.+.06) return; float ap=smoothstep(w*16.+.06,w*8.+.02,d);
+  col+=k*exp(-d/(w*3.4+.007))*.42*f*ap; col=mix(col,k,smoothstep(w*1.8+px,w*1.8-px,d)*f*.9); col=mix(col,mix(k,vec3(1.),.55),smoothstep(w*1.15+px,w*1.15-px,d)*f); col=mix(col,vec3(1.),smoothstep(w*.6+px*.7,w*.6-px*.7,d)*f); }
+void raioC(inout vec3 col,vec2 p,vec2 a,vec2 b,float w,float amp,float f,float s,vec3 k){
+  if(f<=0.) return; vec2 ab=b-a; float L=length(ab); if(L<.02) return; vec2 d=ab/L, q=p-a; float x=dot(q,d), y=dot(q,vec2(-d.y,d.x)), alc=amp+.13; if(x<-.04||x>L+.03||abs(y)>alc) return;
+  float pis=floor(T*15.)*7.31+s, u=clamp(x/L,0.,1.); f*=smoothstep(-.04,0.,x)*smoothstep(L+.03,L,x)*smoothstep(alc,alc*.6,abs(y));
+  float dt=max(abs(y-quebra(x,pis)*amp*smoothstep(0.,.12,u)*smoothstep(1.,.88,u))*.8,max(-x,x-L)), ga=1e3;
+  for(int j=0;j<2;j++){ float n=floor(x/.07)-float(j); if(n<0.) continue; float x0=(n+hash(vec2(n,pis)))*.07, v=x-x0, len=.05+.11*hash(vec2(n,pis+2.)); if(x0>L*.92||v<0.||v>len) continue;
+    float lado=hash(vec2(n,pis+4.))<.5?-1.:1., k0=x0/L, yb=quebra(x0,pis)*amp*smoothstep(0.,.12,k0)*smoothstep(1.,.88,k0)+lado*(.4+hash(vec2(n,pis+6.)))*v+(quina(v,n*9.+pis)-quina(0.,n*9.+pis))*.03; ga=min(ga,abs(y-yb)*.68+v/len*w*.45); }
+  fioC(col,ga,w*.25,f*.85,k); fioC(col,dt,w*(1.-.3*u),f,k); }
+// explosão de energia: núcleo claro, rolo colorido e fumaça roxa, com rasgos
+void estouroC(inout vec3 col,vec2 p,vec2 c,float t,float R,vec3 k,float s){
+  if(t<0.||t>1.1) return; vec2 q=(p-c)/R; q.y*=1.12; float d=length(q); if(d>2.3) return; float cr=.30+.80*ease(t/.26), n=fbm(q*2.6+s-T*.6+fbm(q*3.+s)*1.3), l=fbm(q*2.6+s-T*.6+vec2(.16,-.22)+fbm(q*3.+s)*1.3), h=1.-d/cr+(n-.5)*1.9;
+  float vivo=1.-smoothstep(.35,1.1,t+(n-.5)*.5), q_=1.-clamp(t/.55,0.,1.); vec3 f=mix(vec3(.028,.012,.05),vec3(.30,.18,.42),clamp(.5+(n-l)*3.6,0.,1.)); f=mix(f,k*.95,smoothstep(.10,.75,h)*q_); f=mix(f,mix(k,vec3(1.),.75),smoothstep(.45,1.05,h)*q_*q_*1.3);
+  col+=k*exp(-d*1.7)*q_*q_*.85; col=mix(col,f,smoothstep(.0,.20,h)*vivo*.94);
+  float a=atan(q.y,q.x), sec=floor(a*1.75), me=(sec+.5+(hash(vec2(sec,s))-.5)*.5)/1.75, rr=length(p-c), RR=R*(.9+.8*hash(vec2(sec,s+2.)))*ease(t/.14); if(t<.42&&rr<RR) fioC(col,abs((a-me)*rr-quebra(rr,sec*5.+s+floor(T*18.))*.06*smoothstep(.0,.05,rr))+smoothstep(RR*.6,RR,rr)*.004,.0042*(1.-rr/RR),1.-t/.42,mix(k,vec3(.8,.7,1.),.2)); }
+void brilhoC(inout vec3 col,vec2 p,vec2 c,vec3 k,float f){ col+=k*exp(-length((p-c)*vec2(.8,1.1))*2.6)*f; }
+// chão rachado com luz por baixo, que avança a partir do centro
+void racha(inout vec3 col,vec2 p,vec2 c,float R,float f,vec3 k,float s){
+  if(f<=0.||R<.02) return; vec2 q=plano(p,c); float d=length(q); if(d>R*1.25) return; vec2 g=q*7.+s+(vec2(noise(q*14.),noise(q*14.+7.))-.5)*.5, i=floor(g), u=fract(g), mr=vec2(0.); float md=9.;
+  for(int a=-1;a<2;a++) for(int b=-1;b<2;b++){ vec2 o=vec2(float(a),float(b)), h=vec2(hash(i+o),hash(i+o+31.)), r=o+h*.8+.1-u; float e=dot(r,r); if(e<md){ md=e; mr=r; } } md=9.;
+  for(int a=-1;a<2;a++) for(int b=-1;b<2;b++){ vec2 o=vec2(float(a),float(b)), h=vec2(hash(i+o),hash(i+o+31.)), r=o+h*.8+.1-u; vec2 e=r-mr; if(dot(e,e)>.0001) md=min(md,dot(.5*(mr+r),normalize(e))); }
+  float v=smoothstep(R*1.1,R*.55,d+(noise(q*5.+s)-.5)*R*.5), la=.085*v*(1.-.55*d/R); col*=1.-.80*f*v*smoothstep(la+.05,la*.5,md); col+=k*f*v*(smoothstep(la*.85,0.,md)*(1.1+.5*sin(T*7.-d*16.))+exp(-md*9.)*.16); col+=vec3(1.)*f*v*smoothstep(la*.32,0.,md)*.5; }
+// rocha arrancada do chão: tipo 0..7, giro contínuo
+void pedra(inout vec3 col,vec2 p,vec2 c,float S,float tipo,float giro,float f,vec3 luz){
+  vec2 u=vec2(.5)+vec2(p.x-c.x,c.y-p.y)/S; if(f<=0.||u.x<0.||u.x>1.||u.y<0.||u.y>1.) return; vec4 t=cel(uPed,u,vec2(8.),tipo*8.+floor(mod(giro,8.))); t.rgb*=.75+luz; por(col,t,f); }
+// terra levantada: nuvem de poeira marrom
+void terra(inout vec3 col,vec2 p,vec2 c,float rx,float ry,float f,float s,vec3 k){
+  if(f<=0.||rx<.01) return; vec2 q=(p-c)/vec2(rx,ry); float d=length(q); if(d>1.9) return; vec2 w=vec2(fbm(q*2.+s-T*.9),fbm(q*2.+s+5.+T*.4))-.5; float n=fbm(q*2.6+w*3.+s), al=fbm(q*2.6+w*3.+s+vec2(.12,-.18)), de=(1.-d)+(n-.5)*2.2; vec3 c_=mix(vec3(.10,.075,.055),vec3(.50,.40,.29),clamp(.5+(n-al)*3.5+q.y*.3,0.,1.)); col=mix(col,c_+k,smoothstep(-.1,.8,de)*f*.8); }
+// raiz que corre pelo chão de a até b; g = quanto já cresceu
+void raizChao(inout vec3 col,vec2 p,vec2 a,vec2 b,float g,float f,float seiva,float s){
+  if(f<=0.||g<=0.) return; vec2 d=plano(b,a); float L=length(d); d/=L; vec2 q=plano(p,a); float x=dot(q,d), y=dot(q,vec2(-d.y,d.x))*(s<.5?1.:-1.), u=x/L; if(u<0.||u>g+.02||abs(y)>.17) return;
+  vec2 U=vec2(.036+u*.93,.5-y/.34*1.0); vec4 t=texture2D(uRai,U); float so=texture2D(uRai,U+vec2(-.004,.05)).a; col*=1.-.5*so*(1.-t.a)*f; t*=smoothstep(g+.02,g-.05,u)*smoothstep(.17,.13,abs(y)); float pu=pow(.5+.5*sin(u*15.+T*9.+s*2.),10.); t.rgb+=t.a*JADE*pu*.75*seiva; t.rgb*=.95; por(col,t,f); col+=JADE*exp(-abs(y)*20.)*(.05+.25*pu)*seiva*f*smoothstep(g,g-.1,u); }
+// raízes que enlaçam: lado 0 atrás, 1 na frente
+void garras(inout vec3 col,vec2 p,vec2 c,float S,float g,float f,float lado){ if(f<=0.||g<=0.) return; vec2 u=vec2(.5,.78)+vec2(p.x-c.x,c.y-p.y)/S; if(u.x<0.||u.x>1.||u.y<0.||u.y>1.) return; float n=min(7.,floor(g*8.)); vec4 t=cel(uGar,u,vec2(8.,2.),n+8.*lado); t.rgb*=1.05+.25*sin(T*8.-p.y*40.); por(col,t,f); }
+// placas de casco feitas de luz, em volta de quem se protege
+void cascoLuz(inout vec3 col,vec2 p,vec2 c,vec2 R,float f,vec2 bate,float s){ if(f<=.003) return; vec2 q=(p-c)/R; float r=length(q); if(r>1.05) return; float z=sqrt(max(0.,1.-r*r)); vec2 g=q/(.55+.45*z)*2.6+s, i=floor(g), u=fract(g), mr=vec2(0.); float md=9.; for(int a=-1;a<2;a++) for(int b=-1;b<2;b++){ vec2 o=vec2(float(a),float(b)), h=vec2(hash(i+o),hash(i+o+31.)), k=o+h*.35+.32-u; float e=dot(k,k); if(e<md){ md=e; mr=k; } } md=9.; for(int a=-1;a<2;a++) for(int b=-1;b<2;b++){ vec2 o=vec2(float(a),float(b)), h=vec2(hash(i+o),hash(i+o+31.)), k=o+h*.35+.32-u, e=k-mr; if(dot(e,e)>.0001) md=min(md,dot(.5*(mr+k),normalize(e))); }
+  float perto=exp(-dot(p-bate,p-bate)*95.), bo=smoothstep(1.04,.80,r); col+=JADE*f*bo*(smoothstep(.07,0.,md)*(.35+1.5*perto)+.10*pow(r,3.)+perto*.30+.25*smoothstep(.02,.0,abs(fract(md*5.)-.5))*perto); col+=vec3(1.)*f*bo*smoothstep(.03,0.,md)*perto; }
+// fragmento de elemento: tipo 0 folha-lâmina, 1 labareda
+void fragm(inout vec3 col,vec2 p,vec2 o,vec2 d,float S,float tipo,vec3 k,float f){ if(f<=0.) return; vec2 q=p-o; if(dot(q,q)>S*S*30.) return; vec2 l=vec2(dot(q,d),dot(q,vec2(-d.y,d.x)))/S; col+=k*exp(-length(l)*1.5)*.55*f;
+  if(tipo<.5){ float x=l.x*.62, w=.42*(1.-x*x)*(1.-.35*x), m=w-abs(l.y-.10*x*x), ne=smoothstep(.10,.02,abs(l.y-.10*x*x)), ve=smoothstep(.16,.05,abs(fract(l.x*2.6-abs(l.y)*2.2)-.5)); vec3 c=mix(k*.55,k,step(0.,l.y)); c=mix(c,vec3(.92,1.,.85),max(ne,ve*.45)); if(abs(x)<1.) col=mix(col,c,smoothstep(-.03,.03,m)*f); float cd=smoothstep(-6.,-.6,l.x)*step(l.x,-.6); col+=k*cd*exp(-abs(l.y)*5.)*.7*f; }
+  else { float x=-l.x, n=fbm(vec2(x*1.5-T*7.,l.y*2.4+o.x*9.)), w=.62*smoothstep(-.75,-.1,x)*smoothstep(4.6,.2,x), h=w-abs(l.y+(n-.5)*.9*smoothstep(0.,2.,x))+(n-.5)*.55*smoothstep(-.2,1.2,x); vec3 c=mix(vec3(.85,.10,.01),k,smoothstep(0.,.22,h)); c=mix(c,vec3(1.,.78,.25),smoothstep(.20,.42,h)); c=mix(c,vec3(1.,.98,.85),smoothstep(.42,.58,h)); col=mix(col,c,smoothstep(-.02,.05,h)*f); } }
+void centelha(inout vec3 col,vec2 p,vec2 c,float r,vec3 k,float f){ if(f<=0.) return; float d=length(p-c); if(d>r*9.) return; col+=k*exp(-d/r*1.1)*f*.8; col=mix(col,vec3(1.),smoothstep(r*.6,r*.2,d)*f); }
+void folhaLuz(inout vec3 col,vec2 p,vec2 c,float an,float t,vec3 k,float f){ if(f<=0.) return; vec2 q=p-c; if(dot(q,q)>t*t*16.) return; col+=k*exp(-length(q)/t*1.7)*.42*f; q=rot(an)*q/t; q.y/=.4+.6*abs(cos(T*5.+an)); float m=.5*(1.-q.x*q.x)-abs(q.y), px=.0022/t; if(abs(q.x)<1.) col=mix(col,mix(k,vec3(1.),.45+.4*step(0.,q.y)),smoothstep(-px,px,m)*f*(1.-.4*smoothstep(.09,.03,abs(q.y)))); }
+</script>
+
+<!-- 1 · Singularidade -->
+<script class="cena" data-nome="1 · Singularidade — Planeta Morto" data-dur="10.4" type="x-shader/x-fragment">
+const vec2 G=vec2(.06,-.13); const vec2 O=G+vec2(0.,.33);
+const float NASCE=.7, FECHA=6.5, PONTO=7.05, BUM=7.5;
+void disco(inout vec3 col,vec2 p,float R,float f,float lado){      // luz dobrada em volta do núcleo: aro por trás e disco inclinado
+  if(f<=0.) return; vec2 q=rot(.20)*(p-O)/R; float r=length(q); if(r>4.2) return;
+  if(lado<0.){ float a=atan(q.y,q.x), n=fbm(vec2(a*2.+T*1.2+sin(a),r*7.)); float w=smoothstep(.95,1.08,r)*smoothstep(1.75,1.12,r+(n-.5)*.5); col=mix(col,mix(VIO*.9,vec3(1.,.93,1.),smoothstep(1.5,1.08,r)),w*f); col+=VIO*exp(-max(r-1.,0.)*1.5)*.55*f; }
+  vec2 e=q*vec2(1.,4.4); float d=length(e); if((lado>0.)==(q.y>0.)) return; float a=atan(e.y,e.x), n=noise(vec2(d*13.,a*1.2-T*3.4))*.6+.4*noise(vec2(d*29.,a*2.-T*5.)), w=smoothstep(1.15,1.45,d)*smoothstep(3.5,1.7,d+(n-.5)*1.2);
+  vec3 k=mix(vec3(.36,.10,.95),vec3(1.,.55,.95),smoothstep(2.9,1.9,d)); k=mix(k,vec3(1.,.98,.94),smoothstep(2.1,1.35,d+(.5-n)*.8)); col=mix(col,k*(.65+.7*n),w*f*(.55+.45*n)); }
+void main(){
+  vec2 p=quadroTela(gl_FragCoord.xy)*1.24+vec2(0.,.10); float t=T-BUM, bum=step(0.,t), forca=seg(NASCE,2.2)*(1.-seg(FECHA+.2,PONTO)), sil=seg(PONTO-.1,PONTO+.1)*(1.-bum), esm=seg(FECHA,PONTO), nasc=ease(seg(NASCE,1.7)), R=.082*nasc*(1.-.92*esm)*(1.-bum);
+  p+=treme(.007*forca+.012*esm*(1.-sil)*(1.-bum)+.10*bum*(1.-seg(BUM,BUM+1.0))); vec2 cp=p;
+  { vec2 q=p-O; float r2=dot(q,q); p-=q*min(.62,(R*R*1.6)/(r2+.0008))*(1.-bum); }      // o fundo entorta em volta do núcleo
+  vec3 col=chaoIso(p,0.,G); float d=length(plano(p,G)); float lz=.55*forca+.3*esm+2.4*bum*(1.-seg(BUM,BUM+1.)); col*=1.+vec3(2.6,1.5,4.6)*lz*(exp(-d*2.3)*1.1+.08); col*=1.-.42*forca*smoothstep(.2,.95,d);
+  float ab=max(forca,bum*(1.-seg(9.,10.2))); racha(col,p,G,.95*ease(seg(1.,3.6)),ab,mix(VIO,vec3(1.,.55,.9),bum*(1.-seg(BUM,9.))*.6),3.);
+  col*=1.-.72*seg(1.2,4.)*(1.-seg(9.2,10.2))*smoothstep(.36,.10,d+(noise(plano(p,G)*9.)-.5)*.14);      // cratera de onde a terra foi arrancada
+  circulo(col,p,G,DEITADO,.26*ease(seg(.1,.6)),seg(.1,.4)*(1.-seg(1.4,2.)));
+  // inimigos puxados e presos no chão; no fim, jogados longe
+  float pu=ease(seg(1.2,4.2)), em=bum*(1.-pow(1.-clamp(t/.8,0.,1.),2.5)), voa=.13*sin(3.1416*clamp(t/.75,0.,1.))*bum; vec2 a1=mix(vec2(.62,.16),G+vec2(.31,.10),pu), a2=mix(vec2(-.52,.20),G+vec2(-.31,.10),pu), a3=mix(vec2(.52,-.42),G+vec2(.25,-.20),pu); a1+=vec2(.26,.09)*em; a2+=vec2(-.27,.08)*em; a3+=vec2(.24,-.12)*em;
+  float tr=(noise(vec2(T*21.,2.))-.5)*.008*forca, gr=seg(3.4,4.6)*(1.-seg(BUM,BUM+.15)); sombra(col,p,a1,.12,.5); sombra(col,p,a2,.12,.5);
+  garras(col,p,a1,.60,gr,1.,0.); boneco(col,uIni,p,a1+vec2(tr,voa),.00235,vec2(240.,330.9),480.,lz*.5); garras(col,p,a1,.60,gr,1.,1.); garras(col,p,a2,.60,gr,1.,0.); boneco(col,uIni,p,a2+vec2(-tr,voa*.8),.00235,vec2(240.,330.9),480.,lz*.5); garras(col,p,a2,.60,gr,1.,1.);
+  // o que é arrancado do chão sobe em espiral até o núcleo
+  p=cp; float n=clamp((T-1.1)/(FECHA-1.1),0.,1.)*63., vivo=(1.-bum)*step(.01,nasc); vec3 lp=vec3(.30,.14,.55)*.45*forca;
+  for(int k=0;k<2;k++){ float L=k==0?1.:-1.;
+    if(k==0){ disco(col,p,R*1.18,vivo*(1.-seg(3.9,5.2))*(1.-sil),-1.); if(vivo>.5){ vec2 u=vec2(.5)+vec2(p.x-O.x,O.y-p.y)/(.74*(1.-.94*esm*esm)); vec4 q=cel(uPlaA,u,vec2(8.),floor(n)); q.rgb*=.42+1.0*dot(q.rgb,vec3(.4))+.9*esm; por(col,q,1.); float r=length(p-O); col=mix(col,vec3(.004,.0,.012),smoothstep(R+.0025,R-.0025,r)*(1.-sil)); col+=vec3(.9,.7,1.)*exp(-abs(r-R)*190.)*.9*(1.-sil)*step(.004,R); } }
+    else { disco(col,p,R*1.18,vivo*(1.-seg(3.6,5.6)),1.); if(vivo>.5&&sil<1.){ vec2 u=vec2(.5)+vec2(p.x-O.x,O.y-p.y)/(.74*(1.-.94*esm*esm)); vec4 q=cel(uPlaB,u,vec2(8.),floor(n)); q.rgb*=.42+1.0*dot(q.rgb,vec3(.4))+.9*esm; q.rgb+=q.a*VIO*(esm*1.3+.10*seg(5.6,6.5)*(1.+sin(T*20.))); por(col,q,1.); } }
+    for(int i=0;i<17;i++){ float fi=float(i), h=hash(vec2(fi,5.)), c0=fract(h+T*(.17+.10*hash(vec2(fi,6.)))), an=fi*2.4+T*.9+c0*5.5, r=mix(.62,.05,pow(c0,.75)); vec2 o=vec2(cos(an)*r,sin(an)*r*.5); if((o.y>0.?1.:-1.)!=L) continue; float y=.33*smoothstep(.05,.95,c0); pedra(col,p,G+o+vec2(0.,y),(.055+.085*h*h)*(1.-.5*c0),mod(fi,8.),T*(5.+4.*h)+fi,forca*smoothstep(0.,.1,c0)*smoothstep(1.,.9,c0)*step(T-c0/(.17+.10*hash(vec2(fi,6.))),99.),lp); }
+    for(int i=0;i<4;i++){ float fi=float(i)+float(k)*4.; float c0=fract(T*.5+fi*.27), an=fi*1.7+T*2.2; vec2 e=vec2(cos(an),sin(an)*.5); if((e.y>0.?1.:-1.)!=L) continue; terra(col,p,G+e*mix(.5,.08,c0)+vec2(0.,.30*c0*c0),.11*(1.-.5*c0),.07,forca*.42*sin(3.1416*c0),fi*7.,vec3(.04,.0,.07)); }
+    if(k==0){ pessoa(col,p,M+vec2(-.10,-.04),1.,0.,lz*.5,VIO); } }
+  sombra(col,p,a3,.12,.5); garras(col,p,a3,.60,gr,1.,0.); boneco(col,uIni,p,a3+vec2(tr,voa),.00235,vec2(240.,330.9),480.,lz*.5); garras(col,p,a3,.60,gr,1.,1.);
+  for(int i=0;i<4;i++){ float fi=float(i), q=floor(T*9.+fi*.3), an=6.283*hash(vec2(q,fi)); vec2 e=vec2(cos(an),sin(an)); raioC(col,p,O+e*.15,O+vec2(cos(an+1.2),sin(an+1.2))*.17,.0024,.10,forca*step(.55-.4*seg(5.,6.5),hash(vec2(q,fi+3.)))*(1.-fract(T*9.+fi*.3)),fi*9.+q,VIO); }
+  col+=VIO*.20*forca*exp(-length(p-O)*3.2);
+  // esmagado num ponto, um instante de silêncio
+  float gl=dot(col,vec3(.33)); col=mix(col,vec3(gl*.30,gl*.27,gl*.40),sil*.92); { vec2 q=p-O; float r=length(q), pi=esm*(1.-bum); col=mix(col,vec3(1.),smoothstep(.007,.003,r)*sil); col+=(vec3(1.,.9,1.)*exp(-r*70.)+vec3(.8,.6,1.)*exp(-abs(q.y)*260.)*exp(-abs(q.x)*5.)*.9)*sil; float an=mod(T,1.); col+=VIO*exp(-abs(r-.5*(1.-ease(seg(FECHA+.1,PONTO+.1))))*38.)*pi*(1.-sil)*.7; }
+  // explosão
+  if(bum>.5){ float rr=1.7*ease(t/1.0), f=1.-seg(BUM+.35,BUM+1.1); float gd=length(plano(p,G)); vec3 bg=col; col+=(vec3(.9,.7,1.)*exp(-abs(gd-rr)*16.)*.9+vec3(1.)*exp(-abs(gd-rr)*55.)*.8)*f;
+    for(int i=0;i<12;i++){ float fi=float(i), an=fi*.5236+.2; vec2 e=vec2(cos(an),sin(an)*.5); terra(col,p,G+e*(rr*.72+.03)+vec2(0.,.04),.14+.10*t,.08+.05*t,(1.-seg(BUM+.5,BUM+2.))*.85*step(.04,t),fi*9.,VIO*.10*f); }
+    estouroC(col,p,O+vec2(0.,-.05),t*.72,.50,vec3(.66,.26,1.),4.); estouroC(col,p,O+vec2(.02,-.12),t*.85-.06,.34,vec3(1.,.52,.80),9.);
+    for(int i=0;i<24;i++){ float fi=float(i), h=hash(vec2(fi,2.)), an=fi*2.4+h, ve=.45+.65*hash(vec2(fi,3.)), tq=t; vec2 e=vec2(cos(an),sin(an)*.55)*ve; float z=.33+(.35+.75*h)*t-1.55*t*t; if(z<0.){ tq=((.35+.75*h)+sqrt((.35+.75*h)*(.35+.75*h)+2.046))/3.1; z=0.; } vec2 o=G+e*tq*.95+vec2(0.,z); float s=.06+.12*hash(vec2(fi,4.)), al=1.-seg(9.2,10.1); if(z>0.) terra(col,p,o-vec2(e.x,e.y+.35*(.35+.75*h)-1.5*t)*.05,s*.5,s*.42,.4*f,fi,vec3(.12,.03,.18)*f); pedra(col,p,o,s,mod(fi,8.),(z>0.?t:tq)*(9.+9.*h)+fi,al,vec3(.6,.25,.8)*f); }
+    clarao(col,p,O+vec2(0.,-.06),vec3(1.,.92,1.),2.6,1.7*(1.-clamp(t/.38,0.,1.))); }
+  brilhoC(col,p,O,VIO,.10*forca); gl_FragColor=fim(col);
+}
+</script>
+
+<!-- 2 · Lei da Matéria -->
+<script class="cena" data-nome="2 · Lei da Matéria — Colunas Ancestrais" data-dur="9.8" type="x-shader/x-fragment">
+const vec2 C=vec2(.02,-.09), LADO=vec2(.150,-.079); const float CAI=7.7, KC=.2166;
+vec2 pePilar(float i){ return C+LADO*(i-3.); }
+float dist3(float i){ return abs(i-3.); }
+float nasce(float i){ return .75+.13*dist3(i); }
+float quebraT(float i){ return CAI+.16*dist3(i); }
+float tipo(float i){ return mod(i,2.)>.5?(abs(i-3.)<.5?0.:abs(i-3.)>1.5?0.:0.):3.; }
+float bate(float t0){ float t=T-t0; return step(0.,t)*exp(-max(t,0.)*5.); }
+void pilar(inout vec3 col,vec2 p,float i){
+  vec2 c=pePilar(i); if(abs(p.x-c.x)>.30||p.y<c.y-.12||p.y>c.y+.62) return; float tp=(i<.5||i>5.5)?1.:mod(i,2.)>.5?0.:3.; if(tp==0.&&(i<1.5)) tp=2.; float t=T-nasce(i), lan=tp>2.5?1.:0., g=clamp(t/(lan>.5?.20:.42),0.,1.), s=1.-(1.-pow(1.-g,3.))*(1.+.10*sin(g*3.1416)), q=T-quebraT(i); if(t<0.) return;
+  float al=.40*(1.-g*0.); vec2 u=vec2(.5,.85)+vec2(p.x-c.x,(c.y-p.y-s*.40)/1.6)/(1.7*KC); float ex=(p.x-c.x)/(.36*KC*(lan>.5?1.25:1.)), base=c.y-.36*KC*.62*sqrt(max(0.,1.-ex*ex)); if(g<1.&&p.y<base) return;
+  vec2 gr=vec2(8.,4.); if(q<0.){ vec4 a=cel(uCol,u,gr,tp*8.), b=cel(uCol,u,gr,tp*8.+1.); float h=(p.y-c.y)/.36, ac=seg(1.7+.1*dist3(i),2.2+.1*dist3(i)), on=smoothstep(h-.05,h+.10,ac*1.2)*(.80+.20*sin(T*4.+i)), hit=bate(4.05)*exp(-abs(i-4.)*1.1)+bate(5.55)*exp(-abs(i-2.)*1.1), bs=clamp(a.a-cel(uCol,u+vec2(.02,.012),gr,tp*8.).a,0.,1.);
+      vec4 r=mix(a,b,clamp(on*step(.01,ac),0.,1.)); r.rgb+=max(b.rgb-a.rgb,0.)*(hit*1.6+.35*pow(.5+.5*sin(h*9.-T*5.),4.)*ac); r.rgb*=.92; por(col,r,1.); col+=JADE*bs*(.18*ac+.5*hit); }
+  else { float n=q/.95*6.; if(n<7.){ float k=min(5.,floor(n)); vec4 a=cel(uCol,u,gr,tp*8.+2.+k); a.rgb*=1.+JADE*1.3*exp(-q*6.); por(col,a,1.-smoothstep(5.8,7.,n)); } } }
+// corrente de elos de luz entre duas colunas
+void elos(inout vec3 col,vec2 p,vec2 a,vec2 b,float cai,float f,float g,float s){
+  if(f<=0.) return; vec2 ab=b-a, q; float L=length(ab), k=(p.x-a.x)/ab.x; if(k<0.||k>1.) return; float x=k*L; q=p-(a+ab*k-vec2(0.,cai*4.*k*(1.-k)+.004*sin(T*3.+k*7.+s))); float y=q.y*ab.x/L; if(abs(y)>.07||k>g) return;
+  float w=.0125, c=x/w+T*0., i=floor(c), u=(fract(c)-.5)*w, e; if(mod(i,2.)<.5){ vec2 z=vec2(u,y)/vec2(w*.86,w*.52); e=abs(length(z)-1.)*w*.52; } else e=max(abs(y)-.0018,abs(u)-w*.62); float px=pixel(); col+=JADE*exp(-abs(y)*85.)*.26*f; col=mix(col,JADE*.95,smoothstep(.0036+px,.0036-px,e)*f); col=mix(col,vec3(.88,1.,.93),smoothstep(.0017+px,.0017-px,e)*f); float pu=exp(-abs(fract(k+s*.3-T*.8)-.5)*22.); col+=vec3(.7,1.,.85)*pu*exp(-abs(y)*120.)*f; }
+float topo(float i){ return (i<.5||i>5.5)?.225:mod(i,2.)<.5?.20:i<1.5?.165:.285; }
+void main(){
+  vec2 p=quadroTela(gl_FragCoord.xy)*1.18+vec2(.02,.115); float sobe=seg(.75,1.4)*(1.-seg(1.5,2.1)), cai=seg(CAI,CAI+.2)*(1.-seg(8.5,9.2)), ac=seg(1.7,2.6)*(1.-seg(CAI,CAI+.5)), h1=bate(4.05), h2=bate(5.55);
+  p+=treme(.030*sobe+.020*(h1+h2)+.026*cai); vec3 col=chaoIso(p,0.,C); vec2 r=plano(p,C), d=normalize(plano(LADO,vec2(0.))), y_=vec2(dot(r,d),dot(r,vec2(-d.y,d.x))); float faixa=max(abs(y_.x)-.55,0.)+abs(y_.y); col*=1.+vec3(.9,3.4,1.9)*(.60*ac+.6*(h1+h2)+.5*cai)*exp(-faixa*4.5);
+  circulo(col,p,M,DEITADO,.17*ease(seg(.1,.5)),seg(.1,.35)*(1.-seg(1.1,1.7)));
+  // linha de força corre no chão antes das colunas
+  { float li=smoothstep(.62*ease(seg(.45,1.)),.62*ease(seg(.45,1.))-.08,abs(y_.x)); col+=JADE*li*(exp(-abs(y_.y+(noise(vec2(y_.x*18.,1.))-.5)*.05)*60.)*1.1+exp(-abs(y_.y)*12.)*.22)*seg(.45,.6)*(1.-.75*seg(1.3,2.))*(1.-seg(CAI,CAI+.6)); }
+  for(int i=0;i<4;i++){ float fi=float(i); racha(col,p,C+LADO*(fi*2.-3.),.30*seg(.8+.13*dist3(fi*2.),1.4),(1.-seg(8.8,9.7))*(.35+.65*(1.-seg(1.5,3.))),JADE*.75,fi*5.); }
+  // inimigos do outro lado: um é jogado pela lança, dois batem na parede e voltam
+  float v=T-.95, em=clamp(v/.7,0.,1.); vec2 b0=vec2(.23,.13)+vec2(.16,.10)*ease(em); float vo=.17*sin(3.1416*em); float av1=smoothstep(2.9,4.05,T)-.55*ease((T-4.05)/.6)*step(4.05,T)+.35*seg(5.2,7.), av2=smoothstep(4.3,5.55,T)-.5*ease((T-5.55)/.6)*step(5.55,T)+.3*seg(6.4,7.6); vec2 b1=mix(vec2(.62,.10),vec2(.345,-.115),av1), b2=mix(vec2(.06,.33),vec2(-.015,.085),av2);
+  sombra(col,p,b0,.12,.5); sombra(col,p,b1,.12,.5); sombra(col,p,b2,.12,.5); vec2 z=vec2((noise(vec2(T*30.,1.))-.5)*.012*(1.-seg(1.6,2.4)),0.);
+  boneco(col,uIni,p,b2+vec2(0.,abs(sin(T*8.))*.010),.00235,vec2(240.,330.9),480.,.35*ac+h2); boneco(col,uIni,p,b0+z+vec2(0.,vo),.00235,vec2(240.,330.9),480.,.3*ac); boneco(col,uIni,p,b1+vec2(0.,abs(sin(T*8.+1.))*.010),.00235,vec2(240.,330.9),480.,.35*ac+h1);
+  for(int k=0;k<7;k++){ float i=float(k); vec2 c=pePilar(i); float t=T-nasce(i), q=T-quebraT(i); sombra(col,p,c+vec2(.02,.0),.11,.6*step(0.,t)*(1.-seg(9.,9.7)));
+    if(t>0.&&t<1.4) terra(col,p,c+vec2(0.,.035),.11+.05*t,.06+.05*t,(1.-t/1.4)*.75,i*5.,JADE*.08);
+    pilar(col,p,i);
+    if(t>0.&&t<1.1){ terra(col,p,c+vec2(0.,-.03),.10+.06*t,.035+.04*t,(1.-t/1.1)*.95,i*9.+3.,JADE*.06); for(int j=0;j<3;j++){ float fj=float(j)+i*3., an=fj*2.4; vec2 e=vec2(cos(an)*.22,.05*sin(an)); pedra(col,p,c+e*t+vec2(0.,.62*t-1.05*t*t),.040+.035*hash(vec2(fj,1.)),mod(fj,8.),t*14.+fj,1.-smoothstep(.55,.75,t),vec3(.1,.35,.2)); } }
+    if(q>0.&&q<1.5) terra(col,p,c+vec2(0.,.02+.05*q),.13+.10*q,.07+.07*q,(1.-q/1.5)*.7,i*7.+1.,JADE*.12*exp(-q*3.));
+    if(k<6){ float f=seg(2.2+.12*dist3(i),2.6+.12*dist3(i))*(1.-step(min(quebraT(i),quebraT(i+1.)),T)); vec2 a=c+vec2(.0,topo(i)), b=pePilar(i+1.)+vec2(0.,topo(i+1.)); float g=1.05*ease(seg(2.2+.12*dist3(i),2.75+.12*dist3(i))); elos(col,p,a,b,.026,f,g,i); elos(col,p,a-vec2(0.,.095),b-vec2(0.,.095),.020,f,g,i+3.); } }
+  if(h1>.01){ vec2 o=b1+vec2(-.07,.13); clarao(col,p,o,vec3(.7,1.,.82),13.,h1*1.2); for(int j=0;j<6;j++){ float fj=float(j), an=fj*1.05+.3; raioC(col,p,o,o+vec2(cos(an),sin(an))*(.05+.13*(1.-h1)),.0026,.06,h1,fj*7.+floor(T*16.),JADE); } }
+  if(h2>.01){ vec2 o=b2+vec2(0.,.08); clarao(col,p,o,vec3(.7,1.,.82),13.,h2*1.2); for(int j=0;j<6;j++){ float fj=float(j), an=fj*1.05+.7; raioC(col,p,o,o+vec2(cos(an),sin(an))*(.05+.13*(1.-h2)),.0026,.06,h2,fj*7.+floor(T*16.),JADE); } }
+  sombra(col,p,M,.075,.5); pessoa(col,p,M+vec2(-.05,-.02),T<1.9?24.+min(5.,floor(max(T-.3,0.)*7.)):7.,0.,.3*ac+sobe*.5,JADE); 
+  for(int i=0;i<14;i++){ float fi=float(i), c0=fract(hash(vec2(fi,1.))+T*.22); vec2 o=pePilar(mod(fi,7.))+vec2((hash(vec2(fi,2.))-.5)*.12,-.01+.36*c0); centelha(col,p,o,.0028,JADE,ac*sin(3.1416*c0)); }
+  gl_FragColor=fim(col);
+}
+</script>
+
+<!-- 3 · Gênese -->
+<script class="cena" data-nome="3 · Gênese — Árvore da Vida" data-dur="10.2" type="x-shader/x-fragment">
+const vec2 C=vec2(.05,-.10), AL=vec2(-.62,.02); const float S=.94, FIMG=8.0;
+void arvore(inout vec3 col,vec2 p,float n,float f,float luz){ vec2 g=p-C; g.x+=.006*sin(T*1.6+p.y*4.)*smoothstep(.1,.6,g.y); vec2 u=vec2(.5,.85)+vec2(g.x,-g.y/1.2)/S; if(u.x<0.||u.x>1.||u.y<0.||u.y>1.||n<0.) return; vec2 G=vec2(5.,2.); float a=floor(min(n,9.)), b=min(a+1.,9.), k=smoothstep(.0,1.,n-a); vec4 t=mix(cel(uArv,u,G,a),cel(uArv,u,G,b),n>=9.?0.:k);
+  float bri=noise(g*38.+T*vec2(.7,.3)), on=pow(.5+.5*sin(g.y*17.-T*5.),8.); t.rgb*=.98+.30*luz*smoothstep(.45,.85,bri)*smoothstep(.2,.35,g.y); t.rgb+=t.a*JADE*on*luz*.35*smoothstep(.36,.2,g.y)*smoothstep(.12,.02,abs(g.x)); float ds=smoothstep(f*1.25-.0,f*1.25-.22,fbm(g*11.)+g.y*.25); if(f<1.){ t.rgb+=t.a*vec3(.7,1.,.5)*smoothstep(f*1.25-.24,f*1.25-.04,fbm(g*11.)+g.y*.25)*1.4; t*=ds; } por(col,t,1.); }
+void curado(inout vec3 col,vec2 p,vec2 pe,float f,float s){ if(f<=0.) return; float d=length(plano(p,pe)); col+=vec3(.45,1.,.45)*(exp(-abs(d-.11)*55.)*.7+exp(-d*13.)*.45)*f; for(int i=0;i<7;i++){ float fi=float(i), c0=fract(hash(vec2(fi,s))+T*.55); vec2 o=pe+vec2((hash(vec2(fi,s+1.))-.5)*.17,.02+.32*c0), q=abs(p-o); float r=.0095, a=sin(3.1416*c0)*f; if(q.x+q.y>.05) continue; float m=min(max(q.x-r,q.y-r*.33),max(q.y-r,q.x-r*.33)); col+=vec3(.35,1.,.4)*exp(-max(m,0.)*180.)*.5*a; col=mix(col,vec3(.88,1.,.82),smoothstep(.0014,-.0014,m)*a); } }
+void main(){
+  vec2 p=quadroTela(gl_FragCoord.xy)*1.20+vec2(0.,.12); float cres=seg(.7,2.5), n=cres*9., viva=seg(1.6,2.8)*(1.-seg(FIMG,9.2)), some=1.-seg(FIMG,9.6);
+  p+=treme(.012*seg(.6,.9)*(1.-seg(2.,2.8))); vec3 col=chaoIso(p,0.,C); vec2 q=plano(p,C); float d=length(q); col*=1.+vec3(2.1,4.6,2.0)*(.12*seg(.3,1.)+.62*viva)*(exp(-d*1.9)*1.1+.10);
+  // campo que floresce em volta
+  { float R=.88*ease(seg(1.2,3.2)), b=smoothstep(R,R-.16,d+(noise(q*7.)-.5)*.16)*some; float gm=fbm(q*15.); vec3 gv=mix(vec3(.02,.10,.035),vec3(.10,.36,.10),smoothstep(.35,.7,gm)); gv*=.7+.6*exp(-d*1.6); col=mix(col,gv,b*smoothstep(.34,.52,gm+.25*exp(-d*3.))*.80); vec2 g=q*13., id=floor(g), f=fract(g)-.5-(vec2(hash(id),hash(id+9.))-.5)*.5; float fl=step(.86,hash(id+3.))*b, an=atan(f.y,f.x), rr=length(f); vec3 kf=hash(id+5.)<.5?vec3(1.,.95,.70):vec3(.75,1.,.88); col=mix(col,kf,fl*smoothstep(.03,-.03,rr-.12-.06*cos(an*5.))); col=mix(col,vec3(1.,.72,.16),fl*smoothstep(.06,.03,rr)); col+=JADE*exp(-abs(d-R)*22.)*.5*seg(1.2,1.4)*(1.-seg(3.2,4.4)); }
+  circulo(col,p,C,DEITADO,.25*ease(seg(.1,.6)),seg(.1,.4)*(1.-seg(1.6,2.4)));
+  // alvos: dois comuns presos; o chefe (maior) segue andando com as raízes grudadas
+  vec2 e1=C+vec2(.42,.11), e2=C+vec2(-.38,.17), ch=mix(C+vec2(.46,-.22),C+vec2(.17,-.26),seg(1.,8.2)); float g1=ease(seg(1.9,2.9)), g2=ease(seg(2.1,3.1)), g3=ease(seg(2.3,3.3)), l1=seg(2.7,3.6), l2=seg(2.9,3.8), l3=.55*seg(3.1,3.9), f=1.-seg(FIMG,FIMG+.7), se=viva*seg(3.2,3.8);
+  sombra(col,p,C,.20*cres,.55*some); raizChao(col,p,C+vec2(.05,.01),e1,g1,f,se,0.); raizChao(col,p,C+vec2(-.05,.01),e2,g2,f,se,1.); raizChao(col,p,C+vec2(.03,-.02),ch,g3,f,se,2.);
+  float ba=pow(.5+.5*sin(T*6.),6.)*se; vec2 z=vec2((noise(vec2(T*22.,4.))-.5)*.008*se,0.);
+  sombra(col,p,e1,.12,.5); sombra(col,p,e2,.12,.5); garras(col,p,e2,.60,l2,f,0.); boneco(col,uIni,p,e2+z,.00235,vec2(240.,330.9),480.,.2+ba*.7); garras(col,p,e2,.60,l2,f,1.); garras(col,p,e1,.60,l1,f,0.); boneco(col,uIni,p,e1-z,.00235,vec2(240.,330.9),480.,.2+ba*.7); garras(col,p,e1,.60,l1,f,1.);
+  sombra(col,p,AL,.075,.5); pessoa(col,p,AL,1.,0.,.25*viva,vec3(.5,1.,.5));
+  col+=vec3(.30,.75,.28)*exp(-length((p-C-vec2(0.,.42))*vec2(1.,1.15))*4.2)*.34*viva;
+  arvore(col,p,n,some>=1.?1.:some,viva); terra(col,p,C+vec2(0.,.0),.16,.06,seg(.7,.9)*(1.-seg(1.8,2.6))*.8,3.,JADE*.08);
+  sombra(col,p,M,.075,.5); pessoa(col,p,M+vec2(-.04,-.02),T<2.1?24.+min(5.,floor(max(T-.3,0.)*7.)):7.,0.,.25*viva,vec3(.5,1.,.5));
+  { float an=abs(sin(T*3.2))*.012; sombra(col,p,ch,.16,.55); garras(col,p,ch,.66,l3,f,0.); boneco(col,uIni,p,ch+vec2(0.,an),.00305,vec2(240.,330.9),480.,.2+ba*.7); garras(col,p,ch,.66,l3,f,1.); }
+  // vida sugada: gotas de seiva correm pela raiz, sobem o tronco e viram folhas de luz
+  for(int i=0;i<18;i++){ float fi=float(i), w=mod(fi,3.), c0=fract(T*.42+hash(vec2(fi,2.))); vec2 a=w<.5?e1:w<1.5?e2:ch, o; if(c0<.62){ float k=c0/.62; o=mix(a+vec2((hash(vec2(fi,4.))-.5)*.10,.17),a+vec2(0.,.03),smoothstep(0.,.25,k)); o=mix(o,C+vec2(0.,.03),smoothstep(.2,1.,k)); o.y+=.03*sin(k*3.14); } else { float k=(c0-.62)/.38; o=C+vec2(.012*sin(k*9.+fi),.03+.40*k); } centelha(col,p,o,.0058,vec3(.45,1.,.35),se*smoothstep(0.,.08,c0)*smoothstep(1.,.93,c0)); }
+  float cu=viva*seg(3.8,4.6); curado(col,p,M+vec2(-.04,-.02),cu,1.); curado(col,p,AL,cu,11.);
+  for(int i=0;i<16;i++){ float fi=float(i), c0=fract(T*.27+hash(vec2(fi,7.))), al=mod(fi,2.); vec2 o0=C+vec2((hash(vec2(fi,8.))-.5)*.46,.36+.22*hash(vec2(fi,9.))), o1=(al<.5?M+vec2(-.04,.10):AL+vec2(0.,.12)), o=mix(o0,o1,c0*c0*(3.-2.*c0))+vec2(.04*sin(c0*9.+fi),.09*sin(3.1416*c0)); folhaLuz(col,p,o,T*2.+fi*2.,.0165,mix(vec3(.55,1.,.35),vec3(1.,.90,.40),step(.6,hash(vec2(fi,1.)))),cu*smoothstep(0.,.1,c0)*smoothstep(1.,.92,c0)); }
+  for(int i=0;i<18;i++){ float fi=float(i), k=T-FIMG-.9*hash(vec2(fi,3.)); vec2 o=C+vec2((hash(vec2(fi,5.))-.5)*.6,.18+.42*hash(vec2(fi,6.)))+vec2(.05*sin(k*3.+fi),.22*k); folhaLuz(col,p,o,k*3.+fi,.017,mix(vec3(.55,1.,.35),vec3(1.,.90,.40),mod(fi,2.)),smoothstep(0.,.15,k)*(1.-smoothstep(.7,1.3,k))); }
+  brilhoC(col,p,C+vec2(0.,.3),vec3(.25,.75,.25),.16*viva); gl_FragColor=fim(col);
+}
+</script>
+
+<!-- 4 · Escudo Primordial -->
+<script class="cena" data-nome="4 · Escudo Primordial — Guardião Ancestral" data-dur="12.6" type="x-shader/x-fragment">
+const float V0=.8, V1=3.0, GI=3.7, CO=5.6, AT=7.3, QB=9.4;
+const vec3 K1=vec3(.25,1.,.40), K2=vec3(1.,.42,.08);
+vec4 tarta(vec2 p,vec2 pe,float n){ vec2 q=p-pe; return cel(uTar,vec2(.5,.90)+vec2(q.x,-q.y)/(MT*3.),vec2(8.,5.),n); }
+vec4 veste(vec2 p,vec2 pe,float n){ vec2 q=p-pe; return cel(uVes,vec2(.5,.76)+vec2(q.x,-q.y)/(MT*3.4),vec2(7.,8.),n); }
+void guardiao(inout vec3 col,vec2 p,vec2 pe,float n,float luz,float hit){ vec4 a=tarta(p,pe,n); float b=clamp(a.a-tarta(p+vec2(.006,.005),pe,n).a,0.,1.); a.rgb*=1.18+JADE*luz*.18; por(col,a,1.); col+=JADE*b*(.18+luz*.7); col+=vec3(.55,1.,.7)*a.a*hit*.55; float h=0.; for(int i=0;i<6;i++){ float an=float(i)*1.0472; h+=tarta(p+vec2(cos(an),sin(an))*.007,pe,n).a; } col+=JADE*(h/6.)*(1.-a.a)*(.20+.10*sin(T*4.)+hit*.8); }
+void main(){
+  vec2 p=quadroTela(gl_FragCoord.xy)*.86+vec2(0.,.03); vec2 P0=vec2(-.06,-.17), P=P0; float t=T-QB, bum=step(0.,t), mon=clamp((T-V0)/(V1-V0),0.,1.), on=step(V1,T)*(1.-bum), fe=(T-V1), pu=step(0.,fe)*exp(-max(fe,0.)*3.5);
+  float n=1.; if(T>GI&&T<CO) { float k=floor((T-GI)/(CO-GI)*8.99); n=mod(1.-k+16.,8.); } if(T>=CO&&T<AT){ float m=(CO+AT)*.5, k=mod(floor((T-CO)*13.),8.); if(T<m){ n=8.+k; P+=vec2(.19,-.095)*(T-CO)/(m-CO); } else { n=16.+k; P+=vec2(.19,-.095)*(1.-(T-m)/(AT-m)); } }
+  float h1=T-7.75, h2=T-8.35, h3=T-8.95, hit=step(0.,h1)*exp(-max(h1,0.)*6.)*.8+step(0.,h2)*exp(-max(h2,0.)*6.)*.9+step(0.,h3)*exp(-max(h3,0.)*4.); hit*=1.-bum; p+=treme(.012*mon*(1.-on)*(1.-bum)+.030*pu+.022*hit+.075*bum*(1.-seg(QB,QB+.8)));
+  float luz=.25*seg(.2,.8)*(1.-bum)+.25*on+.9*pu+.4*hit; vec3 col=chaoIso(p,0.,P); float d=length(plano(p,P)); col*=1.+vec3(1.4,4.4,2.4)*luz*(exp(-d*2.8)*1.1+.06); if(bum>.5) col*=1.+(mix(K1,K2,smoothstep(-.1,.1,p.x-P.x))*3.6)*(1.-seg(QB,QB+1.2))*(exp(-d*1.8)+.1);
+  circulo(col,p,P0,DEITADO,.23*ease(seg(.1,.6)),seg(.1,.4)*(1.-seg(V1-.2,V1+.4))); racha(col,p,P0,.42*seg(V1,V1+.3),(1.-seg(V1+.8,V1+2.)),JADE,2.);
+  float em=bum*(1.-pow(1.-clamp((t-.08)/.7,0.,1.),2.5))*step(.08,t), vo=.10*sin(3.1416*clamp((t-.08)/.65,0.,1.))*step(.08,t); float ch=seg(CO+.9,AT+.2); vec2 e1=mix(vec2(.62,.24),P0+vec2(.23,.10),ch)+vec2(.20,.08)*em, e2=mix(vec2(-.62,.22),P0+vec2(-.235,.085),ch)+vec2(-.20,.07)*em; e1+=(P0-e1)*.16*(step(0.,h1)*exp(-max(h1,0.)*7.)+step(0.,h3)*exp(-max(h3,0.)*7.)); e2+=(P0-e2)*.16*step(0.,h2)*exp(-max(h2,0.)*7.);
+  sombra(col,p,e1,.12,.5); sombra(col,p,e2,.12,.5); boneco(col,uIni,p,e1+vec2(0.,vo),.00235,vec2(240.,330.9),480.,.3*on+hit*.5); boneco(col,uIni,p,e2+vec2(0.,vo),.00235,vec2(240.,330.9),480.,.3*on+hit*.5);
+  sombra(col,p,P,.10,.6);
+  // coluna de seiva que sobe enquanto as placas encaixam
+  if(T>V0-.2&&T<V1+.6){ float f=seg(V0-.2,V0+.2)*(1.-seg(V1,V1+.6)), x=abs(p.x-P.x), y=p.y-P.y; if(x<.24&&y>-.08){ float w=noise(vec2((p.x-P.x)*30.,y*5.-T*5.)); col+=JADE*f*smoothstep(.17,.02,x)*smoothstep(.62,.0,y)*(.12+.42*w*w); } }
+  if(T<V1){ float h=(2.*min(1.,mon/.72)-.02)*MT*.866; h=T<V0?-1.:h; h=mon<.86?min(h,1.44*MT*.866):9.; vec3 o=col; pessoa(o,p,P,1.,0.,.35,JADE); col=mix(col,o,smoothstep(-.003,.003,p.y-P.y-h)); if(T>V0) { vec4 a=veste(p,P,floor(mon*27.)); a.rgb*=1.28; a.rgb+=a.a*JADE*.12; por(col,a,1.); float lh=(2.*min(1.,mon/.72)-.02)*MT*.866; col+=JADE*exp(-abs(p.y-P.y-lh)*130.)*smoothstep(.12,.03,abs(p.x-P.x))*(1.-seg(V0+1.6,V0+1.9))*1.1; } }
+  else if(bum<.5) guardiao(col,p,P,n,.25+pu*1.2,hit+pu*.8);
+  if(pu>.01){ clarao(col,p,P+vec2(0.,.15),vec3(.6,1.,.75),6.,pu*1.2); float rr=.75*ease(fe/.8), gd=length(plano(p,P)); col+=(JADE*exp(-abs(gd-rr)*18.)+vec3(1.)*exp(-abs(gd-rr)*70.))*pu; }
+  if(on>.5) for(int i=0;i<10;i++){ float fi=float(i), c0=fract(hash(vec2(fi,1.))+T*.3); folhaLuz(col,p,P+vec2((hash(vec2(fi,2.))-.5)*.30+.02*sin(T*2.+fi),.36*c0),T*2.+fi,.010,JADE,sin(3.1416*c0)*.8); }
+  // golpes param no casco
+  for(int k=0;k<3;k++){ float hh=k==0?h1:k==1?h2:h3; if(hh<0.||hh>.5||bum>.5) continue; float f=exp(-hh*7.), s=k==1?-1.:1.; vec2 o=P+vec2(.075*s,.17); clarao(col,p,o,vec3(.75,1.,.85),16.,f*1.0); { vec2 z=rot(s*.6)*(p-o)/.11; for(int j=0;j<3;j++){ float x=z.x-(float(j)-1.)*.34-.22*z.y*z.y; float w=.075*(1.-z.y*z.y)*smoothstep(0.,.05,hh); if(abs(z.y)<1.) col=mix(col,vec3(1.,.93,.86),smoothstep(w,w*.4,abs(x))*(1.-smoothstep(.10,.24,hh))); } } for(int j=0;j<7;j++){ float fj=float(j), an=fj*.9+float(k); raioC(col,p,o,o+vec2(cos(an),sin(an))*(.04+.16*(1.-f)),.0026,.06,f,fj*7.+floor(T*16.),JADE); } cascoLuz(col,p,P+vec2(0.,.15),vec2(.165,.225),exp(-hh*4.),o,2.); }
+  { float cr=seg(8.3,QB); if(cr>0.&&bum<.5){ vec4 a=tarta(p,P,1.); vec3 o=col; for(int i=0;i<5;i++){ float fi=float(i), an=fi*1.3+.5; vec2 c=P+vec2(0.,.17); raioC(o,p,c+vec2(cos(an),sin(an))*.012,c+vec2(cos(an)*.09,sin(an)*.14),.0026,.20,step(fi*.18,cr),fi*13.,mix(K1,K2,mod(fi,2.))); } col=mix(col,o,a.a); } }
+  // quebra: as placas voam com a cor dos dois elementos da classe
+  if(bum>.5){ float f=1.-seg(QB+.5,QB+1.3), rr=1.15*ease(t/.9), gd=length(plano(p,P)); vec3 kl=mix(K1,K2,smoothstep(-.03,.03,(p.x-P.x)+.05*sin(p.y*30.))); col+=(kl*exp(-abs(gd-rr)*17.)+vec3(1.)*exp(-abs(gd-rr)*70.))*f;
+    pessoa(col,p,P,1.,0.,.7*f,vec3(.6,.9,.5)); estouroC(col,p,P+vec2(-.05,.15),t*1.05,.25,K1,3.); estouroC(col,p,P+vec2(.06,.13),t*1.05-.04,.25,K2,8.); 
+    vec4 a=veste(p,P,28.+floor(min(1.,t/1.35)*27.)); a.rgb*=1.25; a.rgb+=kl*a.a*(.18+.75*exp(-t*2.6)); por(col,a,1.-seg(QB+1.7,QB+2.4)); float h=0.; for(int i=0;i<6;i++){ float an=float(i)*1.0472; h+=veste(p+vec2(cos(an),sin(an))*.012,P,28.+floor(min(1.,t/1.35)*27.)).a; } col+=kl*h/6.*(1.-a.a)*.85*f;
+    for(int i=0;i<16;i++){ float fi=float(i), an=fi*.3927+.1, r0=ease(t/.75)*(.42+.16*hash(vec2(fi,1.))); vec2 e=vec2(cos(an),sin(an)*.55), o=P+vec2(0.,.13*(1.-clamp(t/.75,0.,1.))+.02)+e*r0; vec3 k=mod(fi,2.)<.5?K1:K2; fragm(col,p,o,normalize(e),.036,mod(fi,2.),k,f); }
+    clarao(col,p,P+vec2(0.,.15),vec3(1.,.96,.82),5.,1.3*(1.-clamp(t/.28,0.,1.))); }
+  brilhoC(col,p,P+vec2(0.,.15),JADE,.10*on); gl_FragColor=fim(col);
+}
+</script>

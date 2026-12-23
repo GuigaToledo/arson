@@ -286,7 +286,7 @@ func _tick_inner(delta: float, new_dir: String, new_anim: String, speed: float) 
 	if extra:
 		_frame = mini(_frame, corpo_extra.sprite_frames.get_frame_count("%s_%s" % [anim, dir]) - 1)
 	if corpo_extra != null and layers.has(-1):
-		var quer: EquipmentItem = corpo_extra if extra else body_item
+		var quer: EquipmentItem = corpo_extra if extra else corpo_atual()
 		if layers[-1].item != quer and quer != null:
 			layers[-1].set_item(quer)
 			_draw_acc = 1.0

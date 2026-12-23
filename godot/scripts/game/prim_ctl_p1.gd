@@ -8,6 +8,7 @@ extends Node2D
 const FogoFx := preload("res://scripts/world/primordial_fogo_fx.gd")
 const AguaFx := preload("res://scripts/world/primordial_agua_fx.gd")
 const VentoFx := preload("res://scripts/world/primordial_vento_fx.gd")
+const NaturezaFx := preload("res://scripts/world/primordial_natureza_fx.gd")
 const Nuvem := preload("res://scripts/world/nuvem_voadora.gd")
 const DIZIMO_DUR := 10.0   # segundos até o coração explodir com o alvo vivo
 var pl: Player
@@ -30,13 +31,10 @@ var _mask_antes := 1
 var _telhado := preload("res://scripts/game/voo_telhado.gd").new()
 
 
-## Pilar ou lança de pedra que sobe do chão, bloqueia e some em 10 s.
+## Barreira de uma coluna da Lei da Matéria: bloqueia o caminho por 10 s (o desenho é do NaturezaFx.colunas).
 class Pilar:
 	extends StaticBody2D
-	var lanca := false
-	var cor := Color(0.6, 0.55, 0.4)
 	var _t := 0.0
-	var _forma: PackedVector2Array
 
 	func _ready() -> void:
 		var cs := CollisionShape2D.new()
@@ -44,26 +42,11 @@ class Pilar:
 		c.radius = 13.0
 		cs.shape = c
 		add_child(cs)
-		var h := 78.0 if lanca else 58.0
-		var w := 9.0 if lanca else 15.0
-		_forma = PackedVector2Array([Vector2(-w, 0), Vector2(-w * 0.8, -h * 0.8), Vector2(0, -h), Vector2(w * 0.8, -h * 0.8), Vector2(w, 0)])
 
 	func _process(d: float) -> void:
 		_t += d
 		if _t >= 10.0:
 			queue_free()
-			return
-		queue_redraw()
-
-	func _draw() -> void:
-		var sobe := clampf(_t / 0.35, 0.0, 1.0)
-		var some := 1.0 - clampf((_t - 9.2) / 0.8, 0.0, 1.0)
-		var f := sobe * some
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, f))
-		draw_colored_polygon(_forma, cor.darkened(0.2))
-		draw_colored_polygon(PackedVector2Array([_forma[0], _forma[1] * 0.9, _forma[2], Vector2(0, 0)]), cor.lightened(0.15))
-		draw_polyline(_forma, cor.darkened(0.6), 1.5)
-		draw_set_transform(Vector2.ZERO)
 
 
 func _ready() -> void:
@@ -101,17 +84,6 @@ func _draw() -> void:
 				SpellArt.ellipse(self, pos, rx, Color(cz, 0.12 * al))
 				SpellArt.ellipse(self, pos, rx, Color(cz, 0.6 * al), false, 3.0)
 				SpellArt.ellipse(self, pos, rx * (0.4 + 0.15 * sin(_t * 3.0)), Color(1, 1, 1, 0.2 * al), false, 2.0)
-			"sing":
-				SpellArt.ellipse(self, pos, rx, Color(cz, 0.12 * al), false, 2.0)
-				var pulso := 1.0 + 0.2 * sin(_t * 9.0)
-				draw_circle(pos + Vector2(0, -40), 26.0 * pulso, Color(cz, 0.3 * al))
-				draw_circle(pos + Vector2(0, -40), 17.0 * pulso, Color(0.02, 0.0, 0.06, al))
-				for q in 8:
-					var ang2 := -_t * 5.0 + TAU * q / 8.0
-					draw_circle(pos + Vector2(0, -40) + Vector2(cos(ang2), sin(ang2) * 0.6) * (36.0 + 6.0 * sin(_t * 4.0 + q)), 3.0, Color(cz.lightened(0.4), 0.8 * al))
-			"genese":
-				SpellArt.ellipse(self, pos, rx, Color(cz, 0.1 * al))
-				SpellArt.ellipse(self, pos, rx, Color(cz, 0.5 * al), false, 2.5)
 	for m in marcas:
 		if is_instance_valid(m) and m.has_meta("ruina"):
 			var d: Dictionary = m.get_meta("ruina")
@@ -240,8 +212,8 @@ func _escudo(pw: float) -> bool:
 	pl.shield_els = Array(Spellbook.elements_of(pl.classe)).duplicate()
 	pl.shield_col = _cor_els().lightened(0.25)
 	pl.shield_boom = pw
+	pl.shield_prim = true      # veste a armadura do Guardião Ancestral (guardiao_fx.gd)
 	pl._msg("Escudo Primordial (%d)" % int(pl.shield_hp), pl.shield_col)
-	SpellFx.ring(pl.get_parent(), pl.global_position, 2.4, pl.shield_col, 0.7)
 	return true
 
 
@@ -341,6 +313,11 @@ func _zona(tipo: String, pos: Vector2, raio: float, dur: float, pw: float, s: Di
 		FogoFx.brasa_solar(par, pos, raio, dur)
 	elif tipo == "caos":
 		VentoFx.caos(par, pl, pos, raio, z)
+	elif tipo == "sing":
+		NaturezaFx.singularidade(par, pos, dur, raio)
+	elif tipo == "genese":
+		z["amigos"] = []
+		NaturezaFx.genese(par, pos, raio, dur, func() -> Array: return z.amigos)
 	else:
 		SpellFx.ring(par, pos, raio, s.color, 0.6)
 	return true
@@ -352,7 +329,7 @@ func _materia(pw: float) -> bool:
 	var g0 := Iso.to_grid(pl.global_position)
 	var gd := (Iso.to_grid(pl.global_position + dir * 100.0) - g0).normalized()
 	var lado := gd.orthogonal()
-	var feitos := 0
+	var pes := []
 	for i in range(-3, 4):
 		var gp := g0 + gd * 3.2 + lado * (float(i) * 1.15)
 		var p := Iso.to_screen(gp)
@@ -360,15 +337,13 @@ func _materia(pw: float) -> bool:
 			continue
 		var pil: Node2D = Pilar.new()
 		pil.position = p
-		pil.lanca = absi(i) % 2 == 1
-		pil.cor = Color(0.62, 0.55, 0.42).lerp(_cor_els(), 0.15)
 		par.add_child(pil)
-		feitos += 1
+		pes.append([i + 3, p])
 		for m in _perto(p, 1.5):
 			_dano(m, pw * 1.3, ["terra"])
 			m.cc_stun(1.2)
-	SpellFx.burst(par, pl.global_position + Vector2(0, -10), 20, 100.0, 0.6, 0.06, Color(0.8, 0.7, 0.5), Color(0.4, 0.3, 0.2), 200.0)
-	return feitos > 0
+	NaturezaFx.colunas(par, pes, 10.0)
+	return not pes.is_empty()
 
 
 func _transposicao(aim: Vector2, pw: float, s: Dictionary) -> bool:

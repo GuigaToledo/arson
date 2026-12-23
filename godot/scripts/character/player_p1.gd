@@ -37,6 +37,7 @@ var _ret_templo := false
 var variantes := {}
 ## Poder da explosão quando o escudo "explosivo" quebrar (0 = escudo comum).
 var shield_boom := 0.0
+var shield_prim := false     # Escudo Primordial: a armadura do Guardião no lugar dos escudos dos elementos
 ## Combo preparado (ver Combos) e quanto tempo ainda vale.
 var combo := {}
 var combo_t := 0.0
@@ -379,7 +380,7 @@ class StatusAura:
 				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 	func _draw() -> void:
-		if shield and not (get_parent() != null and (get_parent().has_meta("fogo_cupula") or get_parent().has_meta("lava_cupula") or get_parent().has_meta("agua_cupula") or get_parent().has_meta("gelo_cupula") or get_parent().has_meta("vento_cupula") or get_parent().has_meta("raio_cupula") or get_parent().has_meta("casca_armadura") or get_parent().has_meta("terra_cupula"))):
+		if shield and not (get_parent() != null and (get_parent().has_meta("guardiao") or get_parent().has_meta("fogo_cupula") or get_parent().has_meta("lava_cupula") or get_parent().has_meta("agua_cupula") or get_parent().has_meta("gelo_cupula") or get_parent().has_meta("vento_cupula") or get_parent().has_meta("raio_cupula") or get_parent().has_meta("casca_armadura") or get_parent().has_meta("terra_cupula"))):
 			# escudo mágico: aura de ki envolvendo o corpo todo, nas cores do(s) elemento(s) do escudo
 			var c1: Color = shield_col
 			var c2: Color = shield_col.lightened(0.5)
