@@ -1,5 +1,18 @@
 [
  {
+  "versao": "0.26.44",
+  "data": "2026-12-23",
+  "titulo": "O Mago se dividiu: Arcanista e Druida",
+  "itens": [
+   "Arcanista: domina Fogo, Lava, Vento, Raio e Luz. A Lança Solar e o voo são só dele",
+   "Druida: domina Água, Gelo, Natureza, Terra e Luz. A Fenda Dimensional e o Escudo Primordial são só dele",
+   "Personagens antigos escolhem a classe na próxima vez que entrarem. Nível, itens e ouro continuam, e os níveis dos elementos da outra classe ficam guardados. A escolha é definitiva",
+   "O Grimório foi reorganizado: cada classe tem a sua espiral, com três braços e runas maiores. O Cataclismo abre com as três magias centrais da classe",
+   "As invocações e a Ascensão Primordial saíram das duas classes: elas vão para o Necromancer, a próxima classe, que já aparece na criação de personagem como \"em breve\"",
+   "Os monstros agora deixam conjuntos dos dois elementos principais da sua classe"
+  ]
+ },
+ {
   "versao": "0.26.43",
   "data": "2026-12-23",
   "titulo": "As quatro primordiais de Luz ganharam visual próprio",
