@@ -460,7 +460,7 @@ func _teste_premios(dlg: NpcDialog) -> void:
 func _teste_conjuntos(hud: Hud) -> void:
 	await get_tree().create_timer(2.0).timeout
 	player.immortal_t = 600.0
-	player.level = 60
+	player.level = 120
 	player.skills.magia = [70, 0.0]
 	var bolsa_antes: Array = player.bag.duplicate()
 	var eq_antes: Dictionary = player.equipment.to_ids()
@@ -587,6 +587,7 @@ func _teste_conjuntos(hud: Hud) -> void:
 func _teste_variantes() -> void:
 	await get_tree().create_timer(2.0).timeout
 	player.immortal_t = 600.0
+	player.level = 400
 	player.skills.magia = [70, 0.0]
 	var antes: Dictionary = player.variantes.duplicate()
 	player.variantes = {}
@@ -668,6 +669,7 @@ func _teste_variantes() -> void:
 func _teste_combos() -> void:
 	await get_tree().create_timer(2.0).timeout
 	player.immortal_t = 600.0
+	player.level = 400
 	player.skills.magia = [70, 0.0]
 	for m in get_tree().get_nodes_in_group("monsters"):
 		m.queue_free()

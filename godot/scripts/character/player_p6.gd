@@ -71,7 +71,7 @@ func gain_xp(n: int, g: int, _src: String, dividido := 1, rolar := true) -> void
 		sabio_mortos[morto] = true
 	if Viagem.chefe_de_passagem(morto) and not chefes_mortos.has(morto):
 		chefes_mortos.append(morto)
-		CombatText.add(global_position + Vector2(0, -160), "Novo teleporte liberado no portal da cidade!", Color(0.6, 0.9, 1.0), true)
+		CombatText.add(global_position + Vector2(0, -160), "Novo teleporte liberado no portal da cidade!" if mago_real else "Caminho das ilhas vencido! Falta o título de %s" % titulo_primordial(), Color(0.6, 0.9, 1.0), true)
 		save()
 	# conta a morte para a tarefa da sacerdotisa
 	if not task.is_empty() and str(task.get("kind", "matar")) == "matar" and int(task.count) < int(task.need) and Monster.lookup(_src).get("t", "") == str(task.type):
@@ -89,7 +89,9 @@ func gain_xp(n: int, g: int, _src: String, dividido := 1, rolar := true) -> void
 		CombatText.add(global_position + Vector2(0, -110), "+%d ouro" % g, Color(1, 0.85, 0.3))
 	var nl := Rules.level_for(xp)
 	if nl > level and not Rules.TESTE_NIVEL_100:
+		var antes := level
 		level = nl
+		_anunciar_magias(antes, nl)
 		_recalc()
 		hp = max_hp
 		mp = max_mp
@@ -105,18 +107,8 @@ func explosao_de_ki() -> void:
 	var novo := level + 50
 	xp = maxi(xp, Rules.xp_to_reach(novo))
 	level = Rules.level_for(xp)
-	# todos os elementos ganham +50 (o nível mágico único também, para a regra antiga e os modos de teste)
-	var antes := {}
-	for el in Spellbook.ELEMENTS:
-		antes[el] = nivel_el(el)
 	skills.magia = [magia() + 50, 0.0]
-	for el in Spellbook.ELEMENTS:
-		niveis_el[el] = [int(antes[el]) + 50, 0.0]
-	# a evolução que ainda dormia acorda se a base já passou do 31
-	for pid in Pilares.PILARES:
-		var evo := str(Pilares.PILARES[pid].evolucao)
-		if evo != "" and int(antes[evo]) == 0 and int(niveis_el[str(Pilares.PILARES[pid].base)][0]) < Pilares.DESPERTA_EVOLUCAO:
-			niveis_el.erase(evo)  # base ainda abaixo do 31: continua dormente
+	_anunciar_magias(novo - 50, level)
 	_recalc()
 	hp = max_hp
 	mp = max_mp
@@ -131,13 +123,6 @@ func acabou_o_ki() -> void:
 	xp = 0
 	level = 1
 	skills.magia = [1, 0.0]
-	# todos os elementos voltam ao nível 1 (as evoluções voltam a dormir até a base chegar ao 31)
-	niveis_el = {}
-	for el in Spellbook.ELEMENTS:
-		var pid := Pilares.do_elemento(el)
-		var dorme: bool = pid != "" and str(Pilares.PILARES[pid].evolucao) == el
-		if not dorme:
-			niveis_el[el] = [1, 0.0]
 	_recalc()
 	hp = max_hp
 	mp = max_mp

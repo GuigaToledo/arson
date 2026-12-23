@@ -348,7 +348,7 @@ func _painel(c: Control, font: Font) -> void:
 	var i := _sel if _sel >= 0 else _hov
 	if i < 0 or i >= _nos.size():
 		_ctext(c, font, box.get_center() + Vector2(0, -60), "Grimório do %s" % MageClass.display_name(player.vocacao), 16, Color(1, 0.88, 0.6))
-		c.draw_multiline_string(font, box.position + Vector2(12, box.size.y * 0.5 - 30), "Toque numa runa para ver a magia.\nArraste uma magia liberada para uma casa da barra (ou toque nela e depois na casa).\nUsar a magia treina o elemento dela.", HORIZONTAL_ALIGNMENT_LEFT, w - 24, 13, 8, Color(0.8, 0.78, 0.9))
+		c.draw_multiline_string(font, box.position + Vector2(12, box.size.y * 0.5 - 30), "Toque numa runa para ver a magia.\nArraste uma magia liberada para uma casa da barra (ou toque nela e depois na casa).\nAs magias abrem e melhoram pelo seu nível; usar qualquer uma sobe o nível mágico.", HORIZONTAL_ALIGNMENT_LEFT, w - 24, 13, 8, Color(0.8, 0.78, 0.9))
 		return
 	var n: Dictionary = _nos[i]
 	var sid := str(n.id)
@@ -380,7 +380,7 @@ func _painel(c: Control, font: Font) -> void:
 	if ok and not sp.is_empty():
 		c.draw_multiline_string(font, Vector2(x0 + 12, y), _numeros(sid, sp), HORIZONTAL_ALIGNMENT_LEFT, w - 24, 12, 3, Color(1.0, 0.9, 0.62))
 		y += 40.0
-		c.draw_string(font, Vector2(x0 + 12, y), "Melhoria %d/5" % player.spell_up(sid), HORIZONTAL_ALIGNMENT_LEFT, w - 24, 12, Color(0.7, 0.85, 1))
+		c.draw_string(font, Vector2(x0 + 12, y), _grau_txt(sid), HORIZONTAL_ALIGNMENT_LEFT, w - 24, 12, Color(0.7, 0.85, 1))
 		y += 16.0
 		var comp := _contra(sp)
 		c.draw_string(font, Vector2(x0 + 12, y), str(comp[0]), HORIZONTAL_ALIGNMENT_LEFT, w - 24, 11, Color(0.55, 1.0, 0.6))
@@ -400,17 +400,19 @@ func _painel(c: Control, font: Font) -> void:
 				c.draw_rect(r, Color(0.34, 0.24, 0.08) if ch == atual else Color(0.09, 0.07, 0.05))
 				c.draw_rect(r, Color(1, 0.82, 0.35) if ch == atual else Color(0.5, 0.38, 0.22), false, 1.5 if ch == atual else 1.0)
 				_ctext(c, font, r.get_center() + Vector2(0, 5), "Normal" if ch == "" else str(Variantes.LISTA[ch].nome), 11, Color(1, 0.94, 0.8))
-	# nível do elemento da magia (cada elemento treina separado)
-	var el := str(n.el)
-	if Spellbook.ELEMENTS.has(el) and str(n.k) != "k":
-		var lv := player.elem_level(el)
-		var sk: Array = player.niveis_el.get(el, [lv, 0.0])
+	# nível mágico (um só, para todas as magias)
+	if not player.skills.get("magia", []).is_empty():
+		var sk: Array = player.skills.magia
 		var f := clampf(float(sk[1]) / float(Rules.skill_need("magia", maxi(1, int(sk[0])))), 0.0, 1.0)
 		var by := box.end.y - 30.0
-		var cel: Color = Spellbook.ELEMENTS[el].cor
-		var txt := "%s: nível %d" % [Spellbook.ELEMENTS[el].nome, lv] if lv > 0 else "%s: desperta com o nível %d do pilar" % [Spellbook.ELEMENTS[el].nome, Pilares.DESPERTA_EVOLUCAO]
-		c.draw_string(font, Vector2(x0 + 12, by), txt, HORIZONTAL_ALIGNMENT_LEFT, w - 24, 12, cel.lightened(0.3))
+		c.draw_string(font, Vector2(x0 + 12, by), "Nível mágico %d: mais dano e cura" % player.magia(), HORIZONTAL_ALIGNMENT_LEFT, w - 24, 12, cor.lightened(0.3))
 		var bar := Rect2(x0 + 12, by + 6, w - 24, 8)
 		c.draw_rect(bar, Color(0, 0, 0, 0.8))
-		c.draw_rect(Rect2(bar.position, Vector2(bar.size.x * f, bar.size.y)), cel)
+		c.draw_rect(Rect2(bar.position, Vector2(bar.size.x * f, bar.size.y)), cor)
 		c.draw_rect(bar, Color(0.5, 0.38, 0.22), false, 1.0)
+
+
+## "Nível 2/5 · sobe no seu nível 154"
+func _grau_txt(sid: String) -> String:
+	var falta: int = player.Progressao.proximo(sid, player.vocacao, player.classe, player.level)
+	return "Nível %d/5" % player.spell_up(sid) + (" · melhora no seu nível %d" % falta if falta > 0 else " · completa")

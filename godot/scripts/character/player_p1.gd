@@ -224,13 +224,8 @@ var summons := {}
 var spells_migrated := false
 
 
-## Progressão das magias: cada elemento tem o próprio nível de magia (sobe com o uso).
-## A magia 1 vem no nível 1; cada próxima pede mais 5 níveis (6, 11, 16, 21, 26): no 30 o lado
-## está completo. No 31 do primeiro elemento começa o segundo, do nível 1, com magias mais fortes.
-## As misturas dos dois (ultimates) vêm conforme o segundo elemento sobe.
-const STEP := 5
-## Nível do segundo elemento (a validar no balanceamento). O escudo fundido (3) foi removido: ver spell_unlocked.
-const FUS_REQ := {3: 11, 5: 31, 7: 26, 8: 30}
+## Que magia abre e melhora em cada nível do personagem.
+const Progressao := preload("res://scripts/game/progressao.gd")
 
 
 ## Casas da barra de magias: 12 na fileira de baixo (teclas 1 a 9 e 0; as casas 11 e 12 só com o mouse ou toque)

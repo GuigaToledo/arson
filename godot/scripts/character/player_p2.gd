@@ -134,7 +134,8 @@ func _load() -> void:
 			pilares_ativos[pid_classe] = true
 		saciedade = clampf(float(c.get_value("jogador", "saciedade", 0.0)), 0.0, Comida.MAXIMO)
 		sede = clampf(float(c.get_value("jogador", "sede", 100.0)), 0.0, 100.0)
-		mago_real = bool(c.get_value("jogador", "mago_real", false))
+		# a promoção passou do nível 60 para o 250: quem está abaixo volta a falar com o regente quando chegar lá
+		mago_real = bool(c.get_value("jogador", "mago_real", false)) and Rules.level_for(xp) >= Pilares.NIVEL_REI
 		var bb = c.get_value("jogador", "barra", [])
 		if bb is Array and (bb.size() == 8 or bb.size() == 16 or bb.size() == BARRA):
 			bar = bb.map(func(x): return str(x))
@@ -158,6 +159,10 @@ func _load() -> void:
 						skills[k] = [maxi(1, int(sk[k][0])), float(sk[k][1])]
 			else:
 				_migrate_magia(sk, mv)
+		# cada elemento treinava à parte: o nível mágico único começa no maior deles
+		for el in niveis_el:
+			if int(niveis_el[el][0]) > magia():
+				skills.magia = [int(niveis_el[el][0]), 0.0]
 	level = Rules.level_for(xp)
 	_apply_test_max()
 	_recalc()
@@ -334,125 +339,36 @@ func _alive_foe() -> bool:
 	return foe != null and is_instance_valid(foe) and not foe.dead and on_screen(foe)
 
 
-## Nível mágico único: libera as magias do elemento base e da Luz pelo próprio nível; o segundo
-## elemento começa no nível mágico 31 (nível dele = nível mágico - 30).
+## Nível mágico, um só para todas as magias: sobe com o uso e aumenta o dano e a cura. Não libera magia nenhuma
+## (quem libera é o nível do personagem: scripts/game/progressao.gd).
 func magia() -> int:
 	return int(skills.magia[0]) if skills.has("magia") else 1
 
 
-## Nível efetivo de um elemento (fogo, lava, ..., luz) ou da Defesa. Cada elemento tem o próprio nível
-## (Grimório dos Cinco Pilares); a Defesa continua em skills.
+## Nível que vale para um elemento (o mágico, se a classe usa o elemento) ou para a Defesa.
 func elem_level(el: String) -> int:
 	if Spellbook.ELEMENTS.has(el):
-		return nivel_el(el)
-	return _elem_level_antigo(el)
-
-
-## Regra antiga (nível mágico único): base e Luz = magia(); segundo elemento = magia() - 30.
-## Ainda vale como ponto de partida de personagens antigos e nos modos de teste (GM, nível 100).
-func _elem_level_antigo(el: String) -> int:
-	if el == elem_a() or el == "luz":
-		return magia()
-	if el == elem_b():
-		return maxi(0, magia() - 30)
+		return magia() if pilar_ativo(Pilares.do_elemento(el)) else 0
 	return int(skills[el][0]) if skills.has(el) else 0
 
 
-static func tier_req(t: int) -> int:
-	return 1 + STEP * (t - 1)
-
-
-## Nível mágico que libera uma magia.
-func magic_req(id: String) -> int:
-	var s := Spells.get_spell(id, classe)
-	if s.is_empty():
-		return 999
-	var t := int(s.tier)
-	if id.begins_with("fus:"):
-		return int(FUS_REQ.get(t, 30))  # nível do segundo elemento
-	return tier_req(t)  # nível do próprio elemento
-
-
-## Grimório dos Cinco Pilares: posição de uma primordial no pilar ({pilar, idx}; idx 3 = central).
-func _prim_pos(id: String) -> Dictionary:
-	for pid in Pilares.PILARES:
-		var p: Dictionary = Pilares.PILARES[pid]
-		var i: int = (p.prim as Array).find(id)
-		if i >= 0:
-			return {"pilar": pid, "idx": i}
-		if str(p.central) == id:
-			return {"pilar": pid, "idx": 3}
-	return {}
-
-
-## A árvore do pilar está completa? (Luz: as 8 magias; os outros: summon fundido.)
-func pilar_completo(pid: String) -> bool:
-	var p: Dictionary = Pilares.PILARES[pid]
-	if pid == "luz":
-		return elem_level("luz") >= tier_req(8)
-	return elem_level(str(p.evolucao)) >= int(FUS_REQ.get(5, Pilares.NIVEL_SUMMON_FUNDIDO))
-
-
-## Primordial, central ou Cataclismo liberado: rei (Mago Primordial) + árvore do pilar completa + nível do
-## elemento base no marco; a central abre com as 3 primordiais do pilar; o Cataclismo, com as 5 centrais.
-func prim_liberada(id: String) -> bool:
-	if id == Pilares.CATACLISMO:
-		for pid in Pilares.ordem(vocacao):
-			if not prim_liberada(str(Pilares.PILARES[pid].central)):
-				return false
-		return true
-	var pos := _prim_pos(id)
-	if pos.is_empty():
-		return false
-	var p: Dictionary = Pilares.PILARES[pos.pilar]
-	if int(pos.idx) == 3:
-		for k in Pilares.prims(str(pos.pilar), vocacao):
-			if not prim_liberada(str(k)):
-				return false
-		return true
-	return mago_real and pilar_completo(str(pos.pilar)) and elem_level(str(p.base)) >= int(p.marcos[int(pos.idx)])
-
-
-## Nível do elemento base que abre a primordial (marco); a central usa o último marco.
-func prim_marco(id: String) -> int:
-	var pos := _prim_pos(id)
-	if pos.is_empty():
-		return 0
-	return int(Pilares.PILARES[pos.pilar].marcos[mini(int(pos.idx), 2)])
+## Nível do personagem que abre a magia (ou a leva ao nível `n`).
+func magic_req(id: String, n := 1) -> int:
+	return Progressao.nivel(id, vocacao, classe, n)
 
 
 ## A magia (id) está liberada para este personagem?
 func spell_unlocked(id: String) -> bool:
-	var s := Spells.get_spell(id, classe)
-	if s.is_empty() or not Pilares.permitida(id, vocacao):
-		return false
-	if id.begins_with("prim:"):
-		return prim_liberada(id)
-	if id == "fus:3":
-		return false  # escudo fundido removido (Grimório dos Cinco Pilares)
-	if id.begins_with("fus:"):
-		return elem_level(str(s.els[1])) >= magic_req(id)
-	return elem_level(str(s.els[0])) >= magic_req(id)
+	return spell_up(id) > 0
 
 
-## Melhorias da magia (1 a 5): a magia nasce na melhoria 1 e ganha +1 a cada nível do elemento,
-## até a 5ª; no nível seguinte libera a próxima magia (por isso elas vêm de 5 em 5).
+## Nível da magia (1 a 5; 0 = fechada), pelo nível do personagem. As primordiais pedem também a promoção.
 func spell_up(id: String) -> int:
-	var s := Spells.get_spell(id, classe)
-	if s.is_empty() or not spell_unlocked(id):
+	if id == "fus:3" or Spells.get_spell(id, classe).is_empty() or not Pilares.permitida(id, vocacao):
+		return 0  # fus:3 = escudo fundido, removido
+	if id.begins_with("prim:") and not mago_real:
 		return 0
-	if id.begins_with("prim:"):
-		return clampi(elem_level(str(Pilares.PILARES[str(_prim_pos(id).get("pilar", "fogo"))].base)) - prim_marco(id) + 1, 1, 5) if id != Pilares.CATACLISMO else 5
-	var t := int(s.tier)
-	var lv: int
-	var req: int
-	if id.begins_with("fus:"):
-		lv = elem_level(str(s.els[1]))
-		req = int(FUS_REQ.get(t, 30))
-	else:
-		lv = elem_level(str(s.els[0]))
-		req = tier_req(t)
-	return clampi(lv - req + 1, 1, 5)
+	return Progressao.grau(id, vocacao, classe, level)
 
 
 # ------------------------------------------------------------ variantes
@@ -494,46 +410,25 @@ func cancelar_retorno(motivo := "") -> void:
 
 ## Texto de requisito de uma magia bloqueada.
 func spell_req(id: String) -> String:
-	var s := Spells.get_spell(id, classe)
-	if s.is_empty():
+	if Spells.get_spell(id, classe).is_empty():
 		return ""
-	if not Pilares.permitida(id, vocacao):
+	var nv := magic_req(id)
+	if not Pilares.permitida(id, vocacao) or nv >= Progressao.NUNCA:
 		return "outra classe"
-	if id.begins_with("prim:"):
-		if not mago_real:
-			return "ser promovido a Mago Primordial (rei, nível 60)"
-		var pos := _prim_pos(id)
-		if id == Pilares.CATACLISMO:
-			return "as %d magias centrais liberadas" % Pilares.ordem(vocacao).size()
-		if pos.is_empty():
-			return "pilar ainda não disponível"
-		var pp: Dictionary = Pilares.PILARES[pos.pilar]
-		if int(pos.idx) == 3:
-			return "as %d primordiais de %s" % [Pilares.prims(str(pos.pilar), vocacao).size(), pp.nome]
-		return "árvore de %s completa e %s nível %d" % [pp.nome, Spellbook.ELEMENTS[str(pp.base)].nome, prim_marco(id)]
-	if id.begins_with("fus:"):
-		var el_fus := str(s.els[1]) if s.els.size() > 1 else elem_b()
-		var nb: String = str(Spellbook.ELEMENTS[el_fus].nome) if Spellbook.ELEMENTS.has(el_fus) else el_fus
-		return "%s nível %d (magia suprema)" % [nb, magic_req(id)]
-	var el := str(s.els[0])
-	var en: String = str(Spellbook.ELEMENTS[el].nome) if Spellbook.ELEMENTS.has(el) else el
-	if _is_evo_el(el):
-		var pid := Pilares.do_elemento(el)
-		var base := str(Pilares.PILARES[pid].base) if pid != "" else elem_a()
-		var bn: String = str(Spellbook.ELEMENTS[base].nome) if Spellbook.ELEMENTS.has(base) else base
-		return "%s nível %d (%s desperta quando %s chega ao %d)" % [en, magic_req(id), en, bn, Pilares.DESPERTA_EVOLUCAO]
-	return "%s nível %d" % [en, magic_req(id)]
+	if id.begins_with("prim:") and not mago_real:
+		return "nível %d e o título de %s (regente, nível %d)" % [nv, titulo_primordial(), Pilares.NIVEL_REI]
+	return "nível %d" % nv
 
 
-## Nível de magia que vale para o dano/cura: evolução é mais forte; misturas somam os dois.
+## "Arcanista Primordial", "Druida Primordial"...
+func titulo_primordial() -> String:
+	return "%s Primordial" % (str(Pilares.VOCACOES[vocacao].nome) if Pilares.VOCACOES.has(vocacao) else "Mago")
+
+
+## Nível que entra na conta de dano e cura: o mágico; as misturas somam os dois elementos.
 func magic_level(s: Dictionary) -> float:
-	var id := str(s.get("id", ""))
-	if id.begins_with("fus:"):
-		return float(elem_level(str(s.els[0])) + elem_level(str(s.els[1])))
-	var el := str(s.els[0])
-	if _is_evo_el(el) and el != "luz":
-		return float(elem_level(el)) + 25.0
-	return float(elem_level(el))
+	var ml := float(magia())
+	return maxf(ml, ml * 2.0 - 30.0) if str(s.get("id", "")).begins_with("fus:") else ml
 
 
 func _is_evo_el(el: String) -> bool:
@@ -572,43 +467,26 @@ func spell_power(s: Dictionary) -> float:
 	return p * (1.25 if buff_t > 0.0 else 1.0) * gm_dano
 
 
-## Ao subir o nível de um elemento: avisa a melhoria da magia atual ou a magia nova liberada.
-func _announce_spells(k: String) -> void:
-	if not Spellbook.ELEMENTS.has(k):
-		return
-	var lv := elem_level(k)
-	var n: int = Spellbook.ELEMENTS[k].magias.size()
-	var col: Color = Spellbook.ELEMENTS[k].cor
-	for t in range(1, n + 1):
-		var id := "%s:%d" % [k, t]
+## Ao subir de nível: avisa as magias novas e as que melhoraram.
+func _anunciar_magias(de: int, ate: int) -> void:
+	var y := -170.0
+	for nv in Progressao.novidades(vocacao, de, ate):
+		var id := str(nv.id)
 		var sp := Spells.get_spell(id, classe)
-		if sp.is_empty() or not Pilares.permitida(id, vocacao):
+		if sp.is_empty() or id.begins_with("prim:") and not mago_real:
 			continue
-		if lv == tier_req(t):
-			CombatText.add(global_position + Vector2(0, -170), "NOVA MAGIA: %s!" % sp.nome, col.lightened(0.3), true)
-		elif lv > tier_req(t) and lv <= tier_req(t) + 4:
-			CombatText.add(global_position + Vector2(0, -170), "%s: melhoria %d/5" % [sp.nome, spell_up(id)], col.lightened(0.3), true)
-	var pid := Pilares.do_elemento(k)
-	if pid == "":
-		return
-	var p: Dictionary = Pilares.PILARES.get(pid, {})
-	var base := str(p.get("base", ""))
-	var evo := str(p.get("evolucao", ""))
-	if k == base and lv == Pilares.DESPERTA_EVOLUCAO and evo != "" and Spellbook.ELEMENTS.has(evo):
-		var c2: Color = Spellbook.ELEMENTS[evo].cor
-		CombatText.add(global_position + Vector2(0, -150), "NOVO ELEMENTO: %s!" % Spellbook.ELEMENTS[evo].nome, c2, true)
-		SpellFx.level_up(get_parent(), global_position, c2)
-	if k == evo and evo != "":
-		for t in FUS_REQ:
-			if lv == int(FUS_REQ[t]):
-				var fs := Spells.get_spell("fus:%d@%s" % [t, Pilares.do_elemento(k)], classe)
-				if not fs.is_empty() and Pilares.permitida("fus:%d@%s" % [t, pid], vocacao):
-					CombatText.add(global_position + Vector2(0, -190), "MAGIA SUPREMA: %s!" % fs.nome, Color(1, 0.85, 0.4), true)
+		var txt := "NOVA MAGIA: %s!" % sp.nome if int(nv.grau) == 1 or id.begins_with("prim:") else "%s: nível %d" % [sp.nome, int(nv.grau)]
+		Registro.add("aviso", txt)
+		if y > -260.0:      # num salto grande de nível, só as primeiras aparecem na tela
+			CombatText.add(global_position + Vector2(0, y), txt, (sp.color as Color).lightened(0.3), true)
+			y -= 20.0
+	if de < Pilares.NIVEL_REI and ate >= Pilares.NIVEL_REI and not mago_real:
+		var aviso := "Fale com o regente: você já pode virar %s!" % titulo_primordial()
+		Registro.add("aviso", aviso)
+		CombatText.add(global_position + Vector2(0, -210), aviso, Color(0.85, 0.65, 1.0), true)
 
 
-## Grimório dos Cinco Pilares (etapa 4, modo sombra): nível PRÓPRIO de cada elemento, que só sobe usando magia
-## dele. Por enquanto só é registrado e lido pelo HUD; quem libera magia continua sendo o nível mágico único
-## (`magia()`). Elemento -> [nível, xp]. Quando ainda não há registro, vale a regra antiga (elem_level).
+## Níveis que cada elemento tinha até a v0.26.45 (elemento -> [nível, xp]). Sem uso: ficam guardados no arquivo.
 var niveis_el := {}
 ## Pilares ativos (etapa 6a): pilar -> true. Luz e o pilar da classe atual começam ativos.
 var pilares_ativos := {}
@@ -659,54 +537,9 @@ func elementos_ativos() -> Array:
 	return out
 
 
-func nivel_el(el: String) -> int:
-	# modos de teste (GM, nível 100) trocam as habilidades: lá vale a regra antiga
-	if not _real.is_empty():
-		return _elem_level_antigo(el)
-	if niveis_el.has(el):
-		return int(niveis_el[el][0])
-	var pid := Pilares.do_elemento(el)
-	var ativo := pilar_ativo(pid) if pid != "" else (el == elem_a() or el == elem_b() or el == "luz")
-	if not ativo:
-		return 0
-	if pid == "":
-		return _elem_level_antigo(el)
-	var p: Dictionary = Pilares.PILARES.get(pid, {})
-	var base := str(p.get("base", ""))
-	var evo := str(p.get("evolucao", ""))
-	if el == evo:
-		if nivel_el(base) >= Pilares.DESPERTA_EVOLUCAO:
-			return maxi(_elem_level_antigo(el), 1)
-		return 0
-	# base/luz de pilar ativo, sem registro: preserva regra antiga e começa em 1
-	return maxi(_elem_level_antigo(el), 1)
-
-
-func _ganho_el(el: String, amt: float) -> void:
-	if not _real.is_empty():
-		return
-	if not niveis_el.has(el):
-		var ini := nivel_el(el)
-		if ini <= 0:
-			return  # elemento/pilar ainda não ativo (ou evolução antes do base chegar ao 31)
-		niveis_el[el] = [ini, 0.0]
-	var sk: Array = niveis_el[el]
-	sk[1] = float(sk[1]) + amt
-	var subiu := false
-	while float(sk[1]) >= Rules.skill_need("magia", int(sk[0])):
-		sk[1] = float(sk[1]) - Rules.skill_need("magia", int(sk[0]))
-		sk[0] = int(sk[0]) + 1
-		subiu = true
-	if subiu:
-		var col: Color = Spellbook.ELEMENTS[el].cor
-		CombatText.add(global_position + Vector2(0, -118), "%s %d!" % [Spellbook.ELEMENTS[el].nome, int(sk[0])], col.lightened(0.2), true)
-		_announce_spells(el)
-
-
 func skill_gain(k: String, amt: float) -> void:
 	# qualquer magia (dos dois elementos e da Luz) sobe o mesmo nível mágico
 	if Spellbook.ELEMENTS.has(k):
-		_ganho_el(k, amt)
 		k = "magia"
 	if not skills.has(k) or int(skills[k][0]) <= 0:
 		return
@@ -722,7 +555,6 @@ func skill_gain(k: String, amt: float) -> void:
 		var col: Color = Spellbook.ELEMENTS[elem_a()].cor if k == "magia" else Color(1, 0.78, 0.25)
 		CombatText.add(global_position + Vector2(0, -118), "%s %d!" % [Rules.skill_name(k), sk[0]], col.lightened(0.2), true)
 		SpellFx.level_up(get_parent(), global_position, col)
-		# os avisos de magia nova e o despertar do segundo elemento vêm do nível de cada elemento (_ganho_el)
 
 
 func _heal(v: float, col := Color(0.4, 1, 0.5), contar := true) -> void:

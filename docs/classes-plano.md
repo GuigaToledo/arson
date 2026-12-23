@@ -7,7 +7,7 @@ Pedido do dono em 23/12/2026. Decisões dele: só o Necromancer invoca; os perso
 | | Arcanista | Druida | Necromancer (em breve) |
 |---|---|---|---|
 | Elementos | Fogo, Lava, Vento, Raio, Luz | Água, Gelo, Natureza, Terra, Luz | Morte, Sangue, Escuridão (sem Luz) |
-| Primordiais | Marca da Ruína, Ruptura Temporal, Colapso, Caos, Aceleração | Eco, Transposição, Dízimo, Singularidade, Lei da Matéria, Gênese | a definir; recebe Ascensão Primordial |
+| Primordiais | Marca da Ruína, Ruptura Temporal, Colapso, Caos, Aceleração | Eco, Transposição, Singularidade, Lei da Matéria, Gênese | Ascensão Primordial, Dízimo da Morte; as outras a definir |
 | De Luz | Refração, Domínio da Morte, Silêncio | as mesmas | nenhuma |
 | Centrais | Lança Solar, Voar, Renascimento | Fenda, Escudo Primordial, Renascimento | a definir |
 | Centro | Cataclismo | Cataclismo | Cataclismo |
@@ -36,6 +36,64 @@ Regras a confirmar no Levantar os Mortos:
 
 Cuidados técnicos: 12 aliados com IA e corpo de monstro pesam em multidão (medir antes de fechar o número); hoje o limite é 2
 invocações (`MAX_SUMMONS`) e a rede só mostra poucas; o monstro precisa trocar de lado sem dar recompensa de novo.
+
+## Necromancer: escolhas do dono (2026-12-23)
+
+1a Mãos da Cova; 2a Corpo de sombra; 3b Coletor de Almas; 4b Rei do Abismo; 5a chefes podem ser levantados.
+- **Ceifador:** quem ele mata enche a lanterna; cheia, solta as almas de uma vez e elas viram aliados, até 10 extras, que andam com ele.
+  Se o Ceifador morrer, os convertidos somem.
+- **Invocações:** todas ao mesmo tempo, numa magia de 12 níveis, uma por nível, nesta ordem: Ceifador, Natureza, Água, Vento, Fogo,
+  Terra, Gelo, Raio, Lava, chefe 1, chefe 2, Lorde Demônio. Monstro comum anda com o Ceifador e não entra na conta.
+- A confirmar: a leitura é 12 da lista + 10 do Ceifador = 22 aliados. Medir desempenho antes. As 4 invocações fundidas ficaram fora da lista.
+
+## Progressão por nível do personagem (aprovada; no jogo desde a v0.26.46: `scripts/game/progressao.gd`)
+
+Pedido: todos começam com ataque e cura básicos; o nível do personagem abre tudo; primeiro todas no nível 1, depois todas no 2, até o 5;
+só então as primordiais; 100% no nível 400. O nível mágico passa a só aumentar dano e cura de todas as magias.
+
+Ajuste do dono: magias mais espaçadas e todas completas até o 250; primordiais espalhadas do 250 ao 400; promoção a Primordial no 250,
+obrigatória para usar o teleporte das ilhas.
+
+Magia nova a cada 4 níveis (posição p, 0 a 31: nível 4(p-1)), até o 120. Depois duas magias melhoram juntas a cada 2 níveis:
+nível n (2 a 5) em 122 + 32(n-2) + 2*(p//2). Fases: 4-120 todas no 1; 122-152 no 2; 154-184 no 3; 186-216 no 4; 218-248 no 5.
+Primordiais (nascem completas), as duas classes: 250, 264, 277, 291, 305, 318, 332, 345, 359, 373, 386 e 400 (Cataclismo). O Dízimo da Morte passou do Druida para o Necromancer.
+
+| Nível | Arcanista | Druida | Necromancer (nomes provisórios) |
+|---|---|---|---|
+| 1 | Bola de Fogo | Jato d'Água | Lança de Osso |
+| 1 | Cura Maior | Cura Maior | Gole de Sangue |
+| 4 | Lâmina de Vento | Espinho | Levantar os Mortos |
+| 8 | Escudo de Chamas | Casca de Árvore | Escudo de Osso |
+| 12 | Sopro de Chamas | Onda | Espinhos de Osso |
+| 16 | Rajada | Raízes | Garras da Sombra |
+| 20 | Corrente de Luz | Corrente de Luz | Sangria |
+| 24 | Marca Ardente | Maré Sufocante | Medo |
+| 28 | Vendaval | Trepadeiras | Lança de Sangue |
+| 32 | Chuva de Fogo | Dilúvio | Explosão de Cadáver |
+| 36 | Círculo Sagrado | Círculo Sagrado | Transfusão |
+| 40 | Chain Lightning | Estilhaço de Gelo | Passo Sombrio |
+| 44 | Escudo de Vento | Escudo d'Água | Casulo de Sangue |
+| 48 | Projétil de Lava | Pedrada | Praga |
+| 52 | Paralisia | Congelar | Correntes do Abismo |
+| 56 | Tornado | Espinhos Demoníacos | Chuva de Ossos |
+| 60 | Bênção | Bênção | Pacto de Sangue |
+| 64 | Poça de Lava | Caixão de Areia | Cegueira |
+| 68 | Corrente Elétrica | Rajada Glacial | Prisão de Costelas |
+| 72 | Escudo de Lava | Escudo de Areia | Manto da Noite |
+| 76 | Rio de Lava | Gládio de Rocha | Hemorragia |
+| 80 | Espírito de Luz | Espírito de Luz | Marca Rubra |
+| 84 | Escudo Elétrico | Armadura de Gelo | Muralha de Ossos |
+| 88 | Tempestade de Raios | Nevasca | Maré Rubra |
+| 92 | Meteoro | Palmas da Terra | Olho do Vazio |
+| 96 | Aura de Bravura | Aura de Bravura | Fome das Trevas |
+| 100 | Cometa de Magma | Lança de Granizo | Toque da Decomposição |
+| 104 | Lança da Tempestade | Estaca de Espinhos | Cemitério |
+| 108 | Retorno da Luz | Retorno da Luz | Banquete Carmesim |
+| 112 | Erupção | Tempestade de Granizo | Ceifa Rubra |
+| 116 | Furacão Elétrico | Floresta Petrificada | Procissão dos Mortos |
+| 120 | Ascensão | Ascensão | Noite Eterna |
+
+Chamado do Necromancer (fora da tabela): níveis 10, 30, 50, 70, 90, 110, 130, 150, 170, 190, 210 e 230.
 
 ## Cataclismo Primordial: 1a + 2a (Céu Partido com golpe final)
 

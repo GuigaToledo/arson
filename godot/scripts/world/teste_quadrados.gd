@@ -59,10 +59,8 @@ static func run(ilha) -> void:
 		_limpa(ilha, player)
 		if melhoria > 0:
 			var sp := Spells.get_spell(str(id), player.classe)
-			var lv := 1
-			if not str(id).begins_with("prim:"):
-				lv = player.magic_req(str(id)) + melhoria - 1
-			_nivel(player, lv)
+			player.level = player.magic_req(str(id), melhoria)
+			player._recalc()
 		player.global_position = boneco.global_position + Vector2(150, 50)
 		player.foe = boneco
 		player.camera.position_smoothing_enabled = false

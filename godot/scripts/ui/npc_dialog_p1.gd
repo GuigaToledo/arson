@@ -113,20 +113,21 @@ func _row(btns: Array) -> HBoxContainer:
 	return h
 
 
-## O regente: promoção a Mago Primordial (nível 60), que dobra a regeneração e abre as magias primordiais.
+## O regente: promoção a Primordial (nível 250), que dobra a regeneração, abre as magias primordiais e as ilhas.
 func _rei_page(nm: String) -> void:
+	var titulo := player.titulo_primordial()
 	if player.mago_real:
-		_col.add_child(_lbl("Mago Primordial %s, as magias primordiais respondem a você. Use-as com sabedoria." % nm, 15))
-	elif player.level >= 60:
-		_col.add_child(_lbl("%s, a Corte reconhece o seu poder. Aceita o título de Mago Primordial?" % nm, 15))
-		_col.add_child(_btn("Aceitar a promoção a Mago Primordial", func():
+		_col.add_child(_lbl("%s %s, as magias primordiais respondem a você. Use-as com sabedoria." % [titulo, nm], 15))
+	elif player.level >= Pilares.NIVEL_REI:
+		_col.add_child(_lbl("%s, você venceu o continente e a Corte reconhece o seu poder. Aceita o título de %s?" % [nm, titulo], 15))
+		_col.add_child(_btn("Aceitar o título de %s" % titulo, func():
 			player.mago_real = true
 			player.save()
 			SpellFx.level_up(player.get_parent(), player.global_position, Color(0.8, 0.6, 1.0))
-			Registro.add("aviso", "Você é agora Mago Primordial: regeneração em dobro e magias primordiais.")
-			call("_render", "Levante-se, Mago Primordial. A regeneração de vida e de mana dobra, e as magias primordiais se abrem: uma nova a cada 15 níveis.")))
+			Registro.add("aviso", "Você é agora %s: regeneração em dobro, magias primordiais e passagem para as Ilhas do Fim." % titulo)
+			call("_render", "Levante-se, %s. A regeneração de vida e de mana dobra, a primeira magia primordial desperta e o portal da cidade passa a levar você às Ilhas do Fim." % titulo)))
 	else:
-		_col.add_child(_lbl("Volte quando for nível 60, %s: então a Corte pode lhe dar o título de Mago Primordial. (Você está no nível %d.)" % [nm, player.level], 15))
+		_col.add_child(_lbl("Volte quando for nível %d, %s: então a Corte pode lhe dar o título de %s, que abre o caminho das ilhas. (Você está no nível %d.)" % [Pilares.NIVEL_REI, nm, titulo, player.level], 15))
 	if not npc.falas.is_empty():
 		_col.add_child(_row([_btn("Conversar", Callable(self, "_conversar_morador"))]))
 

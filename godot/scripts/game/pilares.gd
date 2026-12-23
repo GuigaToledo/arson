@@ -5,7 +5,7 @@ extends RefCounted
 ## Todo número é estimativa: a validar no balanceamento.
 
 ## Nível do personagem para a promoção a Mago Primordial (uma só, vale para todos os pilares).
-const NIVEL_REI := 60
+const NIVEL_REI := 250
 ## Nível do elemento base em que a evolução desperta (começa do nível 1 próprio).
 const DESPERTA_EVOLUCAO := 31
 ## Provisório: misturas 7 e 8 e summon fundido pedem estes níveis do elemento evoluído.
@@ -34,14 +34,14 @@ const VOCACOES := {
 	"arcanista": {"nome": "Arcanista", "pilares": ["luz", "fogo", "vento"], "kit": "fogo", "saque": ["fogo", "vento"],
 		"elementos": "Fogo, Lava, Vento, Raio e Luz", "cor": Color(1.0, 0.5, 0.15), "cor2": Color(0.62, 0.55, 1.0),
 		"desc": "Destruição pura: queima, atordoa, empurra e eletriza. A Lança Solar e o voo são só dele.",
-		"barra": ["fogo:1", "luz:1", "vento:1", "fogo:2", "vento:2", "fogo:4", "vento:6", "luz:2"]},
+		"barra": ["fogo:1", "luz:1", "vento:1", "fogo:3", "fogo:4", "vento:2", "luz:3", "fogo:2"]},
 	"druida": {"nome": "Druida", "pilares": ["luz", "natureza", "agua"], "kit": "terra", "saque": ["terra", "agua"],
 		"elementos": "Água, Gelo, Natureza, Terra e Luz", "cor": Color(0.42, 0.85, 0.32), "cor2": Color(0.35, 0.72, 1.0),
 		"desc": "Domina o campo: congela, enraíza, prende e resiste. A Fenda e a armadura do Guardião são só dele.",
-		"barra": ["natureza:1", "luz:1", "agua:1", "natureza:2", "agua:2", "natureza:4", "agua:6", "luz:2"]},
+		"barra": ["agua:1", "luz:1", "natureza:1", "natureza:3", "agua:4", "natureza:2", "luz:3", "agua:2"]},
 }
 ## Magias que saíram dos pilares e esperam o Necromancer (as invocações, de número 5, também).
-const DO_NECROMANCER := ["prim:ascensao"]
+const DO_NECROMANCER := ["prim:ascensao", "prim:dizimo"]
 
 ## Ordem dos braços no HUD.
 const ORDEM := ["luz", "fogo", "vento", "natureza", "agua"]

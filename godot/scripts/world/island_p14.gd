@@ -437,6 +437,7 @@ func start_game(slot: int) -> void:
 			player._reset_skills()
 			var b0 := player.elem_b()
 			var trava := player.spell_unlocked(b0 + ":1")
+			player.level = 120
 			player.skills.magia = [30, 0.0]
 			player.skill_gain(player.elem_a(), Rules.skill_need("magia", 30) + 1)
 			print("TESTE progressao barra=", player.bar, " segundo_liberado_antes=", trava, " depois=", player.skills, " magia_b1=", player.spell_unlocked(b0 + ":1"))
@@ -445,6 +446,7 @@ func start_game(slot: int) -> void:
 			player.skill_gain(player.elem_a(), Rules.skill_need("magia", player.magia()))
 		# --teste-escudo: lança o escudo mágico (aura de ki) para conferir o desenho
 		if str(arg) == "--teste-escudo":
+			player.level = 120
 			player.skills.magia = [12, 0.0]
 			get_tree().create_timer(1.0).timeout.connect(func():
 				player.mp = player.max_mp

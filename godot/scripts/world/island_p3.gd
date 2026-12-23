@@ -122,7 +122,7 @@ func _teste_controle(ui: EquipmentPanel) -> void:
 	ok = ok and lancou and abriu and clicou and menu and ainda and not hud.mobile and hud.spellbar_view.visible
 	print("CONTROLE magia=", lancou, " bolsa=", abriu, " clique=", clicou, " menu=", menu, " volta ao pc=", not hud.mobile)
 	# ataque automático
-	player.level = 150
+	player.level = 400
 	player.skills.magia = [120, 0.0]
 	player._recalc()
 	var el := player.elem_a()

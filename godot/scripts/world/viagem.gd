@@ -3,6 +3,7 @@ extends Node
 ## sequência, cada um depois de derrotar o chefe anterior) e o aviso de área perigosa.
 ## Um nó só, criado pela ilha. Sem class_name: quem usa faz preload.
 
+## Os teleportes das ilhas pedem também o título de Primordial (promoção do regente, nível 250).
 ## Quem libera o primeiro teleporte (os seguintes: o chefe da ilha anterior).
 const PRIMEIRO_CHEFE := "dragao_vendaval"
 ## Áreas cujo nível mínimo passa o do jogador em mais que isto recebem aviso.
@@ -136,7 +137,9 @@ func abrir_menu(pl) -> void:
 	var lis := ilhas()
 	for k in lis.size():
 		var il: Dictionary = lis[k]
-		if liberada(k, pl.chefes_mortos):
+		if not pl.mago_real:
+			lista.add_child(UiKit.label("%s: torne-se %s com o regente (nível %d)" % [il.nome, pl.titulo_primordial(), Pilares.NIVEL_REI], 13, Color(0.7, 0.55, 0.8)))
+		elif liberada(k, pl.chefes_mortos):
 			var destino := Vector2(float(il.chegada[0]), float(il.chegada[1]))
 			lista.add_child(UiKit.button("%s (nível %d+)" % [il.nome, int(il.faixa[0])], _ir.bind(pl, destino)))
 		else:

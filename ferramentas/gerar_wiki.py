@@ -252,7 +252,7 @@ paginas = {
             'De tempos em tempos levantam voo e dão rasantes soltando rajadas do elemento deles. Saia do caminho']},
         {'titulo': 'Combos entre magias', 'texto': 'Uma magia (ou a esquiva) prepara a próxima por 6 segundos. O botão que ganha o bônus pisca em dourado; o bônus é gasto na primeira magia certa.',
          'tabela': {'cab': ['Combo', 'Prepara', 'Efeito'], 'linhas': combos}},
-        {'titulo': 'Variantes de magia', 'texto': 'A partir da melhoria 3, cada magia de ataque ou escudo pode ser usada de um jeito diferente: abra o grimório, toque na magia e escolha. Dá para voltar ao Normal quando quiser.',
+        {'titulo': 'Variantes de magia', 'texto': 'A partir do nível 3 da magia, cada magia de ataque ou escudo pode ser usada de um jeito diferente: abra o grimório, toque na magia e escolha. Dá para voltar ao Normal quando quiser.',
          'tabela': {'cab': ['Tipo de magia', 'Variante', 'O que muda'], 'linhas': variantes}},
         {'titulo': 'Elementos no cenário', 'texto': 'Fogo deixa o chão em chamas, água deixa poças e gelo congela o chão. Juntando elementos vêm as reações, também entre as suas magias e as de um amigo:', 'itens': [
             'Fogo na poça ou no gelo (ou água nas chamas): VAPOR, que atordoa',

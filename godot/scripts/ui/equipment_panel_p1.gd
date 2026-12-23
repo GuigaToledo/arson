@@ -233,10 +233,10 @@ func _draw_stats() -> void:
 		_row(c, font, y, step, str(r[0]), str(r[1]), (r[3] as Color).lightened(0.25))
 		y += step
 	c.draw_line(Vector2(10, y - 4), Vector2(w - 10, y - 4), Color(0.4, 0.4, 0.36, 0.6), 1.0)
-	# um só nível mágico; o segundo elemento desperta no 31
+	# o nível mágico é um só: aumenta dano e cura de todas as magias
 	var els := Spellbook.elements_of(player.classe)
 	var linhas := [[els[0], "Nível mágico", str(player.magia())],
-		[els[1], Spellbook.ELEMENTS[els[1]].nome, "ativo" if player.magia() >= 31 else "desperta no 31"],
+		[els[1], Spellbook.ELEMENTS[els[1]].nome, "ativo"],
 		["luz", "Luz", "ativa"]]
 	for ln in linhas:
 		var el: String = ln[0]

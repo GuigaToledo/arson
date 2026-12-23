@@ -273,6 +273,16 @@ Plano: `docs/classes-plano.md`. Regras em `godot/scripts/game/pilares.gd`; confe
 - [ ] Equilíbrio: dano total parecido com o de antes; ver se o golpe final está forte ou fraco
 - [ ] Celular: a cena roda sem engasgar
 
+## Progressão por nível (v0.26.46)
+
+- [ ] Personagem novo: começa com ataque e cura; magia nova no 4, 8, 12... com aviso na tela
+- [ ] Começo do jogo (níveis 1 a 30) não ficou difícil demais com poucas magias
+- [ ] Dano entre os níveis 30 e 120: as melhorias só começam no 122; ver se falta força
+- [ ] Personagem antigo: nível mágico igual ao maior que tinha; magias acima do nível aparecem trancadas na barra
+- [ ] Grimório: "Requer: nível X" e "melhora no seu nível X" certos
+- [ ] Regente no 250: título certo da classe; portal só leva às ilhas depois dele
+- [ ] Druida sem o Dízimo da Morte
+
 ## Problema em aberto
 
 No teste da Água, efeitos de Fogo e Lava disparavam sozinhos no personagem (um brilho branco grande

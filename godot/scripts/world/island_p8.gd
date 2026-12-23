@@ -189,6 +189,7 @@ func _teste_ilhas() -> void:
 	print("ILHAS matar o dragao do vendaval libera o portal=", matou_libera)
 	ok = ok and matou_libera
 	player.chefes_mortos = ["dragao_vendaval"]
+	player.mago_real = true
 	var primeira := Vector2(float(d.ilhas[0].chegada[0]), float(d.ilhas[0].chegada[1]))
 	player.global_position = Iso.to_screen(cidade + Vector2(4.0, 0.0))
 	await get_tree().create_timer(0.4).timeout
@@ -286,6 +287,7 @@ func _foto_ilhas(pasta: String) -> void:
 func _teste_barra2() -> void:
 	await get_tree().create_timer(2.0).timeout
 	player.immortal_t = 9999.0
+	player.level = 400
 	var el: String = player.elem_a()
 	player.skills.magia = [60, 0.0]
 	player.set_bar(12, el + ":1")
@@ -339,6 +341,7 @@ func _teste_carga() -> void:
 	await get_tree().create_timer(3.0).timeout
 	Prof.on = true
 	player.immortal_t = 99999.0
+	player.level = 400
 	player.skills.magia = [120, 0.0]
 	player.max_mp = 99999.0
 	player.mp = 99999.0
@@ -387,7 +390,7 @@ func _teste_dizimo() -> bool:
 	var ok := true
 	player.immortal_t = 99999.0
 	player.mago_real = true
-	player.level = 200
+	player.level = 400
 	player.max_mp = 99999.0
 	player.global_position = Iso.to_screen(_free_tile(CAMPO_TESTE))
 	player.classe = "agua"
@@ -473,22 +476,21 @@ func _teste_primordial() -> void:
 	print("NOVAS lanca=", str(sl.get("nome", "")), " renasc=", str(sr.get("nome", "")), " dados_ok=", novas_ok, " centrais_ok=", centrais_ok)
 	ok = ok and novas_ok and centrais_ok
 	# libera pelo pilar: promoção do rei + árvore completa + nível do elemento base no marco (71/81/91)
-	player.level = 200
 	player.classe = "agua"
+	player.vocacao = "druida"
 	player.mago_real = false
-	player.niveis_el = {"agua": [95, 0.0], "gelo": [31, 0.0], "luz": [1, 0.0]}
+	player.level = 400
 	var trancada: bool = not player.spell_unlocked("prim:eco")
 	player.mago_real = true
-	player.niveis_el = {"agua": [70, 0.0], "gelo": [31, 0.0], "luz": [1, 0.0]}
+	player.level = 249
 	var nivel_59: bool = not player.spell_unlocked("prim:eco")
-	player.niveis_el.agua = [71, 0.0]
-	var nivel_60: bool = player.spell_unlocked("prim:eco") and not player.spell_unlocked("prim:transposicao") and player.spell_up("prim:eco") == 1
-	player.niveis_el.agua = [91, 0.0]
-	nivel_60 = nivel_60 and player.spell_unlocked("prim:dizimo") and player.spell_unlocked("prim:fenda") and not player.spell_unlocked("prim:cata")
-	player.niveis_el.gelo = [30, 0.0]
-	nivel_60 = nivel_60 and not player.spell_unlocked("prim:eco")  # sem o summon fundido a árvore não está completa
-	player.niveis_el = {}
-	player.level = 200
+	player.level = 250
+	var nivel_60: bool = player.spell_unlocked("prim:eco") and not player.spell_unlocked("prim:singularidade") and player.spell_up("prim:eco") == 5
+	player.level = 399
+	nivel_60 = nivel_60 and player.spell_unlocked("prim:renasc") and not player.spell_unlocked("prim:cata") and not player.spell_unlocked("prim:dizimo")
+	player.vocacao = ""
+	player.level = 400
+	nivel_60 = nivel_60 and player.spell_unlocked("prim:cata")
 	player.skills.magia = [120, 0.0]
 	print("PRIM libera trancada=", trancada, " antes_marco=", nivel_59, " pilar=", nivel_60)
 	ok = ok and trancada and nivel_59 and nivel_60
@@ -499,12 +501,12 @@ func _teste_primordial() -> void:
 			rei = n
 	player.mago_real = false
 	NpcDialog.inst.open(rei, player)
-	player.level = 60
+	player.level = 250
 	NpcDialog.inst._render("")
 	NpcDialog.inst.close()
 	ok = ok and rei != null
 	player.mago_real = true
-	player.level = 200
+	player.level = 400
 	var alvos: Array = []
 	for i in 5:
 		var m := Monster.new().configure("troll_das_pedras", player.global_position + Vector2(130 + i * 24, 20 - i * 16))
@@ -650,7 +652,7 @@ func _teste_pilares() -> void:
 	player.level = 200
 	player.classe = "fogo"
 	player.pilares_ativos = {}
-	player.niveis_el = {"fogo": [1, 0.0], "luz": [1, 0.0]}
+	player.level = 1
 	var fogo0: bool = player.spell_unlocked("fogo:1") and not player.spell_unlocked("lava:1")
 	var ativou: bool = player.pilar_ativo("agua") and player.pilar_ativo("vento") and player.pilar_ativo("natureza") and player.pilar_ativo("fogo") and player.pilar_ativo("luz")
 	var fus_agua: bool = str(Spells.get_spell("fus:7@agua", "fogo").get("nome", "")) == "Lança de Granizo" and str(Spells.get_spell("fus:5@natureza", "fogo").get("nome", "")) == "Guardião Ancestral"
@@ -658,9 +660,8 @@ func _teste_pilares() -> void:
 	print("PILARES ativou=", ativou, " fogo_base=", fogo0)
 	ok = ok and ativou and fogo0
 	var agua1: bool = player.spell_unlocked("agua:1")
-	player.niveis_el.erase("gelo")
 	var gelo_travado: bool = not player.spell_unlocked("gelo:1")
-	player.niveis_el.agua = [31, 0.0]
+	player.level = 40
 	var gelo1: bool = player.spell_unlocked("gelo:1")
 	player.bar[0] = "agua:1"
 	var na_barra: bool = player.bar_spell(0).get("id", "") == "agua:1" and player.spell_unlocked("agua:1")
@@ -681,7 +682,7 @@ func _teste_espiral() -> void:
 	await get_tree().create_timer(2.5).timeout
 	var ok := true
 	player.classe = "fogo"
-	player.niveis_el = {}
+	player.level = 120
 	player.skills.magia = [40, 0.0]
 	player.bar = ["", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""]
 	var g := GrimorioEspiral.new()
@@ -770,28 +771,24 @@ func _teste_espiral() -> void:
 	var trocou: bool = str(player.bar[2]) == "fogo:1" and str(player.bar[4]) == "agua:1"
 	print("ESPIRAL removeu=", removeu, " trocou=", trocou, " barra=", player.bar.slice(0, 5))
 	ok = ok and removeu and trocou
-	# treinar: lançar a magia sobe o elemento Água sem mexer no nível mágico dos outros
-	var antes := player.elem_level("agua")
+	# treinar: qualquer magia sobe o mesmo nível mágico
+	var antes := player.magia()
 	player.skill_gain("agua", 99999.0)
-	var treinou: bool = player.elem_level("agua") > antes and player.elem_level("vento") == 1
-	print("ESPIRAL treinou=", treinou, " agua=", player.elem_level("agua"), " vento=", player.elem_level("vento"))
+	var treinou: bool = player.magia() > antes and player.elem_level("vento") == player.magia()
+	print("ESPIRAL treinou=", treinou, " magia=", player.magia())
 	ok = ok and treinou
-	# comandos de teste: explosaodeki sobe TODOS os elementos; acaboumeuki volta todos ao nível 1
-	player.niveis_el = {}
+	# comandos de teste: explosaodeki sobe nível e nível mágico em 50; acaboumeuki volta tudo ao 1
+	player.level = 1
+	player.xp = 0
 	player.skills.magia = [1, 0.0]
 	player.explosao_de_ki()
-	var els_todos := ["fogo", "agua", "vento", "natureza", "luz"]
-	var subiu_todos := true
-	for el in els_todos:
-		subiu_todos = subiu_todos and player.elem_level(el) == 51
-	var evo_acordou: bool = player.elem_level("lava") == 50 and player.elem_level("gelo") == 50 and player.elem_level("raio") == 50 and player.elem_level("terra") == 50
+	var subiu_todos: bool = player.level == 51 and player.magia() == 51 and player.elem_level("lava") == 51
 	player.acabou_o_ki()
-	var zerou := true
-	for el in els_todos:
-		zerou = zerou and player.elem_level(el) == 1
-	var evo_dorme: bool = player.elem_level("lava") == 0 and player.elem_level("terra") == 0
-	print("ESPIRAL ki subiu_todos=", subiu_todos, " evo_acordou=", evo_acordou, " zerou=", zerou, " evo_dorme=", evo_dorme)
-	ok = ok and subiu_todos and evo_acordou and zerou and evo_dorme
+	var zerou: bool = player.level == 1 and player.magia() == 1 and not player.spell_unlocked("lava:1")
+	print("ESPIRAL ki subiu=", subiu_todos, " zerou=", zerou)
+	ok = ok and subiu_todos and zerou
+	player.level = 400
+	player.mago_real = true
 	# explosaodemateria / explosaodefarm / até 2 invocações de quaisquer elementos
 	var Ar := preload("res://scripts/game/aranhas.gd")
 	var Li := preload("res://scripts/game/livros.gd")
@@ -944,8 +941,8 @@ func _teste_arte2() -> void:
 	player.global_position = Iso.to_screen(_free_tile(CAMPO_TESTE))
 	for m in get_tree().get_nodes_in_group("monsters"):
 		m.queue_free()
-	for e in Spellbook.ELEMENTS:
-		player.niveis_el[e] = [120, 0.0]
+	player.level = 400
+	player.skills.magia = [120, 0.0]
 	await get_tree().create_timer(1.0).timeout
 	var escudos := 0
 	for el in AnimeArt.PAL:
@@ -1046,8 +1043,8 @@ func _teste_arte4() -> void:
 	player.global_position = Iso.to_screen(_free_tile(CAMPO_TESTE))
 	for m in get_tree().get_nodes_in_group("monsters"):
 		m.queue_free()
-	for e in Spellbook.ELEMENTS:
-		player.niveis_el[e] = [120, 0.0]
+	player.level = 400
+	player.skills.magia = [120, 0.0]
 	await get_tree().create_timer(1.0).timeout
 	var p := player.global_position
 	SpellArt.light(entities, "veil", p)
@@ -1120,24 +1117,41 @@ func _teste_classes() -> void:
 		Chars.use(3)
 		player.classe = str(Chars.info(3).classe)
 		player.reload()
-		var fica: bool = escolheu and player.vocacao == voc and player.level == 70 and player.gold == 777 and player.elem_level("fogo") == 50 \
-			and player.elem_level("lava") == 20 and player.elem_level("luz") == 50 and player.elem_level("agua") == 101 and FileAccess.file_exists(Chars.path(3) + ".antes_classes")
+		# 101 era o maior nível de elemento: vira o nível mágico; a promoção abaixo do 250 é desfeita
+		var fica: bool = escolheu and player.vocacao == voc and player.level == 70 and player.gold == 777 and player.magia() == 101 \
+			and not player.mago_real and FileAccess.file_exists(Chars.path(3) + ".antes_classes")
+		player.mago_real = true
+		var Prog = player.Progressao
 		var erros := []
-		for pid in Pilares.PILARES:
-			var meu: bool = (dados.pilares as Array).has(pid)
-			player.niveis_el[str(Pilares.PILARES[pid].base)] = [101, 0.0]
-			if str(Pilares.PILARES[pid].evolucao) != "":
-				player.niveis_el[str(Pilares.PILARES[pid].evolucao)] = [40, 0.0]
-			for el in Pilares.elementos(pid):
-				for t in range(1, 7):
-					if player.spell_unlocked("%s:%d" % [el, t]) != (meu and (t != 5 or el == "luz")):
-						erros.append("%s:%d" % [el, t])
-			if pid != "luz":
-				if player.spell_unlocked("fus:7@" + pid) != meu or player.spell_unlocked("fus:5@" + pid):
-					erros.append("fus@" + pid)
-			for p in Pilares.PILARES[pid].prim + [Pilares.PILARES[pid].central]:
-				if player.spell_unlocked(str(p)) != (meu and p != "prim:ascensao"):
-					erros.append(p)
+		var todas: Array = Prog.PRIMS[voc].duplicate()
+		for el in Spellbook.ELEMENTS:
+			for t in range(1, Spellbook.ELEMENTS[el].magias.size() + 1):
+				todas.append("%s:%d" % [el, t])
+		for pid in ["fogo", "agua", "vento", "natureza"]:
+			todas.append_array(["fus:5@" + pid, "fus:7@" + pid, "fus:8@" + pid])
+		for v2 in Prog.PRIMS:
+			for p in Prog.PRIMS[v2]:
+				if not todas.has(p):
+					todas.append(p)
+		todas.append_array(["prim:ascensao", "prim:dizimo"])
+		# em cada nível, abertas = as da tabela; no 400, tudo completo
+		for nv in [1, 3, 4, 60, 119, 120, 122, 152, 200, 248, 250, 263, 264, 399, 400]:
+			player.level = nv
+			var abertas: Array = todas.filter(func(x): return player.spell_unlocked(x))
+			var certas: Array = (Prog.ORDEM[voc] + Prog.PRIMS[voc]).filter(func(x): return nv >= Prog.nivel(x, voc))
+			if abertas.size() != certas.size() or not abertas.all(func(x): return certas.has(x)):
+				erros.append([nv, abertas.size(), certas.size()])
+		if not (Prog.ORDEM[voc] + Prog.PRIMS[voc]).all(func(x): return player.spell_up(x) == 5 and not Spells.get_spell(x, player.classe).is_empty()):
+			erros.append("incompletas no 400")
+		player.level = 249
+		if not Prog.ORDEM[voc].all(func(x): return player.spell_up(x) == 5) or Prog.PRIMS[voc].any(func(x): return player.spell_unlocked(x)):
+			erros.append("249")
+		var total := 0
+		for nv in range(2, 401):
+			total += Prog.novidades(voc, nv - 1, nv).size()
+		if total != 30 + 128 + 12:
+			erros.append("avisos %d" % total)
+		player.level = 400
 		var cata: bool = player.spell_unlocked(Pilares.CATACLISMO)
 		var limpa: bool = player.bar.all(func(x): return x == "" or Pilares.permitida(x, voc)) and player.bar.has("luz:5")
 		player.save()

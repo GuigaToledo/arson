@@ -99,7 +99,7 @@ func _paint_primordiais(c: Control, font: Font) -> void:
 		c.draw_rect(rr, Color(0.05, 0.03, 0.08, 0.92))
 		c.draw_rect(rr, Color(0.8, 0.6, 1.0), false, 1.5)
 		c.draw_string(font, rr.position + Vector2(6, 18), "Peça ao rei a promoção a", HORIZONTAL_ALIGNMENT_LEFT, rr.size.x - 10, 12, Color(1, 0.92, 0.8))
-		c.draw_string(font, rr.position + Vector2(6, 35), "Mago Primordial (nível 60).", HORIZONTAL_ALIGNMENT_LEFT, rr.size.x - 10, 12, Color(1, 0.92, 0.8))
+		c.draw_string(font, rr.position + Vector2(6, 35), "Primordial (nível 250).", HORIZONTAL_ALIGNMENT_LEFT, rr.size.x - 10, 12, Color(1, 0.92, 0.8))
 
 
 func _cx(panel: int, col: int) -> float:
@@ -311,7 +311,7 @@ func _draw_tip(c: Control, font: Font) -> void:
 		if n.ok:
 			estado = "Liberada"
 			if not ops.is_empty():
-				estado = "Toque para escolher a variante" if up >= Variantes.MELHORIA else "Liberada · variantes na melhoria %d" % Variantes.MELHORIA
+				estado = "Toque para escolher a variante" if up >= Variantes.MELHORIA else "Liberada · variantes no nível %d da magia" % Variantes.MELHORIA
 		c.draw_string(font, box.position + Vector2(bw * 0.62, 21), estado, HORIZONTAL_ALIGNMENT_LEFT, bw * 0.38 - 8, 13, col)
 	c.draw_multiline_string(font, box.position + Vector2(10, 43), desc, HORIZONTAL_ALIGNMENT_LEFT, bw - 20, 13, 3, Color(0.85, 0.8, 0.72))
 	var cb := Combos.descricao(str(sp.get("type", "")))

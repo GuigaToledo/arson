@@ -164,7 +164,7 @@ func _teste_vermagias() -> void:
 	player.immortal_t = 99999.0
 	player.mago_real = true
 	player.skills.magia = [74, 0.0]
-	player.level = 80
+	player.level = 300
 	var hud: Node = find_children("*", "CanvasLayer", true, false).filter(func(n): return n.has_method("mapa_grande"))[0]
 	hud.game_menu.toggle()
 	hud.game_menu._show(1)
