@@ -84,24 +84,31 @@ func colapso_solta() -> void:
 	var t := clampf(float(colapso.t), 0.5, 10.0)
 	var pw := float(colapso.pw)
 	var s: Dictionary = colapso.s
+	var carregou := float(colapso.t)
+	colapso["solto"] = true       # o desenho da carga guarda este mesmo dicionário
 	colapso = {}
 	var raio := 3.0 + 0.9 * t
-	var par := pl.get_parent()
-	var c: Color = s.color
-	SpellFx.explosion(par, pl.global_position, raio)
-	SpellFx.ring(par, pl.global_position, raio, c, 0.8)
-	SpellFx.blast(par, pl.global_position, raio, c, true)
-	SpellArt.fx(par, pl.global_position, 0.8, func(n, k):
-		var r: float = raio * 64.0 * k
-		SpellArt.ellipse(n, Vector2.ZERO, r, Color(c, 0.6 * (1.0 - k)), false, 8.0)
-		SpellArt.ellipse(n, Vector2.ZERO, r * 0.6, Color(1, 1, 1, 0.3 * (1.0 - k)), false, 4.0))
-	pl._msg("COLAPSO! raio %.1f" % raio, c)
-	var dano := pw * (1.0 + 0.7 * t)
-	for m in _perto(pl.global_position, raio):
-		_dano(m, dano, Array(Spellbook.elements_of(pl.classe)))
-		m.cc_stun(1.0 + t * 0.15)
+	var pos := pl.global_position
+	VentoFx.colapso_solta(pl.get_parent(), pos, carregou, raio)
 	pl.cds["prim:colapso"] = float(s.cd)
 	pl.play_action("cast", 0.4)
+	# o dano vem quando o dragão bate no chão
+	get_tree().create_timer(VentoFx.MERGULHO).timeout.connect(func():
+		if is_instance_valid(pl) and not pl.dead:
+			_colapso_bate(pos, raio, t, pw, s.color))
+
+
+func _colapso_bate(pos: Vector2, raio: float, t: float, pw: float, c: Color) -> void:
+	pl._msg("COLAPSO! raio %.1f" % raio, c)
+	var dano := pw * (1.0 + 0.7 * t)
+	var par := pl.get_parent()
+	var vistos := 0
+	for m in _perto(pos, raio):
+		if vistos < 10:      # em multidão, só os primeiros ganham folhas e salto
+			VentoFx.bafo(par, m)
+			vistos += 1
+		_dano(m, dano, Array(Spellbook.elements_of(pl.classe)))
+		m.cc_stun(1.0 + t * 0.15)
 
 
 # ------------------------------------------------------------ hooks
@@ -131,7 +138,7 @@ func monstro_morreu(m: Node2D) -> void:
 
 
 func _tem_visual() -> bool:
-	return prismas_t > 0.0 or not colapso.is_empty() or not solar.is_empty() or not zonas.is_empty() or not marcas.is_empty() or not essencias.is_empty() or pl.acel_t > 0.0
+	return prismas_t > 0.0 or not solar.is_empty() or not zonas.is_empty() or not marcas.is_empty() or not essencias.is_empty()
 
 
 func _tick_essencias(delta: float) -> void:
@@ -270,17 +277,18 @@ func _tick_zonas(delta: float) -> void:
 				if float(z.tick) <= 0.0:
 					z.tick = 0.5
 					for m in _perto(pos, raio):
-						var modo := randi() % 3
-						if modo == 2:
+						if m.caos_t > 0.0:
+							continue      # cada estado dura até o fim antes do próximo sorteio
+						var modo := randi() % 3      # 0 sem magia, 1 anda sem rumo, 2 direção invertida
+						if modo == 0:
 							m.silencio_t = 1.5
 							m._busy = 0.0
-						m.caos_modo = modo if modo < 2 else 0
+						m.caos_modo = modo
 						m.caos_t = 1.5
+						VentoFx.caos_alvo(pl.get_parent(), m)
 					# explosões medianas espalhadas pela área
 					var onde := pos + Vector2.from_angle(randf() * TAU) * randf() * raio * 56.0
-					var cor := Color.from_hsv(randf(), 0.7, 1.0)
-					SpellFx.burst(pl.get_parent(), onde + Vector2(0, -20), 16, 120.0, 0.5, 0.07, Color(1, 1, 1), cor)
-					SpellFx.ring(pl.get_parent(), onde, 1.4, cor, 0.35)
+					VentoFx.caos_golpe(pl.get_parent(), pos, onde, z)
 					for m in _perto(onde, 1.5):
 						_dano(m, pw * 0.5, Array(Spellbook.elements_of(pl.classe)))
 			"sing":
@@ -338,6 +346,8 @@ func _physics_process(delta: float) -> void:
 		pl.mp = maxf(0.0, pl.mp - 10.0 * delta)
 		if pl.mp <= 0.0 or pl.dead:
 			pousar()
+		elif Nuvem.de(pl) == null:
+			Nuvem.chamar(pl)      # mudou de mapa
 	var alto := 0.0
 	if pl.voando:
 		alto = _telhado.passo(pl)
@@ -356,12 +366,15 @@ func _physics_process(delta: float) -> void:
 	_tick_zonas(delta)
 	if not colapso.is_empty():
 		colapso.t = float(colapso.t) + delta
+		colapso.raio = 3.0 + 0.9 * clampf(float(colapso.t), 0.5, 10.0)
 		if float(colapso.t) >= (5.0 if colapso.auto else 10.0):
 			colapso_solta()
 	# aceleração ancestral: recarga x5 e summons x10
 	var acel: bool = pl.acel_t > 0.0
 	if acel:
 		pl.acel_t -= delta
+		if pl.acel_t > 1.0 and not pl.dead and not VentoFx.acel_viva(pl):
+			VentoFx.aceleracao(pl.get_parent(), pl, false)      # mudou de mapa: o vento nasce de novo
 		for k in pl.cds:
 			pl.cds[k] = maxf(0.0, float(pl.cds[k]) - 4.0 * delta)
 	for sm in pl.summons.values():

@@ -13,6 +13,8 @@ const RITMO := {"sleep": 2.2, "wake": 5.5, "dive": 12.0, "mine": 8.0 / 0.9, "cho
 ## Animações de coleta: a ferramenta toma o lugar da arma (e a mão esquerda fica livre no cabo).
 ## Vale também para os outros jogadores, que só recebem o nome da animação.
 const FERRAMENTAS := {"mine": "picareta", "chop": "machado", "forge": "martelo"}
+## Voando na nuvem (nuvem_voadora.gd): direção em 16 avos de volta; menor que 0 = de pé.
+var sentado := -1.0
 var na_mao := ""  # ferramenta empunhada agora ("" = o equipamento normal)
 ## Camada extra desenhada na frente (capuz/manto da capa).
 const CAPE_FRONT := 100
@@ -245,6 +247,9 @@ var _tick_sobra := 0.0
 
 
 func tick(delta: float, new_dir: String, new_anim: String, speed: float) -> void:
+	if sentado >= 0.0 and new_anim != "death":
+		new_anim = "sit"
+		new_dir = Actor.SPRITE_DIRS[(int(roundf(sentado)) % 16) / 2]
 	var quadro := Engine.get_process_frames()
 	if quadro == _tick_quadro and new_anim == anim and new_dir == dir and Engine.is_in_physics_frame():
 		_tick_sobra += delta
@@ -276,6 +281,8 @@ func _tick_inner(delta: float, new_dir: String, new_anim: String, speed: float) 
 	while _frame_acc >= 1.0:
 		_frame_acc -= 1.0
 		_frame += 1
+	if anim == "sit" and sentado >= 0.0:
+		_frame = int(roundf(sentado)) % 2      # o segundo quadro é a direção do meio
 	if extra:
 		_frame = mini(_frame, corpo_extra.sprite_frames.get_frame_count("%s_%s" % [anim, dir]) - 1)
 	if corpo_extra != null and layers.has(-1):
@@ -321,6 +328,13 @@ func _tick_inner(delta: float, new_dir: String, new_anim: String, speed: float) 
 ## Profundidade de cada camada para a direção atual (menor = desenhado antes).
 func _depth(slot: int, f: Vector2) -> float:
 	var r := Vector2(-f.y, f.x)
+	if anim == "sit":      # cajado atravessado nas costas, livro na frente do joelho, pés por baixo da saia
+		if slot == S.MAIN_HAND:
+			return 1.0 if f.y < -0.1 else 0.05
+		if slot == S.OFF_HAND and not com_escudo():
+			return 1.1 if f.y >= -0.1 else 0.07
+		if slot == S.FEET and layers.has(S.LEGS) and layers[S.LEGS].item != null and layers[S.LEGS].item.placeholder_style in [&"kilt", &"wolfskirt"]:
+			return 0.09
 	if slot == S.CAPE:
 		return -1.0 - f.y * 5.0
 	if slot == CAPE_FRONT:
@@ -344,9 +358,10 @@ func _depth(slot: int, f: Vector2) -> float:
 
 
 func _reorder(force: bool) -> void:
-	if not force and _order_key == dir:
+	var chave := dir + ("_sit" if anim == "sit" else "")
+	if not force and _order_key == chave:
 		return
-	_order_key = dir
+	_order_key = chave
 	var f := Iso.dir_vector(dir)
 	var keys: Array = layers.keys()
 	keys.sort_custom(func(a, b): return _depth(a, f) < _depth(b, f))

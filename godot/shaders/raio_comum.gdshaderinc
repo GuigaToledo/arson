@@ -1,9 +1,11 @@
 // Base das magias de Raio, gerada da prévia aprovada (prompts/previa-raio-isometrico.html).
 // Usa o ruído da base do Fogo. Saída pré-multiplicada: over() pinta por cima, soma() acrescenta brilho.
+#ifndef COM_VENTO      // primvento_comum junta as duas bases: estas quatro linhas já vieram do Vento
 #include "res://shaders/fogo_comum.gdshaderinc"
 #define T t
 mat2 rot(float a) { return gira(-a); }
 vec2 plano(vec2 p, vec2 c) { return (p - c) * vec2(1.0, 2.0); }
+#endif
 // ===== matéria do raio: descargas ramificadas, figuras de Lichtenberg, plasma =====
 const vec3 CLARAO=vec3(.95,.96,1.);
 const vec3 VIOLETA=vec3(.48,.36,1.);

@@ -166,6 +166,13 @@ MAOS = maos.Maos(R, pecas, ESTILO, ESCUDO)
 CIMA = [b.name for b in arm.data.bones if b.name == "spine_01" or "spine_01" in [p.name for p in b.parent_recursive]]
 for item in SPEC.split(","):
     jogo, resto = item.split("=")
+    SENTADO = None
+    if jogo == "sit":     # sentado na nuvem do Voar (sentado.py): 2 quadros por direção
+        import sentado
+        SENTADO = sentado.Sentado(R, MAOS, pecas, ESTILO)
+        for o in SENTADO.saias + SENTADO.capa:
+            o.is_holdout = False
+        SENTADO.comecar()
     nome, nq = resto.split(":")
     nq = int(nq)
     partes = nome.split("+")
@@ -177,7 +184,9 @@ for item in SPEC.split(","):
         gx, gy = math.cos(a), math.sin(a) * 2.0
         R.pivot.rotation_euler = (0, 0, math.atan2(-gy, gx) + math.pi / 2.0)
         for k in range(nq):
-            if len(partes) > 1:
+            if SENTADO:
+                SENTADO.aplicar(di, k)
+            elif len(partes) > 1:
                 R.animacao(partes[1])
                 R.quadro(1 + round(k * (fend2 - 1) / max(1, nq - 1)))
                 cima = {b: arm.pose.bones[b].matrix_basis.copy() for b in CIMA}
@@ -190,7 +199,8 @@ for item in SPEC.split(","):
                 fr = 1 + round(k * (fend - 1) / max(1, (nq if jogo in ("idle", "walk", "run") else nq - 1)))
                 R.quadro(fr)
             # braços, cajado, livro e escudo na pose do quadro
-            MAOS.aplicar(jogo, k, nq)
+            if not SENTADO:
+                MAOS.aplicar(jogo, k, nq)
             nomeq = "%s_%s_%02d" % (jogo, d, k)
             sc.render.filepath = os.path.join(OUT, nomeq + ".png")
             if fo:
@@ -204,5 +214,7 @@ for item in SPEC.split(","):
             if fo:
                 for f in glob.glob(os.path.join(OUT, nomeq + "_acc_*.png")):
                     os.replace(f, os.path.join(OUT, nomeq + "_acc.png"))
+    if SENTADO:
+        SENTADO.acabar()
 json.dump(meta, open(os.path.join(OUT, "meta.json"), "w"))
 print("PRONTO", ESTILO, meta)

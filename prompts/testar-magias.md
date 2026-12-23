@@ -213,6 +213,20 @@ projeto de teste isolado, mas **nunca foram testados no jogo**.
 - [ ] Marca da Ruína: a cor no corpo do monstro aparece (o tingimento passou a alcançar o sprite).
 - [ ] FPS com o reflexo do Eco ativo (desenha um segundo personagem).
 
+## Primordiais de Vento (v0.26.41)
+
+Arquivos: `godot/scripts/world/primordial_vento_fx.gd`, `nuvem_voadora.gd`, `asas.gd`, `godot/shaders/primvento_*`.
+
+- [ ] Colapso Primordial: dragão enrolado acompanha o mago enquanto carrega; fio de vento no chão mostra o alcance; ao soltar, mergulha e o dano sai na batida (1,3 s), no lugar em que foi solto
+- [ ] Colapso: morrer ou trocar de mapa durante a carga e durante o mergulho; soltar cedo e soltar com 10 s
+- [ ] Caos Original: três efeitos visíveis (direção invertida, anda sem rumo com o corpo distorcido, sem magia); o corpo volta ao normal no fim; esfera na frente e atrás do jogador
+- [ ] Aceleração Ancestral: asas nas 8 direções parado, andando, correndo e conjurando; fecham no fim; com a Ascensão da Luz ativa, só as asas dela aparecem
+- [ ] Voar: a nuvem chega, o mago senta, 16 direções, cauda e inclinação nas curvas; pousar, ficar sem mana e morrer voando
+- [ ] Voar com cada equipamento (saias, capas, livro, escudo), trocar de equipamento no ar, trocar de mapa voando e lançar magias sentado
+- [ ] Voar + Aceleração: asas nas costas de quem está sentado
+- [ ] Dois jogadores: o outro vê a nuvem e a pose sentada. O dragão, o caos e as asas ainda não aparecem para o outro
+- [ ] Desempenho em multidão com o Caos Original ligado
+
 ## Problema em aberto
 
 No teste da Água, efeitos de Fogo e Lava disparavam sozinhos no personagem (um brilho branco grande

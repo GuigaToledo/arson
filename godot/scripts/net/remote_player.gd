@@ -39,6 +39,7 @@ var _vel := Vector2.ZERO
 var _aura: Node2D
 var _age := 0.0
 const LATENCIA := 0.12
+const Nuvem := preload("res://scripts/world/nuvem_voadora.gd")
 var _eq_key := ""
 
 
@@ -172,6 +173,11 @@ func _physics_process(delta: float) -> void:
 		position = alvo
 	else:
 		position += to * minf(1.0, delta * 14.0)
+	# voando: a nuvem ergue o corpo e o deixa sentado
+	if anim == "sit" and visible:
+		Nuvem.chamar(self, true)
+	elif Nuvem.de(self) != null:
+		Nuvem.de(self).dispensar()
 	var spd := 210.0 if anim == "run" else (120.0 if anim == "walk" else 0.0)
 	# magia lançada andando: a posição ainda está mudando
 	var andando := to.length() > 2.0

@@ -7,6 +7,8 @@ extends Node2D
 
 const FogoFx := preload("res://scripts/world/primordial_fogo_fx.gd")
 const AguaFx := preload("res://scripts/world/primordial_agua_fx.gd")
+const VentoFx := preload("res://scripts/world/primordial_vento_fx.gd")
+const Nuvem := preload("res://scripts/world/nuvem_voadora.gd")
 const DIZIMO_DUR := 10.0   # segundos até o coração explodir com o alvo vivo
 var pl: Player
 var _t := 0.0
@@ -88,16 +90,6 @@ func _draw() -> void:
 			draw_circle(p, 9.0, Color(c, 0.25 * a))
 			draw_colored_polygon(PackedVector2Array([p + Vector2(0, -9), p + Vector2(6, 0), p + Vector2(0, 9), p + Vector2(-6, 0)]), c)
 			draw_polyline(PackedVector2Array([p + Vector2(0, -9), p + Vector2(6, 0), p + Vector2(0, 9), p + Vector2(-6, 0), p + Vector2(0, -9)]), Color(1, 1, 1, 0.8 * a), 1.2)
-	# carga do colapso
-	if not colapso.is_empty():
-		var t: float = float(colapso.t)
-		var c2: Color = colapso.s.color
-		var r := 6.0 + t * 3.5
-		var o := pl.global_position + Vector2(0, -90 - t * 1.5)
-		draw_circle(o, r * 1.6, Color(c2, 0.18))
-		draw_circle(o, r, Color(c2.lightened(0.3), 0.85))
-		draw_circle(o, r * 0.5, Color(1, 1, 1, 0.9))
-		SpellArt.ellipse(self, pl.global_position, (3.0 + 0.9 * clampf(t, 0.5, 10.0)) * 64.0, Color(c2, 0.35), false, 2.0)
 	for z in zonas:
 		var pos: Vector2 = z.pos
 		var rx := float(z.raio) * 64.0
@@ -109,13 +101,6 @@ func _draw() -> void:
 				SpellArt.ellipse(self, pos, rx, Color(cz, 0.12 * al))
 				SpellArt.ellipse(self, pos, rx, Color(cz, 0.6 * al), false, 3.0)
 				SpellArt.ellipse(self, pos, rx * (0.4 + 0.15 * sin(_t * 3.0)), Color(1, 1, 1, 0.2 * al), false, 2.0)
-			"caos":
-				for q in 6:
-					var ang := _t * 2.0 + TAU * q / 6.0
-					var cc := Color.from_hsv(fmod(_t * 0.5 + q / 6.0, 1.0), 0.8, 1.0, 0.8 * al)
-					draw_circle(pos + Vector2(cos(ang), sin(ang) * 0.5) * rx * 0.6 + Vector2(0, -50), 14.0, cc)
-				draw_circle(pos + Vector2(0, -50), rx * 0.3, Color(0.1, 0.0, 0.2, 0.7 * al))
-				SpellArt.ellipse(self, pos, rx, Color(cz, 0.4 * al), false, 3.0)
 			"sing":
 				SpellArt.ellipse(self, pos, rx, Color(cz, 0.12 * al), false, 2.0)
 				var pulso := 1.0 + 0.2 * sin(_t * 9.0)
@@ -137,8 +122,6 @@ func _draw() -> void:
 		var br := 0.6 + 0.4 * sin(_t * 8.0)
 		draw_circle(ep, 9.0, Color(0.55, 0.25, 0.75, 0.3 * br))
 		draw_circle(ep, 4.5, Color(0.8, 0.6, 1.0, 0.95))
-	if pl.acel_t > 0.0:
-		SpellArt.ellipse(self, pl.global_position, 50.0 + 6.0 * sin(_t * 12.0), Color(1, 0.9, 0.4, 0.5), false, 3.0)
 
 
 # ------------------------------------------------------------ utilidades
@@ -266,6 +249,8 @@ func pousar() -> void:
 	if not pl.voando:
 		return
 	pl.voando = false
+	if Nuvem.de(pl) != null:
+		Nuvem.de(pl).dispensar()
 	pl.collision_mask = _mask_antes
 	# pousou num lugar que não se anda (água, parede) ou em cima de um telhado: procura o chão
 	# mais perto, sem atravessar para dentro (ou para fora) de uma casa
@@ -293,7 +278,7 @@ func _voar() -> bool:
 	_mask_antes = pl.collision_mask
 	pl.collision_mask = 0
 	pl._msg("Voando! (10 de mana por segundo)", Color(0.75, 0.9, 1.0))
-	SpellFx.burst(pl.get_parent(), pl.global_position, 24, 120.0, 0.6, 0.06, Color(1, 1, 1), Color(0.7, 0.85, 1.0))
+	Nuvem.chamar(pl)
 	return true
 
 
@@ -354,6 +339,8 @@ func _zona(tipo: String, pos: Vector2, raio: float, dur: float, pw: float, s: Di
 		FogoFx.ruptura(par, pos, raio, dur)
 	elif tipo == "lanca":
 		FogoFx.brasa_solar(par, pos, raio, dur)
+	elif tipo == "caos":
+		VentoFx.caos(par, pl, pos, raio, z)
 	else:
 		SpellFx.ring(par, pos, raio, s.color, 0.6)
 	return true
@@ -455,14 +442,13 @@ func lancar(id: String, s: Dictionary, aim: Vector2, pw: float) -> bool:
 		"ascensao": return _ascensao()
 		"cata": return _cata(pw, s)
 		"colapso":
-			colapso = {"t": 0.0, "pw": pw, "auto": pl.auto_cast, "s": s}
-			SpellFx.ring(pl.get_parent(), pl.global_position, 1.5, s.color, 0.5)
+			colapso = {"t": 0.0, "pw": pw, "auto": pl.auto_cast, "s": s, "raio": 3.0}
+			VentoFx.colapso(pl.get_parent(), pl, colapso)
 			return true
 		"caos": return _zona("caos", _aqui(aim, 8.0), 3.5, 6.0, pw, s)
 		"aceleracao":
 			pl.acel_t = 20.0
-			SpellFx.ring(pl.get_parent(), pl.global_position, 3.0, s.color, 0.7)
-			SpellFx.burst(pl.get_parent(), pl.global_position + Vector2(0, -40), 40, 200.0, 0.7, 0.06, Color(1, 1, 0.8), s.color)
+			VentoFx.aceleracao(pl.get_parent(), pl)
 			return true
 		"singularidade": return _zona("sing", _aqui(aim, 8.0), 7.0, 6.0, pw, s)
 		"materia": return _materia(pw)

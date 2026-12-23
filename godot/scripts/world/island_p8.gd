@@ -565,7 +565,7 @@ func _teste_primordial() -> void:
 				await get_tree().create_timer(0.8).timeout
 				var h0: float = alvos[0].hp
 				player.cast_spell(id)
-				await get_tree().create_timer(0.3).timeout
+				await get_tree().create_timer(1.6).timeout
 				var pegou: bool = alvos[0].hp < h0
 				print("PRIM colapso soltou dano=", pegou)
 				ok = ok and pegou and not player.prim.colapso_ativo()
