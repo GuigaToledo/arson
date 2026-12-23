@@ -6,7 +6,6 @@ extends "res://scripts/game/prim_ctl_p1.gd"
 func _tick_solar(delta: float) -> void:
 	if solar.is_empty():
 		return
-	var par := pl.get_parent()
 	var a := Iso.to_grid(pl.global_position)
 	var b := Iso.to_grid(solar.fim)
 	var pulso := float(solar.pw) / 5.0
@@ -14,7 +13,6 @@ func _tick_solar(delta: float) -> void:
 	solar.tick = float(solar.tick) - delta
 	if float(solar.tick) <= 0.0:
 		solar.tick = 1.0
-		SpellFx.line(par, pl.global_position + Vector2(0, -48), solar.fim + Vector2(0, -30), solar.s.color, true)
 		for m in _mons():
 			if _dist_linha(Iso.to_grid(m.global_position), a, b) <= 1.0:
 				_dano(m, pulso, ["fogo", "lava"])
@@ -57,6 +55,8 @@ static func ruina_golpe(m: Node, n: int) -> int:
 	var d: Dictionary = m.get_meta("ruina")
 	var novo := int(n * 1.3)
 	d["acc"] = int(d.acc) + novo
+	d["n"] = int(d.get("n", 0)) + 1
+	d["hit"] = Time.get_ticks_msec()
 	return novo
 
 
@@ -66,9 +66,8 @@ func _explodir_ruina(m: Node2D, d: Dictionary) -> void:
 	if is_instance_valid(m) and m.has_meta("ruina"):
 		m.remove_meta("ruina")
 	var par := pl.get_parent()
-	SpellFx.explosion(par, pos, 3.5)
-	SpellFx.ring(par, pos, 3.5, Color(1.0, 0.4, 0.1), 0.6)
-	SpellFx.burst(par, pos + Vector2(0, -30), 60, 220.0, 0.9, 0.09, Color(1, 0.9, 0.5), Color(0.8, 0.1, 0.0))
+	FogoFx.ruina_bum(par, pos, FogoFx._tam(m), 3.5)
+	SpellArt.shake(par, 7.0, 0.5)
 	pl._msg("RUÍNA! %d" % int(dano), Color(1, 0.5, 0.2))
 	for t in _perto(pos, 3.5):
 		_dano(t, dano * (1.0 if t == m else 0.5), ["fogo", "lava"])
@@ -197,14 +196,15 @@ func _tick_ascensoes(delta: float) -> void:
 			if not alvos.is_empty():
 				alvos.sort_custom(func(x, y): return _g(sm.global_position, x.global_position) < _g(sm.global_position, y.global_position))
 				var m: Node2D = alvos[0]
-				SpellFx.line(pl.get_parent(), sm.global_position + Vector2(0, -50), m.global_position + Vector2(0, -30), sm.color, false)
-				SpellFx.burst(pl.get_parent(), m.global_position + Vector2(0, -30), 12, 80.0, 0.4, 0.06, sm.color.lightened(0.5), sm.color)
-				m.take_damage(Rules.roll(sm.power() * 2.4, float(m.info.def)), pl, false, sm.els)
+				var golpe := Rules.roll(sm.power() * 2.4, float(m.info.def))
+				var els: Array = sm.els
+				FogoFx.arremesso(pl.get_parent(), sm, m, func():
+					if is_instance_valid(m) and not m.dead and is_instance_valid(pl):
+						m.take_damage(golpe, pl, false, els))
 		if float(a.t) <= 0.0:
 			sm.asc = false
 			sm.visual.scale = a.esc
 			ascensoes.erase(a)
-			SpellFx.burst(pl.get_parent(), sm.global_position + Vector2(0, -30), 16, 90.0, 0.5, 0.06, Color(1, 1, 1), sm.color)
 
 
 func _tick_zonas(delta: float) -> void:
@@ -224,10 +224,15 @@ func _tick_zonas(delta: float) -> void:
 				for m in _perto(pos, raio):
 					m.lento_x = 0.06
 					m.lento_t = 0.4
+					if not z.passos.has(m.get_instance_id()):
+						var quem: Node2D = m
+						FogoFx.aquecer(pl.get_parent(), m, func() -> bool:
+							return is_instance_valid(quem) and float(z.t) < float(z.dur) and _g(quem.global_position, pos) <= raio)
 					var info: Dictionary = z.passos.get(m.get_instance_id(), {"p": m.global_position, "n": 0})
 					if m.global_position.distance_to(info.p) >= 14.0:
 						info.n = mini(int(info.n) + 1, 14)
 						info.p = m.global_position
+						FogoFx.passo(pl.get_parent(), m.global_position, info.n)
 					z.passos[m.get_instance_id()] = info
 				if float(z.tick) <= 0.0:
 					z.tick = 0.5

@@ -1,5 +1,18 @@
 [
  {
+  "versao": "0.26.37",
+  "data": "2026-12-23",
+  "titulo": "As quatro primordiais de Fogo com visual próprio",
+  "itens": [
+   "Marca da Ruína: um olho de brasa vigia o monstro e se abre a cada golpe; no fim fica tudo escuro e o olho explode em estilhaços de pedra",
+   "Ruptura Temporal: um relógio derretido toma o chão, os ponteiros quase param e as gotas de lava ficam suspensas. Cada passo do inimigo solta uma labareda maior",
+   "Ascensão Primordial: um espírito de fogo com chifres sobe atrás da invocação, repete os golpes dela e arremessa bolas de fogo",
+   "Lança Solar: um sol nasce atrás do mago e dispara o raio por dentro do círculo mágico; o raio varre a linha e derrete o chão",
+   "Dano, duração e área continuam iguais. A bola de fogo do espírito causa o dano ao chegar no alvo (0,3 s)",
+   "Corrigidos os quadrados e cortes retos que apareciam nas chamas, fumaça e brilhos das magias em algumas placas de vídeo"
+  ]
+ },
+ {
   "versao": "0.26.36",
   "data": "2026-12-22",
   "titulo": "Estaca de Espinhos e Floresta Petrificada com visual próprio",

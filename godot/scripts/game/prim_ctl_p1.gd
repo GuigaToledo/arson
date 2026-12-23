@@ -5,6 +5,7 @@ extends Node2D
 ## jogador (criado na primeira magia) e cuida do que dura no tempo: prismas, zonas, marcas,
 ## vínculos, o voo e a carga do Colapso. Desenha no mundo (top_level). Sem class_name.
 
+const FogoFx := preload("res://scripts/world/primordial_fogo_fx.gd")
 var pl: Player
 var _t := 0.0
 var _redesenho := 0.0
@@ -95,15 +96,6 @@ func _draw() -> void:
 		draw_circle(o, r, Color(c2.lightened(0.3), 0.85))
 		draw_circle(o, r * 0.5, Color(1, 1, 1, 0.9))
 		SpellArt.ellipse(self, pl.global_position, (3.0 + 0.9 * clampf(t, 0.5, 10.0)) * 64.0, Color(c2, 0.35), false, 2.0)
-	# canal da Lança Solar
-	if not solar.is_empty():
-		var cs: Color = solar.s.color
-		var a_s: Vector2 = pl.global_position + Vector2(0, -48)
-		var b_s: Vector2 = solar.fim + Vector2(0, -30)
-		var pulso := 0.7 + 0.3 * sin(_t * 18.0)
-		draw_line(a_s, b_s, Color(cs, 0.30), 26.0 * pulso, true)
-		draw_line(a_s, b_s, Color(cs, 0.85), 9.0 * pulso, true)
-		draw_line(a_s, b_s, Color(1, 1, 0.95, 0.95), 3.0, true)
 	for z in zonas:
 		var pos: Vector2 = z.pos
 		var rx := float(z.raio) * 64.0
@@ -133,16 +125,10 @@ func _draw() -> void:
 			"genese":
 				SpellArt.ellipse(self, pos, rx, Color(cz, 0.1 * al))
 				SpellArt.ellipse(self, pos, rx, Color(cz, 0.5 * al), false, 2.5)
-			"lanca":
-				SpellArt.ellipse(self, pos, rx, Color(cz, 0.28 * al))
-				SpellArt.ellipse(self, pos, rx, Color(cz, 0.8 * al), false, 2.5)
 	for m in marcas:
 		if is_instance_valid(m) and m.has_meta("ruina"):
 			var d: Dictionary = m.get_meta("ruina")
 			var p2: Vector2 = m.global_position + Vector2(0, -90)
-			var f := clampf(float(d.t) / 8.0, 0.0, 1.0)
-			draw_arc(p2, 14.0, -PI * 0.5, -PI * 0.5 + TAU * f, 24, Color(1, 0.35, 0.1, 0.95), 3.0, true)
-			draw_circle(p2, 5.0 + 3.0 * (1.0 - f), Color(1, 0.6, 0.2, 0.9))
 			draw_string(ThemeDB.fallback_font, p2 + Vector2(-20, -16), str(int(d.acc)), HORIZONTAL_ALIGNMENT_CENTER, 40, 12, Color(1, 0.8, 0.5))
 	for e in elos:
 		if is_instance_valid(e.m):
@@ -219,7 +205,7 @@ static func _dist_linha(p: Vector2, a: Vector2, b: Vector2) -> float:
 func _lanca(aim: Vector2, pw: float, s: Dictionary) -> bool:
 	var fim: Vector2 = _aqui(aim, 10.0)
 	solar = {"t": 5.0, "tick": 0.0, "pw": pw, "s": s, "fim": fim}
-	SpellFx.line(pl.get_parent(), pl.global_position + Vector2(0, -48), fim + Vector2(0, -30), s.color, true)
+	FogoFx.lanca(pl.get_parent(), pl, fim, 5.0)
 	pl._msg("Lança Solar!", s.color)
 	return true
 
@@ -347,7 +333,7 @@ func _ruina(aim: Vector2, pw: float) -> bool:
 	if not marcas.has(m):
 		marcas.append(m)
 	pl.foe = m
-	SpellFx.burst(pl.get_parent(), m.global_position + Vector2(0, -40), 24, 90.0, 0.7, 0.06, Color(1, 0.8, 0.4), Color(0.8, 0.1, 0.0))
+	FogoFx.ruina(pl.get_parent(), m)
 	return true
 
 
@@ -367,7 +353,7 @@ func _ascensao() -> bool:
 	alvo.asc = true
 	alvo.visual.scale = esc * 1.45
 	ascensoes.append({"sm": alvo, "t": 20.0, "cd": 0.5, "esc": esc})
-	SpellFx.level_up(pl.get_parent(), alvo.global_position, alvo.color)
+	FogoFx.ascensao(pl.get_parent(), alvo)
 	pl._msg("%s ascendeu!" % alvo.display_name, alvo.color)
 	return true
 
@@ -376,12 +362,12 @@ func _zona(tipo: String, pos: Vector2, raio: float, dur: float, pw: float, s: Di
 	var z := {"tipo": tipo, "pos": pos, "raio": raio, "t": 0.0, "dur": dur, "pw": pw, "cor": s.color, "tick": 0.0, "passos": {}, "seed": randi()}
 	zonas.append(z)
 	var par := pl.get_parent()
-	SpellFx.ring(par, pos, raio, s.color, 0.6)
 	if tipo == "ruptura":
-		var rx := raio * 64.0
-		SpellArt.fxg(par, pos, dur, func(n, k):
-			var a := minf(1.0, k * 8.0) * (1.0 - maxf(0.0, k - 0.9) / 0.1)
-			SpellArt.lava(n, Vector2.ZERO, rx, n.t, n.seed_v, a))
+		FogoFx.ruptura(par, pos, raio, dur)
+	elif tipo == "lanca":
+		FogoFx.brasa_solar(par, pos, raio, dur)
+	else:
+		SpellFx.ring(par, pos, raio, s.color, 0.6)
 	return true
 
 

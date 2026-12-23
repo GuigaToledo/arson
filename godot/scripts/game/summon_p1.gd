@@ -363,6 +363,8 @@ func _contato(g: Dictionary) -> void:
 		SpellFx.burst(get_parent(), m.global_position + Vector2(0, -36), 10, 80.0, 0.3, 0.05, color.lightened(0.5), color)
 		if not els.is_empty() and not CharacterVisual.lod:
 			_impacto_elemental(str(els[0]), m.global_position)
+	if asc and acertou != null:
+		preload("res://scripts/world/primordial_fogo_fx.gd").punho(get_parent(), self, acertou.global_position)
 	if float(g.arco) >= 360.0:
 		SpellFx.ring(get_parent(), global_position, float(g.alcance) * 0.9, color, 0.35)
 	if acertou != null and _buff_cd <= 0.0 and is_instance_valid(owner_p) and owner_p.get("shield_hp") != null:
