@@ -1,5 +1,19 @@
 [
  {
+  "versao": "0.26.46",
+  "data": "2026-12-23",
+  "titulo": "Progressão nova: magias pelo nível do personagem",
+  "itens": [
+   "As magias agora abrem pelo nível do personagem. Todos começam com um ataque e uma cura e ganham uma magia nova a cada 4 níveis, até o 120",
+   "Do 122 ao 248 todas as magias melhoram juntas: primeiro todas no nível 2, depois no 3, no 4 e no 5. O Grimório mostra em que nível cada uma abre e melhora",
+   "Promoção a Arcanista Primordial ou Druida Primordial com o regente no nível 250. Ela dobra a regeneração, abre a primeira magia primordial e passa a ser obrigatória para o teleporte das Ilhas do Fim",
+   "As 12 primordiais de cada classe abrem do 250 ao 400, já completas. O Cataclismo vem no 400",
+   "O nível mágico virou um só: sobe com qualquer magia e aumenta o dano e a cura de todas. Quem já jogava fica com o maior nível que tinha",
+   "Quem foi promovido antes do nível 250 volta a falar com o regente quando chegar lá",
+   "O Dízimo da Morte saiu do Druida e espera o Necromancer"
+  ]
+ },
+ {
   "versao": "0.26.45",
   "data": "2026-12-23",
   "titulo": "Cataclismo Primordial: o céu se parte",

@@ -52,7 +52,7 @@ function render() {
   if (!W) return;
   let h = '';
   if (cur === 'classes') {
-    h += '<p class="muted">Todo mago tem dois elementos e também usa a Luz. Cada elemento sobe de nível sozinho, conforme é usado. O segundo elemento da classe libera no nível 31 do primeiro.</p><div class="grid">';
+    h += '<p class="muted">As magias abrem pelo nível do personagem: você começa com um ataque e uma cura, ganha uma magia nova a cada 4 níveis até o 120 e, do 122 ao 248, todas sobem até o nível 5. No 250 o regente promove você a Primordial: abrem as magias primordiais (até o 400) e as Ilhas do Fim. O nível mágico sobe com o uso e aumenta o dano e a cura de todas as magias.</p><div class="grid">';
     for (const c of W.classes) { if (!match(c)) continue; h += '<div class="card"><h3>' + esc(c.nome) + '</h3><div class="muted">' + c.elementos.map(e => esc(W.elementos[e].nome)).join(' + ') + ' + Luz</div><div>' + esc(c.desc) + '</div>' + (c.fusoes.length ? '<div style="margin-top:6px">Fusões: ' + c.fusoes.map(f => '<span class="pill">' + esc(f) + '</span>').join('') + '</div>' : '') + '</div>'; }
     h += '</div>';
     for (const k in W.elementos) {
