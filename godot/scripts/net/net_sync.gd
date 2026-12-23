@@ -419,7 +419,9 @@ func _show_spell_inner(caster, e: Dictionary) -> void:
 				if is_instance_valid(alvo):
 					for el in els:
 						SpellArt.impact(parent, alvo.global_position, el, big)
-					ElemZone.atingir(parent, alvo.global_position, 1.2 if big else 0.9, els, 0.0, null))
+					ElemZone.atingir(parent, alvo.global_position, 1.2 if big else 0.9, els, 0.0, null)
+					if big and els.size() > 1 and str(els[0]) == "vento":
+						preload("res://scripts/world/tempestade_fx.gd").corrente_vista(parent, alvo, float(Spells.get_spell("raio:1", "").get("range", 8.0)) * 2.0 / 3.0))
 			if temp:
 				get_tree().create_timer(4.0).timeout.connect(func(): if is_instance_valid(alvo): alvo.queue_free())
 		"cc":

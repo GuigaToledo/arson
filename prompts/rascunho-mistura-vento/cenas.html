@@ -1,0 +1,248 @@
+<script id="tempestadelib" type="x-shader/x-fragment">
+// peças em 3D (ferramentas/sprites3d/tempestade_pecas.py), em folhas de quadros que giram e fecham a volta
+uniform sampler2D uNuvem, uFunil, uBroca, uDetrito;
+vec4 folhaQ(sampler2D s,vec2 g,float n,vec2 grade){ n=mod(n,grade.x*grade.y);
+  return texture2D(s,(vec2(mod(n,grade.x),floor(n/grade.x))+vec2(g.x+.5,.5-g.y))/grade); }
+vec4 gira2(sampler2D s,vec2 g,float n,vec2 grade){ return mix(folhaQ(s,g,floor(n),grade),folhaQ(s,g,floor(n)+1.,grade),fract(n)); }
+// supercélula; c = centro, L = largura da imagem. acende = relâmpagos por dentro
+void supercelula(inout vec3 col,vec2 p,vec2 c,float L,float forca,float acende,float tudo){
+  if(forca<=0.) return;
+  vec2 g=(p-c)/vec2(L,L*.625); if(abs(g.x)>.497||abs(g.y)>.495) return;
+  vec4 t=gira2(uNuvem,g,T*7.,vec2(4.));
+  float a=smoothstep(.10+.5*(1.-forca),.62+.35*(1.-forca),t.b)*forca, l=mix(.4,t.r,smoothstep(.1,.6,t.b));
+  vec3 c_=mix(vec3(.010,.010,.026),vec3(.33,.33,.47),smoothstep(.22,.86,l));
+  c_*=.7+.5*smoothstep(-.35,.35,g.y);
+  float r1=step(.62,hash(vec2(floor(T*9.),1.)))*hash(vec2(floor(T*27.),4.)), r2=step(.62,hash(vec2(floor(T*8.),2.)))*hash(vec2(floor(T*25.),5.)), r3=step(.55,hash(vec2(floor(T*7.),3.)))*hash(vec2(floor(T*23.),6.));
+  float onde=mix(mix(r1,r3,smoothstep(-.2,-.02,g.x)),r2,smoothstep(.04,.2,g.x));
+  float gd=t.g*smoothstep(.1,.5,t.b), br=onde*acende+tudo;
+  c_+=vec3(.30,.22,.85)*gd*br*.75+vec3(.75,.75,.8)*smoothstep(.35,1.1,gd)*l*br*.8;
+  col=mix(col,c_,a);
+}
+float curva(float h){ return sin(h*5.5-T*2.4)*.04*h*2.+sin(h*13.+T*3.7)*.01*h*2.; }
+// funil: b = pé, L = largura da imagem; desce = quanto já desceu da nuvem; aperta = 1 normal, perto de 0 vira fio
+void funil3D(inout vec3 col,vec2 p,vec2 b,float L,float desce,float aperta,float forca,float acende){
+  if(forca<=0.||desce<=0.) return;
+  vec2 q=p-b; q.x-=curva(max(q.y,0.))*aperta;
+  vec2 g=vec2(q.x/aperta/L/1.3,(q.y-.52*L)/(L*1.5)); if(abs(g.x)>.495||abs(g.y)>.495) return;
+  vec4 t=gira2(uFunil,g,T*22.,vec2(4.));
+  float corte=mix(1.15,-.12,desce)*L+(fbm(vec2(q.x*22.,T*3.))-.5)*.12;
+  float a=smoothstep(.03,.36,t.b)*smoothstep(corte-.03,corte+.05,q.y)*smoothstep(-.02,.05,q.y+.02)*forca, l=mix(.5,t.r,smoothstep(.1,.5,t.b));
+  a*=smoothstep(.5,.40,g.y)*smoothstep(-.02,.09,q.y+(noise(vec2(q.x*40.,T*6.))-.5)*.05);
+  vec3 c_=mix(vec3(.085,.10,.135),vec3(.66,.74,.77),smoothstep(.36,.66,l+(fbm(vec2(g.x*7.+g.y*9.-T*5.,g.y*16.-g.x*8.-T*3.))-.5)*.28));
+  c_*=.62+.5*smoothstep(.5,-.35,q.x/aperta/L/(.22+.5*max(g.y+.45,0.)));
+  float gd=t.g*smoothstep(.1,.5,t.b), onda=noise(vec2(q.y*9.-T*14.,floor(T*13.)));
+  c_+=(vec3(.42,.34,1.)*gd+vec3(.8,.8,.9)*pow(gd,3.)*.5)*acende*smoothstep(.5,.9,onda)*1.1;
+  col=mix(col,c_,a*.94);
+}
+void detrito(inout vec3 col,vec2 p,vec2 c,float L,float ang,float qual,float alfa){
+  vec2 g=rot(ang)*(p-c)/L; if(alfa<=0.||abs(g.x)>.49||abs(g.y)>.49) return;
+  vec4 t=folhaQ(uDetrito,g,qual,vec2(2.)); col=mix(col,t.rgb*.9,t.a*alfa);
+}
+// lança de vento em broca: bico = ponta, dir = rumo, comp = comprimento
+void broca(inout vec3 col,vec2 p,vec2 bico,vec2 dir,float comp,float fina,float forca){
+  if(forca<=0.||comp<.02) return;
+  float L=comp/.776; vec2 q=p-bico; vec2 g=vec2(dot(q,dir)/L+.448,dot(q,vec2(-dir.y,dir.x))/(L*.375*fina));
+  if(abs(g.x)>.495||abs(g.y)>.49) return;
+  vec4 a=folhaQ(uBroca,g,floor(T*34.),vec2(2.,4.)), b=folhaQ(uBroca,g,floor(T*34.)+1.,vec2(2.,4.)); float k=fract(T*34.);
+  float al=mix(a.a,b.a,k); vec3 cr=(a.rgb*a.a*(1.-k)+b.rgb*b.a*k)/max(al,.01);
+  al*=smoothstep(-.34,-.12,g.x+(noise(vec2(g.y*18.,T*14.))-.5)*.2);          // cauda se desfaz em ar
+  col=mix(col,cr*1.05,al*forca*.96);
+}
+// anel de ar atravessado no caminho, em duas pinceladas que giram
+void aroAr(inout vec3 col,vec2 p,vec2 c,vec2 dir,float R,float forca,float s){ if(forca<=0.) return; float a=atan(dir.y,dir.x);
+  fita(col,p,c,R*.32,R,a,T*11.+s,5.4,.0045+R*.035,forca*.8,0.); fita(col,p,c+dir*R*.10,R*.26,R*.80,a,T*13.+s+3.,4.6,.003+R*.025,forca*.6,0.); }
+// túnel de ar deixado pela lança
+void tunel(inout vec3 col,vec2 p,vec2 a,vec2 b,float t,float forca){
+  if(t<0.||forca<=0.) return; vec2 d=normalize(b-a); float L=length(b-a);
+  corrente(col,p,a,b,.028+.03*ease(t),.05+.05*ease(t),forca,2.);
+  corrente(col,p,a,b,.05+.05*ease(t),.09+.08*ease(t),forca*.6,9.);
+  for(int i=0;i<7;i++){ float fi=float(i), k=(fi+.4)/7.; aroAr(col,p,mix(a,b,k),d,(.03+.06*ease((t-k*.1)/.5))*(1.-.25*k),forca*step(k*.1,t),fi*2.3); }
+}
+</script>
+
+<!-- 7 · Lança da Tempestade -->
+<script class="cena" data-nome="7 · Lança da Tempestade" data-dur="6" type="x-shader/x-fragment">
+void salto(inout vec3 col,vec2 p,vec2 a,vec2 b,float f,float s){ if(f<=0.) return;
+  raio(col,p,a,b,.0062,.09,f,s); raio(col,p,a+vec2(0.,.05),b+vec2(0.,-.04),.0036,.15,f*.85,s+100.);
+  descarga(col,p,a,b,.0026,.2,f*.7,floor(T*16.)*11.+s); }
+void main(){
+  vec2 p=quadroTela(gl_FragCoord.xy);
+  const float VAI=1.75, BATE=1.86, RAIO=2.2;
+  vec2 E2=E+vec2(.19,-.19), E3=E+vec2(-.03,-.36), E4=E+vec2(-.36,-.50), pe=vec2(0.,.17);
+  vec2 boca=M+vec2(.10,.27), peito=E+pe, dir=normalize(peito-boca), n=vec2(-dir.y,dir.x), aroC=boca+dir*.06, longe=peito+dir*.95;
+  float junta=ease(seg(.55,1.5)), some=1.-seg(4.9,5.8), aperta=seg(1.45,VAI);
+  float voa=seg(VAI,VAI+.2), antes=1.-step(VAI,T), tt=T-VAI, bateu=step(BATE,T);
+  float choqueR=step(RAIO,T)*(1.-seg(RAIO+.55,RAIO+.95));
+  float s2=step(RAIO+.16,T)*(1.-seg(RAIO+.75,RAIO+1.1)), s3=step(RAIO+.32,T)*(1.-seg(RAIO+.9,RAIO+1.25)), s4=step(RAIO+.48,T)*(1.-seg(RAIO+1.05,RAIO+1.4));
+  p+=treme(.01*junta*antes+.05*step(VAI,T)*(1.-seg(VAI,VAI+.4))+.045*step(RAIO,T)*(1.-seg(RAIO,RAIO+.6)));
+  float luz=.3*junta*antes+.3*bateu*(1.-seg(BATE,BATE+.5))+.6*choqueR+.25*(s2+s3+s4);
+  vec3 col=chaoIso(p,luz,T<BATE?M:E);
+  ambiente(col,p,(.45*seg(.2,1.2)+.25*choqueR)*some);
+  // marcas em brasa no chão
+  lichtenberg(col,p,E,.30*ease((T-RAIO)/.2),step(RAIO,T)*some,2.,T-RAIO);
+  lichtenberg(col,p,E2,.2*ease((T-RAIO-.16)/.2),step(RAIO+.16,T)*some,9.,T-RAIO-.16);
+  lichtenberg(col,p,E3,.2*ease((T-RAIO-.32)/.2),step(RAIO+.32,T)*some,15.,T-RAIO-.32);
+  lichtenberg(col,p,E4,.2*ease((T-RAIO-.48)/.2),step(RAIO+.48,T)*some,27.,T-RAIO-.48);
+  // o chão é varrido embaixo do caminho da lança
+  if(tt>0.) for(int i=0;i<6;i++){ float fi=float(i), k=(fi+.5)/6.; vec2 o=mix(M+vec2(.12,.03),E+vec2(.1,.04),k);
+    poeira(col,p,o+vec2(0.,.02+.03*tt),.08+.08*tt,.035+.04*tt,step(k*.12,tt)*(1.-clamp((tt-k*.12)/1.1,0.,1.))*.7,fi*7.); }
+  vec2 rec=dir*.045*bateu*exp(-max(T-BATE,0.)*5.);
+  inimigo(col,p,E+rec,luz*.5); eletrizado(col,p,E+rec,.9*choqueR);
+  inimigo(col,p,E2,.3*s2); eletrizado(col,p,E2,.85*s2);
+  inimigo(col,p,E3,.3*s3); eletrizado(col,p,E3,.85*s3);
+  float vive=1.-clamp((T-RAIO-.1)/.9,0.,1.);
+  tunel(col,p,aroC,mix(aroC,longe,voa),tt,vive);
+  circulo(col,p,aroC,emPe(E-M),.14*ease(seg(.1,.6)),seg(.1,.4)*(1.-seg(VAI+.1,VAI+.6)));
+  mago(col,p,0.,.35*junta*antes+.35*choqueR);
+  inimigo(col,p,E4,.3*s4); eletrizado(col,p,E4,.85*s4);
+  // o vento é puxado para a frente do cajado e enrola numa broca
+  vec2 meio=aroC+dir*.17;
+  if(antes>0.){
+    float f=junta*antes;
+    for(int i=0;i<6;i++){ float fi=float(i), an=fi*1.047+.4; vec2 e=vec2(cos(an),sin(an));
+      corrente(col,p,meio+e*(.42-.14*junta),meio+e*.05,.05,.012,seg(.45,.8)*(1.-aperta)*.75,fi*5.); }
+    for(int i=0;i<5;i++){ float fi=float(i), k=fract(fi/5.+T*.9); vec2 o=mix(meio-dir*.17,meio+dir*.16,1.-k);
+      float R=(.05+.12*k)*(1.-.45*aperta);
+      fita(col,p,o,R*.34,R,atan(dir.y,dir.x),T*13.+fi*2.,4.,.012,f*sin(3.1416*k),0.); }
+  }
+  vec2 ponta=mix(meio+dir*(.2*junta-.03*aperta),longe+dir*.3,voa);
+  float comp=mix(.12,.44,junta)+.22*step(VAI,T), vis=seg(.7,1.1)*(1.-step(1.,voa));
+  broca(col,p,ponta,dir,comp,mix(1.35,.72,aperta),vis);
+  if(vis>0.){ // raio correndo por dentro
+    float f=vis*(.45+.55*aperta);
+    descarga(col,p,ponta-dir*comp*.85,ponta,.0034,.05,f,floor(T*18.)*3.+2.);
+    descarga(col,p,ponta-dir*comp*.7,ponta-dir*.03,.0022,.11,f*.8,floor(T*18.)*7.+40.);
+    col+=vec3(.5,.42,1.)*exp(-length(p-ponta)*30.)*f*.6;
+    for(int i=0;i<3;i++){ float fi=float(i), h=hash(vec2(fi,floor(T*10.))); vec2 o=ponta-dir*comp*(.15+.6*h);
+      descarga(col,p,o,o+n*(h>.5?1.:-1.)*(.07+.07*h)-dir*.05,.0018,.04,f*step(.4,hash(vec2(fi,floor(T*10.)+3.))),fi*31.+floor(T*10.)); }
+  }
+  // furou: anel de ar em volta do alvo e folhas
+  if(bateu>0.){ float tb=T-BATE;
+    aroAr(col,p,peito,dir,.05+.24*ease(tb/.35),1.-clamp(tb/.5,0.,1.),3.); aroAr(col,p,peito+dir*.08,dir,.04+.15*ease(tb/.3),1.-clamp(tb/.45,0.,1.),1.);
+    for(int i=0;i<9;i++){ float fi=float(i), an=fi*.698+.2; vec2 e=vec2(cos(an),sin(an)); corrente(col,p,peito+e*.04,peito+e*(.12+.26*ease(tb/.3)),.012,.05,(1.-clamp(tb/.45,0.,1.))*.8,fi*5.); }
+    estouroVento(col,p,peito,tb,1.,3.);
+    col+=vec3(.7,.9,.9)*exp(-length(p-peito)*11.)*(1.-clamp(tb/.16,0.,1.))*.9; }
+  // o raio percorre o túnel em espiral e estoura no alvo
+  float corre=seg(RAIO-.13,RAIO), tr=step(RAIO-.13,T)*(1.-seg(RAIO+.35,RAIO+.6));
+  if(tr>0.){ vec2 f=mix(aroC,peito,corre);
+    descarga(col,p,aroC,f,.010,.05,tr,floor(T*16.)*3.+2.);
+    raio(col,p,aroC,f,.0058,.12,tr,7.);
+    descarga(col,p,aroC,f,.0030,.2,tr*.75,floor(T*16.)*9.+31.);
+    descarga(col,p,aroC,f,.0026,.14,tr*.7,floor(T*16.)*13.+77.); }
+  if(choqueR>0.){
+    estrelaRaios(col,p,peito,.03,.24,11.,.003,choqueR*(1.-seg(RAIO+.25,RAIO+.5)),floor(T*16.));
+    plasma(col,p,peito,.036,choqueR,5.);
+    col+=vec3(.62,.6,1.)*exp(-length(p-peito)*5.)*(1.-clamp((T-RAIO)/.25,0.,1.))*1.1; }
+  salto(col,p,peito,E2+pe,s2,21.); salto(col,p,E2+pe,E3+pe,s3,33.); salto(col,p,E3+pe,E4+pe,s4,47.);
+  plasma(col,p,E2+pe,.024,s2,7.); plasma(col,p,E3+pe,.024,s3,9.); plasma(col,p,E4+pe,.024,s4,11.);
+  faiscas(col,p,peito,T-RAIO,1.2,3.); faiscas(col,p,E2+pe,T-RAIO-.16,.8,31.); faiscas(col,p,E3+pe,T-RAIO-.32,.8,57.); faiscas(col,p,E4+pe,T-RAIO-.48,.8,83.);
+  col+=vec3(.6,.6,1.)*(1.-clamp((T-RAIO)/.16,0.,1.))*step(RAIO,T)*.2;
+  col+=riscos(p,.6*junta*antes);
+  brilho(col,p,peito,choqueR);
+  gl_FragColor=fim(col);
+}
+</script>
+
+<!-- 8 · Furacão Elétrico -->
+<script class="cena" data-nome="8 · Furacão Elétrico" data-dur="9.4" type="x-shader/x-fragment">
+const float BUM=6.3;
+void voando(inout vec3 col,vec2 p,vec2 b,float forca,float junta,float lado){
+  if(forca<=0.) return;
+  for(int i=0;i<16;i++){ float fi=float(i), h1=hash(vec2(fi,1.)), h2=hash(vec2(fi,2.)), h3=hash(vec2(fi,3.));
+    float h=(.03+.42*fract(h1+T*(.05+.06*h2))), an=fi*2.4+T*(4.6-h*4.+h3); if(sin(an)*lado>0.) continue;
+    float R=(.12+.36*pow(h/.5,1.3)+.12*h3)*junta;
+    vec2 o=b+vec2(cos(an)*R+curva(h),h+sin(an)*R*.42);
+    float alfa=forca*smoothstep(.45,.38,h)*smoothstep(.03,.07,h), tam=(.035+.05*h2*h2)*(1.-.18*sin(an));
+    detrito(col,p,o,tam,T*(2.+4.*h3)+fi,mod(fi,4.),alfa); }
+  for(int i=0;i<12;i++){ float fi=float(i), h=fract(fi*.137+T*(.14+.09*hash(vec2(fi,1.))))*.5, an=fi*2.1+T*(6.-h*4.); if(sin(an)*lado>0.) continue;
+    float R=(.1+.36*pow(h/.5,1.4)+.1*hash(vec2(fi,7.)))*junta;
+    folha(col,p,b+vec2(cos(an)*R+curva(h),h+sin(an)*R*.4),an*3.+fi,.013+.012*hash(vec2(fi,4.)),forca*smoothstep(.5,.42,h),fi*2.); }
+}
+void pinceladas(inout vec3 col,vec2 p,vec2 b,float alt,float aperta,float forca,float lado){
+  if(forca<=0.) return;
+  for(int i=0;i<8;i++){ float fi=float(i), k=fract(fi/8.+T*.13), h=k*alt, R=(.065+.32*pow(k,1.5))*aperta;
+    fita(col,p,b+vec2(curva(h)*aperta,h+.01),R*1.08,R*.36,.12*sin(fi*2.7),-T*(9.-k*3.)+fi*2.4,3.2+1.4*hash(vec2(fi,8.)),.009+.014*k,forca*smoothstep(0.,.08,k)*smoothstep(1.,.8,k),lado); }
+}
+void main(){
+  vec2 p=quadroTela(gl_FragCoord.xy)*1.36+vec2(.04,.17);   // câmera recuada, para caber a nuvem
+  vec2 A=vec2(.17,-.05); float LN=1.30, LF=LN*.54;
+  vec2 cN=A+vec2(0.,1.09*LF);
+  float conj=seg(.2,1.), nuv=ease(seg(.5,1.9)), desce=ease(seg(1.7,2.7)), forte=desce*(1.-seg(5.75,6.05));
+  float some=1.-seg(8.1,9.2), implode=seg(5.2,5.95); implode*=implode; float aperta=mix(1.,.06,implode);
+  float mudo=seg(5.8,6.0)*(1.-step(BUM,T)), t=T-BUM, bum=step(0.,t), cai=bum*(1.-seg(BUM+.55,BUM+1.0));
+  p+=treme(.012*forte*(1.-implode)+.09*bum*(1.-seg(BUM,BUM+.8)));
+  float pisca=step(.6,hash(vec2(floor(T*9.),1.)))*forte;
+  float luz=.2*conj+.22*forte+.2*pisca-.25*mudo+.9*cai;
+  vec3 col=chaoIso(p,max(luz,0.),A);
+  ambiente(col,p,seg(.4,1.8)*some);
+  col*=1.-.55*mudo;
+  circulo(col,p,A,DEITADO,.58*ease(conj),seg(.2,.6)*(1.-seg(2.2,2.8)));
+  // sombra da nuvem e chão varrido
+  col*=1.-.42*nuv*some*(1.-cai)*smoothstep(.75,.2,length((p-A)*vec2(1.,2.)));
+  varrido(col,p,A,.66*ease(seg(1.9,3.0))*mix(1.,.5,implode),forte,6.);
+  lichtenberg(col,p,A,.62*ease(t/.22),bum*some,41.,t);
+  if(bum>0.) for(int i=0;i<7;i++){ float fi=float(i), an=fi*.76-2.2; vec2 o=A+vec2(cos(an)*.62,sin(an)*.31)*(.6+.4*hash(vec2(fi,2.)));
+    lichtenberg(col,p,o,.17*ease((t-.12)/.2),step(.12,t)*some,fi*7.+3.,t-.12); }
+  vec2 m1=A+vec2(.25,.09), m2=A+vec2(.50,-.12), m3=A+vec2(-.16,-.2);
+  vec2 v=vec2(noise(vec2(T*13.,1.))-.5,0.)*.02*forte; float el=.9*cai*step(.05,t);
+  inimigo(col,p,m1+v,max(luz,0.)*.5); eletrizado(col,p,m1+v,el);
+  pinceladas(col,p,A,.60,aperta,forte,-1.);
+  voando(col,p,A,forte*(1.-implode),1.-.75*implode,-1.);
+  // descargas andando em volta do funil, metade de trás
+  for(int i=0;i<4;i++){ float fi=float(i), h=.08+.11*fi, R=(.06+.24*pow(h/.55,1.5))*aperta*1.15;
+    arco(col,p,A+vec2(curva(h)*aperta,h),R,R*.36,0.,T*9.+fi*1.9,2.6,.0036,forte*step(.35,hash(vec2(fi,floor(T*8.)))),-1.); }
+  funil3D(col,p,A,LF,desce,aperta,desce*(1.-seg(5.85,6.02)),.55+.9*implode);
+  for(int i=0;i<4;i++){ float fi=float(i), h=.08+.11*fi, R=(.06+.24*pow(h/.55,1.5))*aperta*1.15;
+    arco(col,p,A+vec2(curva(h)*aperta,h),R,R*.36,0.,T*9.+fi*1.9,2.6,.0036,forte*step(.35,hash(vec2(fi,floor(T*8.)))),1.); }
+  pinceladas(col,p,A,.60,aperta,forte,1.);
+  // saia de poeira no pé
+  for(int i=0;i<7;i++){ float fi=float(i), an=fi*.897+T*4.; float R=mix(.15,.05,implode);
+    poeira(col,p,A+vec2(cos(an)*R,sin(an)*R*.42+.015),.1,.045,forte*(sin(an)<0.?.85:.55),fi*7.); }
+  lascas(col,p,A,.45,.24,forte*(1.-implode),31.);
+  inimigo(col,p,m2+v,max(luz,0.)*.5); eletrizado(col,p,m2+v,el);
+  inimigo(col,p,m3+v,max(luz,0.)*.5); eletrizado(col,p,m3+v,el);
+  voando(col,p,A,forte*(1.-implode),1.-.75*implode,1.);
+  // raios da nuvem para o chão enquanto gira
+  for(int i=0;i<3;i++){ float fi=float(i), passo=floor(T*4.+fi*.37), f=1.-smoothstep(.15,.75,fract(T*4.+fi*.37));
+    float liga=forte*(1.-implode)*seg(2.6,2.9)*step(.45,hash(vec2(passo,fi+2.)))*f; if(liga<=0.) continue;
+    float an=6.28*hash(vec2(passo,fi)); vec2 pe=A+vec2(cos(an)*.5,sin(an)*.25)*(.6+.4*hash(vec2(passo,9.))), topo=vec2(mix(pe.x,A.x,.35),cN.y-.12);
+    raioReal(col,p,topo,pe,.0050,.10,liga,passo*3.+fi*11.); estalo(col,p,pe,liga); }
+  mago(col,p,0.,.25*conj+.2*pisca+.6*cai);
+  // silêncio: só um fio aceso
+  if(mudo>0.){ float f=mudo; vec2 topo=vec2(A.x,cN.y-.1);
+    descarga(col,p,topo,A,.0016,.02,f,floor(T*20.)); col+=vec3(.4,.4,1.)*exp(-abs(p.x-A.x)*60.)*smoothstep(-.02,.02,p.y-A.y)*smoothstep(cN.y,cN.y-.1,p.y)*f*.35;
+    for(int i=0;i<2;i++){ float k=fract(t*2.4+float(i)*.5); anel(col,p,A,.7*(1.-k)+.03,.012,k*f*.6); } }
+  if(bum>0.){
+    vec2 topo=vec2(A.x,cN.y+.02);
+    float q=floor(T*15.);
+    // coluna grossa
+    if(cai>0.){ float dx=abs(p.x-A.x-quebra((topo.y-p.y)*.8,q*5.)*.05*smoothstep(0.,.1,topo.y-p.y)*smoothstep(0.,.1,p.y-A.y)), dentro=smoothstep(A.y-.012,A.y+.01,p.y)*smoothstep(topo.y+.04,topo.y-.04,p.y);
+      float w=.030*cai*(.8+.4*hash(vec2(q,3.)));
+      col+=vec3(.36,.2,1.)*exp(-dx/(w*2.6))*dentro*cai*.8;
+      col=mix(col,vec3(.62,.66,1.),smoothstep(w*1.25,w*.8,dx)*dentro*cai); col=mix(col,vec3(1.),smoothstep(w*.85,w*.4,dx)*dentro*cai); }
+    for(int i=0;i<4;i++){ float fi=float(i); raioReal(col,p,topo+vec2((fi-1.5)*.16,-.04),A+vec2((fi-1.5)*.05,.01*mod(fi,2.)),.010,.15,cai,83.+fi*8.+q*3.); }
+    // descarga pelo chão, em todas as direções
+    float corre=ease(t/.2), fc=1.-seg(BUM+.45,BUM+.85);
+    if(fc>0.) for(int i=0;i<12;i++){ float fi=float(i), an=fi*.5236+.2; vec2 e=vec2(cos(an),sin(an)*.5)*(.46+.2*hash(vec2(fi,6.)));
+      descarga(col,p,A,A+e*corre,.0052,.11,fc,fi*13.+q*3.); }
+    estalo(col,p,A,cai); }
+  supercelula(col,p,cN,LN*mix(.8,1.,nuv)*(1.-.12*implode*(1.-bum)),nuv*some,seg(1.2,2.)*(1.-mudo)*(1.-.6*bum),cai+.35*implode*(1.-mudo)*(1.-bum));
+  if(bum>0.){
+    col+=vec3(.75,.75,1.)*exp(-length((p-A-vec2(0.,.03))*vec2(1.,1.7))*6.)*cai*1.1;
+    anel(col,p,A,.08+1.2*ease(t/.5),.03,1.-clamp(t/.55,0.,1.));
+    anel(col,p,A,.05+.85*ease((t-.15)/.5),.02,step(.15,t)*(1.-clamp((t-.15)/.55,0.,1.)));
+    for(int i=0;i<10;i++){ float fi=float(i), an=fi*.628+.2; vec2 o=A+vec2(cos(an),sin(an)*.5)*(.15+.62*ease(t/.7));
+      poeira(col,p,o+vec2(0.,.03),.10+.06*t,.05+.04*t,(1.-clamp(t/1.5,0.,1.))*.7,fi*9.); }
+    for(int i=0;i<14;i++){ float fi=float(i), an=fi*2.399, vv=.35+.4*hash(vec2(fi,2.));   // detritos arremessados
+      vec2 o=A+vec2(0.,.22)+vec2(cos(an)*vv,sin(an)*vv*.5+.3*hash(vec2(fi,3.)))*t*1.3-vec2(0.,.75*t*t);
+      float chao=A.y+sin(an)*vv*.65*min(t,.9); o.y=max(o.y,chao);
+      detrito(col,p,o,.035+.045*hash(vec2(fi,4.)),fi+min(t,.75)*9.,mod(fi,4.),1.-smoothstep(1.2,1.9,t)); }
+    faiscas(col,p,A+vec2(0.,.03),t,1.7,3.); faiscas(col,p,A+vec2(0.,.05),t-.05,1.3,40.);
+    col+=vec3(.62,.62,1.)*pow(1.-clamp(t/.3,0.,1.),2.)*.55;
+  }
+  float chove=seg(1.4,2.4)*some; col+=riscos(p,forte*(1.-implode));
+  { vec2 g=vec2((p.x+p.y*.22)*46.,p.y*2.6+T*7.); vec2 id=floor(g), f=fract(g)-.5; col+=vec3(.35,.42,.6)*step(.86,hash(id))*smoothstep(.22,0.,abs(f.x))*smoothstep(.5,.1,abs(f.y))*chove*.35*(1.-mudo); }
+  brilho(col,p,A+vec2(0.,.2),forte*.7+cai);
+  gl_FragColor=fim(col);
+}
+</script>

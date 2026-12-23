@@ -128,7 +128,7 @@ func _pedrada(tgt: Node2D, pw: float, els: Array, big: bool) -> void:
 				ElemZone.atingir(tgt.get_parent(), tgt.global_position, 1.2 if big else 0.9, els, pw, self))
 
 
-func _atirar(tgt: Node2D, pel: String, big: bool, els: Array, pw: float, origem = null, estagio: int = 1) -> void:
+func _atirar(tgt: Node2D, pel: String, big: bool, els: Array, pw: float, origem = null, estagio: int = 1, corrente := 0.0) -> void:
 	var de: Vector2 = staff_tip() if origem == null else origem
 	SpellArt.projectile(get_parent(), de, tgt, pel, big, els, func():
 		if is_instance_valid(tgt) and origem == null and conjunto("arcanista"):
@@ -144,17 +144,34 @@ func _atirar(tgt: Node2D, pel: String, big: bool, els: Array, pw: float, origem 
 			for e in els:
 				tgt.apply_effect(e, pw, self, big)
 				SpellArt.impact(tgt.get_parent(), tgt.global_position, e, big)
-			ElemZone.atingir(tgt.get_parent(), tgt.global_position, 1.2 if big else 0.9, els, pw, self), 0.0, estagio)
+			ElemZone.atingir(tgt.get_parent(), tgt.global_position, 1.2 if big else 0.9, els, pw, self)
+			if corrente > 0.0:
+				_cadeia(tgt, corrente, ["raio"], float(Spells.get_spell("raio:1", classe).range), true), 0.0, estagio)
+
+
+## Lança da Tempestade: força da corrente que sai do alvo = a do Chain Lightning do jogador, com os
+## mesmos bônus deste lançamento e nunca acima da própria lança. Outras magias: 0 (sem corrente).
+func _forca_corrente(s: Dictionary, pw: float) -> float:
+	if s.type != "single" or not s.get("big", false) or s.els.size() < 2 or str(s.els[0]) != "vento":
+		return 0.0
+	return minf(pw, spell_power(Spells.get_spell("raio:1", classe)) * pw / maxf(0.01, spell_power(s)))
 
 
 ## Chain Lightning: raio que salta de alvo em alvo (cada salto até 2/3 do alcance do primeiro tiro,
 ## nunca no mesmo monstro duas vezes) até não achar mais nenhum. Cada monstro leva o dano cheio.
-func _cadeia(primeiro: Node2D, pw: float, els: Array, alcance: float) -> void:
+## `do_alvo`: o primeiro já foi atingido por outra magia; a corrente só parte dele.
+func _cadeia(primeiro: Node2D, pw: float, els: Array, alcance: float, do_alvo := false) -> void:
 	var salto := alcance * 2.0 / 3.0
 	var vistos := {}
 	var atual: Node2D = primeiro
 	var de := staff_tip()
 	var n := 0
+	if do_alvo:
+		vistos[primeiro] = true
+		de = primeiro.global_position + Vector2(0, -30)
+		n = 1
+		await get_tree().create_timer(0.1).timeout
+		atual = _nearest_to(de + Vector2(0, 30), salto, vistos)
 	while atual != null and is_instance_valid(atual) and n < 30:
 		vistos[atual] = true
 		var para := atual.global_position + Vector2(0, -30)
@@ -314,11 +331,11 @@ func cast_spell(id: String, world_pos = null) -> void:
 				facing = Iso.dir_from_vector(tgt.global_position - global_position)
 				var estagio_proj := EstagioFx.estagio(elem_level(pel))
 				if id != "terra:1":
-					_atirar(tgt, pel, big, els, pw, null, estagio_proj)
+					_atirar(tgt, pel, big, els, pw, null, estagio_proj, _forca_corrente(s, pw))
 				if vk == "dupla" and id != "terra:1":
 					var outro := _nearest_to(tgt.global_position, 5.0, {tgt: true})
 					if outro != null and Rules.gdist(global_position, outro.global_position) <= float(s.range) + 1.5:
-						_atirar(outro, pel, big, els, pw, null, estagio_proj)
+						_atirar(outro, pel, big, els, pw, null, estagio_proj, _forca_corrente(s, pw))
 						if NetSync.inst:
 							var f2 := fxd.duplicate()
 							f2["ax"] = snappedf(outro.global_position.x, 0.1)

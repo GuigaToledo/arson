@@ -196,6 +196,7 @@ func _teste_gm() -> void:
 ## alcance) sem repetir, e não chega ao monstro que está longe demais da cadeia.
 func _teste_chain() -> void:
 	await get_tree().create_timer(2.5).timeout
+	player.global_position = Iso.to_screen(CAMPO_TESTE)  # na cidade os monstros não levam dano
 	player.immortal_t = 99999.0
 	player.classe = "vento"
 	player.level = 120
@@ -209,7 +210,7 @@ func _teste_chain() -> void:
 	var ok: bool = s.type == "chain" and is_equal_approx(float(s.cd), 0.9) and player.spell_unlocked("raio:1")
 	for m in get_tree().get_nodes_in_group("monsters"):
 		m.queue_free()
-	await get_tree().create_timer(0.3).timeout
+	await get_tree().create_timer(2.0).timeout
 	var base := player.global_position
 	var gp := Iso.to_grid(base)
 	var pos := [gp + Vector2(5, 0), gp + Vector2(7.5, 0), gp + Vector2(10, 0), gp + Vector2(12.5, 0), gp + Vector2(5, 14)]
@@ -232,6 +233,23 @@ func _teste_chain() -> void:
 	print("CHAIN acertou=", acertou)
 	# o isolado (14 tiles de lado) não leva; os quatro da fila levam
 	ok = ok and acertou[0] and acertou[1] and acertou[2] and acertou[3] and not acertou[4]
+	# Lança da Tempestade: o alvo leva o dano da lança e a corrente sai dele para os outros três
+	await get_tree().create_timer(4.0).timeout   # passa o choque do primeiro teste
+	for i in alvos.size():
+		alvos[i].global_position = Iso.to_screen(pos[i])
+		alvos[i].hp = alvos[i].max_hp
+	player.mp = player.max_mp
+	player.foe = alvos[0]
+	player.cds.clear()
+	player.cast_spell("fus:7", alvos[0].global_position)
+	await get_tree().create_timer(1.8).timeout
+	var levou := alvos.map(func(m): return roundi(m.max_hp - m.hp))
+	var f7 := Spells.get_spell("fus:7", "vento")
+	var pw7: float = player.spell_power(f7)
+	var corr: float = player._forca_corrente(f7, pw7)
+	print("CHAIN lanca levou=", levou, " poder=", roundi(pw7), " corrente=", roundi(corr))
+	ok = ok and levou[0] > 0 and levou[1] > 0 and levou[2] > 0 and levou[3] > 0 and levou[4] == 0
+	ok = ok and corr > 0.0 and corr < pw7 and player._forca_corrente(s, 100.0) == 0.0
 	# cooldown igual ao da antiga Faísca
 	print("CHAIN OK" if ok else "CHAIN FALHOU")
 

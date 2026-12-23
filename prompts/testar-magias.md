@@ -163,6 +163,19 @@ projeto de teste isolado, mas **nunca foram testados no jogo**.
 - [ ] Online: aliado vê as duas magias.
 - [ ] Estilhaço de Gelo e fim do Escudo d'Água continuam bonitos (brilho e coroa mexidos).
 
+## Vento + Raio: Lança da Tempestade e Furacão Elétrico (v0.26.35)
+
+- [ ] Lança da Tempestade: vento se junta, dispara, túnel, raio; o dano vem com o raio (0,6 s), inclusive com o alvo andando.
+- [ ] Lança de perto (alvo colado) e de longe: tamanho da broca e do túnel.
+- [ ] Corrente a partir do alvo: salta para os próximos sem repetir; a força agrada? (dano do Chain Lightning do jogador)
+- [ ] Variante dupla: duas lanças, cada uma com a sua corrente. Fica forte demais?
+- [ ] Furacão Elétrico: nuvem, funil, compressão, silêncio e raio gigante; o dano vem no raio (1,4 s).
+- [ ] O atraso do dano do Furacão: dá para acertar monstro andando sem frustrar?
+- [ ] Nuvem cobrindo monstros atrás; tela cheia com o zoom mais longe.
+- [ ] Queda de FPS no furacão e com dois ao mesmo tempo; engasgo na primeira conjuração.
+- [ ] Conjunto Cataclismo e área tripla: a repetição sai na versão leve.
+- [ ] Online: aliado vê a lança, a corrente e o furacão.
+
 ## Problema em aberto
 
 No teste da Água, efeitos de Fogo e Lava disparavam sozinhos no personagem (um brilho branco grande

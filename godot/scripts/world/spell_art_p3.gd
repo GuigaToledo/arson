@@ -395,6 +395,15 @@ static func area(parent: Node, center: Vector2, radius: float, el: String, on_im
 		preload("res://scripts/world/raio_fx.gd").tempestade(parent, center, radius)
 		tree.create_timer(0.35).timeout.connect(on_impact)
 		return
+	if el == "vento" and fused:
+		# Furacão Elétrico: o dano vem com o raio gigante
+		var tempestade := preload("res://scripts/world/tempestade_fx.gd")
+		tempestade.furacao(parent, center, radius,
+			func(forca: float, dur: float):
+				if is_instance_valid(parent):
+					shake(parent, forca, dur))
+		tree.create_timer(tempestade.BUM).timeout.connect(on_impact)
+		return
 	if el == "vento" and not fused:
 		# Tornado no visual novo; o dano continua em 0,5 s
 		preload("res://scripts/world/vento_fx.gd").tornado(parent, center, radius)

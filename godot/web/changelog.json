@@ -1,5 +1,16 @@
 [
  {
+  "versao": "0.26.35",
+  "data": "2026-12-22",
+  "titulo": "Lança da Tempestade e Furacão Elétrico com visual próprio",
+  "itens": [
+   "Lança da Tempestade: o vento se comprime numa broca com raios por dentro, fura o alvo e deixa um túnel; um raio corre por ele e estoura no monstro",
+   "Novo na Lança da Tempestade: do alvo acertado sai um Chain Lightning, que salta de monstro em monstro com o dano do seu Chain Lightning",
+   "Furacão Elétrico: nuvem de tempestade, funil com raios, pedras e tábuas girando; tudo se comprime num fio, fica em silêncio e um raio gigante espalha a descarga pelo chão",
+   "O dano da Lança da Tempestade vem com o raio (0,6 s) e o do Furacão Elétrico com o raio gigante (1,4 s), com o mesmo valor e a mesma área"
+  ]
+ },
+ {
   "versao": "0.26.34",
   "data": "2026-12-22",
   "titulo": "Lança e Tempestade de Granizo com visual próprio",
