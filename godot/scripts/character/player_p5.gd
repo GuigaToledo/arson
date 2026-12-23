@@ -293,7 +293,12 @@ func owns(id: String) -> bool:
 
 ## Item feito para outra classe: conjunto por nível dela, ou só com bônus de elementos alheios.
 func de_outro_elemento(it: EquipmentItem) -> bool:
-	return Ranking.alheio(it, classe)
+	return conjuntos_da_classe().all(func(k): return Ranking.alheio(it, k))
+
+
+## Conjuntos de equipamento que servem à classe (o Mago antigo usa o do próprio kit).
+func conjuntos_da_classe() -> Array:
+	return Pilares.VOCACOES[vocacao].saque if Pilares.VOCACOES.has(vocacao) else [classe]
 
 
 ## Arruma a mochila (a ordem fica salva): equipamentos do melhor para o pior (os da sua classe
@@ -476,9 +481,10 @@ func _cair_amuleto(ordem: int, chance: float) -> void:
 func _cair_serie(ordem: int, chance: float, forcar := false) -> void:
 	if randf() >= chance:
 		return
-	var id := Series.sortear(bag, ordem, classe)
+	var conj: String = conjuntos_da_classe().pick_random()
+	var id := Series.sortear(bag, ordem, conj)
 	if id != "" and give_item(ItemVariants.sortear(id), forcar):
-		CombatText.add(global_position + Vector2(0, -205), "PEÇA DE NÍVEL %d!" % Series.nivel(ordem), Series.CLASSE[classe].cor, true)
+		CombatText.add(global_position + Vector2(0, -205), "PEÇA DE NÍVEL %d!" % Series.nivel(ordem), Series.CLASSE[conj].cor, true)
 
 
 ## Chance de cair uma peça de conjunto que ainda falta.

@@ -9,7 +9,9 @@ signal chosen(slot: int)
 const GOLD := Color(0.92, 0.82, 0.6)
 const DIM := Color(0.72, 0.66, 0.58)
 
-var selected := "fogo"
+var selected := "arcanista"
+## Mago antigo escolhendo a classe (a vaga já tem personagem).
+var _antigo := false
 var _slot_new := 1
 var _cards := {}
 var _name: LineEdit
@@ -23,7 +25,7 @@ var inicio_app := false
 const WIKI := "https://guigatoledo.github.io/arson/wiki.html"
 const CARTOES := [
 	["Mundo online", "Todos no mesmo mundo, no navegador, no celular ou no computador. Chame os amigos e cacem juntos."],
-	["Magos elementais", "Fogo e Lava, Água e Gelo, Vento e Raio, Terra e Natureza — e a Luz para curar e proteger."],
+	["Classes", "Arcanista: Fogo, Lava, Vento e Raio. Druida: Água, Gelo, Natureza e Terra. Os dois curam com a Luz."],
 	["Magias que evoluem", "Cada elemento sobe de nível com o uso. As magias ganham força, efeitos novos e se fundem."],
 	["Habitats e monstros", "Slimes e goblins na região inicial, cemitério, cavernas, selva, acampamentos e o Continente do Sul."],
 	["Equipamentos", "Chapéus, mantos, cajados, grimórios e amuletos. Monte seu visual peça por peça."],
@@ -248,6 +250,9 @@ func _delete(n: int) -> void:
 
 
 func _play(n: int) -> void:
+	if Chars.info(n).vocacao == "":
+		_show_create(n, true)      # Mago antigo: escolhe a classe antes de entrar
+		return
 	Chars.use(n)
 	chosen.emit(n)
 	queue_free()
@@ -256,19 +261,19 @@ func _play(n: int) -> void:
 func _select(c: String) -> void:
 	selected = c
 	for k in _cards:
-		var d := MageClass.info(k)
+		var d: Dictionary = Pilares.VOCACOES[k]
 		var on: bool = k == c
 		_cards[k].add_theme_stylebox_override("panel", _style(
 			Color(0.1, 0.07, 0.05, 0.95) if on else Color(0.05, 0.04, 0.035, 0.88),
 			d.cor if on else Color(0.3, 0.24, 0.16), 3 if on else 2))
 		_cards[k].modulate = Color.WHITE if on else Color(0.75, 0.75, 0.75)
-	_desc.text = "Cada magia que você usa treina o próprio elemento. Monte a barra com qualquer magia do Grimório."
+	_desc.text = "Você fica com o nível, os itens e o ouro. Os níveis dos elementos da outra classe ficam guardados. A escolha é definitiva." if _antigo else "Cada magia que você usa treina o próprio elemento. Monte a barra com as magias do seu Grimório."
 
 
 func _class_card(c: String) -> Control:
-	var d := MageClass.info(c)
+	var d: Dictionary = Pilares.VOCACOES[c]
 	var p := PanelContainer.new()
-	p.custom_minimum_size = Vector2(214, 236)
+	p.custom_minimum_size = Vector2(270, 330)
 	p.mouse_filter = Control.MOUSE_FILTER_STOP
 	p.gui_input.connect(func(e):
 		if (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventScreenTouch and e.pressed):
@@ -277,25 +282,60 @@ func _class_card(c: String) -> Control:
 	v.add_theme_constant_override("separation", 4)
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	p.add_child(v)
+	var av := Avatar.new()
+	av.classe = d.kit
+	av.custom_minimum_size = Vector2(250, 170)
+	av.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(av)
 	var emb := Emblem.new()
 	emb.c1 = d.cor
 	emb.c2 = d.cor2
-	emb.custom_minimum_size = Vector2(0, 86)
+	emb.custom_minimum_size = Vector2(0, 40)
 	emb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(emb)
-	v.add_child(_lbl(MageClass.display_name(), 18, d.cor.lightened(0.15)))
-	v.add_child(_lbl("Todos os elementos", 13, GOLD))
-	var ds := _lbl("Um só mago, todos os pilares. Novas classes virão depois.", 12, DIM)
-	ds.custom_minimum_size = Vector2(194, 0)
+	v.add_child(_lbl(d.nome, 22, d.cor.lightened(0.15)))
+	v.add_child(_lbl(d.elementos, 13, GOLD))
+	var ds := _lbl(d.desc, 12, DIM)
+	ds.custom_minimum_size = Vector2(250, 0)
 	v.add_child(ds)
 	return p
 
 
+## Classe anunciada, ainda sem poder criar.
+func _card_em_breve() -> Control:
+	var p := PanelContainer.new()
+	p.custom_minimum_size = Vector2(270, 330)
+	p.add_theme_stylebox_override("panel", _style(Color(0.04, 0.025, 0.045, 0.88), Color(0.28, 0.12, 0.22), 2))
+	p.modulate = Color(1, 1, 1, 0.8)
+	var v := VBoxContainer.new()
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_theme_constant_override("separation", 6)
+	p.add_child(v)
+	var emb := Emblem.new()
+	emb.c1 = Color(0.62, 0.05, 0.12)
+	emb.c2 = Color(0.42, 0.2, 0.62)
+	emb.custom_minimum_size = Vector2(0, 100)
+	v.add_child(emb)
+	v.add_child(_lbl("Necromancer", 22, Color(0.78, 0.45, 0.85)))
+	v.add_child(_lbl("Morte, Sangue e Escuridão", 13, GOLD))
+	var ds := _lbl("Senhor das invocações: levanta os mortos e luta com um exército ao lado.", 12, DIM)
+	ds.custom_minimum_size = Vector2(250, 0)
+	v.add_child(ds)
+	v.add_child(_lbl("EM BREVE", 16, Color(1, 0.8, 0.4)))
+	return p
+
+
 func _create() -> void:
+	if _antigo:
+		if Chars.escolher_vocacao(_slot_new, selected):
+			_play(_slot_new)
+		else:
+			_desc.text = "Não consegui salvar a escolha. Tente de novo."
+		return
 	var nm := _name.text.strip_edges().substr(0, 16)
 	if nm == "":
 		nm = "Mago %d" % randi_range(100, 999)
-	Chars.create(_slot_new, selected, nm)
+	Chars.create(_slot_new, str(Pilares.VOCACOES[selected].kit), nm, selected)
 	# personagem novo: toda a automação ligada e a Cura Maior como magia de treino
 	for k in Settings.auto:
 		if Settings.auto[k] is bool:
@@ -308,15 +348,16 @@ func _create() -> void:
 
 
 # ------------------------------------------------------------ criar
-func _show_create(n: int) -> void:
+func _show_create(n: int, antigo := false) -> void:
+	_antigo = antigo
 	_slot_new = n
 	_confirm_del = -1
 	var center := _clear()
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 10)
 	center.add_child(col)
-	col.add_child(_lbl("Novo personagem (vaga %d)" % n, 30, Color(1, 0.62, 0.22)))
-	col.add_child(_lbl("Classe: Mago — domina todos os elementos (Fogo, Água, Vento, Natureza e Luz)", 15, DIM))
+	col.add_child(_lbl("%s, escolha a sua classe" % Chars.info(n).nome if antigo else "Novo personagem (vaga %d)" % n, 30, Color(1, 0.62, 0.22)))
+	col.add_child(_lbl("O Mago se dividiu: agora cada classe domina os próprios elementos" if antigo else "Escolha a classe: cada uma domina os próprios elementos", 15, DIM))
 	var grid := HBoxContainer.new()
 	grid.add_theme_constant_override("separation", 10)
 	grid.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -326,6 +367,7 @@ func _show_create(n: int) -> void:
 		var card := _class_card(c)
 		grid.add_child(card)
 		_cards[c] = card
+	grid.add_child(_card_em_breve())
 	_desc = _lbl("", 13, GOLD)
 	_desc.custom_minimum_size = Vector2(880, 40)
 	col.add_child(_desc)
@@ -337,6 +379,7 @@ func _show_create(n: int) -> void:
 	var nl := _lbl("Nome:", 16, GOLD, false)
 	nl.autowrap_mode = TextServer.AUTOWRAP_OFF
 	nl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	nl.visible = not antigo
 	row.add_child(nl)
 	_name = LineEdit.new()
 	_name.placeholder_text = "nome do personagem"
@@ -345,8 +388,9 @@ func _show_create(n: int) -> void:
 	_name.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_name.add_theme_font_size_override("font_size", UiKit.fs(16))
 	_name.text_submitted.connect(func(_t): _create())
+	_name.visible = not antigo
 	row.add_child(_name)
-	var go := _button("Criar e entrar", _create, true, 18)
+	var go := _button("Confirmar e entrar" if antigo else "Criar e entrar", _create, true, 18)
 	go.custom_minimum_size = Vector2(190, 46)
 	row.add_child(go)
 	_select(selected)
@@ -370,7 +414,7 @@ func _slot_card(n: int) -> Control:
 		v.add_child(sp2)
 		v.add_child(_button("+ Criar personagem", func(): _show_create(n)))
 		return p
-	var d := MageClass.info(inf.classe)
+	var d: Dictionary = Pilares.VOCACOES.get(inf.vocacao, MageClass.info(inf.classe))
 	p.add_theme_stylebox_override("panel", _style(Color(0.09, 0.065, 0.05, 0.95), d.cor.darkened(0.3)))
 	var av := Avatar.new()
 	av.classe = inf.classe
@@ -379,7 +423,7 @@ func _slot_card(n: int) -> Control:
 	av.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(av)
 	v.add_child(_lbl(inf.nome, 19, Color(1, 0.92, 0.78)))
-	v.add_child(_lbl(MageClass.display_name(), 14, d.cor.lightened(0.15)))
+	v.add_child(_lbl(MageClass.display_name(inf.vocacao) if inf.vocacao != "" else "Mago · escolha a classe", 14, d.cor.lightened(0.15)))
 	v.add_child(_lbl("Nível %d" % inf.nivel, 14, GOLD))
 	var sp3 := Control.new()
 	sp3.size_flags_vertical = Control.SIZE_EXPAND_FILL

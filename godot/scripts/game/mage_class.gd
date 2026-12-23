@@ -4,9 +4,8 @@ extends RefCounted
 ## Regras completas em docs/magias.md.
 
 const ORDER := ["fogo", "agua", "vento", "terra"]
-## Classes que a tela inicial oferece. Hoje só o "Mago" (internamente a chave "fogo", que guarda o kit inicial);
-## o Mago usa todos os pilares. Novas classes entram aqui quando existirem.
-const CRIAVEIS := ["fogo"]
+## Classes que a tela inicial oferece (dados em Pilares.VOCACOES).
+const CRIAVEIS := ["arcanista", "druida"]
 
 const DATA := {
 	"fogo": {
@@ -60,7 +59,7 @@ static func valid(c: String) -> bool:
 	return DATA.has(c)
 
 
-## Nome visível único: com qualquer pilar ativo o personagem é "Mago". `classe` segue como
-## parâmetro extensível (visual, itens e elementos iniciais); apenas o texto é unificado.
-static func display_name() -> String:
-	return "Mago"
+## Nome visível da classe. Quem ainda não escolheu continua "Mago". `classe` segue como chave do kit
+## (visual, itens e elementos iniciais).
+static func display_name(vocacao := "") -> String:
+	return str(Pilares.VOCACOES[vocacao].nome) if Pilares.VOCACOES.has(vocacao) else "Mago"

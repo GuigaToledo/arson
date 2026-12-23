@@ -1,6 +1,6 @@
 class_name GrimorioEspiral
 extends "res://scripts/ui/spell_tree_p2.gd"
-## Aba Magias do Mago: o Grimório dos Cinco Pilares em espiral. Substitui a árvore antiga (SpellTree).
+## Aba Magias: o Grimório da classe em espiral (um braço por pilar de Pilares.ordem). Substitui a árvore antiga (SpellTree).
 ## Desenho e regras: docs/hud-magias-espiral.html. Dados: game/pilares.gd. O Mago é um só e usa qualquer
 ## pilar: toda magia liberada pode ir para a barra (arrastando ou clicando na runa e depois na casa) e
 ## treina o próprio elemento. Cada pilar é um braço; da borda para o centro: base, evolução, misturas,
@@ -50,8 +50,12 @@ func _process(d: float) -> void:
 
 
 # ------------------------------------------------------------ geometria
+func _ordem() -> Array:
+	return Pilares.ordem(player.vocacao)
+
+
 func _arm(i: int, s: float) -> Vector2:
-	var th := deg_to_rad(i * 72.0 - 90.0) + GIRO * s
+	var th := TAU * i / _ordem().size() - PI * 0.5 + GIRO * s
 	var r := ROUT - (ROUT - RIN) * s
 	return Vector2(cos(th), sin(th)) * r  # em unidades do protótipo (centro em 0,0, raio 500)
 
@@ -82,8 +86,10 @@ func _espacar(n: int) -> Array:
 func _montar() -> void:
 	_nos.clear()
 	var u := _lado / 1000.0
-	for i in Pilares.ORDEM.size():
-		var pid: String = Pilares.ORDEM[i]
+	var ordem := _ordem()
+	var tam := 1.3 if ordem.size() > 3 else 1.65      # com três braços sobra espaço: runas maiores
+	for i in ordem.size():
+		var pid: String = ordem[i]
 		var p: Dictionary = Pilares.PILARES[pid]
 		var base := str(p.base)
 		var evo := str(p.evolucao)
@@ -100,9 +106,11 @@ func _montar() -> void:
 			lista.append({"id": "fus:7@%s" % pid, "k": "m", "t": 7, "el": evo, "cor": mix})
 			lista.append({"id": "fus:8@%s" % pid, "k": "m", "t": 8, "el": evo, "cor": mix})
 			lista.append({"id": "fus:5@%s" % pid, "k": "f", "t": 5, "el": evo, "cor": mix})
-		for k in 3:
-			lista.append({"id": str(p.prim[k]), "k": "p", "t": k, "el": base, "cor": ca})
+		var prims := Pilares.prims(pid, player.vocacao)
+		for k in prims.size():
+			lista.append({"id": str(prims[k]), "k": "p", "t": k, "el": base, "cor": ca})
 		lista.append({"id": str(p.central), "k": "c", "t": 3, "el": base, "cor": ca})
+		lista = lista.filter(func(x): return Pilares.permitida(str(x.id), player.vocacao))
 		var ss := _espacar(lista.size())
 		for j in lista.size():
 			var n: Dictionary = lista[j]
@@ -112,10 +120,10 @@ func _montar() -> void:
 			n.s = ss[j]
 			n.pos = _centro + _arm(i, float(n.s)) * u
 			n.ok = player.spell_unlocked(str(n.id))
-			n.r = u * (20.0 if n.k == "p" else (19.0 if n.k == "c" else (16.0 if n.k == "f" else 15.0))) * 1.3
+			n.r = u * (20.0 if n.k == "p" else (19.0 if n.k == "c" else (16.0 if n.k == "f" else 15.0))) * tam
 			_nos.append(n)
 	_nos.append({"id": Pilares.CATACLISMO, "pid": "", "k": "k", "t": 9, "el": "luz", "cor": Color(1.0, 0.65, 0.95), "pos": _centro,
-		"ok": player.spell_unlocked(Pilares.CATACLISMO), "r": u * 30.0 * 1.2, "i": -1, "j": 0, "s": 0.0})
+		"ok": player.spell_unlocked(Pilares.CATACLISMO), "r": u * 30.0 * (tam - 0.1), "i": -1, "j": 0, "s": 0.0})
 
 
 func _layout() -> void:
@@ -250,14 +258,16 @@ func _paint() -> void:
 		c.draw_circle(Vector2(s.x * size.x, s.y * size.y), 0.8 + s.y, Color(1, 1, 1, br))
 	for ra in [[496.0, 0.35], [440.0, 0.12], [300.0, 0.09], [190.0, 0.12], [90.0, 0.3]]:
 		c.draw_arc(_centro, float(ra[0]) * u, 0.0, TAU, 72, Color(OURO.r, OURO.g, OURO.b, float(ra[1])), 1.0)
-	for k in 5:
-		var a := deg_to_rad(k * 72.0 - 90.0 + _t * 1.2)
-		var b := deg_to_rad(((k + 2) % 5) * 72.0 - 90.0 + _t * 1.2)
+	var pt := 5 if _ordem().size() > 3 else 6      # pentagrama do Mago antigo; estrela de seis pontas nas classes
+	for k in pt:
+		var a := deg_to_rad(k * 360.0 / pt - 90.0 + _t * 1.2)
+		var b := deg_to_rad(((k + 2) % pt) * 360.0 / pt - 90.0 + _t * 1.2)
 		c.draw_line(_centro + Vector2(cos(a), sin(a)) * 440.0 * u, _centro + Vector2(cos(b), sin(b)) * 440.0 * u, Color(OURO.r, OURO.g, OURO.b, 0.12), 1.0)
 	# braços: trilha, parte já liberada acesa e fio até o centro quando o braço está completo
 	var completos := 0
-	for i in Pilares.ORDEM.size():
-		var pid: String = Pilares.ORDEM[i]
+	var ordem := _ordem()
+	for i in ordem.size():
+		var pid: String = ordem[i]
 		var col: Color = Spellbook.ELEMENTS[str(Pilares.PILARES[pid].base)].cor
 		var ns := _nos.filter(func(n): return str(n.pid) == pid)
 		var ult := -1
@@ -279,7 +289,7 @@ func _paint() -> void:
 			completos += 1
 		c.draw_line(_centro + _arm(i, 1.0) * u, _centro, Color(col.r, col.g, col.b, 0.8 if completo else 0.15), 2.5 if completo else 1.0)
 		var ponta := _centro + _arm(i, 0.0) * u
-		_ctext(c, font, ponta + (ponta - _centro).normalized() * 16.0, str(Pilares.PILARES[pid].nome), 12, col.lightened(0.3))
+		_ctext(c, font, ponta + Vector2(34.0 if ponta.x > _centro.x else 0.0, float(ns[0].r) + 18.0) if ponta.y > _centro.y else ponta + Vector2(-float(ns[0].r) - 24.0, 4.0), str(Pilares.PILARES[pid].nome), 12, col.lightened(0.3))
 	c.draw_circle(_centro, 110.0 * u, Color(1.0, 0.65, 0.95, 0.04 + 0.04 * completos))
 	# runas
 	for i in _nos.size():
@@ -337,7 +347,7 @@ func _painel(c: Control, font: Font) -> void:
 	c.draw_rect(box, Color(OURO.r, OURO.g, OURO.b, 0.7), false, 1.5)
 	var i := _sel if _sel >= 0 else _hov
 	if i < 0 or i >= _nos.size():
-		_ctext(c, font, box.get_center() + Vector2(0, -60), "Grimório dos Cinco Pilares", 16, Color(1, 0.88, 0.6))
+		_ctext(c, font, box.get_center() + Vector2(0, -60), "Grimório do %s" % MageClass.display_name(player.vocacao), 16, Color(1, 0.88, 0.6))
 		c.draw_multiline_string(font, box.position + Vector2(12, box.size.y * 0.5 - 30), "Toque numa runa para ver a magia.\nArraste uma magia liberada para uma casa da barra (ou toque nela e depois na casa).\nUsar a magia treina o elemento dela.", HORIZONTAL_ALIGNMENT_LEFT, w - 24, 13, 8, Color(0.8, 0.78, 0.9))
 		return
 	var n: Dictionary = _nos[i]

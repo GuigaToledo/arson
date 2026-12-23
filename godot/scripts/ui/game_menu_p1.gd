@@ -74,7 +74,7 @@ func _refresh_char() -> void:
 	for c in _char_box.get_children():
 		c.queue_free()
 	var cd := MageClass.info(player.classe)
-	_char_box.add_child(_lbl("%s — %s" % [player.display_name if player.display_name != "" else Chars.nome, MageClass.display_name()], 20, cd.cor.lightened(0.15)))
+	_char_box.add_child(_lbl("%s — %s" % [player.display_name if player.display_name != "" else Chars.nome, MageClass.display_name(player.vocacao)], 20, cd.cor.lightened(0.15)))
 	var f := preload("res://scripts/ui/ficha.gd").new()
 	f.player = player
 	var alto := (_box.custom_minimum_size.y if _box != null else 420.0) - 90.0

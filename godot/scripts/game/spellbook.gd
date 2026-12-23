@@ -28,7 +28,7 @@ const ELEMENTS := {
 }
 
 const LUZ_DESC := [
-	"Cura muito você e o seu summon.",
+	"Cura muito você.",
 	"Cura você e os aliados em 5% da vida máxima por segundo, durante 1 minuto.",
 	"Raio de cura que pula de aliado em aliado (do mais ferido ao menos ferido) e volta para você.",
 	"Cura média numa área grande.",

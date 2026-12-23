@@ -163,7 +163,7 @@ func _process_hud(_d: float) -> void:
 	bars.sh = player.shield_hp / maxf(1.0, player.shield_max) if player.shield_hp > 0.0 else 0.0
 	bars.sh_col = player.shield_col
 	bars.sh_txt = str(int(ceil(player.shield_hp)))
-	bars.title = "%s · nível %d" % [player.display_name if player.display_name != "" else MageClass.display_name(), player.level]
+	bars.title = "%s · nível %d" % [player.display_name if player.display_name != "" else MageClass.display_name(player.vocacao), player.level]
 	var a := Rules.xp_to_reach(player.level)
 	var b := Rules.xp_to_reach(player.level + 1)
 	bars.xp = float(player.xp - a) / float(maxi(1, b - a))

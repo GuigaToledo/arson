@@ -25,7 +25,7 @@ static func ajustar_mundo(n: int) -> void:
 	var copia := path(n) + ".antes_mundo2"
 	if not FileAccess.file_exists(copia):
 		DirAccess.copy_absolute(path(n), copia)
-	create(n, str(c.get_value("jogador", "classe", "fogo")), str(c.get_value("jogador", "nome", "Personagem %d" % n)))
+	create(n, str(c.get_value("jogador", "classe", "fogo")), str(c.get_value("jogador", "nome", "Personagem %d" % n)), str(c.get_value("jogador", "vocacao", "")))
 
 
 ## O progresso de antes das vagas vira o personagem 1.
@@ -49,19 +49,51 @@ static func info(n: int) -> Dictionary:
 	return {
 		"existe": true,
 		"classe": cl if MageClass.valid(cl) else "fogo",
+		"vocacao": str(c.get_value("jogador", "vocacao", "")),
 		"nome": str(c.get_value("jogador", "nome", "Personagem %d" % n)),
 		"nivel": Rules.level_for(int(c.get_value("jogador", "xp", 0))),
 	}
 
 
-static func create(n: int, classe: String, nm: String) -> void:
+static func create(n: int, classe: String, nm: String, vocacao := "") -> void:
 	var c := ConfigFile.new()
+	if vocacao != "":
+		c.set_value("jogador", "vocacao", vocacao)
 	c.set_value("jogador", "classe", classe)
 	c.set_value("jogador", "nome", nm)
 	c.set_value("jogador", "xp", 0)
 	c.set_value("jogador", "mundo", MUNDO)
 	c.save(path(n))
 	_apagar_mapa(n)
+
+
+## O Mago antigo escolhe a classe: ficam nível, itens e ouro. Os níveis que ele já tinha em cada elemento são
+## gravados como estavam (os da outra classe ficam guardados, sem uso). O arquivo anterior fica ao lado.
+static func escolher_vocacao(n: int, vocacao: String) -> bool:
+	var c := ConfigFile.new()
+	if not Pilares.VOCACOES.has(vocacao) or c.load(path(n)) != OK:
+		return false
+	var copia := path(n) + ".antes_classes"
+	if not FileAccess.file_exists(copia) and DirAccess.copy_absolute(path(n), copia) != OK:
+		return false
+	var antiga := str(c.get_value("jogador", "classe", "fogo"))
+	var par := Spellbook.elements_of(antiga)
+	var sk = c.get_value("jogador", "habilidades", {})
+	var nivel_de := func(k: String) -> int: return int(sk[k][0]) if sk is Dictionary and sk.get(k) is Array and not sk[k].is_empty() else 0
+	var mg: int = maxi(1, maxi(nivel_de.call("magia"), maxi(nivel_de.call("luz"), maxi(nivel_de.call(par[0]), 30 + int(nivel_de.call(par[1])) if int(nivel_de.call(par[1])) > 0 else 0))))
+	var ne = c.get_value("jogador", "niveis_el", {})
+	var niveis: Dictionary = ne.duplicate(true) if ne is Dictionary else {}
+	for pid in Pilares.PILARES:
+		var base := str(Pilares.PILARES[pid].base)
+		if not niveis.has(base):
+			niveis[base] = [mg if base == par[0] or base == par[1] or base == "luz" else 1, 0.0]
+		var evo := str(Pilares.PILARES[pid].evolucao)
+		if evo != "" and not niveis.has(evo) and int(niveis[base][0]) >= Pilares.DESPERTA_EVOLUCAO:
+			niveis[evo] = [maxi(1, mg - 30) if par.has(evo) else 1, 0.0]
+	c.set_value("jogador", "niveis_el", niveis)
+	c.set_value("jogador", "vocacao", vocacao)
+	c.set_value("jogador", "classe", str(Pilares.VOCACOES[vocacao].kit))
+	return c.save(path(n)) == OK
 
 
 static func delete(n: int) -> void:

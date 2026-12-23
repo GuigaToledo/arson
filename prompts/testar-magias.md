@@ -253,6 +253,15 @@ Arquivos: `godot/scripts/world/primordial_luz_fx.gd`, `godot/shaders/primluz_*`,
 - [ ] Dois jogadores: o aliado levantado vê as chamas em si. Cristais, eclipse, silêncio e fênix ainda não aparecem para o outro
 - [ ] Desempenho em multidão com a Refração ligada lançando magias sem parar
 
+## Classes Arcanista e Druida (v0.26.44)
+
+Plano: `docs/classes-plano.md`. Regras em `godot/scripts/game/pilares.gd`; conferência automática: `--teste-classes`.
+
+- [ ] Personagem antigo: a tela de escolha aparece ao clicar em Jogar e também depois da atualização automática; nível, itens e ouro iguais
+- [ ] Personagem novo de cada classe: barra inicial com os dois elementos, primeira luta e treino
+- [ ] Espiral: três braços, arrastar para a barra, nenhuma magia da outra classe
+- [ ] Automação e Grande Sábio sem invocação na barra; importar código de personagem antigo volta para a tela de escolha
+
 ## Problema em aberto
 
 No teste da Água, efeitos de Fogo e Lava disparavam sozinhos no personagem (um brilho branco grande

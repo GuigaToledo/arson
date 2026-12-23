@@ -669,7 +669,7 @@ func _teste_pilares() -> void:
 	print("PILARES barra=", na_barra, " elementos=", els)
 	ok = ok and agua1 and gelo_travado and gelo1 and na_barra and els.has("fogo") and els.has("agua") and els.has("luz")
 	var nome_unico: bool = MageClass.display_name() == "Mago"
-	var classe_ok: bool = MageClass.valid("fogo") and MageClass.info("fogo").elementos.size() == 2 and MageClass.CRIAVEIS.size() == 1
+	var classe_ok: bool = MageClass.valid("fogo") and MageClass.info("fogo").elementos.size() == 2 and MageClass.CRIAVEIS.size() == 2
 	print("MAGO nome=", MageClass.display_name(), " unico=", nome_unico, " classe_ok=", classe_ok)
 	ok = ok and nome_unico and classe_ok
 	print("PILARES OK" if ok else "PILARES FALHOU")
@@ -1089,4 +1089,82 @@ func _teste_arte4() -> void:
 	await get_tree().create_timer(2.0).timeout
 	print("ARTE4 ascendeu=", ascendeu, " summons=", n_sum)
 	print("ARTE4 OK" if ascendeu and n_sum == 2 else "ARTE4 FALHOU")
+	get_tree().quit()
+
+
+## Teste (--teste-classes): o Mago antigo escolhe a classe sem perder nada e cada classe só usa os seus pilares.
+## Com janela e --fotos=<pasta>, salva as telas.
+func _teste_classes() -> void:
+	await get_tree().create_timer(2.0).timeout
+	var fotos := ""
+	for a in OS.get_cmdline_user_args():
+		if str(a).begins_with("--fotos="):
+			fotos = str(a).substr(8)
+	var ok := true
+	for voc: String in Pilares.VOCACOES:
+		var dados: Dictionary = Pilares.VOCACOES[voc]
+		Chars.create(3, "fogo", "Antigo")
+		var c := ConfigFile.new()
+		c.load(Chars.path(3))
+		c.set_value("jogador", "xp", Rules.xp_to_reach(70))
+		c.set_value("jogador", "xp_v", 2)
+		c.set_value("jogador", "ouro", 777)
+		c.set_value("jogador", "magias_v", 3)
+		c.set_value("jogador", "mago_real", true)
+		c.set_value("jogador", "habilidades", {"magia": [50, 0.0], "defesa": [9, 0.0]})
+		c.set_value("jogador", "niveis_el", {"agua": [101, 0.0], "gelo": [40, 0.0], "vento": [101, 0.0], "raio": [40, 0.0]})
+		c.set_value("jogador", "barra", ["fogo:1", "agua:1", "fogo:5", "prim:voar", "prim:fenda", "luz:5", "fus:5@agua", "fus:7@agua", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""])
+		c.save(Chars.path(3))
+		DirAccess.remove_absolute(Chars.path(3) + ".antes_classes")
+		var escolheu := Chars.escolher_vocacao(3, voc)
+		Chars.use(3)
+		player.classe = str(Chars.info(3).classe)
+		player.reload()
+		var fica: bool = escolheu and player.vocacao == voc and player.level == 70 and player.gold == 777 and player.elem_level("fogo") == 50 \
+			and player.elem_level("lava") == 20 and player.elem_level("luz") == 50 and player.elem_level("agua") == 101 and FileAccess.file_exists(Chars.path(3) + ".antes_classes")
+		var erros := []
+		for pid in Pilares.PILARES:
+			var meu: bool = (dados.pilares as Array).has(pid)
+			player.niveis_el[str(Pilares.PILARES[pid].base)] = [101, 0.0]
+			if str(Pilares.PILARES[pid].evolucao) != "":
+				player.niveis_el[str(Pilares.PILARES[pid].evolucao)] = [40, 0.0]
+			for el in Pilares.elementos(pid):
+				for t in range(1, 7):
+					if player.spell_unlocked("%s:%d" % [el, t]) != (meu and (t != 5 or el == "luz")):
+						erros.append("%s:%d" % [el, t])
+			if pid != "luz":
+				if player.spell_unlocked("fus:7@" + pid) != meu or player.spell_unlocked("fus:5@" + pid):
+					erros.append("fus@" + pid)
+			for p in Pilares.PILARES[pid].prim + [Pilares.PILARES[pid].central]:
+				if player.spell_unlocked(str(p)) != (meu and p != "prim:ascensao"):
+					erros.append(p)
+		var cata: bool = player.spell_unlocked(Pilares.CATACLISMO)
+		var limpa: bool = player.bar.all(func(x): return x == "" or Pilares.permitida(x, voc)) and player.bar.has("luz:5")
+		player.save()
+		var relido: bool = str(Chars.info(3).vocacao) == voc
+		var g := GrimorioEspiral.new()
+		g.player = player
+		var cl := CanvasLayer.new()
+		cl.layer = 100
+		add_child(cl)
+		cl.add_child(g)
+		g.size = Vector2(1200, 700)
+		await get_tree().create_timer(0.5).timeout
+		print("CLASSES ", voc, " fica=", fica, " erros=", erros, " cata=", cata, " barra=", player.bar.filter(func(x): return x != ""), " relido=", relido, " runas=", g._nos.size(), " saque=", player.conjuntos_da_classe())
+		ok = ok and fica and erros.is_empty() and cata and limpa and relido and not g._nos.is_empty()
+		if fotos != "":
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png(fotos + "/espiral_%s.png" % voc)
+		cl.queue_free()
+	if fotos != "":
+		var ts := TitleScreen.new()
+		add_child(ts)
+		ts.setup()
+		Chars.create(2, "fogo", "Veterano")
+		for tela in [["criar", func(): ts._show_create(4)], ["antigo", func(): ts._play(2)], ["vagas", func(): ts._show_slots()]]:
+			tela[1].call()
+			await get_tree().create_timer(0.8).timeout
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png(fotos + "/tela_%s.png" % tela[0])
+	print("CLASSES OK" if ok else "CLASSES FALHOU")
 	get_tree().quit()

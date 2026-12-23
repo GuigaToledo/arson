@@ -56,6 +56,8 @@ const ATTACK_RANGE := 6.5  # tiles
 
 ## Classe de mago (fogo, agua, vento, terra) — escolhida na tela inicial.
 var classe := "fogo"
+## "arcanista" ou "druida" (Pilares.VOCACOES); "" = Mago antigo, com todos os pilares.
+var vocacao := ""
 var level := 1
 var xp := 0
 var gold := 0

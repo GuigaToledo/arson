@@ -18,7 +18,7 @@ func _apply_test_max() -> void:
 func _reset_skills() -> void:
 	# um só nível mágico para tudo (elemento base, segundo elemento a partir do 31, Luz e misturas)
 	skills = {"magia": [1, 0.0], "defesa": [1, 0.0]}
-	bar = Spells.default_bar(classe)
+	bar = Spells.default_bar(classe, vocacao)
 
 
 func elem_a() -> String:
@@ -44,14 +44,17 @@ func _migrate_magia(sk: Dictionary, mv: int) -> void:
 	skills.magia = [maxi(1, lv), 0.0]
 	if sk.get("defesa") is Array:
 		skills.defesa = [maxi(1, int(sk.defesa[0])), float(sk.defesa[1])]
-	bar = Spells.default_bar(classe) if mv < 2 else bar
+	bar = Spells.default_bar(classe, vocacao) if mv < 2 else bar
 	spells_migrated = true
 
 
 func _load() -> void:
 	_real = {}
-	_reset_skills()
 	Chars.ajustar_mundo(Chars.slot)  # vale também para um código antigo importado
+	vocacao = str(Chars.info(Chars.slot).get("vocacao", ""))
+	if not Pilares.VOCACOES.has(vocacao):
+		vocacao = ""
+	_reset_skills()
 	chefes_mortos = []
 	pontos = {}
 	prof = {}
@@ -140,6 +143,12 @@ func _load() -> void:
 				bar = bar.slice(0, 8) + ["", "", "", ""] + bar.slice(8, 16)
 			while bar.size() < BARRA:
 				bar.append("")  # casas novas começam vazias
+			# magias da outra classe (e as invocações) saem da barra
+			bar = bar.map(func(x): return x if x == "" or Pilares.permitida(x, vocacao) else "")
+			if bar.all(func(x): return x == ""):
+				var inicial := Spells.default_bar(classe, vocacao)
+				for ib in inicial.size():
+					bar[ib] = inicial[ib]
 		var sk = c.get_value("jogador", "habilidades", {})
 		var mv := int(c.get_value("jogador", "magias_v", 1))
 		if sk is Dictionary:
@@ -193,6 +202,8 @@ func save() -> void:
 	c.set_value("jogador", "pontos", pontos)
 	c.set_value("jogador", "portais_v", 1)
 	c.set_value("jogador", "classe", classe)
+	if vocacao != "":
+		c.set_value("jogador", "vocacao", vocacao)
 	c.set_value("jogador", "nome", Chars.nome)
 	c.set_value("jogador", "casa", casa)
 	c.set_value("jogador", "xp", _real.get("xp", xp))
@@ -386,7 +397,7 @@ func pilar_completo(pid: String) -> bool:
 ## elemento base no marco; a central abre com as 3 primordiais do pilar; o Cataclismo, com as 5 centrais.
 func prim_liberada(id: String) -> bool:
 	if id == Pilares.CATACLISMO:
-		for pid in Pilares.ORDEM:
+		for pid in Pilares.ordem(vocacao):
 			if not prim_liberada(str(Pilares.PILARES[pid].central)):
 				return false
 		return true
@@ -395,7 +406,7 @@ func prim_liberada(id: String) -> bool:
 		return false
 	var p: Dictionary = Pilares.PILARES[pos.pilar]
 	if int(pos.idx) == 3:
-		for k in p.prim:
+		for k in Pilares.prims(str(pos.pilar), vocacao):
 			if not prim_liberada(str(k)):
 				return false
 		return true
@@ -413,7 +424,7 @@ func prim_marco(id: String) -> int:
 ## A magia (id) está liberada para este personagem?
 func spell_unlocked(id: String) -> bool:
 	var s := Spells.get_spell(id, classe)
-	if s.is_empty():
+	if s.is_empty() or not Pilares.permitida(id, vocacao):
 		return false
 	if id.begins_with("prim:"):
 		return prim_liberada(id)
@@ -486,17 +497,19 @@ func spell_req(id: String) -> String:
 	var s := Spells.get_spell(id, classe)
 	if s.is_empty():
 		return ""
+	if not Pilares.permitida(id, vocacao):
+		return "outra classe"
 	if id.begins_with("prim:"):
 		if not mago_real:
 			return "ser promovido a Mago Primordial (rei, nível 60)"
 		var pos := _prim_pos(id)
 		if id == Pilares.CATACLISMO:
-			return "as 5 magias centrais liberadas"
+			return "as %d magias centrais liberadas" % Pilares.ordem(vocacao).size()
 		if pos.is_empty():
 			return "pilar ainda não disponível"
 		var pp: Dictionary = Pilares.PILARES[pos.pilar]
 		if int(pos.idx) == 3:
-			return "as 3 primordiais de %s" % pp.nome
+			return "as %d primordiais de %s" % [Pilares.prims(str(pos.pilar), vocacao).size(), pp.nome]
 		return "árvore de %s completa e %s nível %d" % [pp.nome, Spellbook.ELEMENTS[str(pp.base)].nome, prim_marco(id)]
 	if id.begins_with("fus:"):
 		var el_fus := str(s.els[1]) if s.els.size() > 1 else elem_b()
@@ -569,7 +582,7 @@ func _announce_spells(k: String) -> void:
 	for t in range(1, n + 1):
 		var id := "%s:%d" % [k, t]
 		var sp := Spells.get_spell(id, classe)
-		if sp.is_empty():
+		if sp.is_empty() or not Pilares.permitida(id, vocacao):
 			continue
 		if lv == tier_req(t):
 			CombatText.add(global_position + Vector2(0, -170), "NOVA MAGIA: %s!" % sp.nome, col.lightened(0.3), true)
@@ -589,7 +602,7 @@ func _announce_spells(k: String) -> void:
 		for t in FUS_REQ:
 			if lv == int(FUS_REQ[t]):
 				var fs := Spells.get_spell("fus:%d@%s" % [t, Pilares.do_elemento(k)], classe)
-				if not fs.is_empty():
+				if not fs.is_empty() and Pilares.permitida("fus:%d@%s" % [t, pid], vocacao):
 					CombatText.add(global_position + Vector2(0, -190), "MAGIA SUPREMA: %s!" % fs.nome, Color(1, 0.85, 0.4), true)
 
 
@@ -611,8 +624,8 @@ func _pilar_classe() -> String:
 
 
 func pilar_ativo(pid: String) -> bool:
-	# Mago único: todos os pilares estão sempre disponíveis (qualquer magia pode ir para a barra e treina o seu elemento)
-	return Pilares.PILARES.has(str(pid))
+	# todos os pilares da classe estão sempre disponíveis (qualquer magia deles pode ir para a barra e treina o seu elemento)
+	return Pilares.PILARES.has(str(pid)) and Pilares.ordem(vocacao).has(str(pid))
 
 
 func ativar_pilar(pid: String) -> bool:

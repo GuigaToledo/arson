@@ -91,7 +91,7 @@ func _ready() -> void:
 	# voltou de uma atualização automática: entra direto no mesmo personagem e no mesmo lugar
 	var volta := AppUpdate.ler_retorno()
 	var r := int(volta.get("slot", 0))
-	if r >= 1 and r <= Chars.MAX and Chars.info(r).existe:
+	if r >= 1 and r <= Chars.MAX and Chars.info(r).existe and Chars.info(r).vocacao != "":
 		Chars.use(r)
 		start_game(r)
 		_voltar_ao_lugar(volta, r)

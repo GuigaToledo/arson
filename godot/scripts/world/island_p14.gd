@@ -213,6 +213,8 @@ func start_game(slot: int) -> void:
 		_teste_arte2()
 	if "--teste-arte" in _test_args():
 		_teste_arte()
+	if "--teste-classes" in _test_args():
+		_teste_classes()
 	if "--teste-espiral" in _test_args():
 		_teste_espiral()
 	if "--teste-pilares" in _test_args():

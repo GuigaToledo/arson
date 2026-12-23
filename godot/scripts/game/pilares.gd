@@ -27,6 +27,22 @@ const PILARES := {
 	"luz": {"nome": "Luz", "base": "luz", "evolucao": "", "legado": "",
 		"prim": ["prim:refracao", "prim:morte", "prim:silencio"], "marcos": [76, 86, 96], "central": "prim:renasc"},
 }
+## Classes do jogador (2026-12-23). "" = Mago antigo, com todos os pilares, que ainda não escolheu a classe.
+## `kit` é a chave antiga de `classe` (itens, cajado e olhos); `saque` são os conjuntos que os monstros deixam.
+## O Necromancer (só ele invoca) entra aqui quando as árvores dele existirem: ver docs/classes-plano.md.
+const VOCACOES := {
+	"arcanista": {"nome": "Arcanista", "pilares": ["luz", "fogo", "vento"], "kit": "fogo", "saque": ["fogo", "vento"],
+		"elementos": "Fogo, Lava, Vento, Raio e Luz", "cor": Color(1.0, 0.5, 0.15), "cor2": Color(0.62, 0.55, 1.0),
+		"desc": "Destruição pura: queima, atordoa, empurra e eletriza. A Lança Solar e o voo são só dele.",
+		"barra": ["fogo:1", "luz:1", "vento:1", "fogo:2", "vento:2", "fogo:4", "vento:6", "luz:2"]},
+	"druida": {"nome": "Druida", "pilares": ["luz", "natureza", "agua"], "kit": "terra", "saque": ["terra", "agua"],
+		"elementos": "Água, Gelo, Natureza, Terra e Luz", "cor": Color(0.42, 0.85, 0.32), "cor2": Color(0.35, 0.72, 1.0),
+		"desc": "Domina o campo: congela, enraíza, prende e resiste. A Fenda e a armadura do Guardião são só dele.",
+		"barra": ["natureza:1", "luz:1", "agua:1", "natureza:2", "agua:2", "natureza:4", "agua:6", "luz:2"]},
+}
+## Magias que saíram dos pilares e esperam o Necromancer (as invocações, de número 5, também).
+const DO_NECROMANCER := ["prim:ascensao"]
+
 ## Ordem dos braços no HUD.
 const ORDEM := ["luz", "fogo", "vento", "natureza", "agua"]
 
@@ -38,6 +54,41 @@ const NOVAS := {
 	"prim:lanca": ["Lança Solar", "Fogo · linha", 160, 60.0, 60.0, 10.0],
 	"prim:renasc": ["Renascimento Primordial", "Luz · grupo", 200, 180.0, 40.0, 8.0],
 }
+
+
+## Braços da espiral de uma classe.
+static func ordem(vocacao: String) -> Array:
+	return VOCACOES[vocacao].pilares if VOCACOES.has(vocacao) else ORDEM
+
+
+## Esta classe pode usar esta magia? (o nível é conferido à parte)
+static func permitida(id: String, vocacao: String) -> bool:
+	if not VOCACOES.has(vocacao) or id == CATACLISMO:
+		return true
+	if DO_NECROMANCER.has(id):
+		return false
+	var el := id.get_slice(":", 0)
+	var pid := ""
+	if el == "prim":
+		for k in PILARES:
+			if (PILARES[k].prim as Array).has(id) or str(PILARES[k].central) == id:
+				pid = k
+	else:
+		var tier := id.get_slice(":", 1).get_slice("@", 0).to_int()
+		if tier == 5 and el != "luz":
+			return false      # invocação
+		if el == "fus":
+			pid = id.get_slice("@", 1) if id.contains("@") else str(VOCACOES[vocacao].kit)
+			if pid == "terra":
+				pid = "natureza"
+		else:
+			pid = do_elemento(el)
+	return (VOCACOES[vocacao].pilares as Array).has(pid)
+
+
+## Primordiais do pilar que esta classe usa (sem a central).
+static func prims(pilar: String, vocacao: String) -> Array:
+	return (PILARES[pilar].prim as Array).filter(func(p): return permitida(str(p), vocacao))
 
 
 static func do_elemento(el: String) -> String:

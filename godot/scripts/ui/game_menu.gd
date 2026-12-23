@@ -29,7 +29,7 @@ func import_code(code: String) -> void:
 	if str(c.get_value("jogador", "nome", "")) == "":
 		c.set_value("jogador", "nome", Chars.nome)
 	c.save(Chars.path())
-	if str(c.get_value("jogador", "classe", player.classe)) != player.classe:
+	if str(c.get_value("jogador", "classe", player.classe)) != player.classe or str(c.get_value("jogador", "vocacao", "")) != player.vocacao:
 		# outra classe: volta à tela inicial para carregar o personagem certo
 		_go_title()
 		return

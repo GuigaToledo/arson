@@ -98,7 +98,9 @@ static func is_attack(s: Dictionary) -> bool:
 
 
 ## Barra inicial de cada classe.
-static func default_bar(classe: String) -> Array:
+static func default_bar(classe: String, vocacao := "") -> Array:
+	if Pilares.VOCACOES.has(vocacao):
+		return (Pilares.VOCACOES[vocacao].barra as Array).duplicate()
 	var e := Spellbook.elements_of(classe)
 	# começa só com o elemento base e a Luz (o segundo elemento vem no nível 31 do base)
 	return ["%s:1" % e[0], "luz:1", "%s:2" % e[0], "%s:3" % e[0], "%s:4" % e[0], "%s:6" % e[0], "luz:2", "%s:5" % e[0]]

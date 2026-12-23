@@ -93,7 +93,7 @@ func _dar_materiais() -> void:
 
 
 func _dar_item() -> void:
-	var da_serie: String = player.Series.sortear(player.bag, player.Series.ordem_para(nivel, player.level), player.classe)
+	var da_serie: String = player.Series.sortear(player.bag, player.Series.ordem_para(nivel, player.level), player.conjuntos_da_classe().pick_random())
 	if da_serie != "" and randf() < 0.5:
 		player.give_item(ItemVariants.sortear(da_serie), true)
 		return
