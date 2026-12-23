@@ -19,7 +19,7 @@ const CLASSE := {
 const DADOS := {
 	"fenda": ["Fenda Dimensional", "Espaço", "Teletransporta você para o lado em que está andando.", 40, 6.0, Color(0.6, 0.45, 1.0), 0.0, 0.0],
 	"escudo": ["Escudo Primordial", "Proteção", "Escudo mágico que protege 200% da sua vida. Ao ser destruído, solta fragmentos dos seus dois elementos nos inimigos próximos.", 90, 40.0, Color(0.85, 0.9, 1.0), 60.0, 9.0],
-	"cata": ["Cataclismo Primordial", "Todos · área", "Por 6 s uma tempestade apocalíptica cobre a tela: meteoros dos seus dois elementos caem sobre os inimigos e ondas de choque varrem a área em volta de você.", 220, 90.0, Color(1.0, 0.65, 0.95), 70.0, 12.0],
+	"cata": ["Cataclismo Primordial", "Todos · área", "O céu racha como vidro e se abre num rasgo onde os elementos da sua classe estão em guerra. Por 6 s caem lanças de vidro e quatro ondas de choque varrem 10 quadrados em volta de onde você lançou. No fim tudo se junta num único impacto e explode.", 220, 90.0, Color(1.0, 0.65, 0.95), 70.0, 12.0],
 	"voar": ["Voar", "Mobilidade", "Você passa a voar enquanto ela estiver ativa, gastando 10 de mana por segundo. Usar de novo desliga.", 0, 2.0, Color(0.75, 0.9, 1.0), 0.0, 0.0],
 	"refracao": ["Refração Infinita", "Luz", "12 cristais giram em volta de você por 30 s. Cada magia que você lança, de qualquer tipo, solta junto uma leva de 12 projéteis nos inimigos próximos, com 25% do poder dela cada um.", 100, 60.0, Color(1.0, 0.95, 0.7), 40.0, 6.0],
 	"morte": ["Domínio da Morte", "Morte", "Onda de energia necrótica que enfraquece os inimigos atingidos. Quem morrer durante o efeito deixa fragmentos de essência que, depois de 2 s no chão, voam até você e devolvem mana.", 110, 45.0, Color(0.55, 0.25, 0.7), 50.0, 7.0],

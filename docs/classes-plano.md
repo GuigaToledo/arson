@@ -37,10 +37,12 @@ Regras a confirmar no Levantar os Mortos:
 Cuidados técnicos: 12 aliados com IA e corpo de monstro pesam em multidão (medir antes de fechar o número); hoje o limite é 2
 invocações (`MAX_SUMMONS`) e a rede só mostra poucas; o monstro precisa trocar de lado sem dar recompensa de novo.
 
-## Cataclismo Primordial: 1c + 2a (Colisão de Mundos com golpe final)
+## Cataclismo Primordial: 1a + 2a (Céu Partido com golpe final)
 
-Dois mundos aparecem no céu e se aproximam por 6 s. Os pedaços que se soltam são os meteoros, cada raspão é uma onda de choque
-e, no fim, os dois colidem. O golpe final usa o dano da última onda.
+(A ideia dos planetas, Colisão de Mundos, foi recusada em 2026-12-23.)
+O céu racha como vidro e se abre num rasgo com os dois elementos da classe em guerra. Cada onda abre mais o rasgo e as rachaduras do chão;
+as lanças de vidro que caem são os meteoros. Aos 6 s os elementos viram uma esfera só, que cai: silêncio curto e mega explosão.
+Prévia em `prompts/previa-cataclismo-isometrico.html`; fontes em `prompts/rascunho-cataclismo/`. No jogo: ondas de 0,15 do poder, 36 lanças de 1,28 e golpe final de 0,8; tudo preso ao lugar do lançamento.
 
 - **Arcanista:** um mundo de magma rachado contra um gigante de tempestade cheio de raios.
 - **Druida:** um mundo de oceano congelado contra um mundo vivo de rocha e raízes.
@@ -48,7 +50,7 @@ e, no fim, os dois colidem. O golpe final usa o dano da última onda.
 
 ## Ordem sugerida
 
-1. Prévia dos três Cataclismos; portar os do Arcanista e do Druida.
+1. (feito, v0.26.45) Céu Partido do Arcanista e do Druida no jogo; o do Necromancer está pronto nos shaders `cata_*` (classe 2), à espera da classe.
 2. Necromancer: Levantar os Mortos e a árvore de invocação.
 3. Morte, depois Sangue, cada uma com ideias, prévia e aprovação.
 4. Ceifador e Lorde Demônio em 3D, seleção liberada e Cataclismo dele.

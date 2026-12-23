@@ -10,8 +10,12 @@ const AguaFx := preload("res://scripts/world/primordial_agua_fx.gd")
 const VentoFx := preload("res://scripts/world/primordial_vento_fx.gd")
 const NaturezaFx := preload("res://scripts/world/primordial_natureza_fx.gd")
 const LuzFx := preload("res://scripts/world/primordial_luz_fx.gd")
+const CataFx := preload("res://scripts/world/primordial_cata_fx.gd")
 const Nuvem := preload("res://scripts/world/nuvem_voadora.gd")
 const DIZIMO_DUR := 10.0   # segundos até o coração explodir com o alvo vivo
+const CATA_RAIO := 10.0      # quadrados
+## Cataclismo: os dois lados da guerra no céu, por classe (Arcanista, Druida).
+const CATA_LADOS := [[["fogo", "lava"], ["vento", "raio"]], [["agua", "gelo"], ["natureza", "terra"]]]
 var pl: Player
 var _t := 0.0
 var _redesenho := 0.0
@@ -162,11 +166,14 @@ func _renasc(pw: float, s: Dictionary) -> bool:
 	return true
 
 
-## Cataclismo Primordial: por 6 s caem meteoros dos dois elementos na área e ondas de choque saem de você.
+## Cataclismo Primordial, Céu Partido: quatro ondas, 36 lanças dos elementos da classe e um golpe final.
+## A cena inteira fica presa ao lugar onde foi lançada.
 func _cata(pw: float, s: Dictionary) -> bool:
-	cata = {"t": 0.0, "prox": 0.0, "onda": 0.0, "pw": pw, "els": Spellbook.elements_of(pl.classe), "cor": s.color}
-	SpellFx.ring(pl.get_parent(), pl.global_position, 5.0, s.color, 1.0)
-	SpellFx.burst(pl.get_parent(), pl.global_position + Vector2(0, -60), 60, 260.0, 1.0, 0.1, Color(1, 1, 0.9), s.color, 40.0)
+	var base: Array = Array(Spellbook.elements_of(pl.classe))
+	var n := CataFx.numero(str(pl.vocacao), base)
+	var cena := CataFx.ceu_partido(pl.get_parent(), pl.global_position, n, CATA_RAIO)
+	cata = {"t": CataFx.COMECO, "ondas": 0, "pw": pw, "pos": pl.global_position, "palco": cena.palco,
+		"lancas": cena.lancas, "lados": CATA_LADOS[mini(n, 1)], "cor": s.color}
 	CombatText.add(pl.global_position + Vector2(0, -150), "Cataclismo!", s.color, true)
 	return true
 

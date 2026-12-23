@@ -262,6 +262,17 @@ Plano: `docs/classes-plano.md`. Regras em `godot/scripts/game/pilares.gd`; confe
 - [ ] Espiral: três braços, arrastar para a barra, nenhuma magia da outra classe
 - [ ] Automação e Grande Sábio sem invocação na barra; importar código de personagem antigo volta para a tela de escolha
 
+## Cataclismo Primordial: Céu Partido (v0.26.45)
+
+- [ ] Arcanista e Druida: o céu racha, abre em quatro ondas e fecha no fim; cores certas de cada classe
+- [ ] Os cacos caem e giram sem piscar nem deixar fitas no céu; nenhum quadrado em volta das peças
+- [ ] As lanças batem onde o dano aparece; no Druida nascem cristais e raízes, no Arcanista fogo e raio
+- [ ] O instante mudo cobre a tela toda (zoom mínimo, tela cheia) e a explosão vem logo depois
+- [ ] Golpe final acerta 10 quadrados em volta de onde a magia foi LANÇADA, mesmo se você andou
+- [ ] Trocar de mapa ou morrer no meio: a cena some e não sobra dano nem tela escura
+- [ ] Equilíbrio: dano total parecido com o de antes; ver se o golpe final está forte ou fraco
+- [ ] Celular: a cena roda sem engasgar
+
 ## Problema em aberto
 
 No teste da Água, efeitos de Fogo e Lava disparavam sozinhos no personagem (um brilho branco grande

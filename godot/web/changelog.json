@@ -1,5 +1,17 @@
 [
  {
+  "versao": "0.26.45",
+  "data": "2026-12-23",
+  "titulo": "Cataclismo Primordial: o céu se parte",
+  "itens": [
+   "O céu racha como vidro acima de você e se abre num rasgo. Do outro lado, os elementos da sua classe estão em guerra",
+   "Arcanista: fogo e lava contra vento e raio. Druida: água e gelo contra natureza e terra",
+   "Quatro ondas de choque abrem mais o céu e o chão, enquanto lanças de vidro caem em volta",
+   "Golpe final novo: tudo vira uma esfera só, a tela fica muda por um instante e a mega explosão acerta 10 quadrados",
+   "A magia agora fica presa ao lugar onde foi lançada, em vez de seguir você. O dano total ficou parecido: parte dele passou para o golpe final"
+  ]
+ },
+ {
   "versao": "0.26.44",
   "data": "2026-12-23",
   "titulo": "O Mago se dividiu: Arcanista e Druida",

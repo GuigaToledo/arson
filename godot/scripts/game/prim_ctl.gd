@@ -21,33 +21,34 @@ func _tick_solar(delta: float) -> void:
 		solar = {}
 
 
+## O tempo é o da cena (CataFx): ondas a partir de T0, lanças quando batem e o golpe final em X. O total de dano
+## é o de sempre; só mudou de lugar: as ondas ficaram mais fracas e a diferença virou o golpe final.
 func _tick_cata(delta: float) -> void:
 	if cata.is_empty():
 		return
-	cata.t = float(cata.t) + delta
-	cata.prox = float(cata.prox) - delta
-	cata.onda = float(cata.onda) - delta
-	var par := pl.get_parent()
-	var cor: Color = _cor_els()
-	var els: Array = cata.els
-	if float(cata.prox) <= 0.0:
-		cata.prox = 0.22
-		for i in 3:
-			var r := randf_range(1.0, 10.0)
-			var pos := Iso.to_screen(Iso.to_grid(pl.global_position) + Vector2.from_angle(randf() * TAU) * r)
-			SpellFx.burst(par, pos + Vector2(0, -26), 16, 170.0, 0.5, 0.1, Color(1, 1, 0.8), cor, 90.0)
-			SpellFx.ring(par, pos, 1.5, cor, 0.35)
-			for m in _perto(pos, 2.4):
-				_dano(m, float(cata.pw) * 0.55, els)
-				for e in els:
-					m.apply_effect(e, float(cata.pw), pl, false, false, 0.4)
-	if float(cata.onda) <= 0.0:
-		cata.onda = 1.5
-		SpellFx.ring(par, pl.global_position, 10.0, cata.cor, 0.7)
-		for m in _perto(pl.global_position, 10.0):
-			_dano(m, float(cata.pw) * 0.35, els)
-	if float(cata.t) >= 6.0:
+	if not is_instance_valid(cata.palco):      # mudou de mapa: a cena acabou
 		cata = {}
+		return
+	cata.t = float(cata.t) + delta
+	var t := float(cata.t)
+	var pos: Vector2 = cata.pos
+	var pw := float(cata.pw)
+	while not cata.lancas.is_empty() and float(cata.lancas[0].imp) <= t:
+		var l: Dictionary = cata.lancas.pop_front()
+		var els: Array = cata.lados[l.lado]
+		for m in _perto(l.pos, 2.4):
+			_dano(m, pw * 1.28, els)
+			for e in els:
+				m.apply_effect(e, pw, pl, false, false, 0.4)
+	if int(cata.ondas) < 4 and t >= CataFx.T0 + 1.5 * int(cata.ondas):
+		cata.ondas = int(cata.ondas) + 1
+		for m in _perto(pos, CATA_RAIO):
+			_dano(m, pw * 0.15, cata.lados[0] + cata.lados[1])
+	if t >= CataFx.X:
+		var todos: Array = cata.lados[0] + cata.lados[1]
+		cata = {}
+		for m in _perto(pos, CATA_RAIO):
+			_dano(m, pw * 0.8, todos)
 
 
 ## Golpe em quem está marcado: dano extra e a marca guarda o total (também dos summons).
