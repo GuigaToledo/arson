@@ -1,14 +1,10 @@
 shader_type canvas_item;
 render_mode unshaded, blend_premul_alpha;
 #include "res://shaders/prim_comum.gdshaderinc"
-// sol nascendo atrás do mago, com o disco escuro do círculo mágico na frente dele. origem = pés do mago
+// sol nascendo atrás do mago. origem = pés do mago
 uniform vec2 u_c = vec2(-0.07, 0.66);
 uniform float u_raio = 0.235;
 uniform float u_f = 1.0;
-uniform vec2 u_foco = vec2(0.0, 0.6);
-uniform vec4 u_plano = vec4(1.0, 0.0, 0.0, 1.0);
-uniform float u_disco = 0.3;
-uniform float u_vidro = 0.0;
 void fragment() {
 	vec2 p = vec2(vp.x, -vp.y) / u, q = (p - u_c) / u_raio;
 	float d = length(q);
@@ -28,8 +24,5 @@ void fragment() {
 		over(s, c, smoothstep(1.02, 0.98, d) * u_f);
 		soma(s, vec3(1.0, 0.7, 0.25) * smoothstep(0.72, 1.0, d) * 0.55 * u_f * smoothstep(1.02, 0.98, d));
 	}
-	float dq = length(mat2(u_plano.xy, u_plano.zw) * (p - u_foco)), vd = u_vidro * smoothstep(u_disco * 1.05, u_disco * 0.95, dq);
-	s.rgb *= mix(vec3(1.0), vec3(0.40, 0.24, 0.15), vd);
-	s.a = mix(s.a, max(s.a, 0.6), vd);
 	COLOR = s * borda_quadro(UV);
 }

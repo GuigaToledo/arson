@@ -197,7 +197,7 @@ projeto de teste isolado, mas **nunca foram testados no jogo**.
 - [ ] Ruptura Temporal: o relógio cobre a mesma área do efeito, ponteiros no sentido horário, labareda por passo cada vez maior, pés em brasa só dentro da área.
 - [ ] Ascensão em cada invocação e nas 8 direções: o espírito fica atrás, repete o golpe e some no fim ou se a invocação morrer.
 - [ ] Ascensão: a bola de fogo causa o dano ao chegar (0,3 s), sem erro se o alvo morrer no caminho.
-- [ ] Lança Solar: raio sai do sol com o círculo na frente, nas 8 direções e andando; a ponta varre a linha que causa dano. Depois o chão queima 5 s.
+- [ ] Lança Solar: raio sai de dentro do sol (sem círculo mágico), nas 8 direções e andando; a ponta varre a linha que causa dano. Depois o chão queima 5 s.
 - [ ] Todas as magias antigas: sem quadrados nem cortes retos nas chamas e na fumaça (o ruído comum mudou).
 - [ ] FPS com as quatro ao mesmo tempo, tela cheia e zoom mais longe; engasgo na primeira conjuração.
 - [ ] Online: ver o que aparece para o aliado (as primordiais não são sincronizadas hoje).

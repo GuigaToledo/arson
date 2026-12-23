@@ -24,5 +24,10 @@ void fragment() {
 			soma(s, vec3(1.0, 0.8, 0.35) * smoothstep(0.20, 0.0, abs(y / ww - sin(fs) * 1.5)) * bo * u_f * (cos(fs) > 0.0 ? 0.95 : 0.30));
 		}
 	}
+	// o começo se funde no sol: sem ponta de tubo, com um clarão na boca
+	vec2 pn = vec2(vp.x, -vp.y) / u, dn = normalize(u_b - u_a);
+	s *= smoothstep(0.0, 0.13, dot(pn - u_a, dn));
+	float bo = length(pn - u_a - dn * 0.05);
+	soma(s, (vec3(1.0, 0.93, 0.70) * exp(-bo * bo * 420.0) * 1.1 + vec3(1.0, 0.55, 0.12) * exp(-bo * bo * 110.0) * 0.6) * u_f);
 	COLOR = s;
 }
