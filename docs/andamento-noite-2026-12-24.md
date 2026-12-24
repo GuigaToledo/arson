@@ -20,8 +20,8 @@ Ordens do documento (etapa 9): começar pela lista de itens por classe e a wiki.
 - [x] 8. (v0.26.64) Medir os combos com todas as magias e invocações fortes contra o chefe final (`omega_o_fim`) e ajustar os números para chegar perto do Arcanista. Ferramenta pronta: `--teste-dano --voc=necromancer --nivel=500` (`scripts/world/teste_dano.gd`). Primeira medida sem equipamento: Arcanista 500 = 8,4 milhões por segundo.
 - [ ] 9. Ordens do documento, das mais leves para as mais pesadas (regra escrita no alto dele):
   - [x] 9a. Grande Sábio — v0.26.65.
-  - [ ] 9b. Lista de todos os itens por classe, a cada 25 níveis, na wiki.
-  - [ ] 9c. Menus de venda, missão e diálogo.
+  - [x] 9b. Lista de todos os itens por classe, a cada 25 níveis, na wiki — v0.26.66.
+  - [x] 9c. Menus de venda, missão e diálogo — v0.26.66.
   - [ ] 9d. Fazendas, coleta, construção e couro.
   - [ ] 9e. Abertura épica.
   - [ ] 9f. Criar os conjuntos em 3D, um nível de cada vez, com ícones.
@@ -39,3 +39,4 @@ Ordens do documento (etapa 9): começar pela lista de itens por classe e a wiki.
 - 24/12: v0.26.63 com Julgamento, dragão montado (`world/dragao_voador.gd`), Fusão (`game/colosso.gd`) e Trono (regras em `game/necro_prim.gd`, desenho em `world/necro_prim2_fx.gd`, teste em `world/teste_necro6.gd`). Todas as magias do Necromancer existem; o colosso ainda não aparece para o amigo no jogo em rede.
 - 24/12: v0.26.64 com o dano ajustado. Medida de 100 s, relógio fixo, contra o chefe final (`--fixed-fps 30 --headless -- --teste-dano --voc= --nivel= --seg=100 --equip=20`): nível 500 sem equipamento, Necromancer 4,9 mi/s, Arcanista 3,9 mi/s, Druida 1,1 mi/s; com magias 20 vezes mais fortes pelo equipamento, Necromancer 80 mi/s e Arcanista 73 mi/s; nível 1000 sem equipamento, 17,7 contra 14,4 mi/s. **O Druida ficou quatro vezes abaixo dos outros dois**: não mexi, é decisão do dono.
 - 24/12: v0.26.65 com o Grande Sábio novo. Quanto cada magia rende está em `godot/data/rendimento.json`, medido por `--teste-rendimento --voc=` e juntado por `ferramentas/junta_rendimento.py` (medir de novo quando mudar uma magia). Teste: `--teste-sabio`. Medida de 100 s no chefe final, nível 500 sem equipamento: Necromancer 9,8 mi/s, Arcanista 8,8 mi/s (era 3,9), Druida 1,7 mi/s.
+- 24/12: v0.26.66 com os menus novos. Peças: `UiKit.montar_janela/cabeca/abas/botao/quadro/pergaminho`, `scripts/ui/vitrine.gd`, `retrato_vivo.gd`, `moldura.gd`. Fotos de todas as janelas: `--teste-menus [--so=nome]` em user://menus. A lista mestra dos conjuntos por classe está em `ferramentas/conjuntos_classe.py` (gera `godot/data/conjuntos_classe.json`; `prontos` diz até que nível já existe no jogo).

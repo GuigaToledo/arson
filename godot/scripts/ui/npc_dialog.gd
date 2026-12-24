@@ -1,6 +1,6 @@
-## Parte 2 de 2 de npc_dialog.gd (a classe foi dividida em arquivos curtos que se herdam em cadeia).
+## Parte 3 de 3 de npc_dialog.gd (a classe foi dividida em arquivos curtos que se herdam em cadeia).
 class_name NpcDialog
-extends "res://scripts/ui/npc_dialog_p1.gd"
+extends "res://scripts/ui/npc_dialog_p2.gd"
 
 
 func _sell_all() -> void:
@@ -24,110 +24,6 @@ func _sell_all() -> void:
 	_render("Levo tudo%s! Aqui estão %d de ouro." % ["" if quantos == 0 else " e mais %d equipamentos" % quantos, g])
 
 
-func _sell_page() -> void:
-	var mercador := _loja() == "mercador"
-	if _loja() == "padaria":
-		_vender_comida()
-		return
-	if Lojas.MATERIAIS.has(_loja()):
-		_vender_materiais()
-		return
-	# comida só se compra e se vende na padaria (Dona Berta)
-	var todos := player.loot.keys().filter(func(k): return not Comida.eh(str(k))) if mercador else []
-	var keys := todos.filter(func(k): return not Loot.eh_confeccao(str(k)))  # o lote não leva materiais de confecção
-	var equips := _equips_do_lote()
-	if todos.is_empty() and equips.is_empty():
-		_col.add_child(_lbl("Não há nada para vender em lote. Cace criaturas: elas deixam peles, ossos, gosmas e mais." if mercador else "Nada fraco ou de outro elemento para vender em lote.", 14, DIM))
-		_venda_avulsa()
-		return
-	todos.sort_custom(func(a, b): return Loot.preco(str(a)) > Loot.preco(str(b)))
-	var total := 0
-	for k in keys:
-		total += int(player.loot[k]) * Loot.preco(str(k))
-	var dos_equips := 0
-	for id in equips:
-		dos_equips += player.preco_de_venda(ItemDB.get_item(id))
-	if _confirmando and not equips.is_empty():
-		# venda de equipamento não tem volta: mostra a lista antes
-		_col.add_child(_lbl("Estes %d equipamentos também serão vendidos (+%d ouro):" % [equips.size(), dos_equips], 14, Color(1, 0.82, 0.4)))
-		for id in equips:
-			var it := ItemDB.get_item(id)
-			var motivo := "outro elemento" if player.de_outro_elemento(it) else "mais fraco"
-			_col.add_child(_lbl("• %s (nv %d, %s) +%d" % [it.display_name, it.level_req, motivo, player.preco_de_venda(it)], 13, DIM))
-		_col.add_child(_row([
-			_btn("Confirmar venda  (+%d ouro)" % (total + dos_equips), _sell_all),
-			_btn("Cancelar", func():
-				_confirmando = false
-				_render(""))]))
-		return
-	var texto := "Vender o saque  (+%d ouro)" % (total + dos_equips)
-	if not equips.is_empty():
-		texto = ("Vender saque e %d equipamentos  (+%d ouro)" if mercador else "Vender %d equipamentos fracos  (+%d ouro)") % [equips.size(), total + dos_equips]
-	var pedir := func():
-		if equips.is_empty():
-			_sell_all()
-		else:
-			_confirmando = true
-			_render("")
-	if not keys.is_empty() or not equips.is_empty():
-		_col.add_child(UiKit.button(texto, pedir, 15, true))
-	if todos.any(func(k): return Loot.eh_confeccao(str(k))):
-		_col.add_child(_lbl("Materiais de confecção não entram na venda em lote: venda cada bloco abaixo, à mão.", 12, DIM))
-	for k in todos:
-		var id := str(k)
-		var q := int(player.loot[k])
-		var h := HBoxContainer.new()
-		h.add_theme_constant_override("separation", 8)
-		var ic := ItemSlot.new()
-		ic.custom_minimum_size = Vector2(40, 40)
-		ic.set_loot(id, q)
-		ic.disabled = true
-		h.add_child(ic)
-		var l := UiKit.label("%s ×%d\n%d ouro cada" % [Loot.nome(id), q, Loot.preco(id)], 13)
-		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		h.add_child(l)
-		var b1 := UiKit.button("Vender 1", func(): _sell(id, 1), 13)
-		b1.custom_minimum_size = Vector2(86, 36)
-		h.add_child(b1)
-		var b2 := UiKit.button("Todos", func(): _sell(id, int(player.loot.get(id, 0))), 13)
-		b2.custom_minimum_size = Vector2(70, 36)
-		h.add_child(b2)
-		_col.add_child(h)
-	_venda_avulsa()
-
-
-## Lenhador e papelaria: compram só os materiais deles, bloco a bloco.
-func _vender_materiais() -> void:
-	var loja := _loja()
-	var achou := false
-	for k in player.loot.keys():
-		var id := str(k)
-		if not Lojas.aceita_material(loja, id):
-			continue
-		achou = true
-		var q := int(player.loot[k])
-		var h := HBoxContainer.new()
-		h.add_theme_constant_override("separation", 8)
-		var ic := ItemSlot.new()
-		ic.custom_minimum_size = Vector2(40, 40)
-		ic.set_loot(id, q)
-		ic.disabled = true
-		h.add_child(ic)
-		var l := UiKit.label("%s ×%d\n%d ouro cada" % [Loot.nome(id), q, Loot.preco(id)], 13)
-		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		h.add_child(l)
-		var b1 := UiKit.button("Vender 1", func(): _sell(id, 1), 13)
-		b1.custom_minimum_size = Vector2(86, 36)
-		h.add_child(b1)
-		var b2 := UiKit.button("Todos", func(): _sell(id, int(player.loot.get(id, 0))), 13)
-		b2.custom_minimum_size = Vector2(70, 36)
-		h.add_child(b2)
-		_col.add_child(h)
-	if not achou:
-		_col.add_child(_lbl("Você não tem material que eu compre.", 14, DIM))
-	_venda_bau()
-
-
 func _buy(kind: String, q: int) -> void:
 	var cost := q * preco_pocao()
 	if player.gold < cost:
@@ -140,14 +36,6 @@ func _buy(kind: String, q: int) -> void:
 		player.mp_pot += q
 	player.save()
 	_render("Aqui estão %d poção(ões) de %s. Boa caçada!" % [q, "vida" if kind == "hp" else "mana"])
-
-
-## Texto do botão de tarefa conforme o estado da tarefa do jogador.
-func _rotulo_tarefa(pedir: String) -> String:
-	var tk: Dictionary = player.task
-	if tk.is_empty():
-		return pedir
-	return "Receber recompensa" if int(tk.count) >= int(tk.need) else "Ver missão"
 
 
 func _quest_casa() -> void:
@@ -189,13 +77,36 @@ func _missao_mochila() -> void:
 	_render("Para ganhar a %s (%d espaços), derrote %s em %s e volte aqui." % [Mo.nome(o), Mo.espacos(o), Mo.nome_chefe(o), str(m.onde)])
 
 
+## Experiência e ouro que a tarefa paga hoje.
+func _ganho(tk: Dictionary) -> Array:
+	var xp: int
+	var g: int
+	if tk.has("xp"):
+		xp = int(tk.xp)
+		g = int(tk.ouro)
+	else:  # tarefa antiga, de antes das missões da guilda
+		var mt: Dictionary = Monster.TYPES[tk.type]
+		xp = int(round(float(mt.xp) * int(tk.need) * 1.5))
+		g = int(tk.need) * int(mt.gold[1])
+	# missões de monstros que no continente aparecem em níveis altos acompanham quem entrega
+	var ref := mini(player.level, int(Monster.TYPES.get(str(tk.type), {}).get("nivel", 1)) * 3)
+	return [maxi(xp, int(Rules.mon_xp(ref) * int(tk.need) * 0.6)), maxi(g, ref * int(tk.need))]
+
+
+## A missão oferecida fica a mesma enquanto não for aceita (as repetíveis são sorteadas).
+func _proxima() -> Dictionary:
+	if _oferta.is_empty():
+		_oferta = Quests.proxima(player.quests_done, player.quests_ilhas, player.level)
+	return _oferta
+
+
 func _task() -> void:
 	var tk: Dictionary = player.task
 	if tk.is_empty() and not player.premios.is_empty():
 		_render("Antes de um novo pedido, escolha a sua recompensa.")
 		return
 	if tk.is_empty():
-		var q := Quests.proxima(player.quests_done, player.quests_ilhas, player.level)
+		var q := _proxima()
 		if q.is_empty():
 			_render("Não tenho missões por enquanto.")
 			return
@@ -203,22 +114,13 @@ func _task() -> void:
 			_render("Ainda não tenho nada seguro para você. Volte com nível %d (você está no %d)." % [int(q.min), player.level])
 			return
 		player.task = Quests.tarefa_de(q)
+		_oferta = {}
 		player.save()
 		_render("%s\n%s" % [str(q.titulo), Quests.briefing(player.task)])
 	elif Quests.completa(tk):
-		var xp: int
-		var g: int
-		if tk.has("xp"):
-			xp = int(tk.xp)
-			g = int(tk.ouro)
-		else:  # tarefa antiga, de antes das missões da guilda
-			var mt: Dictionary = Monster.TYPES[tk.type]
-			xp = int(round(float(mt.xp) * int(tk.need) * 1.5))
-			g = int(tk.need) * int(mt.gold[1])
-		# missões de monstros que no continente aparecem em níveis altos acompanham quem entrega
-		var ref := mini(player.level, int(Monster.TYPES.get(str(tk.type), {}).get("nivel", 1)) * 3)
-		xp = maxi(xp, int(Rules.mon_xp(ref) * int(tk.need) * 0.6))
-		g = maxi(g, ref * int(tk.need))
+		var ganho := _ganho(tk)
+		var xp: int = ganho[0]
+		var g: int = ganho[1]
 		if str(tk.get("kind", "matar")) == "coletar":
 			var id := str(tk.item)
 			var resto := int(player.loot.get(id, 0)) - int(tk.need)
@@ -247,82 +149,281 @@ func _task() -> void:
 		_render("Progresso: %s\n%s" % [Quests.hud(tk), Quests.briefing(tk)])
 
 
-func _render(say: String) -> void:
-	for c in _col.get_children():
-		c.queue_free()
-	_col.add_child(UiKit.title(npc.display_name, 22))
-	var nm := player.display_name if player.display_name != "" else Chars.nome
-	var loja := _loja()
-	if loja != "":
-		_col.add_child(_lbl(str(Lojas.SAUDACAO[loja]) % nm, 15))
-		var tabs := []
-		var abas := [["pocoes", "Poções"], ["itens", "Itens de chefe"], ["vender", "Vender"]] if loja == "mercador" else [["itens", "Comprar"], ["vender", "Vender"]]
-		if loja == "padaria":
-			abas = [["itens", "Comprar"], ["vender", "Vender comida"]]
-		for tb in abas:
-			var key: String = tb[0]
-			var bt := UiKit.button(tb[1], func():
-				_tab = key
-				_render(""), 14, _tab == key)
-			bt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			tabs.append(bt)
-		_col.add_child(_row(tabs))
-		_col.add_child(_lbl("Seu ouro: %d" % player.gold, 14, Color(1, 0.85, 0.35)))
-		match _tab:
-			"pocoes":
-				_col.add_child(_lbl("%d de ouro cada  ·  você tem %d de vida e %d de mana" % [preco_pocao(), player.hp_pot, player.mp_pot], 13, DIM))
-				_col.add_child(_row([_btn("Vida ×1", func(): _buy("hp", 1)), _btn("Vida ×5", func(): _buy("hp", 5)), _btn("Vida ×20", func(): _buy("hp", 20))]))
-				_col.add_child(_row([_btn("Mana ×1", func(): _buy("mp", 1)), _btn("Mana ×5", func(): _buy("mp", 5)), _btn("Mana ×20", func(): _buy("mp", 20))]))
-			"itens":
-				if loja == "padaria":
-					_padaria()
-				elif loja == "lenhador":
-					_lenhador()
-				elif loja == "papelaria":
-					_papelaria()
-				else:
-					if loja == "ferreiro":
-						_ferramentas()
-					elif loja == "biblioteca":
-						_licao_do_laco()
-						_aula("aula_escrita", "Aprender a escrever e encantar livros (de graça)", "Escreva as páginas com folhas de papel (Zaira faz). Cada página dá força a um tipo de magia. A escrivaninha fica aqui, na biblioteca.")
-					elif loja == "druida":
-						_druida()
-					_equip_shop()
-			"vender":
-				_sell_page()
-		if not npc.falas.is_empty():
-			_col.add_child(_row([_btn("Conversar", _conversar_morador)]))
-	elif npc.role == "rei":
-		_rei_page(nm)
-	elif npc.role == "morador":
-		_col.add_child(_lbl("Olá, %s." % nm, 15))
-		_col.add_child(_row([_btn("Conversar", _conversar_morador)]))
-	elif npc.role == "elfa":
-		_col.add_child(_lbl("Bem-vindo à Guilda dos Aventureiros, %s! Eu sou a Elyra, cuido do balcão." % nm, 15))
-		_col.add_child(_row([_btn("Conversar", _conversar_elfa), _btn("Sobre a guilda", func(): _render(SOBRE_GUILDA)), _btn(_rotulo_tarefa("Pedir missão"), _task)]))
+# ------------------------------------------------------------ tela
+const PAPEIS := {"mercador": "Mercador", "ferreiro": "Mestre da forja", "tecelagem": "Tecelagem", "padaria": "Padaria", "biblioteca": "Biblioteca", "papelaria": "Papel e livros", "lenhador": "Serraria", "druida": "Varinhas e encantos"}
+
+
+func _abas() -> Array:
+	match _loja():
+		"mercador": return [["pocoes", "Poções"], ["itens", "Relíquias de chefes"], ["vender", "Vender"]]
+		"padaria", "lenhador", "tecelagem": return [["itens", "Comprar"], ["vender", "Vender"]]
+		"ferreiro": return [["itens", "Comprar"], ["oficio", "Ferramentas"], ["vender", "Vender"]]
+		"papelaria": return [["itens", "Comprar"], ["oficio", "Aula"], ["vender", "Vender"]]
+		"biblioteca", "druida": return [["itens", "Comprar"], ["oficio", "Aulas"], ["vender", "Vender"]]
+	if npc.role == "elfa":
+		var a := [["missao", "Caçada"]]
 		if player.mochila < player.Mochilas.QUANTAS:
-			var rot := "Missão de Chefe" if player.mochila_missao.is_empty() else ("Receber mochila" if bool(player.mochila_missao.feito) else "Ver missão de Chefe")
-			_col.add_child(_row([_btn(rot, _missao_mochila)]))
-		if not player.premios.is_empty():
-			_premios_page()
-		else:
-			var falta := ItemRewards.A_CADA - player.quests_done % ItemRewards.A_CADA
-			_col.add_child(_lbl("Recompensa à escolha em %d missão(ões)." % falta, 13, DIM))
+			a.append(["chefe", "Missão de chefe"])
+		a.append(["premios", "Recompensas%s" % (" (!)" if not player.premios.is_empty() else "")])
+		return a
+	return []
+
+
+func _subtitulo() -> String:
+	if _loja() != "":
+		return str(PAPEIS.get(_loja(), ""))
+	return str({"elfa": "Guilda dos Aventureiros", "rei": "Regente", "sacerdotisa": "Templo da luz"}.get(npc.role, "Morador"))
+
+
+func _saudacao(nm: String) -> String:
+	if _loja() != "":
+		return str(Lojas.SAUDACAO[_loja()]) % nm
+	match npc.role:
+		"elfa": return "Bem-vindo à Guilda dos Aventureiros, %s! Eu sou a Elyra, cuido do balcão." % nm
+		"rei": return "Aproxime-se, %s." % nm
+		"morador": return "Olá, %s." % nm
+	return "Que a luz te guarde, %s. As missões de caça ficam com a Elyra, na Guilda." % nm
+
+
+func _render(say: String) -> void:
+	if _col == null or npc == null:
+		return
+	for c in _col.get_children() + _lado.get_children():
+		c.get_parent().remove_child(c)
+		c.queue_free()
+	var nm := player.display_name if player.display_name != "" else Chars.nome
+	var abas := _abas()
+	if not abas.is_empty() and not abas.any(func(a): return a[0] == _tab):
+		_tab = str(abas[0][0])
+	_coluna_do_npc()
+	_fala(say if say != "" else _saudacao(nm), say != "")
+	if abas.size() > 1:
+		var bts := []
+		for a in abas:
+			var chave: String = a[0]
+			bts.append(UiKit.botao(str(a[1]), func():
+				_confirmando = false
+				_confirmar_item = ""
+				_tab = chave
+				_render(""), 14, _tab == chave))
+		_col.add_child(_linha(bts))
+	if _loja() != "":
+		_pagina_da_loja()
+	elif npc.role == "elfa":
+		match _tab:
+			"missao": _ficha_cacada()
+			"chefe": _ficha_chefe()
+			"premios": _pagina_premios()
+	elif npc.role == "rei":
+		_ficha_rei(nm)
+	elif npc.role != "morador":
+		_ficha_templo()
+
+
+func _coluna_do_npc() -> void:
+	var r: Control = Retrato.new().preparar(npc.body_path)
+	r.custom_minimum_size = Vector2(168, 210)
+	r.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_lado.add_child(r)
+	var n := UiKit.title(npc.display_name, 18)
+	n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	n.custom_minimum_size.x = 176
+	_lado.add_child(n)
+	var s := UiKit.label(_subtitulo(), 13, DIM)
+	s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_lado.add_child(s)
+	_lado.add_child(UiKit.divisor())
+	var bolsa := HBoxContainer.new()
+	bolsa.alignment = BoxContainer.ALIGNMENT_CENTER
+	bolsa.add_theme_constant_override("separation", 6)
+	bolsa.add_child(Vitrine.espaco({"arte": load("res://assets/itens/mat/moeda_f.png")}, 28))
+	bolsa.add_child(UiKit.label(Vitrine.milhar(player.gold), 17, Color(1, 0.85, 0.4), true))
+	_lado.add_child(bolsa)
+	var folga := Control.new()
+	folga.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_lado.add_child(folga)
+	if npc.role == "elfa":
+		_lado.add_child(UiKit.botao("Conversar", _conversar_elfa, 14))
+		_lado.add_child(UiKit.botao("Sobre a guilda", func(): _render(SOBRE_GUILDA), 14))
+	elif not npc.falas.is_empty() or npc.role == "morador":
+		_lado.add_child(UiKit.botao("Conversar", _conversar_morador, 14))
+	_lado.add_child(UiKit.botao("Até logo", close, 14))
+
+
+## O que a pessoa diz, num pergaminho; a fala nova aparece letra por letra.
+func _fala(t: String, nova: bool) -> void:
+	var sozinha: bool = _abas().is_empty() and npc.role == "morador"
+	var v := _folha(sozinha)
+	var l := _texto(t, 19 if sozinha else 15, TINTA)
+	if sozinha:
+		l.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	else:
-		_col.add_child(_lbl("Que a luz te guarde, %s. As missões de caça ficam com a Elyra, na Guilda." % nm))
-		_col.add_child(_row([_btn("Curar", _cure)]))
-		if npc.role == "sacerdotisa":
-			if HouseStore.quest_casa_aceita(player):
-				_col.add_child(_lbl("Vá até a Casa do Beco: o baú da porta tem as chaves. Toque nele para receber a casa.", 13, DIM))
-			elif player.ferramentas.has("quest_casa_ok"):
-				pass
-			else:
-				_col.add_child(_row([_btn("Preciso de um lugar para morar", _quest_casa)]))
-	if say != "":
-		_col.add_child(_lbl("“%s”" % say, 15, Color(1, 0.92, 0.75)))
-	_col.add_child(UiKit.sep())
-	_col.add_child(UiKit.button("Fechar", close, 15, true))
+		(v.get_parent() as Control).custom_minimum_size.y = 74
+		v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_child(l)
+	var Tut = load("res://scripts/game/tutorial.gd")
+	var quem: String = Tut.npc_alvo(player)
+	if quem != "" and Tut.ativa(player) and str(npc.display_name).begins_with(quem):
+		v.add_child(_texto("Sua missão: %s" % str(Tut.texto(player)).replace("\n", " · "), 12, Color(0.5, 0.1, 0.02)))
+	if nova:
+		l.visible_characters = 0
+		create_tween().tween_property(l, "visible_characters", t.length(), clampf(t.length() / 90.0, 0.15, 1.6))
+
+
+func _pagina_da_loja() -> void:
+	match _tab:
+		"pocoes": _vitrine(_pocoes())
+		"itens":
+			match _loja():
+				"padaria": _vitrine(_padaria())
+				"lenhador": _vitrine(_lenhador())
+				"papelaria": _vitrine(_papelaria(), "Cultive papiro para eu ter o que vender a você.")
+				_: _vitrine(_a_venda_equip(), "Não há equipamentos à venda.")
+		"oficio": _oficio()
+		"vender":
+			_venda_em_lote()
+			if not _confirmando:
+				_vitrine(_a_vender(), "Você não tem nada que eu compre." if _loja() != "mercador" else "Nada para vender. Cace criaturas: elas deixam peles, ossos, gosmas e mais.")
+
+
+func _cabecalho_missao(tipo: String, titulo: String, texto: String) -> VBoxContainer:
+	var f := _folha()
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 16)
+	h.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	f.add_child(h)
+	h.add_child(_bicho(tipo, Vector2(170, 190)))
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", 8)
+	h.add_child(v)
+	v.add_child(_texto(titulo, 21, Color(0.42, 0.07, 0.02)))
+	v.add_child(_texto(texto, 14, TINTA2))
+	return v
+
+
+func _botao_final(v: Control, rotulo: String, cb: Callable, livre := true) -> void:
+	var folga := Control.new()
+	folga.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(folga)
+	var b := UiKit.botao(rotulo, cb, 16, true)
+	b.custom_minimum_size = Vector2(230, 44)
+	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	b.disabled = not livre
+	v.add_child(b)
+
+
+func _ficha_cacada() -> void:
+	var tk: Dictionary = player.task
+	if tk.is_empty() and not player.premios.is_empty():
+		_servico("coroa", "Escolha a sua recompensa", "Antes de um novo pedido, fique com um dos prêmios guardados para você.", "Ver prêmios", func():
+			_tab = "premios"
+			_render(""))
+		return
+	var nova := tk.is_empty()
+	var minimo := 0
+	if nova:
+		var q := _proxima()
+		if q.is_empty():
+			_folha().add_child(_texto("Não tenho missões por enquanto.", 16, TINTA))
+			return
+		minimo = int(q.min)
+		tk = Quests.tarefa_de(q)
+	var titulo := str(tk.get("titulo", "Caçada")).get_slice(": ", 1)
+	var v := _cabecalho_missao(str(tk.type), titulo, Quests.briefing(tk))
+	var coletar := str(tk.get("kind", "matar")) == "coletar"
+	if not coletar:
+		_objetivo(v, null, "Eliminar %s" % Quests.nome_monstro(str(tk.type)), int(tk.count), int(tk.need))
+	if coletar or Quests.mista(tk):
+		var precisa := int(tk.need) if coletar else int(tk.need_item)
+		_objetivo(v, Vitrine.espaco({"loot": str(tk.item)}, 38), "Trazer %s" % Loot.nome(str(tk.item)), int(tk.count) if coletar else int(tk.get("count_item", 0)), precisa)
+	var ganho := _ganho(tk)
+	_paga(v, ganho[0], ganho[1])
+	var falta := ItemRewards.A_CADA - player.quests_done % ItemRewards.A_CADA
+	v.add_child(_texto("Falta%s %d entrega%s para um prêmio à sua escolha." % ["m" if falta > 1 else "", falta, "s" if falta > 1 else ""], 12, TINTA2))
+	if nova:
+		_botao_final(v, "Aceitar a caçada" if player.level >= minimo else "Volte no nível %d" % minimo, _task, player.level >= minimo)
+	elif Quests.completa(tk):
+		_botao_final(v, "Receber a recompensa", _task)
+	else:
+		_botao_final(v, "Levar-me até lá", _ir_para.bind("caca"))
+
+
+func _ficha_chefe() -> void:
+	var Mo = player.Mochilas
+	var mm: Dictionary = player.mochila_missao
+	var o: int = int(mm.ordem) if not mm.is_empty() else player.mochila + 1
+	var m: Dictionary = Mo.missao(o)
+	if m.is_empty():
+		_folha().add_child(_texto("Você já venceu todos os chefes da lista.", 16, TINTA))
+		return
+	var v := _cabecalho_missao(str(m.chefe), Mo.nome_chefe(o), "Derrote %s em %s e volte aqui. Cada chefe vencido dá uma mochila maior." % [Mo.nome_chefe(o), str(m.onde)])
+	_objetivo(v, null, "Derrotar %s" % Mo.nome_chefe(o), 1 if not mm.is_empty() and bool(mm.feito) else 0, 1)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 10)
+	h.add_child(Vitrine.espaco({"mochila": o}, 56))
+	h.add_child(_texto("%s\n%d espaços (você tem %d)" % [Mo.nome(o), Mo.espacos(o), player.espacos()], 14, TINTA))
+	v.add_child(h)
+	if mm.is_empty():
+		var nv := int(m.nivel)
+		_botao_final(v, "Aceitar o desafio" if player.level >= nv else "Volte no nível %d" % nv, _missao_mochila, player.level >= nv)
+	elif bool(mm.feito):
+		_botao_final(v, "Receber a mochila", _missao_mochila)
+	else:
+		_botao_final(v, "Levar-me até lá", _ir_para.bind("mochila"))
+
+
+## Fecha a conversa e anda até o objetivo, seguindo a seta do minimapa.
+func _ir_para(chave: String) -> void:
+	close()
+	var qh = get_tree().get_first_node_in_group("quests_hud")
+	if qh != null:
+		qh.seguindo = chave
+		qh.atualizar()
+		qh.andar()
+
+
+func _pagina_premios() -> void:
+	if player.premios.is_empty():
+		var falta := ItemRewards.A_CADA - player.quests_done % ItemRewards.A_CADA
+		var f := _folha()
+		f.alignment = BoxContainer.ALIGNMENT_CENTER
+		f.add_child(_texto("A cada %d caçadas entregues você escolhe uma arma ou um livro do seu nível, com chance de vir raro ou épico." % ItemRewards.A_CADA, 16, TINTA))
+		_objetivo(f, null, "Caçadas entregues", ItemRewards.A_CADA - falta, ItemRewards.A_CADA)
+		return
+	_vitrine(_premios())
+
+
+## O regente: promoção a Primordial (nível 250), que dobra a regeneração, abre as magias primordiais e as ilhas.
+func _ficha_rei(nm: String) -> void:
+	var titulo := player.titulo_primordial()
+	var f := _folha()
+	f.add_child(_texto("Título de %s" % titulo, 22, Color(0.42, 0.07, 0.02)))
+	if player.mago_real:
+		f.add_child(_texto("%s %s, as magias primordiais respondem a você. Use-as com sabedoria." % [titulo, nm], 16, TINTA))
+		return
+	f.add_child(_texto("A regeneração de vida e de mana dobra, as magias primordiais despertam e o portal da cidade passa a levar às Ilhas do Fim.", 15, TINTA2))
+	_objetivo(f, null, "Alcançar o nível", player.level, Pilares.NIVEL_REI)
+	_botao_final(f, "Aceitar o título" if player.level >= Pilares.NIVEL_REI else "Volte no nível %d" % Pilares.NIVEL_REI, func():
+		player.mago_real = true
+		player.novas_na_barra(true)
+		player.save()
+		SpellFx.level_up(player.get_parent(), player.global_position, Color(0.8, 0.6, 1.0))
+		Registro.add("aviso", "Você é agora %s: regeneração em dobro, magias primordiais e passagem para as Ilhas do Fim." % titulo)
+		_render("Levante-se, %s. A regeneração de vida e de mana dobra, a primeira magia primordial desperta e o portal da cidade passa a levar você às Ilhas do Fim." % titulo), player.level >= Pilares.NIVEL_REI)
+
+
+func _ficha_templo() -> void:
+	var cheio: bool = player.hp >= player.max_hp and player.mp >= player.max_mp
+	_servico("pocao_hp", "Bênção da cura", "Fecha as feridas e devolve toda a vida e a mana, sem custo.", "Você está bem" if cheio else "Curar", _cure, cheio)
+	if npc.role == "sacerdotisa" and not player.ferramentas.has("quest_casa_ok"):
+		if HouseStore.quest_casa_aceita(player):
+			_servico("saco", "A Casa do Beco", "O baú da porta tem as chaves. Toque nele para receber a casa.", "", Callable())
+		else:
+			_servico("saco", "Um lugar para morar", "O templo cuida de quem chega: sua primeira casa não custa nada.", "Aceitar", _quest_casa)
 
 
 func _conversar_morador() -> void:
@@ -332,10 +433,6 @@ func _conversar_morador() -> void:
 	var i: int = (int(_fala_morador.get(npc.display_name, -1)) + 1) % npc.falas.size()
 	_fala_morador[npc.display_name] = i
 	_render(str(npc.falas[i]))
-
-
-func _esquecer_venda() -> void:
-	_confirmando = false
 
 
 func open(n: Npc, p: Player) -> void:
@@ -350,23 +447,41 @@ func open(n: Npc, p: Player) -> void:
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(center)
 	_box = PanelContainer.new()
-	_box.add_theme_stylebox_override("panel", UiKit.box())
+	_box.add_theme_stylebox_override("panel", UiKit.janela())
 	center.add_child(_box)
 	UiKit.fechar_x(_box, close)
 	_box.tree_exited.connect(center.queue_free)
-	var r := UiKit.center_rect(get_viewport().get_visible_rect().size, Vector2(600, 440))
-	_box.custom_minimum_size = Vector2(r.size.x, 0)
-	_scroll = ScrollContainer.new()
-	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_scroll.custom_minimum_size = Vector2(r.size.x - 28, minf(r.size.y, get_viewport().get_visible_rect().size.y - 40.0))
-	_box.add_child(_scroll)
+	var vp := get_viewport().get_visible_rect().size
+	var curta: bool = _abas().is_empty()  # quem só conversa ganha uma janela menor
+	_box.custom_minimum_size = Vector2(minf(720.0 if curta else 960.0, vp.x - 24.0), minf(430.0 if curta else 560.0, vp.y - 24.0))
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 16)
+	_box.add_child(h)
+	_lado = VBoxContainer.new()
+	_lado.add_theme_constant_override("separation", 5)
+	_lado.custom_minimum_size.x = 180
+	h.add_child(_lado)
 	_col = VBoxContainer.new()
 	_col.add_theme_constant_override("separation", 8)
 	_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_scroll.add_child(_col)
-	_tab = "pocoes" if _loja() == "mercador" else "itens"
+	h.add_child(_col)
+	_memoria = {}
+	_oferta = {}
+	_tab = "missao" if n.role == "elfa" else ("pocoes" if _loja() == "mercador" else "itens")
+	var Tut = load("res://scripts/game/tutorial.gd")
+	if Tut.ativa(player) and str(n.display_name).begins_with(str(Tut.npc_alvo(player)) + ",") and _abas().any(func(a): return a[0] == "oficio"):
+		_tab = "oficio"
+	if n.role == "elfa" and not player.premios.is_empty() and player.task.is_empty():
+		_tab = "premios"
 	_confirmar_item = ""
+	# surge crescendo de leve
+	_box.modulate.a = 0.0
+	create_tween().tween_property(_box, "modulate:a", 1.0, 0.12)
 	_render("")
+
+
+func _esquecer_venda() -> void:
+	_confirmando = false
 
 
 func is_open() -> bool:

@@ -398,7 +398,7 @@ func _limpar_extra() -> void:
 		print("BENCH limpeza %d: %s" % [apagados, " ".join(resumo)])
 
 
-## Teste (--teste-premios): 4ª missão oferece 3 itens, a oferta fica salva e vale uma vez.
+## Teste (--teste-premios): 4ª missão oferece a arma e o livro, a oferta fica salva e vale uma vez.
 func _teste_premios(dlg: NpcDialog) -> void:
 	await get_tree().create_timer(2.0).timeout
 	player.immortal_t = 600.0
@@ -428,7 +428,7 @@ func _teste_premios(dlg: NpcDialog) -> void:
 		if it:
 			slots[it.slot] = true
 			print("PREMIOS ", it.display_name, " nv", it.level_req, " ", it.stats)
-	ok = ok and player.premios.size() == 3 and slots.size() == 3
+	ok = ok and player.premios.size() == ItemRewards.OPCOES and slots.size() == ItemRewards.OPCOES
 	var salvos: Array = player.premios.duplicate()
 	player.save()
 	player.premios = []

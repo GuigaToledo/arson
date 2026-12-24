@@ -215,7 +215,41 @@ func _equip_icon(c: Vector2, u: float, a: Color, b: Color) -> void:
 			ElemArt.circle(self, c + Vector2(-2, 6) * u, 2.0 * u, Color(1, 1, 1, 0.6))
 
 
+## Ícone 3D do material (assets/itens/mat): a camada neutra leva a cor dele e a de cima tem as cores próprias.
+const POR_PREFIXO := {"min_": "minerio", "lingote_": "lingote", "teia_": "teia", "tecido_": "tecido", "papiro_": "papiro", "folha_": "folha", "fibra_": "fibra",
+	"foco_": "foco", "gema_": "gema", "colmeia_": "colmeia", "semente_": "semente", "frag_": "frag", "runa_": "runa"}
+static var _mats := {}
+
+
+static func mat_tex(nome: String) -> Array:
+	if not _mats.has(nome):
+		var par := []
+		for fim in ["", "_f"]:
+			var p := "res://assets/itens/mat/%s%s.png" % [nome, fim]
+			par.append(load(p) if ResourceLoader.exists(p) else null)
+		_mats[nome] = par
+	return _mats[nome]
+
+
+static func forma_de(id: String, forma: String) -> String:
+	if id.begins_with("*"):  # ferramenta ou desenho avulso: o próprio nome
+		return id.substr(1)
+	for p: String in POR_PREFIXO:
+		if id.begins_with(p):
+			return POR_PREFIXO[p]
+	return forma
+
+
 func _loot_icon(c: Vector2, u: float, a: Color, f: String) -> void:
+	var par := mat_tex(("pocao_" + pot) if pot != "" else forma_de(loot_id, f))
+	if par[0] != null or par[1] != null:
+		var r := Rect2(Vector2.ZERO, size).grow(-4.0 * u)
+		if par[0] != null:
+			var m := maxf(0.05, maxf(a.r, maxf(a.g, a.b)))
+			draw_texture_rect(par[0], r, false, Color(a.r / m, a.g / m, a.b / m).lerp(Color.WHITE, 0.12) * Color(1, 1, 1).lerp(Color(m, m, m), 0.55))
+		if par[1] != null:
+			draw_texture_rect(par[1], r, false)
+		return
 	var dk := a.darkened(0.45)
 	match f:
 		"gota":

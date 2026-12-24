@@ -1,10 +1,10 @@
 class_name ItemRewards
-## Recompensa à escolha: a cada 4 missões entregues a Elyra oferece 3 equipamentos, cada um
+## Recompensa à escolha: a cada 4 missões entregues a Elyra oferece a arma e o livro do nível, cada um
 ## com raridade sorteada. O id guarda tudo ("base#r.raridade.semente"), então bolsa, save,
 ## exportação e multiplayer funcionam sem formato novo.
 
 const A_CADA := 4
-const OPCOES := 3
+const OPCOES := 2
 ## raridade -> [nome, quantos níveis acima são os atributos, cor]
 const RARIDADES := {
 	1: ["Comum", 2, Color(0.45, 0.9, 0.45)],

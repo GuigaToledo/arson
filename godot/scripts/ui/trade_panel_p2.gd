@@ -61,17 +61,68 @@ func oferecer_ouro(n: int) -> bool:
 	return true
 
 
-func _linha(texto: String, botao_txt: String, acao: Callable) -> void:
+const Vitrine := preload("res://scripts/ui/vitrine.gd")
+var _memoria := {}
+
+
+## O lado de cada um: quadro com o que está na mesa. Tocar no que é seu tira da oferta.
+func _mesa(titulo: String, oferta: Dictionary, meu: bool) -> Control:
+	var q := PanelContainer.new()
+	q.add_theme_stylebox_override("panel", UiKit.quadro(14.0))
+	q.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	q.custom_minimum_size.y = 150
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	q.add_child(v)
+	var pronto: bool = eu_pronto if meu else ele_pronto
+	var l := UiKit.title(titulo + ("  ·  pronto" if pronto else ""), 15)
+	if pronto:
+		l.add_theme_color_override("font_color", Color(0.6, 1.0, 0.6))
+	v.add_child(l)
+	var rol := ScrollContainer.new()
+	rol.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	rol.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(rol)
+	var g := HFlowContainer.new()
+	g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	g.add_theme_constant_override("h_separation", 6)
+	rol.add_child(g)
+	for id in oferta["itens"]:
+		var s := str(id)
+		var it := ItemDB.get_item(s)
+		if it != null:
+			_na_mesa(g, {"item": it, "nome": _nome_item(s)}, tirar_item.bind(s) if meu else Callable())
+	for k in oferta["saque"]:
+		var sid := str(k)
+		_na_mesa(g, {"loot": sid, "q": int(oferta["saque"][k]), "nome": "%s ×%d" % [Loot.nome(sid), int(oferta["saque"][k])]}, tirar_saque.bind(sid) if meu else Callable())
+	if g.get_child_count() == 0 and int(oferta.get("ouro", 0)) == 0:
+		g.add_child(UiKit.label("Nada na mesa ainda.", 13, UiKit.DIM))
 	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 8)
-	var l := UiKit.label(texto, 14)
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	h.add_child(l)
-	var b := UiKit.button(botao_txt, acao, 13)
-	b.custom_minimum_size = Vector2(96, 36)
-	h.add_child(b)
-	_col.add_child(h)
+	h.add_theme_constant_override("separation", 5)
+	h.add_child(Vitrine.espaco({"arte": load("res://assets/itens/mat/moeda_f.png")}, 24))
+	var o := UiKit.label(Vitrine.milhar(int(oferta.get("ouro", 0))), 15, Color(1, 0.85, 0.4), true)
+	o.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(o)
+	if meu and _pode_editar():
+		var tenho := int(oferta["ouro"])
+		for par in [["+100", 100], ["+1.000", 1000], ["Tudo", player.gold]]:
+			var mais: int = par[1]
+			h.add_child(UiKit.botao(str(par[0]), func(): oferecer_ouro(mini(player.gold, tenho + mais)), 12))
+		if tenho > 0:
+			h.add_child(UiKit.botao("Zerar", func(): oferecer_ouro(0), 12))
+	v.add_child(h)
+	return q
+
+
+func _na_mesa(g: Control, e: Dictionary, tirar: Callable) -> void:
+	var s := Vitrine.espaco(e, 48)
+	s.tooltip_text = str(e.nome) + ("\nToque para tirar" if tirar.is_valid() and _pode_editar() else "")
+	s.mouse_filter = Control.MOUSE_FILTER_STOP
+	if tirar.is_valid() and _pode_editar():
+		s.gui_input.connect(func(ev: InputEvent):
+			if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+				tirar.call())
+	g.add_child(s)
 
 
 func _nome_item(id: String) -> String:
@@ -79,73 +130,25 @@ func _nome_item(id: String) -> String:
 	if it == null:
 		return id
 	var s := "%s (nv %d)" % [it.display_name, it.level_req]
-	return s if it.detalhes == "" else s + " — " + it.detalhes
+	return s if it.detalhes == "" else s + "\n" + it.detalhes
 
 
-func _listar_minha() -> void:
-	if player != null:
-		player.compactar_bolsa()
-	var itens: Array = minha["itens"]
-	var saque: Dictionary = minha["saque"]
-	if itens.is_empty() and saque.is_empty() and int(minha["ouro"]) == 0:
-		_col.add_child(UiKit.label("Nada na oferta.", 13, UiKit.DIM))
-	for id in itens:
-		var s: String = str(id)
-		if _pode_editar():
-			_linha(_nome_item(s), "Tirar", func(): tirar_item(s))
-		else:
-			_col.add_child(UiKit.label(_nome_item(s), 14))
-	for k in saque:
-		var sid: String = str(k)
-		var q: int = int(saque[k])
-		if _pode_editar():
-			_linha("%s ×%d" % [Loot.nome(sid), q], "Tirar", func(): tirar_saque(sid))
-		else:
-			_col.add_child(UiKit.label("%s ×%d" % [Loot.nome(sid), q], 14))
-	if int(minha["ouro"]) > 0:
-		_col.add_child(UiKit.label("%d ouro" % int(minha["ouro"]), 14, Color(1, 0.85, 0.35)))
-	if not _pode_editar():
-		return
-	_col.add_child(UiKit.label("Na bolsa (sem o que está vestido)", 13, UiKit.DIM))
-	var algum := false
+## O que ainda dá para oferecer da mochila.
+func _da_mochila() -> Array:
+	player.compactar_bolsa()
+	var out := []
 	for id in player.bag:
-		var s2: String = str(id)
-		if _vestido(s2) or itens.has(s2):
-			continue
-		if ItemDB.get_item(s2) == null:
-			continue
-		algum = true
-		_linha(_nome_item(s2), "Oferecer", func(): oferecer_item(s2))
-	if not algum:
-		_col.add_child(UiKit.label("Nenhum item solto.", 13, UiKit.DIM))
-	for k2 in player.loot:
-		var lid: String = str(k2)
-		var tem: int = int(player.loot[k2])
-		var ja: int = int(saque.get(lid, 0))
-		if tem <= ja:
-			continue
-		_linha("%s ×%d (oferta %d)" % [Loot.nome(lid), tem, ja], "+1", func(): oferecer_saque(lid, 1))
-		if tem - ja >= 10:
-			_linha("%s +10" % Loot.nome(lid), "+10", func(): oferecer_saque(lid, 10))
-	_linha("Ouro na oferta: %d" % int(minha["ouro"]), "+10", func(): oferecer_ouro(mini(player.gold, int(minha["ouro"]) + 10)))
-	_linha("Pôr mais ouro", "+100", func(): oferecer_ouro(mini(player.gold, int(minha["ouro"]) + 100)))
-	_linha("Oferecer todo o ouro", "Tudo", func(): oferecer_ouro(player.gold))
-	if int(minha["ouro"]) > 0:
-		_linha("Tirar o ouro da oferta", "Zerar", func(): oferecer_ouro(0))
-
-
-func _listar_deles() -> void:
-	var itens: Array = deles["itens"]
-	var saque: Dictionary = deles["saque"]
-	for id in itens:
-		_col.add_child(UiKit.label(_nome_item(str(id)), 14))
-	for k in saque:
-		var sid: String = str(k)
-		_col.add_child(UiKit.label("%s ×%d" % [Loot.nome(sid), int(saque[k])], 14))
-	if int(deles.get("ouro", 0)) > 0:
-		_col.add_child(UiKit.label("%d ouro" % int(deles["ouro"]), 14, Color(1, 0.85, 0.35)))
-	if ele_pronto:
-		_col.add_child(UiKit.label("%s marcou pronto." % nome_parceiro, 13, Color(0.65, 1, 0.7)))
+		var s := str(id)
+		var it := ItemDB.get_item(s)
+		if it != null and not _vestido(s) and not minha["itens"].has(s):
+			out.append({"id": s, "nome": it.display_name, "item": it, "grupo": "Equipamentos", "acoes": [["Oferecer", func(): oferecer_item(s), true]]})
+	for k in player.loot:
+		var lid := str(k)
+		var livre: int = int(player.loot[k]) - int(minha["saque"].get(lid, 0))
+		if livre > 0:
+			out.append({"id": "m:" + lid, "nome": Loot.nome(lid), "loot": lid, "q": livre, "grupo": "Materiais", "texto": "%d ainda com você." % livre,
+				"acoes": [["Oferecer 1", func(): oferecer_saque(lid, 1), true], ["10", func(): oferecer_saque(lid, 10), false, livre >= 10], ["Tudo", func(): oferecer_saque(lid, livre)]]})
+	return out
 
 
 func _render() -> void:
@@ -153,7 +156,7 @@ func _render() -> void:
 		return
 	for f in _col.get_children():
 		f.queue_free()
-	_col.add_child(UiKit.title("Troca com %s" % nome_parceiro, 22))
+	_col.add_child(UiKit.cabeca("Troca com %s" % nome_parceiro))
 	var st := "Montem as ofertas e apertem Pronto. Depois, Confirmar."
 	if fase == "selo":
 		st = "Ofertas travadas. Concluindo a troca…"
@@ -168,30 +171,37 @@ func _render() -> void:
 	var aviso := UiKit.label(st, 14, UiKit.DIM)
 	aviso.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_col.add_child(aviso)
-	_col.add_child(UiKit.label("Ouro com você: %d" % player.gold, 13, UiKit.DIM))
-	_col.add_child(UiKit.title("Sua oferta", 16))
-	_listar_minha()
-	_col.add_child(UiKit.title("Oferta de %s" % nome_parceiro, 16))
-	_listar_deles()
-	if deles_rev <= 0:
-		_col.add_child(UiKit.label("Ainda sem oferta.", 13, UiKit.DIM))
+	var mesa := HBoxContainer.new()
+	mesa.add_theme_constant_override("separation", 10)
+	mesa.add_child(_mesa("Você oferece", minha, true))
+	mesa.add_child(_mesa("%s oferece" % nome_parceiro, deles, false))
+	_col.add_child(mesa)
+	if _pode_editar():
+		var vi := Vitrine.new()
+		vi.vazio = "Nada solto na mochila para oferecer."
+		_col.add_child(vi)
+		vi.montar(_da_mochila(), player, _memoria)
+	else:
+		for lado: Control in mesa.get_children():
+			lado.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		mesa.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var botoes := HBoxContainer.new()
 	botoes.add_theme_constant_override("separation", 6)
 	if fase == "":
 		if eu_pronto:
-			var alt := UiKit.button("Alterar", desmarcar, 14)
+			var alt := UiKit.botao("Alterar", desmarcar, 14)
 			alt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			botoes.add_child(alt)
 		else:
-			var pr := UiKit.button("Pronto", marcar_pronto, 14, true)
+			var pr := UiKit.botao("Pronto", marcar_pronto, 14, true)
 			pr.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			pr.disabled = deles_rev <= 0
 			botoes.add_child(pr)
-		var cf := UiKit.button("Confirmar", confirmar, 14, true)
+		var cf := UiKit.botao("Confirmar", confirmar, 14, true)
 		cf.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cf.disabled = not (eu_pronto and ele_pronto and not eu_confirmei)
 		botoes.add_child(cf)
-	var fechar := UiKit.button("Fechar", func(): _cancelar("fechou", true), 14)
+	var fechar := UiKit.botao("Fechar", func(): _cancelar("fechou", true), 14)
 	fechar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	botoes.add_child(fechar)
 	_col.add_child(botoes)
@@ -203,24 +213,7 @@ func _montar_janela() -> void:
 	_camada = CanvasLayer.new()
 	_camada.layer = 5
 	add_child(_camada)
-	var centro := CenterContainer.new()
-	centro.set_anchors_preset(Control.PRESET_FULL_RECT)
-	centro.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_camada.add_child(centro)
-	var caixa := PanelContainer.new()
-	caixa.add_theme_stylebox_override("panel", UiKit.box())
-	centro.add_child(caixa)
-	UiKit.fechar_x(caixa, func(): _cancelar("fechou", true))
-	var vp := get_viewport().get_visible_rect().size
-	var r := UiKit.center_rect(vp, Vector2(600, 440))
-	var rolagem := ScrollContainer.new()
-	rolagem.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	rolagem.custom_minimum_size = Vector2(r.size.x - 28, minf(r.size.y, vp.y - 40.0))
-	caixa.add_child(rolagem)
-	_col = VBoxContainer.new()
-	_col.add_theme_constant_override("separation", 6)
-	_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	rolagem.add_child(_col)
+	_col = UiKit.montar_janela(_camada, Vector2(900, 590), func(): _cancelar("fechou", true))
 	_render()
 
 
@@ -270,25 +263,14 @@ func _mostrar_pedido() -> void:
 	_pedido = CanvasLayer.new()
 	_pedido.layer = 6
 	add_child(_pedido)
-	var centro := CenterContainer.new()
-	centro.set_anchors_preset(Control.PRESET_FULL_RECT)
-	centro.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_pedido.add_child(centro)
-	var caixa := PanelContainer.new()
-	caixa.add_theme_stylebox_override("panel", UiKit.box())
-	centro.add_child(caixa)
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 8)
-	caixa.add_child(col)
-	col.add_child(UiKit.title(texto_pedido, 20))
+	var col := UiKit.montar_janela(_pedido, Vector2(460, 190), func(): _recusar(false))
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_child(UiKit.cabeca(texto_pedido, 18))
 	var linha := HBoxContainer.new()
-	linha.add_theme_constant_override("separation", 8)
-	var ok := UiKit.button("Aceitar", aceitar, 15, true)
-	ok.custom_minimum_size = Vector2(140, 44)
-	var no := UiKit.button("Recusar", func(): _recusar(false), 15)
-	no.custom_minimum_size = Vector2(140, 44)
-	linha.add_child(ok)
-	linha.add_child(no)
+	linha.add_theme_constant_override("separation", 10)
+	for b: Button in [UiKit.botao("Aceitar", aceitar, 15, true), UiKit.botao("Recusar", func(): _recusar(false), 15)]:
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		linha.add_child(b)
 	col.add_child(linha)
 	_atualizar_botao()
 

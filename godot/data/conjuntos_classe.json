@@ -1,0 +1,1806 @@
+{
+ "prontos": {
+  "necromancer": 0,
+  "arcanista": 0,
+  "druida": 0
+ },
+ "tipo": {
+  "necromancer": [
+   "metal",
+   "Armaduras de metal, foices e cajados de osso, escudos e pastas de couro humano."
+  ],
+  "arcanista": [
+   "tecido",
+   "Togas de tecido bordado, cajados e varinhas, grimórios e bolsas de livro."
+  ],
+  "druida": [
+   "couro",
+   "Couro, pele e casca viva, cajados de raiz, escudos de madeira e alforjes."
+  ]
+ },
+ "ajuste": {
+  "necromancer": {
+   "defesa": 1.35,
+   "vida": 1.25,
+   "mana": 0.7,
+   "magia": 1.0
+  },
+  "arcanista": {
+   "defesa": 0.6,
+   "vida": 0.7,
+   "mana": 1.6,
+   "magia": 1.25
+  },
+  "druida": {
+   "defesa": 1.0,
+   "vida": 1.1,
+   "mana": 1.1,
+   "magia": 1.05,
+   "velocidade": 1.3
+  }
+ },
+ "elementos": {
+  "necromancer": [],
+  "arcanista": [
+   "fogo",
+   "vento"
+  ],
+  "druida": [
+   "agua",
+   "natureza"
+  ]
+ },
+ "conjuntos": {
+  "necromancer": [
+   {
+    "nivel": 1,
+    "nome": "do Coveiro",
+    "desc": "Placas de ferro enferrujado amarradas com corda de enterro. Ainda têm terra nas dobras.",
+    "cor": "#4a4038",
+    "detalhe": "#7d5a3a",
+    "brilho": "#000000",
+    "enfeites": [
+     "rebites",
+     "corda"
+    ],
+    "pecas": {
+     "cabeca": "Elmo do Coveiro",
+     "peito": "Couraça do Coveiro",
+     "ombros": "Espaldeiras do Coveiro",
+     "maos": "Manoplas do Coveiro",
+     "pernas": "Grevas do Coveiro",
+     "pes": "Escarpes do Coveiro",
+     "capa": "Mortalha do Coveiro",
+     "arma": "Pá do Coveiro",
+     "secundaria": "Tampa de Caixão",
+     "anel": "Anel de Arame",
+     "amuleto": "Prego de Caixão",
+     "mochila": "Saco de Ossos"
+    }
+   },
+   {
+    "nivel": 25,
+    "nome": "do Profanador",
+    "desc": "Ferro negro martelado às pressas, com pregos de túmulo no lugar dos rebites.",
+    "cor": "#2b2a2e",
+    "detalhe": "#6e6a66",
+    "brilho": "#5a3a8a",
+    "enfeites": [
+     "rebites",
+     "pregos"
+    ],
+    "pecas": {
+     "cabeca": "Elmo do Profanador",
+     "peito": "Couraça do Profanador",
+     "ombros": "Espaldeiras do Profanador",
+     "maos": "Manoplas do Profanador",
+     "pernas": "Grevas do Profanador",
+     "pes": "Escarpes do Profanador",
+     "capa": "Mortalha do Profanador",
+     "arma": "Cajado de Vértebras",
+     "secundaria": "Escudo de Grade",
+     "anel": "Anel do Profanador",
+     "amuleto": "Medalhão Roubado",
+     "mochila": "Mochila do Profanador"
+    }
+   },
+   {
+    "nivel": 50,
+    "nome": "da Cripta",
+    "desc": "Placas talhadas como portas de jazigo, frias mesmo ao sol.",
+    "cor": "#3b3d44",
+    "detalhe": "#8c8a80",
+    "brilho": "#6a4ac0",
+    "enfeites": [
+     "rebites",
+     "gravura",
+     "corrente"
+    ],
+    "pecas": {
+     "cabeca": "Elmo da Cripta",
+     "peito": "Couraça da Cripta",
+     "ombros": "Espaldeiras da Cripta",
+     "maos": "Manoplas da Cripta",
+     "pernas": "Grevas da Cripta",
+     "pes": "Escarpes da Cripta",
+     "capa": "Mortalha da Cripta",
+     "arma": "Cetro da Cripta",
+     "secundaria": "Porta de Jazigo",
+     "anel": "Selo da Cripta",
+     "amuleto": "Chave do Jazigo",
+     "mochila": "Baú de Costas da Cripta"
+    }
+   },
+   {
+    "nivel": 75,
+    "nome": "Ossífero",
+    "desc": "Costelas de gigante fechadas sobre o aço. Elas apertam quando o dono sente medo.",
+    "cor": "#2e2c30",
+    "detalhe": "#c9bd9c",
+    "brilho": "#7a4ae0",
+    "enfeites": [
+     "costelas",
+     "rebites"
+    ],
+    "pecas": {
+     "cabeca": "Elmo Ossífero",
+     "peito": "Couraça Ossífero",
+     "ombros": "Espaldeiras Ossífero",
+     "maos": "Manoplas Ossífero",
+     "pernas": "Grevas Ossífero",
+     "pes": "Escarpes Ossífero",
+     "capa": "Mortalha Ossífero",
+     "arma": "Foice de Costela",
+     "secundaria": "Escudo de Costelas",
+     "anel": "Anel de Falange",
+     "amuleto": "Colar de Dentes",
+     "mochila": "Caixa Torácica"
+    }
+   },
+   {
+    "nivel": 100,
+    "nome": "da Peste",
+    "desc": "Bronze comido pelo verdete, com respiradouros que soltam vapor de doença.",
+    "cor": "#3c4632",
+    "detalhe": "#a08a4a",
+    "brilho": "#9ad04a",
+    "enfeites": [
+     "mascara",
+     "respiros",
+     "corrente"
+    ],
+    "pecas": {
+     "cabeca": "Elmo da Peste",
+     "peito": "Couraça da Peste",
+     "ombros": "Espaldeiras da Peste",
+     "maos": "Manoplas da Peste",
+     "pernas": "Grevas da Peste",
+     "pes": "Escarpes da Peste",
+     "capa": "Mortalha da Peste",
+     "arma": "Turíbulo da Peste",
+     "secundaria": "Escudo Verdete",
+     "anel": "Anel Purulento",
+     "amuleto": "Frasco da Peste",
+     "mochila": "Mochila de Frascos"
+    }
+   },
+   {
+    "nivel": 125,
+    "nome": "do Carrasco Rubro",
+    "desc": "Aço escuro que nunca foi limpo. O vermelho não é tinta.",
+    "cor": "#2a1a1c",
+    "detalhe": "#8a1f1f",
+    "brilho": "#ff2a2a",
+    "enfeites": [
+     "espinhos",
+     "corrente",
+     "capuz_ferro"
+    ],
+    "pecas": {
+     "cabeca": "Elmo do Carrasco Rubro",
+     "peito": "Couraça do Carrasco Rubro",
+     "ombros": "Espaldeiras do Carrasco Rubro",
+     "maos": "Manoplas do Carrasco Rubro",
+     "pernas": "Grevas do Carrasco Rubro",
+     "pes": "Escarpes do Carrasco Rubro",
+     "capa": "Mortalha do Carrasco Rubro",
+     "arma": "Machado-Foice do Carrasco",
+     "secundaria": "Escudo do Cadafalso",
+     "anel": "Anel da Sentença",
+     "amuleto": "Corda do Enforcado",
+     "mochila": "Mochila do Carrasco"
+    }
+   },
+   {
+    "nivel": 150,
+    "nome": "das Mil Caveiras",
+    "desc": "Cada caveira pequena soldada no metal é de alguém que duvidou.",
+    "cor": "#26242a",
+    "detalhe": "#d8cdb0",
+    "brilho": "#8a5aff",
+    "enfeites": [
+     "caveiras",
+     "espinhos",
+     "rebites"
+    ],
+    "pecas": {
+     "cabeca": "Elmo das Mil Caveiras",
+     "peito": "Couraça das Mil Caveiras",
+     "ombros": "Espaldeiras das Mil Caveiras",
+     "maos": "Manoplas das Mil Caveiras",
+     "pernas": "Grevas das Mil Caveiras",
+     "pes": "Escarpes das Mil Caveiras",
+     "capa": "Mortalha das Mil Caveiras",
+     "arma": "Cajado das Mil Caveiras",
+     "secundaria": "Parede de Caveiras",
+     "anel": "Anel de Mandíbula",
+     "amuleto": "Caveira Sussurrante",
+     "mochila": "Ossuário de Costas"
+    }
+   },
+   {
+    "nivel": 175,
+    "nome": "do Cavaleiro Maldito",
+    "desc": "Armadura de um cavaleiro que continuou lutando depois do enterro.",
+    "cor": "#1c2028",
+    "detalhe": "#5a6a80",
+    "brilho": "#4ac8ff",
+    "enfeites": [
+     "chifres",
+     "espinhos",
+     "gravura"
+    ],
+    "pecas": {
+     "cabeca": "Elmo do Cavaleiro Maldito",
+     "peito": "Couraça do Cavaleiro Maldito",
+     "ombros": "Espaldeiras do Cavaleiro Maldito",
+     "maos": "Manoplas do Cavaleiro Maldito",
+     "pernas": "Grevas do Cavaleiro Maldito",
+     "pes": "Escarpes do Cavaleiro Maldito",
+     "capa": "Mortalha do Cavaleiro Maldito",
+     "arma": "Montante Amaldiçoado",
+     "secundaria": "Escudo do Cavaleiro Maldito",
+     "anel": "Anel do Juramento Quebrado",
+     "amuleto": "Estandarte Partido",
+     "mochila": "Mochila de Campanha Maldita"
+    }
+   },
+   {
+    "nivel": 200,
+    "nome": "do Lorde dos Vermes",
+    "desc": "O metal é furado por túneis, e alguma coisa ainda anda por eles.",
+    "cor": "#3a2a28",
+    "detalhe": "#a87a5a",
+    "brilho": "#d06a4a",
+    "enfeites": [
+     "vermes",
+     "espinhos",
+     "respiros"
+    ],
+    "pecas": {
+     "cabeca": "Elmo do Lorde dos Vermes",
+     "peito": "Couraça do Lorde dos Vermes",
+     "ombros": "Espaldeiras do Lorde dos Vermes",
+     "maos": "Manoplas do Lorde dos Vermes",
+     "pernas": "Grevas do Lorde dos Vermes",
+     "pes": "Escarpes do Lorde dos Vermes",
+     "capa": "Mortalha do Lorde dos Vermes",
+     "arma": "Cajado do Verme",
+     "secundaria": "Carapaça de Larva",
+     "anel": "Anel do Verme",
+     "amuleto": "Casulo Seco",
+     "mochila": "Mochila Rastejante"
+    }
+   },
+   {
+    "nivel": 225,
+    "nome": "da Lua de Sangue",
+    "desc": "Forjada numa noite só, enquanto a lua sangrava sobre a bigorna.",
+    "cor": "#30101a",
+    "detalhe": "#c02a3a",
+    "brilho": "#ff3a50",
+    "enfeites": [
+     "luas",
+     "espinhos",
+     "gravura"
+    ],
+    "pecas": {
+     "cabeca": "Elmo da Lua de Sangue",
+     "peito": "Couraça da Lua de Sangue",
+     "ombros": "Espaldeiras da Lua de Sangue",
+     "maos": "Manoplas da Lua de Sangue",
+     "pernas": "Grevas da Lua de Sangue",
+     "pes": "Escarpes da Lua de Sangue",
+     "capa": "Mortalha da Lua de Sangue",
+     "arma": "Foice da Lua de Sangue",
+     "secundaria": "Escudo do Eclipse Rubro",
+     "anel": "Anel da Lua de Sangue",
+     "amuleto": "Lua Partida",
+     "mochila": "Mochila da Lua"
+    }
+   },
+   {
+    "nivel": 250,
+    "nome": "do Devorador",
+    "desc": "O peitoral é uma boca. Não convém pôr a mão perto dele.",
+    "cor": "#2a1c22",
+    "detalhe": "#c8a890",
+    "brilho": "#ff5a3a",
+    "enfeites": [
+     "bocas",
+     "chifres",
+     "espinhos"
+    ],
+    "pecas": {
+     "cabeca": "Elmo do Devorador",
+     "peito": "Couraça do Devorador",
+     "ombros": "Espaldeiras do Devorador",
+     "maos": "Manoplas do Devorador",
+     "pernas": "Grevas do Devorador",
+     "pes": "Escarpes do Devorador",
+     "capa": "Mortalha do Devorador",
+     "arma": "Mandíbula Afiada",
+     "secundaria": "Escudo Faminto",
+     "anel": "Anel que Morde",
+     "amuleto": "Língua Cortada",
+     "mochila": "Mochila com Dentes"
+    }
+   },
+   {
+    "nivel": 275,
+    "nome": "do Trono Vazio",
+    "desc": "Placas de um rei sem nome, com a coroa fundida ao crânio dele.",
+    "cor": "#20202a",
+    "detalhe": "#b08a3a",
+    "brilho": "#a05aff",
+    "enfeites": [
+     "coroa",
+     "caveiras",
+     "gravura",
+     "espinhos"
+    ],
+    "pecas": {
+     "cabeca": "Elmo do Trono Vazio",
+     "peito": "Couraça do Trono Vazio",
+     "ombros": "Espaldeiras do Trono Vazio",
+     "maos": "Manoplas do Trono Vazio",
+     "pernas": "Grevas do Trono Vazio",
+     "pes": "Escarpes do Trono Vazio",
+     "capa": "Mortalha do Trono Vazio",
+     "arma": "Cetro do Trono Vazio",
+     "secundaria": "Escudo do Rei sem Nome",
+     "anel": "Sinete do Rei sem Nome",
+     "amuleto": "Coração Embalsamado",
+     "mochila": "Relicário Real"
+    }
+   },
+   {
+    "nivel": 300,
+    "nome": "da Legião Morta",
+    "desc": "Aço de mil soldados derretido numa armadura só. À noite dá para ouvir a marcha.",
+    "cor": "#1a1c20",
+    "detalhe": "#7a7a80",
+    "brilho": "#5affc0",
+    "enfeites": [
+     "caveiras",
+     "asas_osso",
+     "espinhos",
+     "corrente"
+    ],
+    "pecas": {
+     "cabeca": "Elmo da Legião Morta",
+     "peito": "Couraça da Legião Morta",
+     "ombros": "Espaldeiras da Legião Morta",
+     "maos": "Manoplas da Legião Morta",
+     "pernas": "Grevas da Legião Morta",
+     "pes": "Escarpes da Legião Morta",
+     "capa": "Mortalha da Legião Morta",
+     "arma": "Lança da Legião",
+     "secundaria": "Muralha da Legião",
+     "anel": "Anel da Legião",
+     "amuleto": "Plaqueta dos Mortos",
+     "mochila": "Mochila da Legião"
+    }
+   },
+   {
+    "nivel": 325,
+    "nome": "do Abismo Faminto",
+    "desc": "O metal bebe a luz em volta. As bordas parecem sempre fora de foco.",
+    "cor": "#0c0a12",
+    "detalhe": "#4a2a7a",
+    "brilho": "#a04aff",
+    "enfeites": [
+     "tentaculos",
+     "espinhos",
+     "olhos"
+    ],
+    "pecas": {
+     "cabeca": "Elmo do Abismo Faminto",
+     "peito": "Couraça do Abismo Faminto",
+     "ombros": "Espaldeiras do Abismo Faminto",
+     "maos": "Manoplas do Abismo Faminto",
+     "pernas": "Grevas do Abismo Faminto",
+     "pes": "Escarpes do Abismo Faminto",
+     "capa": "Mortalha do Abismo Faminto",
+     "arma": "Garra do Abismo",
+     "secundaria": "Olho do Abismo",
+     "anel": "Anel do Vazio",
+     "amuleto": "Pupila do Abismo",
+     "mochila": "Mochila sem Fundo"
+    }
+   },
+   {
+    "nivel": 350,
+    "nome": "do Inquisidor Condenado",
+    "desc": "As correntes que o prendiam agora puxam quem ele aponta.",
+    "cor": "#241a16",
+    "detalhe": "#c86a2a",
+    "brilho": "#ff7a1a",
+    "enfeites": [
+     "correntes_brasa",
+     "espinhos",
+     "mascara",
+     "chifres"
+    ],
+    "pecas": {
+     "cabeca": "Elmo do Inquisidor Condenado",
+     "peito": "Couraça do Inquisidor Condenado",
+     "ombros": "Espaldeiras do Inquisidor Condenado",
+     "maos": "Manoplas do Inquisidor Condenado",
+     "pernas": "Grevas do Inquisidor Condenado",
+     "pes": "Escarpes do Inquisidor Condenado",
+     "capa": "Mortalha do Inquisidor Condenado",
+     "arma": "Marca em Brasa",
+     "secundaria": "Escudo da Confissão",
+     "anel": "Anel do Condenado",
+     "amuleto": "Grilhão Partido",
+     "mochila": "Mochila Acorrentada"
+    }
+   },
+   {
+    "nivel": 375,
+    "nome": "do Arauto da Praga",
+    "desc": "Asas de osso presas às costas e um elmo sem olhos. A doença chega antes dele.",
+    "cor": "#22281c",
+    "detalhe": "#b8c87a",
+    "brilho": "#aaff3a",
+    "enfeites": [
+     "asas_osso",
+     "caveiras",
+     "respiros",
+     "chifres"
+    ],
+    "pecas": {
+     "cabeca": "Elmo do Arauto da Praga",
+     "peito": "Couraça do Arauto da Praga",
+     "ombros": "Espaldeiras do Arauto da Praga",
+     "maos": "Manoplas do Arauto da Praga",
+     "pernas": "Grevas do Arauto da Praga",
+     "pes": "Escarpes do Arauto da Praga",
+     "capa": "Mortalha do Arauto da Praga",
+     "arma": "Foice da Praga",
+     "secundaria": "Escudo Pestilento",
+     "anel": "Anel da Última Febre",
+     "amuleto": "Sino da Praga",
+     "mochila": "Mochila de Crisálidas"
+    }
+   },
+   {
+    "nivel": 400,
+    "nome": "do Senhor da Cova",
+    "desc": "A terra se abre um pouco a cada passo destas botas.",
+    "cor": "#1c1614",
+    "detalhe": "#d8c8a0",
+    "brilho": "#ff4a2a",
+    "enfeites": [
+     "coroa",
+     "costelas",
+     "asas_osso",
+     "espinhos",
+     "caveiras"
+    ],
+    "pecas": {
+     "cabeca": "Elmo do Senhor da Cova",
+     "peito": "Couraça do Senhor da Cova",
+     "ombros": "Espaldeiras do Senhor da Cova",
+     "maos": "Manoplas do Senhor da Cova",
+     "pernas": "Grevas do Senhor da Cova",
+     "pes": "Escarpes do Senhor da Cova",
+     "capa": "Mortalha do Senhor da Cova",
+     "arma": "Ceifa da Cova",
+     "secundaria": "Lápide Viva",
+     "anel": "Anel da Sétima Pá",
+     "amuleto": "Terra do Primeiro Túmulo",
+     "mochila": "Sarcófago de Costas"
+    }
+   },
+   {
+    "nivel": 425,
+    "nome": "da Hoste Infernal",
+    "desc": "Placas tiradas de sete demônios. Os chifres ainda crescem.",
+    "cor": "#2a0c0a",
+    "detalhe": "#e05a1a",
+    "brilho": "#ff5a0a",
+    "enfeites": [
+     "chifres_grandes",
+     "chamas",
+     "espinhos",
+     "caveiras",
+     "correntes_brasa"
+    ],
+    "pecas": {
+     "cabeca": "Elmo da Hoste Infernal",
+     "peito": "Couraça da Hoste Infernal",
+     "ombros": "Espaldeiras da Hoste Infernal",
+     "maos": "Manoplas da Hoste Infernal",
+     "pernas": "Grevas da Hoste Infernal",
+     "pes": "Escarpes da Hoste Infernal",
+     "capa": "Mortalha da Hoste Infernal",
+     "arma": "Tridente da Hoste",
+     "secundaria": "Portão do Inferno",
+     "anel": "Anel de Enxofre",
+     "amuleto": "Pacto Assinado",
+     "mochila": "Mochila de Brasas"
+    }
+   },
+   {
+    "nivel": 450,
+    "nome": "do Rei Cadáver",
+    "desc": "Coroa, costelas e manto de um rei que comandou o próprio funeral.",
+    "cor": "#14121a",
+    "detalhe": "#e0d0a0",
+    "brilho": "#b06aff",
+    "enfeites": [
+     "coroa_grande",
+     "costelas",
+     "asas_osso",
+     "caveiras",
+     "gravura"
+    ],
+    "pecas": {
+     "cabeca": "Elmo do Rei Cadáver",
+     "peito": "Couraça do Rei Cadáver",
+     "ombros": "Espaldeiras do Rei Cadáver",
+     "maos": "Manoplas do Rei Cadáver",
+     "pernas": "Grevas do Rei Cadáver",
+     "pes": "Escarpes do Rei Cadáver",
+     "capa": "Mortalha do Rei Cadáver",
+     "arma": "Cetro do Rei Cadáver",
+     "secundaria": "Escudo do Cortejo",
+     "anel": "Anel do Cortejo Eterno",
+     "amuleto": "Coroa em Miniatura",
+     "mochila": "Trono Dobrado"
+    }
+   },
+   {
+    "nivel": 475,
+    "nome": "do Ceifador de Mundos",
+    "desc": "Forjada com a lâmina que apagou a última estrela de um céu inteiro.",
+    "cor": "#0a0a10",
+    "detalhe": "#8a1a3a",
+    "brilho": "#ff1a4a",
+    "enfeites": [
+     "chifres_grandes",
+     "asas_osso",
+     "chamas",
+     "caveiras",
+     "olhos",
+     "espinhos"
+    ],
+    "pecas": {
+     "cabeca": "Elmo do Ceifador de Mundos",
+     "peito": "Couraça do Ceifador de Mundos",
+     "ombros": "Espaldeiras do Ceifador de Mundos",
+     "maos": "Manoplas do Ceifador de Mundos",
+     "pernas": "Grevas do Ceifador de Mundos",
+     "pes": "Escarpes do Ceifador de Mundos",
+     "capa": "Mortalha do Ceifador de Mundos",
+     "arma": "Foice do Fim",
+     "secundaria": "Mundo Partido",
+     "anel": "Anel do Último Sopro",
+     "amuleto": "Estrela Morta",
+     "mochila": "Mochila do Crepúsculo"
+    }
+   },
+   {
+    "nivel": 500,
+    "nome": "do Deus Morto",
+    "desc": "Um deus morreu dentro dela. Ele ainda não aceitou isso.",
+    "cor": "#060408",
+    "detalhe": "#f0dca0",
+    "brilho": "#ff2ad0",
+    "enfeites": [
+     "coroa_grande",
+     "chifres_grandes",
+     "asas_osso",
+     "chamas",
+     "caveiras",
+     "tentaculos",
+     "olhos"
+    ],
+    "pecas": {
+     "cabeca": "Elmo do Deus Morto",
+     "peito": "Couraça do Deus Morto",
+     "ombros": "Espaldeiras do Deus Morto",
+     "maos": "Manoplas do Deus Morto",
+     "pernas": "Grevas do Deus Morto",
+     "pes": "Escarpes do Deus Morto",
+     "capa": "Mortalha do Deus Morto",
+     "arma": "Espinha do Deus Morto",
+     "secundaria": "Rosto do Deus Morto",
+     "anel": "Anel do Deus Morto",
+     "amuleto": "Coração do Deus Morto",
+     "mochila": "Altar de Costas"
+    }
+   }
+  ],
+  "arcanista": [
+   {
+    "nivel": 1,
+    "nome": "do Aprendiz",
+    "desc": "Lã crua, remendada nos cotovelos e com cheiro de vela.",
+    "cor": "#5a5470",
+    "detalhe": "#b0a488",
+    "brilho": "#000000",
+    "enfeites": [
+     "cinto"
+    ],
+    "pecas": {
+     "cabeca": "Capuz do Aprendiz",
+     "peito": "Toga do Aprendiz",
+     "ombros": "Mantelete do Aprendiz",
+     "maos": "Luvas do Aprendiz",
+     "pernas": "Calças do Aprendiz",
+     "pes": "Sapatos do Aprendiz",
+     "capa": "Capa do Aprendiz",
+     "arma": "Varinha de Aveleira",
+     "secundaria": "Caderno de Rascunhos",
+     "anel": "Anel de Cobre",
+     "amuleto": "Pingente de Vidro",
+     "mochila": "Sacola de Aprendiz"
+    }
+   },
+   {
+    "nivel": 25,
+    "nome": "do Estudioso",
+    "desc": "Linho azul com bolsos demais e manchas de tinta em todos eles.",
+    "cor": "#2c4266",
+    "detalhe": "#c8b070",
+    "brilho": "#4a8aff",
+    "enfeites": [
+     "cinto",
+     "bolsos"
+    ],
+    "pecas": {
+     "cabeca": "Capuz do Estudioso",
+     "peito": "Toga do Estudioso",
+     "ombros": "Mantelete do Estudioso",
+     "maos": "Luvas do Estudioso",
+     "pernas": "Calças do Estudioso",
+     "pes": "Sapatos do Estudioso",
+     "capa": "Capa do Estudioso",
+     "arma": "Cajado do Estudioso",
+     "secundaria": "Manual de Runas",
+     "anel": "Anel da Biblioteca",
+     "amuleto": "Lente de Leitura",
+     "mochila": "Bolsa de Pergaminhos"
+    }
+   },
+   {
+    "nivel": 50,
+    "nome": "do Círculo Menor",
+    "desc": "Uniforme de quem passou no primeiro exame e sobreviveu à prática.",
+    "cor": "#3a2a5c",
+    "detalhe": "#d0b060",
+    "brilho": "#8a6aff",
+    "enfeites": [
+     "cinto",
+     "barrado"
+    ],
+    "pecas": {
+     "cabeca": "Capuz do Círculo Menor",
+     "peito": "Toga do Círculo Menor",
+     "ombros": "Mantelete do Círculo Menor",
+     "maos": "Luvas do Círculo Menor",
+     "pernas": "Calças do Círculo Menor",
+     "pes": "Sapatos do Círculo Menor",
+     "capa": "Capa do Círculo Menor",
+     "arma": "Cajado do Círculo",
+     "secundaria": "Códice Menor",
+     "anel": "Anel do Círculo",
+     "amuleto": "Selo do Círculo",
+     "mochila": "Mochila do Círculo"
+    }
+   },
+   {
+    "nivel": 75,
+    "nome": "da Brasa Viva",
+    "desc": "A barra da toga fica acesa, mas não queima quem a veste.",
+    "cor": "#5a1c14",
+    "detalhe": "#f0a040",
+    "brilho": "#ff7a1a",
+    "enfeites": [
+     "barrado",
+     "chamas",
+     "cinto"
+    ],
+    "pecas": {
+     "cabeca": "Capuz da Brasa Viva",
+     "peito": "Toga da Brasa Viva",
+     "ombros": "Mantelete da Brasa Viva",
+     "maos": "Luvas da Brasa Viva",
+     "pernas": "Calças da Brasa Viva",
+     "pes": "Sapatos da Brasa Viva",
+     "capa": "Capa da Brasa Viva",
+     "arma": "Vara da Brasa",
+     "secundaria": "Grimório Aceso",
+     "anel": "Anel de Brasa",
+     "amuleto": "Carvão Eterno",
+     "mochila": "Bolsa de Cinzas"
+    }
+   },
+   {
+    "nivel": 100,
+    "nome": "do Vento Alto",
+    "desc": "Seda leve que se mexe mesmo num quarto fechado.",
+    "cor": "#4a6a86",
+    "detalhe": "#e0ecf4",
+    "brilho": "#b0e8ff",
+    "enfeites": [
+     "fitas",
+     "barrado",
+     "cinto"
+    ],
+    "pecas": {
+     "cabeca": "Capuz do Vento Alto",
+     "peito": "Toga do Vento Alto",
+     "ombros": "Mantelete do Vento Alto",
+     "maos": "Luvas do Vento Alto",
+     "pernas": "Calças do Vento Alto",
+     "pes": "Sapatos do Vento Alto",
+     "capa": "Capa do Vento Alto",
+     "arma": "Cajado do Vento Alto",
+     "secundaria": "Livro das Correntes de Ar",
+     "anel": "Anel da Brisa",
+     "amuleto": "Pena Suspensa",
+     "mochila": "Mochila de Seda"
+    }
+   },
+   {
+    "nivel": 125,
+    "nome": "do Tecelão de Raios",
+    "desc": "Fios de cobre costurados no pano. O cabelo de quem está perto fica em pé.",
+    "cor": "#1e2c5a",
+    "detalhe": "#e8d060",
+    "brilho": "#70b0ff",
+    "enfeites": [
+     "fios_raio",
+     "barrado",
+     "fitas"
+    ],
+    "pecas": {
+     "cabeca": "Capuz do Tecelão de Raios",
+     "peito": "Toga do Tecelão de Raios",
+     "ombros": "Mantelete do Tecelão de Raios",
+     "maos": "Luvas do Tecelão de Raios",
+     "pernas": "Calças do Tecelão de Raios",
+     "pes": "Sapatos do Tecelão de Raios",
+     "capa": "Capa do Tecelão de Raios",
+     "arma": "Condutor de Raios",
+     "secundaria": "Tomo Carregado",
+     "anel": "Anel de Bobina",
+     "amuleto": "Garrafa de Trovão",
+     "mochila": "Mochila Isolada"
+    }
+   },
+   {
+    "nivel": 150,
+    "nome": "do Astrônomo",
+    "desc": "O mapa do céu bordado nas costas muda de acordo com a noite.",
+    "cor": "#141c40",
+    "detalhe": "#d8c880",
+    "brilho": "#a0b0ff",
+    "enfeites": [
+     "estrelas",
+     "barrado",
+     "gola"
+    ],
+    "pecas": {
+     "cabeca": "Capuz do Astrônomo",
+     "peito": "Toga do Astrônomo",
+     "ombros": "Mantelete do Astrônomo",
+     "maos": "Luvas do Astrônomo",
+     "pernas": "Calças do Astrônomo",
+     "pes": "Sapatos do Astrônomo",
+     "capa": "Capa do Astrônomo",
+     "arma": "Luneta de Batalha",
+     "secundaria": "Atlas do Céu",
+     "anel": "Anel de Saturno",
+     "amuleto": "Astrolábio de Bolso",
+     "mochila": "Mochila do Observatório"
+    }
+   },
+   {
+    "nivel": 175,
+    "nome": "do Vulcão Adormecido",
+    "desc": "Tecido tingido na borda de uma cratera, com fissuras que ainda brilham.",
+    "cor": "#2a1412",
+    "detalhe": "#ff8a30",
+    "brilho": "#ff5a10",
+    "enfeites": [
+     "chamas",
+     "fissuras",
+     "gola"
+    ],
+    "pecas": {
+     "cabeca": "Capuz do Vulcão Adormecido",
+     "peito": "Toga do Vulcão Adormecido",
+     "ombros": "Mantelete do Vulcão Adormecido",
+     "maos": "Luvas do Vulcão Adormecido",
+     "pernas": "Calças do Vulcão Adormecido",
+     "pes": "Sapatos do Vulcão Adormecido",
+     "capa": "Capa do Vulcão Adormecido",
+     "arma": "Cajado de Obsidiana",
+     "secundaria": "Livro de Basalto",
+     "anel": "Anel de Magma",
+     "amuleto": "Lágrima de Vulcão",
+     "mochila": "Mochila de Pedra-Pomes"
+    }
+   },
+   {
+    "nivel": 200,
+    "nome": "do Conselho Arcano",
+    "desc": "Só doze destas togas foram feitas. Duas nunca voltaram.",
+    "cor": "#34185a",
+    "detalhe": "#f0c850",
+    "brilho": "#b070ff",
+    "enfeites": [
+     "gola",
+     "barrado",
+     "estrelas",
+     "runas"
+    ],
+    "pecas": {
+     "cabeca": "Capuz do Conselho Arcano",
+     "peito": "Toga do Conselho Arcano",
+     "ombros": "Mantelete do Conselho Arcano",
+     "maos": "Luvas do Conselho Arcano",
+     "pernas": "Calças do Conselho Arcano",
+     "pes": "Sapatos do Conselho Arcano",
+     "capa": "Capa do Conselho Arcano",
+     "arma": "Cajado do Conselho",
+     "secundaria": "Atas do Conselho",
+     "anel": "Anel do Conselheiro",
+     "amuleto": "Martelo do Silêncio",
+     "mochila": "Mochila do Conselho"
+    }
+   },
+   {
+    "nivel": 225,
+    "nome": "do Espelho Partido",
+    "desc": "Cada dobra do tecido reflete um lugar diferente.",
+    "cor": "#3a4a5c",
+    "detalhe": "#d8f0ff",
+    "brilho": "#c0f0ff",
+    "enfeites": [
+     "cristais",
+     "barrado",
+     "runas"
+    ],
+    "pecas": {
+     "cabeca": "Capuz do Espelho Partido",
+     "peito": "Toga do Espelho Partido",
+     "ombros": "Mantelete do Espelho Partido",
+     "maos": "Luvas do Espelho Partido",
+     "pernas": "Calças do Espelho Partido",
+     "pes": "Sapatos do Espelho Partido",
+     "capa": "Capa do Espelho Partido",
+     "arma": "Cajado de Espelhos",
+     "secundaria": "Livro Invertido",
+     "anel": "Anel do Reflexo",
+     "amuleto": "Caco do Espelho",
+     "mochila": "Mochila Dobrada"
+    }
+   },
+   {
+    "nivel": 250,
+    "nome": "do Relojoeiro do Tempo",
+    "desc": "Engrenagens minúsculas correm pela barra e nunca marcam a mesma hora.",
+    "cor": "#3c2c1a",
+    "detalhe": "#e8b850",
+    "brilho": "#ffe080",
+    "enfeites": [
+     "engrenagens",
+     "gola",
+     "runas",
+     "barrado"
+    ],
+    "pecas": {
+     "cabeca": "Capuz do Relojoeiro do Tempo",
+     "peito": "Toga do Relojoeiro do Tempo",
+     "ombros": "Mantelete do Relojoeiro do Tempo",
+     "maos": "Luvas do Relojoeiro do Tempo",
+     "pernas": "Calças do Relojoeiro do Tempo",
+     "pes": "Sapatos do Relojoeiro do Tempo",
+     "capa": "Capa do Relojoeiro do Tempo",
+     "arma": "Ponteiro do Tempo",
+     "secundaria": "Diário do Amanhã",
+     "anel": "Anel dos Segundos",
+     "amuleto": "Relógio sem Ponteiros",
+     "mochila": "Mochila de Corda"
+    }
+   },
+   {
+    "nivel": 275,
+    "nome": "da Tempestade Viva",
+    "desc": "A toga é uma nuvem que aceitou ser costurada.",
+    "cor": "#1a2440",
+    "detalhe": "#a8c8f0",
+    "brilho": "#60c0ff",
+    "enfeites": [
+     "fios_raio",
+     "fitas",
+     "gola",
+     "runas"
+    ],
+    "pecas": {
+     "cabeca": "Capuz da Tempestade Viva",
+     "peito": "Toga da Tempestade Viva",
+     "ombros": "Mantelete da Tempestade Viva",
+     "maos": "Luvas da Tempestade Viva",
+     "pernas": "Calças da Tempestade Viva",
+     "pes": "Sapatos da Tempestade Viva",
+     "capa": "Capa da Tempestade Viva",
+     "arma": "Olho da Tempestade",
+     "secundaria": "Livro dos Trovões",
+     "anel": "Anel do Raio Preso",
+     "amuleto": "Gota de Tempestade",
+     "mochila": "Mochila de Nuvem"
+    }
+   },
+   {
+    "nivel": 300,
+    "nome": "do Sol Interior",
+    "desc": "O forro dourado ilumina o caminho e a consciência de quem se aproxima.",
+    "cor": "#6a3a10",
+    "detalhe": "#ffe080",
+    "brilho": "#ffc030",
+    "enfeites": [
+     "sol",
+     "gola",
+     "barrado",
+     "runas",
+     "chamas"
+    ],
+    "pecas": {
+     "cabeca": "Capuz do Sol Interior",
+     "peito": "Toga do Sol Interior",
+     "ombros": "Mantelete do Sol Interior",
+     "maos": "Luvas do Sol Interior",
+     "pernas": "Calças do Sol Interior",
+     "pes": "Sapatos do Sol Interior",
+     "capa": "Capa do Sol Interior",
+     "arma": "Cajado do Sol",
+     "secundaria": "Evangelho do Sol",
+     "anel": "Anel Solar",
+     "amuleto": "Disco do Meio-Dia",
+     "mochila": "Mochila Dourada"
+    }
+   },
+   {
+    "nivel": 325,
+    "nome": "do Sonhador Lúcido",
+    "desc": "Feita dormindo. As costuras seguem uma lógica que só faz sentido de olhos fechados.",
+    "cor": "#3a1a5a",
+    "detalhe": "#f0a0e0",
+    "brilho": "#ff80f0",
+    "enfeites": [
+     "cristais",
+     "fitas",
+     "estrelas",
+     "runas"
+    ],
+    "pecas": {
+     "cabeca": "Capuz do Sonhador Lúcido",
+     "peito": "Toga do Sonhador Lúcido",
+     "ombros": "Mantelete do Sonhador Lúcido",
+     "maos": "Luvas do Sonhador Lúcido",
+     "pernas": "Calças do Sonhador Lúcido",
+     "pes": "Sapatos do Sonhador Lúcido",
+     "capa": "Capa do Sonhador Lúcido",
+     "arma": "Vara dos Sonhos",
+     "secundaria": "Livro dos Sonhos",
+     "anel": "Anel do Sono Leve",
+     "amuleto": "Olho Fechado",
+     "mochila": "Mochila de Neblina"
+    }
+   },
+   {
+    "nivel": 350,
+    "nome": "do Guardião das Runas",
+    "desc": "Runas soltas orbitam os ombros e se encaixam quando há perigo.",
+    "cor": "#182c34",
+    "detalhe": "#60e8d0",
+    "brilho": "#40ffd8",
+    "enfeites": [
+     "runas_orbita",
+     "gola",
+     "barrado",
+     "cristais"
+    ],
+    "pecas": {
+     "cabeca": "Capuz do Guardião das Runas",
+     "peito": "Toga do Guardião das Runas",
+     "ombros": "Mantelete do Guardião das Runas",
+     "maos": "Luvas do Guardião das Runas",
+     "pernas": "Calças do Guardião das Runas",
+     "pes": "Sapatos do Guardião das Runas",
+     "capa": "Capa do Guardião das Runas",
+     "arma": "Cajado Rúnico",
+     "secundaria": "Tábua das Runas",
+     "anel": "Anel Rúnico",
+     "amuleto": "Runa Original",
+     "mochila": "Mochila Selada"
+    }
+   },
+   {
+    "nivel": 375,
+    "nome": "do Eclipse",
+    "desc": "Metade da toga é noite e metade é dia. Elas não se dão bem.",
+    "cor": "#0e0e1a",
+    "detalhe": "#f0c060",
+    "brilho": "#ff9a30",
+    "enfeites": [
+     "sol",
+     "estrelas",
+     "gola",
+     "runas_orbita"
+    ],
+    "pecas": {
+     "cabeca": "Capuz do Eclipse",
+     "peito": "Toga do Eclipse",
+     "ombros": "Mantelete do Eclipse",
+     "maos": "Luvas do Eclipse",
+     "pernas": "Calças do Eclipse",
+     "pes": "Sapatos do Eclipse",
+     "capa": "Capa do Eclipse",
+     "arma": "Cajado do Eclipse",
+     "secundaria": "Livro do Eclipse",
+     "anel": "Anel do Eclipse",
+     "amuleto": "Coroa Solar",
+     "mochila": "Mochila da Penumbra"
+    }
+   },
+   {
+    "nivel": 400,
+    "nome": "do Arquimago Imortal",
+    "desc": "O dono original ainda manda cartas pedindo a toga de volta.",
+    "cor": "#2a0e4a",
+    "detalhe": "#ffd860",
+    "brilho": "#d080ff",
+    "enfeites": [
+     "gola_grande",
+     "runas_orbita",
+     "cristais",
+     "barrado",
+     "chamas"
+    ],
+    "pecas": {
+     "cabeca": "Capuz do Arquimago Imortal",
+     "peito": "Toga do Arquimago Imortal",
+     "ombros": "Mantelete do Arquimago Imortal",
+     "maos": "Luvas do Arquimago Imortal",
+     "pernas": "Calças do Arquimago Imortal",
+     "pes": "Sapatos do Arquimago Imortal",
+     "capa": "Capa do Arquimago Imortal",
+     "arma": "Cajado do Arquimago",
+     "secundaria": "Obra Completa",
+     "anel": "Anel da Imortalidade",
+     "amuleto": "Ampulheta Deitada",
+     "mochila": "Biblioteca de Costas"
+    }
+   },
+   {
+    "nivel": 425,
+    "nome": "do Mar de Estrelas",
+    "desc": "O tecido é fundo. Dá para ver galáxias girando se você olhar demais.",
+    "cor": "#0a1034",
+    "detalhe": "#c0d0ff",
+    "brilho": "#80a0ff",
+    "enfeites": [
+     "galaxia",
+     "estrelas",
+     "gola_grande",
+     "fitas",
+     "runas_orbita"
+    ],
+    "pecas": {
+     "cabeca": "Capuz do Mar de Estrelas",
+     "peito": "Toga do Mar de Estrelas",
+     "ombros": "Mantelete do Mar de Estrelas",
+     "maos": "Luvas do Mar de Estrelas",
+     "pernas": "Calças do Mar de Estrelas",
+     "pes": "Sapatos do Mar de Estrelas",
+     "capa": "Capa do Mar de Estrelas",
+     "arma": "Cetro Estelar",
+     "secundaria": "Mapa das Galáxias",
+     "anel": "Anel de Cometa",
+     "amuleto": "Nebulosa Engarrafada",
+     "mochila": "Mochila Celeste"
+    }
+   },
+   {
+    "nivel": 450,
+    "nome": "do Verbo Primordial",
+    "desc": "Tecida com a primeira palavra dita no mundo. Ela ainda ecoa.",
+    "cor": "#3a2408",
+    "detalhe": "#fff0b0",
+    "brilho": "#ffe890",
+    "enfeites": [
+     "runas_orbita",
+     "sol",
+     "gola_grande",
+     "cristais",
+     "barrado"
+    ],
+    "pecas": {
+     "cabeca": "Capuz do Verbo Primordial",
+     "peito": "Toga do Verbo Primordial",
+     "ombros": "Mantelete do Verbo Primordial",
+     "maos": "Luvas do Verbo Primordial",
+     "pernas": "Calças do Verbo Primordial",
+     "pes": "Sapatos do Verbo Primordial",
+     "capa": "Capa do Verbo Primordial",
+     "arma": "Cajado do Verbo",
+     "secundaria": "Primeira Página",
+     "anel": "Anel da Primeira Sílaba",
+     "amuleto": "Eco Preso",
+     "mochila": "Mochila do Eco"
+    }
+   },
+   {
+    "nivel": 475,
+    "nome": "do Fim do Tempo",
+    "desc": "Costurada no último segundo e entregue antes do primeiro.",
+    "cor": "#101018",
+    "detalhe": "#ff6060",
+    "brilho": "#ff4040",
+    "enfeites": [
+     "engrenagens",
+     "galaxia",
+     "gola_grande",
+     "runas_orbita",
+     "chamas"
+    ],
+    "pecas": {
+     "cabeca": "Capuz do Fim do Tempo",
+     "peito": "Toga do Fim do Tempo",
+     "ombros": "Mantelete do Fim do Tempo",
+     "maos": "Luvas do Fim do Tempo",
+     "pernas": "Calças do Fim do Tempo",
+     "pes": "Sapatos do Fim do Tempo",
+     "capa": "Capa do Fim do Tempo",
+     "arma": "Ponteiro Final",
+     "secundaria": "Último Capítulo",
+     "anel": "Anel da Hora Zero",
+     "amuleto": "Relógio Parado",
+     "mochila": "Mochila do Depois"
+    }
+   },
+   {
+    "nivel": 500,
+    "nome": "da Criação",
+    "desc": "Não é uma roupa. É o rascunho de um universo que resolveu ficar.",
+    "cor": "#14082a",
+    "detalhe": "#ffffff",
+    "brilho": "#ff90ff",
+    "enfeites": [
+     "galaxia",
+     "sol",
+     "gola_grande",
+     "runas_orbita",
+     "cristais",
+     "fitas",
+     "chamas"
+    ],
+    "pecas": {
+     "cabeca": "Capuz da Criação",
+     "peito": "Toga da Criação",
+     "ombros": "Mantelete da Criação",
+     "maos": "Luvas da Criação",
+     "pernas": "Calças da Criação",
+     "pes": "Sapatos da Criação",
+     "capa": "Capa da Criação",
+     "arma": "Pena da Criação",
+     "secundaria": "Livro que se Escreve",
+     "anel": "Anel da Criação",
+     "amuleto": "Semente de Universo",
+     "mochila": "Mochila do Infinito"
+    }
+   }
+  ],
+  "druida": [
+   {
+    "nivel": 1,
+    "nome": "do Andarilho",
+    "desc": "Couro cru costurado com tendão, gasto de tanto caminho.",
+    "cor": "#5c4228",
+    "detalhe": "#8a7048",
+    "brilho": "#000000",
+    "enfeites": [
+     "cinto",
+     "corda"
+    ],
+    "pecas": {
+     "cabeca": "Máscara do Andarilho",
+     "peito": "Gibão do Andarilho",
+     "ombros": "Ombreiras do Andarilho",
+     "maos": "Braçadeiras do Andarilho",
+     "pernas": "Perneiras do Andarilho",
+     "pes": "Botas do Andarilho",
+     "capa": "Pelego do Andarilho",
+     "arma": "Galho Torto",
+     "secundaria": "Tábua de Carvalho",
+     "anel": "Anel de Cipó",
+     "amuleto": "Semente Furada",
+     "mochila": "Alforje do Andarilho"
+    }
+   },
+   {
+    "nivel": 25,
+    "nome": "do Coletor",
+    "desc": "Bolsas de ervas por todo lado e um cheiro bom de hortelã.",
+    "cor": "#4a4a28",
+    "detalhe": "#a08a50",
+    "brilho": "#8ad04a",
+    "enfeites": [
+     "cinto",
+     "bolsos",
+     "folhas"
+    ],
+    "pecas": {
+     "cabeca": "Máscara do Coletor",
+     "peito": "Gibão do Coletor",
+     "ombros": "Ombreiras do Coletor",
+     "maos": "Braçadeiras do Coletor",
+     "pernas": "Perneiras do Coletor",
+     "pes": "Botas do Coletor",
+     "capa": "Pelego do Coletor",
+     "arma": "Cajado de Freixo",
+     "secundaria": "Escudo de Vime",
+     "anel": "Anel de Raiz",
+     "amuleto": "Maço de Ervas",
+     "mochila": "Cesto de Costas"
+    }
+   },
+   {
+    "nivel": 50,
+    "nome": "do Lobo Cinzento",
+    "desc": "Pele de um lobo velho que escolheu quem ia usá-la.",
+    "cor": "#4c4a48",
+    "detalhe": "#8c8880",
+    "brilho": "#a0c0d0",
+    "enfeites": [
+     "pele",
+     "presas",
+     "cinto"
+    ],
+    "pecas": {
+     "cabeca": "Máscara do Lobo Cinzento",
+     "peito": "Gibão do Lobo Cinzento",
+     "ombros": "Ombreiras do Lobo Cinzento",
+     "maos": "Braçadeiras do Lobo Cinzento",
+     "pernas": "Perneiras do Lobo Cinzento",
+     "pes": "Botas do Lobo Cinzento",
+     "capa": "Pelego do Lobo Cinzento",
+     "arma": "Cajado do Lobo",
+     "secundaria": "Escudo de Pele",
+     "anel": "Anel de Presa",
+     "amuleto": "Uivo Entalhado",
+     "mochila": "Mochila de Pele de Lobo"
+    }
+   },
+   {
+    "nivel": 75,
+    "nome": "do Bosque Antigo",
+    "desc": "O couro criou musgo e o musgo criou flores.",
+    "cor": "#34401e",
+    "detalhe": "#8aa050",
+    "brilho": "#90e050",
+    "enfeites": [
+     "folhas",
+     "musgo",
+     "cinto"
+    ],
+    "pecas": {
+     "cabeca": "Máscara do Bosque Antigo",
+     "peito": "Gibão do Bosque Antigo",
+     "ombros": "Ombreiras do Bosque Antigo",
+     "maos": "Braçadeiras do Bosque Antigo",
+     "pernas": "Perneiras do Bosque Antigo",
+     "pes": "Botas do Bosque Antigo",
+     "capa": "Pelego do Bosque Antigo",
+     "arma": "Raiz do Bosque",
+     "secundaria": "Escudo de Casca",
+     "anel": "Anel de Musgo",
+     "amuleto": "Bolota Antiga",
+     "mochila": "Mochila Florida"
+    }
+   },
+   {
+    "nivel": 100,
+    "nome": "do Cervo Branco",
+    "desc": "A galhada cresce na primavera e cai no inverno, como deve ser.",
+    "cor": "#6a5a44",
+    "detalhe": "#e8dcc0",
+    "brilho": "#f0f0c0",
+    "enfeites": [
+     "galhada",
+     "pele",
+     "folhas"
+    ],
+    "pecas": {
+     "cabeca": "Máscara do Cervo Branco",
+     "peito": "Gibão do Cervo Branco",
+     "ombros": "Ombreiras do Cervo Branco",
+     "maos": "Braçadeiras do Cervo Branco",
+     "pernas": "Perneiras do Cervo Branco",
+     "pes": "Botas do Cervo Branco",
+     "capa": "Pelego do Cervo Branco",
+     "arma": "Cajado da Galhada",
+     "secundaria": "Escudo do Cervo",
+     "anel": "Anel de Chifre",
+     "amuleto": "Estrela da Testa",
+     "mochila": "Mochila do Cervo"
+    }
+   },
+   {
+    "nivel": 125,
+    "nome": "da Maré Verde",
+    "desc": "Couro de peixe do fundo, com algas que nunca secam.",
+    "cor": "#1c4a4a",
+    "detalhe": "#80c8a8",
+    "brilho": "#40e0c0",
+    "enfeites": [
+     "escamas",
+     "algas",
+     "conchas"
+    ],
+    "pecas": {
+     "cabeca": "Máscara da Maré Verde",
+     "peito": "Gibão da Maré Verde",
+     "ombros": "Ombreiras da Maré Verde",
+     "maos": "Braçadeiras da Maré Verde",
+     "pernas": "Perneiras da Maré Verde",
+     "pes": "Botas da Maré Verde",
+     "capa": "Pelego da Maré Verde",
+     "arma": "Cajado de Coral",
+     "secundaria": "Casco de Tartaruga",
+     "anel": "Anel de Concha",
+     "amuleto": "Pérola Turva",
+     "mochila": "Mochila Encharcada"
+    }
+   },
+   {
+    "nivel": 150,
+    "nome": "do Urso Pardo",
+    "desc": "Pesa como um urso porque quase é um.",
+    "cor": "#4a2e1a",
+    "detalhe": "#a07040",
+    "brilho": "#ffb050",
+    "enfeites": [
+     "pele_grande",
+     "garras",
+     "presas"
+    ],
+    "pecas": {
+     "cabeca": "Máscara do Urso Pardo",
+     "peito": "Gibão do Urso Pardo",
+     "ombros": "Ombreiras do Urso Pardo",
+     "maos": "Braçadeiras do Urso Pardo",
+     "pernas": "Perneiras do Urso Pardo",
+     "pes": "Botas do Urso Pardo",
+     "capa": "Pelego do Urso Pardo",
+     "arma": "Tronco do Urso",
+     "secundaria": "Escudo da Toca",
+     "anel": "Anel da Garra",
+     "amuleto": "Pata Seca",
+     "mochila": "Mochila do Urso"
+    }
+   },
+   {
+    "nivel": 175,
+    "nome": "da Colmeia",
+    "desc": "As abelhas moram no ombro esquerdo. O direito é das vespas.",
+    "cor": "#5a4010",
+    "detalhe": "#f0b830",
+    "brilho": "#ffd040",
+    "enfeites": [
+     "favos",
+     "folhas",
+     "pele"
+    ],
+    "pecas": {
+     "cabeca": "Máscara da Colmeia",
+     "peito": "Gibão da Colmeia",
+     "ombros": "Ombreiras da Colmeia",
+     "maos": "Braçadeiras da Colmeia",
+     "pernas": "Perneiras da Colmeia",
+     "pes": "Botas da Colmeia",
+     "capa": "Pelego da Colmeia",
+     "arma": "Cajado da Colmeia",
+     "secundaria": "Escudo de Favos",
+     "anel": "Anel de Âmbar",
+     "amuleto": "Abelha Rainha",
+     "mochila": "Mochila Zumbidora"
+    }
+   },
+   {
+    "nivel": 200,
+    "nome": "do Inverno Profundo",
+    "desc": "Peles brancas com gelo entre os fios, que não derrete nem no verão.",
+    "cor": "#5a6a78",
+    "detalhe": "#e0f0ff",
+    "brilho": "#a0e0ff",
+    "enfeites": [
+     "pele_grande",
+     "cristais_gelo",
+     "presas"
+    ],
+    "pecas": {
+     "cabeca": "Máscara do Inverno Profundo",
+     "peito": "Gibão do Inverno Profundo",
+     "ombros": "Ombreiras do Inverno Profundo",
+     "maos": "Braçadeiras do Inverno Profundo",
+     "pernas": "Perneiras do Inverno Profundo",
+     "pes": "Botas do Inverno Profundo",
+     "capa": "Pelego do Inverno Profundo",
+     "arma": "Cajado de Gelo Vivo",
+     "secundaria": "Escudo da Geleira",
+     "anel": "Anel de Geada",
+     "amuleto": "Floco Eterno",
+     "mochila": "Mochila de Neve"
+    }
+   },
+   {
+    "nivel": 225,
+    "nome": "da Serpente",
+    "desc": "Escamas que trocam de cor e de humor.",
+    "cor": "#1e3a1c",
+    "detalhe": "#c0c040",
+    "brilho": "#a0ff40",
+    "enfeites": [
+     "escamas",
+     "presas",
+     "serpente"
+    ],
+    "pecas": {
+     "cabeca": "Máscara da Serpente",
+     "peito": "Gibão da Serpente",
+     "ombros": "Ombreiras da Serpente",
+     "maos": "Braçadeiras da Serpente",
+     "pernas": "Perneiras da Serpente",
+     "pes": "Botas da Serpente",
+     "capa": "Pelego da Serpente",
+     "arma": "Cajado da Serpente",
+     "secundaria": "Escudo Escamado",
+     "anel": "Anel Ouroboros",
+     "amuleto": "Dente de Veneno",
+     "mochila": "Mochila de Pele Trocada"
+    }
+   },
+   {
+    "nivel": 250,
+    "nome": "do Corvo Velho",
+    "desc": "Penas pretas coladas com resina. Os corvos obedecem, com atraso.",
+    "cor": "#1c1c24",
+    "detalhe": "#5a5a78",
+    "brilho": "#8a80ff",
+    "enfeites": [
+     "penas",
+     "garras",
+     "mascara_bico"
+    ],
+    "pecas": {
+     "cabeca": "Máscara do Corvo Velho",
+     "peito": "Gibão do Corvo Velho",
+     "ombros": "Ombreiras do Corvo Velho",
+     "maos": "Braçadeiras do Corvo Velho",
+     "pernas": "Perneiras do Corvo Velho",
+     "pes": "Botas do Corvo Velho",
+     "capa": "Pelego do Corvo Velho",
+     "arma": "Cajado do Corvo",
+     "secundaria": "Asa Fechada",
+     "anel": "Anel do Presságio",
+     "amuleto": "Olho de Corvo",
+     "mochila": "Mochila de Penas"
+    }
+   },
+   {
+    "nivel": 275,
+    "nome": "do Coração da Selva",
+    "desc": "Cipós vivos apertam o couro no corpo e afrouxam na hora de dormir.",
+    "cor": "#1c4420",
+    "detalhe": "#e05a80",
+    "brilho": "#ff70a0",
+    "enfeites": [
+     "cipos",
+     "flores",
+     "folhas",
+     "galhada"
+    ],
+    "pecas": {
+     "cabeca": "Máscara do Coração da Selva",
+     "peito": "Gibão do Coração da Selva",
+     "ombros": "Ombreiras do Coração da Selva",
+     "maos": "Braçadeiras do Coração da Selva",
+     "pernas": "Perneiras do Coração da Selva",
+     "pes": "Botas do Coração da Selva",
+     "capa": "Pelego do Coração da Selva",
+     "arma": "Cajado da Selva",
+     "secundaria": "Escudo Carnívoro",
+     "anel": "Anel de Orquídea",
+     "amuleto": "Coração Verde",
+     "mochila": "Mochila Trepadeira"
+    }
+   },
+   {
+    "nivel": 300,
+    "nome": "da Tempestade de Areia",
+    "desc": "Couro de deserto, marcado pelo vento em desenhos que lembram um mapa.",
+    "cor": "#7a5a34",
+    "detalhe": "#e8c888",
+    "brilho": "#ffd890",
+    "enfeites": [
+     "fitas_couro",
+     "escamas",
+     "presas",
+     "ossos"
+    ],
+    "pecas": {
+     "cabeca": "Máscara da Tempestade de Areia",
+     "peito": "Gibão da Tempestade de Areia",
+     "ombros": "Ombreiras da Tempestade de Areia",
+     "maos": "Braçadeiras da Tempestade de Areia",
+     "pernas": "Perneiras da Tempestade de Areia",
+     "pes": "Botas da Tempestade de Areia",
+     "capa": "Pelego da Tempestade de Areia",
+     "arma": "Cajado das Dunas",
+     "secundaria": "Escudo de Escorpião",
+     "anel": "Anel de Areia",
+     "amuleto": "Vidro de Raio",
+     "mochila": "Mochila do Deserto"
+    }
+   },
+   {
+    "nivel": 325,
+    "nome": "da Mata Queimada",
+    "desc": "Casca carbonizada por fora, brasa por dentro. Já está brotando.",
+    "cor": "#241a14",
+    "detalhe": "#ff7a30",
+    "brilho": "#ff6a20",
+    "enfeites": [
+     "casca",
+     "brasas",
+     "galhada"
+    ],
+    "pecas": {
+     "cabeca": "Máscara da Mata Queimada",
+     "peito": "Gibão da Mata Queimada",
+     "ombros": "Ombreiras da Mata Queimada",
+     "maos": "Braçadeiras da Mata Queimada",
+     "pernas": "Perneiras da Mata Queimada",
+     "pes": "Botas da Mata Queimada",
+     "capa": "Pelego da Mata Queimada",
+     "arma": "Tronco em Brasa",
+     "secundaria": "Escudo de Carvão",
+     "anel": "Anel de Cinza Viva",
+     "amuleto": "Broto Teimoso",
+     "mochila": "Mochila Chamuscada"
+    }
+   },
+   {
+    "nivel": 350,
+    "nome": "do Espírito da Montanha",
+    "desc": "Pedras pequenas crescem no couro como cogumelos.",
+    "cor": "#3c4048",
+    "detalhe": "#a8b0a0",
+    "brilho": "#90ffc0",
+    "enfeites": [
+     "pedras",
+     "musgo",
+     "pele_grande",
+     "chifres"
+    ],
+    "pecas": {
+     "cabeca": "Máscara do Espírito da Montanha",
+     "peito": "Gibão do Espírito da Montanha",
+     "ombros": "Ombreiras do Espírito da Montanha",
+     "maos": "Braçadeiras do Espírito da Montanha",
+     "pernas": "Perneiras do Espírito da Montanha",
+     "pes": "Botas do Espírito da Montanha",
+     "capa": "Pelego do Espírito da Montanha",
+     "arma": "Coluna da Montanha",
+     "secundaria": "Escudo do Paredão",
+     "anel": "Anel de Granito",
+     "amuleto": "Pedra que Respira",
+     "mochila": "Mochila de Rocha"
+    }
+   },
+   {
+    "nivel": 375,
+    "nome": "da Lua Selvagem",
+    "desc": "Quem a veste na lua cheia acorda longe de casa e muito feliz.",
+    "cor": "#22283c",
+    "detalhe": "#c0d0f0",
+    "brilho": "#a0c0ff",
+    "enfeites": [
+     "pele_grande",
+     "luas",
+     "penas",
+     "garras"
+    ],
+    "pecas": {
+     "cabeca": "Máscara da Lua Selvagem",
+     "peito": "Gibão da Lua Selvagem",
+     "ombros": "Ombreiras da Lua Selvagem",
+     "maos": "Braçadeiras da Lua Selvagem",
+     "pernas": "Perneiras da Lua Selvagem",
+     "pes": "Botas da Lua Selvagem",
+     "capa": "Pelego da Lua Selvagem",
+     "arma": "Cajado da Lua Selvagem",
+     "secundaria": "Escudo da Lua Cheia",
+     "anel": "Anel do Uivo",
+     "amuleto": "Lua Entalhada",
+     "mochila": "Mochila da Alcateia"
+    }
+   },
+   {
+    "nivel": 400,
+    "nome": "da Árvore-Mãe",
+    "desc": "Cortada de um galho que a Árvore-Mãe deu de presente. Ela sabe onde você está.",
+    "cor": "#3a2c16",
+    "detalhe": "#80e060",
+    "brilho": "#80ff60",
+    "enfeites": [
+     "casca",
+     "galhada_grande",
+     "folhas",
+     "flores",
+     "cipos"
+    ],
+    "pecas": {
+     "cabeca": "Máscara da Árvore-Mãe",
+     "peito": "Gibão da Árvore-Mãe",
+     "ombros": "Ombreiras da Árvore-Mãe",
+     "maos": "Braçadeiras da Árvore-Mãe",
+     "pernas": "Perneiras da Árvore-Mãe",
+     "pes": "Botas da Árvore-Mãe",
+     "capa": "Pelego da Árvore-Mãe",
+     "arma": "Galho da Árvore-Mãe",
+     "secundaria": "Escudo da Seiva",
+     "anel": "Anel da Seiva",
+     "amuleto": "Fruto Proibido",
+     "mochila": "Mochila do Jardim"
+    }
+   },
+   {
+    "nivel": 425,
+    "nome": "do Dragão Verde",
+    "desc": "Couro de dragão, curtido no próprio fogo.",
+    "cor": "#143c1c",
+    "detalhe": "#d0e060",
+    "brilho": "#80ff30",
+    "enfeites": [
+     "escamas_dragao",
+     "chifres",
+     "garras",
+     "asas_folha"
+    ],
+    "pecas": {
+     "cabeca": "Máscara do Dragão Verde",
+     "peito": "Gibão do Dragão Verde",
+     "ombros": "Ombreiras do Dragão Verde",
+     "maos": "Braçadeiras do Dragão Verde",
+     "pernas": "Perneiras do Dragão Verde",
+     "pes": "Botas do Dragão Verde",
+     "capa": "Pelego do Dragão Verde",
+     "arma": "Espinha do Dragão Verde",
+     "secundaria": "Escama-Mãe",
+     "anel": "Anel de Escama",
+     "amuleto": "Olho do Dragão Verde",
+     "mochila": "Mochila Dracônica"
+    }
+   },
+   {
+    "nivel": 450,
+    "nome": "do Titã da Natureza",
+    "desc": "Metade armadura, metade paisagem.",
+    "cor": "#2c3818",
+    "detalhe": "#b0c880",
+    "brilho": "#a0ff70",
+    "enfeites": [
+     "pedras",
+     "casca",
+     "galhada_grande",
+     "flores",
+     "musgo"
+    ],
+    "pecas": {
+     "cabeca": "Máscara do Titã da Natureza",
+     "peito": "Gibão do Titã da Natureza",
+     "ombros": "Ombreiras do Titã da Natureza",
+     "maos": "Braçadeiras do Titã da Natureza",
+     "pernas": "Perneiras do Titã da Natureza",
+     "pes": "Botas do Titã da Natureza",
+     "capa": "Pelego do Titã da Natureza",
+     "arma": "Punho do Titã",
+     "secundaria": "Colina Portátil",
+     "anel": "Anel do Continente",
+     "amuleto": "Fóssil Vivo",
+     "mochila": "Mochila do Vale"
+    }
+   },
+   {
+    "nivel": 475,
+    "nome": "do Mundo Selvagem",
+    "desc": "Todos os bichos que já existiram deixaram uma marca neste couro.",
+    "cor": "#30201a",
+    "detalhe": "#f0c070",
+    "brilho": "#ffd060",
+    "enfeites": [
+     "pele_grande",
+     "penas",
+     "presas",
+     "galhada_grande",
+     "espiritos"
+    ],
+    "pecas": {
+     "cabeca": "Máscara do Mundo Selvagem",
+     "peito": "Gibão do Mundo Selvagem",
+     "ombros": "Ombreiras do Mundo Selvagem",
+     "maos": "Braçadeiras do Mundo Selvagem",
+     "pernas": "Perneiras do Mundo Selvagem",
+     "pes": "Botas do Mundo Selvagem",
+     "capa": "Pelego do Mundo Selvagem",
+     "arma": "Cajado dos Mil Bichos",
+     "secundaria": "Escudo do Bando",
+     "anel": "Anel da Cadeia",
+     "amuleto": "Totem Vivo",
+     "mochila": "Arca de Costas"
+    }
+   },
+   {
+    "nivel": 500,
+    "nome": "de Gaia",
+    "desc": "O planeta emprestou a própria pele. Pediu para devolver sem arranhões.",
+    "cor": "#0e2c1c",
+    "detalhe": "#ffe890",
+    "brilho": "#70ffb0",
+    "enfeites": [
+     "casca",
+     "galhada_grande",
+     "flores",
+     "asas_folha",
+     "espiritos",
+     "cristais_gelo",
+     "brasas"
+    ],
+    "pecas": {
+     "cabeca": "Máscara de Gaia",
+     "peito": "Gibão de Gaia",
+     "ombros": "Ombreiras de Gaia",
+     "maos": "Braçadeiras de Gaia",
+     "pernas": "Perneiras de Gaia",
+     "pes": "Botas de Gaia",
+     "capa": "Pelego de Gaia",
+     "arma": "Eixo do Mundo",
+     "secundaria": "Horizonte",
+     "anel": "Anel de Gaia",
+     "amuleto": "Núcleo de Gaia",
+     "mochila": "Jardim Suspenso"
+    }
+   }
+  ]
+ }
+}

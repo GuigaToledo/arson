@@ -3,6 +3,8 @@ extends Node2D
 ## Baú de uma casa à venda: compra a casa, guarda e tira coisas e escolhe onde acordar.
 ## A janela segue o mesmo estilo das conversas e dos menus.
 
+const Vitrine := preload("res://scripts/ui/vitrine.gd")
+var _memoria := {}
 var id := ""
 var predio: Building
 ## Ponto onde o personagem acorda quando mora aqui (posição no mundo).
@@ -78,23 +80,8 @@ func abrir(p: Player) -> void:
 	_camada = CanvasLayer.new()
 	_camada.layer = 5
 	add_child(_camada)
-	var centro := CenterContainer.new()
-	centro.set_anchors_preset(Control.PRESET_FULL_RECT)
-	centro.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_camada.add_child(centro)
-	var caixa := PanelContainer.new()
-	caixa.add_theme_stylebox_override("panel", UiKit.box())
-	centro.add_child(caixa)
-	var vp := get_viewport().get_visible_rect().size
-	var r := UiKit.center_rect(vp, Vector2(600, 440))
-	var rolagem := ScrollContainer.new()
-	rolagem.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	rolagem.custom_minimum_size = Vector2(r.size.x - 28, minf(r.size.y, vp.y - 40.0))
-	caixa.add_child(rolagem)
-	_col = VBoxContainer.new()
-	_col.add_theme_constant_override("separation", 6)
-	_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	rolagem.add_child(_col)
+	var minha: bool = HouseStore.tem(id)
+	_col = UiKit.montar_janela(_camada, Vector2(900, 560) if minha else Vector2(560, 380), fechar)
 	_render()
 
 
@@ -113,20 +100,6 @@ func _unhandled_input(ev: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-func _linha(texto: String, botao: String, acao: Callable, ativo := true) -> void:
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 8)
-	var l := UiKit.label(texto, 14)
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	h.add_child(l)
-	var b := UiKit.button(botao, acao, 13)
-	b.custom_minimum_size = Vector2(96, 36)
-	b.disabled = not ativo
-	h.add_child(b)
-	_col.add_child(h)
-
-
 func _fazer(msg: String) -> void:
 	_aviso = msg
 	_render()
@@ -138,96 +111,127 @@ func _render() -> void:
 	for f in _col.get_children():
 		f.queue_free()
 	var c: Array = HouseStore.dados(id)
-	_col.add_child(UiKit.title(str(c[0]), 22))
-	if _aviso != "":
-		_col.add_child(UiKit.label(_aviso, 13, UiKit.EMBER))
+	_col.add_child(UiKit.cabeca(str(c[0])))
 	if not HouseStore.tem(id):
-		var t := UiKit.label("À venda por %d de ouro. Baú com %d espaços, dividido entre todos os seus personagens neste aparelho, e você pode acordar aqui.\nVocê tem %d de ouro." % [int(c[1]), int(c[2]), player.gold], 15, UiKit.DIM)
-		t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		_col.add_child(t)
-		if id == HouseStore.CASA_PRESENTE and HouseStore.quest_casa_aceita(player):
-			var pr := UiKit.label("Presente do templo: Lira pediu que esta casa fosse sua, sem custo.", 14, Color(0.65, 1.0, 0.65))
-			pr.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			_col.add_child(pr)
-			_col.add_child(UiKit.button("Receber a casa (grátis)", func(): _fazer(HouseStore.receber_presente(player, id)), 15, true))
-		_col.add_child(UiKit.button("Comprar por %d ouro" % int(c[1]), func(): _fazer(HouseStore.comprar(player, id)), 15, true))
-		_col.add_child(UiKit.button("Fechar", fechar, 14))
+		_a_venda(c)
 		return
-	var topo := HBoxContainer.new()
-	topo.add_theme_constant_override("separation", 6)
-	for a in [["itens", "Itens"], ["saque", "Saque"], ["ouro", "Ouro"]]:
-		var chave: String = a[0]
-		var b := UiKit.button(a[1], func():
-			_aba = chave
-			_aviso = ""
-			_render(), 14, _aba == chave)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		topo.add_child(b)
-	var sair := UiKit.button("Fechar", fechar, 14)
-	sair.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	topo.add_child(sair)
-	_col.add_child(topo)
-	_col.add_child(UiKit.label("Baú sem limite · %d itens e %d pilhas guardados" % [HouseStore.itens.size(), HouseStore._pilhas(HouseStore.saque)] if HouseStore.ilimitado() else "Baú: %d/%d espaços" % [HouseStore.usados(), HouseStore.capacidade()], 13, UiKit.DIM))
+	(_col.get_parent() as Control).custom_minimum_size = Vector2(900, 560).min(get_viewport().get_visible_rect().size - Vector2(24, 24))
+	_col.add_child(UiKit.abas([["itens", "Equipamentos"], ["saque", "Materiais"], ["ouro", "Ouro"]], _aba, func(a: String):
+		_aba = a
+		_aviso = ""
+		_render()))
+	var faixa := HBoxContainer.new()
+	faixa.add_theme_constant_override("separation", 8)
+	var l := UiKit.label(_aviso if _aviso != "" else ("Baú sem limite · %d itens e %d pilhas guardados" % [HouseStore.itens.size(), HouseStore._pilhas(HouseStore.saque)] if HouseStore.ilimitado() else "Baú: %d de %d espaços" % [HouseStore.usados(), HouseStore.capacidade()]), 13, UiKit.EMBER if _aviso != "" else UiKit.DIM)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	faixa.add_child(l)
 	if player.casa == id:
-		_col.add_child(UiKit.label("Você acorda aqui.", 13, Color(0.65, 1.0, 0.65)))
+		faixa.add_child(UiKit.label("Você acorda aqui", 13, Color(0.65, 1.0, 0.65)))
 	else:
-		_col.add_child(UiKit.button("Morar aqui (acordar nesta casa)", func():
+		faixa.add_child(UiKit.botao("Acordar nesta casa", func():
 			player.casa = id
 			player.save()
 			_fazer("Pronto: você passa a acordar aqui."), 13))
+	_col.add_child(faixa)
 	match _aba:
-		"itens":
-			_col.add_child(UiKit.title("No baú", 16))
-			if HouseStore.itens.is_empty():
-				_col.add_child(UiKit.label("Nada guardado.", 13, UiKit.DIM))
-			for iid in HouseStore.itens:
-				var s := str(iid)
-				_linha(_nome(s), "Pegar", func(): _fazer(HouseStore.pegar_item(player, s)))
-			_col.add_child(UiKit.title("Na sua bolsa", 16))
-			var vestidos: Array = player.equipment.to_ids().values()
-			var algum := false
-			for iid in player.bag:
-				if vestidos.has(str(iid)):
-					continue
-				algum = true
-				var s := str(iid)
-				_linha(_nome(s), "Guardar", func(): _fazer(HouseStore.guardar_item(player, s)))
-			if not algum:
-				_col.add_child(UiKit.label("Só os itens vestidos (tire-os para guardar).", 13, UiKit.DIM))
-		"saque":
-			_col.add_child(UiKit.title("No baú", 16))
-			if HouseStore.saque.is_empty():
-				_col.add_child(UiKit.label("Nada guardado.", 13, UiKit.DIM))
-			for k in HouseStore.saque:
-				var s := str(k)
-				_linha("%s ×%d" % [Loot.nome(s), int(HouseStore.saque[k])], "Pegar", func(): _fazer(HouseStore.pegar_saque(player, s)))
-			_col.add_child(UiKit.title("Na sua bolsa", 16))
-			if player.loot.is_empty():
-				_col.add_child(UiKit.label("Sem saque.", 13, UiKit.DIM))
-			for k in player.loot:
-				var s := str(k)
-				_linha("%s ×%d" % [Loot.nome(s), int(player.loot[k])], "Guardar", func(): _fazer(HouseStore.guardar_saque(player, s)))
-		"ouro":
-			_col.add_child(UiKit.label("No baú: %d ouro   ·   com você: %d ouro" % [HouseStore.ouro, player.gold], 15))
-			for q in [100, 1000]:
-				var v: int = q
-				_linha("Guardar %d" % v, "Guardar", func():
-					HouseStore.mover_ouro(player, v)
-					_fazer(""), player.gold > 0)
-				_linha("Tirar %d" % v, "Tirar", func():
-					HouseStore.mover_ouro(player, -v)
-					_fazer(""), HouseStore.ouro > 0)
-			_linha("Guardar todo o ouro", "Guardar", func():
-				HouseStore.mover_ouro(player, player.gold)
-				_fazer(""), player.gold > 0)
-			_linha("Tirar todo o ouro", "Tirar", func():
-				HouseStore.mover_ouro(player, -HouseStore.ouro)
-				_fazer(""), HouseStore.ouro > 0)
+		"itens": _vitrine(_itens(), "Nada guardado e nada solto na mochila.")
+		"saque": _vitrine(_materiais(), "Nenhum material guardado nem na mochila.")
+		"ouro": _ouro()
 
 
-func _nome(iid: String) -> String:
-	var it := ItemDB.get_item(iid)
-	if it == null:
-		return iid
-	var s := "%s (nv %d)" % [it.display_name, it.level_req]
-	return s if it.detalhes == "" else s + "\n" + it.detalhes
+func _a_venda(c: Array) -> void:
+	var folha := PanelContainer.new()
+	folha.add_theme_stylebox_override("panel", UiKit.pergaminho())
+	folha.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_col.add_child(folha)
+	var v := VBoxContainer.new()
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_theme_constant_override("separation", 10)
+	folha.add_child(v)
+	var presente: bool = id == HouseStore.CASA_PRESENTE and HouseStore.quest_casa_aceita(player)
+	var textos := ["Baú com %d espaços, dividido entre todos os seus personagens neste aparelho. Você também pode acordar aqui." % int(c[2]),
+		"Presente do templo: Lira pediu que esta casa fosse sua, sem custo." if presente else "Preço: %s de ouro. Você tem %s." % [Vitrine.milhar(int(c[1])), Vitrine.milhar(player.gold)]]
+	if _aviso != "":
+		textos.append(_aviso)
+	for tx: String in textos:
+		var l := UiKit.label(tx, 15, UiKit.PAPEL if tx != _aviso else Color(0.55, 0.08, 0.02))
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(l)
+	if presente:
+		_col.add_child(UiKit.botao("Receber a casa (grátis)", func(): _fazer(HouseStore.receber_presente(player, id)), 15, true))
+	else:
+		_col.add_child(UiKit.botao("Comprar por %s de ouro" % Vitrine.milhar(int(c[1])), func(): _fazer(HouseStore.comprar(player, id)), 15, true))
+
+
+func _vitrine(lista: Array, vazio: String) -> void:
+	if not _memoria.has(_aba):
+		_memoria[_aba] = {}
+	var v := Vitrine.new()
+	v.vazio = vazio
+	_col.add_child(v)
+	v.montar(lista, player, _memoria[_aba])
+
+
+func _itens() -> Array:
+	var out := []
+	for iid in HouseStore.itens:
+		var s := str(iid)
+		var it := ItemDB.get_item(s)
+		if it != null:
+			out.append({"id": "b:" + s, "nome": it.display_name, "item": it, "grupo": "No baú", "rotulo": "no baú", "acoes": [["Pegar", func(): _fazer(HouseStore.pegar_item(player, s)), true]]})
+	var vestidos: Array = player.equipment.to_ids().values()
+	for iid in player.bag:
+		var s := str(iid)
+		var it := ItemDB.get_item(s)
+		if it != null and not vestidos.has(s):
+			out.append({"id": "m:" + s, "nome": it.display_name, "item": it, "grupo": "Na mochila", "rotulo": "comigo", "acoes": [["Guardar", func(): _fazer(HouseStore.guardar_item(player, s)), true]]})
+	return out
+
+
+func _materiais() -> Array:
+	var out := []
+	for k in HouseStore.saque:
+		var s := str(k)
+		out.append({"id": "b:" + s, "nome": Loot.nome(s), "loot": s, "q": int(HouseStore.saque[k]), "grupo": "No baú", "rotulo": "no baú", "texto": "%d no baú, %d com você." % [int(HouseStore.saque[k]), int(player.loot.get(s, 0))], "acoes": [["Pegar", func(): _fazer(HouseStore.pegar_saque(player, s)), true]]})
+	for k in player.loot:
+		var s := str(k)
+		out.append({"id": "m:" + s, "nome": Loot.nome(s), "loot": s, "q": int(player.loot[k]), "grupo": "Na mochila", "rotulo": "comigo", "texto": "%d com você, %d no baú." % [int(player.loot[k]), int(HouseStore.saque.get(s, 0))], "acoes": [["Guardar", func(): _fazer(HouseStore.guardar_saque(player, s)), true]]})
+	return out
+
+
+func _ouro() -> void:
+	var lados := HBoxContainer.new()
+	lados.add_theme_constant_override("separation", 12)
+	lados.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_col.add_child(lados)
+	for lado in [["Com você", player.gold, "Guardar", 1], ["No baú", HouseStore.ouro, "Tirar", -1]]:
+		var q := PanelContainer.new()
+		q.add_theme_stylebox_override("panel", UiKit.quadro(20.0))
+		q.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lados.add_child(q)
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 8)
+		q.add_child(v)
+		v.add_child(UiKit.cabeca(str(lado[0]), 17))
+		var moeda := Vitrine.espaco({"arte": load("res://assets/itens/mat/moeda_f.png")}, 84)
+		v.add_child(moeda)
+		var l := UiKit.label(Vitrine.milhar(int(lado[1])), 24, Color(1, 0.85, 0.4), true)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(l)
+		var folga := Control.new()
+		folga.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		v.add_child(folga)
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 6)
+		for n in [100, 1000, 10000, int(lado[1])]:
+			var quanto: int = n
+			var sinal: int = lado[3]
+			var b := UiKit.botao("%s tudo" % lado[2] if h.get_child_count() == 3 else Vitrine.milhar(quanto), func():
+				HouseStore.mover_ouro(player, quanto * sinal)
+				_fazer(""), 13, h.get_child_count() == 3)
+			b.disabled = int(lado[1]) <= 0
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			h.add_child(b)
+		v.add_child(h)

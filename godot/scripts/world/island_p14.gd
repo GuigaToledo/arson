@@ -42,6 +42,8 @@ func start_game(slot: int) -> void:
 		add_child.call_deferred(load("res://scripts/world/teste_limite.gd").new())
 	if "--teste-necro" in OS.get_cmdline_user_args():
 		load("res://scripts/world/teste_necro.gd").run.call_deferred(self)
+	if "--teste-menus" in OS.get_cmdline_user_args():
+		load("res://scripts/world/teste_menus.gd").run(self)
 	if "--teste-sabio" in OS.get_cmdline_user_args():
 		load("res://scripts/world/teste_sabio.gd").run(self)
 	if "--teste-rendimento" in OS.get_cmdline_user_args():

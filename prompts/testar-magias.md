@@ -453,3 +453,9 @@ Teste automático: `--teste-necro --so-novas` (uma só: `--parte=escudo`, `espin
 - [ ] Com cada classe no automático: ele não fica parado e troca de magia quando o monstro resiste.
 - [ ] Vida baixa: usa a cura certa; bênção, aura e espírito voltam sozinhos.
 - [ ] Monstro fraco sozinho: não gasta as primordiais nele.
+
+## Lojas, missões e conversas — v0.26.66
+
+- [ ] Comprar e vender em cada loja; clique duplo; busca com a mochila cheia; "Vender por" pede confirmação quando leva equipamento.
+- [ ] Elyra: aceitar, "Levar-me até lá", entregar, missão de chefe e recompensas.
+- [ ] Leilão e troca com outro jogador de verdade (só testei com um jogador de mentira).

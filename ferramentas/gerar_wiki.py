@@ -354,7 +354,37 @@ regras = [
     'Morrer faz perder um pouco da experiência e voltar ao templo ou à sua casa.',
 ]
 
-json.dump({'tipos': tipos, 'elementos': elementos, 'luz_desc': luz_desc, 'classes': classes, 'itens': itens,
+# ---- conjuntos por classe, um a cada 25 níveis (data/conjuntos_classe.json); a conta dos atributos é a de equipment/item_curva.gd
+_curva = ler('scripts/equipment/item_curva.gd')
+_fr = {k.lower(): json.loads(re.search(r'const %s := (\[[^\]]*\])' % k, _curva).group(1)) for k in ('DEFESA', 'VIDA', 'MANA', 'MAGIA')}
+_esp = {'cabeca': 0, 'peito': 1, 'ombros': 2, 'maos': 3, 'pernas': 4, 'pes': 5, 'capa': 6, 'arma': 7, 'secundaria': 8, 'amuleto': 9, 'anel': 10}
+
+
+def atributos(peca, l, aj, els):
+    if peca not in _esp:
+        return {'espaços': 10 + l // 5}
+    e = _esp[peca]
+    tot = {'defesa': 14 + 0.8 * l, 'vida': 30 + 6 * l + 0.002 * l * l, 'mana': 30 + 4 * l, 'magia': 12 + 0.5 * l}
+    el = (4 + 0.2 * l) * {7: 0.55, 8: 0.45}.get(e, 0)
+    st = {k: tot[k] * _fr[k][e] * aj.get(k, 1) for k in tot if _fr[k][e] > 0}
+    if el and not els:
+        st['magia'] += el * 1.2
+    if e == 7:
+        st['ataque'] = 10 + 1.2 * l
+    for x in els if el else []:
+        st[x] = el * 2 / len(els)
+    if e == 5:
+        st['velocidade'] = min(18, 4 + l // 15) * aj.get('velocidade', 1)
+    return {k: max(1, int(v + 0.5)) for k, v in st.items()}
+
+
+por_classe = ler_json('data/conjuntos_classe.json', {})
+for _c, _lista in por_classe.get('conjuntos', {}).items():
+    for _s in _lista:
+        _s['pronto'] = _s['nivel'] <= por_classe['prontos'].get(_c, 0)
+        _s['atributos'] = {p: atributos(p, _s['nivel'], por_classe['ajuste'][_c], por_classe['elementos'][_c]) for p in _s['pecas']}
+
+json.dump({'por_classe': por_classe, 'tipos': tipos, 'elementos': elementos, 'luz_desc': luz_desc, 'classes': classes, 'itens': itens,
            'monstros': monstros, 'regioes': regioes, 'npcs': npcs, 'regras': regras, 'paginas': paginas},
           open(out, 'w', encoding='utf-8'), ensure_ascii=False)
 print('wiki:', len(classes), 'classes,', len(elementos), 'elementos,', len(monstros), 'monstros,', len(itens), 'itens')

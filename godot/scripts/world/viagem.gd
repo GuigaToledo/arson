@@ -114,7 +114,7 @@ func abrir_menu(pl) -> void:
 	_painel.layer = 60
 	add_child(_painel)
 	var fundo := PanelContainer.new()
-	fundo.add_theme_stylebox_override("panel", UiKit.box())
+	fundo.add_theme_stylebox_override("panel", UiKit.janela())
 	var vp := get_viewport().get_visible_rect().size
 	var r := UiKit.center_rect(vp, Vector2(460, 470))
 	fundo.position = r.position
@@ -141,7 +141,7 @@ func abrir_menu(pl) -> void:
 			lista.add_child(UiKit.label("%s: torne-se %s com o regente (nível %d)" % [il.nome, pl.titulo_primordial(), Pilares.NIVEL_REI], 13, Color(0.7, 0.55, 0.8)))
 		elif liberada(k, pl.chefes_mortos):
 			var destino := Vector2(float(il.chegada[0]), float(il.chegada[1]))
-			lista.add_child(UiKit.button("%s (nível %d+)" % [il.nome, int(il.faixa[0])], _ir.bind(pl, destino)))
+			lista.add_child(UiKit.botao("%s (nível %d+)" % [il.nome, int(il.faixa[0])], _ir.bind(pl, destino)))
 		else:
 			var quem: String = PRIMEIRO_CHEFE if k == 0 else str(lis[k - 1].chefe)
 			var nome := str(Monster.TYPES.get(quem, {}).get("name", Monster.TYPES.get(quem, {}).get("nome", quem)))
@@ -156,8 +156,8 @@ func abrir_menu(pl) -> void:
 		var p: Array = pl.pontos[n]
 		var faixa: Array = isl._faixas.get(n, [])
 		var txt := n if faixa.is_empty() else "%s (nível %d a %d)" % [n, int(faixa[0]), int(faixa[1])]
-		lista.add_child(UiKit.button(txt, _ir.bind(pl, Vector2(float(p[0]), float(p[1])))))
-	col.add_child(UiKit.button("Ficar na cidade", fechar, 15, true))
+		lista.add_child(UiKit.botao(txt, _ir.bind(pl, Vector2(float(p[0]), float(p[1])))))
+	col.add_child(UiKit.botao("Ficar na cidade", fechar, 15, true))
 
 
 func fechar() -> void:

@@ -29,6 +29,7 @@ func _marcar() -> void:
 
 
 func _init() -> void:
+	add_to_group("quests_hud")
 	add_theme_constant_override("separation", 4)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -41,26 +42,37 @@ func _botao(chave: String) -> Button:
 	b.custom_minimum_size = Vector2(206, 26)
 	b.size_flags_horizontal = Control.SIZE_SHRINK_END
 	b.add_theme_font_size_override("font_size", 10)  # 20% menor que os 12 de antes
+	b.icon = load("res://assets/itens/mat/hud_%s.png" % chave)
+	b.add_theme_constant_override("icon_max_width", 22)
+	b.add_theme_constant_override("h_separation", 6)
 	b.pressed.connect(seguir.bind(chave))
+	# o quanto falta, numa barra fina no pé do quadro
+	var pr := ProgressBar.new()
+	pr.name = "Barra"
+	pr.show_percentage = false
+	pr.max_value = 1.0
+	pr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pr.add_theme_stylebox_override("background", UiKit.inner(Color(0.03, 0.02, 0.02, 0.9), Color(0.25, 0.16, 0.08), 2, 0))
+	pr.add_theme_stylebox_override("fill", UiKit.inner(Color(0.8, 0.2, 0.06), Color(0.3, 0.06, 0.02), 2, 0))
+	pr.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	pr.offset_left = 9
+	pr.offset_right = -9
+	pr.offset_top = -10
+	pr.offset_bottom = -6
+	b.add_child(pr)
 	add_child(b)
 	botoes[chave] = b
 	return b
 
 
 func _vestir(b: Button, ativa: bool) -> void:
-	var borda := Color(0.35, 0.95, 1.0) if ativa else Color(0.5, 0.38, 0.22)
 	for st in ["normal", "hover", "pressed"]:
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(0.08, 0.06, 0.05, 0.8) if not ativa else Color(0.05, 0.14, 0.16, 0.9)
-		sb.border_color = borda
-		sb.set_border_width_all(2 if ativa else 1)
-		sb.set_corner_radius_all(6)
-		sb.content_margin_left = 7
-		sb.content_margin_right = 7
-		sb.content_margin_top = 3
-		sb.content_margin_bottom = 3
+		var sb: StyleBox = UiKit.quadro(9.0)
+		sb.set("tom_fundo", Color(1.25, 0.62, 0.5, 0.96) if ativa else Color(0.7, 0.66, 0.66, 0.88))
+		sb.set("tom", Color.WHITE if ativa or st == "hover" else Color(0.72, 0.68, 0.66))
+		sb.content_margin_bottom = 12.0
 		b.add_theme_stylebox_override(st, sb)
-	var cor := Color(1, 0.85, 0.5) if not ativa else Color(0.85, 1.0, 1.0)
+	var cor := Color(1, 0.93, 0.78) if ativa else Color(0.93, 0.78, 0.52)
 	for c in ["font_color", "font_hover_color", "font_pressed_color"]:
 		b.add_theme_color_override(c, cor)
 	b.set_meta("ativa", ativa)
@@ -134,8 +146,21 @@ func atualizar() -> void:
 			b.text = t
 			b.size = Vector2.ZERO
 		b.visible = true
+		(b.get_node("Barra") as ProgressBar).value = _quanto(chave)
 		if not b.has_meta("ativa") or bool(b.get_meta("ativa")) != (seguindo == chave):
 			_vestir(b, seguindo == chave)
+
+
+## De 0 a 1: quanto da missão já foi.
+func _quanto(chave: String) -> float:
+	match chave:
+		"caca":
+			var tk: Dictionary = player.task
+			var precisa := float(int(tk.get("need", 1)) + int(tk.get("need_item", 0)))
+			return clampf((mini(int(tk.get("count", 0)), int(tk.get("need", 1))) + mini(int(tk.get("count_item", 0)), int(tk.get("need_item", 0)))) / maxf(1.0, precisa), 0.0, 1.0)
+		"mochila":
+			return 1.0 if bool(player.mochila_missao.get("feito", false)) else 0.0
+	return float(Tut.passo(player)) / Tut.PASSOS
 
 
 ## Posição no mundo do objetivo seguido (Vector2.INF = nada a mostrar).
