@@ -1,3 +1,7 @@
+import { Contas } from "./contas.js";
+
+export { Contas };
+
 // Servidor de sinalização do Arson, compatível com o protocolo do PeerJS (peerjs-server):
 //   GET  /peerjs/id                      -> um id aleatório (o navegador pede quando não escolhe um)
 //   WS   /peerjs?key=&id=&token=         -> registra o id; manda {type:"OPEN"}
@@ -43,6 +47,9 @@ export default {
       return new Response("origem não permitida", { status: 403, headers: CORS });
     }
     // um objeto só, criado na América do Sul (perto dos jogadores)
+    if (url.pathname.startsWith("/conta")) {
+      return env.CONTAS.get(env.CONTAS.idFromName("global-sam2"), { locationHint: "sam" }).fetch(req);
+    }
     return env.SALA.get(env.SALA.idFromName("global-sam2"), { locationHint: "sam" }).fetch(req);
   },
 };
@@ -249,7 +256,7 @@ export class Sala {
       return new Response(idAleatorio(), { headers: { ...CORS, "content-type": "text/plain" } });
     }
     if (url.pathname.startsWith("/admin/")) return this.admin(req, url, ipReq);
-    if (["/status", "/avisos", "/pendencias"].includes(url.pathname) && this.excedeu("consulta", ipReq)) return devagar();
+    if (["/status", "/avisos", "/pendencias", "/pulso"].includes(url.pathname) && this.excedeu("consulta", ipReq)) return devagar();
     if (url.pathname === "/entrar" && req.method === "POST") {
       if (this.excedeu("entrar", ipReq)) return devagar();
       const c = await req.json().catch(() => ({}));
@@ -275,6 +282,20 @@ export class Sala {
       const out = [];
       for (const [k, v] of await this.state.storage.list({ prefix: `pend:${inst}:` })) { out.push(v); await this.state.storage.delete(k); }
       return json(out);
+    }
+    // uma consulta só (banimento, avisos e presentes) no lugar das três de antes
+    if (url.pathname === "/pulso") {
+      const inst = url.searchParams.get("inst") || "";
+      const nome = url.searchParams.get("nome") || "";
+      const desde = Number(url.searchParams.get("desde") || 0);
+      const b = await this.bloqueio(inst, ipReq, nome);
+      const avisos = [];
+      for (const [, v] of await this.state.storage.list({ prefix: "aviso:", reverse: true, limit: 10 })) if (v.t > desde && Date.now() - v.t < 600000) avisos.push(v);
+      const pend = [];
+      if (INST_OK.test(inst)) {
+        for (const [k, v] of await this.state.storage.list({ prefix: `pend:${inst}:` })) { pend.push(v); await this.state.storage.delete(k); }
+      }
+      return json({ ...(b ? { banido: true, motivo: b.motivo, ate: b.ate, tipo: b.tipo } : { banido: false }), avisos: avisos.reverse(), pendencias: pend });
     }
     if (req.headers.get("Upgrade") !== "websocket") {
       return new Response("peerjs", { headers: CORS });

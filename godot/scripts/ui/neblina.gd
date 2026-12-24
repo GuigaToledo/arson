@@ -19,7 +19,7 @@ var _ultimo := Vector2i(-999, -999)
 
 
 static func arquivo(slot: int) -> String:
-	return "user://arson_mapa_p%d.bin" % slot
+	return Chars.mapa(slot)
 
 
 func montar(base: Image, slot: int) -> void:

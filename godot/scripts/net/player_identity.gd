@@ -48,14 +48,12 @@ func _process(delta: float) -> void:
 	_t -= delta
 	if _t > 0.0 or player == null or not is_instance_valid(player) or _tela != null:
 		return
-	_t = 15.0
+	_t = 60.0
+	var nome := str(player.display_name).substr(0, 16).uri_encode()
 	if not _entrou:
 		_entrou = true
 		_pedir("/entrar", HTTPClient.METHOD_POST, {"inst": instalacao_id(), "nome": str(player.display_name).substr(0, 16)}, _resposta_status)
-	else:
-		_pedir("/status?inst=%s&nome=%s" % [instalacao_id(), str(player.display_name).uri_encode()], HTTPClient.METHOD_GET, {}, _resposta_status)
-	_pedir("/avisos?desde=%d" % _desde, HTTPClient.METHOD_GET, {}, _resposta_avisos)
-	_pedir("/pendencias?inst=%s" % instalacao_id(), HTTPClient.METHOD_GET, {}, _resposta_pendencias)
+	_pedir("/pulso?inst=%s&nome=%s&desde=%d" % [instalacao_id(), nome, _desde], HTTPClient.METHOD_GET, {}, _resposta_pulso)
 
 
 func _pedir(rota: String, metodo: int, corpo: Dictionary, cb: Callable) -> void:
@@ -70,6 +68,14 @@ func _pedir(rota: String, metodo: int, corpo: Dictionary, cb: Callable) -> void:
 				cb.call(j))
 	var hd := PackedStringArray(["content-type: application/json"])
 	h.request(API + rota, hd, metodo, JSON.stringify(corpo) if metodo == HTTPClient.METHOD_POST else "")
+
+
+func _resposta_pulso(j) -> void:
+	if not j is Dictionary:
+		return
+	_resposta_status(j)
+	_resposta_avisos(j.get("avisos", []))
+	_resposta_pendencias(j.get("pendencias", []))
 
 
 func _resposta_status(j) -> void:

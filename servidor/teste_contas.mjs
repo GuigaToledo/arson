@@ -1,0 +1,20 @@
+import assert from "node:assert/strict";
+import { conferirUsuario, conferirSenha, conferirNome, chaveNome, categoriaOk, codigoRecuperacao } from "./src/contas.js";
+
+assert.equal(conferirUsuario(""), "Escreva um usuário.");
+assert.equal(conferirUsuario("ab"), "Use pelo menos 3 caracteres.");
+assert.equal(conferirUsuario("ana_1"), "");
+assert.notEqual(conferirUsuario("a b"), "");
+assert.notEqual(conferirSenha("ana", "curta"), "");
+assert.notEqual(conferirSenha("segredo1", "segredo1"), "");
+assert.equal(conferirSenha("ana", "segredo1"), "");
+assert.equal(conferirNome("  Ana   Luz "), "");
+assert.equal(chaveNome("  Ana   Luz "), "ana luz");
+assert.notEqual(conferirNome(""), "");
+assert.equal(categoriaOk("nivel"), true);
+assert.equal(categoriaOk("producao:mineracao"), true);
+assert.equal(categoriaOk("ouro"), false);
+assert.equal(categoriaOk("producao:"), false);
+const codigo = codigoRecuperacao();
+assert.match(codigo, /^[A-Z0-9]{4}(-[A-Z0-9]{4}){3}$/);
+console.log("CONTAS OK");

@@ -4,6 +4,12 @@ extends "res://scripts/ui/title_screen_p1.gd"
 
 const Mostra := preload("res://scripts/ui/mostra.gd")
 
+var _conta_u: LineEdit
+var _conta_s: LineEdit
+var _conta_s2: LineEdit
+var _conta_msg: Label
+var _conta_lembrar: CheckBox
+
 
 ## Menu principal: botões embaixo do nome, à esquerda; à direita, a vitrine do que existe no jogo.
 func _show_menu() -> void:
@@ -28,6 +34,13 @@ func _show_menu() -> void:
 	var jogar := UiKit.botao("JOGAR", _show_slots, 25, true)
 	jogar.custom_minimum_size = Vector2(300, 62)
 	col.add_child(jogar)
+	var conta_txt := ("Conta: %s" % Conta.usuario()) if Conta.logado() else "Conta"
+	var conta_b := UiKit.botao(conta_txt, _show_conta, 16)
+	conta_b.custom_minimum_size = Vector2(300, 42)
+	col.add_child(conta_b)
+	var rank_b := UiKit.botao("Top Rank", _show_rank, 16)
+	rank_b.custom_minimum_size = Vector2(300, 42)
+	col.add_child(rank_b)
 	var itens := [["Atualizações", _show_updates], ["Wiki do jogo", _wiki]]
 	if _abertura:
 		itens.append(["Rever a abertura", _rever])
@@ -49,6 +62,180 @@ func _show_menu() -> void:
 	mo.montar(Rect2(tela, Vector2.ZERO).grow_individual(tela.x * 0.27 + 22.0, 292.0, -22.0, -22.0))
 	raiz.modulate.a = 0.0
 	raiz.create_tween().tween_property(raiz, "modulate:a", 1.0, 0.5)
+
+
+func _show_rank() -> void:
+	var rank = preload("res://scripts/ui/top_rank.gd").new()
+	rank.nome = Chars.nome
+	add_child(rank)
+
+
+func _campo(dica: String) -> LineEdit:
+	var e := LineEdit.new()
+	e.placeholder_text = dica
+	e.custom_minimum_size = Vector2(0, 42)
+	e.add_theme_font_size_override("font_size", UiKit.fs(16))
+	return e
+
+
+func _show_conta() -> void:
+	if Conta.logado():
+		_show_conta_dentro()
+	else:
+		_show_conta_fora()
+
+
+func _show_conta_fora() -> void:
+	var col := _janela("Conta", Vector2(540, 480))
+	col.add_child(_lbl("Com uma conta, o personagem abre em qualquer computador. Sem conta, o jogo continua só neste.", 14, DIM))
+	_conta_u = _campo("usuário")
+	col.add_child(_conta_u)
+	_conta_s = _campo("senha")
+	_conta_s.secret = true
+	col.add_child(_conta_s)
+	_conta_lembrar = CheckBox.new()
+	_conta_lembrar.text = "Continuar conectado neste computador"
+	_conta_lembrar.button_pressed = true
+	_conta_lembrar.add_theme_font_size_override("font_size", UiKit.fs(14))
+	_conta_lembrar.add_theme_color_override("font_color", GOLD)
+	col.add_child(_conta_lembrar)
+	_conta_msg = _lbl("", 14, Color(1, 0.55, 0.45))
+	col.add_child(_conta_msg)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 8)
+	col.add_child(row)
+	row.add_child(_button("Entrar", _conta_entrar, true, 16))
+	row.add_child(_button("Criar conta", _conta_criar, false, 16))
+	col.add_child(_button("Esqueci a senha", _show_recuperar, false, 14))
+
+
+func _show_conta_dentro() -> void:
+	var col := _janela("Conta de %s" % Conta.usuario(), Vector2(540, 360))
+	var est: String = str({"guardado": "Guardado no servidor.", "guardando": "Guardando...", "sem_internet": "Sem internet: o progresso fica neste computador até a rede voltar."}.get(Conta.estado(), ""))
+	if est != "":
+		col.add_child(_lbl(est, 14, DIM))
+	col.add_child(_button("Trocar a senha", _show_trocar, false, 16))
+	col.add_child(_button("Sair da conta", _conta_sair, false, 16))
+
+
+func _conta_entrar() -> void:
+	_conta_msg.text = "Entrando..."
+	var r: Dictionary = await Conta.entrar(_conta_u.text, _conta_s.text, _conta_lembrar.button_pressed)
+	if not is_instance_valid(self):
+		return
+	if not r.get("ok", false):
+		_conta_msg.text = str(r.get("erro", "Não entrei."))
+		return
+	_depois_da_conta(r)
+
+
+func _conta_criar() -> void:
+	_conta_msg.text = "Criando..."
+	var r: Dictionary = await Conta.criar(_conta_u.text, _conta_s.text)
+	if not is_instance_valid(self):
+		return
+	if not r.get("ok", false):
+		_conta_msg.text = str(r.get("erro", "Não criei."))
+		return
+	_show_codigo(str(r.get("recuperacao", "")))
+
+
+func _conta_sair() -> void:
+	await Conta.sair()
+	Chars.migrate()
+	if is_instance_valid(self):
+		_show_menu()
+
+
+func _depois_da_conta(r: Dictionary) -> void:
+	Chars.migrate()
+	var lista: Array = r.get("personagens", [])
+	if Conta.vazia(lista) and Conta.tem_local():
+		_show_importar()
+	else:
+		_show_slots()
+
+
+func _show_codigo(codigo: String) -> void:
+	var col := _janela("Anote este código", Vector2(560, 340))
+	col.add_child(_lbl("Ele troca a senha se você esquecer. Não aparece de novo.", 15, DIM))
+	col.add_child(_lbl(codigo, 22, GOLD))
+	col.add_child(_button("Anotei", func(): _show_importar() if Conta.tem_local() else _show_slots(), true, 16))
+
+
+func _show_importar() -> void:
+	var col := _janela("Personagens deste computador", Vector2(580, 320))
+	col.add_child(_lbl("Levar os personagens daqui para a conta? Eles continuam neste computador, e uma cópia fica guardada junto da conta.", 15, DIM))
+	_conta_msg = _lbl("", 14, Color(1, 0.55, 0.45))
+	col.add_child(_conta_msg)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 8)
+	col.add_child(row)
+	row.add_child(_button("Levar", _importar, true, 16))
+	row.add_child(_button("Agora não", _show_slots, false, 16))
+
+
+func _importar() -> void:
+	_conta_msg.text = "Levando..."
+	var r: Dictionary = await Conta.importar_deste_computador()
+	if not is_instance_valid(self):
+		return
+	if not r.get("ok", false):
+		_conta_msg.text = str(r.get("erro", "Não levou."))
+		return
+	_show_slots()
+
+
+func _show_recuperar() -> void:
+	var col := _janela("Nova senha", Vector2(540, 420))
+	col.add_child(_lbl("Usuário, o código que você anotou e a senha nova.", 14, DIM))
+	_conta_u = _campo("usuário")
+	col.add_child(_conta_u)
+	_conta_s = _campo("código")
+	col.add_child(_conta_s)
+	_conta_s2 = _campo("senha nova")
+	_conta_s2.secret = true
+	col.add_child(_conta_s2)
+	_conta_msg = _lbl("", 14, Color(1, 0.55, 0.45))
+	col.add_child(_conta_msg)
+	col.add_child(_button("Trocar e entrar", _recuperar, true, 16))
+
+
+func _recuperar() -> void:
+	_conta_msg.text = "Trocando..."
+	var r: Dictionary = await Conta.recuperar(_conta_u.text, _conta_s.text, _conta_s2.text)
+	if not is_instance_valid(self):
+		return
+	if not r.get("ok", false):
+		_conta_msg.text = str(r.get("erro", "Não troquei."))
+		return
+	_depois_da_conta(r)
+
+
+func _show_trocar() -> void:
+	var col := _janela("Trocar a senha", Vector2(540, 380))
+	_conta_s = _campo("senha atual")
+	_conta_s.secret = true
+	col.add_child(_conta_s)
+	_conta_s2 = _campo("senha nova")
+	_conta_s2.secret = true
+	col.add_child(_conta_s2)
+	_conta_msg = _lbl("", 14, Color(1, 0.55, 0.45))
+	col.add_child(_conta_msg)
+	col.add_child(_button("Trocar", _trocar_senha, true, 16))
+
+
+func _trocar_senha() -> void:
+	_conta_msg.text = "Trocando..."
+	var r: Dictionary = await Conta.trocar_senha(_conta_s.text, _conta_s2.text)
+	if not is_instance_valid(self):
+		return
+	if not r.get("ok", false):
+		_conta_msg.text = str(r.get("erro", "Não troquei."))
+		return
+	_show_conta_dentro()
 
 
 func _rever() -> void:

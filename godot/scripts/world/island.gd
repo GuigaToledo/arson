@@ -3,6 +3,12 @@ extends "res://scripts/world/island_p15.gd"
 
 
 func _ready() -> void:
+	# não monta o mundo: só confere usuário, senha e nome neste computador
+	if "--teste-conta" in OS.get_cmdline_user_args():
+		var ok_conta: bool = await Conta.teste()
+		print("CONTA %s" % ("OK" if ok_conta else "FALHOU"))
+		get_tree().quit(0 if ok_conta else 1)
+		return
 	Boot.step("mapa")
 	map = WorldMap.load_file(MAP_PATH)
 	Player.map_hash = FileAccess.get_file_as_string(MAP_PATH).hash()
@@ -74,6 +80,9 @@ func _ready() -> void:
 	if AppUpdate.no_pc():
 		get_tree().root.add_child.call_deferred(preload("res://scripts/app/tela.gd").new())
 	Chars.migrate()
+	Conta.restaurar()
+	if Conta.logado():
+		Chars.migrate()
 	var testing: bool = Array(OS.get_cmdline_user_args()).any(func(a): return str(a).begins_with("--teste")) or DisplayServer.get_name() == "headless"
 	if "--teste-titulo" in OS.get_cmdline_user_args() or "--teste-inicio-app" in OS.get_cmdline_user_args() or "--teste-abertura" in OS.get_cmdline_user_args():
 		testing = false

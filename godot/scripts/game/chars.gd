@@ -10,10 +10,16 @@ const MUNDO := 2
 ## Vaga em uso (1 a 4) e nome do personagem dela.
 static var slot := 1
 static var nome := ""
+## Pasta dos arquivos. Sem conta é user://; com conta, user://contas/<usuário>/.
+static var raiz := "user://"
 
 
 static func path(n := -1) -> String:
-	return "user://arson_p%d.cfg" % (slot if n < 0 else n)
+	return raiz + "arson_p%d.cfg" % (slot if n < 0 else n)
+
+
+static func mapa(n := -1) -> String:
+	return raiz + "arson_mapa_p%d.bin" % (slot if n < 0 else n)
 
 
 ## Personagem salvo num mundo anterior volta ao nível 1, sem itens nem ouro: ficam o nome e a
@@ -105,7 +111,7 @@ static func delete(n: int) -> void:
 
 
 static func _apagar_mapa(n: int) -> void:
-	var m := "user://arson_mapa_p%d.bin" % n
+	var m := mapa(n)
 	if FileAccess.file_exists(m):
 		DirAccess.remove_absolute(m)
 

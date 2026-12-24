@@ -13,6 +13,10 @@ func start_game(slot: int) -> void:
 		get_tree().create_timer(8.0).timeout.connect(func():
 			var d := DirAccess.open("user://relatorios")
 			print("RELATORIO arquivos=", d.get_files().size() if d else 0))
+	if Conta.logado() and get_tree().root.get_node_or_null("ContaGuarda") == null:
+		var guarda = load("res://scripts/net/conta_guarda.gd").new()
+		guarda.name = "ContaGuarda"
+		get_tree().root.add_child(guarda)
 	var inf := Chars.info(slot)
 	var nome: String = inf.get("nome", "")
 	_spawn_characters(inf.get("classe", "fogo"))

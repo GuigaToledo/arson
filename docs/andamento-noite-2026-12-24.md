@@ -66,3 +66,14 @@ Ordens do documento (etapa 9): 9f, os conjuntos em 3D. O nível 1 das três clas
 - 24/12: v0.26.76 com a quarta fileira da barra de magias (pedido do dono: 48 casas, F1 a F10; cabem as 45 do Necromancer).
 - 24/12, 19h: v0.26.77 com o servidor próprio (máquina grátis da Oracle, em São Paulo). Peças no jogo: `net/servidor.gd` (o que fica ligado sem tela), `net/servidor_admin.gd` (ordens, equipe, bloqueios, registro), `net/net_guarda.gd` (limites e conferência de tudo o que chega), `net/net_pedidos.gd` (golpes, efeitos, trocas), `net/net_mundo.gd` (monstros de cada jogador), `net/aliados_rede.gd` (invocações), `gm/gm_rede.gd` e `gm/gm_panel_servidor.gd` (equipe). Na máquina: `servidor-jogo/` (guia em LEIAME.md). Servidor de salas (`servidor/src/index.js`) reserva o lugar do oficial. Testes: `--teste-servidor` (um jogo convidado prova tudo) e jogadores de mentira. Medido no computador com 10 jogadores batendo e invocando: 0 quedas, 30 quadros por segundo, 16 a 38 ms de ping.
 - Proteções no GitHub (24/12): ninguém apaga nem reescreve o `main`, robôs só com ações do próprio GitHub e com versão travada, cópias de estranhos só rodam robôs com aprovação, avisos de peças com falha e canal privado para relatar falhas.
+
+## 24/12, noite: login, nomes e Top Rank (ramo `conta`)
+
+- Agentes parados no meio, cada um com um commit de "em andamento" (o caminho nem chegou a commitar). Não juntei nem publiquei esses ramos.
+- Conta com usuário e senha: a senha não sai do computador (PBKDF2); o servidor guarda outro resumo com sal. Código de recuperação mostrado uma vez. Oito erros travam por 15 minutos. Dá para jogar sem conta.
+- Personagens da conta em `user://contas/<usuário>/` (personagem, mapa e baú). Sobe a cada 90 s se mudou, e ao fechar. O mesmo personagem não abre em dois computadores (a trava cai 3 minutos depois da última notícia).
+- Quem entra numa conta vazia pode levar os personagens deste computador; os originais ficam, e uma cópia vai para `copia_deste_computador`.
+- Nome de personagem único no servidor, também entre as vagas daqui.
+- Top Rank: nível, magia, produção (geral e por ofício), maior dano por segundo e maior cura por segundo. Botão na tela inicial e na aba Progresso.
+- A identificação do jogador, que fazia três consultas a cada 15 s, agora faz uma (`/pulso`) a cada 60 s.
+- Servidor: classe `Contas` (SQLite, migração v2) em `servidor/src/contas.js`. O worker ainda não foi publicado, então as contas ainda não ligam no jogo de verdade. Testes que passaram: `--teste-conta` no Godot 4.4.1 e no 4.7.2 (CONTA OK) e `node servidor/teste_contas.mjs` (CONTAS OK).

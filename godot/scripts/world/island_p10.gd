@@ -374,7 +374,7 @@ func _teste_controles() -> void:
 	print("CONTROLES escudo segura o golpe inteiro=", player.hp == vida and player.shield_hp < 100.0)
 	ok = ok and player.hp == vida and player.shield_hp < 100.0
 	nb.salvar()
-	print("CONTROLES mapa salvo=", FileAccess.file_exists("user://arson_mapa_p%d.bin" % Chars.slot))
+	print("CONTROLES mapa salvo=", FileAccess.file_exists(Chars.mapa()))
 	print("CONTROLES OK" if ok else "CONTROLES FALHOU")
 
 
