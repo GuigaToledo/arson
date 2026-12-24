@@ -123,7 +123,7 @@ static func _neblina(ilha, p: Player, foto: Callable) -> void:
 	camada.layer = 0
 	camada.add_child(liso)
 	ilha.add_child(camada)
-	for passo in [["neblina_a", 0.0, 0.7, 0], ["neblina_b", 0.0, 0.7, 250], ["neblina_mundo", 0.0, 0.7, 0], ["nuvens", 0.8, 0.0, 0]]:
+	for passo in [["neblina_a", 0.0, 0.7, 0], ["neblina_b", 0.0, 0.7, 250], ["neblina_mundo", 0.0, 0.7, 0], ["nuvens", 0.8, 0.0, 0], ["nuvens_b", 0.8, 0.0, 900], ["nuvens_c", 0.6, 0.3, -2600]]:
 		liso.visible = passo[0] != "neblina_mundo"
 		p.global_position += Vector2(passo[3], 0)
 		w.forcar(Weather.E.NEBLINA, 600.0)

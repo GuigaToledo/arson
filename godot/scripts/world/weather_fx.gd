@@ -38,7 +38,7 @@ uniform vec2 desloc = vec2(0.0);
 uniform vec2 origem = vec2(0.0);
 uniform vec2 vista = vec2(1745.0, 982.0);
 uniform float forca = 0.3;
-float hash_n(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+float hash_n(vec2 p) { return sorteio(p); }
 void fragment() {
 	float n = nv_bancos(origem + UV * vista + 7000.0, -desloc * 0.5);
 	float a = smoothstep(0.78 - cobertura * 0.72, 1.12 - cobertura * 0.72, n) * forca;

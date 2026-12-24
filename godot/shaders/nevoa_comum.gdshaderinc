@@ -1,10 +1,7 @@
 // Ruído sem grade quadrada (simplex 2D): o ruído comum, de células quadradas, desenhava um xadrez borrado
 // na neblina e nas nuvens. Sem sin(), que corta reto nesta placa. Resultado de 0 a 1.
-vec2 nv_dir(vec2 p) {
-	vec3 k = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
-	k += dot(k, k.yzx + 33.33);
-	return fract((k.xx + k.yz) * k.zy) * 2.0 - 1.0;
-}
+#include "sorteio.gdshaderinc"
+vec2 nv_dir(vec2 p) { return sorteio2(p) * 2.0 - 1.0; }
 float nv_simplex(vec2 p) {
 	vec2 i = floor(p + (p.x + p.y) * 0.36602540);
 	vec2 a = p - i + (i.x + i.y) * 0.21132487;

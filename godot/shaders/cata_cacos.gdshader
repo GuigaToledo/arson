@@ -25,7 +25,8 @@ float hh(float a){
 	return fract(sin(a*127.1+3.7)*4375.5453);
 }
 mat3 gira3(vec3 e, float a) { e = normalize(e); float s = sin(a), c = cos(a), o = 1.0 - c; return mat3(vec3(o*e.x*e.x+c,o*e.x*e.y-e.z*s,o*e.z*e.x+e.y*s), vec3(o*e.x*e.y+e.z*s,o*e.y*e.y+c,o*e.y*e.z-e.x*s), vec3(o*e.z*e.x-e.y*s,o*e.y*e.z+e.x*s,o*e.z*e.z+c)); }
-float hz(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+#include "sorteio.gdshaderinc"
+float hz(vec2 p) { return sorteio(p); }
 float nz(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hz(i), hz(i + vec2(1.0, 0.0)), f.x), mix(hz(i + vec2(0.0, 1.0)), hz(i + vec2(1.0, 1.0)), f.x), f.y); }
 vec2 uvC(vec2 p) { vec2 q = (p - CEN) / vec2(3.2, 2.0); return clamp(vec2(q.x + 0.5, 0.5 - q.y), 0.002, 0.998); }
 void vertex() {

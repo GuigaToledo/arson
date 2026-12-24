@@ -8,9 +8,12 @@ extends Node2D
 const BLOCO := 20
 const SHADER := """
 shader_type canvas_item;
+// brilha sozinha: só as luzes mais perto ficam acesas, e à noite metade do rio aparecia apagada
+render_mode unshaded;
 varying vec2 wp;
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy; }
-float h(vec2 p) { p = mod(p, 512.0); return fract(sin(p.x * 127.0 + p.y * 311.0) * 43758.5453); }
+#include \"res://shaders/sorteio.gdshaderinc\"
+float h(vec2 p) { return sorteio(mod(p, 512.0)); }
 float n(vec2 p) {
 	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(h(i), h(i + vec2(1.0, 0.0)), f.x), mix(h(i + vec2(0.0, 1.0)), h(i + vec2(1.0, 1.0)), f.x), f.y);

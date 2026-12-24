@@ -7,7 +7,8 @@ uniform float u_calor = 0.0;
 uniform float u_pe = 0.0;        // 0..1: brasa subindo pelos pés
 varying vec2 mundo;
 void vertex() { mundo = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy; }
-float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+#include "sorteio.gdshaderinc"
+float hash(vec2 p) { return sorteio(p); }
 float noise(vec2 p) {
 	vec2 i = floor(p), f = fract(p);
 	f = f * f * (3.0 - 2.0 * f);

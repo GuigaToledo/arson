@@ -39,7 +39,8 @@ uniform vec4 glow : source_color;
 uniform vec4 base : source_color;
 uniform float seed = 0.0;
 uniform float locked = 0.0;
-float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7)) + seed * 13.0) * 43758.5453); }
+#include \"res://shaders/sorteio.gdshaderinc\"
+float h(vec2 p){ return sorteio(p + floor(seed * 13.0)); }
 float n(vec2 p){ vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
 float fbm(vec2 p){ float v = 0.0; float a = 0.5; for (int k = 0; k < 5; k++){ v += a * n(p); p = p * 2.03 + 7.1; a *= 0.5; } return v; }

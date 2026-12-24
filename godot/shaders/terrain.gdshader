@@ -22,7 +22,8 @@ varying vec2 grid;
 
 // sem seno: no Vulkan, com sin(p * 127.1 e 311.7, o mesmo ponto dava valores
 // diferentes dos dois lados da célula do ruído e o chão aparecia com emendas
-float hash(vec2 p) { vec3 h = fract(vec3(p.xyx) * 0.1031); h += dot(h, h.yzx + 33.33); return fract((h.x + h.y) * h.z); }
+#include "sorteio.gdshaderinc"
+float hash(vec2 p) { return sorteio(p); }
 #include "nevoa_comum.gdshaderinc"
 float vnoise(vec2 p) {
 	vec2 i = floor(p);

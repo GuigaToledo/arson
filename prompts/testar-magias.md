@@ -346,3 +346,4 @@ Primordiais dos outros pilares. Acrescentar uma seção aqui a cada uma publicad
 ## v0.26.52: neblina sem quinas
 - Com o tempo em neblina, zoom mais longe: nenhuma quina ou xadrez de claro e escuro; andar e ver se a névoa fica no lugar.
 - O mesmo com céu nublado (sombras das nuvens) e olhando o chão liso em dia limpo.
+- À noite, perto de um rio de lava: acesa por inteiro, sem uma metade apagada.

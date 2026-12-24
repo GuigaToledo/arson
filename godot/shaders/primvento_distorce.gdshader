@@ -5,7 +5,8 @@ uniform vec2 u_pes;
 varying vec2 mundo;
 varying vec4 tinta_;
 void vertex() { mundo = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy; tinta_ = COLOR; }
-float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+#include "sorteio.gdshaderinc"
+float hash(vec2 p) { return sorteio(p); }
 void fragment() {
 	float h = (mundo.y - u_pes.y) / 330.0, q = floor(TIME * 12.0);
 	float fx = floor(h * (26.0 + 10.0 * hash(vec2(q, 1.0))));

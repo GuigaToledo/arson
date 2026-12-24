@@ -5,13 +5,12 @@ uniform float u = 330.0;     // pixels por unidade
 varying vec2 vp;
 void vertex() { vp = VERTEX; }
 
-float hash(vec2 p) { vec3 h = fract(vec3(p.xyx) * 0.1031); h += dot(h, h.yzx + 33.33); return fract((h.x + h.y) * h.z); }
+#include "sorteio.gdshaderinc"
+float hash(vec2 p) { return sorteio(p); }
 // sorteio do ruído sem sin(): com sin()*43758 a placa arredondava diferente em cada lado da célula e o fogo
 // saía com cortes retos
 float hash_n(vec2 p) {
-	vec3 q = fract(vec3(p.xyx) * 0.1031);
-	q += dot(q, q.yzx + 33.33);
-	return fract((q.x + q.y) * q.z);
+	return sorteio(p);
 }
 float noise(vec2 p) {
 	vec2 i = floor(p), f = fract(p);
