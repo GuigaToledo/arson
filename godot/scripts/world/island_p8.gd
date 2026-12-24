@@ -283,7 +283,7 @@ func _foto_ilhas(pasta: String) -> void:
 	get_tree().quit(0)
 
 
-## Teste (--teste-barra2): duas fileiras de magias (salvar, abrir, teclas Alt + número) e chat esticado.
+## Teste (--teste-barra2): três fileiras de magias (salvar, abrir, teclas Alt e Ctrl + número) e chat esticado.
 func _teste_barra2() -> void:
 	await get_tree().create_timer(2.0).timeout
 	player.immortal_t = 9999.0
@@ -292,7 +292,7 @@ func _teste_barra2() -> void:
 	player.skills.magia = [60, 0.0]
 	player.set_bar(12, el + ":1")
 	player.set_bar(13, "luz:1")
-	var ok: bool = player.bar.size() == 24 and str(player.bar[12]) == el + ":1" and str(player.bar[13]) == "luz:1"
+	var ok: bool = player.bar.size() == Player.BARRA and str(player.bar[12]) == el + ":1" and str(player.bar[13]) == "luz:1"
 	print("BARRA2 tamanho=", player.bar.size(), " cima=", player.bar.slice(12, 14))
 	# a mesma magia não fica nas duas fileiras: as duas casas trocam de lugar
 	var ant14 := str(player.bar[14])
@@ -310,7 +310,7 @@ func _teste_barra2() -> void:
 	var barra_r: Rect2 = hud.spellbar_view.get_global_rect()
 	var folga := barra_r.position.x - chat_r.end.x
 	print("BARRA2 chat termina a ", snappedf(folga, 1.0), "px da barra; barra=", barra_r.size)
-	ok = ok and folga > 0.0 and folga < 60.0 and barra_r.size.y < 80.0
+	ok = ok and folga > 0.0 and folga < 60.0 and barra_r.size.y < 115.0
 	# Alt + 1 lança a magia da casa 9
 	player.mp = player.max_mp
 	player.cds.clear()
@@ -327,12 +327,75 @@ func _teste_barra2() -> void:
 	var lancou: bool = float(player.cds.get(el + ":1", 0.0)) > cd0
 	print("BARRA2 casa 13 lancou=", lancou)
 	ok = ok and lancou
+	# as teclas de verdade: sozinha, com Alt e com Ctrl, cada uma na sua fileira
+	Settings.auto["ataque"] = false
+	for caso in [[0, false, false, "luz:1"], [12, true, false, el + ":1"], [24, false, true, el + ":1"], [35, false, false, ""]]:
+		if caso[0] == 35:
+			player.set_bar(35, el + ":3")
+			player.save()
+			player.reload()
+			ok = ok and str(player.bar[35]) == el + ":3"
+			continue
+		player.set_bar(caso[0], caso[3])
+		await get_tree().create_timer(1.6).timeout
+		player.mp = player.max_mp
+		player.hp = player.max_hp * 0.5
+		player.cds.clear()
+		player._action_time = 0.0
+		var tecla := InputEventKey.new()
+		tecla.pressed = true
+		tecla.physical_keycode = KEY_1
+		tecla.keycode = KEY_1
+		tecla.alt_pressed = caso[1]
+		tecla.ctrl_pressed = caso[2]
+		Input.parse_input_event(tecla)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var foi: bool = float(player.cds.get(caso[3], 0.0)) > 0.0
+		print("BARRA2 tecla 1 alt=%s ctrl=%s casa %d lancou=%s" % [caso[1], caso[2], caso[0] + 1, foi])
+		ok = ok and foi
+		tecla = tecla.duplicate()
+		tecla.pressed = false
+		Input.parse_input_event(tecla)
 	if "--teste-verbarra" in _test_args():
 		player.set_bar(11, "luz:2")
 		player.set_bar(12, el + ":3")
 		hud.chat.add_child(Control.new())
 		return
+	for a: String in _test_args():
+		if a.begins_with("--fotos="):
+			await _fotos_barra(a.trim_prefix("--fotos="), hud)
 	print("BARRA2 OK" if ok else "BARRA2 FALHOU")
+	get_tree().quit()
+
+
+## Fotos da barra cheia: na tela e no Grimório.
+func _fotos_barra(pasta: String, hud: Node) -> void:
+	player.vocacao = "necromancer"
+	player.classe = str(Pilares.VOCACOES.necromancer.kit)
+	player.level = 400
+	player.mago_real = true
+	player._recalc()
+	player.bar = []
+	player.barra_vistas = {}
+	player.novas_na_barra()
+	await get_tree().create_timer(2.0).timeout
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(pasta.path_join("barra_tela.png"))
+	hud.chat_input.visible = true
+	var g := GrimorioEspiral.new()
+	g.player = player
+	var cl := CanvasLayer.new()
+	cl.layer = 100
+	add_child(cl)
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(pasta.path_join("barra_chat.png"))
+	cl.add_child(g)
+	for t: Vector2 in [Vector2(1200, 700), Vector2(900, 560)]:
+		g.size = t
+		await get_tree().create_timer(0.5).timeout
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(pasta.path_join("barra_grimorio_%d.png" % int(t.x)))
 
 
 ## Carga (--teste-carga --prof): luta pesada de verdade (muitos monstros, invocação, ataque automático

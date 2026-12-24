@@ -67,6 +67,22 @@
   "tam": 8583256,
   "sha256": "162d7c0d5ae144dfac85dd593f931e1ca6a9a896d05c6a26c68b951c0e9c6a4b"
  },
+ "arcanista_425": {
+  "tam": 7771712,
+  "sha256": "471b99d024c0814ec48910cd13b52b2437127e6a2c9e694e31f5048671e3f57d"
+ },
+ "arcanista_450": {
+  "tam": 8103049,
+  "sha256": "f2d9f89fe1b4c1fb0a9333ab8be60504a14b4c66d8e45cc72eb66d3a316455dc"
+ },
+ "arcanista_475": {
+  "tam": 8313151,
+  "sha256": "965bac806b2dc4d95da53f8ee9bc1cd38dff18b2597aa7c8b99a566bf4b1cb07"
+ },
+ "arcanista_500": {
+  "tam": 9308989,
+  "sha256": "5cd8d49685f09e03df663b7fcde47ab8691dea147ec1e047d2c2a2222a75ab76"
+ },
  "druida_1": {
   "tam": 5003817,
   "sha256": "6013b3c96cf1864f2d799f07bbe17316006894f862e1d05e195b10bc383a86a9"
@@ -135,6 +151,22 @@
   "tam": 8639276,
   "sha256": "d5656836e4b1ce4e93b677478f0681865646f2e7893f2750e460ddc5e990697a"
  },
+ "druida_425": {
+  "tam": 9153910,
+  "sha256": "7bdf6b0ec7a15cd0335f8d6af3b140946587e49b59364c4e970fa677664f3b00"
+ },
+ "druida_450": {
+  "tam": 8077425,
+  "sha256": "c832318a9a93ad3af1d54ee0fa52a9077165ba6c2d695e45063175bac7b2dada"
+ },
+ "druida_475": {
+  "tam": 9423224,
+  "sha256": "69d0f16b3682dd6abded068d538002df00539cc7806d7ae451b05cc014cd2812"
+ },
+ "druida_500": {
+  "tam": 9727774,
+  "sha256": "945faf3dc661b3af119df68008c8ffd111d6790594764f918094c6588c326b16"
+ },
  "necromancer_1": {
   "tam": 4866827,
   "sha256": "4b9b7a118a9d96e847ceb5121a91559daaf2d28245c0e391fa5b7dcc388eef1e"
@@ -202,5 +234,21 @@
  "necromancer_400": {
   "tam": 7689926,
   "sha256": "8043949c8bd8200b24d783eeb338ffe6722fbc439c5d50dd2f7f70769db95869"
+ },
+ "necromancer_425": {
+  "tam": 7588651,
+  "sha256": "9ab84e2405f111ed5720d17707914a33392db0655ec24f6eba8c897cad9bebd5"
+ },
+ "necromancer_450": {
+  "tam": 7659206,
+  "sha256": "8afee7cd5eaffa670db9bfe4796b706d7bb75442efaf7af1d93e1cee5a936103"
+ },
+ "necromancer_475": {
+  "tam": 8475336,
+  "sha256": "7f8d60cc69c195defb4a4ddc9a507ae4181a008a7b7ff12375830409405957b7"
+ },
+ "necromancer_500": {
+  "tam": 9528316,
+  "sha256": "44307b0b9bbe2e34497aa96b4f747d010fd51a975d1bd1b97070d7b56bb49be9"
  }
 }

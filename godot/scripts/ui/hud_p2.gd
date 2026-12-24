@@ -134,9 +134,9 @@ func _build() -> void:
 	esq_btn.offset_bottom = -80
 	root.add_child(esq_btn)
 
-	rev_btn = _botao_centro("Reanimar", Color(0.2, 0.5, 0.24), -150.0, 84.0)
+	rev_btn = _botao_centro("Reanimar", Color(0.2, 0.5, 0.24), -SpellBar.ALTURA - 58.0, 84.0)
 	root.add_child(rev_btn)
-	desistir_btn = _botao_centro("Desistir", Color(0.45, 0.14, 0.1), -150.0, 76.0)
+	desistir_btn = _botao_centro("Desistir", Color(0.45, 0.14, 0.1), -SpellBar.ALTURA - 58.0, 76.0)
 	root.add_child(desistir_btn)
 	# à esquerda do Reanimar, para o toque não cair no mesmo lugar
 	troca_btn = _botao_centro("Trocar", Color(0.22, 0.32, 0.48), -140.0, 50.0)
@@ -210,10 +210,10 @@ func _build() -> void:
 	skill_panel.visible = false  # os níveis ficam só no menu
 	root.add_child(skill_panel)
 
-	# barra de magias e poções (teclas 1-6 / Numpad, Q e E; também tocável)
+	# barra de magias e poções (números, Alt + números, Ctrl + números, Q e E; também com o mouse)
 	spellbar = SpellBar.new()
 	spellbar.player = player
-	var sb_tam := Vector2(SpellBar.METADE * 2.0, SpellBar.SZ * 2.0 + SpellBar.GAP)
+	var sb_tam := Vector2(SpellBar.METADE * 2.0, SpellBar.ALTURA)
 	spellbar.position = Vector2.ZERO
 	spellbar.size = sb_tam
 	spellbar_sv = SubViewport.new()
@@ -235,7 +235,7 @@ func _build() -> void:
 	spellbar_view.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	spellbar_view.offset_left = -SpellBar.METADE
 	spellbar_view.offset_right = SpellBar.METADE
-	spellbar_view.offset_top = -(SpellBar.SZ * 2.0 + SpellBar.GAP + 10.0)
+	spellbar_view.offset_top = -(SpellBar.ALTURA + 10.0)
 	spellbar_view.offset_bottom = -10
 	spellbar.holder = spellbar_view
 	root.add_child(spellbar_view)
@@ -264,8 +264,8 @@ func _build() -> void:
 	chat_input.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	chat_input.offset_left = -220
 	chat_input.offset_right = 220
-	chat_input.offset_top = -104
-	chat_input.offset_bottom = -66
+	chat_input.offset_top = -(SpellBar.ALTURA + 52.0)      # logo acima da barra de magias
+	chat_input.offset_bottom = -(SpellBar.ALTURA + 14.0)
 	chat_input.visible = false
 	chat_input.text_submitted.connect(_on_submit)
 	root.add_child(chat_input)

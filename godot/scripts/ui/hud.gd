@@ -34,7 +34,7 @@ func _start(pos: Vector2, idx: int) -> bool:
 		return true
 	if si >= 0:
 		if si >= SpellBar.FILA2:
-			# fileira de cima: casas 9 a 16 da barra
+			# fileiras de cima: casas 13 a 36 da barra
 			player.cast_slot(si - SpellBar.FILA2 + SpellBar.N)
 			_hold[idx] = si - SpellBar.FILA2 + SpellBar.N
 		elif si < SpellBar.N:
@@ -137,7 +137,7 @@ func _process_hud(_d: float) -> void:
 		_npc_fala_t = randf_range(11.0, 20.0)
 		_falar_npc()
 	_posicionar_chat()
-	# magias seguradas (dedo/mouse em cima do botão, ou teclas 1-8)
+	# magias seguradas (mouse em cima do botão, ou as teclas de número)
 	if (game_menu and game_menu.visible) or NpcDialog.talking:
 		_hold.clear()
 	var held := _hold.values()
@@ -145,7 +145,7 @@ func _process_hud(_d: float) -> void:
 		for k in 10:
 			var tecla := KEY_1 + k if k < 9 else KEY_0
 			if Input.is_physical_key_pressed(tecla) and not (game_menu and game_menu.visible):
-				held.append(k + (Player.POR_FILEIRA if Input.is_physical_key_pressed(KEY_ALT) else 0))
+				held.append(k + Player.POR_FILEIRA * Player.fileira(Input.is_physical_key_pressed(KEY_ALT), Input.is_physical_key_pressed(KEY_CTRL)))
 	for si in held:
 		var sid: String = str(player.bar[si]) if si < player.bar.size() else ""
 		if sid != "" and float(player.cds.get(sid, 0.0)) <= 0.0 and player._action_time <= 0.0 and player.spell_unlocked(sid) and player.mp >= float(Spells.get_spell(sid, player.classe).get("mana", 0)):

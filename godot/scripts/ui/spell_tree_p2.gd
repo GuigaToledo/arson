@@ -184,20 +184,22 @@ func _draw_nivel(c: Control, font: Font, y: float) -> void:
 	c.draw_rect(bar, Color(0.5, 0.38, 0.22), false, 1.0)
 
 
-## Barra de magias (2 fileiras de 8 casas) embaixo da árvore, só com os ícones.
-## A de baixo usa as teclas 1 a 8; a de cima, Alt + 1 a 8.
+## Barra de magias (3 fileiras de 12 casas) embaixo do Grimório, só com os ícones.
+## A de baixo usa os números; a do meio, Alt + números; a de cima, Ctrl + números.
 func _draw_bar(c: Control, font: Font) -> void:
 	_slots.clear()
 	var y := size.y - 34.0
 	_draw_nivel(c, font, y)
-	var lab := "Escolha a casa:" if _sel_id != "" else "Sua barra:"
-	c.draw_string(font, Vector2(2, y + 4), lab, HORIZONTAL_ALIGNMENT_LEFT, 96, 12, Color(1, 0.85, 0.5) if _sel_id != "" else Color(0.72, 0.66, 0.58))
+	var lab := "Escolha a casa:" if _sel_id != "" else "Número:"
+	c.draw_string(font, Vector2(2, y + 19), lab, HORIZONTAL_ALIGNMENT_LEFT, 100, 11, Color(1, 0.85, 0.5) if _sel_id != "" else Color(0.72, 0.66, 0.58))
 	var x0 := 104.0
 	var w := minf(46.0, (size.x - x0 - 100.0) / 12.0)
-	_slots.resize(24)
-	for i in 24:
-		var cima := i >= 12
-		var r := Rect2(x0 + (i - 12 if cima else i) * w + 1, y - 34.0 if cima else y, w - 3, 30)
+	for fila in range(1, SpellBar.FILEIRAS):
+		c.draw_string(font, Vector2(2, y - 33.0 * fila + 19.0), ["", "Alt + número:", "Ctrl + número:"][fila], HORIZONTAL_ALIGNMENT_LEFT, 100, 11, Color(0.72, 0.66, 0.58))
+	_slots.resize(Player.BARRA)
+	for i in Player.BARRA:
+		var fila := int(float(i) / Player.POR_FILEIRA)
+		var r := Rect2(x0 + i % Player.POR_FILEIRA * w + 1, y - 33.0 * fila, w - 3, 30)
 		_slots[i] = r
 		var sp := player.bar_spell(i)
 		c.draw_rect(r, Color(0.05, 0.04, 0.03, 0.92))
@@ -206,7 +208,7 @@ func _draw_bar(c: Control, font: Font) -> void:
 		if not sp.is_empty():
 			var bid := str(player.bar[i])
 			icon(c, Rect2(r.position + Vector2(3, 3), Vector2(24, 24)), bid, player.classe, player.spell_unlocked(bid), _t)
-		c.draw_string(font, r.position + Vector2(2, 9), str(i + 1) if not cima else "A%d" % (i - 11), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(1, 0.9, 0.6))
+		c.draw_string(font, r.position + Vector2(2, 9), str(SpellBar.LETRA[fila]) + str(i % Player.POR_FILEIRA + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(1, 0.9, 0.6))
 
 
 ## Linha com os números da magia para este personagem agora.

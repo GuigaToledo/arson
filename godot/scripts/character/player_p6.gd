@@ -506,6 +506,11 @@ func bar_spell(i: int) -> Dictionary:
 	return magia_variada(str(bar[i]))
 
 
+## Fileira da barra (0, 1 ou 2) pela tecla segurada: nenhuma, Alt ou Ctrl. O AltGr (Ctrl + Alt) conta como Alt.
+static func fileira(alt: bool, ctrl: bool) -> int:
+	return 1 if alt else (2 if ctrl else 0)
+
+
 ## Casa (0 a 9) da tecla de número apertada, ou -1.
 static func casa_da_tecla(kc: int) -> int:
 	if kc >= KEY_1 and kc <= KEY_9:

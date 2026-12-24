@@ -1,12 +1,17 @@
-## Barra de atalhos: 6 magias + 2 poções. Mostra recarga, nível bloqueado e falta de mana.
+## Barra de atalhos: três fileiras de 12 magias e as 2 poções. Mostra recarga, nível bloqueado e falta de mana.
 class_name SpellBar
 extends Control
 const SZ := 31.0
 const GAP := 4.0
-## Casas de magia da fileira de baixo (depois delas, as 2 poções).
+## Casas de magia de cada fileira (na de baixo, depois delas, ficam as 2 poções).
 const N := 12
-## Os números das casas da fileira de cima começam aqui (casa da barra = número - FILA2 + N).
+const FILEIRAS := 3
+## Os números das casas das fileiras de cima começam aqui (casa da barra = número - FILA2 + N).
 const FILA2 := 14
+const TOTAL := FILA2 + N * (FILEIRAS - 1)
+const ALTURA := SZ * FILEIRAS + GAP * (FILEIRAS - 1)
+## Tecla que se segura para usar cada fileira: nenhuma, Alt e Ctrl.
+const LETRA := ["", "A", "C"]
 ## Meia largura da barra (da fileira de baixo com as poções).
 const METADE := ((N + 2) * (SZ + GAP) + 10.0) * 0.5
 var player: Player
@@ -23,16 +28,16 @@ func _casa(i: int) -> int:
 	return i - FILA2 + N if i >= FILA2 else -1
 
 func _rect(i: int) -> Rect2:
-	var fila2 := i >= FILA2
-	var col := (i - FILA2) if fila2 else i
-	var x := col * (SZ + GAP) + (10.0 if (i >= N and not fila2) else 0.0)
-	return Rect2(Vector2(x, 0.0 if fila2 else SZ + GAP), Vector2(SZ, SZ))
+	var c := _casa(i)
+	var fila := int(float(c) / N) if c >= 0 else 0          # 0 = a de baixo (as poções ficam nela)
+	var x := c % N * (SZ + GAP) if c >= 0 else i * (SZ + GAP) + 10.0
+	return Rect2(Vector2(x, (FILEIRAS - 1 - fila) * (SZ + GAP)), Vector2(SZ, SZ))
 
 func slot_at(pos: Vector2) -> int:
 	if holder == null or not holder.is_visible_in_tree():
 		return -1
 	var lp := pos - holder.get_global_rect().position
-	for i in FILA2 + N:
+	for i in TOTAL:
 		if i < FILA2 and i >= N + 2:
 			continue
 		var c := _casa(i)
@@ -47,7 +52,7 @@ func _draw() -> void:
 		return
 	var font := ThemeDB.fallback_font
 	var n := N
-	for i in FILA2 + N:
+	for i in TOTAL:
 		if i >= n + 2 and i < FILA2:
 			continue
 		var cb := _casa(i)
@@ -60,7 +65,7 @@ func _draw() -> void:
 		var label := ""
 		if cb >= 0:
 			var s: Dictionary = player.bar_spell(cb)
-			key = str(cb + 1) if cb < N else "A%d" % (cb - N + 1)
+			key = str(LETRA[int(float(cb) / N)]) + str(cb % N + 1)
 			if s.is_empty():
 				label = "vazio"
 			else:

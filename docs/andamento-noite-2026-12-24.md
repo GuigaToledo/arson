@@ -62,3 +62,4 @@ Ordens do documento (etapa 9): 9f, os conjuntos em 3D. O nível 1 das três clas
 - O ramo local antigo `backup/main-local-2026-12-14` foi guardado em `.git/ramo-antigo-2026-12-14.bundle`.
 - Os erros da placa de vídeo (nvlddmkm 153/13) vinham de abrir o jogo (4,5 GB) com três Blenders na placa de 6 GB. Agora `conjunto_classe.py` solta a placa quando existe o aviso de pausa (variável `PAUSA`).
 - 24/12: v0.26.74 com os níveis 325, 350, 375 e 400, já produzidos no SSD.
+- 24/12: v0.26.75 com os níveis 425, 450, 475 e 500 e a terceira fileira da barra de magias (pedido do dono: 36 casas, Ctrl + números). Conjuntos por classe completos (1 a 500).

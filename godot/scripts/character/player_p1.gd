@@ -248,9 +248,9 @@ var spells_migrated := false
 const Progressao := preload("res://scripts/game/progressao.gd")
 
 
-## Casas da barra de magias: 12 na fileira de baixo (teclas 1 a 9 e 0; as casas 11 e 12 só com o mouse ou toque)
-## e 12 na de cima (Alt + as mesmas teclas): 24 no total.
-const BARRA := 24
+## Casas da barra de magias: três fileiras de 12 (36 no total). Fileira de baixo: teclas 1 a 9 e 0 (as casas 11 e 12
+## só com o mouse ou toque); a do meio: Alt + as mesmas teclas; a de cima: Ctrl + as mesmas teclas.
+const BARRA := 36
 const POR_FILEIRA := 12
 
 

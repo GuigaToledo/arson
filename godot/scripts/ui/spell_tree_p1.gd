@@ -20,12 +20,12 @@ const Primordiais := preload("res://scripts/game/primordiais.gd")
 var _sel_id := ""
 ## Botões de variante desenhados no quadro de descrição: [Rect2, chave].
 var _chips: Array = []
-var _slots: Array = []  # Rect2 das 24 casas da barra (12 de baixo e 12 de cima)
+var _slots: Array = []  # Rect2 das casas da barra (Player.BARRA, da fileira de baixo para a de cima)
 var _t := 0.0
 var _canvas: Control
 var _bgs: Array = []  # ColorRect com o fundo pintado de cada painel
 
-const BOTTOM := 82.0
+const BOTTOM := 115.0
 const CAIXA := 152.0
 const HEAD := 38.0
 ## Coluna (0, 1, 2) de cada magia dentro do painel. No elemento A a coluna 2 encosta na costura

@@ -10,7 +10,7 @@ const OURO := Color(0.85, 0.72, 0.42)
 const ROUT := 412.0
 const RIN := 130.0
 const GIRO := 4.2  # giro total do braço (rad), como no protótipo
-const BARRA_ALTURA := 84.0
+const BARRA_ALTURA := 117.0
 
 var _nos: Array = []  # {id, pid, k, pos, r, cor, ok, ...}
 var _geo := Vector2.ZERO

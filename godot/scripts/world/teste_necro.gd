@@ -452,7 +452,9 @@ static func _barra(p: Player) -> Array:
 		p.novas_na_barra()
 		print("NECRO barra ", voc, " no 248: ", p.bar)
 		var repetidas: Array = p.bar.filter(func(x): return x != "" and p.bar.count(x) > 1)
-		if not repetidas.is_empty() or (voc != "necromancer" and p.bar.has("")):
+		# as magias todas cabem na barra, sem sobrar nenhuma de fora
+		var fora: Array = p.Progressao.da_classe(voc).filter(func(x): return p.spell_unlocked(x) and not p.bar.has(x) and x != nova)
+		if not repetidas.is_empty() or not fora.is_empty():
 			falhas.append("%s nível 248: %s" % [voc, p.bar])
 		p.bar[5] = ""
 		p.level = 250

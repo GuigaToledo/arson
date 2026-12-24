@@ -1,5 +1,22 @@
 [
  {
+  "versao": "0.26.75",
+  "data": "2026-12-24",
+  "titulo": "Terceira fileira de magias e conjuntos até o nível 500",
+  "itens": [
+   "A barra de magias ganhou uma terceira fileira, acima das duas que já existiam: mais 12 casas, 36 no total",
+   "As teclas da fileira nova são Ctrl + os números. A do meio continua com Alt + os números e a de baixo só com os números",
+   "Se a sua barra estava cheia, as magias que tinham ficado de fora entram sozinhas na fileira nova. No Grimório dá para arrastar qualquer magia para ela",
+   "Doze conjuntos novos, com 12 peças cada um, todos modelados em 3D e com ícone próprio",
+   "Nível 425: da Hoste Infernal (Necromancer), do Mar de Estrelas (Arcanista) e do Dragão Verde (Druida)",
+   "Nível 450: do Rei Cadáver (Necromancer), do Verbo Primordial (Arcanista) e do Titã da Natureza (Druida)",
+   "Nível 475: do Ceifador de Mundos (Necromancer), do Fim do Tempo (Arcanista) e do Mundo Selvagem (Druida)",
+   "Nível 500: do Deus Morto (Necromancer), da Criação (Arcanista) e de Gaia (Druida)",
+   "Com isso, os conjuntos das três classes estão completos, do nível 1 ao 500",
+   "Os conjuntos novos já aparecem na wiki, com o desenho de cada peça"
+  ]
+ },
+ {
   "versao": "0.26.74",
   "data": "2026-12-24",
   "titulo": "Conjuntos dos níveis 325 a 400",

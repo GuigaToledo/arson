@@ -143,7 +143,9 @@ func _load() -> void:
 		# a promoção passou do nível 60 para o 250: quem está abaixo volta a falar com o regente quando chegar lá
 		mago_real = bool(c.get_value("jogador", "mago_real", false)) and Rules.level_for(xp) >= Pilares.NIVEL_REI
 		var bb = c.get_value("jogador", "barra", [])
-		if bb is Array and (bb.size() == 8 or bb.size() == 16 or bb.size() == BARRA):
+		# até a v0.26.74 eram 24 casas: com elas cheias, as magias que ficaram de fora entram nas casas novas
+		var sem_espaco: bool = bb is Array and bb.size() == 24 and not bb.has("")
+		if bb is Array and bb.size() in [8, 16, 24, BARRA]:
 			bar = bb.map(func(x): return str(x))
 			if bar.size() == 16:
 				# barra antiga (8 + 8): a fileira de cima passa a começar na casa 13
@@ -162,7 +164,7 @@ func _load() -> void:
 				for ib in inicial.size():
 					bar[ib] = inicial[ib]
 		barra_vistas = {}
-		for bv in c.get_value("jogador", "barra_vistas", []):
+		for bv in ([] if sem_espaco else c.get_value("jogador", "barra_vistas", [])):
 			barra_vistas[str(bv)] = true
 		var sk = c.get_value("jogador", "habilidades", {})
 		var mv := int(c.get_value("jogador", "magias_v", 1))
