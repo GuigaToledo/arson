@@ -1,5 +1,18 @@
 [
  {
+  "versao": "0.26.50",
+  "data": "2026-12-23",
+  "titulo": "O Rei do Abismo desperta",
+  "itens": [
+   "Você e as suas invocações agora ficam sempre de frente para o alvo e acompanham quando ele se mexe, mesmo andando para outro lado",
+   "Terceira peça do futuro Necromancer, só no modo mestre: o Rei do Abismo. Ele sai de um portal de sangue, corta com a espada em brasa e lança uma meia-lua de fogo que atravessa todos no caminho",
+   "Poderes do Rei: possuir um chefe derrotado por perto (um por vez), explosão de magia negra quando há 3 ou mais inimigos em volta, cura por sangue abaixo de metade da vida e um rugido que espanta",
+   "Todo monstro dominado, levantado ou invocado mantém as próprias magias e poderes, e os chefes mantêm o golpe especial",
+   "O nome das invocações grandes aparece acima da cabeça",
+   "Novo campo de testes no modo mestre, com vários tipos de solo lado a lado"
+  ]
+ },
+ {
   "versao": "0.26.49",
   "data": "2026-12-23",
   "titulo": "Almas do Ceifador batem de verdade",
