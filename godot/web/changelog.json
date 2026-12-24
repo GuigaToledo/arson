@@ -1,5 +1,18 @@
 [
  {
+  "versao": "0.26.72",
+  "data": "2026-12-24",
+  "titulo": "Conjuntos dos níveis 150, 175 e 200",
+  "itens": [
+   "Nove conjuntos novos, com 12 peças cada um, todos modelados em 3D e com ícone próprio",
+   "Nível 150: das Mil Caveiras (Necromancer), do Astrônomo (Arcanista) e do Urso Pardo (Druida)",
+   "Nível 175: do Cavaleiro Maldito (Necromancer), do Vulcão Adormecido (Arcanista) e da Colmeia (Druida)",
+   "Nível 200: do Lorde dos Vermes (Necromancer), do Conselho Arcano (Arcanista) e da Gruta de Cristal (Druida)",
+   "As invocações do Necromancer não aparecem mais em cima de um círculo mágico",
+   "Os conjuntos novos já aparecem na wiki, com o desenho de cada peça"
+  ]
+ },
+ {
   "versao": "0.26.71",
   "data": "2026-12-24",
   "titulo": "Conjuntos dos níveis 75, 100 e 125",

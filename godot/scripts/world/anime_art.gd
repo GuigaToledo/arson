@@ -1073,7 +1073,8 @@ static func _facho(n: CanvasItem, alt: float, larg: float, cor: Color) -> void:
 
 
 ## Entrada da invocação: círculo mágico nas cores dela, pilar de luz e brasas do elemento.
-static func invocacao(parent: Node, pos: Vector2, els: Array, fundida: bool) -> void:
+## `runa` = false tira o círculo mágico do chão (o Necromancer não usa).
+static func invocacao(parent: Node, pos: Vector2, els: Array, fundida: bool, runa := true) -> void:
 	if els.is_empty() or not tem(str(els[0])):
 		return
 	var e1 := str(els[0])
@@ -1084,8 +1085,9 @@ static func invocacao(parent: Node, pos: Vector2, els: Array, fundida: bool) -> 
 		var c2: Color = PAL[e2][0]
 		var f := _sg(k, 0.0, 0.12) * (1.0 - _sg(k, 0.7, 1.0))
 		var abre := _ez(clampf(k * 3.0, 0.0, 1.0))
-		_runa(n, 62.0 * esc * abre, c1, f, n.t)
-		if fundida:
+		if runa:
+			_runa(n, 62.0 * esc * abre, c1, f, n.t)
+		if runa and fundida:
 			_runa(n, 42.0 * esc * abre, c2, f, -n.t)
 		_facho(n, 230.0 * esc, 34.0 * esc * (1.0 - k), Color(c1, 0.6 * f))
 		_facho(n, 215.0 * esc, 11.0 * esc * (1.0 - k), Color(1, 1, 1, 0.95 * f))

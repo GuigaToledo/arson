@@ -53,3 +53,4 @@ Ordens do documento (etapa 9): 9f, os conjuntos em 3D. O nível 1 das três clas
 - 24/12, 13h: v0.26.69 no ar com o nível 1. Lançamento `conjuntos` criado no GitHub. Download testado em perfil limpo (`--teste-vestir --so-baixados`). Achado e corrigido: fechar o jogo com uma folha em leitura derrubava o programa (`conj_carteiro.gd`, `_exit_tree`). As fotos passaram de 24 para 14 amostras (sem diferença visível no tamanho do jogo) e o empacotador agora recusa foto vazia ou estragada e manda refazer.
 - 24/12, 13h25: v0.26.70 com os níveis 25 e 50.
 - 24/12, 14h: v0.26.71 com os níveis 75, 100 e 125. A mochila de casco, pedra e metal brilhava branca em algumas poses: agora toda mochila é fosca (`conj_itens.py`, `mochila()`); Druida 125 e Necromancer 50 serão refeitos com isso e sobem na leva seguinte.
+- 24/12, 14h45: v0.26.72 com os níveis 150, 175 e 200. Tirado o círculo mágico da entrada das invocações do Necromancer (`AnimeArt.invocacao`, parâmetro `runa`).

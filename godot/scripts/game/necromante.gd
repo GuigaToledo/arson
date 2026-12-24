@@ -245,7 +245,7 @@ static func _nascer(p, q: String, i: int, n: int) -> void:
 	p.summons[q] = sm
 	p.summons_volta.erase(q)
 	if Spellbook.ELEMENTS.has(q):
-		AnimeArt.invocacao(p.get_parent(), onde, [q], false)
+		AnimeArt.invocacao(p.get_parent(), onde, [q], false, false)
 
 
 ## O nível da magia mudou: Ceifador e Rei que já estão de pé acompanham.

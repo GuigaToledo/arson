@@ -23,6 +23,18 @@
   "tam": 6916723,
   "sha256": "70b0413f7ca41c186e91d45a6f06e2c94bb9f27a41567e4780ce39f2c6074101"
  },
+ "arcanista_150": {
+  "tam": 6459979,
+  "sha256": "8f7a16260a74ece91cc2df0a370f699b958a65a7c6924170b2d8f73e991e3987"
+ },
+ "arcanista_175": {
+  "tam": 6881672,
+  "sha256": "2e83d5a281bb312d9490118350fdaaf97d3c3e51788f55ac4a41d512f5a235f7"
+ },
+ "arcanista_200": {
+  "tam": 6241330,
+  "sha256": "d17bb0640ee78aa8e3b9b5c898f90d68c425e3cdb37c3d61d729bc7fc6e7cc3b"
+ },
  "druida_1": {
   "tam": 5003817,
   "sha256": "6013b3c96cf1864f2d799f07bbe17316006894f862e1d05e195b10bc383a86a9"
@@ -47,6 +59,18 @@
   "tam": 6784482,
   "sha256": "7e9009d94c460f4ec6d4eb0af1650273311f57c80d120690d133728c95e958e3"
  },
+ "druida_150": {
+  "tam": 7149552,
+  "sha256": "f5bc2c42d2972d7cd56b699fa6adf504837af5dde4577fb5edbfbae8dd8e34a3"
+ },
+ "druida_175": {
+  "tam": 7107288,
+  "sha256": "0003da0f3895e5e76b2cb4cf9e5d37448ecfbe8c07fb431deff4fe28b81dc767"
+ },
+ "druida_200": {
+  "tam": 7717842,
+  "sha256": "f9c548127ac53fb952a25ed207b5e280310472dcf5ed4b232c5dae97762c4d44"
+ },
  "necromancer_1": {
   "tam": 4866827,
   "sha256": "4b9b7a118a9d96e847ceb5121a91559daaf2d28245c0e391fa5b7dcc388eef1e"
@@ -70,5 +94,17 @@
  "necromancer_125": {
   "tam": 5641787,
   "sha256": "567f2dc3e3941ec905f828ed61cdd8dd85e733e5b304db682174356b0c4527c7"
+ },
+ "necromancer_150": {
+  "tam": 5803835,
+  "sha256": "1b9fd0370bcb2b48897690e508ad76687c2d49890e257212ba55039050f011fc"
+ },
+ "necromancer_175": {
+  "tam": 5819158,
+  "sha256": "037c58bbfdeecd0887f5728921ad31a7c72b3003b1dd29552fdc524d95147905"
+ },
+ "necromancer_200": {
+  "tam": 5795952,
+  "sha256": "fd1def14fcb2dfa199dbc9851bbb0824ae56f1dcfd75e5e81c99e949ff551ec8"
  }
 }
