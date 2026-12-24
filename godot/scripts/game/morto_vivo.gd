@@ -14,7 +14,11 @@ static func pode(dono: Player, m, alcance: float) -> bool:
 
 
 static func levantar(dono: Player, m: Monster, pronto := Callable()) -> bool:
-	if not levantar_tipo(dono, m.mtype, m.global_position, m.facing, pronto, m.visual.scale.x):
+	# volta com a força do nível que tinha (sem o reforço de vida das ilhas, que é só para quem é caçado)
+	var bicho: Dictionary = m.info.duplicate()
+	bicho["hp"] = m.max_hp / maxf(0.01, m.vida_mult)
+	bicho["nivel"] = m.level
+	if not levantar_tipo(dono, m.mtype, m.global_position, m.facing, pronto, m.visual.scale.x, bicho):
 		return false
 	# o corpo agora é da cova: some daqui e o monstro renasce no tempo normal dele
 	m.set_meta("levantado", true)
@@ -23,7 +27,7 @@ static func levantar(dono: Player, m: Monster, pronto := Callable()) -> bool:
 
 
 ## pronto(aliado) é chamado quando a sombra fica de pé (null se o dono morreu antes).
-static func levantar_tipo(dono: Player, t: String, pe: Vector2, dir: String, pronto := Callable(), tamanho := 0.0) -> bool:
+static func levantar_tipo(dono: Player, t: String, pe: Vector2, dir: String, pronto := Callable(), tamanho := 0.0, bicho := {}) -> bool:
 	if not Monster.TYPES.has(t) or not str(Monster.TYPES[t].get("sprite", "")).ends_with(".json"):
 		return false
 	var info: Dictionary = Monster.TYPES[t]
@@ -36,7 +40,7 @@ static func levantar_tipo(dono: Player, t: String, pe: Vector2, dir: String, pro
 			if pronto.is_valid():
 				pronto.call(null)
 			return
-		var a = _montar(load("res://scripts/game/morto_vivo.gd").new(), dono, t)
+		var a = _montar(load("res://scripts/game/morto_vivo.gd").new(), dono, t, bicho)
 		a.quieto = true
 		a.display_name = "%s (sombra)" % str(info.name)
 		a.color = COR
@@ -58,3 +62,17 @@ func _ready() -> void:
 ## Os golpes dela não levam o elemento do dono: ela tem os poderes que o monstro já tinha (gm/aliado.gd).
 func efeitos() -> Array:
 	return []
+
+
+## Um mais forte tomou o lugar (ou o mestre dela caiu): some em fumaça, sem contar como morte.
+func sumir() -> void:
+	if dead:
+		return
+	dead = true
+	hp = 0.0
+	if not is_inside_tree():
+		queue_free()
+		return
+	var tw := create_tween()
+	tw.tween_property(visual, "modulate", Color(0.6, 0.4, 1.0, 0.0), 0.7)
+	tw.tween_callback(queue_free)

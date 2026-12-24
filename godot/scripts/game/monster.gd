@@ -38,9 +38,12 @@ func apply_remote(row: Array) -> void:
 
 
 func _dot(dps: float, dur: float, by: Node2D) -> void:
+	# quem queimou mais forte leva o dano no contador; um efeito fraco por cima só renova o tempo
+	if _dot_t <= 0.0 or dps >= _dot_dps or not is_instance_valid(_dot_by):
+		_dot_aliado = by is Summon
+		_dot_by = by.owner_p if by is Summon else by
 	_dot_dps = maxf(_dot_dps if _dot_t > 0.0 else 0.0, dps)
 	_dot_t = dur
-	_dot_by = by
 
 
 ## Controle de grupo: cada tipo (atordoar, congelar, paralisar, prender, afastar) tem a sua própria recarga
@@ -87,6 +90,10 @@ func efeito_necro(ef: String, dur: float, by: Node2D, from_net := false) -> void
 		medo_t = dur
 
 
+## Dano por segundo de cada elemento, em fração da força de quem lançou.
+const QUEIMA := {"fogo": 0.12, "lava": 0.12, "raio": 0.1, "natureza": 0.08}
+
+
 ## Efeito do elemento (docs/magias.md). hard = controle de grupo (atordoar, congelar, raízes).
 ## Criaturas do mesmo elemento: só atordoar, raízes (sem dano) e afastar funcionam.
 ## empurrao = quanto do afastamento do vento vale (as invocações empurram bem menos).
@@ -100,14 +107,17 @@ func apply_effect(el: String, power: float, by: Node2D, hard: bool, from_net := 
 	_st_el = el
 	if fantoche() and not from_net:
 		NetSync.inst.send({"t": "fx", "i": idx, "el": el, "p": power, "h": hard, "k": empurrao})
+		# quem tira a vida aos poucos é o anfitrião; aqui só se conta, para o DPS de quem causou
+		if QUEIMA.has(el) and str(info.get("el", "")) != el and Medidor.meu(by):
+			_dot(power * QUEIMA[el], 3.0, by)
 		return
 	var same := str(info.get("el", "")) == el
 	var tag := ""
 	match el:
 		"fogo":
-			if not same: _dot(power * 0.12, 3.0, by); tag = "Queimando"
+			if not same: _dot(power * QUEIMA[el], 3.0, by); tag = "Queimando"
 		"lava":
-			if not same: _dot(power * 0.12, 3.0, by); tag = "Queimando"
+			if not same: _dot(power * QUEIMA[el], 3.0, by); tag = "Queimando"
 			if hard and not same and cc_stun(1.2): tag = "Atordoado"
 		"agua":
 			if not same: tag = "Sem cura"
@@ -124,12 +134,12 @@ func apply_effect(el: String, power: float, by: Node2D, hard: bool, from_net := 
 			_knock_t = 0.3
 			tag = "Afastado"
 		"raio":
-			if not same: _dot(power * 0.1, 3.0, by); tag = "Eletrizado"
+			if not same: _dot(power * QUEIMA[el], 3.0, by); tag = "Eletrizado"
 			if hard and not same and cc_stun(1.0, "paralisar"): tag = "Paralisado"
 		"terra":
 			if hard and cc_stun(1.5): tag = "Atordoado"
 		"natureza":
-			if not same: _dot(power * 0.08, 3.0, by)
+			if not same: _dot(power * QUEIMA[el], 3.0, by)
 			if hard and cc_root(3.0): tag = "Preso"
 	if tag != "" and (hard or el == "vento"):
 		CombatText.add(global_position + Vector2(0, -100 * float(info.scale)), tag, _st_col)

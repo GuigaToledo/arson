@@ -11,6 +11,7 @@ static func possuir(rei: Node2D, d: Dictionary, onde: Vector2, dir: String) -> S
 	var a = _montar(load("res://scripts/game/chefe_possuido.gd").new(), rei.owner_p, str(d.tipo))
 	a.mestre = rei
 	a.dados = d
+	a.nivel = int(d.nivel)
 	a.quieto = true
 	a.display_name = "%s (possuído)" % str(d.nome)
 	a.color = VERMELHO

@@ -5,7 +5,7 @@ extends Control
 ## cabe "10.000.000" dos dois lados, com um vão no meio.
 
 const FECHADO := 30.0
-const ABERTO := 178.0
+const ABERTO := 204.0
 const BOTAO := 30.0
 ## Uma linha da fonte entre a última letra e a caixa dos botões.
 const LINHA := 24.0
@@ -21,6 +21,7 @@ var _corpo: Control
 var _zerar: Button
 var _dps: Label
 var _dps_max: Label
+var _aliados: Label
 var _minuto: Label
 var _minuto_max: Label
 var _hps: Label
@@ -68,6 +69,7 @@ func _ready() -> void:
 	var par_dps := _par(Color(1, 0.55, 0.35))
 	_dps = par_dps[0]
 	_dps_max = par_dps[1]
+	_aliados = _linha(Color(0.82, 0.68, 1))
 	var par_min := _par(Color(1, 0.72, 0.4))
 	_minuto = par_min[0]
 	_minuto_max = par_min[1]
@@ -88,7 +90,7 @@ func _ready() -> void:
 	aba.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	aba.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	aba.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	aba.tooltip_text = "Dano e cura por segundo dos últimos 5 s, média de 1 minuto, e o máximo já atingido em cada um. Fica aberto acima do chat."
+	aba.tooltip_text = "Dano e cura por segundo dos últimos 5 s (o DPS já soma os aliados; a linha Aliados mostra a parte deles), média de 1 minuto, e o máximo já atingido em cada um. Fica aberto acima do chat."
 	_estilar(aba)
 	aba.pressed.connect(_clicar)
 	botoes.add_child(aba)
@@ -144,6 +146,7 @@ func _process(_d: float) -> void:
 		return
 	_dps.text = "DPS  %s" % Medidor.texto(agora)
 	_dps_max.text = "max  %s" % Medidor.texto(Medidor.max_dps)
+	_aliados.text = "Aliados  %s" % Medidor.texto(Medidor.dps_aliados())
 	_minuto.text = "1 min  %s" % Medidor.texto(minuto)
 	_minuto_max.text = "max  %s" % Medidor.texto(Medidor.max_minuto)
 	_hps.text = "Cura/s  %s" % Medidor.texto(Medidor.hps())

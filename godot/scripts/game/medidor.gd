@@ -26,10 +26,11 @@ static func meu(by: Node) -> bool:
 	return dono != null and is_instance_valid(dono) and dono.is_in_group("player")
 
 
-static func dano(n: int) -> void:
+## aliado: o golpe veio de uma invocação, de um morto levantado ou de um chefe possuído.
+static func dano(n: int, aliado := false) -> void:
 	if n <= 0:
 		return
-	_dano.append([Time.get_ticks_msec(), n])
+	_dano.append([Time.get_ticks_msec(), n, aliado])
 	if n > maior_hit:
 		maior_hit = n
 
@@ -62,6 +63,11 @@ static func dps() -> int:
 	return n
 
 
+## A parte do DPS de 5 s que veio dos aliados.
+static func dps_aliados() -> int:
+	return _soma(_dano, JANELA, MINUTO, true)
+
+
 ## Dano por segundo contando o minuto inteiro (o total dos últimos 60 s dividido por 60).
 static func dps_minuto() -> int:
 	var n := _soma(_dano, MINUTO, MINUTO)
@@ -76,7 +82,7 @@ static func hps() -> int:
 
 ## `guardar` é quanto tempo a lista fica na memória. O dano guarda 1 minuto
 ## mesmo quando a conta pedida é a dos últimos 5 s.
-static func _soma(lista: Array, janela: float, guardar: float) -> int:
+static func _soma(lista: Array, janela: float, guardar: float, so_aliados := false) -> int:
 	var agora := Time.get_ticks_msec()
 	var corte := agora - int(janela * 1000.0)
 	var guarda := agora - int(guardar * 1000.0)
@@ -87,7 +93,7 @@ static func _soma(lista: Array, janela: float, guardar: float) -> int:
 		if t < guarda:
 			continue
 		vivos.append(e)
-		if t >= corte:
+		if t >= corte and (not so_aliados or e[2]):
 			soma += int(e[1])
 	lista.clear()
 	lista.append_array(vivos)

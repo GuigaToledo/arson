@@ -343,8 +343,13 @@ func power() -> float:
 
 
 func _monsters() -> Array:
-	# só monstros de verdade: o boneco de treino fica para o jogador
-	return get_tree().get_nodes_in_group("monsters").filter(func(m): return not m.dead and not m.info.get("dummy", false))
+	# só monstros de verdade: no boneco de treino elas batem apenas quando o dono também bate, para medir o DPS
+	return get_tree().get_nodes_in_group("monsters").filter(func(m): return not m.dead and (not m.info.get("dummy", false) or _treino(m)))
+
+
+## O boneco do medidor do mestre, ou o que o dono escolheu como alvo.
+func _treino(m) -> bool:
+	return m.has_meta("gm_dps") or (is_instance_valid(owner_p) and owner_p.get("foe") == m)
 
 
 ## O instante do contato: fere quem está na área, com o efeito do elemento.
@@ -366,7 +371,7 @@ func _contato(g: Dictionary) -> void:
 		for e in els:
 			if e == "vento" and not afasta:
 				continue
-			m.apply_effect(e, pw, owner_p, false, false, emp)
+			m.apply_effect(e, pw, owner_p if e == "vento" else self, false, false, emp)
 		if float(g.empurrao) > 0.0 and not els.has("vento") and afasta:
 			m.apply_effect("vento", pw, self, false, false, emp)
 		if g.has("atordoa") and randf() < float(g.atordoa):
@@ -389,7 +394,7 @@ func _contato(g: Dictionary) -> void:
 
 
 func _ok(m) -> bool:
-	return m != null and is_instance_valid(m) and not m.dead and not Rules.is_safe(m.global_position) and not (m is Monster and m.info.get("dummy", false))
+	return m != null and is_instance_valid(m) and not m.dead and not Rules.is_safe(m.global_position) and not (m is Monster and m.info.get("dummy", false) and not _treino(m))
 
 
 ## Anda o golpe: avanço, contato nos quadros certos e fim.

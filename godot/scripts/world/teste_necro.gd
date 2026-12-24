@@ -132,7 +132,7 @@ static func run(ilha) -> void:
 	var v: Array = N._de_pe(p)
 	var bs := v.filter(func(a): return a.boss).size()
 	print("NECRO mortos de pé: comuns=", v.size() - bs, " chefes=", bs, " subindo=", p._subindo)
-	if v.size() - bs + N._almas(p) != 10 or bs > 2 or bs < 1:
+	if v.size() - bs + N._almas(p).size() != 10 or bs > 2 or bs < 1:
 		falhas.append("mortos: %d comuns e %d chefes" % [v.size() - bs, bs])
 	# todos juntos em combate
 	for i in 8:
@@ -200,6 +200,161 @@ static func _telas(ilha, p: Player, saida: String) -> void:
 	ts._select("necromancer")
 	await tree.create_timer(3.0).timeout
 	foto.call("criar")
+
+
+static func _morto(ilha, p: Player, tipo: String, nivel: int, i: int) -> Monster:
+	var m: Monster = GameMaster.inst.invocar(tipo, 1, nivel, 0.0, 1.0, 1.0, "Padrão", 2.0)[0]
+	m.global_position = p.global_position + Vector2.from_angle(TAU * i / 12.0) * Vector2(230, 120)
+	m.gm_unico = false      # o corpo do painel do mestre some em 4 s; este espera
+	m._die(null)
+	m.nocaute_t = 0.0
+	m.visible = true
+	return m
+
+
+## O grupo fica com os de maior nível: mortos levantados, almas do Ceifador, chefes e o possuído do Rei.
+static func _grupo(ilha, p: Player, confere: Callable, limpa: Callable) -> void:
+	var tree: SceneTree = ilha.get_tree()
+	p.level = 230
+	p.immortal_t = 1.0e9
+	var niveis := func(l: Array) -> Array:
+		var r: Array = l.filter(N._vivo).map(func(a): return a.nivel)
+		r.sort()
+		return r
+	var erguer := func() -> void:
+		for i in 4:
+			p.cds.clear()
+			p._action_time = 0.0
+			N._levantar(p)
+			while not p._subindo[0].is_empty() or not p._subindo[1].is_empty():
+				await tree.create_timer(0.2).timeout
+			await tree.create_timer(0.2).timeout
+			if N._corpos(p).filter(func(m): return N.cabe(p, m.level, int(m.boss))).is_empty():
+				break
+	for i in 10:
+		_morto(ilha, p, "goblin", 20 + i, i)
+	await erguer.call()
+	confere.call(niveis.call(p.sombras) == range(20, 30), "dez goblins de pé: %s" % [niveis.call(p.sombras)])
+	var fraco: Monster = _morto(ilha, p, "goblin", 10, 0)
+	for i in 3:
+		_morto(ilha, p, "goblin", 100 + i, i + 1)
+	await erguer.call()
+	confere.call(niveis.call(p.sombras) == [23, 24, 25, 26, 27, 28, 29, 100, 101, 102], "os três fortes tomam o lugar dos três fracos: %s" % [niveis.call(p.sombras)])
+	confere.call(not fraco.has_meta("levantado") and not N._levantar(p), "corpo mais fraco fica no chão")
+	var forte = p.sombras.filter(func(a): return a.nivel == 102)[0]
+	var mole = p.sombras.filter(func(a): return a.nivel == 23)[0]
+	confere.call(forte.power() > mole.power() * 2.0 and forte.max_hp > mole.max_hp * 2.0, "força do nível capturado: 102 bate %d e tem %d de vida; 23 bate %d e tem %d" % [forte.power(), forte.max_hp, mole.power(), mole.max_hp])
+	limpa.call()
+	# Ceifador: alma mais fraca que o grupo não entra; as fortes tomam o lugar
+	var c = load("res://scripts/game/ceifador.gd").criar(p, 12)
+	c.position = p.global_position
+	p.get_parent().add_child(c)
+	p.summons = {"ceifador": c}
+	await tree.create_timer(0.5).timeout
+	var ruim: Monster = _morto(ilha, p, "goblin", 15, 0)
+	c._colher(ruim)
+	confere.call(not ruim.has_meta("levantado"), "o Ceifador recusa alma mais fraca que o grupo")
+	for i in 10:
+		c._colher(_morto(ilha, p, "goblin", 60 + i, i))
+	for i in 24:
+		await tree.create_timer(0.5).timeout
+	confere.call(niveis.call(p.sombras + c.aliados) == [63, 64, 65, 66, 67, 68, 69, 100, 101, 102], "almas e mortos juntos, os dez maiores: %s" % [niveis.call(p.sombras + c.aliados)])
+	# três caem: a lanterna completa o grupo sem esperar as dez almas
+	for a in c.aliados.slice(0, 3):
+		a._die()
+	for i in 3:
+		c._colher(_morto(ilha, p, "goblin", 66, i))
+	for i in 16:
+		await tree.create_timer(0.5).timeout
+	confere.call(N._de_pe(p).size() + N._almas(p).size() == 10 and c.almas.is_empty(), "três caíram e três almas completam o grupo: %s, na lanterna %d" % [niveis.call(p.sombras + c.aliados), c.almas.size()])
+	limpa.call()
+	# chefes: duas vagas
+	var chefes: Array = Monster.TYPES.keys().filter(func(t): return bool(Monster.TYPES[t].get("chefe", false)) and str(Monster.TYPES[t].get("sprite", "")).ends_with(".json"))
+	for i in 2:
+		_morto(ilha, p, chefes[i], 40 + 10 * i, i * 3)
+	await erguer.call()
+	for i in 2:
+		_morto(ilha, p, chefes[i + 1], 30 + 60 * i, i * 3)
+	await erguer.call()
+	confere.call(niveis.call(p.sombras.filter(func(a): return a.boss)) == [50, 90], "chefes: ficam os dois maiores: %s" % [niveis.call(p.sombras.filter(func(a): return a.boss))])
+	limpa.call()
+	var rei = load("res://scripts/game/rei_abismo.gd").criar(p, 12)
+	rei.position = p.global_position
+	p.get_parent().add_child(rei)
+	await tree.create_timer(4.0).timeout
+	for i in 3:
+		_morto(ilha, p, chefes[i], [35, 80, 60][i], i * 3)
+	for m in tree.get_nodes_in_group("monsters"):
+		m._death_t = 0.0
+	for i in 14:
+		await tree.create_timer(0.5).timeout
+	confere.call(N._vivo(rei.chefe) and rei.chefe.nivel == 80, "o Rei fica com o chefe de maior nível: %s" % [rei.chefe.nivel if N._vivo(rei.chefe) else 0])
+	rei.queue_free()
+	c.queue_free()
+	for a in p.sombras:
+		a.queue_free()
+	p.sombras.clear()
+	p.summons.clear()
+	limpa.call()
+	await tree.create_timer(0.5).timeout
+
+
+## Tudo o que os aliados tiram dos monstros aparece no contador de DPS.
+static func _dps(ilha, p: Player, confere: Callable, limpa: Callable, saida: String) -> void:
+	var tree: SceneTree = ilha.get_tree()
+	p.level = 230
+	p.immortal_t = 1.0e9
+	p._action_time = 0.0
+	p.cds.clear()
+	p.mp = p.max_mp
+	N._chamar(p)
+	var chefes: Array = Monster.TYPES.keys().filter(func(t): return bool(Monster.TYPES[t].get("chefe", false)) and str(Monster.TYPES[t].get("sprite", "")).ends_with(".json"))
+	for i in 8:
+		_morto(ilha, p, "goblin", 100, i)
+	for i in 2:
+		_morto(ilha, p, chefes[i], 100, i * 4 + 9)
+	await tree.create_timer(0.5).timeout
+	N._levantar(p)
+	await tree.create_timer(8.0).timeout
+	for i in 6:
+		var m: Monster = GameMaster.inst.invocar("goblin", 1, 200, 5.0e8, 0.0, 1.0, "Padrão", 3.0)[0]
+		m.global_position = p.global_position + Vector2.from_angle(TAU * i / 6.0) * Vector2(330, 170)
+		m.info.erase("regen")
+	var alvos: Array = tree.get_nodes_in_group("monsters").filter(func(m): return not m.dead and m.max_hp > 4.0e8 and not m.info.get("dummy", false))
+	Settings.auto["summon_agressivo"] = true
+	Medidor.zerar()
+	p.hp = p.max_hp
+	await tree.create_timer(12.0).timeout
+	var tirou := 0.0
+	for m in alvos:
+		tirou += m.max_hp - m.hp
+	var contou := 0
+	var deles := 0
+	for e in Medidor._dano:
+		contou += e[1]
+		deles += e[1] if e[2] else 0
+	var quem: Array = tree.get_nodes_in_group("summons").map(func(s): return s.display_name)
+	confere.call(alvos.size() >= 6 and contou > 0 and absf(tirou - contou) <= maxf(200.0, contou * 0.001), "DPS: os monstros perderam %d e o contador somou %d (%d direto dos aliados), com %d aliados: %s" % [tirou, contou, deles, quem.size(), quem])
+	# boneco de treino: os aliados só batem nele quando ele é o alvo do dono
+	limpa.call()
+	await tree.create_timer(0.3).timeout
+	var bn: Monster = GameMaster.inst.invocar("boneco", 1, 0, 0.0, 0.0, 1.0, "passiva", 3.0)[0]
+	Medidor.zerar()
+	await tree.create_timer(3.0).timeout
+	var antes := Medidor.dps_aliados()
+	p.foe = bn
+	for i in 30:
+		p.foe = bn
+		await tree.create_timer(0.2).timeout
+	confere.call(antes == 0 and Medidor.dps_aliados() > 0, "boneco: aliados parados sem alvo (%d) e contando com alvo (%d por segundo)" % [antes, Medidor.dps_aliados()])
+	if saida != "":
+		var med = tree.root.find_children("*", "Control", true, false).filter(func(n): return n.get_script() != null and str(n.get_script().resource_path).ends_with("medidor_painel.gd"))
+		if not med.is_empty():
+			med[0]._clicar()
+			await tree.create_timer(0.6).timeout
+			await RenderingServer.frame_post_draw
+			tree.root.get_texture().get_image().save_png("%s/dps.png" % saida)
+	limpa.call()
 
 
 ## Toda magia que abre entra no primeiro espaço vazio, uma vez só; barras antigas trocam Fogo e Luz pelas magias dele.
@@ -586,6 +741,10 @@ static func _novas(ilha, p: Player, saida: String, falhas: Array) -> void:
 		m.efeito_necro("medo", 2.0, p, true)
 		confere.call(m.medo_t > 0.0, "medo vindo da rede vale no anfitrião")
 		limpa.call()
+	if parte in ["", "grupo"]:
+		await _grupo(ilha, p, confere, limpa)
+	if parte in ["", "dps"]:
+		await _dps(ilha, p, confere, limpa, saida)
 	if parte == "direcoes":
 		for id in [G.ESPINHOS, G.LANCA, G.GARRAS]:
 			for i in 8:

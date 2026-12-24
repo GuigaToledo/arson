@@ -5,6 +5,7 @@ extends Summon
 
 const Efx := preload("res://scripts/world/ceifador_fx.gd")
 const Alma := preload("res://scripts/game/alma_ceifada.gd")
+const Necro := preload("res://scripts/game/necromante.gd")
 const CORPO := "res://assets/summons/ceifador/sprites.json"
 const PONTOS := "res://data/ceifador_pontos.json"
 const COR := Color(0.62, 0.35, 1.0)
@@ -22,6 +23,7 @@ var almas: Array = []              # dados de cada alma na lanterna
 var aliados: Array = []
 var _a_caminho := 0                # almas arrancadas que ainda não chegaram
 var _soltando := false
+var _ve_t := 0.0
 var _ceifa_t := -1.0
 var _lanterna: Node2D
 var _rastro_fx: Node2D
@@ -161,8 +163,18 @@ func _physics_process(delta: float) -> void:
 	var cheio := float(almas.size()) / CABEM
 	_lanterna.cheio = cheio
 	(visual.layers[-1]._sprite.material as ShaderMaterial).set_shader_parameter("luz", 0.35 + 1.5 * cheio)
-	if almas.size() >= CABEM and not _soltando and _ceifa_t < 0.0:
+	if _soltando or almas.is_empty() or _ceifa_t >= 0.0:
+		return
+	_ve_t -= delta
+	if almas.size() >= CABEM:
 		_soltar_almas()
+	elif _ve_t <= 0.0:
+		# com parte do grupo já de pé, a lanterna solta assim que as almas preenchem os lugares vazios (ou quando nenhuma
+		# outra daquele nível caberia)
+		_ve_t = 0.5
+		var de_pe := _melhores(0)
+		if _a_caminho == 0 and (de_pe < CABEM and almas.size() + de_pe >= CABEM or almas.size() + _melhores(almas.map(func(d): return d.nivel).min()) >= CABEM):
+			_soltar_almas()
 
 
 ## No meio de um golpe ou poder a direção não muda: o desenho do corte segue a direção do começo.
@@ -196,12 +208,24 @@ func _strike() -> void:
 
 ## A alma do morto vai para a lanterna (se ainda couber).
 func _colher(m: Node2D) -> void:
-	if almas.size() + _a_caminho >= CABEM or m.has_meta("levantado") or m.info.get("dummy", false) or not str(m.body_path).ends_with(".json"):
+	if almas.size() + _a_caminho >= CABEM or m.has_meta("levantado") or m.info.get("dummy", false) or m.boss or not str(m.body_path).ends_with(".json"):
 		return
+	# com o grupo cheio, só interessa a alma mais forte do que alguém que já está nele
+	if _melhores(m.level) + almas.filter(func(d): return d.nivel >= m.level).size() >= CABEM:
+		return
+	# (chefe fica no chão: é de Levantar os Mortos ou do Rei do Abismo)
 	m.set_meta("levantado", true)      # a alma já tem dono: Levantar os Mortos não usa este corpo
-	var d := {"tipo": m.mtype, "nome": str(m.info.get("name", m.display_name)), "corpo": m.body_path, "tamanho": m.visual.scale.x, "vida": float(m.max_hp), "jeito": clampf(float(m.info.atk) / Rules.zona_atk(float(m.level)), 0.75, 1.3), "def": float(m.info.def)}
+	var d := {"tipo": m.mtype, "nivel": m.level, "nome": str(m.info.get("name", m.display_name)), "corpo": m.body_path, "tamanho": m.visual.scale.x, "vida": float(m.max_hp) / maxf(0.01, m.vida_mult), "jeito": clampf(float(m.info.atk) / Rules.zona_atk(float(m.level)), 0.75, 1.3), "def": float(m.info.def)}
 	_a_caminho += 1
 	Efx.arrancar(get_parent(), m, func(): return lugar_da_lanterna() if is_instance_valid(self) else Vector2.ZERO, _guardar.bind(d))
+
+
+## Quantos do grupo do dono já valem tanto quanto uma alma deste nível.
+func _melhores(nivel: int) -> int:
+	var n: int = Necro.melhores(owner_p, nivel, 0, true) if owner_p is Player else 0
+	if not owner_p is Player or owner_p.summons.get("ceifador") != self:      # chamado pelo painel do mestre
+		n += aliados.filter(func(a): return is_instance_valid(a) and not a.dead and a.nivel >= nivel).size()
+	return n
 
 
 func _guardar(d: Dictionary) -> void:
@@ -226,10 +250,14 @@ func _soltar_almas() -> void:
 	var pai := get_parent()
 	var de := lugar_da_lanterna()
 	Efx.estouro(pai, de, global_position)
-	# no máximo dez: as mais antigas dão lugar às novas
+	# no máximo dez no grupo, sempre os de maior nível: quem sobra some quando a alma mais forte fica de pé (aparar)
 	aliados = aliados.filter(func(a): return is_instance_valid(a) and not a.dead)
-	while not aliados.is_empty() and aliados.size() > CABEM - leva.size():
-		aliados.pop_front().sumir()
+	leva.sort_custom(func(a, b): return a.nivel > b.nivel)
+	var entram := []
+	for d in leva:
+		if _melhores(d.nivel) + entram.size() < CABEM:
+			entram.append(d)
+	leva = entram
 	for i in leva.size():
 		var onde: Vector2 = global_position + LUGARES[i % LUGARES.size()]
 		if walkable.is_valid() and not walkable.call(onde):
@@ -253,7 +281,14 @@ func _brotar(d: Dictionary, onde: Vector2, dir: String) -> void:
 func _nasceu(d: Dictionary, onde: Vector2, dir: String) -> void:
 	if not dead and is_inside_tree() and is_instance_valid(owner_p):
 		aliados.append(Alma.nascer(self, d, onde, dir))
-		load("res://scripts/game/necromante.gd").aparar(owner_p)
+		while aliados.size() > CABEM:
+			var sai = aliados[0]
+			for a in aliados:
+				if a.nivel < sai.nivel:
+					sai = a
+			aliados.erase(sai)
+			sai.sumir()
+		Necro.aparar(owner_p)
 
 
 ## A meia-lua atrás da lâmina, pelos pontos dela em cada quadro.

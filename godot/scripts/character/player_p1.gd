@@ -218,9 +218,9 @@ var photo_mode := false
 var _aura: StatusAura
 ## Invocações vivas: elemento (ou "fus") -> Summon.
 var summons := {}
-## Necromancer (game/necromante.gd): mortos levantados, vagas de quem ainda sobe da cova [comuns, chefes] e chamados a caminho.
+## Necromancer (game/necromante.gd): mortos levantados, níveis de quem ainda sobe da cova [comuns, chefes] e chamados a caminho.
 var sombras: Array = []
-var _subindo := [0, 0]
+var _subindo := [[], []]
 var _chamando := 0
 var _necro_ate := 0
 

@@ -10,11 +10,12 @@ var dados := {}
 var _passo := 0
 
 
-## dados: {tipo, nome, corpo, tamanho, vida, jeito, def}
+## dados: {tipo, nivel, nome, corpo, tamanho, vida, jeito, def}
 static func nascer(ceifador: Node2D, d: Dictionary, onde: Vector2, dir: String) -> Summon:
 	var a = _montar(load("res://scripts/game/alma_ceifada.gd").new(), ceifador.owner_p, str(d.tipo))
 	a.mestre = ceifador
 	a.dados = d
+	a.nivel = int(d.nivel)
 	a.quieto = true
 	a.display_name = "%s (alma)" % str(d.nome)
 	a.color = COR
@@ -69,17 +70,3 @@ func _strike() -> void:
 
 func take_damage(n: int, src) -> void:
 	super(maxi(1, int(round(n - float(dados.def) * fracao()))), src)
-
-
-## O Ceifador caiu ou uma alma nova tomou o lugar: some em fumaça, sem contar como morte.
-func sumir() -> void:
-	if dead:
-		return
-	dead = true
-	hp = 0.0
-	if not is_inside_tree():
-		queue_free()
-		return
-	var tw := create_tween()
-	tw.tween_property(visual, "modulate", Color(0.6, 0.4, 1.0, 0.0), 0.7)
-	tw.tween_callback(queue_free)

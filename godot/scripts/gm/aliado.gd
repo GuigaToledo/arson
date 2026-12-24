@@ -11,6 +11,7 @@ const BossGolpes := preload("res://scripts/game/boss_golpes.gd")
 const BossPhases := preload("res://scripts/game/boss_phases.gd")
 
 var tipo := ""
+var nivel := 1                    # do monstro que ele era: o Necromancer guarda os de maior nível
 var vida_total := 100.0
 var forca := 10.0
 var tamanho := 1.0
@@ -46,11 +47,13 @@ static func criar(dono: Player, t: String) -> Summon:
 	return _montar(load("res://scripts/gm/aliado.gd").new(), dono, t)
 
 
-static func _montar(a, dono: Player, t: String) -> Summon:
-	var info: Dictionary = Monster.TYPES[t]
+## bicho: os dados do monstro capturado, no nível que ele tinha; sem isso, os do tipo.
+static func _montar(a, dono: Player, t: String, bicho := {}) -> Summon:
+	var info: Dictionary = Monster.TYPES[t] if bicho.is_empty() else bicho
 	var corpo := str(info.get("sprite", ""))
 	a.tipo = t
 	a.info = info.duplicate()
+	a.nivel = int(info.get("nivel", 1))
 	a.boss = bool(info.get("chefe", false))
 	a.owner_p = dono
 	a.els = [dono.elem_a()]
@@ -267,7 +270,7 @@ func _efeito(m, ef: Dictionary) -> void:
 	if ef.is_empty() or not _ok(m) or not EFEITOS.has(str(ef.tipo)) or randf() >= float(ef.get("chance", 1.0)):
 		return
 	var e: Array = EFEITOS[str(ef.tipo)]
-	m.apply_effect(e[0], power(), owner_p, e[1])
+	m.apply_effect(e[0], power(), self, e[1])
 
 
 ## Estouro do círculo no chão (golpes dos chefes).

@@ -45,7 +45,7 @@ func _strike() -> void:
 					m.take_damage(Rules.roll(pw * 1.1, float(m.info.def)), self, false, els)
 					for e in efeitos():
 						if e != "vento" or afasta:
-							m.apply_effect(e, pw, owner_p, false, false, EMPURRAO)
+							m.apply_effect(e, pw, owner_p if e == "vento" else self, false, false, EMPURRAO)
 		"Cabeçada":
 			tgt.take_damage(Rules.roll(pw * 1.2, float(tgt.info.def)), self, false, els)
 			tgt.apply_effect("vento", pw, self, false, false, EMPURRAO)  # empurrão
@@ -56,7 +56,7 @@ func _strike() -> void:
 			tgt.take_damage(Rules.roll(pw, float(tgt.info.def)), self, false, els)
 			for e in efeitos():
 				if e != "vento" or afasta:
-					tgt.apply_effect(e, pw, owner_p, false, false, EMPURRAO)
+					tgt.apply_effect(e, pw, owner_p if e == "vento" else self, false, false, EMPURRAO)
 	if _combo % 5 >= 2:
 		CombatText.add(global_position + Vector2(0, -105), kind, color.lightened(0.3))
 	SpellFx.burst(get_parent(), tgt.global_position + Vector2(0, -36), 14, 80.0, 0.35, 0.06, color.lightened(0.5), color)

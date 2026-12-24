@@ -32,6 +32,7 @@ var _lamina: Node2D
 var _apaga := 1.0                  # fogo da espada (some enquanto ela está cravada)
 var _cortes: Array = []            # meias-luas voando: {cena, dir, feridos, chao}
 var _corpo_caido: Node2D
+var _possuindo := 0                 # nível do chefe que está sendo tomado agora
 var _caido := {}
 var _olha_t := 0.0
 
@@ -356,7 +357,7 @@ func _tick_cortes(delta: float) -> void:
 				c.feridos[m] = true
 				m.take_damage(Rules.roll(power() * 1.8, float(m.info.def)), self)
 				if _ok(m):
-					m.apply_effect("fogo", power(), owner_p, false)
+					m.apply_effect("fogo", power(), self, false)
 			elif queima and y < 0.8:
 				m.take_damage(Rules.roll(power() * 0.18, 0.0), self)
 
@@ -498,14 +499,16 @@ func _sangrar(perto_: Array) -> void:
 
 
 # ------------------------------------------------------------ posse
-## Chefe morto por perto, até o nível do dono. Troca o que ele já tem só por um de nível igual ou maior.
+## Chefe morto por perto, até o nível do dono. Fica com o de maior nível e só troca o que já tem por um mais forte.
 func _procurar_chefe() -> void:
 	if not _caido.is_empty():
 		return
-	for m in get_tree().get_nodes_in_group("monsters"):
-		if not m.dead or not m.boss or m.reserva or float(m._death_t) > 0.0 or not MortoVivo.pode(owner_p, m, 14.0) or Rules.gdist(global_position, m.global_position) > MARGEM:
+	var perto_dele := get_tree().get_nodes_in_group("monsters").filter(func(m): return m.dead and m.boss)
+	perto_dele.sort_custom(func(a, b): return a.level > b.level)
+	for m in perto_dele:
+		if m.reserva or float(m._death_t) > 0.0 or not MortoVivo.pode(owner_p, m, 14.0) or Rules.gdist(global_position, m.global_position) > MARGEM:
 			continue
-		if is_instance_valid(chefe) and not chefe.dead and int(chefe.dados.nivel) > m.level:
+		if _possuindo >= m.level or (is_instance_valid(chefe) and not chefe.dead and int(chefe.dados.nivel) >= m.level):
 			continue
 		var it := Actor.sprite_body(m.body_path)
 		if it == null or not it.sprite_frames.has_animation("death_" + m.facing):
@@ -514,7 +517,7 @@ func _procurar_chefe() -> void:
 		if m._death_tw != null and m._death_tw.is_valid():
 			m._death_tw.kill()
 		_corpo_caido = m
-		_caido = {"tipo": m.mtype, "nome": str(m.info.get("name", m.display_name)), "corpo": m.body_path, "tamanho": m.visual.scale.x, "vida": float(m.max_hp), "nivel": m.level,
+		_caido = {"tipo": m.mtype, "nome": str(m.info.get("name", m.display_name)), "corpo": m.body_path, "tamanho": m.visual.scale.x, "vida": float(m.max_hp) / maxf(0.01, m.vida_mult), "nivel": m.level,
 			"jeito": clampf(float(m.info.atk) / Rules.zona_atk(float(m.level)), 1.0, 1.6), "def": float(m.info.def), "onde": m.global_position, "dir": m.facing, "item": it}
 		return
 
@@ -522,6 +525,7 @@ func _procurar_chefe() -> void:
 func _possuir() -> void:
 	var d := _caido
 	_caido = {}
+	_possuindo = int(d.nivel)
 	_soltar_corpo()
 	_ocupada = 4.1
 	facing = Iso.dir_from_vector(d.onde - global_position)
@@ -532,6 +536,7 @@ func _possuir() -> void:
 	c.esc = d.tamanho
 	c.mao_dele = func(): return mao_no_mundo() if is_instance_valid(self) else Vector2.ZERO
 	c.marco.connect(func(_n):
+		_possuindo = 0
 		if not _vivo() or not is_instance_valid(owner_p):
 			return
 		if is_instance_valid(chefe):
@@ -560,6 +565,7 @@ func _dispersar() -> void:
 	if is_instance_valid(chefe):
 		chefe.sumir()
 	chefe = null
+	_possuindo = 0
 
 
 func _exit_tree() -> void:

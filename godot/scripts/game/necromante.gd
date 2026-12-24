@@ -25,7 +25,7 @@ const SPELLS := {
 	GOLE: {"nome": "Gole de Sangue", "tier": 1, "type": "heal", "els": ["sangue"], "mana": 25, "cd": 1.5, "base": 45.0, "perL": 6.0,
 		"kind": "Sangue · cura", "color": Color(0.9, 0.16, 0.2), "desc": "O sangue do inimigo mais perto (ou o do chão, se não houver nenhum) corre até você e fecha as suas feridas e as das suas invocações."},
 	MORTOS: {"nome": "Levantar os Mortos", "tier": 5, "mana": 40, "cd": 4.0, "kind": "Invocação", "color": COR_OSSO,
-		"desc": "Mãos de osso puxam os corpos caídos por perto, de nível até o seu, e eles voltam como sombras ao seu lado, com os próprios golpes. Até 10 monstros comuns; chefes pedem as vagas do Chamado do Abismo."},
+		"desc": "Mãos de osso puxam os corpos caídos por perto, de nível até o seu, e eles voltam como sombras ao seu lado, com os próprios golpes e a força do nível que tinham. Até 10 monstros comuns; chefes pedem as vagas do Chamado do Abismo. Com o grupo cheio, corpo de nível maior toma o lugar do mais fraco."},
 	G.ESCUDO: {"nome": "Escudo de Osso", "tier": 3, "type": "shield", "els": ["morte"], "mana": 35, "cd": 8.0, "base": 40.0, "perL": 8.0, "dur": 60.0,
 		"kind": "Morte · escudo", "color": COR_OSSO, "desc": "Seis crânios saltam da terra e giram em volta de você com ossos e costelas. Cada golpe recebido estilhaça um deles."},
 	G.ESPINHOS: {"nome": "Espinhos de Osso", "tier": 4, "type": "line", "els": ["morte"], "mana": 30, "cd": 3.0, "base": 30.0, "perL": 4.5, "range": 7.0,
@@ -201,22 +201,32 @@ static func _de_pe(p: Player) -> Array:
 	return p.sombras
 
 
-static func _almas(p: Player) -> int:
+static func _almas(p: Player) -> Array:
 	var c = p.summons.get("ceifador")
-	return c.aliados.filter(_vivo).size() if _vivo(c) else 0
+	return c.aliados.filter(_vivo) if _vivo(c) else []
+
+
+## Quantos do grupo valem tanto quanto um monstro deste nível (contando quem ainda sobe da cova). No empate fica quem já
+## está; só a alma do Ceifador passa à frente de um morto levantado.
+static func melhores(p: Player, nivel: int, tipo: int, alma := false) -> int:
+	var piso := nivel + (1 if alma else 0)
+	var n: int = _de_pe(p).filter(func(a): return int(a.boss) == tipo and a.nivel >= piso).size() + p._subindo[tipo].filter(func(v): return v >= piso).size()
+	return n if tipo == 1 else n + _almas(p).filter(func(a): return a.nivel >= nivel).size()
+
+
+## O grupo guarda os de maior nível: cabe quem ocupa uma vaga livre ou é mais forte do que alguém que já está nele.
+static func cabe(p: Player, nivel: int, tipo: int) -> bool:
+	return melhores(p, nivel, tipo) < (vagas_de_chefe(p) if tipo == 1 else COMUNS)
 
 
 static func _corpos(p: Player) -> Array:
 	var M := load("res://scripts/game/morto_vivo.gd")
 	var l: Array = p.get_tree().get_nodes_in_group("monsters").filter(func(m): return m.dead and M.pode(p, m, ALCANCE))
-	l.sort_custom(func(a, b): return p.global_position.distance_squared_to(a.global_position) < p.global_position.distance_squared_to(b.global_position))
+	l.sort_custom(func(a, b):
+		if a.level != b.level:
+			return a.level > b.level
+		return p.global_position.distance_squared_to(a.global_position) < p.global_position.distance_squared_to(b.global_position))
 	return l
-
-
-## Quantos corpos cabem agora: [comuns, chefes].
-static func _vagas(p: Player) -> Array:
-	var chefes := _de_pe(p).filter(func(a): return a.boss).size()
-	return [COMUNS - (p.sombras.size() - chefes) - _almas(p) - p._subindo[0], vagas_de_chefe(p) - chefes - p._subindo[1]]
 
 
 static func _levantar(p: Player) -> bool:
@@ -224,39 +234,49 @@ static func _levantar(p: Player) -> bool:
 	if corpos.is_empty():
 		p._msg("Nenhum corpo por perto que você possa levantar", COR_OSSO)
 		return false
-	var v := _vagas(p)
 	var resta := 2 * p.spell_up(MORTOS)      # 2 corpos por uso no nível 1, 10 no 5
 	var n := 0
 	for m in corpos:
 		var tipo := 1 if m.boss else 0
-		if resta <= 0 or v[tipo] <= 0:
+		if resta <= 0 or not cabe(p, m.level, tipo):
 			continue
-		if load("res://scripts/game/morto_vivo.gd").levantar(p, m, _de_pe_agora.bind(p, tipo)):
-			p._subindo[tipo] += 1
-			v[tipo] -= 1
+		if load("res://scripts/game/morto_vivo.gd").levantar(p, m, _de_pe_agora.bind(p, tipo, m.level)):
+			p._subindo[tipo].append(m.level)
 			resta -= 1
 			n += 1
 	if n == 0:
-		p._msg("Sem vaga: chefes pedem o Chamado do Abismo nível 10" if v[0] > 0 else "Você já tem %d mortos de pé" % COMUNS, COR_OSSO)
+		p._msg("Sem vaga: chefes pedem o Chamado do Abismo nível 10" if vagas_de_chefe(p) == 0 and corpos.all(func(m): return m.boss)
+			else "Seu grupo já é mais forte: só entra corpo de nível maior", COR_OSSO)
 	return n > 0
 
 
-static func _de_pe_agora(a, p, tipo: int) -> void:
+static func _de_pe_agora(a, p, tipo: int, nivel: int) -> void:
 	if not is_instance_valid(p):
 		return
-	p._subindo[tipo] = maxi(0, p._subindo[tipo] - 1)
+	p._subindo[tipo].erase(nivel)
 	if a != null:
 		p.sombras.append(a)
+		aparar(p)
 
 
-## O Ceifador soltou as almas: juntos não passam do limite; os mortos levantados há mais tempo dão lugar.
+## Alguém entrou no grupo: passou do limite, sai o de menor nível (no empate, o morto levantado antes da alma).
 static func aparar(p) -> void:
 	if not is_instance_valid(p) or not p is Player:
 		return
-	var comuns: Array = _de_pe(p).filter(func(a): return not a.boss)
-	for i in clampi(comuns.size() + _almas(p) - COMUNS, 0, comuns.size()):
-		p.sombras.erase(comuns[i])
-		comuns[i]._die()
+	var chefes: Array = _de_pe(p).filter(func(a): return a.boss)
+	var almas := _almas(p)
+	for par in [[p.sombras.filter(func(a): return not a.boss) + almas, COMUNS], [chefes, vagas_de_chefe(p)]]:
+		var l: Array = par[0]
+		while l.size() > par[1]:
+			var sai = l[0]
+			for a in l:
+				if a.nivel < sai.nivel:
+					sai = a
+			l.erase(sai)
+			p.sombras.erase(sai)
+			if sai in almas:
+				sai.mestre.aliados.erase(sai)
+			sai.sumir()
 
 
 # ------------------------------------------------------------ automático (opção de invocar sozinho)
@@ -276,8 +296,7 @@ static func automatico(p: Player) -> void:
 			if p._action_time > 0.0 or not G.vale_transfundir(p):
 				continue
 		else:
-			var v := _vagas(p)
-			if v[0] <= 0 and v[1] <= 0 or not _corpos(p).any(func(m): return v[1 if m.boss else 0] > 0):
+			if not _corpos(p).any(func(m): return cabe(p, m.level, int(m.boss))):
 				continue
 		p.cast_spell(id)
 		break

@@ -71,6 +71,13 @@ func _tint(delta: float) -> void:
 func _puppet(delta: float) -> void:
 	if dead or _rpos == Vector2.ZERO:
 		return
+	if _dot_t > 0.0:
+		_dot_t -= delta
+		_dot_acc += delta
+		if _dot_acc >= 0.5:
+			_dot_acc = 0.0
+			if Medidor.meu(_dot_by):
+				Medidor.dano(maxi(1, int(round(_dot_dps * 0.5 * Rules.nivel_dano_causado(level, level_of(_dot_by))))), _dot_aliado)
 	var to := _rpos - global_position
 	if to.length() > 300.0:
 		global_position = _rpos
@@ -237,7 +244,7 @@ func take_damage(n: int, by: Node2D, from_net := false, els: Array = []) -> void
 			n = maxi(1, int(round(float(n) * nv)))
 	# o número que aparece; o anfitrião não mede de novo o golpe que o convidado já contou
 	if not from_net and n > 0 and Medidor.meu(by):
-		Medidor.dano(n)
+		Medidor.dano(n, by is Summon or (_dot_batendo and _dot_aliado))
 	# espelho: mostra o número na hora e manda o dano para quem hospeda
 	if fantoche() and not from_net:
 		hurt_t = 0.25
@@ -254,7 +261,8 @@ func take_damage(n: int, by: Node2D, from_net := false, els: Array = []) -> void
 	if foe == null and _valid_alvo(by):
 		foe = by
 	if info.get("dummy", false):
-		hp = max_hp  # imortal
+		if not has_meta("gm_dps"):      # o do medidor do mestre desce, para dar a conta (tem 1 trilhão de vida)
+			hp = max_hp  # imortal
 		return
 	if hp <= 0.0:
 		_die(by)
@@ -271,7 +279,9 @@ func _tick_status(delta: float) -> bool:
 		_dot_acc += delta
 		if _dot_acc >= 0.5:
 			_dot_acc = 0.0
+			_dot_batendo = true
 			take_damage(maxi(1, int(round(_dot_dps * 0.5))), _dot_by if is_instance_valid(_dot_by) else null)
+			_dot_batendo = false
 			if dead:
 				return true
 	for k in _cc_cd.keys():

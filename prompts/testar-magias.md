@@ -373,3 +373,13 @@ Teste automático: `--teste-necro --so-novas` (uma só: `--parte=escudo`, `espin
 - [ ] Espiral: as oito com ícone, mana e recarga. Magia nova entra no primeiro espaço vazio da barra.
 - [ ] Online: o outro jogador vê o desenho (o dano continua no anfitrião). O escudo de osso dele acompanha a vida do escudo.
 - [ ] Conjuntos: com 4 peças do Arcanista, Garras e Sangria ricocheteiam em até dois; com 4 do Cataclismo, a Explosão de Cadáver estoura de novo com metade do dano.
+
+## Necromancer: grupo mais forte e DPS — v0.26.57
+
+- [ ] Com dez mortos de pé, matar monstros de nível maior: Levantar os Mortos troca os mais fracos por eles.
+- [ ] Corpo de nível igual ou menor fica no chão e aparece "Seu grupo já é mais forte".
+- [ ] Ceifador: só guarda almas mais fortes que o grupo; se três aliados caem, solta três almas sem esperar dez.
+- [ ] Rei do Abismo: com dois chefes no chão, possui o de maior nível.
+- [ ] Contador de DPS: linha "Aliados" sobe só com as invocações batendo.
+- [ ] Boneco de treino: aliados só batem nele quando ele é o seu alvo.
+- [ ] **Não testado com duas pessoas:** no mundo de um amigo, o fogo e o veneno dos aliados contam no seu DPS.

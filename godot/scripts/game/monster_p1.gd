@@ -114,6 +114,8 @@ var _dot_t := 0.0
 var _dot_dps := 0.0
 var _dot_acc := 0.0
 var _dot_by: Node2D = null
+var _dot_aliado := false      # quem causou foi uma invocação de _dot_by
+var _dot_batendo := false
 var _stun_t := 0.0
 ## Recarga do controle de grupo: depois de atordoar/congelar/prender, o monstro resiste a novos controles por alguns segundos.
 var _cc_cd := {}
