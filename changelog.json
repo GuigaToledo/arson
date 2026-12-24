@@ -1,5 +1,19 @@
 [
  {
+  "versao": "0.26.60",
+  "data": "2026-12-24",
+  "titulo": "Necromancer: sete magias novas, do nível 72 ao 96",
+  "itens": [
+   "Manto da Noite (72): asas de sombra cobrem você e as invocações; o grupo bate mais forte e cada golpe devolve vida",
+   "Hemorragia (76): abre um ferimento que guarda parte de tudo que o grupo bater nele e estoura no fim, ferindo os vizinhos",
+   "Marca Rubra (80): um coração acorrentado flutua sobre o alvo; as invocações batem o dobro nele e, se ele morrer, o coração pula para o próximo",
+   "Muralha de Ossos (84): uma espinha gigante cheia de costelas gira em volta do grupo, segura parte do dano e corta quem encosta",
+   "Maré Rubra (88): uma onda de sangue nasce em você, varre a tela ferindo todos e cura o grupo na volta",
+   "Olho do Vazio (92): um olho de carne e dentes se abre no céu e o raio dele persegue um inimigo depois do outro",
+   "Fome das Trevas (96): cada morte por perto deixa as invocações maiores e mais fortes, acumulando"
+  ]
+ },
+ {
   "versao": "0.26.59",
   "data": "2026-12-24",
   "titulo": "Necromancer: oito magias novas, do nível 40 ao 68",
