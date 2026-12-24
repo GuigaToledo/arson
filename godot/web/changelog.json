@@ -1,5 +1,17 @@
 [
  {
+  "versao": "0.26.71",
+  "data": "2026-12-24",
+  "titulo": "Conjuntos dos níveis 75, 100 e 125",
+  "itens": [
+   "Nove conjuntos novos, com 12 peças cada um, todos modelados em 3D e com ícone próprio",
+   "Nível 75: Ossífero (Necromancer), da Brasa Viva (Arcanista) e do Bosque Antigo (Druida)",
+   "Nível 100: da Peste (Necromancer), do Vento Alto (Arcanista) e do Cervo Branco (Druida)",
+   "Nível 125: do Carrasco Rubro (Necromancer), do Tecelão de Raios (Arcanista) e da Maré Verde (Druida)",
+   "Os conjuntos novos já aparecem na wiki, com o desenho de cada peça"
+  ]
+ },
+ {
   "versao": "0.26.70",
   "data": "2026-12-24",
   "titulo": "Conjuntos dos níveis 25 e 50",

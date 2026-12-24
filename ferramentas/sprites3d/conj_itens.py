@@ -494,6 +494,12 @@ def _mo2(n, cl):
 
 def mochila():
     _mats(); _mo(C.n, C.classe); o = _solda("p_mochila"); prende(o, "spine_03")
+    for s in o.material_slots:                               # casco, pedra e metal também: a tampa lisa virava um retângulo branco correndo de costas
+        p = next((x for x in s.material.node_tree.nodes if x.type == "BSDF_PRINCIPLED"), None) if s.material and s.material.use_nodes else None
+        if p is None or s.material.name.startswith(("i_bri", "i_vid", "i_gema", "i_fogo")): continue
+        m = s.material = s.material.copy(); p = next(x for x in m.node_tree.nodes if x.type == "BSDF_PRINCIPLED"); r = p.inputs["Roughness"]
+        for l in list(r.links): m.node_tree.links.remove(l)
+        r.default_value = max(.72, r.default_value); p.inputs["Specular IOR Level"].default_value = min(.12, p.inputs["Specular IOR Level"].default_value); p.inputs["Coat Weight"].default_value = 0; p.inputs["Metallic"].default_value = min(.35, p.inputs["Metallic"].default_value)
 
 
 # ------------------------------------------------------------------ anel e amuleto: só aparecem no ícone (modelados grandes, 1 = 1 metro)
