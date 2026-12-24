@@ -45,3 +45,33 @@ Ordem dada pelo dono: "resolva antes o lance do servidor"; depois, nesta ordem:
 1. "quero que o andar sozinho ate as quests e voltar se usar o portal desbloqueado for mais rapido ele escolhe pegar o portal e cortar caminho" / "trabalhe também esse andar sozinho das quests para usar a estrada para chegar nos lugares caso o caminho seja inalcançável" / "por padrao ele usa a estrada, caso tenha portal ele pega o portal e vai pela estrada e quando esta perto ele vai atravessando o mapa".
 2. "quero que os itens e dinheiro dos baus tambem contem para as quests e para os npcs e as confecções faça isso depois dos servidores resolvidos".
 Já feito: quarta fileira de magias ("veja se ainda precisa de mais uma barra de magias para encaixar todas as magias de todas as classes, se precisar adicione mais uma").
+
+## Ordem de 24/12, 18h50: criação de personagem e menus novos (fazer depois de tudo o que já está na lista)
+
+Palavras do dono:
+
+> as alterações que vou falar agora é para aplicar depois que fizer tudo que ja esta nessa lista que voce ja esta fazendo
+>
+> quero uma reformulação nos menus de seleção de personagens, quero poder colocar caracteristicas nos personagens, como cabelo, cor, raça, mas tudo dentro dos padrões para nao precisar mudar o tamanho das armaduras,
+>
+> tem que ter botão para avançar nos menus e voltar até ir para a tela inicial do jogo e sair do jogo
+>
+> quero que o menu principal do jogo agora seja estilo abas encima estilo menu do gta6, redesenhe ele todo pois no futuro vou criar uma forma de jogar com controle de xbox
+> se precisar altere as cores de todos os menus do jogo e coloque algo mais místico, esta muito marrom terra padrão de mais gosto de cores mais escuras para o menu e janelas em geral, pode usar transparência também
+
+- [ ] Seleção e criação de personagem refeitas: cabelo, cor e raça, sempre no mesmo corpo, para as armaduras servirem sem mudar de tamanho.
+- [ ] Botões de avançar e voltar em todas as telas, até a tela inicial, e botão de sair do jogo.
+- [ ] Menu principal com abas no alto (como o do GTA 6), todo redesenhado e pronto para o controle de Xbox no futuro.
+- [ ] Cores novas em todos os menus e janelas: escuras, místicas, com transparência; sair do marrom.
+
+## Ordem de 24/12, 19h: login (fazer logo depois de ligar o servidor)
+
+> vamos criar login tambem com usuario e senha para voce poder logar seu personagem de qualquer lugar e continuar o seu progresso
+
+- [ ] Conta com usuário e senha; os personagens ficam guardados no servidor e abrem em qualquer computador.
+
+## Ordem de 24/12, 19h05: para onde o personagem olha (fazer por último na lista)
+
+> essa coisa do personagem estar virado sempre para o alvo deve funcionar quando ele estiver parado, quando ele andar deve virar para onde ele estiver andando se nao fica esquisito o mesmo vale para os summons, faça isso por ultimo na lista
+
+- [ ] Parado: olha para o alvo. Andando: olha para onde anda. Vale para o jogador, as invocações e os jogadores vistos pela rede.

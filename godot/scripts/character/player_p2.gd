@@ -58,6 +58,7 @@ func _load() -> void:
 	_real = {}
 	Chars.ajustar_mundo(Chars.slot)  # vale também para um código antigo importado
 	vocacao = str(Chars.info(Chars.slot).get("vocacao", ""))
+	aparencia = Aparencia.valida(Chars.info(Chars.slot).get("aparencia", {}))
 	if not Pilares.VOCACOES.has(vocacao):
 		vocacao = ""
 	_reset_skills()
@@ -227,6 +228,7 @@ func save() -> void:
 	if vocacao != "":
 		c.set_value("jogador", "vocacao", vocacao)
 	c.set_value("jogador", "nome", Chars.nome)
+	c.set_value("jogador", "aparencia", aparencia)
 	c.set_value("jogador", "casa", casa)
 	c.set_value("jogador", "xp", _real.get("xp", xp))
 	c.set_value("jogador", "xp_v", 2)

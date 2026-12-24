@@ -58,6 +58,8 @@ const ATTACK_RANGE := 6.5  # tiles
 var classe := "fogo"
 ## "arcanista" ou "druida" (Pilares.VOCACOES); "" = Mago antigo, com todos os pilares.
 var vocacao := ""
+## Raça, pele, cabelo, barba e olhos (ver character/aparencia.gd).
+var aparencia := {}
 var level := 1
 var xp := 0
 var gold := 0

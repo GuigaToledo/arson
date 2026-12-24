@@ -34,7 +34,11 @@ for t in F['terreno']:
     lic, lic_url = LIC[t['fonte']]
     creditos.append(f"| `{t['nome']}` | [{t['id']}](https://ambientcg.com/view?id={t['id']}) | {t['fonte']} | [{lic}]({lic_url}) | {t['uso']} |")
 
-with open(os.path.join(RAIZ, 'ASSET_CREDITS.md'), 'w', encoding='utf-8') as f:
+# o que vem depois da seção "Outros" (cenário, peças feitas à mão) foi escrito por gente: fica como está
+CREDITOS = os.path.join(RAIZ, 'ASSET_CREDITS.md')
+velho = open(CREDITOS, encoding='utf-8').read() if os.path.exists(CREDITOS) else ''
+resto = velho[velho.index('\n## Cenário'):] if '\n## Cenário' in velho else ''
+with open(CREDITOS, 'w', encoding='utf-8') as f:
     f.write("# Créditos de recursos externos\n\n")
     f.write("Gerado por `ferramentas/vf/baixar_texturas.py` a partir de `ferramentas/vf/fontes.json`.\n")
     f.write("Todo o resto do visual (personagens, monstros, objetos, magias) é gerado por código no projeto.\n\n")
@@ -43,4 +47,5 @@ with open(os.path.join(RAIZ, 'ASSET_CREDITS.md'), 'w', encoding='utf-8') as f:
     f.write("\n".join(creditos) + "\n\n")
     f.write("ambientCG: \"All ambientCG assets are provided under the Creative Commons CC0 1.0 Universal License\"; crédito não é obrigatório, mas é dado aqui.\n\n")
     f.write("## Outros\n\n- Texturas antigas em `godot/assets/textures/` (ambientCG CC0: Grass004, Ground037, Ground081, Ground054, PavingStones070, Rock030).\n- Motor: Godot Engine (MIT). Rede: PeerJS (MIT).\n")
+    f.write(resto)
 print('ok', len(creditos))

@@ -52,11 +52,13 @@ static func info(n: int) -> Dictionary:
 		"vocacao": str(c.get_value("jogador", "vocacao", "")),
 		"nome": str(c.get_value("jogador", "nome", "Personagem %d" % n)),
 		"nivel": Rules.level_for(int(c.get_value("jogador", "xp", 0))),
+		"aparencia": Aparencia.valida(c.get_value("jogador", "aparencia", {})),
 	}
 
 
-static func create(n: int, classe: String, nm: String, vocacao := "") -> void:
+static func create(n: int, classe: String, nm: String, vocacao := "", aparencia := {}) -> void:
 	var c := ConfigFile.new()
+	c.set_value("jogador", "aparencia", Aparencia.valida(aparencia))
 	if vocacao != "":
 		c.set_value("jogador", "vocacao", vocacao)
 	c.set_value("jogador", "classe", classe)
