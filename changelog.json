@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.26.47",
+  "data": "2026-12-23",
+  "titulo": "Necromancer a caminho: Levantar os Mortos",
+  "itens": [
+   "Primeira magia do futuro Necromancer: a terra se abre sob o corpo, mãos de osso agarram o monstro morto e o puxam para a cova. Ele volta como uma sombra rachada de luz violeta e luta ao seu lado. Chefes também voltam",
+   "Por enquanto ela só existe no modo mestre, para teste. A classe ainda não pode ser escolhida",
+   "Corrigido: com o modo mestre ligado, o personagem salvo podia guardar o título de Primordial sem ter sido promovido"
+  ]
+ },
+ {
   "versao": "0.26.46",
   "data": "2026-12-23",
   "titulo": "Progressão nova: magias pelo nível do personagem",
