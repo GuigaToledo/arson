@@ -1,6 +1,6 @@
 # Prompt de retomada para o OpenCode (Arson)
 
-> Como usar: abra o projeto `e:\Claude Jobs\arson` no OpenCode e cole **tudo abaixo da linha** como primeira mensagem.
+> Como usar: abra o projeto `C:\Claude Jobs\arson` no OpenCode e cole **tudo abaixo da linha** como primeira mensagem.
 > Serve para qualquer modelo: as regras são explícitas, os passos são pequenos e cada um tem prova de que terminou.
 > O Claude (Claude Code) vai auditar tudo depois lendo `docs/opencode-log.md`. Por isso o log é obrigatório.
 
@@ -34,7 +34,7 @@ Não leia arquivos grandes inteiros: use busca (`grep`) e leia só os trechos qu
 - Godot que vale: `C:\Godot\Godot_v4.7.2-stable_win64_console.exe` (não o 4.4.1 que está aberto no editor do dono).
 - Os `--teste-*` gravam no perfil real do jogo. **Sempre** rode com `APPDATA` separado:
   ```bash
-  cd "e:/Claude Jobs/arson/godot"
+  cd "C:/Claude Jobs/arson/godot"
   mkdir -p "$TEMP/appdata"
   export APPDATA="$(cygpath -w "$TEMP/appdata")"
   timeout 150 "C:/Godot/Godot_v4.7.2-stable_win64_console.exe" --headless --path . -- --teste-NOME > "$TEMP/saida.txt" 2>&1

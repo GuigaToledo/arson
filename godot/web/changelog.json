@@ -1,5 +1,18 @@
 [
  {
+  "versao": "0.26.74",
+  "data": "2026-12-24",
+  "titulo": "Conjuntos dos níveis 325 a 400",
+  "itens": [
+   "Doze conjuntos novos, com 12 peças cada um, todos modelados em 3D e com ícone próprio",
+   "Nível 325: do Abismo Faminto (Necromancer), do Sonhador Lúcido (Arcanista) e da Mata Queimada (Druida)",
+   "Nível 350: do Inquisidor Condenado (Necromancer), do Guardião das Runas (Arcanista) e do Espírito da Montanha (Druida)",
+   "Nível 375: do Arauto da Praga (Necromancer), do Eclipse (Arcanista) e da Lua Selvagem (Druida)",
+   "Nível 400: do Senhor da Cova (Necromancer), do Arquimago Imortal (Arcanista) e da Árvore-Mãe (Druida)",
+   "Os conjuntos novos já aparecem na wiki, com o desenho de cada peça"
+  ]
+ },
+ {
   "versao": "0.26.73",
   "data": "2026-12-24",
   "titulo": "Conjuntos dos níveis 225 a 300",

@@ -61,3 +61,4 @@ Ordens do documento (etapa 9): 9f, os conjuntos em 3D. O nível 1 das três clas
 - O histórico do git no computador caiu de cerca de 19 GB para menos de 1 GB (cópia enxuta; o histórico completo continua no GitHub).
 - O ramo local antigo `backup/main-local-2026-12-14` foi guardado em `.git/ramo-antigo-2026-12-14.bundle`.
 - Os erros da placa de vídeo (nvlddmkm 153/13) vinham de abrir o jogo (4,5 GB) com três Blenders na placa de 6 GB. Agora `conjunto_classe.py` solta a placa quando existe o aviso de pausa (variável `PAUSA`).
+- 24/12: v0.26.74 com os níveis 325, 350, 375 e 400, já produzidos no SSD.

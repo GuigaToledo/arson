@@ -14,7 +14,7 @@ for f in sorted(glob.glob(os.path.join(PASTA, "*.conj"))):
             if len(d["recortes"]) != d["n"] * 8: ruim.append("%s %s: %d de %d quadros" % (p, an, len(d["recortes"]), d["n"] * 8))
             vazios = 0
             for i, r in enumerate(d["recortes"]):
-                c = ims[d["img"]][r[1]:r[1] + r[5], r[0]:r[0] + r[4]] if r and len(r) > 5 else np.zeros((0, 0, 4)); o = c[..., 3] > 200 if c.size else np.zeros(0, bool)
+                c = ims[d["img"]][r[1]:r[1] + r[3], r[0]:r[0] + r[2]] if r and len(r) > 5 else np.zeros((0, 0, 4)); o = c[..., 3] > 200 if c.size else np.zeros(0, bool)
                 if not o.any(): vazios += 1; continue
                 if p == "mochila" and o.sum() > 120: pior = max(pior, (round(float(((c[..., :3].min(-1) > 175) & o).sum() / o.sum()), 3), "%s %d" % (an, i)))
             if p == "completo" and vazios: ruim.append("completo %s: %d vazios" % (an, vazios))

@@ -111,7 +111,7 @@ Observações:
 
 ## Ambiente / pegadinhas conhecidas
 
-- Rodar de `E:\Claude Jobs\arson\godot` (onde está `project.godot`).
+- Rodar de `C:\Claude Jobs\arson\godot` (onde está `project.godot`).
 - Em teste headless o jogo usa `island.tscn`; builds `arsonpc` usam `app_inicio.tscn`.
 - A cidade tem ~25 mil nós; o censo (`ARSONCENSO`) só aparece com `--prof`.
 - Save/config ficam em `%APPDATA%\Godot\app_userdata\Arson\arson_config.cfg`.

@@ -1,1 +1,1 @@
-& "C:\Godot\Godot_v4.7.2-stable_win64_console.exe" --headless --check --path "E:\Claude Jobs\arson\godot" --exit 2>&1
+& "C:\Godot\Godot_v4.7.2-stable_win64_console.exe" --headless --check --path "C:\Claude Jobs\arson\godot" --exit 2>&1
