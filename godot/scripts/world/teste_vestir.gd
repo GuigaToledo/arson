@@ -69,13 +69,13 @@ static func run(ilha) -> void:
 					p.bag.append(id)
 				if not p.try_equip(ItemDB.get_item(id)):
 					falhas.append("não vestiu " + id)
-			var ok := await _espera(tree, func(): return p.visual.conjunto != null, 60.0)
+			var ok := await _espera(tree, func(): return p.visual.conjunto != null and p.visual.conjunto == C.Arte.folha("%s_%d/completo" % [voc, nv]), 60.0)
 			if not ok:
 				falhas.append("%s %d: a folha inteira não chegou" % [voc, nv])
 				continue
 			var corpo: EquipLayer = p.visual.layers[-1]
-			if corpo.item != p.visual.conjunto or p.visual.layers[EquipSlot.Slot.CHEST]._lay_spr != null:
-				falhas.append("%s %d: camadas repetidas" % [voc, nv])
+			if (corpo.item != p.visual.conjunto and p.visual.armadura == null) or p.visual.layers[EquipSlot.Slot.CHEST]._lay_spr != null:
+				falhas.append("%s %d: camadas repetidas (corpo certo=%s, inteiro=%d, peito=%s)" % [voc, nv, corpo.item == p.visual.conjunto, p.visual.layers[EquipSlot.Slot.CHEST].inteiro, p.visual.layers[EquipSlot.Slot.CHEST]._veio])
 			for s: int in [EquipSlot.Slot.MAIN_HAND, EquipSlot.Slot.OFF_HAND, EquipSlot.Slot.BACKPACK]:
 				if not await _espera(tree, func(): return str(p.visual.layers[s]._veio).begins_with("conj:"), 20.0):
 					falhas.append("%s %d: sem desenho em %s" % [voc, nv, EquipSlot.slot_name(s)])

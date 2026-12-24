@@ -63,7 +63,7 @@ static func _abrir(conj: String) -> Dictionary:
 	if not existe(conj):
 		return {}
 	var arq := LOCAL % conj
-	if not FileAccess.file_exists(arq):
+	if not FileAccess.file_exists(arq) or ("--so-baixados" in OS.get_cmdline_user_args() and not conj.ends_with("_1")):      # o teste finge que o pacote não veio junto
 		arq = PASTA + "/" + nome_no_site(conj)
 		if not FileAccess.file_exists(arq):
 			no().pedir(conj)
@@ -103,6 +103,8 @@ static func tem(conj: String, peca: String) -> bool:
 	var arq: String = c.arq
 	var ini: int = c.ini
 	var id := [0]
+	carteiro.lendo[chave] = id
+	var quem: int = carteiro.get_instance_id()      # pelo número: no fechamento do jogo o nó pode já ter saído
 	id[0] = WorkerThreadPool.add_task(func():
 		var imgs := []
 		var f := FileAccess.open(arq, FileAccess.READ)
@@ -113,7 +115,10 @@ static func tem(conj: String, peca: String) -> bool:
 				imgs = []
 				break
 			imgs.append(im)
-		(func(): carteiro.pronta(chave, imgs, id[0])).call_deferred())
+		(func():
+			var c2 = instance_from_id(quem)
+			if c2 != null:
+				c2.pronta(chave, imgs, id[0])).call_deferred())
 	return false
 
 

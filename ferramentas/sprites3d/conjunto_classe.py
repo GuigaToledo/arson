@@ -52,7 +52,7 @@ if MODO != "icones":
 
 
 # ------------------------------------------------------------------ cena
-sc.render.engine = "CYCLES"; sc.cycles.samples = 24 if MODO in ("teste", "jogo") else 64; sc.cycles.use_denoising = True; sc.cycles.denoiser = "OPTIX" if MODO != "icones" else "OPENIMAGEDENOISE"; sc.cycles.max_bounces = 4; sc.cycles.transparent_max_bounces = 12
+sc.render.engine = "CYCLES"; sc.cycles.samples = 14 if MODO in ("teste", "jogo") else 64; sc.cycles.use_denoising = True; sc.cycles.denoiser = "OPTIX" if MODO != "icones" else "OPENIMAGEDENOISE"; sc.cycles.max_bounces = 4; sc.cycles.transparent_max_bounces = 12
 pr = bpy.context.preferences.addons["cycles"].preferences
 for tipo in ("OPTIX", "CUDA"):
     try: pr.compute_device_type = tipo; break

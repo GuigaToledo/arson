@@ -1,5 +1,18 @@
 [
  {
+  "versao": "0.26.70",
+  "data": "2026-12-24",
+  "titulo": "Conjuntos dos níveis 25 e 50",
+  "itens": [
+   "Seis conjuntos novos, com 12 peças cada um, todos modelados em 3D e com ícone próprio",
+   "Nível 25: do Profanador (Necromancer), do Estudioso (Arcanista) e do Coletor (Druida)",
+   "Nível 50: da Cripta (Necromancer), do Círculo Menor (Arcanista) e do Lobo Cinzento (Druida)",
+   "O jogo baixa o desenho de cada conjunto sozinho, na primeira vez que alguém o veste: uns 5 MB, uma vez só",
+   "Corrigido: o jogo podia cair ao ser fechado enquanto o desenho de um conjunto ainda estava sendo lido",
+   "Os conjuntos novos já aparecem na wiki, com o desenho de cada peça"
+  ]
+ },
+ {
   "versao": "0.26.69",
   "data": "2026-12-24",
   "titulo": "O primeiro conjunto de cada classe",

@@ -9,13 +9,15 @@ var fila: Array = []
 var atual := ""
 var tentou := {}
 var http: HTTPRequest
+## folha em leitura -> [tarefa]: o jogo espera por elas antes de fechar
+var lendo := {}
 
 
 func _ready() -> void:
 	name = "ConjArte"
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	http = HTTPRequest.new()
-	http.use_threads = true
+	http.use_threads = false      # com linha separada o jogo caía ao fechar depois de um download
 	http.timeout = 180.0
 	http.download_chunk_size = 1 << 18
 	add_child(http)
@@ -67,7 +69,15 @@ func _falhou() -> void:
 	pedir(conj)
 
 
+## Fechar o jogo com uma leitura no meio derrubava o programa: espera terminar.
+func _exit_tree() -> void:
+	for id: Array in lendo.values():
+		WorkerThreadPool.wait_for_task_completion(id[0])
+	lendo.clear()
+
+
 func pronta(chave: String, imgs: Array, tarefa: int) -> void:
+	lendo.erase(chave)
 	WorkerThreadPool.wait_for_task_completion(tarefa)
 	if arte.guardar(chave, imgs):
 		chegou.emit(chave.get_slice("/", 0), chave.get_slice("/", 1))
