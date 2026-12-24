@@ -66,3 +66,20 @@ Ordens do documento (etapa 9): 9f, os conjuntos em 3D. O nível 1 das três clas
 - 24/12: v0.26.76 com a quarta fileira da barra de magias (pedido do dono: 48 casas, F1 a F10; cabem as 45 do Necromancer).
 - 24/12, 19h: v0.26.77 com o servidor próprio (máquina grátis da Oracle, em São Paulo). Peças no jogo: `net/servidor.gd` (o que fica ligado sem tela), `net/servidor_admin.gd` (ordens, equipe, bloqueios, registro), `net/net_guarda.gd` (limites e conferência de tudo o que chega), `net/net_pedidos.gd` (golpes, efeitos, trocas), `net/net_mundo.gd` (monstros de cada jogador), `net/aliados_rede.gd` (invocações), `gm/gm_rede.gd` e `gm/gm_panel_servidor.gd` (equipe). Na máquina: `servidor-jogo/` (guia em LEIAME.md). Servidor de salas (`servidor/src/index.js`) reserva o lugar do oficial. Testes: `--teste-servidor` (um jogo convidado prova tudo) e jogadores de mentira. Medido no computador com 10 jogadores batendo e invocando: 0 quedas, 30 quadros por segundo, 16 a 38 ms de ping.
 - Proteções no GitHub (24/12): ninguém apaga nem reescreve o `main`, robôs só com ações do próprio GitHub e com versão travada, cópias de estranhos só rodam robôs com aprovação, avisos de peças com falha e canal privado para relatar falhas.
+
+## 24/12, 19h30: onde estou agora
+
+- Servidor oficial NO AR desde 19h21 (mundo principal, versão fbb5f92). Provado nele pela internet: entrada, golpes, eventos e ferramentas de GM; 8 jogadores com 22% de um núcleo e uns 280 KB/s; banir com recusa na volta, silenciar, revogar chave, cópia de segurança; reinício com 6 jogadores dentro e todos de volta.
+- Chave de administrador do dono guardada no computador dele; vale na próxima entrada no jogo. Atalho "Arson - Servidor" na área de trabalho.
+- Agentes, cada um na sua pasta e ramo (`arson-caminho`, `arson-baus`, `arson-aparencia`, `arson-menus`): ainda trabalhando, nada juntado nem publicado.
+- Limite do plano quase no fim às 19h30; renova às 22h30.
+
+### Próximo passo: login (ramo `conta`, pasta `arson-servidor`)
+
+O contrato já existe em `godot/scripts/net/conta.gd`; falta o miolo.
+1. Cloudflare: classe nova `Contas` (SQLite, migração v2) com contas, sessões, personagens (número de revisão e quem está jogando), cópias antigas, nomes únicos e recordes.
+2. A senha não sai do computador: o jogo faz PBKDF2 e o servidor guarda só um resumo com sal. Mínimo de 8 letras, código de recuperação mostrado uma vez, limite de tentativas.
+3. Personagens da conta em pasta própria (`user://contas/<usuario>/`): personagem, mapa e baú da casa. Envio a cada 60 a 120 s se mudou, e ao sair. O mesmo personagem não abre em dois computadores.
+4. Oferecer levar os personagens deste computador para a conta, com cópia guardada. Continua dando para jogar sem conta.
+5. Trocar as três consultas de 15 s de `player_identity.gd` por uma só a cada 60 s (senão 10 jogadores passam do limite grátis).
+6. Nomes sem repetir e Top Rank: nível, magia, produção, maior dano e maior cura por segundo.
