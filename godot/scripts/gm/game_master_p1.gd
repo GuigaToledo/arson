@@ -90,9 +90,11 @@ func _reg(txt: String) -> void:
 
 
 const Aliado := preload("res://scripts/gm/aliado.gd")
+const MortoVivo := preload("res://scripts/game/morto_vivo.gd")
 const ItemNoChao := preload("res://scripts/world/item_no_chao.gd")
 const MAX_ALIADAS := 8
 var aliadas: Array = []
+var _subindo := 0  # sombras ainda saindo da cova: já ocupam vaga
 
 
 ## Invoca monstros que lutam ao lado do jogador. Devolve quantos vieram.
@@ -111,6 +113,32 @@ func invocar_aliada(tipo: String, qtd: int) -> int:
 		n += 1
 	if n > 0:
 		_reg("invocou %d aliada(s): %s" % [n, tipo])
+	return n
+
+
+## Levantar os Mortos (Necromancer, em teste): o morto mais perto volta como sombra; sem morto por perto,
+## usa a criatura escolhida na lista. Devolve quantos começaram a subir.
+func levantar_mortos(tipo: String, qtd: int) -> int:
+	aliadas = aliadas.filter(func(a): return is_instance_valid(a) and not a.dead)
+	var vagas := mini(clampi(qtd, 1, MAX_ALIADAS), MAX_ALIADAS - aliadas.size() - _subindo)
+	var guardar := func(a):
+		_subindo = maxi(0, _subindo - 1)
+		if a != null:
+			aliadas.append(a)
+	var mortos: Array = p.get_tree().get_nodes_in_group("monsters").filter(func(m): return MortoVivo.pode(p, m, 8.0))
+	mortos.sort_custom(func(a, b): return p.global_position.distance_squared_to(a.global_position) < p.global_position.distance_squared_to(b.global_position))
+	var n := 0
+	for m in mortos:
+		if n < vagas and MortoVivo.levantar(p, m, guardar):
+			n += 1
+	while n < vagas and tipo != "":
+		var onde := p.global_position + Vector2.from_angle(TAU * n / float(vagas) + 0.4) * Vector2(190.0, 110.0)
+		if not MortoVivo.levantar_tipo(p, tipo, onde, "SE", guardar):
+			break
+		n += 1
+	_subindo += n
+	if n > 0:
+		_reg("levantou %d morto(s)" % n)
 	return n
 
 

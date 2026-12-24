@@ -283,6 +283,16 @@ Plano: `docs/classes-plano.md`. Regras em `godot/scripts/game/pilares.gd`; confe
 - [ ] Regente no 250: título certo da classe; portal só leva às ilhas depois dele
 - [ ] Druida sem o Dízimo da Morte
 
+## Necromancer: Levantar os Mortos (v0.26.47, só no modo mestre)
+
+- [ ] Painel do mestre, aba das criaturas: matar um monstro e clicar em "Levantar os mortos"; o corpo certo vai para a cova
+- [ ] Sem morto por perto: escolher uma criatura na lista e clicar; ela sobe do chão perto de você
+- [ ] A sombra segue, ataca e some aos poucos quando morre; o monstro original renasce normal
+- [ ] Chefe: cova maior, mais mãos e um pouco mais devagar
+- [ ] Olhos sem brilho em todos os monstros
+- [ ] Quatro patas e bichos pequenos (lobo, rato, aranha): cova no tamanho certo
+- [ ] Oito sombras de uma vez, no PC e no celular: sem engasgar
+
 ## Problema em aberto
 
 No teste da Água, efeitos de Fogo e Lava disparavam sozinhos no personagem (um brilho branco grande

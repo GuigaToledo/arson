@@ -309,6 +309,8 @@ func _clear_status() -> void:
 
 
 func _revive_visual() -> void:
+	if has_meta("levantado"):  # corpo levantado pelo Necromancer: volta a ser um monstro comum
+		remove_meta("levantado")
 	if _death_tw != null and is_instance_valid(_death_tw) and _death_tw.is_valid():
 		_death_tw.kill()
 	_death_tw = null

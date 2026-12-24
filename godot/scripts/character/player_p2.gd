@@ -231,7 +231,7 @@ func save() -> void:
 	c.set_value("jogador", "premios", premios)
 	c.set_value("jogador", "saciedade", saciedade)
 	c.set_value("jogador", "sede", sede)
-	c.set_value("jogador", "mago_real", mago_real)
+	c.set_value("jogador", "mago_real", _real.get("mago_real", mago_real))
 	c.set_value("jogador", "magias_nivel", spell_pts)
 	c.set_value("jogador", "variantes", variantes)
 	c.set_value("jogador", "bolsa", bag)

@@ -18,6 +18,11 @@ func _separacao() -> Vector2:
 	return push
 
 
+## Elementos que o golpe aplica no alvo (o morto-vivo não aplica nenhum).
+func efeitos() -> Array:
+	return els
+
+
 ## Golpes em sequência, como um monge: soco, chute, cabeçada (empurra), chute giratório (área),
 ## agarrar e morder (prende). Sempre com o efeito do elemento; de tempos em tempos fortalece o dono.
 func _strike() -> void:
@@ -40,7 +45,7 @@ func _strike() -> void:
 			for m in _monsters():
 				if Rules.gdist(global_position, m.global_position) <= 1.8:
 					m.take_damage(Rules.roll(pw * 1.1, float(m.info.def)), self, false, els)
-					for e in els:
+					for e in efeitos():
 						if e != "vento" or afasta:
 							m.apply_effect(e, pw, owner_p, false, false, EMPURRAO)
 		"Cabeçada":
@@ -51,7 +56,7 @@ func _strike() -> void:
 			tgt.apply_effect("terra", pw, owner_p, true)  # preso nas garras: atordoado
 		_:
 			tgt.take_damage(Rules.roll(pw, float(tgt.info.def)), self, false, els)
-			for e in els:
+			for e in efeitos():
 				if e != "vento" or afasta:
 					tgt.apply_effect(e, pw, owner_p, false, false, EMPURRAO)
 	if _combo % 5 >= 2:

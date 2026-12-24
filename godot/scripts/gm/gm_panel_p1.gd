@@ -317,6 +317,13 @@ func _aba_criaturas() -> Control:
 		var n: int = gm.invocar_aliada(escolhida[0], int(campos["Quantidade"].value))
 		msg.text = "%d aliada(s) ao seu lado" % n if n > 0 else "Não veio (limite de %d, ou criatura sem desenho)" % GameMaster.MAX_ALIADAS)
 	ha.add_child(ba)
+	var bl := Button.new()
+	bl.text = "Levantar os mortos"
+	bl.tooltip_text = "Magia do Necromancer em teste: levanta os mortos por perto (ou a criatura escolhida) como sombras"
+	bl.pressed.connect(func():
+		var n: int = gm.levantar_mortos(escolhida[0], int(campos["Quantidade"].value))
+		msg.text = "%d morto(s) subindo da cova" % n if n > 0 else "Nenhum morto por perto: mate um monstro ou escolha uma criatura na lista (limite de %d)." % GameMaster.MAX_ALIADAS)
+	ha.add_child(bl)
 	var bd := Button.new()
 	bd.text = "Dispensar aliadas"
 	bd.pressed.connect(func(): msg.text = "%d dispensada(s)" % gm.remover_aliadas())

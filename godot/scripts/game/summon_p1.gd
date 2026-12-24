@@ -22,6 +22,8 @@ var asc := false
 var ritmo_x := 1.0
 var els: Array = []
 var fused := false
+## Aparece sem o brilho de invocação (morto-vivo: a cova já fez a entrada).
+var quieto := false
 var hp := 100.0
 var max_hp := 100.0
 var dead := false
@@ -203,7 +205,8 @@ func _ready() -> void:
 	if not puppet:
 		_recalc()
 		hp = max_hp
-	SpellFx.level_up(get_parent(), global_position, color)
+	if not quieto:
+		SpellFx.level_up(get_parent(), global_position, color)
 
 
 func _exit_tree() -> void:

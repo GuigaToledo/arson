@@ -18,7 +18,12 @@ static func criar(dono: Player, t: String) -> Summon:
 	var corpo := str(info.get("sprite", ""))
 	if corpo == "" or not FileAccess.file_exists(corpo) or info.get("dummy", false):
 		return null
-	var a = load("res://scripts/gm/aliado.gd").new()
+	return _montar(load("res://scripts/gm/aliado.gd").new(), dono, t)
+
+
+static func _montar(a, dono: Player, t: String) -> Summon:
+	var info: Dictionary = Monster.TYPES[t]
+	var corpo := str(info.get("sprite", ""))
 	a.tipo = t
 	a.owner_p = dono
 	a.els = [dono.elem_a()]

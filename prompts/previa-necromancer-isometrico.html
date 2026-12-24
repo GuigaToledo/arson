@@ -279,7 +279,8 @@ function peca(o){const u=F.u;gl.uniform1f(u('uModo'),o.modo);gl.uniform4f(u('uRe
 // quadro de folha com o pé em (x,y)
 function boneco(tex,w,h_,col,lin,px,py,x,y,k,o){const fx=o.folga?.[0]||0,fy=o.folga?.[1]||0;return{...o,tex,q:[col*w,lin*h_,w,h_],x:x+(w/2-px)*k,y:y+(py-h_/2)*k,w:(w/2+fx)*k,h:(h_/2+fy)*k}}
 const bicho=(m,an,d,q,x,y,k,o)=>{const A=FOLHAS[m].anims[an];return boneco(m+'_'+an,A.quadro[0],A.quadro[1],q%A.n,d,A.pe[0],A.pe[1],x,y,k,o)};
-function olhos(L,m,an,d,q,x,y,k,f,z){const e=OLHOS[m][an]?.[d]?.[q];if(!e||f<=0||e[4]<-.30)return;const perfil=Math.abs(e[0]-e[2])<3&&(d===0||d===4);for(const i of perfil?[(d===0)===(e[0]>e[2])?0:2]:[0,2]){const s=(m==='minotauro'?10:8.6)*k*(.8+.25*Math.sin(t*13+i*2));L.push({z:z-.001,modo:5,soma:1,x:x+e[i]*k,y:y-e[i+1]*k+s*1.45,w:s*1.0,h:s*1.75,a:f,s:i*3+1})}}
+const OLHOS_ACESOS=false; // o dono pediu sem brilho nos olhos por enquanto (2026-12-23)
+function olhos(L,m,an,d,q,x,y,k,f,z){if(!OLHOS_ACESOS)return;const e=OLHOS[m][an]?.[d]?.[q];if(!e||f<=0||e[4]<-.30)return;const perfil=Math.abs(e[0]-e[2])<3&&(d===0||d===4);for(const i of perfil?[(d===0)===(e[0]>e[2])?0:2]:[0,2]){const s=(m==='minotauro'?10:8.6)*k*(.8+.25*Math.sin(t*13+i*2));L.push({z:z-.001,modo:5,soma:1,x:x+e[i]*k,y:y-e[i+1]*k+s*1.45,w:s*1.0,h:s*1.75,a:f,s:i*3+1})}}
 function monta(){
  const C=CENAS[cena],L=[],covas=[],somb=[[MAGO[0],MAGO[1],.13,.6]];let tremor=0,escuro=lim(t,.4,1.4)*(1-lim(t,8.6,10));
  const orbe=lim(t,.45,.9)*(1-lim(t,C.corpos.length>1?6.6:5.8,7.4));

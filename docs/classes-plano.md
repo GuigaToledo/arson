@@ -46,7 +46,7 @@ invocações (`MAX_SUMMONS`) e a rede só mostra poucas; o monstro precisa troca
   Terra, Gelo, Raio, Lava, chefe 1, chefe 2, Lorde Demônio. Monstro comum anda com o Ceifador e não entra na conta.
 - A confirmar: a leitura é 12 da lista + 10 do Ceifador = 22 aliados. Medir desempenho antes. As 4 invocações fundidas ficaram fora da lista.
 
-Prévia de Levantar os Mortos (1a + 2a + 5a): `prompts/previa-necromancer-isometrico.html`, aguardando aprovação. Peças em `prompts/rascunho-necromancer/`;
+Prévia de Levantar os Mortos (1a + 2a + 5a): `prompts/previa-necromancer-isometrico.html`, aprovada em 23/12/2026 (sem brilho nos olhos por enquanto) e no jogo na v0.26.47, pelo painel do mestre (`game/morto_vivo.gd`, `world/cova_fx.gd`). Peças em `prompts/rascunho-necromancer/`;
 mãos: `ferramentas/sprites3d/maos_osso.py`; posição dos olhos em cada quadro: `ferramentas/tripo/sprites_tripo.py ... --olhos`.
 
 ## Progressão por nível do personagem (aprovada; no jogo desde a v0.26.46: `scripts/game/progressao.gd`)

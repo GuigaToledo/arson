@@ -249,6 +249,8 @@ func start_game(slot: int) -> void:
 	for ua in OS.get_cmdline_user_args():
 		if str(ua).begins_with("--teste-quadrados"):
 			preload("res://scripts/world/teste_quadrados.gd").run(self)
+	if "--teste-mortos" in _test_args():
+		preload("res://scripts/world/teste_mortos.gd").run(self)
 	if "--teste-vermagias" in _test_args():
 		_teste_vermagias()
 	if "--teste-fisica2" in _test_args():
