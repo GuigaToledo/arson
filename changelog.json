@@ -1,5 +1,19 @@
 [
  {
+  "versao": "0.26.66",
+  "data": "2026-12-24",
+  "titulo": "Lojas, missões e conversas de cara nova",
+  "itens": [
+   "Todas as lojas viraram vitrine: ícones em grade, categorias, busca, comparação com o que você veste e clique duplo para comprar ou vender",
+   "Quem conversa com você aparece vivo num retrato, com o seu ouro ao lado e a fala num pergaminho",
+   "A Elyra mostra o monstro da caçada, o quanto falta, a recompensa e um botão que leva você até lá",
+   "Leilão, troca entre jogadores, baú da casa e portal de viagem no mesmo estilo",
+   "51 ícones novos em 3D para materiais, comidas, ferramentas e saques",
+   "As missões no canto da tela ganharam ícone e barra de progresso",
+   "Na wiki, a aba nova Itens por classe lista os 63 conjuntos planejados de Necromancer, Arcanista e Druida, a cada 25 níveis"
+  ]
+ },
+ {
   "versao": "0.26.65",
   "data": "2026-12-24",
   "titulo": "Grande Sábio: escolhe sempre o maior dano, a melhor cura e renova os buffs",
