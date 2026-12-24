@@ -15,6 +15,13 @@ const FOLHAS := {
 	"cranio": [preload("res://assets/vf/magia/necro_cranio.webp"), Vector2(160, 160), Vector2(80, 80)],
 	"espinho": [preload("res://assets/vf/magia/necro_espinho.webp"), Vector2(176, 224), Vector2(88, 184)],
 	"lanca": [preload("res://assets/vf/magia/necro_lanca_sangue.webp"), Vector2(160, 160), Vector2(80, 80)],
+	# níveis 40 a 68 (necro_magias2_fx.gd)
+	"corvo": [preload("res://assets/vf/magia/necro_corvo.webp"), Vector2(128, 112), Vector2(64, 60)],
+	"praga": [preload("res://assets/vf/magia/necro_praga.webp"), Vector2(64, 64), Vector2(32, 32)],
+	"casulo": [preload("res://assets/vf/magia/necro_casulo.webp"), Vector2(224, 288), Vector2(112, 234)],
+	"caco": [preload("res://assets/vf/magia/necro_caco.webp"), Vector2(96, 96), Vector2(48, 48)],
+	"elo": [preload("res://assets/vf/magia/necro_elo.webp"), Vector2(80, 64), Vector2(40, 32)],
+	"costela": [preload("res://assets/vf/magia/necro_costela.webp"), Vector2(288, 272), Vector2(144, 220)],
 }
 const ROSTO := preload("res://assets/vf/magia/necro_rosto.webp")
 const OSSO := preload("res://shaders/necro_osso.gdshader")
@@ -39,6 +46,7 @@ class Folha:
 class Cena:
 	extends Rei.Cena
 	static var _mats := {}
+	var _esc := Vector2.ONE        # escala do corpo copiado por vulto()
 	var dono: Node2D
 	var acertou := Callable()
 
@@ -186,6 +194,43 @@ class Cena:
 				poe(18, TOPO, o.x + cos(g) * 0.035, o.y + sin(g) * 0.018, 0.012, 0.013, k, i * 3)
 			else:
 				poe(16, TOPO, o.x + (i - 1) * 0.012, o.y + 0.022, 0.030, 0.050, 0.8 * k, i * 5 + 2)
+
+	## Cópia do corpo de alguém vestida de sombra; `mostra` põe no lugar. null se ele não usa folha de quadros.
+	func vulto(quem, sem: float) -> AnimatedSprite2D:
+		var de := Aux.corpo_de(quem) if is_instance_valid(quem) else null
+		if de == null:
+			return null
+		var s := AnimatedSprite2D.new()
+		s.sprite_frames = de.sprite_frames
+		s.offset = de.offset
+		s.centered = de.centered
+		_esc = (de.global_scale / quem.global_scale).abs()
+		var m := ShaderMaterial.new()
+		m.shader = VULTO
+		m.set_shader_parameter("sem", sem)
+		s.material = m
+		add_child(s)
+		s.visible = false
+		return s
+
+	func mostra(s: AnimatedSprite2D, p: Vector2, an: String, f: float, dir: String, k: float, desfaz: float, rastro: float, a: float) -> void:
+		if s == null:
+			return
+		var nome := "%s_%s" % [an, dir]
+		if not s.sprite_frames.has_animation(nome):
+			nome = "idle_" + dir
+			if not s.sprite_frames.has_animation(nome):
+				return
+		s.visible = true
+		s.animation = nome
+		var n := s.sprite_frames.get_frame_count(nome)
+		s.frame = clampi(int(f), 0, n - 1) if an == "cast" else posmod(int(f), n)
+		s.position = Vector2(p.x, -p.y) * U
+		s.scale = _esc * k
+		s.modulate.a = a * forca
+		s.material.set_shader_parameter("desfaz", desfaz)
+		s.material.set_shader_parameter("rastro", rastro)
+		Cova.Aj.recorte(s)
 
 	func vivos() -> Array:
 		return get_tree().get_nodes_in_group("monsters").filter(func(m): return not m.dead and m.visible)
@@ -454,7 +499,6 @@ class Garras:
 	var _gr := 1.0
 	var _vulto: AnimatedSprite2D
 	var _rastros: Array = []
-	var _esc := Vector2.ONE
 	var _pl: Cova.Chao
 	var _b := Vector2.ZERO
 	var _a0 := Vector2.ZERO
@@ -463,44 +507,9 @@ class Garras:
 		dur = (VOLTA - 0.6) / RITMO + 0.4
 		_pl = Aju.placa(self, 1.0, 0.42)
 		_gr = Aux.altura(alvo) if is_instance_valid(alvo) else 1.0
-		var de := Aux.corpo_de(dono) if is_instance_valid(dono) else null
-		for i in 3:
-			if de == null:
-				break
-			var s := AnimatedSprite2D.new()
-			s.sprite_frames = de.sprite_frames
-			s.offset = de.offset
-			s.centered = de.centered
-			_esc = (de.global_scale / dono.global_scale).abs()
-			var m := ShaderMaterial.new()
-			m.shader = VULTO
-			m.set_shader_parameter("sem", i + 1.0)
-			s.material = m
-			add_child(s)
-			s.visible = false
-			if i == 0:
-				_vulto = s
-			else:
-				_rastros.append(s)
-
-	func _mostra(s: AnimatedSprite2D, p: Vector2, an: String, f: float, dir: String, k: float, desfaz: float, rastro: float, a: float) -> void:
-		if s == null:
-			return
-		var nome := "%s_%s" % [an, dir]
-		if not s.sprite_frames.has_animation(nome):
-			nome = "idle_" + dir
-			if not s.sprite_frames.has_animation(nome):
-				return
-		s.visible = true
-		s.animation = nome
-		var n := s.sprite_frames.get_frame_count(nome)
-		s.frame = clampi(int(f), 0, n - 1) if an == "cast" else posmod(int(f), n)
-		s.position = Vector2(p.x, -p.y) * U
-		s.scale = _esc * k
-		s.modulate.a = a * forca
-		s.material.set_shader_parameter("desfaz", desfaz)
-		s.material.set_shader_parameter("rastro", rastro)
-		Cova.Aj.recorte(s)
+		_vulto = vulto(dono, 1.0)
+		if _vulto != null:
+			_rastros = [vulto(dono, 2.0), vulto(dono, 3.0)]
 
 	func _caminho(q: float) -> Vector2:
 		return _a0.lerp(_b, q) + Vector2(0, 0.17 * sin(q * PI) * minf(1.0, _b.length()))
@@ -533,8 +542,8 @@ class Garras:
 			for j in _rastros.size():
 				var w := q - 0.09 * (j + 1)
 				if w > 0.0:
-					_mostra(_rastros[j], _caminho(w), "run", T * 14.0 - (j + 1) * 2, dir, 1.08, 0.47 + 0.12 * j, xr, 0.36 - 0.12 * j)
-			_mostra(_vulto, p, "run", T * 14.0, dir, 1.08, 0.55 * (1.0 - er) + 0.12, 0.7 * xr, 1.0)
+					mostra(_rastros[j], _caminho(w), "run", T * 14.0 - (j + 1) * 2, dir, 1.08, 0.47 + 0.12 * j, xr, 0.36 - 0.12 * j)
+			mostra(_vulto, p, "run", T * 14.0, dir, 1.08, 0.55 * (1.0 - er) + 0.12, 0.7 * xr, 1.0)
 			negras(p.x, p.y, 1.0, 0.8, 3.0, 4)
 			poca(_pl, p.x, p.y, 0.17, 1.0)
 			luz(p.x, p.y, -0.45, 0.5)
@@ -551,7 +560,7 @@ class Garras:
 						f = u / 0.07
 						av = 0.055 * sin(u / 0.42 * PI)
 				var k := 1.08 + 0.30 * Aju.sv(Aju.lim(T - CHE, 0.0, 0.35))
-				_mostra(_vulto, _b - Vector2(d.x, d.y * 0.5) * av, an, f, Iso.dir_from_vector(Vector2(-d.x, d.y * 0.5)), k * minf(1.25, maxf(1.0, _gr)), 0.06, 0.0, 1.0)
+				mostra(_vulto, _b - Vector2(d.x, d.y * 0.5) * av, an, f, Iso.dir_from_vector(Vector2(-d.x, d.y * 0.5)), k * minf(1.25, maxf(1.0, _gr)), 0.06, 0.0, 1.0)
 				negras(_b.x, _b.y - 0.004, 1.3, 0.95, 5.0, 6)
 				poca(_pl, _b.x, _b.y, 0.25, 1.0)
 			else:

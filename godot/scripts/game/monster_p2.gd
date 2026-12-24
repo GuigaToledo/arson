@@ -175,6 +175,51 @@ func _player() -> Node2D:
 	return best
 
 
+## Mira do chefe (e de todo dragão). Com um jogador como alvo, só o troca por uma invocação se ele se afastar mais que LARGA:
+## o rasante do dragão termina a até 6,5 quadrados do alvo e pousa a até 5, então a passada nunca o faz perder o jogador.
+## Com uma invocação como alvo, volta para o jogador a cada VOLTA_MIRA, ou antes, se o jogador ficar mais perto que ela.
+const LARGA := 8.5
+const VOLTA_MIRA := 10000          # ms
+const INSISTE := 5000              # ms atrás do jogador depois de voltar, mesmo se ele estiver longe
+var _isca_desde := 0
+var _insiste_ate := 0
+
+
+func _jogador_perto() -> Node2D:
+	var best: Node2D = null
+	var bd := 1e9
+	for p in get_tree().get_nodes_in_group("player") + get_tree().get_nodes_in_group("remote_players"):
+		if _valid_alvo(p):
+			var d := Rules.gdist(global_position, p.global_position)
+			if d < bd:
+				bd = d
+				best = p
+	return best
+
+
+func _mira_chefe(perto: Node2D) -> void:
+	var agora := Time.get_ticks_msec()
+	var d := Rules.gdist(global_position, foe.global_position)
+	var j := _jogador_perto()
+	var dj := Rules.gdist(global_position, j.global_position) if j != null else 1e9
+	if not foe.is_in_group("summons"):
+		_isca_desde = 0
+		if j != null and j != foe and dj + 0.25 < d:
+			foe = j                    # outro jogador mais perto
+		elif d > LARGA and agora >= _insiste_ate and perto != null and perto.is_in_group("summons"):
+			foe = perto
+			_isca_desde = agora
+		return
+	if _isca_desde == 0:
+		_isca_desde = agora
+	if j != null and (dj + 0.25 < d or (agora - _isca_desde >= VOLTA_MIRA and dj <= maxf(12.0, float(info.aggro) * 1.3 + 3.0))):
+		foe = j
+		_isca_desde = 0
+		_insiste_ate = agora + INSISTE
+	elif perto != null and perto != foe and Rules.gdist(global_position, perto.global_position) + 0.25 < d:
+		foe = perto
+
+
 ## Até onde o monstro enxerga uma invocação quando não há tela (servidor).
 const VER_ISCA := 11.0
 ## Com uma invocação como alvo ele persegue até aqui antes de desistir.
@@ -209,6 +254,10 @@ func _na_tela_com(p: Node2D) -> bool:
 ## Jogadores dentro do alcance `ver`; invocações assim que aparecem na tela junto com ele,
 ## para elas servirem de isca e puxarem os bichos.
 func _quem_vejo(ver: float) -> Node2D:
+	if boss or drag != null:           # entre um jogador e uma invocação à vista, o chefe escolhe o jogador
+		var j := _jogador_perto()
+		if j != null and Rules.gdist(global_position, j.global_position) < minf(ver, LARGA):
+			return j
 	var best: Node2D = null
 	var bd := 1e9
 	for p in get_tree().get_nodes_in_group("player") + get_tree().get_nodes_in_group("remote_players") + get_tree().get_nodes_in_group("summons"):

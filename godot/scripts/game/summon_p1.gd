@@ -20,6 +20,7 @@ var owner_p: Node2D
 ## Ascensão Primordial: forma aprimorada (golpes físicos 2x) e ritmo de ataque (Aceleração Ancestral).
 var asc := false
 var ritmo_x := 1.0
+const NecroEstados := preload("res://scripts/game/necro_estados.gd")
 var els: Array = []
 var fused := false
 ## Aparece sem o brilho de invocação (morto-vivo: a cova já fez a entrada).

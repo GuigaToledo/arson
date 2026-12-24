@@ -222,6 +222,8 @@ func take_damage(n: int, by: Node2D, from_net := false, els: Array = []) -> void
 		return
 	if dead:
 		return
+	if not from_net and by != null and is_instance_valid(by):
+		n = NecroEstados.golpe(self, n, by, _dot_batendo)
 	if has_meta("ruina"):
 		n = Prim.ruina_golpe(self, n)
 	if fraco_t > 0.0:
@@ -260,6 +262,10 @@ func take_damage(n: int, by: Node2D, from_net := false, els: Array = []) -> void
 	SpellArt.blood(get_parent(), global_position, float(n) * vida_mult / max_hp, str(info.get("sangue", "sangue")), 44.0 * float(info.scale))
 	if foe == null and _valid_alvo(by):
 		foe = by
+		if (boss or drag != null) and by.is_in_group("summons"):      # a invocação bateu primeiro, mas o jogador está ali
+			var j := _jogador_perto()
+			if j != null and Rules.gdist(global_position, j.global_position) <= LARGA:
+				foe = j
 	if info.get("dummy", false):
 		if not has_meta("gm_dps"):      # o do medidor do mestre desce, para dar a conta (tem 1 trilhão de vida)
 			hp = max_hp  # imortal
@@ -319,6 +325,8 @@ func _clear_status() -> void:
 	_st_t = 0.0
 	molhado_t = 0.0
 	medo_t = 0.0
+	cego_t = 0.0
+	preso_por_maos = false
 	fraco_t = 0.0
 
 
@@ -407,6 +415,15 @@ func _physics_inner(delta: float) -> void:
 		_busy -= delta
 		visual.tick(delta, facing, anim, 0.0)
 		return
+	if cego_t > 0.0:
+		cego_t -= delta
+		foe = null
+		_cego_muda -= delta
+		if _cego_muda <= 0.0:
+			_cego_muda = randf_range(0.6, 1.4)
+			_cego_vai = Vector2.ZERO if randf() < 0.3 else Vector2.from_angle(randf() * TAU)
+		move(_cego_vai if _root_t <= 0.0 else Vector2.ZERO, false, delta)
+		return
 	if foe != null:
 		var solta := maxf(12.0, float(info.aggro) * 1.3 + 3.0)
 		if is_instance_valid(foe) and foe.is_in_group("summons"):
@@ -425,6 +442,8 @@ func _physics_inner(delta: float) -> void:
 				foe = _quem_vejo(ver)
 			elif _valid_alvo(p) and Rules.gdist(global_position, p.global_position) < ver:
 				foe = p
+		elif boss or drag != null:
+			_mira_chefe(p)
 		elif p != null and p != foe and not info.get("dummy", false):
 			# sempre vira para quem estiver mais perto (jogador, amigo ou invocação)
 			if Rules.gdist(global_position, p.global_position) + 0.25 < Rules.gdist(global_position, foe.global_position):

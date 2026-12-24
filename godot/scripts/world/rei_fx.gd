@@ -10,6 +10,7 @@ const CORPO := preload("res://shaders/rei_corpo.gdshader")
 const POSSUIDO := preload("res://shaders/rei_possuido.gdshader")
 const PECA := preload("res://shaders/rei_peca.gdshader")
 const PECA_NECRO := preload("res://shaders/necro_peca.gdshader")
+const PECA_NECRO2 := preload("res://shaders/necro_peca2.gdshader")
 const CHAO := preload("res://shaders/rei_chao.gdshader")
 const RASTRO := preload("res://shaders/rei_rastro.gdshader")
 const FITA := preload("res://shaders/rei_fita.gdshader")
@@ -23,7 +24,7 @@ class Aju:
 	static func peca(modo: int) -> ShaderMaterial:
 		if not _mats.has(modo):
 			var m := ShaderMaterial.new()
-			m.shader = PECA_NECRO if modo >= 22 else PECA
+			m.shader = PECA_NECRO2 if modo >= 27 else (PECA_NECRO if modo >= 22 else PECA)
 			m.set_shader_parameter("modo", float(modo))
 			_mats[modo] = m
 		return _mats[modo]

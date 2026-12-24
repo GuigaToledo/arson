@@ -268,7 +268,7 @@ func cast_spell(id: String, world_pos = null) -> void:
 			summons.erase(key)
 			_msg("%s dispensado" % cur.display_name, s.color)
 			return
-	if float(cds.get(id, 0.0)) > 0.0:
+	if float(cds.get(id, 0.0)) > 0.0 or not corvos.is_empty():
 		return
 	if mp < float(s.mana):
 		_msg("Mana insuficiente", Color(0.5, 0.7, 1))
@@ -566,7 +566,7 @@ func cast_spell(id: String, world_pos = null) -> void:
 		facing = Iso.dir_from_vector(aim - global_position) if (aim - global_position).length() > 4.0 else facing
 	conjurar_fx(get_parent(), global_position, id, int(s.tier), els)
 	if not (_eco_replay and AguaFx.eco_vivo(self)):   # na repetição, quem faz o gesto é o reflexo
-		play_action("cast", 0.45 / (5.0 if acel_t > 0.0 else 1.0))
+		play_action("cast", 0.45 / ((5.0 if acel_t > 0.0 else 1.0) * NecroEstados.ritmo(self)))
 
 
 const NecroGolpes := preload("res://scripts/game/necro_golpes.gd")

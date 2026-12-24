@@ -12,7 +12,16 @@ const MEDO := "necro:medo"
 const LANCA := "necro:lanca"
 const EXPLOSAO := "necro:explosao"
 const TRANSFUSAO := "necro:transfusao"
-const COM_GOLPE := [ESPINHOS, GARRAS, SANGRIA, MEDO, LANCA, EXPLOSAO, TRANSFUSAO]
+# níveis 40 a 68: regras em necro_golpes2.gd
+const CORVOS := "necro:corvos"
+const CASULO := "necro:casulo"
+const PRAGA := "necro:praga"
+const CORRENTES := "necro:correntes"
+const CRANIOS := "necro:cranios"
+const PACTO := "necro:pacto"
+const CEGUEIRA := "necro:cegueira"
+const COSTELAS := "necro:costelas"
+const COM_GOLPE := [ESPINHOS, GARRAS, SANGRIA, MEDO, LANCA, EXPLOSAO, TRANSFUSAO, CORVOS, CASULO, PRAGA, CORRENTES, CRANIOS, PACTO, CEGUEIRA, COSTELAS]
 const MAX_CORPOS := 10
 const PARTES_GARRAS := [0.28, 0.28, 0.44]
 const CORTE := 0.25                # Sangria: parte do dano no corte; o resto sai em 6 pulsos
@@ -47,6 +56,32 @@ static func _alvo(p, s: Dictionary, aim: Vector2) -> Node2D:
 	if t == null or Rules.gdist(p.global_position, t.global_position) > alc + 0.5:
 		t = p._nearest_to(p.global_position, alc, {})
 	return t
+
+
+## Quem uma magia de alvo único acerta: [[monstro, parte do dano]]. Vazio (com aviso) se não há ninguém ao alcance.
+static func alvos_unicos(p, s: Dictionary, aim: Vector2, vk: String) -> Array:
+	var t := _alvo(p, s, aim)
+	if t == null:
+		p._msg("Nenhum alvo ao alcance")
+		return []
+	if not p._alive_foe():
+		p.foe = t
+	p.facing = Iso.dir_from_vector(t.global_position - p.global_position)
+	var alvos := [[t, 1.0]]
+	var vistos := {t: true}
+	if vk == "dupla":
+		var outro: Node2D = p._nearest_to(t.global_position, 5.0, vistos)
+		if outro != null and Rules.gdist(p.global_position, outro.global_position) <= float(s.range) + 1.5:
+			alvos.append([outro, 1.0])
+			vistos[outro] = true
+	if p.conjunto("arcanista"):      # ricocheteia em até dois inimigos próximos, com metade do dano
+		for i in 2:
+			var prox: Node2D = p._nearest_to(t.global_position, 4.0, vistos)
+			if prox == null:
+				break
+			vistos[prox] = true
+			alvos.append([prox, 0.5])
+	return alvos
 
 
 static func _direcao(p, aim: Vector2) -> Vector2:
@@ -97,34 +132,13 @@ static func lancar(p, id: String, s: Dictionary, aim: Vector2, pw: float, msg: D
 					if ja[0] <= 5:
 						_cura(p, n * LANCA_CURA, Fx.Lanca.DEVOLVE))
 		GARRAS, SANGRIA:
-			var t := _alvo(p, s, aim)
-			if t == null:
-				p._msg("Nenhum alvo ao alcance")
+			var alvos := alvos_unicos(p, s, aim, vk)
+			if alvos.is_empty():
 				return false
-			if not p._alive_foe():
-				p.foe = t
-			p.facing = Iso.dir_from_vector(t.global_position - p.global_position)
-			var alvos := [t]
-			if vk == "dupla":
-				var outro: Node2D = p._nearest_to(t.global_position, 5.0, {t: true})
-				if outro != null and Rules.gdist(p.global_position, outro.global_position) <= float(s.range) + 1.5:
-					alvos.append(outro)
-			var ids := []
+			msg["tis"] = []
 			for a in alvos:
-				ids.append(int(a.get("idx")) if a.get("idx") != null else -1)
-				_no_alvo(p, id, a, pw, els)
-			if p.conjunto("arcanista"):      # ricocheteia em até dois inimigos próximos, com metade do dano
-				var vistos := {}
-				for a in alvos:
-					vistos[a] = true
-				for i in 2:
-					var prox: Node2D = p._nearest_to(t.global_position, 4.0, vistos)
-					if prox == null:
-						break
-					vistos[prox] = true
-					ids.append(int(prox.get("idx")) if prox.get("idx") != null else -1)
-					_no_alvo(p, id, prox, pw * 0.5, els)
-			msg["tis"] = ids
+				msg["tis"].append(int(a[0].get("idx")) if a[0].get("idx") != null else -1)
+				_no_alvo(p, id, a[0], pw * a[1], els)
 		MEDO:
 			var dura: float = 3.0 + 0.4 * (p.spell_up(id) - 1)
 			msg["du"] = dura
@@ -153,6 +167,8 @@ static func lancar(p, id: String, s: Dictionary, aim: Vector2, pw: float, msg: D
 					for m2 in p._monsters():
 						if Rules.gdist(onde, m2.global_position) <= raio + 0.3:
 							_bate(p, m2, pw * parte, els), eco)
+		CORVOS, CASULO, PRAGA, CORRENTES, CRANIOS, PACTO, CEGUEIRA, COSTELAS:
+			return load("res://scripts/game/necro_golpes2.gd").lancar(p, id, s, aim, pw, msg)
 		TRANSFUSAO:
 			var feridos := exercito(p).filter(func(a): return a.hp < a.max_hp)
 			if feridos.is_empty():
@@ -228,6 +244,7 @@ static func mostrar(pai: Node, quem: Node2D, e: Dictionary, s: Dictionary, monst
 		TRANSFUSAO:
 			var dele = quem.get("_sm_puppets")
 			Fx.transfusao(pai, quem, dele.duplicate() if dele is Array else [])
+		_: load("res://scripts/game/necro_golpes2.gd").mostrar(pai, quem, e, s, monstros)
 
 
 ## O ataque automático só explode corpos com inimigo em volta e que Levantar os Mortos não vai querer.

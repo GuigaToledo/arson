@@ -13,12 +13,38 @@ static func pode(dono: Player, m, alcance: float) -> bool:
 		and str(m.body_path).ends_with(".json") and Rules.gdist(dono.global_position, m.global_position) <= alcance
 
 
-static func levantar(dono: Player, m: Monster, pronto := Callable()) -> bool:
-	# volta com a força do nível que tinha (sem o reforço de vida das ilhas, que é só para quem é caçado)
+## Volta com a força do nível que tinha (sem o reforço de vida das ilhas, que é só para quem é caçado).
+static func _dados(m: Monster) -> Dictionary:
 	var bicho: Dictionary = m.info.duplicate()
 	bicho["hp"] = m.max_hp / maxf(0.01, m.vida_mult)
 	bicho["nivel"] = m.level
-	if not levantar_tipo(dono, m.mtype, m.global_position, m.facing, pronto, m.visual.scale.x, bicho):
+	return bicho
+
+
+## Levanta na hora, sem a cova (quem morreu na Prisão de Costelas): a sombra vai ficando de pé no lugar do corpo.
+static func de_pe(dono: Player, m: Monster) -> Node2D:
+	var a = _sombra(dono, m.mtype, m.global_position, m.facing, m.visual.scale.x, _dados(m))
+	a.visual.modulate.a = 0.0
+	a.create_tween().tween_property(a.visual, "modulate:a", 1.0, 0.8)
+	m.set_meta("levantado", true)
+	m.visible = false
+	return a
+
+
+static func _sombra(dono: Player, t: String, onde: Vector2, dir: String, k: float, bicho: Dictionary) -> Node2D:
+	var a = _montar(load("res://scripts/game/morto_vivo.gd").new(), dono, t, bicho)
+	a.quieto = true
+	a.display_name = "%s (sombra)" % str(Monster.TYPES[t].name)
+	a.color = COR
+	a.tamanho = k
+	a.facing = dir
+	a.position = onde
+	dono.get_parent().add_child(a)
+	return a
+
+
+static func levantar(dono: Player, m: Monster, pronto := Callable()) -> bool:
+	if not levantar_tipo(dono, m.mtype, m.global_position, m.facing, pronto, m.visual.scale.x, _dados(m)):
 		return false
 	# o corpo agora é da cova: some daqui e o monstro renasce no tempo normal dele
 	m.set_meta("levantado", true)
@@ -40,14 +66,7 @@ static func levantar_tipo(dono: Player, t: String, pe: Vector2, dir: String, pro
 			if pronto.is_valid():
 				pronto.call(null)
 			return
-		var a = _montar(load("res://scripts/game/morto_vivo.gd").new(), dono, t, bicho)
-		a.quieto = true
-		a.display_name = "%s (sombra)" % str(info.name)
-		a.color = COR
-		a.tamanho = k
-		a.facing = dir
-		a.position = palco.position
-		dono.get_parent().add_child(a)
+		var a = _sombra(dono, t, palco.position, dir, k, bicho)
 		if pronto.is_valid():
 			pronto.call(a))
 	return true

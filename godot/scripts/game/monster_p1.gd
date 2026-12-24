@@ -101,6 +101,10 @@ var _ciclo := 0
 ## Game Master por perto: a criatura hostil foge (medo curto, renovado pelo GM enquanto ele estiver perto).
 var medo_t := 0.0
 var medo_de := Vector2.ZERO
+## Cegueira (Necromancer): não enxerga ninguém e vaga para um lado qualquer.
+var cego_t := 0.0
+var _cego_vai := Vector2.ZERO
+var _cego_muda := 0.0
 
 
 ## Monstros grandes de corpo a corpo empurram, como a invocação: a cada terceiro golpe.
@@ -134,6 +138,7 @@ var caos_modo := 0
 var caos_t := 0.0
 var fraco_t := 0.0
 const Prim := preload("res://scripts/game/prim_ctl.gd")
+const NecroEstados := preload("res://scripts/game/necro_estados.gd")
 const Grupo := preload("res://scripts/game/grupo.gd")
 var _knock_v := Vector2.ZERO
 var _knock_t := 0.0

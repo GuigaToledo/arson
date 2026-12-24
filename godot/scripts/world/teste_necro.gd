@@ -64,12 +64,12 @@ static func run(ilha) -> void:
 		await _novas(ilha, p, saida, falhas)
 		return
 	p.level = 400
-	# espiral: 12 magias, 12 invocações, 21 em breve, nenhuma emprestada, 2 primordiais e o Cataclismo; nada "em breve" abre
+	# espiral: 20 magias, 12 invocações, 13 em breve, nenhuma emprestada, 2 primordiais e o Cataclismo; nada "em breve" abre
 	var ge := GrimorioEspiral.new()
 	ge.player = p
 	ge.size = Vector2(1200, 700)
 	ge._layout()
-	for q in ["n:12", "i:12", "b:21", "e:0", "p:2", "k:1"]:
+	for q in ["n:20", "i:12", "b:13", "e:0", "p:2", "k:1"]:
 		var tem: int = ge._nos.filter(func(x): return str(x.k) == q.get_slice(":", 0)).size()
 		if tem != int(q.get_slice(":", 1)):
 			falhas.append("espiral: %d de %s" % [tem, q])
@@ -151,6 +151,12 @@ static func run(ilha) -> void:
 	# automático repõe quem caiu; de novo com todos de pé, dispensa
 	p.summons.agua._die()
 	await tree.create_timer(0.2).timeout
+	p.cds.clear()
+	p._auto_summon()
+	await tree.create_timer(1.0).timeout
+	if N._vivo(p.summons.get("agua")):
+		falhas.append("a Água voltou antes dos 10 segundos")
+	await tree.create_timer(9.6).timeout
 	p.cds.clear()
 	p._auto_summon()
 	await tree.create_timer(1.0).timeout
@@ -571,7 +577,8 @@ static func _novas(ilha, p: Player, saida: String, falhas: Array) -> void:
 	p.max_mp = 1.0e6
 	p.mp = 1.0e6
 	p._atk_cd = 1.0e9
-	for k in [["necro:escudo", 8], ["necro:espinhos", 12], ["necro:garras", 16], ["necro:sangria", 20], ["necro:medo", 24], ["necro:lanca", 28], ["necro:explosao", 32], ["necro:transfusao", 36]]:
+	for k in [["necro:escudo", 8], ["necro:espinhos", 12], ["necro:garras", 16], ["necro:sangria", 20], ["necro:medo", 24], ["necro:lanca", 28], ["necro:explosao", 32], ["necro:transfusao", 36],
+			["necro:corvos", 40], ["necro:casulo", 44], ["necro:praga", 48], ["necro:correntes", 52], ["necro:cranios", 56], ["necro:pacto", 60], ["necro:cegueira", 64], ["necro:costelas", 68]]:
 		if p.Progressao.nivel(k[0], "necromancer") != k[1]:
 			falhas.append("%s abre no %d" % [k[0], p.Progressao.nivel(k[0], "necromancer")])
 	var limpa := func() -> void:
@@ -706,6 +713,7 @@ static func _novas(ilha, p: Player, saida: String, falhas: Array) -> void:
 		await tira.call("transfusao", 0, [350, 800, 1300, 2000, 2700, 3100])
 		confere.call(p.hp < p.max_hp * 0.8 and p.summons.values().all(func(a): return a.hp > a.max_hp * 0.55), "vida do jogador %d%%, invocações %s" % [int(100 * p.hp / p.max_hp), str(p.summons.values().map(func(a): return int(100 * a.hp / a.max_hp)))])
 		p.hp = p.max_hp
+	await preload("res://scripts/world/teste_necro2.gd").run(ilha, p, parte, saida, bicho, tira, confere, lanca, limpa)
 	if parte in ["", "revisao"]:
 		# o que a revisão de 24/12/2026 achou
 		await tree.create_timer(0.5).timeout
@@ -833,7 +841,15 @@ static func _novas(ilha, p: Player, saida: String, falhas: Array) -> void:
 				n += 1
 			return [snappedf((Time.get_ticks_usec() - t0) / 1000.0 / n, 0.1), snappedf(pior, 1.0)]
 		var alvo: Monster = bicho.call(2, Vector2(230, -30))
-		for id in [G.MEDO, G.EXPLOSAO, G.ESPINHOS, G.LANCA, G.GARRAS, G.SANGRIA, G.ESCUDO]:
+		var lista := [G.MEDO, G.EXPLOSAO, G.ESPINHOS, G.LANCA, G.GARRAS, G.SANGRIA, G.ESCUDO]
+		if "--altas" in OS.get_cmdline_user_args():
+			lista = [G.PACTO, G.CEGUEIRA, G.COSTELAS, G.CORVOS, G.CASULO, G.PRAGA, G.CORRENTES, G.CRANIOS]
+			p.level = 400
+			p._recalc()
+			p.hp = p.max_hp
+			p.cast_spell(N.CHAMADO)
+			await tree.create_timer(3.0).timeout
+		for id in lista:
 			for i in 8:
 				var m: Monster = bicho.call(i, Vector2.from_angle(TAU * i / 8.0) * Vector2(250, 125), 50.0 if id == G.EXPLOSAO else 5.0e4)
 				if id == G.EXPLOSAO:

@@ -42,6 +42,22 @@ const SPELLS := {
 		"kind": "Morte · área", "color": COR_OSSO, "desc": "Até dez corpos à vista incham e estouram um depois do outro. Cada estouro fere quem estiver em volta dele. Corpo que explode não pode mais ser levantado."},
 	G.TRANSFUSAO: {"nome": "Transfusão", "tier": 4, "type": "transfusao", "els": ["sangue"], "mana": 20, "cd": 15.0,
 		"kind": "Sangue · cura do exército", "color": COR_SANGUE, "desc": "Veias saem do seu peito até cada invocação ferida: você perde até 30% da vida e todas recuperam boa parte da delas."},
+	G.CORVOS: {"nome": "Revoada de Corvos", "tier": 4, "type": "line", "els": ["escuridao"], "mana": 35, "cd": 8.0, "base": 42.0, "perL": 6.0, "range": 5.0,
+		"kind": "Escuridão · movimento", "color": COR_SOMBRA, "desc": "Você se desfaz em corvos, atravessa os inimigos rasgando cada um e volta a ser você do outro lado. Enquanto voa, nada o fere."},
+	G.CASULO: {"nome": "Casulo de Sangue", "tier": 4, "type": "casulo", "els": ["sangue"], "mana": 45, "cd": 20.0, "base": 60.0, "perL": 8.0, "radius": 2.6,
+		"kind": "Sangue · proteção", "color": COR_SANGUE, "desc": "O sangue do chão sobe e vira cristal em volta de você. Por 3 segundos nada o fere, mas você não sai do lugar; depois ele estilhaça e fere quem estiver perto."},
+	G.PRAGA: {"nome": "Praga", "tier": 4, "type": "single", "els": ["morte"], "mana": 35, "cd": 7.0, "base": 78.0, "perL": 10.5, "range": 8.0,
+		"kind": "Morte · alvo único", "color": COR_OSSO, "desc": "Um enxame de gafanhotos e moscas sai do cajado, cobre o inimigo e o devora por 6 segundos. Se ele morrer, o enxame pula para dois vizinhos e recomeça."},
+	G.CORRENTES: {"nome": "Correntes do Abismo", "tier": 6, "type": "cc", "els": ["escuridao"], "mana": 45, "cd": 14.0, "base": 30.0, "perL": 4.0, "range": 8.0, "radius": 3.2,
+		"kind": "Escuridão · controle", "color": COR_SOMBRA, "desc": "Correntes saem do chão e ligam até seis inimigos por 8 segundos. Parte do dano que um deles levar de você ou das suas invocações passa para todos os outros."},
+	G.CRANIOS: {"nome": "Crânios em Chamas", "tier": 6, "type": "area", "els": ["morte"], "mana": 60, "cd": 5.0, "base": 25.0, "perL": 3.3, "range": 9.0, "radius": 1.3,
+		"kind": "Morte · área", "color": COR_OSSO, "desc": "Seis crânios em chamas saem do cajado, perseguem os inimigos mais perto e explodem neles, ferindo também quem estiver em volta."},
+	G.PACTO: {"nome": "Pacto de Sangue", "tier": 5, "type": "pacto", "els": ["sangue"], "mana": 40, "cd": 25.0, "dur": 12.0,
+		"kind": "Sangue · fortalece o exército", "color": COR_SANGUE, "desc": "Você corta a mão e dá 15% da vida. Por 12 segundos você e as suas invocações batem mais forte e mais rápido, e metade do dano que você levar é repartida entre elas."},
+	G.CEGUEIRA: {"nome": "Cegueira", "tier": 6, "type": "cc", "els": ["escuridao"], "mana": 50, "cd": 16.0, "base": 20.0, "perL": 2.6, "range": 7.0, "radius": 3.0,
+		"kind": "Escuridão · controle", "color": COR_SOMBRA, "desc": "Uma cúpula de escuridão engole a área. Quem está dentro perde você de vista e vaga perdido, e o seu primeiro golpe em cada um causa o dobro de dano. Chefes não se perdem, mas ficam mais fracos."},
+	G.COSTELAS: {"nome": "Prisão de Costelas", "tier": 6, "type": "single", "els": ["morte"], "mana": 45, "cd": 9.0, "base": 100.0, "perL": 13.5, "range": 8.0,
+		"kind": "Morte · alvo único", "color": COR_OSSO, "desc": "As costelas do inimigo rasgam o peito, cravam no chão e o prendem, apertando mais quatro vezes. Se ele morrer preso, levanta como seu servo (até o seu nível e dentro das vagas do grupo)."},
 	CHAMADO: {"nome": "Chamado do Abismo", "tier": 5, "mana": 100, "cd": 10.0, "kind": "Invocação · 12 níveis", "color": COR,
 		"desc": "Traz de uma vez tudo o que você já abriu: Ceifador, Natureza, Água, Vento, Fogo, Terra, Gelo, Raio, Lava, duas vagas de chefe e o Rei do Abismo. Com todos de pé, usar de novo os dispensa."},
 }
@@ -50,10 +66,9 @@ const SPELLS := {
 const RETRATOS := ["ceifador", "natureza", "agua", "vento", "fogo", "terra", "gelo", "raio", "lava", "rei"]
 const BRACOS := [
 	{"nome": "Invocação", "cor": Color(0.62, 0.35, 1.0), "prontas": [MORTOS, CHAMADO], "breve": [], "prim": ["prim:ascensao"]},
-	{"nome": "Escuridão", "cor": Color(0.36, 0.42, 0.95), "prontas": [G.GARRAS, G.MEDO], "prim": [], "breve": [["Passo Sombrio", 40],
-		["Correntes do Abismo", 52], ["Cegueira", 64], ["Manto da Noite", 72], ["Olho do Vazio", 92], ["Fome das Trevas", 96], ["Procissão dos Mortos", 116], ["Noite Eterna", 120]]},
-	{"nome": "Morte", "cor": Color(0.86, 0.80, 0.68), "prontas": [OSSO, G.ESCUDO, G.ESPINHOS, G.EXPLOSAO], "prim": ["prim:dizimo"], "breve": [["Praga", 48], ["Chuva de Ossos", 56], ["Prisão de Costelas", 68], ["Muralha de Ossos", 84], ["Toque da Decomposição", 100], ["Cemitério", 104]]},
-	{"nome": "Sangue", "cor": Color(0.88, 0.12, 0.18), "prontas": [GOLE, G.SANGRIA, G.LANCA, G.TRANSFUSAO], "prim": [], "breve": [["Casulo de Sangue", 44], ["Pacto de Sangue", 60], ["Hemorragia", 76], ["Marca Rubra", 80], ["Maré Rubra", 88], ["Banquete Carmesim", 108], ["Ceifa Rubra", 112]]},
+	{"nome": "Escuridão", "cor": Color(0.36, 0.42, 0.95), "prontas": [G.GARRAS, G.MEDO, G.CORVOS, G.CORRENTES, G.CEGUEIRA], "prim": [], "breve": [["Manto da Noite", 72], ["Olho do Vazio", 92], ["Fome das Trevas", 96], ["Procissão dos Mortos", 116], ["Noite Eterna", 120]]},
+	{"nome": "Morte", "cor": Color(0.86, 0.80, 0.68), "prontas": [OSSO, G.ESCUDO, G.ESPINHOS, G.EXPLOSAO, G.PRAGA, G.CRANIOS, G.COSTELAS], "prim": ["prim:dizimo"], "breve": [["Muralha de Ossos", 84], ["Toque da Decomposição", 100], ["Cemitério", 104]]},
+	{"nome": "Sangue", "cor": Color(0.88, 0.12, 0.18), "prontas": [GOLE, G.SANGRIA, G.LANCA, G.TRANSFUSAO, G.CASULO, G.PACTO], "prim": [], "breve": [["Hemorragia", 76], ["Marca Rubra", 80], ["Maré Rubra", 88], ["Banquete Carmesim", 108], ["Ceifa Rubra", 112]]},
 ]
 
 
@@ -275,6 +290,16 @@ static func _levantar(p: Player) -> bool:
 	return n > 0
 
 
+## Prisão de Costelas: quem morreu preso levanta na hora, sem cova, com as mesmas regras de vaga e nível. false = ainda não dá.
+static func servo(p: Player, m: Monster) -> bool:
+	var M = load("res://scripts/game/morto_vivo.gd")
+	if p.dead or not M.pode(p, m, 40.0) or not cabe(p, m.level, 1 if m.boss else 0):
+		return false
+	p.sombras.append(M.de_pe(p, m))
+	aparar(p)
+	return true
+
+
 static func _de_pe_agora(a, p, tipo: int, nivel: int) -> void:
 	if not is_instance_valid(p):
 		return
@@ -312,11 +337,14 @@ static func automatico(p: Player) -> void:
 	p._necro_ate = agora + 500
 	_voltar(p)
 	p.auto_cast = true
-	for id in [CHAMADO, MORTOS, G.TRANSFUSAO]:
+	for id in [CHAMADO, G.CASULO, MORTOS, G.PACTO, G.TRANSFUSAO]:
 		if not p.bar.has(id) or not p.spell_unlocked(id) or float(p.cds.get(id, 0.0)) > 0.0 or p.mp < float(SPELLS[id].mana):
 			continue
 		if id == CHAMADO:
 			if p._chamando > 0 or _faltam(p).is_empty():
+				continue
+		elif id == G.CASULO or id == G.PACTO:
+			if not load("res://scripts/game/necro_golpes2.gd").vale(p, id):
 				continue
 		elif id == G.TRANSFUSAO:
 			if p._action_time > 0.0 or not G.vale_transfundir(p):
@@ -330,7 +358,8 @@ static func automatico(p: Player) -> void:
 
 
 ## Símbolo da magia na barra e no Grimório: a mão de osso e a caveira do próprio jogo.
-const ICONES := [G.ESCUDO, G.ESPINHOS, G.GARRAS, G.SANGRIA, G.MEDO, G.LANCA, G.EXPLOSAO, G.TRANSFUSAO]      # ordem da folha
+const ICONES := [G.ESCUDO, G.ESPINHOS, G.GARRAS, G.SANGRIA, G.MEDO, G.LANCA, G.EXPLOSAO, G.TRANSFUSAO, G.CORVOS, G.CASULO, G.PRAGA, G.CORRENTES, G.CRANIOS, G.PACTO,
+	G.CEGUEIRA, G.COSTELAS]      # ordem da folha
 static var _imagens := {}          # sem guardar, a imagem é solta antes de aparecer (fica um quadrado branco)
 
 

@@ -81,7 +81,7 @@ func _cc_pode(tipo: String) -> bool:
 	return true
 
 
-## Medo (foge de quem gritou) e "erguido" (preso no alto pela ponta do espinho), do Necromancer. Chefe não foge: só fica
+## Cegueira ("cego": perde o alvo e vaga), Prisão de Costelas ("costelas": preso no lugar), medo (foge de quem gritou) e "erguido" (preso no alto pela ponta do espinho), do Necromancer. Chefe não foge: só fica
 ## mais fraco aos golpes. No convidado, quem manda no monstro é o anfitrião.
 func efeito_necro(ef: String, dur: float, by: Node2D, from_net := false) -> void:
 	if dead:
@@ -92,8 +92,13 @@ func efeito_necro(ef: String, dur: float, by: Node2D, from_net := false) -> void
 	if ef == "erguido":
 		if not boss:
 			cc_stun(dur, "erguido")
+	elif ef == "costelas":
+		preso_por_maos = cc_root(dur) or preso_por_maos      # as costelas já aparecem: não desenha as raízes
 	elif boss or info.get("dummy", false):
 		fraco_t = maxf(fraco_t, dur)
+	elif ef == "cego":
+		cego_t = maxf(cego_t, dur)
+		foe = null
 	elif is_instance_valid(by) and _cc_pode("medo"):
 		medo_de = by.global_position
 		medo_t = dur

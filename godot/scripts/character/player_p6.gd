@@ -184,7 +184,7 @@ func explosao_instantanea() -> void:
 
 ## Esquivando, imortal ou na cidade ninguém é empurrado.
 func empurrar(v: Vector2, t := 0.3) -> void:
-	if dead or _esq_imune > 0.0 or immortal_t > 0.0 or Rules.is_safe(global_position):
+	if dead or _esq_imune > 0.0 or immortal_t > 0.0 or casulo_t > 0.0 or Rules.is_safe(global_position):
 		return
 	cancelar_retorno("Retorno interrompido pelo golpe")
 	super.empurrar(v, t)
@@ -192,7 +192,7 @@ func empurrar(v: Vector2, t := 0.3) -> void:
 
 
 func apply_debuff(tipo: String, dur: float, power: float, src: String) -> void:
-	if dead or Rules.is_safe(global_position) or immortal_t > 0.0:
+	if dead or Rules.is_safe(global_position) or immortal_t > 0.0 or casulo_t > 0.0 or not corvos.is_empty():
 		return
 	var cur: Array = debuffs.get(tipo, [0.0, 0.0])
 	debuffs[tipo] = [maxf(cur[0], dur), maxf(cur[1], power), src]
@@ -217,6 +217,9 @@ func _cair(src: String) -> void:
 
 
 func _die(src: String) -> void:
+	pacto_t = 0.0
+	casulo_t = 0.0
+	corvos = {}
 	cancelar_retorno()
 	preload("res://scripts/world/necro_magias_fx.gd").escudo_estado(self, false, 0.0)      # morto não passa mais por _tick_states
 	combo_t = 0.0
@@ -279,6 +282,11 @@ func _break_shield() -> void:
 func take_damage(n: int, src: String, nv_atk: int = -1) -> void:
 	if dead or Rules.is_safe(global_position):
 		return
+	if casulo_t > 0.0:
+		CombatText.add(global_position + Vector2(0, -112), "casulo", Color(0.95, 0.3, 0.3))
+		if has_meta("casulo") and is_instance_valid(get_meta("casulo")):
+			get_meta("casulo").golpe()
+		return
 	if _esq_imune > 0.0:
 		CombatText.add(global_position + Vector2(0, -88), "esquivou!", Color(0.75, 0.9, 1.0))
 		return
@@ -302,6 +310,7 @@ func take_damage(n: int, src: String, nv_atk: int = -1) -> void:
 			_break_shield()
 		if n <= 0:
 			return
+	n = NecroEstados.repartir(self, n)
 	hp -= n
 	anotar_dano(n)
 	SpellArt.blood(get_parent(), global_position, float(n) / max_hp)
@@ -336,7 +345,7 @@ func desistir() -> void:
 # ------------------------------------------------------------ esquiva
 ## Passo rápido na direção em que está andando (ou para onde olha), sem levar dano no começo.
 func esquivar() -> void:
-	if dead or esq_cd > 0.0 or debuffs.has("preso") or debuffs.has("atordoado"):
+	if dead or esq_cd > 0.0 or casulo_t > 0.0 or not corvos.is_empty() or debuffs.has("preso") or debuffs.has("atordoado"):
 		return
 	cancelar_retorno("Retorno cancelado")
 	var d := _direcao_entrada()
@@ -355,6 +364,25 @@ func esquivar() -> void:
 	target = null
 	_talk = null
 	_action_time = 0.0
+
+
+## Revoada de Corvos: vai de um ponto ao outro junto com o bando (o corpo está escondido por world/necro_magias2_fx.gd).
+func _mover_corvos(delta: float) -> void:
+	const Voo := preload("res://scripts/world/necro_magias2_fx.gd").Corvos
+	if global_position.distance_to(corvos.get("em", global_position)) > 60.0:
+		corvos = {}                    # foi teleportado no meio do voo: não volta para o caminho
+		return
+	corvos.t += delta
+	velocity = Vector2.ZERO
+	var q := clampf((corvos.t - Voo.SOME - 0.1) / Voo.VOO, 0.0, 1.0)
+	global_position = (corvos.de as Vector2).lerp(corvos.ate, q * q * (3.0 - 2.0 * q))
+	corvos["em"] = global_position
+	_action_time = maxf(0.0, _action_time - delta)
+	if _action_time <= 0.0:
+		anim = "idle"
+	visual.tick(delta, facing, anim, 0.0)
+	if corvos.t >= Voo.CHEGA:
+		corvos = {}
 
 
 func _mover_esquiva(delta: float) -> void:

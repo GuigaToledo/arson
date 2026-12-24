@@ -392,3 +392,17 @@ Teste automático: `--teste-necro --so-novas` (uma só: `--parte=escudo`, `espin
 - [ ] Invocação morta: a foto embaixo do retrato escurece, conta 10 segundos e ela volta.
 - [ ] Antes dos 10 segundos, o Chamado do Abismo não dispensa as outras.
 - [ ] **Não testado com duas pessoas:** no mundo de um amigo, a barra aparece quando o chefe mira em você. Lá, os monstros e os chefes ainda não atacam as suas invocações.
+
+## Necromancer: níveis 40 a 68 — v0.26.59
+
+- [ ] Revoada de Corvos (40): só no botão, o automático não usa. Anda 5 quadrados na direção do alvo, fere quem está no caminho; não atravessa água nem parede. No voo nada fere.
+- [ ] Casulo de Sangue (44): 3 segundos sem levar dano e sem andar; estilhaça e fere em volta. No automático, sai com menos de 45% da vida.
+- [ ] Praga (48): matar o alvo no meio: o enxame pula para dois vizinhos.
+- [ ] Correntes do Abismo (52): com vários presos, bater em um fere os outros (25%). O automático só usa com dois ou mais juntos.
+- [ ] Crânios em Chamas (56): seis crânios, cada um atrás de um inimigo perto; se ele morre antes, o crânio procura outro.
+- [ ] Pacto de Sangue (60): marcas acesas em você e nas invocações; apanhar divide o dano com elas. Elas nunca morrem por essa divisão.
+- [ ] Cegueira (64): borda redonda, sem corte quadrado; quem está dentro vaga perdido. Chefe não se perde, só enfraquece.
+- [ ] Prisão de Costelas (68): matar o alvo preso: ele levanta como sombra sua.
+- [ ] As oito com ícone, na espiral e entrando sozinhas no primeiro espaço vazio da barra.
+- [ ] Chefe: com você perto, ele não larga você por uma invocação, nem depois do rasante do dragão. Afaste-se mais de 8 quadrados: vira para a invocação e, 10 segundos depois, volta para você.
+- [ ] **Não testado com duas pessoas:** o amigo vê as oito magias.

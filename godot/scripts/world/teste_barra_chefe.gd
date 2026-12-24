@@ -84,6 +84,86 @@ static func run(ilha) -> void:
 	confere.call(golpes.size() >= 2 and golpes.max() >= 20, "e bate nela: golpes de %s" % [golpes])
 	confere.call(barra.visible and barra.chefe == c, "a barra continua enquanto ele briga com ela")
 	confere.call(NetSync.inst == null or NetSync.inst._mira(c) == NetSync.inst.uid, "na rede conta como luta minha")
+	# a mira do chefe entre mim e a invocação colada nele
+	p.invis = false
+	var casa: Vector2 = p.global_position
+	var longe := func(q: float): p.global_position = c.global_position + Iso.to_screen(Vector2(q, 0).rotated(0.4)) - Iso.to_screen(Vector2.ZERO)
+	var olha := func(seg: float, junto: bool, afasta: float) -> Array:      # em quem ele mira, a cada 0,1 s
+		var r := []
+		for i in int(seg * 10.0):
+			if not is_instance_valid(c) or c.dead:
+				print("CHEFE sumiu em ", i, " vida ", c.hp if is_instance_valid(c) else "-")
+				break
+			c.hp = 1.0e9
+			c._busy = 0.0
+			c._root_t = 1.0              # parado, para a distância ser a do teste
+			for k in c._scd: c._scd[k] = 99.0
+			p.hp = p.max_hp
+			s.hp = s.max_hp
+			longe.call(afasta)
+			if junto: s.global_position = c.global_position + Vector2(70, 30)
+			await espera.call(0.1)
+			r.append(c.foe)
+		return r
+	s.quieto = true
+	c.foe = p
+	c._isca_desde = 0
+	c._insiste_ate = 0
+	var r: Array = await olha.call(3.0, true, 7.0)
+	confere.call(r.all(func(f): return f == p), "a 7 quadrados de mim (rasante), com a invocação colada, ele não me larga (%s)" % [r.map(func(f): return "-" if not is_instance_valid(f) else ("eu" if f == p else "inv"))])
+	r = await olha.call(1.5, true, 10.0)
+	confere.call(r[-1] == s, "me afastei para 10: vira para a invocação")
+	c._isca_desde = Time.get_ticks_msec()
+	r = await olha.call(12.0, true, 10.0)
+	var volta := r.find(p)
+	confere.call(volta >= 95 and volta <= 112, "e volta a mirar em mim depois de %.1f s" % (volta * 0.1))
+	r = await olha.call(6.0, true, 10.0)
+	confere.call(r[10] == p and r[-1] == s, "insiste em mim por 5 s e, se eu continuar longe, vira de novo")
+	r = await olha.call(1.0, true, 7.0)
+	c._isca_desde = Time.get_ticks_msec() - 9800
+	r = await olha.call(3.0, true, 7.0)
+	confere.call(r[-1] == p, "de volta perto, fica em mim")
+	c.foe = null
+	r = await olha.call(1.0, true, 5.0)
+	confere.call(r[-1] == p, "sem alvo, escolhe a mim antes da invocação")
+	p.global_position = casa
+	# o dragão de verdade: dois rasantes seguidos com a invocação ao meu lado, e eu parado
+	c.set_physics_process(false)
+	var Dr := preload("res://scripts/game/dragao.gd")
+	var dt := Monster.TYPES.keys().filter(func(t): return str(Monster.TYPES[t].get("sprite", "")).ends_with("/dragao/sprites.json"))
+	var dg: Monster = gm.invocar(str(dt[0]), 1, 60, 1.0e7, 0.01, 1.0, "agressiva", 3.0)[0]
+	confere.call(Dr.eh_dragao(dg), "dragão: %s" % dg.mtype)
+	dg.drag.acordar(dg)
+	dg.foe = p
+	s.quieto = false
+	var passadas := 0
+	var antes_r := ""
+	var maior := 0.0
+	var perdeu := 0
+	for i in 500:
+		if dg.drag.estado == "chao" and dg.drag._voo > 1.0:
+			dg.drag._voo = 1.0
+		p.hp = p.max_hp
+		p.dead = false
+		s.hp = s.max_hp
+		p.global_position = casa
+		s.global_position = casa + Vector2(60, 30)
+		await espera.call(0.05)
+		if dg.drag.estado == "rasante":
+			maior = maxf(maior, Rules.gdist(dg.global_position, casa))
+		if dg.drag.estado != antes_r and antes_r == "rasante":
+			passadas += 1
+		antes_r = dg.drag.estado
+		if dg.foe == s:
+			perdeu += 1
+		if passadas >= 2 and dg.drag.estado == "chao" and i > 60:
+			break
+	confere.call(passadas >= 2 and perdeu == 0 and dg.foe == p, "%d rasantes, até %.1f quadrados de mim: mirou na invocação %d vezes" % [passadas, maior, perdeu])
+	dg.queue_free()
+	s.quieto = true
+	c.set_physics_process(true)
+	p.global_position = casa
+	p.invis = true
 	# uma invocação longe não acorda o chefe só por aparecer na tela
 	c.foe = null
 	s.quieto = true
@@ -129,6 +209,7 @@ static func run(ilha) -> void:
 	confere.call(barra.visible and barra._num.text.begins_with("0 /"), "morreu: barra vazia por um instante: %s" % barra._num.text)
 	await espera.call(1.8)
 	confere.call(not barra.visible, "e depois some")
-	o.queue_free()
+	if is_instance_valid(o):
+		o.queue_free()
 	print("CHEFE ok" if falhas.is_empty() else "CHEFE FALHOU %s" % [falhas])
 	tree.quit()

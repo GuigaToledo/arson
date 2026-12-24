@@ -1,4 +1,4 @@
-"""Ícones das oito magias do Necromancer (níveis 8 a 36), feitos das mesmas peças 3D: gera godot/assets/vf/magia/necro_icones.webp.
+"""Ícones das dezesseis magias do Necromancer (níveis 8 a 68), feitos das mesmas peças 3D: gera godot/assets/vf/magia/necro_icones.webp.
 Uso (na raiz do projeto): python ferramentas/sprites3d/necro_icones.py <conferencia.png>"""
 import numpy as np, sys
 from PIL import Image, ImageFilter
@@ -75,7 +75,52 @@ def tr(x,y):   # coração com veias
         d=smin(d,cap(x,y,ax,ay,mx,my,.09,.065),.07); d=smin(d,cap(x,y,mx,my,bx,by,.065,.035),.05)
     return d
 R_.append(Image.alpha_composite(halo((.95,.05,.04),1.5),sangue(tr)))
-F=Image.new('RGBA',(N*8,N))
+# níveis 40 a 68, das folhas que o jogo usa (necro_pecas.py)
+J=lambda n:Image.open('godot/assets/vf/magia/necro_'+n+'.webp').convert('RGBA')
+CO,PR,CA,CC,EL,CS=[J(n) for n in ('corvo','praga','casulo','caco','elo','costela')]
+violeta=(.45,.12,.95); verm=(.85,.04,.03); roxo=(1.5,1.25,1.9)
+def cel(im,c,l,w,h): return reg(im,c,l,w,h)
+def larg(b,im,x,y,w,g=0,br=1.4,tinta=(1,1,1)): return cola(b,im,x,y,w/im.width,g,br,tinta)
+def fumaca(c,f=1.,esc=2.4,s=0,cx=0,cy=0,r=.95):
+    n=fbm(qx*esc+s,qy*esc+s*2); d=np.hypot(qx-cx,qy-cy)/r; a=sm(1.0,.35,d+(n-.5)*1.1)*f*sm(1,.8,np.hypot(qx,qy)); k=sm(.35,.8,n)
+    return im([c[0][i]*(1-k)+c[1][i]*k for i in range(3)],a)
+# corvos: um grande e dois atrás
+b=Image.alpha_composite(halo(violeta,1.5),fumaca(((.10,.03,.18),(.42,.16,.75)),.75,2.6,4))
+for (x,y,w,c,l) in [(24,24,38,2,6),(74,22,36,3,2),(48,56,90,3,5)]: b=larg(b,cel(CO,c,l,128,112),x,y,w,0,2.1,(1.,.95,1.25))
+R_.append(b)
+# casulo
+b=halo((1.,.05,.04),1.6); e=cel(CA,7,0,224,288); b=cola(b,e,48,48,90/e.height,0,1.5); e=cel(CA,7,1,224,288); b=cola(b,e,48,50,86/e.height,0,1.35); R_.append(b)
+# praga: enxame em volta de um gafanhoto
+b=Image.alpha_composite(halo((.55,.45,.15),1.1),fumaca(((.03,.03,.02),(.20,.19,.10)),.8,3.,8))
+for (x,y,w,c,l) in [(20,22,26,0,1),(74,18,24,1,3),(82,52,22,2,5),(18,66,24,3,8),(70,82,26,0,10),(40,12,18,1,12),(34,86,20,2,14),(48,48,66,0,0)]: b=larg(b,cel(PR,c,l,64,64),x,y,w,0,1.7,(1,.98,.9))
+R_.append(b)
+# correntes em X, com o nó aceso
+b=Image.alpha_composite(halo(violeta,1.5),fumaca(((.02,.005,.04),(.20,.07,.38)),.8,2.6,2))
+fio=Image.new('RGBA',(EL.width*2,EL.height)); fio.paste(EL,(0,0)); fio.paste(EL,(EL.width,0))
+for g in (40,-40): b=larg(b,fio,48,48,118,g,2.0,(1.,.92,1.2))
+b=Image.alpha_composite(b,halo((.75,.5,1.),.75)); R_.append(b)
+# crânio em chamas
+n=fbm(qx*3.2+5,qy*2.0+3); n2=fbm(qx*7+1,qy*4+9); d=np.abs(qx)/(.92*np.clip(1-(qy+.5)/1.55,0.02,1)**.6)+(n-.5)*.9+(n2-.5)*.45
+f=sm(1.05,.35,d)*sm(-.98,-.6,qy)*sm(1.0,.55,qy+(n2-.5)*.8); q=np.clip(1.15-(qy+.6)*.55-d*.45+(n2-.5)*1.3,0,1); w1=sm(.12,.55,q); w2=sm(.62,1.,q)
+c=[(a0*(1-w1)+a1*w1)*(1-w2)+a2*w2 for a0,a1,a2 in zip((.06,.01,.12),(.50,.10,1.),(.95,.78,1.))]
+b=Image.alpha_composite(halo(violeta,1.6),im(c,f)); b=cola(b,reg(C,0,0,160,160),48,63,.52,0,1.6,osso); R_.append(b)
+# pacto: a mão cortada vira gota partida em duas, ligadas por veias
+def pac(x,y):
+    d=np.minimum(gota(0,-.02,.27)(x,y),9)
+    for s in (-1,1):
+        d=smin(d,gota(s*.62,-.52,.14)(x,y),.04); d=smin(d,cap(x,y,s*.18,-.12,s*.44,-.10,.055,.045),.07); d=smin(d,cap(x,y,s*.44,-.10,s*.62,-.36,.045,.035),.05)
+    return d
+b=Image.alpha_composite(halo(verm,1.6),sangue(pac)); R_.append(Image.alpha_composite(b,lascas(0,((1.,.25,.15),(.16,.0,.01),(1.,.86,.80))).resize((N*S//2,N*S//2)).crop((-N*S//4,-N*S//3,N*S*3//4,N*S*2//3))))
+# cegueira: olho coberto pela escuridão
+n=fbm(qx*3+7,qy*3+1); n2=fbm(qx*7+2,qy*7+5); al=.46*np.clip(1-np.abs(qx/.92)**2.2,0,1); y=qy+.02; m=sm(.03,-.03,np.abs(y)-al); r=np.hypot(qx,y)
+iris=sm(.36,.33,r); pup=sm(.17,.13,np.hypot(qx*1.8,y)); vol=.5+.5*n2
+br=np.clip(.62-.35*r+.25*(y+.2),0,1)
+k=[(br*z*(1-iris)+iris*(i0*vol+i1*np.exp(-((r-.24)/.07)**2)))*(1-pup) for z,i0,i1 in zip((.80,.74,.95),(.35,.10,.75),(.55,.35,.6))]
+b=Image.alpha_composite(halo(violeta,1.5),im(k,m)); esc=sm(.42,.62,n*.75+.36*sm(-.1,.9,qy)+.20*sm(.25,1.,r)); esc=np.maximum(esc*sm(1.,.80,np.hypot(qx,qy)),sm(.09,.0,np.abs(np.abs(y)-al)-.02)*(np.abs(qx)<.95)*.95)
+b=Image.alpha_composite(b,im([.02+.24*sm(.45,.8,n2),.006+.08*sm(.45,.8,n2),.045+.42*sm(.45,.8,n2)],esc)); R_.append(b)
+# costelas: a jaula com o brilho de sangue dentro
+b=halo((1.,.06,.04),1.7); e=cel(CS,7,0,288,272); b=cola(b,e,48,46,82/e.height,0,1.15,osso); b=Image.alpha_composite(b,sangue(gota(0,-.12,.17))); e=cel(CS,7,1,288,272); b=cola(b,e,48,51,82/e.height,0,1.5,osso); R_.append(b)
+F=Image.new('RGBA',(N*len(R_),N))
 for i,x in enumerate(R_): F.paste(x.resize((N,N),Image.LANCZOS),(i*N,0))
 F.save('godot/assets/vf/magia/necro_icones.webp',quality=94)
 v=Image.new('RGBA',F.size,(26,20,36,255)); v.alpha_composite(F); v.resize((N*16,N*2),Image.LANCZOS).convert('RGB').save(sys.argv[1])

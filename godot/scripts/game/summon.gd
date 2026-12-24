@@ -134,7 +134,7 @@ func _igualar_velocidade() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	delta *= ritmo_x
+	delta *= ritmo_x * NecroEstados.ritmo(self)
 	if puppet:
 		_t += delta
 		if puppet_target != Vector2.ZERO:

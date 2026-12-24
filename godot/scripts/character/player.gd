@@ -185,6 +185,9 @@ func _passo_fisico(delta: float) -> void:
 		chegou.abrir(self)
 	if _talk != null and is_instance_valid(_talk) and Rules.gdist(global_position, _talk.global_position) <= 2.2:
 		_open_npc(_talk)
+	if not corvos.is_empty():
+		_mover_corvos(delta)
+		return
 	if _esq_t > 0.0:
 		_mover_esquiva(delta)
 		return
@@ -200,7 +203,7 @@ func _passo_fisico(delta: float) -> void:
 			if get_slide_collision_count() > 0 and get_real_velocity().length() < 5.0:
 				target = null
 	_tick_debuffs(delta)
-	if debuffs.has("preso") or debuffs.has("atordoado"):
+	if debuffs.has("preso") or debuffs.has("atordoado") or casulo_t > 0.0:
 		d = Vector2.ZERO
 	var ws := walk_speed
 	var rs := run_speed

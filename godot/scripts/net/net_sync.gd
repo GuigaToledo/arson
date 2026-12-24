@@ -334,8 +334,8 @@ func _process(delta: float) -> void:
 			var who2: Node2D = player if from == uid else remotes.get(from)
 			for m in _monsters():
 				if m.idx == int(e.get("i", -1)):
-					if str(e.get("el", "")) in ["medo", "erguido"]:
-						m.efeito_necro(str(e.el), clampf(float(e.get("p", 0)), 0.0, 6.0), who2, true)
+					if str(e.get("el", "")) in ["medo", "erguido", "cego", "costelas"]:
+						m.efeito_necro(str(e.el), clampf(float(e.get("p", 0)), 0.0, 9.0), who2, true)
 						break
 					m.apply_effect(str(e.get("el", "")), clampf(float(e.get("p", 0)), 0, 9999), who2, bool(e.get("h", false)), true, clampf(float(e.get("k", 1.0)), 0.0, 1.0))
 					break

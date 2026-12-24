@@ -213,6 +213,12 @@ func dano_recente() -> int:
 		total += int(d[1])
 	return total
 var immortal_t := 0.0
+## Necromancer (game/necro_golpes2.gd): Pacto de Sangue, Casulo de Sangue e a travessia em corvos {de, ate, t}.
+var pacto_t := 0.0
+var pacto_x := 0.30
+var casulo_t := 0.0
+var corvos := {}
+const NecroEstados := preload("res://scripts/game/necro_estados.gd")
 ## Fotos da inspeção visual: imortal sem desenhar as asas.
 var photo_mode := false
 var _aura: StatusAura

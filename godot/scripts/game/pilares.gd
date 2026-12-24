@@ -29,8 +29,8 @@ const PILARES := {
 }
 ## Classes do jogador (2026-12-23). "" = Mago antigo, com todos os pilares, que ainda não escolheu a classe.
 ## `kit` é a chave antiga de `classe` (itens, cajado e olhos); `saque` são os conjuntos que os monstros deixam.
-## O Necromancer (só ele invoca) está em teste: `so` lista o que ele usa. As magias até o nível 36 existem;
-## do 40 ao 120 a árvore de Morte, Sangue e Escuridão ainda é só nome (docs/classes-plano.md).
+## O Necromancer (só ele invoca) está em teste: `so` lista o que ele usa. As magias até o nível 68 existem;
+## do 72 ao 120 a árvore de Morte, Sangue e Escuridão ainda é só nome (docs/classes-plano.md).
 const VOCACOES := {
 	"arcanista": {"nome": "Arcanista", "pilares": ["luz", "fogo", "vento"], "kit": "fogo", "saque": ["fogo", "vento"],
 		"elementos": "Fogo, Lava, Vento, Raio e Luz", "cor": Color(1.0, 0.5, 0.15), "cor2": Color(0.62, 0.55, 1.0),
@@ -45,7 +45,8 @@ const VOCACOES := {
 		"desc": "Senhor das invocações: levanta os mortos e luta com um exército ao lado. Ataca com lanças de osso e se cura com sangue.",
 		"barra": ["necro:osso", "necro:gole", "necro:mortos", "necro:chamado", "", "", "", ""],
 		"so": ["necro:osso", "necro:gole", "necro:mortos", "necro:chamado", "necro:escudo", "necro:espinhos", "necro:garras", "necro:sangria",
-			"necro:medo", "necro:lanca", "necro:explosao", "necro:transfusao", "prim:ascensao", "prim:dizimo", CATACLISMO]},
+			"necro:medo", "necro:lanca", "necro:explosao", "necro:transfusao", "necro:corvos", "necro:casulo", "necro:praga", "necro:correntes",
+			"necro:cranios", "necro:pacto", "necro:cegueira", "necro:costelas", "prim:ascensao", "prim:dizimo", CATACLISMO]},
 }
 ## Magias que saíram dos pilares e esperam o Necromancer (as invocações, de número 5, também).
 const DO_NECROMANCER := ["prim:ascensao", "prim:dizimo"]
