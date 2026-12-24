@@ -1,5 +1,18 @@
 [
  {
+  "versao": "0.26.65",
+  "data": "2026-12-24",
+  "titulo": "Grande Sábio: escolhe sempre o maior dano, a melhor cura e renova os buffs",
+  "itens": [
+   "No automático ele compara quanto cada magia fere de verdade naquele monstro, contando fraqueza, resistência e quantos inimigos estão juntos, e lança a maior que estiver pronta",
+   "Nunca espera recarga: decide três vezes mais rápido e o golpe simples não atrasa mais as magias; o Arcanista passou a causar o dobro do dano no automático",
+   "Num monstro que já está caindo ele usa uma magia rápida e guarda as grandes para o próximo",
+   "A cura escolhida é a que deixa a vida mais perto de cheia, gastando menos mana quando mais de uma serve",
+   "Primordiais que fortalecem entram primeiro, e as bênçãos voltam assim que acabam",
+   "As invocações do Necromancer ficaram mais fortes do nível 72 em diante, para acompanhar o Arcanista"
+  ]
+ },
+ {
   "versao": "0.26.64",
   "data": "2026-12-24",
   "titulo": "Necromancer: dano equilibrado com o Arcanista",
