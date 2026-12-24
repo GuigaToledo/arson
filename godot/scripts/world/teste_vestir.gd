@@ -23,6 +23,10 @@ static func run(ilha) -> void:
 	var p: Player = ilha.player
 	var falhas := []
 	p.photo_mode = true
+	# só interessa a roupa: Grande Sábio e invocações desligados, missões recolhidas
+	for k: String in ["alvo", "ataque", "sabio", "cura", "summon_auto", "summon_agressivo"]:
+		Settings.auto[k] = false
+	Settings.missoes_fechadas = true
 	p.immortal_t = 1.0e9
 	p.global_position = Iso.to_screen(WorldMap.CAMPO_MEIO)
 	p.camera.position_smoothing_enabled = false
@@ -104,6 +108,20 @@ static func run(ilha) -> void:
 				painel.toggle() if painel.has_method("toggle") else painel.close()
 			else:
 				print("VESTIR painel não achado")
+	# painel das missões: aberto e recolhido
+	var qh = tree.get_first_node_in_group("quests_hud")
+	if qh != null:
+		for fechada: bool in [false, true]:
+			Settings.missoes_fechadas = not fechada
+			qh.recolher()
+			await tree.create_timer(0.6).timeout
+			var vis: int = qh.botoes.values().filter(func(b): return b.visible).size()
+			if not qh.cabeca.visible or (vis > 0) == fechada:
+				falhas.append("missões recolhidas=%s mostra %d quadros" % [fechada, vis])
+			if saida != "":
+				await _foto(tree, saida + "/missoes_%s.png" % ("fechadas" if fechada else "abertas"))
+	else:
+		falhas.append("painel de missões não achado")
 	print("VESTIR OK" if falhas.is_empty() else "VESTIR FALHOU: " + " | ".join(falhas))
 	tree.quit()
 
@@ -138,6 +156,13 @@ static func _fotos(ilha, p: Player, saida: String, nome: String, anims: Array) -
 	var bonecos := []
 	var meio := p.global_position
 	p.visible = false
+	for k in p.summons.keys():
+		if is_instance_valid(p.summons[k]):
+			p.summons[k].queue_free()
+		p.summons.erase(k)
+	var telas: Array = ilha.find_children("*", "CanvasLayer", true, false).filter(func(n): return n.has_method("mapa_grande") and n.visible)
+	for t in telas:
+		t.visible = false
 	p.camera.zoom = Vector2.ONE * 0.92
 	load("res://scripts/world/day_night.gd").force = 0.35      # meio-dia, céu limpo
 	Weather.inst.forcar(0)
@@ -171,4 +196,6 @@ static func _fotos(ilha, p: Player, saida: String, nome: String, anims: Array) -
 	for b in bonecos:
 		b[0].queue_free()
 	p.visible = true
+	for t in telas:
+		t.visible = true
 	p.camera.zoom = Vector2.ONE * Settings.ZOOM_MIN

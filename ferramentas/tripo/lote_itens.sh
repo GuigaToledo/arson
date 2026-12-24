@@ -10,7 +10,7 @@ shift
 for par in "$@"; do
   item="${par%%:*}"; estilo="${par##*:}"
   T="E:/Claude Jobs/tmp_tripo/camadas/$item"
-  O="E:/Claude Jobs/arson/godot/assets/equip/$item"
+  O="C:/Claude Jobs/arson/godot/assets/equip/$item"
   [ -n "$SAIDA" ] && O="$SAIDA/$item"
   rm -rf "$T"
   "$B" -b --factory-startup --python "$D/camadas.py" -- "$T" "$estilo" "$A" 24 CYCLES "E:/Claude Jobs/modelos-tripo/$item.glb" 2>&1 | grep -E "^PRONTO|Error|Traceback" | cut -c1-80

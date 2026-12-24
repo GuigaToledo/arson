@@ -24,7 +24,7 @@ def couro(name, cor):
             nd.inputs["Scale"].default_value = 110.0
     return m
 
-ITENS = r"E:\Claude Jobs\arson\godot\data\items"
+ITENS = r"C:\Claude Jobs\arson\godot\data\items"
 
 
 def lin(c):

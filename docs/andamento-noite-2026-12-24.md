@@ -54,3 +54,10 @@ Ordens do documento (etapa 9): 9f, os conjuntos em 3D. O nível 1 das três clas
 - 24/12, 13h25: v0.26.70 com os níveis 25 e 50.
 - 24/12, 14h: v0.26.71 com os níveis 75, 100 e 125. A mochila de casco, pedra e metal brilhava branca em algumas poses: agora toda mochila é fosca (`conj_itens.py`, `mochila()`); Druida 125 e Necromancer 50 serão refeitos com isso e sobem na leva seguinte.
 - 24/12, 14h45: v0.26.72 com os níveis 150, 175 e 200. Tirado o círculo mágico da entrada das invocações do Necromancer (`AnimeArt.invocacao`, parâmetro `runa`).
+- 24/12, tarde: v0.26.73 com os níveis 225, 250, 275 e 300; botão de recolher as missões (pedido do dono) e fotos de conjunto sem Grande Sábio nem invocações. Necromancer 50 e Druida 125 refeitos (mochila fosca).
+
+## 24/12, tarde: projeto mudou para o SSD
+- Pasta nova: `C:\Claude Jobs\arson`. A antiga (`E:\Claude Jobs\arson`) ficou parada, só para conferência, até o dono aprovar o que apagar.
+- O histórico do git no computador caiu de cerca de 19 GB para menos de 1 GB (cópia enxuta; o histórico completo continua no GitHub).
+- O ramo local antigo `backup/main-local-2026-12-14` foi guardado em `.git/ramo-antigo-2026-12-14.bundle`.
+- Os erros da placa de vídeo (nvlddmkm 153/13) vinham de abrir o jogo (4,5 GB) com três Blenders na placa de 6 GB. Agora `conjunto_classe.py` solta a placa quando existe o aviso de pausa (variável `PAUSA`).

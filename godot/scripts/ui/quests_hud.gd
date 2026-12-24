@@ -1,6 +1,6 @@
 extends VBoxContainer
 ## Missões embaixo do minimapa. Tocar numa delas liga uma seta no minimapa (e no mapa grande)
-## apontando para o objetivo; tocar de novo desliga.
+## apontando para o objetivo; tocar de novo desliga. O botão de cima recolhe e abre a lista (a escolha fica salva).
 ## Sem class_name: quem usa faz preload.
 
 var player: Player
@@ -8,6 +8,7 @@ var player: Player
 var seguindo := ""
 var botoes := {}
 var _auto := false
+var cabeca: Button
 const Tut := preload("res://scripts/game/tutorial.gd")
 const Exclama := preload("res://scripts/character/exclama_npc.gd")
 
@@ -32,6 +33,39 @@ func _init() -> void:
 	add_to_group("quests_hud")
 	add_theme_constant_override("separation", 4)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cabeca = Button.new()
+	cabeca.focus_mode = Control.FOCUS_NONE
+	cabeca.visible = false
+	cabeca.size_flags_horizontal = Control.SIZE_SHRINK_END
+	cabeca.custom_minimum_size = Vector2(0, 22)
+	cabeca.add_theme_font_size_override("font_size", 10)
+	cabeca.add_theme_stylebox_override("normal", UiKit.inner(Color(0.09, 0.06, 0.05, 0.88), Color(0.5, 0.36, 0.2), 6, 5))
+	cabeca.add_theme_stylebox_override("hover", UiKit.inner(Color(0.2, 0.1, 0.07, 0.95), Color(0.9, 0.6, 0.3), 6, 5))
+	cabeca.add_theme_stylebox_override("pressed", UiKit.inner(Color(0.28, 0.1, 0.06, 1.0), Color(1.0, 0.7, 0.4), 6, 5))
+	cabeca.pressed.connect(recolher)
+	add_child(cabeca)
+
+
+## Recolhe ou abre a lista das missões.
+func recolher() -> void:
+	Settings.missoes_fechadas = not Settings.missoes_fechadas
+	Settings.save()
+	atualizar()
+
+
+## "Missões –" com a lista aberta, "Missões (2) +" recolhida; dourado quando há missão cumprida esperando.
+func _cabecalho(quantas: int) -> void:
+	cabeca.visible = quantas > 0
+	var fechada := Settings.missoes_fechadas
+	var pronta: bool = fechada and ((not player.task.is_empty() and Quests.completa(player.task)) or bool(player.mochila_missao.get("feito", false)))
+	var t := ("Missão cumprida!  +" if pronta else "Missões (%d)  +" % quantas) if fechada else "Missões  –"
+	if cabeca.text == t:
+		return
+	cabeca.text = t
+	cabeca.size = Vector2.ZERO
+	cabeca.tooltip_text = "Mostrar as missões" if fechada else "Recolher as missões"
+	for c in ["font_color", "font_hover_color", "font_pressed_color"]:
+		cabeca.add_theme_color_override(c, Color(1.0, 0.86, 0.35) if pronta else Color(0.93, 0.78, 0.52))
 
 
 func _botao(chave: String) -> Button:
@@ -129,9 +163,10 @@ func atualizar() -> void:
 		seguindo = "tut"
 	if not textos.has(seguindo):
 		seguindo = ""
+	_cabecalho(textos.size())
 	for chave in ["caca", "mochila", "tut"]:
 		var b: Button = botoes.get(chave)
-		if not textos.has(chave):
+		if not textos.has(chave) or Settings.missoes_fechadas:
 			if b != null:
 				b.visible = false
 			continue

@@ -121,8 +121,7 @@ func _aba_sandbox() -> Control:
 	timer.timeout.connect(func():
 		var ult: Array = gm.historico.slice(maxi(0, gm.historico.size() - 25))
 		ult.reverse()
-		reg.text = "
-".join(ult) if not ult.is_empty() else "(nada registrado ainda)")
+		reg.text = "\n".join(ult) if not ult.is_empty() else "(nada registrado ainda)")
 	v.add_child(timer)
 	return sc
 

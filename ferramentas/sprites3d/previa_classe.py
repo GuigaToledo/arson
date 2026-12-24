@@ -9,7 +9,7 @@ import itens3d
 a = sys.argv[sys.argv.index("--") + 1:]
 OUT, ANIM, DIRS_V = a[0], a[1], a[2].split(",")
 CLASSES = [x.split(",") for x in a[3:]]
-G = r"E:\Claude Jobs\arson\godot\assets"
+G = r"C:\Claude Jobs\arson\godot\assets"
 DIRS = ["E", "SE", "S", "SW", "W", "NW", "N", "NE"]
 ITENS = itens3d.ler_itens()
 ORDEM = [6, 4, 5, 1, 3, 2, 9, 0, 7, 8]  # capa, pernas, botas, peito, luvas, ombros, colar, cabeça, armas

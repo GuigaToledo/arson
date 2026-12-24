@@ -2,7 +2,7 @@
 # fotografa todas as peças nas 8 direções numa imagem só (cópias instanciadas, cada uma na sua célula de 256 px).
 # uso: blender -b --factory-startup --python conjunto_classe.py -- <pasta> <classe> <n 0..20> <teste|jogo|icones|retrato> [anim,anim]
 #      NUVEM = nuvem.blend (de primordial_vento_pecas.py), para a pose sentada. Depois: python conjunto_folhas.py <pasta> <classe> <n>
-import bpy, sys, os, math, json, time, random
+import bpy, sys, os, math, json, time, random, glob
 import numpy as np
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 A = sys.argv[sys.argv.index("--") + 1:]; OUT, CLASSE, N, MODO = A[0], A[1], int(A[2]), A[3]; SO = A[4].split(",") if len(A) > 4 else None
@@ -182,6 +182,7 @@ DESCE = .25
 def foto(g, jogo, k):
     ls = [l for l in LINHAS[g] if not (jogo in SEM_MAO and l in ("arma", "secundaria"))]; arq = os.path.join(OUT, "%s_%s_%02d" % (g, jogo, k))
     if os.path.exists(arq + ".json") and MODO == "jogo": return
+    if os.environ.get("PAUSA") and any(time.time() - os.path.getmtime(f) < 180 for f in glob.glob(os.environ["PAUSA"] + "*")): print("PAUSA: o jogo abriu, solto a placa de vídeo", flush=True); sys.exit()
     if jogo == "sit": import sentado; giros = [sentado.chao(d * 2 + k) + math.pi / 2 for d in range(8)]
     else: giros = ANG
     cx = caixas(ls + ["completo", "corpo"], giros, DESCE if jogo == "sit" else 0); co_ = {d: cx.pop(("corpo", d)) for d in range(8)}; ve_ = {d: cx[("completo", d)] if "completo" in ls else cx.pop(("completo", d)) for d in range(8)}; pos, alt = arruma(cx, co_, ve_)

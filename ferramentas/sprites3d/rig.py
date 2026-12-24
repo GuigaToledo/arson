@@ -3,7 +3,7 @@
 import bpy, os, json, struct
 from mathutils import Quaternion
 
-Q = r"E:\Claude Jobs\arson\legado\3d-roupas-nao-publicado\q"
+Q = r"C:\Claude Jobs\arson\legado\3d-roupas-nao-publicado\q"
 
 
 def _glb_nodes(path):

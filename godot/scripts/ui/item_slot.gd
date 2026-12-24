@@ -33,8 +33,7 @@ func set_item(it: EquipmentItem, s: int) -> void:
 	slot = s
 	loot_id = ""
 	# passar o mouse mostra o nome e o nível do equipamento
-	tooltip_text = "" if it == null else "%s
-Nível %d" % [it.display_name, it.level_req]
+	tooltip_text = "" if it == null else "%s\nNível %d" % [it.display_name, it.level_req]
 	queue_redraw()
 
 

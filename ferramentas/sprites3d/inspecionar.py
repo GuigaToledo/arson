@@ -2,7 +2,7 @@
 # uso: blender -b --python ferramentas/sprites3d/inspecionar.py
 import bpy
 
-Q = r"E:\Claude Jobs\arson\legado\3d-roupas-nao-publicado\q"
+Q = r"C:\Claude Jobs\arson\legado\3d-roupas-nao-publicado\q"
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=Q + r"\Superhero_Male.gltf")
 arm = [o for o in bpy.data.objects if o.type == "ARMATURE"][0]

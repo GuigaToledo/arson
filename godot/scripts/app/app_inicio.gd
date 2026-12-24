@@ -40,8 +40,7 @@ func _ready() -> void:
 		# parado esperando "Abrir o jogo": fechar aqui não é queda (o contador de tentativas já foi gravado)
 		boot.step("ok")
 		var extra: String = ["", "", " e com o chão simplificado", ", chão simplificado e sem luzes", ", chão simplificado, sem luzes e sem detalhes", ", chão simplificado, sem luzes, detalhes nem cenário"][mini(boot.crashes, 5)]
-		var aviso := "O jogo fechou sozinho da última vez (parou em: %s). Tentativa %d.
-Vou abrir no modo leve%s. Se fechar de novo, mande um print desta tela." % [
+		var aviso := "O jogo fechou sozinho da última vez (parou em: %s). Tentativa %d.\nVou abrir no modo leve%s. Se fechar de novo, mande um print desta tela." % [
 			_curto(boot.last_step, 60), boot.crashes, extra]
 		v.add_child(_lbl(aviso, 15, Color(1, 0.7, 0.55)))
 		var b := Button.new()

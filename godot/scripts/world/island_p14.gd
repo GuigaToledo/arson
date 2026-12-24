@@ -521,8 +521,7 @@ func start_game(slot: int) -> void:
 			gm.toggle()
 			gm._show(int(str(arg).split("=")[1]))
 			if int(str(arg).split("=")[1]) == 6:
-				print("TESTE diagnostico:
-", gm._diag_lbl.text)
+				print("TESTE diagnostico:\n", gm._diag_lbl.text)
 
 
 ## Copia `im` (sz x sz) para a célula em `o` com borda `pad` feita da própria textura.
