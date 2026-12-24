@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.26.55",
+  "data": "2026-12-24",
+  "titulo": "Amigos visíveis de novo",
+  "itens": [
+   "Os outros jogadores voltam a aparecer na cidade e em todo o resto do mapa (antes só as invocações deles apareciam)",
+   "Todos precisam atualizar o jogo para se verem no lugar certo"
+  ]
+ },
+ {
   "versao": "0.26.54",
   "data": "2026-12-24",
   "titulo": "Sem clarão na neve",
