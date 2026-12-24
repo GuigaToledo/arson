@@ -59,3 +59,16 @@ static func preparar(_vaga: int) -> Dictionary:
 ## Situação do personagem no servidor: "guardado", "guardando", "sem_internet" ou "" (sem conta).
 static func estado() -> String:
 	return ""
+
+
+## Os 100 primeiros de uma categoria: "nivel", "magia", "producao", "producao:<oficio>", "dano" ou "cura".
+## Traz também "lista": [{"pos", "nome", "classe", "vocacao", "valor", "nivel"}], "eu": {"pos", "valor"} ou {} e "quando".
+static func ranking(_categoria: String) -> Dictionary:
+	await Engine.get_main_loop().process_frame
+	return DESLIGADA
+
+
+## O nome do personagem é único no servidor. Traz também "livre": bool.
+static func nome_livre(_nome: String) -> Dictionary:
+	await Engine.get_main_loop().process_frame
+	return DESLIGADA
