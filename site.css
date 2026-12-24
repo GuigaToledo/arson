@@ -36,5 +36,7 @@ input.search { width: 100%; max-width: 360px; padding: 8px 12px; border-radius: 
 .conj .tit { flex: 1; min-width: 0; } .conj .pill { flex: none; margin: 0; }
 .conj .pecas { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px 18px; padding: 4px 14px 14px; }
 .conj .pecas > div { display: flex; flex-direction: column; border-top: 1px solid #3a2718; padding-top: 6px; }
-.conj .pecas b { color: #f3c88a; font-weight: 600; } .conj .pecas small { color: #c9b592; font-size: 14px; }
+.conj .pecas > div { position: relative; min-height: 70px; } .conj .ico { position: absolute; right: 0; top: 6px; width: 64px; height: 64px; background-size: 256px 192px; }
+.conj .veste { display: block; margin: 0 auto; max-width: 100%; height: auto; } .conj .bonus { padding: 4px 14px 10px; }
+.conj .pecas b { padding-right: 70px; color: #f3c88a; font-weight: 600; } .conj .pecas small { padding-right: 70px; color: #c9b592; font-size: 14px; }
 @media (max-width: 560px) { .conj summary { flex-wrap: wrap; } .conj .tit { flex-basis: 70%; } }

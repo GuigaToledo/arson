@@ -1,5 +1,21 @@
 [
  {
+  "versao": "0.26.69",
+  "data": "2026-12-24",
+  "titulo": "O primeiro conjunto de cada classe",
+  "itens": [
+   "Cada classe ganhou o seu primeiro conjunto completo, modelado em 3D: 12 peças, com armadura, capa, arma, mão secundária, anel, amuleto e mochila",
+   "Necromancer de ferro enferrujado com pá e tampa de caixão, Arcanista de toga com varinha e caderno, Druida de couro cru com galho torto e tábua de carvalho",
+   "As peças aparecem no corpo em todas as direções: parado, andando, correndo, lançando magia, minerando e caído",
+   "Personagem novo já começa vestido com o conjunto de nível 1 da classe",
+   "Lugar novo no corpo para a mochila, que dá espaços a mais para guardar itens",
+   "Vestir 4, 8 e 12 peças do mesmo conjunto dá bônus de vida e de força das magias",
+   "Cada classe só veste os conjuntos dela. Eles caem de chefes e acampamentos, e o Brann vende",
+   "As cores seguem os elementos: osso, sangue e sombra no Necromancer; fogo, raio, vento e luz no Arcanista; folha, couro, terra e pedra no Druida",
+   "Wiki com o desenho de cada peça e do personagem vestido. Os conjuntos dos níveis 25 a 500 entram nas próximas atualizações"
+  ]
+ },
+ {
   "versao": "0.26.68",
   "data": "2026-12-24",
   "titulo": "A abertura do Rei do Abismo",
