@@ -415,7 +415,7 @@ func retornar(so_templo := false) -> void:
 	_talk = null
 	velocity = Vector2.ZERO
 	_ret_anel = ReturnRing.new()
-	_ret_anel.cor = Spellbook.ELEMENTS[elem_a()].cor
+	_ret_anel.cor = cor_classe()
 	add_child(_ret_anel)
 	_msg("Voltando %s... fique parado" % ("para casa" if not so_templo and casa != "" and HouseStore.tem(casa) else "ao templo"), Color(0.75, 0.9, 1.0))
 

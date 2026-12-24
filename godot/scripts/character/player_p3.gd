@@ -44,6 +44,7 @@ func _allies(r: float) -> Array:
 
 
 const LuzFx := preload("res://scripts/world/luz_fx.gd")
+const NecroFx := preload("res://scripts/world/necro_fx.gd")
 
 
 ## Retorno da Luz: devolve o dano levado nos últimos segundos e tira veneno e atordoamento.
@@ -197,6 +198,10 @@ func _cadeia(primeiro: Node2D, pw: float, els: Array, alcance: float, do_alvo :=
 func _onda(els: Array, pw: float, raio: float, mudo := false) -> void:
 	if els.is_empty():
 		return
+	if vocacao == "necromancer" and not mudo:
+		els = ["morte"]
+		mudo = true
+		NecroFx.onda(get_parent(), global_position, raio)
 	if not mudo:
 		for e in els:
 			SpellArt.cc(get_parent(), global_position, raio, e)
@@ -480,7 +485,9 @@ func cast_spell(id: String, world_pos = null) -> void:
 			for sm in summons.values():
 				if is_instance_valid(sm):
 					sm.heal(pw)
-			if not s.has("ring"):
+			if els.has("sangue"):
+				NecroFx.gole(get_parent(), self, _nearest_to(global_position, 7.0, {}))
+			elif not s.has("ring"):
 				LuzFx.cura(get_parent(), global_position, self)
 			else:
 				LuzFx.circulo(get_parent(), global_position, float(s.ring))

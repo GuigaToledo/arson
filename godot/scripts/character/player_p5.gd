@@ -25,6 +25,8 @@ func _auto_play(delta: float) -> void:
 	# treino de magia: mana cheia -> lança a magia escolhida
 	if A.get("treino", false) and _action_time <= 0.0 and mp >= max_mp - 0.5:
 		var tid := str(A.get("treino_id", ""))
+		if tid == "luz:1" and vocacao == "necromancer":
+			tid = "necro:gole"
 		var ts := Spells.get_spell(tid, classe)
 		if not ts.is_empty() and spell_unlocked(tid) and float(cds.get(tid, 0.0)) <= 0.0 and (not Spells.is_attack(ts) or _alive_foe()):
 			if lancar_auto(tid):

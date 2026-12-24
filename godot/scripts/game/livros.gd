@@ -228,7 +228,7 @@ static func tipo_de(s: Dictionary) -> String:
 	var id := str(s.get("id", ""))
 	if id.begins_with("fus:"):
 		return {3: "escudo", 5: "invocacao", 7: "mistura_alvo", 8: "mistura_area"}.get(int(s.get("tier", 0)), "")
-	if (s.get("els", []) as Array).has("luz"):
+	if (s.get("els", []) as Array).has("luz") or str(s.get("type", "")) == "heal":
 		return "luz"
 	match str(s.get("type", "")):
 		"single", "chain": return "alvo"

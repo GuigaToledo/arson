@@ -184,6 +184,9 @@ func _fill_trainer() -> void:
 			ids.append("%s:%d" % [e, t])
 	for t in [3, 5, 7, 8]:
 		ids.append("fus:%d" % t)
+	if player.vocacao == "necromancer":
+		ids = ["necro:osso", "necro:gole"]
+		cur = "necro:gole" if cur == "luz:1" else cur
 	for id in ids:
 		var sp := Spells.get_spell(id, player.classe)
 		if sp.is_empty() or not player.spell_unlocked(id) or sp.type == "summon":

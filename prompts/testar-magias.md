@@ -330,7 +330,7 @@ equipamento ou primordial.
 
 Teste automático: `--teste-necro` (com `--so-espiral` só as telas). Use o campo de testes, com o zoom mais longe.
 
-- [ ] Criar um Necromancer. Nível 1 com Bola de Fogo e Cura Maior; Levantar os Mortos no 4; Chamado do Abismo no 10.
+- [ ] Criar um Necromancer. Nível 1 com Lança de Osso e Gole de Sangue (v0.26.53); Levantar os Mortos no 4; Chamado do Abismo no 10.
 - [ ] Chamado do Abismo: uma invocação nova em 30, 50, 70, 90, 110, 130, 150 e 170; vaga de chefe em 190 e 210; Rei no 230.
 - [ ] Levantar os Mortos perto de vários corpos: até 10 comuns, contando as almas do Ceifador; chefe só com vaga.
 - [ ] Usar o Chamado com todos de pé dispensa todos. Com a invocação automática ligada, quem cai volta.
@@ -347,3 +347,12 @@ Primordiais dos outros pilares. Acrescentar uma seção aqui a cada uma publicad
 - Com o tempo em neblina, zoom mais longe: nenhuma quina ou xadrez de claro e escuro; andar e ver se a névoa fica no lugar.
 - O mesmo com céu nublado (sombras das nuvens) e olhando o chão liso em dia limpo.
 - À noite, perto de um rio de lava: acesa por inteiro, sem uma metade apagada.
+
+## v0.26.53: ataque e cura do Necromancer, magia nova na barra
+- Necromancer já criado: as casas de Bola de Fogo e Cura Maior viram Lança de Osso e Gole de Sangue.
+- Lança de Osso nas 8 direções e golpe básico (lasca), de dia e de noite, no zoom mais longe.
+- Gole de Sangue com inimigo por perto (o sangue vem dele) e sem ninguém (vem do chão). Cura automática ligada também usa.
+- Subir de nível com cada classe: a magia nova entra no primeiro espaço vazio; tirar uma da barra e reentrar: ela não volta.
+- Barra cheia: aparece um aviso no registro e a magia fica no Grimório.
+- Online: o outro jogador vê a lança e o sangue (não testado com dois jogadores).
+- À noite, no chão de neve: a luz do personagem estoura em branco (defeito antigo, a corrigir).

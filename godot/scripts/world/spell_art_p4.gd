@@ -88,6 +88,9 @@ static func bit(n: CanvasItem, el: String, p: Vector2, rot: float, a: float) -> 
 
 static func projectile(parent: Node, from: Vector2, target: Node2D, el: String, big: bool, els: Array, on_hit: Callable, spd := 0.0, estagio: int = 1) -> void:
 	on_hit = seguro(on_hit)
+	if el == "morte" or el == "lasca":      # Necromancer: Lança de Osso e a lasca do golpe básico
+		preload("res://scripts/world/necro_fx.gd").lanca(parent, from, target, on_hit, 1.0 + 0.06 * boost, el == "lasca")
+		return
 	if not els.is_empty() and Spellbook.ELEMENTS.has(el):
 		MagiaFx.carga(parent, from, els, 1.7 if big else 1.0)
 	if big and els.size() > 1 and str(els[0]) == "fogo":

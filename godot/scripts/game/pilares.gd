@@ -42,9 +42,9 @@ const VOCACOES := {
 		"barra": ["agua:1", "luz:1", "natureza:1", "natureza:3", "agua:4", "natureza:2", "luz:3", "agua:2"]},
 	"necromancer": {"nome": "Necromancer", "pilares": ["luz", "fogo"], "kit": "fogo", "saque": ["fogo"], "teste": true,
 		"elementos": "Morte, Sangue e Escuridão", "cor": Color(0.62, 0.35, 1.0), "cor2": Color(0.75, 0.06, 0.14),
-		"desc": "Senhor das invocações: levanta os mortos e luta com um exército ao lado. O ataque e a cura ainda são emprestados.",
-		"barra": ["fogo:1", "luz:1", "necro:mortos", "necro:chamado", "", "", "", ""],
-		"so": ["fogo:1", "luz:1", "necro:mortos", "necro:chamado", "prim:ascensao", "prim:dizimo", CATACLISMO]},
+		"desc": "Senhor das invocações: levanta os mortos e luta com um exército ao lado. Ataca com lanças de osso e se cura com sangue.",
+		"barra": ["necro:osso", "necro:gole", "necro:mortos", "necro:chamado", "", "", "", ""],
+		"so": ["necro:osso", "necro:gole", "necro:mortos", "necro:chamado", "prim:ascensao", "prim:dizimo", CATACLISMO]},
 }
 ## Magias que saíram dos pilares e esperam o Necromancer (as invocações, de número 5, também).
 const DO_NECROMANCER := ["prim:ascensao", "prim:dizimo"]

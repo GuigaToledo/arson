@@ -18,7 +18,7 @@ const ORDEM := {
 	"druida": ["agua:1", "luz:1", "natureza:1", "natureza:3", "agua:4", "natureza:2", "luz:3", "agua:2", "natureza:4", "agua:6", "luz:4",
 		"gelo:1", "agua:3", "terra:1", "gelo:2", "natureza:6", "luz:2", "terra:2", "gelo:4", "terra:3", "terra:4", "luz:5", "gelo:3",
 		"gelo:6", "terra:6", "luz:6", "fus:7@agua", "fus:7@natureza", "luz:7", "fus:8@agua", "fus:8@natureza", "luz:8"],
-	"necromancer": ["fogo:1", "luz:1", "necro:mortos", CHAMADO],
+	"necromancer": ["necro:osso", "necro:gole", "necro:mortos", CHAMADO],
 }
 const NIVEIS_PRIM := [250, 264, 277, 291, 305, 318, 332, 345, 359, 373, 386, 400]
 const PRIMS := {
@@ -91,6 +91,11 @@ static func novidades(vocacao: String, de: int, ate: int) -> Array:
 		if g > grau(id, vocacao, "", de):
 			out.append({"id": id, "grau": g})
 	return out
+
+
+## Magias da classe que cabem na barra, na ordem em que abrem.
+static func da_classe(vocacao: String) -> Array:
+	return ORDEM.get(vocacao, []) + PRIMS.get(vocacao, [])
 
 
 ## Próximo nível em que esta magia melhora (0 se já está completa).

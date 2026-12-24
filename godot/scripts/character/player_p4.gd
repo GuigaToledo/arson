@@ -159,7 +159,7 @@ func _tick_retorno(delta: float) -> void:
 	ret_t = 0.0
 	if is_instance_valid(_ret_anel):
 		_ret_anel.queue_free()
-	var col: Color = Spellbook.ELEMENTS[elem_a()].cor
+	var col: Color = cor_classe()
 	SpellFx.level_up(get_parent(), global_position, col)
 	foe = null
 	global_position = ponto_de_volta(_ret_templo)
@@ -315,8 +315,12 @@ func _auto_attack(delta: float) -> void:
 	var tgt := foe
 	# ataque básico com a cara do elemento (bola de fogo pequena, espinho, jato...), sem bola de luz
 	var ea := elem_a()
+	var de := global_position
+	if vocacao == "necromancer":      # lasca de osso
+		ea = "lasca"
+		de = staff_tip()
 	var estagio_proj := EstagioFx.estagio(elem_level(ea))
-	SpellArt.projectile(get_parent(), global_position, tgt, ea, false, [ea], func():
+	SpellArt.projectile(get_parent(), de, tgt, ea, false, [ea], func():
 		if is_instance_valid(tgt) and not tgt.dead:
 			var ml := float(elem_level(elem_a()))
 			tgt.take_damage(Rules.roll((9.0 + 1.3 * ml + float(gear().get("ataque", 0))) * Ajustes.classe(classe, "dano") * (1.0 + 0.02 * ml) * (1.25 if buff_t > 0.0 else 1.0), float(tgt.info.def)), self, false, [ea]), 0.0, estagio_proj)
@@ -523,8 +527,10 @@ func _auto_luz() -> bool:
 		querer.append(5)
 	if lutando and immortal_t <= 0.0:
 		querer.append(8)
+	if vocacao == "necromancer":      # a cura dele é o Gole de Sangue; ainda não tem bênçãos
+		querer = [1] if vida <= limite else []
 	for n in querer:
-		var id := "luz:%d" % n
+		var id := "luz:%d" % n if vocacao != "necromancer" else "necro:gole"
 		var s := magia_variada(id)
 		if s.is_empty() or not spell_unlocked(id) or float(cds.get(id, 0.0)) > 0.0:
 			continue

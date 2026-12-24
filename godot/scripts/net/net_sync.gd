@@ -447,7 +447,10 @@ func _show_spell_inner(caster, e: Dictionary) -> void:
 			SpellArt.area(parent, aim, float(sp.radius), els[0], func(): pass, els)
 			ElemZone.atingir(parent, aim, float(sp.radius) * 0.85, els, 0.0, null)
 		"heal":
-			if sp.has("ring"):
+			if els.has("sangue"):
+				if caster is Node2D:
+					preload("res://scripts/world/necro_fx.gd").gole(parent, caster)
+			elif sp.has("ring"):
 				preload("res://scripts/world/luz_fx.gd").circulo(parent, pos, float(sp.ring))
 			else:
 				preload("res://scripts/world/luz_fx.gd").cura(parent, pos)

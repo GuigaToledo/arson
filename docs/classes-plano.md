@@ -122,6 +122,8 @@ Primordiais (nascem completas), as duas classes: 250, 264, 277, 291, 305, 318, 3
 | 116 | Furacão Elétrico | Floresta Petrificada | Procissão dos Mortos |
 | 120 | Ascensão | Ascensão | Noite Eterna |
 
+No jogo desde a v0.26.53: Lança de Osso, Gole de Sangue e Levantar os Mortos; as demais do Necromancer ainda não existem. Magia que abre entra sozinha no primeiro espaço vazio da barra (todas as classes).
+
 Chamado do Necromancer (fora da tabela): níveis 10, 30, 50, 70, 90, 110, 130, 150, 170, 190, 210 e 230.
 
 ## Cataclismo Primordial: 1a + 2a (Céu Partido com golpe final)

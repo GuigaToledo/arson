@@ -19,10 +19,16 @@ func _reset_skills() -> void:
 	# um só nível mágico para tudo (elemento base, segundo elemento a partir do 31, Luz e misturas)
 	skills = {"magia": [1, 0.0], "defesa": [1, 0.0]}
 	bar = Spells.default_bar(classe, vocacao)
+	barra_vistas = {}
 
 
 func elem_a() -> String:
 	return Spellbook.elements_of(classe)[0]
+
+
+## Cor da classe nos efeitos do corpo (retorno, subida de nível).
+func cor_classe() -> Color:
+	return Pilares.VOCACOES.necromancer.cor if vocacao == "necromancer" else Spellbook.ELEMENTS[elem_a()].cor
 
 
 func elem_b() -> String:
@@ -144,12 +150,20 @@ func _load() -> void:
 				bar = bar.slice(0, 8) + ["", "", "", ""] + bar.slice(8, 16)
 			while bar.size() < BARRA:
 				bar.append("")  # casas novas começam vazias
+			if vocacao == "necromancer":      # até a v0.26.52 o ataque e a cura dele eram os do Fogo e da Luz
+				for par in [["fogo:1", "necro:osso"], ["luz:1", "necro:gole"]]:
+					var onde: int = bar.find(par[0])
+					if onde >= 0 and not bar.has(par[1]):
+						bar[onde] = par[1]
 			# magias da outra classe (e as invocações) saem da barra
 			bar = bar.map(func(x): return x if x == "" or Pilares.permitida(x, vocacao) else "")
 			if bar.all(func(x): return x == ""):
 				var inicial := Spells.default_bar(classe, vocacao)
 				for ib in inicial.size():
 					bar[ib] = inicial[ib]
+		barra_vistas = {}
+		for bv in c.get_value("jogador", "barra_vistas", []):
+			barra_vistas[str(bv)] = true
 		var sk = c.get_value("jogador", "habilidades", {})
 		var mv := int(c.get_value("jogador", "magias_v", 1))
 		if sk is Dictionary:
@@ -165,6 +179,7 @@ func _load() -> void:
 				skills.magia = [int(niveis_el[el][0]), 0.0]
 	level = Rules.level_for(xp)
 	_apply_test_max()
+	novas_na_barra()
 	_recalc()
 	hp = max_hp
 	mp = max_mp
@@ -223,6 +238,7 @@ func save() -> void:
 	c.set_value("jogador", "pilares_ativos", pilares_ativos)
 	c.set_value("jogador", "sabio_mortos", sabio_mortos.keys())
 	c.set_value("jogador", "barra", bar)
+	c.set_value("jogador", "barra_vistas", barra_vistas.keys())
 	c.set_value("jogador", "tarefa", task)
 	c.set_value("jogador", "missoes", quests_done)
 	c.set_value("jogador", "missoes_ilhas", quests_ilhas)
@@ -462,20 +478,44 @@ func spell_power(s: Dictionary) -> float:
 	var g := gear()
 	var bonus := float(g.get("magia", 0))
 	for e in s.els:
-		bonus += float(g.get(e, 0))
+		# as magias do Necromancer aproveitam os itens dele, que ainda são os do Fogo (e os de Luz, na cura)
+		bonus += float(g.get({"morte": "fogo", "sangue": "luz"}.get(e, e), 0))
 	p *= 1.0 + bonus / 100.0
 	# multiplicadores do editor: dano ou cura da classe e força do elemento
 	var el := str(s.els[0])
-	p *= Ajustes.classe(classe, "cura" if el == "luz" else "dano")
+	p *= Ajustes.classe(classe, "cura" if el == "luz" or el == "sangue" else "dano")
 	p *= float(Ajustes.secao("elementos").get(el, {}).get("forca", 1.0))
 	p *= Livros.forca_tipo(self, Livros.tipo_de(s))  # páginas escritas no livro
 	return p * (1.25 if buff_t > 0.0 else 1.0) * gm_dano
+
+
+## Toda magia que abre entra sozinha no primeiro espaço vazio da barra, uma vez só; com a barra cheia, fica no Grimório.
+## Com o Game Master ligado (nível emprestado) nada muda.
+func novas_na_barra(avisar := false) -> void:
+	if not _real.is_empty():
+		return
+	while bar.size() < BARRA:
+		bar.append("")
+	var tem := bar.map(func(x): return Progressao._chave(str(x), classe))
+	for id: String in Progressao.da_classe(vocacao):
+		if barra_vistas.has(id) or not spell_unlocked(id):
+			continue
+		barra_vistas[id] = true
+		if tem.has(id):
+			continue
+		var casa_livre := bar.find("")
+		var nome_m := str(Spells.get_spell(id, classe).get("nome", id))
+		if casa_livre >= 0:
+			bar[casa_livre] = id
+		if avisar:
+			Registro.add("aviso", ("%s entrou na casa %d da barra." % [nome_m, casa_livre + 1]) if casa_livre >= 0 else "%s: a barra está cheia, arraste do Grimório." % nome_m)
 
 
 ## Ao subir de nível: avisa as magias novas e as que melhoraram.
 func _anunciar_magias(de: int, ate: int) -> void:
 	if vocacao == "necromancer":
 		load("res://scripts/game/necromante.gd").atualizar(self)
+	novas_na_barra(true)
 	var y := -170.0
 	for nv in Progressao.novidades(vocacao, de, ate):
 		var id := str(nv.id)
@@ -546,7 +586,7 @@ func elementos_ativos() -> Array:
 
 func skill_gain(k: String, amt: float) -> void:
 	# qualquer magia (dos dois elementos e da Luz) sobe o mesmo nível mágico
-	if Spellbook.ELEMENTS.has(k):
+	if Spellbook.ELEMENTS.has(k) or k == "morte" or k == "sangue":
 		k = "magia"
 	if not skills.has(k) or int(skills[k][0]) <= 0:
 		return
@@ -559,7 +599,7 @@ func skill_gain(k: String, amt: float) -> void:
 		up = true
 	if up:
 		# magia: cor do elemento; Defesa (não é magia): dourado
-		var col: Color = Spellbook.ELEMENTS[elem_a()].cor if k == "magia" else Color(1, 0.78, 0.25)
+		var col: Color = cor_classe() if k == "magia" else Color(1, 0.78, 0.25)
 		CombatText.add(global_position + Vector2(0, -118), "%s %d!" % [Rules.skill_name(k), sk[0]], col.lightened(0.2), true)
 		SpellFx.level_up(get_parent(), global_position, col)
 

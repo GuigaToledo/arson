@@ -175,6 +175,8 @@ const DEBUFF_TXT := {"veneno": ["envenenado", Color(0.5, 0.95, 0.3)], "lento": [
 
 ## Barra de magias: 8 casas com ids do catálogo (Spells). Personalizável no menu → Magias.
 var bar: Array = []
+## Magias que já entraram na barra sozinhas uma vez (id -> true): quem o jogador tirar depois não volta.
+var barra_vistas := {}
 var cds := {}
 ## Uso de cada magia (id -> vezes usada). O nível da magia sobe sem parar; 5 melhorias.
 var spell_pts := {}

@@ -1,9 +1,11 @@
 extends RefCounted
-## Magias próprias do Necromancer (em teste): Levantar os Mortos e o Chamado do Abismo, uma magia só, de 12 níveis,
+## Magias próprias do Necromancer (em teste): Lança de Osso, Gole de Sangue, Levantar os Mortos e o Chamado do Abismo, uma magia só, de 12 níveis,
 ## que traz TODAS as invocações já abertas. Regras do dono em docs/classes-plano.md.
 ## Sem class_name: quem usa faz preload ou load (Spells também lê daqui).
 
 const Progressao := preload("res://scripts/game/progressao.gd")
+const OSSO := "necro:osso"
+const GOLE := "necro:gole"
 const MORTOS := "necro:mortos"
 const CHAMADO := "necro:chamado"
 ## Quem chega em cada nível do Chamado. "chefe" não vem pronto: é a vaga de um chefe erguido com Levantar os Mortos.
@@ -12,7 +14,13 @@ const COMUNS := 10                 # monstros comuns de pé, contando as almas d
 const ALCANCE := 8.0               # quadrados até o corpo
 const COR := Color(0.62, 0.35, 1.0)
 const COR_OSSO := Color(0.86, 0.80, 0.68)
+## Lança e Gole têm os números do ataque e da cura de nível 1 das outras classes. "morte" e "sangue" não são elementos dos
+## pilares: nenhum monstro resiste nem é fraco a eles, e não queimam, congelam ou molham.
 const SPELLS := {
+	OSSO: {"nome": "Lança de Osso", "tier": 1, "type": "single", "els": ["morte"], "mana": 12, "cd": 0.9, "base": 26.0, "perL": 4.0, "range": 7.0,
+		"kind": "Morte · alvo único", "color": COR_OSSO, "desc": "Ossos trançados se juntam na ponta do cajado, envoltos em chamas negras, perseguem o inimigo e se estilhaçam nele."},
+	GOLE: {"nome": "Gole de Sangue", "tier": 1, "type": "heal", "els": ["sangue"], "mana": 25, "cd": 1.5, "base": 45.0, "perL": 6.0,
+		"kind": "Sangue · cura", "color": Color(0.9, 0.16, 0.2), "desc": "O sangue do inimigo mais perto (ou o do chão, se não houver nenhum) corre até você e fecha as suas feridas e as das suas invocações."},
 	MORTOS: {"nome": "Levantar os Mortos", "tier": 5, "mana": 40, "cd": 4.0, "kind": "Invocação", "color": COR_OSSO,
 		"desc": "Mãos de osso puxam os corpos caídos por perto, de nível até o seu, e eles voltam como sombras ao seu lado, com os próprios golpes. Até 10 monstros comuns; chefes pedem as vagas do Chamado do Abismo."},
 	CHAMADO: {"nome": "Chamado do Abismo", "tier": 5, "mana": 100, "cd": 10.0, "kind": "Invocação · 12 níveis", "color": COR,
@@ -25,20 +33,20 @@ const BRACOS := [
 	{"nome": "Invocação", "cor": Color(0.62, 0.35, 1.0), "prontas": [MORTOS, CHAMADO], "breve": [], "prim": ["prim:ascensao"]},
 	{"nome": "Escuridão", "cor": Color(0.36, 0.42, 0.95), "prontas": [], "prim": [], "breve": [["Garras da Sombra", 16], ["Medo", 24], ["Passo Sombrio", 40],
 		["Correntes do Abismo", 52], ["Cegueira", 64], ["Manto da Noite", 72], ["Olho do Vazio", 92], ["Fome das Trevas", 96], ["Procissão dos Mortos", 116], ["Noite Eterna", 120]]},
-	{"nome": "Morte", "cor": Color(0.86, 0.80, 0.68), "prontas": ["fogo:1"], "prim": ["prim:dizimo"], "breve": [["Lança de Osso", 1], ["Escudo de Osso", 8], ["Espinhos de Osso", 12],
+	{"nome": "Morte", "cor": Color(0.86, 0.80, 0.68), "prontas": [OSSO], "prim": ["prim:dizimo"], "breve": [["Escudo de Osso", 8], ["Espinhos de Osso", 12],
 		["Explosão de Cadáver", 32], ["Praga", 48], ["Chuva de Ossos", 56], ["Prisão de Costelas", 68], ["Muralha de Ossos", 84], ["Toque da Decomposição", 100], ["Cemitério", 104]]},
-	{"nome": "Sangue", "cor": Color(0.88, 0.12, 0.18), "prontas": ["luz:1"], "prim": [], "breve": [["Gole de Sangue", 1], ["Sangria", 20], ["Lança de Sangue", 28],
+	{"nome": "Sangue", "cor": Color(0.88, 0.12, 0.18), "prontas": [GOLE], "prim": [], "breve": [["Sangria", 20], ["Lança de Sangue", 28],
 		["Transfusão", 36], ["Casulo de Sangue", 44], ["Pacto de Sangue", 60], ["Hemorragia", 76], ["Marca Rubra", 80], ["Maré Rubra", 88], ["Banquete Carmesim", 108], ["Ceifa Rubra", 112]]},
 ]
 
 
-## Runas do braço, na ordem da espiral: {id, k, cor, nome, desc, nivel}. k: "n" magia própria, "e" emprestada, "i" uma
+## Runas do braço, na ordem da espiral: {id, k, cor, nome, desc, nivel}. k: "n" magia própria, "i" uma
 ## invocação do Chamado, "b" em breve, "p" primordial.
 static func runas(braco: int) -> Array:
 	var b: Dictionary = BRACOS[braco]
 	var out := []
 	for id: String in b.prontas:
-		out.append({"id": id, "k": "n" if SPELLS.has(id) else "e", "cor": Spells.get_spell(id, "fogo").color})
+		out.append({"id": id, "k": "n", "cor": Spells.get_spell(id, "fogo").color})
 	if braco == 0:
 		for i in ORDEM.size():
 			var q: String = ORDEM[i]
@@ -51,7 +59,7 @@ static func runas(braco: int) -> Array:
 				"nivel": Progressao.NIVEIS_CHAMADO[i], "grau": i + 1})
 	for x: Array in b.breve:
 		out.append({"id": "necro:breve%d%s" % [braco, x[0]], "k": "b", "cor": b.cor, "nome": x[0], "nivel": x[1],
-			"desc": "Nome provisório. A magia ainda não existe no jogo." + (" Até lá, %s fica no lugar dela." % ("a Bola de Fogo" if braco == 2 else "a Cura Maior") if x[1] == 1 else "")})
+			"desc": "Nome provisório. A magia ainda não existe no jogo."})
 	for id: String in b.prim:
 		out.append({"id": id, "k": "p", "cor": Spells.get_spell(id, "fogo").color})
 	return out
@@ -267,10 +275,13 @@ static func _imagem(nome: String) -> Texture2D:
 
 
 static func icone(n: CanvasItem, r: Rect2, id: String, cinza: bool) -> void:
+	if id == OSSO:
+		n.draw_texture_rect_region(_imagem("necro_lanca"), r, Rect2(45, 521, 72, 72), Color(0.42, 0.42, 0.42) if cinza else Color(1.5, 1.42, 1.25))
+		return
 	var quad := -1
 	if id.begins_with("necro:inv"):
 		quad = RETRATOS.find(ORDEM[int(id.trim_prefix("necro:inv")) - 1])
-	elif id.begins_with("necro:breve3"):
+	elif id == GOLE or id.begins_with("necro:breve3"):
 		quad = 10
 	if quad >= 0:
 		n.draw_texture_rect_region(_imagem("necro_retratos"), r, Rect2(quad * 96, 0, 96, 96), Color(0.42, 0.42, 0.45) if cinza else Color(1.3, 1.3, 1.3))

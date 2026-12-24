@@ -43,7 +43,7 @@ static func run(ilha) -> void:
 		p.level = par[0]
 		if p.spell_up(N.MORTOS) != par[1] or p.spell_up(N.CHAMADO) != par[2]:
 			falhas.append("nível %d: mortos %d chamado %d" % [par[0], p.spell_up(N.MORTOS), p.spell_up(N.CHAMADO)])
-	if p.spell_unlocked("fogo:3") or p.spell_unlocked("natureza:5") or not p.spell_unlocked("fogo:1"):
+	if p.spell_unlocked("fogo:3") or p.spell_unlocked("natureza:5") or p.spell_unlocked("fogo:1") or p.spell_unlocked("luz:1") or not p.spell_unlocked(N.OSSO) or not p.spell_unlocked(N.GOLE):
 		falhas.append("magias de outra classe")
 	p.vocacao = "arcanista"
 	if p.spell_unlocked(N.CHAMADO):
@@ -52,12 +52,21 @@ static func run(ilha) -> void:
 	if p.spell_unlocked(N.MORTOS):
 		falhas.append("Mago antigo com Levantar")
 	p.vocacao = "necromancer"
-	# espiral: 2 magias, 12 invocações, 31 em breve, 2 emprestadas, 2 primordiais e o Cataclismo; nada "em breve" abre
+	falhas.append_array(_barra(p))
+	if "--so-barra" in OS.get_cmdline_user_args():
+		print("NECRO ok" if falhas.is_empty() else "NECRO FALHOU " + str(falhas))
+		tree.quit()
+		return
+	if "--so-magias" in OS.get_cmdline_user_args():
+		await _magias(ilha, p, saida)
+		return
+	p.level = 400
+	# espiral: 4 magias, 12 invocações, 29 em breve, nenhuma emprestada, 2 primordiais e o Cataclismo; nada "em breve" abre
 	var ge := GrimorioEspiral.new()
 	ge.player = p
 	ge.size = Vector2(1200, 700)
 	ge._layout()
-	for q in ["n:2", "i:12", "b:31", "e:2", "p:2", "k:1"]:
+	for q in ["n:4", "i:12", "b:29", "e:0", "p:2", "k:1"]:
 		var tem: int = ge._nos.filter(func(x): return str(x.k) == q.get_slice(":", 0)).size()
 		if tem != int(q.get_slice(":", 1)):
 			falhas.append("espiral: %d de %s" % [tem, q])
@@ -188,3 +197,129 @@ static func _telas(ilha, p: Player, saida: String) -> void:
 	ts._select("necromancer")
 	await tree.create_timer(3.0).timeout
 	foto.call("criar")
+
+
+## Toda magia que abre entra no primeiro espaço vazio, uma vez só; barras antigas trocam Fogo e Luz pelas magias dele.
+static func _barra(p: Player) -> Array:
+	var falhas := []
+	var guarda := [p.vocacao, p.classe, p.level, p.bar.duplicate(), p.barra_vistas.duplicate(), p.mago_real]
+	for voc in ["arcanista", "druida", "necromancer"]:
+		p.vocacao = voc
+		p.classe = str(Pilares.VOCACOES[voc].kit)
+		p.bar = []
+		p.barra_vistas = {}
+		p.level = 1
+		p.mago_real = false
+		p.novas_na_barra()
+		if p.bar.filter(func(x): return x != "").size() != 2 or p.bar.size() != Player.BARRA:
+			falhas.append("%s nível 1: %s" % [voc, p.bar])
+		p.bar[2] = "x"                   # casa ocupada: a nova vai para a seguinte
+		p.level = 4
+		p.novas_na_barra()
+		var nova := str(p.Progressao.ORDEM[voc][2])
+		if str(p.bar[3]) != nova:
+			falhas.append("%s nível 4: %s" % [voc, p.bar])
+		p.bar[3] = ""                    # tirada pelo jogador: não volta
+		p.novas_na_barra()
+		if p.bar.has(nova):
+			falhas.append("%s: a magia tirada voltou" % voc)
+		p.level = 248
+		p.novas_na_barra()
+		print("NECRO barra ", voc, " no 248: ", p.bar)
+		var repetidas: Array = p.bar.filter(func(x): return x != "" and p.bar.count(x) > 1)
+		if not repetidas.is_empty() or (voc != "necromancer" and p.bar.has("")):
+			falhas.append("%s nível 248: %s" % [voc, p.bar])
+		p.bar[5] = ""
+		p.level = 250
+		p.mago_real = true
+		p.novas_na_barra()
+		if str(p.bar[5]) != str(p.Progressao.PRIMS[voc][0]) and voc != "necromancer":
+			falhas.append("%s promoção: %s" % [voc, p.bar])
+	p.vocacao = guarda[0]
+	p.classe = guarda[1]
+	p.level = guarda[2]
+	p.bar = guarda[3]
+	p.barra_vistas = guarda[4]
+	p.mago_real = guarda[5]
+	# personagem salvo na versão anterior
+	p.bar = ["necro:mortos", "fogo:1", "", "luz:1"]
+	while p.bar.size() < Player.BARRA:
+		p.bar.append("")
+	p.save()
+	p.reload()
+	print("NECRO barra antiga vira ", p.bar.slice(0, 5))
+	if p.bar.slice(0, 5) != ["necro:mortos", N.OSSO, "", N.GOLE, ""]:
+		falhas.append("barra antiga: %s" % str(p.bar))
+	p.bar = guarda[3]
+	p.photo_mode = true
+	p.immortal_t = 1.0e9
+	p.mago_real = true
+	return falhas
+
+
+## Lança de Osso nas 8 direções, golpe básico e Gole de Sangue com e sem inimigo, no zoom mais longe.
+static func _magias(ilha, p: Player, saida: String) -> void:
+	var tree: SceneTree = ilha.get_tree()
+	if GameMaster.inst == null:
+		GameMaster.inst = preload("res://scripts/gm/game_master.gd").new()
+	GameMaster.inst.p = p
+	p.level = 30
+	p._recalc()
+	p.global_position = Iso.to_screen(Vector2(WorldMap.CAMPO_MEIO))
+	p.camera.zoom = Vector2.ONE * Settings.ZOOM_MIN
+	p.camera.position_smoothing_enabled = false
+	p.camera.reset_smoothing()
+	for m in tree.get_nodes_in_group("monsters"):
+		if Rules.gdist(m.global_position, p.global_position) < 30.0:
+			m.queue_free()
+	p.immortal_t = 0.0                # a luz da Ascensão esconderia o personagem
+	p.max_mp = 1.0e6
+	p.mp = 1.0e6
+	p._atk_cd = 1.0e9
+	await tree.create_timer(1.0).timeout
+	var tira := func(nome: String, t0: int, tempos: Array) -> void:
+		var z: float = p.camera.zoom.x
+		for i in tempos.size():
+			while Time.get_ticks_msec() - t0 < int(tempos[i]):
+				await tree.process_frame
+			await RenderingServer.frame_post_draw
+			var img: Image = tree.root.get_texture().get_image()
+			var c := Vector2(img.get_size()) * 0.5
+			img.get_region(Rect2i(Vector2i(c - Vector2(330, 230)), Vector2i(660, 420))).save_png("%s/%s_%d.png" % [saida, nome, i])
+	for i in 9:
+		var d := Vector2.from_angle(TAU * i / 8.0) * Vector2(1.0, 0.5) * 300.0
+		var m: Monster = GameMaster.inst.invocar("esqueleto" if Monster.TYPES.has("esqueleto") else str(Monster.TYPES.keys()[0]), 1, 30, 5.0e4, 0.0, 1.0, "Padrão", 1.0)[0]
+		m.global_position = p.global_position + d
+		m.set_physics_process(false)
+		p.foe = m
+		p.cds.clear()
+		await tree.create_timer(0.7).timeout
+		var hp0: float = m.hp
+		var t0 := Time.get_ticks_msec()
+		if i < 8:
+			p.cast_spell(N.OSSO)
+			await tira.call("osso%d" % i, t0, [90, 260, 520, 720])
+		else:
+			p._atk_cd = 0.0
+			p._action_time = 0.0
+			p._auto_attack(0.0)
+			p._atk_cd = 1.0e9
+			await tira.call("basico", t0, [90, 220, 450, 600])
+		await tree.create_timer(0.3).timeout
+		print("NECRO golpe ", i, " tirou ", hp0 - m.hp, " virado ", p.facing)
+		if i == 8:
+			for vez in 2:
+				p.hp = p.max_hp * 0.3
+				var h0: float = p.hp
+				p.cds.clear()
+				t0 = Time.get_ticks_msec()
+				p.cast_spell(N.GOLE)
+				await tira.call("gole%d" % vez, t0, [200, 450, 800, 1250])
+				print("NECRO gole curou ", p.hp - h0)
+				if vez == 0:
+					m.global_position += Vector2(5000, 0)
+				p.foe = null
+				await tree.create_timer(1.2).timeout
+		m.queue_free()
+	print("NECRO magias fim")
+	tree.quit()

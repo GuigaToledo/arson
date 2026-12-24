@@ -122,6 +122,7 @@ func _rei_page(nm: String) -> void:
 		_col.add_child(_lbl("%s, você venceu o continente e a Corte reconhece o seu poder. Aceita o título de %s?" % [nm, titulo], 15))
 		_col.add_child(_btn("Aceitar o título de %s" % titulo, func():
 			player.mago_real = true
+			player.novas_na_barra(true)
 			player.save()
 			SpellFx.level_up(player.get_parent(), player.global_position, Color(0.8, 0.6, 1.0))
 			Registro.add("aviso", "Você é agora %s: regeneração em dobro, magias primordiais e passagem para as Ilhas do Fim." % titulo)

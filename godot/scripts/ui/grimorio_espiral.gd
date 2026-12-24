@@ -414,7 +414,7 @@ func _painel(c: Control, font: Font) -> void:
 	c.draw_multiline_string(font, Vector2(x0 + 12, y), _descricao(n, sp), HORIZONTAL_ALIGNMENT_LEFT, w - 24, 13, 6, Color(0.85, 0.82, 0.75))
 	y += 86.0
 	if ok and not sp.is_empty():
-		if str(n.k) == "n":
+		if str(n.k) == "n" and str(sp.type) == "necro":
 			y += 34.0
 			c.draw_string(font, Vector2(x0 + 12, y), "%d de mana · recarga %d s" % [int(sp.mana), int(sp.cd)], HORIZONTAL_ALIGNMENT_LEFT, w - 24, 12, Color(1.0, 0.9, 0.62))
 			y += 18.0
