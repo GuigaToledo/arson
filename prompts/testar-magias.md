@@ -330,7 +330,7 @@ equipamento ou primordial.
 
 Teste automático: `--teste-necro` (com `--so-espiral` só as telas). Use o campo de testes, com o zoom mais longe.
 
-- [ ] Criar um Necromancer. Nível 1 com Lança de Osso e Gole de Sangue (v0.26.53); Levantar os Mortos no 4; Chamado do Abismo no 10.
+- [ ] Criar um Necromancer. Nível 1 com Lança de Osso e Gole de Sangue (v0.26.53); Levantar os Mortos no 4; Chamado do Abismo no 10. As oito seguintes estão no jogo desde a v0.26.56 (lista abaixo).
 - [ ] Chamado do Abismo: uma invocação nova em 30, 50, 70, 90, 110, 130, 150 e 170; vaga de chefe em 190 e 210; Rei no 230.
 - [ ] Levantar os Mortos perto de vários corpos: até 10 comuns, contando as almas do Ceifador; chefe só com vaga.
 - [ ] Usar o Chamado com todos de pé dispensa todos. Com a invocação automática ligada, quem cai volta.
@@ -357,3 +357,18 @@ Primordiais dos outros pilares. Acrescentar uma seção aqui a cada uma publicad
 - Online: o outro jogador vê a lança e o sangue (não testado com dois jogadores).
 - v0.26.54: de dia, com céu limpo, andar na neve com itens brilhantes e lançar magias: sem clarão branco em volta. À noite a luz continua.
 - v0.26.55: com um amigo online (os dois atualizados), ficar juntos na cidade: ele aparece no lugar certo, com as invocações.
+
+## v0.26.56: oito magias do Necromancer (níveis 8 a 36)
+
+Teste automático: `--teste-necro --so-novas` (uma só: `--parte=escudo`, `espinhos`, `garras`, `sangria`, `medo`, `lanca`, `explosao`, `transfusao`, `direcoes` ou `custo`). Campo de testes, zoom mais longe, de dia e de noite.
+
+- [ ] Escudo de Osso (8): seis crânios giram com ossos; cada golpe quebra um; no fim estouram. Sem a auréola genérica de escudo.
+- [ ] Espinhos de Osso (12): o chão racha na direção do alvo e os espinhos crescem; só quem está na linha é erguido e ferido. As 8 direções.
+- [ ] Garras da Sombra (16): a sombra se solta, corre, cresce atrás do alvo, corta três vezes e volta. As 8 direções.
+- [ ] Sangria (20): o corte abre, o inimigo pinga sangue andando, e seis pulsos voltam curando você.
+- [ ] Medo (24): o rosto sobe atrás de você e grita; monstros em volta fogem. Chefe não foge e fica mais fraco aos golpes.
+- [ ] Lança de Sangue (28): atravessa a linha e o sangue de cada acerto volta como cura. As 8 direções.
+- [ ] Explosão de Cadáver (32): sem corpo, não gasta mana. Com corpos, até dez incham e estouram em sequência, mais fracos; esses corpos não podem mais ser levantados. O automático só usa quando Levantar os Mortos não tem vaga.
+- [ ] Transfusão (36): sem invocação ferida, não gasta nada. Com feridas, você perde vida (nunca abaixo de cerca de 10%) e elas se enchem em três pulsos. O automático só usa com a sua vida alta e a delas baixa.
+- [ ] Espiral: as oito com ícone, mana e recarga. Magia nova entra no primeiro espaço vazio da barra.
+- [ ] Online: o outro jogador vê o desenho (o dano continua no anfitrião). O escudo de osso dele acompanha a vida do escudo.

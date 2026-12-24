@@ -247,7 +247,7 @@ func _tick_states(delta: float) -> void:
 	if immortal_t > 0.0:
 		immortal_t -= delta
 	if _aura:
-		_aura.shield = shield_hp > 0.0
+		_aura.shield = shield_hp > 0.0 and not (shield_els.has("morte") and not shield_prim)
 		_aura.force = shield_hp / maxf(1.0, shield_max)
 		_aura.shield_col = shield_col
 		_aura.shield_els = shield_els
@@ -257,6 +257,7 @@ func _tick_states(delta: float) -> void:
 		# Escudo Primordial: a armadura do Guardião fica no lugar das cúpulas dos elementos
 		preload("res://scripts/world/guardiao_fx.gd").estado(self, visual, shield_prim and shield_hp > 0.0 and not dead, shield_hp / maxf(1.0, shield_max), shield_els)
 		var comum := shield_hp > 0.0 and not shield_prim
+		preload("res://scripts/world/necro_magias_fx.gd").escudo_estado(self, comum and shield_els.has("morte") and not dead, shield_hp / maxf(1.0, shield_max))
 		# Escudo de Chamas: cúpula enquanto durar, explosão quando acaba
 		preload("res://scripts/world/fogo_fx.gd").escudo_estado(self, comum and shield_els.has("fogo") and not dead)
 		preload("res://scripts/world/lava_fx.gd").escudo_estado(self, comum and shield_els.has("lava") and not shield_els.has("fogo") and not dead)
@@ -429,6 +430,8 @@ func _ataques(dd: float, folga := 0.0) -> Array:
 		var id := str(casa)
 		var s := magia_variada(id)
 		if s.is_empty() or not Spells.is_attack(s) or not spell_unlocked(id):
+			continue
+		if id == "necro:explosao" and not load("res://scripts/game/necro_golpes.gd").vale_explodir(self):
 			continue
 		# Grande Sábio: fraqueza/resistência do alvo e quantidade de inimigos pesam na escolha
 		var peso := 1.0

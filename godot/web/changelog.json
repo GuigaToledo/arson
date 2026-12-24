@@ -1,5 +1,21 @@
 [
  {
+  "versao": "0.26.56",
+  "data": "2026-12-24",
+  "titulo": "Oito magias do Necromancer",
+  "itens": [
+   "Escudo de Osso: seis crânios saem do chão e giram em volta; cada golpe recebido quebra um",
+   "Espinhos de Osso: o chão racha e espinhos sobem em fila, erguendo quem estiver no caminho",
+   "Garras da Sombra: a sua sombra corre até o inimigo, corta três vezes e volta",
+   "Sangria: um corte que continua sangrando; parte do sangue volta e cura você",
+   "Medo: um rosto grita atrás de você e os monstros em volta fogem; chefes não fogem, mas ficam mais fracos",
+   "Lança de Sangue: atravessa todos em linha reta e o sangue de cada um volta como cura",
+   "Explosão de Cadáver: até dez corpos à vista incham e estouram um depois do outro; corpo que explode não pode mais ser levantado",
+   "Transfusão: veias ligam você às invocações feridas; você perde vida e elas se curam",
+   "As oito entram na espiral, com ícone próprio, e ocupam o primeiro espaço vazio da barra"
+  ]
+ },
+ {
   "versao": "0.26.55",
   "data": "2026-12-24",
   "titulo": "Amigos visíveis de novo",

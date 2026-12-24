@@ -477,13 +477,14 @@ func spell_power(s: Dictionary) -> float:
 	p *= 1.0 + 0.12 * (spell_up(sid) - 1)  # melhorias 1 a 5: até +48%
 	var g := gear()
 	var bonus := float(g.get("magia", 0))
+	var cura := str(s.get("type", "")) == "heal"
 	for e in s.els:
 		# as magias do Necromancer aproveitam os itens dele, que ainda são os do Fogo (e os de Luz, na cura)
-		bonus += float(g.get({"morte": "fogo", "sangue": "luz"}.get(e, e), 0))
+		bonus += float(g.get({"morte": "fogo", "escuridao": "fogo", "sangue": "luz" if cura else "fogo"}.get(e, e), 0))
 	p *= 1.0 + bonus / 100.0
 	# multiplicadores do editor: dano ou cura da classe e força do elemento
 	var el := str(s.els[0])
-	p *= Ajustes.classe(classe, "cura" if el == "luz" or el == "sangue" else "dano")
+	p *= Ajustes.classe(classe, "cura" if el == "luz" or (el == "sangue" and cura) else "dano")
 	p *= float(Ajustes.secao("elementos").get(el, {}).get("forca", 1.0))
 	p *= Livros.forca_tipo(self, Livros.tipo_de(s))  # páginas escritas no livro
 	return p * (1.25 if buff_t > 0.0 else 1.0) * gm_dano
@@ -586,7 +587,7 @@ func elementos_ativos() -> Array:
 
 func skill_gain(k: String, amt: float) -> void:
 	# qualquer magia (dos dois elementos e da Luz) sobe o mesmo nível mágico
-	if Spellbook.ELEMENTS.has(k) or k == "morte" or k == "sangue":
+	if Spellbook.ELEMENTS.has(k) or ["morte", "sangue", "escuridao"].has(k):
 		k = "magia"
 	if not skills.has(k) or int(skills[k][0]) <= 0:
 		return
@@ -615,7 +616,7 @@ func _heal(v: float, col := Color(0.4, 1, 0.5), contar := true) -> void:
 ## Círculo no chão em volta de quem conjura: maior quanto mais alta a magia.
 static func conjurar_fx(pai: Node, pos: Vector2, id: String, tier: int, els: Array) -> void:
 	var fundida := id.begins_with("fus:")
-	if (tier < 2 and not fundida) or id in ["fogo:2", "fogo:3", "fogo:4", "fogo:6", "lava:2", "lava:3", "lava:4", "lava:6", "agua:2", "agua:3", "agua:4", "agua:6", "gelo:2", "gelo:3", "gelo:4", "gelo:6", "vento:2", "vento:3", "vento:4", "vento:6", "raio:1", "raio:2", "raio:3", "raio:4", "raio:6", "natureza:1", "natureza:2", "natureza:3", "natureza:4", "natureza:6", "terra:1", "terra:2", "terra:3", "terra:4", "terra:6"]:   # estas têm o círculo novo (fogo_fx.gd)
+	if (tier < 2 and not fundida) or id.begins_with("necro:") or id in ["fogo:2", "fogo:3", "fogo:4", "fogo:6", "lava:2", "lava:3", "lava:4", "lava:6", "agua:2", "agua:3", "agua:4", "agua:6", "gelo:2", "gelo:3", "gelo:4", "gelo:6", "vento:2", "vento:3", "vento:4", "vento:6", "raio:1", "raio:2", "raio:3", "raio:4", "raio:6", "natureza:1", "natureza:2", "natureza:3", "natureza:4", "natureza:6", "terra:1", "terra:2", "terra:3", "terra:4", "terra:6"]:   # estas têm o círculo novo (fogo_fx.gd)
 		return
 	SpellArt.MagiaFx.circulo(pai, pos, 40.0 + tier * 5.0 + (22.0 if fundida else 0.0), els, 0.9, 0.9)
 	if tier >= 6 or fundida:

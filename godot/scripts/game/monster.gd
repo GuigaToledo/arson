@@ -69,6 +69,24 @@ func _cc_pode(tipo: String) -> bool:
 	return true
 
 
+## Medo (foge de quem gritou) e "erguido" (preso no alto pela ponta do espinho), do Necromancer. Chefe não foge: só fica
+## mais fraco aos golpes. No convidado, quem manda no monstro é o anfitrião.
+func efeito_necro(ef: String, dur: float, by: Node2D, from_net := false) -> void:
+	if dead:
+		return
+	if fantoche() and not from_net:
+		NetSync.inst.send({"t": "fx", "i": idx, "el": ef, "p": dur})
+		return
+	if ef == "erguido":
+		if not boss:
+			cc_stun(dur, "erguido")
+	elif boss or info.get("dummy", false):
+		fraco_t = maxf(fraco_t, dur)
+	elif is_instance_valid(by) and _cc_pode("medo"):
+		medo_de = by.global_position
+		medo_t = dur
+
+
 ## Efeito do elemento (docs/magias.md). hard = controle de grupo (atordoar, congelar, raízes).
 ## Criaturas do mesmo elemento: só atordoar, raízes (sem dano) e afastar funcionam.
 ## empurrao = quanto do afastamento do vento vale (as invocações empurram bem menos).

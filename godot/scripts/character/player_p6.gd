@@ -268,7 +268,7 @@ func _break_shield() -> void:
 	CombatText.add(global_position + Vector2(0, -110), "Escudo quebrou!", shield_col.lightened(0.3), true)
 	if shield_prim:
 		preload("res://scripts/world/guardiao_fx.gd").quebrar(self, visual, shield_els)
-	else:
+	elif not shield_els.has("morte"):      # Escudo de Osso: os crânios que sobraram estouram (necro_magias_fx.gd)
 		SpellArt.shield_break(get_parent(), global_position, shield_col, shield_els)
 	if shield_boom > 0.0:
 		_explodir_escudo()

@@ -77,7 +77,7 @@ func apply_state(s: Dictionary) -> void:
 		if _aura == null:
 			_aura = Player.StatusAura.new()
 			add_child(_aura)
-		_aura.shield = true
+		_aura.shield = not sh.has("morte")
 		_aura.shield_els = sh
 		_aura.force = float(s.get("shf", 1.0))
 		var e0 := str(sh[0])
@@ -91,6 +91,7 @@ func apply_state(s: Dictionary) -> void:
 		Guardiao.quebrar(self, visual, get_meta("guardiao").els)
 	Guardiao.estado(self, visual, prim, float(s.get("shf", 1.0)), sh if sh is Array else [])
 	preload("res://scripts/world/casca_fx.gd").escudo_estado(self, visual, sh is Array and sh.has("natureza") and not prim)
+	preload("res://scripts/world/necro_magias_fx.gd").escudo_estado(self, sh is Array and sh.has("morte") and not prim and int(s.get("d", 0)) == 0, float(s.get("shf", 1.0)))
 	_age = 0.0
 	dead = int(s.get("d", 0)) == 1
 	level = int(s.get("l", 1))

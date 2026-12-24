@@ -297,6 +297,8 @@ func cast_spell(id: String, world_pos = null) -> void:
 	# visual da magia para os outros jogadores (só o desenho; o dano é calculado no anfitrião)
 	var fxd := {"t": "sp", "id": id, "c": classe, "up": SpellArt.boost, "f": facing, "rm": raio_mult, "v": vk}
 	match s.type:
+		_ when NecroGolpes.COM_GOLPE.has(id):
+			ok = NecroGolpes.lancar(self, id, s, aim, pw, fxd)
 		"single" when id == "natureza:1":
 			# Espinho: uma planta nasce à frente e cospe espinhos sozinha; a anterior seca
 			preload("res://scripts/world/natureza_fx.gd").invocar_planta(self, pw, float(s.range), true)
@@ -565,6 +567,7 @@ func cast_spell(id: String, world_pos = null) -> void:
 		play_action("cast", 0.45 / (5.0 if acel_t > 0.0 else 1.0))
 
 
+const NecroGolpes := preload("res://scripts/game/necro_golpes.gd")
 const AguaFx := preload("res://scripts/world/primordial_agua_fx.gd")
 
 

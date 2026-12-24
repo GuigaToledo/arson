@@ -325,6 +325,9 @@ func _process(delta: float) -> void:
 			var who2: Node2D = player if from == uid else remotes.get(from)
 			for m in _monsters():
 				if m.idx == int(e.get("i", -1)):
+					if str(e.get("el", "")) in ["medo", "erguido"]:
+						m.efeito_necro(str(e.el), clampf(float(e.get("p", 0)), 0.0, 6.0), who2, true)
+						break
 					m.apply_effect(str(e.get("el", "")), clampf(float(e.get("p", 0)), 0, 9999), who2, bool(e.get("h", false)), true, clampf(float(e.get("k", 1.0)), 0.0, 1.0))
 					break
 	# eventos para mim (experiência, dano dos monstros)
@@ -361,6 +364,9 @@ func _process(delta: float) -> void:
 					PAINEL_LEILAO.inst.receber(e)
 
 
+const NecroGolpes := preload("res://scripts/game/necro_golpes.gd")
+
+
 ## Desenha a magia que outro jogador lançou (só o visual: o dano é do anfitrião).
 func _show_spell(caster, e: Dictionary) -> void:
 	# a magia de outro jogador só faz a SUA tela tremer se você a estiver vendo
@@ -387,6 +393,9 @@ func _show_spell_inner(caster, e: Dictionary) -> void:
 	SpellArt.boost = clampi(int(e.get("up", 0)), 0, 4)
 	Player.conjurar_fx(parent, pos, str(e.get("id", "")), int(sp.get("tier", 1)), els)
 	match str(sp.type):
+		_ when NecroGolpes.COM_GOLPE.has(str(e.get("id", ""))):
+			if caster is Node2D:
+				NecroGolpes.mostrar(parent, caster, e, sp, get_tree().get_nodes_in_group("monsters"))
 		"single" when str(e.get("id", "")) == "natureza:1":
 			if caster is Node2D:
 				preload("res://scripts/world/natureza_fx.gd").invocar_planta(caster, 0.0, float(sp.range), false)

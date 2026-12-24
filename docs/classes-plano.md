@@ -65,7 +65,7 @@ Ceifador: prévia em `prompts/previa-ceifador-isometrico.html`; no jogo na v0.26
 Classe liberada para teste na v0.26.51 (`Pilares.VOCACOES.necromancer`, `game/necromante.gd`, teste `--teste-necro`, com `--so-espiral`):
 - `necro:mortos` (nível 4) e `necro:chamado` (12 níveis; os níveis 10 e 11 são vagas de chefe para Levantar os Mortos, o 12 é o Rei do Abismo).
 - Limite: 10 comuns, contando as almas do Ceifador, 2 chefes e 10 invocações. Medido com 23 aliados em combate (um possuído pelo Rei), no zoom mais longe: 87 fps.
-- Provisório: Bola de Fogo e Cura Maior, itens de Fogo e kit do Mago do Fogo. Na espiral, as magias que não existem aparecem "em breve".
+- Desde a v0.26.53 o ataque e a cura são Lança de Osso e Gole de Sangue (antes, Bola de Fogo e Cura Maior). Itens ainda são os de Fogo e o kit do Mago do Fogo. Na espiral, as magias que não existem aparecem "em breve".
 - Falta na rede: os outros jogadores só veem duas invocações elementais; Ceifador, Rei e sombras não aparecem para eles.
 
 Rei do Abismo: no jogo na v0.26.50, pelo painel do mestre (`game/rei_abismo.gd`, `game/chefe_possuido.gd`, `world/rei_fx.gd`, teste `--teste-rei`,
@@ -122,7 +122,7 @@ Primordiais (nascem completas), as duas classes: 250, 264, 277, 291, 305, 318, 3
 | 116 | Furacão Elétrico | Floresta Petrificada | Procissão dos Mortos |
 | 120 | Ascensão | Ascensão | Noite Eterna |
 
-No jogo desde a v0.26.53: Lança de Osso, Gole de Sangue e Levantar os Mortos; as demais do Necromancer ainda não existem. Magia que abre entra sozinha no primeiro espaço vazio da barra (todas as classes).
+No jogo desde a v0.26.53: Lança de Osso, Gole de Sangue e Levantar os Mortos. Desde a v0.26.56 também valem Escudo de Osso (8), Espinhos de Osso (12), Garras da Sombra (16), Sangria (20), Medo (24), Lança de Sangue (28), Explosão de Cadáver (32) e Transfusão (36). As dos níveis 40 a 120 ainda são só nome. Magia que abre entra sozinha no primeiro espaço vazio da barra (todas as classes).
 
 Chamado do Necromancer (fora da tabela): níveis 10, 30, 50, 70, 90, 110, 130, 150, 170, 190, 210 e 230.
 

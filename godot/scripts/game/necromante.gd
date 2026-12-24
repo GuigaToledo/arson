@@ -1,9 +1,10 @@
 extends RefCounted
-## Magias próprias do Necromancer (em teste): Lança de Osso, Gole de Sangue, Levantar os Mortos e o Chamado do Abismo, uma magia só, de 12 níveis,
+## Magias próprias do Necromancer (em teste). Aqui: a lista de todas, Levantar os Mortos e o Chamado do Abismo, uma magia só, de 12 níveis,
 ## que traz TODAS as invocações já abertas. Regras do dono em docs/classes-plano.md.
 ## Sem class_name: quem usa faz preload ou load (Spells também lê daqui).
 
 const Progressao := preload("res://scripts/game/progressao.gd")
+const G := preload("res://scripts/game/necro_golpes.gd")      # regras das magias dos níveis 12 a 36
 const OSSO := "necro:osso"
 const GOLE := "necro:gole"
 const MORTOS := "necro:mortos"
@@ -14,6 +15,8 @@ const COMUNS := 10                 # monstros comuns de pé, contando as almas d
 const ALCANCE := 8.0               # quadrados até o corpo
 const COR := Color(0.62, 0.35, 1.0)
 const COR_OSSO := Color(0.86, 0.80, 0.68)
+const COR_SOMBRA := Color(0.50, 0.34, 0.95)
+const COR_SANGUE := Color(0.9, 0.16, 0.2)
 ## Lança e Gole têm os números do ataque e da cura de nível 1 das outras classes. "morte" e "sangue" não são elementos dos
 ## pilares: nenhum monstro resiste nem é fraco a eles, e não queimam, congelam ou molham.
 const SPELLS := {
@@ -23,6 +26,22 @@ const SPELLS := {
 		"kind": "Sangue · cura", "color": Color(0.9, 0.16, 0.2), "desc": "O sangue do inimigo mais perto (ou o do chão, se não houver nenhum) corre até você e fecha as suas feridas e as das suas invocações."},
 	MORTOS: {"nome": "Levantar os Mortos", "tier": 5, "mana": 40, "cd": 4.0, "kind": "Invocação", "color": COR_OSSO,
 		"desc": "Mãos de osso puxam os corpos caídos por perto, de nível até o seu, e eles voltam como sombras ao seu lado, com os próprios golpes. Até 10 monstros comuns; chefes pedem as vagas do Chamado do Abismo."},
+	G.ESCUDO: {"nome": "Escudo de Osso", "tier": 3, "type": "shield", "els": ["morte"], "mana": 35, "cd": 8.0, "base": 40.0, "perL": 8.0, "dur": 60.0,
+		"kind": "Morte · escudo", "color": COR_OSSO, "desc": "Seis crânios saltam da terra e giram em volta de você com ossos e costelas. Cada golpe recebido estilhaça um deles."},
+	G.ESPINHOS: {"nome": "Espinhos de Osso", "tier": 4, "type": "line", "els": ["morte"], "mana": 30, "cd": 3.0, "base": 30.0, "perL": 4.5, "range": 7.0,
+		"kind": "Morte · linha", "color": COR_OSSO, "desc": "O chão racha até o alvo e espinhos de osso rompem em fila, cada vez maiores, erguendo por um instante todos no caminho."},
+	G.GARRAS: {"nome": "Garras da Sombra", "tier": 4, "type": "single", "els": ["escuridao"], "mana": 30, "cd": 5.0, "base": 62.0, "perL": 8.5, "range": 8.0,
+		"kind": "Escuridão · alvo único", "color": COR_SOMBRA, "desc": "A sua sombra se solta do corpo, corre até o inimigo, cresce atrás dele, rasga três vezes e volta para você."},
+	G.SANGRIA: {"nome": "Sangria", "tier": 4, "type": "single", "els": ["sangue"], "mana": 28, "cd": 6.0, "base": 52.0, "perL": 7.5, "range": 7.0,
+		"kind": "Sangue · alvo único", "color": COR_SANGUE, "desc": "Um corte que não fecha: o inimigo sangra em seis pulsos e parte do sangue volta voando e cura você."},
+	G.MEDO: {"nome": "Medo", "tier": 4, "type": "cc", "els": ["escuridao"], "mana": 35, "cd": 10.0, "base": 14.0, "perL": 2.0, "range": 4.0, "radius": 4.5,
+		"kind": "Escuridão · controle", "color": COR_SOMBRA, "desc": "Um rosto de sombra se ergue atrás de você e grita. Os inimigos em volta fogem apavorados; chefes não fogem, mas ficam mais fracos aos seus golpes."},
+	G.LANCA: {"nome": "Lança de Sangue", "tier": 4, "type": "line", "els": ["sangue"], "mana": 35, "cd": 4.0, "base": 36.0, "perL": 5.2, "range": 8.0,
+		"kind": "Sangue · linha", "color": COR_SANGUE, "desc": "Uma lança de sangue atravessa todos em linha reta, e de cada um deles o sangue volta para curar você."},
+	G.EXPLOSAO: {"nome": "Explosão de Cadáver", "tier": 6, "type": "area", "els": ["morte"], "mana": 65, "cd": 6.0, "base": 30.0, "perL": 4.0, "range": 12.0, "radius": 2.4,
+		"kind": "Morte · área", "color": COR_OSSO, "desc": "Até dez corpos à vista incham e estouram um depois do outro. Cada estouro fere quem estiver em volta dele. Corpo que explode não pode mais ser levantado."},
+	G.TRANSFUSAO: {"nome": "Transfusão", "tier": 4, "type": "transfusao", "els": ["sangue"], "mana": 20, "cd": 15.0,
+		"kind": "Sangue · cura do exército", "color": COR_SANGUE, "desc": "Veias saem do seu peito até cada invocação ferida: você perde até 30% da vida e todas recuperam boa parte da delas."},
 	CHAMADO: {"nome": "Chamado do Abismo", "tier": 5, "mana": 100, "cd": 10.0, "kind": "Invocação · 12 níveis", "color": COR,
 		"desc": "Traz de uma vez tudo o que você já abriu: Ceifador, Natureza, Água, Vento, Fogo, Terra, Gelo, Raio, Lava, duas vagas de chefe e o Rei do Abismo. Com todos de pé, usar de novo os dispensa."},
 }
@@ -31,12 +50,10 @@ const SPELLS := {
 const RETRATOS := ["ceifador", "natureza", "agua", "vento", "fogo", "terra", "gelo", "raio", "lava", "rei"]
 const BRACOS := [
 	{"nome": "Invocação", "cor": Color(0.62, 0.35, 1.0), "prontas": [MORTOS, CHAMADO], "breve": [], "prim": ["prim:ascensao"]},
-	{"nome": "Escuridão", "cor": Color(0.36, 0.42, 0.95), "prontas": [], "prim": [], "breve": [["Garras da Sombra", 16], ["Medo", 24], ["Passo Sombrio", 40],
+	{"nome": "Escuridão", "cor": Color(0.36, 0.42, 0.95), "prontas": [G.GARRAS, G.MEDO], "prim": [], "breve": [["Passo Sombrio", 40],
 		["Correntes do Abismo", 52], ["Cegueira", 64], ["Manto da Noite", 72], ["Olho do Vazio", 92], ["Fome das Trevas", 96], ["Procissão dos Mortos", 116], ["Noite Eterna", 120]]},
-	{"nome": "Morte", "cor": Color(0.86, 0.80, 0.68), "prontas": [OSSO], "prim": ["prim:dizimo"], "breve": [["Escudo de Osso", 8], ["Espinhos de Osso", 12],
-		["Explosão de Cadáver", 32], ["Praga", 48], ["Chuva de Ossos", 56], ["Prisão de Costelas", 68], ["Muralha de Ossos", 84], ["Toque da Decomposição", 100], ["Cemitério", 104]]},
-	{"nome": "Sangue", "cor": Color(0.88, 0.12, 0.18), "prontas": [GOLE], "prim": [], "breve": [["Sangria", 20], ["Lança de Sangue", 28],
-		["Transfusão", 36], ["Casulo de Sangue", 44], ["Pacto de Sangue", 60], ["Hemorragia", 76], ["Marca Rubra", 80], ["Maré Rubra", 88], ["Banquete Carmesim", 108], ["Ceifa Rubra", 112]]},
+	{"nome": "Morte", "cor": Color(0.86, 0.80, 0.68), "prontas": [OSSO, G.ESCUDO, G.ESPINHOS, G.EXPLOSAO], "prim": ["prim:dizimo"], "breve": [["Praga", 48], ["Chuva de Ossos", 56], ["Prisão de Costelas", 68], ["Muralha de Ossos", 84], ["Toque da Decomposição", 100], ["Cemitério", 104]]},
+	{"nome": "Sangue", "cor": Color(0.88, 0.12, 0.18), "prontas": [GOLE, G.SANGRIA, G.LANCA, G.TRANSFUSAO], "prim": [], "breve": [["Casulo de Sangue", 44], ["Pacto de Sangue", 60], ["Hemorragia", 76], ["Marca Rubra", 80], ["Maré Rubra", 88], ["Banquete Carmesim", 108], ["Ceifa Rubra", 112]]},
 ]
 
 
@@ -249,11 +266,14 @@ static func automatico(p: Player) -> void:
 		return
 	p._necro_ate = agora + 500
 	p.auto_cast = true
-	for id in [CHAMADO, MORTOS]:
+	for id in [CHAMADO, MORTOS, G.TRANSFUSAO]:
 		if not p.bar.has(id) or not p.spell_unlocked(id) or float(p.cds.get(id, 0.0)) > 0.0 or p.mp < float(SPELLS[id].mana):
 			continue
 		if id == CHAMADO:
 			if p._chamando > 0 or _faltam(p).is_empty():
+				continue
+		elif id == G.TRANSFUSAO:
+			if p._action_time > 0.0 or not G.vale_transfundir(p):
 				continue
 		else:
 			var v := _vagas(p)
@@ -265,6 +285,7 @@ static func automatico(p: Player) -> void:
 
 
 ## Símbolo da magia na barra e no Grimório: a mão de osso e a caveira do próprio jogo.
+const ICONES := [G.ESCUDO, G.ESPINHOS, G.GARRAS, G.SANGRIA, G.MEDO, G.LANCA, G.EXPLOSAO, G.TRANSFUSAO]      # ordem da folha
 static var _imagens := {}          # sem guardar, a imagem é solta antes de aparecer (fica um quadrado branco)
 
 
@@ -275,6 +296,10 @@ static func _imagem(nome: String) -> Texture2D:
 
 
 static func icone(n: CanvasItem, r: Rect2, id: String, cinza: bool) -> void:
+	var nova := ICONES.find(id)
+	if nova >= 0:
+		n.draw_texture_rect_region(_imagem("necro_icones"), r, Rect2(nova * 96, 0, 96, 96), Color(0.42, 0.42, 0.45) if cinza else Color.WHITE)
+		return
 	if id == OSSO:
 		n.draw_texture_rect_region(_imagem("necro_lanca"), r, Rect2(45, 521, 72, 72), Color(0.42, 0.42, 0.42) if cinza else Color(1.5, 1.42, 1.25))
 		return

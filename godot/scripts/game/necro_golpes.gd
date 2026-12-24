@@ -1,0 +1,232 @@
+extends RefCounted
+## Regras das magias do Necromancer dos níveis 12 a 36 (o desenho é de world/necro_magias_fx.gd). O Escudo de Osso usa o
+## caminho comum dos escudos; aqui estão as que têm golpe próprio. player_p3.cast_spell cuida de mana, recarga, variante e combo.
+## Sem class_name: quem usa faz preload ou load.
+
+const Fx := preload("res://scripts/world/necro_magias_fx.gd")
+const ESCUDO := "necro:escudo"
+const ESPINHOS := "necro:espinhos"
+const GARRAS := "necro:garras"
+const SANGRIA := "necro:sangria"
+const MEDO := "necro:medo"
+const LANCA := "necro:lanca"
+const EXPLOSAO := "necro:explosao"
+const TRANSFUSAO := "necro:transfusao"
+const COM_GOLPE := [ESPINHOS, GARRAS, SANGRIA, MEDO, LANCA, EXPLOSAO, TRANSFUSAO]
+const MAX_CORPOS := 10
+const PARTES_GARRAS := [0.28, 0.28, 0.44]
+const CORTE := 0.25                # Sangria: parte do dano no corte; o resto sai em 6 pulsos
+const SANGRIA_CURA := 0.40         # do dano de cada pulso
+const LANCA_CURA := 0.20           # do dano de cada acerto, nos primeiros 5
+const TRANSFUSAO_CUSTO := 0.30     # da vida máxima
+const PULSOS := 3
+
+
+static func _bate(p, m, pw: float, els: Array) -> int:
+	if not is_instance_valid(p) or not is_instance_valid(m) or m.dead:
+		return 0
+	var n := Rules.roll(pw, float(m.info.def))
+	m.take_damage(n, p, false, els)
+	return n
+
+
+static func _cura(p, v: float, espera: float) -> void:
+	if v < 1.0 or not is_instance_valid(p) or not p.is_inside_tree():
+		return
+	p.get_tree().create_timer(espera).timeout.connect(func():
+		if is_instance_valid(p) and not p.dead:
+			p._heal(v))
+
+
+static func _alvo(p, s: Dictionary, aim: Vector2) -> Node2D:
+	var alc := float(s.range)
+	if p._alive_foe() and Rules.gdist(p.global_position, p.foe.global_position) <= alc + 0.5:
+		return p.foe
+	var t: Node2D = p._nearest_to(aim, 3.0, {})
+	if t == null or Rules.gdist(p.global_position, t.global_position) > alc + 0.5:
+		t = p._nearest_to(p.global_position, alc, {})
+	return t
+
+
+static func _direcao(p, aim: Vector2) -> Vector2:
+	var gd := Iso.to_grid(aim) - Iso.to_grid(p.global_position)
+	if gd.length() < 0.01:
+		gd = Iso.to_grid(p.global_position + Iso.dir_vector(p.facing)) - Iso.to_grid(p.global_position)
+	return gd.normalized()
+
+
+## Corpos à vista que podem explodir, do mais perto ao mais longe.
+static func corpos(p) -> Array:
+	var vr: Rect2 = p.view_world_rect()
+	var l: Array = p.get_tree().get_nodes_in_group("monsters").filter(func(m):
+		return m is Monster and m.dead and m.visible and m.nocaute_t <= 0.0 and not m.has_meta("levantado") and vr.has_point(m.global_position))
+	l.sort_custom(func(a, b): return p.global_position.distance_squared_to(a.global_position) < p.global_position.distance_squared_to(b.global_position))
+	return l.slice(0, MAX_CORPOS)
+
+
+## Tudo que luta pelo jogador: Chamado do Abismo, mortos levantados, almas do Ceifador e o chefe possuído.
+static func exercito(p) -> Array:
+	return p.get_tree().get_nodes_in_group("summons").filter(func(a):
+		if not is_instance_valid(a) or a.dead:
+			return false
+		var d = a.get("owner_p")
+		return is_instance_valid(d) and (d == p or d.get("owner_p") == p))
+
+
+## Lança. `msg` é o aviso aos outros jogadores (só o desenho). Devolve false se a magia não saiu.
+static func lancar(p, id: String, s: Dictionary, aim: Vector2, pw: float, msg: Dictionary) -> bool:
+	var els: Array = s.els
+	var pai: Node = p.get_parent()
+	var vk := str(s.get("var", ""))
+	match id:
+		ESPINHOS, LANCA:
+			var gd := _direcao(p, aim)
+			msg["gx"] = snappedf(gd.x, 0.001)
+			msg["gy"] = snappedf(gd.y, 0.001)
+			p.facing = Iso.dir_from_vector(Iso.to_screen(gd))
+			if id == ESPINHOS:
+				Fx.espinhos(pai, p, gd, float(s.range), func(m, _v):
+					if _bate(p, m, pw, els) > 0 and not m.dead:
+						m.efeito_necro("erguido", 0.9, p))
+			else:
+				var ja := [0]
+				Fx.lanca(pai, p, gd, float(s.range), func(m, _v):
+					var n := _bate(p, m, pw, els)
+					ja[0] += 1
+					if ja[0] <= 5:
+						_cura(p, n * LANCA_CURA, Fx.Lanca.DEVOLVE))
+		GARRAS, SANGRIA:
+			var t := _alvo(p, s, aim)
+			if t == null:
+				p._msg("Nenhum alvo ao alcance")
+				return false
+			if not p._alive_foe():
+				p.foe = t
+			p.facing = Iso.dir_from_vector(t.global_position - p.global_position)
+			var alvos := [t]
+			if vk == "dupla":
+				var outro: Node2D = p._nearest_to(t.global_position, 5.0, {t: true})
+				if outro != null and Rules.gdist(p.global_position, outro.global_position) <= float(s.range) + 1.5:
+					alvos.append(outro)
+			var ids := []
+			for a in alvos:
+				ids.append(int(a.get("idx")) if a.get("idx") != null else -1)
+				_no_alvo(p, id, a, pw, els)
+			msg["tis"] = ids
+		MEDO:
+			var dura: float = 3.0 + 0.4 * (p.spell_up(id) - 1)
+			msg["du"] = dura
+			Fx.medo(pai, p, float(s.radius), dura, func(m, _v):
+				_bate(p, m, pw, els)
+				if is_instance_valid(m) and not m.dead:
+					m.efeito_necro("medo", dura, p))
+		EXPLOSAO:
+			var l := corpos(p)
+			if l.is_empty():
+				p._msg("Nenhum corpo à vista para explodir", s.color)
+				return false
+			var lista := []
+			msg["cs"] = []
+			for m in l:
+				lista.append(corpo(m))
+				msg["cs"].append([snappedf(m.global_position.x, 0.1), snappedf(m.global_position.y, 0.1), int(m.idx)])
+			var raio := float(s.radius)
+			var vezes := 3 if vk == "tripla" else 1
+			Fx.explosao(pai, p, lista, func(_i, onde: Vector2):
+				if not is_instance_valid(p):
+					return
+				for v in vezes:
+					for m2 in p._monsters():
+						if Rules.gdist(onde, m2.global_position) <= raio + 0.3:
+							_bate(p, m2, pw, els))
+		TRANSFUSAO:
+			var feridos := exercito(p).filter(func(a): return a.hp < a.max_hp)
+			if feridos.is_empty():
+				p._msg("Nenhuma invocação ferida", s.color)
+				return false
+			if p.hp <= p.max_hp * 0.2:
+				p._msg("Você está fraco demais para dar o seu sangue", s.color)
+				return false
+			Fx.transfusao(pai, p, feridos)
+			var custo: float = minf(p.max_hp * TRANSFUSAO_CUSTO, p.hp - p.max_hp * 0.1) / PULSOS
+			var parte: float = (0.4 + 0.12 * (p.spell_up(id) - 1)) / PULSOS
+			for i in PULSOS:
+				p.get_tree().create_timer(0.8 + 0.8 * i).timeout.connect(func():
+					if not is_instance_valid(p) or p.dead:
+						return
+					p.hp = maxf(1.0, p.hp - custo)
+					CombatText.add(p.global_position + Vector2(0, -88), "-%d" % int(custo), Color(0.95, 0.2, 0.22))
+					for a in feridos:
+						if is_instance_valid(a) and not a.dead:
+							a.heal(a.max_hp * parte))
+	return true
+
+
+static func _no_alvo(p, id: String, a: Node2D, pw: float, els: Array) -> void:
+	if id == GARRAS:
+		Fx.garras(p.get_parent(), p, a, func(m, vez: int): _bate(p, m, pw * PARTES_GARRAS[vez], els))
+		return
+	var bolsa := [0.0]
+	Fx.sangria(p.get_parent(), p, a, func(m, vez: int):
+		var parte := pw * (CORTE if vez == 0 else (1.0 - CORTE) / Fx.Sangria.N)
+		_bate(p, m, parte, els)
+		if vez == 0:
+			return
+		# 40% do sangue puxado, e não do que sobrou depois da defesa: senão cada pulso cura 0
+		bolsa[0] += parte * SANGRIA_CURA
+		var n := int(bolsa[0])
+		bolsa[0] -= n
+		_cura(p, n, Fx.Sangria.VOLTA))
+
+
+## O corpo passa a ser da explosão: some do chão e o monstro renasce no tempo normal dele.
+static func corpo(m: Monster) -> Array:
+	m.set_meta("levantado", true)
+	m.visible = false
+	return [m.global_position, m.body_path if str(m.body_path).ends_with(".json") else "", m.facing, m.visual.scale.x]
+
+
+## Magia de outro jogador: só o desenho.
+static func mostrar(pai: Node, quem: Node2D, e: Dictionary, s: Dictionary, monstros: Array) -> void:
+	var id := str(e.get("id", ""))
+	var gd := Vector2(float(e.get("gx", 1.0)), float(e.get("gy", 0.0))).normalized()
+	match id:
+		ESPINHOS: Fx.espinhos(pai, quem, gd, float(s.range))
+		LANCA: Fx.lanca(pai, quem, gd, float(s.range))
+		GARRAS, SANGRIA:
+			var ids: Array = e.tis.slice(0, 2) if e.get("tis") is Array else []
+			for m in monstros:
+				if ids.any(func(i): return int(i) == m.idx) and not m.dead:
+					if id == GARRAS:
+						Fx.garras(pai, quem, m)
+					else:
+						Fx.sangria(pai, quem, m)
+		MEDO: Fx.medo(pai, quem, float(s.radius), clampf(float(e.get("du", 3.0)), 1.0, 6.0))
+		EXPLOSAO:
+			var lista := []
+			for c in (e.cs.slice(0, MAX_CORPOS) if e.get("cs") is Array else []):
+				if not (c is Array and c.size() == 3):
+					continue
+				var meu: Array = monstros.filter(func(m): return m.idx == int(c[2]) and m is Monster and m.dead and m.visible)
+				lista.append(corpo(meu[0]) if not meu.is_empty() else [Vector2(float(c[0]), float(c[1])), "", "S", 1.0])
+			if not lista.is_empty():
+				Fx.explosao(pai, quem, lista)
+		TRANSFUSAO:
+			var dele = quem.get("_sm_puppets")
+			Fx.transfusao(pai, quem, dele.duplicate() if dele is Array else [])
+
+
+## O ataque automático só explode corpos que Levantar os Mortos não vai querer.
+static func vale_explodir(p) -> bool:
+	var l := corpos(p)
+	if l.is_empty():
+		return false
+	var N = load("res://scripts/game/necromante.gd")
+	return not p.bar.has(N.MORTOS) or not p.spell_unlocked(N.MORTOS) or not Settings.auto.get("summon_auto", true) or N._vagas(p)[0] <= 0
+
+
+static func vale_transfundir(p) -> bool:
+	if p.hp < p.max_hp * 0.8:
+		return false
+	var l := exercito(p)
+	return l.filter(func(a): return a.hp < a.max_hp * 0.45).size() * 3 >= maxi(1, l.size())

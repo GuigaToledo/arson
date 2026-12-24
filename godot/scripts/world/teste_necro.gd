@@ -60,13 +60,16 @@ static func run(ilha) -> void:
 	if "--so-magias" in OS.get_cmdline_user_args():
 		await _magias(ilha, p, saida)
 		return
+	if "--so-novas" in OS.get_cmdline_user_args():
+		await _novas(ilha, p, saida, falhas)
+		return
 	p.level = 400
-	# espiral: 4 magias, 12 invocações, 29 em breve, nenhuma emprestada, 2 primordiais e o Cataclismo; nada "em breve" abre
+	# espiral: 12 magias, 12 invocações, 21 em breve, nenhuma emprestada, 2 primordiais e o Cataclismo; nada "em breve" abre
 	var ge := GrimorioEspiral.new()
 	ge.player = p
 	ge.size = Vector2(1200, 700)
 	ge._layout()
-	for q in ["n:4", "i:12", "b:29", "e:0", "p:2", "k:1"]:
+	for q in ["n:12", "i:12", "b:21", "e:0", "p:2", "k:1"]:
 		var tem: int = ge._nos.filter(func(x): return str(x.k) == q.get_slice(":", 0)).size()
 		if tem != int(q.get_slice(":", 1)):
 			falhas.append("espiral: %d de %s" % [tem, q])
@@ -322,4 +325,210 @@ static func _magias(ilha, p: Player, saida: String) -> void:
 				await tree.create_timer(1.2).timeout
 		m.queue_free()
 	print("NECRO magias fim")
+	tree.quit()
+
+
+## As oito magias dos níveis 8 a 36 (--so-novas): regras de cada uma e, com --saida, fotos no zoom mais longe.
+## --parte=nome roda só uma (escudo, espinhos, garras, sangria, medo, lanca, explosao, transfusao, direcoes, custo).
+static func _novas(ilha, p: Player, saida: String, falhas: Array) -> void:
+	const G := preload("res://scripts/game/necro_golpes.gd")
+	var tree: SceneTree = ilha.get_tree()
+	var parte := ""
+	for a in OS.get_cmdline_user_args():
+		if str(a).begins_with("--parte="):
+			parte = str(a).split("=")[1]
+	if GameMaster.inst == null:
+		GameMaster.inst = preload("res://scripts/gm/game_master.gd").new()
+	GameMaster.inst.p = p
+	p.shield_hp = 0.0      # o do personagem que estava em jogo antes do teste
+	DayNight.force = 0.85 if "--noite" in OS.get_cmdline_user_args() else 0.3
+	p.level = 36
+	p._recalc()
+	p.hp = p.max_hp
+	p.photo_mode = true
+	p.global_position = Iso.to_screen(Vector2(WorldMap.CAMPO_MEIO))
+	if p.camera:
+		p.camera.zoom = Vector2.ONE * Settings.ZOOM_MIN
+		p.camera.position_smoothing_enabled = false
+		p.camera.reset_smoothing()
+	p.immortal_t = 0.0
+	p.max_mp = 1.0e6
+	p.mp = 1.0e6
+	p._atk_cd = 1.0e9
+	for k in [["necro:escudo", 8], ["necro:espinhos", 12], ["necro:garras", 16], ["necro:sangria", 20], ["necro:medo", 24], ["necro:lanca", 28], ["necro:explosao", 32], ["necro:transfusao", 36]]:
+		if p.Progressao.nivel(k[0], "necromancer") != k[1]:
+			falhas.append("%s abre no %d" % [k[0], p.Progressao.nivel(k[0], "necromancer")])
+	var limpa := func() -> void:
+		for m in tree.get_nodes_in_group("monsters"):
+			if Rules.gdist(m.global_position, p.global_position) < 40.0:
+				m.queue_free()
+	limpa.call()
+	await tree.create_timer(1.0).timeout
+	var tipos := ["orc", "goblin", "troll"].filter(func(x): return Monster.TYPES.has(x))
+	if tipos.is_empty():
+		tipos = Monster.TYPES.keys().filter(func(x): return str(Monster.TYPES[x].get("sprite", "")).ends_with(".json") and not Monster.TYPES[x].get("chefe", false)).slice(0, 3)
+	var bicho := func(i: int, d: Vector2, vida := 4000.0) -> Monster:
+		var m: Monster = GameMaster.inst.invocar(tipos[i % tipos.size()], 1, 30, vida, 0.0, 1.0, "Padrão", 1.0)[0]
+		m.global_position = p.global_position + d
+		m.facing = Iso.dir_from_vector(-d)
+		return m
+	var tira := func(nome: String, t0: int, tempos: Array, tam := Vector2(700, 460)) -> void:
+		var passou := float(t0)      # tempo do jogo, que atrasa quando a foto demora
+		for i in tempos.size():
+			while passou < float(tempos[i]):
+				await tree.process_frame
+				passou += tree.root.get_process_delta_time() * 1000.0
+			if saida == "":
+				continue
+			await RenderingServer.frame_post_draw
+			var img: Image = tree.root.get_texture().get_image()
+			var c := Vector2(img.get_size()) * 0.5
+			img.get_region(Rect2i(Vector2i(c - tam * Vector2(0.5, 0.58)), Vector2i(tam))).save_png("%s/%s_%d.png" % [saida, nome, i])
+	var confere := func(ok: bool, o_que: String) -> void:
+		print("NOVAS ", "ok   " if ok else "FALHA ", o_que)
+		if not ok:
+			falhas.append(o_que)
+	var lanca := func(id: String) -> bool:
+		p.cds.clear()
+		p._action_time = 0.0
+		p.dead = false
+		p.cast_spell(id)
+		return float(p.cds.get(id, 0.0)) > 0.0
+	if parte in ["", "escudo"]:
+		var m: Monster = bicho.call(0, Vector2(110, 10))
+		m.set_physics_process(false)
+		var foi: bool = lanca.call(G.ESCUDO)
+		confere.call(foi and p.shield_hp > 0.0, "escudo %d de %d" % [int(p.shield_hp), int(p.max_hp)])
+		await tira.call("escudo", 0, [250, 500, 1100])
+		var e = p.get_meta("escudo_osso")
+		var antes: int = e.inteiros().size()
+		var hp0: float = p.hp
+		for i in 3:
+			p.take_damage(3, "Boneco de Treino")
+			await tree.process_frame
+			await tree.process_frame
+		confere.call(antes == 6 and e.inteiros().size() == 3 and p.hp >= hp0, "três golpes quebram três crânios (%d -> %d)" % [antes, e.inteiros().size()])
+		await tira.call("escudo_q", 0, [60, 220, 500])
+		p.take_damage(int(p.max_hp * 0.45), "Boneco de Treino")
+		await tira.call("escudo_f", 0, [80, 350])
+		confere.call(p.shield_hp <= 0.0 and not p.has_meta("escudo_osso"), "o escudo acaba")
+		p.dead = false
+		p.hp = p.max_hp
+		await tree.create_timer(2.2).timeout
+		confere.call(not is_instance_valid(e), "a cena do escudo some")
+		limpa.call()
+	if parte in ["", "espinhos", "lanca"]:
+		for id in ([G.ESPINHOS, G.LANCA] if parte == "" else ["necro:" + parte]):
+			await tree.create_timer(0.5).timeout
+			var l := []
+			for i in 4:
+				l.append(bicho.call(i, Vector2(110 + 75 * i, 5 - 4 * i)))
+				l[i].set_physics_process(id == G.ESPINHOS)
+			var fora: Monster = bicho.call(1, Vector2(60, 190))
+			fora.set_physics_process(false)
+			p.foe = l[0]
+			p.hp = p.max_hp * 0.3
+			var h0: float = p.hp
+			lanca.call(id)
+			await tira.call(id.get_slice(":", 1), 0, [200, 450, 650, 900, 1300, 2000, 3200])
+			confere.call(l.all(func(m): return m.hp < m.max_hp) and fora.hp == fora.max_hp, "%s acerta os 4 da linha e só eles; tirou %d" % [id, int(l[0].max_hp - l[0].hp)])
+			confere.call((p.hp > h0 + 22.0) == (id == G.LANCA), "%s curou %d" % [id, int(p.hp - h0)])
+			limpa.call()
+	if parte in ["", "garras", "sangria"]:
+		for id in ([G.GARRAS, G.SANGRIA] if parte == "" else ["necro:" + parte]):
+			await tree.create_timer(0.5).timeout
+			var m: Monster = bicho.call(2, Vector2(250, -40))
+			m.set_physics_process(id == G.SANGRIA)
+			p.foe = m
+			p.hp = p.max_hp * 0.3
+			var h0: float = p.hp
+			lanca.call(id)
+			await tira.call(id.get_slice(":", 1), 0, [250, 500, 800, 1150, 1500, 1850, 2300, 3000] if id == G.GARRAS else [280, 450, 1100, 1500, 2600, 5300])
+			print("NOVAS foe=", m.foe, " casa=", Rules.gdist(m.home, m.global_position), " vida=", m.hp, "/", m.max_hp)
+			confere.call(m.hp < m.max_hp, "%s tirou %d de %d previstos" % [id, int(m.max_hp - m.hp), int(p.spell_power(Spells.get_spell(id, p.classe)))])
+			confere.call((p.hp > h0 + 25.0) == (id == G.SANGRIA), "%s curou %d" % [id, int(p.hp - h0)])
+			limpa.call()
+	if parte in ["", "medo"]:
+		await tree.create_timer(0.5).timeout
+		var l := []
+		for i in 7:
+			l.append(bicho.call(i, Vector2.from_angle(TAU * i / 7.0) * Vector2(190, 95)))
+		lanca.call(G.MEDO)
+		await tree.create_timer(0.8).timeout
+		var perto: float = l.reduce(func(s, m): return s + Rules.gdist(m.global_position, p.global_position), 0.0) / l.size()
+		await tira.call("medo", 800, [820, 1000, 1300, 1800, 2600])
+		var longe: float = l.reduce(func(s, m): return s + Rules.gdist(m.global_position, p.global_position), 0.0) / l.size()
+		confere.call(longe > perto + 1.5, "medo afasta: de %.1f para %.1f quadrados" % [perto, longe])
+		limpa.call()
+	if parte in ["", "explosao"]:
+		await tree.create_timer(0.5).timeout
+		confere.call(not lanca.call(G.EXPLOSAO), "explosão sem corpo não gasta nada")
+		var l := []
+		for i in 6:
+			var m: Monster = bicho.call(i, Vector2.from_angle(TAU * i / 6.0 + 0.3) * Vector2(260, 130), 50.0)
+			m._die(null)
+			m.nocaute_t = 0.0
+			l.append(m)
+		var v: Monster = bicho.call(0, Vector2(150, 30))
+		v.set_physics_process(false)
+		p.foe = null
+		await tree.create_timer(0.8).timeout
+		confere.call(lanca.call(G.EXPLOSAO), "explosão com 6 corpos")
+		confere.call(l.all(func(m): return m.has_meta("levantado")) and N._corpos(p).is_empty(), "os corpos não podem mais ser levantados")
+		await tira.call("explosao", 0, [350, 750, 1000, 1130, 1300, 1700, 2400, 3300])
+		confere.call(v.hp < v.max_hp, "as explosões tiraram %d" % int(v.max_hp - v.hp))
+		limpa.call()
+	if parte in ["", "transfusao"]:
+		p.hp = p.max_hp
+		p.cast_spell(N.CHAMADO)
+		await tree.create_timer(2.0).timeout
+		confere.call(not lanca.call(G.TRANSFUSAO), "transfusão sem ferido não gasta nada")
+		for a in p.summons.values():
+			a.hp = a.max_hp * 0.2
+		p.hp = p.max_hp
+		confere.call(lanca.call(G.TRANSFUSAO), "transfusão em %d" % p.summons.size())
+		await tira.call("transfusao", 0, [350, 800, 1300, 2000, 2700, 3100])
+		confere.call(p.hp < p.max_hp * 0.8 and p.summons.values().all(func(a): return a.hp > a.max_hp * 0.55), "vida do jogador %d%%, invocações %s" % [int(100 * p.hp / p.max_hp), str(p.summons.values().map(func(a): return int(100 * a.hp / a.max_hp)))])
+		p.hp = p.max_hp
+	if parte == "direcoes":
+		for id in [G.ESPINHOS, G.LANCA, G.GARRAS]:
+			for i in 8:
+				var m: Monster = bicho.call(2, Vector2.from_angle(TAU * i / 8.0) * Vector2(240, 120))
+				m.set_physics_process(false)
+				p.foe = m
+				await tree.create_timer(0.3).timeout
+				lanca.call(id)
+				await tira.call("dir_%s%d" % [id.get_slice(":", 1), i], 0, [900] if id == G.ESPINHOS else ([600] if id == G.LANCA else [560, 1260]), Vector2(700, 420))
+				m.queue_free()
+				await tree.create_timer(0.5).timeout
+	if parte == "custo":
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+		Engine.max_fps = 0
+		var mede := func(seg: float) -> Array:
+			var t0 := Time.get_ticks_usec()
+			var n := 0
+			var pior := 0.0
+			while Time.get_ticks_usec() - t0 < seg * 1.0e6:
+				var a := Time.get_ticks_usec()
+				await tree.process_frame
+				pior = maxf(pior, (Time.get_ticks_usec() - a) / 1000.0)
+				n += 1
+			return [snappedf((Time.get_ticks_usec() - t0) / 1000.0 / n, 0.1), snappedf(pior, 1.0)]
+		var alvo: Monster = bicho.call(2, Vector2(230, -30))
+		for id in [G.MEDO, G.EXPLOSAO, G.ESPINHOS, G.LANCA, G.GARRAS, G.SANGRIA, G.ESCUDO]:
+			for i in 8:
+				var m: Monster = bicho.call(i, Vector2.from_angle(TAU * i / 8.0) * Vector2(250, 125), 50.0 if id == G.EXPLOSAO else 5.0e4)
+				if id == G.EXPLOSAO:
+					m._die(null)
+					m.nocaute_t = 0.0
+			await tree.create_timer(0.8).timeout
+			p.foe = alvo
+			var base: Array = await mede.call(1.0)
+			lanca.call(id)
+			print("NOVAS custo ", id, " parado ", base, " ms; com a magia ", await mede.call(3.0), " ms (média, pior)")
+			await tree.create_timer(1.0).timeout
+			for m in tree.get_nodes_in_group("monsters"):
+				if m != alvo and Rules.gdist(m.global_position, p.global_position) < 40.0:
+					m.queue_free()
+	print("NECRO ok" if falhas.is_empty() else "NECRO FALHOU " + str(falhas))
 	tree.quit()
