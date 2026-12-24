@@ -9,7 +9,7 @@ const COR := Color(0.70, 0.30, 1.0)
 const GOLPE := 0.95
 const HIT := 0.58                  # os punhos batem no chão
 const ALCANCE := 3.2               # quadrados em volta dos punhos
-const GOLPE_X := 0.8               # da força somada, em cada marretada
+const GOLPE_X := 0.65               # da força somada, em cada marretada
 const NASCE := 1.25
 
 var membros: Array = []

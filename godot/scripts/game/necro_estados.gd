@@ -10,6 +10,7 @@ const MANTO_TETO := 0.05
 const MURALHA_BARRA := 0.40        # do dano que chegaria a quem está dentro
 const NOITE_X := 2.0               # Noite Eterna: o grupo bate em dobro
 const FORCA_TETO := 3.5            # o grupo não passa disto, por mais bônus que juntem (medido contra o chefe final)
+const GRUPO_X := 1.8               # as invocações ficam mais fortes do nível 72 ao 252, até este tanto
 const PODRE_ABRE := 1.35           # quem apodrece perde a defesa: tudo dói mais
 static var _passando := false
 static var _equip := {}            # jogador -> [até quando vale, multiplicador]
@@ -47,7 +48,7 @@ static func golpe(m, n: int, by, veneno: bool) -> int:
 	if p.pacto_t > 0.0 or not p.nbuf.is_empty():
 		n = int(round(n * forca(p)))
 	if by != p:
-		n = int(round(n * equip(p)))
+		n = int(round(n * equip(p) * lerpf(1.0, GRUPO_X, clampf((p.level - 72) / 180.0, 0.0, 1.0))))
 	if by != p and not veneno and m.has_meta("marca"):
 		n = _marcado(p, m, n)
 	if podre(m):

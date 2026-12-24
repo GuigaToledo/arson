@@ -447,3 +447,9 @@ Teste automático: `--teste-necro --so-novas` (uma só: `--parte=escudo`, `espin
 - [ ] Fusão Profana (373): com o grupo cheio; morrer, trocar de mapa e deixar o tempo acabar: as invocações têm de voltar.
 - [ ] Trono do Rei Morto (386): sentar, andar para levantar, e usar com o automático ligado.
 - [ ] **Não testado com duas pessoas:** o amigo vê as quatro (o colosso ainda não aparece para o amigo, só a entrada dele).
+
+## Grande Sábio — v0.26.65
+
+- [ ] Com cada classe no automático: ele não fica parado e troca de magia quando o monstro resiste.
+- [ ] Vida baixa: usa a cura certa; bênção, aura e espírito voltam sozinhos.
+- [ ] Monstro fraco sozinho: não gasta as primordiais nele.

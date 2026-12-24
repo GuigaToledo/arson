@@ -317,6 +317,8 @@ func _auto_attack(delta: float) -> void:
 	if dist > 12.0:
 		foe = null
 		return
+	if Settings.auto.ataque and not _ataques(dist).is_empty():
+		return                         # há magia pronta: o golpe simples só atrasaria ela
 	if _atk_cd > 0.0 or _action_time > 0.0 or ret_t > 0.0 or (Rules.is_safe(global_position) and not _boneco(foe)) or dist > ATTACK_RANGE:
 		return
 	_atk_cd = 1.2
@@ -339,8 +341,17 @@ func _auto_attack(delta: float) -> void:
 ## No ataque automático, as magias primordiais da barra entram quando há inimigo por perto.
 func _auto_prim() -> bool:
 	var dd := Rules.gdist(global_position, foe.global_position)
-	for casa in bar:
+	var lista := bar.filter(func(q): return str(q).begins_with("prim:"))
+	var peso := {}
+	for q in lista:                    # primeiro o que fortalece, depois a que mais fere este monstro
+		var i := Sabio.FORTALECE.find(str(q))
+		peso[q] = 1.0e30 - i if i >= 0 else _valor_magia(str(q), Spells.get_spell(str(q), classe), _sabio_vizinhos())
+	lista.sort_custom(func(a, b): return peso[a] > peso[b])
+	var acaba: bool = not foe.boss and _sabio_vizinhos() == 1 and _acaba_facil(dd)
+	for casa in lista:
 		var id := str(casa)
+		if acaba and not float(cds.get(id, 0.0)) > 0.0:
+			return false               # uma magia comum já derruba este: guarda as grandes
 		if not id.begins_with("prim:") or ["prim:fenda", "prim:voar", "prim:dragao", "prim:transposicao"].has(id) or not spell_unlocked(id):
 			continue
 		var s := Spells.get_spell(id, classe)
@@ -374,6 +385,7 @@ func lancar_auto(id: String) -> bool:
 	var antes := float(cds.get(id, 0.0))
 	cast_spell(id)
 	if float(cds.get(id, 0.0)) > antes:
+		_sabio_ultimo[id] = [foe.get_instance_id() if _alive_foe() else 0, Time.get_ticks_msec()]
 		return true
 	_falhou[id] = Time.get_ticks_msec() + 3000
 	return false
@@ -432,6 +444,28 @@ func _sabio_controle() -> bool:
 	return false
 
 
+## Dano que o Grande Sábio espera da magia neste monstro: a força dela, o quanto ela rende, a fraqueza ou resistência do alvo e
+## quantos inimigos estão juntos. A que continua queimando o mesmo alvo vale menos até o fogo dela acabar.
+func _valor_magia(id: String, s: Dictionary, vizinhos: int) -> float:
+	var v := spell_power(s) * Variantes.dano(variante_de(id)) * Sabio.rende(id, ["area", "cone", "line"].has(str(s.type)), vizinhos)
+	if _alive_foe():
+		v *= Rules.elem_mult(foe.info, s.get("els", []))
+		var u: Array = _sabio_ultimo.get(id, [])
+		var fica := Sabio.fica(id)
+		if fica > 3.0 and not u.is_empty() and u[0] == foe.get_instance_id():
+			v *= clampf((Time.get_ticks_msec() - int(u[1])) / 1000.0 / fica, 0.35, 1.0)
+	return v
+
+
+var _sabio_ultimo := {}            # magia -> [monstro, quando]
+
+
+## Alguma magia comum pronta já derruba o alvo?
+func _acaba_facil(dd: float) -> bool:
+	var vida := float(foe.hp)
+	return _ataques(dd).any(func(x): return mp >= x.mana and x.forca * 0.75 > vida)
+
+
 ## Magias de ataque da barra prontas e ao alcance: [{id, tipo, forca, mana, recarga}].
 ## "folga" aceita as que ficam prontas dentro desse tempo.
 func _ataques(dd: float, folga := 0.0) -> Array:
@@ -446,17 +480,11 @@ func _ataques(dd: float, folga := 0.0) -> Array:
 			continue
 		if id.begins_with("necro:") and not (load("res://scripts/game/necro_golpes2.gd").vale_atacar(self, id, s) and load("res://scripts/game/necro_golpes3.gd").vale_atacar(self, id, s) and load("res://scripts/game/necro_golpes4.gd").vale_atacar(self, id, s)):
 			continue
-		# Grande Sábio: fraqueza/resistência do alvo e quantidade de inimigos pesam na escolha
-		var peso := 1.0
-		if _alive_foe():
-			peso = Rules.elem_mult(foe.info, s.get("els", []))
-			if ["area", "cone", "line"].has(str(s.type)):
-				peso *= 1.0 + 0.35 * float(vizinhos - 1)
 		var recarga := float(cds.get(id, 0.0))
 		if recarga > folga or dd > float(s.get("range", 7.0)) + 0.3 or Time.get_ticks_msec() < int(_falhou.get(id, 0)):
 			continue
 		res.append({"id": id, "tipo": str(s.type), "mana": float(s.mana), "recarga": recarga,
-			"forca": spell_power(s) * Variantes.dano(variante_de(id)) * peso})
+			"forca": _valor_magia(id, s, vizinhos), "cd": float(s.cd)})
 	return res
 
 
@@ -485,7 +513,16 @@ func escolher_ataque(dd: float) -> String:
 			melhor = x.id
 	if melhor != "":
 		return melhor
-	# 2) começar um combo: quem prepara + quem aproveita (pronta já ou logo em seguida)
+	# o alvo cai com qualquer uma destas: usa a que volta mais rápido e guarda as fortes para o próximo
+	if _alive_foe() and _sabio_vizinhos() == 1:
+		var bastam := pagas.filter(func(x): return x.forca * 0.75 > float(foe.hp))
+		if bastam.size() > 1:
+			bastam.sort_custom(func(a, b): return a.cd < b.cd)
+			return bastam[0].id
+	# 2) começar um combo: quem prepara + quem aproveita (pronta já ou logo em seguida); só se render mais que as duas melhores soltas
+	var duas := pagas.map(func(x): return x.forca)
+	duas.sort()
+	valor = duas[-1] + (duas[-2] if duas.size() > 1 else 0.0)
 	if combo_t <= 0.0:
 		var depois := _ataques(dd, 1.2)
 		for p in pagas:
@@ -501,12 +538,37 @@ func escolher_ataque(dd: float) -> String:
 					melhor = p.id
 		if melhor != "":
 			return melhor
+	valor = 0.0
 	# 3) o maior dano que a mana paga; com um combo esperando, evita trocá-lo por outro
 	var sem_trocar := pagas.filter(func(x): return combo_t <= 0.0 or not Combos.LISTA.has(x.tipo))
 	for x in (sem_trocar if not sem_trocar.is_empty() else pagas):
 		if x.forca > valor:
 			valor = x.forca
 			melhor = x.id
+	return melhor
+
+
+## A cura pronta que deixa a vida mais perto de cheia; se mais de uma enche, a que gasta menos mana. "" = nenhuma.
+## livro: procura em todas as liberadas; senão, só nas da barra.
+func melhor_cura(livro := false) -> String:
+	var falta := max_hp - hp
+	var ids := bar.duplicate()
+	if livro:
+		ids.append_array(["necro:gole"] if vocacao == "necromancer" else ["luz:1", "luz:3", "luz:4"])
+	var melhor := ""
+	var sobra := INF
+	var custo := INF
+	for casa in ids:
+		var id := str(casa)
+		var s := magia_variada(id)
+		if s.is_empty() or not ["heal", "chainheal"].has(str(s.type)) or not spell_unlocked(id) or float(cds.get(id, 0.0)) > 0.0 or mp < float(s.mana):
+			continue
+		var v := spell_power(s) * (1.55 if s.type == "chainheal" else 0.87)      # a corrente volta e cura de novo
+		var fica := maxf(0.0, falta - v)
+		if fica < sobra - 0.5 or (absf(fica - sobra) <= 0.5 and float(s.mana) < custo):
+			sobra = fica
+			custo = float(s.mana)
+			melhor = id
 	return melhor
 
 
@@ -531,7 +593,9 @@ func _auto_luz() -> bool:
 	if vida <= 25.0:
 		querer.append_array([8, 7])  # aperto: imortalidade ou devolver o dano
 	if vida <= limite:
-		querer.append_array([4, 1, 3])
+		var cura := melhor_cura(true)
+		if cura != "" and lancar_auto(cura):
+			return true
 	elif ferido_perto:
 		querer.append(3)
 	# renovar o que acabou
@@ -543,10 +607,10 @@ func _auto_luz() -> bool:
 		querer.append(5)
 	if lutando and immortal_t <= 0.0:
 		querer.append(8)
-	if vocacao == "necromancer":      # a cura dele é o Gole de Sangue; ainda não tem bênçãos
-		querer = [1] if vida <= limite else []
+	if vocacao == "necromancer":      # as bênçãos dele são de game/necromante.gd
+		return false
 	for n in querer:
-		var id := "luz:%d" % n if vocacao != "necromancer" else "necro:gole"
+		var id := "luz:%d" % n
 		var s := magia_variada(id)
 		if s.is_empty() or not spell_unlocked(id) or float(cds.get(id, 0.0)) > 0.0:
 			continue

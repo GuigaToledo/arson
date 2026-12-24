@@ -3,6 +3,36 @@ extends RefCounted
 ## Grande Sábio (evolução da Automação): textos de análise, avisos e guia. Só lê dados do jogo; quem lança
 ## magia continua sendo o jogador (mana, recarga e alcance valem igual: ver player_p4/_p5).
 
+## Quanto cada magia rende de verdade para cada ponto de força, medido no jogo (--teste-rendimento): id -> [num alvo só, em cinco
+## alvos juntos, segundos que o dano leva]. Quem não está na tabela conta como um golpe simples.
+const RENDE := "res://data/rendimento.json"
+## Magias que valem mais que o próprio dano, porque fazem o grupo inteiro bater mais no alvo.
+const ABRE := {"necro:marca": 4.0, "necro:hemorragia": 12.0, "necro:podridao": 1.6, "necro:cegueira": 1.4}
+## Fortalecem quem lança ou o grupo: entram antes das outras, nesta ordem.
+const FORTALECE := ["prim:aceleracao", "prim:eco", "prim:ascensao", "prim:lua", "prim:coracao", "prim:avatar", "prim:fusao", "prim:trono", "prim:exercito"]
+static var _rende := {}
+
+
+static func rende(id: String, area: bool, alvos: int) -> float:
+	var r := _dados(id)
+	if r.is_empty():
+		return (1.0 + 0.8 * (alvos - 1) if area else 1.0) * float(ABRE.get(id, 1.0))
+	return lerpf(float(r[0]), float(r[1]), clampf((alvos - 1) / 4.0, 0.0, 1.0)) * float(ABRE.get(id, 1.0))
+
+
+## Segundos em que a magia continua ferindo depois de lançada.
+static func fica(id: String) -> float:
+	var r := _dados(id)
+	return float(r[2]) if not r.is_empty() else 0.0
+
+
+static func _dados(id: String) -> Array:
+	if _rende.is_empty():
+		var j = JSON.parse_string(FileAccess.get_file_as_string(RENDE)) if FileAccess.file_exists(RENDE) else null
+		_rende = j if j is Dictionary else {"": []}
+	return _rende.get(id.get_slice("@", 0) if not _rende.has(id) else id, [])
+
+
 ## Estágio pelo nível: mais brilho no painel e novas funções (1 Desperto ... 5 Onisciente).
 static func estagio(nivel: int) -> int:
 	if nivel >= 100:

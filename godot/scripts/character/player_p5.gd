@@ -2,22 +2,28 @@
 extends "res://scripts/character/player_p4.gd"
 
 
+## Lutando no automático ele decide três vezes mais rápido, para não perder tempo entre uma magia e outra.
+func _em_luta_auto() -> bool:
+	return bool(Settings.auto.ataque) and _alive_foe()
+
+
 ## Automação (menu → Automação): cada item liga e desliga sozinho, como na versão 3D.
 func _auto_play(delta: float) -> void:
 	_auto_t -= delta
 	if _auto_t > 0.0 or dead:
 		return
-	_auto_t = 0.15
+	_auto_t = 0.05 if _em_luta_auto() else 0.15
 	var A := Settings.auto
 	_sabio_tick()
 	var hp_pct := hp * 100.0 / max_hp
 	# cura: a magia de cura (Luz 1 ou 4) que estiver na barra
-	var heal_id := ""
-	for id in bar:
-		var hs := Spells.get_spell(str(id), classe)
-		if not hs.is_empty() and hs.type == "heal" and spell_unlocked(str(id)):
-			heal_id = str(id)
-			break
+	var heal_id := melhor_cura() if A.cura and hp_pct <= float(A.cura_pct) else ""
+	if heal_id == "" and A.cura and hp_pct <= float(A.cura_pct):      # nenhuma pronta: a primeira da barra diz quanta mana falta
+		for id in bar:
+			var hs := Spells.get_spell(str(id), classe)
+			if not hs.is_empty() and hs.type == "heal" and spell_unlocked(str(id)):
+				heal_id = str(id)
+				break
 	if A.pocao_vida and hp_pct <= float(A.pocao_vida_pct) and _pot_cd <= 0.0:
 		use_pot("hp")
 	if ret_t > 0.0:

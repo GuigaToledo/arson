@@ -265,6 +265,7 @@ func _teste_autoluz() -> void:
 	await get_tree().create_timer(2.0).timeout
 	for k in player.skills:
 		player.skills[k] = [80, 0.0]
+	player.level = 400      # as magias abrem pelo nível do personagem
 	player._recalc()
 	player.global_position = Iso.to_screen(_free_tile(CAMPO_TESTE))
 	for m in get_tree().get_nodes_in_group("monsters"):
