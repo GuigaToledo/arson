@@ -55,6 +55,6 @@ func _ready() -> void:
 		Cova.vestir(visual.layers[-1]._sprite)
 
 
-## A sombra só bate: não queima, congela nem empurra com o elemento do dono.
+## Os golpes dela não levam o elemento do dono: ela tem os poderes que o monstro já tinha (gm/aliado.gd).
 func efeitos() -> Array:
 	return []

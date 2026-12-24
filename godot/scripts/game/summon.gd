@@ -119,6 +119,11 @@ func _escolher_alvo() -> Node2D:
 	return melhor
 
 
+## Sempre de frente para o alvo; no meio de um golpe marcial, a direção é a do golpe.
+func _encara() -> Node2D:
+	return foe if golpe.is_empty() and _ok(foe) else null
+
+
 ## Mesma velocidade do dono agora (correndo ou andando, com bônus e lentidão). Parado e à toa, passeia mais devagar.
 func _igualar_velocidade() -> void:
 	var p := owner_p as Player

@@ -80,7 +80,7 @@ func _arvore(nm: String, og: Vector2, flip: bool, sc: float, cor := Color.WHITE)
 
 
 func _tile(map: WorldMap, x: int, y: int) -> void:
-	var ch := map.at(x, y)
+	var ch := map.enfeite(x, y)
 	if ch == "~" or ch == "=":
 		return
 	for c: Vector3 in clareiras:  # sem mato por cima do criadouro, das pedras e das colmeias

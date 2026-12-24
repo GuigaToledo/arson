@@ -95,7 +95,6 @@ Arquivos: `godot/scripts/world/casca_fx.gd`, `CharacterVisual.vestir`, `godot/as
 - [ ] Arma e mão esquerda continuam alinhadas; as outras roupas ficam escondidas, inclusive após trocar equipamento.
 - [ ] Coletando (picareta, machado, martelo) volta o corpo normal e depois a armadura retorna.
 - [ ] Outro jogador online também vê a armadura.
-- [ ] Celular: folhas em meia resolução.
 - As outras magias de Natureza ainda não foram portadas.
 
 ## Natureza — v0.26.27 (Espinho, Raízes, Trepadeiras, Espinhos Demoníacos)
@@ -271,7 +270,6 @@ Plano: `docs/classes-plano.md`. Regras em `godot/scripts/game/pilares.gd`; confe
 - [ ] Golpe final acerta 10 quadrados em volta de onde a magia foi LANÇADA, mesmo se você andou
 - [ ] Trocar de mapa ou morrer no meio: a cena some e não sobra dano nem tela escura
 - [ ] Equilíbrio: dano total parecido com o de antes; ver se o golpe final está forte ou fraco
-- [ ] Celular: a cena roda sem engasgar
 
 ## Progressão por nível (v0.26.46)
 
@@ -291,7 +289,7 @@ Plano: `docs/classes-plano.md`. Regras em `godot/scripts/game/pilares.gd`; confe
 - [ ] Chefe: cova maior, mais mãos e um pouco mais devagar
 - [ ] Olhos sem brilho em todos os monstros
 - [ ] Quatro patas e bichos pequenos (lobo, rato, aranha): cova no tamanho certo
-- [ ] Oito sombras de uma vez, no PC e no celular: sem engasgar
+- [ ] Oito sombras de uma vez: sem engasgar
 
 ## Necromancer: Ceifador e regras novas das invocações (v0.26.48)
 
@@ -306,7 +304,19 @@ Plano: `docs/classes-plano.md`. Regras em `godot/scripts/game/pilares.gd`; confe
 - [ ] Dez almas juntas não deixam a luta fácil demais
 - [ ] Ceifador morre ou é dispensado: os aliados somem
 - [ ] As 8 direções dele no jogo: manto, lanterna acesa no lugar e corte da foice
-- [ ] No celular: Ceifador com 10 aliados sem engasgar
+
+## Rei do Abismo, dominados com poderes e olhar para o alvo (v0.26.50)
+
+Painel do mestre: Teleporte > "Campo de testes" (solos lado a lado, sem enfeites nem monstros). Zoom mais longe, tela cheia.
+
+- [ ] Botão "Rei do Abismo", com o nível da magia ao lado: portal, subida, asas abrindo, onda no chão
+- [ ] Corte de fogo: a meia-lua atravessa vários monstros e deixa o chão queimando
+- [ ] Magia negra só com 3 ou mais inimigos perto; mãos de osso seguram e tudo explode
+- [ ] Cura por sangue só abaixo de metade da vida; rugido espanta quem não é chefe
+- [ ] Chefe morto perto dele é possuído; outro chefe do mesmo nível ou maior troca de lugar com o anterior; some se o Rei cair
+- [ ] Chefe possuído usa o golpe especial e as habilidades dele. Monstro levantado, alma do Ceifador e aliado do mestre também
+- [ ] Jogador e invocações sempre de frente para o alvo, inclusive andando para trás
+- [ ] As 8 direções do Rei, com o fogo preso à lâmina
 
 ## Problema em aberto
 

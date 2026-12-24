@@ -241,7 +241,8 @@ static func _avisar(m, pontos: Array, el: String, cor: Color, raio: float, dur: 
 		return
 	for p: Vector2 in pontos:
 		BossPhases.por(pai, p, el, m, false, raio, dur, cor, sk)
-	BossPhases.avisar_rede(pontos, el, raio, dur, cor, str(m.mtype))
+	if m is Monster:      # o golpe de um chefe dominado não vira aviso de perigo para os outros
+		BossPhases.avisar_rede(pontos, el, raio, dur, cor, str(m.mtype))
 
 
 ## O que voa em arco até o aviso (bomba acesa ou casulo de teia).

@@ -41,6 +41,8 @@ var _phase := 0.0
 var _time := 0.0
 var _frame := 0
 var _frame_acc := 0.0
+## Andando para trás, de frente para o alvo: os passos tocam ao contrário.
+var recua := false
 var _order_key := ""
 ## Segundos desde o começo da animação atual (golpes e magias usam para o movimento).
 var _anim_t := 0.0
@@ -275,14 +277,14 @@ func _tick_inner(delta: float, new_dir: String, new_anim: String, speed: float) 
 	if ferramenta != na_mao:
 		_empunhar(ferramenta)
 	if anim == "walk" or anim == "run":
-		_phase += delta * speed * 0.085
+		_phase += delta * speed * (-0.085 if recua else 0.085)
 	else:
 		_phase = lerpf(_phase, roundf(_phase / PI) * PI, delta * 8.0)
 	var extra := corpo_extra != null and ritmo_extra.has(anim)
 	_frame_acc += delta * float(ritmo_extra[anim] if extra else ritmo_corpo.get(anim, RITMO.get(anim, FPS)))
 	while _frame_acc >= 1.0:
 		_frame_acc -= 1.0
-		_frame += 1
+		_frame = posmod(_frame - 1, 55440) if recua and (anim == "walk" or anim == "run") else _frame + 1
 	if anim == "sit" and sentado >= 0.0:
 		_frame = int(roundf(sentado)) % 2      # o segundo quadro é a direção do meio
 	if extra:

@@ -118,7 +118,7 @@ func _build_buildings() -> void:
 	var kinds := ["arvore", "arvore_outono", "arvore_escura"]
 	for y in mini(map.h, CONT_Y):
 		for x in map.base_w:
-			var ch := map.at(x, y)
+			var ch := map.enfeite(x, y)
 			var r1 := map.tile_rand(x, y)
 			var j := Vector2(map.tile_rand(x, y, 1), map.tile_rand(x, y, 2)) * 0.6 + Vector2(0.2, 0.2)
 			var og := Vector2(x, y) + j
@@ -293,7 +293,7 @@ func _build_glow() -> void:
 	var n := [0, 0, 0]
 	for y in mini(map.h, CONT_Y):
 		for x in map.base_w:
-			var ch := map.at(x, y)
+			var ch := map.enfeite(x, y)
 			var r := map.tile_rand(x, y, 41)
 			var j := Vector2(map.tile_rand(x, y, 42), map.tile_rand(x, y, 43)) * 0.6 + Vector2(0.2, 0.2)
 			var gp := Vector2(x, y) + j
@@ -339,7 +339,7 @@ func _build_regions() -> void:
 		for x in map.base_w:
 			if x < 58:
 				continue
-			var ch := map.at(x, y)
+			var ch := map.enfeite(x, y)
 			var r1 := map.tile_rand(x, y, 21)
 			var r2 := map.tile_rand(x, y, 22)
 			var j := Vector2(map.tile_rand(x, y, 1), map.tile_rand(x, y, 2)) * 0.6 + Vector2(0.2, 0.2)

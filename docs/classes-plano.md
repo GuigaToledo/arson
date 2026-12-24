@@ -62,6 +62,13 @@ Ceifador: prévia em `prompts/previa-ceifador-isometrico.html`; no jogo na v0.26
   (v0.26.49, aprovado: o ataque dos monstros quase não feria). Tudo vezes 50% no nível 1 da magia, subindo por igual até 100% no 12.
 - A lanterna só solta com 10 almas de quem o Ceifador matou; se já houver aliados, os mais antigos dão lugar aos novos (escolha minha, a confirmar).
 
+Rei do Abismo: no jogo na v0.26.50, pelo painel do mestre (`game/rei_abismo.gd`, `game/chefe_possuido.gd`, `world/rei_fx.gd`, teste `--teste-rei`,
+com `--so-poderes`, `--so-direcoes` e `--so-desempenho`). Folhas: `ferramentas/sprites3d/rei_jogo.py`. Regras aprovadas:
+- Possui um chefe por vez, com 50% da força dele no nível 1 da magia até 100% no 12. Cura só abaixo de metade da vida. Magia negra só com 3 ou mais perto.
+- Todo dominado, levantado ou invocado mantém as próprias magias e poderes (`gm/aliado.gd`). Ficaram de fora: chamar ajudantes e o voo dos dragões.
+- Jogador e invocações ficam sempre de frente para o alvo (`Actor._encara`).
+- Campo de testes no canto do mapa: `WorldMap.CAMPO`.
+
 ## Progressão por nível do personagem (aprovada; no jogo desde a v0.26.46: `scripts/game/progressao.gd`)
 
 Pedido: todos começam com ataque e cura básicos; o nível do personagem abre tudo; primeiro todas no nível 1, depois todas no 2, até o 5;

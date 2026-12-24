@@ -121,6 +121,8 @@ var _cc_cd := {}
 var _ilha := false
 var _slow_t := 0.0
 var _root_t := 0.0
+## Preso pelas mãos de osso do Rei do Abismo: elas já aparecem, então não desenha as raízes.
+var preso_por_maos := false
 ## Magias primordiais (game/prim_ctl.gd): silêncio, lentidão extrema, caos e fraqueza.
 var silencio_t := 0.0
 var lento_x := 1.0
@@ -283,7 +285,7 @@ class StatusFx:
 						var r := 4.0 if j % 2 == 0 else 1.8
 						st.append(p + Vector2.from_angle(j * TAU / 10.0 - PI / 2 + _t * 3.0) * r)
 					ElemArt.poly(self, st, Color(1, 0.9, 0.4))
-		if m._root_t > 0.0:
+		if m._root_t > 0.0 and not m.preso_por_maos:
 			# raízes subindo pelas pernas e prendendo no chão
 			for i in 6:
 				var a := TAU * i / 6.0

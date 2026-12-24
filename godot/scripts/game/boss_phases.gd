@@ -196,7 +196,8 @@ static func soltar(m) -> void:
 	for p in pontos:
 		var q: Vector2 = p
 		por(pai, q, el, m, false)
-	avisar_rede(pontos, el, RAIO, AVISO, Color(0, 0, 0, 0), str(m.mtype))
+	if m is Monster:
+		avisar_rede(pontos, el, RAIO, AVISO, Color(0, 0, 0, 0), str(m.mtype))
 
 
 ## Desenho que o convidado recebe. Não fere ninguém: o dano já foi no anfitrião.
@@ -222,6 +223,9 @@ static func por(pai: Node, pos: Vector2, el: String, dono, so_visual: bool, raio
 	n.raio = raio
 	n.dur = dur
 	n.cor = cor if cor.a > 0.0 else cor_de(el)
+	var de_aliado = dono.get("cor_aviso") if dono != null else null
+	if de_aliado is Color:
+		n.cor = de_aliado      # golpe de chefe dominado: violeta, não é perigo para o jogador
 	n.sk = sk
 	n.el = el
 	n.dono = dono

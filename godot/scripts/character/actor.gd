@@ -122,7 +122,27 @@ var voando := false
 var no_alto := false
 
 
+## Quem este ator encara enquanto luta (jogador e invocações); null = olha para onde anda.
+func _encara() -> Node2D:
+	return null
+
+
+## Vira de frente para o alvo e acompanha se ele andar. A folga evita tremer entre duas direções vizinhas.
+func _olhar_alvo() -> void:
+	var a := _encara()
+	visual.recua = false
+	if a == null:
+		return
+	var v := a.global_position - global_position
+	if v.length() < 6.0:
+		return
+	if absf(Iso.dir_vector(facing).angle_to(v)) > PI / 8.0 + 0.1:
+		facing = Iso.dir_from_vector(v)
+	visual.recua = velocity.length() > 1.0 and Iso.dir_vector(facing).dot(velocity.normalized()) < -0.3
+
+
 func move(d: Vector2, running: bool, delta: float) -> void:
+	var olhava := facing
 	if d.length_squared() > 0.0001:
 		velocity = Iso.ground_velocity(d, run_speed if running else walk_speed)
 		if not voando and walkable.is_valid() and not walkable.call(global_position + velocity * delta * 3.0):
@@ -146,6 +166,9 @@ func move(d: Vector2, running: bool, delta: float) -> void:
 		_action_time -= delta
 		if _action_time <= 0.0:
 			anim = "idle"
+	if _encara() != null:
+		facing = olhava
+	_olhar_alvo()
 	visual.tick(delta, facing, moving_anim(anim, velocity.length() > 1.0, running), velocity.length())
 
 
@@ -279,6 +302,8 @@ static func sprite_body(json_path: String, sufixo := "") -> EquipmentItem:
 				img.shrink_x2()  # redução direta pela metade: o filtro caprichado levava ~20 s para carregar no celular
 			tex = ImageTexture.create_from_image(img)
 		var off := Vector2(PX - float(info.pe[0]), PY - float(info.pe[1]))
+		# folha com cada quadro cortado justo no corpo: [x, y, larg, alt na folha, x, y no quadro virtual]
+		var justos: Array = info.get("recortes", [])
 		for di in SPRITE_DIRS.size():
 			var nm := "%s_%s" % [anim, SPRITE_DIRS[di]]
 			sf.add_animation(nm)
@@ -288,6 +313,10 @@ static func sprite_body(json_path: String, sufixo := "") -> EquipmentItem:
 				at.atlas = tex
 				at.region = Rect2(q * fw * k_res, di * fh * k_res, fw * k_res, fh * k_res)
 				at.margin = Rect2(off.x * k_res, off.y * k_res, (VW - fw) * k_res, (VH - fh) * k_res)
+				if not justos.is_empty():
+					var j: Array = justos[di * n + q]
+					at.region = Rect2(j[0] * k_res, j[1] * k_res, j[2] * k_res, j[3] * k_res)
+					at.margin = Rect2(j[4] * k_res, j[5] * k_res, (VW - j[2]) * k_res, (VH - j[3]) * k_res)
 				sf.add_frame(nm, at)
 		anims.append(anim)
 	for a in SPRITE_ALIAS:

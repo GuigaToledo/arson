@@ -76,7 +76,7 @@ func _edge_of_road(x: int, y: int) -> bool:
 
 
 func _tile(x: int, y: int) -> void:
-	var ch := map.at(x, y)
+	var ch := map.enfeite(x, y)
 	var n := 0
 	match ch:
 		".":

@@ -53,8 +53,10 @@ func _isca() -> Vector2:
 	return Vector2.ZERO
 
 
-## Golpe simples, sem elemento: dez aliados empurrando e prendendo ao mesmo tempo virariam bagunça.
+## Entre um poder e outro, golpe simples: dez aliados empurrando ao mesmo tempo virariam bagunça.
 func _strike() -> void:
+	if _atirar():
+		return
 	_atk_cd = 0.9
 	_passo += 1
 	var tgt := foe
@@ -62,7 +64,7 @@ func _strike() -> void:
 	await get_tree().create_timer(0.25).timeout
 	if dead or not is_instance_valid(tgt) or tgt.dead:
 		return
-	tgt.take_damage(Rules.roll(power(), float(tgt.info.def)), self)
+	_ferir(tgt, 1.0, {"efeito": info.get("efeito_ataque", {})})
 
 
 func take_damage(n: int, src) -> void:

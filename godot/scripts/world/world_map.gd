@@ -7,6 +7,10 @@ extends RefCounted
 ## Cidade murada: M muralha  Q torre  C salão do castelo  G guilda  L loja  F ferraria
 
 const BLOCKED := "~HRMQl"
+## Campo de testes, no canto do mapa: solos lado a lado, sem enfeites nem monstros. Só se chega pelo modo mestre.
+## Em cima: grama, neve, terra, areia, calçada, floresta, rocha e cemitério; embaixo, um lago de lava e um de água.
+const CAMPO := Rect2i(8, 8, 56, 42)
+const CAMPO_MEIO := Vector2(36, 22)        # encontro de neve, terra, floresta e rocha
 const SOLID := "HRMQ"  # bloqueiam a linha de visão
 
 var rows: PackedStringArray = PackedStringArray()
@@ -72,6 +76,11 @@ func at(x: int, y: int) -> String:
 	if y < 0 or y >= h or x < 0 or x >= rows[y].length():
 		return "~"
 	return rows[y][x]
+
+
+## O mesmo que at(), para quem espalha árvores, enfeites e monstros: o campo de testes fica vazio.
+func enfeite(x: int, y: int) -> String:
+	return "~" if CAMPO.has_point(Vector2i(x, y)) else at(x, y)
 
 
 ## Número pseudoaleatório fixo por tile (para espalhar árvores sempre igual).

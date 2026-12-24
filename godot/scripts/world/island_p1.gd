@@ -189,6 +189,8 @@ func nome_regiao(pos: Vector2) -> String:
 	var y := int(floor(gp.y))
 	if x >= CIDADE.position.x and x <= CIDADE.end.x and y >= CIDADE.position.y and y <= CIDADE.end.y:
 		return "Cidade Murada"
+	if WorldMap.CAMPO.has_point(Vector2i(x, y)):
+		return "Campo de testes"
 	var grade: Array = continente.get("grade", [])
 	if y < 0 or y >= grade.size() or x < 0 or x >= str(grade[y]).length() or map.at(x, y) == "~":
 		return ""
@@ -363,7 +365,7 @@ func _procurar_lugar(area: String, usados: Array, folga: int, dist_chefe: float,
 			if area == "vila":
 				if x >= 58 or y >= 54 or gp.distance_to(VILA_CENTRO) < 15.0 or gp.distance_to(map.spawn) < 18.0:
 					continue
-			elif x < 58 or str(_region_for(map.at(x, y), x, y).get("nome", "")) != area:
+			elif x < 58 or str(_region_for(map.enfeite(x, y), x, y).get("nome", "")) != area:
 				continue
 			if CIDADE.grow(6).has_point(Vector2i(x, y)):
 				continue

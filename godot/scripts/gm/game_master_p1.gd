@@ -28,7 +28,7 @@ var vel_mult := 1.0
 var pos_anterior := Vector2.INF
 var _mask_orig := 1
 var _layer_orig := 1
-const LOCAIS := [["Praça da cidade", Vector2(289, 364)], ["Castelo", Vector2(289, 363)], ["Guilda (dentro)", Vector2(275, 337)], ["Templo (dentro)", Vector2(296, 336)], ["Vila dos Slimes", Vector2(325, 363)], ["Selva", Vector2(288, 386)], ["Colinas dos Ogros", Vector2(200, 438)], ["Fortaleza do Lorde", Vector2(421, 277)], ["Pântano", Vector2(104, 350)], ["Caldeira", Vector2(430, 203)], ["Vendaval", Vector2(531, 326)]]
+const LOCAIS := [["Praça da cidade", Vector2(289, 364)], ["Campo de testes", WorldMap.CAMPO_MEIO], ["Castelo", Vector2(289, 363)], ["Guilda (dentro)", Vector2(275, 337)], ["Templo (dentro)", Vector2(296, 336)], ["Vila dos Slimes", Vector2(325, 363)], ["Selva", Vector2(288, 386)], ["Colinas dos Ogros", Vector2(200, 438)], ["Fortaleza do Lorde", Vector2(421, 277)], ["Pântano", Vector2(104, 350)], ["Caldeira", Vector2(430, 203)], ["Vendaval", Vector2(531, 326)]]
 const FAV := "user://gm_favoritos.json"
 
 
@@ -92,10 +92,12 @@ func _reg(txt: String) -> void:
 const Aliado := preload("res://scripts/gm/aliado.gd")
 const MortoVivo := preload("res://scripts/game/morto_vivo.gd")
 const Ceifador := preload("res://scripts/game/ceifador.gd")
+const ReiAbismo := preload("res://scripts/game/rei_abismo.gd")
 const ItemNoChao := preload("res://scripts/world/item_no_chao.gd")
 const MAX_ALIADAS := 8
 var aliadas: Array = []
 var ceifador: Node2D
+var rei: Node2D
 var _subindo := 0  # sombras ainda saindo da cova: já ocupam vaga
 
 
@@ -159,8 +161,28 @@ func invocar_ceifador(nivel: int) -> void:
 	_reg("invocou o Ceifador (magia nível %d)" % nivel)
 
 
+## Rei do Abismo (Necromancer, em teste): um só por vez, como o Ceifador.
+func invocar_rei(nivel: int) -> void:
+	if is_instance_valid(rei) and not rei.dead:
+		rei.nivel_magia = clampi(nivel, 1, ReiAbismo.NIVEL_MAX)
+		rei._recalc()
+		rei.heal(rei.max_hp)
+		return
+	rei = ReiAbismo.criar(p, nivel)
+	if rei == null:
+		return
+	rei.position = p.global_position + Vector2(110, 40)
+	if Actor.walkable.is_valid() and not Actor.walkable.call(rei.position):
+		rei.position = p.global_position
+	p.get_parent().add_child(rei)
+	_reg("invocou o Rei do Abismo (magia nível %d)" % nivel)
+
+
 func remover_aliadas() -> int:
 	var n := 0
+	if is_instance_valid(rei):
+		rei.queue_free()
+		n += 1
 	if is_instance_valid(ceifador):
 		ceifador.queue_free()
 		n += 1

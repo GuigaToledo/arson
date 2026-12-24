@@ -86,6 +86,9 @@ func _draw_tags() -> void:
 		if mon and mon.visual.body_item != null and mon.visual.body_item.has_meta("topo"):
 			h = maxf(34.0, float(mon.visual.body_item.get_meta("topo")) + 6.0) * float(mon.info.scale)
 			h -= mon.visual.position.y  # voando, o nome sobe junto
+		elif actor is Summon and actor.visual.body_item != null and actor.visual.body_item.has_meta("topo"):
+			# invocação grande (chefe dominado, Rei do Abismo): nome acima da cabeça
+			h = maxf(h, minf(230.0, float(actor.visual.body_item.get_meta("topo")) * actor.visual.scale.y + 6.0))
 		elif actor.visual != null and actor.visual.sentado >= 0.0:
 			h += -actor.visual.position.y - 24.0      # sentado na nuvem: mais alto que o chão, mais baixo que em pé
 		var pos := actor.get_global_transform_with_canvas() * Vector2(0, -h)

@@ -165,6 +165,11 @@ func _physics_process(delta: float) -> void:
 		_soltar_almas()
 
 
+## No meio de um golpe ou poder a direção não muda: o desenho do corte segue a direção do começo.
+func _encara() -> Node2D:
+	return null if _ocupada > 0.0 else super()
+
+
 ## Uma ceifada: fere todos num arco largo à frente.
 func _strike() -> void:
 	_atk_cd = GOLPE + 0.25

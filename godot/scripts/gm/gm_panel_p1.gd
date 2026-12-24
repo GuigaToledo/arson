@@ -336,6 +336,13 @@ func _aba_criaturas() -> Control:
 		gm.invocar_ceifador(int(nc.value))
 		msg.text = "Ceifador ao seu lado (magia nível %d). As almas de quem ele matar enchem a lanterna." % int(nc.value))
 	ha.add_child(bc)
+	var bre := Button.new()
+	bre.text = "Rei do Abismo"
+	bre.tooltip_text = "Invocação do Necromancer em teste: corte de fogo, rugido, magia negra, sangue que cura e a posse de um chefe derrotado"
+	bre.pressed.connect(func():
+		gm.invocar_rei(int(nc.value))
+		msg.text = "Rei do Abismo chegando (magia nível %d). Derrote um chefe perto dele para ele possuir o corpo." % int(nc.value))
+	ha.add_child(bre)
 	ha.add_child(nc)
 	var bd := Button.new()
 	bd.text = "Dispensar aliadas"

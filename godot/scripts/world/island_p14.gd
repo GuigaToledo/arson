@@ -251,6 +251,8 @@ func start_game(slot: int) -> void:
 			preload("res://scripts/world/teste_quadrados.gd").run(self)
 	if "--teste-ceifador" in _test_args():
 		preload("res://scripts/world/teste_ceifador.gd").run(self)
+	if "--teste-rei" in _test_args():
+		preload("res://scripts/world/teste_rei.gd").run(self)
 	if "--teste-mortos" in _test_args():
 		preload("res://scripts/world/teste_mortos.gd").run(self)
 	if "--teste-vermagias" in _test_args():

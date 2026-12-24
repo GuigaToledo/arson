@@ -278,6 +278,8 @@ func _tick_status(delta: float) -> bool:
 		_cc_cd[k] = float(_cc_cd[k]) - delta
 	_slow_t -= delta
 	_root_t -= delta
+	if _root_t <= 0.0:
+		preso_por_maos = false
 	silencio_t -= delta
 	lento_t -= delta
 	caos_t -= delta

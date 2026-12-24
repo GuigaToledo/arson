@@ -149,7 +149,7 @@ func _spawn_monsters() -> void:
 	var densidade := Ajustes.geral("monstros_no_mapa")
 	for y in mini(map.h, CONT_Y):
 		for x in map.base_w:
-			var ch := map.at(x, y)
+			var ch := map.enfeite(x, y)
 			var gp := Vector2(x + 0.5, y + 0.5)
 			if gp.distance_to(map.spawn) < 10.0 or not map.walkable_grid(gp):
 				continue

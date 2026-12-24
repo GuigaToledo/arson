@@ -3,12 +3,9 @@ extends RefCounted
 ## almas com 50% a 100% da força e sumiço com ele. Com janela e --saida=<pasta>, fotografa. Imprime "CEIFADOR ok".
 
 
-static func run(ilha) -> void:
+## Personagem pronto e campo limpo num lugar aberto, para os testes das invocações. Devolve o mestre do jogo, ou null.
+static func preparar(ilha):
 	var tree: SceneTree = ilha.get_tree()
-	var saida := ""
-	for a in OS.get_cmdline_user_args():
-		if str(a).begins_with("--saida="):
-			saida = str(a).split("=", true, 1)[1]
 	await tree.create_timer(4.0).timeout
 	var p: Player = ilha.player
 	p.immortal_t = 1.0e9
@@ -28,38 +25,42 @@ static func run(ilha) -> void:
 	p.invis = true
 	var gm = preload("res://scripts/gm/game_master.gd").new() if GameMaster.inst == null else GameMaster.inst
 	gm.p = p
+	for m in tree.get_nodes_in_group("monsters"):
+		m.queue_free()
+	# campo de testes, no canto do mapa. Com --solo=x,y (em passos), outro ponto dele
+	var onde := WorldMap.CAMPO_MEIO
+	for a in OS.get_cmdline_user_args():
+		if str(a).begins_with("--solo="):
+			var xy := str(a).split("=")[1].split(",")
+			onde = Vector2(float(xy[0]), float(xy[1]))
+	p.global_position = Iso.to_screen(onde)
+	await tree.create_timer(1.0).timeout
+	var ficou: bool = p.global_position.distance_to(Iso.to_screen(onde)) < 60.0
+	if not ficou:
+		print("TESTE FALHOU: o personagem não ficou no campo de testes")
+		tree.quit()
+		return null
+	return gm
+
+
+static func run(ilha) -> void:
+	var tree: SceneTree = ilha.get_tree()
+	var saida := ""
+	for a in OS.get_cmdline_user_args():
+		if str(a).begins_with("--saida="):
+			saida = str(a).split("=", true, 1)[1]
+	var gm = await preparar(ilha)
+	if gm == null:
+		return
+	var p: Player = ilha.player
 	var falhas := []
 	var foto := func(nome: String):
 		if saida != "":
 			await RenderingServer.frame_post_draw
 			ilha.get_viewport().get_texture().get_image().save_jpg("%s/%s.jpg" % [saida, nome], 0.92)
-	# campo limpo num lugar aberto fora da vila
-	var lugares := []
-	for m in tree.get_nodes_in_group("monsters"):
-		if not m.boss and not Rules.is_safe(m.global_position) and m.level < 40:
-			var livre := true
-			for i in 16:
-				var pt: Vector2 = m.global_position + Vector2.from_angle(i * TAU / 16.0) * Vector2(260, 160)
-				livre = livre and Actor.walkable.call(pt) and not Rules.is_safe(pt)
-			if livre:
-				lugares.append(m.global_position)
-	for m in tree.get_nodes_in_group("monsters"):
-		m.queue_free()
-	# alguns pontos o jogo recusa e devolve o personagem à vila: tenta até ficar num deles
-	var ficou := false
-	for l in lugares.slice(0, 12):
-		p.global_position = l
-		await tree.create_timer(0.6).timeout
-		if p.global_position.distance_to(l) < 60.0 and not Rules.is_safe(p.global_position):
-			ficou = true
-			break
-	if not ficou:
-		print("CEIFADOR FALHOU sem lugar para o teste (%d candidatos)" % lugares.size())
-		tree.quit()
-		return
 	p.camera.reset_smoothing()
 	if saida != "":
-		p.camera.zoom = Vector2.ONE * 1.6
+		p.camera.zoom = Vector2.ONE * Settings.ZOOM_MIN
 	await tree.create_timer(1.0).timeout
 	gm.invocar_ceifador(1)
 	var c = gm.ceifador
