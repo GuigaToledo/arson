@@ -27,7 +27,12 @@ static func jogador(quem):
 
 static func ritmo(quem) -> float:
 	var p = jogador(quem)
-	return PACTO_RITMO if p != null and p.pacto_t > 0.0 else 1.0
+	if p == null:
+		return 1.0
+	var x := PACTO_RITMO if p.pacto_t > 0.0 else 1.0
+	if quem != p and float(p.nbuf.get("trono", 0.0)) > 0.0:      # do trono, o rei manda sem descanso
+		x *= float(p.nval.get("trono", TRONO_RITMO))
+	return x
 
 
 ## Golpe de verdade (não o que veio da rede) prestes a cair em m. Devolve o dano com os bônus.
@@ -140,6 +145,8 @@ static func passa(p, delta: float) -> void:
 
 
 const AVATAR_BARRA := 0.5
+const TRONO_BARRA := 0.5
+const TRONO_RITMO := 3.0            # as invocações agem três vezes mais rápido
 
 
 ## O Avatar da Morte barra metade do dano e não morre enquanto durar. Muralha de Ossos: quem está dentro do anel (o jogador e as invocações dele) apanha menos.
@@ -149,6 +156,8 @@ static func protege(quem, n: int) -> int:
 		n = clampi(int(round(n * (1.0 - AVATAR_BARRA))), 0, maxi(0, int(p.hp) - 1))
 		if n <= 0:
 			return 0
+	if p != null and p == quem and float(p.nbuf.get("trono", 0.0)) > 0.0:
+		n = maxi(1, int(round(n * (1.0 - TRONO_BARRA))))
 	if p == null or float(p.nbuf.get("muralha", 0.0)) <= 0.0 or Rules.gdist(p.global_position, quem.global_position) > float(p.nval.get("muralha", 0.0)) + 0.6:
 		return n
 	if p.has_meta("muralha") and is_instance_valid(p.get_meta("muralha")):

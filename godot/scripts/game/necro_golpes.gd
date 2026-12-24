@@ -38,15 +38,20 @@ const CEIFA := "necro:ceifa"
 const PROCISSAO := "necro:procissao"
 const NOITE := "necro:noite"
 const NOVAS4 := [PODRIDAO, CEMITERIO, BANQUETE, CEIFA, PROCISSAO, NOITE]
-# primordiais (277 a 332): regras em necro_prim.gd
+# primordiais (277 a 386): regras em necro_prim.gd
 const LUA := "prim:lua"
 const EXERCITO := "prim:exercito"
 const AVATAR := "prim:avatar"
 const CORACAO := "prim:coracao"
 const ECLIPSE := "prim:eclipse"
-const PRIMS := [LUA, EXERCITO, AVATAR, CORACAO, ECLIPSE]
+const JULGAMENTO := "prim:julgamento"
+const DRAGAO := "prim:dragao"        # a montaria: quem voa é game/prim_ctl_p1.gd
+const FUSAO := "prim:fusao"
+const TRONO := "prim:trono"
+const PRIMS := [LUA, EXERCITO, AVATAR, CORACAO, ECLIPSE, JULGAMENTO, FUSAO, TRONO]
 const COM_GOLPE := [ESPINHOS, GARRAS, SANGRIA, MEDO, LANCA, EXPLOSAO, TRANSFUSAO, CORVOS, CASULO, PRAGA, CORRENTES, CRANIOS, PACTO, CEGUEIRA, COSTELAS,
-	MANTO, HEMORRAGIA, MARCA, MURALHA, MARE, OLHO, FOME, PODRIDAO, CEMITERIO, BANQUETE, CEIFA, PROCISSAO, NOITE, LUA, EXERCITO, AVATAR, CORACAO, ECLIPSE]      # por extenso: o Godot 4.4 (o do instalador) não soma listas em constante
+	MANTO, HEMORRAGIA, MARCA, MURALHA, MARE, OLHO, FOME, PODRIDAO, CEMITERIO, BANQUETE, CEIFA, PROCISSAO, NOITE, LUA, EXERCITO, AVATAR, CORACAO, ECLIPSE,
+	JULGAMENTO, FUSAO, TRONO]      # por extenso: o Godot 4.4 (o do instalador) não soma listas em constante
 const MAX_CORPOS := 10
 const PARTES_GARRAS := [0.28, 0.28, 0.44]
 const CORTE := 0.25                # Sangria: parte do dano no corte; o resto sai em 6 pulsos

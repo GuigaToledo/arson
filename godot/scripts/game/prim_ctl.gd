@@ -393,10 +393,13 @@ func _physics_process(delta: float) -> void:
 	var alto := 0.0
 	if pl.voando:
 		alto = _telhado.passo(pl)
-	_voo_y = lerpf(_voo_y, -44.0 - alto if pl.voando else 0.0, minf(1.0, delta * 8.0))
-	_telhado.camada(pl, _voo_y)
+	var m := Nuvem.de(pl)
+	if pl.voando and m != null:
+		_base_y = m.SUBIDA
+	_voo_y = lerpf(_voo_y, _base_y - alto if pl.voando else 0.0, minf(1.0, delta * 8.0))
+	_telhado.camada(pl, _voo_y - _base_y - 44.0)      # voo_telhado conta com a altura da nuvem
 	if pl.visual != null:
-		pl.visual.position.y = _voo_y
+		pl.visual.position.y = float(pl.get_meta("assento")) if pl.has_meta("assento") else _voo_y      # assento: o Trono do Rei Morto
 	if prismas_t > 0.0:
 		prismas_t -= delta
 		if prismas_t > 1.0 and not pl.dead and not LuzFx.cristais_vivos(self):

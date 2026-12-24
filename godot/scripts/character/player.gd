@@ -192,6 +192,10 @@ func _passo_fisico(delta: float) -> void:
 		_mover_esquiva(delta)
 		return
 	var d := _direcao_entrada()
+	if float(nbuf.get("trono", 0.0)) > 0.0:      # sentado no Trono do Rei Morto: só a mão do jogador levanta
+		target = null
+		if d != Vector2.ZERO:
+			load("res://scripts/game/necro_prim.gd").levantar(self)
 	if d != Vector2.ZERO:
 		target = null
 	elif target != null:

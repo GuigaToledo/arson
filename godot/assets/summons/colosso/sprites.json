@@ -1,0 +1,1 @@
+{"tamanho": 280, "pe_quadro": [140, 219], "anims": {"idle": {"n": 1, "quadro": [280, 280], "pe": [140, 219]}, "walk": {"n": 6, "quadro": [280, 280], "pe": [140, 219]}, "golpe": {"n": 6, "quadro": [280, 280], "pe": [140, 219]}}, "escala": 1.3, "sombra": [74, 30]}

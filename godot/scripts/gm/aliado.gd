@@ -91,7 +91,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	if not puppet and not dead and golpe.is_empty() and is_instance_valid(owner_p):
-		_poderes(delta)
+		_poderes(delta * NecroEstados.ritmo(self))
 	super(delta)
 
 

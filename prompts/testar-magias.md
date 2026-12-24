@@ -439,3 +439,11 @@ Teste automático: `--teste-necro --so-novas` (uma só: `--parte=escudo`, `espin
 - [ ] Eclipse (332): com um chefe grande e com vários monstros.
 - [ ] As cinco com ícone, na espiral e entrando sozinhas no automático.
 - [ ] **Não testado com duas pessoas:** o amigo vê as cinco.
+
+## Necromancer: primordiais 345 a 386 — v0.26.63
+
+- [ ] Julgamento das Almas (345): com muitos monstros, com corpos no chão e com um chefe grande.
+- [ ] Dragão da Cova (359): voar nas oito direções, lançar magia voando, passar por cima de telhados, pousar e trocar de mapa montado.
+- [ ] Fusão Profana (373): com o grupo cheio; morrer, trocar de mapa e deixar o tempo acabar: as invocações têm de voltar.
+- [ ] Trono do Rei Morto (386): sentar, andar para levantar, e usar com o automático ligado.
+- [ ] **Não testado com duas pessoas:** o amigo vê as quatro (o colosso ainda não aparece para o amigo, só a entrada dele).

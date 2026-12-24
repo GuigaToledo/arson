@@ -578,6 +578,6 @@ func summons_state() -> Array:
 	var out := []
 	for sm in summons.values():
 		# Ceifador e Rei do Abismo ainda não têm corpo na rede: sairiam como elementais de fogo
-		if is_instance_valid(sm) and not sm.dead and not sm.quieto:
+		if is_instance_valid(sm) and not sm.dead and not sm.quieto and not sm.has_meta("fundida"):
 			out.append([int(sm.global_position.x), int(sm.global_position.y), str(sm.els[0]), 1 if sm.fused else 0, sm.facing, sm.anim])
 	return out

@@ -341,7 +341,7 @@ func _auto_prim() -> bool:
 	var dd := Rules.gdist(global_position, foe.global_position)
 	for casa in bar:
 		var id := str(casa)
-		if not id.begins_with("prim:") or ["prim:fenda", "prim:voar", "prim:transposicao"].has(id) or not spell_unlocked(id):
+		if not id.begins_with("prim:") or ["prim:fenda", "prim:voar", "prim:dragao", "prim:transposicao"].has(id) or not spell_unlocked(id):
 			continue
 		var s := Spells.get_spell(id, classe)
 		if float(cds.get(id, 0.0)) > 0.0 or mp < float(s.mana) or dd > 9.0:

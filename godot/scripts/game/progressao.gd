@@ -29,7 +29,8 @@ const PRIMS := {
 		"prim:silencio", "prim:voar", "prim:renasc", "prim:lanca", "prim:cata"],
 	"druida": ["prim:eco", "prim:singularidade", "prim:refracao", "prim:transposicao", "prim:materia", "prim:morte", "prim:genese",
 		"prim:silencio", "prim:fenda", "prim:escudo", "prim:renasc", "prim:cata"],
-	"necromancer": ["prim:ascensao", "prim:dizimo", "prim:lua", "prim:exercito", "prim:avatar", "prim:coracao", "prim:eclipse", "prim:cata"],
+	"necromancer": ["prim:ascensao", "prim:dizimo", "prim:lua", "prim:exercito", "prim:avatar", "prim:coracao", "prim:eclipse",
+		"prim:julgamento", "prim:dragao", "prim:fusao", "prim:trono", "prim:cata"],
 }
 ## O que espera o Necromancer (as invocações dele viram uma magia só, de 12 níveis).
 const NECROMANCER := {"prim:ascensao": 250, "prim:dizimo": 264, "natureza:5": 30, "agua:5": 50, "vento:5": 70, "fogo:5": 90,

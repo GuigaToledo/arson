@@ -257,7 +257,7 @@ func _physics_process(delta: float) -> void:
 		_desenhar_corte()
 	_tick_cortes(delta)
 	for k in _cd:
-		_cd[k] -= delta
+		_cd[k] -= delta * NecroEstados.ritmo(self)
 	if _chegando:
 		return
 	_olha_t -= delta

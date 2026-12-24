@@ -171,6 +171,12 @@ r=np.hypot(qx,qy+.18); an=np.arctan2(qy+.18,qx); n=fbm(np.cos(an)*2.4+3,np.sin(a
 b=im([.02+.55*co*n+1.0*an_,.008+.16*co*n+.80*an_,.045+1.1*co*n+1.0*an_],m)
 for (x,y,w,c) in [(26,64,17,11),(72,68,18,13),(49,70,11,12)]: b=larg(b,reg(OB,c,0,160,160),x,y,w,0,1.7)
 R_.append(b)
+# primordiais 345 a 386
+JU,DR,CL,TR=[J(n) for n in ('juiz','dragao')]+[Image.open('godot/assets/summons/colosso/golpe.webp').convert('RGBA'),J('trono')]
+R_.append(larg(Image.alpha_composite(halo(violeta,1.8),fumaca(((.03,.01,.06),(.34,.14,.50)),.9,2.5,31)),JU.crop((110,60,402,352)),48,50,94,0,1.5))
+R_.append(larg(Image.alpha_composite(halo(violeta,1.9),fumaca(((.03,.01,.06),(.30,.12,.55)),.8,2.6,33)),DR.crop((336,280+20,672,280+230)),48,50,118,0,1.6))
+R_.append(larg(Image.alpha_composite(halo((1.,.10,.06),1.6),fumaca(((.05,.0,.02),(.40,.05,.10)),.9,2.4,35)),CL.crop((560,560,840,840)),48,52,118,0,1.6))
+R_.append(larg(Image.alpha_composite(halo((1.,.08,.05),2.0),fumaca(ver2,.8,2.6,37)),TR.crop((640,0,960,352)),48,50,84,0,1.5))
 F=Image.new('RGBA',(N*len(R_),N))
 for i,x in enumerate(R_): F.paste(x.resize((N,N),Image.LANCZOS),(i*N,0))
 F.save('godot/assets/vf/magia/necro_icones.webp',quality=94)

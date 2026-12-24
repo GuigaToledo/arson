@@ -91,9 +91,9 @@ const SPELLS := {
 ## Braços da espiral (docs/classes-plano.md). "breve" = nome e nível já na tabela, magia ainda não existe; nomes provisórios.
 const RETRATOS := ["ceifador", "natureza", "agua", "vento", "fogo", "terra", "gelo", "raio", "lava", "rei"]
 const BRACOS := [
-	{"nome": "Invocação", "cor": Color(0.62, 0.35, 1.0), "prontas": [MORTOS, CHAMADO], "breve": [], "prim": ["prim:ascensao", G.EXERCITO]},
+	{"nome": "Invocação", "cor": Color(0.62, 0.35, 1.0), "prontas": [MORTOS, CHAMADO], "breve": [], "prim": ["prim:ascensao", G.EXERCITO, G.FUSAO, G.TRONO]},
 	{"nome": "Escuridão", "cor": Color(0.36, 0.42, 0.95), "prontas": [G.GARRAS, G.MEDO, G.CORVOS, G.CORRENTES, G.CEGUEIRA, G.MANTO, G.OLHO, G.FOME, G.PROCISSAO, G.NOITE], "prim": [G.ECLIPSE], "breve": []},
-	{"nome": "Morte", "cor": Color(0.86, 0.80, 0.68), "prontas": [OSSO, G.ESCUDO, G.ESPINHOS, G.EXPLOSAO, G.PRAGA, G.CRANIOS, G.COSTELAS, G.MURALHA, G.PODRIDAO, G.CEMITERIO], "prim": ["prim:dizimo", G.AVATAR], "breve": []},
+	{"nome": "Morte", "cor": Color(0.86, 0.80, 0.68), "prontas": [OSSO, G.ESCUDO, G.ESPINHOS, G.EXPLOSAO, G.PRAGA, G.CRANIOS, G.COSTELAS, G.MURALHA, G.PODRIDAO, G.CEMITERIO], "prim": ["prim:dizimo", G.AVATAR, G.JULGAMENTO, G.DRAGAO], "breve": []},
 	{"nome": "Sangue", "cor": Color(0.88, 0.12, 0.18), "prontas": [GOLE, G.SANGRIA, G.LANCA, G.TRANSFUSAO, G.CASULO, G.PACTO, G.HEMORRAGIA, G.MARCA, G.MARE, G.BANQUETE, G.CEIFA], "prim": [G.LUA, G.CORACAO], "breve": []},
 ]
 
@@ -392,7 +392,7 @@ static func automatico(p: Player) -> void:
 ## Símbolo da magia na barra e no Grimório: a mão de osso e a caveira do próprio jogo.
 const ICONES := [G.ESCUDO, G.ESPINHOS, G.GARRAS, G.SANGRIA, G.MEDO, G.LANCA, G.EXPLOSAO, G.TRANSFUSAO, G.CORVOS, G.CASULO, G.PRAGA, G.CORRENTES, G.CRANIOS, G.PACTO,
 	G.CEGUEIRA, G.COSTELAS, G.MANTO, G.HEMORRAGIA, G.MARCA, G.MURALHA, G.MARE, G.OLHO, G.FOME, G.PODRIDAO, G.CEMITERIO, G.BANQUETE, G.CEIFA, G.PROCISSAO, G.NOITE,
-	G.LUA, G.EXERCITO, G.AVATAR, G.CORACAO, G.ECLIPSE]      # ordem da folha
+	G.LUA, G.EXERCITO, G.AVATAR, G.CORACAO, G.ECLIPSE, G.JULGAMENTO, G.DRAGAO, G.FUSAO, G.TRONO]      # ordem da folha
 static var _imagens := {}          # sem guardar, a imagem é solta antes de aparecer (fica um quadrado branco)
 
 

@@ -41,6 +41,10 @@ const DADOS := {
 	"avatar": ["Avatar da Morte", "Morte · transformação", "Você vira um ceifador gigante por 16 s. A foice ceifa sozinha tudo em volta e mata na hora quem estiver no fim; o grupo bate 80% mais forte, você leva metade do dano e a morte não aceita você.", 180, 80.0, Color(0.86, 0.80, 0.68), 240.0, 31.0],
 	"coracao": ["Coração do Abismo", "Sangue · área", "Um coração colossal sobe de uma cratera e bate por 12 s. Cada batida fere todos num raio enorme, cura o grupo e deixa todos 10% mais fortes, somando a cada batida. No fim ele se rasga.", 180, 60.0, Color(0.80, 0.05, 0.10), 190.0, 25.0],
 	"eclipse": ["Eclipse", "Escuridão · chuva de lanças", "O sol morre atrás de um disco negro e lanças de obsidiana caem sem parar, por 12 s, em cada inimigo à vista.", 190, 65.0, Color(0.50, 0.22, 0.90), 200.0, 26.0],
+	"julgamento": ["Julgamento das Almas", "Morte · área", "Um juiz de chifres sobe da terra e pesa as almas arrancadas de todos em volta. No veredito cada alma volta e explode dentro do próprio corpo, e as almas dos caídos mergulham nos vivos.", 200, 45.0, Color(0.86, 0.80, 0.68), 320.0, 42.0],
+	"dragao": ["Dragão da Cova", "Montaria", "Um dragão esqueleto arrebenta o chão e você voa montado nele, gastando 10 de mana por segundo. Usar de novo desmonta.", 0, 2.0, Color(0.62, 0.35, 1.0), 0.0, 0.0],
+	"fusao": ["Fusão Profana", "Invocação · colosso", "Todas as invocações se fundem num colosso com a vida e a força somadas, que esmaga em área com os dois punhos por 25 s. No fim elas voltam curadas.", 220, 90.0, Color(0.70, 0.30, 1.0), 0.0, 0.0],
+	"trono": ["Trono do Rei Morto", "Invocação · comando", "Um trono de ossos sobe debaixo de você. Sentado, por 15 s, você leva metade do dano e o grupo inteiro ataca sem descanso. Andar levanta você do trono.", 220, 95.0, Color(0.88, 0.12, 0.18), 0.0, 0.0],
 	# Centrais autorizadas (dados em Pilares.NOVAS; números a validar no balanceamento).
 	"lanca": ["Lança Solar", "Fogo · linha", "Por 5 s você canaliza um feixe solar que varre o campo à frente, atravessa os inimigos, ignora escudos e deixa o chão em chamas por mais 5 s. Dano 60 + 10 por nível.", 160, 60.0, Color(1.0, 0.753, 0.302), 60.0, 10.0],
 	"renasc": ["Renascimento Primordial", "Luz · grupo", "Reanima todos os aliados caídos com 50% da vida, cura o grupo em 30% da vida máxima, remove debuffs e dá 3 s de invulnerabilidade. Cura 40 + 8 por nível.", 200, 180.0, Color(1.0, 0.969, 0.8), 40.0, 8.0],
@@ -53,6 +57,10 @@ const DO_NECRO := {
 	"exercito": {"els": ["escuridao"], "dur": 20.0, "radius": 9.0, "range": 9.0},
 	"avatar": {"els": ["morte"], "dur": 16.0, "radius": 3.4, "range": 3.4},
 	"coracao": {"els": ["sangue"], "dur": 12.0, "radius": 6.0, "range": 7.0},
+	"julgamento": {"els": ["morte"], "dur": 4.0, "radius": 8.0, "range": 8.0},
+	"dragao": {"els": ["morte"]},
+	"fusao": {"els": ["escuridao"], "dur": 25.0, "radius": 3.2, "range": 9.0},
+	"trono": {"els": ["sangue"], "dur": 15.0, "radius": 9.0, "range": 9.0},
 	"eclipse": {"els": ["escuridao"], "dur": 12.0, "radius": 9.0, "range": 9.0},
 }
 

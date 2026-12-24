@@ -35,6 +35,7 @@ var solar := {}
 var essencias: Array = []
 var ascensoes: Array = []
 var _voo_y := 0.0
+var _base_y := -44.0             # altura da montaria: a nuvem ou o dragão esqueleto
 var _mask_antes := 1
 var _telhado := preload("res://scripts/game/voo_telhado.gd").new()
 
@@ -401,7 +402,7 @@ func lancar(id: String, s: Dictionary, aim: Vector2, pw: float) -> bool:
 	match id.get_slice(":", 1):
 		"fenda": return _fenda()
 		"escudo": return _escudo(pw)
-		"voar": return _voar()
+		"voar", "dragao": return _voar()
 		"refracao":
 			prismas_t = 30.0
 			_abre_prismas = true

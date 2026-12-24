@@ -36,10 +36,20 @@ static func de(quem: Actor) -> Node:
 	return quem.get_node_or_null("NuvemVoadora")
 
 
+## O Necromancer monta o dragão esqueleto no lugar da nuvem.
+static func _dragao(quem: Actor) -> bool:
+	return str(quem.get("vocacao")) == "necromancer" or quem.get("montaria") == true
+
+
+## O que os outros jogadores recebem como animação de quem voa ("" = não está voando).
+static func na_rede(quem: Actor) -> String:
+	return "" if de(quem) == null else ("monta" if _dragao(quem) else "sit")
+
+
 static func chamar(quem: Actor, erguer := false) -> void:
 	if de(quem) != null:
 		return
-	var n: Node = load("res://scripts/world/nuvem_voadora.gd").new()
+	var n: Node = load("res://scripts/world/dragao_voador.gd" if _dragao(quem) else "res://scripts/world/nuvem_voadora.gd").new()
 	n.name = "NuvemVoadora"
 	n.dono = quem
 	n.ergue = erguer
