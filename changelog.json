@@ -1,5 +1,17 @@
 [
  {
+  "versao": "0.26.63",
+  "data": "2026-12-24",
+  "titulo": "Necromancer completo: juiz das almas, dragão esqueleto, colosso e trono",
+  "itens": [
+   "Julgamento das Almas (345): um juiz de chifres sobe da terra, arranca e pesa as almas de todos em volta; no veredito cada alma volta e explode dentro do próprio corpo",
+   "Dragão da Cova (359): um dragão esqueleto arrebenta o chão e você voa montado nele, por cima dos telhados; usar de novo desmonta",
+   "Fusão Profana (373): todas as invocações viram um colosso com a vida e a força somadas, que esmaga em área; no fim elas voltam curadas",
+   "Trono do Rei Morto (386): sentado no trono de ossos você leva metade do dano e o grupo ataca três vezes mais rápido; andar levanta",
+   "As primordiais do Necromancer não desenham mais o círculo mágico no chão"
+  ]
+ },
+ {
   "versao": "0.26.62",
   "data": "2026-12-24",
   "titulo": "Necromancer: cinco magias primordiais, do nível 277 ao 332",
