@@ -1,5 +1,19 @@
 [
  {
+  "versao": "0.26.57",
+  "data": "2026-12-24",
+  "titulo": "Grupo do Necromancer sempre mais forte",
+  "itens": [
+   "Levantar os Mortos escolhe primeiro os corpos de maior nível; com o grupo cheio, o mais forte toma o lugar do mais fraco",
+   "O Ceifador só guarda almas que melhoram o grupo, completa os lugares vazios sem esperar dez almas e deixa os chefes para os poderes de chefe",
+   "O Rei do Abismo possui sempre o chefe de maior nível e só troca por um mais forte",
+   "Monstro levantado volta com a força do nível que tinha",
+   "DPS: linha nova Aliados mostra quanto do dano vem das invocações e capturas",
+   "Veneno e fogo dos aliados entram na conta dos aliados, e agora também contam para quem joga no mundo de um amigo",
+   "Aliados batem no boneco de treino quando ele é o seu alvo, para medir o DPS do grupo todo"
+  ]
+ },
+ {
   "versao": "0.26.56",
   "data": "2026-12-24",
   "titulo": "Oito magias do Necromancer",
