@@ -1,5 +1,18 @@
 [
  {
+  "versao": "0.26.58",
+  "data": "2026-12-24",
+  "titulo": "Barra de vida dos chefes",
+  "itens": [
+   "Nome, nível e vida do chefe logo abaixo do Grande Sábio enquanto ele luta com você ou com as suas invocações; some quando ele larga de vocês",
+   "Os chefes agora também atacam as invocações",
+   "Invocação morta em combate volta 10 segundos depois; a foto dela embaixo do seu retrato escurece e mostra a contagem",
+   "Chamado do Abismo: as que morreram voltam sozinhas, cada uma na sua hora e sem gastar mana, com a invocação automática ligada",
+   "Correção na Explosão de Cadáver automática do Necromancer",
+   "Removida a mensagem antiga que pedia para virar o celular"
+  ]
+ },
+ {
   "versao": "0.26.57",
   "data": "2026-12-24",
   "titulo": "Grupo do Necromancer sempre mais forte",
