@@ -269,6 +269,8 @@ func start_game(slot: int) -> void:
 		preload("res://scripts/world/teste_ceifador.gd").run(self)
 	if "--teste-amigo" in _test_args():
 		load("res://scripts/world/teste_amigo.gd").run(self)
+	if "--teste-servidor" in _test_args():
+		load("res://scripts/world/teste_servidor.gd").run(self)
 	if "--teste-bordas" in _test_args():
 		preload("res://scripts/world/teste_bordas.gd").run(self)
 	if "--teste-rei" in _test_args():

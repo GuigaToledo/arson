@@ -146,8 +146,23 @@ func lugar_da_lanterna() -> Vector2:
 	return global_position + (_lanterna.position if _lanterna != null else Vector2(20, -50))
 
 
+## Espelho do Ceifador de outro jogador: o corte aparece quando a animação da foice começa.
+var _anim_antes := ""
+
+
+func _espelho(delta: float) -> void:
+	if anim == "ceifa" and _anim_antes != "ceifa":
+		_ceifa_t = 0.0
+	_anim_antes = anim
+	if _ceifa_t >= 0.0:
+		_ceifa_t += delta
+		_desenhar_corte()
+
+
 func _physics_process(delta: float) -> void:
 	super(delta)
+	if puppet and not dead:
+		_espelho(delta)
 	if dead or puppet:
 		return
 	# convidado: o monstro que ele feriu morreu na máquina de quem hospeda

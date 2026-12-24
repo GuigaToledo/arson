@@ -1,7 +1,6 @@
 name: Site
 
-# Publica o site (/arson/): página de download do instalador, atualizações, wiki e a versão
-# atual (version.json, que o servidor dedicado usa para saber quando reiniciar).
+# Publica o site (/arson/): página de download do instalador, atualizações, wiki e a versão atual (version.json).
 on:
   push:
     branches: [main]
@@ -19,12 +18,12 @@ jobs:
   site:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
 
       # as peças geradas ficam no repositório para o projeto abrir localmente já com elas
       - name: Peças de cenário (remove fundo)
         run: |
-          pip install --quiet pillow numpy
+          pip install --quiet --require-hashes -r ferramentas/requisitos.txt
           python3 ferramentas/desenhar_pecas.py
           python3 ferramentas/processar_objetos.py arte/objetos godot/assets/objetos
 

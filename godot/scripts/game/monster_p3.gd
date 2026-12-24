@@ -68,9 +68,39 @@ func _tint(delta: float) -> void:
 		visual.modulate = Color.WHITE.lerp(tc, tk)
 
 
+## Puxão de uma magia (Singularidade): até quando, para onde e a quantos pixels por segundo.
+var _puxa_t := 0.0
+var _puxa_v := 0.0
+var _puxa_para := Vector2.ZERO
+
+
+func _tick_puxao(delta: float) -> void:
+	_puxa_t -= delta
+	var to := _puxa_para - global_position
+	if to.length() > 8.0:
+		var np := global_position + to.normalized() * _puxa_v * delta
+		if not Actor.walkable.is_valid() or Actor.walkable.call(np):
+			global_position = np
+
+
 func _puppet(delta: float) -> void:
 	if dead or _rpos == Vector2.ZERO:
 		return
+	# os estados que o jogador pôs aqui (raízes, gelo, silêncio…) também acabam no espelho
+	_stun_t -= delta
+	_slow_t -= delta
+	_root_t -= delta
+	if _root_t <= 0.0:
+		preso_por_maos = false
+	silencio_t -= delta
+	lento_t -= delta
+	caos_t -= delta
+	fraco_t -= delta
+	medo_t -= delta
+	cego_t -= delta
+	molhado_t -= delta
+	for k in _cc_cd.keys():
+		_cc_cd[k] = float(_cc_cd[k]) - delta
 	if _dot_t > 0.0:
 		_dot_t -= delta
 		_dot_acc += delta
@@ -213,6 +243,7 @@ func _die(by: Node2D) -> void:
 			if p == sorteado:  # a queda própria do monstro (editor) vale só para quem sorteou
 				p.set("saque_fixo", saque_fixo)
 				p.set("itens_fixo", itens_fixo)
+			p.set("morto_idx", idx)        # o jogo do amigo acha por aqui as quedas deste monstro
 			p.gain_xp(parte, parte_ouro, display_name, grupo.size(), p == sorteado)
 			p.set("saque_fixo", null)
 			p.set("itens_fixo", null)
@@ -253,7 +284,8 @@ func take_damage(n: int, by: Node2D, from_net := false, els: Array = []) -> void
 		hurt_t = 0.25
 		CombatText.add(global_position + Vector2(0, -80 * float(info.scale)), _dano_txt(n, tag), _dano_cor(tag), false, "monstro")
 		SpellArt.blood(get_parent(), global_position, float(n) * vida_mult / max_hp, str(info.get("sangue", "sangue")), 44.0 * float(info.scale))
-		NetSync.inst.send({"t": "dmg", "i": idx, "n": n})
+		if not by is Npc:      # os guardas de quem hospeda já batem neste monstro
+			NetSync.inst.send({"t": "dmg", "i": idx, "n": n})
 		return
 	hp -= n
 	hurt_t = 0.25
@@ -303,6 +335,8 @@ func _tick_status(delta: float) -> bool:
 	fraco_t -= delta
 	walk_speed = float(info.speed) * (0.5 if _slow_t > 0.0 else 1.0) * (lento_x if lento_t > 0.0 else 1.0)
 	run_speed = _chase_speed(walk_speed)
+	if _puxa_t > 0.0:
+		_tick_puxao(delta)
 	if _knock_t > 0.0:
 		_knock_t -= delta
 		var np := global_position + _knock_v * delta
@@ -329,6 +363,10 @@ func _clear_status() -> void:
 	cego_t = 0.0
 	preso_por_maos = false
 	fraco_t = 0.0
+	_puxa_t = 0.0
+	silencio_t = 0.0
+	lento_t = 0.0
+	caos_t = 0.0
 
 
 func _revive_visual() -> void:
@@ -357,7 +395,7 @@ func _revive() -> void:
 
 
 func _physics_inner(delta: float) -> void:
-	if medo_t > 0.0 and not dead:
+	if medo_t > 0.0 and not dead and not fantoche():
 		medo_t -= delta
 		foe = null
 		move(global_position - medo_de, true, delta)

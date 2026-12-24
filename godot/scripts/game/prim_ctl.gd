@@ -109,7 +109,7 @@ func _colapso_bate(pos: Vector2, raio: float, t: float, pw: float, c: Color) -> 
 			VentoFx.bafo(par, m)
 			vistos += 1
 		_dano(m, dano, Array(Spellbook.elements_of(pl.classe)))
-		m.cc_stun(1.0 + t * 0.15)
+		m.impor("atordoar", 1.0 + t * 0.15)
 
 
 # ------------------------------------------------------------ hooks
@@ -227,11 +227,9 @@ func _explodir_coracao(m: Node2D, e: Dictionary) -> void:
 		# o corpo já virou pedaços; quem está nocauteado continua visível, para o Laço de Captura
 		if m.nocaute_t <= 0.0:
 			m.visual.modulate.a = 0.0
-	elif m.fantoche():
-		m.apply_effect("gelo", 0.0, pl, not m.boss)   # quem calcula é o anfitrião
 	elif str(m.info.get("el", "")) != "gelo":
-		m._slow_t = maxf(m._slow_t, 5.0)
-		var congelou: bool = not m.boss and m.cc_stun(AguaFx.CONGELADO, "congelar")
+		m.impor("gelado", 5.0)
+		var congelou: bool = not m.boss and m.impor("congelar", AguaFx.CONGELADO)
 		CombatText.add(m.global_position + Vector2(0, -100 * float(m.info.scale)), "Congelado" if congelou else "Lento", Color(0.7, 0.92, 1.0))
 	var cura := float(e.acc)
 	if cura <= 0.0:
@@ -281,13 +279,10 @@ func _tick_zonas(delta: float) -> void:
 						continue      # a onda ainda não chegou nele
 					if m.silencio_t <= 0.0:
 						LuzFx.calado(pl.get_parent(), m, func() -> bool: return m.silencio_t > 0.0, m._busy > 0.0)
-					m.silencio_t = 0.4
-					m._busy = 0.0
-					m._buff_t = 0.0
+					m.impor("calar", 0.4)
 			"ruptura":
 				for m in _perto(pos, raio):
-					m.lento_x = 0.06
-					m.lento_t = 0.4
+					m.impor("frear", 0.4, 0.06)
 					if not z.passos.has(m.get_instance_id()):
 						var quem: Node2D = m
 						FogoFx.aquecer(pl.get_parent(), m, func() -> bool:
@@ -310,11 +305,7 @@ func _tick_zonas(delta: float) -> void:
 						if m.caos_t > 0.0:
 							continue      # cada estado dura até o fim antes do próximo sorteio
 						var modo := randi() % 3      # 0 sem magia, 1 anda sem rumo, 2 direção invertida
-						if modo == 0:
-							m.silencio_t = 1.5
-							m._busy = 0.0
-						m.caos_modo = modo
-						m.caos_t = 1.5
+						m.impor("caos", 1.5, modo)
 						VentoFx.caos_alvo(pl.get_parent(), m)
 					# explosões medianas espalhadas pela área
 					var onde := pos + Vector2.from_angle(randf() * TAU) * randf() * raio * 56.0
@@ -324,11 +315,7 @@ func _tick_zonas(delta: float) -> void:
 			"sing":
 				for m in _perto(pos, raio):
 					var to: Vector2 = pos - m.global_position
-					if to.length() > 8.0:
-						var np: Vector2 = m.global_position + to.normalized() * 120.0 * delta
-						if not Actor.walkable.is_valid() or Actor.walkable.call(np):
-							m.global_position = np
-					m._root_t = 0.3  # a Singularidade prende sempre: é o princípio da magia
+					m.impor("puxar", 0.3, 120.0, pos)  # a Singularidade prende sempre: é o princípio da magia
 					# raízes seguram quem já chegou perto do núcleo
 					if not z.passos.has(m.get_instance_id()) and (to.length() < 110.0 or float(z.t) > 3.2):
 						z.passos[m.get_instance_id()] = true
@@ -344,7 +331,7 @@ func _tick_zonas(delta: float) -> void:
 					var total := 0.0
 					for m in _perto(pos, raio):
 						if not m.boss:      # o chefe não fica preso: anda com as raízes agarradas, perdendo vida
-							m.cc_root(1.4)
+							m.impor("prender", 1.4)
 						if not z.passos.has(m.get_instance_id()):
 							z.passos[m.get_instance_id()] = true
 							var quem: Node2D = m

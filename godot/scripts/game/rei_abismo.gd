@@ -106,6 +106,11 @@ func _ready() -> void:
 	_lamina = Efx.Lamina.new()
 	_lamina.fogo = 0.0
 	add_child(_lamina)
+	if puppet:           # espelho do Rei de outro jogador: já está de pé
+		_chegando = false
+		_lamina.fogo = 1.0
+		_quadro()
+		return
 	visual.modulate.a = 0.0
 	_sombra(false)
 	_ocupada = 99.0
@@ -240,10 +245,18 @@ func _tick_chegada() -> void:
 
 
 # ------------------------------------------------------------ cada quadro
+var _anim_antes := ""
+
+
 func _physics_process(delta: float) -> void:
 	super(delta)
-	if dead or puppet:
+	if dead:
 		return
+	if puppet:
+		if anim == "golpe" and _anim_antes != "golpe":
+			_golpe_t = 0.0
+		_anim_antes = anim
+		_apaga = 0.0 if anim in ["finca", "ajoelha", "surge"] else 1.0
 	if _chegada != null:
 		_tick_chegada()
 	else:
@@ -255,6 +268,8 @@ func _physics_process(delta: float) -> void:
 	if _golpe_t >= 0.0:
 		_golpe_t += delta
 		_desenhar_corte()
+	if puppet:
+		return
 	_tick_cortes(delta)
 	for k in _cd:
 		_cd[k] -= delta * NecroEstados.ritmo(self)
@@ -411,10 +426,9 @@ func _rugir() -> void:
 	_por(c, global_position)
 	SpellArt.shake(get_parent(), 3.0, 0.8)
 	for m in _candidatos():
-		if m.boss or m.fantoche() or Rules.gdist(global_position, m.global_position) > 4.5:
-			continue      # chefe não foge; no convidado quem manda no monstro é o anfitrião
-		m.medo_de = global_position
-		m.medo_t = 2.2
+		if m.boss or Rules.gdist(global_position, m.global_position) > 4.5:
+			continue      # chefe não foge
+		m.impor("assustar", 2.2, 0.0, global_position)
 		var s := Efx.Medo.new()
 		s.quem = m
 		s.alto = 0.2 * float(m.visual.scale.x) + 0.05
@@ -452,8 +466,8 @@ func _magia_negra(perto_: Array) -> void:
 				feitos[m] = true
 				c.presas.append([m, c.t, clampf(float(m.visual.scale.x), 0.8, 2.2), Vector2.ZERO])
 				m.take_damage(Rules.roll(power() * 0.5, float(m.info.def)), self)
-				if _ok(m) and not m.fantoche():
-					m.preso_por_maos = m.cc_root(c.EXPLODE - c.t + 0.1)
+				if _ok(m):
+					m.preso_por_maos = m.impor("prender", c.EXPLODE - c.t + 0.1)
 		await get_tree().create_timer(0.1).timeout
 
 
@@ -464,8 +478,8 @@ func _explodir(c: Node2D) -> void:
 	SpellArt.shake(get_parent(), 7.0, 0.4)
 	for e in c.presas:
 		if is_instance_valid(e[0]):
-			e[0]._root_t = 0.0 if e[0].preso_por_maos else e[0]._root_t
-			e[0].preso_por_maos = false
+			if e[0].preso_por_maos:
+				e[0].impor("largar", 0.0)
 	for m in _candidatos():
 		var d: Vector2 = (m.global_position - c.global_position) / U * Vector2(1.0, 2.0)
 		if d.length() <= c.RAIO * 1.05:

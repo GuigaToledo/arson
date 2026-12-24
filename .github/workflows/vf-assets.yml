@@ -15,10 +15,10 @@ jobs:
   baixar:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
       - name: Baixar e processar
         run: |
-          pip install --quiet pillow
+          pip install --quiet --require-hashes -r ferramentas/requisitos.txt
           python3 ferramentas/vf/baixar_texturas.py
       - name: Gravar no repositório
         run: |

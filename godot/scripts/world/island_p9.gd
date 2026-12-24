@@ -177,8 +177,8 @@ func _teste_gm() -> void:
 	# painel F2
 	gm._alternar_painel()
 	await get_tree().create_timer(0.8).timeout
-	var abas_ok: bool = gm._painel.abas_total() == 11
-	print("GM abas=5:", abas_ok)
+	var abas_ok: bool = gm._painel.abas_total() == 12
+	print("GM abas=12:", abas_ok)
 	ok = ok and abas_ok
 	var painel_ok: bool = gm._painel != null and is_instance_valid(gm._painel)
 	print("GM painel aberto=", painel_ok)
@@ -390,13 +390,16 @@ func _teste_clima_ver(nome: String) -> void:
 ## Teste (--teste-identidade): id de instalação persistente, registro no servidor real, banimento pelo GM,
 ## tela de bloqueio e aviso global, e desbanimento. Usa o token guardado em servidor/ADMIN_TOKEN.txt.
 func _teste_identidade() -> void:
+	if not "--valendo" in OS.get_cmdline_user_args():
+		print("IDENT este teste bloqueia e libera um jogador fictício no servidor DE VERDADE, e quem estiver online vê o aviso. Se for isso mesmo, acrescente --valendo.")
+		return
 	await get_tree().create_timer(2.5).timeout
 	var id1 := PlayerIdentity.instalacao_id()
 	PlayerIdentity._id = ""
 	var id2 := PlayerIdentity.instalacao_id()
 	var ok := id1.length() == 32 and id1 == id2
 	print("IDENT id=", id1.substr(0, 8), "... persistente=", id1 == id2)
-	var tk := FileAccess.get_file_as_string("E:/Claude Jobs/arson/servidor/ADMIN_TOKEN.txt").strip_edges()
+	var tk := FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../servidor/ADMIN_TOKEN.txt").simplify_path()).strip_edges()
 	GameMaster.tentar("guigamestredojogo", player)
 	await get_tree().create_timer(0.5).timeout
 	GameMaster.token = tk

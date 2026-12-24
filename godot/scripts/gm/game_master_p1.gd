@@ -1,11 +1,10 @@
 ## Parte 1 de 2 de game_master.gd (a classe foi dividida em arquivos curtos que se herdam em cadeia).
 extends Node2D
 
-## Game Master (etapa 1): ativação secreta pelo chat, transformação em GM e restauração do personagem.
-## IMPORTANTE (limite conhecido): o jogo ainda não tem contas nem servidor com autoridade; por isso a
-## "autorização" aqui é só o comando secreto no cliente. Banimentos e permissões reais dependem do servidor
-## (etapas 8 e 9 do plano). Nada do GM é salvo no personagem: o arquivo continua com o progresso real.
-## O comando secreto não é enviado ao chat (ninguém vê).
+## Game Master: ativação pelo chat, transformação em GM e restauração do personagem.
+## Quem manda é a chave de GM (gm_rede.gd): o servidor oficial confere quem é da equipe e cada ordem. O código do chat só liga
+## e desliga o modo para quem tem a chave. Nada do GM é salvo no personagem: o arquivo continua com o progresso real.
+## O que é digitado aqui não é enviado ao chat (ninguém vê).
 
 const SENHA := "guigamestredojogo"
 const NIVEL := 1000
@@ -80,6 +79,19 @@ static var token := ""
 
 
 const Registro := preload("res://scripts/game/registro.gd")
+const GmRede := preload("res://scripts/gm/gm_rede.gd")
+
+
+## No servidor, os monstros são dele: a ordem vai para lá e vale para todos. false = não estou no servidor, faz aqui mesmo.
+func no_servidor(o: Dictionary) -> bool:
+	var r := NetSync.inst
+	if r == null or not NetSync.is_puppet() or r.gm == null or r.gm.papel == "":
+		return false
+	r.gm.ordem(o)
+	_reg("ordem ao servidor: %s" % str(o.op))
+	return true
+
+
 const Primordiais := preload("res://scripts/game/primordiais.gd")
 
 
@@ -309,8 +321,7 @@ func _reconhecer(delta: float) -> void:
 	# criaturas hostis por perto sentem medo
 	for m in get_tree().get_nodes_in_group("monsters"):
 		if is_instance_valid(m) and not m.dead and not m.gm_unico and Rules.gdist(p.global_position, m.global_position) < 9.0:
-			m.medo_t = 0.8
-			m.medo_de = p.global_position
+			m.impor("assustar", 0.8, 0.0, p.global_position)
 
 
 func npc_trazer(n: Node) -> void:
@@ -404,6 +415,8 @@ func hora_fase(f: float) -> void:
 
 
 func forcar_respawn() -> int:
+	if no_servidor({"op": "renascer"}):
+		return 0
 	_reg("forçou o respawn das criaturas mortas")
 	var n := 0
 	for m in get_tree().get_nodes_in_group("monsters"):
@@ -578,6 +591,8 @@ func definir_dano_infinito(b: bool) -> void:
 
 
 func definir_paralisar(criaturas: bool, npcs: bool) -> void:
+	if criaturas != paralisar_criaturas:
+		no_servidor({"op": "paralisar", "v": criaturas})
 	paralisar_criaturas = criaturas
 	paralisar_npcs = npcs
 	if not criaturas:

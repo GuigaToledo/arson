@@ -269,25 +269,24 @@ func _open_chat() -> void:
 	chat_input.grab_focus()
 
 
+## Códigos de teste do chat, só para quem pode ser GM.
+const CODIGOS := {"explosaodeki": "explosao_de_ki", "acaboumeuki": "acabou_o_ki", "explosaodemateria": "explosao_de_materia",
+	"explosaodefarm": "explosao_de_farm", "explosaoinstantanea": "explosao_instantanea"}
+
+
 func _on_submit(text: String) -> void:
 	text = text.strip_edges()
 	if GameMaster.tentar(text, player):
 		text = ""  # comando do Game Master: não vai para o chat
-	elif text.to_lower() == "explosaodeki" and not GameMaster.ativo():
-		player.explosao_de_ki()  # TEMPORÁRIO (testes): remover depois
+	elif CODIGOS.has(text.to_lower()) and not GameMaster.ativo():
+		if GameMaster.pode():
+			player.call(CODIGOS[text.to_lower()])
+		else:
+			GameMaster.recusar()
 		text = ""
-	elif text.to_lower() == "acaboumeuki" and not GameMaster.ativo():
-		player.acabou_o_ki()  # TEMPORÁRIO (testes): remover depois
-		text = ""
-	elif text.to_lower() == "explosaodemateria" and not GameMaster.ativo():
-		player.explosao_de_materia()  # TEMPORÁRIO (testes): remover depois
-		text = ""
-	elif text.to_lower() == "explosaodefarm" and not GameMaster.ativo():
-		player.explosao_de_farm()  # TEMPORÁRIO (testes): remover depois
-		text = ""
-	elif text.to_lower() == "explosaoinstantanea" and not GameMaster.ativo():
-		player.explosao_instantanea()  # TEMPORÁRIO (testes): remover depois
-		text = ""
+	elif text.begins_with("/"):
+		Registro.add("aviso", "Não conheço o comando \"%s\"." % text.get_slice(" ", 0))
+		text = ""  # um comando digitado errado (ou uma chave) nunca vai para o chat
 	if text != "":
 		net.say(text)
 	chat_input.text = ""

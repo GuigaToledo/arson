@@ -39,7 +39,7 @@ func _ready() -> void:
 	pagina.custom_minimum_size = Vector2(640, 380)
 	pagina.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	corpo.add_child(pagina)
-	var abas := [["Jogadores", _aba_jogadores()], ["Poderes", _aba_poderes()], ["Itens", _aba_itens()], ["Criaturas", _aba_criaturas()],
+	var abas := [["Servidor", preload("res://scripts/gm/gm_panel_servidor.gd").new().montar(self, gm)], ["Jogadores", _aba_jogadores()], ["Poderes", _aba_poderes()], ["Itens", _aba_itens()], ["Criaturas", _aba_criaturas()],
 		["NPCs", _aba_npcs()], ["Mundo", _aba_mundo()], ["Laboratório", _aba_lab()], ["Teleporte", _aba_teleporte()],
 		["Sandbox", _aba_sandbox()], ["Moderação", _aba_moderacao()], ["Sistema", _aba_sistema()]]
 	var grupo := ButtonGroup.new()

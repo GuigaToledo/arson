@@ -102,7 +102,7 @@ static func run(ilha) -> void:
 	for i in 5:
 		await tree.create_timer(1.0).timeout
 		foto.call("chamado%d" % i)
-	print("NECRO de pé: ", p.summons.keys(), " rede=", p.summons_state().size())
+	print("NECRO de pé: ", p.summons.keys(), " rede=", load("res://scripts/net/aliados_rede.gd").meus(p).size())
 	if p.summons.size() != 10 or not N._faltam(p).is_empty():
 		falhas.append("chamado trouxe %d de 10" % p.summons.size())
 	if p.summons.has("rei") and p.summons.rei.nivel_magia != 12:

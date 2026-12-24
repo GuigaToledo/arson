@@ -119,17 +119,19 @@ const NPC_DORME_A := 10.0
 ## de física nem de IA) e acordam quando alguém chega perto. Só o jogador local e os que se
 ## veem de longe contam como "perto".
 func _dormir_monstros() -> void:
+	if parados:
+		return
 	var gente: Array = []
 	for p in get_tree().get_nodes_in_group("player"):
 		gente.append(p.global_position)
 	for p in get_tree().get_nodes_in_group("remote_players"):
 		if is_instance_valid(p):
 			gente.append(p.global_position)
-	if gente.is_empty():
+	if gente.is_empty() and not _srv:
 		return
 	# moradores e guardas longe de todos os jogadores (local e remotos) também dormem
 	for n in get_tree().get_nodes_in_group("npc_corpos"):
-		if not is_instance_valid(n):
+		if not is_instance_valid(n) or (_srv and not n.guarda):
 			continue
 		var n_dorme: bool = n.has_meta("dormindo")
 		var n_perto := false
@@ -139,7 +141,7 @@ func _dormir_monstros() -> void:
 			# os moradores existem só neste jogo (não são sincronizados): contam a tela daqui
 			# e uma folga em volta, para acordarem antes de aparecer
 			var vr: Rect2 = CharacterVisual.view_rect
-			if vr.size.x <= 0.0 or vr.grow(NPC_FOLGA).has_point(n.global_position):
+			if not _srv and (vr.size.x <= 0.0 or vr.grow(NPC_FOLGA).has_point(n.global_position)):
 				n_perto = true
 			else:
 				for g2: Vector2 in gente:
@@ -295,7 +297,27 @@ func _cull_lights() -> void:
 			l2.enabled = on
 
 
+## Servidor dedicado: daqui só serve pôr para dormir os monstros que estão longe de todos.
+var _srv := false
+## A administração parou os monstros: ninguém acorda até ela soltar.
+static var parados := false
+
+
+func so_servidor() -> void:
+	_srv = true
+	if _esta_t > 0.0:
+		_esta_t = 0.0
+		_estaticos_sem_mascara()
+		get_tree().node_added.connect(_estatico_novo)
+
+
 func _process(delta: float) -> void:
+	if _srv:
+		_sono_t -= delta
+		if _sono_t <= 0.0:
+			_sono_t = 0.6 / FATIAS
+			_dormir_monstros()
+		return
 	if get_window().size != _win:
 		apply()
 	if _aura_lv != Settings.level_now:

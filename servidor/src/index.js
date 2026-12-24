@@ -20,8 +20,12 @@ const RETENCAO_MS = 180 * 24 * 3600 * 1000;  // registros de instalação/IP som
 const PEND_MS = 30 * 24 * 3600 * 1000;      // doações não buscadas somem após 30 dias
 const AVISO_MS = 24 * 3600 * 1000;
 // limite de pedidos por IP (por minuto): impede encher o armazenamento ou derrubar o servidor
-const LIMITES = { entrar: 10, consulta: 40, id: 30, ws: 30, admin_erro: 5 };
+const LIMITES = { entrar: 10, consulta: 40, id: 30, ws: 30, admin_erro: 5, servidor_erro: 5, oferta: 40 };
 const MSG_POR_10S = 600;                     // mensagens de sinalização por conexão
+// O servidor oficial é uma máquina só, que prova quem é com o segredo SERVIDOR_TOKEN (cabeçalho x-servidor). O lugar de
+// anfitrião do mundo é dele: tira de lá o jogador que estiver hospedando e, se reiniciar, ninguém o toma por 3 minutos.
+const MUNDO_OK = /^arson-godot-mundo-v2-q9w4z(-[A-Za-z0-9_-]{1,60})?$/;
+const FOLGA_OFICIAL_MS = 3 * 60 * 1000;
 // ações do GM e os valores aceitos ([mínimo, máximo]; null = não leva número)
 const ACOES = Object.assign(Object.create(null), { nivel: [1, 800], magia: [1, 1000], xp: [1, 1000000000], curar: null, reviver: null, teleportar: null });
 const json = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { ...CORS, "content-type": "application/json" } });
@@ -56,12 +60,35 @@ function iguais(a, b) {
   return crypto.subtle.timingSafeEqual(x, y);
 }
 
+// IPv6: a casa inteira é a primeira metade do endereço (a outra metade muda sozinha a cada poucas horas)
+function casa(ip) {
+  if (!ip.includes(":")) return ip;
+  const [ini, fim] = ip.split("::");
+  const a = ini ? ini.split(":") : [], b = fim ? fim.split(":") : [];
+  const g = ip.includes("::") ? [...a, ...Array(Math.max(0, 8 - a.length - b.length)).fill("0"), ...b] : a;
+  return g.slice(0, 4).map((x) => x.toLowerCase().replace(/^0+(?=.)/, "")).join(":");
+}
+
+// Marca do endereço: o servidor do jogo reconhece quem volta do mesmo lugar sem nunca saber o endereço de ninguém.
+async function marca(ip, segredo) {
+  const t = new TextEncoder();
+  const k = await crypto.subtle.importKey("raw", t.encode("ip:" + (segredo || "sem")), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const h = new Uint8Array(await crypto.subtle.sign("HMAC", k, t.encode(casa(ip))));
+  return Array.from(h.slice(0, 8), (x) => x.toString(16).padStart(2, "0")).join("");
+}
+
 export class Sala {
   constructor(state, env) {
     this.state = state;
     this.env = env;
     this.taxa = new Map();   // "tipo:ip" -> {n, ate}
     this.msgs = new Map();   // id da conexão -> {n, ate}
+  }
+
+  // já errou demais neste minuto? (não conta esta vez)
+  travado(tipo, ip) {
+    const c = this.taxa.get(tipo + ":" + ip);
+    return !!c && c.ate > Date.now() && c.n >= LIMITES[tipo];
   }
 
   // true = passou do limite
@@ -120,8 +147,7 @@ export class Sala {
 
   async admin(req, url, ip) {
     // tentativas erradas por IP são limitadas (adivinhar o token fica inviável)
-    const lim = this.taxa.get("admin_erro:" + ip);
-    if (lim && lim.ate > Date.now() && lim.n >= LIMITES.admin_erro) return json({ erro: "muitas tentativas, espere 1 minuto" }, 429);
+    if (this.travado("admin_erro", ip)) return json({ erro: "muitas tentativas, espere 1 minuto" }, 429);
     if (!this.env.ADMIN_TOKEN || !iguais(req.headers.get("x-admin") || "", this.env.ADMIN_TOKEN)) {
       this.excedeu("admin_erro", ip);
       return json({ erro: "não autorizado" }, 401);
@@ -137,7 +163,7 @@ export class Sala {
       return null;
     };
     if (url.pathname === "/admin/jogadores") {
-      return json(online().map((a) => ({ peer: a.id, nome: a.nome || "", inst: a.inst || "", ip: a.ip })));
+      return json(online().map((a) => ({ peer: a.id, nome: a.nome || "", inst: a.inst || "", ip: a.ip, oficial: !!a.oficial })));
     }
     if (url.pathname === "/admin/historico") {
       const out = [];
@@ -256,11 +282,21 @@ export class Sala {
     if (this.excedeu("ws", ipReq)) return devagar();
     const id = url.searchParams.get("id");
     const token = url.searchParams.get("token");
+    // quem diz ser o servidor oficial tem de provar; errando, nem entra
+    const senha = req.headers.get("x-servidor");
+    const oficial = senha !== null && !this.travado("servidor_erro", ipReq) && !!this.env.SERVIDOR_TOKEN && iguais(senha, this.env.SERVIDOR_TOKEN) && MUNDO_OK.test(id || "");
+    if (senha !== null && !oficial) {
+      this.excedeu("servidor_erro", ipReq);
+      return json({ erro: "não autorizado" }, 401);
+    }
     const mInst = /([0-9a-f]{32})$/.exec(token || "");
     const instWs = mInst ? mInst[1] : "";
     const regWs = instWs ? await this.state.storage.get(`reg:${instWs}`) : null;
     const nomeWs = regWs ? regWs.ultimoNome || "" : "";
-    const banWs = await this.bloqueio(instWs, ipReq, nomeWs);
+    const banWs = oficial ? null : await this.bloqueio(instWs, ipReq, nomeWs);
+    const ipk = await marca(ipReq, this.env.SERVIDOR_TOKEN);
+    const visto = MUNDO_OK.test(id || "") ? (await this.state.storage.get("oficial:" + id)) || 0 : 0;
+    // daqui até guardar quem é, nada de esperar: dois jogos não podem pegar o mesmo lugar ao mesmo tempo
     const par = new WebSocketPair();
     const [cli, srv] = Object.values(par);
     this.state.acceptWebSocket(srv);
@@ -273,17 +309,25 @@ export class Sala {
       srv.send(JSON.stringify({ type: "ERROR", payload: { msg: "No id or token supplied" } }));
       srv.close(1008, "bad");
     } else {
+      const agora = Date.now();
       const velho = this.achar(id);
       // conexão velha que sumiu sem fechar (queda de rede): quem não dá sinal há 20 s perde o id
       const va = velho ? velho.deserializeAttachment() : null;
-      const vivo = va && Date.now() - (va.t || 0) < 20000;
-      if (velho && va.token !== token && vivo) {
-        srv.send(JSON.stringify({ type: "ID-TAKEN", payload: { msg: "ID is taken" } }));
-        srv.close(1008, "taken");
+      const vivo = va && agora - (va.t || 0) < 20000;
+      const dele = agora - Math.max(visto, va && va.oficial ? va.t || 0 : 0) < FOLGA_OFICIAL_MS;
+      if (!oficial && (dele || (velho && va.token !== token && vivo))) {
+        // o jogo pode receber só o fechamento, sem o recado: o código também diz (4011 = o lugar é do servidor oficial)
+        srv.send(JSON.stringify({ type: "ID-TAKEN", payload: { msg: "ID is taken", oficial: dele } }));
+        srv.close(dele ? 4011 : 1008, dele ? "oficial" : "taken");
       } else {
-        if (velho) { try { velho.close(1000, "replaced"); } catch (e) {} }
-        srv.serializeAttachment({ id, token, ip, inst: instWs, nome: nomeWs, t: Date.now() });
+        // 4010: o jogo de quem hospedava entende que o servidor chegou e entra nele
+        if (velho) {
+          velho.serializeAttachment(null);        // enquanto fecha, ela ainda aparece na lista: já não é ninguém
+          try { velho.close(oficial ? 4010 : 1000, oficial ? "oficial" : "replaced"); } catch (e) {}
+        }
+        srv.serializeAttachment({ id, token, ip, ipk, inst: instWs, nome: nomeWs, t: agora, ...(oficial ? { oficial: true, g: agora } : {}) });
         srv.send(JSON.stringify({ type: "OPEN" }));
+        if (oficial) await this.state.storage.put("oficial:" + id, agora);
       }
     }
     return new Response(null, { status: 101, webSocket: cli });
@@ -296,26 +340,33 @@ export class Sala {
     // conexão que manda mensagens demais é derrubada
     let c = this.msgs.get(a.id);
     if (!c || c.ate < agora) { c = { n: 0, ate: agora + 10000 }; this.msgs.set(a.id, c); }
-    if (++c.n > MSG_POR_10S) { try { ws.close(1008, "rapido"); } catch (e) {} return; }
+    if (++c.n > (a.oficial ? 10 * MSG_POR_10S : MSG_POR_10S)) { try { ws.close(1008, "rapido"); } catch (e) {} return; }
     if (this.msgs.size > 5000) for (const [k, v] of this.msgs) if (v.ate < agora) this.msgs.delete(k);
     // grava o "último sinal" no máximo a cada 5 s (antes era a cada mensagem)
-    if (agora - (a.t || 0) > 5000) { a.t = agora; ws.serializeAttachment(a); }
+    if (agora - (a.t || 0) > 5000) {
+      a.t = agora;
+      if (a.oficial && agora - (a.g || 0) > 60000) { a.g = agora; this.state.storage.put("oficial:" + a.id, agora); }
+      ws.serializeAttachment(a);
+    }
     if ((typeof msg === "string" ? msg.length : msg.byteLength) > MAX_MSG) { ws.close(1009, "grande"); return; }
     let m;
     try { m = JSON.parse(typeof msg === "string" ? msg : new TextDecoder().decode(msg)); } catch (e) { return; }
-    if (!m || m.type === "HEARTBEAT") return;
-    if (["OFFER", "ANSWER", "CANDIDATE", "LEAVE", "EXPIRE"].includes(m.type) && m.dst) {
-      const alvo = this.achar(m.dst);
-      if (alvo) {
-        m.src = a.id;
-        try { alvo.send(JSON.stringify(m)); } catch (e) {}
-      } else if (m.type !== "LEAVE" && m.type !== "EXPIRE") {
-        ws.send(JSON.stringify({ type: "EXPIRE", src: m.dst }));
-      }
+    if (!m || !["OFFER", "ANSWER", "CANDIDATE", "LEAVE"].includes(m.type) || typeof m.dst !== "string" || !ID_OK.test(m.dst)) return;
+    if (m.type === "OFFER" && this.excedeu("oferta", a.ip)) return;
+    const alvo = this.achar(m.dst);
+    if (!alvo) {
+      if (m.type !== "LEAVE") ws.send(JSON.stringify({ type: "EXPIRE", src: m.dst }));
+      return;
     }
+    // só passa o que é do protocolo; quem mandou é carimbado aqui, nunca acreditando no que veio escrito
+    const vai = { type: m.type, src: a.id, dst: m.dst, payload: m.payload };
+    if (m.type === "OFFER" && (alvo.deserializeAttachment() || {}).oficial) vai.de = { inst: a.inst || "", ipk: a.ipk || "", nome: a.nome || "" };
+    try { alvo.send(JSON.stringify(vai)); } catch (e) {}
   }
 
-  webSocketClose(ws) {
+  async webSocketClose(ws) {
+    const a = ws.deserializeAttachment();
+    if (a && a.oficial && a.t) await this.state.storage.put("oficial:" + a.id, Date.now());
     try { ws.close(); } catch (e) {}
   }
   webSocketError(ws) {

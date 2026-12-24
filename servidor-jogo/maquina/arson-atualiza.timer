@@ -1,0 +1,10 @@
+[Unit]
+Description=Procura versão nova do Arson a cada minuto
+
+[Timer]
+OnBootSec=90
+OnUnitInactiveSec=60
+AccuracySec=5
+
+[Install]
+WantedBy=timers.target

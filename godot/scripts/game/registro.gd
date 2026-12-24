@@ -3,7 +3,7 @@ extends RefCounted
 ## Sem class_name: quem usa faz preload.
 
 const MAXIMO := 80
-const CORES := {"jogador": "ffffff", "npc": "f2d9a0", "item": "ffc04d", "saque": "9fd98a", "xp": "9fc8ff", "aviso": "ff9d6b"}
+const CORES := {"jogador": "ffffff", "npc": "f2d9a0", "item": "ffc04d", "saque": "9fd98a", "xp": "9fc8ff", "aviso": "ff9d6b", "servidor": "ff5f4a", "gm": "c79bff"}
 
 static var linhas: Array = []
 ## Sobe a cada linha nova (o chat redesenha só quando muda).

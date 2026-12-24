@@ -133,7 +133,7 @@ static func corpos(p) -> Array:
 ## Tudo que luta pelo jogador: Chamado do Abismo, mortos levantados, almas do Ceifador e o chefe possuído.
 static func exercito(p) -> Array:
 	return p.get_tree().get_nodes_in_group("summons").filter(func(a):
-		if not is_instance_valid(a) or a.dead:
+		if not is_instance_valid(a) or a.dead or not a is Summon:
 			return false
 		var d = a.get("owner_p")
 		return is_instance_valid(d) and (d == p or d.get("owner_p") == p))

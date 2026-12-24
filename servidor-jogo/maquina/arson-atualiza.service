@@ -1,0 +1,21 @@
+# Confere se saiu versão nova do jogo, troca o pacote e vigia se o servidor travou.
+[Unit]
+Description=Atualiza e vigia o servidor do Arson
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/arson/atualizar.sh
+TimeoutStartSec=600
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ReadWritePaths=/opt/arson /var/lib/arson
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictNamespaces=true
+LockPersonality=true
+IPAddressDeny=169.254.0.0/16

@@ -19,6 +19,8 @@ const REPETIVEIS := ["esquivou!", "errou", "imune"]
 ## `grupo` junta golpes de cores diferentes no mesmo total (o dano nos monstros: normal, crítico
 ## e resistido). Sem grupo, só soma com números da mesma cor.
 static func add(world_pos: Vector2, text: String, color: Color, big := false, grupo := "") -> void:
+	if RemotePlayer.leve:
+		return  # servidor sem tela
 	var m := _numero(text)
 	if m != null and not big:
 		_somar(world_pos, m, color, grupo if grupo != "" else color.to_html(false))

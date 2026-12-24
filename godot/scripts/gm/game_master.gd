@@ -14,15 +14,40 @@ static func ativar(jogador: Player) -> void:
 	g._transformar()
 
 
+## Quem pode usar o modo GM e os códigos de teste do chat. No servidor oficial, só quem ele reconheceu pela chave; fora dele,
+## quem tem uma chave neste computador (ou o jogo aberto pelo projeto, nos testes).
+static func pode() -> bool:
+	if not OS.has_feature("arsonpc"):
+		return true
+	var r := NetSync.inst
+	if r != null and NetSync.is_puppet() and r._net.confiavel():
+		return r.gm.papel != ""
+	return GmRede.tem()
+
+
+static func recusar() -> void:
+	Registro.add("aviso", "Isso é só para a equipe do servidor. Quem tem uma chave de GM digita uma vez: /gm chave NOME:CODIGO")
+
+
 ## Texto digitado no chat. Devolve true se era um comando do GM (então NÃO vai para o chat).
 static func tentar(texto: String, jogador: Player) -> bool:
 	var t := texto.strip_edges()
-	if t == SENHA:
+	if t.to_lower().begins_with("/gm chave"):
+		if GmRede.guardar(t.substr(9)):
+			Registro.add("gm", "Chave guardada neste computador.")
+			if NetSync.inst != null and NetSync.inst.gm != null and NetSync.inst.net_ready:
+				NetSync.inst.gm.apresentar()
+		else:
+			Registro.add("aviso", "Chave inválida. O certo é: /gm chave NOME:CODIGO")
+		return true
+	if t == SENHA or t.to_lower() == "/gm":
 		# o mesmo código liga e desliga o modo GM
 		if ativo():
 			inst.desativar()
-		else:
+		elif pode():
 			ativar(jogador)
+		else:
+			recusar()
 		return true
 	if ativo() and (t == "/gm off" or t == "/gm desligar"):
 		inst.desativar()

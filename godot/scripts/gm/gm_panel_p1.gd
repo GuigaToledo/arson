@@ -294,6 +294,10 @@ func _aba_criaturas() -> Control:
 			msg.text = "Escolha uma criatura na lista."
 			return
 		var modo: String = ["agressiva", "neutra", "passiva"][comp.selected]
+		if gm.no_servidor({"op": "criar", "tipo": escolhida[0], "n": int(campos["Quantidade"].value), "nivel": int(campos["Nível (0 = padrão)"].value), "vida": float(campos["Vida (0 = padrão)"].value),
+				"dano": float(campos["Dano x"].value), "comp": modo, "dist": float(campos["Distância (tiles)"].value)}):
+			msg.text = "Pedido ao servidor: aparece para todos."
+			return
 		var feitas: Array = gm.invocar(escolhida[0], int(campos["Quantidade"].value), int(campos["Nível (0 = padrão)"].value), float(campos["Vida (0 = padrão)"].value),
 			float(campos["Dano x"].value), float(campos["Velocidade x"].value), modo, float(campos["Distância (tiles)"].value))
 		msg.text = "%d invocada(s): %s" % [feitas.size(), Monster.TYPES[escolhida[0]].name])
@@ -304,7 +308,7 @@ func _aba_criaturas() -> Control:
 	h.add_child(br)
 	var bt := Button.new()
 	bt.text = "Remover todas do GM"
-	bt.pressed.connect(func(): msg.text = "%d removida(s)" % gm.remover_criaturas(true))
+	bt.pressed.connect(func(): msg.text = "Pedido ao servidor." if gm.no_servidor({"op": "limpar"}) else "%d removida(s)" % gm.remover_criaturas(true))
 	h.add_child(bt)
 	v.add_child(h)
 	var ha := HBoxContainer.new()

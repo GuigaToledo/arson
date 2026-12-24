@@ -13,8 +13,19 @@ var hp_pct := 100
 var mp_pct := 100
 var classe := ""
 var _class_aura: ClassAura
-## Invocações deste jogador (só visual).
+## Invocações deste jogador (só visual): as que estão de pé agora, para as magias dele que as usam.
 var _sm_puppets: Array = []
+var aliados := Aliados.new()
+const Aliados := preload("res://scripts/net/aliados_rede.gd")
+## Invisível: os monstros de quem hospeda não o veem.
+var invis := false
+## Da equipe do servidor (selo no nome).
+var gm := false
+## Último estado aplicado (o mesmo não é aplicado de novo) e o monstro da morte que está sendo contada.
+var _estado = null
+var morto_idx := -1
+## Servidor sem tela: nada a desenhar, só a posição e os números contam.
+static var leve := false
 
 
 func take_damage(n: int, src: String, nv_atk: int = -1) -> void:
@@ -30,7 +41,14 @@ func empurrar(v: Vector2, t := 0.3) -> void:
 
 func gain_xp(n: int, g: int, src: String, dividido := 1, rolar := true) -> void:
 	if NetSync.inst:
-		NetSync.inst.send_to(uid, {"t": "xp", "n": n, "g": g, "src": src, "k": dividido, "r": rolar})
+		NetSync.inst.send_to(uid, {"t": "xp", "n": int(n * NetSync.inst.xp_vezes), "g": g, "src": src, "k": dividido, "r": rolar, "i": morto_idx})
+
+
+## Veneno, lentidão e o resto do que os golpes dos monstros deixam: quem sofre é o jogo dele.
+func apply_debuff(tipo: String, dur: float, power: float, src: String) -> void:
+	if NetSync.inst:
+		NetSync.inst.send_to(uid, {"t": "deb", "k": tipo, "d": snappedf(dur, 0.01), "p": snappedf(power, 0.01), "src": src})
+
 
 var _target := Vector2.ZERO
 ## Velocidade informada e tempo desde o último estado: prevê onde o jogador está agora
@@ -58,6 +76,9 @@ func _init() -> void:
 
 func _ready() -> void:
 	super()
+	if leve:
+		visual.process_mode = Node.PROCESS_MODE_DISABLED
+		visual.hide()
 	collision_layer = 0
 	collision_mask = 0
 	_target = position
@@ -69,9 +90,25 @@ var grupo := ""
 
 
 func apply_state(s: Dictionary) -> void:
+	if is_same(s, _estado):
+		return
+	_estado = s
 	grupo = str(s.get("pt", ""))
 	_target = Vector2(float(s.get("x", position.x)), float(s.get("y", position.y)))
 	_vel = Vector2(float(s.get("vx", 0.0)), float(s.get("vy", 0.0)))
+	invis = int(s.get("iv", 0)) == 1
+	gm = int(s.get("gm", 0)) == 1
+	if leve:
+		_age = 0.0
+		dead = int(s.get("d", 0)) == 1
+		caido = int(s.get("k", 0))
+		level = int(s.get("l", 1))
+		hp_pct = int(s.get("hp", 100))
+		mp_pct = int(s.get("mp", 100))
+		classe = str(s.get("c", ""))
+		facing = str(s.get("f", "S"))
+		display_name = str(s.get("n", ""))
+		return
 	# escudo mágico do outro jogador: a mesma aura do jogador
 	var sh = s.get("sh", [])
 	if sh is Array and not sh.is_empty():
@@ -123,7 +160,7 @@ func apply_state(s: Dictionary) -> void:
 	display_name = str(s.get("n", ""))
 	if caido > 0:
 		display_name += " · caído %ds" % caido
-	_sync_summons(s.get("sm", []))
+	visual.modulate.a = 0.3 if invis else 1.0
 	var eq: Dictionary = s.get("eq", {})
 	var key := JSON.stringify(eq)
 	if key != _eq_key:
@@ -134,50 +171,27 @@ func apply_state(s: Dictionary) -> void:
 		equipment.load_ids(ids)
 
 
-func _sync_summons(list) -> void:
-	if not list is Array:
-		list = []
-	while _sm_puppets.size() > list.size():
-		var p0 = _sm_puppets.pop_back()
-		if is_instance_valid(p0):
-			p0.queue_free()
-	for i in list.size():
-		var row: Array = list[i]
-		var el := str(row[2])
-		if not Summon.LOOK.has(el):
-			continue
-		var fused := int(row[3]) == 1
-		var p: Summon = _sm_puppets[i] if i < _sm_puppets.size() and is_instance_valid(_sm_puppets[i]) else null
-		if p != null and (p.els[0] != el or p.fused != fused):
-			p.queue_free()
-			p = null
-		if p == null:
-			var els2 := [el]
-			if fused:
-				for c in Spellbook.CLASS_ELEMENTS:
-					if Spellbook.CLASS_ELEMENTS[c][0] == el:
-						els2 = Spellbook.CLASS_ELEMENTS[c].duplicate()
-			p = Summon.make(null, els2, fused, "Invocação de %s" % display_name)
-			p.puppet = true
-			p.position = Vector2(float(row[0]), float(row[1]))
-			get_parent().add_child(p)
-			if i < _sm_puppets.size():
-				_sm_puppets[i] = p
-			else:
-				_sm_puppets.append(p)
-		p.puppet_target = Vector2(float(row[0]), float(row[1]))
-		p.facing = str(row[4]) if Iso.DIRS.has(str(row[4])) else "S"
-		p.anim = str(row[5])
+## Espelhos das invocações dele (para quem as vê) e, em quem hospeda, os alvos que os monstros atacam.
+func _tick_aliados() -> void:
+	var rede := NetSync.inst
+	var perto := false
+	if not leve and rede != null and rede.player != null:
+		perto = Rules.gdist(position, rede.player.global_position) < Aliados.LONGE
+	aliados.passo(self, _sm_puppets, perto and visible, rede != null and rede.is_host and not dead)
 
 
 func _exit_tree() -> void:
-	for p in _sm_puppets:
-		if is_instance_valid(p):
-			p.queue_free()
+	aliados.limpar_tudo()
+	_sm_puppets.clear()
 
 
 func _physics_process(delta: float) -> void:
 	_age += delta
+	_tick_aliados()
+	if leve:
+		var la := _target + _vel * minf(_age, 0.25)
+		position = la if position.distance_squared_to(la) > 160000.0 else position + (la - position) * minf(1.0, delta * 14.0)
+		return
 	var alvo := _target + _vel * minf(_age + LATENCIA, 0.35)
 	var to := alvo - position
 	if to.length() > 400.0:

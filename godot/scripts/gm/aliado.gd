@@ -241,7 +241,7 @@ func _quem_curar() -> Node2D:
 	var melhor: Node2D = null
 	var menos := 0.7
 	for o in get_tree().get_nodes_in_group("summons") + [owner_p]:
-		if o.dead or (o is Summon and o.owner_p != owner_p) or Rules.gdist(global_position, o.global_position) > 6.0:
+		if o.dead or (o != owner_p and (not o is Summon or o.owner_p != owner_p)) or Rules.gdist(global_position, o.global_position) > 6.0:
 			continue
 		var v: float = float(o.hp) / maxf(1.0, float(o.max_hp))
 		if v < menos:

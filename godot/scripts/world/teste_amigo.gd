@@ -30,6 +30,8 @@ static func run(ilha) -> void:
 		if Rules.gdist(m.global_position, Iso.to_screen(meio)) < 30.0:
 			m.global_position += Vector2(9000, 0)
 	var lado := -2.0 if saida == "" else 2.0
+	if voc != "necromancer":      # duas instâncias sem janela: cada uma no seu lado
+		lado = -lado
 	p.global_position = Iso.to_screen(meio + Vector2(lado, 4))
 	p.camera.position_smoothing_enabled = false
 	var net = NetSync.inst

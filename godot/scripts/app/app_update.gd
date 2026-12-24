@@ -27,8 +27,9 @@ var em_jogo := false
 const RETOMAR := "user://retomar.txt"
 
 
+## O servidor dedicado roda o mesmo pacote, mas quem o atualiza é a máquina dele (servidor-jogo/maquina/atualizar.sh).
 static func no_pc() -> bool:
-	return OS.has_feature("arsonpc")
+	return OS.has_feature("arsonpc") and not OS.get_cmdline_user_args().has("--servidor")
 
 
 ## Argumentos para o Windows reabrir o jogo usando um pacote baixado.
@@ -138,6 +139,7 @@ func _ready() -> void:
 	_http.download_chunk_size = 1 << 20
 	add_child(_http)
 	if em_jogo:
+		add_to_group("atualizador")
 		var tm := Timer.new()
 		tm.wait_time = 60.0
 		tm.autostart = true
@@ -145,6 +147,11 @@ func _ready() -> void:
 		add_child(tm)
 	else:
 		_checar()
+
+
+## O servidor do jogo já está na versão nova: não espera o próximo minuto.
+func conferir_ja() -> void:
+	_checar()
 
 
 func _checar() -> void:

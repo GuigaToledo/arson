@@ -36,7 +36,12 @@ static func instalacao_id() -> String:
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	add_to_group("identidade")
 	_desde = int(Time.get_unix_time_from_system() * 1000.0) - 60000
+
+
+func conferir_ja() -> void:
+	_t = 0.0
 
 
 func _process(delta: float) -> void:
@@ -87,14 +92,7 @@ func _resposta_pendencias(lista) -> void:
 	for d in lista:
 		if not d is Dictionary:
 			continue
-		if str(d.get("tipo", "")) == "ouro":
-			player.gold += int(d.get("valor", 0))
-			CombatText.add(player.global_position + Vector2(0, -150), "Presente da administração: +%d ouro" % int(d.get("valor", 0)), Color(1, 0.85, 0.35), true)
-		elif str(d.get("tipo", "")) == "item":
-			if player.give_item(str(d.get("item", "")), true):
-				CombatText.add(player.global_position + Vector2(0, -150), "Presente da administração!", Color(1, 0.85, 0.35), true)
-		else:
-			aplicar_acao(player, d)
+		aplicar_acao(player, d)
 		player.save()
 
 
@@ -103,6 +101,18 @@ static func aplicar_acao(p: Player, d: Dictionary) -> bool:
 	var v := int(d.get("valor", 0))
 	var aviso := ""
 	match str(d.get("tipo", "")):
+		"ouro":
+			p.gold = maxi(0, p.gold + v)
+			aviso = "Presente da administração: +%d ouro" % v if v >= 0 else "A administração tirou %d ouro" % -v
+		"item":
+			if ItemDB.get_item(str(d.get("item", ""))) == null or not p.give_item(str(d.item), true):
+				return false
+			aviso = "Presente da administração: %s" % ItemDB.get_item(str(d.item)).display_name
+		"material":
+			if not Loot.DATA.has(str(d.get("item", ""))) or v < 1:
+				return false
+			p.add_loot(str(d.item), v)
+			aviso = "Presente da administração: %s ×%d" % [Loot.nome(str(d.item)), v]
 		"nivel":
 			if v < 1:
 				return false

@@ -1,0 +1,8 @@
+[Unit]
+Description=Cópia de segurança diária do Arson
+
+[Service]
+Type=oneshot
+ExecStart=/opt/arson/copia.sh
+ProtectHome=true
+PrivateTmp=true

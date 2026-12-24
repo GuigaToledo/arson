@@ -281,14 +281,20 @@ func _build() -> void:
 
 
 
-func _on_chat(who: String, text: String) -> void:
+func _on_chat(who: String, text: String, tipo := "") -> void:
+	if tipo == "srv":
+		Registro.add("servidor", "%s: %s" % [who, text])
+		return
 	# a fala aparece também em cima da cabeça de quem falou, por 15 segundos
 	for a in get_tree().get_nodes_in_group("player") + get_tree().get_nodes_in_group("remote_players"):
 		var nm := str(a.display_name).get_slice(" · ", 0)
 		if nm == who:
 			a.fala = text
 			a.fala_ate = Time.get_ticks_msec() + 15000
-	Registro.add("jogador", "%s: %s" % [who, text])
+	if tipo == "gm":
+		Registro.add("gm", "‹GM› %s: %s" % [who, text])
+	else:
+		Registro.add("jogador", "%s: %s" % [who, text])
 
 
 func bind(p: Player, n: NetSync, eq_panel: EquipmentPanel = null) -> void:

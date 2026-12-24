@@ -256,7 +256,7 @@ func _morte(pw: float, s: Dictionary) -> bool:
 	var par := pl.get_parent()
 	LuzFx.eclipse(par, pl, 12.0, 9.0)
 	for m in _perto(pl.global_position, 9.0):
-		m.fraco_t = 12.0
+		m.impor("fraco", 12.0)
 		# o dano e a sombra vêm com a onda
 		get_tree().create_timer(LuzFx.eclipse_chega(_g(pl.global_position, m.global_position), 9.0)).timeout.connect(func():
 			if is_instance_valid(m) and not m.dead and is_instance_valid(pl):
@@ -339,7 +339,7 @@ func _materia(pw: float) -> bool:
 		pes.append([i + 3, p])
 		for m in _perto(p, 1.5):
 			_dano(m, pw * 1.3, ["terra"])
-			m.cc_stun(1.2)
+			m.impor("atordoar", 1.2)
 	NaturezaFx.colunas(par, pes, 10.0)
 	return not pes.is_empty()
 
@@ -367,7 +367,10 @@ func _trocar(alvo, pw: float) -> void:   # sem tipo: o alvo pode ter sumido no m
 	var a := pl.global_position
 	var b: Vector2 = alvo.global_position
 	pl.global_position = b
-	alvo.global_position = a
+	if alvo is Monster:
+		alvo.impor("mover", 0.0, 0.0, a)
+	else:
+		alvo.global_position = a
 	pl.reset_physics_interpolation()
 	alvo.reset_physics_interpolation()
 	pl.camera.reset_smoothing()
@@ -378,7 +381,7 @@ func _trocar(alvo, pw: float) -> void:   # sem tipo: o alvo pode ter sumido no m
 		for m in _perto(b, 3.5):
 			if not is_same(m, alvo):
 				_dano(m, pw * 2.2, ["agua", "gelo"])
-				if not m.dead and m.cc_stun(1.0, "congelar"):
+				if not m.dead and m.impor("congelar", 1.0):
 					AguaFx._congelar(par, m, 1.0))
 
 

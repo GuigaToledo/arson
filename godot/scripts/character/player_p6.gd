@@ -558,7 +558,7 @@ func receive_ally(e: Dictionary) -> void:
 			_levantar(de)
 		return
 	if str(e.get("k", "")) == "renasc":
-		var n := clampf(float(e.get("n", 0)), 0, 99999)
+		var n := clampf(float(e.get("n", 0)), 0, 1.0e9)
 		if caido_t > 0.0:
 			_levantar(de)
 			hp = max_hp * 0.5
@@ -574,7 +574,7 @@ func receive_ally(e: Dictionary) -> void:
 		return
 	match str(e.get("k", "")):
 		"heal":
-			_heal(clampf(float(e.get("n", 0)), 0, 99999), Color(0.4, 1, 0.5), false)
+			_heal(clampf(float(e.get("n", 0)), 0, 1.0e9), Color(0.4, 1, 0.5), false)
 			preload("res://scripts/world/luz_fx.gd").cura(get_parent(), global_position, self)
 		"hot":
 			hot_t = maxf(hot_t, clampf(float(e.get("d", 0)), 0, 60))
@@ -591,13 +591,3 @@ func summon_died(sm: Summon) -> void:
 			summons_volta[k] = Time.get_ticks_msec() + int(VOLTA_INVOCACAO * 1000.0)
 			if sm.has_meta("magia"):         # Arcanista e Druida: a espera aparece na própria casa da barra
 				cds[sm.get_meta("magia")] = VOLTA_INVOCACAO
-
-
-## Estado das invocações para a rede: [x, y, elemento, fundida, direção, animação].
-func summons_state() -> Array:
-	var out := []
-	for sm in summons.values():
-		# Ceifador e Rei do Abismo ainda não têm corpo na rede: sairiam como elementais de fogo
-		if is_instance_valid(sm) and not sm.dead and not sm.quieto and not sm.has_meta("fundida"):
-			out.append([int(sm.global_position.x), int(sm.global_position.y), str(sm.els[0]), 1 if sm.fused else 0, sm.facing, sm.anim])
-	return out

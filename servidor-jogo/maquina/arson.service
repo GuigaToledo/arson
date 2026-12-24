@@ -1,0 +1,60 @@
+# Servidor do jogo: liga junto com a máquina, religa se cair e roda isolado do resto do sistema.
+[Unit]
+Description=Servidor do Arson
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+User=arson
+Group=arson
+EnvironmentFile=-/etc/arson/arson.env
+# a senha que prova ao servidor de salas que este é o servidor oficial: só este serviço a lê
+LoadCredential=sinal.token:/etc/arson/sinal.token
+Environment=TZ=America/Sao_Paulo
+Environment=HOME=/var/lib/arson XDG_DATA_HOME=/var/lib/arson/dados XDG_CONFIG_HOME=/var/lib/arson/config XDG_CACHE_HOME=/var/lib/arson/cache
+StateDirectory=arson
+StateDirectoryMode=0750
+WorkingDirectory=/opt/arson
+ExecStart=/opt/arson/arson-jogo --headless --main-pack /opt/arson/jogo.pck -- --servidor $ARSON_ARGS
+Restart=always
+RestartSec=3
+TimeoutStopSec=15
+Nice=-5
+LimitNOFILE=8192
+MemoryMax=4G
+TasksMax=128
+# Isolamento: uma falha no jogo não alcança o resto da máquina. O sistema fica só leitura, sem privilégio
+# nenhum, sem ver os outros programas e sem falar com o endereço interno da Oracle (169.254.169.254).
+NoNewPrivileges=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+PrivateTmp=true
+PrivateDevices=true
+PrivateUsers=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+ProtectProc=invisible
+ProcSubset=pid
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+RestrictRealtime=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+RemoveIPC=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources @mount @debug @obsolete
+SystemCallErrorNumber=EPERM
+IPAddressDeny=169.254.0.0/16
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

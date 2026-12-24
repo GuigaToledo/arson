@@ -31,7 +31,7 @@ func _teste_summon() -> void:
 	player.cds.clear()
 	player.cast_spell("fus:5")
 	await get_tree().create_timer(0.5).timeout
-	print("TESTE summon fundido=", player.summons.keys(), " rede=", player.summons_state())
+	print("TESTE summon fundido=", player.summons.keys(), " rede=", load("res://scripts/net/aliados_rede.gd").meus(player).size())
 	for k in player.summons:
 		var f = player.summons[k]
 		print("TESTE summon corpo=", f.body_path.get_base_dir().get_file(), " anims=", f.visual.body_item.animations if f.visual.body_item else [])

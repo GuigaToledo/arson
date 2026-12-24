@@ -429,33 +429,31 @@ func _teste_retorno_upd() -> void:
 	print("RETORNOUPD OK" if ok else "RETORNOUPD FALHOU")
 
 
-## Teste (--teste-msgrede): o pior caso da mensagem do anfitrião cabe no limite do navegador.
+## Teste (--teste-msgrede): a lista de monstros de cada jogador cabe numa mensagem, dá para ler e traz os mais próximos.
 func _teste_msg_rede() -> void:
 	await get_tree().create_timer(2.0).timeout
-	var todos: Array = []
-	for m in get_tree().get_nodes_in_group("monsters"):
-		todos.append([m.idx, snappedf(m.global_position.x, 0.1), snappedf(m.global_position.y, 0.1), m.facing, m.anim, 100, 0])
-	var pior := 0
-	var mais := 0
+	var montador = load("res://scripts/net/net_mundo.gd")
 	var sync := NetSync.new()
 	add_child(sync)
-	var amigos: Array = []
-	for i in 4:
-		var r := Node2D.new()
-		r.add_to_group("remote_players")
-		entities.add_child(r)
-		amigos.append(r)
-	# amigos em cima de cada monstro, um de cada vez
+	var amigo := Node2D.new()
+	entities.add_child(amigo)
+	sync.remotes = {"amigo": amigo}
+	var pior := 0
+	var mais := 0
+	var erros := 0
+	# um amigo em cima de cada monstro, um de cada vez
 	for m in get_tree().get_nodes_in_group("monsters"):
-		for r in amigos:
-			r.global_position = m.global_position
-		var ms := sync.monstros_para_os_outros()
-		pior = maxi(pior, JSON.stringify(ms).length())
-		mais = maxi(mais, ms.size())
-	print("MSGREDE antes (todos os ", todos.size(), " monstros)=", JSON.stringify(todos).length(), " bytes; agora pior caso=", pior, " bytes com até ", mais, " monstros")
-	print("MSGREDE OK" if pior + 650 * 5 < 16000 and mais > 0 else "MSGREDE FALHOU")
-	for r in amigos:
-		r.queue_free()
+		amigo.global_position = m.global_position
+		var txt := str(montador.new().montar(sync).get("amigo", ""))
+		var l = JSON.parse_string(txt)
+		if not l is Array or (m.idx >= 0 and not l.any(func(x): return int(x[0]) == m.idx)):
+			erros += 1
+			continue
+		pior = maxi(pior, txt.length())
+		mais = maxi(mais, l.size())
+	print("MSGREDE pior caso=", pior, " bytes, com até ", mais, " monstros; erros=", erros)
+	print("MSGREDE OK" if erros == 0 and pior <= 13002 and mais > 5 else "MSGREDE FALHOU")
+	amigo.queue_free()
 	sync.queue_free()
 
 

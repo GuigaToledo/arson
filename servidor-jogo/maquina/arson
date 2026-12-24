@@ -1,0 +1,185 @@
+#!/usr/bin/env bash
+# Comando de administração do servidor do Arson. Digite "arson" para ver a lista ou "arson menu" para o menu.
+set -uo pipefail
+[ "$(id -u)" = 0 ] || exec sudo -n "$0" "$@"
+PASTA=/var/lib/arson/dados/godot/app_userdata/Arson/servidor
+ESTADO="$PASTA/estado.json"
+A=$'\e[33m'; V=$'\e[32m'; R=$'\e[31m'; C=$'\e[36m'; N=$'\e[0m'
+[ -t 1 ] || { A=; V=; R=; C=; N=; }
+export TZ=America/Sao_Paulo
+
+# manda uma ordem ao jogo (json) e mostra a resposta
+ordem() {
+  systemctl is-active -q arson || { echo "${R}O servidor está desligado.${N} Ligue com: arson ligar"; return 1; }
+  local id resp; id="$(date +%s%N)"; resp="${PASTA:?}/respostas/${id:?}.json"
+  install -d -o arson -g arson -m 700 "$PASTA" "$PASTA/ordens" "$PASTA/respostas"
+  jq -c --arg id "$id" --arg de "${SUDO_USER:-servidor}" '. + {id:$id, de:$de}' <<<"$1" > "$PASTA/ordens/.$id" || return 1
+  chown arson:arson "$PASTA/ordens/.$id"; mv "$PASTA/ordens/.$id" "$PASTA/ordens/$id.json"
+  for _ in $(seq 1 60); do
+    if [ -f "$resp" ]; then
+      jq -r '(if .ok then "✔ " else "✘ " end) + (.msg // "")' "$resp"
+      jq -e '.ok' "$resp" >/dev/null; return $?      # o jogo apaga as respostas velhas
+    fi
+    sleep 0.1
+  done
+  echo "${R}O jogo não respondeu.${N}"; return 1
+}
+o() { jq -cn "$@"; }
+precisa() { [ -n "${2:-}" ] || { echo "Falta: $1"; exit 1; }; }
+minutos() { case "${1,,}" in sempre|permanente|permanent) echo 0 ;; *h) echo $(( ${1%?} * 60 )) ;; *d) echo $(( ${1%?} * 1440 )) ;; *m) echo "${1%?}" ;; *) echo "$1" ;; esac; }
+num() { [[ "$1" =~ ^-?[0-9]+$ ]] || { echo "Não entendi o número: $1"; exit 1; }; echo "$1"; }
+
+status() {
+  local at i; at="$(systemctl is-active arson)"
+  if [ "$at" = active ]; then echo "Servidor: ${V}ligado${N} desde $(date -d "$(systemctl show arson -p ActiveEnterTimestamp --value)" '+%d/%m %H:%M')"; else echo "Servidor: ${R}$at${N}"; fi
+  echo "Versão do jogo: $(cat /opt/arson/jogo.versao 2>/dev/null || echo '?')"
+  if [ -f "$ESTADO" ]; then
+    jq -r --argjson agora "$(date +%s)" '"Mundo: \(.estado) (sinal há \($agora - (.t|floor)) s)",
+      "Jogadores: \(.jogadores|length) de \(.max)   Monstros vivos: \(.monstros)   Quadros por segundo: \(.fps)",
+      "Rede: enviando \(.kbs_env) KB/s, recebendo \(.kbs_rec) KB/s   Memória do jogo: \(.memoria) MB"' "$ESTADO" 2>/dev/null
+  fi
+  echo "Máquina: $(uptime -p | sed 's/up /ligada há /; s/hours\?/h/; s/minutes\?/min/; s/days\?/dias/; s/weeks\?/semanas/'), carga $(cut -d' ' -f1 /proc/loadavg) de $(nproc), memória livre $(free -m | awk 'NR==2{print $7}') MB, disco livre $(df -h --output=avail / | tail -1 | xargs)"
+  i="$(ip route show default | awk '{print $5; exit}')"
+  echo "Internet desde que a máquina ligou: enviou $(( $(cat "/sys/class/net/$i/statistics/tx_bytes") / 1048576 )) MB, recebeu $(( $(cat "/sys/class/net/$i/statistics/rx_bytes") / 1048576 )) MB (grátis até 10 TB enviados por mês)"
+}
+
+jogadores() {
+  [ -f "$ESTADO" ] || { echo "Sem informação ainda."; return; }
+  [ "$(jq '.jogadores|length' "$ESTADO")" = 0 ] && { echo "Ninguém online."; return; }
+  { printf 'NOME\tNÍVEL\tCLASSE\tVIDA\tLUGAR\tONLINE\tOBS\n'
+    jq -r '.jogadores[] | [.nome, .nivel, .classe, "\(.vida)%", "\(.gx),\(.gy) \(.lugar)", "\((.tempo/60)|floor) min", ([(if .gm != "" then "GM" else empty end), (if .mudo then "silenciado" else empty end), (if .suspeito > 0 then "suspeito \(.suspeito)" else empty end)]|join(", "))] | @tsv' "$ESTADO"
+  } | column -t -s $'\t'
+}
+
+ajuda() { cat <<T
+${A}ARSON: administração do servidor${N}
+ ${C}Ver${N}
+  arson status                          como o servidor está agora
+  arson jogadores                       quem está online
+  arson registro [linhas]               o que GMs fizeram, trocas, vendas, expulsões e suspeitas
+  arson suspeitos                       quem mandou coisa impossível para o jogo
+  arson log [linhas]   |  arson ao-vivo mensagens do jogo
+  arson protecao                        ataques barrados e estado das defesas
+ ${C}Jogadores${N}
+  arson aviso "texto"                   faixa na tela de todos
+  arson falar "texto"                   mensagem no chat como Servidor
+  arson expulsar NOME [motivo]          tira do servidor por 10 minutos
+  arson silenciar NOME TEMPO [motivo]   sem chat (30m, 2h, 1d; 0 devolve a fala)
+  arson banir NOME TEMPO [motivo]       bloqueia (30m, 2h, 7d ou sempre)
+  arson desbanir NOME   |  arson banidos
+  arson ouro NOME QUANTIDADE            dá ouro
+  arson item NOME "ITEM" [QUANTIDADE]    dá um item ou material, pelo nome ou pelo código
+  arson nivel NOME NIVEL                muda o nível
+  arson curar NOME  |  arson reviver NOME
+  arson levar NOME X Y                  leva o jogador até o ponto do mapa
+ ${C}Mundo${N}
+  arson xp VEZES TEMPO                  evento de experiência (ex.: arson xp 2 1h; arson xp 1 0 acaba)
+  arson chefe CODIGO X Y [NIVEL]        faz aparecer uma criatura para todos
+  arson limpar                          tira as criaturas de evento
+  arson renascer                        traz de volta os monstros mortos
+ ${C}Game Masters${N}
+  arson gm criar NOME [admin]           cria a chave de um GM (admin pode tudo)
+  arson gm lista   |  arson gm revogar NOME
+ ${C}Servidor${N}
+  arson reiniciar [segundos]            avisa todos e reinicia
+  arson parar  |  arson ligar  |  arson atualizar
+  arson copia  |  arson copias          cópia de segurança agora / lista
+T
+}
+
+gm() {
+  local acao="${1:-lista}" nome="${2:-}" d="${PASTA:?}/gm" arq k papel=gm f
+  install -d -o arson -g arson -m 700 "$PASTA" "$d"
+  if [ "$acao" != lista ]; then
+    [[ "$nome" =~ ^[A-Za-z0-9_-]{1,16}$ ]] || { echo "Diga o nome da chave, só com letras sem acento, números, - e _."; exit 1; }
+    arq="$d/$nome.json"
+  fi
+  case "$acao" in
+    criar)
+      [ "${3:-}" = admin ] && papel=admin
+      k="$(openssl rand -hex 32)"
+      (umask 077; jq -cn --arg n "$nome" --arg p "$papel" --arg c "$k" --argjson t "$(date +%s)" '{nome:$n,papel:$p,chave:$c,criada:$t}' > "$arq")
+      chown arson:arson "$arq"
+      echo "Chave de $nome ($papel) criada. A pessoa digita isto UMA vez no chat do jogo (não aparece para ninguém):"
+      echo; echo "/gm chave $nome:$k"; echo
+      echo "Depois disso, ${A}/gm${N} no chat liga e desliga o modo GM. Quem tiver esta chave vira GM: mande só em particular." ;;
+    lista) ls "$d"/*.json >/dev/null 2>&1 || { echo "Nenhum GM."; return; }
+      { printf 'NOME\tPAPEL\tCRIADA\n'; for f in "$d"/*.json; do jq -r '[.nome,.papel,(.criada|strflocaltime("%d/%m/%Y"))]|@tsv' "$f"; done; } | column -t -s $'\t' ;;
+    revogar) [ -f "$arq" ] || { echo "Não achei o GM $nome."; exit 1; }
+      # o próprio jogo tira o acesso na hora e apaga a chave
+      ordem "$(o --arg n "$nome" '{op:"gm_revogar",nome:$n}')" ;;
+    *) echo "Use: arson gm criar NOME [admin] | lista | revogar NOME" ;;
+  esac
+}
+
+protecao() {
+  echo "${A}Entrada por SSH${N}: só com chave; senha $(sshd -T 2>/dev/null | awk '/^passwordauthentication/{print ($2=="no")?"desligada":"LIGADA"}'), root $(sshd -T 2>/dev/null | awk '/^permitrootlogin/{print ($2=="no")?"bloqueado":$2}')"
+  fail2ban-client status sshd 2>/dev/null | sed -n 's/.*Currently banned:\s*/Endereços barrados agora: /p; s/.*Total banned:\s*/Endereços barrados desde que ligou: /p; s/.*Total failed:\s*/Tentativas de invasão pelo SSH: /p'
+  echo "Atualizações de segurança: $(systemctl is-active unattended-upgrades | sed 's/^active$/automáticas/')"
+  echo "Portas abertas: TCP $(ss -Hltn | awk '{print $4}' | grep -vE '127\.|\[::1\]|%lo' | sed 's/.*://' | sort -un | xargs), UDP 40000 a 44999 (jogo)"
+  echo "Excesso de pacotes barrado: $(iptables -nvxL INPUT 2>/dev/null | awk '/arson_udp/{print $1; f=1} END{if(!f) print 0}' | head -1)"
+  [ -f "$ESTADO" ] && jq -r '"Pedidos de entrada recusados: \(.recusadas)   Jogadores cortados por mandar coisa errada: \(.barradas)"' "$ESTADO"
+  systemd-analyze security arson --no-pager 2>/dev/null | tail -1 | sed 's/.*level for arson.service: */Isolamento do jogo (0 = máximo): /'
+}
+
+menu() {
+  local e a b c
+  while true; do
+    clear; status; echo; jogadores; echo
+    echo "${A}1${N} Aviso para todos   ${A}2${N} Expulsar   ${A}3${N} Silenciar   ${A}4${N} Banir   ${A}5${N} Desbanir   ${A}6${N} Dar ouro"
+    echo "${A}7${N} Evento de XP       ${A}8${N} Registro   ${A}9${N} Suspeitos   ${A}10${N} Proteção  ${A}11${N} Reiniciar  ${A}12${N} Criar GM   ${A}0${N} Sair"
+    read -rp "Escolha (Enter atualiza): " e || exit 0
+    case "$e" in
+      0) exit 0 ;;
+      1) read -rp "Texto: " a; "$0" aviso "$a" ;;
+      2) read -rp "Nome: " a; read -rp "Motivo: " b; "$0" expulsar "$a" "$b" ;;
+      3) read -rp "Nome: " a; read -rp "Tempo (30m, 2h, 1d; 0 devolve): " b; "$0" silenciar "$a" "$b" ;;
+      4) read -rp "Nome: " a; read -rp "Tempo (30m, 2h, 7d, sempre): " b; read -rp "Motivo: " c; "$0" banir "$a" "$b" "$c" ;;
+      5) read -rp "Nome: " a; "$0" desbanir "$a" ;;
+      6) read -rp "Nome: " a; read -rp "Quantidade: " b; "$0" ouro "$a" "$b" ;;
+      7) read -rp "Vezes (2 = dobro; 1 acaba): " a; read -rp "Tempo (1h, 30m): " b; "$0" xp "$a" "$b" ;;
+      8) "$0" registro 40 ;; 9) "$0" suspeitos ;; 10) "$0" protecao ;;
+      11) read -rp "Segundos de aviso [30]: " a; "$0" reiniciar "${a:-30}" ;;
+      12) read -rp "Nome da chave: " a; read -rp "admin? (s/N) " b; "$0" gm criar "$a" "$([ "${b,,}" = s ] && echo admin)" ;;
+      *) continue ;;
+    esac
+    read -rp "Enter para continuar..." _
+  done
+}
+
+c="${1:-}"; [ $# -gt 0 ] && shift
+case "$c" in
+  ""|ajuda|help|-h|--help) ajuda ;;
+  menu) menu ;;
+  status) status ;;
+  jogadores|online) jogadores ;;
+  aviso) precisa "o texto" "${1:-}"; ordem "$(o --arg x "$*" '{op:"aviso",texto:$x}')" ;;
+  falar) precisa "o texto" "${1:-}"; ordem "$(o --arg x "$*" '{op:"falar",texto:$x}')" ;;
+  expulsar) precisa "o nome" "${1:-}"; n="$1"; shift; ordem "$(o --arg n "$n" --arg m "$*" '{op:"expulsar",nome:$n,motivo:$m}')" ;;
+  silenciar) precisa "o nome" "${1:-}"; precisa "o tempo" "${2:-}"; n="$1"; m="$(num "$(minutos "$2")")" || { echo "$m"; exit 1; }; shift 2; ordem "$(o --arg n "$n" --argjson m "$m" --arg x "$*" '{op:"silenciar",nome:$n,min:$m,motivo:$x}')" ;;
+  banir) precisa "o nome" "${1:-}"; precisa "o tempo" "${2:-}"; n="$1"; m="$(num "$(minutos "$2")")" || { echo "$m"; exit 1; }; shift 2; ordem "$(o --arg n "$n" --argjson m "$m" --arg x "$*" '{op:"banir",nome:$n,min:$m,motivo:$x}')" ;;
+  desbanir) precisa "o nome" "${1:-}"; ordem "$(o --arg n "$1" '{op:"desbanir",nome:$n}')" ;;
+  banidos) ordem '{"op":"banidos"}' ;;
+  ouro|nivel) precisa "o nome" "${1:-}"; m="$(num "${2:-x}")" || { echo "$m"; exit 1; }; ordem "$(o --arg n "$1" --arg t "$c" --argjson v "$m" '{op:"dar",nome:$n,tipo:$t,valor:$v}')" ;;
+  item) precisa "o nome" "${1:-}"; precisa "o nome do item" "${2:-}"; m="$(num "${3:-1}")" || { echo "$m"; exit 1; }; ordem "$(o --arg n "$1" --arg i "$2" --argjson v "$m" '{op:"dar",nome:$n,tipo:"item",item:$i,valor:$v}')" ;;
+  curar|reviver) precisa "o nome" "${1:-}"; ordem "$(o --arg n "$1" --arg t "$c" '{op:"dar",nome:$n,tipo:$t}')" ;;
+  levar) precisa "o nome" "${1:-}"; x="$(num "${2:-x}")" && y="$(num "${3:-x}")" || { echo "Use: arson levar NOME X Y"; exit 1; }; ordem "$(o --arg n "$1" --argjson x "$x" --argjson y "$y" '{op:"dar",nome:$n,tipo:"teleportar",x:$x,y:$y}')" ;;
+  xp) [[ "${1:-}" =~ ^[0-9]+([.][0-9]+)?$ ]] || { echo "Use: arson xp VEZES TEMPO (ex.: arson xp 2 1h)"; exit 1; }; m="$(num "$(minutos "${2:-0}")")" || { echo "$m"; exit 1; }; ordem "$(o --argjson v "$1" --argjson m "$m" '{op:"xp",vezes:$v,min:$m}')" ;;
+  chefe|criatura) precisa "o código da criatura" "${1:-}"; x="$(num "${2:-x}")" && y="$(num "${3:-x}")" || { echo "Use: arson chefe CODIGO X Y [NIVEL]"; exit 1; }; ordem "$(o --arg k "$1" --argjson x "$x" --argjson y "$y" --argjson l "$(num "${4:-0}")" '{op:"criar",tipo:$k,x:$x,y:$y,nivel:$l}')" ;;
+  limpar) ordem '{"op":"limpar"}' ;;
+  renascer) ordem '{"op":"renascer"}' ;;
+  registro) tail -n "${1:-30}" "$PASTA/registro.log" 2>/dev/null || echo "Nada registrado ainda." ;;
+  suspeitos) grep -a SUSPEITO "$PASTA/registro.log" 2>/dev/null | tail -n "${1:-30}" || echo "Nenhum suspeito." ;;
+  log) journalctl -u arson --no-pager -n "${1:-40}" -o cat | cut -c1-220 ;;
+  ao-vivo) journalctl -u arson -f -n 20 -o cat ;;
+  gm) gm "$@" ;;
+  protecao|proteção) protecao ;;
+  avisar-reinicio) ordem "$(o --argjson s "$(num "${1:-15}")" --arg m "${2:-O servidor vai reiniciar}" '{op:"avisar_reinicio",seg:$s,motivo:$m}')" ;;
+  reiniciar) s="$(num "${1:-15}")" || exit 1; systemctl is-active -q arson && "$0" avisar-reinicio "$s" "Reinício do servidor" && sleep "$s"; systemctl restart arson && echo "Reiniciado." ;;
+  parar) systemctl is-active -q arson && "$0" avisar-reinicio 10 "O servidor vai desligar" && sleep 10; systemctl disable --now -q arson && echo "Desligado. Sem ele, o primeiro jogador a entrar hospeda o mundo." ;;
+  ligar) systemctl enable --now -q arson && echo "Ligado." ;;
+  atualizar) systemctl start arson-atualiza; journalctl -u arson-atualiza --no-pager -n 6 -o cat ;;
+  copia) /opt/arson/copia.sh ;;
+  copias) ls -lh --time-style='+%d/%m/%Y %H:%M' /var/backups/arson 2>/dev/null | awk 'NR>1{print $6, $7, $5, $8}' ;;
+  *) echo "Não conheço \"$c\"."; echo; ajuda; exit 1 ;;
+esac

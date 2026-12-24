@@ -155,7 +155,7 @@ func _process_hud(_d: float) -> void:
 			player.cast_slot(si)
 			if mobile:
 				wheel.flash(si)
-	var online := ("%d online%s" % [net.online_count, " · anfitrião" if net.is_host else ""]) if net.enabled else ""
+	var online := ("%d online%s%s" % [net.online_count, " · anfitrião" if net.is_host else "", " · %d ms" % net._net.ping if not net.is_host and net._net.ping >= 0 else ""]) if net.enabled else ""
 	if Engine.get_process_frames() % 30 == 0:
 		clock_lbl.text = ("Noite  " if DayNight.is_night_now() else "Dia  ") + DayNight.clock_text() + ("  ·  %s\n%s" % [WorldTime.nome_estacao(), Weather.NOMES[Weather.inst.estado]] if Weather.inst != null else "")
 	bars.hp = player.hp / player.max_hp

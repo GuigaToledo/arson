@@ -21,6 +21,10 @@ func apply_remote(row: Array) -> void:
 	if now_dead and not dead:
 		dead = true
 		foe = null
+		if not reserva:
+			# as magias que esperam uma morte por perto também valem para quem joga no mundo de outro
+			get_tree().call_group("prim_morte", "monstro_morreu", self)
+			NecroEstados.morreu(self)
 		if reserva:
 			reserva_ativa = false
 			visible = false
@@ -78,6 +82,57 @@ func _cc_pode(tipo: String) -> bool:
 	if float(_cc_cd.get(tipo, 0.0)) > 0.0:
 		return false
 	_cc_cd[tipo] = maxf(Ajustes.geral("cc_recarga"), 0.0)
+	return true
+
+
+## Controle que uma magia põe no monstro sem passar pelos efeitos de elemento. No mundo de outro jogador (ou no do servidor)
+## quem manda no monstro é o anfitrião: aqui o estado só aparece, e o pedido vai para lá. Devolve se pegou.
+## dur em segundos; v e onde dependem do controle. O número é o máximo aceito pela rede.
+const CONTROLES := {"atordoar": 4.0, "congelar": 5.0, "prender": 6.0, "segurar": 1.0, "puxar": 1.0, "calar": 1.0, "frear": 1.0, "caos": 1.6,
+	"fraco": 13.0, "gelado": 6.0, "assustar": 3.0, "mover": 1.0, "largar": 1.0}
+const CONTINUOS := ["segurar", "puxar", "calar", "frear"]      # renovados a cada quadro enquanto a magia dura
+
+
+func impor(ef: String, dur: float, v := 0.0, onde := Vector2.ZERO, da_rede := false) -> bool:
+	if dead:
+		return false
+	if fantoche() and not da_rede:
+		NetSync.inst.controle(self, ef, dur, v, onde)
+	match ef:
+		"atordoar": return cc_stun(dur)
+		"congelar": return cc_stun(dur, "congelar")
+		"prender": return cc_root(dur)
+		"segurar": _root_t = maxf(_root_t, dur)      # sem recarga: é o princípio da magia
+		"puxar":
+			_root_t = maxf(_root_t, dur)
+			_puxa_t = dur
+			_puxa_v = v
+			_puxa_para = onde
+		"calar":
+			silencio_t = maxf(silencio_t, dur)
+			_busy = 0.0
+			_buff_t = 0.0
+		"frear":
+			lento_x = v
+			lento_t = maxf(lento_t, dur)
+		"caos":
+			caos_modo = int(v)
+			caos_t = dur
+			if caos_modo == 0:
+				silencio_t = maxf(silencio_t, dur)
+				_busy = 0.0
+		"fraco": fraco_t = maxf(fraco_t, dur)
+		"gelado": _slow_t = maxf(_slow_t, dur)
+		"assustar":
+			medo_de = onde
+			medo_t = dur
+		"mover":
+			global_position = onde
+			_rpos = onde
+			reset_physics_interpolation()
+		"largar":
+			_root_t = 0.0
+			preso_por_maos = false
 	return true
 
 
