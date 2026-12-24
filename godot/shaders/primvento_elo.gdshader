@@ -17,4 +17,5 @@ void fragment() {
 	}
 	else raioC(s, p, u_a, u_b, u_w, 0.14, 1.0 - smoothstep(u_dur * 0.4, u_dur, t), 21.0 + u_k, matiz(u_k));
 	COLOR = s;
+	COLOR *= borda_fina(UV);
 }

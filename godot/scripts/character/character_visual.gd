@@ -56,6 +56,8 @@ var _draw_acc := 1.0
 var draw_hz := 30.0
 ## O personagem do jogador sempre anima liso; os outros seguem a qualidade.
 var is_main := false
+## Retrato da tela inicial: não está no mundo, então o corte de quem está fora da tela não vale.
+var retrato := false
 var _eye_light: PointLight2D
 var _core_light: PointLight2D
 
@@ -300,7 +302,7 @@ func _tick_inner(delta: float, new_dir: String, new_anim: String, speed: float) 
 		if body_item.sprite_frames.has_animation(nm):
 			_frame = mini(_frame, body_item.sprite_frames.get_frame_count(nm) - 1)
 	# otimização: fora da tela não desenha; na tela, atualiza o desenho no máximo 30x por segundo
-	if view_rect.size.x > 0.0 and not view_rect.has_point(global_position):
+	if not retrato and view_rect.size.x > 0.0 and not view_rect.has_point(global_position):
 		visible = false
 		_draw_acc = 1.0
 		return

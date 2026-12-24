@@ -39,6 +39,10 @@ static func icon_round(n: CanvasItem, p: Vector2, rad: float, id: String, classe
 	if el == "fus":
 		medal(n, p, rad, id, classe, ok, t)
 		return
+	if el == "necro":
+		ElemArt.circle(n, p, rad, Color(0.09, 0.05, 0.13))
+		preload("res://scripts/game/necromante.gd").icone(n, Rect2(p - Vector2(rad, rad) * 0.85, Vector2(rad, rad) * 1.7), id, not ok)
+		return
 	if el == "prim":
 		_gray = not ok
 		_prim_icone(n, Rect2(p - Vector2(rad, rad) * 0.81, Vector2(rad, rad) * 1.62), parts[1], classe, t)

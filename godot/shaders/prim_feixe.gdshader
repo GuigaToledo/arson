@@ -30,4 +30,5 @@ void fragment() {
 	float bo = length(pn - u_a - dn * 0.05);
 	soma(s, (vec3(1.0, 0.93, 0.70) * exp(-bo * bo * 420.0) * 1.1 + vec3(1.0, 0.55, 0.12) * exp(-bo * bo * 110.0) * 0.6) * u_f);
 	COLOR = s;
+	COLOR *= borda_fina(UV);
 }

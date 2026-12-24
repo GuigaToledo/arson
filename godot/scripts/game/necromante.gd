@@ -1,0 +1,280 @@
+extends RefCounted
+## Magias próprias do Necromancer (em teste): Levantar os Mortos e o Chamado do Abismo, uma magia só, de 12 níveis,
+## que traz TODAS as invocações já abertas. Regras do dono em docs/classes-plano.md.
+## Sem class_name: quem usa faz preload ou load (Spells também lê daqui).
+
+const Progressao := preload("res://scripts/game/progressao.gd")
+const MORTOS := "necro:mortos"
+const CHAMADO := "necro:chamado"
+## Quem chega em cada nível do Chamado. "chefe" não vem pronto: é a vaga de um chefe erguido com Levantar os Mortos.
+const ORDEM := ["ceifador", "natureza", "agua", "vento", "fogo", "terra", "gelo", "raio", "lava", "chefe", "chefe", "rei"]
+const COMUNS := 10                 # monstros comuns de pé, contando as almas do Ceifador
+const ALCANCE := 8.0               # quadrados até o corpo
+const COR := Color(0.62, 0.35, 1.0)
+const COR_OSSO := Color(0.86, 0.80, 0.68)
+const SPELLS := {
+	MORTOS: {"nome": "Levantar os Mortos", "tier": 5, "mana": 40, "cd": 4.0, "kind": "Invocação", "color": COR_OSSO,
+		"desc": "Mãos de osso puxam os corpos caídos por perto, de nível até o seu, e eles voltam como sombras ao seu lado, com os próprios golpes. Até 10 monstros comuns; chefes pedem as vagas do Chamado do Abismo."},
+	CHAMADO: {"nome": "Chamado do Abismo", "tier": 5, "mana": 100, "cd": 10.0, "kind": "Invocação · 12 níveis", "color": COR,
+		"desc": "Traz de uma vez tudo o que você já abriu: Ceifador, Natureza, Água, Vento, Fogo, Terra, Gelo, Raio, Lava, duas vagas de chefe e o Rei do Abismo. Com todos de pé, usar de novo os dispensa."},
+}
+
+## Braços da espiral (docs/classes-plano.md). "breve" = nome e nível já na tabela, magia ainda não existe; nomes provisórios.
+const RETRATOS := ["ceifador", "natureza", "agua", "vento", "fogo", "terra", "gelo", "raio", "lava", "rei"]
+const BRACOS := [
+	{"nome": "Invocação", "cor": Color(0.62, 0.35, 1.0), "prontas": [MORTOS, CHAMADO], "breve": [], "prim": ["prim:ascensao"]},
+	{"nome": "Escuridão", "cor": Color(0.36, 0.42, 0.95), "prontas": [], "prim": [], "breve": [["Garras da Sombra", 16], ["Medo", 24], ["Passo Sombrio", 40],
+		["Correntes do Abismo", 52], ["Cegueira", 64], ["Manto da Noite", 72], ["Olho do Vazio", 92], ["Fome das Trevas", 96], ["Procissão dos Mortos", 116], ["Noite Eterna", 120]]},
+	{"nome": "Morte", "cor": Color(0.86, 0.80, 0.68), "prontas": ["fogo:1"], "prim": ["prim:dizimo"], "breve": [["Lança de Osso", 1], ["Escudo de Osso", 8], ["Espinhos de Osso", 12],
+		["Explosão de Cadáver", 32], ["Praga", 48], ["Chuva de Ossos", 56], ["Prisão de Costelas", 68], ["Muralha de Ossos", 84], ["Toque da Decomposição", 100], ["Cemitério", 104]]},
+	{"nome": "Sangue", "cor": Color(0.88, 0.12, 0.18), "prontas": ["luz:1"], "prim": [], "breve": [["Gole de Sangue", 1], ["Sangria", 20], ["Lança de Sangue", 28],
+		["Transfusão", 36], ["Casulo de Sangue", 44], ["Pacto de Sangue", 60], ["Hemorragia", 76], ["Marca Rubra", 80], ["Maré Rubra", 88], ["Banquete Carmesim", 108], ["Ceifa Rubra", 112]]},
+]
+
+
+## Runas do braço, na ordem da espiral: {id, k, cor, nome, desc, nivel}. k: "n" magia própria, "e" emprestada, "i" uma
+## invocação do Chamado, "b" em breve, "p" primordial.
+static func runas(braco: int) -> Array:
+	var b: Dictionary = BRACOS[braco]
+	var out := []
+	for id: String in b.prontas:
+		out.append({"id": id, "k": "n" if SPELLS.has(id) else "e", "cor": Spells.get_spell(id, "fogo").color})
+	if braco == 0:
+		for i in ORDEM.size():
+			var q: String = ORDEM[i]
+			var vaga := ORDEM.slice(0, i + 1).count("chefe")
+			var nome := "Ceifador" if q == "ceifador" else ("Rei do Abismo" if q == "rei" else ("%dª vaga de chefe" % vaga if q == "chefe" else str(Summon.LOOK[q].nome)))
+			var desc: String = {"ceifador": "Caça com a foice e guarda as almas de quem mata. Com dez na lanterna, solta todas e elas lutam ao seu lado.",
+				"rei": "Corta com fogo a distância, solta magia negra em área, cura-se com sangue e possui um chefe caído.",
+				"chefe": "Levantar os Mortos passa a aceitar mais um chefe, com os golpes dele."}.get(q, "Luta ao seu lado com o poder do elemento, junto de todas as outras.")
+			out.append({"id": "necro:inv%d" % (i + 1), "k": "i", "cor": COR if not Spellbook.ELEMENTS.has(q) else Spellbook.ELEMENTS[q].cor, "nome": nome, "desc": desc,
+				"nivel": Progressao.NIVEIS_CHAMADO[i], "grau": i + 1})
+	for x: Array in b.breve:
+		out.append({"id": "necro:breve%d%s" % [braco, x[0]], "k": "b", "cor": b.cor, "nome": x[0], "nivel": x[1],
+			"desc": "Nome provisório. A magia ainda não existe no jogo." + (" Até lá, %s fica no lugar dela." % ("a Bola de Fogo" if braco == 2 else "a Cura Maior") if x[1] == 1 else "")})
+	for id: String in b.prim:
+		out.append({"id": id, "k": "p", "cor": Spells.get_spell(id, "fogo").color})
+	return out
+
+
+static func spell(id: String) -> Dictionary:
+	if not SPELLS.has(id):
+		return {}
+	var s: Dictionary = SPELLS[id].duplicate()
+	s.merge({"id": id, "type": "necro", "els": ["fogo"], "base": 0.0, "perL": 0.0})
+	s.curto = Spells.short(str(s.nome))
+	return s
+
+
+## Texto do que falta abrir, para o Grimório.
+static func proxima(nivel_pl: int) -> String:
+	var g := Progressao.grau(CHAMADO, "necromancer", "", nivel_pl)
+	if g >= ORDEM.size():
+		return ""
+	var q: String = ORDEM[g]
+	return "%s no nível %d" % [{"ceifador": "Ceifador", "rei": "Rei do Abismo", "chefe": "vaga de chefe"}.get(q, str(Spellbook.ELEMENTS[q].nome) if Spellbook.ELEMENTS.has(q) else q), Progressao.nivel(CHAMADO, "necromancer", "", g + 1)]
+
+
+static func _vivo(a) -> bool:
+	return is_instance_valid(a) and not a.dead
+
+
+static func lancar(p: Player, id: String, s: Dictionary) -> void:
+	if float(p.cds.get(id, 0.0)) > 0.0:
+		return
+	if id == CHAMADO and _dispensar(p):
+		p.cds[id] = 1.0
+		return
+	if p.mp < float(s.mana):
+		p._msg("Mana insuficiente", Color(0.5, 0.7, 1))
+		return
+	if not (_chamar(p) if id == CHAMADO else _levantar(p)):
+		return
+	p.cancelar_retorno("Retorno cancelado: você lançou uma magia")
+	p.mp -= float(s.mana)
+	p.cds[id] = float(s.cd)
+	p.skill_gain("fogo", float(s.mana))      # o nível mágico é um só
+	p.play_action("cast", 0.45)
+
+
+# ------------------------------------------------------------ Chamado do Abismo
+static func _abertas(p: Player) -> Array:
+	return ORDEM.slice(0, p.spell_up(CHAMADO)).filter(func(q): return q != "chefe")
+
+
+static func _faltam(p: Player) -> Array:
+	return _abertas(p).filter(func(q): return not _vivo(p.summons.get(q)))
+
+
+static func _dispensar(p: Player) -> bool:
+	if p.auto_cast or p._chamando > 0 or not _faltam(p).is_empty() or p.summons.is_empty():
+		return false
+	for sm in p.summons.values():
+		if is_instance_valid(sm):
+			SpellFx.burst(p.get_parent(), sm.global_position + Vector2(0, -40), 30, 90.0, 0.6, 0.08, sm.color.lightened(0.4), sm.color)
+			sm.queue_free()
+	p.summons.clear()
+	p._msg("Invocações dispensadas", COR.lightened(0.3))
+	return true
+
+
+static func _chamar(p: Player) -> bool:
+	if p._chamando > 0:
+		return false
+	atualizar(p)
+	var faltam := _faltam(p)
+	if faltam.is_empty():
+		return false
+	var todas := _abertas(p)
+	p._chamando = faltam.size()
+	for i in faltam.size():                  # uma de cada vez: carregar todas no mesmo quadro travaria a tela
+		p.get_tree().create_timer(0.15 + 0.35 * i).timeout.connect(_nascer.bind(p, faltam[i], todas.find(faltam[i]), todas.size()))
+	p._msg("Chamado do Abismo: %d" % faltam.size(), COR.lightened(0.3))
+	return true
+
+
+static func _nascer(p, q: String, i: int, n: int) -> void:
+	if not is_instance_valid(p) or not p.is_inside_tree():
+		return
+	p._chamando = maxi(0, p._chamando - 1)
+	if p.dead or _vivo(p.summons.get(q)):
+		return
+	var g: int = p.spell_up(CHAMADO)
+	var sm: Summon
+	match q:
+		"ceifador": sm = load("res://scripts/game/ceifador.gd").criar(p, g)
+		"rei": sm = load("res://scripts/game/rei_abismo.gd").criar(p, g)
+		_: sm = Summon.make(p, [q], false)
+	if sm == null:
+		return
+	var onde: Vector2 = p.global_position + Vector2.from_angle(TAU * i / maxf(2.0, n) + 0.5) * Vector2(150.0, 85.0)
+	if Actor.walkable.is_valid() and not Actor.walkable.call(onde):
+		onde = p.global_position + (onde - p.global_position) * 0.25
+	sm.position = onde
+	p.get_parent().add_child(sm)
+	p.summons[q] = sm
+	if Spellbook.ELEMENTS.has(q):
+		AnimeArt.invocacao(p.get_parent(), onde, [q], false)
+
+
+## O nível da magia mudou: Ceifador e Rei que já estão de pé acompanham.
+static func atualizar(p: Player) -> void:
+	for q in ["ceifador", "rei"]:
+		var sm = p.summons.get(q)
+		if _vivo(sm) and sm.nivel_magia != p.spell_up(CHAMADO):
+			sm.nivel_magia = maxi(1, p.spell_up(CHAMADO))
+			sm._recalc()
+
+
+# ------------------------------------------------------------ Levantar os Mortos
+static func vagas_de_chefe(p: Player) -> int:
+	return ORDEM.slice(0, p.spell_up(CHAMADO)).count("chefe")
+
+
+static func _de_pe(p: Player) -> Array:
+	p.sombras = p.sombras.filter(_vivo)
+	return p.sombras
+
+
+static func _almas(p: Player) -> int:
+	var c = p.summons.get("ceifador")
+	return c.aliados.filter(_vivo).size() if _vivo(c) else 0
+
+
+static func _corpos(p: Player) -> Array:
+	var M := load("res://scripts/game/morto_vivo.gd")
+	var l: Array = p.get_tree().get_nodes_in_group("monsters").filter(func(m): return m.dead and M.pode(p, m, ALCANCE))
+	l.sort_custom(func(a, b): return p.global_position.distance_squared_to(a.global_position) < p.global_position.distance_squared_to(b.global_position))
+	return l
+
+
+## Quantos corpos cabem agora: [comuns, chefes].
+static func _vagas(p: Player) -> Array:
+	var chefes := _de_pe(p).filter(func(a): return a.boss).size()
+	return [COMUNS - (p.sombras.size() - chefes) - _almas(p) - p._subindo[0], vagas_de_chefe(p) - chefes - p._subindo[1]]
+
+
+static func _levantar(p: Player) -> bool:
+	var corpos := _corpos(p)
+	if corpos.is_empty():
+		p._msg("Nenhum corpo por perto que você possa levantar", COR_OSSO)
+		return false
+	var v := _vagas(p)
+	var resta := 2 * p.spell_up(MORTOS)      # 2 corpos por uso no nível 1, 10 no 5
+	var n := 0
+	for m in corpos:
+		var tipo := 1 if m.boss else 0
+		if resta <= 0 or v[tipo] <= 0:
+			continue
+		if load("res://scripts/game/morto_vivo.gd").levantar(p, m, _de_pe_agora.bind(p, tipo)):
+			p._subindo[tipo] += 1
+			v[tipo] -= 1
+			resta -= 1
+			n += 1
+	if n == 0:
+		p._msg("Sem vaga: chefes pedem o Chamado do Abismo nível 10" if v[0] > 0 else "Você já tem %d mortos de pé" % COMUNS, COR_OSSO)
+	return n > 0
+
+
+static func _de_pe_agora(a, p, tipo: int) -> void:
+	if not is_instance_valid(p):
+		return
+	p._subindo[tipo] = maxi(0, p._subindo[tipo] - 1)
+	if a != null:
+		p.sombras.append(a)
+
+
+## O Ceifador soltou as almas: juntos não passam do limite; os mortos levantados há mais tempo dão lugar.
+static func aparar(p) -> void:
+	if not is_instance_valid(p) or not p is Player:
+		return
+	var comuns: Array = _de_pe(p).filter(func(a): return not a.boss)
+	for i in clampi(comuns.size() + _almas(p) - COMUNS, 0, comuns.size()):
+		p.sombras.erase(comuns[i])
+		comuns[i]._die()
+
+
+# ------------------------------------------------------------ automático (opção de invocar sozinho)
+static func automatico(p: Player) -> void:
+	var agora := Time.get_ticks_msec()
+	if agora < p._necro_ate:
+		return
+	p._necro_ate = agora + 500
+	p.auto_cast = true
+	for id in [CHAMADO, MORTOS]:
+		if not p.bar.has(id) or not p.spell_unlocked(id) or float(p.cds.get(id, 0.0)) > 0.0 or p.mp < float(SPELLS[id].mana):
+			continue
+		if id == CHAMADO:
+			if p._chamando > 0 or _faltam(p).is_empty():
+				continue
+		else:
+			var v := _vagas(p)
+			if v[0] <= 0 and v[1] <= 0 or not _corpos(p).any(func(m): return v[1 if m.boss else 0] > 0):
+				continue
+		p.cast_spell(id)
+		break
+	p.auto_cast = false
+
+
+## Símbolo da magia na barra e no Grimório: a mão de osso e a caveira do próprio jogo.
+static var _imagens := {}          # sem guardar, a imagem é solta antes de aparecer (fica um quadrado branco)
+
+
+static func _imagem(nome: String) -> Texture2D:
+	if not _imagens.has(nome):
+		_imagens[nome] = load("res://assets/vf/magia/%s.webp" % nome)
+	return _imagens[nome]
+
+
+static func icone(n: CanvasItem, r: Rect2, id: String, cinza: bool) -> void:
+	var quad := -1
+	if id.begins_with("necro:inv"):
+		quad = RETRATOS.find(ORDEM[int(id.trim_prefix("necro:inv")) - 1])
+	elif id.begins_with("necro:breve3"):
+		quad = 10
+	if quad >= 0:
+		n.draw_texture_rect_region(_imagem("necro_retratos"), r, Rect2(quad * 96, 0, 96, 96), Color(0.42, 0.42, 0.45) if cinza else Color(1.3, 1.3, 1.3))
+		return
+	var mao := id == MORTOS or id.begins_with("necro:breve2")
+	var tex := _imagem("necro_maos" if mao else "ceifador_alma")
+	n.draw_texture_rect_region(tex, r, Rect2(1322, 540, 172, 172) if mao else Rect2(128, 0, 128, 128), Color(0.4, 0.4, 0.4) if cinza else Color(1.25, 1.2, 1.15))

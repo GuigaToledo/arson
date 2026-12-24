@@ -12,4 +12,5 @@ void fragment() {
 	fita(s, p, cauda, ponta, 0.022, 0.065, 0.0, forca, t);
 	fita(s, p, cauda, ponta, 0.018, 0.065, 3.14, forca, t);
 	COLOR = s;
+	COLOR *= borda_fina(UV);
 }

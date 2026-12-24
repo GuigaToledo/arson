@@ -110,13 +110,18 @@ static func make(owner: Node2D, elements: Array, is_fused: bool, fused_name := "
 
 ## Carrega em segundo plano, aos poucos, os desenhos das invocações que a classe pode chamar,
 ## para a primeira conjuração não travar a tela.
-static func preparar(classe: String, arvore: SceneTree) -> void:
+static func preparar(classe: String, arvore: SceneTree, vocacao := "") -> void:
 	_meus.clear()
 	var folhas: Array = []
 	for e in Spellbook.elements_of(classe):
 		if LOOK.has(e):
 			folhas.append(str(LOOK[e].get("sprite", "")))
 	folhas.append("res://assets/summons/fus_%s/sprites.json" % classe)
+	if vocacao == "necromancer":        # ele chama os oito elementos, o Ceifador e o Rei
+		folhas = ["res://assets/summons/ceifador/sprites.json"]
+		for e in LOOK:
+			folhas.append(str(LOOK[e].get("sprite", "")))
+		folhas.append("res://assets/summons/rei_abismo/sprites.json")
 	var fila: Array = []
 	for corpo: String in folhas:
 		if corpo == "" or not FileAccess.file_exists(corpo):

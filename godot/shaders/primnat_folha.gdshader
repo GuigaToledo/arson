@@ -15,4 +15,5 @@ void fragment() {
 	float m = 0.5 * (1.0 - q.x * q.x) - abs(q.y), px = 0.0022 / u_s;
 	if (abs(q.x) < 1.0) over(s, mix(cor_, vec3(1.0), 0.45 + 0.4 * step(0.0, q.y)), smoothstep(-px, px, m) * (1.0 - 0.4 * smoothstep(0.09, 0.03, abs(q.y))));
 	COLOR = s * u_f;
+	COLOR *= borda_fina(UV);
 }

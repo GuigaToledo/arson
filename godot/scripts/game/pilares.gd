@@ -29,7 +29,8 @@ const PILARES := {
 }
 ## Classes do jogador (2026-12-23). "" = Mago antigo, com todos os pilares, que ainda não escolheu a classe.
 ## `kit` é a chave antiga de `classe` (itens, cajado e olhos); `saque` são os conjuntos que os monstros deixam.
-## O Necromancer (só ele invoca) entra aqui quando as árvores dele existirem: ver docs/classes-plano.md.
+## O Necromancer (só ele invoca) está em teste: `so` lista tudo o que ele usa por enquanto. Bola de Fogo e Cura Maior
+## são provisórias, até existirem as árvores de Morte, Sangue e Escuridão (docs/classes-plano.md).
 const VOCACOES := {
 	"arcanista": {"nome": "Arcanista", "pilares": ["luz", "fogo", "vento"], "kit": "fogo", "saque": ["fogo", "vento"],
 		"elementos": "Fogo, Lava, Vento, Raio e Luz", "cor": Color(1.0, 0.5, 0.15), "cor2": Color(0.62, 0.55, 1.0),
@@ -39,6 +40,11 @@ const VOCACOES := {
 		"elementos": "Água, Gelo, Natureza, Terra e Luz", "cor": Color(0.42, 0.85, 0.32), "cor2": Color(0.35, 0.72, 1.0),
 		"desc": "Domina o campo: congela, enraíza, prende e resiste. A Fenda e a armadura do Guardião são só dele.",
 		"barra": ["agua:1", "luz:1", "natureza:1", "natureza:3", "agua:4", "natureza:2", "luz:3", "agua:2"]},
+	"necromancer": {"nome": "Necromancer", "pilares": ["luz", "fogo"], "kit": "fogo", "saque": ["fogo"], "teste": true,
+		"elementos": "Morte, Sangue e Escuridão", "cor": Color(0.62, 0.35, 1.0), "cor2": Color(0.75, 0.06, 0.14),
+		"desc": "Senhor das invocações: levanta os mortos e luta com um exército ao lado. O ataque e a cura ainda são emprestados.",
+		"barra": ["fogo:1", "luz:1", "necro:mortos", "necro:chamado", "", "", "", ""],
+		"so": ["fogo:1", "luz:1", "necro:mortos", "necro:chamado", "prim:ascensao", "prim:dizimo", CATACLISMO]},
 }
 ## Magias que saíram dos pilares e esperam o Necromancer (as invocações, de número 5, também).
 const DO_NECROMANCER := ["prim:ascensao", "prim:dizimo"]
@@ -63,6 +69,8 @@ static func ordem(vocacao: String) -> Array:
 
 ## Esta classe pode usar esta magia? (o nível é conferido à parte)
 static func permitida(id: String, vocacao: String) -> bool:
+	if vocacao == "necromancer" or id.begins_with("necro:"):
+		return vocacao == "necromancer" and (VOCACOES.necromancer.so as Array).has(id)
 	if not VOCACOES.has(vocacao) or id == CATACLISMO:
 		return true
 	if DO_NECROMANCER.has(id):

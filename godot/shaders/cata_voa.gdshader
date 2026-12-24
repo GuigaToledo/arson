@@ -35,4 +35,5 @@ void fragment() {
 		cauda(col, p, h, normalize(h - g + vec2(0.0, -1e-4)), 0.42 * smoothstep(0.0, 0.4, v) + 0.03, 0.030, u_e, mod(u_e, 2.0) < 0.5 ? KA : KB, u_s);
 	}
 	COLOR = col;
+	COLOR *= borda_fina(UV);
 }

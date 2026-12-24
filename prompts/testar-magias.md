@@ -326,6 +326,19 @@ equipamento ou primordial.
 
 - [ ] Descobrir o que dispara esses efeitos e se isso é esperado.
 
+## Necromancer em teste e quadrados de luz (v0.26.51)
+
+Teste automático: `--teste-necro` (com `--so-espiral` só as telas). Use o campo de testes, com o zoom mais longe.
+
+- [ ] Criar um Necromancer. Nível 1 com Bola de Fogo e Cura Maior; Levantar os Mortos no 4; Chamado do Abismo no 10.
+- [ ] Chamado do Abismo: uma invocação nova em 30, 50, 70, 90, 110, 130, 150 e 170; vaga de chefe em 190 e 210; Rei no 230.
+- [ ] Levantar os Mortos perto de vários corpos: até 10 comuns, contando as almas do Ceifador; chefe só com vaga.
+- [ ] Usar o Chamado com todos de pé dispensa todos. Com a invocação automática ligada, quem cai volta.
+- [ ] Espiral: 12 invocações com retrato e as magias "em breve" apagadas; arrastar uma invocação leva o Chamado para a barra.
+- [ ] Online: o outro jogador só vê duas invocações elementais (Ceifador, Rei e sombras ainda não aparecem para ele).
+- [ ] Chuva, neblina e nuvens passando, de dia e de noite: não pode haver quadrado mais claro ou mais escuro no mapa.
+- [ ] Magias lançadas por alguém no canto da tela, começando pelas mais fortes: a borda não pode aparecer reta.
+
 ## Próximas levas (ainda não portadas)
 
 Primordiais dos outros pilares. Acrescentar uma seção aqui a cada uma publicada.

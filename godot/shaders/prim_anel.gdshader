@@ -10,4 +10,5 @@ void fragment() {
 	vec2 p = vec2(vp.x, -vp.y) / u;
 	float k = clamp(t / u_dur, 0.0, 1.0), d = length(u_ar ? p : noplano(p));
 	COLOR = vec4(vec3(1.0, 0.72, 0.22) * smoothstep(u_larg, 0.0, abs(d - u_raio * ease3(k))) * (1.0 - k), 0.0);
+	COLOR *= borda_fina(UV);
 }

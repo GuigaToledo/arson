@@ -353,7 +353,7 @@ func magia() -> int:
 ## Nível que vale para um elemento (o mágico, se a classe usa o elemento) ou para a Defesa.
 func elem_level(el: String) -> int:
 	if Spellbook.ELEMENTS.has(el):
-		return magia() if pilar_ativo(Pilares.do_elemento(el)) else 0
+		return magia() if vocacao == "necromancer" or pilar_ativo(Pilares.do_elemento(el)) else 0
 	return int(skills[el][0]) if skills.has(el) else 0
 
 
@@ -474,6 +474,8 @@ func spell_power(s: Dictionary) -> float:
 
 ## Ao subir de nível: avisa as magias novas e as que melhoraram.
 func _anunciar_magias(de: int, ate: int) -> void:
+	if vocacao == "necromancer":
+		load("res://scripts/game/necromante.gd").atualizar(self)
 	var y := -170.0
 	for nv in Progressao.novidades(vocacao, de, ate):
 		var id := str(nv.id)

@@ -16,4 +16,5 @@ void fragment() {
 		soma(s, MENTA * exp(-abs(dr) * 40.0) * 0.07);
 	}
 	COLOR = s * u_f;
+	COLOR *= borda_fina(UV);
 }

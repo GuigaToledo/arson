@@ -22,7 +22,7 @@ void fragment() {
 		h -= smoothstep(alcance - 0.22, alcance + 0.05, q.x + (n - 0.5) * 0.22) * 2.0 + smoothstep(ini + 0.1, ini - 0.15, q.x + (n2 - 0.5) * 0.18) * 2.0 * step(0.001, corta);
 		h -= step(q.x, 0.0) * 3.0;
 		float tom = h * (1.05 - 0.45 * x) + 0.14 * smoothstep(0.2, 0.8, sin(y * 5.0 + n * 7.0 - q.x * 11.0 + t * 14.0));
-		soma(s, vec3(1.0, 0.36, 0.0) * exp(-abs(y) * 1.6) * step(0.0, q.x) * step(q.x, alcance) * step(ini, q.x) * 0.28);
+		soma(s, vec3(1.0, 0.36, 0.0) * exp(-abs(y) * 1.6) * smoothstep(-0.02, 0.05, q.x) * smoothstep(alcance + 0.12, alcance - 0.3, q.x) * smoothstep(ini - 0.05, ini + 0.15, q.x + step(corta, 0.0)) * 0.28);
 		over(s, cor(tom), smoothstep(-0.02, 0.07, h));
 	}
 	soma(s, vec3(1.0, 0.9, 0.6) * exp(-length(p) * 20.0) * (1.0 - corta));

@@ -263,7 +263,7 @@ void nuvem(inout vec4 sai_,vec2 p,vec2 c,float rx,float ry,float forca){
   float h=(1.-d)+(n-.5)*2.1;
   float a=smoothstep(-.15,.55,h)*forca;
   vec3 c_=mix(vec3(.025,.02,.06),vec3(.2,.16,.36),smoothstep(.42,.75,n));
-  float relampago=pow(max(0.,noise(vec2(T*9.,floor(q.x*3.)))-.55)*2.2,2.);
+  float relampago=pow(max(0.,noise(vec2(T*9.,q.x*3.))-.55)*2.2,2.);
   c_+=vec3(.5,.45,.9)*relampago*smoothstep(.5,.9,n);
   over(sai_,c_,a*.92);
 }

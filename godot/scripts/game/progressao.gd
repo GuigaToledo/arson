@@ -5,6 +5,9 @@ extends RefCounted
 ## O nível mágico não libera nada: só aumenta dano e cura. Sem class_name: quem usa faz preload.
 
 const MAX := 5
+## Chamado do Abismo (Necromancer): uma magia de 12 níveis, uma invocação em cada (game/necromante.gd).
+const CHAMADO := "necro:chamado"
+const NIVEIS_CHAMADO := [10, 30, 50, 70, 90, 110, 130, 150, 170, 190, 210, 230]
 const NIVEL_PRIMORDIAL := 250
 const NUNCA := 9999
 ## Ordem em que as magias abrem (e melhoram).
@@ -15,6 +18,7 @@ const ORDEM := {
 	"druida": ["agua:1", "luz:1", "natureza:1", "natureza:3", "agua:4", "natureza:2", "luz:3", "agua:2", "natureza:4", "agua:6", "luz:4",
 		"gelo:1", "agua:3", "terra:1", "gelo:2", "natureza:6", "luz:2", "terra:2", "gelo:4", "terra:3", "terra:4", "luz:5", "gelo:3",
 		"gelo:6", "terra:6", "luz:6", "fus:7@agua", "fus:7@natureza", "luz:7", "fus:8@agua", "fus:8@natureza", "luz:8"],
+	"necromancer": ["fogo:1", "luz:1", "necro:mortos", CHAMADO],
 }
 const NIVEIS_PRIM := [250, 264, 277, 291, 305, 318, 332, 345, 359, 373, 386, 400]
 const PRIMS := {
@@ -22,6 +26,7 @@ const PRIMS := {
 		"prim:silencio", "prim:voar", "prim:renasc", "prim:lanca", "prim:cata"],
 	"druida": ["prim:eco", "prim:singularidade", "prim:refracao", "prim:transposicao", "prim:materia", "prim:morte", "prim:genese",
 		"prim:silencio", "prim:fenda", "prim:escudo", "prim:renasc", "prim:cata"],
+	"necromancer": ["prim:ascensao", "prim:dizimo", "prim:cata"],
 }
 ## O que espera o Necromancer (as invocações dele viram uma magia só, de 12 níveis).
 const NECROMANCER := {"prim:ascensao": 250, "prim:dizimo": 264, "natureza:5": 30, "agua:5": 50, "vento:5": 70, "fogo:5": 90,
@@ -46,6 +51,10 @@ static func nivel(id: String, vocacao: String, kit := "", n := 1) -> int:
 		for v: String in ORDEM:
 			menor = mini(menor, nivel(id, v, kit, n))
 		return menor
+	if id == CHAMADO:
+		return int(NIVEIS_CHAMADO[clampi(n, 1, 12) - 1]) if vocacao == "necromancer" else NUNCA
+	if id == "prim:cata":
+		return 400
 	if id.begins_with("prim:"):
 		var k: int = (PRIMS[vocacao] as Array).find(id)
 		return int(NIVEIS_PRIM[k]) if k >= 0 else NUNCA
@@ -57,6 +66,11 @@ static func nivel(id: String, vocacao: String, kit := "", n := 1) -> int:
 	return 122 + 32 * (n - 2) + 2 * (p / 2)
 
 
+## Até que nível a magia vai.
+static func maximo(id: String) -> int:
+	return NIVEIS_CHAMADO.size() if id == CHAMADO else MAX
+
+
 ## Nível da magia (0 = fechada) para um personagem deste nível.
 static func grau(id: String, vocacao: String, kit: String, nivel_pl: int) -> int:
 	if nivel_pl < nivel(id, vocacao, kit):
@@ -64,7 +78,7 @@ static func grau(id: String, vocacao: String, kit: String, nivel_pl: int) -> int
 	if id.begins_with("prim:") or id.get_slice("@", 0).ends_with(":5") and not id.begins_with("luz"):
 		return MAX
 	var g := 1
-	while g < MAX and nivel_pl >= nivel(id, vocacao, kit, g + 1):
+	while g < maximo(id) and nivel_pl >= nivel(id, vocacao, kit, g + 1):
 		g += 1
 	return g
 
@@ -82,4 +96,4 @@ static func novidades(vocacao: String, de: int, ate: int) -> Array:
 ## Próximo nível em que esta magia melhora (0 se já está completa).
 static func proximo(id: String, vocacao: String, kit: String, nivel_pl: int) -> int:
 	var g := grau(id, vocacao, kit, nivel_pl)
-	return 0 if g >= MAX else nivel(id, vocacao, kit, g + 1)
+	return 0 if g >= maximo(id) else nivel(id, vocacao, kit, g + 1)

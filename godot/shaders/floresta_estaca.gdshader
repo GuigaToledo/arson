@@ -19,4 +19,5 @@ void fragment() {
 	over(s, vec3(0.012, 0.004, 0.003), smoothstep(0.058, 0.040, length((p - meio) * vec2(1.0, 1.15)) + (noise(p * 60.0) - 0.5) * 0.02) * u_furo);
 	raiz_arco(s, atlas_raiz, p, u_a, u_c, u_b, u_cab, u_esc, u_de, u_ate, t * 30.0, 1.0, 1.0);
 	COLOR = s;
+	COLOR *= borda_fina(UV);
 }

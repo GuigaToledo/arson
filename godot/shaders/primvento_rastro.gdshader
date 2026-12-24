@@ -47,4 +47,5 @@ void fragment() {
 		}
 	}
 	COLOR = s * vis;
+	COLOR *= borda_fina(UV);
 }

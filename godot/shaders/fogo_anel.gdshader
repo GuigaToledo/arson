@@ -18,4 +18,5 @@ void fragment() {
 		fogo(s, (1.0 - abs(d - R) / (grossura * (1.0 - k) + 0.001) + (n - 0.5) * 2.6) * 0.75 - smoothstep(0.75, 1.0, k));
 	}
 	COLOR = s * (1.0 - smoothstep(0.85, 1.0, k));
+	COLOR *= borda_fina(UV);
 }

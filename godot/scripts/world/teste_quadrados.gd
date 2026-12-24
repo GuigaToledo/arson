@@ -41,6 +41,20 @@ static func run(ilha) -> void:
 		print("QUAD sem boneco")
 		tree.quit()
 		return
+	# no campo de testes (chão liso, sem enfeites) e no zoom mais longe, como os jogadores jogam
+	for m in tree.get_nodes_in_group("monsters"):
+		if m != boneco:
+			m.queue_free()
+	boneco.home = Iso.to_screen(WorldMap.CAMPO_MEIO)
+	boneco.global_position = boneco.home
+	boneco.set_physics_process(false)
+	player.global_position = boneco.home + Vector2(150, 50)
+	for c in ilha.find_children("*", "CanvasLayer", true, false):
+		if not c is PostFx and not c is WeatherFx:
+			c.visible = false
+	await tree.create_timer(2.0).timeout
+	player.camera.zoom = Vector2.ONE * Settings.ZOOM_MIN
+	DayNight.force = 0.85 if OS.get_cmdline_user_args().has("--noite") else 0.35
 	var ids: Array = []
 	var els: Array = Spellbook.ELEMENTS.keys() + ["luz", "fus"]
 	for e in els:
@@ -52,8 +66,18 @@ static func run(ilha) -> void:
 				ids.append(id)
 	if so.is_empty() or so.has("prim"):
 		ids.append_array(preload("res://scripts/game/primordiais.gd").ids(player.classe))
+	for a in OS.get_cmdline_user_args():
+		if str(a).begins_with("--ids="):   # só estas magias, nesta ordem
+			ids = Array(str(a).split("=", true, 1)[1].split(","))
+		elif str(a).begins_with("--voc="):
+			player.vocacao = str(a).split("=")[1]
 	print("QUAD inicio %d magias classe=%s tela=%s zoom=%.2f" % [ids.size(), player.classe, str(DisplayServer.window_get_size()), player.camera.zoom.x])
 	var folha: Image = null
+	var canto := OS.get_cmdline_user_args().has("--canto")
+	var tempos := [600, 1500, 3000, 4800, 7000, 9500]
+	var olho := Camera2D.new()   # a câmera de quem assiste de longe: a magia não consegue puxá-la
+	if canto:
+		ilha.add_child(olho)
 	var n := 0
 	for id in ids:
 		_limpa(ilha, player)
@@ -65,12 +89,16 @@ static func run(ilha) -> void:
 		player.foe = boneco
 		player.camera.position_smoothing_enabled = false
 		player.camera.reset_smoothing()
+		if canto:   # quem lança fica no canto da tela, como outro jogador visto de longe
+			olho.zoom = player.camera.zoom
+			olho.global_position = player.global_position + Vector2([1, -1, 1, -1][n % 4], [1, 1, -1, -1][n % 4]) * ilha.get_viewport_rect().size * 0.42 / olho.zoom
+			olho.make_current()
 		player.max_mp = 9999.0
 		player.mp = 9999.0
 		player.hp = player.max_hp
 		player.cds.clear()
 		player._atk_cd = 1.0e9   # sem ataque básico (a bola de fogo) atrapalhando a foto
-		await tree.create_timer(1.6).timeout
+		await tree.create_timer(0.9).timeout
 		if OS.get_cmdline_user_args().has("--debug-nos"):
 			var lista: Array = []
 			for c in player.get_children():
@@ -80,7 +108,9 @@ static func run(ilha) -> void:
 		player.cast_spell(str(id), boneco.global_position)
 		var melhor := {"area": -1.0, "quadrado": false}
 		var t0 := Time.get_ticks_msec()
-		for alvo in [150, 600, 1300]:
+		for alvo in (tempos if canto else [150, 600, 1300]):
+			if canto and alvo > 5000 and not str(id).begins_with("prim:cata"):
+				break
 			while Time.get_ticks_msec() - t0 < alvo:
 				await tree.process_frame
 			var img := await _foto(tree)
@@ -99,7 +129,8 @@ static func run(ilha) -> void:
 			img.save_jpg("%s/%s_%d.jpg" % [saida, str(id).replace(":", "_"), alvo], 0.9)
 		print("QUAD %-12s area=%.3f quadrado=%s caixa=%s fill=%.2f borda=%.2f reta=%d ms=%d" % [id, melhor.area, str(melhor.quadrado), str(melhor.caixa), melhor.fill, melhor.borda, melhor.reta, melhor.ms])
 		# foto de cada magia, em folha de 6 colunas
-		var mini: Image = (melhor.img as Image).get_region(Rect2i(240, 120, 480, 270))
+		var mini: Image = (melhor.img as Image).get_region(Rect2i(480, 200, 960, 540))
+		mini.resize(480, 270)
 		if folha == null:
 			folha = Image.create(480 * 4, 270 * 4, false, Image.FORMAT_RGB8)
 		folha.blit_rect(mini, Rect2i(0, 0, 480, 270), Vector2i((n % 4) * 480, ((n / 4) % 4) * 270))
@@ -107,7 +138,7 @@ static func run(ilha) -> void:
 		if n % 16 == 0:
 			folha.save_jpg("%s/folha_%02d.jpg" % [saida, n / 16], 0.85)
 			folha = null
-		await tree.create_timer(1.3).timeout
+		await tree.create_timer(0.6).timeout
 	if folha != null:
 		folha.save_jpg("%s/folha_%02d.jpg" % [saida, n / 16 + 1], 0.85)
 	print("QUAD fim")
@@ -215,7 +246,9 @@ static func _bordas(ilha, base: Image, img: Image, id: String, ms: int) -> void:
 	for n in ilha.find_children("*", "Node2D", true, false):
 		if not ("area" in n and "dur" in n and n.material is ShaderMaterial and n.is_visible_in_tree()):
 			continue
-		var m: Transform2D = n.get_global_transform_with_canvas()
+		# da tela lógica (960x540) para os pixels da foto
+		var esc: float = img.get_width() / ilha.get_viewport_rect().size.x
+		var m: Transform2D = Transform2D().scaled(Vector2.ONE * esc) * n.get_global_transform_with_canvas()
 		var a: Rect2 = n.area
 		var p0: Vector2 = m * a.position
 		var p1: Vector2 = m * (a.position + a.size)
@@ -234,10 +267,10 @@ static func _bordas(ilha, base: Image, img: Image, id: String, ms: int) -> void:
 				var pd: Vector2
 				var pf: Vector2
 				match lado:
-					0: pd = Vector2(r.position.x + r.size.x * k, r.position.y + 4.0); pf = pd - Vector2(0, 8.0)
-					1: pd = Vector2(r.position.x + r.size.x * k, r.end.y - 4.0); pf = pd + Vector2(0, 8.0)
-					2: pd = Vector2(r.position.x + 4.0, r.position.y + r.size.y * k); pf = pd - Vector2(8.0, 0)
-					_: pd = Vector2(r.end.x - 4.0, r.position.y + r.size.y * k); pf = pd + Vector2(8.0, 0)
+					0: pd = Vector2(r.position.x + r.size.x * k, r.position.y + 2.0); pf = pd - Vector2(0, 5.0)
+					1: pd = Vector2(r.position.x + r.size.x * k, r.end.y - 2.0); pf = pd + Vector2(0, 5.0)
+					2: pd = Vector2(r.position.x + 2.0, r.position.y + r.size.y * k); pf = pd - Vector2(5.0, 0)
+					_: pd = Vector2(r.end.x - 2.0, r.position.y + r.size.y * k); pf = pd + Vector2(5.0, 0)
 				if not _ok(img, pd) or not _ok(img, pf):
 					continue
 				dentro += _dif(base, img, pd)
@@ -249,7 +282,7 @@ static func _bordas(ilha, base: Image, img: Image, id: String, ms: int) -> void:
 			var sc := (dentro - fora) / float(cnt)
 			lados.append(snappedf(sc, 0.001))
 			pior = maxf(pior, sc)
-		if pior > 0.05:
+		if pior > 0.03:
 			var sh: Shader = (n.material as ShaderMaterial).shader
 			print("QUADRO %s t=%dms shader=%s caixa=%s lados=%s t_fx=%.2f dur=%.2f" % [id, ms, sh.resource_path.get_file(), str(r), str(lados), float(n.get("t")), float(n.get("dur"))])
 

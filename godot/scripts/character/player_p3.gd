@@ -240,6 +240,9 @@ func cast_spell(id: String, world_pos = null) -> void:
 	if not spell_unlocked(id):
 		_msg("%s: requer %s" % [s.nome, spell_req(id)])
 		return
+	if s.type == "necro":
+		load("res://scripts/game/necromante.gd").lancar(self, id, s)
+		return
 	if id == "prim:voar" and voando:
 		_prim().pousar()
 		return

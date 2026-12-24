@@ -4,7 +4,7 @@ Pedido do dono em 23/12/2026. Decisões dele: só o Necromancer invoca; os perso
 
 ## Divisão (no jogo desde a v0.26.44)
 
-| | Arcanista | Druida | Necromancer (em breve) |
+| | Arcanista | Druida | Necromancer (em teste, v0.26.51) |
 |---|---|---|---|
 | Elementos | Fogo, Lava, Vento, Raio, Luz | Água, Gelo, Natureza, Terra, Luz | Morte, Sangue, Escuridão (sem Luz) |
 | Primordiais | Marca da Ruína, Ruptura Temporal, Colapso, Caos, Aceleração | Eco, Transposição, Singularidade, Lei da Matéria, Gênese | Ascensão Primordial, Dízimo da Morte; as outras a definir |
@@ -61,6 +61,12 @@ Ceifador: prévia em `prompts/previa-ceifador-isometrico.html`; no jogo na v0.26
 - Força das almas: vida e defesa do monstro morto; ataque de uma invocação comum do jogador, de 25% menos a 30% mais conforme o monstro
   (v0.26.49, aprovado: o ataque dos monstros quase não feria). Tudo vezes 50% no nível 1 da magia, subindo por igual até 100% no 12.
 - A lanterna só solta com 10 almas de quem o Ceifador matou; se já houver aliados, os mais antigos dão lugar aos novos (escolha minha, a confirmar).
+
+Classe liberada para teste na v0.26.51 (`Pilares.VOCACOES.necromancer`, `game/necromante.gd`, teste `--teste-necro`, com `--so-espiral`):
+- `necro:mortos` (nível 4) e `necro:chamado` (12 níveis; os níveis 10 e 11 são vagas de chefe para Levantar os Mortos, o 12 é o Rei do Abismo).
+- Limite: 10 comuns, contando as almas do Ceifador, 2 chefes e 10 invocações. Medido com 23 aliados em combate (um possuído pelo Rei), no zoom mais longe: 87 fps.
+- Provisório: Bola de Fogo e Cura Maior, itens de Fogo e kit do Mago do Fogo. Na espiral, as magias que não existem aparecem "em breve".
+- Falta na rede: os outros jogadores só veem duas invocações elementais; Ceifador, Rei e sombras não aparecem para eles.
 
 Rei do Abismo: no jogo na v0.26.50, pelo painel do mestre (`game/rei_abismo.gd`, `game/chefe_possuido.gd`, `world/rei_fx.gd`, teste `--teste-rei`,
 com `--so-poderes`, `--so-direcoes` e `--so-desempenho`). Folhas: `ferramentas/sprites3d/rei_jogo.py`. Regras aprovadas:

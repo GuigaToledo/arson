@@ -179,6 +179,9 @@ func _tick_retorno(delta: float) -> void:
 ## Invocação automática: se a invocação está na barra e não está viva (ou morreu), invoca de novo.
 ## Mantém até MAX_SUMMONS vivas (nunca troca uma viva por outra da barra).
 func _auto_summon() -> void:
+	if vocacao == "necromancer":
+		load("res://scripts/game/necromante.gd").automatico(self)
+		return
 	var ids := []
 	for id in bar:
 		var s := Spells.get_spell(str(id), classe)

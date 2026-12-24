@@ -22,7 +22,7 @@ if(fx>0.){
 }
 float ab=smoothstep(.3,T0,T)*(1.-smoothstep(FIMC,FIMC+1.2,T));
 float aberto=on<0.?0.:clamp((on+min(du*2.,1.))/4.,0.,1.)*(1.-smoothstep(X,X+.5,T));
-float longe=smoothstep(4.6,2.6,d);
+float longe=smoothstep(4.6,2.6,d)*smoothstep(1.0, 0.45, length(UV * 2.0 - 1.0));   // some em círculo: visto do canto, a borda do quadro aparecia
 over(col,vec3(.012,.008,.035),.52*ab*longe);
 {
 	vec3 cs=textureLod(cosmo,uvC(vec2(clamp(p.x,-.7,.7)*.7,CEN.y+(p.y+.4)*.25)),0.0).rgb;
@@ -65,4 +65,5 @@ if(uu.x>0.&&uu.x<1.&&uu.y>0.&&uu.y<1.&&on>=0.){
 	col.rgb+=mix(k,vec3(1.),.45)*pow(anda,3.)*.55*n+k*anda*.10;
 }
 	COLOR = col;
+	COLOR *= borda_fina(UV);
 }

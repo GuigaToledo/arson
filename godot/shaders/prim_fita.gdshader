@@ -18,4 +18,5 @@ void fragment() {
 		fogo(s, 1.3 - length(g) / u_raio + (fluxo(g * 1.15 / u_raio - vec2(t * 6.0, 0.0), vec2(t, 0.0)) - 0.5) * 1.5 - (1.0 - f) * 2.0);
 	}
 	COLOR = s;
+	COLOR *= borda_fina(UV);
 }

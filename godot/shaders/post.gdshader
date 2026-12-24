@@ -10,7 +10,7 @@ uniform float fog_amount = 0.10;
 uniform float fog_on = 1.0;
 uniform vec3 fog_col = vec3(0.42, 0.44, 0.48);
 
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float hash(vec2 p) { vec3 h = fract(vec3(p.xyx) * 0.1031); h += dot(h, h.yzx + 33.33); return fract((h.x + h.y) * h.z); }
 float vnoise(vec2 p) {
 	vec2 i = floor(p);
 	vec2 f = fract(p);

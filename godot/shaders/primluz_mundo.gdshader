@@ -27,4 +27,5 @@ void fragment() {
 		soma(s, (vec3(0.85, 0.98, 1.0) * exp(-abs(e) * 150.0) * 0.75 + arcoiris(clamp(e / 0.03, -1.0, 1.0)) * smoothstep(0.03, 0.015, abs(e)) * 0.28 + vec3(0.55, 0.85, 1.0) * exp(-abs(e) * 20.0) * 0.09 * smoothstep(0.12, 0.06, e)) * (0.8 + 0.2 * noise(dir * 9.0)));
 	}
 	COLOR = s * u_f;
+	COLOR *= borda_fina(UV);
 }

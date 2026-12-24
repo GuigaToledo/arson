@@ -40,16 +40,18 @@ void fragment() {
 		over(s, cor(lab * 0.7), smoothstep(0.0, 0.1, lab) * 0.75);
 	}
 	if (colunas) {
-		float luz = 0.0;
-		for (int k = 1; k <= 10; k++) {
-			vec2 qa = plan * (p - vec2(0.0, float(k) * 0.02 * raio / 0.26)) / raio;
-			float da = length(qa);
-			if (da < 1.15) luz += smoothstep(0.09, 0.0, abs(da - 0.93)) * smoothstep(0.45, 0.8, noise(vec2(atan(qa.y, qa.x) * 9.0 + t * 0.7, 0.0))) * (1.0 - float(k) / 11.0);
+		// cortina de luz subindo da beirada do círculo, contínua de baixo até em cima
+		float luz = 0.0, meio = sqrt(max(0.8649 - q.x * q.x, 0.0));
+		for (int k = 0; k < 2; k++) {
+			float e = k == 0 ? meio : -meio, alto = (q.y - e) / 1.2;
+			if (alto > 0.0 && alto < 1.0) luz += smoothstep(0.4, 0.85, noise(vec2(atan(e, q.x) * 9.0 + t * 0.7, 0.0))) * (1.0 - alto) * (1.0 - alto) * smoothstep(0.0, 0.08, alto);
 		}
+		luz *= smoothstep(0.93, 0.8, abs(q.x));
 		soma(s, vec3(1.0, 0.55, 0.1) * min(luz * 0.22, 0.8));
 	}
 	COLOR = s * forca;
 	if (azul) COLOR.rgb = COLOR.bgr;
 	if (violeta) COLOR.rgb = dot(COLOR.rgb, vec3(0.45, 0.45, 0.1)) * vec3(0.72, 0.56, 1.25);
 	if (cinza) COLOR.rgb = dot(COLOR.rgb, vec3(0.45, 0.45, 0.1)) * vec3(0.8, 0.98, 0.91);
+	COLOR *= borda_fina(UV);
 }

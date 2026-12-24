@@ -28,4 +28,5 @@ void fragment() {
 		}
 	}
 	COLOR = s;
+	COLOR *= borda_fina(UV);
 }

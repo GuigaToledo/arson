@@ -50,13 +50,13 @@ void flor(inout vec4 sai_,vec2 p,vec2 c,float r,float alfa,float s,float tipo){
   float incl=.66+.3*hash(vec2(s,3.));                        // cada uma virada para um lado
   vec2 uf=rot(hash(vec2(s,5.))*6.283*step(tipo,4.5)+sin(T*1.3+s)*.06)*vec2(q.x,q.y/(tipo>4.5&&tipo<5.5?.95:incl));
   uf/=r*2.2;
-  if(abs(uf.x)>.5||abs(uf.y)>.5){ over(sai_,vec3(0.0),1.0-(1.-.35*smoothstep(1.5,.9,length(q)/r)*alfa)); return; }
+  float beira=smoothstep(.5,.455,max(abs(uf.x),abs(uf.y)));   // a pétala que encosta na borda da folha some macio
   float ti=mod(floor(tipo+.5),10.);
   float lod_=max(0.,log2(float(textureSize(flores,0).x)*.25/(r*2.2*u))-.4);          // nível fixo: a derivada na beirada fazia uma moldura
-  vec4 f=textureLod(flores,(vec2(mod(ti,4.),floor(ti/4.))+uf+.5)*.25,lod_);
-  over(sai_,vec3(0.0),1.0-(1.-.5*smoothstep(1.35,.6,length(q-vec2(r*.12,-r*.18))/r)*alfa*(1.-f.a)));
+  vec4 f=vec4(0.); if(beira>0.) f=beira*vec4(1.)*textureLod(flores,(vec2(mod(ti,4.),floor(ti/4.))+uf+.5)*.25,lod_);
+  over(sai_,vec3(0.0),.5*smoothstep(1.32,.5,length(q-vec2(r*.12,-r*.18))/r)*alfa*(1.-f.a));   // a mesma sombra dentro e fora do quadro da flor
   vec3 luz=mix(vec3(1.25,.72,.55),vec3(.92,.98,1.08),smoothstep(-r,r,q.y));   // brasa por baixo
-  { float a_=f.a*alfa; sai_.rgb=sai_.rgb*(1.-a_)+f.rgb*luz*a_; sai_.a=sai_.a*(1.-a_)+a_; }
+  { float a_=f.a*alfa; sai_.rgb=sai_.rgb*(1.-a_)+(beira>0.?f.rgb/beira:vec3(0.))*luz*a_; sai_.a=sai_.a*(1.-a_)+a_; }
 }
 void lirio(inout vec4 sai_,vec2 p,vec2 pe,float alt,float abre,float alfa,float s){
   flor(sai_,p,pe+vec2(sin(s*7.)*alt*.1,alt*.35*abre),alt*.46*abre,alfa,s,8.);

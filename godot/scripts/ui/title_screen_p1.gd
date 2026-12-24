@@ -95,6 +95,7 @@ class Avatar:
 		if bp.ends_with(".json"):
 			_vis.body_item = Actor.sprite_body(bp)
 		_vis.is_main = true
+		_vis.retrato = true
 		root.add_child(_vis)
 		_vis.setup(_eq)
 		_vis.scale = Vector2(1.6, 1.6)
@@ -295,33 +296,11 @@ func _class_card(c: String) -> Control:
 	v.add_child(emb)
 	v.add_child(_lbl(d.nome, 22, d.cor.lightened(0.15)))
 	v.add_child(_lbl(d.elementos, 13, GOLD))
+	if d.get("teste", false):
+		v.add_child(_lbl("EM TESTE", 14, Color(1, 0.8, 0.4)))
 	var ds := _lbl(d.desc, 12, DIM)
 	ds.custom_minimum_size = Vector2(250, 0)
 	v.add_child(ds)
-	return p
-
-
-## Classe anunciada, ainda sem poder criar.
-func _card_em_breve() -> Control:
-	var p := PanelContainer.new()
-	p.custom_minimum_size = Vector2(270, 330)
-	p.add_theme_stylebox_override("panel", _style(Color(0.04, 0.025, 0.045, 0.88), Color(0.28, 0.12, 0.22), 2))
-	p.modulate = Color(1, 1, 1, 0.8)
-	var v := VBoxContainer.new()
-	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.add_theme_constant_override("separation", 6)
-	p.add_child(v)
-	var emb := Emblem.new()
-	emb.c1 = Color(0.62, 0.05, 0.12)
-	emb.c2 = Color(0.42, 0.2, 0.62)
-	emb.custom_minimum_size = Vector2(0, 100)
-	v.add_child(emb)
-	v.add_child(_lbl("Necromancer", 22, Color(0.78, 0.45, 0.85)))
-	v.add_child(_lbl("Morte, Sangue e Escuridão", 13, GOLD))
-	var ds := _lbl("Senhor das invocações: levanta os mortos e luta com um exército ao lado.", 12, DIM)
-	ds.custom_minimum_size = Vector2(250, 0)
-	v.add_child(ds)
-	v.add_child(_lbl("EM BREVE", 16, Color(1, 0.8, 0.4)))
 	return p
 
 
@@ -367,7 +346,6 @@ func _show_create(n: int, antigo := false) -> void:
 		var card := _class_card(c)
 		grid.add_child(card)
 		_cards[c] = card
-	grid.add_child(_card_em_breve())
 	_desc = _lbl("", 13, GOLD)
 	_desc.custom_minimum_size = Vector2(880, 40)
 	col.add_child(_desc)

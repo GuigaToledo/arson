@@ -670,7 +670,7 @@ func _teste_pilares() -> void:
 	print("PILARES barra=", na_barra, " elementos=", els)
 	ok = ok and agua1 and gelo_travado and gelo1 and na_barra and els.has("fogo") and els.has("agua") and els.has("luz")
 	var nome_unico: bool = MageClass.display_name() == "Mago"
-	var classe_ok: bool = MageClass.valid("fogo") and MageClass.info("fogo").elementos.size() == 2 and MageClass.CRIAVEIS.size() == 2
+	var classe_ok: bool = MageClass.valid("fogo") and MageClass.info("fogo").elementos.size() == 2 and MageClass.CRIAVEIS.size() == 3
 	print("MAGO nome=", MageClass.display_name(), " unico=", nome_unico, " classe_ok=", classe_ok)
 	ok = ok and nome_unico and classe_ok
 	print("PILARES OK" if ok else "PILARES FALHOU")
@@ -1098,7 +1098,7 @@ func _teste_classes() -> void:
 		if str(a).begins_with("--fotos="):
 			fotos = str(a).substr(8)
 	var ok := true
-	for voc: String in Pilares.VOCACOES:
+	for voc: String in ["arcanista", "druida"]:      # o Necromancer tem o teste dele: --teste-necro
 		var dados: Dictionary = Pilares.VOCACOES[voc]
 		Chars.create(3, "fogo", "Antigo")
 		var c := ConfigFile.new()

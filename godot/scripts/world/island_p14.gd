@@ -19,7 +19,7 @@ func start_game(slot: int) -> void:
 	if nome != "":
 		player.display_name = nome
 	_spawn_monsters()
-	Summon.preparar(player.classe, get_tree())
+	Summon.preparar(player.classe, get_tree(), player.vocacao)
 	if has_node("CameraInicial"):
 		get_node("CameraInicial").queue_free()
 	if "--teste-combate" in OS.get_cmdline_user_args():
@@ -40,6 +40,8 @@ func start_game(slot: int) -> void:
 		add_child.call_deferred(load("res://scripts/world/teste_quest.gd").new())
 	if "--teste-limite" in OS.get_cmdline_user_args():
 		add_child.call_deferred(load("res://scripts/world/teste_limite.gd").new())
+	if "--teste-necro" in OS.get_cmdline_user_args():
+		load("res://scripts/world/teste_necro.gd").run.call_deferred(self)
 	if "--teste-queda" in OS.get_cmdline_user_args():
 		add_child.call_deferred(load("res://scripts/world/teste_queda.gd").new())
 	if "--teste-joalheria" in OS.get_cmdline_user_args():
@@ -251,6 +253,8 @@ func start_game(slot: int) -> void:
 			preload("res://scripts/world/teste_quadrados.gd").run(self)
 	if "--teste-ceifador" in _test_args():
 		preload("res://scripts/world/teste_ceifador.gd").run(self)
+	if "--teste-bordas" in _test_args():
+		preload("res://scripts/world/teste_bordas.gd").run(self)
 	if "--teste-rei" in _test_args():
 		preload("res://scripts/world/teste_rei.gd").run(self)
 	if "--teste-mortos" in _test_args():

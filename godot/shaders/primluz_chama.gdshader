@@ -24,4 +24,5 @@ void fragment() {
 		over(s, k, smoothstep(0.0, 0.10, h) * u_al * smoothstep(0.0, 0.35, u_f) * smoothstep(1.75, 1.35, q.y) * smoothstep(1.7, 1.3, abs(q.x)));
 	}
 	COLOR = s;
+	COLOR *= borda_fina(UV);
 }

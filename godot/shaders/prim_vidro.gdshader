@@ -25,4 +25,5 @@ void fragment() {
 	}
 	soma(s, AMBAR * smoothstep(0.10, 0.0, abs(rr - u_raio * 0.98)) * 0.5 * (0.25 + 0.75 * u_quente));
 	COLOR = s * u_f;
+	COLOR *= borda_fina(UV);
 }

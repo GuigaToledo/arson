@@ -5,7 +5,7 @@ uniform float u = 330.0;     // pixels por unidade
 varying vec2 vp;
 void vertex() { vp = VERTEX; }
 
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float hash(vec2 p) { vec3 h = fract(vec3(p.xyx) * 0.1031); h += dot(h, h.yzx + 33.33); return fract((h.x + h.y) * h.z); }
 // sorteio do ruído sem sin(): com sin()*43758 a placa arredondava diferente em cada lado da célula e o fogo
 // saía com cortes retos
 float hash_n(vec2 p) {
@@ -54,3 +54,5 @@ float massa(vec2 p, vec2 c, float larg, float alt, float tm) {
 }
 // apaga suavemente perto da borda do quadro (nenhum efeito termina num corte reto)
 float borda_quadro(vec2 uv01) { vec2 d = min(uv01, 1.0 - uv01); return smoothstep(0.0, 0.08, min(d.x, d.y)); }
+// o mesmo, numa faixa mais fina: para desenhos que ocupam quase o quadro inteiro
+float borda_fina(vec2 uv01) { vec2 d = min(uv01, 1.0 - uv01); return smoothstep(0.0, 0.045, min(d.x, d.y)); }

@@ -9,6 +9,7 @@ var invoc: Array = []
 var _inv_av: Array = []
 var _enquadre := {}
 const INV_LADO := 44.0
+const INV_FILA := 5      # o Necromancer tem até dez: em filas de cinco
 ## Membros do grupo: [{p, nome, hp, mp}] — avatar com os equipamentos, nome e nível em cima, vida e mana ao lado.
 var grupo: Array = []
 var _gr_cx: Array = []
@@ -16,7 +17,7 @@ var _gr_key: Array = []
 const GR_LADO := 44.0
 
 func _gr_topo() -> float:
-	return 88.0 + (INV_LADO + 10.0 if invoc.size() > 0 else 0.0) + 14.0
+	return 88.0 + ceilf(float(invoc.size()) / INV_FILA) * (INV_LADO + 10.0) + 14.0
 
 func update_grupo(lista: Array) -> void:
 	grupo = lista
@@ -78,7 +79,7 @@ func update_summons() -> void:
 	while _inv_av.size() < invoc.size():
 		var caixa := Control.new()
 		caixa.size = Vector2(INV_LADO - 4, INV_LADO - 4)
-		caixa.position = Vector2(4.0 + _inv_av.size() * (INV_LADO + 4.0), 88)
+		caixa.position = Vector2(4.0 + (_inv_av.size() % INV_FILA) * (INV_LADO + 4.0), 88 + (_inv_av.size() / INV_FILA) * (INV_LADO + 10.0))
 		caixa.clip_contents = true
 		caixa.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var sp := AnimatedSprite2D.new()
@@ -238,12 +239,13 @@ func _draw() -> void:
 	for i in invoc.size():
 		var ic: Color = invoc[i][0]
 		var hf: float = invoc[i][1]
-		var ix := 2.0 + i * (INV_LADO + 4.0)
-		draw_rect(Rect2(ix, 86, INV_LADO, INV_LADO), Color(0.08, 0.06, 0.05, 0.9))
-		ElemArt.circle(self, Vector2(ix + INV_LADO * 0.5, 86 + INV_LADO * 0.8), INV_LADO * 0.45, Color(ic, 0.22))
-		draw_rect(Rect2(ix, 86, INV_LADO, INV_LADO), Color(0.7, 0.55, 0.32), false, 1.5)
-		draw_rect(Rect2(ix, 87 + INV_LADO, INV_LADO, 5), Color(0, 0, 0, 0.7))
-		draw_rect(Rect2(ix + 1, 88 + INV_LADO, (INV_LADO - 2) * clampf(hf, 0, 1), 3), Color(0.35, 0.85, 0.3) if hf > 0.35 else Color(0.9, 0.25, 0.2))
+		var ix := 2.0 + (i % INV_FILA) * (INV_LADO + 4.0)
+		var iy := 86.0 + (i / INV_FILA) * (INV_LADO + 10.0)
+		draw_rect(Rect2(ix, iy, INV_LADO, INV_LADO), Color(0.08, 0.06, 0.05, 0.9))
+		ElemArt.circle(self, Vector2(ix + INV_LADO * 0.5, iy + INV_LADO * 0.8), INV_LADO * 0.45, Color(ic, 0.22))
+		draw_rect(Rect2(ix, iy, INV_LADO, INV_LADO), Color(0.7, 0.55, 0.32), false, 1.5)
+		draw_rect(Rect2(ix, iy + 1 + INV_LADO, INV_LADO, 5), Color(0, 0, 0, 0.7))
+		draw_rect(Rect2(ix + 1, iy + 2 + INV_LADO, (INV_LADO - 2) * clampf(hf, 0, 1), 3), Color(0.35, 0.85, 0.3) if hf > 0.35 else Color(0.9, 0.25, 0.2))
 	# membros do grupo abaixo das invocações: nome e nível em cima da foto, vida e mana ao lado
 	for j in grupo.size():
 		var y0 := _gr_topo() + j * (GR_LADO + 18.0)

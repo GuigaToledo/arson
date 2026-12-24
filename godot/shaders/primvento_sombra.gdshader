@@ -11,4 +11,5 @@ void fragment() {
 	soma(s, vec3(0.16, 0.10, 0.02) * exp(-d * 6.0) * smoothstep(0.34, 0.2, d));
 	over(s, vec3(0.0), max(0.15, 0.55 - 1.2 * u_z) * smoothstep(0.135 + u_z * 0.2, 0.075, d));
 	COLOR = s * u_f;
+	COLOR *= borda_fina(UV);
 }

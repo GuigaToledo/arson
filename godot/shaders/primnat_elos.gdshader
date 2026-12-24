@@ -34,4 +34,5 @@ void fragment() {
 	corrente_(s, p, u_a, u_b, 0.032, sem);
 	corrente_(s, p, u_a - vec2(0.0, 0.118), u_b - vec2(0.0, 0.118), 0.025, sem + 3.0);
 	COLOR = s;
+	COLOR *= borda_fina(UV);
 }

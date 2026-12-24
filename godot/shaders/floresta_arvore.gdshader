@@ -51,4 +51,5 @@ void fragment() {
 		s = s * (1.0 - f.a) + f;
 	}
 	COLOR = s;
+	COLOR *= borda_fina(UV);
 }

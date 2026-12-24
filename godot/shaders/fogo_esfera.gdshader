@@ -24,4 +24,5 @@ void fragment() {
 		soma(s, vec3(1.0, 0.9, 0.6) * exp(-d * d * 5.0) * 0.22);
 	}
 	COLOR = s;
+	COLOR *= borda_fina(UV);
 }

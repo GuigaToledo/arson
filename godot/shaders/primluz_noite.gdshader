@@ -18,4 +18,5 @@ void fragment() {
 		soma(s, vec3(0.55, 0.42, 0.95) * smoothstep(0.55, 0.85, noise(e * 5.0 + vec2(t * 0.12, 0.0))) * exp(-d * 2.6) * 0.20);
 	}
 	COLOR = s * u_f;
+	COLOR *= smoothstep(1.0, 0.6, length(UV * 2.0 - 1.0));
 }

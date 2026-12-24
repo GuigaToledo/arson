@@ -5,7 +5,7 @@ extends RefCounted
 
 const ORDER := ["fogo", "agua", "vento", "terra"]
 ## Classes que a tela inicial oferece (dados em Pilares.VOCACOES).
-const CRIAVEIS := ["arcanista", "druida"]
+const CRIAVEIS := ["arcanista", "druida", "necromancer"]
 
 const DATA := {
 	"fogo": {

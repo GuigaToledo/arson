@@ -51,7 +51,32 @@ func _process(d: float) -> void:
 
 # ------------------------------------------------------------ geometria
 func _ordem() -> Array:
-	return Pilares.ordem(player.vocacao)
+	return ["natureza", "vento", "fogo", "luz"] if _necro() else Pilares.ordem(player.vocacao)      # no Necromancer só contam os lugares
+
+
+const Necromante := preload("res://scripts/game/necromante.gd")
+
+
+func _necro() -> bool:
+	return player.vocacao == "necromancer"
+
+
+func _aberta(n: Dictionary) -> bool:
+	if str(n.k) == "i":
+		return player.spell_up(Necromante.CHAMADO) >= int(n.grau)
+	return str(n.k) != "b" and player.spell_unlocked(str(n.id))
+
+
+## A magia que vai para a barra: a runa de uma invocação leva o Chamado do Abismo, que traz todas.
+func _da_barra(n: Dictionary) -> String:
+	return Necromante.CHAMADO if str(n.k) == "i" else str(n.id)
+
+
+## [nome, cor] do braço i.
+func _braco(i: int, pid: String) -> Array:
+	if _necro():
+		return [Necromante.BRACOS[i].nome, Necromante.BRACOS[i].cor]
+	return [str(Pilares.PILARES[pid].nome), Spellbook.ELEMENTS[str(Pilares.PILARES[pid].base)].cor]
 
 
 func _arm(i: int, s: float) -> Vector2:
@@ -111,6 +136,12 @@ func _montar() -> void:
 			lista.append({"id": str(prims[k]), "k": "p", "t": k, "el": base, "cor": ca})
 		lista.append({"id": str(p.central), "k": "c", "t": 3, "el": base, "cor": ca})
 		lista = lista.filter(func(x): return Pilares.permitida(str(x.id), player.vocacao))
+		if _necro():      # braços próprios: as magias dele não seguem os pilares
+			lista = Necromante.runas(i)
+			for x: Dictionary in lista:
+				var el0 := str(x.id).get_slice(":", 0)
+				x.t = 1
+				x.el = el0 if Spellbook.ELEMENTS.has(el0) else "fogo"
 		var ss := _espacar(lista.size())
 		for j in lista.size():
 			var n: Dictionary = lista[j]
@@ -119,7 +150,7 @@ func _montar() -> void:
 			n.j = j
 			n.s = ss[j]
 			n.pos = _centro + _arm(i, float(n.s)) * u
-			n.ok = player.spell_unlocked(str(n.id))
+			n.ok = _aberta(n)
 			n.r = u * (20.0 if n.k == "p" else (19.0 if n.k == "c" else (16.0 if n.k == "f" else 15.0))) * tam
 			_nos.append(n)
 	_nos.append({"id": Pilares.CATACLISMO, "pid": "", "k": "k", "t": 9, "el": "luz", "cor": Color(1.0, 0.65, 0.95), "pos": _centro,
@@ -129,7 +160,7 @@ func _montar() -> void:
 func _layout() -> void:
 	if size == _geo and not _nos.is_empty():
 		for n in _nos:
-			n.ok = player.spell_unlocked(str(n.id))
+			n.ok = _aberta(n)
 		return
 	_geo = size
 	_lado = maxf(minf(size.x - 330.0, size.y - BARRA_ALTURA - 8.0), 300.0)
@@ -191,9 +222,9 @@ func _gui_input(e: InputEvent) -> void:
 		_sel = i
 		if i >= 0:
 			var n: Dictionary = _nos[i]
-			_sel_id = str(n.id) if bool(n.ok) else ""
+			_sel_id = _da_barra(n) if bool(n.ok) else ""
 			if bool(n.ok):
-				_drag_id = str(n.id)
+				_drag_id = _da_barra(n)
 		else:
 			_sel_id = ""
 	else:
@@ -268,7 +299,7 @@ func _paint() -> void:
 	var ordem := _ordem()
 	for i in ordem.size():
 		var pid: String = ordem[i]
-		var col: Color = Spellbook.ELEMENTS[str(Pilares.PILARES[pid].base)].cor
+		var col: Color = _braco(i, pid)[1]
 		var ns := _nos.filter(func(n): return str(n.pid) == pid)
 		var ult := -1
 		for n in ns:
@@ -289,7 +320,7 @@ func _paint() -> void:
 			completos += 1
 		c.draw_line(_centro + _arm(i, 1.0) * u, _centro, Color(col.r, col.g, col.b, 0.8 if completo else 0.15), 2.5 if completo else 1.0)
 		var ponta := _centro + _arm(i, 0.0) * u
-		_ctext(c, font, ponta + Vector2(34.0 if ponta.x > _centro.x else 0.0, float(ns[0].r) + 18.0) if ponta.y > _centro.y else ponta + Vector2(-float(ns[0].r) - 24.0, 4.0), str(Pilares.PILARES[pid].nome), 12, col.lightened(0.3))
+		_ctext(c, font, ponta + Vector2(34.0 if ponta.x > _centro.x and not _necro() else 0.0, float(ns[0].r) + 18.0) if ponta.y > _centro.y - (5.0 if _necro() else 0.0) else ponta + Vector2(-float(ns[0].r) - (44.0 if _necro() else 24.0), 4.0), str(_braco(i, pid)[0]), 12, col.lightened(0.3))
 	c.draw_circle(_centro, 110.0 * u, Color(1.0, 0.65, 0.95, 0.04 + 0.04 * completos))
 	# runas
 	for i in _nos.size():
@@ -303,7 +334,7 @@ func _paint() -> void:
 		c.draw_circle(p, r, Color(0.04, 0.03, 0.08, 0.92))
 		SpellTree.icon_round(c, p, r * 0.86, str(n.id), player.classe, ok, _t)
 		_forma(c, n, p, r, cor, 2.4 if ok else 1.2)
-		if i == _sel or (_drag_id == str(n.id) and _drag_de < 0):
+		if i == _sel or (_drag_id == _da_barra(n) and str(n.k) != "i" and _drag_de < 0):
 			c.draw_arc(p, r + 8.0, 0.0, TAU, 32, Color(1, 0.9, 0.5), 2.0)
 		elif i == _hov:
 			c.draw_arc(p, r + 6.0, 0.0, TAU, 32, Color(1, 1, 1, 0.7), 1.5)
@@ -335,6 +366,8 @@ func _descricao(n: Dictionary, sp: Dictionary) -> String:
 			if els.size() > 1:
 				return "Funde os summons de %s e %s num só, aprimorado. Os dois separados continuam existindo. Liberar este abre o caminho das primordiais." % [Spellbook.ELEMENTS[els[0]].nome, Spellbook.ELEMENTS[els[1]].nome]
 			return ""
+	if str(n.k) == "n":
+		return str(sp.desc)
 	return "%s. %s" % [sp.get("kind", ""), sp.get("desc", "")]
 
 
@@ -353,6 +386,9 @@ func _painel(c: Control, font: Font) -> void:
 	var n: Dictionary = _nos[i]
 	var sid := str(n.id)
 	var sp := Spells.get_spell(sid, player.classe)
+	if str(n.k) == "i" or str(n.k) == "b":
+		_painel_necro(c, font, n, x0, w, box.position.y + 22.0)
+		return
 	var ok := bool(n.ok)
 	var cor: Color = n.cor
 	var y := box.position.y + 22.0
@@ -378,11 +414,16 @@ func _painel(c: Control, font: Font) -> void:
 	c.draw_multiline_string(font, Vector2(x0 + 12, y), _descricao(n, sp), HORIZONTAL_ALIGNMENT_LEFT, w - 24, 13, 6, Color(0.85, 0.82, 0.75))
 	y += 86.0
 	if ok and not sp.is_empty():
-		c.draw_multiline_string(font, Vector2(x0 + 12, y), _numeros(sid, sp), HORIZONTAL_ALIGNMENT_LEFT, w - 24, 12, 3, Color(1.0, 0.9, 0.62))
-		y += 40.0
+		if str(n.k) == "n":
+			y += 34.0
+			c.draw_string(font, Vector2(x0 + 12, y), "%d de mana · recarga %d s" % [int(sp.mana), int(sp.cd)], HORIZONTAL_ALIGNMENT_LEFT, w - 24, 12, Color(1.0, 0.9, 0.62))
+			y += 18.0
+		else:
+			c.draw_multiline_string(font, Vector2(x0 + 12, y), _numeros(sid, sp), HORIZONTAL_ALIGNMENT_LEFT, w - 24, 12, 3, Color(1.0, 0.9, 0.62))
+			y += 40.0
 		c.draw_string(font, Vector2(x0 + 12, y), _grau_txt(sid), HORIZONTAL_ALIGNMENT_LEFT, w - 24, 12, Color(0.7, 0.85, 1))
 		y += 16.0
-		var comp := _contra(sp)
+		var comp: Array = _contra(sp) if str(n.k) != "n" else [("Próxima: " + Necromante.proxima(player.level)) if sid == Necromante.CHAMADO and Necromante.proxima(player.level) != "" else "", ""]
 		c.draw_string(font, Vector2(x0 + 12, y), str(comp[0]), HORIZONTAL_ALIGNMENT_LEFT, w - 24, 11, Color(0.55, 1.0, 0.6))
 		y += 14.0
 		c.draw_string(font, Vector2(x0 + 12, y), str(comp[1]), HORIZONTAL_ALIGNMENT_LEFT, w - 24, 11, Color(1.0, 0.62, 0.5))
@@ -412,7 +453,16 @@ func _painel(c: Control, font: Font) -> void:
 		c.draw_rect(bar, Color(0.5, 0.38, 0.22), false, 1.0)
 
 
+## Runa que não é uma magia da barra: uma das invocações do Chamado ou uma magia que ainda não existe.
+func _painel_necro(c: Control, font: Font, n: Dictionary, x0: float, w: float, y: float) -> void:
+	var inv := str(n.k) == "i"
+	c.draw_string(font, Vector2(x0 + 12, y), str(n.nome), HORIZONTAL_ALIGNMENT_LEFT, w - 24, 17, Color(1, 0.88, 0.6))
+	c.draw_string(font, Vector2(x0 + 12, y + 20), "Chamado do Abismo · nível %d de 12" % int(n.grau) if inv else "%s · em breve" % str(_braco(int(n.i), "")[0]), HORIZONTAL_ALIGNMENT_LEFT, w - 24, 12, (n.cor as Color).lightened(0.3))
+	c.draw_string(font, Vector2(x0 + 12, y + 38), "Aberta" if bool(n.ok) else ("Abre no seu nível %d" if inv else "Prevista para o nível %d") % int(n.nivel), HORIZONTAL_ALIGNMENT_LEFT, w - 24, 13, Color(0.5, 1, 0.55) if bool(n.ok) else Color(1, 0.7, 0.45))
+	c.draw_multiline_string(font, Vector2(x0 + 12, y + 62), str(n.desc) + ("\n\nVem junto com as outras ao usar o Chamado do Abismo. Arraste para a barra para levar o Chamado." if inv else ""), HORIZONTAL_ALIGNMENT_LEFT, w - 24, 13, 12, Color(0.85, 0.82, 0.75))
+
+
 ## "Nível 2/5 · sobe no seu nível 154"
 func _grau_txt(sid: String) -> String:
 	var falta: int = player.Progressao.proximo(sid, player.vocacao, player.classe, player.level)
-	return "Nível %d/5" % player.spell_up(sid) + (" · melhora no seu nível %d" % falta if falta > 0 else " · completa")
+	return "Nível %d/%d" % [player.spell_up(sid), player.Progressao.maximo(sid)] + (" · melhora no seu nível %d" % falta if falta > 0 else " · completa")

@@ -235,7 +235,7 @@ static func tipo_de(s: Dictionary) -> String:
 		"cc": return "controle"
 		"shield": return "escudo"
 		"cone", "line": return "linha"
-		"summon": return "invocacao"
+		"summon", "necro": return "invocacao"
 		"area": return "area"
 	return ""
 

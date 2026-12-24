@@ -181,6 +181,25 @@ func _p(ang: float, dist: float) -> Vector2:
 	return Iso.to_screen(c + Vector2(cos(ang), sin(ang)) * dist) - global_position
 
 
+## Mancha cheia no meio que some aos poucos até a beirada (sem corte reto no chão).
+func _mancha(borda: PackedVector2Array, cor: Color) -> void:
+	var n := borda.size()
+	var pts := PackedVector2Array([Vector2.ZERO])
+	var cores := PackedColorArray([cor])
+	var tri := PackedInt32Array()
+	for anel in [[0.5, 0.92], [0.75, 0.55], [0.92, 0.17], [1.08, 0.0]]:
+		for p in borda:
+			pts.append(p * float(anel[0]))
+			cores.append(Color(cor, cor.a * float(anel[1])))
+	for i in n:
+		var j := (i + 1) % n
+		tri.append_array([0, 1 + i, 1 + j])
+		for k in 3:
+			var a := 1 + k * n
+			tri.append_array([a + i, a + n + i, a + j, a + j, a + n + i, a + n + j])
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), tri, pts, cores)
+
+
 func _draw() -> void:
 	var cor := _cor()
 	var a := clampf(vida / 1.0, 0.0, 1.0) * clampf(_t / 0.25, 0.0, 1.0)
@@ -189,7 +208,7 @@ func _draw() -> void:
 		var an := TAU * i / 22.0
 		borda.append(_p(an, raio * (0.9 + 0.14 * sin(an * 3.0 + _seed))))
 	var base_a := {"chamas": 0.2, "incendio": 0.26, "poca": 0.32, "gelo": 0.34, "vapor": 0.1, "choque": 0.34, "lama": 0.6}
-	draw_colored_polygon(borda, Color(cor, float(base_a[tipo]) * a))
+	_mancha(borda, Color(cor, float(base_a[tipo]) * a))
 	var n := int(6 + raio * 5)
 	for i in n:
 		var f := fmod(i * 0.618 + _seed, 1.0)

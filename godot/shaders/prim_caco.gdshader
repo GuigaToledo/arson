@@ -18,4 +18,5 @@ void fragment() {
 	vec4 s = vec4(0.0);
 	por(s, q, m);
 	COLOR = s;
+	COLOR *= borda_fina(UV);
 }

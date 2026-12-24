@@ -28,15 +28,25 @@ const ARCO_CORES := [Color(0.95, 0.25, 0.2), Color(0.98, 0.55, 0.15), Color(0.98
 	Color(0.25, 0.65, 0.95), Color(0.3, 0.35, 0.9), Color(0.6, 0.3, 0.85)]
 const MAX_RESPINGOS := 90
 
+## Sombra das nuvens: ruído calculado na hora (a textura pequena esticada na tela aparecia em blocos) e preso
+## ao mundo, para a sombra não andar junto com a câmera.
 const SHADER_NUVENS := "shader_type canvas_item;
-uniform sampler2D ruido : repeat_enable, filter_linear;
+render_mode unshaded;
 uniform float cobertura = 0.5;
 uniform vec2 desloc = vec2(0.0);
+uniform vec2 origem = vec2(0.0);
+uniform vec2 vista = vec2(1745.0, 982.0);
 uniform float forca = 0.3;
+float hash_n(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+float ns(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+	return mix(mix(hash_n(i), hash_n(i + vec2(1.0, 0.0)), f.x), mix(hash_n(i + vec2(0.0, 1.0)), hash_n(i + vec2(1.0, 1.0)), f.x), f.y); }
 void fragment() {
-	float n = texture(ruido, UV * vec2(1.6, 0.9) + desloc).r;
-	float a = smoothstep(1.0 - cobertura, 1.0 - cobertura + 0.28, n) * forca;
-	COLOR = vec4(0.02, 0.03, 0.07, a);
+	vec2 p = (origem + UV * vista) * vec2(0.0016, 0.0027) - desloc;
+	p += vec2(ns(p * 0.9 + 3.7), ns(p * 0.9 + 9.2)) * 0.8;   // entorta: a nuvem nao fica alinhada com a tela
+	mat2 g = mat2(vec2(1.6, 1.2), vec2(-1.2, 1.6));
+	float n = ns(p) * 0.55; p = g * p + 5.3; n += ns(p) * 0.28; p = g * p + 1.9; n += ns(p) * 0.17;
+	float a = smoothstep(0.78 - cobertura * 0.72, 1.12 - cobertura * 0.72, n) * forca;
+	COLOR = vec4(0.02, 0.03, 0.07, a + (hash_n(FRAGCOORD.xy) - 0.5) * 0.006);
 }
 "
 
@@ -53,15 +63,6 @@ func _ready() -> void:
 	sh.code = SHADER_NUVENS
 	_nuv_mat = ShaderMaterial.new()
 	_nuv_mat.shader = sh
-	var tex := NoiseTexture2D.new()
-	var rn := FastNoiseLite.new()
-	rn.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	rn.frequency = 0.012
-	tex.noise = rn
-	tex.seamless = true
-	tex.width = 256
-	tex.height = 256
-	_nuv_mat.set_shader_parameter("ruido", tex)
 	_nuvens.material = _nuv_mat
 	_nuvens.visible = false
 	add_child(_nuvens)
@@ -175,8 +176,11 @@ func _process(delta: float) -> void:
 	# nuvens (sombras que passam pelo chão): só no médio e no alto
 	_nuvens.visible = ativo and _lv >= Q_NUVENS_DE and w.nuvem > 0.25 and not CharacterVisual.lod
 	if _nuvens.visible:
-		_desloc += w.vento_dir * (0.004 + 0.02 * w.vento) * delta
+		_desloc += w.vento_dir * (0.012 + 0.06 * w.vento) * delta
 		_nuv_mat.set_shader_parameter("desloc", _desloc)
+		var inv := get_tree().root.get_canvas_transform().affine_inverse()
+		_nuv_mat.set_shader_parameter("origem", inv * Vector2.ZERO)
+		_nuv_mat.set_shader_parameter("vista", inv.basis_xform(sz))
 		_nuv_mat.set_shader_parameter("cobertura", clampf(w.nuvem * 0.85, 0.0, 0.95))
 		_nuv_mat.set_shader_parameter("forca", 0.16 + 0.14 * w.nuvem)
 	if not ativo:

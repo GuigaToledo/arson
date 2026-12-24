@@ -715,7 +715,7 @@ static func _luz(n: CanvasItem, ph: float, t: float, tipo: String, raio_area: fl
 				_estrela(n, Vector2(cos(an) * rr, sin(an) * rr * 0.5 - q * 150.0), 5.0 * (1.0 - q), c, f * (1.0 - q))
 		"heal":
 			_runa(n, 46.0 * abre, c, f, t)
-			_ln(n, Vector2(0, -260), Vector2.ZERO, c, 44.0, 0.10 * f)
+			_facho(n, 260.0, 40.0, Color(c, 0.20 * f))
 			_ln(n, Vector2(0, -260), Vector2.ZERO, Color.WHITE, 12.0, 0.18 * f)
 			_soft(n, Vector2(0, -36), 58.0, c, 0.45 * f)
 			for i in 26:
@@ -728,7 +728,7 @@ static func _luz(n: CanvasItem, ph: float, t: float, tipo: String, raio_area: fl
 		"bless", "brave":
 			var cor := c if tipo == "bless" else Color8(255, 170, 70)
 			_runa(n, 52.0 * abre, cor, f, t)
-			_ln(n, Vector2(0, -200), Vector2.ZERO, cor, 36.0, 0.12 * f)
+			_facho(n, 200.0, 32.0, Color(cor, 0.24 * f))
 			for i in 3:
 				var q := fmod(ph * 1.6 + i / 3.0, 1.0)
 				_anel(n, Vector2(0, -q * 90.0), 34.0 * (1.0 - q * 0.35), cor, 2.0, f * (1.0 - q))
@@ -1051,7 +1051,7 @@ static func ascensao(parent: Node, pos: Vector2) -> void:
 		var f := _sg(k, 0.0, 0.12) * (1.0 - _sg(k, 0.65, 1.0))
 		var sobe := _ez(clampf(k * 2.2, 0.0, 1.0))
 		_runa(n, 90.0 * sobe, c, f, n.t)
-		_ln(n, Vector2(0, -420), Vector2.ZERO, c, 60.0, 0.12 * f)
+		_facho(n, 420.0, 54.0, Color(c, 0.24 * f))
 		_ln(n, Vector2(0, -420), Vector2.ZERO, Color.WHITE, 16.0, 0.22 * f)
 		for i in 14:
 			var a: float = i * TAU / 14.0 + n.t * 0.3
@@ -1064,6 +1064,14 @@ static func ascensao(parent: Node, pos: Vector2) -> void:
 
 
 # ------------------------------------------------------------ invocações
+## Facho de luz em pé, macio dos lados e sumindo no alto (meia mancha redonda esticada).
+static func _facho(n: CanvasItem, alt: float, larg: float, cor: Color) -> void:
+	var tex := LightKit.radial()
+	var t := tex.get_size()
+	n.draw_texture_rect_region(tex, Rect2(-larg, -alt, larg * 2.0, alt), Rect2(0, 0, t.x, t.y * 0.5), cor)
+	n.draw_texture_rect_region(tex, Rect2(-larg, 0, larg * 2.0, larg * 0.6), Rect2(0, t.y * 0.5, t.x, t.y * 0.5), cor)
+
+
 ## Entrada da invocação: círculo mágico nas cores dela, pilar de luz e brasas do elemento.
 static func invocacao(parent: Node, pos: Vector2, els: Array, fundida: bool) -> void:
 	if els.is_empty() or not tem(str(els[0])):
@@ -1079,8 +1087,8 @@ static func invocacao(parent: Node, pos: Vector2, els: Array, fundida: bool) -> 
 		_runa(n, 62.0 * esc * abre, c1, f, n.t)
 		if fundida:
 			_runa(n, 42.0 * esc * abre, c2, f, -n.t)
-		_ln(n, Vector2(0, -230.0 * esc), Vector2.ZERO, c1, 40.0 * esc * (1.0 - k), 0.3 * f)
-		_ln(n, Vector2(0, -230.0 * esc), Vector2.ZERO, Color.WHITE, 10.0 * esc * (1.0 - k), 0.55 * f)
+		_facho(n, 230.0 * esc, 34.0 * esc * (1.0 - k), Color(c1, 0.6 * f))
+		_facho(n, 215.0 * esc, 11.0 * esc * (1.0 - k), Color(1, 1, 1, 0.95 * f))
 		_choque(n, Vector2.ZERO, clampf(k * 1.8 - 0.2, 0.0, 1.0), 110.0 * esc, c2)
 		for i in 30:
 			var q: float = fmod(n.t * 0.9 + _rn(i), 1.0)

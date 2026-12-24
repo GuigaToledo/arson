@@ -12,6 +12,13 @@ static func icon(n: CanvasItem, r: Rect2, id: String, classe: String, ok: bool, 
 	if el == "fus":
 		medal(n, r.get_center(), r.size.x * 0.5, id, classe, ok, t)
 		return
+	if el == "necro":
+		n.draw_rect(r, Color(0.09, 0.05, 0.13))
+		preload("res://scripts/game/necromante.gd").icone(n, r.grow(-r.size.x * 0.06), id, not ok)
+		_gray = not ok
+		_frame(n, r, ok)
+		_gray = false
+		return
 	if el == "prim":
 		_gray = not ok
 		_prim_icone(n, r, parts[1], classe, t)

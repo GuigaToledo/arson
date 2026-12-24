@@ -24,4 +24,5 @@ void fragment() {
 		if (t < 0.42 && rr < RR) fioC(s, abs((a - me) * rr - quebra(rr, sec * 5.0 + sem + floor(T * 18.0)) * 0.06 * smoothstep(0.0, 0.05, rr)) + smoothstep(RR * 0.6, RR, rr) * 0.004, 0.0042 * (1.0 - rr / RR), 1.0 - t / 0.42, mix(k, vec3(0.8, 0.7, 1.0), 0.2));
 	}
 	COLOR = s;
+	COLOR *= borda_fina(UV);
 }

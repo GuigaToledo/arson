@@ -16,4 +16,5 @@ void fragment() {
 		over(s, mix(vec3(0.10, 0.075, 0.055), vec3(0.50, 0.40, 0.29), clamp(0.5 + (n - l) * 3.5 + q.y * 0.3, 0.0, 1.0)) + cor_, smoothstep(-0.1, 0.8, h) * smoothstep(1.9, 1.4, d) * u_f * 0.8);
 	}
 	COLOR = s;
+	COLOR *= borda_fina(UV);
 }

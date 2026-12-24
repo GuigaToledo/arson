@@ -69,7 +69,7 @@ if(fim>0.&&T<TF){
 	torrente(col,p,1.,f,KB,O);
 	vec2 q=p-O;
 	float r=length(q);
-	over(col,vec3(0.),.45*fim*smoothstep(.1,.5,r)*smoothstep(1.7,.9,r));
+	over(col,vec3(0.),.45*fim*smoothstep(.1,.5,r)*smoothstep(1.7,.6,r)*smoothstep(1.0, 0.45, length(UV * 2.0 - 1.0)));
 	col.rgb+=mix(ladoK(q.x),vec3(1.),.35)*exp(-r*(6.+10.*seg(TF-.42,TF-.2)))*fim*.6;
 	orbe(col,p,O,(.03+.22*fim)*(1.-.86*seg(TF-.42,TF-.20)),1.+.9*seg(TF-.42,TF-.2));
 	col.rgb+=vec3(1.)*exp(-r*70.)*fim*1.2;

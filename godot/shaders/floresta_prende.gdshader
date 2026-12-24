@@ -21,4 +21,5 @@ void fragment() {
 	s.rgb = mix(s.rgb * 0.85, vec3(dot(s.rgb, vec3(0.4, 0.4, 0.2))) * 1.25 * vec3(1.0, 0.99, 0.95), smoothstep(hh - 0.05, hh + 0.05, sobe));
 	s.rgb += VERDE * s.a * 0.2 * step(u_racha0, t) * (0.5 + 0.5 * step(0.4, hash(vec2(floor(t * 17.0), u_sem))));
 	COLOR = s;
+	COLOR *= borda_fina(UV);
 }

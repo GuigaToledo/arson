@@ -31,4 +31,5 @@ void fragment() {
 		over(s, c.rgb * (0.90 + 0.25 * noise(q * 7.0 + vec2(0.0, -t * 4.0))), c.a * v * u_f);
 	}
 	COLOR = s;
+	COLOR *= borda_fina(UV);
 }

@@ -31,4 +31,5 @@ void fragment() {
 		centelha(s, p, o, 0.0058, vec3(0.45, 1.0, 0.35), u_seiva * u_f * smoothstep(0.0, 0.08, m) * smoothstep(1.0, 0.9, m));
 	}
 	COLOR = s;
+	COLOR *= borda_fina(UV);
 }

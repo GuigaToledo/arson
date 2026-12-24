@@ -12,4 +12,5 @@ void fragment() {
 	vec4 s = vec4(0.0);
 	if (u_f > 0.0 && u_n >= 0.0) por(s, celula2(folha, UV, grade, u_n, u_max, u_desde) * vec4(vec3(1.07), 1.0), u_f);
 	COLOR = s;
+	COLOR *= borda_fina(UV);
 }

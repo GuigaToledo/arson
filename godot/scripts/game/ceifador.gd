@@ -253,6 +253,7 @@ func _brotar(d: Dictionary, onde: Vector2, dir: String) -> void:
 func _nasceu(d: Dictionary, onde: Vector2, dir: String) -> void:
 	if not dead and is_inside_tree() and is_instance_valid(owner_p):
 		aliados.append(Alma.nascer(self, d, onde, dir))
+		load("res://scripts/game/necromante.gd").aparar(owner_p)
 
 
 ## A meia-lua atrás da lâmina, pelos pontos dela em cada quadro.
