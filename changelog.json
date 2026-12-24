@@ -1,5 +1,22 @@
 [
  {
+  "versao": "0.26.77",
+  "data": "2026-12-24",
+  "titulo": "O mundo do Arson agora tem servidor próprio",
+  "itens": [
+   "O mundo online agora mora num servidor que fica ligado dia e noite. Ninguém mais precisa hospedar: é só abrir o jogo e entrar",
+   "Se o servidor precisar reiniciar, um aviso com contagem aparece no alto da tela, e o jogo volta para ele sozinho",
+   "O leilão fica aberto o tempo todo, mesmo com quem anunciou desligado",
+   "Jogo mais leve em grupo: o servidor calcula os monstros, e cada jogador recebe só o que acontece perto dele",
+   "As invocações dos amigos aparecem com vida, nome e movimento, e os monstros e chefes também atacam elas",
+   "O ping aparece ao lado do número de jogadores online",
+   "Proteção contra trapaça: o servidor confere golpes, distâncias e nomes. Quem manda coisa impossível cai e fica anotado",
+   "Dois jogadores com o mesmo nome: o segundo ganha um número, e ninguém se passa por outro nem pela equipe",
+   "Equipe do servidor: quem tem uma chave de GM ganha a aba Servidor no painel do F2, com avisos, bloqueios, presentes e eventos",
+   "As palavras secretas de teste no chat agora só funcionam para a equipe"
+  ]
+ },
+ {
   "versao": "0.26.76",
   "data": "2026-12-24",
   "titulo": "Quarta fileira de magias",
