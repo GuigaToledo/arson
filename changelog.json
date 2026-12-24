@@ -1,5 +1,19 @@
 [
  {
+  "versao": "0.26.61",
+  "data": "2026-12-24",
+  "titulo": "Necromancer: as seis últimas magias comuns, do nível 100 ao 120",
+  "itens": [
+   "Toque da Decomposição (100): a carne do inimigo apodrece viva, ele perde a defesa e a podridão salta para quem encostar",
+   "Cemitério (104): seis lápides rasgam o chão e esqueletos saem das covas sem parar, golpeiam e se desmontam",
+   "Banquete Carmesim (108): bocarras devoram os corpos; o grupo volta à vida cheia e bate muito mais forte",
+   "Ceifa Rubra (112): uma foice colossal de sangue dá duas voltas e mata na hora quem está no fim da vida",
+   "Procissão dos Mortos (116): um carro fúnebre puxado por cavalos mortos atropela tudo na linha, com os mortos correndo atrás",
+   "Noite Eterna (120): a treva fecha a tela, o grupo bate em dobro e as magias se repetem; de noite o efeito é seu de graça, até o amanhecer",
+   "Junto vêm as magias dos níveis 72 a 96, que o instalador da versão anterior não chegou a entregar"
+  ]
+ },
+ {
   "versao": "0.26.60",
   "data": "2026-12-24",
   "titulo": "Necromancer: sete magias novas, do nível 72 ao 96",
