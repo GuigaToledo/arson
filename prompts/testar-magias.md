@@ -342,3 +342,7 @@ Teste automático: `--teste-necro` (com `--so-espiral` só as telas). Use o camp
 ## Próximas levas (ainda não portadas)
 
 Primordiais dos outros pilares. Acrescentar uma seção aqui a cada uma publicada.
+
+## v0.26.52: neblina sem quinas
+- Com o tempo em neblina, zoom mais longe: nenhuma quina ou xadrez de claro e escuro; andar e ver se a névoa fica no lugar.
+- O mesmo com céu nublado (sombras das nuvens) e olhando o chão liso em dia limpo.

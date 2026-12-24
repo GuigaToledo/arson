@@ -110,5 +110,6 @@ func _process(d: float) -> void:
 	_mat.set_shader_parameter("fog_col", _fog_c)
 	var ct := get_viewport().get_canvas_transform()
 	_mat.set_shader_parameter("cam", -ct.origin / ct.get_scale())
+	_mat.set_shader_parameter("vista", get_viewport().get_visible_rect().size / ct.get_scale())
 	if _dust and is_instance_valid(player):
 		_dust.global_position = player.global_position + Vector2(0, -60)

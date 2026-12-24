@@ -32,19 +32,15 @@ const MAX_RESPINGOS := 90
 ## ao mundo, para a sombra não andar junto com a câmera.
 const SHADER_NUVENS := "shader_type canvas_item;
 render_mode unshaded;
+#include \"res://shaders/nevoa_comum.gdshaderinc\"
 uniform float cobertura = 0.5;
 uniform vec2 desloc = vec2(0.0);
 uniform vec2 origem = vec2(0.0);
 uniform vec2 vista = vec2(1745.0, 982.0);
 uniform float forca = 0.3;
 float hash_n(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
-float ns(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
-	return mix(mix(hash_n(i), hash_n(i + vec2(1.0, 0.0)), f.x), mix(hash_n(i + vec2(0.0, 1.0)), hash_n(i + vec2(1.0, 1.0)), f.x), f.y); }
 void fragment() {
-	vec2 p = (origem + UV * vista) * vec2(0.0016, 0.0027) - desloc;
-	p += vec2(ns(p * 0.9 + 3.7), ns(p * 0.9 + 9.2)) * 0.8;   // entorta: a nuvem nao fica alinhada com a tela
-	mat2 g = mat2(vec2(1.6, 1.2), vec2(-1.2, 1.6));
-	float n = ns(p) * 0.55; p = g * p + 5.3; n += ns(p) * 0.28; p = g * p + 1.9; n += ns(p) * 0.17;
+	float n = nv_bancos(origem + UV * vista + 7000.0, -desloc * 0.5);
 	float a = smoothstep(0.78 - cobertura * 0.72, 1.12 - cobertura * 0.72, n) * forca;
 	COLOR = vec4(0.02, 0.03, 0.07, a + (hash_n(FRAGCOORD.xy) - 0.5) * 0.006);
 }

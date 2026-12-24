@@ -23,6 +23,7 @@ varying vec2 grid;
 // sem seno: no Vulkan, com sin(p * 127.1 e 311.7, o mesmo ponto dava valores
 // diferentes dos dois lados da célula do ruído e o chão aparecia com emendas
 float hash(vec2 p) { vec3 h = fract(vec3(p.xyx) * 0.1031); h += dot(h, h.yzx + 33.33); return fract((h.x + h.y) * h.z); }
+#include "nevoa_comum.gdshaderinc"
 float vnoise(vec2 p) {
 	vec2 i = floor(p);
 	vec2 f = fract(p);
@@ -87,7 +88,7 @@ void fragment() {
 	if (b.a > 0.003) { col += at(8.0, uv, m, gd) * b.a * 0.85; if (rel) nm += atn(8.0, uv, m, gd) * b.a; }
 	nm += vec3(0.5, 0.5, 1.0) * (rel ? b.b : 1.0);
 	// sujeira e manchas grandes (quebra a uniformidade) e cor do dark fantasy (menos saturada)
-	col *= 0.86 + 0.28 * vnoise(g * 0.6 + 2.0);
+	col *= 1.0 + 0.085 * nv_simplex(g * 0.27 + 2.0) + 0.045 * nv_simplex(g.yx * 0.71 + 9.0);   // manchas sem grade
 	float lum = dot(col, vec3(0.3, 0.59, 0.11));
 	col = mix(vec3(lum), col, 0.78);
 

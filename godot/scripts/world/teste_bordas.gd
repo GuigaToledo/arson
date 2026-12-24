@@ -38,6 +38,10 @@ static func run(ilha) -> void:
 			await tree.process_frame
 		await RenderingServer.frame_post_draw
 		ilha.get_viewport().get_texture().get_image().save_png("%s/%s.png" % [saida, nome])
+	if "--neblina" in args:
+		await _neblina(ilha, p, foto)
+		tree.quit()
+		return
 	if "--clima" in args:
 		await _clima(ilha, p, foto)
 		tree.quit()
@@ -104,6 +108,32 @@ static func _clima(ilha, p: Player, foto: Callable) -> void:
 				c.visible = true
 			print("BORDAS %s" % nome)
 	print("BORDAS fim")
+
+
+## --neblina: só a neblina (e depois só as nuvens) sobre um fundo cinza liso, em dois momentos e com a câmera andando.
+static func _neblina(ilha, p: Player, foto: Callable) -> void:
+	var tree: SceneTree = ilha.get_tree()
+	var w: Weather = Weather.inst
+	DayNight.force = 0.25
+	p.global_position = Iso.to_screen(LUGARS.floresta)
+	var liso := ColorRect.new()
+	liso.color = Color(0.2, 0.2, 0.2)
+	liso.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var camada := CanvasLayer.new()
+	camada.layer = 0
+	camada.add_child(liso)
+	ilha.add_child(camada)
+	for passo in [["neblina_a", 0.0, 0.7, 0], ["neblina_b", 0.0, 0.7, 250], ["neblina_mundo", 0.0, 0.7, 0], ["nuvens", 0.8, 0.0, 0]]:
+		liso.visible = passo[0] != "neblina_mundo"
+		p.global_position += Vector2(passo[3], 0)
+		w.forcar(Weather.E.NEBLINA, 600.0)
+		var ate := Time.get_ticks_msec() + (6000 if passo[0] == "neblina_a" else 2500)
+		while Time.get_ticks_msec() < ate:
+			w.nuvem = passo[1]
+			w.neblina = passo[2]
+			await tree.process_frame
+		await foto.call(passo[0])
+	print("BORDAS fim, %d qps" % Engine.get_frames_per_second())
 
 
 ## Luzes acesas que tocam cada pedaço do chão que aparece na tela.

@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.26.52",
+  "data": "2026-12-24",
+  "titulo": "Neblina sem quinas",
+  "itens": [
+   "A neblina não marca mais quinas de quadrados: agora são bancos de névoa irregulares",
+   "A neblina fica presa ao mundo com o zoom afastado, em vez de deslizar junto com a câmera",
+   "Sombras das nuvens e manchas de claro e escuro do chão também sem desenho quadriculado"
+  ]
+ },
+ {
   "versao": "0.26.51",
   "data": "2026-12-24",
   "titulo": "O Necromancer chegou, em teste",
