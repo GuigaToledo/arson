@@ -1,5 +1,19 @@
 [
  {
+  "versao": "0.26.51",
+  "data": "2026-12-24",
+  "titulo": "O Necromancer chegou, em teste",
+  "itens": [
+   "Nova classe para testar: o Necromancer já pode ser escolhido ao criar um personagem",
+   "Levantar os Mortos (nível 4): os corpos caídos por perto voltam como sombras e lutam ao seu lado, até 10 monstros comuns",
+   "Chamado do Abismo: uma magia só, de 12 níveis, que traz todas as invocações juntas. O Ceifador abre no nível 10 e o Rei do Abismo no 230; os níveis 190 e 210 dão uma vaga de chefe cada",
+   "A espiral do Necromancer mostra as 12 invocações com retrato e as magias de Escuridão, Morte e Sangue que ainda vão chegar, marcadas como em breve",
+   "Por enquanto o ataque e a cura dele são emprestados: Bola de Fogo e Cura Maior",
+   "Quadrados de luz corrigidos na neblina, nas sombras das nuvens, no chão e nas bordas de dezenas de magias, como a flor da Natureza e o chão do Cataclismo",
+   "Os personagens voltaram a aparecer nas cartas ao trocar de personagem com o jogo aberto"
+  ]
+ },
+ {
   "versao": "0.26.50",
   "data": "2026-12-23",
   "titulo": "O Rei do Abismo desperta",
