@@ -122,7 +122,7 @@ Primordiais (nascem completas), as duas classes: 250, 264, 277, 291, 305, 318, 3
 | 116 | Furacão Elétrico | Floresta Petrificada | Procissão dos Mortos |
 | 120 | Ascensão | Ascensão | Noite Eterna |
 
-No jogo desde a v0.26.53: Lança de Osso, Gole de Sangue e Levantar os Mortos. Desde a v0.26.56 também valem Escudo de Osso (8), Espinhos de Osso (12), Garras da Sombra (16), Sangria (20), Medo (24), Lança de Sangue (28), Explosão de Cadáver (32) e Transfusão (36). Desde a v0.26.59 valem também as dos níveis 40 a 68 ; desde a v0.26.61, todas até o nível 120. Magia que abre entra sozinha no primeiro espaço vazio da barra (todas as classes).
+No jogo desde a v0.26.53: Lança de Osso, Gole de Sangue e Levantar os Mortos. Desde a v0.26.56 também valem Escudo de Osso (8), Espinhos de Osso (12), Garras da Sombra (16), Sangria (20), Medo (24), Lança de Sangue (28), Explosão de Cadáver (32) e Transfusão (36). Desde a v0.26.59 valem também as dos níveis 40 a 68 ; desde a v0.26.61, todas até o nível 120; desde a v0.26.62, as primordiais 277 a 332. Magia que abre entra sozinha no primeiro espaço vazio da barra (todas as classes).
 
 Escolhas do dono para 40 a 68 (24/12/2026): 40b revoada de corvos, 44a casulo de cristal de sangue, 48a enxame que pula, 52b correntes que ligam os inimigos e repartem o dano, 56 crânios em chamas que saem do cajado, perseguem o alvo mais próximo e explodem com pequeno dano em área, 60 a+b (força para todos e vida repartida com as invocações), 64b cúpula de escuridão circular com bordas que somem aos poucos, 68b costelas que saem do próprio alvo; morto preso vira servo.
 

@@ -34,6 +34,9 @@ const GRANDES := {
 	"boca": ["boca", Vector2(288, 176), Vector2(144, 95)],
 	"lapide": ["lapide", Vector2(144, 176), Vector2(72, 140)],
 	"foice": ["foice", Vector2(512, 288), Vector2(256, 158)],
+	"lua": ["lua", Vector2(512, 512), Vector2(256, 256)],
+	"coracaog": ["coracaog", Vector2(416, 448), Vector2(208, 353)],
+	"obsidiana": ["obsidiana", Vector2(160, 160), Vector2(80, 80)],
 	"carruagem": ["carruagem", Vector2(360, 300), Vector2(180, 207)],
 }
 const ROSTO := preload("res://assets/vf/magia/necro_rosto.webp")

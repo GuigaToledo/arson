@@ -38,8 +38,15 @@ const CEIFA := "necro:ceifa"
 const PROCISSAO := "necro:procissao"
 const NOITE := "necro:noite"
 const NOVAS4 := [PODRIDAO, CEMITERIO, BANQUETE, CEIFA, PROCISSAO, NOITE]
+# primordiais (277 a 332): regras em necro_prim.gd
+const LUA := "prim:lua"
+const EXERCITO := "prim:exercito"
+const AVATAR := "prim:avatar"
+const CORACAO := "prim:coracao"
+const ECLIPSE := "prim:eclipse"
+const PRIMS := [LUA, EXERCITO, AVATAR, CORACAO, ECLIPSE]
 const COM_GOLPE := [ESPINHOS, GARRAS, SANGRIA, MEDO, LANCA, EXPLOSAO, TRANSFUSAO, CORVOS, CASULO, PRAGA, CORRENTES, CRANIOS, PACTO, CEGUEIRA, COSTELAS,
-	MANTO, HEMORRAGIA, MARCA, MURALHA, MARE, OLHO, FOME, PODRIDAO, CEMITERIO, BANQUETE, CEIFA, PROCISSAO, NOITE]      # por extenso: o Godot 4.4 (o do instalador) não soma listas em constante
+	MANTO, HEMORRAGIA, MARCA, MURALHA, MARE, OLHO, FOME, PODRIDAO, CEMITERIO, BANQUETE, CEIFA, PROCISSAO, NOITE, LUA, EXERCITO, AVATAR, CORACAO, ECLIPSE]      # por extenso: o Godot 4.4 (o do instalador) não soma listas em constante
 const MAX_CORPOS := 10
 const PARTES_GARRAS := [0.28, 0.28, 0.44]
 const CORTE := 0.25                # Sangria: parte do dano no corte; o resto sai em 6 pulsos
@@ -136,6 +143,8 @@ static func lancar(p, id: String, s: Dictionary, aim: Vector2, pw: float, msg: D
 		return load("res://scripts/game/necro_golpes3.gd").lancar(p, id, s, aim, pw, msg)
 	if NOVAS4.has(id):
 		return load("res://scripts/game/necro_golpes4.gd").lancar(p, id, s, aim, pw, msg)
+	if PRIMS.has(id):
+		return load("res://scripts/game/necro_prim.gd").lancar(p, id, s, aim, pw, msg)
 	match id:
 		ESPINHOS, LANCA:
 			var gd := _direcao(p, aim)
@@ -272,6 +281,7 @@ static func mostrar(pai: Node, quem: Node2D, e: Dictionary, s: Dictionary, monst
 		TRANSFUSAO:
 			var dele = quem.get("_sm_puppets")
 			Fx.transfusao(pai, quem, dele.duplicate() if dele is Array else [])
+		_ when PRIMS.has(id): load("res://scripts/game/necro_prim.gd").mostrar(pai, quem, e, s, monstros)
 		_ when NOVAS4.has(id): load("res://scripts/game/necro_golpes4.gd").mostrar(pai, quem, e, s, monstros)
 		_ when NOVAS.has(id): load("res://scripts/game/necro_golpes3.gd").mostrar(pai, quem, e, s, monstros)
 		_: load("res://scripts/game/necro_golpes2.gd").mostrar(pai, quem, e, s, monstros)

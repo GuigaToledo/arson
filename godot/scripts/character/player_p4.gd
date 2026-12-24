@@ -352,6 +352,8 @@ func _auto_prim() -> bool:
 			continue
 		if id == "prim:ascensao" and summons.is_empty():
 			continue
+		if NecroGolpes.PRIMS.has(id) and not load("res://scripts/game/necro_prim.gd").vale(self, id):
+			continue
 		auto_cast = true
 		var foi := lancar_auto(id)
 		auto_cast = false

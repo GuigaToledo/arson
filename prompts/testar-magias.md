@@ -429,3 +429,13 @@ Teste automático: `--teste-necro --so-novas` (uma só: `--parte=escudo`, `espin
 - [ ] Noite Eterna (120): de dia, 18 segundos com olhos nas bordas da tela; de noite, só a sombra aos pés e o bônus até amanhecer.
 - [ ] As seis com ícone, na espiral e entrando no primeiro espaço vazio da barra.
 - [ ] **Não testado com duas pessoas:** o amigo vê as seis magias.
+
+## Necromancer: primordiais 277 a 332 — v0.26.62
+
+- [ ] Lua de Sangue (277): a lua desce do meio da tela para o canto e não esconde os botões; o vermelho não atrapalha a leitura.
+- [ ] Exército Infinito (291): cada invocação ganha a cópia dela, do outro lado do inimigo.
+- [ ] Avatar da Morte (305): andando e lançando magia nas oito direções; no fim o corpo volta inteiro.
+- [ ] Coração do Abismo (318): a força do grupo sobe a cada batida e some seis segundos depois da última.
+- [ ] Eclipse (332): com um chefe grande e com vários monstros.
+- [ ] As cinco com ícone, na espiral e entrando sozinhas no automático.
+- [ ] **Não testado com duas pessoas:** o amigo vê as cinco.

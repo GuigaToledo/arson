@@ -43,6 +43,10 @@ class Cena:
 		s.modulate = Color(0.92, 0.84, 1.0, a * forca)
 		Cova.Aj.recorte(s)
 
+	## Desenha depois do pós-processamento, que está na mesma camada 1 e cobriria o céu (a ordem entre os dois sairia por sorte).
+	func por_cima(c: CanvasLayer) -> void:
+		RenderingServer.viewport_set_canvas_stacking(get_viewport().get_viewport_rid(), c.get_canvas(), c.layer, 1000)
+
 	func _passo() -> void:
 		for s in _mortos:
 			s.visible = false
@@ -618,6 +622,7 @@ class Noite:
 		r.material = _mat
 		_ceu.add_child(r)
 		add_child(_ceu)
+		por_cima(_ceu)
 
 	## Renova sem piscar (a noite do mundo ainda não acabou).
 	func segue(seg: float) -> void:

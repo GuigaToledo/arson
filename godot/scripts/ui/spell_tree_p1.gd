@@ -14,6 +14,7 @@ var _hover := -1
 ## Mostrando as Magias Primordiais do Mago Primordial em vez da árvore.
 var _prim := false
 var _btn_prim := Rect2()
+const NecroIcones := preload("res://scripts/game/necromante.gd")
 const Primordiais := preload("res://scripts/game/primordiais.gd")
 ## Magia escolhida (toque/clique) para colocar na barra.
 var _sel_id := ""
@@ -133,6 +134,10 @@ static func _g(col: Color) -> Color:
 
 ## Ícone de uma magia primordial: fundo da cor dela e um símbolo simples.
 static func _prim_icone(n: CanvasItem, r: Rect2, nome: String, classe: String, t: float) -> void:
+	if NecroIcones.ICONES.has("prim:" + nome):
+		n.draw_rect(r, Color(0.09, 0.05, 0.13))
+		NecroIcones.icone(n, r.grow(-r.size.x * 0.06), "prim:" + nome, _gray)
+		return
 	var sp := Spells.get_spell("prim:" + nome, classe)
 	var col: Color = sp.get("color", Color.WHITE)
 	var p := r.get_center()

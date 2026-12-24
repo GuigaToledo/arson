@@ -29,11 +29,13 @@ static func run(ilha, p: Player, parte: String, saida: String, bicho: Callable, 
 		p.cast_spell(N.CHAMADO)
 		await espera.call(5.0)
 	if parte == "fps3":            # com janela: média e pior quadro de cada magia, na segunda vez que sai
+		if "--prims" in OS.get_cmdline_user_args():
+			p.level = 400
 		await chama.call()
 		for i in 7:
 			bicho.call(i, Vector2.from_angle(TAU * i / 7.0 + 0.2) * Vector2(170 + 60 * i, 85 + 30 * i), 4.0e8).set_physics_process(false)
 		p.foe = p._nearest_to(p.global_position, 20.0, {})
-		for id in [""] + (G.NOVAS4 if "--altas" in OS.get_cmdline_user_args() else G.NOVAS):
+		for id in [""] + (G.PRIMS if "--prims" in OS.get_cmdline_user_args() else G.NOVAS4 if "--altas" in OS.get_cmdline_user_args() else G.NOVAS):
 			for vez in 2:
 				if id != "":
 					lanca.call(id)

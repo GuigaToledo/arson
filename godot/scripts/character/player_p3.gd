@@ -543,7 +543,7 @@ func cast_spell(id: String, world_pos = null) -> void:
 		combo = {}
 		combo_t = 0.0
 	preparar_combo(str(s.type))
-	if NetSync.inst and s.type != "summon" and s.type != "prim":
+	if NetSync.inst and s.type != "summon" and (s.type != "prim" or NecroGolpes.COM_GOLPE.has(id)):
 		NetSync.inst.send(fxd)
 	if up > 0:
 		SpellArt.upgrade_fx(get_parent(), aim if attack else global_position, col, up)

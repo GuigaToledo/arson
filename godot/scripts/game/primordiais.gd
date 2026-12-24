@@ -36,9 +36,24 @@ const DADOS := {
 	"eco": ["Eco da Eternidade", "Tempo", "Por 30 s, toda magia que você lançar é repetida pelo seu reflexo de água, que fica ao seu lado, com 50% do dano.", 120, 90.0, Color(0.55, 0.85, 1.0), 0.0, 0.0],
 	"transposicao": ["Transposição", "Espaço · mobilidade", "Troca de lugar com o inimigo alvo. A chegada libera uma grande onda de impacto.", 80, 25.0, Color(0.5, 0.95, 1.0), 70.0, 9.0],
 	"dizimo": ["Dízimo da Morte", "Morte · drenagem", "Cria um vínculo de drenagem com um inimigo, roubando 5% da vida total dele por segundo. O coração dele sai do peito preso por uma corrente, e ele continua andando. Depois de 10 s o coração explode: o alvo congela e fica lento (chefes só ficam lentos) e toda a vida roubada vai para você. Se ele morrer antes, explode em pedaços e a vida também é sua.", 100, 30.0, Color(0.7, 0.2, 0.45), 0.0, 0.0],
+	"lua": ["Lua de Sangue", "Sangue · fortalece o grupo", "Uma lua com rosto de caveira desce sobre o mundo e sangra. A chegada dela fere tudo em volta e, por 20 s, você e todas as invocações batem duas vezes e meia mais forte.", 170, 75.0, Color(0.95, 0.10, 0.10), 220.0, 28.0],
+	"exercito": ["Exército Infinito", "Invocação · fortalece o grupo", "A sombra de cada invocação se levanta do chão e luta ao lado dela por 20 s. A cópia ataca o mesmo monstro pelas costas e repete cada golpe com 70% da força.", 170, 70.0, Color(0.62, 0.35, 1.0), 0.0, 0.0],
+	"avatar": ["Avatar da Morte", "Morte · transformação", "Você vira um ceifador gigante por 16 s. A foice ceifa sozinha tudo em volta e mata na hora quem estiver no fim; o grupo bate 80% mais forte, você leva metade do dano e a morte não aceita você.", 180, 80.0, Color(0.86, 0.80, 0.68), 240.0, 31.0],
+	"coracao": ["Coração do Abismo", "Sangue · área", "Um coração colossal sobe de uma cratera e bate por 12 s. Cada batida fere todos num raio enorme, cura o grupo e deixa todos 10% mais fortes, somando a cada batida. No fim ele se rasga.", 180, 60.0, Color(0.80, 0.05, 0.10), 190.0, 25.0],
+	"eclipse": ["Eclipse", "Escuridão · chuva de lanças", "O sol morre atrás de um disco negro e lanças de obsidiana caem sem parar, por 12 s, em cada inimigo à vista.", 190, 65.0, Color(0.50, 0.22, 0.90), 200.0, 26.0],
 	# Centrais autorizadas (dados em Pilares.NOVAS; números a validar no balanceamento).
 	"lanca": ["Lança Solar", "Fogo · linha", "Por 5 s você canaliza um feixe solar que varre o campo à frente, atravessa os inimigos, ignora escudos e deixa o chão em chamas por mais 5 s. Dano 60 + 10 por nível.", 160, 60.0, Color(1.0, 0.753, 0.302), 60.0, 10.0],
 	"renasc": ["Renascimento Primordial", "Luz · grupo", "Reanima todos os aliados caídos com 50% da vida, cura o grupo em 30% da vida máxima, remove debuffs e dá 3 s de invulnerabilidade. Cura 40 + 8 por nível.", 200, 180.0, Color(1.0, 0.969, 0.8), 40.0, 8.0],
+}
+
+
+## O que as primordiais do Necromancer têm a mais: elemento, duração, raio e alcance.
+const DO_NECRO := {
+	"lua": {"els": ["sangue"], "dur": 20.0, "radius": 9.0, "range": 9.0},
+	"exercito": {"els": ["escuridao"], "dur": 20.0, "radius": 9.0, "range": 9.0},
+	"avatar": {"els": ["morte"], "dur": 16.0, "radius": 3.4, "range": 3.4},
+	"coracao": {"els": ["sangue"], "dur": 12.0, "radius": 6.0, "range": 7.0},
+	"eclipse": {"els": ["escuridao"], "dur": 12.0, "radius": 9.0, "range": 9.0},
 }
 
 
@@ -88,6 +103,7 @@ static func spell(id: String, classe: String) -> Dictionary:
 		els = Spellbook.elements_of(classe)
 	var s := {"id": id, "tier": 7, "nome": d[0], "type": "prim", "kind": d[1], "desc": d[2], "mana": d[3], "cd": d[4], "color": d[5],
 		"els": els, "base": d[6], "perL": d[7]}
+	s.merge(DO_NECRO.get(nome, {}), true)
 	s.curto = Spells.short(str(d[0]))
 	return s
 

@@ -157,6 +157,20 @@ for (x,y,t,g,cor) in [(-.05,.10,.50,.10,(1.,.10,.03)),(.52,.50,.24,-.3,(1.,.42,.
     X,Y=qx-x,qy-y; X,Y=(X*np.cos(g)+Y*np.sin(g))/t,(-X*np.sin(g)+Y*np.cos(g))/t; bo=.52*np.clip(1-X*X,0,1); a_=sm(0,.10,bo-np.abs(Y)); q=np.hypot(X,Y); ir=sm(.50,.40,q); pu=sm(.12,.05,np.abs(X)+np.abs(Y)*.10)
     k=[z*(1-a_)+a_*((.22 if i==0 else .03)*(1-ir)+ir*cor[i]*(.6+.8*sm(.45,.1,q))*(1-pu))+cor[i]*np.exp(-q*2.4)*.20 for i,z in enumerate(k)]
 R_.append(Image.alpha_composite(halo(violeta,1.3),im(k,m)))
+# primordiais 277 a 332
+LU,CO,OB=[J(n) for n in ('lua','coracaog','obsidiana')]
+ver2=((.10,.0,.0),(.50,.02,.02))
+R_.append(larg(Image.alpha_composite(halo((1.,.10,.06),1.9),fumaca(ver2,.8,2.4,21)),reg(LU,0,0,512,512),48,48,88,0,1.5))
+SE=Image.open('godot/assets/vf/magia/necro_retratos.webp').convert('RGBA'); cf=SE.crop((0,0,96,96))
+b=Image.alpha_composite(halo(violeta,1.7),fumaca(((.03,.01,.06),(.34,.14,.62)),.9,2.4,23))
+for (x,y,w) in [(22,40,.34),(74,40,.34),(48,34,.38)]: b=cola(b,reg(C,0,0,160,160),x,y,w,0,.75,(.55,.35,1.0))
+R_.append(cola(b,reg(C,0,0,160,160),48,60,.52,0,1.7,osso))
+b=Image.alpha_composite(halo((1.,.08,.05),1.8),fumaca(((.03,.0,.02),(.40,.03,.06)),.9,2.6,25)); b=larg(b,reg(FO,2,0,512,288),50,40,112,20,1.3); R_.append(larg(b,cf,46,50,86,0,1.5))
+e=reg(CO,3,0,416,448); R_.append(larg(Image.alpha_composite(halo((1.,.06,.03),2.0),fumaca(ver2,.7,2.8,27)),e,48,48,56,0,1.45))
+r=np.hypot(qx,qy+.18); an=np.arctan2(qy+.18,qx); n=fbm(np.cos(an)*2.4+3,np.sin(an)*2.4-r*1.2+5); co=np.exp(-np.maximum(r-.46,0)*(7-5*n))*sm(.42,.47,r); an_=np.exp(-np.abs(r-.47)*26); m=sm(1.05,.75,np.hypot(qx,qy))
+b=im([.02+.55*co*n+1.0*an_,.008+.16*co*n+.80*an_,.045+1.1*co*n+1.0*an_],m)
+for (x,y,w,c) in [(26,64,17,11),(72,68,18,13),(49,70,11,12)]: b=larg(b,reg(OB,c,0,160,160),x,y,w,0,1.7)
+R_.append(b)
 F=Image.new('RGBA',(N*len(R_),N))
 for i,x in enumerate(R_): F.paste(x.resize((N,N),Image.LANCZOS),(i*N,0))
 F.save('godot/assets/vf/magia/necro_icones.webp',quality=94)

@@ -45,6 +45,8 @@ static func golpe(m, n: int, by, veneno: bool) -> int:
 		n = int(round(n * float(m.get_meta("podre")[1])))
 	if m.has_meta("hemo") and is_instance_valid(m.get_meta("hemo")):
 		m.get_meta("hemo").junta(n)
+	if by != p and not veneno and float(p.nbuf.get("exercito", 0.0)) > 0.0 and p.has_meta("exercito") and is_instance_valid(p.get_meta("exercito")):
+		p.get_meta("exercito").bate(m, int(n * float(p.nval.get("exercito", 0.0))))
 	if float(p.nbuf.get("manto", 0.0)) > 0.0:
 		var se: Array = _sede.get_or_add(p.get_instance_id(), [0.0, Vector2.ZERO, 0.0])
 		se[0] += n * MANTO_ROUBO
@@ -75,7 +77,7 @@ static func forca(p) -> float:
 	var x := 1.0
 	if p.pacto_t > 0.0:
 		x += p.pacto_x
-	for nome in ["manto", "fome", "banquete"]:
+	for nome in ["manto", "fome", "banquete", "lua", "avatar", "coracao"]:
 		if float(p.nbuf.get(nome, 0.0)) > 0.0:
 			x += float(p.nval.get(nome, 0.0))
 	return x * (NOITE_X if noite(p) else 1.0)
@@ -137,9 +139,16 @@ static func passa(p, delta: float) -> void:
 		a.hp = minf(a.max_hp, a.hp + minf(se[0], a.max_hp * MANTO_TETO))
 
 
-## Muralha de Ossos: quem está dentro do anel (o jogador e as invocações dele) apanha menos.
+const AVATAR_BARRA := 0.5
+
+
+## O Avatar da Morte barra metade do dano e não morre enquanto durar. Muralha de Ossos: quem está dentro do anel (o jogador e as invocações dele) apanha menos.
 static func protege(quem, n: int) -> int:
 	var p = jogador(quem)
+	if p != null and p == quem and float(p.nbuf.get("avatar", 0.0)) > 0.0:
+		n = clampi(int(round(n * (1.0 - AVATAR_BARRA))), 0, maxi(0, int(p.hp) - 1))
+		if n <= 0:
+			return 0
 	if p == null or float(p.nbuf.get("muralha", 0.0)) <= 0.0 or Rules.gdist(p.global_position, quem.global_position) > float(p.nval.get("muralha", 0.0)) + 0.6:
 		return n
 	if p.has_meta("muralha") and is_instance_valid(p.get_meta("muralha")):
