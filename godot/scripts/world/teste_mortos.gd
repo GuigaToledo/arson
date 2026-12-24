@@ -12,7 +12,18 @@ static func run(ilha) -> void:
 	await tree.create_timer(4.0).timeout
 	var p: Player = ilha.player
 	p.immortal_t = 1.0e9
+	while p.dead:                          # morreu ao entrar, antes da proteção: renasce na vila primeiro
+		print("TESTE esperando o personagem renascer")
+		await tree.create_timer(0.5).timeout
+	p.immortal_t = 1.0e9
+	p.debuffs.clear()
 	p.level = 100
+	for k in Settings.auto:                # só na memória: o personagem do teste não luta nem anda sozinho
+		if Settings.auto[k] is bool:
+			Settings.auto[k] = false
+	for sm in p.summons.values():
+		sm.queue_free()
+	p.summons.clear()
 	var gm = preload("res://scripts/gm/game_master.gd").new() if GameMaster.inst == null else GameMaster.inst
 	gm.p = p
 	var falhas := []
@@ -30,8 +41,9 @@ static func run(ilha) -> void:
 	alvo.visible = true
 	await tree.create_timer(1.0).timeout
 	alvo.nocaute_t = 0.0
+	p.global_position = alvo.global_position      # se caiu em lugar fechado, o jogo o levou para longe
 	if not alvo.dead or not gm.MortoVivo.pode(p, alvo, 8.0):
-		falhas.append("o morto não serve: visivel=%s nocaute=%s nivel=%d" % [alvo.visible, alvo.nocaute_t, alvo.level])
+		falhas.append("o morto não serve: visivel=%s nocaute=%s nivel=%d morto=%s distancia=%.1f" % [alvo.visible, alvo.nocaute_t, alvo.level, alvo.dead, Rules.gdist(p.global_position, alvo.global_position)])
 	var n: int = gm.levantar_mortos("orc", 3)
 	if n != 3:
 		falhas.append("subiram %d de 3" % n)

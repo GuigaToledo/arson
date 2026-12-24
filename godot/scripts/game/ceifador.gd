@@ -1,0 +1,302 @@
+extends Summon
+## Ceifador (Necromancer, Coletor de Almas): invocação que segue o dono e caça como as outras, com a foice.
+## A alma de quem ELE mata entra na lanterna; com ela cheia ele solta todas e cada uma vira um aliado (alma_ceifada.gd).
+## Por enquanto só o painel do GM chama; a classe vem depois. Sem class_name: quem usa faz preload.
+
+const Efx := preload("res://scripts/world/ceifador_fx.gd")
+const Alma := preload("res://scripts/game/alma_ceifada.gd")
+const CORPO := "res://assets/summons/ceifador/sprites.json"
+const PONTOS := "res://data/ceifador_pontos.json"
+const COR := Color(0.62, 0.35, 1.0)
+const CABEM := 10                  # almas na lanterna e aliados ao mesmo tempo
+const NIVEL_MAX := 12
+const GOLPE := 0.85                # duração da ceifada; a lâmina passa pela frente na metade
+const ALCANCE := 2.3               # quadrados
+## Onde cada alma cai em volta dele (pixels do mundo).
+const LUGARES := [Vector2(73, 47), Vector2(-70, 47), Vector2(5, 63), Vector2(94, -5), Vector2(-103, 0), Vector2(-47, -40), Vector2(37, -40), Vector2(-140, 33), Vector2(140, 28), Vector2(108, -44)]
+
+static var _pontos := {}
+
+var nivel_magia := 1
+var almas: Array = []              # dados de cada alma na lanterna
+var aliados: Array = []
+var _a_caminho := 0                # almas arrancadas que ainda não chegaram
+var _soltando := false
+var _ceifa_t := -1.0
+var _lanterna: Node2D
+var _rastro_fx: Node2D
+var _feridos := {}                 # no convidado a morte chega depois, pela rede
+
+
+static func criar(dono: Player, nivel := 1) -> Summon:
+	if not FileAccess.file_exists(CORPO):
+		return null
+	var c = load("res://scripts/game/ceifador.gd").new()
+	c.owner_p = dono
+	c.els = [dono.elem_a()]
+	c.nivel_magia = clampi(nivel, 1, NIVEL_MAX)
+	c.display_name = "Ceifador"
+	c.color = COR
+	c.body_path = CORPO
+	c.quieto = true
+	c.perto = 1.6
+	return c
+
+
+## 50% da força do monstro no nível 1 da magia, 100% no 12.
+func fracao() -> float:
+	return 0.5 + 0.5 * float(nivel_magia - 1) / float(NIVEL_MAX - 1)
+
+
+func _recalc() -> void:
+	super()
+	var antes := max_hp
+	max_hp *= 1.0 + 0.06 * (nivel_magia - 1)
+	hp = hp * max_hp / maxf(1.0, antes)
+
+
+func power() -> float:
+	return super() * (1.0 + 0.06 * (nivel_magia - 1))
+
+
+func efeitos() -> Array:
+	return []
+
+
+func _ready() -> void:
+	super()
+	visual.scale = Vector2.ONE
+	if _aura != null:
+		_aura.queue_free()
+		_aura = null
+	if _pontos.is_empty():
+		_pontos = JSON.parse_string(FileAccess.get_file_as_string(PONTOS))
+	var it := visual.body_item
+	_baixar_lanterna(it)
+	visual.corpo_extra = it
+	visual.ritmo_extra = {"ceifa": 10.0 / GOLPE, "solta": 7.0, "guarda": 14.0}
+	visual.ritmo_corpo = {"idle": 5.0, "walk": 9.0}
+	var sp: AnimatedSprite2D = visual.layers[-1]._sprite
+	sp.material = Efx._mat(Efx.CORPO)
+	sp.frame_changed.connect(_quadro)
+	sp.animation_changed.connect(_quadro)
+	_rastro_fx = Efx.Faixa.new()
+	_rastro_fx.material = Efx._mat(Efx.RASTRO)
+	add_child(_rastro_fx)
+	_lanterna = Efx.Lanterna.new()
+	visual.add_child(_lanterna)
+	_quadro()
+	# chega em fumaça e luz
+	visual.modulate.a = 0.0
+	create_tween().tween_property(visual, "modulate:a", 1.0, 0.7)
+	Efx.estouro(get_parent(), global_position + Vector2(0, -60), global_position)
+
+
+## "guarda" = "solta" de trás para a frente: ele baixa a lanterna em vez de saltar para a pose parada.
+static func _baixar_lanterna(it: EquipmentItem) -> void:
+	if it.animations.has("guarda"):
+		return
+	for d in Actor.SPRITE_DIRS:
+		it.sprite_frames.add_animation("guarda_" + d)
+		for q in range(6, -1, -1):
+			it.sprite_frames.add_frame("guarda_" + d, it.sprite_frames.get_frame_texture("solta_" + d, q))
+	it.animations.append("guarda")
+
+
+## [lanterna, ponta, base da lâmina] no quadro atual, em pixels a partir do pé.
+func _ponto(an: String, d: String, q: int) -> Array:
+	if an == "guarda":
+		an = "solta"
+		q = 6 - q
+	var l: Array = _pontos[an if _pontos.has(an) else "idle"][Actor.SPRITE_DIRS.find(d)]
+	return l[clampi(q, 0, l.size() - 1)]
+
+
+func _quadro() -> void:
+	if visual == null or not visual.layers.has(-1):
+		return
+	var sp: AnimatedSprite2D = visual.layers[-1]._sprite
+	if sp == null:
+		return
+	var nome := str(sp.animation)
+	var an := nome.get_slice("_", 0)
+	var pt := _ponto(an, nome.get_slice("_", 1), sp.frame)
+	Efx.Cova.Aj.recorte(sp)
+	var m := sp.material as ShaderMaterial
+	var at := sp.sprite_frames.get_frame_texture(sp.animation, sp.frame) as AtlasTexture
+	if m == null or at == null:
+		return
+	var k := 0.5 if Settings.is_mobile() else 1.0
+	var pe := Vector2(240.0, 346.0) - at.margin.position / k      # pé dentro do recorte
+	var esc := visual.body_item.sprite_scale * k
+	m.set_shader_parameter("pe", pe.y)
+	m.set_shader_parameter("lanterna", pe + Vector2(pt[0], pt[1]) / esc)
+	if _lanterna != null:
+		_lanterna.position = Vector2(pt[0], pt[1])
+
+
+func lugar_da_lanterna() -> Vector2:
+	return global_position + (_lanterna.position if _lanterna != null else Vector2(20, -50))
+
+
+func _physics_process(delta: float) -> void:
+	super(delta)
+	if dead or puppet:
+		return
+	# convidado: o monstro que ele feriu morreu na máquina de quem hospeda
+	for m in _feridos.keys():
+		if not is_instance_valid(m) or Time.get_ticks_msec() > int(_feridos[m]):
+			_feridos.erase(m)
+		elif m.dead:
+			_feridos.erase(m)
+			_colher(m)
+	if _ceifa_t >= 0.0:
+		_ceifa_t += delta
+		_desenhar_corte()
+	var cheio := float(almas.size()) / CABEM
+	_lanterna.cheio = cheio
+	(visual.layers[-1]._sprite.material as ShaderMaterial).set_shader_parameter("luz", 0.35 + 1.5 * cheio)
+	if almas.size() >= CABEM and not _soltando and _ceifa_t < 0.0:
+		_soltar_almas()
+
+
+## Uma ceifada: fere todos num arco largo à frente.
+func _strike() -> void:
+	_atk_cd = GOLPE + 0.25
+	_ceifa_t = 0.0
+	_ocupada = GOLPE
+	play_action("ceifa", GOLPE)
+	await get_tree().create_timer(GOLPE * 0.5).timeout
+	if dead or not is_inside_tree():
+		return
+	var frente := Iso.to_grid(global_position + Iso.dir_vector(facing) * 64.0) - Iso.to_grid(global_position)
+	for m in _monsters():
+		if Rules.is_safe(m.global_position):
+			continue
+		var ate := Iso.to_grid(m.global_position) - Iso.to_grid(global_position)
+		var folga := maxf(0.0, float(m.info.get("scale", 1.0)) - 1.0) * 0.35
+		if ate.length() > ALCANCE + folga or (ate.length() > 0.6 and absf(frente.angle_to(ate)) > deg_to_rad(105.0)):
+			continue
+		m.take_damage(Rules.roll(power() * 1.5, float(m.info.def)), self)
+		if m.dead:
+			_colher(m)
+		elif m.fantoche():
+			_feridos[m] = Time.get_ticks_msec() + 1000
+
+
+## A alma do morto vai para a lanterna (se ainda couber).
+func _colher(m: Node2D) -> void:
+	if almas.size() + _a_caminho >= CABEM or m.has_meta("levantado") or m.info.get("dummy", false) or not str(m.body_path).ends_with(".json"):
+		return
+	m.set_meta("levantado", true)      # a alma já tem dono: Levantar os Mortos não usa este corpo
+	var d := {"tipo": m.mtype, "nome": str(m.info.get("name", m.display_name)), "corpo": m.body_path, "tamanho": m.visual.scale.x, "vida": float(m.max_hp), "atk": float(m.info.atk), "def": float(m.info.def)}
+	_a_caminho += 1
+	Efx.arrancar(get_parent(), m, func(): return lugar_da_lanterna() if is_instance_valid(self) else Vector2.ZERO, _guardar.bind(d))
+
+
+func _guardar(d: Dictionary) -> void:
+	_a_caminho = maxi(0, _a_caminho - 1)
+	if dead or almas.size() >= CABEM:
+		return
+	almas.append(d)
+	Efx.Aju.clarao(get_parent(), lugar_da_lanterna(), 0.08 * Efx.U, 0.9, 0.4, 5)
+	CombatText.add(global_position + Vector2(0, -125), "Almas %d/%d" % [almas.size(), CABEM], COR.lightened(0.35))
+
+
+## Lanterna cheia: ergue, estoura e cada alma cai em volta e levanta como aliada.
+func _soltar_almas() -> void:
+	_soltando = true
+	_ocupada = 2.6
+	play_action("solta", 2.2)
+	await get_tree().create_timer(0.75).timeout
+	if dead or not is_inside_tree():
+		return
+	var leva := almas
+	almas = []
+	var pai := get_parent()
+	var de := lugar_da_lanterna()
+	Efx.estouro(pai, de, global_position)
+	# no máximo dez: as mais antigas dão lugar às novas
+	aliados = aliados.filter(func(a): return is_instance_valid(a) and not a.dead)
+	while not aliados.is_empty() and aliados.size() > CABEM - leva.size():
+		aliados.pop_front().sumir()
+	for i in leva.size():
+		var onde: Vector2 = global_position + LUGARES[i % LUGARES.size()]
+		if walkable.is_valid() and not walkable.call(onde):
+			onde = global_position + LUGARES[i % LUGARES.size()] * 0.25
+		Efx.soltar(pai, de, onde, i, _brotar.bind(leva[i], onde, "SE" if i % 3 != 2 else "S"))
+	await get_tree().create_timer(1.45).timeout
+	if dead or not is_inside_tree():
+		return
+	play_action("guarda", 0.5)
+	_soltando = false
+
+
+func _brotar(d: Dictionary, onde: Vector2, dir: String) -> void:
+	if dead or not is_inside_tree():
+		return
+	var b = Efx.brotar(get_parent(), onde, str(d.corpo), float(d.tamanho), dir)
+	if b != null:
+		b.nasceu.connect(_nasceu.bind(d, onde, dir))
+
+
+func _nasceu(d: Dictionary, onde: Vector2, dir: String) -> void:
+	if not dead and is_inside_tree() and is_instance_valid(owner_p):
+		aliados.append(Alma.nascer(self, d, onde, dir))
+
+
+## A meia-lua atrás da lâmina, pelos pontos dela em cada quadro.
+func _desenhar_corte() -> void:
+	var u := _ceifa_t / GOLPE
+	if u >= 1.0:
+		_ceifa_t = -1.0
+		_rastro_fx.refazer(PackedVector2Array(), PackedVector2Array())
+		return
+	var di := Actor.SPRITE_DIRS.find(facing)
+	_rastro_fx.show_behind_parent = false
+	move_child(_rastro_fx, 0 if di >= 5 else -1)      # de costas, o corte passa por trás dele
+	(_rastro_fx.material as ShaderMaterial).set_shader_parameter("forca", smoothstep(0.27, 0.36, u) * (1.0 - smoothstep(0.67, 0.92, u)))
+	var l: Array = _pontos.ceifa[di]
+	var agora := minf(6.6, u * 9.0)
+	agora = minf(agora, floorf(agora) + 0.15)
+	var pts := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	for i in 37:
+		var idade := i / 36.0
+		var f := agora - idade * 2.6
+		var ponta := _curva_da_lamina(l, 2, f)
+		var fora := _curva_da_lamina(l, 4, f).lerp(ponta, 0.92)
+		var x := idade if f >= 2.4 else 1.0
+		pts.append(ponta.lerp(Vector2(0, -53), 0.5))
+		pts.append(fora)
+		uvs.append(Vector2(x, 0))
+		uvs.append(Vector2(x, 1))
+	_rastro_fx.refazer(pts, uvs)
+
+
+static func _curva_da_lamina(l: Array, k: int, f: float) -> Vector2:
+	f = clampf(f, 0.0, l.size() - 1.001)
+	var i := int(f)
+	var g := func(j: int) -> Vector2:
+		var q: Array = l[clampi(j, 0, l.size() - 1)]
+		return Vector2(q[k], q[k + 1])
+	return (g.call(i) as Vector2).cubic_interpolate(g.call(i + 1), g.call(i - 1), g.call(i + 2), f - i)
+
+
+## Morreu ou foi dispensado: os convertidos somem com ele.
+func _exit_tree() -> void:
+	_dispersar()
+	super()
+
+
+func _dispersar() -> void:
+	for a in aliados:
+		if is_instance_valid(a):
+			a.sumir()
+	aliados.clear()
+	almas.clear()
+
+
+func _die() -> void:
+	_dispersar()
+	super()

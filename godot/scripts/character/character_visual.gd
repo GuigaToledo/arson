@@ -122,6 +122,8 @@ func com_escudo() -> bool:
 var corpo_extra: EquipmentItem
 ## animação do corpo extra -> quadros por segundo (tocam uma vez e param no último quadro)
 var ritmo_extra := {}
+## animação do próprio corpo -> quadros por segundo, quando ele não segue o ritmo geral
+var ritmo_corpo := {}
 
 
 ## Armadura que substitui o corpo e as roupas enquanto durar (Casca de Árvore). Arma e mão esquerda continuam.
@@ -277,7 +279,7 @@ func _tick_inner(delta: float, new_dir: String, new_anim: String, speed: float) 
 	else:
 		_phase = lerpf(_phase, roundf(_phase / PI) * PI, delta * 8.0)
 	var extra := corpo_extra != null and ritmo_extra.has(anim)
-	_frame_acc += delta * float(ritmo_extra[anim] if extra else RITMO.get(anim, FPS))
+	_frame_acc += delta * float(ritmo_extra[anim] if extra else ritmo_corpo.get(anim, RITMO.get(anim, FPS)))
 	while _frame_acc >= 1.0:
 		_frame_acc -= 1.0
 		_frame += 1

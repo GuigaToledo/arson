@@ -293,6 +293,20 @@ Plano: `docs/classes-plano.md`. Regras em `godot/scripts/game/pilares.gd`; confe
 - [ ] Quatro patas e bichos pequenos (lobo, rato, aranha): cova no tamanho certo
 - [ ] Oito sombras de uma vez, no PC e no celular: sem engasgar
 
+## Necromancer: Ceifador e regras novas das invocações (v0.26.48)
+
+- [ ] Todas as invocações andam na velocidade do personagem: andando, correndo, lento e em nível alto
+- [ ] Invocações do Arcanista e do Druida: cada uma no monstro mais perto dela; com um monstro só, as duas nele
+- [ ] Modo passivo: só atacam o alvo do jogador ou quem bateu nelas
+- [ ] Painel do mestre, aba das criaturas: botão "Ceifador" e o nível da magia (1 a 12) ao lado
+- [ ] Ele caça sozinho; a alma de quem ele mata entra na lanterna e aparece "Almas 3/10"
+- [ ] Com 10, ergue a lanterna, ela estoura e 10 aliados sobem do chão
+- [ ] Aliados: um em cada monstro da tela; um monstro só, todos nele; sem monstros, em volta do Ceifador
+- [ ] Nível 1 da magia contra nível 12: diferença de vida e dano dos aliados
+- [ ] Ceifador morre ou é dispensado: os aliados somem
+- [ ] As 8 direções dele no jogo: manto, lanterna acesa no lugar e corte da foice
+- [ ] No celular: Ceifador com 10 aliados sem engasgar
+
 ## Problema em aberto
 
 No teste da Água, efeitos de Fogo e Lava disparavam sozinhos no personagem (um brilho branco grande

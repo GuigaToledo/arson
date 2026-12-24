@@ -49,6 +49,18 @@ invocações (`MAX_SUMMONS`) e a rede só mostra poucas; o monstro precisa troca
 Prévia de Levantar os Mortos (1a + 2a + 5a): `prompts/previa-necromancer-isometrico.html`, aprovada em 23/12/2026 (sem brilho nos olhos por enquanto) e no jogo na v0.26.47, pelo painel do mestre (`game/morto_vivo.gd`, `world/cova_fx.gd`). Peças em `prompts/rascunho-necromancer/`;
 mãos: `ferramentas/sprites3d/maos_osso.py`; posição dos olhos em cada quadro: `ferramentas/tripo/sprites_tripo.py ... --olhos`.
 
+Ceifador: prévia em `prompts/previa-ceifador-isometrico.html`; no jogo na v0.26.48, pelo painel do mestre (`game/ceifador.gd`, `game/alma_ceifada.gd`,
+`world/ceifador_fx.gd`, teste `--teste-ceifador`). Folhas: `ferramentas/sprites3d/ceifador*.py` (no máximo 2 Blenders ao mesmo tempo).
+
+### Regras de todas as invocações (dono, 2026-12-23; valem também para o Arcanista e o Druida)
+
+- Velocidade: a do jogador naquele momento (correndo, andando, com bônus ou lentidão). Nível: sempre o do jogador.
+- Alvo das invocações do jogador (o Ceifador é uma delas): o monstro mais perto de cada uma, uma em cada; com menos monstros na tela
+  do que invocações, todas batem juntas no mais perto. O alvo que o jogador mira deixou de mandar nelas (só vale no modo passivo).
+- Almas do Ceifador: cada uma num monstro da tela; sobrando almas, repartem-se por igual; com um só, todas nele; sem nenhum, ficam em volta do Ceifador.
+- Força das almas: vida, ataque e defesa do monstro morto vezes 50% no nível 1 da magia, subindo por igual até 100% no 12.
+- A lanterna só solta com 10 almas de quem o Ceifador matou; se já houver aliados, os mais antigos dão lugar aos novos (escolha minha, a confirmar).
+
 ## Progressão por nível do personagem (aprovada; no jogo desde a v0.26.46: `scripts/game/progressao.gd`)
 
 Pedido: todos começam com ataque e cura básicos; o nível do personagem abre tudo; primeiro todas no nível 1, depois todas no 2, até o 5;

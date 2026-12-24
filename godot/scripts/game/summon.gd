@@ -6,9 +6,7 @@ extends "res://scripts/game/summon_p1.gd"
 ## Empurra para longe de outras invocações do mesmo dono (colisão suave).
 func _separacao() -> Vector2:
 	var push := Vector2.ZERO
-	if owner_p.get("summons") == null:
-		return push
-	for o in owner_p.summons.values():
+	for o in _turma():
 		if o == self or not is_instance_valid(o) or o.dead:
 			continue
 		var df: Vector2 = global_position - o.global_position
@@ -73,26 +71,61 @@ func _strike() -> void:
 		CombatText.add(owner_p.global_position + Vector2(0, -110), "Proteção de %s" % display_name, color)
 
 
-## Algum irmão (outra invocação do mesmo dono) já está mirando neste monstro?
-func _irmao_mira(m: Node2D) -> bool:
-	if owner_p.get("summons") == null:
-		return false
-	for o in owner_p.summons.values():
-		if o != self and is_instance_valid(o) and o.foe == m:
-			return true
+## Os monstros que as invocações deste dono podem atacar agora: na tela, ou bem perto dele quando não há tela.
+## Conferir o mapa inteiro pesa (quase mil monstros): a lista vale por 0,2 s para todas elas.
+static var _presas: Array = []
+static var _presas_ate := 0
+static var _presas_dono: Node2D
+
+
+func _candidatos() -> Array:
+	var agora := Time.get_ticks_msec()
+	if agora >= _presas_ate or _presas_dono != owner_p:
+		_presas_ate = agora + 200
+		_presas_dono = owner_p
+		_presas = _monsters().filter(func(m): return _ok(m) and _alcanca(m))
+	return _presas.filter(func(m): return _ok(m))
+
+
+func _alcanca(m: Node2D) -> bool:
+	var vr := CharacterVisual.view_rect
+	return (vr.size.x > 0.0 and vr.has_point(m.global_position)) or Rules.gdist(owner_p.global_position, m.global_position) < 9.0
+
+
+## Com menos monstros que invocações, todas batem juntas no mais perto (as almas do Ceifador se repartem por igual).
+func _reparte_sempre() -> bool:
 	return false
 
 
-## Quantos monstros na tela/perto (fora o dado) ainda sem irmão mirando.
-func _outros_alvos(excl: Node2D) -> int:
-	var n := 0
-	var vr := CharacterVisual.view_rect
-	for m in _monsters():
-		if m == excl or _irmao_mira(m) or Rules.is_safe(m.global_position):
-			continue
-		if (vr.size.x > 0.0 and vr.has_point(m.global_position)) or Rules.gdist(owner_p.global_position, m.global_position) < 9.0:
-			n += 1
-	return n
+## Regra do dono do jogo (2026-12-23): cada uma pega o monstro mais perto DELA que nenhuma irmã pegou; se há menos
+## monstros que invocações, não há distinção e todas vão no mais perto. Com um alvo bom ela não fica trocando.
+func _escolher_alvo() -> Node2D:
+	var presas := _candidatos()
+	if presas.is_empty():
+		return null
+	var turma := _turma()
+	var conta := {}
+	if _reparte_sempre() or presas.size() >= turma.size():
+		for o in turma:
+			if o != self and _ok(o.foe):
+				conta[o.foe] = int(conta.get(o.foe, 0)) + 1
+	var melhor: Node2D = null
+	var nota := 1e9
+	for m in presas:
+		var n := Rules.gdist(global_position, m.global_position) + 1000.0 * int(conta.get(m, 0)) - (1.5 if m == foe else 0.0)
+		if n < nota:
+			nota = n
+			melhor = m
+	return melhor
+
+
+## Mesma velocidade do dono agora (correndo ou andando, com bônus e lentidão). Parado e à toa, passeia mais devagar.
+func _igualar_velocidade() -> void:
+	var p := owner_p as Player
+	if p == null:
+		return
+	run_speed = (p.run_speed if p.run_toggle else p.walk_speed) * (0.55 if p.debuffs.has("lento") else 1.0)
+	walk_speed = minf(run_speed, 120.0)
 
 
 func _physics_process(delta: float) -> void:
@@ -109,6 +142,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if dead or not is_instance_valid(owner_p):
 		return
+	_igualar_velocidade()
 	if not golpe.is_empty():
 		# no meio de um golpe: termina o movimento antes de pensar em outra coisa
 		_t += delta
@@ -132,44 +166,33 @@ func _physics_process(delta: float) -> void:
 		visual.modulate = Color(1, 0.5, 0.45).lerp(Color.WHITE, 1.0 - _hurt / 0.25)
 	if LOOK[els[0]].float:
 		visual.position.y = -10.0 + sin(_t * 2.5) * 4.0
-	var od := Rules.gdist(global_position, owner_p.global_position)
+	var centro := _centro()
+	var od := Rules.gdist(global_position, centro.global_position)
 	if od > 20.0 or bool(owner_p.get("dead")):
-		global_position = owner_p.global_position + Vector2(-40, 20)
+		global_position = centro.global_position + Vector2(-40, 20)
 		foe = null
-	# alvo: sempre o mesmo que o dono mirar (troca na hora); sem alvo do dono, o inimigo mais perto
-	# que estiver na tela (agressiva) ou quem a atacou (passiva)
-	var of = owner_p.get("foe")
-	if _ok(of) and of != foe and Rules.gdist(owner_p.global_position, of.global_position) < LEASH:
-		# com vários bichos por perto, só pega o alvo do dono se nenhum irmão já estiver nele
-		if not _irmao_mira(of) or _outros_alvos(of) == 0:
-			foe = of
-	if not _ok(foe):
+	if not _ok(foe) or not (_alcanca(foe) or Rules.gdist(owner_p.global_position, foe.global_position) <= LEASH):
 		foe = null
+		_scan_t = minf(_scan_t, 0.1)
+	if _ocupada > 0.0:
+		_ocupada -= delta
+		move(Vector2.ZERO, false, delta)
+		return
+	_scan_t -= delta
+	if _scan_t <= 0.0:
+		_scan_t = randf_range(0.25, 0.35)
 		if Settings.auto.get("summon_agressivo", true):
-			_scan_t -= delta
-			if _scan_t <= 0.0:
-				_scan_t = 0.25
-				var bd := 1e9
-				var vr := CharacterVisual.view_rect
-				for m in _monsters():
-					if Rules.is_safe(m.global_position):
-						continue
-					var na_tela := vr.size.x > 0.0 and vr.has_point(m.global_position)
-					var d := Rules.gdist(owner_p.global_position, m.global_position)
-					var pont := d + (100.0 if _irmao_mira(m) else 0.0)
-					if (na_tela or d < 9.0) and pont < bd:
-						bd = pont
-						foe = m
-		if foe == null and _ok(last_attacker):
-			foe = last_attacker
-	if foe != null and Rules.gdist(owner_p.global_position, foe.global_position) > LEASH:
-		foe = null
+			foe = _escolher_alvo()
+		elif foe == null:
+			# passiva: só o que o dono está atacando ou quem bateu nela
+			var of = owner_p.get("foe")
+			foe = of if _ok(of) else (last_attacker if _ok(last_attacker) else null)
 	var d := Vector2.ZERO
 	var running := false
 	if foe != null:
 		var dist := Rules.gdist(global_position, foe.global_position)
 		var salta := estilo != "" and _fila.is_empty() and _pausa <= 0.0 and dist > 1.8 and dist < 3.4 and Rules.has_sight(global_position, foe.global_position)
-		if dist > 1.3 and not salta:
+		if dist > perto and not salta:
 			d = foe.global_position - global_position
 			running = true
 		elif estilo != "":
@@ -189,7 +212,7 @@ func _physics_process(delta: float) -> void:
 		var to := alvo - global_position
 		if to.length() > 14.0:
 			d = to
-			running = to.length() > 160.0 or _dono_anda > 0.0
+			running = to.length() > 330.0 or _dono_anda > 0.0
 	# luta puxando o inimigo para perto do alcance das magias do dono (sem colar nele)
 	if foe != null and d == Vector2.ZERO and (_pausa > 0.0 or _atk_cd > 0.0):
 		d = _isca()

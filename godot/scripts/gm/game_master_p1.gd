@@ -91,9 +91,11 @@ func _reg(txt: String) -> void:
 
 const Aliado := preload("res://scripts/gm/aliado.gd")
 const MortoVivo := preload("res://scripts/game/morto_vivo.gd")
+const Ceifador := preload("res://scripts/game/ceifador.gd")
 const ItemNoChao := preload("res://scripts/world/item_no_chao.gd")
 const MAX_ALIADAS := 8
 var aliadas: Array = []
+var ceifador: Node2D
 var _subindo := 0  # sombras ainda saindo da cova: já ocupam vaga
 
 
@@ -142,8 +144,26 @@ func levantar_mortos(tipo: String, qtd: int) -> int:
 	return n
 
 
+## Ceifador (Necromancer, em teste): um só por vez. Chamar de novo com ele vivo muda o nível da magia e o cura.
+func invocar_ceifador(nivel: int) -> void:
+	if is_instance_valid(ceifador) and not ceifador.dead:
+		ceifador.nivel_magia = clampi(nivel, 1, Ceifador.NIVEL_MAX)
+		ceifador._recalc()
+		ceifador.heal(ceifador.max_hp)
+		return
+	ceifador = Ceifador.criar(p, nivel)
+	if ceifador == null:
+		return
+	ceifador.position = p.global_position + Vector2(-60, 30)
+	p.get_parent().add_child(ceifador)
+	_reg("invocou o Ceifador (magia nível %d)" % nivel)
+
+
 func remover_aliadas() -> int:
 	var n := 0
+	if is_instance_valid(ceifador):
+		ceifador.queue_free()
+		n += 1
 	for a in aliadas:
 		if is_instance_valid(a):
 			a.queue_free()

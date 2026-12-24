@@ -48,6 +48,9 @@ const EMPURRAO := 0.3
 ## Distância máxima (em quadrados) do dono até o alvo da invocação.
 const LEASH := 15.0
 var _scan_t := 0.0
+## Distância (em quadrados) para começar a bater, e tempo parada fazendo algo que não é golpe.
+var perto := 1.3
+var _ocupada := 0.0
 var _vaga := Vector2.ZERO
 var _vaga_t := 0.0
 var _dono_pos := Vector2.ZERO
@@ -99,9 +102,9 @@ static func make(owner: Node2D, elements: Array, is_fused: bool, fused_name := "
 	if corpo != "":
 		s.body_path = corpo
 		s.body_colors = {}
-	# rápida: acompanha o dono correndo e alcança os monstros
-	s.walk_speed = 195.0 if lk.get("fast", false) else 165.0
-	s.run_speed = s.walk_speed * 2.0
+	# só até o primeiro passo: depois ela anda sempre na velocidade do dono (_igualar_velocidade)
+	s.walk_speed = 165.0
+	s.run_speed = 330.0
 	return s
 
 
@@ -501,9 +504,34 @@ func _isca() -> Vector2:
 	return Vector2.ZERO
 
 
+## Quem esta invocação segue e em volta de quem espera (as almas do Ceifador trocam pelo Ceifador).
+func _centro() -> Node2D:
+	return owner_p
+
+
+## As invocações que dividem os alvos com esta: todas as que seguem o mesmo centro (ela inclusive).
+## A lista é a mesma para todas dentro de um quadro da física.
+static var _turmas := {}
+static var _turmas_quadro := -1
+
+
+func _turma() -> Array:
+	var q := Engine.get_physics_frames()
+	if q != _turmas_quadro:
+		_turmas_quadro = q
+		_turmas = {}
+		for o in get_tree().get_nodes_in_group("summons"):
+			if o is Summon and not o.dead and is_instance_valid(o.owner_p):
+				var c: Node2D = o._centro()
+				if not _turmas.has(c):
+					_turmas[c] = []
+				_turmas[c].append(o)
+	return _turmas.get(_centro(), [self])
+
+
 ## Posição no lado do dono: andando, um de cada lado; parado, rondando ao redor dele.
 func _posto_escolta(delta: float) -> Vector2:
-	var op: Vector2 = owner_p.global_position
+	var op: Vector2 = _centro().global_position
 	var mv := op - _dono_pos
 	_dono_pos = op
 	if mv.length() > 0.2:
@@ -511,7 +539,7 @@ func _posto_escolta(delta: float) -> Vector2:
 		_dono_anda = 0.4
 	else:
 		_dono_anda = maxf(0.0, _dono_anda - delta)
-	var lista: Array = owner_p.summons.values() if owner_p.get("summons") != null else [self]
+	var lista: Array = _turma()
 	var n := maxi(1, lista.size())
 	var i := maxi(0, lista.find(self))
 	if _dono_anda > 0.0:

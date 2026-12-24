@@ -324,6 +324,19 @@ func _aba_criaturas() -> Control:
 		var n: int = gm.levantar_mortos(escolhida[0], int(campos["Quantidade"].value))
 		msg.text = "%d morto(s) subindo da cova" % n if n > 0 else "Nenhum morto por perto: mate um monstro ou escolha uma criatura na lista (limite de %d)." % GameMaster.MAX_ALIADAS)
 	ha.add_child(bl)
+	var nc := SpinBox.new()
+	nc.min_value = 1
+	nc.max_value = 12
+	nc.prefix = "Magia nv."
+	nc.tooltip_text = "Nível da magia: as almas voltam com 50% da força do monstro no 1 e 100% no 12"
+	var bc := Button.new()
+	bc.text = "Ceifador"
+	bc.tooltip_text = "Invocação do Necromancer em teste: a cada 10 almas que ele ceifa, a lanterna solta 10 aliados"
+	bc.pressed.connect(func():
+		gm.invocar_ceifador(int(nc.value))
+		msg.text = "Ceifador ao seu lado (magia nível %d). As almas de quem ele matar enchem a lanterna." % int(nc.value))
+	ha.add_child(bc)
+	ha.add_child(nc)
 	var bd := Button.new()
 	bd.text = "Dispensar aliadas"
 	bd.pressed.connect(func(): msg.text = "%d dispensada(s)" % gm.remover_aliadas())
