@@ -1,17 +1,17 @@
-## Barra de atalhos: três fileiras de 12 magias e as 2 poções. Mostra recarga, nível bloqueado e falta de mana.
+## Barra de atalhos: quatro fileiras de 12 magias e as 2 poções. Mostra recarga, nível bloqueado e falta de mana.
 class_name SpellBar
 extends Control
 const SZ := 31.0
 const GAP := 4.0
 ## Casas de magia de cada fileira (na de baixo, depois delas, ficam as 2 poções).
 const N := 12
-const FILEIRAS := 3
+const FILEIRAS := 4
 ## Os números das casas das fileiras de cima começam aqui (casa da barra = número - FILA2 + N).
 const FILA2 := 14
 const TOTAL := FILA2 + N * (FILEIRAS - 1)
 const ALTURA := SZ * FILEIRAS + GAP * (FILEIRAS - 1)
-## Tecla que se segura para usar cada fileira: nenhuma, Alt e Ctrl.
-const LETRA := ["", "A", "C"]
+## Teclas de cada fileira: número, Alt + número, Ctrl + número e F1 a F10.
+const LETRA := ["", "A", "C", "F"]
 ## Meia largura da barra (da fileira de baixo com as poções).
 const METADE := ((N + 2) * (SZ + GAP) + 10.0) * 0.5
 var player: Player
@@ -20,6 +20,12 @@ var holder: Control
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+## O que se escreve no canto da casa. F11 e F12 têm outro uso no jogo: essas duas casas são só do mouse e ficam sem nada.
+static func tecla(casa: int) -> String:
+	var fila := int(float(casa) / N)
+	var n := casa % N + 1
+	return "" if fila == 3 and n > 10 else str(LETRA[fila]) + str(n)
 
 ## Casa da barra do jogador de um número de casa (-1 = poção).
 func _casa(i: int) -> int:
@@ -65,7 +71,7 @@ func _draw() -> void:
 		var label := ""
 		if cb >= 0:
 			var s: Dictionary = player.bar_spell(cb)
-			key = str(LETRA[int(float(cb) / N)]) + str(cb % N + 1)
+			key = tecla(cb)
 			if s.is_empty():
 				label = "vazio"
 			else:

@@ -210,7 +210,7 @@ func _build() -> void:
 	skill_panel.visible = false  # os níveis ficam só no menu
 	root.add_child(skill_panel)
 
-	# barra de magias e poções (números, Alt + números, Ctrl + números, Q e E; também com o mouse)
+	# barra de magias e poções (números, Alt + números, Ctrl + números, F1 a F10, Q e E; também com o mouse)
 	spellbar = SpellBar.new()
 	spellbar.player = player
 	var sb_tam := Vector2(SpellBar.METADE * 2.0, SpellBar.ALTURA)

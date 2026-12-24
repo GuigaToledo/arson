@@ -283,7 +283,7 @@ func _foto_ilhas(pasta: String) -> void:
 	get_tree().quit(0)
 
 
-## Teste (--teste-barra2): três fileiras de magias (salvar, abrir, teclas Alt e Ctrl + número) e chat esticado.
+## Teste (--teste-barra2): quatro fileiras de magias (salvar, abrir, teclas de cada fileira) e chat esticado.
 func _teste_barra2() -> void:
 	await get_tree().create_timer(2.0).timeout
 	player.immortal_t = 9999.0
@@ -310,7 +310,7 @@ func _teste_barra2() -> void:
 	var barra_r: Rect2 = hud.spellbar_view.get_global_rect()
 	var folga := barra_r.position.x - chat_r.end.x
 	print("BARRA2 chat termina a ", snappedf(folga, 1.0), "px da barra; barra=", barra_r.size)
-	ok = ok and folga > 0.0 and folga < 60.0 and barra_r.size.y < 115.0
+	ok = ok and folga > 0.0 and folga < 60.0 and barra_r.size.y < 150.0
 	# Alt + 1 lança a magia da casa 9
 	player.mp = player.max_mp
 	player.cds.clear()
@@ -327,14 +327,15 @@ func _teste_barra2() -> void:
 	var lancou: bool = float(player.cds.get(el + ":1", 0.0)) > cd0
 	print("BARRA2 casa 13 lancou=", lancou)
 	ok = ok and lancou
-	# as teclas de verdade: sozinha, com Alt e com Ctrl, cada uma na sua fileira
+	# as teclas de verdade: 1 sozinha, com Alt e com Ctrl, e F1, cada uma na sua fileira
 	Settings.auto["ataque"] = false
-	for caso in [[0, false, false, "luz:1"], [12, true, false, el + ":1"], [24, false, true, el + ":1"], [35, false, false, ""]]:
-		if caso[0] == 35:
-			player.set_bar(35, el + ":3")
+	ok = ok and Player.casa_da_tecla(KEY_F10) == 45 and Player.casa_da_tecla(KEY_F4, true) == -1 and Player.casa_da_tecla(KEY_F11) == -1 and Player.casa_da_tecla(KEY_0, false, true) == 33
+	for caso in [[0, false, false, "luz:1"], [12, true, false, el + ":1"], [24, false, true, el + ":1"], [36, false, false, el + ":1"], [47, false, false, ""]]:
+		if caso[0] == 47:
+			player.set_bar(47, el + ":3")
 			player.save()
 			player.reload()
-			ok = ok and str(player.bar[35]) == el + ":3"
+			ok = ok and str(player.bar[47]) == el + ":3"
 			continue
 		player.set_bar(caso[0], caso[3])
 		await get_tree().create_timer(1.6).timeout
@@ -344,15 +345,15 @@ func _teste_barra2() -> void:
 		player._action_time = 0.0
 		var tecla := InputEventKey.new()
 		tecla.pressed = true
-		tecla.physical_keycode = KEY_1
-		tecla.keycode = KEY_1
+		tecla.physical_keycode = KEY_F1 if caso[0] == 36 else KEY_1
+		tecla.keycode = tecla.physical_keycode
 		tecla.alt_pressed = caso[1]
 		tecla.ctrl_pressed = caso[2]
 		Input.parse_input_event(tecla)
 		await get_tree().process_frame
 		await get_tree().process_frame
 		var foi: bool = float(player.cds.get(caso[3], 0.0)) > 0.0
-		print("BARRA2 tecla 1 alt=%s ctrl=%s casa %d lancou=%s" % [caso[1], caso[2], caso[0] + 1, foi])
+		print("BARRA2 tecla %s alt=%s ctrl=%s casa %d lancou=%s" % [OS.get_keycode_string(tecla.keycode), caso[1], caso[2], caso[0] + 1, foi])
 		ok = ok and foi
 		tecla = tecla.duplicate()
 		tecla.pressed = false

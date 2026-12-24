@@ -462,6 +462,16 @@ static func _barra(p: Player) -> Array:
 		p.novas_na_barra()
 		if str(p.bar[5]) != str(p.Progressao.PRIMS[voc][0]) and voc != "necromancer":
 			falhas.append("%s promoção: %s" % [voc, p.bar])
+		# no fim do jogo, com tudo aberto, cada magia da classe tem a sua casa
+		p.level = 400
+		p.bar = []
+		p.barra_vistas = {}
+		p.novas_na_barra()
+		var todas: Array = p.Progressao.da_classe(voc)
+		var na_barra: Array = todas.filter(func(x): return p.bar.has(x))
+		print("NECRO barra ", voc, " no 400: ", na_barra.size(), " de ", todas.size(), " magias em ", p.bar.size(), " casas")
+		if na_barra.size() != todas.size():
+			falhas.append("%s nível 400, de fora: %s" % [voc, todas.filter(func(x): return not p.bar.has(x))])
 	p.vocacao = guarda[0]
 	p.classe = guarda[1]
 	p.level = guarda[2]

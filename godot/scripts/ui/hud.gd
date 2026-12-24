@@ -137,15 +137,18 @@ func _process_hud(_d: float) -> void:
 		_npc_fala_t = randf_range(11.0, 20.0)
 		_falar_npc()
 	_posicionar_chat()
-	# magias seguradas (mouse em cima do botão, ou as teclas de número)
+	# magias seguradas (mouse em cima do botão, ou as teclas da barra)
 	if (game_menu and game_menu.visible) or NpcDialog.talking:
 		_hold.clear()
 	var held := _hold.values()
-	if not mobile:
-		for k in 10:
-			var tecla := KEY_1 + k if k < 9 else KEY_0
-			if Input.is_physical_key_pressed(tecla) and not (game_menu and game_menu.visible):
-				held.append(k + Player.POR_FILEIRA * Player.fileira(Input.is_physical_key_pressed(KEY_ALT), Input.is_physical_key_pressed(KEY_CTRL)))
+	var foco := get_viewport().gui_get_focus_owner()
+	# escrevendo no chat (ou em outro campo), os números são texto
+	if not mobile and not (game_menu and game_menu.visible) and not (foco is LineEdit or foco is TextEdit):
+		for tecla: int in Player.TECLAS:
+			if Input.is_physical_key_pressed(tecla):
+				var casa := Player.casa_da_tecla(tecla, Input.is_physical_key_pressed(KEY_ALT), Input.is_physical_key_pressed(KEY_CTRL))
+				if casa >= 0:
+					held.append(casa)
 	for si in held:
 		var sid: String = str(player.bar[si]) if si < player.bar.size() else ""
 		if sid != "" and float(player.cds.get(sid, 0.0)) <= 0.0 and player._action_time <= 0.0 and player.spell_unlocked(sid) and player.mp >= float(Spells.get_spell(sid, player.classe).get("mana", 0)):

@@ -146,10 +146,9 @@ func _unhandled_input(ev: InputEvent) -> void:
 	var k := ev as InputEventKey
 	if get_viewport().gui_get_focus_owner() == null and k and k.pressed and not k.echo:
 		var kc := k.physical_keycode
-		if casa_da_tecla(kc) >= 0:
-			cast_slot(casa_da_tecla(kc) + POR_FILEIRA * fileira(k.alt_pressed, k.ctrl_pressed), get_global_mouse_position())
-		elif kc >= KEY_KP_1 and kc <= KEY_KP_8:
-			cast_slot(kc - KEY_KP_1 + POR_FILEIRA * fileira(k.alt_pressed, k.ctrl_pressed), get_global_mouse_position())
+		var casa := casa_da_tecla(kc, k.alt_pressed, k.ctrl_pressed)
+		if casa >= 0:
+			cast_slot(casa, get_global_mouse_position())
 		elif kc == KEY_EQUAL or kc == KEY_KP_ADD or kc == KEY_MINUS or kc == KEY_KP_SUBTRACT:
 			set_zoom(Settings.zoom * (1.1 if kc == KEY_EQUAL or kc == KEY_KP_ADD else 1.0 / 1.1))
 			Settings.save()

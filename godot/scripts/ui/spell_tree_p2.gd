@@ -184,8 +184,8 @@ func _draw_nivel(c: Control, font: Font, y: float) -> void:
 	c.draw_rect(bar, Color(0.5, 0.38, 0.22), false, 1.0)
 
 
-## Barra de magias (3 fileiras de 12 casas) embaixo do Grimório, só com os ícones.
-## A de baixo usa os números; a do meio, Alt + números; a de cima, Ctrl + números.
+## Barra de magias (4 fileiras de 12 casas) embaixo do Grimório, só com os ícones.
+## De baixo para cima: números, Alt + números, Ctrl + números e F1 a F10.
 func _draw_bar(c: Control, font: Font) -> void:
 	_slots.clear()
 	var y := size.y - 34.0
@@ -195,7 +195,7 @@ func _draw_bar(c: Control, font: Font) -> void:
 	var x0 := 104.0
 	var w := minf(46.0, (size.x - x0 - 100.0) / 12.0)
 	for fila in range(1, SpellBar.FILEIRAS):
-		c.draw_string(font, Vector2(2, y - 33.0 * fila + 19.0), ["", "Alt + número:", "Ctrl + número:"][fila], HORIZONTAL_ALIGNMENT_LEFT, 100, 11, Color(0.72, 0.66, 0.58))
+		c.draw_string(font, Vector2(2, y - 33.0 * fila + 19.0), ["", "Alt + número:", "Ctrl + número:", "F1 a F10:"][fila], HORIZONTAL_ALIGNMENT_LEFT, 100, 11, Color(0.72, 0.66, 0.58))
 	_slots.resize(Player.BARRA)
 	for i in Player.BARRA:
 		var fila := int(float(i) / Player.POR_FILEIRA)
@@ -208,7 +208,7 @@ func _draw_bar(c: Control, font: Font) -> void:
 		if not sp.is_empty():
 			var bid := str(player.bar[i])
 			icon(c, Rect2(r.position + Vector2(3, 3), Vector2(24, 24)), bid, player.classe, player.spell_unlocked(bid), _t)
-		c.draw_string(font, r.position + Vector2(2, 9), str(SpellBar.LETRA[fila]) + str(i % Player.POR_FILEIRA + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(1, 0.9, 0.6))
+		c.draw_string(font, r.position + Vector2(2, 9), SpellBar.tecla(i), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(1, 0.9, 0.6))
 
 
 ## Linha com os números da magia para este personagem agora.
