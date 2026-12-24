@@ -490,6 +490,102 @@ static func _novas(ilha, p: Player, saida: String, falhas: Array) -> void:
 		await tira.call("transfusao", 0, [350, 800, 1300, 2000, 2700, 3100])
 		confere.call(p.hp < p.max_hp * 0.8 and p.summons.values().all(func(a): return a.hp > a.max_hp * 0.55), "vida do jogador %d%%, invocações %s" % [int(100 * p.hp / p.max_hp), str(p.summons.values().map(func(a): return int(100 * a.hp / a.max_hp)))])
 		p.hp = p.max_hp
+	if parte in ["", "revisao"]:
+		# o que a revisão de 24/12/2026 achou
+		await tree.create_timer(0.5).timeout
+		var FxN := preload("res://scripts/world/necro_magias_fx.gd")
+		var fantasma := Node2D.new()
+		p.get_parent().add_child(fantasma)
+		fantasma.global_position = p.global_position
+		FxN.escudo_estado(fantasma, true, 1.0)
+		var orfa = fantasma.get_meta("escudo_osso")
+		fantasma.queue_free()
+		await tree.create_timer(2.6).timeout
+		confere.call(not is_instance_valid(orfa), "o escudo de quem saiu do jogo some")
+		var pulo: Monster = bicho.call(1, Vector2(120, 0))
+		pulo.set_physics_process(false)
+		pulo.visual.position.y = -40.0
+		FxN.Aux.erguer(pulo)
+		confere.call(not pulo.has_meta("erguido"), "espinho não ergue quem já está no ar")
+		pulo.visual.position.y = 0.0
+		FxN.Aux.erguer(pulo)
+		await tree.create_timer(0.4).timeout
+		var alto: float = pulo.visual.position.y
+		await tree.create_timer(0.8).timeout
+		confere.call(alto < -20.0 and absf(pulo.visual.position.y) < 0.1, "espinho ergue e devolve ao chão")
+		pulo.medo_t = 3.0
+		pulo._clear_status()
+		confere.call(pulo.medo_t == 0.0, "monstro não renasce com medo")
+		limpa.call()
+		await tree.process_frame
+		var c: Monster = bicho.call(1, Vector2(-200, 60), 50.0)
+		c._die(null)
+		c.nocaute_t = 0.0
+		p.bar.fill("")
+		var longe2: Monster = bicho.call(0, Vector2(420, -60))
+		longe2.set_physics_process(false)
+		confere.call(not G.vale_explodir(p, 2.4), "o automático não explode corpo longe dos inimigos")
+		longe2.global_position = c.global_position + Vector2(60, 0)
+		confere.call(G.vale_explodir(p, 2.4), "e explode com inimigo ao lado")
+		p.shield_hp = 0.0
+		lanca.call(G.ESCUDO)
+		await tree.process_frame
+		await tree.process_frame
+		var e = p.get_meta("escudo_osso")
+		FxN.escudo_estado(p, false, 0.0)
+		confere.call(e.fim_t >= 0.0 and not p.has_meta("escudo_osso"), "o escudo estoura com a morte do dono")
+		p.shield_hp = 0.0
+		limpa.call()
+		await tree.process_frame
+		# conjuntos: Cataclismo repete a explosão, Arcanista ricocheteia
+		var c2: Monster = bicho.call(1, Vector2(-150, 60), 50.0)
+		c2._die(null)
+		c2.nocaute_t = 0.0
+		var golpes := []
+		FxN.explosao(p.get_parent(), p, [G.corpo(c2)], func(_i, _o, k): golpes.append(k), true)
+		await tree.create_timer(2.6).timeout
+		confere.call(golpes == [1.0, 0.5], "Cataclismo: a explosão ecoa %s" % str(golpes))
+		for i in 4:
+			var pid := ItemSets.peca_id("arcanista", i)
+			p.bag.append(pid)
+			p.try_equip(ItemDB.get_item(pid))
+		var grupo := []
+		for i in 4:
+			grupo.append(bicho.call(0, Vector2(180 + 50 * (i % 2), -40 + 30 * i)))
+			grupo[i].set_physics_process(false)
+		p.foe = grupo[1]
+		p.hp = p.max_hp
+		lanca.call(G.GARRAS)
+		await tree.create_timer(2.8).timeout
+		var feridos := grupo.filter(func(m): return m.hp < m.max_hp).size()
+		confere.call(p.conjunto("arcanista") and feridos == 3, "Arcanista: a sombra ricocheteia (%d feridos)" % feridos)
+		limpa.call()
+	if parte in ["", "rede"]:
+		# o que o outro jogador vê: a mesma mensagem, ida e volta em JSON, sem ferir nem curar ninguém
+		await tree.create_timer(0.5).timeout
+		var m: Monster = bicho.call(0, Vector2(200, 0))
+		m.set_physics_process(false)
+		var morto: Monster = bicho.call(1, Vector2(-150, 60), 50.0)
+		morto._die(null)
+		morto.nocaute_t = 0.0
+		p.hp = p.max_hp * 0.5
+		var ns = NetSync.inst if NetSync.inst else NetSync.new()
+		if ns.world == null:
+			ns.world = p.get_parent()
+		if not ns.is_inside_tree():
+			tree.root.add_child(ns)
+		var h: float = p.hp
+		for id in G.COM_GOLPE:
+			var e := {"t": "sp", "id": id, "c": p.classe, "up": 0, "f": "E", "rm": 1.0, "v": "", "gx": 0.7, "gy": -0.7, "tis": [m.idx], "du": 3.0, "cs": [[morto.position.x, morto.position.y, morto.idx], [p.position.x, p.position.y, 99999], "lixo"]}
+			var antes := p.get_parent().get_child_count()
+			ns._show_spell(p, JSON.parse_string(JSON.stringify(e)))
+			confere.call(p.get_parent().get_child_count() > antes, "outro jogador vê " + id)
+		ns._show_spell(p, JSON.parse_string('{"t":"sp","id":"necro:garras","c":"mago","tis":5,"cs":3}'))
+		await tree.create_timer(4.0).timeout
+		confere.call(m.hp == m.max_hp and p.hp < h + 40.0, "a cena remota não fere nem cura")
+		m.efeito_necro("medo", 2.0, p, true)
+		confere.call(m.medo_t > 0.0, "medo vindo da rede vale no anfitrião")
+		limpa.call()
 	if parte == "direcoes":
 		for id in [G.ESPINHOS, G.LANCA, G.GARRAS]:
 			for i in 8:

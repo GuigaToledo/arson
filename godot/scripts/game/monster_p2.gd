@@ -381,7 +381,7 @@ func _do_skill(s: Dictionary) -> void:
 			var end: Vector2 = global_position + to.limit_length(maxf(0.0, to.length() - 20.0)).limit_length(190.0)
 			if Actor.walkable.is_valid() and not Actor.walkable.call(end):
 				end = global_position
-			var y0 := visual.position.y
+			var y0 := 0.0      # o chão, mesmo se o pulo começar com ele erguido por um espinho
 			var tw := create_tween()
 			tw.tween_interval(0.3)
 			tw.tween_property(self, "global_position", end, 0.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)

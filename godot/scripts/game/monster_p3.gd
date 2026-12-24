@@ -308,6 +308,8 @@ func _clear_status() -> void:
 	_knock_t = 0.0
 	_st_t = 0.0
 	molhado_t = 0.0
+	medo_t = 0.0
+	fraco_t = 0.0
 
 
 func _revive_visual() -> void:

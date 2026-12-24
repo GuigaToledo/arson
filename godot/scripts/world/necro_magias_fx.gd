@@ -47,7 +47,9 @@ class Cena:
 		return Vector2(d.x, -d.y)
 
 	func treme(q: float, seg: float) -> void:
-		if forca >= 1.0:
+		# as batidas vêm depois de NetSync._show_spell: aqui também só treme o que está à vista
+		var vr := CharacterVisual.view_rect
+		if forca >= 1.0 and (vr.size.x <= 0.0 or vr.has_point(global_position)):
 			SpellArt.shake(get_parent(), q, seg)
 
 	## Recorte da folha com o ponto de apoio em (x, y). k = unidades por pixel da folha.
@@ -213,15 +215,14 @@ class Aux:
 
 	## O golpe levanta o corpo na ponta do espinho e ele cai de volta.
 	static func erguer(m: Node2D) -> void:
-		if m.get("boss") or m.info.get("dummy", false) or m.has_meta("erguido"):
+		if m.get("boss") or m.info.get("dummy", false) or m.has_meta("erguido") or absf(m.visual.position.y) > 1.0:      # já está no ar
 			return
 		m.set_meta("erguido", true)
 		var v: Node2D = m.visual
-		var y0 := v.position.y
 		var tw := m.create_tween()
-		tw.tween_property(v, "position:y", y0 - 0.13 * U, 0.12).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+		tw.tween_property(v, "position:y", -0.13 * U, 0.12).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 		tw.tween_interval(0.55)
-		tw.tween_property(v, "position:y", y0, 0.22).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+		tw.tween_property(v, "position:y", 0.0, 0.22).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 		tw.tween_callback(func(): m.remove_meta("erguido"))
 
 	static func assombrar(m: Node2D, seg: float) -> void:
@@ -281,6 +282,8 @@ class Escudo:
 	func quadro() -> void:
 		if is_instance_valid(dono):
 			global_position = dono.global_position
+		else:
+			acabar()      # o dono saiu do jogo: a cena é filha do mundo e ficaria girando para sempre
 		for i in N:
 			var w0 := t - i * 0.07
 			if w0 < 0.0:
@@ -884,8 +887,10 @@ static func lanca(pai: Node, dono: Node2D, gd: Vector2, alcance: float, acertou 
 class Explosao:
 	extends Cena
 	const COMECA := 0.95
+	const ECO := 1.2
 	var corpos: Array = []         # [lugar no mundo, folha .json, direção, tamanho]
 	var explode := Callable()
+	var eco := false               # conjunto Cataclismo: cada corpo estoura de novo, com metade do dano
 	var _c: Array = []             # [centro, desenho, instante, raio]
 
 	static func quando(i: int, n: int) -> float:
@@ -918,7 +923,7 @@ class Explosao:
 				Cova.Aj.recorte(s)
 				meio = pe + Vector2(info[0], -info[1]) * esc / U
 			_c.append([meio, s, quando(i, corpos.size()), clampf(float(c[3]), 0.8, 1.8)])
-		dur = quando(maxi(0, corpos.size() - 1), corpos.size()) + 2.6
+		dur = quando(maxi(0, corpos.size() - 1), corpos.size()) + 2.6 + (ECO if eco else 0.0)
 
 	func quadro() -> void:
 		orbe(Aju.lim(t, 0.0, 0.1) * (1.0 - Aju.lim(t, dur - 2.6, dur - 2.2)), true)
@@ -946,12 +951,22 @@ class Explosao:
 				s.visible = false
 				treme(2.4, 0.26)
 				if explode.is_valid():
-					explode.call(i, global_position + Vector2(x, -y) * U)
+					explode.call(i, global_position + Vector2(x, -y) * U, 1.0)
 			elif s == null and not _marcos.has(i):
 				_marcos[i] = true
 				treme(2.4, 0.26)
 				if explode.is_valid():
-					explode.call(i, global_position + Vector2(x, -y) * U)
+					explode.call(i, global_position + Vector2(x, -y) * U, 1.0)
+			if eco and u >= ECO:
+				estouro(x, y + 0.10, u - ECO, 0.36 * gr, 0.6, i * 7 + 5, y - 0.05)
+				onda(x, y, u - ECO, 0.5 * gr, 1.0, 0.6)
+				if u < ECO + 0.2:
+					clarao(x, y + 0.08, 0.24 * gr, 1.0 - (u - ECO) / 0.2, y - 0.06, i)
+				if not _marcos.has("eco%d" % i):
+					_marcos["eco%d" % i] = true
+					treme(1.4, 0.2)
+					if explode.is_valid():
+						explode.call(i, global_position + Vector2(x, -y) * U, 0.5)
 			estouro(x, y + 0.12, u, 0.46 * gr, 0.72, i * 3 + 1, y - 0.05)
 			if cheio:
 				estouro(x, y + 0.09, u, 0.33 * gr, 0.45, i * 5 + 9, y - 0.04, 0.27 * gr)
@@ -966,8 +981,9 @@ class Explosao:
 			mancha(x, y - 0.005, (0.13 + 0.16 * Aju.lim(u, 0.0, 0.18)) * gr, 1.0 - Aju.lim(t, dur - 0.8, dur), i * 1.9)
 
 
-static func explosao(pai: Node, dono: Node2D, corpos: Array, explode := Callable()) -> void:
+static func explosao(pai: Node, dono: Node2D, corpos: Array, explode := Callable(), eco := false) -> void:
 	var c := Explosao.new()
+	c.eco = eco
 	c.corpos = corpos
 	c.explode = explode
 	Aux.nasce(pai, c, dono.global_position, dono)

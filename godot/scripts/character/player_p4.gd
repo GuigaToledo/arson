@@ -431,7 +431,7 @@ func _ataques(dd: float, folga := 0.0) -> Array:
 		var s := magia_variada(id)
 		if s.is_empty() or not Spells.is_attack(s) or not spell_unlocked(id):
 			continue
-		if id == "necro:explosao" and not load("res://scripts/game/necro_golpes.gd").vale_explodir(self):
+		if id == "necro:explosao" and not load("res://scripts/game/necro_golpes.gd").vale_explodir(self, float(s.radius)):
 			continue
 		# Grande Sábio: fraqueza/resistência do alvo e quantidade de inimigos pesam na escolha
 		var peso := 1.0

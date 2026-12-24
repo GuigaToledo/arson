@@ -218,6 +218,7 @@ func _cair(src: String) -> void:
 
 func _die(src: String) -> void:
 	cancelar_retorno()
+	preload("res://scripts/world/necro_magias_fx.gd").escudo_estado(self, false, 0.0)      # morto não passa mais por _tick_states
 	combo_t = 0.0
 	if _tem_socorro():
 		_cair(src)

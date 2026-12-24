@@ -1,6 +1,6 @@
 // Explosão de Cadáver: a barriga cresce, a pele estica e as veias acendem.
 shader_type canvas_item;
-render_mode unshaded, blend_premul_alpha;
+render_mode blend_premul_alpha;     // com a luz do mundo: o corpo não clareia de repente à noite
 #include "res://shaders/necro_comum.gdshaderinc"
 uniform vec4 reg = vec4(0.0, 0.0, 1.0, 1.0);      // recorte do quadro na folha (uv)
 uniform vec2 quadro = vec2(100.0);                 // tamanho do quadro em pixels

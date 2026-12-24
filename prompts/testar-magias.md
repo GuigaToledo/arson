@@ -372,3 +372,4 @@ Teste automático: `--teste-necro --so-novas` (uma só: `--parte=escudo`, `espin
 - [ ] Transfusão (36): sem invocação ferida, não gasta nada. Com feridas, você perde vida (nunca abaixo de cerca de 10%) e elas se enchem em três pulsos. O automático só usa com a sua vida alta e a delas baixa.
 - [ ] Espiral: as oito com ícone, mana e recarga. Magia nova entra no primeiro espaço vazio da barra.
 - [ ] Online: o outro jogador vê o desenho (o dano continua no anfitrião). O escudo de osso dele acompanha a vida do escudo.
+- [ ] Conjuntos: com 4 peças do Arcanista, Garras e Sangria ricocheteiam em até dois; com 4 do Cataclismo, a Explosão de Cadáver estoura de novo com metade do dano.

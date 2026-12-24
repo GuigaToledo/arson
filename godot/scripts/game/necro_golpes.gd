@@ -22,10 +22,11 @@ const TRANSFUSAO_CUSTO := 0.30     # da vida máxima
 const PULSOS := 3
 
 
-static func _bate(p, m, pw: float, els: Array) -> int:
+## `parte` = fração da magia neste golpe: a defesa se divide junto, senão as de vários golpes não ferem quem é resistente.
+static func _bate(p, m, pw: float, els: Array, parte := 1.0) -> int:
 	if not is_instance_valid(p) or not is_instance_valid(m) or m.dead:
 		return 0
-	var n := Rules.roll(pw, float(m.info.def))
+	var n := Rules.roll(pw * parte, float(m.info.def) * parte)
 	m.take_damage(n, p, false, els)
 	return n
 
@@ -112,6 +113,17 @@ static func lancar(p, id: String, s: Dictionary, aim: Vector2, pw: float, msg: D
 			for a in alvos:
 				ids.append(int(a.get("idx")) if a.get("idx") != null else -1)
 				_no_alvo(p, id, a, pw, els)
+			if p.conjunto("arcanista"):      # ricocheteia em até dois inimigos próximos, com metade do dano
+				var vistos := {}
+				for a in alvos:
+					vistos[a] = true
+				for i in 2:
+					var prox: Node2D = p._nearest_to(t.global_position, 4.0, vistos)
+					if prox == null:
+						break
+					vistos[prox] = true
+					ids.append(int(prox.get("idx")) if prox.get("idx") != null else -1)
+					_no_alvo(p, id, prox, pw * 0.5, els)
 			msg["tis"] = ids
 		MEDO:
 			var dura: float = 3.0 + 0.4 * (p.spell_up(id) - 1)
@@ -132,13 +144,15 @@ static func lancar(p, id: String, s: Dictionary, aim: Vector2, pw: float, msg: D
 				msg["cs"].append([snappedf(m.global_position.x, 0.1), snappedf(m.global_position.y, 0.1), int(m.idx)])
 			var raio := float(s.radius)
 			var vezes := 3 if vk == "tripla" else 1
-			Fx.explosao(pai, p, lista, func(_i, onde: Vector2):
+			var eco: bool = p.conjunto("cataclismo")
+			msg["ec"] = 1 if eco else 0
+			Fx.explosao(pai, p, lista, func(_i, onde: Vector2, parte: float):
 				if not is_instance_valid(p):
 					return
 				for v in vezes:
 					for m2 in p._monsters():
 						if Rules.gdist(onde, m2.global_position) <= raio + 0.3:
-							_bate(p, m2, pw, els))
+							_bate(p, m2, pw * parte, els), eco)
 		TRANSFUSAO:
 			var feridos := exercito(p).filter(func(a): return a.hp < a.max_hp)
 			if feridos.is_empty():
@@ -164,16 +178,16 @@ static func lancar(p, id: String, s: Dictionary, aim: Vector2, pw: float, msg: D
 
 static func _no_alvo(p, id: String, a: Node2D, pw: float, els: Array) -> void:
 	if id == GARRAS:
-		Fx.garras(p.get_parent(), p, a, func(m, vez: int): _bate(p, m, pw * PARTES_GARRAS[vez], els))
+		Fx.garras(p.get_parent(), p, a, func(m, vez: int): _bate(p, m, pw, els, PARTES_GARRAS[vez]))
 		return
 	var bolsa := [0.0]
 	Fx.sangria(p.get_parent(), p, a, func(m, vez: int):
-		var parte := pw * (CORTE if vez == 0 else (1.0 - CORTE) / Fx.Sangria.N)
-		_bate(p, m, parte, els)
+		var parte := CORTE if vez == 0 else (1.0 - CORTE) / Fx.Sangria.N
+		_bate(p, m, pw, els, parte)
 		if vez == 0:
 			return
 		# 40% do sangue puxado, e não do que sobrou depois da defesa: senão cada pulso cura 0
-		bolsa[0] += parte * SANGRIA_CURA
+		bolsa[0] += pw * parte * SANGRIA_CURA
 		var n := int(bolsa[0])
 		bolsa[0] -= n
 		_cura(p, n, Fx.Sangria.VOLTA))
@@ -194,7 +208,7 @@ static func mostrar(pai: Node, quem: Node2D, e: Dictionary, s: Dictionary, monst
 		ESPINHOS: Fx.espinhos(pai, quem, gd, float(s.range))
 		LANCA: Fx.lanca(pai, quem, gd, float(s.range))
 		GARRAS, SANGRIA:
-			var ids: Array = e.tis.slice(0, 2) if e.get("tis") is Array else []
+			var ids: Array = e.tis.slice(0, 4) if e.get("tis") is Array else []
 			for m in monstros:
 				if ids.any(func(i): return int(i) == m.idx) and not m.dead:
 					if id == GARRAS:
@@ -210,16 +224,16 @@ static func mostrar(pai: Node, quem: Node2D, e: Dictionary, s: Dictionary, monst
 				var meu: Array = monstros.filter(func(m): return m.idx == int(c[2]) and m is Monster and m.dead and m.visible)
 				lista.append(corpo(meu[0]) if not meu.is_empty() else [Vector2(float(c[0]), float(c[1])), "", "S", 1.0])
 			if not lista.is_empty():
-				Fx.explosao(pai, quem, lista)
+				Fx.explosao(pai, quem, lista, Callable(), int(e.get("ec", 0)) == 1)
 		TRANSFUSAO:
 			var dele = quem.get("_sm_puppets")
 			Fx.transfusao(pai, quem, dele.duplicate() if dele is Array else [])
 
 
-## O ataque automático só explode corpos que Levantar os Mortos não vai querer.
-static func vale_explodir(p) -> bool:
-	var l := corpos(p)
-	if l.is_empty():
+## O ataque automático só explode corpos com inimigo em volta e que Levantar os Mortos não vai querer.
+static func vale_explodir(p, raio: float) -> bool:
+	var vivos: Array = p._monsters()
+	if not corpos(p).any(func(c): return vivos.any(func(m): return Rules.gdist(c.global_position, m.global_position) <= raio)):
 		return false
 	var N = load("res://scripts/game/necromante.gd")
 	return not p.bar.has(N.MORTOS) or not p.spell_unlocked(N.MORTOS) or not Settings.auto.get("summon_auto", true) or N._vagas(p)[0] <= 0
