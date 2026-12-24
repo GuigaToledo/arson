@@ -124,7 +124,7 @@ func _papelaria() -> Array:
 			continue
 		var preco := 2 + faixa / 4
 		out.append({"id": "semente_%d" % faixa, "nome": "Semente de %s" % Livros.nome(faixa), "loot": "semente_%d" % faixa, "grupo": "Sementes", "preco": preco, "cada": true,
-			"texto": "Plante na plantação, ao sul da cidade.\nVocê tem %d." % int(player.loot.get("semente_%d" % faixa, 0)),
+			"texto": "Plante na plantação, fora do portão norte da cidade.\nVocê tem %d." % int(player.loot.get("semente_%d" % faixa, 0)),
 			"acoes": [["Comprar 5", func(): _comprar_semente(faixa, 5), true, player.gold >= preco * 5], ["1", func(): _comprar_semente(faixa, 1), false, player.gold >= preco], ["20", func(): _comprar_semente(faixa, 20), false, player.gold >= preco * 20]]})
 	for faixa: int in Aranhas.FAIXAS:
 		if Livros.cultivo(player) >= faixa and Loot.DATA.has("folha_%d" % faixa):
@@ -399,4 +399,4 @@ func _oficio() -> void:
 		"druida":
 			_aula("aula_uniao", "varinha", "Juntar e encantar varinhas", "O corpo vem da serraria do Tobias ou da bigorna do Borin; a pedra, da joalheria. A junção se faz na minha casa.", "Traga o corpo da varinha (serraria do Tobias ou bigorna do Borin) e a pedra. A junção e o encantamento se fazem na minha casa.")
 		"papelaria":
-			_aula("aula_papel", "pilao", "Fazer papel e livros", "O papiro vira fibra no pilão, a fibra vira folha na prensa e as folhas viram livro.", "Muito bem. O pilão e a prensa ficam aqui na minha casa; a plantação, ao sul da cidade.")
+			_aula("aula_papel", "pilao", "Fazer papel e livros", "O papiro vira fibra no pilão, a fibra vira folha na prensa e as folhas viram livro.", "Muito bem. O pilão e a prensa ficam aqui na minha casa; a plantação, fora do portão norte da cidade.")

@@ -19,7 +19,7 @@ const PAPIROS_POR_FIBRAS := [3, 2]    # 3 papiros -> 2 fibras
 const FIBRAS_POR_FOLHA := [2, 1]      # 2 fibras -> 1 folha
 const FOLHAS_LIVRO := 8
 const FOLHAS_PAGINA := 2
-const COURO := "pele_lobo"
+const Couro := preload("res://scripts/game/couro.gd")
 const FORCA_PAGINA := 0.06
 const MAX_IGUAIS := 2
 ## tipo de magia -> nome
@@ -41,9 +41,9 @@ static func cultivo(pl) -> int:
 	return pl.nivel_de("cultivo")
 
 
-## Canteiros: 6, mais um a cada 25 níveis de Cultivo, até 24.
+## Canteiros de cada plantação: 12, mais um a cada 15 níveis de Cultivo, até 36.
 static func canteiros(pl) -> int:
-	return mini(24, 6 + cultivo(pl) / 25)
+	return mini(36, 12 + cultivo(pl) / 15)
 
 
 ## Segundos para crescer: 30 minutos (faixa 1) até 3 horas (faixa 450).
@@ -52,51 +52,60 @@ static func tempo_crescer(faixa: int) -> float:
 	return lerpf(1800.0, 10800.0, float(i) / float(Aranhas.FAIXAS.size() - 1))
 
 
-static func _plantio(pl) -> Dictionary:
+## A plantação `lugar`: 0 é a da cidade; 1 em diante, as que o jogador ergueu (construcoes.gd).
+static func _plantio(pl, lugar := 0) -> Dictionary:
 	var f: Dictionary = pl.plantio
+	if lugar > 0:
+		f = pl.plantio.extras[lugar - 1]
 	if not f.has("canteiros"):
 		f["canteiros"] = []
 	return f
 
 
+static func quantas(pl) -> int:
+	var l = pl.plantio.get("extras", [])
+	return 1 + (l.size() if l is Array else 0)
+
+
 static func atualizar(pl) -> void:
-	var f := _plantio(pl)
-	if Rules.craft_instantaneo:
-		for c: Array in f.canteiros:
-			c[1] = tempo_crescer(int(c[0]))  # tudo pronto para colher
-	var seg := Relogio.credito(f, "cultivo", MAX_AUSENTE)
-	if seg <= 0.0:
-		return
-	for c: Array in f.canteiros:
-		c[1] = minf(float(c[1]) + seg, tempo_crescer(int(c[0])))
+	var seg := Relogio.credito(_plantio(pl), "cultivo", MAX_AUSENTE)
+	for i in quantas(pl):
+		for c: Array in _plantio(pl, i).canteiros:
+			var fim := tempo_crescer(int(c[0]))
+			c[1] = fim if Rules.craft_instantaneo else minf(float(c[1]) + maxf(0.0, seg), fim)
 
 
-static func prontos(pl) -> int:
+## Canteiros prontos numa plantação (ou em todas, com -1).
+static func prontos(pl, lugar := -1) -> int:
 	var n := 0
-	for c: Array in _plantio(pl).canteiros:
-		if float(c[1]) >= tempo_crescer(int(c[0])):
-			n += 1
+	for i in quantas(pl) if lugar < 0 else [lugar]:
+		for c: Array in _plantio(pl, i).canteiros:
+			if float(c[1]) >= tempo_crescer(int(c[0])):
+				n += 1
 	return n
 
 
-static func plantar(pl, faixa: int) -> String:
+## Planta até `quantos` canteiros de uma vez (o que houver de vaga e de semente).
+static func plantar(pl, faixa: int, lugar := 0, vezes := 1) -> String:
 	atualizar(pl)
-	var f := _plantio(pl)
+	var f := _plantio(pl, lugar)
 	if cultivo(pl) < faixa:
 		return "Falta: cultivo nível %d." % faixa
 	if f.canteiros.size() >= canteiros(pl):
 		return "Todos os canteiros estão ocupados."
 	if int(pl.loot.get("semente_%d" % faixa, 0)) < 1:
 		return "Falta: semente de %s." % nome(faixa)
-	pl._tirar_loot("semente_%d" % faixa, 1)
-	f.canteiros.append([faixa, tempo_crescer(faixa) if Rules.craft_instantaneo else 0.0])
+	var n := mini(vezes, mini(canteiros(pl) - f.canteiros.size(), int(pl.loot.get("semente_%d" % faixa, 0))))
+	pl._tirar_loot("semente_%d" % faixa, n)
+	for i in n:
+		f.canteiros.append([faixa, tempo_crescer(faixa) if Rules.craft_instantaneo else 0.0])
 	pl.save()
-	return "Plantado: %s." % nome(faixa)
+	return "Plantado: %s%s." % ["%d × " % n if n > 1 else "", nome(faixa)]
 
 
-static func colher(pl) -> String:
+static func colher(pl, lugar := 0) -> String:
 	atualizar(pl)
-	var f := _plantio(pl)
+	var f := _plantio(pl, lugar)
 	var total := 0
 	var xp := 0
 	var resta := []
@@ -108,7 +117,7 @@ static func colher(pl) -> String:
 		else:
 			resta.append(c)
 	if total == 0:
-		return "Nada pronto para colher." if prontos(pl) == 0 else "Sem espaço na mochila."
+		return "Nada pronto para colher." if prontos(pl, lugar) == 0 else "Sem espaço na mochila."
 	f.canteiros = resta
 	pl.ganhar_profissao("cultivo", "Cultivo", xp)
 	pl.save()
@@ -147,8 +156,9 @@ static func falta_livro(pl, ordem: int) -> String:
 	var folha := "folha_%d" % faixa_do_conjunto(ordem)
 	if int(pl.loot.get(folha, 0)) < FOLHAS_LIVRO:
 		return "%d × %s" % [FOLHAS_LIVRO, Loot.nome(folha)]
-	if int(pl.loot.get(COURO, 0)) < 1:
-		return "1 × %s" % Loot.nome(COURO)
+	var capa := Couro.curtido(faixa_do_conjunto(ordem))
+	if int(pl.loot.get(capa, 0)) < 1:
+		return "1 × %s (curtume, na serraria do Tobias)" % Loot.nome(capa)
 	return ""
 
 
@@ -161,7 +171,7 @@ static func montar(pl, ordem: int) -> String:
 		return "Sem espaço na mochila."
 	var faixa := faixa_do_conjunto(ordem)
 	pl._tirar_loot("folha_%d" % faixa, FOLHAS_LIVRO)
-	pl._tirar_loot(COURO, 1)
+	pl._tirar_loot(Couro.curtido(faixa), 1)
 	pl.ganhar_profissao("encadernacao", "Encadernação", load("res://scripts/game/profissoes.gd").xp_item((8 + faixa) * FOLHAS_LIVRO, pl.Series.nivel_confeccao(ordem, "livro")))
 	pl.save()
 	return "Você fez: %s." % ItemDB.get_item(id).display_name

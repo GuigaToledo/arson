@@ -459,3 +459,11 @@ Teste automático: `--teste-necro --so-novas` (uma só: `--parte=escudo`, `espin
 - [ ] Comprar e vender em cada loja; clique duplo; busca com a mochila cheia; "Vender por" pede confirmação quando leva equipamento.
 - [ ] Elyra: aceitar, "Levar-me até lá", entregar, missão de chefe e recompensas.
 - [ ] Leilão e troca com outro jogador de verdade (só testei com um jogador de mentira).
+
+## Fazendas, couro e ofícios — v0.26.67
+
+- [ ] Criadouro e plantação da cidade (fora do portão norte): olhar as aranhas tecendo por um minuto; colher, plantar e colher de novo.
+- [ ] Caçar lobos ou ursos, curtir a pele no Curtume (serraria do Tobias), montar um kit e erguer um criadouro longe da cidade; sair do jogo, voltar e conferir que continua lá.
+- [ ] Desmontar: o kit volta e as aranhas vão para o outro criadouro.
+- [ ] Trabalhar em cada bancada com um conjunto vestido: a ferramenta certa aparece na mão.
+- [ ] Minerar e cortar árvore com o "sem parar" ligado.

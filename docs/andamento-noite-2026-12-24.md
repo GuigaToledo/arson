@@ -5,7 +5,7 @@ Regras: sem perguntas, sem prévias, testar, publicar em levas, nada que gere cu
 
 ## Onde estou agora
 
-Ordens do documento (etapa 9): começar pela lista de itens por classe e a wiki.
+Ordens do documento (etapa 9): 9e, a abertura épica; depois 9f, os conjuntos em 3D.
 
 ## Etapas
 
@@ -22,13 +22,16 @@ Ordens do documento (etapa 9): começar pela lista de itens por classe e a wiki.
   - [x] 9a. Grande Sábio — v0.26.65.
   - [x] 9b. Lista de todos os itens por classe, a cada 25 níveis, na wiki — v0.26.66.
   - [x] 9c. Menus de venda, missão e diálogo — v0.26.66.
-  - [ ] 9d. Fazendas, coleta, construção e couro.
+  - [x] 9d. Fazendas, coleta, construção e couro — v0.26.67.
   - [ ] 9e. Abertura épica.
   - [ ] 9f. Criar os conjuntos em 3D, um nível de cada vez, com ícones.
 
 ## Decisões tomadas sozinho
 
 - Montaria no 359 (o mesmo nível de Voar do Arcanista) e Julgamento das Almas no 345: os dois trocaram de lugar.
+- Couro: 2 peles viram 1 couro, em 10 faixas de nível; a capa dos livros passou a pedir couro (antes era pele de lobo). As peles antigas continuam servindo.
+- Kit de criadouro: 12 toras e 4 couros. Kit de plantação: 10 toras e 2 couros. Quantos lugares: 2 no começo, mais um a cada 50 níveis, até 6.
+- Os lugares da cidade continuam onde o dono os pôs no editor de mapas; os novos não podem ficar dentro das muralhas.
 
 ## Diário
 
@@ -40,3 +43,4 @@ Ordens do documento (etapa 9): começar pela lista de itens por classe e a wiki.
 - 24/12: v0.26.64 com o dano ajustado. Medida de 100 s, relógio fixo, contra o chefe final (`--fixed-fps 30 --headless -- --teste-dano --voc= --nivel= --seg=100 --equip=20`): nível 500 sem equipamento, Necromancer 4,9 mi/s, Arcanista 3,9 mi/s, Druida 1,1 mi/s; com magias 20 vezes mais fortes pelo equipamento, Necromancer 80 mi/s e Arcanista 73 mi/s; nível 1000 sem equipamento, 17,7 contra 14,4 mi/s. **O Druida ficou quatro vezes abaixo dos outros dois**: não mexi, é decisão do dono.
 - 24/12: v0.26.65 com o Grande Sábio novo. Quanto cada magia rende está em `godot/data/rendimento.json`, medido por `--teste-rendimento --voc=` e juntado por `ferramentas/junta_rendimento.py` (medir de novo quando mudar uma magia). Teste: `--teste-sabio`. Medida de 100 s no chefe final, nível 500 sem equipamento: Necromancer 9,8 mi/s, Arcanista 8,8 mi/s (era 3,9), Druida 1,7 mi/s.
 - 24/12: v0.26.66 com os menus novos. Peças: `UiKit.montar_janela/cabeca/abas/botao/quadro/pergaminho`, `scripts/ui/vitrine.gd`, `retrato_vivo.gd`, `moldura.gd`. Fotos de todas as janelas: `--teste-menus [--so=nome]` em user://menus. A lista mestra dos conjuntos por classe está em `ferramentas/conjuntos_classe.py` (gera `godot/data/conjuntos_classe.json`; `prontos` diz até que nível já existe no jogo).
+- 24/12: v0.26.67 com fazendas, plantações, couro e ofícios. Peças: `world/sitio.gd` (desenho e aranhas), `world/sitios.gd` (os lugares extras), `world/construir.gd` (escolher o lugar), `world/oficina.gd` + `oficina_receitas.gd` (estações e vitrines), `game/construcoes.gd` e `game/couro.gd`; modelos em `ferramentas/sprites3d/fazenda_pecas.py`. Teste com fotos: `--teste-fazendas [--so=parte]` em user://fazendas. Limite: o criadouro e a plantação de um jogador não aparecem para os amigos.

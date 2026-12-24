@@ -318,7 +318,7 @@ func _portais() -> void:
 
 const ESTACOES := {
 	"forja": "Forja", "bigorna": "Bigorna", "joalheria": "Joalheria", "marcenaria": "Serraria (bancada)",
-	"escrita": "Escrita de livros", "livraria": "Papel e livros", "uniao": "Junção de varinhas",
+	"curtume": "Curtume", "escrita": "Escrita de livros", "livraria": "Papel e livros", "uniao": "Junção de varinhas",
 	"tear": "Tear", "corte": "Mesa de corte", "runa": "Pedra rúnica", "criadouro": "Criadouro de aranhas",
 	"plantacao": "Plantação de papiro",
 }

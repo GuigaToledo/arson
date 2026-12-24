@@ -267,8 +267,8 @@ func _conjunto(hud: Node, Tut) -> void:
 			player.add_loot("papiro_1", 3)
 			L.moer(player, 1, 1)
 			L.prensar(player, 1, 1)
-		elif f3.contains("pele") or f3.contains("Pele"):
-			player.add_loot(L.COURO, 1)
+		elif f3.contains("ouro"):
+			player.add_loot("curtido_1", 1)
 		else:
 			player.add_loot("papiro_1", 3)
 			L.moer(player, 1, 1)

@@ -83,7 +83,7 @@ const ONDE_PECA := {
 	"cabeca": "forja do Borin (lingotes de cobre) ou tecelagem", "peito": "forja do Borin (lingotes de cobre) ou tecelagem",
 	"maos": "forja do Borin (lingotes de cobre) ou tecelagem", "pernas": "forja do Borin (lingotes de cobre) ou tecelagem",
 	"pes": "forja do Borin (lingotes de cobre) ou tecelagem", "capa": "mesa de corte da tecelagem (pano de teia de aranha)",
-	"cajado": "serraria do Tobias + foco da joalheria + junção da Aveline", "livro": "papel da Zaira + couro, na encadernação",
+	"cajado": "serraria do Tobias + foco da joalheria + junção da Aveline", "livro": "papel da Zaira + couro (pele de bicho no curtume da serraria)",
 	"anel": "joalheria da ferraria (2 lingotes de cobre + gema)", "amuleto": "joalheria da ferraria (2 lingotes de cobre + gema)",
 }
 

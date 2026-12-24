@@ -1,5 +1,22 @@
 [
  {
+  "versao": "0.26.67",
+  "data": "2026-12-24",
+  "titulo": "Fazendas vivas, couro e ofícios",
+  "itens": [
+   "O criadouro ficou bem maior: as suas aranhas andam pelo cercado e tecem as teias na sua frente, com colmeias, fardos de seda e casulos",
+   "A plantação virou um papiral de verdade: canteiros alagados, cinco fases de crescimento e a cor de cada tipo de papiro",
+   "Dá para ter mais de um: monte o Kit de Criadouro ou o Kit de Plantação na serraria, use da mochila e escolha o lugar no chão (de 2 até 6 de cada, conforme o nível da profissão)",
+   "Mais vagas: até 24 aranhas e 36 canteiros em cada lugar",
+   "Couro: lobos, ursos, felinos, trolls, minotauros, dragões e outros bichos deixam pele. No Curtume novo, dentro da serraria, 2 peles viram 1 couro",
+   "O couro entra na capa dos livros e nos kits de construção",
+   "Cada ofício tem o seu movimento e a sua ferramenta: serrote, tesoura, pilão, pena, raspador, lançadeira, foice e enxada",
+   "Minerar e cortar árvore soltam lascas, a rocha treme e o material pula para a mochila; quanto maior o nível da profissão, mais rápido (até a metade do tempo)",
+   "Todas as bancadas têm desenho novo e janela nova, com o que a receita pede, quanto você tem e quanto demora",
+   "Pedras rúnicas e colmeias do mapa redesenhadas"
+  ]
+ },
+ {
   "versao": "0.26.66",
   "data": "2026-12-24",
   "titulo": "Lojas, missões e conversas de cara nova",

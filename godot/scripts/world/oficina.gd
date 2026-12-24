@@ -11,11 +11,17 @@ const Series_ := preload("res://scripts/equipment/item_series.gd")
 const Aranhas := preload("res://scripts/game/aranhas.gd")
 const Decor := preload("res://scripts/world/continent_decor.gd")
 const Livros := preload("res://scripts/game/livros.gd")
+const Construcoes := preload("res://scripts/game/construcoes.gd")
+const Couro := preload("res://scripts/game/couro.gd")
+const Receitas := preload("res://scripts/world/oficina_receitas.gd")
+const Vitrine := preload("res://scripts/ui/vitrine.gd")
+const Profissoes := preload("res://scripts/game/profissoes.gd")
+const Sitio := preload("res://scripts/world/sitio.gd")
 ## Onde fica a plantação: ao sul das muralhas.
 const PLANTACAO := Vector2(304.5, 383.5)
 var _tipo_escrita := "alvo"
 var _livro_escolhido := ""
-const PROFISSOES := {"ferraria": "Ferraria", "joalheria": "Joalheria", "marcenaria": "Marcenaria", "criacao": "Criação", "alfaiataria": "Alfaiataria", "cultivo": "Cultivo", "encadernacao": "Encadernação"}
+const PROFISSOES := {"ferraria": "Ferraria", "joalheria": "Joalheria", "marcenaria": "Marcenaria", "criacao": "Criação", "alfaiataria": "Alfaiataria", "cultivo": "Cultivo", "encadernacao": "Encadernação", "curtume": "Curtume"}
 ## Onde fica o criadouro: a oeste das muralhas.
 const CRIADOURO := Vector2(258.5, 322.5)
 var elemento := ""  # das pedras rúnicas
@@ -23,6 +29,8 @@ var elemento := ""  # das pedras rúnicas
 const BANCADA_FERRARIA := Vector2(5.9, 2.7)
 const BANCADA_TAM := Vector2(1.6, 0.8)
 var em_casa := false
+var lugar := 0        # qual criadouro ou plantação (0 = o da cidade)
+var sitio: Node2D     # o desenho dele
 var _segunda := ""  # segunda gema do colar
 
 var tipo := "forja"
@@ -67,21 +75,64 @@ static func pedras(isl: Node2D) -> void:
 
 
 static func criadouro(isl: Node2D) -> void:
-	var o = load("res://scripts/world/oficina.gd").new()
-	o.tipo = "criadouro"
-	var onde := _chao_livre(isl, _lugar("criadouro", CRIADOURO))
-	Decor.clareiras.append(Vector3(onde.x, onde.y, 6.0))
-	o.position = Iso.to_screen(onde)
-	isl.entities.add_child(o)
+	sitio_em(isl, "criadouro", 0, _area_livre(isl, _lugar("criadouro", CRIADOURO), Construcoes.KITS.criadouro.meia))
 
 
 static func plantacao(isl: Node2D) -> void:
+	sitio_em(isl, "plantacao", 0, _area_livre(isl, _lugar("plantacao", PLANTACAO), Construcoes.KITS.plantacao.meia))
+
+
+## Ergue um criadouro ou plantação com o centro em `centro`: o desenho (sitio.gd) e a estação, que fica no portão.
+static func sitio_em(isl: Node2D, qual: String, n: int, centro: Vector2) -> Node2D:
+	var m: float = Construcoes.KITS[qual].meia
+	Decor.clareiras.append(Vector3(centro.x, centro.y, m + 1.4))
+	for c in isl.entities.get_children():  # o que já nasceu ali: mato e árvores saem
+		if c is Prop:
+			var d: Vector2 = (Iso.to_grid(c.global_position) - centro).abs()
+			if d.x < m + 1.0 and d.y < m + 1.0:
+				c.queue_free()
+	var s = Sitio.new()
+	s.tipo = qual
+	s.lugar = n
+	s.meia = m
+	s.position = Iso.to_screen(centro)
 	var o = load("res://scripts/world/oficina.gd").new()
-	o.tipo = "plantacao"
-	var onde := _chao_livre(isl, _lugar("plantacao", PLANTACAO))
-	Decor.clareiras.append(Vector3(onde.x, onde.y, 6.0))
-	o.position = Iso.to_screen(onde)
+	o.tipo = qual
+	o.lugar = n
+	o.sitio = s
+	s.parceiro = o
+	o.position = Iso.to_screen(centro + Vector2(0, m + 0.4))
+	isl.entities.add_child(s)
 	isl.entities.add_child(o)
+	return o
+
+
+## Área aberta (quadrado de lado 2 × meia) mais perto do lugar pedido, longe das outras estações e das muralhas.
+static func _area_livre(isl: Node2D, alvo: Vector2, meia: float) -> Vector2:
+	var m := meia + 0.5
+	var outras: Array = isl.entities.get_children().filter(func(n): return n.is_in_group("oficinas") and n.tipo in ["runa", "criadouro", "plantacao"])
+	for r in 26:
+		for dy in range(-r, r + 1):
+			for dx in range(-r, r + 1):
+				if maxi(absi(dx), absi(dy)) != r:
+					continue
+				var p := alvo + Vector2(dx, dy)
+				if isl.CIDADE.grow(2).intersects(Rect2i(Vector2i((p - Vector2(m, m)).floor()), Vector2i(ceili(m * 2.0), ceili(m * 2.0 + 1.0)))):
+					continue
+				var livre := true
+				for i in 9:
+					for j in 9:
+						livre = livre and isl.map.walkable_grid(p + Vector2(-m + m * i / 4.0, -m + m * j / 4.0))
+				for o in outras:
+					var c: Vector2 = Iso.to_grid(o.position)
+					var folga: float = m + 0.8
+					if o.sitio != null:
+						c = Iso.to_grid(o.sitio.position)
+						folga = m + o.sitio.meia + 0.8
+					livre = livre and not (absf(c.x - p.x) < folga and absf(c.y - p.y) < folga)
+				if livre:
+					return p
+	return alvo
 
 
 ## Onde o editor de mapas pôs a estação (cidade.json); sem isso, o lugar de sempre.
@@ -162,21 +213,38 @@ static func canto_livre(moveis: Array, tam: Vector2, pular := 0) -> Vector2:
 func _ready() -> void:
 	add_to_group("oficinas")
 	if tipo == "runa":
-		scale = Vector2(1.4, 1.4)
+		add_child(Sitio.desenho("runa_" + elemento))
+		var luz := LightKit.make(Spellbook.ELEMENTS[elemento].cor, 0.55, 0.55, false, 0.25)
+		luz.position = Vector2(-4, -52)
+		add_child(luz)
 	if em_casa:
 		_atualizar_casa()
 
 
+func ao_ar_livre() -> bool:
+	return tipo in ["runa", "criadouro", "plantacao"]
+
+
 func jogador_dentro(pl: Node2D) -> bool:
-	if tipo == "runa" or tipo == "criadouro" or tipo == "plantacao":
-		return true  # ficam ao ar livre
+	if ao_ar_livre():
+		return true
 	var g := Iso.to_grid(pl.global_position)
 	return Rect2(predio.og, predio.medida()).has_point(g)
 
 
-## Toque na posição `p` acerta esta estação?
+## Perto o bastante para trabalhar: junto da estação ou dentro do cercado dela.
+func perto(pl: Node2D, folga := 0.0) -> bool:
+	return Rules.gdist(pl.global_position, global_position) <= ALCANCE + folga or (sitio != null and sitio.dentro(Iso.to_grid(pl.global_position)))
+
+
+## Toque na posição `p` acerta esta estação? No cercado, qualquer ponto dele serve para quem está do lado de fora.
 func tocada(pl: Node2D, p: Vector2) -> bool:
-	return visible and jogador_dentro(pl) and absf(p.x - global_position.x) < 40.0 and p.y < global_position.y + 16.0 and p.y > global_position.y - 70.0
+	if not visible or not jogador_dentro(pl):
+		return false
+	if sitio != null and sitio.dentro(Iso.to_grid(p)) and not sitio.dentro(Iso.to_grid(pl.global_position)):
+		return true
+	var alto := 118.0 if ao_ar_livre() else 82.0
+	return absf(p.x - global_position.x) < 46.0 and p.y < global_position.y + 18.0 and p.y > global_position.y - alto
 
 
 func abrir(pl) -> void:
@@ -184,132 +252,28 @@ func abrir(pl) -> void:
 	_pl = pl
 	HouseStore.puxar_materiais(pl)  # o que está no baú da casa vale para a receita
 	_ordem = clampi((pl.nivel_de(_profissao()) - 1) / 10 + 1, 1, 50)
+	_memoria = {}
 	_painel = CanvasLayer.new()
 	_painel.layer = 60
 	add_child(_painel)
-	var caixa := PanelContainer.new()
-	caixa.add_theme_stylebox_override("panel", UiKit.box())
-	var r := UiKit.center_rect(get_viewport().get_visible_rect().size, Vector2(520, 480))
-	caixa.position = r.position
-	caixa.size = r.size
-	_painel.add_child(caixa)
-	UiKit.fechar_x(caixa, fechar)
-	_col = VBoxContainer.new()
-	_col.add_theme_constant_override("separation", 6)
-	caixa.add_child(_col)
+	_col = UiKit.montar_janela(_painel, Vector2(900, 520), fechar)
 	_render("")
 
 
 func _profissao() -> String:
-	if tipo == "criadouro":
-		return "criacao"
-	if tipo == "plantacao":
-		return "cultivo"
-	if tipo == "livraria" or tipo == "escrita":
-		return "encadernacao"
-	if tipo == "uniao":
-		return "marcenaria"
-	if tipo == "tear" or tipo == "corte":
-		return "alfaiataria"
-	return tipo if tipo in ["joalheria", "marcenaria"] else "ferraria"
+	return str({"criadouro": "criacao", "plantacao": "cultivo", "livraria": "encadernacao", "escrita": "encadernacao", "uniao": "marcenaria", "tear": "alfaiataria",
+		"corte": "alfaiataria", "joalheria": "joalheria", "marcenaria": "marcenaria", "curtume": "curtume"}.get(tipo, "ferraria"))
 
 
-## A plantação: canteiros de terra com o papiro de cada um, no ponto de crescimento dele.
-func _desenhar_plantacao() -> void:
-	var pl = get_tree().get_first_node_in_group("player")
-	var lista: Array = pl.plantio.get("canteiros", []) if pl != null else []
-	var total: int = Livros.canteiros(pl) if pl != null else 6
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
-	draw_circle(Vector2.ZERO, 92.0, Color(0.12, 0.2, 0.1, 0.35))
-	draw_set_transform(Vector2.ZERO)
-	for i in mini(total, 24):
-		var c := Vector2((i % 6 - 2.5) * 30.0, (i / 6 - 1.5) * 15.0)
-		draw_colored_polygon(PackedVector2Array([c + Vector2(-13, 0), c + Vector2(0, -6), c + Vector2(13, 0), c + Vector2(0, 6)]), Color(0.3, 0.2, 0.12))
-		if i < lista.size():
-			var faixa := int(lista[i][0])
-			var f := clampf(float(lista[i][1]) / Livros.tempo_crescer(faixa), 0.0, 1.0)
-			var cor := Color(Loot.cor("papiro_%d" % faixa)).lerp(Color(0.4, 0.75, 0.3), 0.3)
-			for k in 4:
-				var x := c.x + (k - 1.5) * 5.0
-				draw_line(Vector2(x, c.y), Vector2(x + (k - 1.5), c.y - 4.0 - 20.0 * f), cor, 2.0)
-				if f >= 1.0:
-					draw_circle(Vector2(x + (k - 1.5), c.y - 24.0), 3.0, cor.lightened(0.3))
-	var fonte := ThemeDB.fallback_font
-	draw_string_outline(fonte, Vector2(-80, 62), "Plantação de papiro", HORIZONTAL_ALIGNMENT_CENTER, 160, 14, 4, Color(0, 0, 0, 0.8))
-	draw_string(fonte, Vector2(-80, 62), "Plantação de papiro", HORIZONTAL_ALIGNMENT_CENTER, 160, 14, Color(0.9, 1.0, 0.85))
-
-
-## O criadouro: cercado com teia, as aranhas e as abelhas do próprio jogador.
-func _desenhar_criadouro() -> void:
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
-	draw_circle(Vector2.ZERO, 74.0, Color(0.16, 0.13, 0.1, 0.55))
-	for i in 8:
-		var v := Vector2.from_angle(TAU * i / 8.0) * 66.0
-		draw_line(Vector2.ZERO, v, Color(0.9, 0.92, 0.95, 0.45), 1.2)
-	for r in [20.0, 38.0, 56.0]:
-		draw_arc(Vector2.ZERO, r, 0.0, TAU, 8, Color(0.9, 0.92, 0.95, 0.45), 1.2)
-	draw_set_transform(Vector2.ZERO)
-	for i in 16:
-		var p := Vector2.from_angle(TAU * i / 16.0) * Vector2(76, 38)
-		draw_line(p, p + Vector2(0, -20), Color(0.36, 0.25, 0.15), 4.0)
-		var q := Vector2.from_angle(TAU * (i + 1) / 16.0) * Vector2(76, 38)
-		draw_line(p + Vector2(0, -15), q + Vector2(0, -15), Color(0.36, 0.25, 0.15), 2.0)
-	var pl = get_tree().get_first_node_in_group("player")
-	var fz: Dictionary = pl.fazenda if pl != null else {}
-	var aranhas: Array = fz.get("aranhas", [])
-	for i in mini(aranhas.size(), 24):
-		var c := Vector2.from_angle(i * 2.4) * Vector2(1.0, 0.5) * (14.0 + (i % 5) * 9.0)
-		for k in 4:
-			for lado in [-1.0, 1.0]:
-				draw_line(c, c + Vector2(lado * (6.0 + k % 2), -4.0 + k * 2.6), Color(0.08, 0.05, 0.04), 1.4)
-		draw_circle(c + Vector2(0, -2), 4.4, Color(0.2, 0.12, 0.1))
-		draw_circle(c + Vector2(0, -6), 2.6, Color(0.3, 0.17, 0.13))
-	var colmeias: int = fz.get("colmeias", []).size()
-	for i in mini(colmeias, 6):
-		var c2 := Vector2(-62 + i * 25, -52)
-		draw_line(c2, c2 + Vector2(0, 30), Color(0.3, 0.2, 0.12), 2.5)
-		draw_circle(c2, 8.0, Color(0.9, 0.66, 0.18))
-		draw_circle(c2 + Vector2(0, 2), 2.0, Color(0.15, 0.08, 0.02))
-	var fonte := ThemeDB.fallback_font
-	draw_string_outline(fonte, Vector2(-80, 56), "Criadouro", HORIZONTAL_ALIGNMENT_CENTER, 160, 14, 4, Color(0, 0, 0, 0.8))
-	draw_string(fonte, Vector2(-80, 56), "Criadouro", HORIZONTAL_ALIGNMENT_CENTER, 160, 14, Color(0.9, 0.95, 1.0))
-
-
-## Pedra rúnica: o monólito e o sinal do elemento, desenhados por código.
+## Nome no chão de quem fica ao ar livre, só com o jogador por perto.
 func _draw() -> void:
-	if tipo == "criadouro":
-		_desenhar_criadouro()
+	if not ao_ar_livre() or not _nome_visivel:
 		return
-	if tipo == "plantacao":
-		_desenhar_plantacao()
-		return
-	if tipo != "runa":
-		return
-	var cor: Color = Spellbook.ELEMENTS[elemento].cor
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
-	draw_circle(Vector2.ZERO, 26.0, Color(0, 0, 0, 0.35))
-	draw_arc(Vector2.ZERO, 34.0, 0.0, TAU, 40, Color(cor, 0.55), 3.0)
-	draw_set_transform(Vector2.ZERO)
-	var frente := PackedVector2Array([Vector2(-16, -2), Vector2(-13, -60), Vector2(1, -74), Vector2(3, 6)])
-	var lado := PackedVector2Array([Vector2(3, 6), Vector2(1, -74), Vector2(14, -58), Vector2(17, -3)])
-	draw_colored_polygon(frente, Color(0.42, 0.43, 0.49))
-	draw_colored_polygon(lado, Color(0.27, 0.28, 0.33))
-	draw_polyline(PackedVector2Array([frente[0], frente[1], frente[2], lado[2], lado[3], frente[3], frente[0]]), Color(0.1, 0.1, 0.13), 1.6)
-	var n := Runas.ELEMENTOS.find(elemento)
-	var c := Vector2(-6, -36)
-	draw_circle(c, 13.0, Color(cor, 0.22))
-	# cada elemento tem o seu traçado
-	var bracos := 3 + n % 4
-	for k in bracos:
-		var v := Vector2.from_angle(TAU * k / bracos - PI * 0.5 + n * 0.3) * Vector2(7.0, 10.0)
-		draw_line(c, c + v, cor, 2.0)
-		if n >= 4:
-			draw_line(c + v, c + v.rotated(0.5) * 0.6, cor, 1.6)
-	draw_circle(c, 2.6, cor.lightened(0.5))
-	var nome := str(Spellbook.ELEMENTS[elemento].nome)
+	var txt: String = str(Spellbook.ELEMENTS[elemento].nome) if tipo == "runa" else NOMES[tipo]
+	var cor: Color = Spellbook.ELEMENTS[elemento].cor.lightened(0.3) if tipo == "runa" else Color(1.0, 0.9, 0.66)
 	var fonte := ThemeDB.fallback_font
-	draw_string_outline(fonte, Vector2(-50, 24), nome, HORIZONTAL_ALIGNMENT_CENTER, 100, 13, 4, Color(0, 0, 0, 0.8))
-	draw_string(fonte, Vector2(-50, 24), nome, HORIZONTAL_ALIGNMENT_CENTER, 100, 13, cor.lightened(0.3))
+	draw_string_outline(fonte, Vector2(-100, 24), txt, HORIZONTAL_ALIGNMENT_CENTER, 200, 13, 4, Color(0, 0, 0, 0.85))
+	draw_string(fonte, Vector2(-100, 24), txt, HORIZONTAL_ALIGNMENT_CENTER, 200, 13, cor)
 
 
 func fechar() -> void:
@@ -327,6 +291,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 
 
 var _t_casa := 0.0
+var _nome_visivel := false
 
 
 func _atualizar_casa() -> void:
@@ -334,400 +299,79 @@ func _atualizar_casa() -> void:
 
 
 func _process(delta: float) -> void:
-	if em_casa:
-		_t_casa -= delta
-		if _t_casa <= 0.0:
-			_t_casa = 0.5
+	_t_casa -= delta
+	if _t_casa <= 0.0:
+		_t_casa = 0.5
+		if em_casa:
 			_atualizar_casa()
+		elif ao_ar_livre():
+			var p = get_tree().get_first_node_in_group("player")
+			var ver: bool = p != null and Rules.gdist(p.global_position, global_position) < 11.0
+			if ver != _nome_visivel:
+				_nome_visivel = ver
+				queue_redraw()
 	# saiu de perto: o painel fecha
-	if _painel != null and (not is_instance_valid(_pl) or _pl.dead or Rules.gdist(_pl.global_position, global_position) > ALCANCE + 2.0):
+	if _painel != null and (not is_instance_valid(_pl) or _pl.dead or not perto(_pl, 2.0)):
 		fechar()
+
+
+const NOMES := {"forja": "Forja", "bigorna": "Bigorna", "joalheria": "Bancada de joalheiro", "marcenaria": "Serraria", "uniao": "Junção e encantamento de varinhas", "escrita": "Escrita e encantamento de livros",
+	"runa": "Pedra rúnica", "criadouro": "Criadouro de aranhas", "tear": "Tear", "corte": "Mesa de corte", "plantacao": "Plantação de papiro", "livraria": "Papel e livros", "curtume": "Curtume"}
+var _memoria := {}
 
 
 func _render(aviso: String) -> void:
 	if _painel == null:
 		return
 	for f in _col.get_children():
+		_col.remove_child(f)
 		f.queue_free()
-	_col.add_child(UiKit.title({"forja": "Forja", "bigorna": "Bigorna", "joalheria": "Bancada de joalheiro", "marcenaria": "Serraria", "uniao": "Junção e encantamento de varinhas", "escrita": "Escrita e encantamento de livros", "runa": "Pedra rúnica", "criadouro": "Criadouro de aranhas", "tear": "Tear", "corte": "Mesa de corte", "plantacao": "Plantação de papiro", "livraria": "Papel e livros"}[tipo]
-		+ (" de " + str(Spellbook.ELEMENTS[elemento].nome) if tipo == "runa" else ""), 22))
-	var prof: String = _profissao()
-	if tipo == "runa":
-		_col.add_child(UiKit.label("Funda 4 fragmentos numa runa e grave no cajado, na armadura ou na joia.", 13, Color(1, 0.85, 0.35)))
-	else:
-		_col.add_child(UiKit.label("%s nível %d" % [PROFISSOES[prof], _pl.nivel_de(prof)], 14, Color(1, 0.85, 0.35)))
+	_barra = null
+	_barra_txt = null
+	var nome: String = NOMES[tipo] + (" de " + str(Spellbook.ELEMENTS[elemento].nome) if tipo == "runa" else "")
+	_col.add_child(UiKit.cabeca(nome + (" %d" % (lugar + 1) if lugar > 0 else ""), 22))
+	var topo := HBoxContainer.new()
+	topo.add_theme_constant_override("separation", 14)
+	topo.custom_minimum_size.y = 34
+	_col.add_child(topo)
+	topo.add_child(_nivel_da_profissao())
+	Receitas.cabecalho(self, topo)
 	if aviso != "":
-		_col.add_child(UiKit.label(aviso, 14, Color(0.75, 0.95, 0.7)))
-	_col.add_child(UiKit.sep())
-	var rolagem := ScrollContainer.new()
-	rolagem.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	rolagem.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_col.add_child(rolagem)
-	var lista := VBoxContainer.new()
-	lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lista.add_theme_constant_override("separation", 6)
-	rolagem.add_child(lista)
-	if tipo == "forja":
-		_forja(lista)
-	elif tipo == "bigorna":
-		_bigorna(lista)
-	elif tipo == "marcenaria":
-		_marcenaria(lista)
-	elif tipo == "runa":
-		_pedra(lista)
-	elif tipo == "criadouro":
-		_criadouro(lista)
-	elif tipo == "plantacao":
-		_plantacao(lista)
-	elif tipo == "livraria":
-		_livraria(lista)
-	elif tipo == "escrita":
-		_escrita(lista)
-	elif tipo == "uniao":
-		_uniao(lista)
-	elif tipo == "tear":
-		_tear(lista)
-	elif tipo == "corte":
-		_corte(lista)
-	else:
-		_joalheria(lista)
-	_col.add_child(UiKit.button("Fechar", fechar, 15, true))
+		var ruim := aviso.begins_with("Falta") or aviso.begins_with("Sem ") or aviso.begins_with("Não") or aviso.contains(" pede ")
+		_col.add_child(UiKit.label(aviso, 14, Color(1.0, 0.66, 0.45) if ruim else Color(0.72, 0.95, 0.66)))
+	var vit := Vitrine.new()
+	vit.vazio = Receitas.vazio(self)
+	_col.add_child(vit)
+	vit.montar(Receitas.entradas(self), _pl, _memoria)
 
 
-func _linha(lista: VBoxContainer, texto: String, botoes: Array) -> void:
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 6)
-	var l := UiKit.label(texto, 13)
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	h.add_child(l)
-	for b: Array in botoes:
-		var bt := UiKit.button(b[0], b[1], 13)
-		bt.custom_minimum_size = Vector2(82, 36)
-		bt.disabled = _ocupado or not bool(b[2])
-		h.add_child(bt)
-	lista.add_child(h)
+## Quantas receitas ou bichos a vitrine desta estação mostra (para os testes).
+func entradas_n() -> int:
+	return Receitas.entradas(self).size()
 
 
-func _pedra(lista: VBoxContainer) -> void:
-	var el := elemento
-	var algo := false
-	# fundir
-	for grau in range(1, Runas.GRAUS + 1):
-		for tam in range(-1, Runas.TAMANHOS.size() - 1):
-			var id := Runas.frag(el, grau) if tam < 0 else Runas.runa(el, grau, tam)
-			var q := int(_pl.loot.get(id, 0))
-			if q == 0:
-				continue
-			algo = true
-			var vezes := q / Runas.PARA_FUNDIR
-			_linha(lista, "%s: %d" % [Loot.nome(id), q], [["Fundir 4 (5 s)", _tr(5.0, func(): return Runas.fundir(_pl, el, grau, tam)), q >= Runas.PARA_FUNDIR], ["Tudo (%d)" % vezes, _serie.bind(vezes, 5.0, func(): return Runas.fundir(_pl, el, grau, tam), "Fusão"), vezes > 1]])
-	if not algo:
-		lista.add_child(UiKit.label("Você não tem fragmentos de %s. Eles caem dos monstros desse elemento (e, dos que não têm elemento, ao acaso)." % Spellbook.ELEMENTS[el].nome, 13))
-	lista.add_child(UiKit.sep())
-	if not _pl.ferramentas.has(Marcenaria.AULA):
-		lista.add_child(UiKit.label("Para gravar a runa, peça a aula de encantamento à Aveline, a Druida (de graça).", 13))
-		return
-	# gravar: a melhor runa deste elemento que cada item aceita
-	var vestidos: Array = _pl.equipment.to_ids().values()
-	var itens: Array = _pl.bag.filter(func(i): return Runas.profissao_de(str(i)) != "")
-	itens.sort_custom(func(a, b): return vestidos.has(a) and not vestidos.has(b))
-	if itens.is_empty():
-		lista.add_child(UiKit.label("Nada para gravar: aceitam runas o cajado e as armaduras de conjunto, os anéis e os amuletos.", 13))
-	for i in itens:
-		var id := str(i)
-		var melhor := []
-		for grau in range(1, Runas.grau_maximo(id) + 1):
-			for tam in Runas.TAMANHOS.size():
-				if int(_pl.loot.get(Runas.runa(el, grau, tam), 0)) > 0 and (melhor.is_empty() or Runas.bonus_pct(grau, tam) > Runas.bonus_pct(melhor[0], melhor[1])):
-					melhor = [grau, tam]
-		var texto := "%s%s\nelementos %d/%d" % [ItemDB.get_item(id).display_name, " (vestido)" if vestidos.has(i) else "", Runas.runas_de(id).size(), Runas.vagas(_pl, id)]
-		var botoes := []
-		if not melhor.is_empty():
-			var por_que: String = Runas.falta(_pl, id, el, melhor[0], melhor[1])
-			texto += " · runa %s %s" % [Runas.TAMANHOS[melhor[1]], Runas.ROMANOS[melhor[0]]]
-			if por_que != "":
-				texto += " · " + por_que
-			botoes = [["Gravar", _tr(5.0, func(): return Runas.gravar(_pl, id, el, melhor[0], melhor[1])), por_que == ""]]
-		_linha(lista, texto, botoes)
+func _nivel_da_profissao() -> Control:
+	var prof := _profissao()
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 2)
+	v.custom_minimum_size.x = 190
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_child(UiKit.label("%s · nível %d" % [PROFISSOES[prof], _pl.nivel_de(prof)], 14, Color(1, 0.85, 0.45)))
+	var b := _nova_barra(8)
+	b.value = Profissoes.progresso(int(_pl.prof.get(prof, 0)))
+	v.add_child(b)
+	return v
 
 
-func _plantacao(lista: VBoxContainer) -> void:
-	Livros.atualizar(_pl)
-	queue_redraw()
-	var f: Dictionary = Livros._plantio(_pl)
-	lista.add_child(UiKit.label("Canteiros %d/%d · prontos: %d" % [f.canteiros.size(), Livros.canteiros(_pl), Livros.prontos(_pl)], 14))
-	_linha(lista, "Colher os prontos (%d papiros cada canteiro)" % Livros.COLHEITA, [["Colher", _tr(2.0, func(): return Livros.colher(_pl)), Livros.prontos(_pl) > 0]])
-	for faixa: int in Aranhas.FAIXAS:
-		var q := int(_pl.loot.get("semente_%d" % faixa, 0))
-		if q > 0:
-			_linha(lista, "%s: %d sementes · cresce em %d min" % [Livros.nome(faixa), q, int(Livros.tempo_crescer(faixa) / 60.0)], [["Plantar", _tr(1.0, func(): return Livros.plantar(_pl, faixa)), true]])
-	if f.canteiros.is_empty():
-		lista.add_child(UiKit.label("Compre sementes com a Zaira, a Aguadeira. Elas crescem mesmo com o jogo fechado (até 12 horas).", 13))
-
-
-func _livraria(lista: VBoxContainer) -> void:
-	if not _pl.ferramentas.has(Marcenaria.AULA_PAPEL):
-		lista.add_child(UiKit.label("Peça a aula de papel e livros à Zaira, a Aguadeira (é de graça). Ela ensina a moer, prensar e montar o livro.", 14))
-		return
-	# moer e prensar
-	var algum := false
-	for faixa: int in Aranhas.FAIXAS:
-		var pap := int(_pl.loot.get("papiro_%d" % faixa, 0))
-		var fib := int(_pl.loot.get("fibra_%d" % faixa, 0))
-		if pap > 0 or fib > 0:
-			algum = true
-			_linha(lista, "%s (nível %d)\n%d papiros · %d fibras" % [Livros.nome(faixa), faixa, pap, fib],
-				[["Moer", _tr(5.0 * (pap / 3), func(): return Livros.moer(_pl, faixa, 99)), pap >= 3], ["Prensar", _tr(5.0 * (fib / 2), func(): return Livros.prensar(_pl, faixa, 99)), fib >= 2]])
-	if not algum:
-		lista.add_child(UiKit.label("Sem papiro. Plante na plantação, ao sul da cidade (a Zaira vende as sementes). Moer e prensar pedem o pilão (Borin).", 13))
-	lista.add_child(UiKit.sep())
-	# montar o livro do conjunto
-	var faixa_c: int = Livros.faixa_do_conjunto(_ordem)
-	var mat: Array = _pl.Series.MATERIAIS[_ordem - 1]
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 6)
-	for passo in [-5, -1]:
-		h.add_child(UiKit.button("‹" if passo == -1 else "«", _mudar.bind(passo), 16))
-	var t := UiKit.label("Livro do conjunto %d · %s\nníveis %d a %d" % [_ordem, mat[0], (_ordem - 1) * 10 + 1, _ordem * 10], 14, mat[2])
-	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	h.add_child(t)
-	for passo in [1, 5]:
-		h.add_child(UiKit.button("›" if passo == 1 else "»", _mudar.bind(passo), 16))
-	lista.add_child(h)
-	var falta: String = Livros.falta_livro(_pl, _ordem)
-	_linha(lista, "Livro: %d × %s + 1 × %s%s" % [Livros.FOLHAS_LIVRO, Loot.nome("folha_%d" % faixa_c), Loot.nome(Livros.COURO), "" if falta == "" else "\nfalta: " + falta],
-		[["Montar", _tr(float(Series_.nivel_confeccao(_ordem, "livro")), func(): return Livros.montar(_pl, _ordem)), falta == ""]])
-
-
-## Biblioteca do Corvin: escrever páginas nos livros (cada página dá força a um tipo de magia).
-func _escrita(lista: VBoxContainer) -> void:
-	if not _pl.ferramentas.has(Marcenaria.AULA_ESCRITA):
-		lista.add_child(UiKit.label("Peça a aula de escrita ao Corvin, o Escriba (é de graça). Ele ensina a escrever nos livros e a encantá-los.", 14))
-		return
-	_pl.compactar_bolsa()
-	var livros: Array = _pl.bag.filter(func(i): return Livros.eh_livro(str(i)))
-	if livros.is_empty():
-		lista.add_child(UiKit.label("Nenhum livro de conjunto na mochila.", 13))
-		return
-	var tipos: Array = Livros.TIPOS.keys()
-	lista.add_child(UiKit.button("Escrever: " + str(Livros.TIPOS[_tipo_escrita]) + "  (toque para trocar)", func():
-		_tipo_escrita = tipos[(tipos.find(_tipo_escrita) + 1) % tipos.size()]
-		_render(""), 13))
-	for i in livros:
-		var id := str(i)
-		var por_que: String = Livros.falta_pagina(_pl, id, _tipo_escrita)
-		var pags: Array = Livros.paginas_de(id)
-		var texto := "%s\npáginas %d/%d: %s" % [ItemDB.get_item(id).display_name, pags.size(), Livros.vagas(_pl), ", ".join(PackedStringArray(pags.map(func(p): return str(Livros.TIPOS[p]))))]
-		if por_que != "":
-			texto += "\nfalta: " + por_que
-		_linha(lista, texto, [["Escrever", _tr(float(Series_.nivel_confeccao(Runas.ordem_do_item(id), "livro")), func(): return Livros.escrever(_pl, id, _tipo_escrita)), por_que == ""]])
-
-
-func _criadouro(lista: VBoxContainer) -> void:
-	Aranhas.atualizar(_pl)
-	queue_redraw()
-	var f: Dictionary = Aranhas._fazenda(_pl)
-	var comem: int = Aranhas.alimentadas(_pl).size()
-	lista.add_child(UiKit.label("Aranhas %d/%d (alimentadas: %d) · colmeias %d/%d" % [f.aranhas.size(), Aranhas.vagas(_pl), comem, f.colmeias.size(), Aranhas.vagas_colmeia(_pl)], 14))
-	if f.aranhas.is_empty():
-		lista.add_child(UiKit.label("Vazio. Aprenda o Laço de Captura com Corvin, atordoe uma aranha e capture. Sem abelha não há teia: capture também uma colmeia.", 13))
-	elif comem < f.aranhas.size():
-		lista.add_child(UiKit.label("Há aranha com fome: ponha uma colmeia da faixa dela ou maior.", 13, Color(1.0, 0.7, 0.4)))
-	_linha(lista, "Teias prontas: %d" % Aranhas.teias_prontas(_pl), [["Colher", _tr(2.0, func(): return Aranhas.colher(_pl)), Aranhas.teias_prontas(_pl) > 0]])
-	for faixa: int in Aranhas.FAIXAS:
-		var q: int = f.aranhas.filter(func(a): return int(a[0]) == faixa).size()
-		if q > 0:
-			_linha(lista, "%d aranha(s) de %s · uma teia a cada %d min" % [q, Aranhas.nome_tecido(faixa), int(Aranhas.tempo_teia(faixa) / 60.0)], [["Soltar 1", _tr(1.0, func(): return Aranhas.soltar(_pl, faixa)), true]])
-		var c := int(_pl.loot.get("colmeia_%d" % faixa, 0))
-		if c > 0:
-			_linha(lista, "Colmeia de nível %d na mochila: %d" % [faixa, c], [["Colocar", _tr(2.0, func(): return Aranhas.por_colmeia(_pl, faixa)), true]])
-
-
-func _tear(lista: VBoxContainer) -> void:
-	var algum := false
-	for faixa: int in Aranhas.FAIXAS:
-		var q := int(_pl.loot.get("teia_%d" % faixa, 0))
-		if q == 0:
-			continue
-		algum = true
-		var da: int = q / Aranhas.TEIAS_POR_TECIDO
-		var pode: bool = da > 0 and _pl.nivel_de("alfaiataria") >= faixa
-		_linha(lista, "%s (nível %d)\n%d teias · %d por tecido" % [Aranhas.nome_tecido(faixa), faixa, q, Aranhas.TEIAS_POR_TECIDO],
-			[["Tecer 1", _tr(5.0, func(): return Aranhas.tecer(_pl, faixa, 1)), pode], ["Tudo (%d)" % da, _tr(5.0 * da, func(): return Aranhas.tecer(_pl, faixa, da)), pode]])
-	if not algum:
-		lista.add_child(UiKit.label("Você não tem teias. Elas vêm do criadouro, a oeste da cidade.", 13))
-
-
-func _corte(lista: VBoxContainer) -> void:
-	var faixa: int = Aranhas.faixa_do_conjunto(_ordem)
-	var mat: Array = _pl.Series.MATERIAIS[_ordem - 1]
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 6)
-	for passo in [-5, -1]:
-		h.add_child(UiKit.button("‹" if passo == -1 else "«", _mudar.bind(passo), 16))
-	var t := UiKit.label("Conjunto %d · %s\níveis %d a %d · tecido: %s" % [_ordem, mat[0], (_ordem - 1) * 10 + 1, _ordem * 10, Aranhas.nome_tecido(faixa)], 14, mat[2])
-	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	h.add_child(t)
-	for passo in [1, 5]:
-		h.add_child(UiKit.button("›" if passo == 1 else "»", _mudar.bind(passo), 16))
-	lista.add_child(h)
-	for peca: Array in Aranhas.PECAS:
-		var por_que: String = Aranhas.falta_peca(_pl, _ordem, peca)
-		var texto := "%s: %d × %s" % [peca[1], int(peca[2]), Aranhas.nome_tecido(faixa)]
-		if por_que != "":
-			texto += "\nfalta: " + por_que
-		_linha(lista, texto, [["Cortar", _tr(float(Series_.nivel_confeccao(_ordem, str(peca[0]))), func(): return Aranhas.cortar(_pl, _ordem, peca)), por_que == ""]])
-
-
-func _forja(lista: VBoxContainer) -> void:
-	var metais: Dictionary = Ferraria.Rocha.metais()
-	var algum := false
-	for id: String in metais:
-		var m: Dictionary = metais[id]
-		var tem := int(_pl.loot.get("min_" + id, 0))
-		if tem == 0 and int(_pl.loot.get("lingote_" + id, 0)) == 0:
-			continue
-		algum = true
-		var da: int = Ferraria.lingotes_possiveis(_pl, id)
-		var pode: bool = da > 0 and _pl.nivel_de("ferraria") >= int(m.nivel)
-		_linha(lista, "%s (nível %d)\n%d minérios · %d por lingote · 5 s cada · %d lingotes guardados" % [m.nome, int(m.nivel), tem, Ferraria.minerio_por_lingote(m), int(_pl.loot.get("lingote_" + id, 0))],
-			[["Fundir 1 (5 s)", _tr(5.0, func(): return Ferraria.fundir(_pl, id, 1)), pode], ["Tudo (%d · %d s)" % [da, 5 * da], _serie.bind(da, 5.0, func(): return Ferraria.fundir(_pl, id, 1)), pode]])
-	if not algum:
-		lista.add_child(UiKit.label("Você não tem minérios. Compre uma picareta com o Borin e minere rochas pelo mapa.", 13))
-
-
-func _bigorna(lista: VBoxContainer) -> void:
-	var metal: String = Ferraria.metal_do_conjunto(_ordem)
-	var mat: Array = _pl.Series.MATERIAIS[_ordem - 1]
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 6)
-	for passo in [-5, -1]:
-		h.add_child(UiKit.button("‹" if passo == -1 else "«", _mudar.bind(passo), 16))
-	var t := UiKit.label("Conjunto %d · %s\níveis %d a %d · metal: %s" % [_ordem, mat[0], (_ordem - 1) * 10 + 1, _ordem * 10, Ferraria.Rocha.metais()[metal].nome], 14, mat[2])
-	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	h.add_child(t)
-	for passo in [1, 5]:
-		h.add_child(UiKit.button("›" if passo == 1 else "»", _mudar.bind(passo), 16))
-	lista.add_child(h)
-	for peca: Array in Ferraria.PECAS:
-		var por_que: String = Ferraria.falta(_pl, _ordem, peca)
-		var texto := "%s: %d lingotes + %d × %s" % [peca[1], int(peca[2]), Ferraria.ACABAMENTOS, Loot.nome(str(Ferraria.FAIXAS[metal][2]))]
-		if por_que != "":
-			texto += "\nfalta: " + por_que
-		_linha(lista, texto, [["Forjar", _tr(float(Series_.nivel_confeccao(_ordem, str(peca[0]))), func(): return Ferraria.forjar(_pl, _ordem, peca)), por_que == ""]])
-	var falta_v: String = Ferraria.falta_varinha(_pl, _ordem)
-	var tv := "Varinha de metal (sem pedra): %d lingotes de %s. A Aveline junta com a pedra." % [Ferraria.CORPO_LINGOTES, Ferraria.Rocha.metais()[metal].nome]
-	if falta_v != "":
-		tv += "\nfalta: " + falta_v
-	_linha(lista, tv, [["Forjar", _tr(5.0, func(): return Ferraria.varinha(_pl, _ordem)), falta_v == ""]])
-
-
-func _marcenaria(lista: VBoxContainer) -> void:
-	var madeira := Marcenaria.madeira_do_conjunto(_ordem)
-	var mat: Array = _pl.Series.MATERIAIS[_ordem - 1]
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 6)
-	for passo in [-5, -1]:
-		h.add_child(UiKit.button("‹" if passo == -1 else "«", _mudar.bind(passo), 16))
-	var t := UiKit.label("Varinha do conjunto %d · %s\nníveis %d a %d · madeira: %s" % [_ordem, mat[0], (_ordem - 1) * 10 + 1, _ordem * 10, Marcenaria.Rocha.madeiras()[madeira].nome], 14, mat[2])
-	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	h.add_child(t)
-	for passo in [1, 5]:
-		h.add_child(UiKit.button("›" if passo == 1 else "»", _mudar.bind(passo), 16))
-	lista.add_child(h)
-	var por_que: String = Marcenaria.falta_corpo(_pl, _ordem)
-	var texto := "Varinha de madeira (sem pedra): %d toras. A Aveline junta com a pedra e encanta." % Marcenaria.TORAS
-	if por_que != "":
-		texto += "\nfalta: " + por_que
-	var vezes: int = int(_pl.loot.get("tora_" + madeira, 0)) / Marcenaria.TORAS
-	_linha(lista, texto, [["Serrar (5 s)", _tr(5.0, func(): return Marcenaria.serrar(_pl, _ordem)), por_que == ""], ["Tudo (%d)" % vezes, _serie.bind(vezes, 5.0, func(): return Marcenaria.serrar(_pl, _ordem), "Varinha"), por_que == "" and vezes > 1]])
-	lista.add_child(UiKit.label("Toras: %d de %s" % [int(_pl.loot.get("tora_" + madeira, 0)), Marcenaria.Rocha.madeiras()[madeira].nome], 13, UiKit.DIM))
-
-
-## Casa da Aveline: junta o corpo da varinha (madeira ou metal) com a pedra e grava runas.
-func _uniao(lista: VBoxContainer) -> void:
-	if elemento == "" or not Spellbook.ELEMENTS.has(elemento):
-		elemento = "fogo"
-	if not _pl.ferramentas.has(Marcenaria.AULA):
-		lista.add_child(UiKit.label("Peça a aula de junção à Aveline, a Druida (é de graça). Ela ensina a juntar a varinha com a pedra e a encantá-la.", 14))
-		return
-	var mat: Array = _pl.Series.MATERIAIS[_ordem - 1]
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 6)
-	for passo in [-5, -1]:
-		h.add_child(UiKit.button("‹" if passo == -1 else "«", _mudar.bind(passo), 16))
-	var t := UiKit.label("Cajado do conjunto %d · %s\nníveis %d a %d" % [_ordem, mat[0], (_ordem - 1) * 10 + 1, _ordem * 10], 14, mat[2])
-	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	h.add_child(t)
-	for passo in [1, 5]:
-		h.add_child(UiKit.button("›" if passo == 1 else "»", _mudar.bind(passo), 16))
-	lista.add_child(h)
-	for tipo_c in ["madeira", "metal"]:
-		var por_que: String = Marcenaria.falta(_pl, _ordem, tipo_c)
-		var texto := "Juntar: %s + %s" % [Loot.nome(Marcenaria.corpo_id(_ordem, tipo_c)), Loot.nome("foco_" + Joalheria.metal(_ordem))]
-		if por_que != "":
-			texto += "\nfalta: " + por_que
-		_linha(lista, texto, [["Juntar", _tr(float(Series_.nivel_confeccao(_ordem, "cajado")), func(): return Marcenaria.fazer(_pl, _ordem, tipo_c)), por_que == ""]])
-	lista.add_child(UiKit.sep())
-	lista.add_child(UiKit.label("Encantar: escolha o elemento da runa (toque para trocar)", 13, Color(1, 0.85, 0.35)))
-	var els: Array = Runas.ELEMENTOS
-	lista.add_child(UiKit.button("Elemento: " + str(Spellbook.ELEMENTS[elemento].nome), func():
-		elemento = els[(els.find(elemento) + 1) % els.size()]
-		_render(""), 13))
-	_pedra(lista)
-
-
-func _joalheria(lista: VBoxContainer) -> void:
-	var metal := Joalheria.metal(_ordem)
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 6)
-	for passo in [-5, -1]:
-		h.add_child(UiKit.button("‹" if passo == -1 else "«", _mudar.bind(passo), 16))
-	var t := UiKit.label("Joias dos níveis %d a %d\n2 lingotes de %s (tem %d)" % [(_ordem - 1) * 10 + 1, _ordem * 10, metal, int(_pl.loot.get("lingote_" + metal, 0))], 14)
-	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	h.add_child(t)
-	for passo in [1, 5]:
-		h.add_child(UiKit.button("›" if passo == 1 else "»", _mudar.bind(passo), 16))
-	lista.add_child(h)
-	var minhas: Array = Joalheria.GEMAS.keys().filter(func(g): return int(_pl.loot.get("gema_" + g, 0)) > 0)
-	if minhas.is_empty():
-		lista.add_child(UiKit.label("Você não tem gemas. Elas caem de monstros (raramente) e de chefes (sempre).", 13))
-		return
-	if not minhas.has(_segunda):
-		_segunda = ""
-	var rot := "2ª gema do colar: %s" % (Joalheria.GEMAS[_segunda][0] if _segunda != "" else "nenhuma")
-	lista.add_child(UiKit.button(rot, _trocar_segunda.bind(minhas), 13))
-	for g: String in minhas:
-		var d: Array = Joalheria.GEMAS[g]
-		var colar: Array = [g] if _segunda == "" else [g, _segunda]
-		var falta_a: String = Joalheria.falta(_pl, _ordem, [g])
-		var falta_c: String = Joalheria.falta(_pl, _ordem, colar, true)
-		var txt := "%s (%d) · +%d%% de %s" % [d[0], int(_pl.loot.get("gema_" + g, 0)), int(round(float(d[4]) * 100.0)), " e ".join(PackedStringArray(d[3]))]
-		if falta_a != "":
-			txt += "\nfalta: " + falta_a
-		_linha(lista, txt, [["Anel", _tr(float(Series_.nivel_confeccao(_ordem, "anel")), func(): return Joalheria.criar(_pl, _ordem, false, [g])), falta_a == ""],
-			["Colar", _tr(float(Series_.nivel_confeccao(_ordem, "amuleto")), func(): return Joalheria.criar(_pl, _ordem, true, colar)), falta_c == ""],
-			["Foco", _tr(float(Series_.nivel_confeccao(_ordem, "foco")), func(): return Joalheria.criar_foco(_pl, _ordem, g)), Joalheria.falta_foco(_pl, _ordem, g) == ""]])
-		var n_g := int(_pl.loot.get("gema_" + g, 0))
-		var n_l := int(_pl.loot.get("lingote_" + metal, 0))
-		var n_a := mini(n_g, n_l / Joalheria.LINGOTES)
-		var n_c := mini(n_g / colar.count(g), n_l / Joalheria.LINGOTES)
-		if colar.size() > 1:
-			n_c = mini(n_c, int(_pl.loot.get("gema_" + _segunda, 0)))
-		var n_f := mini(n_g, n_l)
-		var t_a := float(Series_.nivel_confeccao(_ordem, "anel"))
-		var t_c := float(Series_.nivel_confeccao(_ordem, "amuleto"))
-		var t_f := float(Series_.nivel_confeccao(_ordem, "foco"))
-		_linha(lista, "   Fazer tudo com %s" % d[0], [["Anéis (%d)" % n_a, _serie.bind(n_a, t_a, func(): return Joalheria.criar(_pl, _ordem, false, [g]), "Anel"), falta_a == "" and n_a > 1],
-			["Colares (%d)" % n_c, _serie.bind(n_c, t_c, func(): return Joalheria.criar(_pl, _ordem, true, colar), "Colar"), falta_c == "" and n_c > 1],
-			["Focos (%d)" % n_f, _serie.bind(n_f, t_f, func(): return Joalheria.criar_foco(_pl, _ordem, g), "Foco"), Joalheria.falta_foco(_pl, _ordem, g) == "" and n_f > 1]])
+func _nova_barra(alto: float) -> ProgressBar:
+	var b := ProgressBar.new()
+	b.max_value = 1.0
+	b.step = 0.001
+	b.show_percentage = false
+	b.custom_minimum_size = Vector2(0, alto)
+	b.add_theme_stylebox_override("background", UiKit.inner(Color(0.05, 0.03, 0.025), Color(0.42, 0.3, 0.17), 3, 0))
+	b.add_theme_stylebox_override("fill", UiKit.inner(Color(0.78, 0.36, 0.1), Color(1.0, 0.72, 0.3), 3, 0))
+	return b
 
 
 func _trocar_segunda(minhas: Array) -> void:
@@ -744,8 +388,41 @@ func _mudar(passo: int) -> void:
 ## O personagem trabalha um instante (martelo desenhado) e então o resultado sai.
 ## Tempo de trabalho: lingote 5 s cada; item 1 s por nível dele (nível 50 = 50 s). O resultado só
 ## sai no fim; fechar o painel ou sair de perto cancela sem gastar nada.
-func _tr(segundos: float, fazer: Callable) -> Callable:
-	return _trabalhar.bind(fazer, segundos)
+func _tr(segundos: float, fazer: Callable, gesto := "") -> Callable:
+	return _trabalhar.bind(fazer, segundos, gesto)
+
+
+## O movimento e a ferramenta de cada ofício (CharacterVisual.FERRAMENTAS).
+const GESTOS := {"forja": "forge", "bigorna": "forge", "joalheria": "forge", "runa": "forge", "uniao": "forge", "marcenaria": "saw", "tear": "weave", "corte": "scissor",
+	"livraria": "pestle", "escrita": "quill", "curtume": "scrape", "criadouro": "scissor", "plantacao": "reap"}
+## A cor do que salta da bancada a cada golpe.
+const LASCAS := {"forja": Color(1.0, 0.62, 0.2), "bigorna": Color(1.0, 0.7, 0.3), "joalheria": Color(0.8, 0.9, 1.0), "marcenaria": Color(0.85, 0.65, 0.38), "curtume": Color(0.55, 0.36, 0.2),
+	"livraria": Color(0.75, 0.8, 0.5), "corte": Color(0.8, 0.78, 0.85), "tear": Color(0.85, 0.88, 0.95), "criadouro": Color(0.9, 0.93, 1.0), "plantacao": Color(0.5, 0.75, 0.3)}
+
+
+func _bater(gesto: String) -> void:
+	_pl.play_action(gesto if gesto != "" else str(GESTOS.get(tipo, "forge")), 0.55)
+	var cor = Spellbook.ELEMENTS[elemento].cor if tipo in ["runa", "uniao"] and Spellbook.ELEMENTS.has(elemento) else LASCAS.get(tipo)
+	if cor == null or randf() < 0.5:
+		return
+	var p := CPUParticles2D.new()
+	p.one_shot = true
+	p.emitting = true
+	p.amount = 7
+	p.lifetime = 0.55
+	p.explosiveness = 0.95
+	p.direction = Vector2(0, -1)
+	p.spread = 65.0
+	p.initial_velocity_min = 25.0
+	p.initial_velocity_max = 75.0
+	p.gravity = Vector2(0, 220)
+	p.scale_amount_min = 1.0
+	p.scale_amount_max = 2.2
+	p.color = cor
+	p.z_index = 3
+	p.position = (global_position - _pl.global_position).limit_length(26.0) + Vector2(0, -34)
+	_pl.add_child(p)
+	p.finished.connect(p.queue_free)
 
 
 var _trabalho := 0  # número do trabalho em curso (para cancelar)
@@ -753,7 +430,7 @@ var _barra: ProgressBar
 var _barra_txt: Label
 
 
-func _trabalhar(fazer: Callable, segundos := 1.0) -> void:
+func _trabalhar(fazer: Callable, segundos := 1.0, gesto := "") -> void:
 	if _ocupado:
 		return
 	_ocupado = true
@@ -777,9 +454,8 @@ func _trabalhar(fazer: Callable, segundos := 1.0) -> void:
 		prox_golpe -= dt
 		prox_fx -= dt
 		if prox_golpe <= 0.0:
-			# forja, bigorna, joalheria, marcenaria e pedras: o golpe de martelo; o resto, o gesto de trabalho
 			prox_golpe = 0.4
-			_pl.play_action("forge" if tipo in ["forja", "bigorna", "joalheria", "marcenaria", "runa", "uniao"] else "cast", 0.55)
+			_bater(gesto)
 		if _barra != null and is_instance_valid(_barra):
 			_barra.value = t / segundos
 			_barra_txt.text = "Trabalhando... %d s" % int(ceil(segundos - t))
@@ -819,7 +495,7 @@ func _serie(quantos: int, cada: float, um: Callable, rotulo := "Lingote") -> voi
 			prox_golpe -= dt
 			if prox_golpe <= 0.0:
 				prox_golpe = 0.4
-				_pl.play_action("forge" if tipo in ["forja", "bigorna", "joalheria", "marcenaria", "runa", "uniao"] else "cast", 0.55)
+				_bater("")
 			if _barra != null and is_instance_valid(_barra):
 				_barra.value = t / cada
 				_barra_txt.text = "%s %d de %d · %d s · prontos: %d de %d" % [rotulo, i + 1, quantos, int(ceil(cada - t)), feitos, quantos]
@@ -837,39 +513,21 @@ func _serie(quantos: int, cada: float, um: Callable, rotulo := "Lingote") -> voi
 ## Painel com a barra de tempo enquanto trabalha.
 func _render_ocupado(segundos: float) -> void:
 	_render("")
-	_barra = ProgressBar.new()
-	_barra.max_value = 1.0
-	_barra.show_percentage = false
-	_barra.custom_minimum_size = Vector2(0, 18)
-	_col.add_child(_barra)
-	_col.move_child(_barra, 2)
-	_barra_txt = UiKit.label("Trabalhando... %d s" % int(ceil(segundos)), 13, Color(0.8, 0.95, 0.8))
-	_col.add_child(_barra_txt)
-	_col.move_child(_barra_txt, 3)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 10)
+	_barra = _nova_barra(18)
+	_barra.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_barra.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(_barra)
+	_barra_txt = UiKit.label("Trabalhando... %d s" % int(ceil(segundos)), 13, Color(0.95, 0.88, 0.7))
+	h.add_child(_barra_txt)
+	h.add_child(UiKit.botao("Parar", _cancelar, 12))
+	_col.add_child(h)
 
 
-class Martelo extends Node2D:
-	var lado := 1.0
-	var _t := 0.0
-
-	func _process(delta: float) -> void:
-		_t += delta
-		queue_redraw()
-		if _t >= 1.0:
-			queue_free()
-
-	func _draw() -> void:
-		var mao := Vector2(13.0 * lado, -52)
-		var f := fmod(_t, 0.5) / 0.5
-		var ang := lerpf(0.2, -2.0, f / 0.65) if f < 0.65 else lerpf(-2.0, 0.5, (f - 0.65) / 0.2)
-		var dir := Vector2(cos(ang) * lado, sin(minf(ang, 0.5)))
-		var ponta := mao + dir * 24.0
-		var n := dir.orthogonal()
-		draw_line(mao - dir * 4.0, ponta, Color(0.55, 0.37, 0.18), 3.2)
-		draw_colored_polygon(PackedVector2Array([ponta + n * 9 - dir * 5, ponta + n * 9 + dir * 5, ponta + dir * 5, ponta - dir * 5]), Color(0.68, 0.7, 0.76))
-		draw_colored_polygon(PackedVector2Array([ponta - dir * 5, ponta + dir * 5, ponta - n * 9 + dir * 5, ponta - n * 9 - dir * 5]), Color(0.4, 0.42, 0.48))
-		if f > 0.82:
-			var alvo := Vector2(30.0 * lado, -30)
-			for i in 6:
-				var v := Vector2.from_angle(-PI * 0.5 + (i - 2.5) * 0.5) * (8.0 + (f - 0.82) * 90.0)
-				draw_line(alvo + v * 0.5, alvo + v, Color(1.0, 0.75, 0.3, 1.0 - (f - 0.82) * 5.0), 1.6)
+func _cancelar() -> void:
+	_trabalho += 1
+	_ocupado = false
+	if is_instance_valid(_pl) and CharacterVisual.FERRAMENTAS.has(_pl.anim):
+		_pl.play_action("idle", 0.0)
+	_render("")

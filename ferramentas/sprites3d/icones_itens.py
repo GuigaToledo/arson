@@ -261,6 +261,31 @@ def bancada():
     m = MADEIRA(); caixa((0, 0, .1), (1.9, .95, .16), m); [caixa((x, y, -.42), (.16, .16, .9), m) for x in (-.8, .8) for y in (-.36, .36)]; caixa((0, 0, -.55), (1.6, .7, .07), m); a = ACO(); caixa((-.45, -.1, .28), (.42, .3, .2), FERRO()); cristal((.25, -.15, .35), .35, .15, mat((.9, .05, .1), .05, trans=.4, emi=.4)); bola((.65, .1, .32), .16, OURO()); tubo(bez([(.1, .2, .2), (.2, .3, .7), (.5, .1, .8)]), .03, a)
 @ic
 def moeda(): o = OURO(); [cil((x, y, z), (x + .04, y - .02, z + .13), .48, .48, o, 40, .03) for x, y, z in ((-.35, .2, -.8), (-.3, .22, -.64), (-.38, .18, -.48), (.45, -.1, -.8), (.42, -.12, -.64), (-.33, .2, -.32))]; cil((.1, -.52, -.25), (.13, -.4, -.2), .5, .5, o, 40, .03); cil((.09, -.55, -.26), (.1, -.5, -.24), .34, .34, mat((.7, .38, .1), .4, 1), 6, .02)
+@ic
+def couro():                                                         # rolo de couro curtido, com a correia
+    m = mat(NEUTRO, .6, 0, .5, 9); P = []; Rr = []
+    grade(lambda u, v: ((v - .5) * 1.7 + .05 * math.sin(u * 9), -(.12 + .42 * u) * math.sin(u * 15) - .05, -.05 + (.12 + .42 * u) * math.cos(u * 15)), 90, 16, m, .07)
+    grade(lambda u, v: ((v - .5) * 1.7 + .10 * math.sin(v * 9) * u, -.34 - .55 * u, -.52 - .10 * u + .05 * math.sin(v * 11)), 14, 22, m, .07)
+@ic
+def couro_f():
+    m = COURO((.16, .07, .03))
+    for x in (-.45, .45): tubo([(x, -math.sin(a) * .62 - .05, -.05 + math.cos(a) * .62) for a in [i * .20 for i in range(33)]], .055, m, 10, 1.6)
+    o = OURO(); [caixa((x, -.66, .10), (.20, .06, .22), o, .03) for x in (-.45, .45)]
+@ic
+def kit_fazenda_f():                                                 # estacas amarradas, teia e fardo de seda
+    m = MADEIRA()
+    for i, (x, y) in enumerate(((-.42, .2), (-.18, -.1), (.08, .2), (.32, -.12))): cil((x - .25, y, -.9), (x + .25, y, .55 + .1 * (i % 2)), .13, .12, m); cil((x + .25, y, .55 + .1 * (i % 2)), (x + .32, y, .85 + .1 * (i % 2)), .12, .01, m)
+    c = mat((.75, .6, .35), .8, 0, .8, 16)
+    for z in (-.5, .15): tubo([(math.cos(a) * .58 + .17 * z, math.sin(a) * .36 + .03, z + .02 * math.sin(a * 3)) for a in [i * .21 for i in range(31)]], .055, c, 8)
+    s = mat((.85, .88, .95), .6, 0, .3, 9); bola((.55, -.55, -.60), .34, s, (1.15, 1, .95), rug=.1)
+    for k in range(6): tubo([(.55 + math.cos(a) * .36 * math.cos(k * .5), -.55 + math.cos(a) * .33 * math.sin(k * .5) * .9, -.60 + math.sin(a) * .335) for a in [i * .21 for i in range(31)]], .018, mat((.6, .64, .72), .6), 6)
+@ic
+def kit_plantacao_f():                                               # caixote com terra e mudas de papiro
+    m = MADEIRA(); [caixa((0, y, z), (1.6, .07, .24), m, .03) for y in (-.5, .5) for z in (-.72, -.46, -.20)]; [caixa((x, 0, z), (.07, 1.0, .24), m, .03) for x in (-.78, .78) for z in (-.72, -.46, -.20)]
+    bola((0, 0, -.42), .5, mat((.12, .07, .04), .95, 0, 1.0, 9), (1.5, .95, .7), rug=.2); v = mat((.18, .42, .08), .5, 0, .2, 9)
+    for i, (x, y, h) in enumerate(((-.45, .1, 1.0), (-.15, -.15, 1.25), (.12, .15, 1.45), (.42, -.05, 1.05), (.25, -.25, .8), (-.35, -.25, .75))):
+        t = V((x * 1.35, y, -.15 + h)); tubo(bez([(x, y, -.2), (x, y, h * .5), t], 12), .032, v, 8)
+        for k in range(16): a = k * 2.4; q = math.sqrt((k + .5) / 16); d = V((math.cos(a) * q, math.sin(a) * q, 1 - q * .8)); tubo(bez([t, t + d * .2, t + d * .34 - V((0, 0, .10 * q))], 6), [.018, .016, .014, .012, .010, .004], v, 5)
 I['cristal'] = cristal_; I['gema'] = gema_
 fixos = [o for o in sc.collection.objects]
 for nome, f in I.items():

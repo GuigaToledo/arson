@@ -9,10 +9,12 @@ const Series := preload("res://scripts/equipment/item_series.gd")
 const AuraSerie := preload("res://scripts/character/aura_serie.gd")
 var _aura_serie: Node2D
 ## Animações com ritmo próprio (quadros por segundo).
-const RITMO := {"sleep": 2.2, "wake": 5.5, "dive": 12.0, "mine": 8.0 / 0.9, "chop": 8.0 / 0.9, "forge": 8.0 / 0.8}
+const RITMO := {"sleep": 2.2, "wake": 5.5, "dive": 12.0, "mine": 8.0 / 0.9, "chop": 8.0 / 0.9, "forge": 8.0 / 0.8,
+	"saw": 6.0 / 0.8, "scissor": 6.0 / 0.9, "pestle": 6.0 / 0.9, "quill": 6.0 / 1.2, "scrape": 6.0 / 1.0, "weave": 6.0 / 1.1, "reap": 6.0 / 0.9, "hoe": 8.0 / 0.9}
 ## Animações de coleta: a ferramenta toma o lugar da arma (e a mão esquerda fica livre no cabo).
 ## Vale também para os outros jogadores, que só recebem o nome da animação.
-const FERRAMENTAS := {"mine": "picareta", "chop": "machado", "forge": "martelo"}
+const FERRAMENTAS := {"mine": "picareta", "chop": "machado", "forge": "martelo", "saw": "serrote", "scissor": "tesoura", "pestle": "pilao",
+	"quill": "pena", "scrape": "raspador", "weave": "lancadeira", "reap": "foice", "hoe": "enxada"}
 ## Voando na nuvem (nuvem_voadora.gd): direção em 16 avos de volta; menor que 0 = de pé.
 var sentado := -1.0
 var na_mao := ""  # ferramenta empunhada agora ("" = o equipamento normal)
@@ -172,6 +174,8 @@ static func _ferramenta(qual: String) -> EquipmentItem:
 	it.placeholder_style = StringName(qual)
 	it.placeholder_color = Color(0.5, 0.33, 0.19)    # cabo de madeira
 	it.placeholder_accent = Color(0.74, 0.77, 0.84)  # cabeça de ferro
+	if not qual in ["picareta", "machado", "martelo"]:
+		it.placeholder_color = Color(0.8, 0.8, 0.8)      # as novas já trazem a cor do cabo no desenho
 	return it
 
 

@@ -9,6 +9,7 @@ const AuraSet := preload("res://scripts/character/aura_serie.gd")
 
 var item: EquipmentItem = null
 var loot_id := ""
+var so_icone := false   # só a figura, sem a moldura (o que salta da rocha)
 var count := 0
 var slot := -1
 var selected := false
@@ -106,6 +107,9 @@ func _draw() -> void:
 	var sb := UiKit.inner(Color(0.05, 0.035, 0.03), rc if not selected else Color(1, 0.85, 0.45), 6, 0)
 	sb.set_border_width_all(2 if selected or item or loot_id != "" else 1)
 	sb.shadow_color = Color(0, 0, 0, 0)
+	if so_icone:
+		_loot_icon(size * 0.5, size.x / 52.0, Loot.cor(loot_id), Loot.forma(loot_id))
+		return
 	draw_style_box(sb, r)
 	# brilho interno da raridade
 	if item or loot_id != "":

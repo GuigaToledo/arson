@@ -196,7 +196,7 @@ for item in SPEC.split(","):
                     arm.pose.bones[b].matrix_basis = m
                 bpy.context.view_layer.update()
             else:
-                fr = 1 + round(k * (fend - 1) / max(1, (nq if jogo in ("idle", "walk", "run") else nq - 1)))
+                fr = 1 + round(k * (fend - 1) / max(1, (nq if jogo in ("idle", "walk", "run", "craft", "collect") else nq - 1)))
                 R.quadro(fr)
             # braços, cajado, livro e escudo na pose do quadro
             if not SENTADO:

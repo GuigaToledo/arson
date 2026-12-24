@@ -844,7 +844,7 @@ func _teste_livros() -> void:
 	var colheu: String = L.colher(player)
 	var papiros := int(player.loot.get("papiro_1", 0))
 	print("LIVROS plantar='", plantou, "' cedo='", cedo, "' prontos=", prontos, " colheu='", colheu, "' papiros=", papiros, " canteiros=", L.canteiros(player), " tempo1=", L.tempo_crescer(1), " tempo450=", L.tempo_crescer(450))
-	ok = ok and plantou.begins_with("Plantado") and cedo.begins_with("Nada") and prontos == 2 and papiros == 6 and L.canteiros(player) == 6 and L.tempo_crescer(1) == 1800.0 and L.tempo_crescer(450) == 10800.0
+	ok = ok and plantou.begins_with("Plantado") and cedo.begins_with("Nada") and prontos == 2 and papiros == 6 and L.canteiros(player) == 12 and L.tempo_crescer(1) == 1800.0 and L.tempo_crescer(450) == 10800.0
 	# pilão, prensa e livro
 	var sem_pilao: String = L.moer(player, 1, 9)
 	player.ferramentas = ["pilao", "pena_tinta"]
@@ -855,7 +855,7 @@ func _teste_livros() -> void:
 	var folhas := int(player.loot.get("folha_1", 0))
 	print("LIVROS sem pilao='", sem_pilao, "' fibras=", fibras, " folhas=", folhas)
 	ok = ok and sem_pilao.begins_with("Falta") and fibras == 32 and folhas == 16
-	player.loot["pele_lobo"] = 2
+	player.loot["curtido_1"] = 2
 	var sem_nivel: String = L.falta_livro(player, 1)
 	player.prof["encadernacao"] = 3000
 	var livro_msg: String = L.montar(player, 1)
@@ -882,7 +882,7 @@ func _teste_livros() -> void:
 	R.gravar(player, g3, "fogo", 1, 0)
 	var g4 := str(player.bag[0])
 	var it: EquipmentItem = ItemDB.get_item(g4)
-	var runa_ok: bool = R.runas_de(g4).size() == 1 and L.paginas_de(g4) == ["area", "area", "alvo"] and int(it.stats.get("fogo", 0)) > int(antes.get("fogo", 0)) and R.profissao_de(g4) == "encadernacao" and player.Series.partes(g4) == [1, "fogo", "livro"]
+	var runa_ok: bool = R.runas_de(g4).size() == 1 and L.paginas_de(g4) == ["area", "area", "alvo"] and int(it.stats.get("fogo", 0)) > int(antes.get("fogo", 0)) and R.profissao_de(g4) == "encadernacao" and player.Series.partes(g4).slice(0, 3) == [1, "fogo", "livro"]
 	print("LIVROS runa+paginas=", runa_ok, " nome=", it.display_name, " ", it.detalhes.get_slice("\n", 1) if it.detalhes.contains("\n") else it.detalhes)
 	ok = ok and runa_ok
 	# efeito: vestido, a área ganha +12% e o escudo/invocação +0
@@ -1031,7 +1031,7 @@ func _teste_aranhas() -> void:
 	print("ARANHAS colheu='", colheu, "' tecido=", tecido, " ", feito, " | tesoura='", sem_tesoura, "' nivel='", nivel_alto, "'")
 	print("ARANHAS manto=", it.stats, " peitoral=", metal.stats)
 	ok = ok and tecido == 12 and sem_tesoura.begins_with("precisa da tesoura") and nivel_alto.begins_with("alfaiataria nível") and player.bag.has(manto)
-	ok = ok and int(it.stats.magia) > int(metal.stats.magia) and int(it.stats.vida) < int(metal.stats.vida) and player.Series.partes(manto) == [1, "fogo", "manto"]
+	ok = ok and int(it.stats.magia) > int(metal.stats.magia) and int(it.stats.vida) < int(metal.stats.vida) and player.Series.partes(manto).slice(0, 3) == [1, "fogo", "manto"]
 	# dá para fazer quantas peças iguais quiser (para vender, trocar ou subir de nível)
 	player.loot["tecido_1"] = 8
 	A.cortar(player, 1, A.PECAS[1])
@@ -1114,7 +1114,7 @@ func _teste_runas() -> void:
 	var g2 := str(player.bag[0])
 	var it2: EquipmentItem = ItemDB.get_item(g2)
 	var fora_ok: bool = int(it2.stats.get("magia", 0)) > int(antes.get("magia", 0)) and int(it2.stats.get("res_gelo", 0)) == 3 and int(it2.stats.get("fogo", 0)) == int(it.stats.fogo)
-	var serie_ok: bool = player.Series.partes(g2) == [1, "fogo", "cajado"] and ItemDB.get_item(cajado).stats == antes
+	var serie_ok: bool = player.Series.partes(g2).slice(0, 3) == [1, "fogo", "cajado"] and ItemDB.get_item(cajado).stats == antes
 	print("RUNAS cajado msg=", m1, " dano=+", dano, " sem vaga='", sem_vaga, "' grau='", grau_alto, "' vagas_max=", muitas, " fora=", fora_ok, " serie=", serie_ok)
 	ok = ok and dano == 10 and sem_vaga.begins_with("sem vaga") and grau_alto.begins_with("o item só") and muitas == 8 and fora_ok and serie_ok
 	# armadura vestida: resistência reduz o golpe do monstro do elemento
@@ -1177,12 +1177,13 @@ func _teste_joalheria() -> void:
 	var b: String = J.criar(player, 1, true, ["safira", "rubi"])
 	var sobra_loot: Dictionary = player.loot.duplicate()
 	player.loot = {"lingote_cobre": 6, "gema_safira": 3}
+	fixas[0]._memoria = {"grupo": "Anéis"}
 	fixas[0]._render("")
 	var tem_tudo := false
 	var pilha: Array = [fixas[0]._painel]
 	while not pilha.is_empty():
 		var n: Node = pilha.pop_back()
-		if n is Button and str(n.text).begins_with("Anéis (3"):
+		if n is Button and str(n.text).begins_with("Fazer tudo (3"):
 			tem_tudo = true
 		pilha.append_array(n.get_children())
 	print("JOALHERIA botao tudo=", tem_tudo)

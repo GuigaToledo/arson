@@ -18,6 +18,20 @@ func oficina_at(p: Vector2) -> Node2D:
 	return null
 
 
+## Escolher onde erguer um criadouro ou plantação (o kit está na mochila).
+func construir(tipo_c: String) -> void:
+	for n in get_tree().get_nodes_in_group("construindo"):
+		n.queue_free()
+	var ilha_ = load("res://scripts/world/rocha.gd").ilha
+	if ilha_ == null or not is_instance_valid(ilha_):
+		return
+	var c = (load("res://scripts/world/construir.gd") as GDScript).new()
+	c.pl = self
+	c.ilha = ilha_
+	c.tipo = tipo_c
+	ilha_.add_child(c)
+
+
 func nivel_de(profissao: String) -> int:
 	return Profissoes.nivel(int(prof.get(profissao, 0)))
 
@@ -104,7 +118,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 			return
 		var of := oficina_at(get_global_mouse_position())
 		if of != null:
-			if Rules.gdist(global_position, of.global_position) <= of.ALCANCE:
+			if of.perto(self):
 				of.abrir(self)
 			else:
 				_oficina = of
@@ -178,7 +192,7 @@ func _passo_fisico(delta: float) -> void:
 		captura.z_index = 2
 		add_child(captura)
 	_tick_empurrao(delta)
-	if _oficina != null and is_instance_valid(_oficina) and Rules.gdist(global_position, _oficina.global_position) <= _oficina.ALCANCE:
+	if _oficina != null and is_instance_valid(_oficina) and _oficina.perto(self):
 		var chegou := _oficina
 		_oficina = null
 		target = null

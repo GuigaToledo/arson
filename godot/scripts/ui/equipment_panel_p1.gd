@@ -303,11 +303,19 @@ func _pick_loot(i: int) -> void:
 				_sel_loot = ""
 			_refresh()
 			return
+		var kit: String = load("res://scripts/game/construcoes.gd").tipo_do_kit(id)
+		if kit != "" and _sel_loot == id:
+			_sel_loot = ""
+			panel.visible = false
+			player.construir(kit)
+			return
 		_sel_loot = id
 		var q := int(player.loot.get(_sel_loot, 0))
 		info_label.text = "%s  ·  %d unid.  ·  %d ouro cada no Brann (total %d)" % [Loot.nome(_sel_loot), q, Loot.preco(_sel_loot), q * Loot.preco(_sel_loot)]
 		if player.Comida.eh(_sel_loot):
 			info_label.text = "%s  ·  %d unid.  ·  só a Dona Berta (padaria) compra comida" % [Loot.nome(_sel_loot), q]
+		if kit != "":
+			info_label.text = "%s  ·  %d unid.\nToque de novo para escolher o lugar no chão." % [Loot.nome(id), q]
 		if player.Comida.eh(id):
 			info_label.text += "\nToque de novo para comer: %d min de vida e mana em dobro." % int(player.Comida.segundos(id) / 60)
 	_refresh()

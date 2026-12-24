@@ -495,6 +495,90 @@ def construir(arm, body, item_id, it):
         face.parent = s
         pecas += [s, cab, face]
         _segue_mao(s, arm, "hand_r", (0, -0.03, 0.0))
+    elif e in ("enxada", "serrote", "tesoura", "pilao", "pena", "raspador", "lancadeira", "foice"):
+        # ferramentas dos ofícios. Local: cabo em Z (ponta para cima), fio em +Y. "_esq" é a peça na mão esquerda.
+        comp = {"enxada": 0.98, "serrote": 0.62, "tesoura": 0.44, "pilao": 0.36, "pena": 0.40, "raspador": 0.40, "lancadeira": 0.34, "foice": 0.52}[e]
+        mad = couro("madeira_" + tag, (0.36, 0.20, 0.10))
+        top = comp * 0.5
+
+        def chapa(nome, perfil, esp, mat):
+            bm = bmesh.new()
+            fa = [[bm.verts.new((x, y, z)) for y, z in perfil] for x in (-esp, esp)]
+            bm.faces.new(fa[0])
+            bm.faces.new(list(reversed(fa[1])))
+            for i in range(len(perfil)):
+                j = (i + 1) % len(perfil)
+                bm.faces.new((fa[0][i], fa[1][i], fa[1][j], fa[0][j]))
+            bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+            o = _malha(nome, bm, mat)
+            for p in o.data.polygons:
+                p.use_smooth = False
+            return o
+
+        def cabo(r, a, b, mat=None):
+            o = _torno(tag + "_haste", [(0.001, a), (r * 1.15, a + 0.004), (r, a + 0.03), (r * 0.9, (a + b) / 2), (r, b - 0.02), (0.001, b)], mat or mad, 14)
+            return o
+
+        def bloco(nome, tam, pos, mat, bevel):
+            """cubo com o tamanho já na malha (maos.py troca a matriz inteira do objeto)"""
+            o = _cubo(nome, (1, 1, 1), (0, 0, 0), mat, bevel)
+            for v in o.data.vertices:
+                v.co = [v.co[i] * tam[i] + pos[i] for i in range(3)]
+            return o
+        esq = None
+        if e == "enxada":
+            s = cabo(0.026, -top, top)
+            f = [chapa(tag + "_lamina", [(0.02, top - 0.10), (0.02, top - 0.03), (0.17, top - 0.07), (0.30, top - 0.17), (0.29, top - 0.185), (0.16, top - 0.10)], 0.085, m_ouro),
+                 _torno(tag + "_olho", [(0.036, top - 0.10), (0.044, top - 0.06), (0.036, top - 0.02)], m_ouro, 12)]
+        elif e == "serrote":
+            s = bloco(tag + "_haste", (0.034, 0.13, 0.12), (0, 0, -top + 0.05), mad, 0.012)
+            dentes = []
+            for i in range(17):
+                z = -top + 0.12 + i * 0.03
+                dentes += [(-0.075 + 0.035 * i / 16.0, z), (-0.095 + 0.035 * i / 16.0, z + 0.015)]
+            f = [chapa(tag + "_lamina", dentes + [(0.0, top), (0.06, -top + 0.10)], 0.006, m_ouro)]
+            esq = bloco(tag + "_esq", (0.46, 0.13, 0.05), (0, 0, 0), mad, 0.006)
+        elif e == "tesoura":
+            s = _torno(tag + "_haste", [(0.001, -0.02), (0.022, -0.015), (0.022, 0.015), (0.001, 0.02)], m_ouro, 12)
+            f = []
+            for sx in (-1, 1):
+                l = chapa(tag + "_lam%d" % sx, [(-0.004, -0.03), (0.030, 0.0), (0.020, top * 0.6), (0.0, top), (-0.012, top * 0.5)], 0.007, m_ouro)
+                l.rotation_euler = (sx * 0.16, 0, 0)
+                a_ = _toro(tag + "_aro%d" % sx, 0.045, 0.013, (0, sx * 0.055, -top + 0.055), mad, (1, 1, 1.25), (0, 1.5708, 0))
+                h = _tubo(tag + "_haste%d" % sx, [((0, 0, 0), 0.013), ((0, sx * 0.045, -top * 0.55), 0.011)], m_ouro)
+                f += [l, a_, h]
+            esq = bloco(tag + "_esq", (0.40, 0.22, 0.035), (0, 0, 0), couro("pano_" + tag, (0.62, 0.55, 0.50)), 0.012)
+        elif e == "pilao":
+            s = _torno(tag + "_haste", [(0.001, -top), (0.020, -top + 0.01), (0.018, 0.0), (0.028, top - 0.08), (0.042, top - 0.03), (0.030, top), (0.001, top + 0.005)], mad, 16)
+            f = []
+            esq = _torno(tag + "_esq", [(0.001, -0.04), (0.075, -0.04), (0.085, -0.02), (0.125, 0.05), (0.135, 0.10), (0.118, 0.105), (0.10, 0.05), (0.03, 0.01), (0.001, 0.005)], couro("pedra_" + tag, (0.40, 0.38, 0.36)), 24)
+        elif e == "pena":
+            s = _tubo(tag + "_haste", [((0, 0.05, -top), 0.004), ((0, 0.02, -0.05), 0.006), ((0, 0, top - 0.05), 0.007), ((0, 0, top), 0.001)], couro("tinta_" + tag, (0.25, 0.2, 0.16)))
+            f = [chapa(tag + "_pena", [(0.004, 0.06), (0.055, -0.02), (0.085, -0.12), (0.07, -top + 0.02), (0.05, -top), (-0.005, -0.13), (-0.02, -0.03)], 0.004, couro("pluma_" + tag, (0.86, 0.84, 0.80)))]
+            esq = bloco(tag + "_esq", (0.30, 0.24, 0.022), (0, 0, 0), couro("papel_" + tag, (0.80, 0.70, 0.48)), 0.006)
+        elif e == "raspador":
+            s = cabo(0.024, -top, -0.03)
+            f = [chapa(tag + "_lamina", [(-0.015, -0.05), (0.03, -0.05), (0.10, 0.05), (0.10, 0.15), (0.03, top), (-0.02, top - 0.04), (0.02, 0.08)], 0.007, m_ouro)]
+            esq = bloco(tag + "_esq", (0.42, 0.26, 0.03), (0, 0, 0), couro("couro_" + tag, (0.42, 0.24, 0.13)), 0.012)
+        elif e == "lancadeira":
+            s = _torno(tag + "_haste", [(0.001, -top), (0.020, -top + 0.06), (0.036, 0.0), (0.020, top - 0.06), (0.001, top)], mad, 14)
+            f = [_torno(tag + "_fio", [(0.026, -0.08), (0.044, -0.05), (0.047, 0.0), (0.044, 0.05), (0.026, 0.08)], couro("seda_" + tag, (0.86, 0.86, 0.90)), 14)]
+            esq = bloco(tag + "_esq", (0.38, 0.20, 0.03), (0, 0, 0), couro("seda2_" + tag, (0.80, 0.80, 0.86)), 0.01)
+        else:  # foice de mão: lâmina em meia-lua
+            s = cabo(0.024, -top, -0.05)
+            fora, dentro = [], []
+            for i in range(15):
+                a_ = -1.45 + 2.75 * i / 14.0
+                g = 0.050 * math.sin(math.pi * min(1.0, 0.12 + i / 14.0 * 0.88)) ** 0.8
+                fora.append((0.19 + 0.205 * math.sin(a_), 0.16 - 0.205 * math.cos(a_)))
+                dentro.append((0.19 + (0.205 - g) * math.sin(a_), 0.16 - (0.205 - g) * math.cos(a_)))
+            f = [chapa(tag + "_lamina", fora + dentro[::-1], 0.008, m_ouro), _torno(tag + "_olho", [(0.026, -0.08), (0.034, -0.05), (0.018, -0.02)], m_ouro, 12)]
+        for o in f:
+            o.parent = s
+        pecas += [s] + f
+        if esq is not None:
+            pecas.append(esq)
+        _segue_mao(s, arm, "hand_r", (0, -0.03, 0.0))
     elif e in ("picareta", "machado"):
         # ferramenta de coleta: cabo de madeira (cor do item) e cabeça de ferro (cor de destaque).
         # Local: cabo em Z; o fio/ponta de ataque fica em +Y

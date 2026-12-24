@@ -67,7 +67,7 @@ func _process(delta: float) -> void:
 	_conta -= delta
 	if _conta <= 0.0:
 		_conta = 20.0
-		if not pl.fazenda.get("aranhas", []).is_empty():
+		if not pl.fazenda.is_empty():
 			Aranhas.atualizar(pl)
 	_t -= delta
 	if _t > 0.0:

@@ -70,6 +70,8 @@ func start_game(slot: int) -> void:
 		_teste_questcasa.call_deferred()
 	if "--teste-bau" in OS.get_cmdline_user_args():
 		_teste_bau.call_deferred()
+	if "--teste-fazendas" in OS.get_cmdline_user_args():
+		load("res://scripts/world/teste_fazendas.gd").run.call_deferred(self)
 	if "--teste-livros" in OS.get_cmdline_user_args():
 		_teste_livros.call_deferred()
 	if "--teste-aranhas" in OS.get_cmdline_user_args():

@@ -8,7 +8,9 @@ from mathutils import Vector, Matrix
 
 # comprimento total e distância da ponta de baixo até onde a mão segura (parado, na magia)
 HASTES = {"staff": (1.75, 1.02, 1.12), "rod": (0.95, 0.34, 0.34), "wand": (0.42, 0.07, 0.07),
-          "picareta": (0.82, 0.26, 0.26), "machado": (0.82, 0.26, 0.26), "martelo": (0.82, 0.26, 0.26)}
+          "picareta": (0.82, 0.26, 0.26), "machado": (0.82, 0.26, 0.26), "martelo": (0.82, 0.26, 0.26),
+          "enxada": (0.98, 0.32, 0.32), "serrote": (0.62, 0.06, 0.06), "tesoura": (0.44, 0.07, 0.07), "pilao": (0.36, 0.22, 0.22),
+          "pena": (0.40, 0.12, 0.12), "raspador": (0.40, 0.07, 0.07), "lancadeira": (0.34, 0.15, 0.15), "foice": (0.52, 0.08, 0.08)}
 # golpe de minerar/cortar com as duas mãos, um quadro por linha: punho direito (a partir do ombro),
 # direção do cabo (do punho para a cabeça) e inclinação do tronco em graus (positivo = para a frente)
 GOLPE = [
@@ -21,6 +23,10 @@ GOLPE = [
     ((0.14, -0.40, -0.26), (-0.05, -0.93, -0.36), 30),  # batida
     ((0.14, -0.39, -0.28), (-0.05, -0.90, -0.43), 29),
 ]
+# trabalho de bancada (6 quadros em laço): a direita vai e volta com a ferramenta sobre a peça que a esquerda segura
+OFICIO = [0.0, 0.55, 1.0, 0.8, 0.35, 0.05]
+# colheita (6 quadros em laço): curvado, a direita puxa a foice rente ao chão e a esquerda junta os talos
+COLHE = [0.0, 0.25, 0.75, 1.0, 0.6, 0.2]
 CAST6 = [0.35, 0.85, 1.0, 1.0, 0.7, 0.3]
 CAST8 = [0.55, 0.85, 1.0, 1.0, 1.0, 0.85, 0.65, 0.5]
 
@@ -59,6 +65,7 @@ class Maos:
         bpy.context.view_layer.update()
         self.haste = None
         self.livro = None
+        self.esq = None
         self.escudo = None
         for o in pecas:
             if o.name.endswith("_haste"):
@@ -67,6 +74,8 @@ class Maos:
                     o.constraints.remove(c)
             if o.name.endswith("_livro"):
                 self.livro = o
+            if o.name.endswith("_esq"):   # o que a mão esquerda segura no trabalho de bancada
+                self.esq = o
         if estilo == "mimic":
             self.escudo = self._agrupar([o for o in pecas if o.type == "MESH"])
         # posição em relação à mão na pose parada: usada na queda (morte), sem forçar o braço
@@ -168,6 +177,12 @@ class Maos:
         if jogo == "mine":
             self._minerar(Q, k % len(GOLPE))
             return
+        if jogo == "craft":
+            self._oficio(Q, OFICIO[k % 6])
+            return
+        if jogo == "collect":
+            self._colher(Q, COLHE[k % 6], k)
+            return
         g = 0.0
         if jogo.startswith("cast"):
             tab = CAST6 if n == 6 else CAST8
@@ -264,6 +279,54 @@ class Maos:
         rel = Q.inverted() @ (alvo - S) - _v(0, -0.06, 0)
         self.braco("l", Q, rel, _v(0.6, 0.5, -0.6), fio, -lado)
         self.dedos("l", (62, 78, 55), (14, 30, 30))
+        bpy.context.view_layer.update()
+
+    def _curva(self, Q, incl):
+        """Tronco inclinado para a frente (graus), girando no começo da coluna."""
+        pb = self.arm.pose.bones["spine_01"]
+        c = pb.head.copy()
+        giro = Matrix.Rotation(math.radians(incl), 4, Q @ _v(1, 0, 0))
+        pb.matrix = Matrix.Translation(c) @ giro @ Matrix.Translation(-c) @ pb.matrix
+        bpy.context.view_layer.update()
+
+    def _ferramenta(self, Q, W, dq, pq, eixo, fio):
+        """Cabo dentro do punho, na direção `eixo`, com o fio (+Y da peça) virado para `fio`."""
+        if not self.haste:
+            return
+        comp, segura = HASTES[self.estilo][0], HASTES[self.estilo][1]
+        d = (Q @ eixo).normalized()
+        y = Q @ fio
+        y = (y - d * y.dot(d)).normalized()
+        punhada = W + dq * 0.072 + pq * 0.03
+        rot = Matrix((y.cross(d), y, d)).transposed().to_4x4()
+        self.haste.matrix_world = Matrix.Translation(punhada + d * (comp * 0.5 - segura)) @ rot
+
+    def _oficio(self, Q, a):
+        self._curva(Q, 15 + 3 * a)
+        eixo = _v(0.34, -0.74, -0.46).normalized()
+        fio = _v(0, -eixo.z, eixo.y).normalized()
+        lado = eixo.cross(_v(1, 0, 0).cross(eixo)).normalized()
+        W, dq, pq = self.braco("r", Q, _v(0.08 + 0.02 * a, -0.25 - 0.13 * a, -0.13 - 0.05 * a), _v(-0.7, 0.4, -0.5), fio, lado)
+        self.dedos("r", (62, 78, 55), (14, 30, 30))
+        self._ferramenta(Q, W, dq, pq, eixo, -fio)
+        W, dq, pq = self.braco("l", Q, _v(-0.13, -0.36, -0.33 + 0.012 * a), _v(0.7, 0.4, -0.6), _v(-0.55, -0.8, 0.0), _v(0.05, 0.0, 1.0))
+        self.dedos("l", (18, 26, 18), (4, 10, 10))
+        if self.esq:
+            rot = Q @ Matrix.Rotation(math.radians(2 * a), 3, "X")
+            self.esq.matrix_world = Matrix.Translation(W + dq * 0.09 + _v(0, 0, 0.035 if self.estilo == "pilao" else 0.075)) @ rot.to_4x4()
+        bpy.context.view_layer.update()
+
+    def _colher(self, Q, a, k):
+        self._curva(Q, 50 + 4 * a)
+        eixo = _v(0.55 - 0.9 * (1 - a) * 0.6, -0.80, -0.30).normalized()
+        fio = _v(1, 0, 0)
+        ref = _v(0, 0, -1) - eixo * eixo.dot(_v(0, 0, -1))
+        W, dq, pq = self.braco("r", Q, _v(-0.16 + 0.26 * a, -0.20 - 0.10 * math.sin(a * 3.14), -0.40), _v(-0.8, 0.3, 0.2), _v(0.9, -0.2, -0.3), _v(0, 0, -1))
+        self.dedos("r", (62, 78, 55), (14, 30, 30))
+        self._ferramenta(Q, W, dq, pq, eixo, fio)
+        junta = max(0.0, math.sin(k / 6.0 * 2 * math.pi))
+        self.braco("l", Q, _v(-0.04 - 0.05 * junta, -0.28 + 0.08 * junta, -0.36 + 0.05 * junta), _v(0.8, 0.3, 0.2), _v(-0.5, -0.7, -0.5), _v(-0.8, 0.0, 0.3))
+        self.dedos("l", (40 + 25 * junta, 50 + 25 * junta, 35), (10, 20, 20))
         bpy.context.view_layer.update()
 
     def _queda(self, Q, u):

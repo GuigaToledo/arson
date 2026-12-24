@@ -2,7 +2,8 @@ extends HBoxContainer
 ## Vitrine das lojas, das vendas e das recompensas: categorias em cima, itens em grade e, ao lado, o detalhe do escolhido
 ## com a comparação com o que está vestido e os botões. Clique duplo faz a primeira ação. Sem class_name: quem usa faz preload.
 ##
-## Cada entrada: {id, nome, grupo, preco, item | loot + q | pot + q | arte, texto, aviso, acoes: [[rótulo, chamada, principal, liberado]]}
+## Receitas trazem também `precisa` [[material, quantos, nome?, tem?]] e `apagado` (ainda não dá).
+## Cada entrada: {id, nome, grupo, preco, item | loot + q | pot + q | arte (+ arte_cor), texto, aviso, acoes: [[rótulo, chamada, principal, liberado]]}
 
 const LADO := 54.0
 var entradas: Array = []
@@ -140,6 +141,7 @@ static func espaco(e: Dictionary, lado: float) -> Control:
 		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		t.custom_minimum_size = Vector2(lado, lado)
+		t.modulate = e.get("arte_cor", Color.WHITE)
 		return t
 	var s := ItemSlot.new()
 	s.custom_minimum_size = Vector2(lado, lado)
@@ -166,6 +168,8 @@ func _celula(e: Dictionary) -> Control:
 	s.set_meta("entrada", str(e.id))
 	if e.has("item") and player != null and player.level < int(e.item.level_req):
 		s.modulate = Color(0.75, 0.45, 0.42)
+	elif bool(e.get("apagado", false)):
+		s.modulate *= Color(0.5, 0.47, 0.45)
 	elif bool(e.get("feito", false)):
 		s.modulate = Color(0.5, 0.5, 0.5)
 	v.add_child(s)
@@ -260,7 +264,10 @@ func _mostrar(e: Dictionary) -> void:
 	corpo.add_theme_constant_override("separation", 3)
 	rol.add_child(corpo)
 	_detalhe.add_child(rol)
-	if e.has("item"):
+	var receita: bool = not (e.get("precisa", []) as Array).is_empty()
+	if receita:
+		_precisa(corpo, e.precisa)
+	if e.has("item") and not receita:
 		_atributos(corpo, e.item, bool(e.get("venda", false)))
 	for par in [[str(e.get("texto", "")), Color(0.86, 0.78, 0.66)], [str(e.get("aviso", "")), Color(1, 0.62, 0.4)]]:
 		if par[0] != "":
@@ -268,6 +275,9 @@ func _mostrar(e: Dictionary) -> void:
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			corpo.add_child(l)
+	if e.has("item") and receita:  # na receita, os materiais vêm antes dos atributos
+		corpo.add_child(UiKit.divisor())
+		_atributos(corpo, e.item, bool(e.get("venda", false)))
 	var p := int(e.get("preco", -1))
 	if p >= 0:
 		var falta: bool = not bool(e.get("venda", false)) and player != null and player.gold < p
@@ -281,6 +291,26 @@ func _mostrar(e: Dictionary) -> void:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		bts.add_child(b)
 	_detalhe.add_child(bts)
+
+
+## Os materiais da receita: figura, nome e quanto você tem do que precisa.
+func _precisa(onde: Control, lista: Array) -> void:
+	for m: Array in lista:
+		var id := str(m[0])
+		var quer := int(m[1])
+		var tem := int(m[3]) if m.size() > 3 else (int(player.loot.get(id, 0)) if player != null else 0)
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 6)
+		var ic := espaco({"loot": id, "q": 1}, 30)
+		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		h.add_child(ic)
+		var n := UiKit.label(str(m[2]) if m.size() > 2 and str(m[2]) != "" else Loot.nome(id), 13, Color(0.9, 0.82, 0.7))
+		n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		n.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		h.add_child(n)
+		h.add_child(UiKit.label("%s/%d" % [milhar(tem), quer], 14, Color(0.5, 0.95, 0.48) if tem >= quer else Color(1, 0.42, 0.34)))
+		onde.add_child(h)
 
 
 ## Atributos do item, com a diferença para o que está vestido no mesmo espaço.

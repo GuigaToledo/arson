@@ -120,7 +120,7 @@ func _comprar_semente(faixa: int, quantas: int) -> void:
 		return
 	player.gold -= preco
 	player.save()
-	call("_render", "Boas sementes. Plante na plantação, ao sul da cidade.")
+	call("_render", "Boas sementes. Plante na plantação, fora do portão norte da cidade.")
 
 
 func _comprar_tesoura() -> void:
@@ -136,7 +136,7 @@ func _comprar_tesoura() -> void:
 func _aprender_laco() -> void:
 	player.ferramentas.append(Aranhas.LACO)
 	player.save()
-	call("_render", "Atordoe a aranha, lance o laço e leve-a ao criadouro, a oeste da cidade. Para ela tecer, capture também uma colmeia.")
+	call("_render", "Atordoe a aranha, lance o laço e leve-a ao criadouro, junto da muralha, fora do portão norte. Para ela tecer, capture também uma colmeia.")
 
 
 func _comprar_kit() -> void:

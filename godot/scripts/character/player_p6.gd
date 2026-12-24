@@ -4,6 +4,7 @@ extends "res://scripts/character/player_p5.gd"
 const Viagem := preload("res://scripts/world/viagem.gd")
 const Joalheria := preload("res://scripts/game/joalheria.gd")
 const Runas := preload("res://scripts/game/runas.gd")
+const Couro := preload("res://scripts/game/couro.gd")
 
 
 ## Queda própria do monstro que acabou de morrer (monstro posto no editor); null = a do tipo.
@@ -32,6 +33,7 @@ func _roll_drop(src: String) -> void:
 	var ordem := Series.ordem_para(nm, level)
 	Joalheria.queda(self, nm, bool(mt.get("chefe", false)))
 	Runas.queda(self, mt, nm, el)
+	Couro.queda(self, mt, nm, el)
 	# Equipamento só cai dos chefes (docs/producao.md, seção 13); comuns e elites dão materiais
 	# (e fragmentos de runa, acima), que se transformam em equipamento nas profissões.
 	if not mt.get("chefe", false):
@@ -151,18 +153,22 @@ func explosao_de_farm() -> void:
 	var Aranhas := preload("res://scripts/game/aranhas.gd")
 	var Livros := preload("res://scripts/game/livros.gd")
 	var maxima: int = Aranhas.FAIXAS[Aranhas.FAIXAS.size() - 1]
+	for lugar in range(Aranhas.quantos(self) - 1, -1, -1):
+		var fz: Dictionary = Aranhas._fazenda(self, lugar)
+		fz.colmeias = []
+		for i in Aranhas.vagas_colmeia(self):
+			fz.colmeias.append(maxima)
+		fz.aranhas = []
+		for i in Aranhas.vagas(self):
+			fz.aranhas.append([Aranhas.FAIXAS[i % Aranhas.FAIXAS.size()], 0.0])
+	for lugar in range(Livros.quantas(self) - 1, -1, -1):
+		var pt: Dictionary = Livros._plantio(self, lugar)
+		pt.canteiros = []
+		for i in Livros.canteiros(self):
+			var faixa: int = Aranhas.FAIXAS[i % Aranhas.FAIXAS.size()]
+			pt.canteiros.append([faixa, Livros.tempo_crescer(faixa)])
 	var f: Dictionary = Aranhas._fazenda(self)
-	f.colmeias = []
-	for i in Aranhas.vagas_colmeia(self):
-		f.colmeias.append(maxima)
-	f.aranhas = []
-	for i in Aranhas.vagas(self):
-		f.aranhas.append([Aranhas.FAIXAS[i % Aranhas.FAIXAS.size()], 0.0])
 	var pl_: Dictionary = Livros._plantio(self)
-	pl_.canteiros = []
-	for i in Livros.canteiros(self):
-		var faixa: int = Aranhas.FAIXAS[i % Aranhas.FAIXAS.size()]
-		pl_.canteiros.append([faixa, Livros.tempo_crescer(faixa)])
 	CombatText.add(global_position + Vector2(0, -126), "EXPLOSÃO DE FARM! %d aranhas · %d colmeias · %d canteiros prontos" % [f.aranhas.size(), f.colmeias.size(), pl_.canteiros.size()], Color(1.0, 0.85, 0.4), true)
 	Registro.add("aviso", "Explosão de farm: %d aranhas, %d colmeias nível máximo, %d canteiros de papiro prontos" % [f.aranhas.size(), f.colmeias.size(), pl_.canteiros.size()])
 	SpellFx.level_up(get_parent(), global_position, Color(1.0, 0.85, 0.4))

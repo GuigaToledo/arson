@@ -1,0 +1,498 @@
+extends RefCounted
+## O que cada estação de ofício mostra na vitrine: receitas com o que precisa e o que você tem, o que está em andamento e os botões.
+## `of` é a estação (oficina.gd). Sem class_name: quem usa faz preload.
+
+const Ferraria := preload("res://scripts/game/ferraria.gd")
+const Joalheria := preload("res://scripts/game/joalheria.gd")
+const Marcenaria := preload("res://scripts/game/marcenaria.gd")
+const Runas := preload("res://scripts/game/runas.gd")
+const Aranhas := preload("res://scripts/game/aranhas.gd")
+const Livros := preload("res://scripts/game/livros.gd")
+const Couro := preload("res://scripts/game/couro.gd")
+const Construcoes := preload("res://scripts/game/construcoes.gd")
+const Series_ := preload("res://scripts/equipment/item_series.gd")
+const RARO := Color(1, 0.85, 0.45)
+
+
+static func entradas(of) -> Array:
+	match str(of.tipo):
+		"forja": return _forja(of)
+		"bigorna": return _bigorna(of)
+		"joalheria": return _joalheria(of)
+		"marcenaria": return _marcenaria(of)
+		"runa": return _pedra(of)
+		"criadouro": return _criadouro(of)
+		"plantacao": return _plantacao(of)
+		"livraria": return _livraria(of)
+		"escrita": return _escrita(of)
+		"uniao": return _uniao(of)
+		"tear": return _tear(of)
+		"corte": return _corte(of)
+		"curtume": return _curtume(of)
+	return []
+
+
+static func vazio(of) -> String:
+	var pl = of._pl
+	match str(of.tipo):
+		"joalheria": return "Você não tem gemas. Elas saem das rochas de minério e, às vezes, dos chefes."
+		"livraria": return "Peça a aula de papel e livros à Zaira, a Aguadeira (é de graça). Ela ensina a moer, prensar e montar o livro."
+		"escrita":
+			return "Nenhum livro de conjunto na mochila." if pl.ferramentas.has(Marcenaria.AULA_ESCRITA) else "Peça a aula de escrita ao Corvin, o Escriba (é de graça). Ele ensina a escrever nos livros e a encantá-los."
+		"uniao": return "Peça a aula de junção à Aveline, a Druida (é de graça). Ela ensina a juntar a varinha com a pedra e a encantá-la."
+		"runa": return "Você não tem fragmentos de %s nem nada para gravar. Os fragmentos caem dos monstros desse elemento (e, dos que não têm elemento, ao acaso)." % Spellbook.ELEMENTS[of.elemento].nome
+		"criadouro": return "Criadouro vazio. Aprenda o Laço de Captura com Corvin, na biblioteca, atordoe uma aranha e capture com a tecla C. Capture também uma colmeia: sem abelhas não há teia."
+		"plantacao": return "Nada plantado. A Zaira, a Aguadeira, vende as sementes. Elas crescem mesmo com o jogo fechado (até 12 horas)."
+	return "Nada por aqui."
+
+
+# ------------------------------------------------------------ cabeçalho
+## O lado direito do topo: escolha do conjunto, do elemento ou do tipo de página, ou o resumo do lugar com os botões dele.
+static func cabecalho(of, topo: HBoxContainer) -> void:
+	var pl = of._pl
+	match str(of.tipo):
+		"bigorna":
+			_seletor(of, topo, "metal: " + str(Ferraria.Rocha.metais()[Ferraria.metal_do_conjunto(of._ordem)].nome))
+		"corte":
+			_seletor(of, topo, "tecido: " + Aranhas.nome_tecido(Aranhas.faixa_do_conjunto(of._ordem)))
+		"marcenaria":
+			_seletor(of, topo, "madeira: " + str(Marcenaria.Rocha.madeiras()[Marcenaria.madeira_do_conjunto(of._ordem)].nome))
+		"livraria":
+			if pl.ferramentas.has(Marcenaria.AULA_PAPEL):
+				_seletor(of, topo, "folha: " + Loot.nome("folha_%d" % Livros.faixa_do_conjunto(of._ordem)))
+		"joalheria":
+			_seletor(of, topo, "lingote de %s: %d" % [Joalheria.metal(of._ordem), int(pl.loot.get("lingote_" + Joalheria.metal(of._ordem), 0))])
+			var minhas: Array = Joalheria.GEMAS.keys().filter(func(g): return int(pl.loot.get("gema_" + g, 0)) > 0)
+			if not minhas.has(of._segunda):
+				of._segunda = ""
+			if not minhas.is_empty():
+				topo.add_child(UiKit.botao("2ª gema do colar: %s" % (Joalheria.GEMAS[of._segunda][0] if of._segunda != "" else "nenhuma"), of._trocar_segunda.bind(minhas), 12))
+		"uniao":
+			if of.elemento == "" or not Spellbook.ELEMENTS.has(of.elemento):
+				of.elemento = "fogo"
+			if pl.ferramentas.has(Marcenaria.AULA):
+				_seletor(of, topo, "")
+				var els: Array = Runas.ELEMENTOS
+				topo.add_child(UiKit.botao("Runas de " + str(Spellbook.ELEMENTS[of.elemento].nome), func():
+					of.elemento = els[(els.find(of.elemento) + 1) % els.size()]
+					of._render(""), 12))
+		"escrita":
+			if pl.ferramentas.has(Marcenaria.AULA_ESCRITA):
+				var tipos: Array = Livros.TIPOS.keys()
+				_texto(topo, "Página que você vai escrever:")
+				for d in [-1, 1]:
+					if d == 1:
+						var l := UiKit.label(str(Livros.TIPOS[of._tipo_escrita]), 15, RARO)
+						l.custom_minimum_size.x = 170
+						l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+						topo.add_child(l)
+					topo.add_child(UiKit.botao("‹" if d < 0 else "›", func():
+						of._tipo_escrita = tipos[posmod(tipos.find(of._tipo_escrita) + d, tipos.size())]
+						of._render(""), 15))
+		"runa":
+			_texto(topo, "Funda 4 fragmentos numa runa e grave no cajado, na armadura ou na joia.")
+		"tear":
+			_texto(topo, "%d teias viram 1 tecido. As teias vêm do criadouro." % Aranhas.TEIAS_POR_TECIDO)
+		"curtume":
+			_texto(topo, "%d peles viram 1 couro. Lobos, ursos, felinos, trolls, minotauros e dragões deixam pele." % Couro.PELES_POR_COURO)
+		"forja":
+			_texto(topo, "Os lingotes saem um a um: pode parar quando quiser.")
+		"criadouro":
+			Aranhas.atualizar(pl)
+			var f: Dictionary = Aranhas._fazenda(pl, of.lugar)
+			var comem: int = Aranhas.alimentadas(pl, of.lugar).size()
+			_texto(topo, "Aranhas %d/%d (alimentadas %d) · colmeias %d/%d" % [f.aranhas.size(), Aranhas.vagas(pl), comem, f.colmeias.size(), Aranhas.vagas_colmeia(pl)], comem < f.aranhas.size())
+			var prontas: int = Aranhas.teias_prontas(pl, of.lugar)
+			_botao(of, topo, "Colher teias (%d)" % prontas, of._tr(2.0, func(): return Aranhas.colher(pl, of.lugar)), prontas > 0, true)
+			_do_lugar(of, topo)
+		"plantacao":
+			Livros.atualizar(pl)
+			var p: Dictionary = Livros._plantio(pl, of.lugar)
+			var pr: int = Livros.prontos(pl, of.lugar)
+			_texto(topo, "Canteiros %d/%d · prontos %d" % [p.canteiros.size(), Livros.canteiros(pl), pr])
+			_botao(of, topo, "Colher (%d papiros)" % (pr * Livros.COLHEITA), of._tr(2.0, func(): return Livros.colher(pl, of.lugar)), pr > 0, true)
+			_do_lugar(of, topo)
+
+
+## Erguer outro (com o kit na mochila) ou desmontar este.
+static func _do_lugar(of, topo: HBoxContainer) -> void:
+	var pl = of._pl
+	var k: Dictionary = Construcoes.KITS[of.tipo]
+	if int(pl.loot.get(str(k.id), 0)) > 0:
+		_botao(of, topo, "Erguer outro", func():
+			of.fechar()
+			pl.construir(of.tipo), true)
+	if of.lugar > 0:
+		_botao(of, topo, "Desmontar", func():
+			var r := Construcoes.desmontar(pl, of.tipo, of.lugar)
+			pl._msg(r, Color(0.9, 0.9, 0.75))
+			if r.begins_with("Não"):
+				of._render(r)
+			else:
+				of.fechar(), true)
+
+
+static func _texto(topo: HBoxContainer, t: String, alerta := false) -> void:
+	var l := UiKit.label(t, 13, Color(1.0, 0.7, 0.45) if alerta else Color(0.86, 0.78, 0.66))
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	topo.add_child(l)
+
+
+static func _botao(of, topo: HBoxContainer, t: String, cb: Callable, ok: bool, forte := false) -> void:
+	var b := UiKit.botao(t, cb, 13, forte)
+	b.disabled = of._ocupado or not ok
+	topo.add_child(b)
+
+
+## « ‹ Conjunto 5 · Ferro › »
+static func _seletor(of, topo: HBoxContainer, extra: String) -> void:
+	var mat: Array = Series_.MATERIAIS[of._ordem - 1]
+	for passo in [-5, -1, 0, 1, 5]:
+		if passo == 0:
+			var l := UiKit.label("Conjunto %d · %s\nníveis %d a %d%s" % [of._ordem, mat[0], (of._ordem - 1) * 10 + 1, of._ordem * 10, " · " + extra if extra != "" else ""], 13, Color(mat[2]).lerp(Color.WHITE, 0.25))
+			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			topo.add_child(l)
+			continue
+		var b := UiKit.botao({-5: "«", -1: "‹", 1: "›", 5: "»"}[passo], of._mudar.bind(passo), 15)
+		b.disabled = of._ocupado
+		topo.add_child(b)
+
+
+# ------------------------------------------------------------ peças comuns
+static func _ac(of, rotulo: String, chamada: Callable, principal: bool, ok: bool) -> Array:
+	return [rotulo, chamada, principal, ok and not of._ocupado]
+
+
+static func _seg(s: float) -> String:
+	return "%d s" % int(s) if s < 90.0 else "%d min" % int(round(s / 60.0))
+
+
+## Receita de uma peça: a prévia do item, o que precisa, o tempo e o botão.
+static func _peca(of, item_id: String, nome: String, grupo: String, precisa: Array, segundos: float, falta: String, acoes: Array) -> Dictionary:
+	return {"id": item_id, "nome": nome, "grupo": grupo, "item": ItemDB.get_item(item_id), "rotulo": "pronto" if falta == "" else "", "apagado": falta != "", "venda": false,
+		"precisa": precisa, "texto": "Tempo: %s" % _seg(segundos), "aviso": "" if falta == "" else "Falta: " + falta, "acoes": acoes}
+
+
+## Receita de um material (rende em lote).
+static func _mat(of, id: String, grupo: String, precisa: Array, da: int, cada: float, falta: String, um: Callable, verbo: String, serie := true) -> Dictionary:
+	var pl = of._pl
+	var ok := falta == "" and da > 0
+	var acoes := [_ac(of, "%s 1" % verbo, of._tr(cada, um), da == 1, ok)]
+	if serie and da > 1:
+		acoes.push_front(_ac(of, "%s tudo (%d · %s)" % [verbo, da, _seg(cada * da)], of._serie.bind(da, cada, um, Loot.nome(id)), true, ok))
+		if da > 10:
+			acoes.append(_ac(of, "%s 10" % verbo, of._serie.bind(10, cada, um, Loot.nome(id)), false, ok))
+	return {"id": grupo + id, "nome": Loot.nome(id), "grupo": grupo, "loot": id, "q": int(pl.loot.get(id, 0)), "rotulo": "faz %d" % da if ok else "", "apagado": not ok, "precisa": precisa,
+		"texto": "Você tem %d · %s cada" % [int(pl.loot.get(id, 0)), _seg(cada)], "aviso": "" if falta == "" else "Falta: " + falta, "acoes": acoes}
+
+
+# ------------------------------------------------------------ metal
+static func _forja(of) -> Array:
+	var pl = of._pl
+	var metais: Dictionary = Ferraria.Rocha.metais()
+	var out := []
+	for id: String in metais:
+		var m: Dictionary = metais[id]
+		var por: int = Ferraria.minerio_por_lingote(m)
+		var da: int = Ferraria.lingotes_possiveis(pl, id)
+		var falta := ""
+		if pl.nivel_de("ferraria") < int(m.nivel):
+			falta = "ferraria nível %d" % int(m.nivel)
+		elif da == 0:
+			falta = "minério de %s (picareta e rochas pelo mapa)" % m.nome
+		out.append(_mat(of, "lingote_" + id, "", [["min_" + id, por]], da, 5.0, falta, func(): return Ferraria.fundir(pl, id, 1), "Fundir"))
+	out.sort_custom(func(a, b): return not a.apagado and b.apagado)
+	return out
+
+
+static func _bigorna(of) -> Array:
+	var pl = of._pl
+	var n: int = of._ordem
+	var metal: String = Ferraria.metal_do_conjunto(n)
+	var out := []
+	for peca: Array in Ferraria.PECAS:
+		var falta: String = Ferraria.falta(pl, n, peca)
+		var seg := float(Series_.nivel_confeccao(n, str(peca[0])))
+		out.append(_peca(of, Series_.id_de(n, pl.classe, str(peca[0])), str(peca[1]), "", [["lingote_" + metal, int(peca[2])], [str(Ferraria.FAIXAS[metal][2]), Ferraria.ACABAMENTOS]], seg, falta,
+			[_ac(of, "Forjar", of._tr(seg, func(): return Ferraria.forjar(pl, n, peca)), true, falta == "")]))
+	var fv: String = Ferraria.falta_varinha(pl, n)
+	var v := _mat(of, "varinha_" + metal, "", [["lingote_" + metal, Ferraria.CORPO_LINGOTES]], int(pl.loot.get("lingote_" + metal, 0)) / Ferraria.CORPO_LINGOTES, 5.0, fv, func(): return Ferraria.varinha(pl, n), "Forjar")
+	v.texto += "\nCorpo de varinha, sem a pedra. A Aveline junta com a pedra e sai o cajado do conjunto."
+	out.append(v)
+	return out
+
+
+static func _joalheria(of) -> Array:
+	var pl = of._pl
+	var n: int = of._ordem
+	var metal := "lingote_" + Joalheria.metal(n)
+	var lng := int(pl.loot.get(metal, 0))
+	var out := []
+	for g: String in Joalheria.GEMAS:
+		var tem := int(pl.loot.get("gema_" + g, 0))
+		if tem == 0:
+			continue
+		var d: Array = Joalheria.GEMAS[g]
+		var dica := "\nA gema dá +%d%% de %s." % [int(round(float(d[4]) * 100.0)), " e ".join(PackedStringArray(d[3]))]
+		var colar: Array = [g] if of._segunda == "" else [g, of._segunda]
+		for c in [false, true]:
+			var usa: Array = colar if c else [g]
+			var falta: String = Joalheria.falta(pl, n, usa, c)
+			var seg := float(Series_.nivel_confeccao(n, "amuleto" if c else "anel"))
+			var da := lng / Joalheria.LINGOTES
+			var precisa := [[metal, Joalheria.LINGOTES]]
+			for x: String in (usa if usa.size() == 1 or usa[0] != usa[1] else [g]):
+				da = mini(da, int(pl.loot.get("gema_" + x, 0)) / usa.count(x))
+				precisa.append(["gema_" + x, usa.count(x)])
+			var um := func(): return Joalheria.criar(pl, n, c, usa)
+			var acoes := [_ac(of, "Fazer 1", of._tr(seg, um), true, falta == "")]
+			if da > 1:
+				acoes.append(_ac(of, "Fazer tudo (%d)" % da, of._serie.bind(da, seg, um, "Colar" if c else "Anel"), false, falta == ""))
+			var e := _peca(of, "%s.%d#j.%s.1" % ["amu" if c else "anel", n, ".".join(PackedStringArray(usa))], ("Colar de %s" if c else "Anel de %s") % d[0], "Colares" if c else "Anéis", precisa, seg, falta, acoes)
+			e.texto += dica
+			out.append(e)
+		var ff: String = Joalheria.falta_foco(pl, n, g)
+		var f := _mat(of, "foco_" + Joalheria.metal(n), "Focos", [[metal, 1], ["gema_" + g, 1]], mini(tem, lng), float(Series_.nivel_confeccao(n, "foco")), ff, func(): return Joalheria.criar_foco(pl, n, g), "Fazer")
+		f.id += g
+		f.nome += " (com %s)" % d[0]
+		f.texto += "\nA pedra que vai no cajado."
+		out.append(f)
+	return out
+
+
+# ------------------------------------------------------------ madeira e construções
+static func _marcenaria(of) -> Array:
+	var pl = of._pl
+	var n: int = of._ordem
+	var w := Marcenaria.madeira_do_conjunto(n)
+	var out := []
+	var v := _mat(of, "varinha_" + w, "Varinhas", [["tora_" + w, Marcenaria.TORAS]], int(pl.loot.get("tora_" + w, 0)) / Marcenaria.TORAS, 5.0, Marcenaria.falta_corpo(pl, n), func(): return Marcenaria.serrar(pl, n), "Serrar")
+	v.texto += "\nCorpo de varinha, sem a pedra. A Aveline junta com a pedra e sai o cajado do conjunto."
+	out.append(v)
+	for t: String in Construcoes.KITS:
+		var k: Dictionary = Construcoes.KITS[t]
+		var falta: String = Construcoes.falta_kit(pl, t)
+		var tem := 1 + Construcoes.extras(pl, t).size()
+		out.append({"id": k.id, "nome": k.nome, "grupo": "Construções", "loot": k.id, "q": int(pl.loot.get(str(k.id), 0)), "rotulo": "pronto" if falta == "" else "", "apagado": falta != "",
+			"precisa": [["tora_salgueiro", int(k.toras), "Toras de qualquer madeira", Construcoes.toras(pl)], ["curtido_1", int(k.couro), "Couros de qualquer tipo", Couro.total(pl)]],
+			"texto": "Para ter mais um %s onde você quiser. Use da mochila e escolha o lugar no chão.\nVocê tem %d de %d (o nível de %s libera mais)." % ["criadouro de aranhas" if t == "criadouro" else "terreno de papiro", tem, Construcoes.maximo(pl, t), "criação" if t == "criadouro" else "cultivo"],
+			"aviso": "" if falta == "" else "Falta: " + falta, "acoes": [_ac(of, "Montar (15 s)", of._tr(15.0, func(): return Construcoes.fazer_kit(pl, t)), true, falta == "")]})
+	return out
+
+
+static func _uniao(of) -> Array:
+	var pl = of._pl
+	if not pl.ferramentas.has(Marcenaria.AULA):
+		return []
+	var n: int = of._ordem
+	var out := []
+	for t in ["madeira", "metal"]:
+		var falta: String = Marcenaria.falta(pl, n, t)
+		var seg := float(Series_.nivel_confeccao(n, "cajado"))
+		var e := _peca(of, Series_.id_de(n, pl.classe, "cajado"), "Cajado com corpo de %s" % t, "Juntar", [[Marcenaria.corpo_id(n, t), 1], ["foco_" + Joalheria.metal(n), 1]], seg, falta,
+			[_ac(of, "Juntar", of._tr(seg, func(): return Marcenaria.fazer(pl, n, t)), true, falta == "")])
+		e.id = "cajado " + t
+		out.append(e)
+	return out + _pedra(of)
+
+
+# ------------------------------------------------------------ runas
+static func _pedra(of) -> Array:
+	var pl = of._pl
+	var el: String = of.elemento
+	var out := []
+	for grau in range(1, Runas.GRAUS + 1):
+		for tam in range(-1, Runas.TAMANHOS.size() - 1):
+			var id := Runas.frag(el, grau) if tam < 0 else Runas.runa(el, grau, tam)
+			var q := int(pl.loot.get(id, 0))
+			if q == 0:
+				continue
+			var sai := Runas.runa(el, grau, tam + 1)
+			out.append(_mat(of, sai, "Fundir", [[id, Runas.PARA_FUNDIR]], q / Runas.PARA_FUNDIR, 5.0, "" if q >= Runas.PARA_FUNDIR else "%d × %s" % [Runas.PARA_FUNDIR, Loot.nome(id)], func(): return Runas.fundir(pl, el, grau, tam), "Fundir"))
+	var vestidos: Array = pl.equipment.to_ids().values()
+	var itens: Array = pl.bag.filter(func(i): return Runas.profissao_de(str(i)) != "")
+	itens.sort_custom(func(a, b): return vestidos.has(a) and not vestidos.has(b))
+	for i in itens:
+		var id := str(i)
+		var melhor := []
+		for grau in range(1, Runas.grau_maximo(id) + 1):
+			for tam in Runas.TAMANHOS.size():
+				if int(pl.loot.get(Runas.runa(el, grau, tam), 0)) > 0 and (melhor.is_empty() or Runas.bonus_pct(grau, tam) > Runas.bonus_pct(melhor[0], melhor[1])):
+					melhor = [grau, tam]
+		var falta := "aula de encantamento da Aveline, a Druida (é de graça)" if not pl.ferramentas.has(Marcenaria.AULA) else "uma runa de %s" % Spellbook.ELEMENTS[el].nome
+		var precisa := []
+		var acoes := []
+		if not melhor.is_empty() and pl.ferramentas.has(Marcenaria.AULA):
+			falta = Runas.falta(pl, id, el, melhor[0], melhor[1])
+			precisa = [[Runas.runa(el, melhor[0], melhor[1]), 1]]
+			acoes = [_ac(of, "Gravar (5 s)", of._tr(5.0, func(): return Runas.gravar(pl, id, el, melhor[0], melhor[1])), true, falta == "")]
+		var e := _peca(of, id, ItemDB.get_item(id).display_name + (" (vestido)" if vestidos.has(i) else ""), "Gravar", precisa, 5.0, falta, acoes)
+		e.texto = "Elementos gravados: %d de %d" % [Runas.runas_de(id).size(), Runas.vagas(pl, id)]
+		out.append(e)
+	return out
+
+
+# ------------------------------------------------------------ criadouro e plantação
+## O bicho parado, recortado rente para encher o espaço da vitrine.
+static func _retrato(sprite: String) -> Texture2D:
+	var t: Texture2D = Actor.sprite_body(sprite).sprite_frames.get_frame_texture("idle_SE", 0)
+	var im := t.get_image()
+	if im == null:
+		return t
+	if im.is_compressed():
+		im.decompress()
+	var r := im.get_used_rect()
+	var lado := maxi(r.size.x, r.size.y) + 6
+	var at := AtlasTexture.new()
+	at.atlas = t
+	at.region = Rect2(Vector2(r.get_center()) - Vector2.ONE * lado * 0.5, Vector2.ONE * lado)
+	if t is AtlasTexture:
+		at.atlas = t.atlas
+		at.region.position += t.region.position
+	return at
+
+
+static func _criadouro(of) -> Array:
+	var pl = of._pl
+	var f: Dictionary = Aranhas._fazenda(pl, of.lugar)
+	var comem: Array = Aranhas.alimentadas(pl, of.lugar)
+	var out := []
+	for faixa: int in Aranhas.FAIXAS:
+		var q := 0
+		var com := 0
+		var perto := 0.0
+		for i in f.aranhas.size():
+			if int(f.aranhas[i][0]) == faixa:
+				q += 1
+				if comem.has(i):
+					com += 1
+					perto = maxf(perto, float(f.aranhas[i][1]) / Aranhas.tempo_teia(faixa))
+		if q > 0:
+			var mt: Dictionary = Monster.TYPES[Aranhas.TIPOS.find_key(faixa)]
+			var c: Array = mt.colors.get("tinta", [1, 1, 1])
+			out.append({"id": "ar%d" % faixa, "nome": str(mt.name), "grupo": "Aranhas", "arte": _retrato(str(mt.sprite)), "arte_cor": Color(float(c[0]), float(c[1]), float(c[2])),
+				"rotulo": "× %d" % q, "texto": "Dá %s.\nUma teia a cada %d min por aranha.\nAlimentadas: %d de %d. A próxima teia está %d%% pronta." % [Loot.nome("teia_%d" % faixa), int(Aranhas.tempo_teia(faixa) / 60.0), com, q, int(perto * 100.0)],
+				"aviso": "" if com == q else "Com fome: ponha uma colmeia de nível %d ou mais. Cada colmeia alimenta 4 aranhas." % faixa,
+				"acoes": [_ac(of, "Soltar 1", of._tr(1.0, func(): return Aranhas.soltar(pl, faixa, of.lugar)), false, true)]})
+		var pr := int(f.teias.get(str(faixa), 0))
+		if pr > 0:
+			out.append({"id": "te%d" % faixa, "nome": Loot.nome("teia_%d" % faixa), "grupo": "Teias prontas", "loot": "teia_%d" % faixa, "q": pr, "rotulo": "", "texto": "Pronta para colher. No tear, %d teias viram 1 %s." % [Aranhas.TEIAS_POR_TECIDO, Aranhas.nome_tecido(faixa)],
+				"acoes": [_ac(of, "Colher tudo", of._tr(2.0, func(): return Aranhas.colher(pl, of.lugar)), true, true)]})
+		var aqui: int = f.colmeias.filter(func(x): return int(x) == faixa).size()
+		var na_bolsa := int(pl.loot.get("colmeia_%d" % faixa, 0))
+		if aqui + na_bolsa > 0:
+			out.append({"id": "co%d" % faixa, "nome": Loot.nome("colmeia_%d" % faixa), "grupo": "Colmeias", "loot": "colmeia_%d" % faixa, "q": maxi(1, aqui + na_bolsa), "rotulo": "%d aqui" % aqui if aqui > 0 else "mochila", "apagado": aqui == 0 and na_bolsa == 0,
+				"texto": "Alimenta 4 aranhas de nível até %d.\nAqui: %d · na mochila: %d" % [faixa, aqui, na_bolsa], "acoes": [_ac(of, "Colocar", of._tr(2.0, func(): return Aranhas.por_colmeia(pl, faixa, of.lugar), "forge"), true, na_bolsa > 0)]})
+	var ordem := ["Aranhas", "Teias prontas", "Colmeias"]
+	out.sort_custom(func(a, b): return ordem.find(a.grupo) < ordem.find(b.grupo))
+	return out
+
+
+static func _plantacao(of) -> Array:
+	var pl = of._pl
+	var p: Dictionary = Livros._plantio(pl, of.lugar)
+	var livres: int = Livros.canteiros(pl) - p.canteiros.size()
+	var out := []
+	for faixa: int in Aranhas.FAIXAS:
+		var q := int(pl.loot.get("semente_%d" % faixa, 0))
+		if q > 0:
+			var n := mini(q, livres)
+			var alto: bool = Livros.cultivo(pl) < faixa
+			out.append({"id": "se%d" % faixa, "nome": Loot.nome("semente_%d" % faixa), "grupo": "Sementes", "loot": "semente_%d" % faixa, "q": q, "rotulo": "", "apagado": alto,
+				"texto": "Cresce em %d min e dá %d papiros por canteiro.\nCanteiros livres: %d" % [int(Livros.tempo_crescer(faixa) / 60.0), Livros.COLHEITA, livres], "aviso": "Falta: cultivo nível %d" % faixa if alto else "",
+				"acoes": [_ac(of, "Plantar %d" % maxi(1, n), of._tr(1.0 + n * 0.25, func(): return Livros.plantar(pl, faixa, of.lugar, 99), "hoe"), true, n > 0 and not alto), _ac(of, "1", of._tr(1.0, func(): return Livros.plantar(pl, faixa, of.lugar), "hoe"), false, n > 0 and not alto)]})
+		var meus: Array = p.canteiros.filter(func(c): return int(c[0]) == faixa)
+		if not meus.is_empty():
+			var fim := Livros.tempo_crescer(faixa)
+			var pr: int = meus.filter(func(c): return float(c[1]) >= fim).size()
+			var resto := fim
+			for c in meus:
+				if float(c[1]) < fim:
+					resto = minf(resto, fim - float(c[1]))
+			out.append({"id": "pa%d" % faixa, "nome": Livros.nome(faixa), "grupo": "Crescendo", "loot": "papiro_%d" % faixa, "q": meus.size() * Livros.COLHEITA, "rotulo": "%d/%d" % [pr, meus.size()],
+				"texto": "%d canteiros · %d prontos%s" % [meus.size(), pr, "" if pr == meus.size() else "\nO próximo fica pronto em %s." % _seg(resto)],
+				"acoes": [_ac(of, "Colher os prontos", of._tr(2.0, func(): return Livros.colher(pl, of.lugar)), true, pr > 0)]})
+	return out
+
+
+# ------------------------------------------------------------ papel, livros, pano e couro
+static func _livraria(of) -> Array:
+	var pl = of._pl
+	if not pl.ferramentas.has(Marcenaria.AULA_PAPEL):
+		return []
+	var out := []
+	var n: int = of._ordem
+	var fc: int = Livros.faixa_do_conjunto(n)
+	var falta: String = Livros.falta_livro(pl, n)
+	var seg := float(Series_.nivel_confeccao(n, "livro"))
+	out.append(_peca(of, Series_.id_de(n, pl.classe, "livro"), "Livro do conjunto %d" % n, "Livro", [["folha_%d" % fc, Livros.FOLHAS_LIVRO], [Couro.curtido(fc), 1]], seg, falta, [_ac(of, "Montar", of._tr(seg, func(): return Livros.montar(pl, n)), true, falta == "")]))
+	var pilao := "" if pl.ferramentas.has(Livros.PILAO) else "pilão (Borin vende)"
+	for faixa: int in Aranhas.FAIXAS:
+		for par in [["papiro_%d" % faixa, "fibra_%d" % faixa, 3, "Moer"], ["fibra_%d" % faixa, "folha_%d" % faixa, 2, "Prensar"]]:
+			var q := int(pl.loot.get(par[0], 0))
+			if q == 0:
+				continue
+			var f := pilao
+			if f == "" and pl.nivel_de("encadernacao") < faixa:
+				f = "encadernação nível %d" % faixa
+			elif f == "" and q < int(par[2]):
+				f = "%d × %s" % [par[2], Loot.nome(par[0])]
+			var um := (func(): return Livros.moer(pl, faixa, 1)) if par[3] == "Moer" else (func(): return Livros.prensar(pl, faixa, 1))
+			out.append(_mat(of, par[1], "Papel", [[par[0], par[2]]], q / int(par[2]), 5.0, f, um, par[3]))
+	return out
+
+
+static func _escrita(of) -> Array:
+	var pl = of._pl
+	if not pl.ferramentas.has(Marcenaria.AULA_ESCRITA):
+		return []
+	pl.compactar_bolsa()
+	var out := []
+	for i in pl.bag.filter(func(x): return Livros.eh_livro(str(x))):
+		var id := str(i)
+		var falta: String = Livros.falta_pagina(pl, id, of._tipo_escrita)
+		var pags: Array = Livros.paginas_de(id)
+		var seg := float(Series_.nivel_confeccao(Runas.ordem_do_item(id), "livro"))
+		var e := _peca(of, id, ItemDB.get_item(id).display_name, "", [["folha_%d" % Livros.faixa_do_conjunto(Runas.ordem_do_item(id)), Livros.FOLHAS_PAGINA]], seg, falta,
+			[_ac(of, "Escrever: %s" % Livros.TIPOS[of._tipo_escrita], of._tr(seg, func(): return Livros.escrever(pl, id, of._tipo_escrita)), true, falta == "")])
+		e.texto = "Páginas %d de %d%s\nTempo: %s" % [pags.size(), Livros.vagas(pl), ": " + ", ".join(PackedStringArray(pags.map(func(p): return str(Livros.TIPOS[p])))) if not pags.is_empty() else "", _seg(seg)]
+		out.append(e)
+	return out
+
+
+static func _tear(of) -> Array:
+	var pl = of._pl
+	var out := []
+	for faixa: int in Aranhas.FAIXAS:
+		var q := int(pl.loot.get("teia_%d" % faixa, 0))
+		var falta := "alfaiataria nível %d" % faixa if pl.nivel_de("alfaiataria") < faixa else ("" if q >= Aranhas.TEIAS_POR_TECIDO else "%d teias (criadouro)" % Aranhas.TEIAS_POR_TECIDO)
+		out.append(_mat(of, "tecido_%d" % faixa, "", [["teia_%d" % faixa, Aranhas.TEIAS_POR_TECIDO]], q / Aranhas.TEIAS_POR_TECIDO, 5.0, falta, func(): return Aranhas.tecer(pl, faixa, 1), "Tecer"))
+	out.sort_custom(func(a, b): return not a.apagado and b.apagado)
+	return out
+
+
+static func _corte(of) -> Array:
+	var pl = of._pl
+	var n: int = of._ordem
+	var out := []
+	for peca: Array in Aranhas.PECAS:
+		var falta: String = Aranhas.falta_peca(pl, n, peca)
+		var seg := float(Series_.nivel_confeccao(n, str(peca[0])))
+		out.append(_peca(of, "serie.%d.%s.%s" % [n, pl.classe, peca[0]], str(peca[1]), "", [["tecido_%d" % Aranhas.faixa_do_conjunto(n), int(peca[2])]], seg, falta,
+			[_ac(of, "Cortar", of._tr(seg, func(): return Aranhas.cortar(pl, n, peca)), true, falta == "")]))
+	return out
+
+
+static func _curtume(of) -> Array:
+	var pl = of._pl
+	var out := []
+	for faixa: int in Couro.FAIXAS:
+		var falta: String = Couro.falta(pl, faixa)
+		var e := _mat(of, Couro.curtido(faixa), "", [[Couro.crua(faixa), Couro.PELES_POR_COURO, "", Couro.peles(pl, faixa)]], Couro.peles(pl, faixa) / Couro.PELES_POR_COURO, 5.0, falta, func(): return Couro.curtir(pl, faixa, 1), "Curtir")
+		e.texto += "\nPele de bicho de nível %d ou mais.%s" % [faixa, " Serve também a pele de lobo, de cobra e de troll." if faixa == 1 else (" Serve também a pele de urso, de onça e de pantera." if faixa == 30 else "")]
+		out.append(e)
+	out.sort_custom(func(a, b): return not a.apagado and b.apagado)
+	return out

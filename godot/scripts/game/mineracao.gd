@@ -169,7 +169,8 @@ func _comecar() -> void:
 		# sorteia o que esta rocha dá: de 1 a 10 unidades, que saem aos poucos, e talvez uma gema
 		rocha.trab = {"qtd": randi_range(1, int(rocha.metal.get("qtd_max", MAX_MINERIOS))), "ent": 0, "prog": 0.0,
 			"gema": -1.0 if randf() >= float(rocha.metal.get("gema", CHANCE_GEMA)) else randf_range(0.3, 1.0)}
-	_ciclo = ciclo * float(rocha.metal.get("frac", 1.0))
+	# quem domina o ofício trabalha mais depressa: metade do tempo no nível 250
+	_ciclo = ciclo * float(rocha.metal.get("frac", 1.0)) * lerpf(1.0, 0.5, clampf(pl.nivel_de(_prof) / 250.0, 0.0, 1.0))
 	_falta = _ciclo * (1.0 - float(rocha.trab.prog))
 	_golpe = 0.0
 	_onde = pl.global_position
@@ -218,7 +219,10 @@ func _trabalhar(delta: float) -> void:
 		_soltar()
 		return
 	_vida = pl.hp
+	var antes := _faisca
 	_faisca += delta
+	if antes < 0.0 and _faisca >= 0.0:
+		_acertou()
 	_golpe -= delta
 	if _golpe <= 0.0:
 		_golpe += GOLPE
@@ -247,7 +251,9 @@ func _entregar(gema: bool) -> bool:
 	var m: Dictionary = rocha.metal
 	if gema:
 		# achar uma gema na rocha já rende experiência de joalheria (as de chefe não rendem)
-		pl.add_loot("gema_" + Joalheria.gema_para(int(m.nivel)))
+		var g := "gema_" + str(Joalheria.gema_para(int(m.nivel)))
+		pl.add_loot(g)
+		_saltar(g)
 		pl.ganhar_profissao("joalheria", "Joalheria", (8 + int(m.nivel)) * 3)
 		return true
 	if not pl.add_loot(str(m.get("item", "min_")) + str(m.id)):
@@ -259,6 +265,7 @@ func _entregar(gema: bool) -> bool:
 			parar()
 		return false
 	rocha.trab.ent = int(rocha.trab.ent) + 1
+	_saltar(str(m.get("item", "min_")) + str(m.id))
 	pl.ganhar_profissao(str(m.get("prof", "mineracao")), str(m.get("prof_nome", "Mineração")), int(m.xp))
 	if str(m.get("prof", "")) == "corte":
 		pl.ganhar_profissao("marcenaria", "Marcenaria", maxi(1, int(m.xp) / 3))  # cortar também ensina marcenaria
@@ -375,17 +382,71 @@ func _atualizar_botao() -> void:
 	_botao.position = Vector2(vp.x * 0.5 - _botao.size.x * 0.5, vp.y - 165.0)
 
 
+## A ferramenta encostou: lascas do material, poeira e a rocha ou árvore treme.
+func _acertou() -> void:
+	var madeira := _prof == "corte"
+	var lado := 1.0 if rocha.global_position.x >= pl.global_position.x else -1.0
+	var onde: Vector2 = rocha.global_position + Vector2(-9.0 * lado, -20.0)
+	var cor := Color.html(str(rocha.metal.cor))
+	for poeira in [true, false]:
+		var p := CPUParticles2D.new()
+		p.texture = LightKit.radial() if poeira else load("res://assets/itens/mat/frag.png")
+		p.one_shot = true
+		p.emitting = true
+		p.explosiveness = 0.95
+		p.amount = 5 if poeira else 8
+		p.lifetime = 0.8 if poeira else 0.6
+		p.direction = Vector2(-lado * 0.6, -1)
+		p.spread = 50.0
+		p.gravity = Vector2(0, -8) if poeira else Vector2(0, 260)
+		p.initial_velocity_min = 6.0 if poeira else 40.0
+		p.initial_velocity_max = 18.0 if poeira else 105.0
+		p.angle_max = 360.0
+		p.angular_velocity_min = -300.0
+		p.angular_velocity_max = 300.0
+		p.scale_amount_min = 0.05 if poeira else 0.045
+		p.scale_amount_max = 0.13 if poeira else 0.09
+		p.color = Color(0.5, 0.43, 0.36, 0.4) if poeira else (Color(0.66, 0.47, 0.29).lerp(cor, 0.15) if madeira else cor.lightened(0.15))
+		p.position = onde
+		p.z_index = 2
+		rocha.get_parent().add_child(p)
+		p.finished.connect(p.queue_free)
+	var no: Node2D = rocha.prop if rocha.prop != null and is_instance_valid(rocha.prop) else rocha._pivo
+	var tw := no.create_tween()
+	tw.tween_property(no, "rotation", (0.012 if madeira else 0.02) * lado, 0.04)
+	tw.tween_property(no, "rotation", -0.008 * lado, 0.07)
+	tw.tween_property(no, "rotation", 0.0, 0.09)
+
+
+## O que saiu pula da rocha e entra na mochila.
+func _saltar(id: String) -> void:
+	var s := ItemSlot.new()
+	s.loot_id = id
+	s.so_icone = true
+	s.modulate = Color(0.78, 0.76, 0.74)
+	s.size = Vector2(26, 26)
+	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	s.z_index = 5
+	add_child(s)
+	var de: Vector2 = rocha.global_position - pl.global_position + Vector2(-13, -44)
+	var ate := Vector2(-13, -58)
+	s.position = de
+	var tw := s.create_tween()
+	tw.tween_method(func(k: float): s.position = de.lerp(ate, k) + Vector2(0, -34.0 * sin(k * PI)), 0.0, 1.0, 0.6)
+	tw.parallel().tween_property(s, "scale", Vector2(0.55, 0.55), 0.6)
+	tw.tween_callback(s.queue_free)
+
+
 func _draw() -> void:
 	if not trabalhando or rocha == null:
 		return
-	# quanto falta da rocha
+	# quanto falta da rocha ou da árvore, com a figura do que ela dá
 	var feito := 1.0 - _falta / _ciclo
-	draw_rect(Rect2(-27, -122, 54, 7), Color(0, 0, 0, 0.75))
-	draw_rect(Rect2(-25, -120, 50.0 * feito, 3), Color.html(str(rocha.metal.cor)).lightened(0.2))
-	if _faisca >= 0.0 and _faisca < 0.22:
-		var lado := 1.0 if rocha.global_position.x >= pl.global_position.x else -1.0
-		var alvo: Vector2 = rocha.global_position - pl.global_position + Vector2(-8.0 * lado, -22)
-		var cor := Color.html(str(rocha.metal.cor))
-		for i in 7:
-			var v := Vector2.from_angle(-PI * 0.5 + (i - 3) * 0.45) * (10.0 + _faisca * 90.0)
-			draw_line(alvo + v * 0.5, alvo + v, Color(cor.lightened(0.4), 1.0 - _faisca * 4.0), 1.8)
+	var cor := Color.html(str(rocha.metal.cor))
+	draw_style_box(UiKit.inner(Color(0.05, 0.03, 0.025, 0.92), Color(0.72, 0.5, 0.26), 3, 0), Rect2(-29, -124, 64, 10))
+	if feito > 0.03:
+		draw_style_box(UiKit.inner(cor.lightened(0.1), cor.lightened(0.45), 2, 0), Rect2(-27, -122, 60.0 * feito, 6))
+	var par := ItemSlot.mat_tex("tora" if _prof == "corte" else "minerio")
+	for i in 2:
+		if par[i] != null:
+			draw_texture_rect(par[i], Rect2(-49, -130, 22, 22), false, cor.lightened(0.2) if i == 0 else Color.WHITE)

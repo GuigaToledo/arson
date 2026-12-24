@@ -3712,5 +3712,137 @@
   "preco": 672,
   "cor": "#ff2030",
   "forma": "varinha"
+ },
+ "pelecrua_1": {
+  "nome": "Pele Crua Rústica",
+  "preco": 5,
+  "cor": "#a5764a",
+  "forma": "pele"
+ },
+ "curtido_1": {
+  "nome": "Couro Rústico",
+  "preco": 15,
+  "cor": "#a5764a",
+  "forma": "couro"
+ },
+ "pelecrua_30": {
+  "nome": "Pele Crua de Caça",
+  "preco": 15,
+  "cor": "#8a5a34",
+  "forma": "pele"
+ },
+ "curtido_30": {
+  "nome": "Couro de Caça",
+  "preco": 45,
+  "cor": "#8a5a34",
+  "forma": "couro"
+ },
+ "pelecrua_70": {
+  "nome": "Pele Crua de Fera",
+  "preco": 27,
+  "cor": "#6a4028",
+  "forma": "pele"
+ },
+ "curtido_70": {
+  "nome": "Couro de Fera",
+  "preco": 81,
+  "cor": "#6a4028",
+  "forma": "couro"
+ },
+ "pelecrua_120": {
+  "nome": "Pele Crua Pétrea",
+  "preco": 43,
+  "cor": "#8a8a90",
+  "forma": "pele"
+ },
+ "curtido_120": {
+  "nome": "Couro Pétreo",
+  "preco": 129,
+  "cor": "#8a8a90",
+  "forma": "couro"
+ },
+ "pelecrua_150": {
+  "nome": "Pele Crua Sangrenta",
+  "preco": 53,
+  "cor": "#a02c34",
+  "forma": "pele"
+ },
+ "curtido_150": {
+  "nome": "Couro Sangrento",
+  "preco": 159,
+  "cor": "#a02c34",
+  "forma": "couro"
+ },
+ "pelecrua_180": {
+  "nome": "Pele Crua Espectral",
+  "preco": 63,
+  "cor": "#8fe0cc",
+  "forma": "pele"
+ },
+ "curtido_180": {
+  "nome": "Couro Espectral",
+  "preco": 189,
+  "cor": "#8fe0cc",
+  "forma": "couro"
+ },
+ "pelecrua_250": {
+  "nome": "Pele Crua do Eco",
+  "preco": 85,
+  "cor": "#e0b070",
+  "forma": "pele"
+ },
+ "curtido_250": {
+  "nome": "Couro do Eco",
+  "preco": 255,
+  "cor": "#e0b070",
+  "forma": "couro"
+ },
+ "pelecrua_350": {
+  "nome": "Pele Crua Sombria",
+  "preco": 117,
+  "cor": "#6a48a8",
+  "forma": "pele"
+ },
+ "curtido_350": {
+  "nome": "Couro Sombrio",
+  "preco": 351,
+  "cor": "#6a48a8",
+  "forma": "couro"
+ },
+ "pelecrua_400": {
+  "nome": "Pele Crua Gélida",
+  "preco": 133,
+  "cor": "#b8e4f4",
+  "forma": "pele"
+ },
+ "curtido_400": {
+  "nome": "Couro Gélido",
+  "preco": 399,
+  "cor": "#b8e4f4",
+  "forma": "couro"
+ },
+ "pelecrua_450": {
+  "nome": "Pele Crua do Caos",
+  "preco": 149,
+  "cor": "#e050b0",
+  "forma": "pele"
+ },
+ "curtido_450": {
+  "nome": "Couro do Caos",
+  "preco": 447,
+  "cor": "#e050b0",
+  "forma": "couro"
+ },
+ "kit_fazenda": {
+  "nome": "Kit de Criadouro",
+  "preco": 400,
+  "cor": "#c8a070",
+  "forma": "kit_fazenda"
+ },
+ "kit_plantacao": {
+  "nome": "Kit de Plantação",
+  "preco": 300,
+  "cor": "#9ab36a",
+  "forma": "kit_plantacao"
  }
 }

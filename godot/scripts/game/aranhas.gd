@@ -40,9 +40,9 @@ static func criacao(pl) -> int:
 	return pl.nivel_de("criacao")
 
 
-## Vagas da fazenda: 4, mais uma a cada 25 níveis de Criação, até 24.
+## Vagas de cada criadouro: 6, mais uma a cada 20 níveis de Criação, até 24.
 static func vagas(pl) -> int:
-	return mini(24, 4 + criacao(pl) / 25)
+	return mini(24, 6 + criacao(pl) / 20)
 
 
 static func vagas_colmeia(pl) -> int:
@@ -55,8 +55,11 @@ static func tempo_teia(faixa: int) -> float:
 	return lerpf(1200.0, 3600.0, float(i) / float(FAIXAS.size() - 1))
 
 
-static func _fazenda(pl) -> Dictionary:
+## O criadouro `lugar`: 0 é o da cidade; 1 em diante, os que o jogador ergueu (construcoes.gd).
+static func _fazenda(pl, lugar := 0) -> Dictionary:
 	var f: Dictionary = pl.fazenda
+	if lugar > 0:
+		f = pl.fazenda.extras[lugar - 1]
 	for k in ["aranhas", "colmeias"]:
 		if not f.has(k):
 			f[k] = []
@@ -65,10 +68,15 @@ static func _fazenda(pl) -> Dictionary:
 	return f
 
 
+static func quantos(pl) -> int:
+	var l = pl.fazenda.get("extras", [])
+	return 1 + (l.size() if l is Array else 0)
+
+
 ## Quantas aranhas têm o que comer: cada colmeia alimenta 4 aranhas da faixa dela ou abaixo.
 ## Devolve os índices das aranhas alimentadas.
-static func alimentadas(pl) -> Array:
-	var f := _fazenda(pl)
+static func alimentadas(pl, lugar := 0) -> Array:
+	var f := _fazenda(pl, lugar)
 	var lugares := []  # faixa de cada boca que as colmeias sustentam
 	for c in f.colmeias:
 		for i in 4:
@@ -90,8 +98,13 @@ static func alimentadas(pl) -> Array:
 static func produzir(pl, segundos: float) -> void:
 	if segundos <= 0.0:
 		return
-	var f := _fazenda(pl)
-	for i: int in alimentadas(pl):
+	for lugar in quantos(pl):
+		_produzir_em(pl, lugar, segundos)
+
+
+static func _produzir_em(pl, lugar: int, segundos: float) -> void:
+	var f := _fazenda(pl, lugar)
+	for i: int in alimentadas(pl, lugar):
 		var a: Array = f.aranhas[i]
 		var faixa := int(a[0])
 		var t := float(a[1]) + segundos
@@ -127,16 +140,19 @@ static func atualizar(pl) -> void:
 			f["visto"] = visto + aberto
 
 
-static func teias_prontas(pl) -> int:
+## Teias prontas num criadouro (ou em todos, com -1).
+static func teias_prontas(pl, lugar := -1) -> int:
 	var n := 0
-	for k in _fazenda(pl).teias:
-		n += int(pl.fazenda.teias[k])
+	for i in quantos(pl) if lugar < 0 else [lugar]:
+		var t: Dictionary = _fazenda(pl, i).teias
+		for k in t:
+			n += int(t[k])
 	return n
 
 
-static func colher(pl) -> String:
+static func colher(pl, lugar := 0) -> String:
 	atualizar(pl)
-	var f := _fazenda(pl)
+	var f := _fazenda(pl, lugar)
 	var total := 0
 	var xp := 0
 	for k: String in f.teias.keys():
@@ -151,15 +167,15 @@ static func colher(pl) -> String:
 		if int(f.teias[k]) <= 0:
 			f.teias.erase(k)
 	if total == 0:
-		return "Não há teias para colher." if teias_prontas(pl) == 0 else "Sem espaço na mochila."
+		return "Não há teias para colher." if teias_prontas(pl, lugar) == 0 else "Sem espaço na mochila."
 	pl.ganhar_profissao("criacao", "Criação", xp)
 	pl.save()
 	return "Você colheu %d teias." % total
 
 
-static func soltar(pl, faixa: int) -> String:
+static func soltar(pl, faixa: int, lugar := 0) -> String:
 	atualizar(pl)
-	var f := _fazenda(pl)
+	var f := _fazenda(pl, lugar)
 	for i in f.aranhas.size():
 		if int(f.aranhas[i][0]) == faixa:
 			f.aranhas.remove_at(i)
@@ -168,9 +184,9 @@ static func soltar(pl, faixa: int) -> String:
 	return "Não há essa aranha no criadouro."
 
 
-static func por_colmeia(pl, faixa: int) -> String:
+static func por_colmeia(pl, faixa: int, lugar := 0) -> String:
 	atualizar(pl)
-	var f := _fazenda(pl)
+	var f := _fazenda(pl, lugar)
 	var id := "colmeia_%d" % faixa
 	if int(pl.loot.get(id, 0)) < 1:
 		return "Você não tem essa colmeia."
@@ -199,13 +215,21 @@ static func falta_capturar(pl, m) -> String:
 		return "aprenda o Laço de Captura com Corvin, na biblioteca (nível %d)" % NIVEL_LACO
 	if criacao(pl) < faixa:
 		return "criação nível %d" % faixa
-	if _fazenda(pl).aranhas.size() >= vagas(pl):
+	if com_vaga(pl) < 0:
 		return "criadouro cheio"
 	if not nocauteada and m._stun_t <= 0.0 and m._root_t <= 0.0:
 		return "atordoe, congele ou prenda a aranha antes (ou capture uma nocauteada)"
 	if pl.mp < MANA_LACO:
 		return "mana insuficiente"
 	return ""
+
+
+## Primeiro criadouro com vaga (-1 = todos cheios).
+static func com_vaga(pl) -> int:
+	for i in quantos(pl):
+		if _fazenda(pl, i).aranhas.size() < vagas(pl):
+			return i
+	return -1
 
 
 static func chance(pl, m) -> float:
@@ -216,7 +240,7 @@ static func chance(pl, m) -> float:
 ## Entra para o criadouro (a criatura em si some por conta de monster.capturado).
 static func guardar(pl, faixa: int) -> void:
 	atualizar(pl)
-	_fazenda(pl).aranhas.append([faixa, 0.0])
+	_fazenda(pl, maxi(0, com_vaga(pl))).aranhas.append([faixa, 0.0])
 	pl.ganhar_profissao("criacao", "Criação", 8 + faixa)
 	pl.save()
 
