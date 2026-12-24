@@ -1,5 +1,17 @@
 [
  {
+  "versao": "0.26.62",
+  "data": "2026-12-24",
+  "titulo": "Necromancer: cinco magias primordiais, do nível 277 ao 332",
+  "itens": [
+   "Lua de Sangue (277): uma lua com rosto de caveira desce sobre o mundo e sangra; por 20 s o grupo bate duas vezes e meia mais forte",
+   "Exército Infinito (291): a sombra de cada invocação se levanta e ataca o mesmo inimigo pelas costas, repetindo os golpes",
+   "Avatar da Morte (305): você vira um ceifador gigante que ceifa sozinho; leva metade do dano e não morre enquanto durar",
+   "Coração do Abismo (318): um coração colossal sobe de uma cratera; cada batida fere todos em volta e fortalece o grupo",
+   "Eclipse (332): o sol morre e lanças de obsidiana caem sem parar nos inimigos à vista"
+  ]
+ },
+ {
   "versao": "0.26.61",
   "data": "2026-12-24",
   "titulo": "Necromancer: as seis últimas magias comuns, do nível 100 ao 120",
