@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.26.49",
+  "data": "2026-12-23",
+  "titulo": "Almas do Ceifador batem de verdade",
+  "itens": [
+   "As almas do Ceifador agora têm ataque próximo ao das suas outras invocações: metade no nível 1 da magia e o ataque todo no nível 12",
+   "Almas de monstros mais fortes batem um pouco mais que as de monstros fracos. A vida e a defesa continuam sendo as do monstro",
+   "O Ceifador continua só no modo mestre, para teste"
+  ]
+ },
+ {
   "versao": "0.26.48",
   "data": "2026-12-23",
   "titulo": "Invocações mais espertas e o Ceifador a caminho",
