@@ -110,9 +110,13 @@ CH = {
            (.72, P(tor=54, inc=18, z=-.14, y=-.14, vir=-24, D=V((.34, -.52, 1.14)), F=eixo((.97, .10, -.16), (-.1, .97, .0)), E=V((.66, .28, 1.22)), pe=V((.27, -.36, 0)), ab=.6, bt=-.2)), (1, P())],
  "ruge": [(0, P()), (.24, P(inc=26, cab=24, z=-.16, D=V((-.62, -.24, 1.02)), E=V((.50, -.42, .98)), ab=.15, bt=-.6, F=eixo((-.55, -.70, -.40), (0, -.4, 1)))), (.44, P(inc=-10, cab=-24, boca=1, z=.0, D=V((-.86, .02, 1.42)), F=eixo((-.86, -.12, .62), (.55, -.45, .75)), E=V((.80, -.14, 1.78)), G=V((.30, -.60, .90)), ab=1.12, bt=.5)),
           (.84, P(inc=-12, cab=-27, boca=1, z=.01, D=V((-.88, .02, 1.44)), F=eixo((-.86, -.12, .62), (.55, -.45, .75)), E=V((.82, -.14, 1.84)), G=V((.30, -.60, .90)), ab=1.18, bt=.35)), (1, P())],
+ "conjura": [(0, P()), (.22, P(tor=26, inc=2, cab=2, z=-.07, D=V((-.68, .06, 1.20)), E=V((.52, .02, 1.34)), G=V((.0, -.4, .9)), pe=V((.27, -.20, 0)), ab=.35, bt=-.4)), (.42, P(tor=-12, inc=2, vir=6, cab=-2, z=-.10, y=-.05, D=V((-.80, .16, 1.24)), F=eixo((-.86, -.10, -.42), (.3, -.9, 0)), E=V((.66, -.62, 2.16)), G=V((.1, -.5, .9)), pe=V((.27, -.34, 0)), ab=1.0, bt=.45)),
+            (.80, P(tor=-10, inc=-2, vir=5, cab=-7, z=-.09, y=-.05, boca=.45, D=V((-.80, .18, 1.26)), F=eixo((-.86, -.10, -.42), (.3, -.9, 0)), E=V((.68, -.52, 2.30)), G=V((.1, -.4, .9)), pe=V((.27, -.34, 0)), ab=1.10, bt=.25)), (1, P())],
+ "crava": [(0, P()), (.30, P(inc=-8, cab=-8, z=.0, D=V((-.24, -.42, 2.34)), F=eixo((.05, -.12, -1), (.85, -.5, 0)), E=V((.16, -.46, 2.20)), ab=1.15, bt=.7)), (.44, P(inc=20, cab=8, z=-.20, y=-.04, boca=.7, D=V((-.20, -.62, 1.96)), F=eixo((.04, -.05, -1), (.85, -.5, 0)), E=V((.20, -.58, 1.84)), pe=V((.30, -.22, 0)), pd=V((-.30, .20, 0)), ab=.5, bt=-.6)),
+           (.82, P(inc=17, cab=0, z=-.18, y=-.04, boca=.9, D=V((-.20, -.62, 1.94)), F=eixo((.04, -.05, -1), (.85, -.5, 0)), E=V((.20, -.58, 1.82)), pe=V((.30, -.22, 0)), pd=V((-.30, .20, 0)), ab=.95, bt=.2)), (1, P())],
  "surge": [(0, P(inc=44, cab=34, z=-.50, y=.0, D=V((-.52, -.46, 1.36)), F=eixo((-.52, -.60, -.56), (.8, -.7, 0)), E=V((.40, -.60, .34)), pe=V((.26, -.34, 0)), pd=V((-.26, .30, 0)), ld=38, ab=.0, bt=-.5)), (.30, P(inc=42, cab=30, z=-.48, D=V((-.52, -.46, 1.38)), F=eixo((-.52, -.60, -.56), (.8, -.7, 0)), E=V((.40, -.60, .36)), pe=V((.26, -.34, 0)), pd=V((-.26, .30, 0)), ld=36, ab=.03, bt=-.5)),
            (.66, P(inc=10, cab=2, z=-.06, D=V((-.66, -.22, 1.30)), F=eixo((-.70, -.60, -.05), (.7, -.8, 0)), E=V((.66, -.20, 1.20)), pd=V((-.25, .14, 0)), ab=1.05, bt=.7)), (1, P())]}
-ANIM = {"idle": (8, 1.8, True, .4), "walk": (8, .96, True, 2.6), "golpe": (10, 1.05, False, .5), "ruge": (9, 1.7, False, .4), "surge": (8, 1.5, False, .3)}
+ANIM = {"idle": (8, 1.8, True, .4), "walk": (8, .96, True, 2.6), "golpe": (10, 1.05, False, .5), "ruge": (9, 1.7, False, .4), "surge": (8, 1.5, False, .3), "conjura": (9, 1.8, False, .4), "crava": (10, 1.9, False, .4)}
 def mist(a, b, k): return {n: a[n].slerp(b[n], k) if n == "F" else a[n] + (b[n] - a[n]) * k for n in a}
 def pose(an, t):
     n, T, laco, _ = ANIM[an]; w = TAU * t / T
@@ -238,7 +242,7 @@ for an in quais:
         if falta: mostra(q)
         for d in DIRS:
             a = d * math.pi / 4; PIV.rotation_euler = (0, 0, math.atan2(-math.sin(a) * 2, math.cos(a)) + math.pi / 2); bpy.context.view_layer.update(); M = q["M"]
-            PT[an][d][k] = tela(M["espada"] @ LAMINA[0]) + tela(M["espada"] @ LAMINA[1]) + tela(M["cabeca"] @ V((0, -.12, -.09))) + tela(M["peito"] @ V((0, -.23, .085))) + [round((PIV.matrix_world @ (M["espada"] @ LAMINA[0])).y, 2)]
+            PT[an][d][k] = tela(M["espada"] @ LAMINA[0]) + tela(M["espada"] @ LAMINA[1]) + tela(M["cabeca"] @ V((0, -.12, -.09))) + tela(M["peito"] @ V((0, -.23, .085))) + [round((PIV.matrix_world @ (M["espada"] @ LAMINA[0])).y, 2)] + tela(M[("m", 1)] @ V((0, -.08, 0)))
             sc.render.filepath = feito(d)
             if not os.path.exists(sc.render.filepath): bpy.ops.render.render(write_still=True)          # retoma de onde parou
     if not ped: json.dump(PT[an], open(os.path.join(SAIDA, "pontos_%s.json" % an), "w"))
