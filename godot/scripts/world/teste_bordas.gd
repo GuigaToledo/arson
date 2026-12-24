@@ -42,6 +42,10 @@ static func run(ilha) -> void:
 		await _neblina(ilha, p, foto)
 		tree.quit()
 		return
+	if "--luz" in args:
+		await _luz(ilha, p, foto)
+		tree.quit()
+		return
 	if "--clima" in args:
 		await _clima(ilha, p, foto)
 		tree.quit()
@@ -156,3 +160,39 @@ static func _contar(ilha, nome: String) -> void:
 		pior = maxi(pior, q)
 		acima += 1 if q > 16 else 0
 	print("BORDAS %s: %d pedaços na tela, %d com mais de 16 luzes, máximo %d; luzes na tela %d" % [nome, n, acima, pior, luzes.filter(func(x): return x.intersects(vis)).size()])
+
+
+## Luz do personagem no chão claro e no escuro, de dia e de noite: quantos pixels em volta dele estouram em branco.
+static func _luz(ilha, p: Player, foto: Callable) -> void:
+	var tree: SceneTree = ilha.get_tree()
+	p.immortal_t = 0.0
+	p.invis = false
+	for l in [["neve", Vector2(33.5, 19.5)], ["divisa", WorldMap.CAMPO_MEIO], ["grama", Vector2(33.0, 25.0)]]:
+		p.global_position = Iso.to_screen(l[1])
+		p.camera.reset_smoothing()
+		for hora in [["noite", 0.85], ["tarde", 0.56], ["dia", 0.25]]:
+			DayNight.force = hora[1]
+			var w: Weather = Weather.inst
+			w.forcar(0, 600.0)           # céu limpo, segurado sem esperar a transição
+			var ate := Time.get_ticks_msec() + 700
+			while Time.get_ticks_msec() < ate:
+				w.nuvem = 0.0
+				w.chuva = 0.0
+				w.neve = 0.0
+				w.neblina = 0.0
+				w.luz = Weather.PARAMS[0][5]
+				await tree.process_frame
+			await foto.call("luz_%s_%s" % [l[0], hora[0]])
+			var img: Image = ilha.get_viewport().get_texture().get_image()
+			var c: Vector2i = img.get_size() / 2
+			var est := 0
+			for y in range(-180, 180, 2):
+				for x in range(-250, 250, 2):
+					var k := img.get_pixel(c.x + x, c.y + y)
+					if minf(k.r, minf(k.g, k.b)) > 0.93:
+						est += 4
+			print("LUZ %s %s: %d pixels brancos" % [l[0], hora[0], est])
+			if hora[0] == "noite":
+				for li in tree.root.find_children("*", "PointLight2D", true, false):
+					if li.is_visible_in_tree() and li.enabled and li.global_position.distance_to(p.global_position) < 300.0:
+						print("LUZ   energia %.2f escala %.2f altura %.0f %s" % [li.energy, li.texture_scale, li.height, li.get_path()])

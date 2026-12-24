@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.26.54",
+  "data": "2026-12-24",
+  "titulo": "Sem clarão na neve",
+  "itens": [
+   "De dia, o chão de neve não estoura mais num clarão branco em volta do personagem",
+   "À noite e nos outros chãos a luz do personagem continua igual"
+  ]
+ },
+ {
   "versao": "0.26.53",
   "data": "2026-12-24",
   "titulo": "Lança de Osso e Gole de Sangue",

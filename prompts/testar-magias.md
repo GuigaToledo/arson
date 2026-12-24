@@ -355,4 +355,4 @@ Primordiais dos outros pilares. Acrescentar uma seção aqui a cada uma publicad
 - Subir de nível com cada classe: a magia nova entra no primeiro espaço vazio; tirar uma da barra e reentrar: ela não volta.
 - Barra cheia: aparece um aviso no registro e a magia fica no Grimório.
 - Online: o outro jogador vê a lança e o sangue (não testado com dois jogadores).
-- À noite, no chão de neve: a luz do personagem estoura em branco (defeito antigo, a corrigir).
+- v0.26.54: de dia, com céu limpo, andar na neve com itens brilhantes e lançar magias: sem clarão branco em volta. À noite a luz continua.

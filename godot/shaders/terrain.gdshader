@@ -19,6 +19,8 @@ uniform float tex_scale = 0.3;
 uniform int q = 2;
 
 varying vec2 grid;
+varying float na_neve;
+uniform float claridade = 0.0;   // 0 = noite, 1 = dia limpo (day_night.gd)
 
 // sem seno: no Vulkan, com sin(p * 127.1 e 311.7, o mesmo ponto dava valores
 // diferentes dos dois lados da célula do ruído e o chão aparecia com emendas
@@ -54,6 +56,7 @@ void vertex() {
 }
 
 void fragment() {
+	na_neve = 0.0;
 	vec2 g = grid;
 	vec2 jit = q > 0 ? vec2(vnoise(g * 1.3), vnoise(g * 1.3 + 17.3)) - 0.5 : vec2(0.0);
 	vec2 wuv = (g + jit * 0.7) / map_size;
@@ -110,6 +113,14 @@ void fragment() {
 		branco += vec3(0.1) * smoothstep(0.86, 0.97, vnoise(g * 21.0 + 4.0));
 		COLOR.rgb = mix(COLOR.rgb, branco, nv * 0.97);
 		nm = mix(nm, vec3(0.5, 0.5, 1.0), nv * 0.75);
+		na_neve = nv;
 	}
 	NORMAL_MAP = nm;
+}
+
+// De dia a neve já está quase branca só com o sol: a luz do personagem, das tochas e das magias por cima estourava num
+// clarão. Quanto mais claro o dia, menos elas somam na neve; à noite e nos outros chãos nada muda.
+void light() {
+	float soma = LIGHT_IS_DIRECTIONAL ? 1.0 : 1.0 - 0.86 * na_neve * claridade;
+	LIGHT = vec4(LIGHT_COLOR.rgb * LIGHT_ENERGY * COLOR.rgb * max(0.0, dot(NORMAL, LIGHT_DIRECTION)) * soma, LIGHT_COLOR.a);
 }

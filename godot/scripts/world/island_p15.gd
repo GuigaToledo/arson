@@ -43,6 +43,7 @@ func _build_ground() -> void:
 	var mat := ShaderMaterial.new()
 	var simples := Settings.very_safe()
 	mat.shader = load("res://shaders/terrain_simples.gdshader" if simples else "res://shaders/terrain.gdshader")
+	DayNight.chao = mat
 	var w := map.weight_textures()
 	mat.set_shader_parameter("map_size", Vector2(map.w, map.h))
 	mat.set_shader_parameter("w0", w[0])

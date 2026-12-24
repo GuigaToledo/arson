@@ -16,6 +16,8 @@ const C_DAWN := Color(0.46, 0.4, 0.46)
 
 var cm: CanvasModulate
 var sun: DirectionalLight2D
+## Material do chão: precisa saber quanto o dia já clareia a neve.
+static var chao: ShaderMaterial
 var player: Node2D
 ## 0..1 no ciclo (0 = nascer do sol).
 var phase := 0.0
@@ -73,6 +75,8 @@ func _process(_d: float) -> void:
 		sun_e *= Weather.fator_sol if Weather.inst != null else 1.0
 		sun.energy = sun_e
 		sun.color = sun_c
+	if chao:
+		chao.set_shader_parameter("claridade", smoothstep(0.35, 0.85, col.get_luminance() + sun_e))
 	var night := 1 if phase >= dia else 0
 	if night != _was_night:
 		if _was_night != -1 and is_instance_valid(player):
