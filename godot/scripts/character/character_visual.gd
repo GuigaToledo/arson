@@ -6,6 +6,7 @@ extends Node2D
 
 const FPS := 10.0
 const Series := preload("res://scripts/equipment/item_series.gd")
+const Classe := preload("res://scripts/equipment/item_classe.gd")
 const AuraSerie := preload("res://scripts/character/aura_serie.gd")
 var _aura_serie: Node2D
 ## Animações com ritmo próprio (quadros por segundo).
@@ -81,6 +82,7 @@ func set_body(it: EquipmentItem) -> void:
 	for s2 in layers:
 		if s2 != -1:
 			layers[s2].set_item(layers[s2].item)
+	_conferir_conjunto()
 	for s in layers:
 		layers[s].queue_redraw()
 
@@ -98,6 +100,7 @@ func setup(eq: EquipmentComponent) -> void:
 	eq.equipment_changed.connect(_on_equipment_changed)
 	if com_escudo():
 		_ajustar_escudo()
+	_conferir_conjunto()
 	_atualizar_aura()
 	if body_colors.get("core", false) and body_item == null:
 		_core_light = LightKit.make(body_colors.get("core_col", Color(1, 0.45, 0.1)), 0.6, 0.2, false, 0.2)
@@ -135,6 +138,55 @@ var ritmo_corpo := {}
 ## Armadura que substitui o corpo e as roupas enquanto durar (Casca de Árvore). Arma e mão esquerda continuam.
 var armadura: EquipmentItem
 const FORA_DA_ARMADURA := [-1, S.MAIN_HAND, S.OFF_HAND]
+## Corpo já vestido com a armadura inteira de um conjunto da classe (uma folha só: nada atravessa nada).
+var conjunto: EquipmentItem
+var _conj_nome := ""
+var _ouvindo := false
+
+
+## Este espaço já está desenhado na folha do conjunto inteiro (ou da armadura mágica)?
+func no_corpo(slot: int) -> bool:
+	if armadura != null:
+		return not FORA_DA_ARMADURA.has(slot)
+	return conjunto != null and not FORA_DA_ARMADURA.has(slot) and slot != S.BACKPACK
+
+
+## Confere se as 7 peças de armadura são do mesmo conjunto e troca as camadas pela folha única.
+func _conferir_conjunto() -> void:
+	if body_item == null or so_corpo or equipment == null:
+		return
+	if not _ouvindo:
+		for it: EquipmentItem in equipment.all().values():
+			if String(it.id).begins_with("classe."):
+				_ouvindo = true
+				Classe.Arte.no().chegou.connect(_chegou_folha)
+				break
+	var nome := Classe.inteiro(equipment)
+	var novo: EquipmentItem = Classe.Arte.folha(nome + "/completo") if nome != "" and Classe.Arte.tem(nome, "completo") else null
+	var modo := 0 if nome == "" else (1 if novo == null else 2)
+	if novo == conjunto and nome == _conj_nome:
+		return
+	conjunto = novo
+	_conj_nome = nome
+	for s2 in layers:
+		if s2 != CAPE_FRONT and not FORA_DA_ARMADURA.has(s2) and s2 != S.BACKPACK and layers[s2].inteiro != modo:
+			layers[s2].inteiro = modo
+			layers[s2].set_item(layers[s2].item)
+	if layers.has(-1) and layers[-1].item != corpo_atual():
+		layers[-1].set_item(corpo_atual())
+	_draw_acc = 1.0
+	_reorder(true)
+
+
+func _chegou_folha(conj: String, peca: String) -> void:
+	if equipment == null or not equipment.all().values().any(func(it): return Classe.conjunto(String(it.id)) == conj):
+		return
+	_conferir_conjunto()
+	if peca == "completo":
+		return
+	for l: EquipLayer in layers.values():
+		l.conferir()
+	_draw_acc = 1.0
 
 
 func vestir(it: EquipmentItem) -> void:
@@ -153,6 +205,8 @@ func vestir(it: EquipmentItem) -> void:
 func corpo_atual() -> EquipmentItem:
 	if armadura != null and na_mao == "":   # coletando, volta o corpo normal (a armadura não tem a animação)
 		return armadura
+	if conjunto != null:
+		return conjunto
 	if body_item != null and com_escudo() and body_item == Actor.sprite_body(Actor.CORPO_BASE):
 		var outro := Actor.sprite_body(EquipLayer.CORPO_ESCUDO)
 		if outro != null:
@@ -209,6 +263,7 @@ func _on_equipment_changed(slot: int, item: EquipmentItem) -> void:
 			_nova_camada(CAPE_FRONT)
 			_reorder(true)
 		layers[CAPE_FRONT].set_item(item)
+	_conferir_conjunto()
 	_atualizar_aura()
 
 
@@ -326,6 +381,10 @@ func _tick_inner(delta: float, new_dir: String, new_anim: String, speed: float) 
 		for s3 in layers:
 			if not FORA_DA_ARMADURA.has(s3):
 				layers[s3].visible = false
+	elif conjunto != null:
+		for s4 in layers:
+			if no_corpo(s4):
+				layers[s4].visible = false
 	if _eye_light:
 		_eye_light.visible = pose.toward
 		_eye_light.position = pose.head + Vector2(0, 0.5)
@@ -347,6 +406,10 @@ func _depth(slot: int, f: Vector2) -> float:
 			return 0.09
 	if slot == S.CAPE:
 		return -1.0 - f.y * 5.0
+	if slot == S.BACKPACK:      # nas costas, por cima da capa; de frente, atrás de tudo
+		if conjunto != null and absf(f.y) <= 0.1:
+			return 0.04      # a folha única já tem a capa: a mochila, recortada, fica logo por cima
+		return -0.95 - f.y * 5.0 if f.y <= 0.1 else -1.05 - f.y * 5.0
 	if slot == CAPE_FRONT:
 		return 0.6
 	# mão direita = lado r; esquerda = lado -r. O item fica na frente do corpo quando o lado dele

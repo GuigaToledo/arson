@@ -315,7 +315,7 @@ func _precisa(onde: Control, lista: Array) -> void:
 
 ## Atributos do item, com a diferença para o que está vestido no mesmo espaço.
 func _atributos(onde: Control, it: EquipmentItem, venda: bool) -> void:
-	var nomes := {"vida": "Vida", "mana": "Mana", "defesa": "Defesa", "magia": "Magias", "ataque": "Ataque", "velocidade": "Velocidade"}
+	var nomes := {"vida": "Vida", "mana": "Mana", "defesa": "Defesa", "magia": "Magias", "ataque": "Ataque", "velocidade": "Velocidade", "espacos": "Espaços"}
 	var usado: EquipmentItem = null
 	if player != null and not venda:
 		usado = player.equipment.get_item(it.slot)

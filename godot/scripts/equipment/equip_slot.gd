@@ -2,7 +2,7 @@ class_name EquipSlot
 extends RefCounted
 ## Slots de equipamento do personagem.
 
-enum Slot { HEAD, CHEST, SHOULDERS, HANDS, LEGS, FEET, CAPE, MAIN_HAND, OFF_HAND, ACCESSORIES, RING_1, RING_2 }
+enum Slot { HEAD, CHEST, SHOULDERS, HANDS, LEGS, FEET, CAPE, MAIN_HAND, OFF_HAND, ACCESSORIES, RING_1, RING_2, BACKPACK }
 
 const NAMES := {
 	Slot.HEAD: "Cabeça",
@@ -17,6 +17,7 @@ const NAMES := {
 	Slot.ACCESSORIES: "Amuleto",
 	Slot.RING_1: "Anel",
 	Slot.RING_2: "Anel",
+	Slot.BACKPACK: "Mochila",
 }
 
 

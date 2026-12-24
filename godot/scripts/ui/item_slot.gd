@@ -131,7 +131,7 @@ func _draw() -> void:
 			else:
 				draw_texture_rect(conj.tex, r.grow(-2), false, tom if item.has_meta("modelo") else Color.WHITE)
 				AuraSet.motivo(self, conj.forma, Vector2(size.x - 9.0 * u, 9.0 * u), 4.2 * u, conj.cor, conj.cor, -0.6)
-			if item.has_meta("tinta"):
+			if item.has_meta("tinta") or String(item.id).begins_with("classe."):
 				var f := get_theme_default_font()
 				var txt := str(item.level_req)
 				draw_string_outline(f, Vector2(3, size.y - 4), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 4, Color.BLACK)
@@ -163,6 +163,8 @@ static var _icons := {}
 
 
 static func icon_tex(id: String) -> Texture2D:
+	if id.begins_with("classe."):
+		return ItemDB.Classe.icone(id)
 	if not _icons.has(id):
 		var p := "res://assets/itens/%s.png" % str(id).get_slice("~", 0).get_slice("#", 0)
 		_icons[id] = load(p) if ResourceLoader.exists(p) else null
@@ -201,6 +203,9 @@ func _equip_icon(c: Vector2, u: float, a: Color, b: Color) -> void:
 		EquipSlot.Slot.CAPE:
 			_poly([c + Vector2(-8, -15) * u, c + Vector2(8, -15) * u, c + Vector2(17, 15) * u, c + Vector2(0, 11) * u, c + Vector2(-17, 15) * u], a)
 			ElemArt.circle(self, c + Vector2(0, -13) * u, 3.0 * u, b)
+		EquipSlot.Slot.BACKPACK:
+			_poly([c + Vector2(-11, -9) * u, c + Vector2(-7, -14) * u, c + Vector2(7, -14) * u, c + Vector2(11, -9) * u, c + Vector2(13, 14) * u, c + Vector2(-13, 14) * u], a)
+			draw_rect(Rect2(c + Vector2(-9, 1) * u, Vector2(18, 10) * u), b, false, 2.0 * u)
 		EquipSlot.Slot.MAIN_HAND:
 			draw_line(c + Vector2(-12, 16) * u, c + Vector2(9, -9) * u, a.darkened(0.2), 4.0 * u, true)
 			ElemArt.circle(self, c + Vector2(11, -11) * u, 6.0 * u, b)

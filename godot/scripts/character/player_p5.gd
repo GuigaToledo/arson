@@ -197,7 +197,8 @@ func _init() -> void:
 
 
 func espacos() -> int:
-	return Mochilas.espacos(mochila)
+	var costas: EquipmentItem = equipment.get_item(EquipSlot.Slot.BACKPACK) if equipment else null
+	return Mochilas.espacos(mochila) + (int(costas.stats.get("espacos", 0)) if costas != null else 0)
 
 
 func usados_de(itens: Array, saque: Dictionary) -> int:
@@ -301,6 +302,9 @@ func owns(id: String) -> bool:
 
 ## Item feito para outra classe: conjunto por nível dela, ou só com bônus de elementos alheios.
 func de_outro_elemento(it: EquipmentItem) -> bool:
+	var da: Array = ItemDB.Classe.partes(String(it.id))
+	if not da.is_empty():
+		return da[1] != vocacao
 	return conjuntos_da_classe().all(func(k): return Ranking.alheio(it, k))
 
 
@@ -447,11 +451,20 @@ func give_item(id: String, forcar := false) -> bool:
 	return true
 
 
+## Peça de conjunto por classe: só a classe dela veste.
+func serve_na_classe(it: EquipmentItem) -> bool:
+	var da: Array = ItemDB.Classe.partes(String(it.id))
+	return da.is_empty() or da[1] == vocacao
+
+
 func try_equip(it: EquipmentItem) -> bool:
 	if it == null:
 		return false
 	if level < it.level_req:
 		_msg("%s: nível %d" % [it.display_name, it.level_req])
+		return false
+	if not serve_na_classe(it):
+		_msg("%s: só %s veste" % [it.display_name, ItemDB.Classe.NOMES[ItemDB.Classe.partes(String(it.id))[1]]])
 		return false
 	equipment.equip(it)
 	return true
@@ -489,6 +502,11 @@ func _cair_amuleto(ordem: int, chance: float) -> void:
 func _cair_serie(ordem: int, chance: float, forcar := false) -> void:
 	if randf() >= chance:
 		return
+	if randf() < 0.6:      # as peças da própria classe caem mais que as dos conjuntos comuns
+		var da_classe: String = ItemDB.Classe.sortear(bag, mini(maxi(1, ordem) * 10 + 4, level + 5), vocacao)
+		if da_classe != "" and give_item(da_classe, forcar):
+			CombatText.add(global_position + Vector2(0, -205), "PEÇA DE CONJUNTO!", Color(1, 0.7, 0.3), true)
+			return
 	var conj: String = conjuntos_da_classe().pick_random()
 	var id := Series.sortear(bag, ordem, conj)
 	if id != "" and give_item(ItemVariants.sortear(id), forcar):

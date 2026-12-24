@@ -16,6 +16,11 @@ var _lay: EquipmentItem
 var _lay_spr: AnimatedSprite2D
 var _lay_ac: EquipmentItem
 var _lay_ac_spr: AnimatedSprite2D
+const Classe := preload("res://scripts/equipment/item_classe.gd")
+## Folha em uso (as dos conjuntos por classe chegam depois: conferir() troca quando chegam).
+var _veio := ""
+## Armadura toda do mesmo conjunto: 1 = a folha única está chegando (usa o desenho antigo), 2 = ela já desenha esta peça.
+var inteiro := 0
 
 
 ## Personagens ficam na máscara de luz 2: só as luzes grandes (aura do herói, lampiões, fogueira)
@@ -39,6 +44,7 @@ func set_item(it: EquipmentItem) -> void:
 	_lay_ac_spr = null
 	_lay = null
 	_lay_ac = null
+	_veio = ""
 	if item and item.sprite_frames and slot != CharacterVisual.CAPE_FRONT:
 		_sprite = AnimatedSprite2D.new()
 		_sprite.sprite_frames = item.sprite_frames
@@ -48,10 +54,11 @@ func set_item(it: EquipmentItem) -> void:
 		add_child(_sprite)
 	if slot == -1 and item and item.sprite_frames:
 		body_colors["sprite_body"] = true
-	if slot >= 0 and slot != CharacterVisual.CAPE_FRONT and item and body_colors.get("sprite_body", false):
+	if slot >= 0 and slot != CharacterVisual.CAPE_FRONT and item and inteiro < 2 and body_colors.get("sprite_body", false):
 		var dono := get_parent() as CharacterVisual
-		var c := camada(item, dono != null and dono.com_escudo())
+		var c := camada(item, dono != null and dono.com_escudo(), inteiro == 1)
 		if not c.is_empty():
+			_veio = str(c[0])
 			_lay = Actor.sprite_body(c[0])
 			_lay_ac = Actor.sprite_body(c[0], "_ac")
 			_lay_spr = _layer_sprite(_lay, c[1])
@@ -72,6 +79,21 @@ static func eh_escudo(it: EquipmentItem) -> bool:
 	return it != null and String(it.placeholder_style) == "mimic" and not it.has_meta("modelo")
 
 
+## Uma folha de conjunto chegou: refaz a camada se for a dela.
+func conferir() -> void:
+	if item == null or slot < 0 or slot == CharacterVisual.CAPE_FRONT or inteiro > 0 or not String(item.id).begins_with("classe."):
+		return
+	var dono := get_parent() as CharacterVisual
+	var c := camada(item, dono != null and dono.com_escudo())
+	if not c.is_empty() and str(c[0]) != _veio:
+		set_item(item)
+
+
+## Altura do quadro na medida comum (256 px de folha), para os retratos.
+static func altura(sf: SpriteFrames) -> float:
+	return float(sf.get_meta("altura")) if sf.has_meta("altura") else (sf.get_frame_texture("idle_S", 0) as Texture2D).get_size().y
+
+
 static func _tint(c: Color, ref: float) -> Color:
 	return Color(c.r / ref, c.g / ref, c.b / ref, 1.0)
 
@@ -79,7 +101,10 @@ static func _tint(c: Color, ref: float) -> Color:
 ## Camada renderizada de um item: [arquivo, cor da parte principal, cor do detalhe]. Itens com
 ## modelo próprio (pasta com o nome do item) têm as cores no desenho; os outros usam o desenho
 ## do estilo, tingido com as cores do item. Vazio se não houver camada.
-static func camada(it: EquipmentItem, com_escudo := false) -> Array:
+static func camada(it: EquipmentItem, com_escudo := false, sem_classe := false) -> Array:
+	var da_classe := "" if sem_classe else Classe.folha(it, com_escudo)
+	if da_classe != "":
+		return [da_classe, Color.WHITE, Color.WHITE]
 	# com o escudo mímico vestido, as luvas são as da mão fechada na alça
 	if com_escudo and String(it.placeholder_style) == "gloves" and FileAccess.file_exists(LUVAS_ESCUDO):
 		return [LUVAS_ESCUDO, _tint(it.placeholder_color, 0.8), _tint(it.placeholder_accent, 0.85)]

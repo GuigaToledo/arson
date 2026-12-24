@@ -48,6 +48,8 @@ func start_game(slot: int) -> void:
 		load("res://scripts/world/teste_sabio.gd").run(self)
 	if "--teste-rendimento" in OS.get_cmdline_user_args():
 		load("res://scripts/world/teste_rendimento.gd").run(self)
+	if "--teste-vestir" in OS.get_cmdline_user_args():
+		load("res://scripts/world/teste_vestir.gd").run.call_deferred(self)
 	if "--teste-dano" in OS.get_cmdline_user_args():
 		load("res://scripts/world/teste_dano.gd").run.call_deferred(self)
 	if "--teste-chefe-barra" in OS.get_cmdline_user_args():

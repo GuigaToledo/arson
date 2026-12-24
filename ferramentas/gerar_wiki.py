@@ -366,7 +366,7 @@ def atributos(peca, l, aj, els):
     e = _esp[peca]
     tot = {'defesa': 14 + 0.8 * l, 'vida': 30 + 6 * l + 0.002 * l * l, 'mana': 30 + 4 * l, 'magia': 12 + 0.5 * l}
     el = (4 + 0.2 * l) * {7: 0.55, 8: 0.45}.get(e, 0)
-    st = {k: tot[k] * _fr[k][e] * aj.get(k, 1) for k in tot if _fr[k][e] > 0}
+    st = {k: tot[k] * _fr[k][e] for k in tot if _fr[k][e] > 0}
     if el and not els:
         st['magia'] += el * 1.2
     if e == 7:
@@ -374,14 +374,16 @@ def atributos(peca, l, aj, els):
     for x in els if el else []:
         st[x] = el * 2 / len(els)
     if e == 5:
-        st['velocidade'] = min(18, 4 + l // 15) * aj.get('velocidade', 1)
-    return {k: max(1, int(v + 0.5)) for k, v in st.items()}
+        st['velocidade'] = min(18, 4 + l // 15)
+    return {k: max(1, int(max(1, int(v + 0.5)) * aj.get(k, 1) + 0.5)) for k, v in st.items()}
 
 
 por_classe = ler_json('data/conjuntos_classe.json', {})
+_prontos = ler_json('data/conjuntos_pacotes.json', {})      # só conjunto com desenho pronto está no jogo
 for _c, _lista in por_classe.get('conjuntos', {}).items():
     for _s in _lista:
-        _s['pronto'] = _s['nivel'] <= por_classe['prontos'].get(_c, 0)
+        _s['pronto'] = '%s_%d' % (_c, _s['nivel']) in _prontos
+        _s['bonus'] = ['%d peças: +%d vida e +%d%% magias' % (n, int((10 + _s['nivel']) * n / 4 + 0.5), int((2 + 0.08 * _s['nivel']) * n / 4 + 0.5)) for n in (4, 8, 12)]
         _s['atributos'] = {p: atributos(p, _s['nivel'], por_classe['ajuste'][_c], por_classe['elementos'][_c]) for p in _s['pecas']}
 
 json.dump({'por_classe': por_classe, 'tipos': tipos, 'elementos': elementos, 'luz_desc': luz_desc, 'classes': classes, 'itens': itens,

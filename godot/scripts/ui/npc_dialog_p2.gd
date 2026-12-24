@@ -61,6 +61,11 @@ func _a_venda_equip() -> Array:
 		itens.append(ItemDB.get_item(Aneis.id_de(ordem)))
 		itens.append(ItemDB.get_item(Amuletos.id_de(ordem)))
 	var loja := _loja()
+	itens.assign(itens.filter(func(x): return not String(x.id).begins_with("classe.")))
+	for nv: int in ItemDB.Classe.niveis(player.vocacao):
+		if nv <= player.level + 25:
+			for idc in ItemDB.Classe.kit(nv, player.vocacao):
+				itens.append(ItemDB.get_item(idc))
 	itens.assign(itens.filter(func(x): return Lojas.vende(loja, x)))
 	itens.sort_custom(func(a, b):
 		if a.slot != b.slot:

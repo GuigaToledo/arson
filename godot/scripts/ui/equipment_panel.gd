@@ -16,6 +16,8 @@ func _opcoes_do_espaco(slot: int, so_nivel: bool) -> Array:
 		var it := ItemDB.get_item(s)
 		if it == null or not EquipSlot.cabe(it.slot, slot):
 			continue
+		if not player.serve_na_classe(it):
+			continue
 		if so_nivel and player.level < it.level_req:
 			continue
 		out.append(it)
@@ -174,7 +176,7 @@ func _build() -> void:
 	_portrait = AnimatedSprite2D.new()
 	_portrait.centered = true
 	_show.add_child(_portrait)
-	for slot in LEFT + RIGHT + ANEIS + [EquipSlot.Slot.MAIN_HAND, EquipSlot.Slot.OFF_HAND]:
+	for slot in LEFT + RIGHT + ANEIS + [EquipSlot.Slot.BACKPACK, EquipSlot.Slot.MAIN_HAND, EquipSlot.Slot.OFF_HAND]:
 		var b := ItemSlot.new()
 		b.slot = slot
 		b.hint = HINTS.get(slot, "")

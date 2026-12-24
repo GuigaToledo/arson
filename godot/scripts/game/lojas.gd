@@ -58,6 +58,8 @@ static func de_chefe(it: EquipmentItem) -> bool:
 
 
 static func vende(loja: String, it: EquipmentItem) -> bool:
+	if String(it.id).begins_with("classe."):
+		return loja == "mercador"      # os conjuntos por classe ficam todos no Brann
 	match loja:
 		"mercador": return de_chefe(it)
 		"ferreiro": return not de_chefe(it) and material(it) == "metal" and not eh_varinha(it)

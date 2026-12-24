@@ -5,7 +5,7 @@ Regras: sem perguntas, sem prévias, testar, publicar em levas, nada que gere cu
 
 ## Onde estou agora
 
-Ordens do documento (etapa 9): 9f, os conjuntos em 3D, um nível de cada vez.
+Ordens do documento (etapa 9): 9f, os conjuntos em 3D. O nível 1 das três classes sai na v0.26.69; os outros 60 estão sendo produzidos em fila.
 
 ## Etapas
 
@@ -32,6 +32,9 @@ Ordens do documento (etapa 9): 9f, os conjuntos em 3D, um nível de cada vez.
 - Couro: 2 peles viram 1 couro, em 10 faixas de nível; a capa dos livros passou a pedir couro (antes era pele de lobo). As peles antigas continuam servindo.
 - Kit de criadouro: 12 toras e 4 couros. Kit de plantação: 10 toras e 2 couros. Quantos lugares: 2 no começo, mais um a cada 50 níveis, até 6.
 - Os lugares da cidade continuam onde o dono os pôs no editor de mapas; os novos não podem ficar dentro das muralhas.
+- Conjuntos: cada um é um arquivo só (`.conj`, uns 5 MB). O de nível 1 vem no jogo; os outros ficam no lançamento `conjuntos` do GitHub e o jogo baixa sozinho quando alguém veste ou guarda uma peça, conferindo o SHA-256. Motivo: o site do GitHub tem limite de 1 GB e já usa 907 MB.
+- Conjuntos: só a própria classe veste; personagem novo começa com o conjunto de nível 1; entrou o lugar da mochila no corpo (dá espaços a mais); 4, 8 e 12 peças dão bônus; caem de chefes e acampamentos e o Brann vende.
+- Cores dos conjuntos (pedido do dono em 24/12): Necromancer em preto, violeta, vermelho de sangue e osso; Arcanista em fogo, lava, vento, raio e luz; Druida em folha, casca, couro, terra e pedra. O antigo "do Inverno Profundo" virou "da Gruta de Cristal".
 - Abertura sem som: o jogo ainda não tem nenhum áudio. As três frases do filme são minhas; trocar em `ui/abertura.gd` (FALAS).
 
 ## Diário
@@ -46,3 +49,4 @@ Ordens do documento (etapa 9): 9f, os conjuntos em 3D, um nível de cada vez.
 - 24/12: v0.26.66 com os menus novos. Peças: `UiKit.montar_janela/cabeca/abas/botao/quadro/pergaminho`, `scripts/ui/vitrine.gd`, `retrato_vivo.gd`, `moldura.gd`. Fotos de todas as janelas: `--teste-menus [--so=nome]` em user://menus. A lista mestra dos conjuntos por classe está em `ferramentas/conjuntos_classe.py` (gera `godot/data/conjuntos_classe.json`; `prontos` diz até que nível já existe no jogo).
 - 24/12: v0.26.67 com fazendas, plantações, couro e ofícios. Peças: `world/sitio.gd` (desenho e aranhas), `world/sitios.gd` (os lugares extras), `world/construir.gd` (escolher o lugar), `world/oficina.gd` + `oficina_receitas.gd` (estações e vitrines), `game/construcoes.gd` e `game/couro.gd`; modelos em `ferramentas/sprites3d/fazenda_pecas.py`. Teste com fotos: `--teste-fazendas [--so=parte]` em user://fazendas. Limite: o criadouro e a plantação de um jogador não aparecem para os amigos.
 - 24/12: v0.26.68 com a abertura. Peças: `ui/abertura.gd` (filme e cena viva), `ui/mostra.gd` (vitrine do menu), `ui/title_screen*.gd` (menu e telas), `shaders/abertura_*.gdshader`; modelos em `ferramentas/sprites3d/abertura_{pecas,rei,folhas}.py`. Teste com fotos: `--teste-abertura` em user://abertura.
+- 24/12: v0.26.69 com o conjunto de nível 1 das três classes. Caminho de um conjunto: `ferramentas/conjuntos_classe.py` (nomes e cores) → `ferramentas/sprites3d/conjuntos_producao.sh` (modela, fotografa e empacota) → `conjuntos_subir.sh` (manda para o lançamento `conjuntos`) → `conjuntos_lista.py <nível máximo>` (só o que está em `data/conjuntos_pacotes.json` existe no jogo e na wiki) → publicar. No jogo: `equipment/item_classe.gd`, `conj_arte.gd`, `conj_carteiro.gd`. Teste com fotos: `--teste-vestir [--classe=] [--nivel=] [--saida=pasta]`.

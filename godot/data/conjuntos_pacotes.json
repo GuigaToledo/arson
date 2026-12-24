@@ -1,0 +1,14 @@
+{
+ "arcanista_1": {
+  "tam": 5072946,
+  "sha256": "605bc8eee5c87a8cdeee0a0da024af55599300c487e5cf58e0818450020440ca"
+ },
+ "druida_1": {
+  "tam": 5003817,
+  "sha256": "6013b3c96cf1864f2d799f07bbe17316006894f862e1d05e195b10bc383a86a9"
+ },
+ "necromancer_1": {
+  "tam": 4866827,
+  "sha256": "4b9b7a118a9d96e847ceb5121a91559daaf2d28245c0e391fa5b7dcc388eef1e"
+ }
+}

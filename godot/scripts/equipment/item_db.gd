@@ -3,6 +3,7 @@ extends Node
 
 const ITEMS_DIR := "res://data/items"
 const Series := preload("res://scripts/equipment/item_series.gd")
+const Classe := preload("res://scripts/equipment/item_classe.gd")
 const Aneis := preload("res://scripts/equipment/aneis.gd")
 const Amuletos := preload("res://scripts/equipment/amuletos.gd")
 const RUNAS := "res://scripts/game/runas.gd"
@@ -59,6 +60,10 @@ func get_item(id) -> EquipmentItem:
 			it = base.duplicate()
 			it.id = StringName(s)
 			load(RUNAS).aplicar(it, s)
+			items[it.id] = it
+	elif it == null and s.begins_with("classe.") and not s.contains("#"):
+		it = Classe.montar(s)  # conjunto da classe, um a cada 25 níveis
+		if it != null:
 			items[it.id] = it
 	elif it == null and s.begins_with("anel."):
 		it = Aneis.montar(s)  # anel por nível (pode ter cópias: "anel.3#123")

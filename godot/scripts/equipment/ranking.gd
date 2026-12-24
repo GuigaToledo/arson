@@ -3,6 +3,8 @@ extends RefCounted
 ## Um critério só desempata o anterior: mais dano ganha sempre, seja qual for o resto.
 ## Sem class_name: quem usa faz preload.
 
+const Classe := preload("res://scripts/equipment/item_classe.gd")
+const Pilares := preload("res://scripts/game/pilares.gd")
 const Series := preload("res://scripts/equipment/item_series.gd")
 ## Quanto cada atributo vale como dano: o bônus de magia vale para tudo; o de um elemento só nas
 ## magias dele; a Luz quase só cura; o ataque só no golpe básico do cajado.
@@ -46,7 +48,7 @@ static func total(escolha: Dictionary) -> Dictionary:
 	for it: EquipmentItem in escolha.values():
 		eq.equip(it)
 	var soma := eq.total_stats()
-	for extra: Dictionary in [ItemSets.bonus(eq), Series.bonus(eq)]:
+	for extra: Dictionary in [ItemSets.bonus(eq), Series.bonus(eq), Classe.bonus(eq)]:
 		for k in extra:
 			soma[k] = soma.get(k, 0) + extra[k]
 	eq.free()
@@ -55,6 +57,9 @@ static func total(escolha: Dictionary) -> Dictionary:
 
 ## Espaços de um item que não são desta classe: conjunto de outra classe ou só elementos alheios.
 static func alheio(it: EquipmentItem, classe: String) -> bool:
+	var da := Classe.partes(String(it.id))
+	if not da.is_empty():
+		return not (Pilares.VOCACOES[da[1]].saque as Array).has(classe)
 	var p := Series.partes(String(it.id))
 	if not p.is_empty():
 		if p[1] == classe:
@@ -82,6 +87,8 @@ static func alheio(it: EquipmentItem, classe: String) -> bool:
 
 
 static func _grupo(it: EquipmentItem, classe: String) -> String:
+	if String(it.id).begins_with("classe."):
+		return "" if alheio(it, classe) else "c" + Classe.conjunto(String(it.id))
 	var p := Series.partes(String(it.id))
 	if not p.is_empty():
 		return "s%d" % p[0] if p[1] == classe else ""
@@ -160,6 +167,8 @@ static func escolher(itens: Array, vestidos: Dictionary, classe: String) -> Dict
 
 
 static func _minimo(g: String) -> int:
+	if g.begins_with("cnecromancer_") or g.begins_with("carcanista_") or g.begins_with("cdruida_"):
+		return 4
 	return Series.COMPLETO if g.begins_with("s") and g.substr(1).is_valid_int() else 2
 
 

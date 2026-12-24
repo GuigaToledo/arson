@@ -94,6 +94,10 @@ func _dar_materiais() -> void:
 
 func _dar_item() -> void:
 	var da_serie: String = player.Series.sortear(player.bag, player.Series.ordem_para(nivel, player.level), player.conjuntos_da_classe().pick_random())
+	var da_classe: String = ItemDB.Classe.sortear(player.bag, mini(nivel + 4, player.level + 5), player.vocacao)
+	if da_classe != "" and randf() < 0.35:
+		player.give_item(da_classe, true)
+		return
 	if da_serie != "" and randf() < 0.5:
 		player.give_item(ItemVariants.sortear(da_serie), true)
 		return
@@ -101,7 +105,7 @@ func _dar_item() -> void:
 	var outros := []
 	for id in ItemDB.items:
 		var s := String(id)
-		if s.contains("#") or s.begins_with("chefe_") or s.begins_with("serie."):
+		if s.contains("#") or s.begins_with("chefe_") or s.begins_with("serie.") or s.begins_with("classe."):
 			continue
 		var it: EquipmentItem = ItemDB.items[id]
 		if it.level_req > maxi(7, nivel + 3):

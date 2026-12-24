@@ -38,7 +38,7 @@ func update_grupo(lista: Array) -> void:
 		var p = grupo[i].p
 		if not is_instance_valid(p) or p.visual == null or p.visual.body_item == null or p.visual.body_item.sprite_frames == null:
 			continue
-		var key := str(p.equipment.to_ids()) + str(p.visual.corpo_atual().get_instance_id())
+		var key := str(p.equipment.to_ids()) + str(p.visual.corpo_atual().get_instance_id()) + str(ItemDB.Classe.Arte.versao)
 		if key == _gr_key[i]:
 			continue
 		_gr_key[i] = key
@@ -48,11 +48,11 @@ func update_grupo(lista: Array) -> void:
 		if not sf.has_animation("idle_S"):
 			continue
 		_sprite_em(cx, sf, Color.WHITE)
-		var ordem := [EquipSlot.Slot.CAPE, EquipSlot.Slot.LEGS, EquipSlot.Slot.FEET, EquipSlot.Slot.CHEST, EquipSlot.Slot.HANDS,
+		var ordem := [EquipSlot.Slot.BACKPACK, EquipSlot.Slot.CAPE, EquipSlot.Slot.LEGS, EquipSlot.Slot.FEET, EquipSlot.Slot.CHEST, EquipSlot.Slot.HANDS,
 			EquipSlot.Slot.SHOULDERS, EquipSlot.Slot.ACCESSORIES, EquipSlot.Slot.HEAD, EquipSlot.Slot.MAIN_HAND, EquipSlot.Slot.OFF_HAND]
 		for s in ordem:
 			var it = p.equipment.get_item(s)
-			if it == null:
+			if it == null or p.visual.no_corpo(s):
 				continue
 			var c := EquipLayer.camada(it, p.visual.com_escudo())
 			if c.is_empty():
@@ -69,7 +69,7 @@ func _sprite_em(pai: Control, sf: SpriteFrames, col: Color) -> void:
 	sp.animation = "idle_S"
 	sp.frame = 0
 	sp.modulate = col
-	var th := (sf.get_frame_texture("idle_S", 0) as Texture2D).get_size().y
+	var th := EquipLayer.altura(sf)
 	var sc := 0.78 / (th / 256.0) * (GR_LADO - 4.0) / 60.0
 	sp.scale = Vector2(sc, sc)
 	sp.position = Vector2((GR_LADO - 4.0) * 0.5, (GR_LADO - 4.0) * 0.5) + Vector2(0, 56.0 * 0.78 * (GR_LADO - 4.0) / 60.0)
@@ -144,7 +144,7 @@ var _av_key := ""
 func update_avatar(p: Player) -> void:
 	if p == null or p.visual == null or p.visual.body_item == null or p.visual.body_item.sprite_frames == null:
 		return
-	var key := str(p.equipment.to_ids()) + str(p.visual.corpo_atual().get_instance_id())
+	var key := str(p.equipment.to_ids()) + str(p.visual.corpo_atual().get_instance_id()) + str(ItemDB.Classe.Arte.versao)
 	if key != _av_key:
 		_av_key = key
 		_build_avatar(p)
@@ -156,7 +156,7 @@ func _avatar_sprite(sf: SpriteFrames, col: Color) -> AnimatedSprite2D:
 	sp.sprite_frames = sf
 	sp.animation = "idle_S"
 	sp.modulate = col
-	var th := (sf.get_frame_texture("idle_S", 0) as Texture2D).get_size().y
+	var th := EquipLayer.altura(sf)
 	var k := th / 256.0
 	var sc := 0.78 / k
 	sp.scale = Vector2(sc, sc)
@@ -182,11 +182,11 @@ func _build_avatar(p: Player) -> void:
 	_av_body = _avatar_sprite(sf, Color.WHITE)
 	_av_body.frame = 0
 	portrait = null
-	var ordem := [EquipSlot.Slot.CAPE, EquipSlot.Slot.LEGS, EquipSlot.Slot.FEET, EquipSlot.Slot.CHEST, EquipSlot.Slot.HANDS,
+	var ordem := [EquipSlot.Slot.BACKPACK, EquipSlot.Slot.CAPE, EquipSlot.Slot.LEGS, EquipSlot.Slot.FEET, EquipSlot.Slot.CHEST, EquipSlot.Slot.HANDS,
 		EquipSlot.Slot.SHOULDERS, EquipSlot.Slot.ACCESSORIES, EquipSlot.Slot.HEAD, EquipSlot.Slot.MAIN_HAND, EquipSlot.Slot.OFF_HAND]
 	for s in ordem:
 		var it := p.equipment.get_item(s)
-		if it == null:
+		if it == null or p.visual.no_corpo(s):
 			continue
 		var c := EquipLayer.camada(it, p.visual.com_escudo())
 		if c.is_empty():

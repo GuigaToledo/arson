@@ -4,7 +4,7 @@ extends ScrollContainer
 ## Sem class_name: quem usa faz preload.
 
 const Series := preload("res://scripts/equipment/item_series.gd")
-const NOMES := {"vida": "vida", "mana": "mana", "defesa": "defesa", "magia": "% magias", "ataque": "ataque", "velocidade": "% velocidade"}
+const NOMES := {"vida": "vida", "mana": "mana", "defesa": "defesa", "magia": "% magias", "ataque": "ataque", "velocidade": "% velocidade", "espacos": "espaços"}
 
 var player: Player
 var _lista: VBoxContainer
@@ -147,6 +147,8 @@ static func dados(p: Player) -> Array:
 			por.call("Equipamento vestido", EquipSlot.slot_name(slot), it.display_name, null, "nível %d: %s" % [it.level_req, _atributos(it.stats)])
 		else:
 			por.call("Equipamento vestido", EquipSlot.slot_name(slot), "vazio")
+	for x in ItemDB.Classe.completos(p.equipment):
+		por.call("Bônus de conjunto", "%s (%d peças)" % [ItemDB.Classe.ficha(x[0], x[1]).nome, x[2]], "+%d vida, +%d%% magias" % [ItemDB.Classe.bonus_vida(x[0], x[3]), ItemDB.Classe.bonus_magia(x[0], x[3])])
 	for x in Series.completos(p.equipment):
 		por.call("Bônus de conjunto", "%s (%d peças)" % [Series.MATERIAIS[x[0] - 1][0], x[2]], "+%d vida, +%d%% magias" % [Series.bonus_vida(x[0]), Series.bonus_magia(x[0])])
 	for k in ItemSets.contar(p.equipment):

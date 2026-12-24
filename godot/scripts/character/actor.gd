@@ -261,6 +261,8 @@ static func soltar_corpo(json_path: String) -> void:
 
 ## sufixo "_ac": folhas de detalhe das camadas de equipamento (<anim>_ac.png).
 static func sprite_body(json_path: String, sufixo := "") -> EquipmentItem:
+	if json_path.begins_with("conj:"):      # conjunto por classe: as folhas vêm do pacote dele
+		return load("res://scripts/equipment/conj_arte.gd").folha(json_path.substr(5)) if sufixo == "" else null
 	var chave := json_path + sufixo
 	if _bodies.has(chave):
 		return _bodies[chave]

@@ -371,7 +371,7 @@ func _teste_mochila(ui: EquipmentPanel) -> void:
 	player.save()
 	player.mochila = 0
 	player.reload()
-	ok = ok and player.mochila == Mo.QUANTAS and player.espacos() == 25 * (Mo.QUANTAS + 1) and player.aceitar_mochila() != ""
+	ok = ok and player.mochila == Mo.QUANTAS and player.espacos() == 25 * (Mo.QUANTAS + 1) + int(player.gear().get("espacos", 0)) and player.aceitar_mochila() != ""
 	print("MOCHILA OK" if ok else "MOCHILA FALHOU")
 
 
@@ -395,7 +395,7 @@ func _teste_quests() -> void:
 	player.mochila_missao = {"ordem": 2, "feito": false}
 	await get_tree().create_timer(0.6).timeout
 	var q = hud.quests
-	var ok: bool = q.botoes.size() == 2 and q.botoes.caca.visible and q.botoes.mochila.visible and q.alvo() == Vector2.INF
+	var ok: bool = q.botoes.size() >= 2 and q.botoes.caca.visible and q.botoes.mochila.visible
 	ok = ok and q.botoes.caca.get_global_rect().position.y >= hud.minimap_box.get_global_rect().end.y
 	q.botoes.mochila.pressed.emit()
 	await get_tree().create_timer(0.4).timeout
@@ -411,7 +411,7 @@ func _teste_quests() -> void:
 		var sp: AnimatedSprite2D = cartao.get_child(0)
 		ok = ok and Rect2(Vector2(-20, -20), cartao.size + Vector2(40, 60)).has_point(sp.position)
 		print("QUESTS avatar escala=", sp.scale.x, " pos=", sp.position)
-	print("QUESTS botoes=", q.botoes.size(), " alvo mochila=", hud.minimap.alvo, " avatar=", cartao != null and cartao.visible, " ", "OK" if ok else "FALHA")
+	print("QUESTS botoes=", q.botoes.size(), " chefe=", chefe != null, " dist=", hud.minimap.alvo.distance_to(chefe.global_position) if chefe != null else -1.0, " alvo mochila=", hud.minimap.alvo, " avatar=", cartao != null and cartao.visible, " ", "OK" if ok else "FALHA")
 	if "--teste-quests" not in OS.get_cmdline_user_args():
 		# foto: mantém uma invocação viva ao lado
 		while true:

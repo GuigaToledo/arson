@@ -1,9 +1,4 @@
 {
- "prontos": {
-  "necromancer": 0,
-  "arcanista": 0,
-  "druida": 0
- },
  "tipo": {
   "necromancer": [
    "metal",
@@ -46,8 +41,9 @@
    "vento"
   ],
   "druida": [
-   "agua",
-   "natureza"
+   "natureza",
+   "terra",
+   "agua"
   ]
  },
  "conjuntos": {
@@ -161,9 +157,9 @@
     "nivel": 100,
     "nome": "da Peste",
     "desc": "Bronze comido pelo verdete, com respiradouros que soltam vapor de doença.",
-    "cor": "#3c4632",
-    "detalhe": "#a08a4a",
-    "brilho": "#9ad04a",
+    "cor": "#362a34",
+    "detalhe": "#b8a888",
+    "brilho": "#a03ad0",
     "enfeites": [
      "mascara",
      "respiros",
@@ -242,9 +238,9 @@
     "nivel": 175,
     "nome": "do Cavaleiro Maldito",
     "desc": "Armadura de um cavaleiro que continuou lutando depois do enterro.",
-    "cor": "#1c2028",
-    "detalhe": "#5a6a80",
-    "brilho": "#4ac8ff",
+    "cor": "#1e1a24",
+    "detalhe": "#6a6078",
+    "brilho": "#9a4aff",
     "enfeites": [
      "chifres",
      "espinhos",
@@ -269,9 +265,9 @@
     "nivel": 200,
     "nome": "do Lorde dos Vermes",
     "desc": "O metal é furado por túneis, e alguma coisa ainda anda por eles.",
-    "cor": "#3a2a28",
-    "detalhe": "#a87a5a",
-    "brilho": "#d06a4a",
+    "cor": "#2c2022",
+    "detalhe": "#c0a088",
+    "brilho": "#e03030",
     "enfeites": [
      "vermes",
      "espinhos",
@@ -378,9 +374,9 @@
     "nivel": 300,
     "nome": "da Legião Morta",
     "desc": "Aço de mil soldados derretido numa armadura só. À noite dá para ouvir a marcha.",
-    "cor": "#1a1c20",
-    "detalhe": "#7a7a80",
-    "brilho": "#5affc0",
+    "cor": "#1a1a20",
+    "detalhe": "#a8a090",
+    "brilho": "#a050ff",
     "enfeites": [
      "caveiras",
      "asas_osso",
@@ -433,9 +429,9 @@
     "nivel": 350,
     "nome": "do Inquisidor Condenado",
     "desc": "As correntes que o prendiam agora puxam quem ele aponta.",
-    "cor": "#241a16",
-    "detalhe": "#c86a2a",
-    "brilho": "#ff7a1a",
+    "cor": "#241614",
+    "detalhe": "#a83a2a",
+    "brilho": "#ff2a1a",
     "enfeites": [
      "correntes_brasa",
      "espinhos",
@@ -461,9 +457,9 @@
     "nivel": 375,
     "nome": "do Arauto da Praga",
     "desc": "Asas de osso presas às costas e um elmo sem olhos. A doença chega antes dele.",
-    "cor": "#22281c",
-    "detalhe": "#b8c87a",
-    "brilho": "#aaff3a",
+    "cor": "#281c26",
+    "detalhe": "#d0c0a0",
+    "brilho": "#c03ae8",
     "enfeites": [
      "asas_osso",
      "caveiras",
@@ -518,9 +514,9 @@
     "nivel": 425,
     "nome": "da Hoste Infernal",
     "desc": "Placas tiradas de sete demônios. Os chifres ainda crescem.",
-    "cor": "#2a0c0a",
-    "detalhe": "#e05a1a",
-    "brilho": "#ff5a0a",
+    "cor": "#2a0a0a",
+    "detalhe": "#a8281a",
+    "brilho": "#ff2410",
     "enfeites": [
      "chifres_grandes",
      "chamas",
@@ -608,7 +604,7 @@
     "desc": "Um deus morreu dentro dela. Ele ainda não aceitou isso.",
     "cor": "#060408",
     "detalhe": "#f0dca0",
-    "brilho": "#ff2ad0",
+    "brilho": "#a828ff",
     "enfeites": [
      "coroa_grande",
      "chifres_grandes",
@@ -639,8 +635,8 @@
     "nivel": 1,
     "nome": "do Aprendiz",
     "desc": "Lã crua, remendada nos cotovelos e com cheiro de vela.",
-    "cor": "#5a5470",
-    "detalhe": "#b0a488",
+    "cor": "#6a4434",
+    "detalhe": "#c0ae88",
     "brilho": "#000000",
     "enfeites": [
      "cinto"
@@ -690,9 +686,9 @@
     "nivel": 50,
     "nome": "do Círculo Menor",
     "desc": "Uniforme de quem passou no primeiro exame e sobreviveu à prática.",
-    "cor": "#3a2a5c",
-    "detalhe": "#d0b060",
-    "brilho": "#8a6aff",
+    "cor": "#6a2418",
+    "detalhe": "#e0b050",
+    "brilho": "#ffa030",
     "enfeites": [
      "cinto",
      "barrado"
@@ -797,9 +793,9 @@
     "nivel": 150,
     "nome": "do Astrônomo",
     "desc": "O mapa do céu bordado nas costas muda de acordo com a noite.",
-    "cor": "#141c40",
+    "cor": "#14244a",
     "detalhe": "#d8c880",
-    "brilho": "#a0b0ff",
+    "brilho": "#ffe9a0",
     "enfeites": [
      "estrelas",
      "barrado",
@@ -851,9 +847,9 @@
     "nivel": 200,
     "nome": "do Conselho Arcano",
     "desc": "Só doze destas togas foram feitas. Duas nunca voltaram.",
-    "cor": "#34185a",
-    "detalhe": "#f0c850",
-    "brilho": "#b070ff",
+    "cor": "#d8ccb0",
+    "detalhe": "#e0b040",
+    "brilho": "#fff0a0",
     "enfeites": [
      "gola",
      "barrado",
@@ -991,9 +987,9 @@
     "nivel": 325,
     "nome": "do Sonhador Lúcido",
     "desc": "Feita dormindo. As costuras seguem uma lógica que só faz sentido de olhos fechados.",
-    "cor": "#3a1a5a",
-    "detalhe": "#f0a0e0",
-    "brilho": "#ff80f0",
+    "cor": "#2c4a68",
+    "detalhe": "#e4f0ff",
+    "brilho": "#90d0ff",
     "enfeites": [
      "cristais",
      "fitas",
@@ -1019,9 +1015,9 @@
     "nivel": 350,
     "nome": "do Guardião das Runas",
     "desc": "Runas soltas orbitam os ombros e se encaixam quando há perigo.",
-    "cor": "#182c34",
-    "detalhe": "#60e8d0",
-    "brilho": "#40ffd8",
+    "cor": "#34181a",
+    "detalhe": "#ffc070",
+    "brilho": "#ff8a2a",
     "enfeites": [
      "runas_orbita",
      "gola",
@@ -1075,9 +1071,9 @@
     "nivel": 400,
     "nome": "do Arquimago Imortal",
     "desc": "O dono original ainda manda cartas pedindo a toga de volta.",
-    "cor": "#2a0e4a",
+    "cor": "#4a0e10",
     "detalhe": "#ffd860",
-    "brilho": "#d080ff",
+    "brilho": "#ff9a30",
     "enfeites": [
      "gola_grande",
      "runas_orbita",
@@ -1104,9 +1100,9 @@
     "nivel": 425,
     "nome": "do Mar de Estrelas",
     "desc": "O tecido é fundo. Dá para ver galáxias girando se você olhar demais.",
-    "cor": "#0a1034",
-    "detalhe": "#c0d0ff",
-    "brilho": "#80a0ff",
+    "cor": "#0a1a3c",
+    "detalhe": "#c0e0ff",
+    "brilho": "#60b0ff",
     "enfeites": [
      "galaxia",
      "estrelas",
@@ -1191,9 +1187,9 @@
     "nivel": 500,
     "nome": "da Criação",
     "desc": "Não é uma roupa. É o rascunho de um universo que resolveu ficar.",
-    "cor": "#14082a",
+    "cor": "#1c1430",
     "detalhe": "#ffffff",
-    "brilho": "#ff90ff",
+    "brilho": "#fff0b0",
     "enfeites": [
      "galaxia",
      "sol",
@@ -1358,9 +1354,9 @@
     "nivel": 125,
     "nome": "da Maré Verde",
     "desc": "Couro de peixe do fundo, com algas que nunca secam.",
-    "cor": "#1c4a4a",
-    "detalhe": "#80c8a8",
-    "brilho": "#40e0c0",
+    "cor": "#2a3a22",
+    "detalhe": "#9ab070",
+    "brilho": "#6ad860",
     "enfeites": [
      "escamas",
      "algas",
@@ -1437,29 +1433,29 @@
    },
    {
     "nivel": 200,
-    "nome": "do Inverno Profundo",
-    "desc": "Peles brancas com gelo entre os fios, que não derrete nem no verão.",
-    "cor": "#5a6a78",
-    "detalhe": "#e0f0ff",
-    "brilho": "#a0e0ff",
+    "nome": "da Gruta de Cristal",
+    "desc": "Peles cor de barro com cristais verdes crescendo entre os fios, como nas paredes de uma gruta.",
+    "cor": "#4a3a28",
+    "detalhe": "#c8d8a0",
+    "brilho": "#8ae06a",
     "enfeites": [
      "pele_grande",
      "cristais_gelo",
      "presas"
     ],
     "pecas": {
-     "cabeca": "Máscara do Inverno Profundo",
-     "peito": "Gibão do Inverno Profundo",
-     "ombros": "Ombreiras do Inverno Profundo",
-     "maos": "Braçadeiras do Inverno Profundo",
-     "pernas": "Perneiras do Inverno Profundo",
-     "pes": "Botas do Inverno Profundo",
-     "capa": "Pelego do Inverno Profundo",
-     "arma": "Cajado de Gelo Vivo",
-     "secundaria": "Escudo da Geleira",
-     "anel": "Anel de Geada",
-     "amuleto": "Floco Eterno",
-     "mochila": "Mochila de Neve"
+     "cabeca": "Máscara da Gruta de Cristal",
+     "peito": "Gibão da Gruta de Cristal",
+     "ombros": "Ombreiras da Gruta de Cristal",
+     "maos": "Braçadeiras da Gruta de Cristal",
+     "pernas": "Perneiras da Gruta de Cristal",
+     "pes": "Botas da Gruta de Cristal",
+     "capa": "Pelego da Gruta de Cristal",
+     "arma": "Cajado de Cristal Vivo",
+     "secundaria": "Escudo do Geodo",
+     "anel": "Anel de Quartzo",
+     "amuleto": "Cristal Eterno",
+     "mochila": "Mochila da Gruta"
     }
    },
    {
@@ -1493,9 +1489,9 @@
     "nivel": 250,
     "nome": "do Corvo Velho",
     "desc": "Penas pretas coladas com resina. Os corvos obedecem, com atraso.",
-    "cor": "#1c1c24",
-    "detalhe": "#5a5a78",
-    "brilho": "#8a80ff",
+    "cor": "#2a2018",
+    "detalhe": "#7a6040",
+    "brilho": "#e0a030",
     "enfeites": [
      "penas",
      "garras",
@@ -1521,8 +1517,8 @@
     "nome": "do Coração da Selva",
     "desc": "Cipós vivos apertam o couro no corpo e afrouxam na hora de dormir.",
     "cor": "#1c4420",
-    "detalhe": "#e05a80",
-    "brilho": "#ff70a0",
+    "detalhe": "#c8553a",
+    "brilho": "#ff8a4a",
     "enfeites": [
      "cipos",
      "flores",
@@ -1575,13 +1571,14 @@
    {
     "nivel": 325,
     "nome": "da Mata Queimada",
-    "desc": "Casca carbonizada por fora, brasa por dentro. Já está brotando.",
-    "cor": "#241a14",
-    "detalhe": "#ff7a30",
-    "brilho": "#ff6a20",
+    "desc": "Casca carbonizada por fora, seiva viva por dentro. Já está brotando.",
+    "cor": "#2a1e14",
+    "detalhe": "#8a6a40",
+    "brilho": "#8ae03a",
     "enfeites": [
      "casca",
-     "brasas",
+     "folhas",
+     "musgo",
      "galhada"
     ],
     "pecas": {
@@ -1603,9 +1600,9 @@
     "nivel": 350,
     "nome": "do Espírito da Montanha",
     "desc": "Pedras pequenas crescem no couro como cogumelos.",
-    "cor": "#3c4048",
-    "detalhe": "#a8b0a0",
-    "brilho": "#90ffc0",
+    "cor": "#4a4438",
+    "detalhe": "#a8a890",
+    "brilho": "#90e060",
     "enfeites": [
      "pedras",
      "musgo",
@@ -1631,9 +1628,9 @@
     "nivel": 375,
     "nome": "da Lua Selvagem",
     "desc": "Quem a veste na lua cheia acorda longe de casa e muito feliz.",
-    "cor": "#22283c",
-    "detalhe": "#c0d0f0",
-    "brilho": "#a0c0ff",
+    "cor": "#2a3420",
+    "detalhe": "#d8d8b0",
+    "brilho": "#b8f080",
     "enfeites": [
      "pele_grande",
      "luas",
@@ -1774,9 +1771,9 @@
     "nivel": 500,
     "nome": "de Gaia",
     "desc": "O planeta emprestou a própria pele. Pediu para devolver sem arranhões.",
-    "cor": "#0e2c1c",
+    "cor": "#0e2c14",
     "detalhe": "#ffe890",
-    "brilho": "#70ffb0",
+    "brilho": "#80ff70",
     "enfeites": [
      "casca",
      "galhada_grande",

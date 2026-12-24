@@ -476,7 +476,7 @@ func gear() -> Dictionary:
 	if equipment == null:
 		return {}
 	var g := equipment.total_stats()
-	for extra: Dictionary in [ItemSets.bonus(equipment), Series.bonus(equipment)]:
+	for extra: Dictionary in [ItemSets.bonus(equipment), Series.bonus(equipment), ItemDB.Classe.bonus(equipment)]:
 		for k in extra:
 			g[k] = g.get(k, 0) + extra[k]
 	return g

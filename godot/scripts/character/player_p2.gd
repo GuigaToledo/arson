@@ -297,10 +297,13 @@ func _ready() -> void:
 	aura.add_to_group("qualidade_aura")
 	add_child(aura)
 	if bag.is_empty():
-		bag = START_BAG.duplicate()
-		for id in start_items:
-			if not bag.has(str(id)):
-				bag.append(str(id))
+		_bolsa_inicial()
+	# os desenhos dos conjuntos que tem (e do próximo) vêm do servidor antes de precisar
+	for id in bag:
+		if str(id).begins_with("classe."):
+			ItemDB.Classe.Arte.adiantar(ItemDB.Classe.conjunto(str(id)))
+	if ItemDB.Classe.nivel_para(level, vocacao) > 0:
+		ItemDB.Classe.Arte.adiantar("%s_%d" % [vocacao, ItemDB.Classe.nivel_para(level, vocacao)])
 	equipment.equipment_changed.connect(func(_s, _i): _recalc())
 	_recalc()
 	_aura = StatusAura.new()
@@ -621,3 +624,18 @@ static func conjurar_fx(pai: Node, pos: Vector2, id: String, tier: int, els: Arr
 	SpellArt.MagiaFx.circulo(pai, pos, 40.0 + tier * 5.0 + (22.0 if fundida else 0.0), els, 0.9, 0.9)
 	if tier >= 6 or fundida:
 		SpellArt.MagiaFx.carga(pai, pos + Vector2(0, -40), els, 2.2)
+
+
+## Personagem novo: o que já vem na bolsa e no corpo.
+func _bolsa_inicial() -> void:
+	bag = START_BAG.duplicate()
+	if Pilares.VOCACOES.has(vocacao):      # começa vestido com o conjunto de nível 1 da classe
+		var kit: Array = ItemDB.Classe.kit(1, vocacao)
+		bag.assign(kit)
+		equipment.load_ids({})
+		for id in kit:
+			equipment.equip(ItemDB.get_item(id))
+	else:
+		for id in start_items:
+			if not bag.has(str(id)):
+				bag.append(str(id))

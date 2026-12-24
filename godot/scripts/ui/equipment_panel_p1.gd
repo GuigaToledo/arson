@@ -13,7 +13,7 @@ const LEFT := [EquipSlot.Slot.HEAD, EquipSlot.Slot.CHEST, EquipSlot.Slot.HANDS, 
 const RIGHT := [EquipSlot.Slot.ACCESSORIES, EquipSlot.Slot.SHOULDERS, EquipSlot.Slot.CAPE]
 ## Os dois anéis, lado a lado, logo abaixo do amuleto.
 const ANEIS := [EquipSlot.Slot.RING_1, EquipSlot.Slot.RING_2]
-const HINTS := {0: "elmo", 1: "peito", 2: "ombros", 3: "luvas", 4: "calça", 5: "botas", 6: "capa", 7: "arma", 8: "mão", 9: "colar", 10: "anel", 11: "anel"}
+const HINTS := {0: "elmo", 1: "peito", 2: "ombros", 3: "luvas", 4: "calça", 5: "botas", 6: "capa", 7: "arma", 8: "mão", 9: "colar", 10: "anel", 11: "anel", 12: "mochila"}
 const GRID_COLS := 9
 const CELL := 36.0
 
@@ -79,18 +79,18 @@ func _place() -> void:
 
 ## Itens vestidos (camadas 3D) por cima do mago da vitrine, na mesma animação.
 func _portrait_layers() -> void:
-	var key := str(player.equipment.to_ids())
+	var key := str(player.equipment.to_ids()) + str(player.visual.corpo_atual().get_instance_id()) + str(ItemDB.Classe.Arte.versao)
 	if key == _pl_key:
 		return
 	_pl_key = key
 	for sp in _pl:
 		(sp as Node).queue_free()
 	_pl.clear()
-	var ordem := [EquipSlot.Slot.CAPE, EquipSlot.Slot.LEGS, EquipSlot.Slot.FEET, EquipSlot.Slot.CHEST, EquipSlot.Slot.HANDS,
+	var ordem := [EquipSlot.Slot.BACKPACK, EquipSlot.Slot.CAPE, EquipSlot.Slot.LEGS, EquipSlot.Slot.FEET, EquipSlot.Slot.CHEST, EquipSlot.Slot.HANDS,
 		EquipSlot.Slot.SHOULDERS, EquipSlot.Slot.ACCESSORIES, EquipSlot.Slot.HEAD, EquipSlot.Slot.MAIN_HAND, EquipSlot.Slot.OFF_HAND]
 	for s in ordem:
 		var it := player.equipment.get_item(s)
-		if it == null:
+		if it == null or player.visual.no_corpo(s):
 			continue
 		var c := EquipLayer.camada(it, player.visual.com_escudo())
 		if c.is_empty():
@@ -106,6 +106,7 @@ func _portrait_layers() -> void:
 			sp.centered = true
 			var cc: Color = par[1]
 			sp.modulate = cc
+			sp.scale = Vector2.ONE * EquipLayer.altura(_portrait.sprite_frames) / EquipLayer.altura(li.sprite_frames)
 			_portrait.add_child(sp)
 			_pl.append(sp)
 
@@ -123,7 +124,7 @@ func _fit_portrait() -> void:
 		_portrait.play("idle_S")
 		_portrait.speed_scale = 1.6
 	_portrait_layers()
-	var th := (_portrait.sprite_frames.get_frame_texture("idle_S", 0) as Texture2D).get_size().y
+	var th := EquipLayer.altura(_portrait.sprite_frames)
 	var k := (_show.size.y * 1.02) / maxf(1.0, th)
 	_portrait.scale = Vector2(k, k)
 	# o pé fica um pouco acima do fundo da vitrine
@@ -145,6 +146,7 @@ func _lay_show() -> void:
 		(buttons[ANEIS[i]] as Control).position = Vector2(w - 84 + i * 40, 2 + 2 * step)
 	(buttons[EquipSlot.Slot.MAIN_HAND] as Control).position = Vector2(5, 2 + 5 * step)
 	(buttons[EquipSlot.Slot.OFF_HAND] as Control).position = Vector2(w - 44, 2 + 5 * step)
+	(buttons[EquipSlot.Slot.BACKPACK] as Control).position = Vector2(w - 84, 2)
 	# em cima do amuleto
 	_bt_mochila.position = Vector2(w - 44, 2)
 	_fit_portrait()
@@ -238,8 +240,17 @@ func _draw_stats() -> void:
 	var linhas := [[els[0], "Nível mágico", str(player.magia())],
 		[els[1], Spellbook.ELEMENTS[els[1]].nome, "ativo"],
 		["luz", "Luz", "ativa"]]
+	var necro: bool = player.vocacao == "necromancer"
+	if necro:
+		linhas = [["poder", "Nível mágico", str(player.magia())], ["poder", "Morte", "ativa"], ["vida", "Sangue", "ativo"]]
 	for ln in linhas:
 		var el: String = ln[0]
+		if necro:
+			var cn := Color(0.9, 0.22, 0.26) if el == "vida" else Color(0.68, 0.42, 1.0)
+			_emblem(c, Vector2(22, y + 9), el, cn)
+			_row(c, font, y, step, str(ln[1]), str(ln[2]), cn.lightened(0.25))
+			y += step
+			continue
 		var ce: Color = Spellbook.ELEMENTS[el].cor
 		ElemArt.circle(c, Vector2(22, y + 9), 12, Color(0, 0, 0, 0.6))
 		ElemArt.arc(c, Vector2(22, y + 9), 12, 0, TAU, 24, Color(ce, 0.7), 1.5)
@@ -250,7 +261,7 @@ func _draw_stats() -> void:
 
 func _stats_text(d: Dictionary) -> String:
 	var parts := PackedStringArray()
-	var nomes := {"vida": "vida", "mana": "mana", "defesa": "defesa", "magia": "% magias", "ataque": "ataque", "velocidade": "% velocidade"}
+	var nomes := {"vida": "vida", "mana": "mana", "defesa": "defesa", "magia": "% magias", "ataque": "ataque", "velocidade": "% velocidade", "espacos": "espaços"}
 	for k in d:
 		var nm: String = nomes.get(k, "% " + Rules.skill_name(k))
 		parts.append("+%d %s" % [d[k], nm])
