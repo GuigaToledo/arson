@@ -58,7 +58,8 @@ Ceifador: prévia em `prompts/previa-ceifador-isometrico.html`; no jogo na v0.26
 - Alvo das invocações do jogador (o Ceifador é uma delas): o monstro mais perto de cada uma, uma em cada; com menos monstros na tela
   do que invocações, todas batem juntas no mais perto. O alvo que o jogador mira deixou de mandar nelas (só vale no modo passivo).
 - Almas do Ceifador: cada uma num monstro da tela; sobrando almas, repartem-se por igual; com um só, todas nele; sem nenhum, ficam em volta do Ceifador.
-- Força das almas: vida, ataque e defesa do monstro morto vezes 50% no nível 1 da magia, subindo por igual até 100% no 12.
+- Força das almas: vida e defesa do monstro morto; ataque de uma invocação comum do jogador, de 25% menos a 30% mais conforme o monstro
+  (v0.26.49, aprovado: o ataque dos monstros quase não feria). Tudo vezes 50% no nível 1 da magia, subindo por igual até 100% no 12.
 - A lanterna só solta com 10 almas de quem o Ceifador matou; se já houver aliados, os mais antigos dão lugar aos novos (escolha minha, a confirmar).
 
 ## Progressão por nível do personagem (aprovada; no jogo desde a v0.26.46: `scripts/game/progressao.gd`)

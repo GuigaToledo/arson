@@ -1,6 +1,8 @@
 extends "res://scripts/game/morto_vivo.gd"
 ## Aliado do Ceifador: a alma de um monstro que ele matou, de volta como sombra. Segue o Ceifador e some com ele.
-## Vida, ataque e defesa são os do monstro morto vezes a fração do nível da magia (50% no 1, 100% no 12).
+## Vida e defesa são as do monstro morto; o ataque é o de uma invocação comum do dono, um pouco maior ou menor conforme
+## o monstro (o ataque dos monstros é feito para a vida do jogador e sumia perto da deles). Tudo vezes a fração do nível
+## da magia (50% no 1, 100% no 12).
 ## Sem class_name: quem usa faz preload.
 
 var mestre: Node2D
@@ -8,7 +10,7 @@ var dados := {}
 var _passo := 0
 
 
-## dados: {tipo, nome, corpo, tamanho, vida, atk, def}
+## dados: {tipo, nome, corpo, tamanho, vida, jeito, def}
 static func nascer(ceifador: Node2D, d: Dictionary, onde: Vector2, dir: String) -> Summon:
 	var a = _montar(load("res://scripts/game/alma_ceifada.gd").new(), ceifador.owner_p, str(d.tipo))
 	a.mestre = ceifador
@@ -34,7 +36,7 @@ func _recalc() -> void:
 
 
 func power() -> float:
-	return float(dados.atk) * fracao()
+	return (float(mestre.ataque_comum()) if is_instance_valid(mestre) else 0.0) * float(dados.jeito) * fracao()
 
 
 func _centro() -> Node2D:

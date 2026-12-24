@@ -59,6 +59,11 @@ func power() -> float:
 	return super() * (1.0 + 0.06 * (nivel_magia - 1))
 
 
+## O ataque de uma invocação comum do dono, sem o bônus do nível da magia: base das almas.
+func ataque_comum() -> float:
+	return super.power()
+
+
 func efeitos() -> Array:
 	return []
 
@@ -189,7 +194,7 @@ func _colher(m: Node2D) -> void:
 	if almas.size() + _a_caminho >= CABEM or m.has_meta("levantado") or m.info.get("dummy", false) or not str(m.body_path).ends_with(".json"):
 		return
 	m.set_meta("levantado", true)      # a alma já tem dono: Levantar os Mortos não usa este corpo
-	var d := {"tipo": m.mtype, "nome": str(m.info.get("name", m.display_name)), "corpo": m.body_path, "tamanho": m.visual.scale.x, "vida": float(m.max_hp), "atk": float(m.info.atk), "def": float(m.info.def)}
+	var d := {"tipo": m.mtype, "nome": str(m.info.get("name", m.display_name)), "corpo": m.body_path, "tamanho": m.visual.scale.x, "vida": float(m.max_hp), "jeito": clampf(float(m.info.atk) / Rules.zona_atk(float(m.level)), 0.75, 1.3), "def": float(m.info.def)}
 	_a_caminho += 1
 	Efx.arrancar(get_parent(), m, func(): return lugar_da_lanterna() if is_instance_valid(self) else Vector2.ZERO, _guardar.bind(d))
 

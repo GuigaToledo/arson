@@ -124,8 +124,9 @@ static func run(ilha) -> void:
 		c.nivel_magia = nv
 		a0._recalc()
 		var f := 0.5 if nv == 1 else 1.0
-		if absf(a0.max_hp - a0.dados.vida * f) > 0.6 or absf(a0.power() - a0.dados.atk * f) > 0.1 or absf(a0.hp - a0.max_hp) > 0.6:
-			falhas.append("força no nível %d: vida %.0f de %.0f, ataque %.1f de %.1f" % [nv, a0.max_hp, a0.dados.vida, a0.power(), a0.dados.atk])
+		if absf(a0.max_hp - a0.dados.vida * f) > 0.6 or absf(a0.power() - c.ataque_comum() * a0.dados.jeito * f) > 0.1 or absf(a0.hp - a0.max_hp) > 0.6:
+			falhas.append("força no nível %d: vida %.0f de %.0f, ataque %.1f de %.1f" % [nv, a0.max_hp, a0.dados.vida, a0.power(), c.ataque_comum() * a0.dados.jeito])
+	print("CEIFADOR ataque: Ceifador %.0f, invocação comum %.0f, almas %s" % [c.power(), Summon.make(p, [p.elem_a()], false).power(), vivos.map(func(a): return int(a.power()))])
 	# sem monstros: ficam em volta do Ceifador
 	await tree.create_timer(1.0).timeout
 	for a in vivos:

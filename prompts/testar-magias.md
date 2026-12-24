@@ -302,7 +302,8 @@ Plano: `docs/classes-plano.md`. Regras em `godot/scripts/game/pilares.gd`; confe
 - [ ] Ele caça sozinho; a alma de quem ele mata entra na lanterna e aparece "Almas 3/10"
 - [ ] Com 10, ergue a lanterna, ela estoura e 10 aliados sobem do chão
 - [ ] Aliados: um em cada monstro da tela; um monstro só, todos nele; sem monstros, em volta do Ceifador
-- [ ] Nível 1 da magia contra nível 12: diferença de vida e dano dos aliados
+- [ ] Nível 1 da magia contra nível 12: diferença de vida e dano dos aliados (v0.26.49: o golpe da alma chega perto do das suas invocações)
+- [ ] Dez almas juntas não deixam a luta fácil demais
 - [ ] Ceifador morre ou é dispensado: os aliados somem
 - [ ] As 8 direções dele no jogo: manto, lanterna acesa no lugar e corte da foice
 - [ ] No celular: Ceifador com 10 aliados sem engasgar
