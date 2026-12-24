@@ -467,3 +467,9 @@ Teste automático: `--teste-necro --so-novas` (uma só: `--parte=escudo`, `espin
 - [ ] Desmontar: o kit volta e as aranhas vão para o outro criadouro.
 - [ ] Trabalhar em cada bancada com um conjunto vestido: a ferramenta certa aparece na mão.
 - [ ] Minerar e cortar árvore com o "sem parar" ligado.
+
+## Abertura e menu — v0.26.68
+
+- [ ] Primeira vez depois de atualizar: o filme passa inteiro (uns 15 segundos); da segunda vez em diante, só a batida do nome.
+- [ ] Pular com tecla e com clique; "Rever a abertura" no menu.
+- [ ] Criar personagem, entrar, voltar ao menu e apagar um personagem de teste.

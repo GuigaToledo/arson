@@ -25,6 +25,8 @@ static var zoom := 1.9
 static var chat := Vector2(190, 66)
 ## Painel de DPS e cura acima do chat.
 static var medidor_aberto := false
+## O filme da abertura já passou inteiro uma vez neste computador.
+static var abertura_vista := false
 ## 0 = automática; 1 (mais leve) a 10 (resolução total e todos os efeitos).
 static var quality := 0
 ## Nível em uso agora (na automática, muda sozinho conforme o desempenho).
@@ -76,6 +78,7 @@ static func load_all() -> void:
 	if tc is Vector2:
 		chat = Vector2(clampf(tc.x, 120.0, 1400.0), clampf(tc.y, 40.0, 900.0))
 	medidor_aberto = bool(c.get_value("config", "medidor", false))
+	abertura_vista = c.get_value("config", "abertura", false) == true
 
 
 static func save() -> void:
@@ -86,6 +89,7 @@ static func save() -> void:
 	c.set_value("config", "qualidade_v", 2)
 	c.set_value("config", "chat", chat)
 	c.set_value("config", "medidor", medidor_aberto)
+	c.set_value("config", "abertura", abertura_vista)
 	c.save(PATH)
 
 

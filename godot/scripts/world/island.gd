@@ -75,7 +75,7 @@ func _ready() -> void:
 		get_tree().root.add_child.call_deferred(preload("res://scripts/app/tela.gd").new())
 	Chars.migrate()
 	var testing: bool = Array(OS.get_cmdline_user_args()).any(func(a): return str(a).begins_with("--teste")) or DisplayServer.get_name() == "headless"
-	if "--teste-titulo" in OS.get_cmdline_user_args() or "--teste-inicio-app" in OS.get_cmdline_user_args():
+	if "--teste-titulo" in OS.get_cmdline_user_args() or "--teste-inicio-app" in OS.get_cmdline_user_args() or "--teste-abertura" in OS.get_cmdline_user_args():
 		testing = false
 	if testing:
 		if not Chars.info(1).existe:
@@ -122,6 +122,9 @@ func _ready() -> void:
 	Boot.step("tela inicial montada")
 	_mark_ok()
 	ts.chosen.connect(start_game)
+	if "--teste-abertura" in OS.get_cmdline_user_args():
+		(load("res://scripts/ui/teste_abertura.gd") as GDScript).rodar(self, ts)
+		return
 	# inspeção visual: --pagina-titulo=vagas|atualizacoes abre direto essa página
 	for ua in OS.get_cmdline_user_args():
 		if str(ua) == "--pagina-titulo=vagas":
