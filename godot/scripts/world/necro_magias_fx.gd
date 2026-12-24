@@ -22,6 +22,12 @@ const FOLHAS := {
 	"caco": [preload("res://assets/vf/magia/necro_caco.webp"), Vector2(96, 96), Vector2(48, 48)],
 	"elo": [preload("res://assets/vf/magia/necro_elo.webp"), Vector2(80, 64), Vector2(40, 32)],
 	"costela": [preload("res://assets/vf/magia/necro_costela.webp"), Vector2(288, 272), Vector2(144, 220)],
+	# níveis 72 a 96 (necro_magias3_fx.gd)
+	"manto": [preload("res://assets/vf/magia/necro_manto.webp"), Vector2(288, 240), Vector2(144, 190)],
+	"coracao": [preload("res://assets/vf/magia/necro_coracao.webp"), Vector2(192, 224), Vector2(96, 112)],
+	"vertebra": [preload("res://assets/vf/magia/necro_vertebra.webp"), Vector2(144, 144), Vector2(72, 72)],
+	"mare": [preload("res://assets/vf/magia/necro_mare.webp"), Vector2(224, 176), Vector2(112, 112)],
+	"olho": [preload("res://assets/vf/magia/necro_olho.webp"), Vector2(384, 288), Vector2(192, 144)],
 }
 const ROSTO := preload("res://assets/vf/magia/necro_rosto.webp")
 const OSSO := preload("res://shaders/necro_osso.gdshader")

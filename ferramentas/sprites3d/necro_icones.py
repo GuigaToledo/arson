@@ -120,6 +120,24 @@ b=Image.alpha_composite(halo(violeta,1.5),im(k,m)); esc=sm(.42,.62,n*.75+.36*sm(
 b=Image.alpha_composite(b,im([.02+.24*sm(.45,.8,n2),.006+.08*sm(.45,.8,n2),.045+.42*sm(.45,.8,n2)],esc)); R_.append(b)
 # costelas: a jaula com o brilho de sangue dentro
 b=halo((1.,.06,.04),1.7); e=cel(CS,7,0,288,272); b=cola(b,e,48,46,82/e.height,0,1.15,osso); b=Image.alpha_composite(b,sangue(gota(0,-.12,.17))); e=cel(CS,7,1,288,272); b=cola(b,e,48,51,82/e.height,0,1.5,osso); R_.append(b)
+# níveis 72 a 96, das folhas de necro_pecas2.py
+MA,CR,VE,OM,OL=[J(n) for n in ('manto','coracao','vertebra','mare','olho')]
+e=reg(MA,0,2,288,240); b=Image.alpha_composite(halo(violeta,1.6),fumaca(((.03,.01,.06),(.30,.12,.55)),.8,2.6,6)); R_.append(b:=larg(b,e,48,50,94,0,2.1,(1.,.95,1.15)))
+def hem(x,y):
+    d=np.hypot(x,y)-.34
+    for i in range(9): a=i*2*np.pi/9+rng2[i]*.5; r=.70+.22*rng2[i+9]; d=smin(d,cap(x,y,np.cos(a)*.25,np.sin(a)*.25,np.cos(a)*r,np.sin(a)*r,.07,.02),.10); d=np.minimum(d,np.hypot(x-np.cos(a+.3)*r*1.08,y-np.sin(a+.3)*r*1.08)-.05)
+    return d
+R_.append(Image.alpha_composite(Image.alpha_composite(halo(verm,1.6),sangue(hem)),lascas(0,((1.,.30,.18),(.10,.0,.01),(1.,.86,.80)))))
+e=reg(CR,0,0,192,224); R_.append(larg(halo((1.,.05,.04),1.7),e,48,48,82,0,1.5))
+b=halo(violeta,1.3)
+for i in list(range(0,16,2)): a=np.pi/2+i*2*np.pi/16+.2; b=cola(b,reg(VE,(i+4)%16,0,144,144),48+27*np.cos(a),50-20*np.sin(a),.27,0,1.7,osso)
+R_.append(cola(b,reg(VE,12,1,144,144),48,64,.46,0,1.8,osso))
+b=Image.alpha_composite(halo((1.,.05,.04),1.5),fumaca(((.10,.0,.0),(.45,.02,.02)),.7,2.8,3))
+for (d,x,y,w) in [(4,48,30,92),(12,48,60,104)]: b=larg(b,reg(OM,0,d,224,176),x,y,w,0,1.9)
+R_.append(b)
+e=reg(OL,2,1,384,288); R_.append(larg(Image.alpha_composite(halo((1.,.20,.05),1.6),fumaca(((.02,.005,.02),(.22,.05,.12)),.9,2.6,1)),e,48,48,112,0,1.35))
+r=np.hypot(qx,qy); an=np.arctan2(qy,qx)+np.log(np.maximum(r,.03))*2.4; n=fbm(np.cos(an)*1.6+r*2+3,np.sin(an)*1.6+3); br=(.5+.5*np.sin(an*3+(n-.5)*5))**2.4*sm(.10,.4,r); m=sm(1.,.72,r+(n-.5)*.3)
+b=im([.012+.50*br+.4*br**3,.004+.12*br+.35*br**3,.03+.98*br],m); b=cola(b,reg(C,0,0,160,160),48,48,.42,0,1.7,osso); R_.append(b)
 F=Image.new('RGBA',(N*len(R_),N))
 for i,x in enumerate(R_): F.paste(x.resize((N,N),Image.LANCZOS),(i*N,0))
 F.save('godot/assets/vf/magia/necro_icones.webp',quality=94)

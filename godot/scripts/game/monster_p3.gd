@@ -184,6 +184,7 @@ func _die(by: Node2D) -> void:
 	dead = true
 	foe = null
 	get_tree().call_group("prim_morte", "monstro_morreu", self)
+	NecroEstados.morreu(self)
 	if boss:
 		BossPhases.reiniciar(self)
 	_respawn = float(info.get("respawn", 30.0)) * randf_range(0.85, 1.25) if boss else randf_range(25.0, 40.0) * (2.0 if elite else 1.0)

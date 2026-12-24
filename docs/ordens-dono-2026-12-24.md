@@ -1,0 +1,41 @@
+# Ordens do dono, noite de 24/12/2026
+
+Ele foi dormir e deixou tudo autorizado: **não perguntar mais nada, não fazer prévias, testar sozinho, corrigir e publicar em levas; ele corrige quando acordar.**
+Nunca gastar dinheiro (nada pago, nem teste grátis). Janelas de teste no monitor 1, em tela cheia, zoom mais longe.
+
+## 1. Primeiro: as 22 magias que faltam do Necromancer
+
+Estilo: "bem realista e bastante diabólico, com estilo que saiu tudo do inferno, do pior pesadelo de alguém, como na franquia Diablo".
+Dano: tem que dar bastante dano e bastante força às invocações para chegar perto do Arcanista (medir os dois no mesmo chefe).
+
+| Nível | Escolha |
+|---|---|
+| 72 Manto da Noite | a: asas de sombra cobrem você e o grupo; todos roubam vida e batem mais |
+| 76 Hemorragia | a: o sangramento acumula a cada golpe do grupo e estoura no fim |
+| 80 Marca Rubra | a+b: coração marcado no alvo, invocações batem o dobro nele; a marca pula para outro quando ele morre |
+| 84 Muralha de Ossos | b: anel de ossos gira em volta do grupo, protege e corta |
+| 88 Maré Rubra | a: onda de sangue varre a tela e cura o grupo |
+| 92 Olho do Vazio | a: olho gigante abre no céu e dispara um raio que segue os inimigos |
+| 96 Fome das Trevas | b: cada morte deixa as invocações maiores e mais fortes, acumulando |
+| 100 Toque da Decomposição | a: o alvo apodrece, perde a defesa e contamina os vizinhos |
+| 104 Cemitério | a: lápides sobem do chão e soltam esqueletos sem parar |
+| 108 Banquete Carmesim | a: o grupo devora os corpos: cura total e muita força |
+| 112 Ceifa Rubra | a: foice gigante de sangue gira e mata quem tem pouca vida |
+| 116 Procissão dos Mortos | b: carruagem de ossos puxada por cavalos mortos |
+| 120 Noite Eterna | a: a noite cai, o grupo bate em dobro e as magias se repetem; **buff automático quando é noite no jogo, durante a noite toda** |
+| 277 | a: Lua de Sangue: aumento enorme de dano do grupo |
+| 291 | a: Exército Infinito: cada invocação ganha uma cópia de sombra |
+| 305 | a: Avatar da Morte: você vira um ceifador gigante |
+| 318 | a: Coração do Abismo: cada batida fere todos e fortalece o grupo |
+| 332 | b: Eclipse que dispara lanças negras sem parar |
+| Montaria | dragão esqueleto voador em que o Necromancer monta e voa; abre no mesmo nível da magia de voar do Arcanista (trocar de lugar com outra se precisar) |
+| 359 | a: Julgamento das Almas: almas arrancadas voltam explodindo |
+| 373 | a: Fusão Profana: as invocações se unem num colosso |
+| 386 | a: Trono do Rei Morto: você se senta e o grupo ataca sem recarga |
+
+## 2. Depois: a parte "novas instruções" do documento do Drive (texto dele)
+
+
+”importante dê sempre prioridade às tarefas que são mais leves, e deixe por último as mais pesadas”
+—---novas instruções do criador do jogo abaixo—---vou passar algo para você fazer que não requer minha autorização, quero que vá fazendo tudo da forma que julgar mais correto e coerente, vai publicando e anotando para mim, no final de tudo vou corrigir o que eu achar que tem que corrigir, deixo livre a suas escolhas, vai analizando a estrutura atual do jogo e tente manter o mesmo estilo de jogo, mas claro sempre que possivel melhore ainda mais a qualidade grafica e funcional do jogo
+sistema de items (referencias de jogo = Diablo, world of warcraft, Runescape, Tibia, Skyrim, Dungeons & Dragons todos eles em todas as suas versões)separar as armaduras de metal para o necromancer e criar diferentes versões para elas a cada 25 níveis(começando com a de nível 1)estudar todos os tipos de armaduras de necromancer criadas até hoje em todos os grandes jogos mais famosos que tem necromancer e se basear nelas, fazer bem parecido mas nao fazer igual, referências principais no começo do texto, só procurar em outros jogos se faltar para completar todos, Separar armaduras de tecido para o Arcanista e criar diferentes versões para ela de a cada 25 níveis(começando com a de nível 1)estudar todos os tipos de armaduras de Mago e arcanista criadas até hoje em todos os grandes jogos mais famosos que têm mago e se basear nelas, fazer bem parecido mas nao fazer igual,referências principais no começo do texto, só procurar em outros jogos se faltar para completar todos, Separar armaduras de Couro para o Druida e criar diferentes versões para ela de a cada 25 níveis(começando com a de nível 1)estudar todos os tipos de armaduras de Druida criadas até hoje em todos os grandes jogos mais famosos que tem Druida e se basear nelas, fazer bem parecido mas nao fazer igual referências principais no começo do texto, só procurar em outros jogos se faltar para completar todos, todas as armaduras tem que encaixar perfeitamente no corpo do personagem em todas as direçõesfazer em 3d e converter para 2.5d com nível incrível de detalhes, tem que ter ícone representando cada item para o inventário condizente com o que ele éo que foi falado acima vale também para as armas, escudos, livros, aneis, amuletos, capas,e mochilas cada classe com seu respectivo tipo de itempode criar tudo e aplicar já no jogo corrigindo os bugs de vestimenta de como segura a arma, como segura o escudo o movimento de tudo para nao deixar passar nenhum bug grafico e nada atravessando o que nao deve, angulo correto, movimento de ataque e tudo que for necessário para ficar visualmente interessante e plausível e condizente com a realidade,primeiro cria a lista de todos os itens, coloque tudo na wiki do jogo, depois cria todos eles encaixando no personagem (faça o teste gráfico de correção de bugs a cada set de nivel completo pronto) depois faça os ícones do inventário e vai publicando no jogo e na wiki a atualização a cada set completo pronto,lembrando que quanto mais complexo e trabalhado, mais diabolico ou mais incrivel o set, maior será seu nivel, os mais simples serão de nivel mais baixo logicamente.—Grande Sábioeu quero que ele escolha automaticamente qual das suas magias vai causar mais dano no respectivo monstro targetado e escolha ela primeiro, verificando o cooldown para não ficar engasgado em uma magia que nao pode lançar na hora, essa escolha também será baseada na fraqueza que o tal monstro tiver, se o monstro for resistente a tudo, continue escolhendo o maior dano possível sempre focando no maior dps possível e tentando nunca ficar sem atacar preso em cooldown de magias ideais, e também vale para a magia de cura, sempre utilizar a cura que vai deixar a sua vida mais próxima de 100% naquele momento  e sempre reativando todos os buffs assim que acabamdepois que terminar as acimasfaça um rework nas mecânicas de cultivo de aranhas , captação de materiais como madeira e minerio e construção de itens, drop de leather dos animais.faça tudo ficar mais bonito, eficiente e funcional, deixe as fazendas maiores e mais bonitas podendo ver as aranhas no cativeiro e fazendo as teias, aumente as plantações de papiro para realmente parecer papiro, deixe fazer mais de uma fazenda e plantaçao por onde o player escolher fazer, faça animação de trabalho em todas as partes que existem com as respectivas ferramentas, confira se elas estao graficamente bonitas e encaixadas corretamente e se tem tudo dentro do jogo funcional e sendo possivel de fazer, se faltar algo adicione. no final anote tudo e me passeredesenhe todos os menus de venda, quest e dialogo para ficarem mais bonitos, eficientes e organizadosredesenhe a abertura do jogo para algo épico que realmente chame atenção ao que tem no jogo

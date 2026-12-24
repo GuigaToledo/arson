@@ -248,6 +248,8 @@ func _tick_states(delta: float) -> void:
 		immortal_t -= delta
 	pacto_t = maxf(0.0, pacto_t - delta)
 	casulo_t = maxf(0.0, casulo_t - delta)
+	if not nbuf.is_empty():
+		NecroEstados.passa(self, delta)
 	if _aura:
 		_aura.shield = shield_hp > 0.0 and not (shield_els.has("morte") and not shield_prim)
 		_aura.force = shield_hp / maxf(1.0, shield_max)
@@ -435,7 +437,7 @@ func _ataques(dd: float, folga := 0.0) -> Array:
 			continue
 		if id == "necro:explosao" and not load("res://scripts/game/necro_golpes.gd").vale_explodir(self, float(s.radius)):
 			continue
-		if id.begins_with("necro:") and not load("res://scripts/game/necro_golpes2.gd").vale_atacar(self, id, s):
+		if id.begins_with("necro:") and not (load("res://scripts/game/necro_golpes2.gd").vale_atacar(self, id, s) and load("res://scripts/game/necro_golpes3.gd").vale_atacar(self, id, s)):
 			continue
 		# Grande Sábio: fraqueza/resistência do alvo e quantidade de inimigos pesam na escolha
 		var peso := 1.0

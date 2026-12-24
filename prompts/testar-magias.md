@@ -406,3 +406,15 @@ Teste automático: `--teste-necro --so-novas` (uma só: `--parte=escudo`, `espin
 - [ ] As oito com ícone, na espiral e entrando sozinhas no primeiro espaço vazio da barra.
 - [ ] Chefe: com você perto, ele não larga você por uma invocação, nem depois do rasante do dragão. Afaste-se mais de 8 quadrados: vira para a invocação e, 10 segundos depois, volta para você.
 - [ ] **Não testado com duas pessoas:** o amigo vê as oito magias.
+
+## Necromancer: níveis 72 a 96 — v0.26.60
+
+- [ ] Manto da Noite (72): asas nas costas de você e das invocações, sem tapar os personagens; +30% de dano e vida de volta a cada golpe.
+- [ ] Hemorragia (76): bater no alvo com o ferimento aberto e esperar 8 segundos: estoura nele e em quem está perto. Se ele morrer antes, estoura nos vizinhos.
+- [ ] Marca Rubra (80): invocações correm para o marcado; se ele morre, o coração pula para outro.
+- [ ] Muralha de Ossos (84): o anel acompanha você, passa por trás e pela frente dos personagens e corta quem encosta.
+- [ ] Maré Rubra (88): a onda chega até a borda da tela e a cura vem no fim.
+- [ ] Olho do Vazio (92): a pupila acompanha o raio; ele passa por todos os inimigos perto.
+- [ ] Fome das Trevas (96): matar vários: as invocações crescem até o limite e voltam ao tamanho normal no fim.
+- [ ] As sete com ícone, na espiral e entrando no primeiro espaço vazio da barra.
+- [ ] **Não testado com duas pessoas:** o amigo vê as sete magias.

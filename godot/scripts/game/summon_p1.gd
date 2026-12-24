@@ -492,7 +492,7 @@ func take_damage(n: int, src) -> void:
 		tw.tween_property(visual, "position:y", -26.0, 0.15)
 		tw.tween_property(visual, "position:y", 0.0, 0.2)
 		return
-	n = maxi(1, n)
+	n = NecroEstados.protege(self, maxi(1, n))
 	hp -= n
 	_hurt = 0.25
 	SpellArt.blood(get_parent(), global_position, float(n) / max_hp, str(els[0]))

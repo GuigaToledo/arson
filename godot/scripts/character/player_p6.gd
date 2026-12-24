@@ -220,6 +220,7 @@ func _die(src: String) -> void:
 	pacto_t = 0.0
 	casulo_t = 0.0
 	corvos = {}
+	nbuf = {}
 	cancelar_retorno()
 	preload("res://scripts/world/necro_magias_fx.gd").escudo_estado(self, false, 0.0)      # morto não passa mais por _tick_states
 	combo_t = 0.0
@@ -310,7 +311,7 @@ func take_damage(n: int, src: String, nv_atk: int = -1) -> void:
 			_break_shield()
 		if n <= 0:
 			return
-	n = NecroEstados.repartir(self, n)
+	n = NecroEstados.repartir(self, NecroEstados.protege(self, n))
 	hp -= n
 	anotar_dano(n)
 	SpellArt.blood(get_parent(), global_position, float(n) / max_hp)

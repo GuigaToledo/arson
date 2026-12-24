@@ -21,7 +21,16 @@ const CRANIOS := "necro:cranios"
 const PACTO := "necro:pacto"
 const CEGUEIRA := "necro:cegueira"
 const COSTELAS := "necro:costelas"
-const COM_GOLPE := [ESPINHOS, GARRAS, SANGRIA, MEDO, LANCA, EXPLOSAO, TRANSFUSAO, CORVOS, CASULO, PRAGA, CORRENTES, CRANIOS, PACTO, CEGUEIRA, COSTELAS]
+# níveis 72 a 120: regras em necro_golpes3.gd
+const MANTO := "necro:manto"
+const HEMORRAGIA := "necro:hemorragia"
+const MARCA := "necro:marca"
+const MURALHA := "necro:muralha"
+const MARE := "necro:mare"
+const OLHO := "necro:olho"
+const FOME := "necro:fome"
+const NOVAS := [MANTO, HEMORRAGIA, MARCA, MURALHA, MARE, OLHO, FOME]
+const COM_GOLPE := [ESPINHOS, GARRAS, SANGRIA, MEDO, LANCA, EXPLOSAO, TRANSFUSAO, CORVOS, CASULO, PRAGA, CORRENTES, CRANIOS, PACTO, CEGUEIRA, COSTELAS] + NOVAS
 const MAX_CORPOS := 10
 const PARTES_GARRAS := [0.28, 0.28, 0.44]
 const CORTE := 0.25                # Sangria: parte do dano no corte; o resto sai em 6 pulsos
@@ -114,6 +123,8 @@ static func lancar(p, id: String, s: Dictionary, aim: Vector2, pw: float, msg: D
 	var els: Array = s.els
 	var pai: Node = p.get_parent()
 	var vk := str(s.get("var", ""))
+	if NOVAS.has(id):
+		return load("res://scripts/game/necro_golpes3.gd").lancar(p, id, s, aim, pw, msg)
 	match id:
 		ESPINHOS, LANCA:
 			var gd := _direcao(p, aim)
@@ -244,6 +255,7 @@ static func mostrar(pai: Node, quem: Node2D, e: Dictionary, s: Dictionary, monst
 		TRANSFUSAO:
 			var dele = quem.get("_sm_puppets")
 			Fx.transfusao(pai, quem, dele.duplicate() if dele is Array else [])
+		_ when NOVAS.has(id): load("res://scripts/game/necro_golpes3.gd").mostrar(pai, quem, e, s, monstros)
 		_: load("res://scripts/game/necro_golpes2.gd").mostrar(pai, quem, e, s, monstros)
 
 

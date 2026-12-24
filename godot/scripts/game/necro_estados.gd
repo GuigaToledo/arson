@@ -5,7 +5,11 @@ extends RefCounted
 
 const PACTO_RITMO := 1.25          # invocações andam e batem mais rápido
 const PACTO_REPARTE := 0.5         # do dano que o jogador levaria, dividido entre as invocações
+const MANTO_ROUBO := 0.10           # do dano, limitado a uma parte da vida máxima por meio segundo
+const MANTO_TETO := 0.05
+const MURALHA_BARRA := 0.40        # do dano que chegaria a quem está dentro
 static var _passando := false
+static var _sede := {}             # jogador -> [vida roubada, lugar de quem apanhou, tempo]
 
 
 ## O jogador por trás de quem bateu (ele mesmo, a invocação dele ou a alma que segue a invocação).
@@ -31,8 +35,16 @@ static func golpe(m, n: int, by, veneno: bool) -> int:
 	var p = jogador(by)
 	if p == null:
 		return n
-	if p.pacto_t > 0.0:
-		n = int(round(n * (1.0 + p.pacto_x)))
+	if p.pacto_t > 0.0 or not p.nbuf.is_empty():
+		n = int(round(n * forca(p)))
+	if by != p and not veneno and m.has_meta("marca"):
+		n = _marcado(p, m, n)
+	if m.has_meta("hemo") and is_instance_valid(m.get_meta("hemo")):
+		m.get_meta("hemo").junta(n)
+	if float(p.nbuf.get("manto", 0.0)) > 0.0:
+		var se: Array = _sede.get_or_add(p.get_instance_id(), [0.0, Vector2.ZERO, 0.0])
+		se[0] += n * MANTO_ROUBO
+		se[1] = m.global_position
 	if by == p and not veneno and m.has_meta("cego_golpe"):
 		var c: Array = m.get_meta("cego_golpe")
 		m.remove_meta("cego_golpe")
@@ -52,6 +64,77 @@ static func golpe(m, n: int, by, veneno: bool) -> int:
 			_passando = false
 			cena.pulsar(m)
 	return n
+
+
+## Quanto o grupo inteiro bate a mais agora (1 = nada).
+static func forca(p) -> float:
+	var x := 1.0
+	if p.pacto_t > 0.0:
+		x += p.pacto_x
+	for nome in ["manto", "fome"]:
+		if float(p.nbuf.get(nome, 0.0)) > 0.0:
+			x += float(p.nval.get(nome, 0.0))
+	return x
+
+
+## Dano já medido, que não passa de novo pelos bônus (o estouro da Hemorragia).
+static func bruto(m, n: int, by) -> void:
+	var antes := _passando
+	_passando = true
+	m.take_damage(n, by)
+	_passando = antes
+
+
+## Marca Rubra: as invocações do dono da marca batem o dobro no condenado.
+static func _marcado(p, m, n: int) -> int:
+	var cena = m.get_meta("marca")
+	if not is_instance_valid(cena):
+		m.remove_meta("marca")
+		return n
+	if cena.dono != p:
+		return n
+	cena.golpe()
+	return n * 2
+
+
+## Conta o tempo dos bônus e entrega a vida roubada pelo Manto da Noite.
+static func passa(p, delta: float) -> void:
+	for k in p.nbuf.keys():
+		p.nbuf[k] = float(p.nbuf[k]) - delta
+		if p.nbuf[k] <= 0.0:
+			p.nbuf.erase(k)
+	var se: Array = _sede.get(p.get_instance_id(), [])
+	if se.is_empty():
+		return
+	se[2] += delta
+	if se[2] < 0.5:
+		return
+	_sede.erase(p.get_instance_id())
+	if se[0] < 1.0 or p.dead:
+		return
+	if p.hp < p.max_hp:
+		p._heal(minf(se[0], p.max_hp * MANTO_TETO))
+		if p.has_meta("manto") and is_instance_valid(p.get_meta("manto")):
+			p.get_meta("manto").bebe(se[1])
+	for a in load("res://scripts/game/necro_golpes.gd").exercito(p):
+		a.hp = minf(a.max_hp, a.hp + minf(se[0], a.max_hp * MANTO_TETO))
+
+
+## Muralha de Ossos: quem está dentro do anel (o jogador e as invocações dele) apanha menos.
+static func protege(quem, n: int) -> int:
+	var p = jogador(quem)
+	if p == null or float(p.nbuf.get("muralha", 0.0)) <= 0.0 or Rules.gdist(p.global_position, quem.global_position) > float(p.nval.get("muralha", 0.0)) + 0.6:
+		return n
+	if p.has_meta("muralha") and is_instance_valid(p.get_meta("muralha")):
+		p.get_meta("muralha").golpe(quem.last_attacker.global_position if quem != p and is_instance_valid(quem.get("last_attacker")) else quem.global_position + Vector2(randf_range(-9, 9), randf_range(-9, 9)))
+	return maxi(1, int(round(n * (1.0 - MURALHA_BARRA))))
+
+
+## Um monstro morreu nesta máquina: avisa a Fome das Trevas de cada jogador daqui.
+static func morreu(m) -> void:
+	for p in m.get_tree().get_nodes_in_group("player"):
+		if p.get("nbuf") != null and not p.nbuf.is_empty():
+			load("res://scripts/game/necro_golpes3.gd").morreu(p, m)
 
 
 ## Metade do dano vai para as invocações, por igual; elas nunca morrem por isso. Devolve o que sobra para o jogador.
