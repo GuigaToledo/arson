@@ -221,6 +221,11 @@ func _send_conn(cid: String, d: Dictionary) -> void:
 		ch.put_packet(JSON.stringify(d).to_utf8_buffer())
 
 
+## Maior posição aceita, bem além do mapa (com 20.000 a cidade ficava de fora e o outro jogador era desenhado longe de
+## onde estava; só as invocações dele apareciam no lugar).
+const LIMITE_POS := 200000.0
+
+
 ## Só campos conhecidos (igual ao clean() do navegador).
 func _clean(s):
 	if not s is Dictionary or not (s.get("x") is float or s.get("x") is int):
@@ -239,7 +244,7 @@ func _clean(s):
 		for x in (s.sh as Array).slice(0, 2):
 			sh.append(str(x).substr(0, 9))
 	return {
-		"x": clampf(float(s.x), -20000, 20000), "y": clampf(float(s.get("y", 0)), -20000, 20000),
+		"x": clampf(float(s.x), -LIMITE_POS, LIMITE_POS), "y": clampf(float(s.get("y", 0)), -LIMITE_POS, LIMITE_POS),
 		"vx": clampf(float(s.get("vx", 0)), -600, 600), "vy": clampf(float(s.get("vy", 0)), -600, 600),
 		"f": str(s.get("f", "S")).substr(0, 2), "a": str(s.get("a", "idle")).substr(0, 8), "n": str(s.get("n", "Viajante")).substr(0, 16),
 		"eq": eq, "d": 1 if s.get("d") else 0, "k": clampi(int(s.get("k", 0)), 0, 60), "sf": 1 if s.get("sf") else 0, "l": clampi(int(s.get("l", 1)), 1, 9999),
