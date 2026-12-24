@@ -1,5 +1,17 @@
 [
  {
+  "versao": "0.26.48",
+  "data": "2026-12-23",
+  "titulo": "Invocações mais espertas e o Ceifador a caminho",
+  "itens": [
+   "Todas as invocações agora andam na mesma velocidade que você, correndo ou andando, e lutam sempre no seu nível",
+   "Cada invocação ataca o monstro mais perto dela, uma em cada um. Se houver menos monstros do que invocações, todas atacam juntas o mais perto",
+   "Segunda peça do futuro Necromancer: o Ceifador, com foice e lanterna. A alma de quem ele mata entra na lanterna; com dez almas ela estoura e cada uma volta como uma sombra aliada",
+   "As almas têm metade da força do monstro no nível 1 da magia e a força toda no nível 12. Se o Ceifador cair, elas somem com ele",
+   "Por enquanto o Ceifador só existe no modo mestre, para teste. A classe ainda não pode ser escolhida"
+  ]
+ },
+ {
   "versao": "0.26.47",
   "data": "2026-12-23",
   "titulo": "Necromancer a caminho: Levantar os Mortos",
