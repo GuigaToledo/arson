@@ -29,6 +29,13 @@ const FOLHAS := {
 	"mare": [preload("res://assets/vf/magia/necro_mare.webp"), Vector2(224, 176), Vector2(112, 112)],
 	"olho": [preload("res://assets/vf/magia/necro_olho.webp"), Vector2(384, 288), Vector2(192, 144)],
 }
+## Folhas grandes: só entram na memória quando alguém usa (ou quando o Necromancer abre a magia, por `aquece`).
+const GRANDES := {
+	"boca": ["boca", Vector2(288, 176), Vector2(144, 95)],
+	"lapide": ["lapide", Vector2(144, 176), Vector2(72, 140)],
+	"foice": ["foice", Vector2(512, 288), Vector2(256, 158)],
+	"carruagem": ["carruagem", Vector2(360, 300), Vector2(180, 207)],
+}
 const ROSTO := preload("res://assets/vf/magia/necro_rosto.webp")
 const OSSO := preload("res://shaders/necro_osso.gdshader")
 const VULTO := preload("res://shaders/necro_vulto.gdshader")
@@ -36,6 +43,24 @@ const ROSTO_SH := preload("res://shaders/necro_rosto.gdshader")
 const INCHA := preload("res://shaders/necro_incha.gdshader")
 const FENDA := preload("res://shaders/necro_fenda.gdshader")
 const LARGURA := 0.95              # quadrados para cada lado das magias em linha
+
+
+class Folhas:
+	static var _abertas := {}
+
+	static func folha_de(nome: String) -> Array:
+		if FOLHAS.has(nome):
+			return FOLHAS[nome]
+		if not _abertas.has(nome):
+			var g: Array = GRANDES[nome]
+			_abertas[nome] = [load("res://assets/vf/magia/necro_%s.webp" % g[0]), g[1], g[2]]
+		return _abertas[nome]
+
+	## Começa a ler as folhas grandes em segundo plano, para a primeira vez da magia não travar.
+	static func aquece(nomes: Array) -> void:
+		for n in nomes:
+			if not _abertas.has(n):
+				ResourceLoader.load_threaded_request("res://assets/vf/magia/necro_%s.webp" % GRANDES[n][0])
 
 
 ## Recortes de uma folha: [centro, meio tamanho, giro, cor, recorte].
@@ -71,7 +96,7 @@ class Cena:
 		a *= forca
 		if a <= 0.004:
 			return
-		var F: Array = FOLHAS[nome]
+		var F: Array = Folhas.folha_de(nome)
 		var faixa := roundi(-z * U / FAIXA) if z > -8.0 else 9999
 		var ch := "%s%d" % [nome, faixa]
 		if not _camadas.has(ch):

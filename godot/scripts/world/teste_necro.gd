@@ -64,12 +64,12 @@ static func run(ilha) -> void:
 		await _novas(ilha, p, saida, falhas)
 		return
 	p.level = 400
-	# espiral: 20 magias, 12 invocações, 13 em breve, nenhuma emprestada, 2 primordiais e o Cataclismo; nada "em breve" abre
+	# espiral: 33 magias, 12 invocações, nada em breve, nenhuma emprestada, 2 primordiais e o Cataclismo; nada "em breve" abre
 	var ge := GrimorioEspiral.new()
 	ge.player = p
 	ge.size = Vector2(1200, 700)
 	ge._layout()
-	for q in ["n:27", "i:12", "b:6", "e:0", "p:2", "k:1"]:
+	for q in ["n:33", "i:12", "b:0", "e:0", "p:2", "k:1"]:
 		var tem: int = ge._nos.filter(func(x): return str(x.k) == q.get_slice(":", 0)).size()
 		if tem != int(q.get_slice(":", 1)):
 			falhas.append("espiral: %d de %s" % [tem, q])
@@ -579,7 +579,8 @@ static func _novas(ilha, p: Player, saida: String, falhas: Array) -> void:
 	p._atk_cd = 1.0e9
 	for k in [["necro:escudo", 8], ["necro:espinhos", 12], ["necro:garras", 16], ["necro:sangria", 20], ["necro:medo", 24], ["necro:lanca", 28], ["necro:explosao", 32], ["necro:transfusao", 36],
 			["necro:corvos", 40], ["necro:casulo", 44], ["necro:praga", 48], ["necro:correntes", 52], ["necro:cranios", 56], ["necro:pacto", 60], ["necro:cegueira", 64], ["necro:costelas", 68], ["necro:manto", 72], ["necro:hemorragia", 76], ["necro:marca", 80],
-			["necro:muralha", 84], ["necro:mare", 88], ["necro:olho", 92], ["necro:fome", 96]]:
+			["necro:muralha", 84], ["necro:mare", 88], ["necro:olho", 92], ["necro:fome", 96],
+			["necro:podridao", 100], ["necro:cemiterio", 104], ["necro:banquete", 108], ["necro:ceifa", 112], ["necro:procissao", 116], ["necro:noite", 120]]:
 		if p.Progressao.nivel(k[0], "necromancer") != k[1]:
 			falhas.append("%s abre no %d" % [k[0], p.Progressao.nivel(k[0], "necromancer")])
 	var limpa := func() -> void:
@@ -716,6 +717,7 @@ static func _novas(ilha, p: Player, saida: String, falhas: Array) -> void:
 		p.hp = p.max_hp
 	await preload("res://scripts/world/teste_necro2.gd").run(ilha, p, parte, saida, bicho, tira, confere, lanca, limpa)
 	await preload("res://scripts/world/teste_necro3.gd").run(ilha, p, parte, saida, bicho, tira, confere, lanca, limpa)
+	await load("res://scripts/world/teste_necro4.gd").run(ilha, p, parte, saida, bicho, tira, confere, lanca, limpa)
 	if parte in ["", "revisao"]:
 		# o que a revisão de 24/12/2026 achou
 		await tree.create_timer(0.5).timeout

@@ -5,7 +5,7 @@ Regras: sem perguntas, sem prévias, testar, publicar em levas, nada que gere cu
 
 ## Onde estou agora
 
-Magias 100 a 120 (etapa 4). Regras em `game/necro_golpes3.gd`, desenho em `world/necro_magias3_fx.gd`, peças em `ferramentas/sprites3d/necro_pecas2.py`.
+Primordiais 277 a 332 (etapa 5). Regras em `game/necro_golpes3.gd`, desenho em `world/necro_magias3_fx.gd`, peças em `ferramentas/sprites3d/necro_pecas2.py`.
 
 ## Etapas
 
@@ -13,7 +13,7 @@ Magias 100 a 120 (etapa 4). Regras em `game/necro_golpes3.gd`, desenho em `world
 - [x] 1. (cancelada) O dono mandou medir o dano só no fim (etapa 8), com todos os combos.
 - [x] 2. Peças 3D infernais (Blender).
 - [x] 3. Magias 72, 76, 80, 84, 88, 92, 96 — v0.26.60.
-- [ ] 4. Magias 100, 104, 108, 112, 116, 120: idem.
+- [x] 4. Magias 100, 104, 108, 112, 116, 120 — v0.26.61.
 - [ ] 5. Primordiais 277, 291, 305, 318, 332: idem.
 - [ ] 6. Montaria dragão esqueleto (mesmo nível da magia de voar do Arcanista: 359).
 - [ ] 7. Primordiais 345 (Julgamento, trocou de lugar com a montaria), 373, 386: idem.
@@ -28,3 +28,4 @@ Magias 100 a 120 (etapa 4). Regras em `game/necro_golpes3.gd`, desenho em `world
 
 - 24/12, início: v0.26.59 no ar; ordens copiadas do documento; começou a medição de dano.
 - 24/12, manhã: v0.26.60 com as magias 72 a 96. Quadros por segundo em tela cheia: 47 a 94 (parado: 103).
+- 24/12, manhã: o instalador da v0.26.60 falhou no GitHub (o Godot 4.4 dele não aceita somar listas em constante). Corrigido na v0.26.61, que traz as magias 72 a 120. Antes de publicar, rodar os testes também no 4.4.1 de `E:\\Claude Jobs\\godot`.

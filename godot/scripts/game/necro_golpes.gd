@@ -30,7 +30,16 @@ const MARE := "necro:mare"
 const OLHO := "necro:olho"
 const FOME := "necro:fome"
 const NOVAS := [MANTO, HEMORRAGIA, MARCA, MURALHA, MARE, OLHO, FOME]
-const COM_GOLPE := [ESPINHOS, GARRAS, SANGRIA, MEDO, LANCA, EXPLOSAO, TRANSFUSAO, CORVOS, CASULO, PRAGA, CORRENTES, CRANIOS, PACTO, CEGUEIRA, COSTELAS] + NOVAS
+# níveis 100 a 120: regras em necro_golpes4.gd
+const PODRIDAO := "necro:podridao"
+const CEMITERIO := "necro:cemiterio"
+const BANQUETE := "necro:banquete"
+const CEIFA := "necro:ceifa"
+const PROCISSAO := "necro:procissao"
+const NOITE := "necro:noite"
+const NOVAS4 := [PODRIDAO, CEMITERIO, BANQUETE, CEIFA, PROCISSAO, NOITE]
+const COM_GOLPE := [ESPINHOS, GARRAS, SANGRIA, MEDO, LANCA, EXPLOSAO, TRANSFUSAO, CORVOS, CASULO, PRAGA, CORRENTES, CRANIOS, PACTO, CEGUEIRA, COSTELAS,
+	MANTO, HEMORRAGIA, MARCA, MURALHA, MARE, OLHO, FOME, PODRIDAO, CEMITERIO, BANQUETE, CEIFA, PROCISSAO, NOITE]      # por extenso: o Godot 4.4 (o do instalador) não soma listas em constante
 const MAX_CORPOS := 10
 const PARTES_GARRAS := [0.28, 0.28, 0.44]
 const CORTE := 0.25                # Sangria: parte do dano no corte; o resto sai em 6 pulsos
@@ -125,6 +134,8 @@ static func lancar(p, id: String, s: Dictionary, aim: Vector2, pw: float, msg: D
 	var vk := str(s.get("var", ""))
 	if NOVAS.has(id):
 		return load("res://scripts/game/necro_golpes3.gd").lancar(p, id, s, aim, pw, msg)
+	if NOVAS4.has(id):
+		return load("res://scripts/game/necro_golpes4.gd").lancar(p, id, s, aim, pw, msg)
 	match id:
 		ESPINHOS, LANCA:
 			var gd := _direcao(p, aim)
@@ -227,6 +238,17 @@ static func corpo(m: Monster) -> Array:
 	return [m.global_position, m.body_path if str(m.body_path).ends_with(".json") else "", m.facing, m.visual.scale.x]
 
 
+## Os corpos que outro jogador usou, como a cena pede: [lugar, folha, direção, tamanho].
+static func corpos_da_rede(e: Dictionary, monstros: Array) -> Array:
+	var lista := []
+	for c in (e.cs.slice(0, MAX_CORPOS) if e.get("cs") is Array else []):
+		if not (c is Array and c.size() == 3):
+			continue
+		var meu: Array = monstros.filter(func(m): return m.idx == int(c[2]) and m is Monster and m.dead and m.visible)
+		lista.append(corpo(meu[0]) if not meu.is_empty() else [Vector2(float(c[0]), float(c[1])), "", "S", 1.0])
+	return lista
+
+
 ## Magia de outro jogador: só o desenho.
 static func mostrar(pai: Node, quem: Node2D, e: Dictionary, s: Dictionary, monstros: Array) -> void:
 	var id := str(e.get("id", ""))
@@ -244,17 +266,13 @@ static func mostrar(pai: Node, quem: Node2D, e: Dictionary, s: Dictionary, monst
 						Fx.sangria(pai, quem, m)
 		MEDO: Fx.medo(pai, quem, float(s.radius), clampf(float(e.get("du", 3.0)), 1.0, 6.0))
 		EXPLOSAO:
-			var lista := []
-			for c in (e.cs.slice(0, MAX_CORPOS) if e.get("cs") is Array else []):
-				if not (c is Array and c.size() == 3):
-					continue
-				var meu: Array = monstros.filter(func(m): return m.idx == int(c[2]) and m is Monster and m.dead and m.visible)
-				lista.append(corpo(meu[0]) if not meu.is_empty() else [Vector2(float(c[0]), float(c[1])), "", "S", 1.0])
+			var lista := corpos_da_rede(e, monstros)
 			if not lista.is_empty():
 				Fx.explosao(pai, quem, lista, Callable(), int(e.get("ec", 0)) == 1)
 		TRANSFUSAO:
 			var dele = quem.get("_sm_puppets")
 			Fx.transfusao(pai, quem, dele.duplicate() if dele is Array else [])
+		_ when NOVAS4.has(id): load("res://scripts/game/necro_golpes4.gd").mostrar(pai, quem, e, s, monstros)
 		_ when NOVAS.has(id): load("res://scripts/game/necro_golpes3.gd").mostrar(pai, quem, e, s, monstros)
 		_: load("res://scripts/game/necro_golpes2.gd").mostrar(pai, quem, e, s, monstros)
 

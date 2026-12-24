@@ -8,6 +8,8 @@ const PACTO_REPARTE := 0.5         # do dano que o jogador levaria, dividido ent
 const MANTO_ROUBO := 0.10           # do dano, limitado a uma parte da vida máxima por meio segundo
 const MANTO_TETO := 0.05
 const MURALHA_BARRA := 0.40        # do dano que chegaria a quem está dentro
+const NOITE_X := 2.0               # Noite Eterna: o grupo bate em dobro
+const PODRE_ABRE := 1.35           # quem apodrece perde a defesa: tudo dói mais
 static var _passando := false
 static var _sede := {}             # jogador -> [vida roubada, lugar de quem apanhou, tempo]
 
@@ -39,6 +41,8 @@ static func golpe(m, n: int, by, veneno: bool) -> int:
 		n = int(round(n * forca(p)))
 	if by != p and not veneno and m.has_meta("marca"):
 		n = _marcado(p, m, n)
+	if podre(m):
+		n = int(round(n * float(m.get_meta("podre")[1])))
 	if m.has_meta("hemo") and is_instance_valid(m.get_meta("hemo")):
 		m.get_meta("hemo").junta(n)
 	if float(p.nbuf.get("manto", 0.0)) > 0.0:
@@ -71,10 +75,23 @@ static func forca(p) -> float:
 	var x := 1.0
 	if p.pacto_t > 0.0:
 		x += p.pacto_x
-	for nome in ["manto", "fome"]:
+	for nome in ["manto", "fome", "banquete"]:
 		if float(p.nbuf.get(nome, 0.0)) > 0.0:
 			x += float(p.nval.get(nome, 0.0))
-	return x
+	return x * (NOITE_X if noite(p) else 1.0)
+
+
+static func noite(p) -> bool:
+	return float(p.nbuf.get("noite", 0.0)) > 0.0
+
+
+static func podre(m) -> bool:
+	return m.has_meta("podre") and Time.get_ticks_msec() < int(m.get_meta("podre")[0])
+
+
+## Na Noite Eterna as magias de ataque saem outra vez, mais fracas. Ficam de fora as que marcam um alvo só: repetidas, apagariam a primeira.
+static func repete(p, id: String, s: Dictionary) -> bool:
+	return noite(p) and Spells.is_attack(s) and not id in ["necro:marca", "necro:hemorragia", "necro:podridao", "necro:correntes", "necro:cegueira", "necro:costelas", "necro:corvos", "necro:explosao", "necro:praga"]
 
 
 ## Dano já medido, que não passa de novo pelos bônus (o estouro da Hemorragia).

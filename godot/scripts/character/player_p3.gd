@@ -555,7 +555,7 @@ func cast_spell(id: String, world_pos = null) -> void:
 		cds[id] = 0.4  # a recarga de verdade começa quando a onda é lançada
 	if prim != null and is_instance_valid(prim) and not _eco_replay:
 		prim.ao_lancar(s, pw)
-	if eco_t > 0.0 and not _eco_replay and s.type != "prim" and s.type != "summon":
+	if (eco_t > 0.0 or NecroEstados.repete(self, id, s)) and not _eco_replay and s.type != "prim" and s.type != "summon":
 		var id_e := id
 		var aim_e := aim
 		get_tree().create_timer(0.7).timeout.connect(func(): _eco_magia(id_e, aim_e))
@@ -575,7 +575,7 @@ const AguaFx := preload("res://scripts/world/primordial_agua_fx.gd")
 
 ## Repete uma magia (Eco da Eternidade): sem custo e com metade do dano.
 func _eco_magia(id: String, aim: Vector2) -> void:
-	if dead or eco_t <= 0.0 or float(cds.get("eco_ocupado", 0.0)) > 0.0:
+	if dead or (eco_t <= 0.0 and not NecroEstados.noite(self)) or float(cds.get("eco_ocupado", 0.0)) > 0.0:
 		return
 	var mp0 := mp
 	var cd0 := float(cds.get(id, 0.0))
@@ -591,6 +591,8 @@ func _eco_magia(id: String, aim: Vector2) -> void:
 		global_position = de_la
 	_eco_replay = true
 	_eco_x = 0.5
+	if eco_t <= 0.0 and str(Spells.get_spell(id, classe).get("type", "")) == "area":      # Noite Eterna: a segunda cai ao lado
+		aim += Vector2(randf_range(-1.0, 1.0), randf_range(-0.5, 0.5)) * 120.0
 	cast_spell(id, aim)
 	global_position = aqui
 	if de_la != Vector2.INF:

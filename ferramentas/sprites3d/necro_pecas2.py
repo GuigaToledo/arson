@@ -3,24 +3,30 @@
 # "teste" desenha só algumas imagens de cada grupo. As funções de base (material de osso, tubo, luz, foto) vêm de necro_pecas.py.
 import sys, os, math, random
 TOM = {"vertebra": (.92, 1.10, .88), "mare": (.60, .60, .60)}
+ENCOLHE = {"carruagem": .75, "dragao": .7, "dragaof": .7, "colosso": .7}
 FOLHAS = {"manto": (288, 240, 6, 8), "coracao": (192, 224, 8, 1), "vertebra": (144, 144, 16, 2), "mare": (224, 176, 4, 16), "olho": (384, 288, 8, 2), "boca": (288, 176, 8, 1),
-          "lapide": (144, 176, 6, 1), "foice": (512, 288, 12, 2), "carruagem": (448, 352, 8, 8), "lua": (512, 512, 1, 1), "coracaog": (416, 448, 8, 1), "obsidiana": (160, 160, 16, 1),
-          "dragao": (480, 400, 8, 8), "trono": (320, 352, 8, 1), "colosso": (400, 400, 12, 8)}     # larg, alt, colunas, linhas
+          "lapide": (144, 176, 6, 1), "foice": (512, 288, 12, 2), "carruagem": (480, 400, 8, 8), "lua": (512, 512, 1, 1), "coracaog": (416, 448, 8, 1), "obsidiana": (160, 160, 16, 1),
+          "dragao": (480, 400, 8, 8), "dragaof": (480, 400, 8, 8), "trono": (320, 352, 8, 1), "colosso": (400, 400, 12, 8)}     # larg, alt, colunas, linhas
 AQUI = os.path.dirname(os.path.abspath(__file__))
 try:
     import bpy
 except ImportError:
     from PIL import Image
     for n, (w, a, c, l) in FOLHAS.items():
-        if not os.path.exists(os.path.join(sys.argv[1], "%s_00_00.png" % n)): continue
+        if not os.path.exists(os.path.join(sys.argv[1], "%s_00_00.png" % n)) or (len(sys.argv) > 3 and n not in sys.argv[3:]): continue
         s = Image.new("RGBA", (w * c, a * l)); falta = 0
         for i in range(l):
             for j in range(c):
                 p = os.path.join(sys.argv[1], "%s_%02d_%02d.png" % (n, i, j))
                 if os.path.exists(p): s.paste(Image.open(p).convert("RGBA"), (j * w, i * a))
                 else: falta += 1
+        if n == "foice":                                           # o branco do verniz vira brasa e o roxo vira sangue
+            import numpy as np; v = np.asarray(s).astype(float); r, g, b = v[..., 0], v[..., 1], v[..., 2]; m = np.minimum(np.minimum(r, g), b)
+            br = np.clip((m - 95) / 110, 0, 1); ve = np.clip((b - g * 1.02) / 60, 0, 1); cor = np.stack([r * .80, g * (.72 - .50 * br - .30 * ve), (b * (1 - ve) + g * ve) * (.66 - .50 * br - .25 * ve), v[..., 3]], -1)
+            s = Image.fromarray(np.clip(cor, 0, 255).astype("uint8"))
         if n in TOM:                                               # acerto de cor (vermelho, verde, azul) sem mexer nas luzes
             r, g, b, al = s.split(); s = Image.merge("RGBA", [x.point(lambda v, k=k: min(255, int(v * k))) for x, k in zip((r, g, b), TOM[n])] + [al])
+        if n in ENCOLHE: s = s.resize((round(w * ENCOLHE[n]) * c, round(a * ENCOLHE[n]) * l), Image.LANCZOS)      # folhas grandes: menos memória de vídeo
         s.save(os.path.join(sys.argv[2], n + ".webp"), quality=90); print(n, s.size, "faltam %d" % falta if falta else "")
     sys.exit()
 TESTE = "teste" in sys.argv; minhas = dict(FOLHAS); arg_ = sys.argv[sys.argv.index("--") + 1:]; MEUS = arg_[1].split(",")
@@ -276,4 +282,175 @@ if "obsidiana" in GRUPOS:                                         # lança negra
     mira(0, 1.46); m = fosco("obs", (.008, .004, .014), .06, (.35, .05, .85), .0, spec=1); b = no(m); fr = m.node_tree.nodes.new("ShaderNodeLayerWeight"); fr.inputs[0].default_value = .28; m.node_tree.links.new(fr.outputs["Facing"], b.inputs["Emission Strength"]); cam.rotation_euler = (math.radians(90), 0, 0); cam.location = (0, -8, 0); luz("AREA", 200, (.75, .5, 1), (1.4, -3, 2), .5); luz("AREA", 160, (1, .3, .2), (-2, -1, -2), .8)
     e = vazio("eixo"); prisma(V((-.55, 0, 0)), V((1, 0, 0)), 1.12, .085, m, e, 11); prisma(V((-.60, 0, .03)), V((1, .05, .22)), .52, .05, m, e, 12); prisma(V((-.60, 0, -.03)), V((1, -.05, -.20)), .44, .045, m, e, 13); prisma(V((-.30, .03, 0)), V((-1, 0, .35)), .28, .04, m, e, 14)
     for q in range(16): e.rotation_euler = (math.radians(q * 40), -math.radians(q * 22.5), 0); foto("obsidiana", 0, q, [(0, 0), (0, 5), (0, 12)])
+NEGRA = pele("negra", (.006, .003, .007), (.095, .012, .022), 6, .32, 1.0, .03, verniz=.6)
+def oss(a, b, r, pai, mat=None, n=12): return tubo("oss", linha(a, b, n), [r * (.55 + .70 * abs(i / (n - 1) * 2 - 1) ** 3) for i in range(n)], mat or OSSO2, pai, S=10, rug=.18)
+def curva(pts, n):
+    """passa macio por todos os pontos"""
+    p = [V(x) for x in pts]; p = [p[0] * 2 - p[1]] + p + [p[-1] * 2 - p[-2]]; out = []; m = len(p) - 3
+    for i in range(n):
+        q = i / (n - 1) * m; k = min(m - 1, int(q)); t = q - k; a, b, c, d = p[k:k + 4]; out.append(.5 * ((2 * b) + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
+    return out
+def focinho(pai, onde, comp, larg, alto, giro, boca, dentes, mat=None):
+    """crânio comprido (cavalo, dragão) apontando para +Y, com maxilar aberto"""
+    c = vazio("foc", pai, onde); c.rotation_euler = (giro, 0, 0); mat = mat or OSSO2
+    def F(u, v):
+        a = 6.28319 * v; w = larg * (1 - .62 * u) * (1 + .30 * math.exp(-((u - .18) / .14) ** 2)) * math.sin(3.14159 * min(1, .12 + .92 * u * .97 + .0)) ** .28; h = alto * (1 - .55 * u) * (1 + .18 * math.exp(-((u - .15) / .15) ** 2)) * math.sin(3.14159 * min(1, .12 + .90 * u)) ** .28
+        p = V((math.cos(a) * w, u * comp, math.sin(a) * h * (1 if math.sin(a) > 0 else .55))); f = math.exp(-((u - .30) / .10) ** 2 - ((abs(p.x) - w * .80) / (w * .5)) ** 2) * (math.sin(a) > -.2); g = math.exp(-((u - .90) / .06) ** 2 - ((abs(p.x) - w * .45) / (w * .3)) ** 2) * (math.sin(a) > 0)
+        return p * 1 - V((math.copysign(1, p.x) * w * .55 * f, 0, h * .35 * f + h * .4 * g)) + V((0, 0, .012 * noise.noise(p * 9)))
+    grade("cranio_", F, 34, 36, mat, c)
+    for s in (-1, 1): bola((s * larg * .70, comp * .30, alto * .22), larg * .34, fosco("orbita", (.004, .001, .003), 1), c, .1, (.6, 1.1, 1))
+    j = vazio("queixo", c, (0, comp * .08, -alto * .45)); j.rotation_euler = (-boca, 0, 0)
+    for s in (-1, 1): tubo("maxilar", linha((s * larg * .80, 0, 0), (s * larg * .22, comp * .86, -alto * .10), 14, (0, 0, -alto * .28)), [alto * .22 * (1 - .45 * i / 13) for i in range(14)], mat, j, S=10, rug=.2)
+    for s in (-1, 1):
+        for i in range(dentes):
+            t = .36 + .58 * i / (dentes - 1); g = (.9 + .5 * math.sin(i * 2.3)) * (1.5 if i == dentes - 2 else 1)
+            ponta((s * larg * (1 - .62 * t) * .82, t * comp, -alto * .22), (s * larg * (1 - .62 * t) * .80, t * comp + .01, -alto * .22 - alto * .42 * g), alto * .09, OSSO2, c, n=7); ponta((s * larg * (.80 - .58 * t), t * comp * .9, -alto * .10), (s * larg * (.80 - .58 * t), t * comp * .9, alto * .28 * g), alto * .08, OSSO2, j, n=7)
+    return c
+
+if "carruagem" in GRUPOS:                                         # Procissão dos Mortos: dois cavalos esqueletos puxam um carro fúnebre feito de ossos; linha = direção, coluna = galope
+    infernal(); mira(.72, 3.95); LAMP = fosco("lampiao", (.5, .04, .01), .4, (1, .10, .02), 1.3); luz("AREA", 120, (1, .8, .65), (-1.4, -3, 3.2), .6)
+    def cavalo(pai, x0, fa):
+        c = vazio("cav", pai, (x0, .46, .06 * math.sin(fa))); c.rotation_euler = (.07 * math.cos(fa), 0, 0); R = random.Random(int(x0 * 9))
+        esp = curva([(0, -.46, .80), (0, -.20, .84), (0, .10, .82), (0, .34, .86), (0, .52, 1.02), (0, .64, 1.20)], 24)
+        for i, p in enumerate(esp): bola(p, .046 - .010 * (i > 15), OSSO2, c, .4, (.9, .75, 1)); ponta(p, p + V((0, -.05, .10 + .05 * math.sin(i * .5))), .020, OSSO2, c, n=7)
+        for i in range(8):
+            y = -.26 + .075 * i; g = .155 - .006 * abs(i - 4)
+            for s in (-1, 1): tubo("cost", [V((s * g * math.sin(.25 + 2.5 * j / 13), y - .05 * j / 13, .82 - .36 * (1 - math.cos(.25 + 2.5 * j / 13)) / 1.9 * 1.08)) for j in range(14)], [.018 * (1 - .4 * j / 13) for j in range(14)], OSSO2, c, S=8, rug=.15, chato=.6)
+        bola((0, -.44, .76), .13, OSSO2, c, .5, (1.1, .8, .8)); bola((0, .30, .74), .12, CARNE, c, .6, (.9, .9, 1.2))
+        for i in range(7): a = V((.10 * (R.random() - .5), -.25 + .09 * i, .74)); tubo("tira", linha(a, a + V((.16 * (R.random() - .5), -.10 * R.random(), -.30 - .15 * R.random())), 9, (.03, 0, 0)), [.022 * (1 - j / 9) + .002 for j in range(9)], CARNE, c, S=7, rug=.4)
+        for s in (-1, 1):
+            for frente in (0, 1):
+                ph = fa + (0 if frente else 2.6) + (.55 if s > 0 else 0); q = V((s * .095, .30 if frente else -.42, .70)); a = .80 * math.sin(ph) + (.10 if frente else -.05); b = 1.25 * max(0, math.cos(ph)) + .12
+                k = q + V((0, math.sin(a), -math.cos(a))) * .30; h = k + V((0, math.sin(a - b), -math.cos(a - b))) * .29; f = h + V((0, math.sin(a - b * 1.4 + .5), -math.cos(a - b * 1.4 + .5))) * .085
+                oss(q, k, .046, c); oss(k, h, .034, c); oss(h, f, .032, c); tubo("casco", linha(f, f + (f - h).normalized() * .07, 5), [.034, .042, .050, .055, .050], FERRO, c, S=12, rug=.1); bola(q, .062, CARNE if frente else OSSO2, c, .5)
+        focinho(c, (0, .60, 1.20), .46, .088, .105, math.radians(-48 + 7 * math.sin(fa)), .28, 7)
+        for s in (-1, 1): ponta((s * .05, .62, 1.27), (s * .12, .46, 1.52), .026, OSSO2, c, (s * .03, -.03, 0))
+        for i in range(9): p = esp[13 + i]; ponta(p + V((0, -.02, .05)), p + V((.06 * math.sin(i * 2 + fa), -.26 - .05 * math.sin(fa + i), .12 + .05 * math.cos(fa + i))), .030, NEGRA, c, (0, 0, .05), rug=.3)
+        for i in range(5): ponta((0, -.48, .80), ((i - 2) * .05 + .03 * math.sin(fa + i), -.92, .66 - .04 * i + .06 * math.sin(fa + i * .6)), .028, NEGRA, c, (0, 0, .10), rug=.3)
+        placa_ = grade("peitoral", lambda u, v: V((math.sin((v - .5) * 2.6) * .185, .20 + math.cos((v - .5) * 2.6) * .16, .88 - .34 * u + .03 * math.sin(v * 25) * u)), 10, 26, FERRO, c); [ponta((x, .345, .72), (x * 1.3, .47, .74), .022, FERRO, c, n=6) for x in (-.08, 0, .08)]
+        return c
+    def roda(pai, x, y, r, ang):
+        w = vazio("roda", pai, (x, y, r)); w.rotation_euler = (-ang, 0, 0); tubo("aro", [V((0, math.cos(6.28319 * i / 48) * r, math.sin(6.28319 * i / 48) * r)) for i in range(49)], [.036 + .008 * (i % 6 == 0) for i in range(49)], FERRO, w, S=10, rug=.2)
+        for i in range(8): a = 6.28319 * i / 8; d = V((0, math.cos(a), math.sin(a))); oss(d * .05, d * (r - .02), .030, w); ponta(d * r, d * (r + .07), .024, FERRO, w, n=5)
+        bola((0, 0, 0), .075, FERRO, w, .2, (1.6, 1, 1)); ponta((math.copysign(.08, x), 0, 0), (math.copysign(.30, x), 0, 0), .045, FERRO, w, n=8)
+    for q in range(8):
+        fa = 6.28319 * q / 8; e = vazio("eixo"); e_ = vazio("m", e, (0, .28, 0)); cavalo(e_, -.24, fa); cavalo(e_, .24, fa + 1.9); R = random.Random(4); carro = vazio("carro", e_, (0, -1.02, .015 * math.sin(fa * 2))); carro.rotation_euler = (.015 * math.cos(fa * 2), .02 * math.sin(fa), 0)
+        for s in (-1, 1): roda(e_, s * .44, -.74, .27, fa / 8 + .3); roda(e_, s * .46, -1.34, .34, fa / 8)
+        for s in (-1, 1): tubo("varal", linha((s * .07, .92, .62), (s * .20, .30, .46), 12), [.024] * 12, FERRO, carro, S=8); tubo("redea", linha((s * .24, 1.95, 1.02), (s * .06, .34, 1.12), 16, (0, 0, -.12)), [.008] * 16, COURO, carro, S=6)
+        def caixa(u, v):
+            a = 6.28319 * v; c_ = abs(math.cos(a)) ** .35 * math.copysign(1, math.cos(a)); s_ = abs(math.sin(a)) ** .35 * math.copysign(1, math.sin(a)); w = .30 + .08 * u; return V((c_ * w, s_ * (.46 + .04 * u), .36 + .34 * u + .02 * math.sin(a * 9) * u))
+        grade("caixa", caixa, 12, 60, NEGRA, carro); grade("fundo", lambda u, v: V((caixa(0, v).x * (1 - u), caixa(0, v).y * (1 - u), .42)), 6, 60, NEGRA, carro)
+        for z, u in ((.71, 1), (.37, 0)): tubo("friso", [caixa(u, i / 60) for i in range(61)], [.030 + .010 * (i % 5 == 0) for i in range(61)], OSSO2, carro, S=8, rug=.3)
+        for i in range(16): p = caixa(1, i / 16 + .02); ponta(p, p + V((p.x * .35, p.y * .20, .12)), .024, OSSO2, carro, n=7)
+        for k in range(6):                                         # teto: costelas gigantes que se fecham sobre o caixão
+            y = -.42 + .165 * k
+            for s in (-1, 1): tubo("arcada", [V((s * (.36 + .14 * math.sin(j / 19 * 3.0)) * (1 - (j / 19) ** 3 * .92), y + .05 * math.sin(j / 19 * 3), .70 + .62 * (j / 19) ** .9)) for j in range(20)], [.038 * (1 - .5 * j / 19) for j in range(20)], OSSO2, carro, S=10, rug=.18, chato=.7)
+        cr = curva([(0, -.60, 1.28), (0, -.2, 1.34), (0, .2, 1.34), (0, .46, 1.26)], 14); [(bola(p, .055, OSSO2, carro, .4), ponta(p, p + V((0, -.06, .17)), .032, OSSO2, carro, n=8)) for p in cr]
+        cx = lambda u, v: V((math.cos(6.28319 * v) * (.17 + .05 * math.sin(3.14159 * min(1, u * 1.4))), -.40 + .82 * u, .80 + .12 * abs(math.sin(6.28319 * v)) ** .4 * math.copysign(1, math.sin(6.28319 * v)))); grade("caixao", cx, 14, 24, FERRO, carro); grade("tampa", lambda u, v: V((cx(1, v) * u + V((0, .42, .80)) * (1 - u))), 4, 24, FERRO, carro)
+        caveira(carro, (0, .52, .62), 2.5, (0, 0, math.radians(180))); [ponta((s * .10, .50, .74), (s * .34, .62, 1.06), .045, OSSO2, carro, (s * .10, .02, -.04)) for s in (-1, 1)]
+        for i in range(12): a = R.random(); p = caixa(1.05, a); caveira(carro, p * .93 + V((0, 0, .03)), .70 + .25 * R.random(), (R.random() * .6 - .3, 0, math.atan2(p.y, p.x) + 1.57))
+        for s in (-1, 1): tubo("haste", linha((s * .33, .48, .70), (s * .46, .56, 1.16), 10, (s * .05, 0, 0)), [.018] * 10, FERRO, carro, S=7); bola((s * .46, .56, 1.05), .055, LAMP, carro, .2, (1, 1, 1.4)); [ponta((s * .46 + math.cos(a) * .06, .56 + math.sin(a) * .06, .97), (s * .46 + math.cos(a) * .02, .56 + math.sin(a) * .02, 1.17), .012, FERRO, carro, (math.cos(a) * .03, math.sin(a) * .03, 0), n=6) for a in (0, 1.57, 3.14, 4.71)]
+        def manto_(u, v): a = 6.28319 * v; r = .06 + .17 * u ** .8 * (1 + .12 * math.sin(a * 6 + fa) * u); return V((math.cos(a) * r, .40 + math.sin(a) * r * .8 - .10 * u * (1 + .3 * math.sin(fa + v * 9)), 1.34 - .52 * u - .05 * math.sin(a * 5) * u))
+        grade("cocheiro", manto_, 20, 48, COURO, carro); caveira(carro, (0, .46, 1.36), 1.05, (math.radians(12), 0, math.radians(180))); grade("capuz", lambda u, v: V((math.sin((v - .5) * 4.4) * (.115 - .02 * u), .43 - math.cos((v - .5) * 4.4) * (.12 - .03 * u) , 1.27 + .24 * u ** .7)) * 1, 12, 24, COURO, carro)
+        for s in (-1, 1): oss((s * .16, .42, 1.18), (s * .20, .60, 1.04), .024, carro); oss((s * .20, .60, 1.04), (s * .10, .74, 1.10), .018, carro)
+        for i in range(8): x = -.30 + .085 * i; ponta((x, -.52, .60), (x + .04 * math.sin(fa + i), -.98 - .10 * math.sin(i * 1.7), .22 + .07 * math.sin(fa + i * .9)), .075, COURO, carro, (0, 0, .08), chato=.2, rug=.2)
+        for d in range(8): e.rotation_euler = (0, 0, math.radians(-d * 45 - 90)); foto("carruagem", d, q, [(1, 0), (0, 2), (6, 4), (2, 1)])
+        some(e)
+
+if "dragao" in GRUPOS or "dragaof" in GRUPOS:                     # montaria: dragão esqueleto com sela; linha = direção, coluna = batida de asa. "dragaof" = só o que fica na frente do cavaleiro
+    infernal(); mira(1.02, 4.70); [setattr(o.data, "energy", o.data.energy * .35) for o in bpy.data.objects if o.type == "LIGHT" and o.data.color[2] > .9]; luz("AREA", 170, (1, .8, .65), (-1.8, -3.2, 3.6), .7); FR = "dragaof" in GRUPOS; ALMA = fosco("alma", (.3, .05, .8), .5, (.42, .10, 1.0), 3.0)
+    if FR: cam.data.clip_end = 8 - .24                             # o plano que passa pelo cavaleiro: a câmera só vê o que está antes dele
+    def dragao(q):
+        fa = 6.28319 * q / 8; e = vazio("eixo"); b = vazio("b", e, (0, -.05, .05 * math.sin(fa + 2.2))); R = random.Random(6)
+        cauda = curva([(.10 * math.sin(fa + 2.4), -2.02, .74 + .13 * math.sin(fa + 1.6)), (.05 * math.sin(fa + 1.6), -1.50, .72 + .10 * math.sin(fa + .8)), (0, -.98, .86 + .05 * math.sin(fa)), (0, -.45, 1.02)], 30); tronco = curva([(0, -.45, 1.02), (0, 0, 1.08), (0, .42, 1.06)], 12); pesc = curva([(0, .42, 1.06), (0, .72, 1.20), (0, .88, 1.48), (0, 1.10, 1.70 + .02 * math.sin(fa))], 18)
+        for i, p in enumerate(cauda): r = .018 + .052 * (i / 29) ** .8; bola(p, r * 1.15, OSSO2, b, .4, (1, .8, 1)); ponta(p, p + V((0, -.06, r * 2.6)), r * .60, OSSO2, b, n=7); [ponta(p, p + V((s * r * 2.2, -.05, -r * .4)), r * .45, OSSO2, b, n=6) for s in (-1, 1)]
+        t = cauda[0]; [ponta(t + V((0, .06, 0)), t + V(d), .040, OSSO2, b, chato=.35) for d in ((0, -.34, .04), (.17, -.14, .02), (-.17, -.14, .02))]
+        for i, p in enumerate(tronco): bola(p, .082, OSSO2, b, .4, (1, .72, 1)); (ponta(p, p + V((0, -.10, .24)), .044, OSSO2, b, n=8) if not 4 <= i <= 7 else None)
+        for i, p in enumerate(pesc): bola(p, .072 - .0012 * i, OSSO2, b, .4, (1, .85, .9)); d = (pesc[min(17, i + 1)] - pesc[max(0, i - 1)]).normalized(); n_ = V((0, -d.z, d.y)); ponta(p, p + n_ * (.17 - .004 * i) - d * .07, .036, OSSO2, b, n=8); [ponta(p, p + V((s * .10, 0, 0)) - n_ * .05 - d * .05, .024, OSSO2, b, n=6) for s in (-1, 1)]
+        for i in range(9):
+            y = -.36 + .092 * i; g = .25 * math.sin(3.14159 * (.22 + .66 * i / 8)) ** .7
+            for s in (-1, 1): tubo("cost", [V((s * g * math.sin(.2 + 2.55 * j / 15), y - .10 * j / 15, 1.05 - .50 * g / .25 * (1 - math.cos(.2 + 2.55 * j / 15)) / 1.85)) for j in range(16)], [.027 * (1 - .5 * j / 15) for j in range(16)], OSSO2, b, S=9, rug=.15, chato=.65)
+        tubo("esterno", linha((0, -.20, .60), (0, .44, .72), 12, (0, 0, -.05)), [.045 * (1 - .4 * abs(i / 11 * 2 - 1)) for i in range(12)], OSSO2, b, S=10, rug=.35); bola((0, .10, .84), .105 * (1 + .10 * math.sin(fa * 2)), ALMA, b, .8, (1, 1.5, .9))
+        for i in range(12): p = V((.24 * (R.random() - .5), -.35 + .8 * R.random(), .95)); tubo("tira", linha(p, p + V((.16 * (R.random() - .5), -.12 * R.random(), -.34 * R.random() - .12)), 9), [.026 * (1 - j / 9) + .002 for j in range(9)], CARNE, b, S=7, rug=.4)
+        focinho(b, pesc[-1] + V((0, -.04, .02)), .62, .150, .150, math.radians(-20 + 4 * math.sin(fa)), .42 + .10 * math.sin(fa), 9)
+        h = pesc[-1]
+        for s in (-1, 1):
+            tubo("chifre", curva([h + V((s * .09, .04, .10)), h + V((s * .20, -.18, .24)), h + V((s * .27, -.46, .26)), h + V((s * .24, -.70, .40))], 24), [.050 * (1 - i / 24) ** .7 * (1 + .12 * (i % 3 == 0)) + .001 for i in range(24)], OSSO2, b, S=12, rug=.1)
+            for a_, b_ in (((.13, .06, .02), (.27, -.12, .02)), ((.12, .12, -.05), (.22, -.02, -.14)), ((.05, .16, .13), (.07, .04, .27))): ponta(h + V((s * a_[0], a_[1], a_[2])), h + V((s * b_[0], b_[1], b_[2])), .026, OSSO2, b, n=8)
+        for s in (-1, 1):
+            for qd, jo, ca, pe, rr in ((V((s * .13, -.40, .94)), V((s * .33, -.22, .74)), V((s * .30, -.60, .60)), V((s * .30, -.72, .46)), .055), (V((s * .20, .34, .92)), V((s * .33, .12, .72)), V((s * .28, .36, .54)), V((s * .28, .42, .44)), .044)):
+                oss(qd, jo, rr, b); oss(jo, ca, rr * .8, b); oss(ca, pe, rr * .7, b); [ponta(pe, pe + V((dx, .16 if dx != 0 or pe.y > 0 else -.12, -.10)), .024, OSSO2, b, (0, .03, .03), n=8) for dx in (-.09, 0, .09)]; bola(qd, rr * 1.4, CARNE, b, .5)
+        def W(s, x, y, z=0):                                       # ponto da asa: x para fora, a ponta atrasa em relação à raiz
+            n = 14; px = .10; pz = 1.12
+            for i in range(n): m = x * (i + .5) / n; an = .30 + .62 * math.sin(fa - m * .75) - .16 * m; px += math.cos(an) * x / n; pz += math.sin(an) * x / n
+            return V((s * px, y, pz + z))
+        for s in (-1, 1):
+            om, co, pu = (0, .26), (.62, .12), (1.08, .36); pol = lambda a, c, n=18, ar=0: [W(s, a[0] + (c[0] - a[0]) * i / (n - 1), a[1] + (c[1] - a[1]) * i / (n - 1) + ar * math.sin(3.14159 * i / (n - 1))) for i in range(n)]
+            oss_ = lambda P, r: tubo("ossoasa", P, [r * (.6 + .6 * abs(i / (len(P) - 1) * 2 - 1) ** 3) for i in range(len(P))], OSSO2, b, S=11, rug=.18)
+            oss_(pol(om, co), .068); oss_(pol(co, pu), .054); bola(W(s, .02, .25), .10, CARNE, b, .5); ponta(W(s, 1.08, .36), W(s, 1.12, .60, .12), .040, OSSO2, b); ponta(W(s, .62, .12), W(s, .60, .30, .10), .034, OSSO2, b)
+            dd = [pol(pu, f, 18, ar) for f, ar in (((1.92, .10), .10), ((1.76, -.42), .06), ((1.40, -.84), .02), ((.92, -.98), .0))] + [pol(om, (.10, -.62), 18, 0)]
+            for D in dd[:4]: tubo("dedo", D, [.030 * (1 - .8 * i / 17) * (1 + .25 * (i % 6 == 0)) + .003 for i in range(18)], OSSO2, b, S=9, rug=.15); ponta(D[-1], D[-1] + (D[-1] - D[-3]) * .9, .012, OSSO2, b, n=6)
+            for k in range(4):
+                A, B = dd[k], dd[k + 1]
+                def M(u, v, A=A, B=B, k=k):
+                    fim = 1 - .32 * math.sin(3.14159 * v) ** .8 - .22 * max(0, noise.noise(V((v * 7 + k * 5, s * 3, 1)))) * math.sin(3.14159 * v); z = u * fim * 17; i = min(16, int(z)); w = z - i; p = A[i].lerp(A[i + 1], w).lerp(B[i].lerp(B[i + 1], w), v)
+                    return p + V((0, 0, -.10 * math.sin(3.14159 * v) * u * (1 + .5 * math.cos(fa)) - .015 * noise.noise(p * 12)))
+                grade("pele", M, 34, 20, COURO, b, lambda u, v, k=k: u > .28 and .06 < v < .94 and noise.noise(V((u * 6 + k * 3, v * 5, s * 2))) > .30)
+        grade("sela", lambda u, v: V(((v - .5) * 2 * (.12 + .17 * math.sin(3.14159 * min(1, abs(v - .5) * 1.6))), -.24 + .44 * u, 1.17 + .10 * (2 * u - 1) ** 2 + .04 - .36 * (abs(v - .5) * 2) ** 1.8)), 20, 26, COURO, b); [tubo("arco", [V((math.sin(a) * .13, y, 1.24 + .13 * math.cos(a))) for a in [(-1.4 + 2.8 * i / 15) for i in range(16)]], [.026] * 16, FERRO, b, S=9, rug=.15) for y in (-.24, .20)]; caveira(b, (0, .24, 1.36), .85, (0, 0, math.radians(180)))
+        for s in (-1, 1): tubo("redea", curva([h + V((s * .11, .10, -.04)), (s * .20, .72, 1.42), (s * .08, .24, 1.34)], 16), [.010] * 16, COURO, b, S=6)
+        return e
+    for q in range(8):
+        e = dragao(q)
+        for d in range(8): e.rotation_euler = (0, 0, math.radians(-d * 45 - 90)); foto("dragaof" if FR else "dragao", d, q, [(1, 0), (0, 2), (2, 4), (6, 1)])
+        some(e)
+
+if "trono" in GRUPOS:                                             # Trono do Rei Morto: coluna = direção para onde olha
+    infernal(); mira(1.00,2.84); LAMP = fosco("lampiao", (.5, .04, .01), .4, (1, .10, .02), 1.3); luz("AREA", 110, (1, .78, .62), (-1.3, -3, 3.0), .5); e = vazio("eixo"); R = random.Random(11)
+    for z, r in ((.0, .62), (.09, .52)): grade("degrau", lambda u, v, z=z, r=r: V((math.cos(6.28319 * v) * r * (1 - .02 * (u > .6)), math.sin(6.28319 * v) * r * .95, z + .10 * min(1, u / .7))) * (1 if u < .75 else 1) if u < .75 else V((math.cos(6.28319 * v) * r * (1 - u) * 4, math.sin(6.28319 * v) * r * .95 * (1 - u) * 4, z + .10)), 12, 60, PEDRA, e)
+    for i in range(20): a = 6.28319 * (i + .4 * R.random()) / 20; caveira(e, (math.cos(a) * .60, math.sin(a) * .57, .07), .80 + .35 * R.random(), (R.random() * .5 - .2, 0, a + 1.57 + R.random() * .6 - .3))
+    def bloco(u, v): a = 6.28319 * v; c_ = abs(math.cos(a)) ** .3 * math.copysign(1, math.cos(a)); s_ = abs(math.sin(a)) ** .3 * math.copysign(1, math.sin(a)); return V((c_ * (.30 + .03 * math.sin(u * 9)), s_ * .27, .18 + .36 * u))
+    grade("bloco", bloco, 16, 56, NEGRA, e); bola((0, .02, .55), .27, CARNE, e, .25, (1.05, .95, .30))
+    for i in range(9):                                             # encosto: leque de fêmures e lâminas em volta de uma caixa torácica
+        a = (i - 4) * .175; oss((math.sin(a) * .20, -.24, .50), (math.sin(a) * (.95), -.34, .50 + math.cos(a) * (1.02 - .05 * abs(i - 4))), .058, e); f = V((math.sin(a) * .95, -.34, .50 + math.cos(a) * (1.02 - .05 * abs(i - 4)))); ponta(f, f + V((math.sin(a) * .26, -.05, .34 - .03 * abs(i - 4))), .050, OSSO2 if i % 2 else FERRO, e)
+    for i in range(6):
+        for s in (-1, 1): z = .72 + .115 * i; tubo("cost", [V((s * (.30 - .02 * i) * math.sin(.15 + 2.3 * j / 13), -.24 + .16 * math.sin(3.0 * j / 13), z + .05 * j / 13)) for j in range(14)], [.030 * (1 - .5 * j / 13) for j in range(14)], OSSO2, e, S=9, rug=.15)
+    grade("estofo", lambda u, v: V(((v - .5) * .44 * (1 - .2 * u), -.235 + .03 * math.sin(v * 3.14159) * math.sin(u * 3.14159) + .012 * noise.noise(V((u * 9, v * 9, 1))), .55 + .82 * u)), 26, 20, CARNE, e); caveira(e, (0, -.20, 1.50), 2.5, (math.radians(8), 0, math.radians(180)))
+    for s in (-1, 1):
+        tubo("chifre", curva([(s * .15, -.22, 1.60), (s * .42, -.24, 1.70), (s * .60, -.20, 1.95), (s * .48, -.16, 2.16)], 22), [.062 * (1 - i / 22) ** .7 + .001 for i in range(22)], OSSO2, e, S=12, rug=.15)
+        tubo("braco", curva([(s * .30, -.20, .82), (s * .36, .08, .84), (s * .34, .28, .80)], 14), [.056] * 14, OSSO2, e, S=12, rug=.3); oss((s * .34, .24, .80), (s * .32, .24, .22), .055, e); caveira(e, (s * .34, .30, .84), 1.25, (0, 0, math.radians(180)))
+        tubo("corrente", curva([(s * .62, -.30, 1.30), (s * .66, -.10, .80), (s * .58, .20, .22)], 26), [.012 + .012 * (i % 2) for i in range(26)], FERRO, e, S=7, rug=.1); bola((s * .60, .30, .30), .050, LAMP, e, .3, (1, 1, 1.5))
+    for i in range(10): x = (R.random() - .5) * .5; tubo("sangue", linha((x, .24, .56), (x * 1.1, .30, .14 + .2 * R.random()), 10), [.020 * (1 - .6 * j / 9) for j in range(10)], SANGUE, e, S=8, rug=.4)
+    for d in range(8): e.rotation_euler = (0, 0, math.radians(-d * 45 - 90)); foto("trono", 0, d, [(0, 1), (0, 2), (0, 6)])
+
+if "colosso" in GRUPOS:                                           # Fusão Profana: gigante costurado de ossos, carne e pedra; colunas 0-5 andando, 6-11 a marretada com os dois punhos
+    infernal(); mira(1.28, 3.95); luz("AREA", 150, (1, .75, .6), (-1.6, -3.2, 3.4), .6); ALMA = fosco("alma", (.3, .05, .8), .5, (.42, .10, 1.0), 3.0)
+    def corpo(q):
+        e = vazio("eixo"); R = random.Random(12); anda = q < 6; fa = 6.28319 * q / 6 if anda else 0; k = q - 6
+        incl = .30 if anda else (.10, -.10, -.18, .30, .62, .45)[k]; brs = None if anda else (.7, 2.0, 2.75, 2.0, .75, .55)[k]; sobe = .03 * abs(math.sin(fa)) if anda else (.0, .04, .08, .0, -.12, -.06)[k]
+        t = vazio("tronco", e, (0, 0, .78 + sobe)); t.rotation_euler = (-incl, 0, .06 * math.sin(fa))
+        def F(u, v): a = 6.28319 * v; r = .22 + .26 * math.sin(3.14159 * min(1, .10 + .80 * u)) ** 1.2 * (.55 + .6 * u); p = V((math.cos(a) * r * 1.18, math.sin(a) * r * .80, -.05 + .86 * u)); return p * 1 + V((math.cos(a), math.sin(a), 0)) * (.07 * noise.noise(p * 3.2) + .03 * noise.noise(p * 8))
+        grade("tronco_", F, 40, 56, NEGRA, t, lambda u, v: .30 < u < .74 and .14 < v < .36); bola((0, .08, .42), .20, ALMA, t, .7)
+        for i in range(6):
+            for s in (-1, 1): tubo("cost", [V((s * .36 * math.sin(.35 + 1.9 * (1 - j / 13)), .06 + .34 * math.cos(1.2 - 1.2 * j / 13), .22 + .095 * i - .06 * j / 13)) for j in range(14)], [.034 * (1 - .4 * j / 13) for j in range(14)], OSSO2, t, S=9, rug=.2)
+        for i in range(17): a = R.random() * 6.283; u = .15 + .80 * R.random(); p = F(u, a / 6.28319); (caveira(t, p * .98, .95 + .7 * R.random(), (R.random() * .8 - .4, R.random() * .8 - .4, a + 1.57)) if not (.14 < a / 6.28319 < .36 and u < .78) else None)
+        for i in range(9): a = R.random() * 6.283; p = F(.2 + .7 * R.random(), a / 6.28319); d = V((math.cos(a), math.sin(a), 0)); oss(p - d * .05, p + d * (.18 + .12 * R.random()) + V((0, 0, .16 * R.random())), .034, t)
+        for i in range(8): p = V((0, -.30, .10 + .11 * i)); ponta(p, p + V((0, -.24, .20)), .055, OSSO2, t)
+        focinho(t, (0, .22, .90), .38, .17, .19, math.radians(-14 + incl * 40), .5 if not anda else .2, 7); tubo("pescoco", linha((0, 0, .74), (0, .26, .90), 8), [.16] * 8, CARNE, t, S=14, rug=.4)
+        for s in (-1, 1): tubo("chifre", curva([(s * .14, .26, 1.02), (s * .40, .20, 1.14), (s * .52, .30, 1.36), (s * .40, .42, 1.52)], 22), [.070 * (1 - i / 22) ** .7 + .001 for i in range(22)], OSSO2, t, S=12, rug=.15)
+        for s in (-1, 1):
+            o = V((s * .52, .02, .74)); bola(o, .20, NEGRA, t, .6); [ponta(o + V((s * .06, -.02, .10)), o + V((s * (.20 + .10 * i), -.06 * i, .42 - .12 * i)), .055, OSSO2 if i % 2 else FERRO, t) for i in range(3)]
+            a = (.45 * math.sin(fa + (0 if s > 0 else 3.14159)) + .25) if anda else brs; c = o + V((s * .12 * (1 if anda else .4), math.sin(a), -math.cos(a))) * .46; a2 = a + (.55 if anda else .35); m = c + V((-s * (.0 if anda else .22), math.sin(a2), -math.cos(a2))) * .52
+            tubo("braco", linha(o, c, 12), [.120 * (1 + .35 * math.sin(i * .57)) for i in range(12)], CARNE, t, S=14, rug=.35); tubo("ante", linha(c, m, 12), [.105 * (1 + .45 * math.sin(i * .30)) for i in range(12)], NEGRA, t, S=14, rug=.4); oss(c + V((s * .09, 0, .06)), m + V((s * .10, 0, 0)), .048, t); bola(m, .155, NEGRA, t, .5); caveira(t, c + V((s * .08, 0, 0)), 1.1, (0, 0, s * 1.57))
+            d = (m - c).normalized(); [ponta(m + V((x * .5, 0, 0)), m + d * .30 + V((x * 1.2, .06, 0)), .046, OSSO2, t) for x in (-.16, -.05, .06, .16)]
+            tubo("corrente", [m - d * .08 + V((math.cos(i * .5) * .15, math.sin(i * .5) * .15, .012 * i - .1)) for i in range(26)], [.014 + .012 * (i % 2) for i in range(26)], FERRO, t, S=7)
+            b_ = o + V((-s * .10, .16, -.24)); a3 = a * .6 + .8 + .2 * math.sin(fa * 2); c3 = b_ + V((s * .10, math.sin(a3), -math.cos(a3))) * .28; oss(b_, c3, .046, t); m3 = c3 + V((-s * .06, .20, .10)); oss(c3, m3, .036, t); [ponta(m3, m3 + V((x, .13, .02)), .016, OSSO2, t, n=7) for x in (-.05, 0, .05)]      # par de braços menores
+        for s in (-1, 1):
+            ph = fa + (0 if s < 0 else 3.14159); a = .42 * math.sin(ph) if anda else (.12 * -s); fl = .55 * max(0, math.cos(ph)) if anda else (.15, .1, .05, .25, .55, .4)[k]; h = V((s * .22, 0, .80 + sobe)); j = h + V((s * .08, math.sin(a + fl * .6), -math.cos(a + fl * .6))) * .40; p = j + V((0, math.sin(a - fl * .7), -math.cos(a - fl * .7))) * .38; p.z = max(.06, p.z)
+            tubo("coxa", linha(h, j, 10), [.165 * (1 - .25 * i / 9) for i in range(10)], CARNE, e, S=14, rug=.35); tubo("canela", linha(j, p, 10), [.125 * (1 - .15 * i / 9) for i in range(10)], NEGRA, e, S=14, rug=.4); oss(j + V((s * .05, .09, 0)), p + V((s * .04, .07, .02)), .044, e); caveira(e, j + V((0, .11, 0)), 1.25, (0, 0, math.radians(180))); bola(p + V((0, .06, 0)), .145, NEGRA, e, .5, (1, 1.4, .6)); [ponta(p + V((x, .16, 0)), p + V((x * 1.4, .36, -.04)), .040, OSSO2, e, n=8) for x in (-.09, 0, .09)]
+        for i in range(9): x = (R.random() - .5) * .7; p = V((x, (R.random() - .5) * .3, .0)); tubo("tripa", linha(p, p + V((.1 * (R.random() - .5), .08 * math.sin(fa + i), -.34 - .2 * R.random())), 10), [.032 * (1 - j_ / 10) + .003 for j_ in range(10)], CARNE, t, S=8, rug=.4)
+        return e
+    for q in range(12):
+        e = corpo(q)
+        for d in range(8): e.rotation_euler = (0, 0, math.radians(-d * 45 - 90)); foto("colosso", d, q, [(1, 0), (2, 3), (0, 8), (1, 10), (6, 2)])
+        some(e)
 print("FEITO")

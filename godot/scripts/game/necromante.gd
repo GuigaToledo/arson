@@ -72,6 +72,18 @@ const SPELLS := {
 		"kind": "Escuridão · área", "color": COR_SOMBRA, "desc": "O céu rasga e um olho colossal se abre. Por 6 segundos o olhar dele queima os inimigos, passando de um para o outro."},
 	G.FOME: {"nome": "Fome das Trevas", "tier": 6, "type": "fome", "els": ["escuridao"], "mana": 70, "cd": 40.0, "dur": 30.0,
 		"kind": "Escuridão · fortalece o grupo", "color": COR_SOMBRA, "desc": "A escuridão abre a boca debaixo do grupo. Cada inimigo morto por perto é engolido e deixa as suas invocações maiores e o grupo mais forte, até dez vezes."},
+	G.PODRIDAO: {"nome": "Toque da Decomposição", "tier": 6, "type": "single", "els": ["morte"], "mana": 70, "cd": 13.0, "base": 190.0, "perL": 25.0, "range": 8.0,
+		"kind": "Morte · contagia", "color": COR_OSSO, "desc": "A carne do inimigo apodrece viva por 10 segundos: ele perde a defesa, tudo dói mais nele, e a podridão salta para quem encostar, até oito inimigos."},
+	G.CEMITERIO: {"nome": "Cemitério", "tier": 6, "type": "area", "els": ["morte"], "mana": 90, "cd": 20.0, "base": 230.0, "perL": 30.0, "range": 8.0, "radius": 3.5, "dur": 12.0,
+		"kind": "Morte · área", "color": COR_OSSO, "desc": "Seis lápides rasgam o chão. Por 12 segundos esqueletos saem das covas sem parar, correm até um inimigo, golpeiam e se desmontam."},
+	G.BANQUETE: {"nome": "Banquete Carmesim", "tier": 6, "type": "banquete", "els": ["sangue"], "mana": 80, "cd": 30.0, "dur": 14.0,
+		"kind": "Sangue · cura e fortalece", "color": COR_SANGUE, "desc": "Bocarras se abrem debaixo dos corpos e os devoram. O grupo inteiro volta a ter a vida cheia e bate mais forte por 14 segundos, mais a cada corpo comido."},
+	G.CEIFA: {"nome": "Ceifa Rubra", "tier": 6, "type": "area", "els": ["sangue"], "mana": 85, "cd": 11.0, "base": 165.0, "perL": 22.0, "range": 3.2, "radius": 3.6,
+		"kind": "Sangue · área em volta", "color": COR_SANGUE, "desc": "Uma foice colossal de sangue endurecido dá duas voltas à sua volta. Quem fica com menos de um quarto da vida é ceifado na hora; em chefes, o golpe dói o dobro."},
+	G.PROCISSAO: {"nome": "Procissão dos Mortos", "tier": 6, "type": "line", "els": ["escuridao"], "mana": 95, "cd": 15.0, "base": 260.0, "perL": 34.0, "range": 9.0,
+		"kind": "Escuridão · linha", "color": COR_SOMBRA, "desc": "Um carro fúnebre de ossos, puxado por cavalos mortos, rasga o véu a galope, atropela tudo no caminho e some do outro lado, com os mortos correndo atrás do caixão."},
+	G.NOITE: {"nome": "Noite Eterna", "tier": 6, "type": "noite", "els": ["escuridao"], "mana": 120, "cd": 55.0, "dur": 18.0,
+		"kind": "Escuridão · fortalece o grupo", "color": COR_SOMBRA, "desc": "A treva fecha o céu e olhos se abrem nela. Por 18 segundos o grupo bate em dobro e as suas magias de ataque se repetem sozinhas. De noite o efeito é seu de graça, do anoitecer ao amanhecer."},
 	CHAMADO: {"nome": "Chamado do Abismo", "tier": 5, "mana": 100, "cd": 10.0, "kind": "Invocação · 12 níveis", "color": COR,
 		"desc": "Traz de uma vez tudo o que você já abriu: Ceifador, Natureza, Água, Vento, Fogo, Terra, Gelo, Raio, Lava, duas vagas de chefe e o Rei do Abismo. Com todos de pé, usar de novo os dispensa."},
 }
@@ -80,9 +92,9 @@ const SPELLS := {
 const RETRATOS := ["ceifador", "natureza", "agua", "vento", "fogo", "terra", "gelo", "raio", "lava", "rei"]
 const BRACOS := [
 	{"nome": "Invocação", "cor": Color(0.62, 0.35, 1.0), "prontas": [MORTOS, CHAMADO], "breve": [], "prim": ["prim:ascensao"]},
-	{"nome": "Escuridão", "cor": Color(0.36, 0.42, 0.95), "prontas": [G.GARRAS, G.MEDO, G.CORVOS, G.CORRENTES, G.CEGUEIRA, G.MANTO, G.OLHO, G.FOME], "prim": [], "breve": [["Procissão dos Mortos", 116], ["Noite Eterna", 120]]},
-	{"nome": "Morte", "cor": Color(0.86, 0.80, 0.68), "prontas": [OSSO, G.ESCUDO, G.ESPINHOS, G.EXPLOSAO, G.PRAGA, G.CRANIOS, G.COSTELAS, G.MURALHA], "prim": ["prim:dizimo"], "breve": [["Toque da Decomposição", 100], ["Cemitério", 104]]},
-	{"nome": "Sangue", "cor": Color(0.88, 0.12, 0.18), "prontas": [GOLE, G.SANGRIA, G.LANCA, G.TRANSFUSAO, G.CASULO, G.PACTO, G.HEMORRAGIA, G.MARCA, G.MARE], "prim": [], "breve": [["Banquete Carmesim", 108], ["Ceifa Rubra", 112]]},
+	{"nome": "Escuridão", "cor": Color(0.36, 0.42, 0.95), "prontas": [G.GARRAS, G.MEDO, G.CORVOS, G.CORRENTES, G.CEGUEIRA, G.MANTO, G.OLHO, G.FOME, G.PROCISSAO, G.NOITE], "prim": [], "breve": []},
+	{"nome": "Morte", "cor": Color(0.86, 0.80, 0.68), "prontas": [OSSO, G.ESCUDO, G.ESPINHOS, G.EXPLOSAO, G.PRAGA, G.CRANIOS, G.COSTELAS, G.MURALHA, G.PODRIDAO, G.CEMITERIO], "prim": ["prim:dizimo"], "breve": []},
+	{"nome": "Sangue", "cor": Color(0.88, 0.12, 0.18), "prontas": [GOLE, G.SANGRIA, G.LANCA, G.TRANSFUSAO, G.CASULO, G.PACTO, G.HEMORRAGIA, G.MARCA, G.MARE, G.BANQUETE, G.CEIFA], "prim": [], "breve": []},
 ]
 
 
@@ -351,7 +363,7 @@ static func automatico(p: Player) -> void:
 	p._necro_ate = agora + 500
 	_voltar(p)
 	p.auto_cast = true
-	for id in [CHAMADO, G.CASULO, MORTOS, G.PACTO, G.MANTO, G.FOME, G.MURALHA, G.TRANSFUSAO]:
+	for id in [CHAMADO, G.CASULO, MORTOS, G.PACTO, G.NOITE, G.MANTO, G.BANQUETE, G.FOME, G.MURALHA, G.TRANSFUSAO]:
 		if not p.bar.has(id) or not p.spell_unlocked(id) or float(p.cds.get(id, 0.0)) > 0.0 or p.mp < float(SPELLS[id].mana):
 			continue
 		if id == CHAMADO:
@@ -362,6 +374,9 @@ static func automatico(p: Player) -> void:
 				continue
 		elif G.NOVAS.has(id):
 			if not load("res://scripts/game/necro_golpes3.gd").vale(p, id):
+				continue
+		elif G.NOVAS4.has(id):
+			if not load("res://scripts/game/necro_golpes4.gd").vale(p, id):
 				continue
 		elif id == G.TRANSFUSAO:
 			if p._action_time > 0.0 or not G.vale_transfundir(p):
@@ -376,7 +391,7 @@ static func automatico(p: Player) -> void:
 
 ## Símbolo da magia na barra e no Grimório: a mão de osso e a caveira do próprio jogo.
 const ICONES := [G.ESCUDO, G.ESPINHOS, G.GARRAS, G.SANGRIA, G.MEDO, G.LANCA, G.EXPLOSAO, G.TRANSFUSAO, G.CORVOS, G.CASULO, G.PRAGA, G.CORRENTES, G.CRANIOS, G.PACTO,
-	G.CEGUEIRA, G.COSTELAS, G.MANTO, G.HEMORRAGIA, G.MARCA, G.MURALHA, G.MARE, G.OLHO, G.FOME]      # ordem da folha
+	G.CEGUEIRA, G.COSTELAS, G.MANTO, G.HEMORRAGIA, G.MARCA, G.MURALHA, G.MARE, G.OLHO, G.FOME, G.PODRIDAO, G.CEMITERIO, G.BANQUETE, G.CEIFA, G.PROCISSAO, G.NOITE]      # ordem da folha
 static var _imagens := {}          # sem guardar, a imagem é solta antes de aparecer (fica um quadrado branco)
 
 

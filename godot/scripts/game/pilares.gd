@@ -47,7 +47,7 @@ const VOCACOES := {
 		"so": ["necro:osso", "necro:gole", "necro:mortos", "necro:chamado", "necro:escudo", "necro:espinhos", "necro:garras", "necro:sangria",
 			"necro:medo", "necro:lanca", "necro:explosao", "necro:transfusao", "necro:corvos", "necro:casulo", "necro:praga", "necro:correntes",
 			"necro:cranios", "necro:pacto", "necro:cegueira", "necro:costelas", "necro:manto", "necro:hemorragia", "necro:marca",
-			"necro:muralha", "necro:mare", "necro:olho", "necro:fome", "prim:ascensao", "prim:dizimo", CATACLISMO]},
+			"necro:muralha", "necro:mare", "necro:olho", "necro:fome", "necro:podridao", "necro:cemiterio", "necro:banquete", "necro:ceifa", "necro:procissao", "necro:noite", "prim:ascensao", "prim:dizimo", CATACLISMO]},
 }
 ## Magias que saíram dos pilares e esperam o Necromancer (as invocações, de número 5, também).
 const DO_NECROMANCER := ["prim:ascensao", "prim:dizimo"]

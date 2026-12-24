@@ -220,6 +220,7 @@ var casulo_t := 0.0
 var corvos := {}
 ## Bônus do grupo (game/necro_golpes3.gd): nome -> segundos que faltam, e nome -> valor.
 var nbuf := {}
+var _noite_ver := 1.0
 var nval := {}
 const NecroEstados := preload("res://scripts/game/necro_estados.gd")
 ## Fotos da inspeção visual: imortal sem desenhar as asas.

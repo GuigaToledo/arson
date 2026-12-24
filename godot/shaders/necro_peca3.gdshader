@@ -39,16 +39,22 @@ void fragment() {
 		o = vec4(k * m, m * 0.92) * pa;
 	} else if (modo < 35.5) {
 		float r = length(q), a = atan(q.y, q.x), at = mod(ps / 32.0 * TAU - a, TAU) / TAU;      // 0 = na ponta, 1 = uma volta atrás
-		float n = fbm(vec2(at * 16.0, r * 7.0)), n2 = fbm(vec2(at * 30.0 + TIME * 3.0, r * 15.0));
+		float n = fbm(vec2(at * 14.0, r * 9.0)), n2 = fbm(vec2(at * 9.0 + TIME * 1.5, r * 34.0));
 		float te = smoothstep(pb, 0.0, at) * step(at, pb), an = smoothstep(0.44, 0.62, r + (n - 0.5) * 0.22) * smoothstep(1.0, 0.94, r + (n2 - 0.5) * 0.06);
-		float fi = exp(-pow((r - 0.93) * 24.0, 2.0)), m = an * te * smoothstep(0.18, 0.55, n + te * 0.45);
-		vec3 k = mix(vec3(0.16, 0.0, 0.006), vec3(0.98, 0.050, 0.030), te * (0.35 + 0.8 * n2)) + vec3(1.0, 0.46, 0.22) * fi * te * te;
+		float fi = exp(-pow((r - 0.93) * 24.0, 2.0)), m = an * te * smoothstep(0.30, 0.62, n2 + te * 0.22 + fi * 0.3);
+		vec3 k = mix(vec3(0.050, 0.0, 0.004), vec3(0.52, 0.012, 0.014), te * smoothstep(0.35, 0.75, n2)) + vec3(0.85, 0.10, 0.04) * fi * te * te * n * 1.3;
 		o = vec4(k * m, m * 0.78) * pa;
 	} else if (modo < 36.5) {
 		float r = length(q), n = fbm(q * 1.9 + ps + vec2(0.0, -TIME * 0.5)), n2 = fbm(q * 4.4 - n * 1.5 + ps * 2.0 + vec2(TIME * 0.2, -TIME * 0.7));
 		float m = smoothstep(0.0, 0.8, 1.0 - r + (n2 - 0.5) * 1.0 - pb * 0.6) * smoothstep(1.0, 0.7, r);
 		vec3 k = mix(vec3(0.030, 0.034, 0.010), vec3(0.30, 0.34, 0.075), smoothstep(0.38, 0.74, n2)) + vec3(0.50, 0.62, 0.12) * pow(max(0.0, 1.0 - abs(n2 - 0.55) * 8.0), 2.0) * 0.45;
 		o = vec4(k * m, m * 0.72) * pa;
+	} else if (modo > 37.5) {
+		// sulco em brasa: comprido, sem borda nas pontas, para emendar com o próximo
+		float n = fbm(vec2(q.x * 2.2, q.y * 1.5) + ps), n2 = fbm(vec2(q.x * 5.0, q.y * 3.0) - ps), y = abs(q.y + (n - 0.5) * 0.7), pt = smoothstep(1.0, 0.35, abs(q.x));
+		float de = smoothstep(0.62, 0.30, y), bo = exp(-pow((y - 0.55) * 6.0, 2.0));
+		vec3 k = vec3(0.012, 0.004, 0.006) * de + (pl < 0.0 ? vec3(0.42, 0.12, 0.90) : vec3(0.95, 0.17, 0.03)) * bo * smoothstep(0.35, 0.7, n2) * (1.0 - pb);
+		o = vec4(k, max(de * 0.85, bo * 0.35)) * pt * pa;
 	} else {
 		float r = length(q), a = atan(q.y, q.x); vec2 u = vec2(cos(a), sin(a)); float n = fbm(u * 3.0 + ps), n2 = fbm(q * 6.0 + ps), R = 0.70 + (n - 0.5) * 0.42;
 		float de = smoothstep(R, R - 0.10, r), bo = exp(-pow((r - R) * 13.0, 2.0)), ra = pow(ns(u * 6.0 + ps), 6.0) * smoothstep(1.0, R, r) * step(R, r);

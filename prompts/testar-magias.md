@@ -418,3 +418,14 @@ Teste automático: `--teste-necro --so-novas` (uma só: `--parte=escudo`, `espin
 - [ ] Fome das Trevas (96): matar vários: as invocações crescem até o limite e voltam ao tamanho normal no fim.
 - [ ] As sete com ícone, na espiral e entrando no primeiro espaço vazio da barra.
 - [ ] **Não testado com duas pessoas:** o amigo vê as sete magias.
+
+## Necromancer: níveis 100 a 120 — v0.26.61
+
+- [ ] Toque da Decomposição (100): a podridão passa de um inimigo para o outro quando estão encostados (até oito) e tudo dói mais neles.
+- [ ] Cemitério (104): esqueletos correm até inimigos diferentes; no fim as lápides afundam.
+- [ ] Banquete Carmesim (108): precisa de corpos na tela; vida cheia para você e as invocações.
+- [ ] Ceifa Rubra (112): a lâmina passa por trás e pela frente dos personagens; quem está quase morto cai na hora.
+- [ ] Procissão dos Mortos (116): nas oito direções; os sulcos acompanham as rodas.
+- [ ] Noite Eterna (120): de dia, 18 segundos com olhos nas bordas da tela; de noite, só a sombra aos pés e o bônus até amanhecer.
+- [ ] As seis com ícone, na espiral e entrando no primeiro espaço vazio da barra.
+- [ ] **Não testado com duas pessoas:** o amigo vê as seis magias.

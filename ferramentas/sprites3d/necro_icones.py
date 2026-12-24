@@ -138,6 +138,25 @@ R_.append(b)
 e=reg(OL,2,1,384,288); R_.append(larg(Image.alpha_composite(halo((1.,.20,.05),1.6),fumaca(((.02,.005,.02),(.22,.05,.12)),.9,2.6,1)),e,48,48,112,0,1.35))
 r=np.hypot(qx,qy); an=np.arctan2(qy,qx)+np.log(np.maximum(r,.03))*2.4; n=fbm(np.cos(an)*1.6+r*2+3,np.sin(an)*1.6+3); br=(.5+.5*np.sin(an*3+(n-.5)*5))**2.4*sm(.10,.4,r); m=sm(1.,.72,r+(n-.5)*.3)
 b=im([.012+.50*br+.4*br**3,.004+.12*br+.35*br**3,.03+.98*br],m); b=cola(b,reg(C,0,0,160,160),48,48,.42,0,1.7,osso); R_.append(b)
+# níveis 100 a 120
+LA,BO,FO,CG=[J(n) for n in ('lapide','boca','foice','carruagem')]
+podre_=((.03,.04,.01),(.36,.42,.08)); b=Image.alpha_composite(halo((.45,.55,.12),1.2),fumaca(podre_,.95,2.4,11)); b=cola(b,reg(C,0,0,160,160),48,50,.60,0,1.45,(.80,.92,.48))
+def pus(x,y): return smin(np.minimum(np.hypot(x+.28,y-.30)-.13,np.hypot(x-.33,y+.42)-.10),smin(cap(x,y,.12,-.05,.14,-.72,.07,.05),cap(x,y,-.22,-.25,-.24,-.88,.05,.06),.05),.05)
+b=Image.alpha_composite(b,sangue(pus))
+for (x,y,w,c,l) in [(18,22,24,0,1),(78,26,26,1,3),(80,72,22,2,5),(16,72,22,3,8)]: b=larg(b,cel(PR,c,l,64,64),x,y,w,0,1.7,(1,.98,.9))
+R_.append(b)
+b=Image.alpha_composite(halo(violeta,1.5),fumaca(((.05,.0,.02),(.34,.05,.12)),.85,2.6,5))
+for (c,x,y,w) in [(1,22,40,44),(3,75,42,44),(0,48,54,72)]: b=larg(b,reg(LA,c,0,144,176),x,y,w,0,1.5)
+R_.append(b)
+R_.append(larg(halo((1.,.05,.04),1.7),reg(BO,7,0,288,176),48,50,118,0,1.35))
+e=reg(FO,0,0,512,288); R_.append(larg(Image.alpha_composite(halo((1.,.06,.04),1.7),fumaca(((.08,.0,.0),(.40,.02,.02)),.7,2.8,9)),e,52,58,124,-24,1.5))
+R_.append(larg(Image.alpha_composite(halo(violeta,1.6),fumaca(((.03,.01,.06),(.30,.12,.55)),.85,2.6,14)),reg(CG,0,1,360,300),42,46,128,0,1.35))
+r=np.hypot(qx,qy); n=fbm(qx*2.6+3,qy*2.6+8); n2=fbm(qx*6+n*2,qy*6+4); m=sm(1.02,.70,r+(n-.5)*.5); v_=np.clip(1-np.abs(n2-.5)*11,0,1)**3
+k=[.02+.05*n2+.55*v_,.006+.01*n2+.03*v_,.035+.05*n2+.06*v_]
+for (x,y,t,g,cor) in [(-.05,.10,.50,.10,(1.,.10,.03)),(.52,.50,.24,-.3,(1.,.42,.06)),(-.55,.55,.22,.35,(1.,.42,.06)),(-.50,-.48,.27,-.2,(1.,.10,.03)),(.42,-.50,.33,.25,(1.,.38,.06))]:
+    X,Y=qx-x,qy-y; X,Y=(X*np.cos(g)+Y*np.sin(g))/t,(-X*np.sin(g)+Y*np.cos(g))/t; bo=.52*np.clip(1-X*X,0,1); a_=sm(0,.10,bo-np.abs(Y)); q=np.hypot(X,Y); ir=sm(.50,.40,q); pu=sm(.12,.05,np.abs(X)+np.abs(Y)*.10)
+    k=[z*(1-a_)+a_*((.22 if i==0 else .03)*(1-ir)+ir*cor[i]*(.6+.8*sm(.45,.1,q))*(1-pu))+cor[i]*np.exp(-q*2.4)*.20 for i,z in enumerate(k)]
+R_.append(Image.alpha_composite(halo(violeta,1.3),im(k,m)))
 F=Image.new('RGBA',(N*len(R_),N))
 for i,x in enumerate(R_): F.paste(x.resize((N,N),Image.LANCZOS),(i*N,0))
 F.save('godot/assets/vf/magia/necro_icones.webp',quality=94)
