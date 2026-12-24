@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.26.64",
+  "data": "2026-12-24",
+  "titulo": "Necromancer: dano equilibrado com o Arcanista",
+  "itens": [
+   "O equipamento do Necromancer agora fortalece também as invocações, os mortos levantados e o colosso, na mesma conta das magias",
+   "Dano medido com todas as magias contra o chefe final e ajustado: no nível 500, com o mesmo equipamento, 80 milhões por segundo contra 73 milhões do Arcanista",
+   "Os bônus do grupo somados têm um teto de três vezes e meia, para o dano não ficar todo num instante só"
+  ]
+ },
+ {
   "versao": "0.26.63",
   "data": "2026-12-24",
   "titulo": "Necromancer completo: juiz das almas, dragão esqueleto, colosso e trono",

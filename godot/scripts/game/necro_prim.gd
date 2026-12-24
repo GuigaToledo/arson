@@ -10,7 +10,7 @@ const E := preload("res://scripts/game/necro_estados.gd")
 const Fx := preload("res://scripts/world/necro_prim_fx.gd")
 const Fx2 := preload("res://scripts/world/necro_prim2_fx.gd")
 const LUA_X := 1.5                 # a mais, somado ao grupo
-const COPIA := 0.70                # do golpe da invocação, batido de novo pela cópia
+const COPIA := 0.30                # do golpe da invocação, batido de novo pela cópia
 const AVATAR_X := 0.8
 const AVATAR_CADA := 0.9           # segundos entre uma ceifada e outra
 const CORACAO_CADA := 0.10         # de força para o grupo, por batida
@@ -118,7 +118,7 @@ static func _lugares(e: Dictionary) -> Array:
 
 ## A foice do Avatar: quem está no fim cai na hora; chefe no fim leva o dobro.
 static func _ceifar(p, m, pw: float, els: Array) -> void:
-	load("res://scripts/game/necro_golpes4.gd")._ceifar(p, m, pw * 2.0, els)
+	load("res://scripts/game/necro_golpes4.gd")._ceifar(p, m, pw, els)
 
 
 ## Magia de outro jogador: só o desenho.

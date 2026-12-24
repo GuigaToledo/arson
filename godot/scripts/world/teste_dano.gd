@@ -44,7 +44,7 @@ static func run(ilha) -> void:
 		if Rules.gdist(m.global_position, p.global_position) < 40.0:
 			m.queue_free()
 	await tree.create_timer(0.5).timeout
-	p.bar = p.Progressao.da_classe(voc).filter(func(id): return id != "prim:voar" and p.spell_unlocked(id))
+	p.bar = p.Progressao.da_classe(voc).filter(func(id): return not id in ["prim:voar", "prim:dragao"] and p.spell_unlocked(id))
 	if voc == "necromancer":
 		p.cast_spell(N.CHAMADO)
 		await tree.create_timer(6.0).timeout
@@ -63,14 +63,17 @@ static func run(ilha) -> void:
 	var extra := int(_arg("bichos", "0"))
 	for i in extra:
 		GameMaster.inst.invocar("minotauro_do_caos", 1, 0, 5.0e13, 0.0, 1.0, "Padrão", 4.0)
+	print("DANO inicio %s: magia %d, %s" % [voc, p.magia(), p.bar.filter(func(id): return id != "").slice(0, 60).map(func(id): return "%s %.0f" % [id, p.spell_power(Spells.get_spell(id, p.classe))])])
 	Medidor.zerar()
+	Medidor.detalhe = true
+	p.gm_dano = float(_arg("equip", "1"))      # quanto o equipamento multiplica as magias
 	var usos := {}
 	var antes := {}
 	var t := 0.0
 	var total := 0.0
 	var deles := 0.0
 	var visto := Time.get_ticks_msec()
-	var de_quem := {}
+	var faixas := {}                 # dano por segundo em cada 10 s
 	while t < seg:
 		await tree.process_frame
 		t += tree.root.get_process_delta_time()
@@ -84,8 +87,16 @@ static func run(ilha) -> void:
 		antes = p.cds.duplicate()
 		for e in Medidor._dano:
 			total += e[1]
+			faixas[int(t / 10.0)] = float(faixas.get(int(t / 10.0), 0.0)) + e[1] / 10.0
 			deles += e[1] if e[2] else 0
 		Medidor._dano.clear()
 	print("DANO %s nivel %d: %.0f por segundo (aliados %.0f), maior golpe %d, poder base %.0f, usos %s" % [voc, nivel, total / seg, deles / seg, Medidor.maior_hit, p.spell_power(Spells.get_spell(p.bar[0], p.classe)), usos])
+	print("DANO fim %s: magia %d, equip %.2f, bonus %.2f" % [voc, p.magia(), p.gm_dano, 1.25 if p.buff_t > 0.0 else 1.0])
+	print("DANO faixas %s: " % voc, faixas.values().map(func(v): return "%.1fM" % (v / 1.0e6)))
+	var l := Medidor.origem.keys()
+	l.sort_custom(func(a, b): return Medidor.origem[a][1] > Medidor.origem[b][1])
+	for k in l.slice(0, 22):
+		var o: Array = Medidor.origem[k]
+		print("DANO de %-46s %5.1f%%  %6d golpes, maior %d" % [k, o[1] / maxf(1.0, total) * 100.0, o[0], o[2]])
 	print("DANO grupo: ", tree.get_nodes_in_group("summons").map(func(s): return "%s %.0f" % [s.display_name, s.power()]))
 	tree.quit()

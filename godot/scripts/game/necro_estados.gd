@@ -9,8 +9,10 @@ const MANTO_ROUBO := 0.10           # do dano, limitado a uma parte da vida máx
 const MANTO_TETO := 0.05
 const MURALHA_BARRA := 0.40        # do dano que chegaria a quem está dentro
 const NOITE_X := 2.0               # Noite Eterna: o grupo bate em dobro
+const FORCA_TETO := 3.5            # o grupo não passa disto, por mais bônus que juntem (medido contra o chefe final)
 const PODRE_ABRE := 1.35           # quem apodrece perde a defesa: tudo dói mais
 static var _passando := false
+static var _equip := {}            # jogador -> [até quando vale, multiplicador]
 static var _sede := {}             # jogador -> [vida roubada, lugar de quem apanhou, tempo]
 
 
@@ -44,6 +46,8 @@ static func golpe(m, n: int, by, veneno: bool) -> int:
 		return n
 	if p.pacto_t > 0.0 or not p.nbuf.is_empty():
 		n = int(round(n * forca(p)))
+	if by != p:
+		n = int(round(n * equip(p)))
 	if by != p and not veneno and m.has_meta("marca"):
 		n = _marcado(p, m, n)
 	if podre(m):
@@ -85,7 +89,19 @@ static func forca(p) -> float:
 	for nome in ["manto", "fome", "banquete", "lua", "avatar", "coracao"]:
 		if float(p.nbuf.get(nome, 0.0)) > 0.0:
 			x += float(p.nval.get(nome, 0.0))
-	return x * (NOITE_X if noite(p) else 1.0)
+	return minf(FORCA_TETO, x * (NOITE_X if noite(p) else 1.0))
+
+
+## O equipamento do Necromancer vale também para as invocações, na mesma conta das magias dele (player_p2.gd, spell_power).
+static func equip(p) -> float:
+	if str(p.get("vocacao")) != "necromancer":
+		return 1.0
+	var c: Array = _equip.get(p.get_instance_id(), [0, 1.0])      # refaz a conta uma vez por segundo, não a cada golpe
+	if Time.get_ticks_msec() >= int(c[0]):
+		var g: Dictionary = p.gear()
+		c = [Time.get_ticks_msec() + 1000, 1.0 + (float(g.get("magia", 0)) + float(g.get("fogo", 0))) / 100.0]
+		_equip[p.get_instance_id()] = c
+	return float(c[1]) * p.gm_dano
 
 
 static func noite(p) -> bool:

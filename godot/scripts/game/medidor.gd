@@ -14,6 +14,8 @@ static var max_minuto := 0
 static var _dano: Array = []
 static var _cura: Array = []
 static var _frac := 0.0
+static var detalhe := false       # só no teste de dano: soma por quem causou (lugar do código)
+static var origem := {}
 
 
 ## O golpe é do jogador local, ou de uma invocação dele.
@@ -31,6 +33,15 @@ static func dano(n: int, aliado := false) -> void:
 	if n <= 0:
 		return
 	_dano.append([Time.get_ticks_msec(), n, aliado])
+	if detalhe:
+		var de := []
+		for f in get_stack().slice(1):
+			if not (str(f.source).contains("monster") or f.function in ["_bate", "avisa", "bruto"]) and de.size() < 2:
+				de.append("%s:%d" % [str(f.source).get_file().get_basename(), f.line])
+		var o: Array = origem.get_or_add(">".join(de), [0, 0.0, 0])
+		o[0] += 1
+		o[1] += float(n)
+		o[2] = maxi(o[2], n)
 	if n > maior_hit:
 		maior_hit = n
 
