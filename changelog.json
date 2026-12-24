@@ -1,5 +1,16 @@
 [
  {
+  "versao": "0.26.76",
+  "data": "2026-12-24",
+  "titulo": "Quarta fileira de magias",
+  "itens": [
+   "A barra de magias ganhou uma quarta fileira: agora são 48 casas, e cabem todas as magias de qualquer classe (44 do Arcanista e do Druida, 45 do Necromancer)",
+   "As teclas da fileira nova, a de cima, são F1 a F10. As outras continuam iguais: números, Alt + números e Ctrl + números",
+   "Se a sua barra estava cheia, as magias que tinham ficado de fora entram sozinhas na fileira nova. No Grimório dá para arrastar qualquer magia para ela",
+   "Escrever números no chat não lança mais magias"
+  ]
+ },
+ {
   "versao": "0.26.75",
   "data": "2026-12-24",
   "titulo": "Terceira fileira de magias e conjuntos até o nível 500",
