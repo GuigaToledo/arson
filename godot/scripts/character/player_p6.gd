@@ -78,7 +78,7 @@ func gain_xp(n: int, g: int, _src: String, dividido := 1, rolar := true) -> void
 	# conta a morte para a tarefa da sacerdotisa
 	if not task.is_empty() and str(task.get("kind", "matar")) == "matar" and int(task.count) < int(task.need) and Monster.lookup(_src).get("t", "") == str(task.type):
 		task.count = int(task.count) + 1
-		if Quests.completa(task):
+		if Quests.completa(task, self):
 			CombatText.add(global_position + Vector2(0, -140), "Missão concluída! Volte até Elyra", Color(1, 0.9, 0.5), true)
 	xp += n
 	gold += g

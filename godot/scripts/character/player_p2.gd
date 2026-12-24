@@ -57,6 +57,7 @@ func _migrate_magia(sk: Dictionary, mv: int) -> void:
 func _load() -> void:
 	_real = {}
 	Chars.ajustar_mundo(Chars.slot)  # vale também para um código antigo importado
+	HouseStore.carregar()  # antes de qualquer gravação: honra o recibo do baú, se ficou algum
 	vocacao = str(Chars.info(Chars.slot).get("vocacao", ""))
 	aparencia = Aparencia.valida(Chars.info(Chars.slot).get("aparencia", {}))
 	if not Pilares.VOCACOES.has(vocacao):
@@ -213,6 +214,8 @@ func compactar_bolsa() -> int:
 
 
 func save() -> void:
+	if segura_save > 0:
+		return
 	compactar_bolsa()
 	var c := ConfigFile.new()
 	c.set_value("jogador", "mundo", Chars.MUNDO)
@@ -257,6 +260,8 @@ func save() -> void:
 	c.set_value("jogador", "bolsa", bag)
 	c.set_value("jogador", "saque", loot)
 	c.set_value("jogador", "equip", equipment.to_ids())
+	if not bau_recibo.is_empty():
+		c.set_value("jogador", "bau_recibo", bau_recibo)
 	if not dead:
 		c.set_value("jogador", "posicao", Iso.to_grid(global_position))
 		c.set_value("jogador", "mapa", map_hash)

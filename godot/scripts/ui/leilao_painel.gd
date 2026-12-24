@@ -323,6 +323,7 @@ func _vitrine(lista: Array, vazio: String) -> void:
 		_memoria[_aba] = {}
 	var v := Vitrine.new()
 	v.vazio = vazio
+	v.so_mochila = true  # o leilão usa só o ouro que está com você
 	_col.add_child(v)
 	v.montar(lista, player, _memoria[_aba])
 

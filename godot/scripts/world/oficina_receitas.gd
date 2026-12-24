@@ -2,6 +2,7 @@ extends RefCounted
 ## O que cada estação de ofício mostra na vitrine: receitas com o que precisa e o que você tem, o que está em andamento e os botões.
 ## `of` é a estação (oficina.gd). Sem class_name: quem usa faz preload.
 
+const Posses := preload("res://scripts/game/posses.gd")
 const Ferraria := preload("res://scripts/game/ferraria.gd")
 const Joalheria := preload("res://scripts/game/joalheria.gd")
 const Marcenaria := preload("res://scripts/game/marcenaria.gd")
@@ -61,8 +62,8 @@ static func cabecalho(of, topo: HBoxContainer) -> void:
 			if pl.ferramentas.has(Marcenaria.AULA_PAPEL):
 				_seletor(of, topo, "folha: " + Loot.nome("folha_%d" % Livros.faixa_do_conjunto(of._ordem)))
 		"joalheria":
-			_seletor(of, topo, "lingote de %s: %d" % [Joalheria.metal(of._ordem), int(pl.loot.get("lingote_" + Joalheria.metal(of._ordem), 0))])
-			var minhas: Array = Joalheria.GEMAS.keys().filter(func(g): return int(pl.loot.get("gema_" + g, 0)) > 0)
+			_seletor(of, topo, "lingote de %s: %s" % [Joalheria.metal(of._ordem), Posses.texto(pl, "lingote_" + Joalheria.metal(of._ordem))])
+			var minhas: Array = Joalheria.GEMAS.keys().filter(func(g): return Posses.quantos(pl, "gema_" + g) > 0)
 			if not minhas.has(of._segunda):
 				of._segunda = ""
 			if not minhas.is_empty():
@@ -114,11 +115,11 @@ static func cabecalho(of, topo: HBoxContainer) -> void:
 			_do_lugar(of, topo)
 
 
-## Erguer outro (com o kit na mochila) ou desmontar este.
+## Erguer outro (com o kit na mochila ou no baú) ou desmontar este.
 static func _do_lugar(of, topo: HBoxContainer) -> void:
 	var pl = of._pl
 	var k: Dictionary = Construcoes.KITS[of.tipo]
-	if int(pl.loot.get(str(k.id), 0)) > 0:
+	if Posses.quantos(pl, str(k.id)) > 0:
 		_botao(of, topo, "Erguer outro", func():
 			of.fechar()
 			pl.construir(of.tipo), true)
@@ -185,8 +186,21 @@ static func _mat(of, id: String, grupo: String, precisa: Array, da: int, cada: f
 		acoes.push_front(_ac(of, "%s tudo (%d · %s)" % [verbo, da, _seg(cada * da)], of._serie.bind(da, cada, um, Loot.nome(id)), true, ok))
 		if da > 10:
 			acoes.append(_ac(of, "%s 10" % verbo, of._serie.bind(10, cada, um, Loot.nome(id)), false, ok))
-	return {"id": grupo + id, "nome": Loot.nome(id), "grupo": grupo, "loot": id, "q": int(pl.loot.get(id, 0)), "rotulo": "faz %d" % da if ok else "", "apagado": not ok, "precisa": precisa,
-		"texto": "Você tem %d · %s cada" % [int(pl.loot.get(id, 0)), _seg(cada)], "aviso": "" if falta == "" else "Falta: " + falta, "acoes": acoes}
+	return {"id": grupo + id, "nome": Loot.nome(id), "grupo": grupo, "loot": id, "q": Posses.quantos(pl, id), "rotulo": "faz %d" % da if ok else "", "apagado": not ok, "precisa": precisa,
+		"texto": "Você tem %s · %s cada" % [Posses.texto(pl, id), _seg(cada)], "aviso": "" if falta == "" else "Falta: " + falta, "acoes": acoes}
+
+
+## Quanto dos materiais que servem igual está no baú.
+static func _no_bau(ids: Array) -> int:
+	var n := 0
+	for id in ids:
+		n += Posses.no_bau(str(id))
+	return n
+
+
+## Peças guardadas no baú que servem aqui e que o jogador não carrega: aparecem à parte, por escolha dele.
+static func _guardadas(pl, serve: Callable) -> Array:
+	return Posses.itens_bau().filter(func(i): return serve.call(str(i)) and not pl.bag.has(i))
 
 
 # ------------------------------------------------------------ metal
@@ -219,7 +233,7 @@ static func _bigorna(of) -> Array:
 		out.append(_peca(of, Series_.id_de(n, pl.classe, str(peca[0])), str(peca[1]), "", [["lingote_" + metal, int(peca[2])], [str(Ferraria.FAIXAS[metal][2]), Ferraria.ACABAMENTOS]], seg, falta,
 			[_ac(of, "Forjar", of._tr(seg, func(): return Ferraria.forjar(pl, n, peca)), true, falta == "")]))
 	var fv: String = Ferraria.falta_varinha(pl, n)
-	var v := _mat(of, "varinha_" + metal, "", [["lingote_" + metal, Ferraria.CORPO_LINGOTES]], int(pl.loot.get("lingote_" + metal, 0)) / Ferraria.CORPO_LINGOTES, 5.0, fv, func(): return Ferraria.varinha(pl, n), "Forjar")
+	var v := _mat(of, "varinha_" + metal, "", [["lingote_" + metal, Ferraria.CORPO_LINGOTES]], Posses.quantos(pl, "lingote_" + metal) / Ferraria.CORPO_LINGOTES, 5.0, fv, func(): return Ferraria.varinha(pl, n), "Forjar")
 	v.texto += "\nCorpo de varinha, sem a pedra. A Aveline junta com a pedra e sai o cajado do conjunto."
 	out.append(v)
 	return out
@@ -229,10 +243,10 @@ static func _joalheria(of) -> Array:
 	var pl = of._pl
 	var n: int = of._ordem
 	var metal := "lingote_" + Joalheria.metal(n)
-	var lng := int(pl.loot.get(metal, 0))
+	var lng := Posses.quantos(pl, metal)
 	var out := []
 	for g: String in Joalheria.GEMAS:
-		var tem := int(pl.loot.get("gema_" + g, 0))
+		var tem := Posses.quantos(pl, "gema_" + g)
 		if tem == 0:
 			continue
 		var d: Array = Joalheria.GEMAS[g]
@@ -245,7 +259,7 @@ static func _joalheria(of) -> Array:
 			var da := lng / Joalheria.LINGOTES
 			var precisa := [[metal, Joalheria.LINGOTES]]
 			for x: String in (usa if usa.size() == 1 or usa[0] != usa[1] else [g]):
-				da = mini(da, int(pl.loot.get("gema_" + x, 0)) / usa.count(x))
+				da = mini(da, Posses.quantos(pl, "gema_" + x) / usa.count(x))
 				precisa.append(["gema_" + x, usa.count(x)])
 			var um := func(): return Joalheria.criar(pl, n, c, usa)
 			var acoes := [_ac(of, "Fazer 1", of._tr(seg, um), true, falta == "")]
@@ -269,15 +283,15 @@ static func _marcenaria(of) -> Array:
 	var n: int = of._ordem
 	var w := Marcenaria.madeira_do_conjunto(n)
 	var out := []
-	var v := _mat(of, "varinha_" + w, "Varinhas", [["tora_" + w, Marcenaria.TORAS]], int(pl.loot.get("tora_" + w, 0)) / Marcenaria.TORAS, 5.0, Marcenaria.falta_corpo(pl, n), func(): return Marcenaria.serrar(pl, n), "Serrar")
+	var v := _mat(of, "varinha_" + w, "Varinhas", [["tora_" + w, Marcenaria.TORAS]], Posses.quantos(pl, "tora_" + w) / Marcenaria.TORAS, 5.0, Marcenaria.falta_corpo(pl, n), func(): return Marcenaria.serrar(pl, n), "Serrar")
 	v.texto += "\nCorpo de varinha, sem a pedra. A Aveline junta com a pedra e sai o cajado do conjunto."
 	out.append(v)
 	for t: String in Construcoes.KITS:
 		var k: Dictionary = Construcoes.KITS[t]
 		var falta: String = Construcoes.falta_kit(pl, t)
 		var tem := 1 + Construcoes.extras(pl, t).size()
-		out.append({"id": k.id, "nome": k.nome, "grupo": "Construções", "loot": k.id, "q": int(pl.loot.get(str(k.id), 0)), "rotulo": "pronto" if falta == "" else "", "apagado": falta != "",
-			"precisa": [["tora_salgueiro", int(k.toras), "Toras de qualquer madeira", Construcoes.toras(pl)], ["curtido_1", int(k.couro), "Couros de qualquer tipo", Couro.total(pl)]],
+		out.append({"id": k.id, "nome": k.nome, "grupo": "Construções", "loot": k.id, "q": Posses.quantos(pl, str(k.id)), "rotulo": "pronto" if falta == "" else "", "apagado": falta != "",
+			"precisa": [["tora_salgueiro", int(k.toras), "Toras de qualquer madeira", Construcoes.toras(pl), _no_bau(Posses.materiais(pl).filter(func(x): return str(x).begins_with("tora_")))], ["curtido_1", int(k.couro), "Couros de qualquer tipo", Couro.total(pl), _no_bau(Couro.FAIXAS.map(func(x): return Couro.curtido(x)))]],
 			"texto": "Para ter mais um %s onde você quiser. Use da mochila e escolha o lugar no chão.\nVocê tem %d de %d (o nível de %s libera mais)." % ["criadouro de aranhas" if t == "criadouro" else "terreno de papiro", tem, Construcoes.maximo(pl, t), "criação" if t == "criadouro" else "cultivo"],
 			"aviso": "" if falta == "" else "Falta: " + falta, "acoes": [_ac(of, "Montar (15 s)", of._tr(15.0, func(): return Construcoes.fazer_kit(pl, t)), true, falta == "")]})
 	return out
@@ -307,7 +321,7 @@ static func _pedra(of) -> Array:
 	for grau in range(1, Runas.GRAUS + 1):
 		for tam in range(-1, Runas.TAMANHOS.size() - 1):
 			var id := Runas.frag(el, grau) if tam < 0 else Runas.runa(el, grau, tam)
-			var q := int(pl.loot.get(id, 0))
+			var q := Posses.quantos(pl, id)
 			if q == 0:
 				continue
 			var sai := Runas.runa(el, grau, tam + 1)
@@ -315,12 +329,14 @@ static func _pedra(of) -> Array:
 	var vestidos: Array = pl.equipment.to_ids().values()
 	var itens: Array = pl.bag.filter(func(i): return Runas.profissao_de(str(i)) != "")
 	itens.sort_custom(func(a, b): return vestidos.has(a) and not vestidos.has(b))
+	var guardadas := _guardadas(pl, func(i): return Runas.profissao_de(i) != "")
+	itens += guardadas
 	for i in itens:
 		var id := str(i)
 		var melhor := []
 		for grau in range(1, Runas.grau_maximo(id) + 1):
 			for tam in Runas.TAMANHOS.size():
-				if int(pl.loot.get(Runas.runa(el, grau, tam), 0)) > 0 and (melhor.is_empty() or Runas.bonus_pct(grau, tam) > Runas.bonus_pct(melhor[0], melhor[1])):
+				if Posses.quantos(pl, Runas.runa(el, grau, tam)) > 0 and (melhor.is_empty() or Runas.bonus_pct(grau, tam) > Runas.bonus_pct(melhor[0], melhor[1])):
 					melhor = [grau, tam]
 		var falta := "aula de encantamento da Aveline, a Druida (é de graça)" if not pl.ferramentas.has(Marcenaria.AULA) else "uma runa de %s" % Spellbook.ELEMENTS[el].nome
 		var precisa := []
@@ -329,7 +345,7 @@ static func _pedra(of) -> Array:
 			falta = Runas.falta(pl, id, el, melhor[0], melhor[1])
 			precisa = [[Runas.runa(el, melhor[0], melhor[1]), 1]]
 			acoes = [_ac(of, "Gravar (5 s)", of._tr(5.0, func(): return Runas.gravar(pl, id, el, melhor[0], melhor[1])), true, falta == "")]
-		var e := _peca(of, id, ItemDB.get_item(id).display_name + (" (vestido)" if vestidos.has(i) else ""), "Gravar", precisa, 5.0, falta, acoes)
+		var e := _peca(of, id, ItemDB.get_item(id).display_name + (" (vestido)" if vestidos.has(i) else ""), "No baú" if guardadas.has(i) else "Gravar", precisa, 5.0, falta, acoes)
 		e.texto = "Elementos gravados: %d de %d" % [Runas.runas_de(id).size(), Runas.vagas(pl, id)]
 		out.append(e)
 	return out
@@ -382,10 +398,10 @@ static func _criadouro(of) -> Array:
 			out.append({"id": "te%d" % faixa, "nome": Loot.nome("teia_%d" % faixa), "grupo": "Teias prontas", "loot": "teia_%d" % faixa, "q": pr, "rotulo": "", "texto": "Pronta para colher. No tear, %d teias viram 1 %s." % [Aranhas.TEIAS_POR_TECIDO, Aranhas.nome_tecido(faixa)],
 				"acoes": [_ac(of, "Colher tudo", of._tr(2.0, func(): return Aranhas.colher(pl, of.lugar)), true, true)]})
 		var aqui: int = f.colmeias.filter(func(x): return int(x) == faixa).size()
-		var na_bolsa := int(pl.loot.get("colmeia_%d" % faixa, 0))
+		var na_bolsa := Posses.quantos(pl, "colmeia_%d" % faixa)
 		if aqui + na_bolsa > 0:
-			out.append({"id": "co%d" % faixa, "nome": Loot.nome("colmeia_%d" % faixa), "grupo": "Colmeias", "loot": "colmeia_%d" % faixa, "q": maxi(1, aqui + na_bolsa), "rotulo": "%d aqui" % aqui if aqui > 0 else "mochila", "apagado": aqui == 0 and na_bolsa == 0,
-				"texto": "Alimenta 4 aranhas de nível até %d.\nAqui: %d · na mochila: %d" % [faixa, aqui, na_bolsa], "acoes": [_ac(of, "Colocar", of._tr(2.0, func(): return Aranhas.por_colmeia(pl, faixa, of.lugar), "forge"), true, na_bolsa > 0)]})
+			out.append({"id": "co%d" % faixa, "nome": Loot.nome("colmeia_%d" % faixa), "grupo": "Colmeias", "loot": "colmeia_%d" % faixa, "q": maxi(1, aqui + na_bolsa), "rotulo": "%d aqui" % aqui if aqui > 0 else ("mochila" if pl.loot.has("colmeia_%d" % faixa) else "baú"), "apagado": aqui == 0 and na_bolsa == 0,
+				"texto": "Alimenta 4 aranhas de nível até %d.\nAqui: %d · com você: %s" % [faixa, aqui, Posses.texto(pl, "colmeia_%d" % faixa)], "acoes": [_ac(of, "Colocar", of._tr(2.0, func(): return Aranhas.por_colmeia(pl, faixa, of.lugar), "forge"), true, na_bolsa > 0)]})
 	var ordem := ["Aranhas", "Teias prontas", "Colmeias"]
 	out.sort_custom(func(a, b): return ordem.find(a.grupo) < ordem.find(b.grupo))
 	return out
@@ -397,12 +413,12 @@ static func _plantacao(of) -> Array:
 	var livres: int = Livros.canteiros(pl) - p.canteiros.size()
 	var out := []
 	for faixa: int in Aranhas.FAIXAS:
-		var q := int(pl.loot.get("semente_%d" % faixa, 0))
+		var q := Posses.quantos(pl, "semente_%d" % faixa)
 		if q > 0:
 			var n := mini(q, livres)
 			var alto: bool = Livros.cultivo(pl) < faixa
 			out.append({"id": "se%d" % faixa, "nome": Loot.nome("semente_%d" % faixa), "grupo": "Sementes", "loot": "semente_%d" % faixa, "q": q, "rotulo": "", "apagado": alto,
-				"texto": "Cresce em %d min e dá %d papiros por canteiro.\nCanteiros livres: %d" % [int(Livros.tempo_crescer(faixa) / 60.0), Livros.COLHEITA, livres], "aviso": "Falta: cultivo nível %d" % faixa if alto else "",
+				"texto": "Cresce em %d min e dá %d papiros por canteiro.\nCanteiros livres: %d · sementes: %s" % [int(Livros.tempo_crescer(faixa) / 60.0), Livros.COLHEITA, livres, Posses.texto(pl, "semente_%d" % faixa)], "aviso": "Falta: cultivo nível %d" % faixa if alto else "",
 				"acoes": [_ac(of, "Plantar %d" % maxi(1, n), of._tr(1.0 + n * 0.25, func(): return Livros.plantar(pl, faixa, of.lugar, 99), "hoe"), true, n > 0 and not alto), _ac(of, "1", of._tr(1.0, func(): return Livros.plantar(pl, faixa, of.lugar), "hoe"), false, n > 0 and not alto)]})
 		var meus: Array = p.canteiros.filter(func(c): return int(c[0]) == faixa)
 		if not meus.is_empty():
@@ -432,7 +448,7 @@ static func _livraria(of) -> Array:
 	var pilao := "" if pl.ferramentas.has(Livros.PILAO) else "pilão (Borin vende)"
 	for faixa: int in Aranhas.FAIXAS:
 		for par in [["papiro_%d" % faixa, "fibra_%d" % faixa, 3, "Moer"], ["fibra_%d" % faixa, "folha_%d" % faixa, 2, "Prensar"]]:
-			var q := int(pl.loot.get(par[0], 0))
+			var q := Posses.quantos(pl, par[0])
 			if q == 0:
 				continue
 			var f := pilao
@@ -451,12 +467,13 @@ static func _escrita(of) -> Array:
 		return []
 	pl.compactar_bolsa()
 	var out := []
-	for i in pl.bag.filter(func(x): return Livros.eh_livro(str(x))):
+	var guardados := _guardadas(pl, func(i): return Livros.eh_livro(i))
+	for i in pl.bag.filter(func(x): return Livros.eh_livro(str(x))) + guardados:
 		var id := str(i)
 		var falta: String = Livros.falta_pagina(pl, id, of._tipo_escrita)
 		var pags: Array = Livros.paginas_de(id)
 		var seg := float(Series_.nivel_confeccao(Runas.ordem_do_item(id), "livro"))
-		var e := _peca(of, id, ItemDB.get_item(id).display_name, "", [["folha_%d" % Livros.faixa_do_conjunto(Runas.ordem_do_item(id)), Livros.FOLHAS_PAGINA]], seg, falta,
+		var e := _peca(of, id, ItemDB.get_item(id).display_name, "" if guardados.is_empty() else ("No baú" if guardados.has(i) else "Com você"), [["folha_%d" % Livros.faixa_do_conjunto(Runas.ordem_do_item(id)), Livros.FOLHAS_PAGINA]], seg, falta,
 			[_ac(of, "Escrever: %s" % Livros.TIPOS[of._tipo_escrita], of._tr(seg, func(): return Livros.escrever(pl, id, of._tipo_escrita)), true, falta == "")])
 		e.texto = "Páginas %d de %d%s\nTempo: %s" % [pags.size(), Livros.vagas(pl), ": " + ", ".join(PackedStringArray(pags.map(func(p): return str(Livros.TIPOS[p])))) if not pags.is_empty() else "", _seg(seg)]
 		out.append(e)
@@ -467,7 +484,7 @@ static func _tear(of) -> Array:
 	var pl = of._pl
 	var out := []
 	for faixa: int in Aranhas.FAIXAS:
-		var q := int(pl.loot.get("teia_%d" % faixa, 0))
+		var q := Posses.quantos(pl, "teia_%d" % faixa)
 		var falta := "alfaiataria nível %d" % faixa if pl.nivel_de("alfaiataria") < faixa else ("" if q >= Aranhas.TEIAS_POR_TECIDO else "%d teias (criadouro)" % Aranhas.TEIAS_POR_TECIDO)
 		out.append(_mat(of, "tecido_%d" % faixa, "", [["teia_%d" % faixa, Aranhas.TEIAS_POR_TECIDO]], q / Aranhas.TEIAS_POR_TECIDO, 5.0, falta, func(): return Aranhas.tecer(pl, faixa, 1), "Tecer"))
 	out.sort_custom(func(a, b): return not a.apagado and b.apagado)
@@ -491,7 +508,7 @@ static func _curtume(of) -> Array:
 	var out := []
 	for faixa: int in Couro.FAIXAS:
 		var falta: String = Couro.falta(pl, faixa)
-		var e := _mat(of, Couro.curtido(faixa), "", [[Couro.crua(faixa), Couro.PELES_POR_COURO, "", Couro.peles(pl, faixa)]], Couro.peles(pl, faixa) / Couro.PELES_POR_COURO, 5.0, falta, func(): return Couro.curtir(pl, faixa, 1), "Curtir")
+		var e := _mat(of, Couro.curtido(faixa), "", [[Couro.crua(faixa), Couro.PELES_POR_COURO, "", Couro.peles(pl, faixa), _no_bau([Couro.crua(faixa)] + Couro.ANTIGAS.keys().filter(func(x): return int(Couro.ANTIGAS[x]) == faixa))]], Couro.peles(pl, faixa) / Couro.PELES_POR_COURO, 5.0, falta, func(): return Couro.curtir(pl, faixa, 1), "Curtir")
 		e.texto += "\nPele de bicho de nível %d ou mais.%s" % [faixa, " Serve também a pele de lobo, de cobra e de troll." if faixa == 1 else (" Serve também a pele de urso, de onça e de pantera." if faixa == 30 else "")]
 		out.append(e)
 	out.sort_custom(func(a, b): return not a.apagado and b.apagado)

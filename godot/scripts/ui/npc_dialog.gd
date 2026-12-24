@@ -26,15 +26,13 @@ func _sell_all() -> void:
 
 func _buy(kind: String, q: int) -> void:
 	var cost := q * preco_pocao()
-	if player.gold < cost:
-		_render("Isso custa %d de ouro, e você só tem %d." % [cost, player.gold])
+	if not _pagar("Isso", cost, func():
+		if kind == "hp":
+			player.hp_pot += q
+		else:
+			player.mp_pot += q
+		return true):
 		return
-	player.gold -= cost
-	if kind == "hp":
-		player.hp_pot += q
-	else:
-		player.mp_pot += q
-	player.save()
 	_render("Aqui estão %d poção(ões) de %s. Boa caçada!" % [q, "vida" if kind == "hp" else "mana"])
 
 
@@ -117,36 +115,28 @@ func _task() -> void:
 		_oferta = {}
 		player.save()
 		_render("%s\n%s" % [str(q.titulo), Quests.briefing(player.task)])
-	elif Quests.completa(tk):
+	elif Quests.completa(tk, player):
 		var ganho := _ganho(tk)
 		var xp: int = ganho[0]
 		var g: int = ganho[1]
-		if str(tk.get("kind", "matar")) == "coletar":
-			var id := str(tk.item)
-			var resto := int(player.loot.get(id, 0)) - int(tk.need)
-			if resto > 0:
-				player.loot[id] = resto
-			else:
-				player.loot.erase(id)
-		if Quests.mista(tk):
-			var id2 := str(tk.item)
-			var resto2 := int(player.loot.get(id2, 0)) - int(tk.need_item)
-			if resto2 > 0:
-				player.loot[id2] = resto2
-			else:
-				player.loot.erase(id2)
-		player.task = {}
-		player.quests_done += 2 if Quests.mista(tk) else 1
-		if bool(tk.get("fila_ilhas", false)):
-			player.quests_ilhas += 1
-		player.gain_xp(xp, g, "Elyra")
+		# entrega o que a missão pede: primeiro da mochila, o resto do baú
+		var leva := {}
+		if Quests.pede(tk) > 0:
+			leva[str(tk.item)] = mini(Quests.pede(tk), Posses.quantos(player, str(tk.item)))
+		if not Posses.trocar(player, 0, leva, func():
+			player.task = {}
+			player.quests_done += 2 if Quests.mista(tk) else 1
+			if bool(tk.get("fila_ilhas", false)):
+				player.quests_ilhas += 1
+			player.gain_xp(xp, g, "Elyra")
+			if player.quests_done % ItemRewards.A_CADA == 0:
+				player.premios = ItemRewards.ofertas(player)
+			return true):
+			return
 		var premio := player.quests_done % ItemRewards.A_CADA == 0
-		if premio:
-			player.premios = ItemRewards.ofertas(player)
-		player.save()
 		_render("Muito bem! Tome %d de experiência e %d de ouro.%s" % [xp, g, " E escolha uma recompensa especial." if premio else ""])
 	else:
-		_render("Progresso: %s\n%s" % [Quests.hud(tk), Quests.briefing(tk)])
+		_render("Progresso: %s\n%s" % [Quests.hud(tk, player), Quests.briefing(tk)])
 
 
 # ------------------------------------------------------------ tela
@@ -238,8 +228,12 @@ func _coluna_do_npc() -> void:
 	bolsa.alignment = BoxContainer.ALIGNMENT_CENTER
 	bolsa.add_theme_constant_override("separation", 6)
 	bolsa.add_child(Vitrine.espaco({"arte": load("res://assets/itens/mat/moeda_f.png")}, 28))
-	bolsa.add_child(UiKit.label(Vitrine.milhar(player.gold), 17, Color(1, 0.85, 0.4), true))
+	bolsa.add_child(UiKit.label(Vitrine.milhar(_ouro()), 17, Color(1, 0.85, 0.4), true))
 	_lado.add_child(bolsa)
+	if Posses.ouro_bau() > 0:
+		var no_bau := UiKit.label("%s no baú" % Vitrine.milhar(Posses.ouro_bau()), 12, DIM)
+		no_bau.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_lado.add_child(no_bau)
 	var folga := Control.new()
 	folga.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_lado.add_child(folga)
@@ -339,14 +333,14 @@ func _ficha_cacada() -> void:
 		_objetivo(v, null, "Eliminar %s" % Quests.nome_monstro(str(tk.type)), int(tk.count), int(tk.need))
 	if coletar or Quests.mista(tk):
 		var precisa := int(tk.need) if coletar else int(tk.need_item)
-		_objetivo(v, Vitrine.espaco({"loot": str(tk.item)}, 38), "Trazer %s" % Loot.nome(str(tk.item)), int(tk.count) if coletar else int(tk.get("count_item", 0)), precisa)
+		_objetivo(v, Vitrine.espaco({"loot": str(tk.item)}, 38), "Trazer %s%s" % [Loot.nome(str(tk.item)), Posses.marca(str(tk.item))], Quests.juntou(tk, player), precisa)
 	var ganho := _ganho(tk)
 	_paga(v, ganho[0], ganho[1])
 	var falta := ItemRewards.A_CADA - player.quests_done % ItemRewards.A_CADA
 	v.add_child(_texto("Falta%s %d entrega%s para um prêmio à sua escolha." % ["m" if falta > 1 else "", falta, "s" if falta > 1 else ""], 12, TINTA2))
 	if nova:
 		_botao_final(v, "Aceitar a caçada" if player.level >= minimo else "Volte no nível %d" % minimo, _task, player.level >= minimo)
-	elif Quests.completa(tk):
+	elif Quests.completa(tk, player):
 		_botao_final(v, "Receber a recompensa", _task)
 	else:
 		_botao_final(v, "Levar-me até lá", _ir_para.bind("caca"))

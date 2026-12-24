@@ -47,6 +47,14 @@ static var ouro := 0
 ## Bancada de joalheiro comprada (aparece nas casas próprias).
 static var bancada := false
 static var _lido := ""
+## Segurança entre os dois arquivos (ver gravar_com): número da última troca, marca deste baú,
+## o que está gravado no disco e a impressão do arquivo.
+static var troca := 0
+static var selo := ""
+static var _disco := {}
+static var _marca := ""
+## Maior que zero: uma troca está no meio (game/posses.gd); a gravação espera ela terminar.
+static var segura := 0
 
 
 static func carregar() -> void:
@@ -58,8 +66,12 @@ static func carregar() -> void:
 	saque = {}
 	ouro = 0
 	bancada = false
+	troca = 0
+	selo = ""
 	var c := ConfigFile.new()
 	if c.load(arquivo) != OK:
+		_fotografar()
+		_honrar_recibo()
 		return
 	if int(c.get_value("casa", "mundo", 1)) < Chars.MUNDO:
 		# casas, baú e ouro guardado também recomeçam (cópia ao lado)
@@ -67,17 +79,87 @@ static func carregar() -> void:
 			DirAccess.copy_absolute(arquivo, arquivo + ".antes_mundo2")
 		salvar()
 		return
-	donas = Array(c.get_value("casa", "donas", []))
-	itens = Array(c.get_value("casa", "itens", [])).map(func(x): return str(x))
+	_do_arquivo(c)
+	_fotografar()
+	_honrar_recibo()
+
+
+static func _do_arquivo(c: ConfigFile) -> void:
 	var s = c.get_value("casa", "saque", {})
-	saque = s if s is Dictionary else {}
-	ouro = maxi(0, int(c.get_value("casa", "ouro", 0)))
-	bancada = bool(c.get_value("casa", "bancada", false))
+	_por_estado({"donas": c.get_value("casa", "donas", []), "itens": c.get_value("casa", "itens", []), "saque": s if s is Dictionary else {},
+		"ouro": c.get_value("casa", "ouro", 0), "bancada": c.get_value("casa", "bancada", false)})
+	troca = int(c.get_value("casa", "troca", 0))
+	selo = str(c.get_value("casa", "selo", ""))
+
+
+static func _estado() -> Dictionary:
+	return {"donas": donas.duplicate(), "itens": itens.duplicate(), "saque": saque.duplicate(), "ouro": ouro, "bancada": bancada}
+
+
+static func _por_estado(e: Dictionary) -> void:
+	donas = Array(e.get("donas", [])).duplicate()
+	itens = Array(e.get("itens", [])).map(func(x): return str(x))
+	saque = Dictionary(e.get("saque", {})).duplicate()
+	ouro = maxi(0, int(e.get("ouro", 0)))
+	bancada = bool(e.get("bancada", false))
 	for id in itens:
 		ItemDB.get_item(id)
 
 
+static func _fotografar() -> void:
+	_disco = _estado()
+	_marca = FileAccess.get_md5(arquivo) if FileAccess.file_exists(arquivo) else ""
+
+
+## O jogo fechou entre gravar o personagem e gravar o baú? O recibo dentro do arquivo do personagem diz
+## como o baú ficou. Vale uma vez só: o número tem de ser o seguinte ao da última troca deste baú.
+static func _honrar_recibo() -> void:
+	for n in range(1, Chars.MAX + 1):
+		var onde := Chars.path(n)
+		if not FileAccess.file_exists(onde) or not FileAccess.get_file_as_string(onde).contains("bau_recibo"):
+			continue
+		var c := ConfigFile.new()
+		if c.load(onde) != OK:
+			continue
+		var r = c.get_value("jogador", "bau_recibo", {})
+		if r is Dictionary and r.get("bau") is Dictionary and int(r.get("n", 0)) == troca + 1 and (str(r.get("selo", "")) == selo or selo == "" and str(r.get("arq", "")) == arquivo):
+			_por_estado(r.bau)
+			troca += 1
+			selo = str(r.get("selo", ""))
+			salvar()
+			return
+
+
+## Outra janela do jogo pode ter mexido neste baú: antes de mudar algo, lê de novo se o arquivo não é mais o nosso.
+static func conferir() -> void:
+	carregar()
+	if segura > 0 or _marca == "" or not FileAccess.file_exists(arquivo) or FileAccess.get_md5(arquivo) == _marca:
+		return
+	var c := ConfigFile.new()
+	if c.load(arquivo) == OK:  # não abriu (a outra janela está gravando): fica o que já se sabe
+		_do_arquivo(c)
+		_fotografar()
+
+
+## Grava o personagem e o baú juntos. O personagem vai primeiro, com o recibo do que mudou no baú; se o
+## jogo fechar entre um e outro, o recibo termina o serviço na próxima leitura. Nada some nem dobra.
+static func gravar_com(p) -> void:
+	carregar()
+	if _estado() == _disco:  # o baú não mudou
+		p.save()
+		return
+	if selo == "":
+		selo = "%08x%08x" % [randi(), Time.get_ticks_usec() & 0xffffffff]
+	troca += 1
+	p.bau_recibo = {"n": troca, "selo": selo, "arq": arquivo, "bau": _estado()}
+	p.save()
+	p.bau_recibo = {}
+	salvar()
+
+
 static func salvar() -> void:
+	if segura > 0:
+		return
 	var c := ConfigFile.new()
 	c.set_value("casa", "mundo", Chars.MUNDO)
 	c.set_value("casa", "donas", donas)
@@ -85,7 +167,10 @@ static func salvar() -> void:
 	c.set_value("casa", "saque", saque)
 	c.set_value("casa", "ouro", ouro)
 	c.set_value("casa", "bancada", bancada)
+	c.set_value("casa", "troca", troca)
+	c.set_value("casa", "selo", selo)
 	c.save(arquivo)
+	_fotografar()
 
 
 static func tem(id: String) -> bool:
@@ -101,6 +186,7 @@ static func ilimitado() -> bool:
 
 ## Material que não coube na mochila vai para o baú. Devolve false se não há casa.
 static func transbordar_saque(id: String, q: int) -> bool:
+	conferir()
 	if not ilimitado() or q <= 0:
 		return false
 	saque[id] = int(saque.get(id, 0)) + q
@@ -110,45 +196,12 @@ static func transbordar_saque(id: String, q: int) -> bool:
 
 ## Item que não coube na mochila vai para o baú. Devolve false se não há casa ou já tem um igual.
 static func transbordar_item(id: String) -> bool:
+	conferir()
 	if not ilimitado() or itens.has(id):
 		return false
 	itens.append(id)
 	salvar()
 	return true
-
-
-## Ao abrir uma bancada: os materiais de confecção do baú passam para a mochila (valem para a receita).
-static func puxar_materiais(p: Player) -> void:
-	if not ilimitado() or saque.is_empty():
-		return
-	var mexeu := false
-	for id in saque.keys():
-		if Loot.eh_confeccao(str(id)):
-			p.loot[id] = int(p.loot.get(id, 0)) + int(saque[id])
-			saque.erase(id)
-			mexeu = true
-	if mexeu:
-		salvar()
-
-
-## Ao fechar a bancada: o que passou do espaço da mochila volta para o baú.
-static func devolver_excedente(p: Player) -> void:
-	if not ilimitado():
-		return
-	var mexeu := false
-	while p.usados() > p.espacos() and not p.loot.is_empty():
-		var escolha := ""
-		for id in p.loot.keys():
-			if Loot.eh_confeccao(str(id)) and (escolha == "" or int(p.loot[id]) > int(p.loot[escolha])):
-				escolha = str(id)
-		if escolha == "":
-			escolha = str(p.loot.keys()[0])
-		saque[escolha] = int(saque.get(escolha, 0)) + int(p.loot[escolha])
-		p.loot.erase(escolha)
-		mexeu = true
-	if mexeu:
-		salvar()
-		p.save()
 
 
 ## Espaços do baú: o da melhor casa comprada.
@@ -173,7 +226,7 @@ static func usados() -> int:
 
 ## Todas as operações devolvem "" quando dão certo, ou a mensagem do motivo.
 static func comprar(p: Player, id: String) -> String:
-	carregar()
+	conferir()
 	if donas.has(id):
 		return "Esta casa já é sua."
 	var preco := int(dados(id)[1])
@@ -183,8 +236,7 @@ static func comprar(p: Player, id: String) -> String:
 	p.gold -= da_bolsa
 	ouro -= preco - da_bolsa
 	donas.append(id)
-	salvar()
-	p.save()
+	gravar_com(p)
 	return ""
 
 
@@ -197,31 +249,31 @@ static func quest_casa_aceita(p: Player) -> bool:
 
 
 static func receber_presente(p: Player, id: String) -> String:
-	carregar()
+	conferir()
 	if id != CASA_PRESENTE or not quest_casa_aceita(p):
 		return "Esta casa não é um presente para você."
 	if not donas.has(id):
 		donas.append(id)
-		salvar()
 	p.ferramentas.append("quest_casa_ok")
 	p.casa = id
-	p.save()
+	gravar_com(p)
 	return ""
 
 
 static func guardar_item(p: Player, id: String) -> String:
+	conferir()
 	if not p.bag.has(id) or p.equipment.to_ids().values().has(id):
 		return "Tire o item do corpo antes de guardar."
 	if not ilimitado() and usados() >= capacidade():
 		return "O baú está cheio."
 	p.bag.erase(id)
 	itens.append(id)
-	salvar()
-	p.save()
+	gravar_com(p)
 	return ""
 
 
 static func pegar_item(p: Player, id: String) -> String:
+	conferir()
 	if not itens.has(id):
 		return "Esse item não está no baú."
 	if p.bag.has(id):
@@ -231,12 +283,12 @@ static func pegar_item(p: Player, id: String) -> String:
 	itens.erase(id)
 	p.bag.append(id)
 	ItemDB.get_item(id)
-	salvar()
-	p.save()
+	gravar_com(p)
 	return ""
 
 
 static func guardar_saque(p: Player, id: String) -> String:
+	conferir()
 	var q := int(p.loot.get(id, 0))
 	if q <= 0:
 		return "Você não tem mais disso."
@@ -246,12 +298,12 @@ static func guardar_saque(p: Player, id: String) -> String:
 		return "O baú está cheio."
 	saque = novo
 	p.loot.erase(id)
-	salvar()
-	p.save()
+	gravar_com(p)
 	return ""
 
 
 static func pegar_saque(p: Player, id: String) -> String:
+	conferir()
 	var q := int(saque.get(id, 0))
 	if q <= 0:
 		return "Isso não está no baú."
@@ -259,18 +311,17 @@ static func pegar_saque(p: Player, id: String) -> String:
 	var novas := int(ceil(float(tem_q + q) / Loot.STACK)) - int(ceil(float(tem_q) / Loot.STACK))
 	if novas > 0 and p.usados() + novas > p.espacos():
 		return "Sua mochila está cheia."
-	# direto na bolsa: o que sai do baú não conta para missões de coleta
+	# direto na bolsa, sem passar pelo add_loot: não é saque novo
 	p.loot[id] = tem_q + q
 	saque.erase(id)
-	salvar()
-	p.save()
+	gravar_com(p)
 	return ""
 
 
 ## n positivo guarda ouro no baú; negativo tira.
 static func mover_ouro(p: Player, n: int) -> void:
+	conferir()
 	var v := clampi(n, -ouro, p.gold)
 	p.gold -= v
 	ouro += v
-	salvar()
-	p.save()
+	gravar_com(p)

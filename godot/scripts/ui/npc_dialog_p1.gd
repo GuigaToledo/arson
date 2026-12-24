@@ -5,6 +5,7 @@ extends CanvasLayer
 
 const Lojas := preload("res://scripts/game/lojas.gd")
 const Registro := preload("res://scripts/game/registro.gd")
+const Posses := preload("res://scripts/game/posses.gd")
 const Aneis := preload("res://scripts/equipment/aneis.gd")
 const Comida := preload("res://scripts/game/comida.gd")
 const Amuletos := preload("res://scripts/equipment/amuletos.gd")
@@ -90,47 +91,41 @@ const Livros := preload("res://scripts/game/livros.gd")
 const LIMITE_LOJA := 25  # conjunto 25 = nível 250
 
 
+## Ouro para gastar aqui: o do personagem mais o do baú de casa.
+func _ouro() -> int:
+	return Posses.ouro(player)
+
+
+## Paga e recebe de uma vez. `entrega` devolve se coube; se não coube, o ouro não sai.
+func _pagar(oque: String, preco: int, entrega: Callable) -> bool:
+	if _ouro() < preco:
+		call("_render", "%s custa %d de ouro, e você tem %d." % [oque, preco, _ouro()])
+		return false
+	if not Posses.trocar(player, preco, {}, entrega):
+		call("_render", "Sua mochila está cheia. Venda alguma coisa antes.")
+		return false
+	return true
+
+
 func _comprar_machado() -> void:
-	if player.gold < 100:
-		call("_render", "O machado custa 100 de ouro, e você tem %d." % player.gold)
-		return
-	player.gold -= 100
-	player.ferramentas.append("machado")
-	player.save()
-	call("_render", "Bom machado. Há Salgueiros na Vila dos Slimes e na Floresta dos Goblins.")
+	_comprar_ferramenta("machado", 100, "O machado", "Bom machado. Há Salgueiros na Vila dos Slimes e na Floresta dos Goblins.")
 
 
 func _comprar_ferramenta(id: String, preco: int, nome: String, aviso: String) -> void:
-	if player.gold < preco:
-		call("_render", "%s custa %d de ouro, e você tem %d." % [nome, preco, player.gold])
-		return
-	player.gold -= preco
-	player.ferramentas.append(id)
-	player.save()
-	call("_render", aviso)
+	if _pagar(nome, preco, func():
+		player.ferramentas.append(id)
+		return true):
+		call("_render", aviso)
 
 
 func _comprar_semente(faixa: int, quantas: int) -> void:
 	var preco := (2 + faixa / 4) * quantas
-	if player.gold < preco:
-		call("_render", "Isso custa %d de ouro, e você tem %d." % [preco, player.gold])
-		return
-	if not player.add_loot("semente_%d" % faixa, quantas):
-		call("_render", "Sua mochila está cheia.")
-		return
-	player.gold -= preco
-	player.save()
-	call("_render", "Boas sementes. Plante na plantação, fora do portão norte da cidade.")
+	if _pagar("Isso", preco, func(): return player.add_loot("semente_%d" % faixa, quantas)):
+		call("_render", "Boas sementes. Plante na plantação, fora do portão norte da cidade.")
 
 
 func _comprar_tesoura() -> void:
-	if player.gold < Aranhas.PRECO_TESOURA:
-		call("_render", "A tesoura custa %d de ouro, e você tem %d." % [Aranhas.PRECO_TESOURA, player.gold])
-		return
-	player.gold -= Aranhas.PRECO_TESOURA
-	player.ferramentas.append(Aranhas.TESOURA)
-	player.save()
-	call("_render", "Tesoura boa. O tear e a mesa de corte ficam na casa de Joana e Mara.")
+	_comprar_ferramenta(Aranhas.TESOURA, Aranhas.PRECO_TESOURA, "A tesoura", "Tesoura boa. O tear e a mesa de corte ficam na casa de Joana e Mara.")
 
 
 func _aprender_laco() -> void:
@@ -140,68 +135,33 @@ func _aprender_laco() -> void:
 
 
 func _comprar_kit() -> void:
-	if player.gold < Joalheria.PRECO_KIT:
-		call("_render", "O kit custa %d de ouro, e você tem %d." % [Joalheria.PRECO_KIT, player.gold])
-		return
-	player.gold -= Joalheria.PRECO_KIT
-	player.ferramentas.append(Joalheria.FERRAMENTA)
-	player.save()
-	call("_render", "Alicate e cinzel. A bancada de joalheiro fica ali no canto.")
+	_comprar_ferramenta(Joalheria.FERRAMENTA, Joalheria.PRECO_KIT, "O kit", "Alicate e cinzel. A bancada de joalheiro fica ali no canto.")
 
 
 func _comprar_bancada() -> void:
-	if player.gold < Joalheria.PRECO_BANCADA:
-		call("_render", "A bancada custa %d de ouro, e você tem %d." % [Joalheria.PRECO_BANCADA, player.gold])
-		return
-	player.gold -= Joalheria.PRECO_BANCADA
-	HouseStore.bancada = true
-	HouseStore.salvar()
-	player.save()
-	call("_render", "Mandei levar a bancada para a sua casa.")
+	if _pagar("A bancada", Joalheria.PRECO_BANCADA, func():
+		HouseStore.bancada = true
+		return true):
+		call("_render", "Mandei levar a bancada para a sua casa.")
 
 
 func _comprar_martelo() -> void:
-	if player.gold < Ferraria.PRECO:
-		call("_render", "O martelo custa %d de ouro, e você tem %d." % [Ferraria.PRECO, player.gold])
-		return
-	player.gold -= Ferraria.PRECO
-	player.ferramentas.append(Ferraria.FERRAMENTA)
-	player.save()
-	call("_render", "Um bom martelo. A forja funde o minério e a bigorna faz a armadura.")
+	_comprar_ferramenta(Ferraria.FERRAMENTA, Ferraria.PRECO, "O martelo", "Um bom martelo. A forja funde o minério e a bigorna faz a armadura.")
 
 
 func _comprar_material(id: String, q: int) -> void:
 	var preco: int = Loot.preco(id) * Lojas.MARGEM * q
-	if player.gold < preco:
-		call("_render", "Isso custa %d de ouro, e você tem %d." % [preco, player.gold])
-		return
-	if not player.add_loot(id, q):
-		call("_render", "Sua mochila está cheia.")
-		return
-	player.gold -= preco
-	player.save()
-	call("_render", "Negócio fechado: %d %s por %d de ouro." % [q, Loot.nome(id), preco])
+	if _pagar("Isso", preco, func(): return player.add_loot(id, q)):
+		call("_render", "Negócio fechado: %d %s por %d de ouro." % [q, Loot.nome(id), preco])
 
 
 func _comprar_picareta() -> void:
-	if player.gold < Mineracao.PRECO:
-		call("_render", "A picareta custa %d de ouro, e você tem %d." % [Mineracao.PRECO, player.gold])
-		return
-	player.gold -= Mineracao.PRECO
-	player.ferramentas.append(Mineracao.FERRAMENTA)
-	player.save()
-	call("_render", "Boa picareta. Há cobre nas rochas da Vila dos Slimes e da Floresta dos Goblins.")
+	_comprar_ferramenta(Mineracao.FERRAMENTA, Mineracao.PRECO, "A picareta", "Boa picareta. Há cobre nas rochas da Vila dos Slimes e da Floresta dos Goblins.")
 
 
 func _comprar_comida(id: String, preco: int) -> bool:
-	if player.gold < preco:
-		call("_render", "Isso custa %d de ouro, e você só tem %d." % [preco, player.gold])
+	if not _pagar("Isso", preco, func(): return player.add_loot(id)):
 		return false
-	if not player.add_loot(id):
-		call("_render", "Sua mochila está cheia. Venda alguma coisa antes.")
-		return false
-	player.gold -= preco
-	player.save()
 	call("_render", "Aqui está: %s. Para comer, toque no item na mochila." % Loot.nome(id))
 	return true
 
@@ -232,15 +192,10 @@ static func item_price(id: String) -> int:
 
 
 func _buy_item(id: String, price: int) -> void:
-	if player.gold < price:
-		call("_render", "Isso custa %d de ouro, e você só tem %d." % [price, player.gold])
+	var lotada := player.cheia()
+	if not _pagar("Isso", price, func(): return player.give_item(Aneis.copia(Aneis.ordem(id)) if Aneis.eh(id) else ItemVariants.sortear(id))):
 		return
-	if player.cheia():
-		call("_render", "Sua mochila está cheia. Venda alguma coisa antes.")
-		return
-	player.gold -= price
-	player.give_item(Aneis.copia(Aneis.ordem(id)) if Aneis.eh(id) else ItemVariants.sortear(id))
-	call("_render", "Bom uso! Equipe no painel de equipamento (tecla I ou Menu → Equipamento).")
+	call("_render", "Sua mochila está cheia: mandei para o baú da sua casa." if lotada else "Bom uso! Equipe no painel de equipamento (tecla I ou Menu → Equipamento).")
 
 
 func _sell(id: String, q: int) -> void:
@@ -280,18 +235,10 @@ func _sell_item(id: String) -> void:
 
 ## Vende direto do baú da casa: materiais (o que a loja compra) e equipamentos.
 func _sell_bau(id: String, q: int) -> void:
-	q = mini(q, int(HouseStore.saque.get(id, 0)))
-	if q <= 0:
-		return
+	q = mini(q, Posses.no_bau(id))
 	var g := q * Loot.preco(id)
-	var resta := int(HouseStore.saque[id]) - q
-	if resta > 0:
-		HouseStore.saque[id] = resta
-	else:
-		HouseStore.saque.erase(id)
-	HouseStore.salvar()
-	player.gold += g
-	player.save()
+	if not Posses.vender_do_bau(player, id, q, g):
+		return
 	call("_render", "Negócio fechado (do baú): %d %s por %d de ouro." % [q, Loot.nome(id), g])
 
 
@@ -303,11 +250,9 @@ func _sell_item_bau(id: String) -> void:
 		return
 	_confirmar_item = ""
 	var it := ItemDB.get_item(id)
-	if it == null or not HouseStore.itens.has(id) or not Lojas.compra(_loja(), it):
+	if it == null or not Lojas.compra(_loja(), it):
 		return
 	var g: int = player.preco_de_venda(it)
-	HouseStore.itens.erase(id)
-	HouseStore.salvar()
-	player.gold += g
-	player.save()
+	if not Posses.vender_item_do_bau(player, id, g):
+		return
 	call("_render", "Fico com %s (do baú) por %d de ouro." % [it.display_name, g])

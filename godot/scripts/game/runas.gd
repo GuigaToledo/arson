@@ -6,6 +6,7 @@ extends RefCounted
 ## Sem class_name: quem usa faz preload.
 
 const Series := preload("res://scripts/equipment/item_series.gd")
+const Posses := preload("res://scripts/game/posses.gd")
 const ELEMENTOS := ["fogo", "lava", "agua", "gelo", "vento", "raio", "terra", "natureza"]
 const GRAUS := 10
 const TAMANHOS := ["pequena", "média", "grande", "gigante"]
@@ -159,13 +160,10 @@ static func queda(pl, mt: Dictionary, nivel: int, elite: bool) -> void:
 static func fundir(pl, el: String, grau: int, tam: int) -> String:
 	var de := frag(el, grau) if tam < 0 else runa(el, grau, tam)
 	var para := runa(el, grau, tam + 1)
-	if tam >= TAMANHOS.size() - 1 or int(pl.loot.get(de, 0)) < PARA_FUNDIR:
+	if tam >= TAMANHOS.size() - 1 or Posses.quantos(pl, de) < PARA_FUNDIR:
 		return "Faltam: são %d × %s." % [PARA_FUNDIR, Loot.nome(de)]
-	pl._tirar_loot(de, PARA_FUNDIR)
-	if not pl.add_loot(para):
-		pl.add_loot(de, PARA_FUNDIR)
+	if not Posses.trocar(pl, 0, {de: PARA_FUNDIR}, func(): return pl.add_loot(para)):
 		return "Sem espaço na mochila."
-	pl.save()
 	return "Você fundiu: %s." % Loot.nome(para)
 
 
@@ -173,7 +171,7 @@ static func fundir(pl, el: String, grau: int, tam: int) -> String:
 static func falta(pl, id: String, el: String, grau: int, tam: int) -> String:
 	if profissao_de(id) == "":
 		return "este item não aceita runas"
-	if int(pl.loot.get(runa(el, grau, tam), 0)) < 1:
+	if Posses.quantos(pl, runa(el, grau, tam)) < 1:
 		return "você não tem essa runa"
 	if grau > grau_maximo(id):
 		return "o item só aceita runas até o grau %s" % ROMANOS[grau_maximo(id)]
@@ -186,11 +184,10 @@ static func falta(pl, id: String, el: String, grau: int, tam: int) -> String:
 	return ""
 
 
-## Grava a runa: o item da mochila (vestido ou não) troca de id. Devolve a mensagem.
+## Grava a runa: o item da mochila (vestido ou não) ou do baú troca de id. Devolve a mensagem.
 static func gravar(pl, id: String, el: String, grau: int, tam: int) -> String:
 	var por_que := falta(pl, id, el, grau, tam)
-	var at: int = pl.bag.find(id)
-	if por_que != "" or at < 0:
+	if por_que != "" or not Posses.tem_item(pl, id):
 		return "Não deu: %s." % (por_que if por_que != "" else "o item não está mais com você")
 	var lista := runas_de(id).filter(func(r): return r[0] != el)
 	lista.append([el, grau, tam])
@@ -198,12 +195,8 @@ static func gravar(pl, id: String, el: String, grau: int, tam: int) -> String:
 	var it := ItemDB.get_item(novo)
 	if it == null:
 		return "Não deu para gravar este item."
-	pl.bag[at] = novo
-	var vestidos: Dictionary = pl.equipment.to_ids()
-	for s in vestidos:
-		if vestidos[s] == id:
-			pl.equipment.equip_to(s, it)
-	pl._tirar_loot(runa(el, grau, tam), 1)
+	if not Posses.trocar(pl, 0, {runa(el, grau, tam): 1}, func(): return Posses.trocar_item(pl, id, novo)):
+		return "Não deu para gravar este item."
 	var prof := profissao_de(novo)
 	pl.ganhar_profissao(prof, prof.capitalize(), 10 * grau * (tam + 1))
 	pl.save()
