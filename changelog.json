@@ -1,5 +1,18 @@
 [
  {
+  "versao": "0.26.68",
+  "data": "2026-12-24",
+  "titulo": "A abertura do Rei do Abismo",
+  "itens": [
+   "Abertura nova: o filme do Rei do Abismo se erguendo atrás da cidadela, com eclipse, relâmpagos, dragão e as três classes no penhasco",
+   "O nome do jogo foi forjado em 3D, com chamas de verdade subindo das letras",
+   "O filme inteiro passa só na primeira vez; depois é só a batida do nome. Qualquer tecla ou clique pula, e dá para rever pelo menu",
+   "Menu principal novo em cima da cena viva: a lava corre, o Rei respira, as brasas sobem e a câmera acompanha o mouse",
+   "Vitrine no menu com o que existe no jogo: chefes, criaturas, magias, invocações, montarias e ofícios",
+   "Telas de escolher personagem, criar personagem e atualizações no mesmo estilo das lojas"
+  ]
+ },
+ {
   "versao": "0.26.67",
   "data": "2026-12-24",
   "titulo": "Fazendas vivas, couro e ofícios",
