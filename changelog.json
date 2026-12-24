@@ -1,5 +1,18 @@
 [
  {
+  "versao": "0.26.53",
+  "data": "2026-12-24",
+  "titulo": "Lança de Osso e Gole de Sangue",
+  "itens": [
+   "O Necromancer não usa mais Bola de Fogo e Cura Maior: agora tem ataque e cura próprios desde o nível 1",
+   "Lança de Osso: ossos trançados em chamas negras perseguem o inimigo e se estilhaçam nele",
+   "Gole de Sangue: o sangue do inimigo mais perto corre até você e fecha as suas feridas e as das invocações",
+   "O golpe básico do Necromancer virou uma lasca de osso, no lugar da bolinha de fogo",
+   "Necromancers já criados recebem as magias novas no mesmo lugar da barra",
+   "Todas as classes: magia nova entra sozinha no primeiro espaço vazio da barra. As já abertas que estavam fora também entram, uma vez; a que você tirar não volta"
+  ]
+ },
+ {
   "versao": "0.26.52",
   "data": "2026-12-24",
   "titulo": "Neblina sem quinas",
