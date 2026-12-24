@@ -1,5 +1,21 @@
 [
  {
+  "versao": "0.26.59",
+  "data": "2026-12-24",
+  "titulo": "Necromancer: oito magias novas, do nível 40 ao 68",
+  "itens": [
+   "Revoada de Corvos (40): você vira corvos, atravessa os inimigos ferindo cada um e volta a ser você do outro lado",
+   "Casulo de Sangue (44): 3 segundos em que nada o fere; depois o cristal estilhaça e fere quem estiver perto",
+   "Praga (48): o enxame devora o alvo e, se ele morrer, pula para dois vizinhos",
+   "Correntes do Abismo (52): ligam até seis inimigos; parte do dano de um passa para todos",
+   "Crânios em Chamas (56): seis crânios saem do cajado, perseguem os inimigos mais perto e explodem",
+   "Pacto de Sangue (60): custa 15% da vida; você e as invocações batem mais forte e mais rápido por 12 segundos e elas dividem o dano com você",
+   "Cegueira (64): cúpula de escuridão; quem está dentro perde você de vista, e o seu primeiro golpe em cada um dói o dobro",
+   "Prisão de Costelas (68): prende o alvo; se ele morrer preso, levanta como seu servo",
+   "Chefes voltam a mirar em você a cada 10 segundos e só trocam para uma invocação se você se afastar bastante; o rasante do dragão não faz mais ele perder você"
+  ]
+ },
+ {
   "versao": "0.26.58",
   "data": "2026-12-24",
   "titulo": "Barra de vida dos chefes",
