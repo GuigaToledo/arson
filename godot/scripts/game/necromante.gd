@@ -110,6 +110,9 @@ static func lancar(p: Player, id: String, s: Dictionary) -> void:
 	if id == CHAMADO and _dispensar(p):
 		p.cds[id] = 1.0
 		return
+	if id == CHAMADO and p._chamando <= 0 and _faltam(p).is_empty() and not _caidas(p).is_empty():
+		p._msg("Volta em %d s" % ceili(_caidas(p).map(func(q): return espera(p, q)).min()), COR.lightened(0.3))
+		return
 	if p.mp < float(s.mana):
 		p._msg("Mana insuficiente", Color(0.5, 0.7, 1))
 		return
@@ -128,11 +131,32 @@ static func _abertas(p: Player) -> Array:
 
 
 static func _faltam(p: Player) -> Array:
-	return _abertas(p).filter(func(q): return not _vivo(p.summons.get(q)))
+	return _abertas(p).filter(func(q): return not _vivo(p.summons.get(q)) and espera(p, q) <= 0.0)
+
+
+## Segundos até a invocação morta em combate poder voltar.
+static func espera(p: Player, q: String) -> float:
+	return maxf(0.0, (int(p.summons_volta.get(q, 0)) - Time.get_ticks_msec()) / 1000.0)
+
+
+static func _caidas(p: Player) -> Array:
+	return _abertas(p).filter(func(q): return not _vivo(p.summons.get(q)) and espera(p, q) > 0.0)
+
+
+## Passados os 10 segundos, as que morreram voltam sozinhas, cada uma na sua hora e sem gastar mana.
+static func _voltar(p: Player) -> void:
+	if p.dead or p._chamando > 0 or not p.bar.has(CHAMADO) or not p.spell_unlocked(CHAMADO):
+		return
+	var todas := _abertas(p)
+	for q in todas:
+		if p.summons_volta.has(q) and espera(p, q) <= 0.0 and not _vivo(p.summons.get(q)):
+			p._chamando += 1
+			_nascer(p, q, todas.find(q), todas.size())
+			return                            # uma por vez, para não travar a tela
 
 
 static func _dispensar(p: Player) -> bool:
-	if p.auto_cast or p._chamando > 0 or not _faltam(p).is_empty() or p.summons.is_empty():
+	if p.auto_cast or p._chamando > 0 or not _faltam(p).is_empty() or not _caidas(p).is_empty() or p.summons.is_empty():
 		return false
 	for sm in p.summons.values():
 		if is_instance_valid(sm):
@@ -178,6 +202,7 @@ static func _nascer(p, q: String, i: int, n: int) -> void:
 	sm.position = onde
 	p.get_parent().add_child(sm)
 	p.summons[q] = sm
+	p.summons_volta.erase(q)
 	if Spellbook.ELEMENTS.has(q):
 		AnimeArt.invocacao(p.get_parent(), onde, [q], false)
 
@@ -285,6 +310,7 @@ static func automatico(p: Player) -> void:
 	if agora < p._necro_ate:
 		return
 	p._necro_ate = agora + 500
+	_voltar(p)
 	p.auto_cast = true
 	for id in [CHAMADO, MORTOS, G.TRANSFUSAO]:
 		if not p.bar.has(id) or not p.spell_unlocked(id) or float(p.cds.get(id, 0.0)) > 0.0 or p.mp < float(SPELLS[id].mana):

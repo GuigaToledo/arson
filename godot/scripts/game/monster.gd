@@ -15,6 +15,8 @@ func apply_remote(row: Array) -> void:
 		facing = f
 	anim = str(row[4])
 	hp = max_hp * float(row[5]) / 100.0
+	if boss:
+		mira_rede = str(row[8]) if row.size() > 8 else ""
 	var now_dead := int(row[6]) == 1
 	if now_dead and not dead:
 		dead = true
@@ -35,6 +37,13 @@ func apply_remote(row: Array) -> void:
 		_revive_visual()
 	if boss:
 		BossPhases.espelhar(self)
+
+
+## O monstro está lutando com este jogador ou com as invocações dele? No mundo de um amigo quem sabe é o anfitrião (mira_rede).
+func mira_em(p) -> bool:
+	if p == null or not is_instance_valid(p):
+		return false
+	return mira_rede != "" and NetSync.inst != null and mira_rede == NetSync.inst.uid if fantoche() else jogador_alvo() == p
 
 
 func _dot(dps: float, dur: float, by: Node2D) -> void:

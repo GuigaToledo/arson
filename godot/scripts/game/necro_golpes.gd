@@ -236,7 +236,8 @@ static func vale_explodir(p, raio: float) -> bool:
 	if not corpos(p).any(func(c): return vivos.any(func(m): return Rules.gdist(c.global_position, m.global_position) <= raio)):
 		return false
 	var N = load("res://scripts/game/necromante.gd")
-	return not p.bar.has(N.MORTOS) or not p.spell_unlocked(N.MORTOS) or not Settings.auto.get("summon_auto", true) or N._vagas(p)[0] <= 0
+	return not p.bar.has(N.MORTOS) or not p.spell_unlocked(N.MORTOS) or not Settings.auto.get("summon_auto", true) \
+			or not N._corpos(p).any(func(m): return N.cabe(p, m.level, 1 if m.boss else 0))
 
 
 static func vale_transfundir(p) -> bool:

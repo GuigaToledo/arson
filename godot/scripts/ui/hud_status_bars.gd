@@ -84,15 +84,22 @@ func update_summons() -> void:
 		caixa.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var sp := AnimatedSprite2D.new()
 		caixa.add_child(sp)
+		var conta := UiKit.label("", 18, Color(1.0, 0.92, 0.75), true)
+		conta.size = caixa.size
+		conta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		conta.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		conta.add_theme_constant_override("outline_size", 5)
+		conta.add_theme_color_override("font_outline_color", Color.BLACK)
+		caixa.add_child(conta)
 		add_child(caixa)
 		_inv_av.append(caixa)
 	for i in _inv_av.size():
 		var caixa: Control = _inv_av[i]
 		var sp: AnimatedSprite2D = caixa.get_child(0)
-		var sm = invoc[i][3] if i < invoc.size() else null
-		var sf: SpriteFrames = null
-		if sm != null and sm.visual != null and sm.visual.body_item != null:
-			sf = sm.visual.body_item.sprite_frames
+		var sf: SpriteFrames = invoc[i][3] if i < invoc.size() else null
+		var falta: float = invoc[i][4] if i < invoc.size() else 0.0
+		sp.modulate = Color(0.42, 0.42, 0.48) if falta > 0.0 else Color.WHITE
+		(caixa.get_child(1) as Label).text = str(ceili(falta)) if falta > 0.02 else ""
 		caixa.visible = sf != null and sf.has_animation("idle_S")
 		if not caixa.visible or sp.sprite_frames == sf:
 			continue

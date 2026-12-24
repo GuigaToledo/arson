@@ -177,6 +177,11 @@ func _build() -> void:
 	regiao_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	regiao_lbl.modulate.a = 0.0
 	root.add_child(regiao_lbl)
+	var chefe_barra := preload("res://scripts/ui/barra_chefe.gd").new()
+	chefe_barra.player = player
+	chefe_barra.regiao = regiao_lbl
+	root.add_child(chefe_barra)
+	barra_chefe = chefe_barra
 
 	# dia, hora, estação e clima ficam embaixo do minimapa, na largura dele (duas linhas, letra pequena)
 	clock_lbl = _label(10, Color(0.95, 0.88, 0.7))
@@ -274,12 +279,6 @@ func _build() -> void:
 	controle.hud = self
 	topo.add_child(controle)
 
-	rotate_msg = _label(26, Color(1, 0.75, 0.4))
-	rotate_msg.text = "Vire o celular\npara a horizontal"
-	rotate_msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	rotate_msg.set_anchors_preset(Control.PRESET_CENTER)
-	rotate_msg.visible = false
-	root.add_child(rotate_msg)
 
 
 func _on_chat(who: String, text: String) -> void:

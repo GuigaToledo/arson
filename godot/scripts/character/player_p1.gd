@@ -218,6 +218,9 @@ var photo_mode := false
 var _aura: StatusAura
 ## Invocações vivas: elemento (ou "fus") -> Summon.
 var summons := {}
+## Invocação morta em combate: chave -> quando pode voltar (ms). Dispensada pelo botão não espera.
+const VOLTA_INVOCACAO := 10.0
+var summons_volta := {}
 ## Necromancer (game/necromante.gd): mortos levantados, níveis de quem ainda sobe da cova [comuns, chefes] e chamados a caminho.
 var sombras: Array = []
 var _subindo := [[], []]

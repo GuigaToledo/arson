@@ -383,3 +383,12 @@ Teste automático: `--teste-necro --so-novas` (uma só: `--parte=escudo`, `espin
 - [ ] Contador de DPS: linha "Aliados" sobe só com as invocações batendo.
 - [ ] Boneco de treino: aliados só batem nele quando ele é o seu alvo.
 - [ ] **Não testado com duas pessoas:** no mundo de um amigo, o fogo e o veneno dos aliados contam no seu DPS.
+
+## Chefes e invocações — v0.26.58
+
+- [ ] Lutar com um chefe: nome e vida aparecem logo abaixo do Grande Sábio. Fugir até ele largar: a barra some.
+- [ ] Dois chefes juntos: a barra mostra o que você escolheu como alvo.
+- [ ] O chefe ataca as invocações que estiverem mais perto dele, e a barra continua.
+- [ ] Invocação morta: a foto embaixo do retrato escurece, conta 10 segundos e ela volta.
+- [ ] Antes dos 10 segundos, o Chamado do Abismo não dispensa as outras.
+- [ ] **Não testado com duas pessoas:** no mundo de um amigo, a barra aparece quando o chefe mira em você. Lá, os monstros e os chefes ainda não atacam as suas invocações.

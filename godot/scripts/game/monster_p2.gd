@@ -144,11 +144,21 @@ func _valid_foe(p) -> bool:
 	return p != null and is_instance_valid(p) and not p.dead and not Rules.is_safe(p.global_position) and not p.get("invis")
 
 
-## Quem pode ser escolhido como alvo: os chefes ignoram as invocações e miram nos jogadores.
+## Quem pode ser escolhido como alvo: jogadores e invocações, também pelos chefes.
 func _valid_alvo(p) -> bool:
-	if boss and p != null and is_instance_valid(p) and p.is_in_group("summons"):
-		return false
 	return _valid_foe(p)
+
+
+## O jogador por trás do alvo: ele mesmo ou o dono da invocação (as almas e o chefe possuído são de outra invocação).
+func jogador_alvo() -> Node2D:
+	var p = foe
+	for i in 3:
+		if p == null or not is_instance_valid(p):
+			return null
+		if not p.is_in_group("summons"):
+			return p
+		p = p.get("owner_p")
+	return null
 
 
 ## Jogador mais próximo (o meu e, no anfitrião, os dos amigos).
@@ -206,7 +216,8 @@ func _quem_vejo(ver: float) -> Node2D:
 			continue
 		var d := Rules.gdist(global_position, p.global_position)
 		var ve := d < ver
-		if not ve and ver > 0.0 and p.is_in_group("summons") and (drag == null or drag.estado != "sono"):
+		# o chefe não vem de longe só por ver uma invocação: ela precisa chegar perto ou bater nele
+		if not ve and ver > 0.0 and not boss and p.is_in_group("summons") and (drag == null or drag.estado != "sono"):
 			var tem_tela := CharacterVisual.view_rect.size.x > 0.0
 			ve = (_na_tela_com(p) if tem_tela else d < VER_ISCA) and _cabe_isca()
 		if ve and d < bd:

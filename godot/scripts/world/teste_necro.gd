@@ -299,6 +299,67 @@ static func _grupo(ilha, p: Player, confere: Callable, limpa: Callable) -> void:
 	await tree.create_timer(0.5).timeout
 
 
+## Invocação morta volta 10 segundos depois, sozinha; antes disso o botão nem chama nem dispensa as outras.
+static func _volta(ilha, p: Player, confere: Callable, limpa: Callable, saida: String) -> void:
+	var tree: SceneTree = ilha.get_tree()
+	var auto0 = Settings.auto.get("summon_auto", true)
+	Settings.auto["summon_auto"] = false
+	p.level = 230
+	p.immortal_t = 1.0e9
+	p.cds.clear()
+	p.mp = p.max_mp
+	if not p.bar.has(N.CHAMADO):
+		p.bar[0] = N.CHAMADO
+	N._chamar(p)
+	await tree.create_timer(6.0).timeout
+	var todas: int = p.summons.size()
+	confere.call(todas >= 3 and N._vivo(p.summons.get("ceifador")), "invocações de pé: %d" % todas)
+	var outra: String = p.summons.keys().filter(func(k): return k != "ceifador")[0]
+	var t0 := Time.get_ticks_msec()
+	p.summons["ceifador"]._die()
+	await tree.create_timer(2.0).timeout
+	p.summons[outra]._die()
+	p.cds.clear()
+	N.lancar(p, N.CHAMADO, N.SPELLS[N.CHAMADO])
+	confere.call(p.summons.size() == todas - 2 and p._chamando == 0, "antes dos 10 s o botão não chama nem dispensa")
+	var hud = tree.root.find_children("*", "Hud", true, false)[0]
+	await tree.create_timer(0.3).timeout
+	var fotos: Array = hud.bars._inv_av.filter(func(c): return c.visible)
+	var contas: Array = fotos.map(func(c): return c.get_child(1).text)
+	confere.call(fotos.size() == todas and contas.filter(func(t): return t != "").size() == 2 and "8" in contas and "10" in contas, "fotos embaixo do retrato, com a contagem nas mortas: %s" % [contas])
+	if saida != "":
+		await RenderingServer.frame_post_draw
+		ilha.get_viewport().get_texture().get_image().save_png("%s/volta.png" % saida)
+	var voltou := {}
+	while Time.get_ticks_msec() - t0 < 14500 and voltou.size() < 2:
+		N._voltar(p)
+		await tree.create_timer(0.1).timeout
+		for q in ["ceifador", outra]:
+			if N._vivo(p.summons.get(q)) and not voltou.has(q):
+				voltou[q] = (Time.get_ticks_msec() - t0) / 1000.0
+	confere.call(absf(voltou.get("ceifador", 0.0) - 10.0) < 0.8 and absf(voltou.get(outra, 0.0) - 12.0) < 0.8, "cada uma volta 10 s depois da própria morte: %s" % voltou)
+	confere.call(p._chamando == 0 and p.summons.size() == todas, "todas de volta")
+	await tree.create_timer(0.3).timeout
+	confere.call(hud.bars._inv_av.filter(func(c): return c.visible and c.get_child(1).text == "" and c.get_child(0).modulate == Color.WHITE).size() == todas, "e as fotos clareiam")
+	N._dispensar(p)
+	confere.call(N._faltam(p).size() == todas, "dispensadas pelo botão não esperam")
+	# Arcanista e Druida: a espera aparece na casa da barra
+	var id := "fogo:5"
+	var s := Spells.get_spell(id, "fogo")
+	if s.is_empty() or s.type != "summon":
+		confere.call(false, "magia de invocação do Arcanista não encontrada")
+	else:
+		p._summon(id, s)
+		await tree.create_timer(0.5).timeout
+		p.summons["fogo"]._die()
+		confere.call(is_equal_approx(float(p.cds.get(id, 0.0)), 10.0), "Arcanista: 10 s na barra depois da morte")
+	p.cds.clear()
+	p.summons_volta.clear()
+	Settings.auto["summon_auto"] = auto0
+	limpa.call()
+	await tree.create_timer(0.5).timeout
+
+
 ## Tudo o que os aliados tiram dos monstros aparece no contador de DPS.
 static func _dps(ilha, p: Player, confere: Callable, limpa: Callable, saida: String) -> void:
 	var tree: SceneTree = ilha.get_tree()
@@ -743,6 +804,8 @@ static func _novas(ilha, p: Player, saida: String, falhas: Array) -> void:
 		limpa.call()
 	if parte in ["", "grupo"]:
 		await _grupo(ilha, p, confere, limpa)
+	if parte in ["", "volta"]:
+		await _volta(ilha, p, confere, limpa, saida)
 	if parte in ["", "dps"]:
 		await _dps(ilha, p, confere, limpa, saida)
 	if parte == "direcoes":

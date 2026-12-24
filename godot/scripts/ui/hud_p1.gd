@@ -44,10 +44,12 @@ const Registro := preload("res://scripts/game/registro.gd")
 var chat: Control
 ## DPS, cura por segundo, maior golpe e maior cura. Fica acima do chat.
 var medidor: Control
+var barra_chefe: Control
 var _npc_fala_t := 6.0
 var _npc_fala_i := {}
 var chat_input: LineEdit
-var rotate_msg: Label
+## Foto de cada invocação embaixo do retrato, na ordem em que surgiram: chave -> [cor, vida, cor clara, quadros, segundos até voltar]
+var _inv_fotos := {}
 var names: NameTags
 var spellbar: SpellBar
 ## A barra de magias é desenhada uma vez numa textura (12 vezes por segundo); na tela vai só a imagem.

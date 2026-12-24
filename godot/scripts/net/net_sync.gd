@@ -136,6 +136,12 @@ const LIMITE_MSG := 13000
 var _quadro := 0
 
 
+## Quem o chefe persegue: o convidado mostra a barra de vida dele só enquanto for ele.
+func _mira(m) -> String:
+	var quem = null if m.dead else m.jogador_alvo()
+	return uid if quem != null and quem == player else (str(quem.uid) if quem is RemotePlayer else "")
+
+
 func monstros_para_os_outros() -> Array:
 	var gente: Array = []
 	for r in get_tree().get_nodes_in_group("remote_players"):
@@ -153,10 +159,11 @@ func monstros_para_os_outros() -> Array:
 			var linha := [m.idx, roundi(m.global_position.x), roundi(m.global_position.y), m.facing, m.anim,
 				int(round(100.0 * m.hp / m.max_hp)), 1 if m.dead else 0]
 			# só o que mudou (ou um lembrete por segundo): a mensagem fica bem menor
+			var mira := _mira(m) if m.boss else ""
 			var ult = _enviado.get(m.idx)
-			if ult != null and ult[0] == linha and agora - int(ult[1]) < LEMBRETE_MS:
+			if ult != null and ult[0] == linha and ult[2] == mira and agora - int(ult[1]) < LEMBRETE_MS:
 				continue
-			perto.append([d, linha])
+			perto.append([d, linha, mira])
 	perto.sort_custom(func(a, b): return a[0] < b[0])
 	# o que os jogadores ocupam na mensagem sai da cota dos monstros
 	var cota := maxi(2500, LIMITE_MSG - 650 * (gente.size() + 1))
@@ -165,12 +172,14 @@ func monstros_para_os_outros() -> Array:
 	var bytes := 0
 	for it in perto:
 		it[1].append(_quadro)  # contador: o convidado percebe se o anfitrião parou
+		if it[2] != "":
+			it[1].append(it[2])
 		var n := JSON.stringify(it[1]).length() + 1
 		if bytes + n > cota:
 			break
 		bytes += n
 		out.append(it[1])
-		_enviado[it[1][0]] = [it[1].slice(0, 7), agora]
+		_enviado[it[1][0]] = [it[1].slice(0, 7), agora, it[2]]
 	return out
 
 

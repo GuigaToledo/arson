@@ -38,6 +38,7 @@ var vida_mult := 1.0
 var home := Vector2.ZERO
 var _far := false
 var foe: Node2D = null
+var mira_rede := ""             # chefe no mundo de um amigo: uid de quem ele persegue
 var dead := false
 var hurt_t := 0.0
 var _respawn := 0.0

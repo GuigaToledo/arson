@@ -147,3 +147,11 @@ Prévia em `prompts/previa-cataclismo-isometrico.html`; fontes em `prompts/rascu
 2. Necromancer: Levantar os Mortos e a árvore de invocação.
 3. Morte, depois Sangue, cada uma com ideias, prévia e aprovação.
 4. Ceifador e Lorde Demônio em 3D, seleção liberada e Cataclismo dele.
+
+## Meta de dano para a próxima leva do Necromancer (nível 72 em diante)
+
+Pedido do dono em 24/12/2026, para a leva seguinte à dos níveis 40 a 68.
+
+- Medido por ele no chefe final: Necromancer nível 1000 com cerca de 1 milhão de DPS (meia hora batendo); Arcanista nível 500 com cerca de 80 milhões.
+- As próximas magias precisam dar **bastante dano** e **bastante buff nas invocações**, para chegar perto do Arcanista.
+- Antes de propor as ideias: medir os dois no mesmo chefe e achar por que o dano das invocações não acompanha.

@@ -32,7 +32,9 @@ func _summon(id: String, s: Dictionary) -> bool:
 	var sm := Summon.make(self, s.els, id.begins_with("fus:"), str(s.nome))
 	sm.position = global_position + Vector2(-50, 24)
 	get_parent().add_child(sm)
+	sm.set_meta("magia", id)
 	summons[key] = sm
+	summons_volta.erase(key)
 	AnimeArt.invocacao(get_parent(), sm.position, s.els, id.begins_with("fus:"))
 	_msg("%s invocado!" % sm.display_name, s.color)
 	return true

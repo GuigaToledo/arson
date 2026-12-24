@@ -177,10 +177,23 @@ func _process_hud(_d: float) -> void:
 	bars.sub = "%s %s" % [stt, online]
 	bars.fps = int(Engine.get_frames_per_second())
 	var inv: Array = []
-	for sm in player.summons.values():
+	for k in player.summons:
+		var sm = player.summons[k]
 		if is_instance_valid(sm) and not sm.dead:
 			var lk: Dictionary = Summon.LOOK[sm.els[0]]
-			inv.append([lk.under, sm.hp / maxf(1.0, sm.max_hp), lk.hair, sm])
+			var corpo = sm.visual.body_item if sm.visual != null else null
+			_inv_fotos[k] = [lk.under, sm.hp / maxf(1.0, sm.max_hp), lk.hair, corpo.sprite_frames if corpo != null else null, 0.0]
+	for k in _inv_fotos.keys():
+		var vivo = player.summons.get(k)
+		if not is_instance_valid(vivo) or vivo.dead:
+			# morta em combate: a foto fica no lugar, escura, contando os segundos até voltar
+			var falta: float = (int(player.summons_volta.get(k, 0)) - Time.get_ticks_msec()) / 1000.0
+			if falta < -1.5:                  # não voltou (sem mana ou invocação automática desligada)
+				_inv_fotos.erase(k)
+				continue
+			_inv_fotos[k][1] = 0.0
+			_inv_fotos[k][4] = maxf(0.01, falta)
+		inv.append(_inv_fotos[k])
 	bars.invoc = inv
 	bars.update_summons()
 	var membros: Array = []
@@ -219,8 +232,6 @@ func _process_hud(_d: float) -> void:
 		wheel.pot_pos = [wr.position + Vector2(238, 112), wr.position + Vector2(238, 170)]
 		if redesenhar or not wheel._flash.is_empty():
 			wheel.queue_redraw()
-	var vs := get_viewport().get_visible_rect().size
-	rotate_msg.visible = vs.y > vs.x * 1.1
 	names.queue_redraw()
 
 

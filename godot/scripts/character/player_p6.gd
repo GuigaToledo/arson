@@ -539,6 +539,9 @@ func summon_died(sm: Summon) -> void:
 	for k in summons.keys():
 		if summons[k] == sm:
 			summons.erase(k)
+			summons_volta[k] = Time.get_ticks_msec() + int(VOLTA_INVOCACAO * 1000.0)
+			if sm.has_meta("magia"):         # Arcanista e Druida: a espera aparece na própria casa da barra
+				cds[sm.get_meta("magia")] = VOLTA_INVOCACAO
 
 
 ## Estado das invocações para a rede: [x, y, elemento, fundida, direção, animação].
