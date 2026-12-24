@@ -20,7 +20,7 @@
 <script>
 const SLOT = ['Cabeça', 'Peito', 'Ombros', 'Luvas', 'Pernas', 'Botas', 'Capa', 'Arma', 'Mão secundária', 'Acessório'];
 let W = null, cur = 'classes';
-const TABS = { classes: 'Classes e magias', combate: 'Combate', equipamentos: 'Conjuntos, venda e trocas', cidade: 'Cidade e amigos', monstros: 'Monstros', regioes: 'Regiões', itens: 'Itens', npcs: 'NPCs', regras: 'Como jogar' };
+const TABS = { classes: 'Classes e magias', combate: 'Combate', itens_classe: 'Itens por classe', equipamentos: 'Conjuntos, venda e trocas', cidade: 'Cidade e amigos', monstros: 'Monstros', regioes: 'Regiões', itens: 'Itens', npcs: 'NPCs', regras: 'Como jogar' };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // cor só no formato #rgb/#rrggbb (vai dentro de style)
 const cor = c => /^#[0-9a-fA-F]{3,8}$/.test(String(c)) ? c : '#888';
@@ -45,6 +45,27 @@ function secoes(lista) {
       s.tabela.linhas.map(l => '<tr>' + l.map(c => '<td style="padding:6px 10px 6px 0;vertical-align:top;border-bottom:1px solid rgba(107,74,38,.35)">' + esc(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
   }
   return h;
+}
+// lista completa por classe: um conjunto a cada 25 níveis
+const PECA = { cabeca: 'Cabeça', peito: 'Peito', ombros: 'Ombros', maos: 'Mãos', pernas: 'Pernas', pes: 'Pés', capa: 'Capa', arma: 'Arma', secundaria: 'Mão secundária', anel: 'Anel', amuleto: 'Amuleto', mochila: 'Mochila' };
+const VOC = { necromancer: 'Necromancer', arcanista: 'Arcanista', druida: 'Druida' };
+let voc = 'necromancer';
+function itensClasse() {
+  const P = W.por_classe || {}, C = P.conjuntos || {};
+  let h = '<div class="tabs">' + Object.keys(VOC).map(k => '<button type="button" class="tab' + (k === voc ? ' on' : '') + '" data-voc="' + k + '">' + VOC[k] + '</button>').join('') + '</div>';
+  h += '<p class="muted">Um conjunto de 12 itens a cada 25 níveis, do 1 ao 500. ' + esc(((P.tipo || {})[voc] || [])[1]) + ' Toque num conjunto para ver os atributos. Os que ainda não estão no jogo aparecem como "em criação".</p>';
+  const cheio = !!document.getElementById('q').value.trim();
+  let n = 0;
+  for (const s of C[voc] || []) {
+    if (!match(s)) continue;
+    n++;
+    h += '<details class="card conj" style="--c1:' + cor(s.cor) + ';--c2:' + cor(s.detalhe) + ';--luz:' + cor(s.brilho) + '"' + (cheio ? ' open' : '') + '><summary><span class="nv">' + esc(s.nivel) + '</span><span class="tit"><h3>Conjunto ' + esc(s.nome) + '</h3><span class="muted">' + esc(s.desc) + '</span></span><span class="pill">' + (s.pronto ? 'no jogo' : 'em criação') + '</span></summary><div class="pecas">';
+    for (const k in PECA) {
+      h += '<div><span class="muted">' + PECA[k] + '</span><b>' + esc(s.pecas[k]) + '</b><small>' + Object.entries(s.atributos[k] || {}).map(([a, v]) => esc(a) + ' +' + esc(v)).join(' · ') + '</small></div>';
+    }
+    h += '</div></details>';
+  }
+  return h + (n ? '' : '<p class="muted">Nada encontrado.</p>');
 }
 function render() {
   tabs();
@@ -79,6 +100,8 @@ function render() {
       }
       h += '</div>';
     }
+  } else if (cur === 'itens_classe') {
+    h += itensClasse();
   } else if (cur === 'combate' || cur === 'equipamentos' || cur === 'cidade') {
     h += secoes((W.paginas || {})[cur]);
   } else if (cur === 'regioes') {
@@ -107,6 +130,7 @@ function render() {
   p.innerHTML = h || '<p class="muted">Nada encontrado.</p>';
 }
 document.getElementById('q').addEventListener('input', render);
+document.getElementById('page').addEventListener('click', e => { const b = e.target.closest('[data-voc]'); if (b) { voc = b.dataset.voc; render(); } });
 if (TABS[location.hash.slice(1)]) cur = location.hash.slice(1);
 fetch('wiki.json', { cache: 'no-store' }).then(r => r.json()).then(d => { W = d; render(); })
   .catch(() => { document.getElementById('page').textContent = 'Não consegui carregar a wiki.'; });
