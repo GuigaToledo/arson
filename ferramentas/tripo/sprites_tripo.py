@@ -9,8 +9,9 @@ import numpy as np
 from mathutils import Matrix, Vector
 
 args = sys.argv[sys.argv.index("--") + 1:]
+OLHOS = "--olhos" in args   # só calcula onde ficam os olhos em cada quadro (olhos.json), sem desenhar
 PREVIA = "--previa" in args
-args = [a for a in args if a != "--previa"]
+args = [a for a in args if a not in ("--previa", "--olhos")]
 MODELOS, CONFIG, DESTINO, TEMP = [os.path.abspath(a) for a in args[:4]]
 SO = args[4].split(",") if len(args) > 4 else None
 CFG = json.load(open(CONFIG, encoding="utf-8"))
@@ -239,6 +240,12 @@ def fazer(nome, spec):
         raise RuntimeError("esqueleto diferente: %s" % sorted(ossos)[:8])
     bpy.context.view_layer.update()
 
+    olhos = []
+    if OLHOS:
+        r_ = variacoes.Ref(arm, meshes)
+        of, ol, oz = spec.get("olho_pos", [0.062, 0.017, 0.045])
+        cabeca = (arm.matrix_world @ arm.pose.bones["Head"].matrix).inverted()
+        olhos = [cabeca @ r_.v(r_.p("Head"), of, s_ * ol, oz) for s_ in (-1, 1)] + [cabeca @ r_.v(r_.p("Head"), of + 1.0, 0, oz)]
     if spec.get("magro"):
         variacoes.emagrecer(arm, meshes, float(spec["magro"]))
     if spec.get("matiz") or spec.get("tinta"):
@@ -355,6 +362,27 @@ def fazer(nome, spec):
     bpy.context.view_layer.update()
     pe = world_to_camera_view(sc, cam, Vector((0, 0, 0)))
     pe = [round(pe.x * S, 1), round((1 - pe.y) * S, 1)]
+    if OLHOS:
+        fora = {}
+        for anim, n in (spec.get("quadros") or CFG["quadros"]).items():
+            fora[anim] = [[None] * n for _ in DIRS]
+            for kk in range(n):
+                quadro(anim, kk, n)
+                for di in range(8):
+                    a = di * math.pi / 4.0
+                    piv.rotation_euler = (0, 0, math.atan2(-math.sin(a) * 2.0, math.cos(a)) + math.pi / 2.0 + math.radians(spec.get("gira", CFG.get("gira", 0))))
+                    bpy.context.view_layer.update()
+                    H = arm.matrix_world @ arm.pose.bones["Head"].matrix
+                    ps = [H @ o for o in olhos]
+                    frente = (ps[2] - (ps[0] + ps[1]) / 2).normalized().dot((cam.matrix_world.to_3x3() @ Vector((0, 0, 1))).normalized())
+                    v_ = [world_to_camera_view(sc, cam, p_) for p_ in ps[:2]]
+                    # x, y a partir do pé, em pixels da folha, e quanto o rosto olha para a câmera
+                    fora[anim][di][kk] = [round(c_, 1) for w_ in v_ for c_ in (w_.x * S - pe[0], (1 - w_.y) * S - pe[1])] + [round(frente, 2)]
+        dst = os.path.join(DESTINO, spec.get("pasta", nome))
+        os.makedirs(dst, exist_ok=True)
+        json.dump(fora, open(os.path.join(dst, "olhos.json"), "w"), separators=(",", ":"))
+        print("FEITO", nome, "olhos %.0fs" % (time.time() - t0), flush=True)
+        return
     tmp = os.path.join(TEMP, nome)
     os.makedirs(tmp, exist_ok=True)
     quantos = spec.get("quadros") or CFG["quadros"]
