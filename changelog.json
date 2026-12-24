@@ -1,5 +1,21 @@
 [
  {
+  "versao": "0.26.73",
+  "data": "2026-12-24",
+  "titulo": "Conjuntos dos níveis 225 a 300",
+  "itens": [
+   "Doze conjuntos novos, com 12 peças cada um, todos modelados em 3D e com ícone próprio",
+   "Nível 225: da Lua de Sangue (Necromancer), do Espelho Partido (Arcanista) e da Serpente (Druida)",
+   "Nível 250: do Devorador (Necromancer), do Relojoeiro do Tempo (Arcanista) e do Corvo Velho (Druida)",
+   "Nível 275: do Trono Vazio (Necromancer), da Tempestade Viva (Arcanista) e do Coração da Selva (Druida)",
+   "Nível 300: da Legião Morta (Necromancer), do Sol Interior (Arcanista) e da Tempestade de Areia (Druida)",
+   "Refeitas as mochilas do Necromancer nível 50 e do Druida nível 125, que apareciam brancas demais",
+   "Os conjuntos novos já aparecem na wiki, com o desenho de cada peça",
+   "Missões: um botão em cima do quadro recolhe e abre a lista, para limpar a tela. O jogo lembra a sua escolha, e o botão fica dourado quando há missão cumprida esperando.",
+   "O clima volta a aparecer certinho embaixo do relógio, sem linha vazia no meio."
+  ]
+ },
+ {
   "versao": "0.26.72",
   "data": "2026-12-24",
   "titulo": "Conjuntos dos níveis 150, 175 e 200",
