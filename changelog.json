@@ -1,5 +1,24 @@
 [
  {
+  "versao": "0.27.0",
+  "data": "2026-12-25",
+  "titulo": "Amigos VIP, invocações mais espertas e aparência no inventário",
+  "itens": [
+   "Lista VIP de amigos: veja quem está no jogo, receba um aviso quando um amigo entra e mande carta, ouro, material ou equipamento direto da lista. Fica no menu, aba Grupo, e na janela do Grupo.",
+   "O correio agora também chega no baú da sua casa, e a mercadoria pode ir direto para o baú.",
+   "As invocações dão a volta em pedra, árvore, casa e água para chegar até você e até o inimigo, e não ficam mais presas nas quinas. Se você se afasta da luta, elas vão atrás.",
+   "Monstros que atacam de longe agora correm de quem chega perto para bater, e param para tomar fôlego.",
+   "Missões de mochila: cada uma pede um chefe do nível da mochila ou até 6 níveis acima. Alguns chefes mudaram de nível para isso.",
+   "O inventário agora mostra o seu personagem de verdade, com raça, pele, cabelo e barba.",
+   "Cada peça vestida tem um olhinho no canto: clique para esconder ou mostrar no personagem. Vale para capacete, peito, ombros, luvas, pernas, botas, capa, arma, escudo e mochila.",
+   "Peça escondida continua dando todos os atributos, e os outros jogadores também veem do jeito que você escolheu.",
+   "Cada morador da cidade tem só os menus dele, e os guardas ensinam onde fica cada serviço e levam você até lá.",
+   "Os moradores ganharam falas novas e conversam entre si na rua, na praça e na fogueira.",
+   "Corrigido: o ícone da montaria não aparecia na espiral de magias.",
+   "A mureta da arena ganhou pilares de canto e fechou onde os muros se encontram."
+  ]
+ },
+ {
   "versao": "0.26.99",
   "data": "2026-12-25",
   "titulo": "Guardas nos portões e combate na cidade",
