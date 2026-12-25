@@ -36,20 +36,28 @@ static func de(quem: Actor) -> Node:
 	return quem.get_node_or_null("NuvemVoadora")
 
 
-## O Necromancer monta o dragão esqueleto no lugar da nuvem.
-static func _dragao(quem: Actor) -> bool:
-	return str(quem.get("vocacao")) == "necromancer" or quem.get("montaria") == true
+## Montaria de quem não voa na nuvem: "dragao" (Necromancer), "coruja" (Druida) ou "".
+static func montaria(quem: Actor) -> String:
+	var voc := str(quem.get("vocacao"))
+	if voc == "necromancer" or quem.get("montaria") == true:
+		return "dragao"
+	return "coruja" if voc == "druida" or quem.get("coruja") == true else ""
 
 
 ## O que os outros jogadores recebem como animação de quem voa ("" = não está voando).
 static func na_rede(quem: Actor) -> String:
-	return "" if de(quem) == null else ("monta" if _dragao(quem) else "sit")
+	return "" if de(quem) == null else ("monta" if montaria(quem) == "dragao" else "sit")
+
+
+## A coruja viaja num campo à parte ("mt"): quem tem uma versão antiga não o conhece e continua vendo a nuvem.
+static func montaria_na_rede(quem: Actor) -> String:
+	return "coruja" if de(quem) != null and montaria(quem) == "coruja" else ""
 
 
 static func chamar(quem: Actor, erguer := false) -> void:
 	if de(quem) != null:
 		return
-	var n: Node = load("res://scripts/world/dragao_voador.gd" if _dragao(quem) else "res://scripts/world/nuvem_voadora.gd").new()
+	var n: Node = load("res://scripts/world/%s.gd" % {"dragao": "dragao_voador", "coruja": "coruja_voadora"}.get(montaria(quem), "nuvem_voadora")).new()
 	n.name = "NuvemVoadora"
 	n.dono = quem
 	n.ergue = erguer

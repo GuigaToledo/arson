@@ -386,7 +386,7 @@ func _physics_process(delta: float) -> void:
 	_voo_y = lerpf(_voo_y, _base_y - alto if pl.voando else 0.0, minf(1.0, delta * 8.0))
 	_telhado.camada(pl, _voo_y - _base_y - 44.0)      # voo_telhado conta com a altura da nuvem
 	if pl.visual != null:
-		pl.visual.position.y = float(pl.get_meta("assento")) if pl.has_meta("assento") else _voo_y      # assento: o Trono do Rei Morto
+		pl.visual.position.y = float(pl.get_meta("assento")) if pl.has_meta("assento") else _voo_y + (float(m.balanco) if m != null and "balanco" in m else 0.0)      # a coruja balança com as asas; assento: o Trono do Rei Morto
 	if prismas_t > 0.0:
 		prismas_t -= delta
 		if prismas_t > 1.0 and not pl.dead and not LuzFx.cristais_vivos(self):

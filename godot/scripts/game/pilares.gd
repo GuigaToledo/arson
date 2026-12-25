@@ -23,7 +23,7 @@ const PILARES := {
 	"vento": {"nome": "Vento", "base": "vento", "evolucao": "raio", "legado": "vento",
 		"prim": ["prim:colapso", "prim:caos", "prim:aceleracao"], "marcos": [71, 81, 91], "central": "prim:voar"},
 	"natureza": {"nome": "Natureza", "base": "natureza", "evolucao": "terra", "legado": "terra",
-		"prim": ["prim:singularidade", "prim:materia", "prim:genese"], "marcos": [71, 81, 91], "central": "prim:escudo"},
+		"prim": ["prim:singularidade", "prim:materia", "prim:genese", "prim:coruja"], "marcos": [71, 81, 91], "central": "prim:escudo"},
 	"luz": {"nome": "Luz", "base": "luz", "evolucao": "", "legado": "",
 		"prim": ["prim:refracao", "prim:morte", "prim:silencio"], "marcos": [76, 86, 96], "central": "prim:renasc"},
 }
@@ -38,7 +38,7 @@ const VOCACOES := {
 		"barra": ["fogo:1", "luz:1", "vento:1", "fogo:3", "fogo:4", "vento:2", "luz:3", "fogo:2"]},
 	"druida": {"nome": "Druida", "pilares": ["luz", "natureza", "agua"], "kit": "terra", "saque": ["terra", "agua"],
 		"elementos": "Água, Gelo, Natureza, Terra e Luz", "cor": Color(0.42, 0.85, 0.32), "cor2": Color(0.35, 0.72, 1.0),
-		"desc": "Domina o campo: congela, enraíza, prende e resiste. A Fenda e a armadura do Guardião são só dele.",
+		"desc": "Domina o campo: congela, enraíza, prende e resiste. A Fenda, a armadura do Guardião e a Coruja das Neves são só dele.",
 		"barra": ["agua:1", "luz:1", "natureza:1", "natureza:3", "agua:4", "natureza:2", "luz:3", "agua:2"]},
 	"necromancer": {"nome": "Necromancer", "pilares": ["luz", "fogo"], "kit": "fogo", "saque": ["fogo"], "teste": true,
 		"elementos": "Morte, Sangue e Escuridão", "cor": Color(0.62, 0.35, 1.0), "cor2": Color(0.75, 0.06, 0.14),
@@ -59,6 +59,8 @@ const ORDEM := ["luz", "fogo", "vento", "natureza", "agua"]
 
 ## Centro de todos os pilares: abre quando as 5 centrais estão liberadas.
 const CATACLISMO := "prim:cata"
+## A montaria do Druida: só dele, nem o Mago antigo tem.
+const CORUJA := "prim:coruja"
 
 ## Magias novas (ainda não existem no jogo; números a validar): id -> [nome, tipo, mana, recarga, base, por nível].
 const NOVAS := {
@@ -77,9 +79,11 @@ static func permitida(id: String, vocacao: String) -> bool:
 	if vocacao == "necromancer" or id.begins_with("necro:"):
 		return vocacao == "necromancer" and (VOCACOES.necromancer.so as Array).has(id)
 	if not VOCACOES.has(vocacao) or id == CATACLISMO:
-		return true
+		return id != CORUJA
 	if DO_NECROMANCER.has(id):
 		return false
+	if id == CORUJA:
+		return vocacao == "druida"
 	var el := id.get_slice(":", 0)
 	var pid := ""
 	if el == "prim":

@@ -316,7 +316,7 @@ func _clean(s):
 		"f": Guarda.codigo(s.get("f", "S"), 2), "a": Guarda.codigo(s.get("a", "idle"), 12), "n": Guarda.nome(s.get("n")),
 		"eq": eq, "d": 1 if s.get("d") else 0, "k": int(Guarda.num(s.get("k"), 0, 60)), "sf": 1 if s.get("sf") else 0, "l": int(Guarda.num(s.get("l"), 1, 9999, 1)),
 		"c": Guarda.codigo(s.get("c", ""), 8), "hp": int(Guarda.num(s.get("hp"), 0, 100, 100)), "mp": int(Guarda.num(s.get("mp"), 0, 100, 100)), "iv": 1 if s.get("iv") else 0,
-		"pt": Guarda.codigo(s.get("pt", ""), 24), "sh": sh, "shf": Guarda.num(s.get("shf"), 0, 1), "shp": 1 if s.get("shp") else 0,
+		"pt": Guarda.codigo(s.get("pt", ""), 24), "mt": Guarda.codigo(s.get("mt", ""), 8), "sh": sh, "shf": Guarda.num(s.get("shf"), 0, 1), "shp": 1 if s.get("shp") else 0,
 	}
 
 

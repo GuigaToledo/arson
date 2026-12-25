@@ -1213,7 +1213,7 @@ func _teste_classes() -> void:
 		var total := 0
 		for nv in range(2, 401):
 			total += Prog.novidades(voc, nv - 1, nv).size()
-		if total != 30 + 128 + 12 + 6:
+		if total != 30 + 128 + Prog.PRIMS[voc].size() + 6:
 			erros.append("avisos %d" % total)
 		player.level = 400
 		var cata: bool = player.spell_unlocked(Pilares.CATACLISMO)

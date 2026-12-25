@@ -45,6 +45,7 @@ const DADOS := {
 	"dragao": ["Dragão da Cova", "Montaria", "Um dragão esqueleto arrebenta o chão e você voa montado nele, gastando 10 de mana por segundo. Usar de novo desmonta.", 0, 2.0, Color(0.62, 0.35, 1.0), 0.0, 0.0],
 	"fusao": ["Fusão Profana", "Invocação · colosso", "Todas as invocações se fundem num colosso com a vida e a força somadas, que esmaga em área com os dois punhos por 25 s. No fim elas voltam curadas.", 220, 90.0, Color(0.70, 0.30, 1.0), 0.0, 0.0],
 	"trono": ["Trono do Rei Morto", "Invocação · comando", "Um trono de ossos sobe debaixo de você. Sentado, por 15 s, você leva metade do dano e o grupo inteiro ataca sem descanso. Andar levanta você do trono.", 220, 95.0, Color(0.88, 0.12, 0.18), 0.0, 0.0],
+	"coruja": ["Coruja das Neves", "Montaria", "Uma coruja branca gigante desce do alto, recolhe você e voa com você na sela, gastando 10 de mana por segundo. Usar de novo desmonta.", 0, 2.0, Color(0.80, 0.88, 1.0), 0.0, 0.0],
 	# Centrais autorizadas (dados em Pilares.NOVAS; números a validar no balanceamento).
 	"lanca": ["Lança Solar", "Fogo · linha", "Por 5 s você canaliza um feixe solar que varre o campo à frente, atravessa os inimigos, ignora escudos e deixa o chão em chamas por mais 5 s. Dano 60 + 10 por nível.", 160, 60.0, Color(1.0, 0.753, 0.302), 60.0, 10.0],
 	"renasc": ["Renascimento Primordial", "Luz · grupo", "Reanima todos os aliados caídos com 50% da vida, cura o grupo em 30% da vida máxima, remove debuffs e dá 3 s de invulnerabilidade. Cura 40 + 8 por nível.", 200, 180.0, Color(1.0, 0.969, 0.8), 40.0, 8.0],
