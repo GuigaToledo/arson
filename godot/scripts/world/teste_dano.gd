@@ -44,7 +44,7 @@ static func run(ilha) -> void:
 		if Rules.gdist(m.global_position, p.global_position) < 40.0:
 			m.queue_free()
 	await tree.create_timer(0.5).timeout
-	p.bar = p.Progressao.da_classe(voc).filter(func(id): return not id in ["prim:voar", "prim:dragao"] and p.spell_unlocked(id))
+	p.bar = p.Progressao.da_classe(voc).filter(func(id): return not id in ["prim:voar", "prim:dragao", "prim:coruja"] and p.spell_unlocked(id))
 	if voc == "necromancer":
 		p.cast_spell(N.CHAMADO)
 		await tree.create_timer(6.0).timeout

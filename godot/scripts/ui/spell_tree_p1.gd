@@ -15,6 +15,7 @@ var _hover := -1
 var _prim := false
 var _btn_prim := Rect2()
 const NecroIcones := preload("res://scripts/game/necromante.gd")
+const CORUJA_ICONE := preload("res://assets/vf/magia/druida_coruja_icone.webp")
 const Primordiais := preload("res://scripts/game/primordiais.gd")
 ## Magia escolhida (toque/clique) para colocar na barra.
 var _sel_id := ""
@@ -137,6 +138,9 @@ static func _prim_icone(n: CanvasItem, r: Rect2, nome: String, classe: String, t
 	if NecroIcones.ICONES.has("prim:" + nome):
 		n.draw_rect(r, Color(0.09, 0.05, 0.13))
 		NecroIcones.icone(n, r.grow(-r.size.x * 0.06), "prim:" + nome, _gray)
+		return
+	if nome == "coruja":      # pintura própria: a cabeça dela contra a lua
+		n.draw_texture_rect(CORUJA_ICONE, r, false, Color(0.42, 0.42, 0.45) if _gray else Color.WHITE)
 		return
 	var sp := Spells.get_spell("prim:" + nome, classe)
 	var col: Color = sp.get("color", Color.WHITE)

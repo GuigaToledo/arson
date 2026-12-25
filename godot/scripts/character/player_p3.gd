@@ -250,7 +250,7 @@ func cast_spell(id: String, world_pos = null) -> void:
 	if s.type == "necro":
 		load("res://scripts/game/necromante.gd").lancar(self, id, s)
 		return
-	if (id == "prim:voar" or id == "prim:dragao") and voando:
+	if id in ["prim:voar", "prim:dragao", "prim:coruja"] and voando:
 		_prim().pousar()
 		return
 	if id == "prim:colapso" and prim != null and is_instance_valid(prim) and prim.colapso_ativo():

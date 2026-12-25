@@ -41,7 +41,7 @@ static func run(ilha) -> void:
 	await tree.create_timer(0.5).timeout
 	var ids: Array = p.Progressao.da_classe(voc).filter(func(id):
 		var s := Spells.get_spell(id, p.classe)
-		return p.spell_unlocked(id) and (Spells.is_attack(s) or str(id).begins_with("prim:")) and not id in ["prim:voar", "prim:dragao", "prim:fenda", "prim:fusao", "prim:trono", "prim:exercito", "prim:ascensao"])
+		return p.spell_unlocked(id) and (Spells.is_attack(s) or str(id).begins_with("prim:")) and not id in ["prim:voar", "prim:dragao", "prim:coruja", "prim:fenda", "prim:fusao", "prim:trono", "prim:exercito", "prim:ascensao"])
 	for i in ids.size():
 		if D._arg("id", ids[i]) != ids[i] or i % int(parte[1]) != int(parte[0]):
 			continue

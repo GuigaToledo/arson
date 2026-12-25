@@ -59,6 +59,7 @@ var _age := 0.0
 const LATENCIA := 0.12
 const Nuvem := preload("res://scripts/world/nuvem_voadora.gd")
 var montaria := false            # voa no dragão do Necromancer, não na nuvem
+var coruja := false              # voa na coruja do Druida
 var _eq_key := ""
 
 
@@ -157,6 +158,7 @@ func apply_state(s: Dictionary) -> void:
 	montaria = anim == "monta"
 	if montaria:
 		anim = "sit"
+	coruja = str(s.get("mt", "")) == "coruja"
 	display_name = str(s.get("n", ""))
 	if caido > 0:
 		display_name += " · caído %ds" % caido

@@ -24,11 +24,13 @@ const ORDEM := {
 		"necro:podridao", "necro:cemiterio", "necro:banquete", "necro:ceifa", "necro:procissao", "necro:noite", CHAMADO],
 }
 const NIVEIS_PRIM := [250, 264, 277, 291, 305, 318, 332, 345, 359, 373, 386, 400]
+## O Druida tem uma a mais (24/12/2026): a coruja abre com as montarias das outras classes, no 359, e a Fenda vem logo depois.
+const NIVEIS_PRIM_DRUIDA := [250, 264, 277, 291, 305, 318, 332, 345, 359, 366, 373, 386, 400]
 const PRIMS := {
 	"arcanista": ["prim:ruina", "prim:colapso", "prim:refracao", "prim:ruptura", "prim:caos", "prim:morte", "prim:aceleracao",
 		"prim:silencio", "prim:voar", "prim:renasc", "prim:lanca", "prim:cata"],
 	"druida": ["prim:eco", "prim:singularidade", "prim:refracao", "prim:transposicao", "prim:materia", "prim:morte", "prim:genese",
-		"prim:silencio", "prim:fenda", "prim:escudo", "prim:renasc", "prim:cata"],
+		"prim:silencio", "prim:coruja", "prim:fenda", "prim:escudo", "prim:renasc", "prim:cata"],
 	"necromancer": ["prim:ascensao", "prim:dizimo", "prim:lua", "prim:exercito", "prim:avatar", "prim:coracao", "prim:eclipse",
 		"prim:julgamento", "prim:dragao", "prim:fusao", "prim:trono", "prim:cata"],
 }
@@ -61,7 +63,7 @@ static func nivel(id: String, vocacao: String, kit := "", n := 1) -> int:
 		return 400
 	if id.begins_with("prim:"):
 		var k: int = (PRIMS[vocacao] as Array).find(id)
-		return int(NIVEIS_PRIM[k]) if k >= 0 else NUNCA
+		return int((NIVEIS_PRIM_DRUIDA if vocacao == "druida" else NIVEIS_PRIM)[k]) if k >= 0 else NUNCA
 	if INVOCACOES.get(vocacao, {}).has(_chave(id, kit)):
 		return int(INVOCACOES[vocacao][_chave(id, kit)])
 	var p: int = (ORDEM[vocacao] as Array).find(_chave(id, kit))
