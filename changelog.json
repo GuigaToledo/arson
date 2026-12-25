@@ -1,5 +1,19 @@
 [
  {
+  "versao": "0.26.88",
+  "data": "2026-12-25",
+  "titulo": "Montarias do nível 50 e baús novos",
+  "itens": [
+   "Montarias no nível 50: o Arcanista monta uma lhama, o Necromancer um cavalo de ossos, e o Druida vira um tigre-dentes-de-sabre branco. Todos correm 45% mais rápido.",
+   "A montaria está na espiral de magias e entra num espaço vazio da barra. Use de novo para descer. Dá para lançar todas as magias montado ou transformado.",
+   "Você desce sozinho ao entrar em casa, ao minerar e ao morrer. Os outros jogadores também veem a sua montaria.",
+   "Baús de drops novos: madeira até o nível 99, ossos do 100 ao 199 e o baú do inferno do 200 em diante, com tampa que abre e moedas que saltam.",
+   "Mais acampamentos com baú: três que tinham sumido do mapa voltaram (níveis 92, 122 e 154) e há sete novos, na Floresta Assombrada, na Caldeira Infernal e em cinco ilhas.",
+   "Montaria, conjunto e modo PvP dos outros jogadores aparecem na hora, sem atraso.",
+   "Corrigido: sentado ou voando, alguns conjuntos apareciam com a cabeça ou o tronco cortados em certas direções."
+  ]
+ },
+ {
   "versao": "0.26.87",
   "data": "2026-12-25",
   "titulo": "Teclas do seu jeito, barra por elemento e corpos que esperam",
