@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.26.84",
+  "data": "2026-12-25",
+  "titulo": "Missão completa volta para a guilda",
+  "itens": [
+   "Com a missão completa, andar sozinho leva você de volta à Elyra. Antes, se parte dos itens estivesse no baú de casa, o personagem continuava caçando",
+   "Botão do laço de captura bem menor, e o aviso em cima da aranha caída não sai mais cortado nem some no escuro"
+  ]
+ },
+ {
   "versao": "0.26.83",
   "data": "2026-12-25",
   "titulo": "Poções no canto",
