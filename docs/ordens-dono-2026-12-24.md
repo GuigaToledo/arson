@@ -230,3 +230,4 @@ Decisão do dono em aberto: aumentar o dano do Druida; um clique só na missão 
 - **RITMO (25/12, 17:00).** "resetou vamos fazer uma tarefa por vez novamente, assim que finalizar as que estao fazendo, agora quero fazer durar 1 semana os creditos" -> sem agentes depois de portais (CG) e transmog (CE); poucas chamadas, saídas curtas.
 - **CP. Grande Sábio no Insert (fim da lista).** "colocar no final da lista / vamos mudar o botao de ativar e desativar o grande sabio para o insert, testei na quest inicial e nao funcionou"
 - **FEITO na v0.27.2:** CC, BR, BM (árvores, pedras, minérios), CH, CI, CJ, CK, CL, CN, CO, CP. **Falta, nesta ordem:** BZ + CM, CE, CG, resto do CF, desempenho e fotos.
+- FEITO na v0.27.3 (25/12): BZ (interiores por ofício, moinho, estábulo com montarias e Breno cuidando). Próximo: CM funcionários.

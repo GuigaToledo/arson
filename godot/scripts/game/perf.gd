@@ -241,7 +241,7 @@ func _mostrar_quadrados(onde: Dictionary, antes: Dictionary, r: Rect2) -> Dictio
 func _ligar(lista: Array, ver: bool) -> void:
 	for n in lista:
 		if is_instance_valid(n):
-			n.visible = ver
+			n.visible = ver and not n.has_meta("atras_da_casa")
 
 
 func _cull_cenario() -> void:

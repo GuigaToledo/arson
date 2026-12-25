@@ -532,6 +532,34 @@ func _build_decor(ents: Node2D, fundos: Node2D) -> void:
 			_de_dentro.append(li)
 
 
+var _aberta := false
+var _de_tras: Array = []
+
+
+## Com o telhado aberto, árvore, feno ou cerca atrás das paredes do fundo aparecia por cima delas: some enquanto o
+## jogador está dentro. Gente e bichos continuam.
+func _esconder_de_tras(sim: bool) -> void:
+	if not sim:
+		for n in _de_tras:
+			if is_instance_valid(n):
+				n.remove_meta("atras_da_casa")
+				n.visible = true
+		_de_tras.clear()
+		return
+	var ents = isl.get("entities")
+	if ents == null:
+		return
+	var perto := Rect2(og, rect.size).grow_individual(3.2, 3.2, 0.0, 0.0)
+	for n in ents.get_children():
+		if not (n is Node2D) or n is Actor or n is Light2D or not (n.visible or n.is_in_group("cenario")):
+			continue
+		var g := Iso.to_grid(n.global_position)
+		if perto.has_point(g) and (g.x < og.x or g.y < og.y) and not (g.x < og.x and g.y > og.y + rect.size.y - 0.3):
+			n.visible = false
+			n.set_meta("atras_da_casa", true)
+			_de_tras.append(n)
+
+
 func _process(delta: float) -> void:
 	var pl = isl.get("player")
 	if pl == null or not is_instance_valid(pl):
@@ -561,6 +589,9 @@ func _process(delta: float) -> void:
 			t.modulate.a = _fade
 			t.visible = _fade > 0.01
 	var dc := porta()
+	if inside != _aberta:
+		_aberta = inside
+		_esconder_de_tras(inside)
 	var near := not no_alto and gp.distance_to(dc) < 2.2
 	var o := move_toward(_open, 1.0 if near and door != null else 0.0, delta * 2.6)
 	if o != _open and door != null:

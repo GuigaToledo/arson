@@ -207,6 +207,9 @@ func _draw_inner() -> void:
 	if _sprite or _pose.is_empty():
 		return
 	if slot == -1:
+		var v := get_parent() as CharacterVisual
+		if v != null and v.so_corpo:
+			return      # morador ou monstro com folha própria: o boneco provisório nunca aparece
 		PlaceholderPainter.draw_body(self, _pose, body_colors)
 	elif item and not body_colors.get("sprite_body", false):
 		if slot == CharacterVisual.CAPE_FRONT:
