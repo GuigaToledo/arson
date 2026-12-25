@@ -6,6 +6,7 @@ extends RefCounted
 ## Sem class_name: quem usa faz preload.
 
 const Aranhas := preload("res://scripts/game/aranhas.gd")
+const Posses := preload("res://scripts/game/posses.gd")
 const Relogio := preload("res://scripts/game/relogio.gd")
 const Runas := preload("res://scripts/game/runas.gd")
 
@@ -93,13 +94,14 @@ static func plantar(pl, faixa: int, lugar := 0, vezes := 1) -> String:
 		return "Falta: cultivo nível %d." % faixa
 	if f.canteiros.size() >= canteiros(pl):
 		return "Todos os canteiros estão ocupados."
-	if int(pl.loot.get("semente_%d" % faixa, 0)) < 1:
+	if Posses.quantos(pl, "semente_%d" % faixa) < 1:
 		return "Falta: semente de %s." % nome(faixa)
-	var n := mini(vezes, mini(canteiros(pl) - f.canteiros.size(), int(pl.loot.get("semente_%d" % faixa, 0))))
-	pl._tirar_loot("semente_%d" % faixa, n)
-	for i in n:
-		f.canteiros.append([faixa, tempo_crescer(faixa) if Rules.craft_instantaneo else 0.0])
-	pl.save()
+	var n := mini(vezes, mini(canteiros(pl) - f.canteiros.size(), Posses.quantos(pl, "semente_%d" % faixa)))
+	if not Posses.trocar(pl, 0, {"semente_%d" % faixa: n}, func():
+		for i in n:
+			f.canteiros.append([faixa, tempo_crescer(faixa) if Rules.craft_instantaneo else 0.0])
+		return true):
+		return "Falta: semente de %s." % nome(faixa)
 	return "Plantado: %s%s." % ["%d × " % n if n > 1 else "", nome(faixa)]
 
 
@@ -138,12 +140,11 @@ static func _passo(pl, de: String, para: String, taxa: Array, vezes: int, faixa:
 		return "Falta: precisa %s." % onde
 	if pl.nivel_de("encadernacao") < faixa:
 		return "Falta: encadernação nível %d." % faixa
-	var n := mini(vezes, int(pl.loot.get(de, 0)) / int(taxa[0]))
+	var n := mini(vezes, Posses.quantos(pl, de) / int(taxa[0]))
 	if n <= 0:
 		return "Falta: %d × %s." % [int(taxa[0]), Loot.nome(de)]
-	if not pl.add_loot(para, n * int(taxa[1])):
+	if not Posses.trocar(pl, 0, {de: n * int(taxa[0])}, func(): return pl.add_loot(para, n * int(taxa[1]))):
 		return "Sem espaço na mochila."
-	pl._tirar_loot(de, n * int(taxa[0]))
 	pl.ganhar_profissao("encadernacao", "Encadernação", (8 + faixa) * n)
 	pl.save()
 	return "Você fez: %d × %s." % [n * int(taxa[1]), Loot.nome(para)]
@@ -154,10 +155,10 @@ static func falta_livro(pl, ordem: int) -> String:
 	if pl.nivel_de("encadernacao") < nv:
 		return "encadernação nível %d" % nv
 	var folha := "folha_%d" % faixa_do_conjunto(ordem)
-	if int(pl.loot.get(folha, 0)) < FOLHAS_LIVRO:
+	if Posses.quantos(pl, folha) < FOLHAS_LIVRO:
 		return "%d × %s" % [FOLHAS_LIVRO, Loot.nome(folha)]
 	var capa := Couro.curtido(faixa_do_conjunto(ordem))
-	if int(pl.loot.get(capa, 0)) < 1:
+	if Posses.quantos(pl, capa) < 1:
 		return "1 × %s (curtume, na serraria do Tobias)" % Loot.nome(capa)
 	return ""
 
@@ -167,11 +168,9 @@ static func montar(pl, ordem: int) -> String:
 	if por_que != "":
 		return "Falta: %s." % por_que
 	var id := "serie.%d.%s.livro" % [ordem, pl.classe]
-	if not pl.give_item(Runas.unico(id)):
-		return "Sem espaço na mochila."
 	var faixa := faixa_do_conjunto(ordem)
-	pl._tirar_loot("folha_%d" % faixa, FOLHAS_LIVRO)
-	pl._tirar_loot(Couro.curtido(faixa), 1)
+	if not Posses.trocar(pl, 0, {"folha_%d" % faixa: FOLHAS_LIVRO, Couro.curtido(faixa): 1}, func(): return pl.give_item(Runas.unico(id))):
+		return "Sem espaço na mochila."
 	pl.ganhar_profissao("encadernacao", "Encadernação", load("res://scripts/game/profissoes.gd").xp_item((8 + faixa) * FOLHAS_LIVRO, pl.Series.nivel_confeccao(ordem, "livro")))
 	pl.save()
 	return "Você fez: %s." % ItemDB.get_item(id).display_name
@@ -202,7 +201,7 @@ static func falta_pagina(pl, id: String, tipo: String) -> String:
 	if not pl.ferramentas.has(PENA):
 		return "precisa de pena e tinta (Borin vende)"
 	var folha := "folha_%d" % faixa_do_conjunto(Runas.ordem_do_item(id))
-	if int(pl.loot.get(folha, 0)) < FOLHAS_PAGINA:
+	if Posses.quantos(pl, folha) < FOLHAS_PAGINA:
 		return "%d × %s" % [FOLHAS_PAGINA, Loot.nome(folha)]
 	var atuais := paginas_de(id)
 	if atuais.size() >= vagas(pl):
@@ -214,20 +213,15 @@ static func falta_pagina(pl, id: String, tipo: String) -> String:
 
 static func escrever(pl, id: String, tipo: String) -> String:
 	var por_que := falta_pagina(pl, id, tipo)
-	var at: int = pl.bag.find(id)
-	if por_que != "" or at < 0:
+	if por_que != "" or not Posses.tem_item(pl, id):
 		return "Não deu: %s." % (por_que if por_que != "" else "o livro não está mais com você")
 	var novo := Runas.montar_id(Runas.base_de(id), Runas.runas_de(id), paginas_de(id) + [tipo])
 	var it := ItemDB.get_item(novo)
 	if it == null:
 		return "Não deu para escrever neste livro."
-	pl.bag[at] = novo
-	var vestidos: Dictionary = pl.equipment.to_ids()
-	for s in vestidos:
-		if vestidos[s] == id:
-			pl.equipment.equip_to(s, it)
 	var faixa := faixa_do_conjunto(Runas.ordem_do_item(id))
-	pl._tirar_loot("folha_%d" % faixa, FOLHAS_PAGINA)
+	if not Posses.trocar(pl, 0, {"folha_%d" % faixa: FOLHAS_PAGINA}, func(): return Posses.trocar_item(pl, id, novo)):
+		return "Não deu para escrever neste livro."
 	pl.ganhar_profissao("encadernacao", "Encadernação", load("res://scripts/game/profissoes.gd").xp_item((8 + faixa) * FOLHAS_PAGINA * 2, pl.Series.nivel_confeccao(Runas.ordem_do_item(id), "livro")))
 	pl.save()
 	return "Escrito: %s." % TIPOS[tipo]

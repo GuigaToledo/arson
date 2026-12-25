@@ -11,6 +11,7 @@ static var maior_hit := 0
 static var maior_cura := 0
 static var max_dps := 0
 static var max_minuto := 0
+static var max_hps := 0
 static var _dano: Array = []
 static var _cura: Array = []
 static var _frac := 0.0
@@ -88,7 +89,10 @@ static func dps_minuto() -> int:
 
 
 static func hps() -> int:
-	return _soma(_cura, JANELA, JANELA)
+	var n := _soma(_cura, JANELA, JANELA)
+	if n > max_hps:
+		max_hps = n
+	return n
 
 
 ## `guardar` é quanto tempo a lista fica na memória. O dano guarda 1 minuto
@@ -116,6 +120,7 @@ static func zerar() -> void:
 	maior_cura = 0
 	max_dps = 0
 	max_minuto = 0
+	max_hps = 0
 	_dano.clear()
 	_cura.clear()
 	_frac = 0.0
@@ -153,6 +158,7 @@ static func teste() -> bool:
 	ok = ok and maior_hit == 100 and maior_cura == 25
 	ok = ok and texto(1234567) == "1.234.567" and texto(0) == "0"
 	ok = ok and max_dps == int(round(140.0 / JANELA))
+	ok = ok and max_hps == int(round(26.0 / JANELA))
 	ok = ok and max_minuto == int(round(10139.0 / MINUTO))
 	var pico5 := max_dps
 	var pico60 := max_minuto
@@ -160,6 +166,6 @@ static func teste() -> bool:
 		e[0] = Time.get_ticks_msec() - 80000
 	ok = ok and dps() == 0 and dps_minuto() == 0 and max_dps == pico5 and max_minuto == pico60
 	zerar()
-	ok = ok and maior_hit == 0 and maior_cura == 0 and max_dps == 0 and max_minuto == 0
+	ok = ok and maior_hit == 0 and maior_cura == 0 and max_dps == 0 and max_minuto == 0 and max_hps == 0
 	ok = ok and dps() == 0 and hps() == 0 and dps_minuto() == 0 and _frac == 0.0
 	return ok

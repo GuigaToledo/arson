@@ -132,6 +132,13 @@ Mira dos chefes (24/12/2026): voltam para o jogador a cada 10 s; só trocam o jo
 
 Chamado do Necromancer (fora da tabela): níveis 10, 30, 50, 70, 90, 110, 130, 150, 170, 190, 210 e 230.
 
+**Mudança do dono em 24/12/2026.** Os oito summons de elemento e as fusões voltaram para as outras classes (até 2 de pé, como antes):
+
+- Arcanista: Fogo no 30, Vento no 60, Lava no 90, Raio no 120, fusão do fogo no 170 e fusão do vento no 210.
+- Druida: Natureza no 30, Água no 60, Terra no 90, Gelo no 120, fusão da natureza no 170 e fusão da água no 210.
+- Necromancer: no lugar deles, cada nível do Chamado sobe o Ceifador e o tamanho do grupo de mortos (almas e levantados juntos): 2 antes do Ceifador, depois 4, 6, 8, 10, 12, 13, 15, 16 e 18. Chefes no 190 e no 210, Rei no 230. No total, 22, como antes.
+- Barra de magias: 54 casas (6 a mais, à direita das fileiras de cima), porque Arcanista e Druida têm 50 magias.
+
 ## Cataclismo Primordial: 1a + 2a (Céu Partido com golpe final)
 
 (A ideia dos planetas, Colisão de Mundos, foi recusada em 2026-12-23.)

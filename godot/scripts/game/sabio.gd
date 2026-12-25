@@ -96,10 +96,10 @@ static func guia(pl, i: int) -> String:
 	match i:
 		0:
 			if not pl.task.is_empty():
-				if Quests.completa(pl.task):
+				if Quests.completa(pl.task, pl):
 					return "Sua missão está cumprida. Volte até Elyra para receber a recompensa."
 				var reg := _regiao_de(str(pl.task.get("type", "")))
-				return "%s%s" % [Quests.hud(pl.task), (" Procure em %s." % reg) if reg != "" else ""]
+				return "%s%s" % [Quests.hud(pl.task, pl), (" Procure em %s." % reg) if reg != "" else ""]
 			return "Você está sem missão. Fale com Elyra na guilda para pegar a próxima."
 		1:
 			var cand := _monstros_do_nivel(pl.level)

@@ -18,6 +18,7 @@ var _name: LineEdit
 var _desc: Label
 var _page: Control
 var _confirm_del := -1
+var _criando := false
 ## Instalado no Windows (mostra o botão Sair).
 var inicio_app := false
 
@@ -184,9 +185,16 @@ func _show_updates() -> void:
 func _delete(n: int) -> void:
 	if _confirm_del != n:
 		_confirm_del = n
-	else:
-		_confirm_del = -1
-		Chars.delete(n)
+		_show_slots()
+		return
+	_confirm_del = -1
+	if Conta.logado():
+		var r: Dictionary = await Conta.apagar(n)
+		if not r.get("ok", false):
+			_show_slots()
+			_erro(str(r.get("erro", "Não apaguei.")))
+			return
+	Chars.delete(n)
 	_show_slots()
 
 
@@ -194,9 +202,23 @@ func _play(n: int) -> void:
 	if Chars.info(n).vocacao == "":
 		_show_create(n, true)      # Mago antigo: escolhe a classe antes de entrar
 		return
+	if Conta.logado():
+		var r: Dictionary = await Conta.preparar(n)
+		if not r.get("ok", false) and not (str(r.get("erro", "")) == "Sem internet." and Chars.info(n).existe):
+			_show_slots()
+			_erro(str(r.get("erro", "Não abri o personagem.")))
+			return
 	Chars.use(n)
 	chosen.emit(n)
 	queue_free()
+
+
+func _erro(t: String) -> void:
+	if _page == null or t == "":
+		return
+	var l := _lbl(t, 14, Color(1, 0.55, 0.45))
+	l.position = Vector2(24, get_viewport().get_visible_rect().size.y - 48)
+	_page.add_child(l)
 
 
 func _select(c: String) -> void:
@@ -246,9 +268,26 @@ func _create() -> void:
 		else:
 			_desc.text = "Não consegui salvar a escolha. Tente de novo."
 		return
+	if _criando:
+		return
 	var nm := _name.text.strip_edges().substr(0, 16)
 	if nm == "":
 		nm = "Mago %d" % randi_range(100, 999)
+	for i in range(1, Chars.MAX + 1):
+		if i != _slot_new and Chars.info(i).existe and str(Chars.info(i).nome).to_lower() == nm.to_lower():
+			_desc.text = "Você já tem um personagem com esse nome."
+			return
+	_criando = true
+	var livre: Dictionary = await Conta.nome_livre(nm)
+	_criando = false
+	if not is_instance_valid(self):
+		return
+	if livre.get("ok", false) and not livre.get("livre", false):
+		_desc.text = str(livre.get("erro", "Esse nome já está em uso."))
+		return
+	if Conta.logado() and not livre.get("ok", false):
+		_desc.text = str(livre.get("erro", "Sem internet."))
+		return
 	Chars.create(_slot_new, str(Pilares.VOCACOES[selected].kit), nm, selected)
 	# personagem novo: toda a automação ligada e a Cura Maior como magia de treino
 	for k in Settings.auto:

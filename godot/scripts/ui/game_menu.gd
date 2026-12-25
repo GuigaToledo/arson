@@ -52,6 +52,10 @@ func _page_save() -> Control:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		h1.add_child(b)
 	v.add_child(h1)
+	v.add_child(_btn("Top Rank", func():
+		var rank = preload("res://scripts/ui/top_rank.gd").new()
+		rank.nome = player.display_name if player.display_name != "" else Chars.nome
+		get_tree().root.add_child(rank)))
 	return v
 
 

@@ -66,3 +66,46 @@ Ordens do documento (etapa 9): 9f, os conjuntos em 3D. O nível 1 das três clas
 - 24/12: v0.26.76 com a quarta fileira da barra de magias (pedido do dono: 48 casas, F1 a F10; cabem as 45 do Necromancer).
 - 24/12, 19h: v0.26.77 com o servidor próprio (máquina grátis da Oracle, em São Paulo). Peças no jogo: `net/servidor.gd` (o que fica ligado sem tela), `net/servidor_admin.gd` (ordens, equipe, bloqueios, registro), `net/net_guarda.gd` (limites e conferência de tudo o que chega), `net/net_pedidos.gd` (golpes, efeitos, trocas), `net/net_mundo.gd` (monstros de cada jogador), `net/aliados_rede.gd` (invocações), `gm/gm_rede.gd` e `gm/gm_panel_servidor.gd` (equipe). Na máquina: `servidor-jogo/` (guia em LEIAME.md). Servidor de salas (`servidor/src/index.js`) reserva o lugar do oficial. Testes: `--teste-servidor` (um jogo convidado prova tudo) e jogadores de mentira. Medido no computador com 10 jogadores batendo e invocando: 0 quedas, 30 quadros por segundo, 16 a 38 ms de ping.
 - Proteções no GitHub (24/12): ninguém apaga nem reescreve o `main`, robôs só com ações do próprio GitHub e com versão travada, cópias de estranhos só rodam robôs com aprovação, avisos de peças com falha e canal privado para relatar falhas.
+
+## 24/12, noite: login, nomes e Top Rank (ramo `conta`)
+
+- Agentes parados no meio, cada um com um commit de "em andamento" (o caminho nem chegou a commitar). Não juntei nem publiquei esses ramos.
+- Conta com usuário e senha: a senha não sai do computador (PBKDF2); o servidor guarda outro resumo com sal. Código de recuperação mostrado uma vez. Oito erros travam por 15 minutos. Dá para jogar sem conta.
+- Personagens da conta em `user://contas/<usuário>/` (personagem, mapa e baú). Sobe a cada 90 s se mudou, e ao fechar. O mesmo personagem não abre em dois computadores (a trava cai 3 minutos depois da última notícia).
+- Quem entra numa conta vazia pode levar os personagens deste computador; os originais ficam, e uma cópia vai para `copia_deste_computador`.
+- Nome de personagem único no servidor, também entre as vagas daqui.
+- Top Rank: nível, magia, produção (geral e por ofício), maior dano por segundo e maior cura por segundo. Botão na tela inicial e na aba Progresso.
+- A identificação do jogador, que fazia três consultas a cada 15 s, agora faz uma (`/pulso`) a cada 60 s.
+- Servidor: classe `Contas` (SQLite, migração v2) em `servidor/src/contas.js`. O worker ainda não foi publicado, então as contas ainda não ligam no jogo de verdade. Testes que passaram: `--teste-conta` no Godot 4.4.1 e no 4.7.2 (CONTA OK) e `node servidor/teste_contas.mjs` (CONTAS OK).
+
+## 24/12, 19h30: onde estou agora
+
+- Servidor oficial NO AR desde 19h21 (mundo principal, versão fbb5f92). Provado nele pela internet: entrada, golpes, eventos e ferramentas de GM; 8 jogadores com 22% de um núcleo e uns 280 KB/s; banir com recusa na volta, silenciar, revogar chave, cópia de segurança; reinício com 6 jogadores dentro e todos de volta.
+- Chave de administrador do dono guardada no computador dele; vale na próxima entrada no jogo. Atalho "Arson - Servidor" na área de trabalho.
+- Agentes, cada um na sua pasta e ramo (`arson-caminho`, `arson-baus`, `arson-aparencia`, `arson-menus`): ainda trabalhando, nada juntado nem publicado.
+- Limite do plano quase no fim às 19h30; renova às 22h30.
+
+### Próximo passo: login (ramo `conta`, pasta `arson-servidor`)
+
+O contrato já existe em `godot/scripts/net/conta.gd`; falta o miolo.
+1. Cloudflare: classe nova `Contas` (SQLite, migração v2) com contas, sessões, personagens (número de revisão e quem está jogando), cópias antigas, nomes únicos e recordes.
+2. A senha não sai do computador: o jogo faz PBKDF2 e o servidor guarda só um resumo com sal. Mínimo de 8 letras, código de recuperação mostrado uma vez, limite de tentativas.
+3. Personagens da conta em pasta própria (`user://contas/<usuario>/`): personagem, mapa e baú da casa. Envio a cada 60 a 120 s se mudou, e ao sair. O mesmo personagem não abre em dois computadores.
+4. Oferecer levar os personagens deste computador para a conta, com cópia guardada. Continua dando para jogar sem conta.
+5. Trocar as três consultas de 15 s de `player_identity.gd` por uma só a cada 60 s (senão 10 jogadores passam do limite grátis).
+6. Nomes sem repetir e Top Rank: nível, magia, produção, maior dano e maior cura por segundo.
+
+## 24/12, 23h: v0.26.78, contas e Top Rank
+
+- O primeiro código do login entrou no ramo `conta` às 20h06, feito por outra ferramenta enquanto o limite do Claude estava esgotado. Revisei e corrigi: senha embaralhada 120 mil vezes (eram 2.500); trocar ou recuperar a senha tira quem estava conectado; código de recuperação vale uma vez; 8 erros travam só para quem errou; sessão guardada como resumo; a conta joga em um computador por vez, porque o baú é um só; levar o personagem para a conta move em vez de copiar (não duplica itens); computador novo busca os personagens antes de mostrar a lista; fechar o jogo guarda em até 5 s; cópias antigas de hora em hora (12).
+- Provas: `--teste-conta-rede` com o servidor local (dois computadores de mentira, 30 conferências), `--teste-conta` e `--teste-scripts` no 4.7.2 e no 4.4.1, SINAL ok.
+- Worker publicado: versão 82002fca (anterior a6bea46f). Na máquina: `arson conta ver|codigo|soltar|voltar|suspender|liberar QUEM`.
+- Limite conhecido: o progresso ainda é calculado no computador do jogador; e quem joga sem conta pode usar um nome que já tem dono.
+- Junto: olhar para o alvo só parado (`character/actor.gd`, `--teste-olhar`). Invocação abrindo espaço na luta continua de frente (`passinho`).
+
+## 24/12, 23h50: v0.26.79, baús, summons e barra
+
+- Baús (ramo `baus`): `game/posses.gd` é a fonte única de quanto o jogador tem e de como gasta, tudo ou nada. `HouseStore.gravar_com` grava o personagem com um recibo do novo estado do baú e depois o baú; se o jogo fechar no meio, o recibo termina o serviço uma vez só. Ficaram de fora: leilão, troca, presentes, "vender tudo" e comer automático. Prova: `--teste-baus`.
+- `--teste-questfim` está desatualizado desde a v0.26.66 (procura o botão "Preciso de um lugar"): falta consertar o teste.
+- Summons: `Progressao.INVOCACOES` (outras classes) e `Necromante.GRUPO` (2 antes do Ceifador; 4, 6, 8, 10, 12, 13, 15, 16, 18). Tabela em `docs/classes-plano.md`.
+- Barra: 54 casas (`SpellBar.lugar`). As 6 novas são só do mouse e servem bem para as invocações automáticas.

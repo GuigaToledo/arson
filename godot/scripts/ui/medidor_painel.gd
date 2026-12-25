@@ -142,6 +142,7 @@ func _process(_d: float) -> void:
 	# conta mesmo fechado, para o máximo não perder o que aconteceu com o painel recolhido
 	var agora := Medidor.dps()
 	var minuto := Medidor.dps_minuto()
+	Medidor.hps()
 	if not _aberto or _dps == null:
 		return
 	_dps.text = "DPS  %s" % Medidor.texto(agora)

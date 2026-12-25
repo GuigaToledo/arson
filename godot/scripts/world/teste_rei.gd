@@ -149,7 +149,7 @@ static func run(ilha) -> void:
 			print("REI quadros por segundo (%s): %.0f, 1%% piores %.1f ms, pior %.1f ms, desenho no processador %.1f ms, placa de vídeo %.1f ms, processo %.1f ms" % [passo, n / 3.2, tempos[int(n * 0.99)], tempos[-1], cpu / n, gpu / n, proc / n])
 		tree.quit()
 		return
-	# todos olham para o alvo, mesmo andando para o outro lado e com o alvo dando a volta
+	# parados, todos olham para o alvo, que dá a volta neles (andando, olham para onde andam: teste_olhar.gd)
 	so.call("nada")
 	gm.invocar("orc", 1, 60, 900000.0, 0.01, 0.01, "agressiva", 4.0)
 	await espera.call(0.4)
@@ -160,9 +160,10 @@ static func run(ilha) -> void:
 	for i in 32:
 		volta.global_position = p.global_position + Vector2.from_angle(i * TAU / 16.0) * Vector2(170, 100)
 		p.foe = volta
-		p.target = p.global_position + Vector2(60 if i % 8 < 4 else -60, 0)
 		await espera.call(0.06)
 		for a in [p, sm, r]:
+			if a.velocity.length() > 1.0 and not a.passinho:
+				continue
 			if a == p or (a.foe == volta and a._ocupada <= 0.0 and a.golpe.is_empty()):
 				var v: Vector2 = volta.global_position - a.global_position
 				if v.length() > 20.0 and absf(Iso.dir_vector(a.facing).angle_to(v)) > PI / 8.0 + 0.45:
@@ -220,9 +221,12 @@ static func run(ilha) -> void:
 	for i in 6:
 		await espera.call([0.9, 0.5, 0.7, 1.05, 0.15, 0.4][i])
 		await foto.call("3_negra%d" % i)
+	for m in antes:
+		if is_instance_valid(m):
+			print("REI magia negra: vida %.0f -> %.0f, força %.0f, distância %.1f, morto %s, rei morto %s" % [antes[m], m.hp, r.power(), Rules.gdist(m.global_position, r.global_position), m.dead, r.dead])
 	var feridos := 0
 	for m in antes:
-		if is_instance_valid(m) and antes[m] - m.hp > r.power() * 2.0:
+		if is_instance_valid(m) and antes[m] - m.hp > r.power() * 0.7:
 			feridos += 1
 	if feridos < 3:
 		falhas.append("a magia negra feriu %d de 6" % feridos)

@@ -2,15 +2,18 @@ extends HBoxContainer
 ## Vitrine das lojas, das vendas e das recompensas: categorias em cima, itens em grade e, ao lado, o detalhe do escolhido
 ## com a comparação com o que está vestido e os botões. Clique duplo faz a primeira ação. Sem class_name: quem usa faz preload.
 ##
-## Receitas trazem também `precisa` [[material, quantos, nome?, tem?]] e `apagado` (ainda não dá).
+## Receitas trazem também `precisa` [[material, quantos, nome?, tem?, no baú?]] e `apagado` (ainda não dá).
 ## Cada entrada: {id, nome, grupo, preco, item | loot + q | pot + q | arte (+ arte_cor), texto, aviso, acoes: [[rótulo, chamada, principal, liberado]]}
 
+const Posses := preload("res://scripts/game/posses.gd")
 const LADO := 54.0
 var entradas: Array = []
 var player: Player
 ## guarda a escolha e a categoria entre uma compra e outra (o painel é refeito a cada negócio)
 var memoria := {}
 var vazio := "Nada por aqui."
+## No leilão só vale o ouro que está com o personagem.
+var so_mochila := false
 const MAXIMO := 210
 const COM_BUSCA := 36
 
@@ -172,13 +175,27 @@ func _celula(e: Dictionary) -> Control:
 		s.modulate *= Color(0.5, 0.47, 0.45)
 	elif bool(e.get("feito", false)):
 		s.modulate = Color(0.5, 0.5, 0.5)
+	if str(e.get("grupo", "")) == "No baú":  # guardado em casa: leva a figura do baú no canto
+		var b := TextureRect.new()
+		b.texture = preload("res://assets/objetos/mov_bau.png")
+		b.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		b.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		b.size = Vector2(24, 22)
+		b.position = Vector2(2, 2)
+		b.modulate = Color(2.0, 1.85, 1.6)  # a figura é escura demais nesse tamanho
+		b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		s.add_child(b)
 	v.add_child(s)
 	var p := int(e.get("preco", -1))
-	var l := UiKit.label(curto(p) if p >= 0 else str(e.get("rotulo", "")), 11, Color(1, 0.84, 0.4) if player == null or bool(e.get("venda", false)) or player.gold >= p else Color(1, 0.42, 0.34))
+	var l := UiKit.label(curto(p) if p >= 0 else str(e.get("rotulo", "")), 11, Color(1, 0.84, 0.4) if player == null or bool(e.get("venda", false)) or _ouro() >= p else Color(1, 0.42, 0.34))
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.custom_minimum_size.x = LADO
 	v.add_child(l)
 	return v
+
+
+func _ouro() -> int:
+	return player.gold if so_mochila else Posses.ouro(player)
 
 
 ## 1200 vira 1.200 e 2500000 vira 2,5 mi.
@@ -280,8 +297,8 @@ func _mostrar(e: Dictionary) -> void:
 		_atributos(corpo, e.item, bool(e.get("venda", false)))
 	var p := int(e.get("preco", -1))
 	if p >= 0:
-		var falta: bool = not bool(e.get("venda", false)) and player != null and player.gold < p
-		_linha((str(e.get("prefixo", "Pago")) + " %s de ouro" if bool(e.get("venda", false)) else "%s de ouro") % milhar(p) + (" cada" if bool(e.get("cada", false)) else "") + (" (faltam %s)" % milhar(p - player.gold) if falta else ""), 14, Color(1, 0.42, 0.34) if falta else Color(1, 0.85, 0.4))
+		var falta: bool = not bool(e.get("venda", false)) and player != null and _ouro() < p
+		_linha((str(e.get("prefixo", "Pago")) + " %s de ouro" if bool(e.get("venda", false)) else "%s de ouro") % milhar(p) + (" cada" if bool(e.get("cada", false)) else "") + (" (faltam %s)" % milhar(p - _ouro()) if falta else (" (%s do baú)" % milhar(p - player.gold) if not bool(e.get("venda", false)) and player != null and player.gold < p else "")), 14, Color(1, 0.42, 0.34) if falta else Color(1, 0.85, 0.4))
 	var bts := HFlowContainer.new()
 	bts.add_theme_constant_override("h_separation", 5)
 	bts.add_theme_constant_override("v_separation", 5)
@@ -298,7 +315,7 @@ func _precisa(onde: Control, lista: Array) -> void:
 	for m: Array in lista:
 		var id := str(m[0])
 		var quer := int(m[1])
-		var tem := int(m[3]) if m.size() > 3 else (int(player.loot.get(id, 0)) if player != null else 0)
+		var tem := int(m[3]) if m.size() > 3 else (Posses.quantos(player, id) if player != null else 0)
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 6)
 		var ic := espaco({"loot": id, "q": 1}, 30)
@@ -309,7 +326,18 @@ func _precisa(onde: Control, lista: Array) -> void:
 		n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		n.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		h.add_child(n)
-		h.add_child(UiKit.label("%s/%d" % [milhar(tem), quer], 14, Color(0.5, 0.95, 0.48) if tem >= quer else Color(1, 0.42, 0.34)))
+		var conta := VBoxContainer.new()
+		conta.add_theme_constant_override("separation", -2)
+		conta.alignment = BoxContainer.ALIGNMENT_CENTER
+		var total := UiKit.label("%s/%d" % [milhar(tem), quer], 14, Color(0.5, 0.95, 0.48) if tem >= quer else Color(1, 0.42, 0.34))
+		total.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		conta.add_child(total)
+		var bau := int(m[4]) if m.size() > 4 else (Posses.no_bau(id) if player != null and m.size() < 4 else 0)
+		if bau > 0:
+			var do_bau := UiKit.label("%s no baú" % milhar(bau), 10, UiKit.DIM)
+			do_bau.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			conta.add_child(do_bau)
+		h.add_child(conta)
 		onde.add_child(h)
 
 

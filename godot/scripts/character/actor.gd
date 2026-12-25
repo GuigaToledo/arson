@@ -122,7 +122,11 @@ var voando := false
 var no_alto := false
 
 
-## Quem este ator encara enquanto luta (jogador e invocações); null = olha para onde anda.
+## Passinho de ajuste no meio da luta (invocação abrindo espaço): anda sem tirar os olhos do alvo.
+var passinho := false
+
+
+## Quem este ator encara quando está parado (jogador e invocações). Andando, olha para onde anda.
 func _encara() -> Node2D:
 	return null
 
@@ -166,9 +170,10 @@ func move(d: Vector2, running: bool, delta: float) -> void:
 		_action_time -= delta
 		if _action_time <= 0.0:
 			anim = "idle"
-	if _encara() != null:
+	visual.recua = false
+	if (velocity.length() <= 1.0 or passinho) and _encara() != null:
 		facing = olhava
-	_olhar_alvo()
+		_olhar_alvo()
 	visual.tick(delta, facing, moving_anim(anim, velocity.length() > 1.0, running), velocity.length())
 
 

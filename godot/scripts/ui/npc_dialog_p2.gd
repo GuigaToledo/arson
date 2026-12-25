@@ -36,9 +36,9 @@ func _pocoes() -> Array:
 	var out := []
 	for k in [["hp", "Poção de vida", "Devolve vida na hora.", player.hp_pot], ["mp", "Poção de mana", "Devolve mana na hora.", player.mp_pot]]:
 		var tipo: String = k[0]
-		var acoes := [["Comprar 5", func(): call("_buy", tipo, 5), true, player.gold >= preco_pocao() * 5]]
+		var acoes := [["Comprar 5", func(): call("_buy", tipo, 5), true, _ouro() >= preco_pocao() * 5]]
 		for q in [1, 20, 100]:
-			acoes.append(["%d" % q, func(): call("_buy", tipo, q), false, player.gold >= preco_pocao() * q])
+			acoes.append(["%d" % q, func(): call("_buy", tipo, q), false, _ouro() >= preco_pocao() * q])
 		out.append({"id": tipo, "nome": k[1], "pot": tipo, "q": int(k[3]), "preco": preco_pocao(), "cada": true, "texto": "%s\nVocê tem %d." % [k[2], int(k[3])], "acoes": acoes})
 	return out
 
@@ -74,13 +74,16 @@ func _a_venda_equip() -> Array:
 			return a.level_req < b.level_req
 		return String(a.display_name) < String(b.display_name))
 	var out := []
+	var guardados := {}
+	for g in Posses.itens_bau():
+		guardados[ItemVariants.base_id(str(g))] = true
 	for it in itens:
 		var id := String(it.id)
 		var preco := item_price(id)
 		var tem := player.owns_base(id) and not Aneis.eh(id)  # anel: pode ter vários
 		out.append({"id": id, "nome": it.display_name, "item": it, "grupo": EquipSlot.slot_name(it.slot), "preco": preco, "feito": tem,
-			"aviso": "" if player.level >= it.level_req else "Você está no nível %d: dá para comprar e guardar." % player.level,
-			"acoes": [["Você já tem" if tem else "Comprar", _buy_item.bind(id, preco), true, not tem and player.gold >= preco]]})
+			"aviso": "Você já tem um no baú." if guardados.has(id) and not tem else "" if player.level >= it.level_req else "Você está no nível %d: dá para comprar e guardar." % player.level,
+			"acoes": [["Você já tem" if tem else "Comprar", _buy_item.bind(id, preco), true, not tem and _ouro() >= preco]]})
 	return out
 
 
@@ -88,7 +91,7 @@ func _a_venda_equip() -> Array:
 func _ferramenta(id: String, nome: String, preco: int, texto: String, comprar: Callable, tem := false) -> Dictionary:
 	tem = tem or player.ferramentas.has(id)
 	return {"id": id, "nome": nome, "loot": "*" + id, "grupo": "Ferramentas", "preco": -1 if tem else preco, "rotulo": "sua", "feito": tem, "texto": texto,
-		"acoes": [] if tem else [["Comprar", comprar, true, player.gold >= preco]], "aviso": "Você já tem." if tem else ""}
+		"acoes": [] if tem else [["Comprar", comprar, true, _ouro() >= preco]], "aviso": "Você já tem." if tem else ""}
 
 
 func _ferramentas() -> Array:
@@ -107,8 +110,8 @@ func _ferramentas() -> Array:
 
 func _material(id: String, grupo: String) -> Dictionary:
 	var preco: int = Loot.preco(id) * Lojas.MARGEM
-	return {"id": id, "nome": Loot.nome(id), "loot": id, "grupo": grupo, "preco": preco, "cada": true, "texto": "Você tem %d." % int(player.loot.get(id, 0)),
-		"acoes": [["Comprar 10", func(): _comprar_material(id, 10), true, player.gold >= preco * 10], ["1", func(): _comprar_material(id, 1), false, player.gold >= preco], ["50", func(): _comprar_material(id, 50), false, player.gold >= preco * 50]]}
+	return {"id": id, "nome": Loot.nome(id), "loot": id, "grupo": grupo, "preco": preco, "cada": true, "texto": "Você tem %s." % Posses.texto(player, id),
+		"acoes": [["Comprar 10", func(): _comprar_material(id, 10), true, _ouro() >= preco * 10], ["1", func(): _comprar_material(id, 1), false, _ouro() >= preco], ["50", func(): _comprar_material(id, 50), false, _ouro() >= preco * 50]]}
 
 
 ## Tobias: machado e a madeira que o jogador já sabe cortar.
@@ -129,8 +132,8 @@ func _papelaria() -> Array:
 			continue
 		var preco := 2 + faixa / 4
 		out.append({"id": "semente_%d" % faixa, "nome": "Semente de %s" % Livros.nome(faixa), "loot": "semente_%d" % faixa, "grupo": "Sementes", "preco": preco, "cada": true,
-			"texto": "Plante na plantação, fora do portão norte da cidade.\nVocê tem %d." % int(player.loot.get("semente_%d" % faixa, 0)),
-			"acoes": [["Comprar 5", func(): _comprar_semente(faixa, 5), true, player.gold >= preco * 5], ["1", func(): _comprar_semente(faixa, 1), false, player.gold >= preco], ["20", func(): _comprar_semente(faixa, 20), false, player.gold >= preco * 20]]})
+			"texto": "Plante na plantação, fora do portão norte da cidade.\nVocê tem %s." % Posses.texto(player, "semente_%d" % faixa),
+			"acoes": [["Comprar 5", func(): _comprar_semente(faixa, 5), true, _ouro() >= preco * 5], ["1", func(): _comprar_semente(faixa, 1), false, _ouro() >= preco], ["20", func(): _comprar_semente(faixa, 20), false, _ouro() >= preco * 20]]})
 	for faixa: int in Aranhas.FAIXAS:
 		if Livros.cultivo(player) >= faixa and Loot.DATA.has("folha_%d" % faixa):
 			out.append(_material("folha_%d" % faixa, "Papel"))
@@ -142,9 +145,9 @@ func _padaria() -> Array:
 	for par in Comida.PADARIA:
 		var id := str(par[0])
 		var preco := int(par[1])
-		out.append({"id": id, "nome": Loot.nome(id), "loot": id, "q": int(player.loot.get(id, 0)), "preco": preco, "texto": "%d minutos de barriga cheia: vida e mana voltam em dobro.\n\nAgora você está %s." % [Comida.segundos(id) / 60,
+		out.append({"id": id, "nome": Loot.nome(id), "loot": id, "q": Posses.quantos(player, id), "preco": preco, "texto": "%d minutos de barriga cheia: vida e mana voltam em dobro.\n\nAgora você está %s." % [Comida.segundos(id) / 60,
 			"alimentado, restam %d min" % int(ceil(player.saciedade / 60.0)) if player.alimentado() else "com fome"],
-			"acoes": [["Comer agora", func(): _comer_aqui(id, preco), true, player.gold >= preco], ["Levar", func(): _comprar_comida(id, preco), false, player.gold >= preco]]})
+			"acoes": [["Comer agora", func(): _comer_aqui(id, preco), true, _ouro() >= preco], ["Levar", func(): _comprar_comida(id, preco), false, _ouro() >= preco]]})
 	return out
 
 
@@ -177,9 +180,9 @@ func _venda_material(id: String, q: int, bau: bool) -> Dictionary:
 		else:
 			_sell(id, n)
 	return {"id": ("bau:" if bau else "") + id, "nome": Loot.nome(id), "loot": id, "q": q, "preco": Loot.preco(id), "cada": true, "venda": true,
-		"grupo": "No baú" if bau else ("Ofícios" if Loot.eh_confeccao(id) else "Saque"), "texto": "%s %d. O lote todo vale %s de ouro." % ["No baú da sua casa:" if bau else "Você tem", q, Vitrine.milhar(q * Loot.preco(id))],
+		"grupo": "No baú" if bau else ("Ofícios" if Loot.eh_confeccao(id) else "Saque"), "texto": "%s %d%s. O lote todo vale %s de ouro." % ["No baú da sua casa:" if bau else "Na mochila:", q, "" if bau or Posses.no_bau(id) == 0 else " (mais %d no baú)" % Posses.no_bau(id), Vitrine.milhar(q * Loot.preco(id))],
 		"aviso": "Material de ofício: não entra na venda em lote." if Loot.eh_confeccao(id) and not bau else "",
-		"acoes": [["Vender tudo", func(): vender.call(q), true], ["1", func(): vender.call(1)], ["10", func(): vender.call(10), false, q >= 10]]}
+		"acoes": [["Tudo do baú" if bau else "Vender tudo", func(): vender.call(q), true], ["1", func(): vender.call(1)], ["10", func(): vender.call(10), false, q >= 10]]}
 
 
 func _venda_equip(id: String, bau: bool) -> Dictionary:
@@ -203,8 +206,7 @@ func _a_vender() -> Array:
 		var it := ItemDB.get_item(str(id))
 		if it != null and not vestidos.has(str(id)) and Lojas.compra(_loja(), it):
 			out.append(_venda_equip(str(id), false))
-	if HouseStore.ilimitado():
-		HouseStore.carregar()
+	if Posses.tem_bau():
 		for k in HouseStore.saque:
 			if Loot.DATA.has(str(k)) and _aceita_saque(str(k)):
 				out.append(_venda_material(str(k), int(HouseStore.saque[k]), true))

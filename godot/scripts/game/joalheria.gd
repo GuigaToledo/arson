@@ -5,6 +5,7 @@ extends RefCounted
 ## A gema vai escrita no id do item ("anel.3#j.safira.123"), então bolsa, save e troca já servem.
 ## Sem class_name: quem usa faz preload.
 
+const Posses := preload("res://scripts/game/posses.gd")
 const FERRAMENTA := "kit_joalheiro"
 const PRECO_KIT := 800
 const PRECO_BANCADA := 5000
@@ -81,10 +82,10 @@ static func falta(pl, ordem: int, gemas: Array, colar := false) -> String:
 	if pl.nivel_de("joalheria") < nv:
 		return "joalheria nível %d" % nv
 	var m := metal(ordem)
-	if int(pl.loot.get("lingote_" + m, 0)) < LINGOTES:
+	if Posses.quantos(pl, "lingote_" + m) < LINGOTES:
 		return "%d lingotes de %s" % [LINGOTES, m]
 	for g: String in gemas:
-		if int(pl.loot.get("gema_" + g, 0)) < gemas.count(g):
+		if Posses.quantos(pl, "gema_" + g) < gemas.count(g):
 			return "%d × %s" % [gemas.count(g), GEMAS[g][0]]
 	return ""
 
@@ -96,9 +97,9 @@ static func falta_foco(pl, ordem: int, gema: String) -> String:
 	var nv: int = pl.Series.nivel_confeccao(ordem, "foco")
 	if pl.nivel_de("joalheria") < nv:
 		return "joalheria nível %d" % nv
-	if int(pl.loot.get("lingote_" + metal(ordem), 0)) < 1:
+	if Posses.quantos(pl, "lingote_" + metal(ordem)) < 1:
 		return "1 lingote de %s" % metal(ordem)
-	if int(pl.loot.get("gema_" + gema, 0)) < 1:
+	if Posses.quantos(pl, "gema_" + gema) < 1:
 		return "1 × %s" % GEMAS[gema][0]
 	return ""
 
@@ -108,10 +109,8 @@ static func criar_foco(pl, ordem: int, gema: String) -> String:
 	if por_que != "":
 		return "Falta: %s." % por_que
 	var id := "foco_" + metal(ordem)
-	if not pl.add_loot(id):
+	if not Posses.trocar(pl, 0, {"lingote_" + metal(ordem): 1, "gema_" + gema: 1}, func(): return pl.add_loot(id)):
 		return "Sem espaço na mochila."
-	pl._tirar_loot("lingote_" + metal(ordem), 1)
-	pl._tirar_loot("gema_" + gema, 1)
 	pl.ganhar_profissao("joalheria", "Joalheria", load("res://scripts/game/profissoes.gd").xp_item(int(load("res://scripts/world/rocha.gd").metais()[metal(ordem)].xp) * 2, pl.Series.nivel_confeccao(ordem, "foco")))
 	pl.save()
 	return "Você fez: %s." % Loot.nome(id)
@@ -122,11 +121,11 @@ static func criar(pl, ordem: int, colar: bool, gemas: Array) -> String:
 	if por_que != "":
 		return "Falta: %s." % por_que
 	var id := "%s.%d#j.%s.%d" % ["amu" if colar else "anel", ordem, ".".join(PackedStringArray(gemas)), randi() % 1000000]
-	if not pl.give_item(id):
-		return "Sem espaço na mochila para a joia."
-	pl._tirar_loot("lingote_" + metal(ordem), LINGOTES)
+	var gasta := {"lingote_" + metal(ordem): LINGOTES}
 	for g: String in gemas:
-		pl._tirar_loot("gema_" + g, 1)
+		gasta["gema_" + g] = gemas.count(g)
+	if not Posses.trocar(pl, 0, gasta, func(): return pl.give_item(id)):
+		return "Sem espaço na mochila para a joia."
 	pl.ganhar_profissao("joalheria", "Joalheria", load("res://scripts/game/profissoes.gd").xp_item(int(load("res://scripts/world/rocha.gd").metais()[metal(ordem)].xp) * 4, pl.Series.nivel_confeccao(ordem, "amuleto" if colar else "anel")))
 	pl.save()
 	return "Você fez: %s." % ItemDB.get_item(id).display_name

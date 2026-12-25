@@ -184,7 +184,7 @@ func _draw_nivel(c: Control, font: Font, y: float) -> void:
 	c.draw_rect(bar, Color(0.5, 0.38, 0.22), false, 1.0)
 
 
-## Barra de magias (4 fileiras de 12 casas) embaixo do Grimório, só com os ícones.
+## Barra de magias (4 fileiras de 12 casas, mais 6 à direita) embaixo do Grimório, só com os ícones.
 ## De baixo para cima: números, Alt + números, Ctrl + números e F1 a F10.
 func _draw_bar(c: Control, font: Font) -> void:
 	_slots.clear()
@@ -193,13 +193,13 @@ func _draw_bar(c: Control, font: Font) -> void:
 	var lab := "Escolha a casa:" if _sel_id != "" else "Número:"
 	c.draw_string(font, Vector2(2, y + 19), lab, HORIZONTAL_ALIGNMENT_LEFT, 100, 11, Color(1, 0.85, 0.5) if _sel_id != "" else Color(0.72, 0.66, 0.58))
 	var x0 := 104.0
-	var w := minf(46.0, (size.x - x0 - 100.0) / 12.0)
+	var w := minf(46.0, (size.x - x0 - 100.0) / 14.0)
 	for fila in range(1, SpellBar.FILEIRAS):
 		c.draw_string(font, Vector2(2, y - 33.0 * fila + 19.0), ["", "Alt + número:", "Ctrl + número:", "F1 a F10:"][fila], HORIZONTAL_ALIGNMENT_LEFT, 100, 11, Color(0.72, 0.66, 0.58))
 	_slots.resize(Player.BARRA)
 	for i in Player.BARRA:
-		var fila := int(float(i) / Player.POR_FILEIRA)
-		var r := Rect2(x0 + i % Player.POR_FILEIRA * w + 1, y - 33.0 * fila, w - 3, 30)
+		var onde := SpellBar.lugar(i)
+		var r := Rect2(x0 + onde.y * w + 1, y - 33.0 * onde.x, w - 3, 30)
 		_slots[i] = r
 		var sp := player.bar_spell(i)
 		c.draw_rect(r, Color(0.05, 0.04, 0.03, 0.92))

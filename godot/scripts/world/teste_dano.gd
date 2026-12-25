@@ -49,7 +49,7 @@ static func run(ilha) -> void:
 		p.cast_spell(N.CHAMADO)
 		await tree.create_timer(6.0).timeout
 		var M = load("res://scripts/game/morto_vivo.gd")
-		for i in 10:
+		for i in N.comuns(p):
 			var m: Monster = GameMaster.inst.invocar("minotauro_do_caos" if i % 2 == 0 else "lobo_da_entropia", 1, nivel, 0.0, 1.0, 1.0, "Padrão", 2.0)[0]
 			m.boss = false
 			p.sombras.append(M.de_pe(p, m))

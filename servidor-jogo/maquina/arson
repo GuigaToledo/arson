@@ -8,9 +8,23 @@ A=$'\e[33m'; V=$'\e[32m'; R=$'\e[31m'; C=$'\e[36m'; N=$'\e[0m'
 [ -t 1 ] || { A=; V=; R=; C=; N=; }
 export TZ=America/Sao_Paulo
 
+# o jogo já abriu o mundo desde que o serviço ligou? (o retrato de antes do reinício não conta)
+aberto() {
+  local t ini
+  systemctl is-active -q arson || return 1
+  ini="$(date -d "$(systemctl show arson -p ActiveEnterTimestamp --value)" +%s)"
+  t="$(jq -r '.t|floor' "$ESTADO" 2>/dev/null)"
+  [ "${t:-0}" -gt "$ini" ]
+}
+
 # manda uma ordem ao jogo (json) e mostra a resposta
 ordem() {
   systemctl is-active -q arson || { echo "${R}O servidor está desligado.${N} Ligue com: arson ligar"; return 1; }
+  if ! aberto; then
+    echo "O jogo está abrindo, um momento..."
+    for _ in $(seq 1 80); do aberto && break; sleep 0.5; done
+    aberto || { echo "${R}O jogo não abriu.${N} Veja: arson log"; return 1; }
+  fi
   local id resp; id="$(date +%s%N)"; resp="${PASTA:?}/respostas/${id:?}.json"
   install -d -o arson -g arson -m 700 "$PASTA" "$PASTA/ordens" "$PASTA/respostas"
   jq -c --arg id "$id" --arg de "${SUDO_USER:-servidor}" '. + {id:$id, de:$de}' <<<"$1" > "$PASTA/ordens/.$id" || return 1
@@ -33,10 +47,13 @@ status() {
   local at i; at="$(systemctl is-active arson)"
   if [ "$at" = active ]; then echo "Servidor: ${V}ligado${N} desde $(date -d "$(systemctl show arson -p ActiveEnterTimestamp --value)" '+%d/%m %H:%M')"; else echo "Servidor: ${R}$at${N}"; fi
   echo "Versão do jogo: $(cat /opt/arson/jogo.versao 2>/dev/null || echo '?')"
-  if [ -f "$ESTADO" ]; then
+  if [ "$at" = active ] && ! aberto; then
+    echo "Mundo: abrindo (leva uns 10 segundos)"
+  elif [ "$at" = active ]; then
     jq -r --argjson agora "$(date +%s)" '"Mundo: \(.estado) (sinal há \($agora - (.t|floor)) s)",
       "Jogadores: \(.jogadores|length) de \(.max)   Monstros vivos: \(.monstros)   Quadros por segundo: \(.fps)",
-      "Rede: enviando \(.kbs_env) KB/s, recebendo \(.kbs_rec) KB/s   Memória do jogo: \(.memoria) MB"' "$ESTADO" 2>/dev/null
+      "Rede: enviando \(.kbs_env) KB/s, recebendo \(.kbs_rec) KB/s"' "$ESTADO" 2>/dev/null
+    echo "Memória do jogo: $(( $(systemctl show arson -p MemoryCurrent --value) / 1048576 )) MB"
   fi
   echo "Máquina: $(uptime -p | sed 's/up /ligada há /; s/hours\?/h/; s/minutes\?/min/; s/days\?/dias/; s/weeks\?/semanas/'), carga $(cut -d' ' -f1 /proc/loadavg) de $(nproc), memória livre $(free -m | awk 'NR==2{print $7}') MB, disco livre $(df -h --output=avail / | tail -1 | xargs)"
   i="$(ip route show default | awk '{print $5; exit}')"
@@ -44,7 +61,8 @@ status() {
 }
 
 jogadores() {
-  [ -f "$ESTADO" ] || { echo "Sem informação ainda."; return; }
+  systemctl is-active -q arson || { echo "O servidor está desligado."; return; }
+  aberto || { echo "O jogo está abrindo."; return; }
   [ "$(jq '.jogadores|length' "$ESTADO")" = 0 ] && { echo "Ninguém online."; return; }
   { printf 'NOME\tNÍVEL\tCLASSE\tVIDA\tLUGAR\tONLINE\tOBS\n'
     jq -r '.jogadores[] | [.nome, .nivel, .classe, "\(.vida)%", "\(.gx),\(.gy) \(.lugar)", "\((.tempo/60)|floor) min", ([(if .gm != "" then "GM" else empty end), (if .mudo then "silenciado" else empty end), (if .suspeito > 0 then "suspeito \(.suspeito)" else empty end)]|join(", "))] | @tsv' "$ESTADO"
@@ -80,6 +98,12 @@ ${A}ARSON: administração do servidor${N}
  ${C}Game Masters${N}
   arson gm criar NOME [admin]           cria a chave de um GM (admin pode tudo)
   arson gm lista   |  arson gm revogar NOME
+ ${C}Contas dos jogadores${N} (QUEM = usuário ou nome de um personagem)
+  arson conta ver QUEM                  personagens e cópias antigas
+  arson conta codigo QUEM               novo código para quem esqueceu a senha
+  arson conta soltar QUEM               destrava a conta presa em outro computador ou por erros de senha
+  arson conta voltar QUEM CÓPIA         volta o personagem para uma cópia antiga
+  arson conta suspender QUEM  |  arson conta liberar QUEM
  ${C}Servidor${N}
   arson reiniciar [segundos]            avisa todos e reinicia
   arson parar  |  arson ligar  |  arson atualizar
@@ -109,6 +133,27 @@ gm() {
       # o próprio jogo tira o acesso na hora e apaga a chave
       ordem "$(o --arg n "$nome" '{op:"gm_revogar",nome:$n}')" ;;
     *) echo "Use: arson gm criar NOME [admin] | lista | revogar NOME" ;;
+  esac
+}
+
+conta() {
+  local op="${1:-}" quem="${2:-}" api=https://arson-sinal.arson-rpg.workers.dev r campo
+  case "$op" in ver|codigo|soltar|voltar|suspender|liberar) ;; *) echo "Use: arson conta ver|codigo|soltar|voltar|suspender|liberar QUEM"; return 1 ;; esac
+  precisa "o usuário ou o nome do personagem" "$quem"
+  for campo in usuario nome; do
+    # a senha da máquina vai pela entrada, nunca na linha de comando (que outros programas poderiam ver)
+    r="$(printf 'header = "x-servidor: %s"\n' "$(cat /etc/arson/sinal.token)" | curl -sS -m 15 -K - -X POST -H 'content-type: application/json' \
+      --data "$(jq -cn --arg op "$op" --arg c "$campo" --arg q "$quem" --arg k "${3:-}" '{op:$op,copia:$k} + {($c):$q}')" "$api/conta/admin")" || { echo "${R}O servidor de contas não respondeu.${N}"; return 1; }
+    [ "$(jq -r '.erro // ""' <<<"$r" 2>/dev/null)" = "Não achei essa conta." ] || break
+  done
+  if [ "$(jq -r '.ok' <<<"$r" 2>/dev/null)" != true ]; then echo "✘ $(jq -r '.erro // "resposta estranha"' <<<"$r" 2>/dev/null)"; return 1; fi
+  case "$op" in
+    ver) jq -r '"Conta: \(.usuario)   criada em \(.criada/1000|floor|strflocaltime("%d/%m/%Y"))   \(if .suspensa then "SUSPENSA" elif .jogando then "jogando agora" else "fora do jogo" end)",
+        (.personagens[] | "  vaga \(.vaga): \(.nome)  nível \(.nivel)  \(.vocacao)"),
+        (if (.copias|length) > 0 then "Cópias antigas:" else empty end),
+        (.copias[] | "  cópia \(.id): vaga \(.vaga), \(.quando/1000|floor|strflocaltime("%d/%m %H:%M"))")' <<<"$r" ;;
+    codigo) echo "Código novo: $(jq -r .codigo <<<"$r")"; echo "Mande só para o dono da conta. No jogo: Conta, Esqueci a senha." ;;
+    *) echo "✔ Feito." ;;
   esac
 }
 
@@ -153,6 +198,7 @@ case "$c" in
   menu) menu ;;
   status) status ;;
   jogadores|online) jogadores ;;
+  conta) conta "$@" ;;
   aviso) precisa "o texto" "${1:-}"; ordem "$(o --arg x "$*" '{op:"aviso",texto:$x}')" ;;
   falar) precisa "o texto" "${1:-}"; ordem "$(o --arg x "$*" '{op:"falar",texto:$x}')" ;;
   expulsar) precisa "o nome" "${1:-}"; n="$1"; shift; ordem "$(o --arg n "$n" --arg m "$*" '{op:"expulsar",nome:$n,motivo:$m}')" ;;

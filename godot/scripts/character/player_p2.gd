@@ -57,6 +57,7 @@ func _migrate_magia(sk: Dictionary, mv: int) -> void:
 func _load() -> void:
 	_real = {}
 	Chars.ajustar_mundo(Chars.slot)  # vale também para um código antigo importado
+	HouseStore.carregar()  # antes de qualquer gravação: honra o recibo do baú, se ficou algum
 	vocacao = str(Chars.info(Chars.slot).get("vocacao", ""))
 	aparencia = Aparencia.valida(Chars.info(Chars.slot).get("aparencia", {}))
 	if not Pilares.VOCACOES.has(vocacao):
@@ -144,9 +145,9 @@ func _load() -> void:
 		# a promoção passou do nível 60 para o 250: quem está abaixo volta a falar com o regente quando chegar lá
 		mago_real = bool(c.get_value("jogador", "mago_real", false)) and Rules.level_for(xp) >= Pilares.NIVEL_REI
 		var bb = c.get_value("jogador", "barra", [])
-		# já foram 24 casas (até a v0.26.74) e 36 (v0.26.75): com elas cheias, as magias que ficaram de fora entram nas novas
-		var sem_espaco: bool = bb is Array and bb.size() in [24, 36] and not bb.has("")
-		if bb is Array and bb.size() in [8, 16, 24, 36, BARRA]:
+		# já foram 24 casas (até a v0.26.74), 36 (v0.26.75) e 48 (v0.26.78): com elas cheias, as magias que ficaram de fora entram nas novas
+		var sem_espaco: bool = bb is Array and bb.size() in [24, 36, 48] and not bb.has("")
+		if bb is Array and bb.size() in [8, 16, 24, 36, 48, BARRA]:
 			bar = bb.map(func(x): return str(x))
 			if bar.size() == 16:
 				# barra antiga (8 + 8): a fileira de cima passa a começar na casa 13
@@ -213,6 +214,8 @@ func compactar_bolsa() -> int:
 
 
 func save() -> void:
+	if segura_save > 0:
+		return
 	compactar_bolsa()
 	var c := ConfigFile.new()
 	c.set_value("jogador", "mundo", Chars.MUNDO)
@@ -257,6 +260,8 @@ func save() -> void:
 	c.set_value("jogador", "bolsa", bag)
 	c.set_value("jogador", "saque", loot)
 	c.set_value("jogador", "equip", equipment.to_ids())
+	if not bau_recibo.is_empty():
+		c.set_value("jogador", "bau_recibo", bau_recibo)
 	if not dead:
 		c.set_value("jogador", "posicao", Iso.to_grid(global_position))
 		c.set_value("jogador", "mapa", map_hash)
@@ -358,7 +363,7 @@ func on_screen(n: Node2D) -> bool:
 	return view_world_rect().grow(-12.0).has_point(n.global_position + Vector2(0, -24)) and Rules.has_sight(global_position, n.global_position)
 
 
-## O jogador olha sempre para o alvo (o último pedido do dono: mesmo andando, e virando junto se o alvo andar).
+## Parado, o jogador olha para o alvo e vira junto se ele andar. Andando, olha para onde anda (character/actor.gd).
 func _encara() -> Node2D:
 	return foe if _alive_foe() else null
 

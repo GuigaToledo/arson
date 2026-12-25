@@ -13,6 +13,10 @@ func start_game(slot: int) -> void:
 		get_tree().create_timer(8.0).timeout.connect(func():
 			var d := DirAccess.open("user://relatorios")
 			print("RELATORIO arquivos=", d.get_files().size() if d else 0))
+	if Conta.logado() and get_tree().root.get_node_or_null("ContaGuarda") == null:
+		var guarda = load("res://scripts/net/conta_guarda.gd").new()
+		guarda.name = "ContaGuarda"
+		get_tree().root.add_child(guarda)
 	var inf := Chars.info(slot)
 	var nome: String = inf.get("nome", "")
 	_spawn_characters(inf.get("classe", "fogo"))
@@ -72,6 +76,8 @@ func start_game(slot: int) -> void:
 		_teste_questcasa.call_deferred()
 	if "--teste-bau" in OS.get_cmdline_user_args():
 		_teste_bau.call_deferred()
+	if "--teste-baus" in OS.get_cmdline_user_args():
+		load("res://scripts/world/teste_baus.gd").run.call_deferred(self)
 	if "--teste-fazendas" in OS.get_cmdline_user_args():
 		load("res://scripts/world/teste_fazendas.gd").run.call_deferred(self)
 	if "--teste-livros" in OS.get_cmdline_user_args():
@@ -265,6 +271,8 @@ func start_game(slot: int) -> void:
 	for ua in OS.get_cmdline_user_args():
 		if str(ua).begins_with("--teste-quadrados"):
 			preload("res://scripts/world/teste_quadrados.gd").run(self)
+	if "--teste-olhar" in _test_args():
+		preload("res://scripts/world/teste_olhar.gd").run(self)
 	if "--teste-ceifador" in _test_args():
 		preload("res://scripts/world/teste_ceifador.gd").run(self)
 	if "--teste-amigo" in _test_args():

@@ -75,3 +75,30 @@ Palavras do dono:
 > essa coisa do personagem estar virado sempre para o alvo deve funcionar quando ele estiver parado, quando ele andar deve virar para onde ele estiver andando se nao fica esquisito o mesmo vale para os summons, faça isso por ultimo na lista
 
 - [ ] Parado: olha para o alvo. Andando: olha para onde anda. Vale para o jogador, as invocações e os jogadores vistos pela rede.
+
+## Ordem de 24/12, 19h15: dividir o trabalho
+
+> vamos agilizando o que der para adiantar, se precisar divida as tarefas com outros agentes para acelerar o processo, o que nao for acelerar mantenha
+
+## Ordem de 24/12, 19h20: summons de elemento e níveis do Ceifador (fazer no final da lista)
+
+> devolva os summons de elementos para suas respectivas barras de elementos para as outras classes e no lugar dos 8 summons que vao sair do necromancer voce coloca niveis do ceifador que cada nivel desbloqueia uma quantidade maior de summons, para ele no nivel maximo chegar a quantidade de summons maxima atuais
+> juntando com a sua capacidade de domar outros monstros mortos para no nivel maximo voce poder ter a capacidade maxima atual
+
+- [ ] Arcanista e Druida voltam a ter os summons dos seus elementos, cada um na coluna do seu elemento no Grimório.
+- [ ] Necromancer: no lugar dos 8 summons de elemento, 8 níveis do Ceifador; cada nível libera mais invocações e mais mortos domados, até o máximo de hoje.
+
+## Ordem de 24/12, 19h25: nomes sem repetir e Top Rank (final da lista, junto das contas)
+
+> adicionar ao final da lista
+> quando criar as contas com senhas
+> quero que o servidor anote os nomes dos personagens criados para nao repetir nicks, quero fazer um rank de nivel, nivel de magia e niveis de produção e quem atingiu o dps maximo e cura maxima e colocar no menu para instigas os players a serem mais fortes top rank
+
+- [ ] O servidor guarda os nomes dos personagens e recusa nome repetido.
+- [ ] Top Rank no menu: nível, nível de magia, níveis de produção, maior dano por segundo e maior cura por segundo.
+
+## Ordem de 24/12, 19h35: coruja branca gigante do Druida (final da lista)
+
+> colocar no final da lista criar uma montaria coruja branca gigante voadora igual para o druid poder voar, colocar no mesmo nivel das montarias das outras classes para desbloquear, se precisar mova outra magia de lugar alguns niveis a frente
+
+- [ ] Montaria do Druida: coruja branca gigante que voa, no mesmo nível em que as outras classes ganham a delas.

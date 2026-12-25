@@ -103,6 +103,7 @@ var _talk: Node2D = null
 # ------------------------------------------------------------ progresso
 const Series := preload("res://scripts/equipment/item_series.gd")
 const Registro := preload("res://scripts/game/registro.gd")
+const Posses := preload("res://scripts/game/posses.gd")
 
 ## Game Master: multiplicadores de velocidade e de dano (1 = normal; só o GM mexe nisto).
 var gm_vel := 1.0
@@ -116,6 +117,9 @@ const START_BAG := ["varinha_aprendiz", "livro_feiticos", "chapeu_aprendiz", "sa
 
 ## Bolsa de saque: id do material -> quantidade (vende no Brann).
 var loot: Dictionary = {}
+## Troca que mexe também no baú de casa: a gravação espera ela terminar (posses.gd) e leva o recibo (HouseStore.gravar_com).
+var segura_save := 0
+var bau_recibo := {}
 
 
 # ------------------------------------------------------------ mochila (espaços da bolsa)
@@ -252,7 +256,7 @@ const Progressao := preload("res://scripts/game/progressao.gd")
 
 ## Casas da barra de magias: quatro fileiras de 12 (48 no total; a classe com mais magias tem 45). De baixo para cima:
 ## teclas 1 a 9 e 0, Alt + número, Ctrl + número e F1 a F10. As casas 11 e 12 de cada fileira são só do mouse.
-const BARRA := 48
+const BARRA := 54
 const POR_FILEIRA := 12
 
 

@@ -4,6 +4,7 @@ extends RefCounted
 ## Os extras ficam no save: fazenda.extras / plantio.extras = [{"x", "y", ...o mesmo do primeiro}]. Sem class_name: quem usa faz preload.
 
 const Aranhas := preload("res://scripts/game/aranhas.gd")
+const Posses := preload("res://scripts/game/posses.gd")
 const Livros := preload("res://scripts/game/livros.gd")
 const Couro := preload("res://scripts/game/couro.gd")
 const KITS := {
@@ -32,9 +33,9 @@ static func extras(pl, tipo: String) -> Array:
 
 static func toras(pl) -> int:
 	var n := 0
-	for k: String in pl.loot:
+	for k: String in Posses.materiais(pl):
 		if k.begins_with("tora_"):
-			n += int(pl.loot[k])
+			n += Posses.quantos(pl, k)
 	return n
 
 
@@ -52,17 +53,12 @@ static func fazer_kit(pl, tipo: String) -> String:
 	if por_que != "":
 		return "Falta: %s." % por_que
 	var k: Dictionary = KITS[tipo]
-	if not pl.add_loot(str(k.id)):
-		return "Sem espaço na mochila."
-	var resta := int(k.toras)
-	var minhas: Array = pl.loot.keys().filter(func(x): return str(x).begins_with("tora_"))
+	var minhas: Array = Posses.materiais(pl).filter(func(x): return str(x).begins_with("tora_"))
 	minhas.sort_custom(func(a, b): return Loot.preco(a) < Loot.preco(b))  # a madeira mais simples primeiro
-	for id: String in minhas:
-		var q := mini(resta, int(pl.loot.get(id, 0)))
-		if q > 0:
-			pl._tirar_loot(id, q)
-			resta -= q
-	Couro.gastar(pl, int(k.couro))
+	var gasta := Posses.juntar(pl, minhas, int(k.toras))
+	gasta.merge(Couro.separar(pl, int(k.couro)))
+	if not Posses.trocar(pl, 0, gasta, func(): return pl.add_loot(str(k.id))):
+		return "Sem espaço na mochila."
 	pl.ganhar_profissao("marcenaria", "Marcenaria", 60)
 	pl.save()
 	return "Você montou: %s. Use da mochila para escolher o lugar." % k.nome
@@ -71,7 +67,7 @@ static func fazer_kit(pl, tipo: String) -> String:
 ## Por que não dá para erguer com o centro em `g` ("" = dá). `ilha` responde pelo chão; vale a área toda, com uma folga.
 static func recusa(pl, ilha, tipo: String, g: Vector2) -> String:
 	var k: Dictionary = KITS[tipo]
-	if int(pl.loot.get(str(k.id), 0)) < 1:
+	if Posses.quantos(pl, str(k.id)) < 1:
 		return "Você não tem o %s" % str(k.nome).to_lower()
 	if 1 + extras(pl, tipo).size() >= maximo(pl, tipo):
 		return "Você já tem %d. O nível %d de %s libera mais um" % [maximo(pl, tipo), (maximo(pl, tipo) - 1) * 50, "criação" if tipo == "criadouro" else "cultivo"] if maximo(pl, tipo) < 6 else "Você já tem o máximo de 6"
@@ -102,7 +98,8 @@ static func recusa(pl, ilha, tipo: String, g: Vector2) -> String:
 ## Ergue: gasta o kit e guarda o lugar. Devolve o índice (1 em diante).
 static func erguer(pl, tipo: String, g: Vector2) -> int:
 	var k: Dictionary = KITS[tipo]
-	pl._tirar_loot(str(k.id), 1)
+	if not Posses.gastar(pl, str(k.id), 1):
+		return -1
 	var d: Dictionary = pl.get(str(k.dado))
 	if not d.get("extras") is Array:
 		d["extras"] = []

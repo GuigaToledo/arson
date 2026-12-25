@@ -151,7 +151,7 @@ func _a_venda(c: Array) -> void:
 	folha.add_child(v)
 	var presente: bool = id == HouseStore.CASA_PRESENTE and HouseStore.quest_casa_aceita(player)
 	var textos := ["Baú com %d espaços, dividido entre todos os seus personagens neste aparelho. Você também pode acordar aqui." % int(c[2]),
-		"Presente do templo: Lira pediu que esta casa fosse sua, sem custo." if presente else "Preço: %s de ouro. Você tem %s." % [Vitrine.milhar(int(c[1])), Vitrine.milhar(player.gold)]]
+		"Presente do templo: Lira pediu que esta casa fosse sua, sem custo." if presente else "Preço: %s de ouro. Você tem %s." % [Vitrine.milhar(int(c[1])), player.Posses.texto_ouro(player)]]
 	if _aviso != "":
 		textos.append(_aviso)
 	for tx: String in textos:

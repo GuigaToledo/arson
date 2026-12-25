@@ -5,7 +5,7 @@ extends RefCounted
 ## O nível mágico não libera nada: só aumenta dano e cura. Sem class_name: quem usa faz preload.
 
 const MAX := 5
-## Chamado do Abismo (Necromancer): uma magia de 12 níveis, uma invocação em cada (game/necromante.gd).
+## Chamado do Abismo (Necromancer): uma magia de 12 níveis: o Ceifador, o grupo dele crescendo, duas vagas de chefe e o Rei (game/necromante.gd).
 const CHAMADO := "necro:chamado"
 const NIVEIS_CHAMADO := [10, 30, 50, 70, 90, 110, 130, 150, 170, 190, 210, 230]
 const NIVEL_PRIMORDIAL := 250
@@ -32,9 +32,11 @@ const PRIMS := {
 	"necromancer": ["prim:ascensao", "prim:dizimo", "prim:lua", "prim:exercito", "prim:avatar", "prim:coracao", "prim:eclipse",
 		"prim:julgamento", "prim:dragao", "prim:fusao", "prim:trono", "prim:cata"],
 }
-## O que espera o Necromancer (as invocações dele viram uma magia só, de 12 níveis).
-const NECROMANCER := {"prim:ascensao": 250, "prim:dizimo": 264, "natureza:5": 30, "agua:5": 50, "vento:5": 70, "fogo:5": 90,
-	"terra:5": 110, "gelo:5": 130, "raio:5": 150, "lava:5": 170, "fus:5": 230}
+## Invocações de elemento (24/12/2026: voltaram do Necromancer para os braços de cada classe). Abrem já completas.
+const INVOCACOES := {
+	"arcanista": {"fogo:5": 30, "vento:5": 60, "lava:5": 90, "raio:5": 120, "fus:5@fogo": 170, "fus:5@vento": 210},
+	"druida": {"natureza:5": 30, "agua:5": 60, "terra:5": 90, "gelo:5": 120, "fus:5@natureza": 170, "fus:5@agua": 210},
+}
 
 
 ## "fus:7" e "fus:7@terra" viram a forma da tabela ("fus:7@natureza").
@@ -49,8 +51,6 @@ static func _chave(id: String, kit: String) -> String:
 ## Sem classe (Mago antigo e modos de teste) vale a tabela em que ela aparece mais cedo.
 static func nivel(id: String, vocacao: String, kit := "", n := 1) -> int:
 	if not ORDEM.has(vocacao):
-		if NECROMANCER.has(id.get_slice("@", 0)):
-			return int(NECROMANCER[id.get_slice("@", 0)])
 		var menor := NUNCA
 		for v: String in ORDEM:
 			menor = mini(menor, nivel(id, v, kit, n))
@@ -62,6 +62,8 @@ static func nivel(id: String, vocacao: String, kit := "", n := 1) -> int:
 	if id.begins_with("prim:"):
 		var k: int = (PRIMS[vocacao] as Array).find(id)
 		return int(NIVEIS_PRIM[k]) if k >= 0 else NUNCA
+	if INVOCACOES.get(vocacao, {}).has(_chave(id, kit)):
+		return int(INVOCACOES[vocacao][_chave(id, kit)])
 	var p: int = (ORDEM[vocacao] as Array).find(_chave(id, kit))
 	if p < 0:
 		return NUNCA
@@ -90,7 +92,7 @@ static func grau(id: String, vocacao: String, kit: String, nivel_pl: int) -> int
 ## O que muda ao passar do nível `de` para o `ate`: [{id, grau}], na ordem.
 static func novidades(vocacao: String, de: int, ate: int) -> Array:
 	var out := []
-	for id: String in ORDEM.get(vocacao, []) + PRIMS.get(vocacao, []):
+	for id: String in da_classe(vocacao):
 		var g := grau(id, vocacao, "", ate)
 		if g > grau(id, vocacao, "", de):
 			out.append({"id": id, "grau": g})
@@ -99,7 +101,7 @@ static func novidades(vocacao: String, de: int, ate: int) -> Array:
 
 ## Magias da classe que cabem na barra, na ordem em que abrem.
 static func da_classe(vocacao: String) -> Array:
-	return ORDEM.get(vocacao, []) + PRIMS.get(vocacao, [])
+	return ORDEM.get(vocacao, []) + INVOCACOES.get(vocacao, {}).keys() + PRIMS.get(vocacao, [])
 
 
 ## Próximo nível em que esta magia melhora (0 se já está completa).

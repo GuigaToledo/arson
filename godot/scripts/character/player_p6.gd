@@ -78,7 +78,7 @@ func gain_xp(n: int, g: int, _src: String, dividido := 1, rolar := true) -> void
 	# conta a morte para a tarefa da sacerdotisa
 	if not task.is_empty() and str(task.get("kind", "matar")) == "matar" and int(task.count) < int(task.need) and Monster.lookup(_src).get("t", "") == str(task.type):
 		task.count = int(task.count) + 1
-		if Quests.completa(task):
+		if Quests.completa(task, self):
 			CombatText.add(global_position + Vector2(0, -140), "Missão concluída! Volte até Elyra", Color(1, 0.9, 0.5), true)
 	xp += n
 	gold += g
@@ -511,7 +511,7 @@ const TECLAS := [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, 
 	KEY_F1, KEY_F2, KEY_F3, KEY_F4, KEY_F5, KEY_F6, KEY_F7, KEY_F8, KEY_F9, KEY_F10]
 
 
-## Casa da barra (0 a 47) de uma tecla, ou -1. Os números valem para a fileira da tecla segurada (nenhuma, Alt ou Ctrl; o
+## Casa da barra (0 a 47; as seis últimas são só do mouse) de uma tecla, ou -1. Os números valem para a fileira da tecla segurada (nenhuma, Alt ou Ctrl; o
 ## AltGr, que é Ctrl + Alt, conta como Alt) e F1 a F10 para a de cima.
 static func casa_da_tecla(kc: int, alt := false, ctrl := false) -> int:
 	if kc >= KEY_F1 and kc <= KEY_F10:

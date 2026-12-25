@@ -1202,10 +1202,10 @@ func _teste_classes() -> void:
 		for nv in [1, 3, 4, 60, 119, 120, 122, 152, 200, 248, 250, 263, 264, 399, 400]:
 			player.level = nv
 			var abertas: Array = todas.filter(func(x): return player.spell_unlocked(x))
-			var certas: Array = (Prog.ORDEM[voc] + Prog.PRIMS[voc]).filter(func(x): return nv >= Prog.nivel(x, voc))
+			var certas: Array = Prog.da_classe(voc).filter(func(x): return nv >= Prog.nivel(x, voc))
 			if abertas.size() != certas.size() or not abertas.all(func(x): return certas.has(x)):
 				erros.append([nv, abertas.size(), certas.size()])
-		if not (Prog.ORDEM[voc] + Prog.PRIMS[voc]).all(func(x): return player.spell_up(x) == 5 and not Spells.get_spell(x, player.classe).is_empty()):
+		if not Prog.da_classe(voc).all(func(x): return player.spell_up(x) == 5 and not Spells.get_spell(x, player.classe).is_empty()):
 			erros.append("incompletas no 400")
 		player.level = 249
 		if not Prog.ORDEM[voc].all(func(x): return player.spell_up(x) == 5) or Prog.PRIMS[voc].any(func(x): return player.spell_unlocked(x)):
@@ -1213,7 +1213,7 @@ func _teste_classes() -> void:
 		var total := 0
 		for nv in range(2, 401):
 			total += Prog.novidades(voc, nv - 1, nv).size()
-		if total != 30 + 128 + 12:
+		if total != 30 + 128 + 12 + 6:
 			erros.append("avisos %d" % total)
 		player.level = 400
 		var cata: bool = player.spell_unlocked(Pilares.CATACLISMO)

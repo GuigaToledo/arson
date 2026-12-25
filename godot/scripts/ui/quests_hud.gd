@@ -16,7 +16,7 @@ const Exclama := preload("res://scripts/character/exclama_npc.gd")
 ## "!" amarelo em quem tem missão agora (a quest em sequência e a recepcionista da guilda).
 func _marcar() -> void:
 	var quem: String = Tut.npc_alvo(player)
-	var elyra_livre: bool = player.task.is_empty() or Quests.completa(player.task)
+	var elyra_livre: bool = player.task.is_empty() or Quests.completa(player.task, player)
 	for n in get_tree().get_nodes_in_group("npcs"):
 		var ex: Node = n.get_node_or_null("Exclama")
 		var tem: bool = (quem != "" and str(n.display_name).begins_with(quem)) or (n.role == "elfa" and elyra_livre)
@@ -57,7 +57,7 @@ func recolher() -> void:
 func _cabecalho(quantas: int) -> void:
 	cabeca.visible = quantas > 0
 	var fechada := Settings.missoes_fechadas
-	var pronta: bool = fechada and ((not player.task.is_empty() and Quests.completa(player.task)) or bool(player.mochila_missao.get("feito", false)))
+	var pronta: bool = fechada and ((not player.task.is_empty() and Quests.completa(player.task, player)) or bool(player.mochila_missao.get("feito", false)))
 	var t := ("Missão cumprida!  +" if pronta else "Missões (%d)  +" % quantas) if fechada else "Missões  –"
 	if cabeca.text == t:
 		return
@@ -142,7 +142,7 @@ func andar() -> String:
 func _textos() -> Dictionary:
 	var out := {}
 	if not player.task.is_empty():
-		out["caca"] = Quests.hud(player.task)
+		out["caca"] = Quests.hud(player.task, player)
 	var mm: Dictionary = player.mochila_missao
 	if not mm.is_empty():
 		out["mochila"] = "Chefe: volte até Elyra" if bool(mm.feito) else "Chefe: derrote %s" % player.Mochilas.nome_chefe(int(mm.ordem))
@@ -191,8 +191,9 @@ func _quanto(chave: String) -> float:
 	match chave:
 		"caca":
 			var tk: Dictionary = player.task
-			var precisa := float(int(tk.get("need", 1)) + int(tk.get("need_item", 0)))
-			return clampf((mini(int(tk.get("count", 0)), int(tk.get("need", 1))) + mini(int(tk.get("count_item", 0)), int(tk.get("need_item", 0)))) / maxf(1.0, precisa), 0.0, 1.0)
+			var caca := 0 if str(tk.get("kind", "matar")) == "coletar" else int(tk.get("need", 1))
+			var precisa := float(caca + Quests.pede(tk))
+			return clampf((mini(int(tk.get("count", 0)), caca) + mini(Quests.juntou(tk, player), Quests.pede(tk))) / maxf(1.0, precisa), 0.0, 1.0)
 		"mochila":
 			return 1.0 if bool(player.mochila_missao.get("feito", false)) else 0.0
 	return float(Tut.passo(player)) / Tut.PASSOS
@@ -218,7 +219,7 @@ func alvo() -> Vector2:
 	if seguindo == "caca":
 		if player.task.is_empty():
 			return Vector2.INF
-		feito = Quests.completa(player.task)
+		feito = Quests.completa(player.task, player)
 		tipo = str(player.task.type)
 	else:
 		if player.mochila_missao.is_empty():
