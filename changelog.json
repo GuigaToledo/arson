@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.26.97",
+  "data": "2026-12-25",
+  "titulo": "Uma mochila só",
+  "itens": [
+   "Inventário: o quadradinho da mochila antiga saiu. Ficou só o da bolsa nova, em cima do amuleto. Clique nele para ver os espaços e qual é a próxima missão de chefe.",
+   "A Elyra agora diz o nome da bolsa nova que cada missão de chefe dá."
+  ]
+ },
+ {
   "versao": "0.26.96",
   "data": "2026-12-25",
   "titulo": "Vila do Cais Velho: o novo começo",
