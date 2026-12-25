@@ -23,7 +23,6 @@ var buttons: Dictionary = {}
 var loot_slots: Array[ItemSlot] = []
 var bag_slots: Array[ItemSlot] = []
 var _grade: GridContainer
-var _bt_mochila: ItemSlot
 const Ficha := preload("res://scripts/ui/ficha.gd")
 var ficha: ScrollContainer
 var _bt_ficha: Button
@@ -187,9 +186,7 @@ func _lay_show() -> void:
 		(buttons[ANEIS[i]] as Control).position = Vector2(w - 84 + i * 40, 2 + 2 * step)
 	(buttons[EquipSlot.Slot.MAIN_HAND] as Control).position = Vector2(5, 2 + 5 * step)
 	(buttons[EquipSlot.Slot.OFF_HAND] as Control).position = Vector2(w - 44, 2 + 5 * step)
-	(buttons[EquipSlot.Slot.BACKPACK] as Control).position = Vector2(w - 84, 2)
-	# em cima do amuleto
-	_bt_mochila.position = Vector2(w - 44, 2)
+	(buttons[EquipSlot.Slot.BACKPACK] as Control).position = Vector2(w - 44, 2)      # em cima do amuleto
 	_fit_portrait()
 
 
@@ -432,6 +429,7 @@ func _refresh() -> void:
 		var it := player.equipment.get_item(slot)
 		buttons[slot].set_item(it, slot)
 		buttons[slot].tooltip_text = (it.display_name + "\n" + _stats_text(it.stats)) if it else EquipSlot.slot_name(slot)
+	(buttons[EquipSlot.Slot.BACKPACK] as Control).tooltip_text += "\n%d espaços" % player.espacos()
 	_bag_ids = _bag_list()
 	var ids := _loot_list()
 	var total := 0
@@ -449,8 +447,6 @@ func _refresh() -> void:
 		_bag.append(["saque", l[0], l[1]])
 	# com mochila grande (até 1275) só desenha os usados e uma folga de livres: menos nós, menos travadas
 	_ajustar_espacos(maxi(mini(player.espacos(), _bag.size() + FOLGA_LIVRES), _bag.size()))
-	_bt_mochila.set_mochila(player.mochila)
-	_bt_mochila.tooltip_text = "%s (%d espaços)" % [player.Mochilas.nome(player.mochila, player.vocacao), player.espacos()]
 	for i in bag_slots.size():
 		var bs := bag_slots[i]
 		var e: Array = _bag[i] if i < _bag.size() else []

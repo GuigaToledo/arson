@@ -42,7 +42,7 @@ func _cycle(slot: int) -> void:
 		return
 	var cur := player.equipment.get_item(slot)
 	if slot == EquipSlot.Slot.BACKPACK and cur != null:      # a bolsa não sai das costas
-		info_label.text = "%s  ·  %d espaços\n%s" % [cur.display_name, player.espacos(), cur.detalhes]
+		_ver_mochila()
 		return
 	# o anel que está no outro dedo não entra na troca
 	if slot in ANEIS:
@@ -65,7 +65,7 @@ func _cycle(slot: int) -> void:
 
 func _ver_mochila() -> void:
 	var Mo = player.Mochilas
-	var t := "%s  ·  %d espaços" % [Mo.nome(player.mochila), player.espacos()]
+	var t := "%s  ·  %d espaços" % [Mo.nome(player.mochila, player.vocacao), player.espacos()]
 	if player.mochila >= Mo.QUANTAS:
 		t += "\nÉ a maior mochila que existe."
 	else:
@@ -190,11 +190,6 @@ func _build() -> void:
 		b.pressed.connect(_cycle.bind(slot))
 		_show.add_child(b)
 		buttons[slot] = b
-	_bt_mochila = ItemSlot.new()
-	_bt_mochila.custom_minimum_size = Vector2(38, 38)
-	_bt_mochila.size = Vector2(38, 38)
-	_bt_mochila.pressed.connect(_ver_mochila)
-	_show.add_child(_bt_mochila)
 	_show.resized.connect(_lay_show)
 
 	_stats = Control.new()

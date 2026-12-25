@@ -102,7 +102,7 @@ static func run(ilha) -> void:
 				falhas.append("%s %d: a folha inteira não voltou" % [voc, nv])
 		print("VESTIR %s níveis=%s vida=%d mana=%d defesa=%s magia=%s" % [voc, niveis, p.max_hp, p.max_mp, p.gear().get("defesa"), p.gear().get("magia")])
 		if saida != "":
-			var painel = _acha(tree.root, "panel", "_bt_mochila")
+			var painel = _acha(tree.root, "panel", "_bag_title")
 			if painel != null:
 				painel.toggle() if painel.has_method("toggle") else painel.open()
 				await tree.create_timer(1.2).timeout

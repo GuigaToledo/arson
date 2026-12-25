@@ -63,7 +63,7 @@ func _cure() -> void:
 func _missao_mochila() -> void:
 	var Mo = player.Mochilas
 	if player.entregar_mochila():
-		_render("Merecida! %s: agora você carrega %d espaços." % [Mo.nome(player.mochila), player.espacos()])
+		_render("Merecida! %s: agora você carrega %d espaços." % [Mo.nome(player.mochila, player.vocacao), player.espacos()])
 		return
 	if player.mochila_missao.is_empty():
 		var motivo: String = player.aceitar_mochila()
@@ -72,7 +72,7 @@ func _missao_mochila() -> void:
 			return
 	var o: int = player.mochila_missao.ordem
 	var m: Dictionary = Mo.missao(o)
-	_render("Para ganhar a %s (%d espaços), derrote %s em %s e volte aqui." % [Mo.nome(o), Mo.espacos(o), Mo.nome_chefe(o), str(m.onde)])
+	_render("Para ganhar a %s (%d espaços), derrote %s em %s e volte aqui." % [Mo.nome(o, player.vocacao), Mo.espacos(o), Mo.nome_chefe(o), str(m.onde)])
 
 
 ## Experiência e ouro que a tarefa paga hoje.
@@ -408,7 +408,7 @@ func _ficha_chefe() -> void:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 10)
 	h.add_child(Vitrine.espaco({"item": player.Mochilas.item(o, player.vocacao)} if player.Mochilas.item(o, player.vocacao) != null else {"mochila": o}, 56))
-	h.add_child(_texto("%s\n%d espaços (você tem %d)" % [Mo.nome(o), Mo.espacos(o), player.espacos()], 14, TINTA))
+	h.add_child(_texto("%s\n%d espaços (você tem %d)" % [Mo.nome(o, player.vocacao), Mo.espacos(o), player.espacos()], 14, TINTA))
 	v.add_child(h)
 	if mm.is_empty():
 		var nv := int(m.nivel)
