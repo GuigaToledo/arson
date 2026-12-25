@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.27.0",
+  "data": "2026-12-25",
+  "titulo": "Esconder peças e a sua aparência no inventário",
+  "itens": [
+   "O inventário agora mostra o seu personagem de verdade, com raça, pele, cabelo e barba.",
+   "Cada peça vestida tem um olhinho no canto: clique para esconder ou mostrar no personagem. Vale para capacete, peito, ombros, luvas, pernas, botas, capa, arma, escudo e mochila.",
+   "Peça escondida continua dando todos os atributos, e os outros jogadores também veem do jeito que você escolheu."
+  ]
+ },
+ {
   "versao": "0.26.99",
   "data": "2026-12-25",
   "titulo": "Guardas nos portões e combate na cidade",

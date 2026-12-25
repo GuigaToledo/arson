@@ -5,7 +5,27 @@ extends RefCounted
 ## como um código curto.
 
 const CAMPOS := ["raca", "pele", "cabelo", "cor_cabelo", "barba", "olhos", "elmo"]
+## Peças que o jogador pode esconder uma a uma (o elmo tem campo próprio, "elmo"); ficam em "ocultas", um bit por espaço.
+const OCULTAVEIS := [EquipSlot.Slot.HEAD, EquipSlot.Slot.CHEST, EquipSlot.Slot.SHOULDERS, EquipSlot.Slot.HANDS, EquipSlot.Slot.LEGS, EquipSlot.Slot.FEET,
+	EquipSlot.Slot.CAPE, EquipSlot.Slot.MAIN_HAND, EquipSlot.Slot.OFF_HAND, EquipSlot.Slot.BACKPACK]
 static var _d := {}
+
+
+## Esta peça está escondida? Os atributos dela continuam valendo.
+static func escondida(a: Dictionary, slot: int) -> bool:
+	if slot == EquipSlot.Slot.HEAD:
+		return str(a.get("elmo", "")) == "esconder"
+	return slot >= 0 and (int(a.get("ocultas", 0)) >> slot) & 1 == 1
+
+
+## A aparência com esta peça mostrada ou escondida.
+static func esconder(a: Dictionary, slot: int, sim: bool) -> Dictionary:
+	var out := valida(a)
+	if slot == EquipSlot.Slot.HEAD:
+		out.elmo = "esconder" if sim else "mostrar"
+	elif slot in OCULTAVEIS:
+		out.ocultas = (int(out.ocultas) | (1 << slot)) if sim else (int(out.ocultas) & ~(1 << slot))
+	return out
 
 
 static func dados() -> Dictionary:
@@ -17,7 +37,7 @@ static func dados() -> Dictionary:
 
 ## Igual ao corpo de sempre: quem já tinha personagem não muda de cara.
 static func padrao() -> Dictionary:
-	return {"raca": "humano", "pele": "parda", "cabelo": "nenhum", "cor_cabelo": "castanho", "barba": "nenhuma", "olhos": "castanho", "elmo": "mostrar"}
+	return {"raca": "humano", "pele": "parda", "cabelo": "nenhum", "cor_cabelo": "castanho", "barba": "nenhuma", "olhos": "castanho", "elmo": "mostrar", "ocultas": 0}
 
 
 ## Opções de um campo, na ordem da tela: [{"id", "nome", "cor"?, "desc"?}]. A pele depende da raça.
@@ -53,13 +73,17 @@ static func valida(a) -> Dictionary:
 			out[campo] = quer
 		elif not lista.any(func(o): return str(o.id) == str(out[campo])):
 			out[campo] = str(lista[0].id)
+	var bits := int(a.get("ocultas", 0)) if (a.get("ocultas", 0) is int or a.get("ocultas", 0) is float) else 0
+	for s: int in OCULTAVEIS:
+		if s != EquipSlot.Slot.HEAD:
+			out.ocultas = int(out.ocultas) | (bits & (1 << s))
 	return out
 
 
 ## Código curto para a rede (a posição de cada escolha na sua lista) e a volta.
 static func codigo(a: Dictionary) -> String:
 	var v := valida(a)
-	return ".".join(CAMPOS.map(func(c): return str(opcoes(c, str(v.raca)).map(func(o): return str(o.id)).find(str(v[c])))))
+	return ".".join(CAMPOS.map(func(c): return str(opcoes(c, str(v.raca)).map(func(o): return str(o.id)).find(str(v[c]))))) + "." + str(int(v.ocultas))
 
 
 static func ler(cod: String) -> Dictionary:
@@ -70,6 +94,8 @@ static func ler(cod: String) -> Dictionary:
 		var n := int(p[i]) if p[i].is_valid_int() else -1
 		if n >= 0 and n < lista.size():
 			out[CAMPOS[i]] = str(lista[n].id)
+	if p.size() > CAMPOS.size() and p[CAMPOS.size()].is_valid_int():
+		out["ocultas"] = int(p[CAMPOS.size()])
 	return valida(out)
 
 

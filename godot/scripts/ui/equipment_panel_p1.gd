@@ -36,13 +36,14 @@ var _tab_btns: Array = []
 var _pages: Array = []
 var _stats: Control
 var _show: Control
-var _portrait: AnimatedSprite2D
+const Boneco := preload("res://scripts/ui/boneco.gd")
+var _boneco: Boneco
 ## Conteúdo da bolsa em ordem: ["pocao", "hp"|"mp", qtd] | ["item", id] | ["saque", id, qtd].
 var _bag: Array = []
 var _bag_title: Label
 var _bag_ids: Array = []
 ## Camadas dos itens vestidos por cima do mago da vitrine.
-var _pl: Array = []
+var _olhos := {}      # espaço -> botão de mostrar/esconder a peça
 var _pl_key := ""
 
 
@@ -117,58 +118,55 @@ func _place() -> void:
 	panel.custom_minimum_size = Vector2(r.size.x, 0)
 
 
-## Itens vestidos (camadas 3D) por cima do mago da vitrine, na mesma animação.
-func _portrait_layers() -> void:
-	var key := str(player.equipment.to_ids()) + str(player.visual.corpo_atual().get_instance_id()) + str(ItemDB.Classe.Arte.versao)
-	if key == _pl_key:
-		return
-	_pl_key = key
-	for sp in _pl:
-		(sp as Node).queue_free()
-	_pl.clear()
-	var ordem := [EquipSlot.Slot.BACKPACK, EquipSlot.Slot.CAPE, EquipSlot.Slot.LEGS, EquipSlot.Slot.FEET, EquipSlot.Slot.CHEST, EquipSlot.Slot.HANDS,
-		EquipSlot.Slot.SHOULDERS, EquipSlot.Slot.ACCESSORIES, EquipSlot.Slot.HEAD, EquipSlot.Slot.MAIN_HAND, EquipSlot.Slot.OFF_HAND]
-	for s in ordem:
-		var it := player.equipment.get_item(s)
-		if it == null or player.visual.no_corpo(s):
-			continue
-		var c := EquipLayer.camada(it, player.visual.com_escudo())
-		if c.is_empty():
-			continue
-		var lp: String = c[0]
-		for par in [["", c[1]], ["_ac", c[2]]]:
-			var li := Actor.sprite_body(lp, par[0])
-			if li == null or not li.sprite_frames.has_animation("idle_S"):
-				continue
-			var sp := AnimatedSprite2D.new()
-			sp.sprite_frames = li.sprite_frames
-			sp.animation = "idle_S"
-			sp.centered = true
-			var cc: Color = par[1]
-			sp.modulate = cc
-			sp.scale = Vector2.ONE * EquipLayer.altura(_portrait.sprite_frames) / EquipLayer.altura(li.sprite_frames)
-			_portrait.add_child(sp)
-			_pl.append(sp)
-
-
+## O personagem como ele está no jogo: corpo, roupa e aparência.
 func _fit_portrait() -> void:
-	if player == null or _show == null:
+	if player == null or _show == null or _boneco == null:
 		return
-	var it: EquipmentItem = player.visual.corpo_atual() if player.visual else null
-	if it == null or it.sprite_frames == null or not it.sprite_frames.has_animation("idle_S"):
-		_portrait.visible = false
-		return
-	_portrait.visible = true
-	if _portrait.sprite_frames != it.sprite_frames:
-		_portrait.sprite_frames = it.sprite_frames
-		_portrait.play("idle_S")
-		_portrait.speed_scale = 1.6
-	_portrait_layers()
-	var th := EquipLayer.altura(_portrait.sprite_frames)
-	var k := (_show.size.y * 1.02) / maxf(1.0, th)
-	_portrait.scale = Vector2(k, k)
-	# o pé fica um pouco acima do fundo da vitrine
-	_portrait.position = Vector2(_show.size.x * 0.5, _show.size.y * 0.5 - th * k * 0.06)
+	_boneco.escala = _show.size.y * 0.80 / 96.0
+	var key := "%s %s %s %d" % [player.classe, player.equipment.to_ids(), player.aparencia, int(_show.size.y)]
+	if key != _pl_key:
+		_pl_key = key
+		_boneco.mostrar(player.classe, player.equipment.to_ids(), player.aparencia)
+	for slot: int in _olhos:
+		(_olhos[slot] as Control).visible = player.equipment.get_item(slot) != null
+		(_olhos[slot] as Control).queue_redraw()
+
+
+## Olhinho no canto do espaço: mostra ou esconde a peça no corpo, sem tirar os atributos.
+func _olho(slot: int) -> Button:
+	var b := Button.new()
+	b.flat = true
+	b.focus_mode = Control.FOCUS_NONE
+	b.position = Vector2(21, -3)
+	b.size = Vector2(20, 17)
+	b.tooltip_text = "Mostrar ou esconder no personagem. Os atributos continuam valendo."
+	for st in ["normal", "hover", "pressed"]:
+		b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+	b.draw.connect(func():
+		var fora: bool = player != null and Aparencia.escondida(player.aparencia, slot)
+		var cor := Color(1.0, 0.50, 0.42) if fora else (Color.WHITE if b.is_hovered() else Color(0.82, 0.86, 1.0, 0.9))
+		var c := b.size * 0.5
+		b.draw_style_box(UiKit.inner(Color(0.03, 0.03, 0.08, 0.88), Color(cor, 0.55), 5, 0), Rect2(Vector2(1, 1), b.size - Vector2(2, 2)))
+		var alto := PackedVector2Array()
+		var baixo := PackedVector2Array()
+		for i in 9:
+			var x := i / 8.0 * 2.0 - 1.0
+			alto.append(c + Vector2(x * 6.0, -3.6 * (1.0 - x * x)))
+			baixo.append(c + Vector2(x * 6.0, 3.6 * (1.0 - x * x)))
+		b.draw_polyline(alto, cor, 1.3, true)
+		b.draw_polyline(baixo, cor, 1.3, true)
+		b.draw_circle(c, 1.9, cor)
+		if fora:
+			b.draw_line(c + Vector2(-6, 5), c + Vector2(6, -5), cor, 1.8, true))
+	b.pressed.connect(func():
+		var sim := not Aparencia.escondida(player.aparencia, slot)
+		player.aparencia = Aparencia.esconder(player.aparencia, slot, sim)
+		Aparencia.aplicar(player.visual, player.aparencia)
+		player.save()
+		info_label.text = "%s %s. Os atributos continuam valendo." % [EquipSlot.slot_name(slot), "não aparece mais no personagem" if sim else "aparece de novo"]
+		_fit_portrait())
+	_olhos[slot] = b
+	return b
 
 
 ## Espaços em volta do mago: 5 à esquerda; à direita a mochila, o amuleto, os dois anéis, os

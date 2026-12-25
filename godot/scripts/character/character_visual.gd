@@ -128,7 +128,12 @@ func set_glow(core_col: Color, eye_col: Color) -> void:
 
 
 func com_escudo() -> bool:
-	return na_mao == "" and equipment != null and EquipLayer.eh_escudo(equipment.get_item(S.OFF_HAND))
+	return na_mao == "" and equipment != null and not escondida(S.OFF_HAND) and EquipLayer.eh_escudo(equipment.get_item(S.OFF_HAND))
+
+
+## O jogador preferiu não ver esta peça (character/aparencia.gd)? Ela continua vestida.
+func escondida(slot: int) -> bool:
+	return aparencia != null and Aparencia.escondida(aparencia.a, S.CAPE if slot == CAPE_FRONT else slot)
 
 
 ## Segundo conjunto de folhas (golpes marciais): usado quando a animação pedida está nele.
@@ -166,8 +171,8 @@ func _conferir_conjunto() -> void:
 				Classe.Arte.no().chegou.connect(_chegou_folha)
 				break
 	var nome := Classe.inteiro(equipment)
-	if aparencia != null and aparencia.a.elmo == "esconder":
-		nome = ""      # a folha única já vem com o elmo: peça por peça
+	if nome != "" and aparencia != null and Classe.ARMADURA.any(func(pc): return escondida(Classe.SLOTS[pc])):
+		nome = ""      # a folha única já vem com tudo: com alguma peça escondida, é peça por peça
 	var novo: EquipmentItem = Classe.Arte.folha(nome + "/completo") if nome != "" and Classe.Arte.tem(nome, "completo") else null
 	var modo := 0 if nome == "" else (1 if novo == null else 2)
 	if novo == conjunto and nome == _conj_nome:
@@ -392,8 +397,9 @@ func _tick_inner(delta: float, new_dir: String, new_anim: String, speed: float) 
 			ly.visible = ly.item != null and not (lod and not is_main)
 	if aparencia != null:
 		aparencia.quadro(anim, dir, _frame)
-		if layers.has(S.HEAD) and aparencia.a.elmo == "esconder":
-			layers[S.HEAD].visible = false
+		for s2 in layers:
+			if s2 != -1 and escondida(s2) and (na_mao == "" or (s2 != S.MAIN_HAND and s2 != S.OFF_HAND)):
+				layers[s2].visible = false
 	if armadura != null and na_mao == "":
 		for s3 in layers:
 			if not FORA_DA_ARMADURA.has(s3):
@@ -449,13 +455,18 @@ func _depth(slot: int, f: Vector2) -> float:
 
 ## Elmo vestido e aparecendo (cobre o cabelo)?
 func elmo_a_mostra() -> bool:
-	return equipment != null and equipment.get_item(S.HEAD) != null and (aparencia == null or aparencia.a.elmo != "esconder")
+	return equipment != null and equipment.get_item(S.HEAD) != null and not escondida(S.HEAD)
 
 
 ## A aparência mudou: monta de novo a pose na próxima vez.
 func refazer() -> void:
 	_draw_acc = 1.0
 	_conferir_conjunto()
+	for s in layers:
+		if s != -1 and armadura == null and not no_corpo(s):
+			layers[s].visible = layers[s].item != null and not escondida(s)
+	if equipment != null and not so_corpo and body_item != null:
+		_ajustar_escudo()
 	_reorder(true)
 
 

@@ -72,6 +72,39 @@ static func run(ilha) -> void:
 		await espera.call(0.7)
 		v.tick(1.0, "S", "idle", 0.0)
 		ve.call(ap._sp.size() == (raca.pecas as Array).size(), "%s: %d peças da raça" % [raca.nome, ap._sp.size()])
+	# esconder peça por peça: some do corpo, os atributos ficam, vai pela rede e volta
+	var antes_ids: Dictionary = p.equipment.to_ids()
+	for pc in ItemDB.Classe.PECAS:
+		var pe: EquipmentItem = ItemDB.get_item("classe.1.necromancer.%s" % pc)
+		if pe != null:
+			p.equipment.equip(pe)
+	await espera.call(2.0)
+	var soma := str(p.equipment.total_stats())
+	for s: int in Aparencia.OCULTAVEIS:
+		if p.equipment.get_item(s) == null:
+			continue
+		p.aparencia = Aparencia.esconder(p.aparencia, s, true)
+		Aparencia.aplicar(v, p.aparencia)
+		v.tick(1.0, "S", "idle", 0.0)
+		var so_ela: bool = v.layers.keys().all(func(k): return k == -1 or k == v.CAPE_FRONT or (v.layers[k].visible == (k != s and v.layers[k].item != null)))
+		ve.call(so_ela and v.conjunto == null or s in [EquipSlot.Slot.MAIN_HAND, EquipSlot.Slot.OFF_HAND, EquipSlot.Slot.BACKPACK] and not v.layers[s].visible, "%s escondida, o resto à vista" % EquipSlot.slot_name(s))
+		ve.call(Aparencia.ler(Aparencia.codigo(p.aparencia)) == p.aparencia and str(p.equipment.total_stats()) == soma, "%s: atributos e rede" % EquipSlot.slot_name(s))
+		p.aparencia = Aparencia.esconder(p.aparencia, s, false)
+		Aparencia.aplicar(v, p.aparencia)
+		v.tick(1.0, "S", "idle", 0.0)
+	ve.call(v.conjunto != null or v._conj_nome != "", "sem nada escondido, volta a folha inteira")
+	p.equipment.load_ids(antes_ids)
+	# o boneco do inventário é o mesmo personagem
+	p.aparencia = Aparencia.valida({"raca": "orc", "cabelo": "longo"})
+	Aparencia.aplicar(v, p.aparencia)
+	var inv = load("res://scripts/world/teste_vestir.gd")._acha(tree.root, "panel", "_bag_title")
+	inv.toggle()
+	await espera.call(0.6)
+	ve.call(inv._boneco._vis != null and inv._boneco._vis.aparencia != null and inv._boneco._vis.aparencia.a == p.aparencia, "o inventário mostra a aparência")
+	if saida != "":
+		await RenderingServer.frame_post_draw
+		ilha.get_viewport().get_texture().get_image().save_jpg(saida + "/inventario.jpg", 0.93)
+	inv.toggle()
 	# "Mudar aparência" do menu: abre, troca e guarda
 	var E = load("res://scripts/ui/espelho.gd")
 	E.abrir(ilha, p)

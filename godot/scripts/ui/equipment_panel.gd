@@ -178,9 +178,9 @@ func _build() -> void:
 	deco.set_anchors_preset(Control.PRESET_FULL_RECT)
 	deco.draw.connect(_draw_show.bind(deco))
 	_show.add_child(deco)
-	_portrait = AnimatedSprite2D.new()
-	_portrait.centered = true
-	_show.add_child(_portrait)
+	_boneco = Boneco.new()
+	_boneco.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_show.add_child(_boneco)
 	for slot in LEFT + RIGHT + ANEIS + [EquipSlot.Slot.BACKPACK, EquipSlot.Slot.MAIN_HAND, EquipSlot.Slot.OFF_HAND]:
 		var b := ItemSlot.new()
 		b.slot = slot
@@ -190,6 +190,8 @@ func _build() -> void:
 		b.pressed.connect(_cycle.bind(slot))
 		_show.add_child(b)
 		buttons[slot] = b
+		if slot in Aparencia.OCULTAVEIS:
+			b.add_child(_olho(slot))
 	_show.resized.connect(_lay_show)
 
 	_stats = Control.new()
@@ -283,8 +285,6 @@ func _unequip_all() -> void:
 
 
 func _process(_d: float) -> void:
-	for sp in _pl:
-		(sp as AnimatedSprite2D).frame = _portrait.frame
 	# o saque, o ouro e a vida mudam enquanto você caça com a bolsa aberta
 	if panel and panel.visible and Engine.get_process_frames() % 20 == 0:
 		_refresh()

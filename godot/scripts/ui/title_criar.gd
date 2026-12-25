@@ -109,7 +109,7 @@ func _palco_novo(onde: Container, larg := 340.0) -> void:
 	_bo.sem_cabeca = true
 	_bo.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(_bo)
-	_bo.mostrar(str(Pilares.VOCACOES[selected].kit), {}, _novo.aparencia)
+	_bo.mostrar(str(Pilares.VOCACOES[selected].kit), null, _novo.aparencia)
 	var g := HBoxContainer.new()
 	g.alignment = BoxContainer.ALIGNMENT_CENTER
 	g.add_theme_constant_override("separation", 8)

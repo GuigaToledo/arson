@@ -4,7 +4,7 @@ extends Control
 const LADOS := ["S", "SE", "E", "NE", "N", "NW", "W", "SW"]
 
 var classe := "fogo"
-var equip: Dictionary = {}          # vazio = os itens com que a classe começa
+var equip = null                    # espaço -> item; null = os itens com que a classe começa; {} = sem nada
 var aparencia: Dictionary = {}
 var escala := 1.6
 var lado := 0
@@ -23,7 +23,7 @@ func _ready() -> void:
 	montar()
 
 
-func mostrar(c: String, itens := {}, a := {}) -> void:
+func mostrar(c: String, itens = null, a := {}) -> void:
 	classe = c
 	equip = itens
 	aparencia = a
@@ -52,7 +52,7 @@ func montar() -> void:
 	var eq := EquipmentComponent.new()
 	_raiz.add_child(eq)
 	var ci := MageClass.info(classe)
-	if equip.is_empty():
+	if equip == null:
 		for id in ci.itens:
 			var it := ItemDB.get_item(id)
 			if not (sem_cabeca and it != null and it.slot == EquipSlot.Slot.HEAD):
