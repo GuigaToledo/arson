@@ -132,7 +132,7 @@ func _enviar_para(uid: String, e: Dictionary) -> void:
 
 func _msg(t: String) -> void:
 	if player and t != "":
-		CombatText.add(player.global_position + Vector2(0, -120), t, Color(1, 0.86, 0.5))
+		CombatText.add(player.global_position + Vector2(0, -120), t, UiKit.TITULO)
 
 
 func _sumir_pedido() -> void:

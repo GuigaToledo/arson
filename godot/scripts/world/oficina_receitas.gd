@@ -134,7 +134,7 @@ static func _do_lugar(of, topo: HBoxContainer) -> void:
 
 
 static func _texto(topo: HBoxContainer, t: String, alerta := false) -> void:
-	var l := UiKit.label(t, 13, Color(1.0, 0.7, 0.45) if alerta else Color(0.86, 0.78, 0.66))
+	var l := UiKit.label(t, 13, UiKit.AVISO if alerta else UiKit.TEXTO)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

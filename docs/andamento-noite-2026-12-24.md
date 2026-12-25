@@ -124,3 +124,9 @@ O contrato já existe em `godot/scripts/net/conta.gd`; falta o miolo.
 - `rota.gd`: portal do campo direto para outro portal ativo (`direto`); `ESPERA_PORTAL` 0,5. Prova: `--teste-portal`.
 - O jogo do dono travou ao se atualizar às 01:22 (Windows: "parou de interagir") e caiu às 23:37 e 23:57 ao fechar. Causa: fechar o motor com o mundo e a rede vivos; o jogo novo só abria depois de o antigo terminar. Agora `AppUpdate.encerrar`: abre o novo, pausa, para o desenho, fecha a conexão e termina o processo em 0,7 s. Prova: `--teste-encerrar`.
 - Ordem do dono (25/12): um teste por vez, com janela só em tela cheia no monitor 1; depois da coruja e dos menus, sem agentes.
+
+## 25/12, 1h45: v0.26.82, menus em abas e coruja do Druida
+
+- Menus: paleta e peças em `UiKit`; teclado e controle em `ui/foco.gd`; entrada dividida em `title_conta`, `title_personagens`, `title_criar`. Importar código só no painel de GM. Prova: `--teste-foco`, `--teste-fotomenu`, `--teste-fototitulo`. Controle de Xbox só simulado.
+- Coruja: `prim:coruja` (359), `druida_coruja.py`, rede com o campo `"mt"` (versão antiga mostra a nuvem). Prova: `--teste-coruja`. Falta ver com dois jogadores e com os conjuntos vestidos.
+- Top Rank: tabela `banidos` no Worker; o servidor do jogo manda a lista inteira ao abrir e a cada mudança (`servidor_admin.gd _avisar_rank`, ordem `banidos` de `/conta/admin`). Conta suspensa também some. Provado no Worker local.

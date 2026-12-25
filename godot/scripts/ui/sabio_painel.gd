@@ -4,7 +4,7 @@ extends CanvasLayer
 ## texto letra por letra com a etiqueta entre 《 》. Pequeno e discreto; some sozinho.
 
 const CIANO := Color(0.35, 0.92, 1.0)
-const OURO := Color(1.0, 0.82, 0.38)
+const OURO := UiKit.TITULO
 const LETRA := 0.028  # segundos por letra
 
 var nivel := 1
@@ -57,6 +57,9 @@ func falar(etiqueta: String, texto: String, chave := "", espera := 0.0) -> void:
 
 
 func _process(d: float) -> void:
+	visible = not Foco.prende()      # com o menu aberto o aviso cobria as abas; ele volta ao fechar
+	if not visible:
+		return
 	if not _atual.is_empty():
 		_t += d
 		var n := int(_t / LETRA)

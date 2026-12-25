@@ -3,9 +3,9 @@ extends "res://scripts/ui/npc_dialog_p1.gd"
 
 const Vitrine := preload("res://scripts/ui/vitrine.gd")
 const Retrato := preload("res://scripts/ui/retrato_vivo.gd")
-const TINTA := Color(0.17, 0.07, 0.02)
-const TINTA2 := Color(0.36, 0.2, 0.09)
-const TINTA_BOA := Color(0.12, 0.34, 0.06)
+const TINTA := UiKit.TEXTO
+const TINTA2 := UiKit.DIM
+const TINTA_BOA := UiKit.BOM
 
 ## a coluna da direita (abas e conteúdo) e a da esquerda (retrato e botões de conversa)
 var _col: VBoxContainer
@@ -308,8 +308,8 @@ func _objetivo(onde: Control, icone: Control, texto: String, tem: int, precisa: 
 	b.max_value = maxi(1, precisa)
 	b.value = tem
 	b.custom_minimum_size = Vector2(0, 9)
-	b.add_theme_stylebox_override("background", UiKit.inner(Color(0.22, 0.12, 0.05, 0.55), Color(0.2, 0.1, 0.04), 4, 0))
-	b.add_theme_stylebox_override("fill", UiKit.inner(Color(0.25, 0.5, 0.12) if feito else Color(0.62, 0.16, 0.05), Color(0.2, 0.1, 0.04), 4, 0))
+	b.add_theme_stylebox_override("background", UiKit.inner(UiKit.POCO, UiKit.FIO, 4, 0))
+	b.add_theme_stylebox_override("fill", UiKit.inner(UiKit.BOM.darkened(0.3) if feito else UiKit.ARCANO, UiKit.FIO, 4, 0))
 	v.add_child(b)
 	h.add_child(v)
 	onde.add_child(h)
@@ -355,7 +355,7 @@ func _servico(arte: String, titulo: String, texto: String, rotulo: String, cb: C
 	var v := VBoxContainer.new()
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.add_child(UiKit.title(titulo, 16))
-	v.add_child(_texto(texto, 13, Color(0.86, 0.78, 0.66)))
+	v.add_child(_texto(texto, 13, UiKit.TEXTO))
 	h.add_child(v)
 	if rotulo != "":
 		var b := UiKit.botao(rotulo, cb, 14, not feito)

@@ -104,3 +104,6 @@ Palavras do dono:
 - [ ] Montaria do Druida: coruja branca gigante que voa, no mesmo nível em que as outras classes ganham a delas.
 
 - **X) (25/12, 01:36)** "vi que ainda tem item no jogo com skin antigo e modelo antigo, quero que remova esses e deixe só os sets novos". Quem tiver peça antiga recebe a nova da mesma parte do corpo. Fazer depois de publicar a coruja.
+
+- **Y) (25/12, 01:45, fim da lista)** "quero usar o meu site www.guigatoledo.com.br para hospedar o site do jogo arson para as pessoas nao verem a conexão com o github podemos fazer uma aba ww.guigatoledo.com.br/Arson". Inclui download, novidades e endereço das atualizações. Nada que gere custo.
+- **Z) (25/12, 01:45)** "no top rank, se o personagem for deletado ou banido ele some do rank".

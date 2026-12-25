@@ -145,7 +145,7 @@ func _opcoes(l: Array) -> OptionButton:
 func _responder(r: Dictionary) -> void:
 	if is_instance_valid(_msg):
 		_msg.text = Guarda.texto(r.get("msg", ""), 200) if not r.get("msg", "") is String else str(r.msg)
-		_msg.add_theme_color_override("font_color", VERDE if r.get("ok", false) else Color(1, 0.55, 0.45))
+		_msg.add_theme_color_override("font_color", VERDE if r.get("ok", false) else UiKit.AVISO)
 	_t = 0.0
 
 

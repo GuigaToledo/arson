@@ -106,7 +106,7 @@ func _tick_reanimar(delta: float) -> void:
 	if alvo != rev_alvo:
 		rev_prog = 0.0
 	rev_alvo = alvo
-	var segurando := rev_segura or (Input.is_physical_key_pressed(KEY_F) and get_viewport().gui_get_focus_owner() == null)
+	var segurando := rev_segura or (not Foco.prende() and Input.is_physical_key_pressed(KEY_F) and get_viewport().gui_get_focus_owner() == null)
 	if rev_alvo == null or not segurando:
 		rev_prog = 0.0
 		return
@@ -121,11 +121,14 @@ func _tick_reanimar(delta: float) -> void:
 
 func _direcao_entrada() -> Vector2:
 	var d := Vector2.ZERO
+	if Foco.prende():
+		return d
 	if get_viewport().gui_get_focus_owner() == null:
-		if Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT): d.x -= 1
-		if Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT): d.x += 1
-		if Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP): d.y -= 1
-		if Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN): d.y += 1
+		var setas := not Foco.ativo()      # com uma janela aberta as setas movem o foco dela
+		if Input.is_physical_key_pressed(KEY_A) or (setas and Input.is_physical_key_pressed(KEY_LEFT)): d.x -= 1
+		if Input.is_physical_key_pressed(KEY_D) or (setas and Input.is_physical_key_pressed(KEY_RIGHT)): d.x += 1
+		if Input.is_physical_key_pressed(KEY_W) or (setas and Input.is_physical_key_pressed(KEY_UP)): d.y -= 1
+		if Input.is_physical_key_pressed(KEY_S) or (setas and Input.is_physical_key_pressed(KEY_DOWN)): d.y += 1
 	if joy.length() > 0.15:
 		d = joy
 	return d

@@ -47,8 +47,8 @@ func _ready() -> void:
 	_botao = UiKit.button("", alternar_auto, 10, true)
 	_botao.custom_minimum_size = Vector2(140, 22)  # metade do tamanho de antes
 	for estado in ["normal", "hover", "pressed"]:
-		var base := Color(0.36, 0.13, 0.04) if estado != "pressed" else Color(0.42, 0.16, 0.05)
-		_botao.add_theme_stylebox_override(estado, UiKit.inner(base.lightened(0.12 if estado == "hover" else 0.0), Color(1, 0.6, 0.25), 5, 3))
+		var base := UiKit.REALCE if estado != "pressed" else UiKit.APERTO
+		_botao.add_theme_stylebox_override(estado, UiKit.inner(base.lightened(0.12 if estado == "hover" else 0.0), UiKit.ARCANO_LUZ, 5, 3))
 	_botao.visible = false
 	_camada.add_child(_botao)
 
@@ -158,7 +158,7 @@ func _recusa(r: Node2D) -> String:
 func _comecar() -> void:
 	var recusa := _recusa(rocha)
 	if recusa != "":
-		pl._msg(recusa, Color(1.0, 0.6, 0.45))
+		pl._msg(recusa, UiKit.AVISO)
 		parar()
 		return
 	pl.target = null
@@ -213,7 +213,7 @@ func _trabalhar(delta: float) -> void:
 	var ferido: bool = pl.hp < _vida - pl.max_hp * 0.02
 	if ferido:
 		_pausar()
-		pl._msg("Trabalho pausado: você está sendo atacado", Color(1.0, 0.6, 0.45))
+		pl._msg("Trabalho pausado: você está sendo atacado", UiKit.AVISO)
 		return
 	if pl.global_position.distance_to(_onde) > 24.0 or pl.target != null:
 		_soltar()
@@ -443,7 +443,7 @@ func _draw() -> void:
 	# quanto falta da rocha ou da árvore, com a figura do que ela dá
 	var feito := 1.0 - _falta / _ciclo
 	var cor := Color.html(str(rocha.metal.cor))
-	draw_style_box(UiKit.inner(Color(0.05, 0.03, 0.025, 0.92), Color(0.72, 0.5, 0.26), 3, 0), Rect2(-29, -124, 64, 10))
+	draw_style_box(UiKit.inner(Color(UiKit.POCO, 0.92), UiKit.FIO, 3, 0), Rect2(-29, -124, 64, 10))
 	if feito > 0.03:
 		draw_style_box(UiKit.inner(cor.lightened(0.1), cor.lightened(0.45), 2, 0), Rect2(-27, -122, 60.0 * feito, 6))
 	var par := ItemSlot.mat_tex("tora" if _prof == "corte" else "minerio")

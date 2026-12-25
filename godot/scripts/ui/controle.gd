@@ -1,7 +1,7 @@
 extends Control
 ## Controle (Xbox) no computador: ao usar o controle o jogo mostra os controles de celular; ao
-## usar teclado ou mouse volta ao visual de PC. Com uma tela aberta (bolsa, menu, conversa...),
-## o analógico move um cursor, A clica e B fecha.
+## usar teclado ou mouse volta ao visual de PC. Janela aberta (bolsa, menu, conversa...) é do ajudante
+## de foco (foco.gd); o cursor daqui só entra numa tela que não esteja nele.
 ## Sem class_name: quem usa faz preload.
 
 ## Marca os cliques criados pelo cursor do controle, para não parecerem mouse de verdade.
@@ -231,6 +231,9 @@ func _process(delta: float) -> void:
 	if not ativo or hud == null or hud.player == null:
 		return
 	var tela := tela_aberta()
+	if Foco.ativo():
+		_parar()
+		return
 	if tela != "":
 		if not _cursor_on:
 			_cursor_on = true
@@ -274,11 +277,23 @@ func _process(delta: float) -> void:
 		hud.joystick.reset()
 
 
+## Janela sob o foco: o personagem para e o cursor some.
+func _parar() -> void:
+	if _cursor_on:
+		_cursor_on = false
+		queue_redraw()
+	if _andando:
+		_andando = false
+		hud.player.joy = Vector2.ZERO
+		hud.joystick.reset()
+	_eixos.clear()
+
+
 func _draw() -> void:
 	if not _cursor_on:
 		return
 	var pts := PackedVector2Array([cursor, cursor + Vector2(0, 22), cursor + Vector2(6, 17), cursor + Vector2(15, 16)])
-	draw_colored_polygon(pts, Color(1.0, 0.9, 0.55))
+	draw_colored_polygon(pts, UiKit.ARCANO_LUZ)
 	pts.append(cursor)
 	draw_polyline(pts, Color.BLACK, 2.0, true)
-	draw_arc(cursor, 12.0, 0, TAU, 24, Color(1.0, 0.85, 0.4, 0.6), 1.5, true)
+	draw_arc(cursor, 12.0, 0, TAU, 24, Color(UiKit.ARCANO_LUZ, 0.6), 1.5, true)

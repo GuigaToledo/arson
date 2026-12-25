@@ -148,6 +148,7 @@ func abrir_menu(pl, aqui := "") -> void:
 	fundo.position = r.position
 	fundo.size = r.size
 	_painel.add_child(fundo)
+	UiKit.fechar_x(fundo, fechar)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 6)
 	fundo.add_child(col)
@@ -174,11 +175,11 @@ func abrir_menu(pl, aqui := "") -> void:
 			var destino := Vector2(float(il.chegada[0]), float(il.chegada[1]))
 			lista.add_child(UiKit.botao("%s (nível %d+)" % [il.nome, int(il.faixa[0])], _ir.bind(pl, destino)))
 		else:
-			lista.add_child(UiKit.label("%s: derrote %s" % [il.nome, _nome_do_chefe(k)], 13, Color(0.55, 0.5, 0.45)))
+			lista.add_child(UiKit.label("%s: derrote %s" % [il.nome, _nome_do_chefe(k)], 13, UiKit.DIM))
 	lista.add_child(UiKit.sep())
 	lista.add_child(UiKit.label("Portais ativados", 15))
 	if pl.pontos.is_empty():
-		lista.add_child(UiKit.label("Encontre os portais espalhados pelas áreas do mapa e fique sobre eles para ativar.", 13, Color(0.55, 0.5, 0.45)))
+		lista.add_child(UiKit.label("Encontre os portais espalhados pelas áreas do mapa e fique sobre eles para ativar.", 13, UiKit.DIM))
 	var nomes: Array = pl.pontos.keys()
 	nomes.sort_custom(func(a, b): return int(isl._faixas.get(a, [0])[0]) < int(isl._faixas.get(b, [0])[0]))
 	for n: String in nomes:

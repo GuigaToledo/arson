@@ -58,7 +58,7 @@ func _draw() -> void:
 		var r: float = b[1]
 		var label := ""
 		var sid := ""
-		var col := Color(0.4, 0.35, 0.3)
+		var col := UiKit.FIO
 		var dim := 0.0
 		var cdf := 0.0
 		if i < 8:
@@ -84,19 +84,19 @@ func _draw() -> void:
 		if sid != "":
 			SpellTree.icon_round(self, c, r, sid, player.classe, player.spell_unlocked(sid), Time.get_ticks_msec() / 1000.0)
 			if _flash.has(i):
-				ElemArt.circle(self, c, r, Color(1, 0.9, 0.6, float(_flash[i]) * 0.4))
+				ElemArt.circle(self, c, r, Color(UiKit.TITULO, float(_flash[i]) * 0.4))
 		else:
-			ElemArt.circle(self, c, r, col.darkened(0.55).lerp(Color(1, 0.9, 0.6), float(_flash.get(i, 0.0)) * 0.5))
+			ElemArt.circle(self, c, r, col.darkened(0.55).lerp(UiKit.TITULO, float(_flash.get(i, 0.0)) * 0.5))
 			ElemArt.circle(self, c, r * 0.45, col)
 			ElemArt.circle(self, c, r * 0.18, Color(1, 1, 0.92))
 		if cdf > 0.0:
 			ElemArt.arc(self, c, r * 0.75, -PI / 2, -PI / 2 + TAU * cdf, 32, Color(0, 0, 0, 0.7), r * 0.5)
 		if dim > 0.0:
 			ElemArt.circle(self, c, r, Color(0, 0, 0, dim))
-		ElemArt.arc(self, c, r, 0, TAU, 40, Color(0.95, 0.8, 0.5, 0.9) if i == 0 else Color(col.lightened(0.3), 0.8), 3.0 if i == 0 else 2.0)
+		ElemArt.arc(self, c, r, 0, TAU, 40, Color(UiKit.FIO_LUZ, 0.9) if i == 0 else Color(col.lightened(0.3), 0.8), 3.0 if i == 0 else 2.0)
 		if sid != "" and player.combo_vale(sid):
 			var puls := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 110.0)
-			ElemArt.arc(self, c, r + 5.0, 0, TAU, 40, Color(1.0, 0.85, 0.2, 0.55 + 0.45 * puls), 4.0)
+			ElemArt.arc(self, c, r + 5.0, 0, TAU, 40, Color(UiKit.ARCANO_LUZ, 0.55 + 0.45 * puls), 4.0)
 		var fs := 12 if i == 0 else 9
 		var w := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		var ly := c.y + (r * 0.5 + 4 if i == 0 else r + 12)
@@ -107,10 +107,10 @@ func _draw() -> void:
 			var t: String = preload("res://scripts/ui/controle.gd").ROTULOS[i]
 			var tw := font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
 			var at := c + Vector2(r * 0.72, -r * 0.72)
-			draw_rect(Rect2(at - Vector2(tw * 0.5 + 4, 8), Vector2(tw + 8, 16)), Color(0.05, 0.04, 0.03, 0.92))
-			draw_rect(Rect2(at - Vector2(tw * 0.5 + 4, 8), Vector2(tw + 8, 16)), Color(1.0, 0.82, 0.4), false, 1.0)
-			draw_string(font, at + Vector2(-tw * 0.5, 4), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1.0, 0.95, 0.8))
+			draw_rect(Rect2(at - Vector2(tw * 0.5 + 4, 8), Vector2(tw + 8, 16)), Color(UiKit.POCO, 0.92))
+			draw_rect(Rect2(at - Vector2(tw * 0.5 + 4, 8), Vector2(tw + 8, 16)), UiKit.FIO_LUZ, false, 1.0)
+			draw_string(font, at + Vector2(-tw * 0.5, 4), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UiKit.TEXTO)
 	for t in nomes:
 		draw_string_outline(font, t[0], t[1], HORIZONTAL_ALIGNMENT_LEFT, -1, t[2], 4, Color.BLACK)
 	for t in nomes:
-		draw_string(font, t[0], t[1], HORIZONTAL_ALIGNMENT_LEFT, -1, t[2], Color(1, 0.95, 0.85))
+		draw_string(font, t[0], t[1], HORIZONTAL_ALIGNMENT_LEFT, -1, t[2], UiKit.TEXTO)

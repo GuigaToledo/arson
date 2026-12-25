@@ -3,7 +3,7 @@ extends Control
 ## mostra onde parou (para mandar print) antes de abrir o jogo em modo leve.
 
 const GAME := "res://scenes/island.tscn"
-const GOLD := Color(0.95, 0.8, 0.5)
+const GOLD := Color(0.80, 0.76, 1.0)
 
 var _status: Label
 var _upd: AppUpdate
@@ -18,7 +18,7 @@ func _ready() -> void:
 		return
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var bg := ColorRect.new()
-	bg.color = Color(0.04, 0.025, 0.02)
+	bg.color = Color(0.018, 0.020, 0.042)
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 	var c := CenterContainer.new()
@@ -47,6 +47,14 @@ func _ready() -> void:
 		b.text = "Abrir o jogo"
 		b.custom_minimum_size = Vector2(220, 48)
 		b.add_theme_font_size_override("font_size", 20)
+		# cores escritas aqui de propósito: esta tela tem de abrir mesmo se o resto do jogo não compilar
+		for est in [["normal", Color(0.235, 0.080, 0.045), Color(1.0, 0.52, 0.20)], ["hover", Color(0.340, 0.120, 0.060), Color(1.0, 0.70, 0.40)], ["pressed", Color(0.420, 0.150, 0.070), Color(1.0, 0.78, 0.50)]]:
+			var cx := StyleBoxFlat.new()
+			cx.bg_color = est[1]
+			cx.border_color = est[2]
+			cx.set_border_width_all(1)
+			cx.set_corner_radius_all(5)
+			b.add_theme_stylebox_override(est[0], cx)
 		b.pressed.connect(func():
 			_hold = false
 			_go())
@@ -55,11 +63,11 @@ func _ready() -> void:
 		v.add_child(cb)
 	# registro: caixa com rolagem ABAIXO dos botões (o botão nunca sai da tela, por maior que seja o texto)
 	if boot and boot.prev_steps != "":
-		caixa.add_child(_texto("Última abertura: " + _sem_repeticao(boot.prev_steps), 11, Color(0.6, 0.56, 0.5)))
+		caixa.add_child(_texto("Última abertura: " + _sem_repeticao(boot.prev_steps), 11, Color(0.56, 0.59, 0.72)))
 	if boot and boot.crashes >= 1:
 		var tail := Boot.log_tail()
 		if tail != "":
-			caixa.add_child(_texto(tail, 11, Color(0.75, 0.7, 0.62)))
+			caixa.add_child(_texto(tail, 11, Color(0.68, 0.71, 0.84)))
 	if caixa.get_child_count() > 0:
 		var rolagem := ScrollContainer.new()
 		rolagem.custom_minimum_size = Vector2(900, 160 if boot and boot.crashes >= 1 else 100)
@@ -67,8 +75,8 @@ func _ready() -> void:
 		rolagem.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 		var fundo := PanelContainer.new()
 		var st := StyleBoxFlat.new()
-		st.bg_color = Color(0.02, 0.015, 0.012, 0.9)
-		st.border_color = Color(0.5, 0.38, 0.22)
+		st.bg_color = Color(0.012, 0.014, 0.032, 0.9)
+		st.border_color = Color(0.27, 0.30, 0.43)
 		st.set_border_width_all(1)
 		st.set_corner_radius_all(6)
 		st.set_content_margin_all(8)
@@ -76,7 +84,7 @@ func _ready() -> void:
 		fundo.add_child(rolagem)
 		rolagem.add_child(caixa)
 		caixa.custom_minimum_size = Vector2(880, 0)
-		v.add_child(_lbl("Registro (arraste para rolar)", 11, Color(0.55, 0.5, 0.44)))
+		v.add_child(_lbl("Registro (arraste para rolar)", 11, Color(0.52, 0.55, 0.68)))
 		v.add_child(fundo)
 	# só procura atualização depois da tela aparecer (se algo travar, a tela já foi vista)
 	for i in 3:

@@ -9,8 +9,8 @@ const Posses := preload("res://scripts/game/posses.gd")
 const Aneis := preload("res://scripts/equipment/aneis.gd")
 const Comida := preload("res://scripts/game/comida.gd")
 const Amuletos := preload("res://scripts/equipment/amuletos.gd")
-const GOLD := Color(0.92, 0.82, 0.6)
-const DIM := Color(0.72, 0.66, 0.58)
+const GOLD := UiKit.TEXTO
+const DIM := UiKit.DIM
 
 ## Preço fixo de alguns itens das lojas: [id, preço]. O resto sai de item_price().
 const SHOP := [["varinha_aprendiz", 30], ["livro_feiticos", 40], ["chapeu_aprendiz", 40], ["sandalias", 20], ["manto_estudioso", 60], ["saia_linho", 30], ["colar_protecao", 150], ["turbante_mistico", 300], ["botas_ligeiras", 350], ["amuleto_mana", 400]]

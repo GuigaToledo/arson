@@ -114,7 +114,7 @@ func _build() -> void:
 
 	run_btn = RoundButton.new()
 	run_btn.text = "Correr"
-	run_btn.color = Color(0.35, 0.3, 0.22)
+	run_btn.color = UiKit.FIO
 	run_btn.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	# em cima do joystick
 	run_btn.offset_left = 69
@@ -158,7 +158,7 @@ func _build() -> void:
 	grupo_painel.name = "Grupo"
 	add_child(grupo_painel)
 
-	caido_lbl = _label(22, Color(1, 0.6, 0.45))
+	caido_lbl = _label(22, UiKit.AVISO)
 	caido_lbl.set_anchors_preset(Control.PRESET_CENTER)
 	caido_lbl.offset_left = -300
 	caido_lbl.offset_right = 300
@@ -168,7 +168,7 @@ func _build() -> void:
 	caido_lbl.visible = false
 	root.add_child(caido_lbl)
 
-	regiao_lbl = _label(34, Color(1, 0.84, 0.52))
+	regiao_lbl = _label(34, UiKit.TITULO)
 	regiao_lbl.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	regiao_lbl.offset_left = -360
 	regiao_lbl.offset_right = 360
@@ -184,7 +184,7 @@ func _build() -> void:
 	barra_chefe = chefe_barra
 
 	# dia, hora, estação e clima ficam embaixo do minimapa, na largura dele (duas linhas, letra pequena)
-	clock_lbl = _label(10, Color(0.95, 0.88, 0.7))
+	clock_lbl = _label(10, UiKit.TEXTO)
 	clock_lbl.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	clock_lbl.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	clock_lbl.offset_left = -8 - MINIMAP

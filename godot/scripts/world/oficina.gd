@@ -269,7 +269,7 @@ func _draw() -> void:
 	if not ao_ar_livre() or not _nome_visivel:
 		return
 	var txt: String = str(Spellbook.ELEMENTS[elemento].nome) if tipo == "runa" else NOMES[tipo]
-	var cor: Color = Spellbook.ELEMENTS[elemento].cor.lightened(0.3) if tipo == "runa" else Color(1.0, 0.9, 0.66)
+	var cor: Color = Spellbook.ELEMENTS[elemento].cor.lightened(0.3) if tipo == "runa" else UiKit.TEXTO
 	var fonte := ThemeDB.fallback_font
 	draw_string_outline(fonte, Vector2(-100, 24), txt, HORIZONTAL_ALIGNMENT_CENTER, 200, 13, 4, Color(0, 0, 0, 0.85))
 	draw_string(fonte, Vector2(-100, 24), txt, HORIZONTAL_ALIGNMENT_CENTER, 200, 13, cor)
@@ -335,7 +335,7 @@ func _render(aviso: String) -> void:
 	Receitas.cabecalho(self, topo)
 	if aviso != "":
 		var ruim := aviso.begins_with("Falta") or aviso.begins_with("Sem ") or aviso.begins_with("Não") or aviso.contains(" pede ")
-		_col.add_child(UiKit.label(aviso, 14, Color(1.0, 0.66, 0.45) if ruim else Color(0.72, 0.95, 0.66)))
+		_col.add_child(UiKit.label(aviso, 14, UiKit.AVISO if ruim else Color(0.72, 0.95, 0.66)))
 	var vit := Vitrine.new()
 	vit.vazio = Receitas.vazio(self)
 	_col.add_child(vit)
@@ -353,7 +353,7 @@ func _nivel_da_profissao() -> Control:
 	v.add_theme_constant_override("separation", 2)
 	v.custom_minimum_size.x = 190
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.add_child(UiKit.label("%s · nível %d" % [PROFISSOES[prof], _pl.nivel_de(prof)], 14, Color(1, 0.85, 0.45)))
+	v.add_child(UiKit.label("%s · nível %d" % [PROFISSOES[prof], _pl.nivel_de(prof)], 14, UiKit.TITULO))
 	var b := _nova_barra(8)
 	b.value = Profissoes.progresso(int(_pl.prof.get(prof, 0)))
 	v.add_child(b)
@@ -366,8 +366,8 @@ func _nova_barra(alto: float) -> ProgressBar:
 	b.step = 0.001
 	b.show_percentage = false
 	b.custom_minimum_size = Vector2(0, alto)
-	b.add_theme_stylebox_override("background", UiKit.inner(Color(0.05, 0.03, 0.025), Color(0.42, 0.3, 0.17), 3, 0))
-	b.add_theme_stylebox_override("fill", UiKit.inner(Color(0.78, 0.36, 0.1), Color(1.0, 0.72, 0.3), 3, 0))
+	b.add_theme_stylebox_override("background", UiKit.inner(UiKit.POCO, UiKit.FIO, 3, 0))
+	b.add_theme_stylebox_override("fill", UiKit.inner(UiKit.ARCANO, UiKit.FIO_LUZ, 3, 0))
 	return b
 
 
@@ -516,7 +516,7 @@ func _render_ocupado(segundos: float) -> void:
 	_barra.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_barra.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(_barra)
-	_barra_txt = UiKit.label("Trabalhando... %d s" % int(ceil(segundos)), 13, Color(0.95, 0.88, 0.7))
+	_barra_txt = UiKit.label("Trabalhando... %d s" % int(ceil(segundos)), 13, UiKit.TEXTO)
 	h.add_child(_barra_txt)
 	h.add_child(UiKit.botao("Parar", _cancelar, 12))
 	_col.add_child(h)

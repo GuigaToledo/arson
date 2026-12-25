@@ -138,12 +138,12 @@ func _process_hud(_d: float) -> void:
 		_falar_npc()
 	_posicionar_chat()
 	# magias seguradas (mouse em cima do botão, ou as teclas da barra)
-	if (game_menu and game_menu.visible) or NpcDialog.talking:
+	if Foco.prende() or NpcDialog.talking:
 		_hold.clear()
 	var held := _hold.values()
 	var foco := get_viewport().gui_get_focus_owner()
 	# escrevendo no chat (ou em outro campo), os números são texto
-	if not mobile and not (game_menu and game_menu.visible) and not (foco is LineEdit or foco is TextEdit):
+	if not mobile and not Foco.prende() and not (foco is LineEdit or foco is TextEdit):
 		for tecla: int in Player.TECLAS:
 			if Input.is_physical_key_pressed(tecla):
 				var casa := Player.casa_da_tecla(tecla, Input.is_physical_key_pressed(KEY_ALT), Input.is_physical_key_pressed(KEY_CTRL))

@@ -211,12 +211,12 @@ func atualizar() -> void:
 	for ch in _lista.get_children():
 		_lista.remove_child(ch)
 		ch.queue_free()
-	_lista.add_child(_texto("Verde e vermelho mostram o que mudou na última troca de equipamento ou subida de nível.", 11, Color(0.65, 0.6, 0.52), true))
+	_lista.add_child(_texto("Verde e vermelho mostram o que mudou na última troca de equipamento ou subida de nível.", 11, UiKit.DIM, true))
 	var secao := ""
 	for r in lista:
 		if r.s != secao:
 			secao = r.s
-			var t := _texto(secao.to_upper(), 13, Color(1.0, 0.66, 0.28))
+			var t := _texto(secao.to_upper(), 13, UiKit.AVISO)
 			t.custom_minimum_size = Vector2(0, 24)
 			t.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 			_lista.add_child(t)
@@ -224,7 +224,7 @@ func atualizar() -> void:
 		var linha := HBoxContainer.new()
 		linha.mouse_filter = Control.MOUSE_FILTER_PASS
 		linha.add_theme_constant_override("separation", 8)
-		var nome := _texto(str(r.n), 13, Color(0.9, 0.82, 0.62), true)
+		var nome := _texto(str(r.n), 13, UiKit.TEXTO, true)
 		linha.add_child(nome)
 		if r.x != null:
 			var d := variacao(r.s, r.n)
@@ -239,7 +239,7 @@ func atualizar() -> void:
 		margem.add_child(linha)
 		_lista.add_child(margem)
 		if r.d != "":
-			_lista.add_child(_texto(str(r.d), 11, Color(0.62, 0.58, 0.5), true))
+			_lista.add_child(_texto(str(r.d), 11, UiKit.DIM, true))
 
 
 func _process(delta: float) -> void:

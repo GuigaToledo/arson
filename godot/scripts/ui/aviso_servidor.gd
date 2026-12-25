@@ -3,7 +3,7 @@ extends CanvasLayer
 ## Uma de cada vez: a nova toma o lugar da anterior.
 ## Sem class_name: quem usa faz preload.
 
-const COR := Color(0.95, 0.8, 0.5)
+const COR := UiKit.TITULO
 static var _atual: CanvasLayer = null
 var _titulo: Label
 var _texto: Label
@@ -42,8 +42,8 @@ func _init() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var p := PanelContainer.new()
 	var st := StyleBoxFlat.new()
-	st.bg_color = Color(0.07, 0.04, 0.05, 0.94)
-	st.border_color = Color(0.79, 0.55, 0.24)
+	st.bg_color = Color(UiKit.NOITE, 0.94)
+	st.border_color = UiKit.FIO
 	st.set_border_width_all(2)
 	st.set_corner_radius_all(8)
 	st.content_margin_left = 22

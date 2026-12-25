@@ -1,5 +1,19 @@
 [
  {
+  "versao": "0.26.82",
+  "data": "2026-12-25",
+  "titulo": "Menus novos em abas e a coruja do Druida",
+  "itens": [
+   "Menu do jogo novo, em tela cheia com abas no alto: Mapa, Missões, Personagem, Inventário, Magias, Grande Sábio, Grupo, Top Rank, Ajustes e Sistema",
+   "Todas as janelas do jogo ganharam cores escuras e místicas, com transparência",
+   "Dá para usar os menus só com o teclado (setas, Enter, Esc, Q e E), e eles já respondem ao controle de Xbox",
+   "Criar personagem agora é em etapas, com Voltar e Avançar em todas as telas",
+   "Druida: Coruja das Neves, uma coruja branca gigante que voa com você nas costas. Abre no nível 359",
+   "A Fenda do Druida passou do nível 359 para o 366",
+   "Top Rank: personagem apagado, banido ou de conta suspensa não aparece mais"
+  ]
+ },
+ {
   "versao": "0.26.81",
   "data": "2026-12-25",
   "titulo": "Portais mais rápidos e atualização sem travar",

@@ -97,8 +97,8 @@ func montar(curto: bool) -> void:
 	_luz = _cor(Color(1.0, 0.86, 0.7, 0.0))
 	for i in 2:
 		_faixas.append(_cor(Color.BLACK))
-	_fala = _texto(21, Color(0.95, 0.83, 0.68))
-	_pula = _texto(12, Color(0.72, 0.6, 0.5))
+	_fala = _texto(21, UiKit.TEXTO)
+	_pula = _texto(12, UiKit.DIM)
 	_pula.text = "Qualquer tecla para pular"
 	_process(0.0)
 

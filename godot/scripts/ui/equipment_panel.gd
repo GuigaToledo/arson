@@ -121,8 +121,9 @@ func _equip_best() -> void:
 
 func _build() -> void:
 	panel = PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UiKit.box(Color(0.05, 0.045, 0.04, 0.97), Color(0.5, 0.42, 0.3), 6, 8))
+	panel.add_theme_stylebox_override("panel", UiKit.box(Color(UiKit.POCO, 0.97), UiKit.FIO, 6, 8))
 	add_child(panel)
+	Foco.janela(panel, toggle)
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 5)
 	panel.add_child(vb)
@@ -132,18 +133,19 @@ func _build() -> void:
 	var title := UiKit.title("Personagem", 18)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(title)
-	gold_label = UiKit.label("", 15, Color(1, 0.85, 0.35), true)
+	gold_label = UiKit.label("", 15, UiKit.MOEDA, true)
 	top.add_child(gold_label)
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(10, 0)
 	top.add_child(gap)
-	_bt_ficha = UiKit.button("Ficha completa", ver_ficha, 12, true)
+	_bt_ficha = UiKit.button("Ficha completa", ver_ficha, 12)
 	_bt_ficha.custom_minimum_size = Vector2(112, 30)
 	top.add_child(_bt_ficha)
 	var gap2 := Control.new()
 	gap2.custom_minimum_size = Vector2(8, 0)
 	top.add_child(gap2)
-	var close := UiKit.button("X", toggle, 16, true)
+	var close := UiKit.button("X", toggle, 16)
+	_bt_fechar = close
 	close.custom_minimum_size = Vector2(38, 30)
 	top.add_child(close)
 
@@ -164,8 +166,8 @@ func _build() -> void:
 	var m := ShaderMaterial.new()
 	m.shader = sh
 	m.set_shader_parameter("seed", 5.3)
-	m.set_shader_parameter("base", Color(0.07, 0.055, 0.045))
-	m.set_shader_parameter("glow", Color(0.45, 0.3, 0.18))
+	m.set_shader_parameter("base", UiKit.NOITE)
+	m.set_shader_parameter("glow", Color(0.20, 0.17, 0.42))
 	bg.material = m
 	_show.add_child(bg)
 	var deco := Control.new()
@@ -205,7 +207,7 @@ func _build() -> void:
 	_bag_title = UiKit.label("Bolsa", 14, UiKit.GOLD)
 	_bag_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tabs.add_child(_bag_title)
-	var org := UiKit.button("Organizar", _organizar, 12, true)
+	var org := UiKit.button("Organizar", _organizar, 12)
 	org.custom_minimum_size = Vector2(88, 28)
 	org.tooltip_text = "Poções, equipamentos do melhor para o pior e por último o saque"
 	tabs.add_child(org)
@@ -216,7 +218,7 @@ func _build() -> void:
 	filtro.text = "Só pegar equipamentos da minha classe, do meu nível para cima"
 	filtro.tooltip_text = "Equipamento de outra classe ou abaixo do seu nível que cair de monstro não vai para a bolsa. Itens únicos de chefe vêm sempre."
 	filtro.add_theme_font_size_override("font_size", UiKit.fs(12))
-	filtro.add_theme_color_override("font_color", Color(0.92, 0.85, 0.65))
+	filtro.add_theme_color_override("font_color", UiKit.TEXTO)
 	filtro.focus_mode = Control.FOCUS_NONE
 	filtro.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	Settings.load_all()
@@ -226,14 +228,14 @@ func _build() -> void:
 		Settings.save())
 	vb.add_child(filtro)
 	var pages := PanelContainer.new()
-	pages.add_theme_stylebox_override("panel", UiKit.inner(Color(0.06, 0.05, 0.045), Color(0.3, 0.24, 0.16), 4, 4))
+	pages.add_theme_stylebox_override("panel", UiKit.inner(UiKit.NOITE, UiKit.FIO, 4, 4))
 	vb.add_child(pages)
 	var stack := Control.new()
 	stack.custom_minimum_size = Vector2(0, 2 * (CELL + 3) + 2)
 	pages.add_child(stack)
 	_grade = _grid_page(stack).get_child(0)
 
-	info_label = UiKit.label("", 13, Color(1, 0.92, 0.75))
+	info_label = UiKit.label("", 13, UiKit.TEXTO)
 	info_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	info_label.custom_minimum_size = Vector2(0, 34)
 	vb.add_child(info_label)

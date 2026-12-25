@@ -6,7 +6,7 @@ extends "res://scripts/ui/spell_tree_p2.gd"
 ## treina o próprio elemento. Cada pilar é um braço; da borda para o centro: base, evolução, misturas,
 ## summon fundido, 3 primordiais e a central; no meio, o Cataclismo.
 
-const OURO := Color(0.85, 0.72, 0.42)
+const OURO := UiKit.TITULO
 const ROUT := 412.0
 const RIN := 130.0
 const GIRO := 4.2  # giro total do braço (rad), como no protótipo
@@ -16,6 +16,7 @@ var _nos: Array = []  # {id, pid, k, pos, r, cor, ok, ...}
 var _geo := Vector2.ZERO
 var _lado := 400.0
 var _centro := Vector2.ZERO
+var _quadro: StyleBox
 var _sel := -1
 var _hov := -1
 var _drag_id := ""
@@ -246,6 +247,42 @@ func _gui_input(e: InputEvent) -> void:
 		_drag_de = -1
 
 
+# ------------------------------------------------------------ foco (teclado e controle)
+func foco_pontos() -> Array:
+	var l := []
+	if player == null:
+		return l
+	for i in _nos.size():
+		var r := float(_nos[i].r) * 0.8
+		l.append(["n%d" % i, Rect2((_nos[i].pos as Vector2) - Vector2(r, r), Vector2(r, r) * 2.0)])
+	for j in _slots.size():
+		if _slots[j] is Rect2 and (_slots[j] as Rect2).has_area():
+			l.append(["c%d" % j, _slots[j]])
+	if _sel_id != "":
+		for ch in _chips:
+			l.append(["v" + str(ch[1]), ch[0]])
+	return l
+
+
+## Passou o foco: o painel da direita mostra a magia, como o mouse em cima.
+func foco_em(id: String) -> void:
+	_hov = int(id.substr(1)) if id.begins_with("n") else -1
+
+
+## Igual a um clique: escolhe a magia, e na casa da barra coloca a escolhida.
+func foco_usar(id: String) -> void:
+	for p in foco_pontos():
+		if p[0] != id:
+			continue
+		for apertado in [true, false]:
+			var m := InputEventMouseButton.new()
+			m.button_index = MOUSE_BUTTON_LEFT
+			m.pressed = apertado
+			m.position = (p[1] as Rect2).get_center()
+			_gui_input(m)
+		return
+
+
 # ------------------------------------------------------------ desenho
 func _draw_nivel(_c: Control, _font: Font, _y: float) -> void:
 	pass  # o nível agora é de cada elemento (painel da direita)
@@ -335,7 +372,7 @@ func _paint() -> void:
 		SpellTree.icon_round(c, p, r * 0.86, str(n.id), player.classe, ok, _t)
 		_forma(c, n, p, r, cor, 2.4 if ok else 1.2)
 		if i == _sel or (_drag_id == _da_barra(n) and str(n.k) != "i" and _drag_de < 0):
-			c.draw_arc(p, r + 8.0, 0.0, TAU, 32, Color(1, 0.9, 0.5), 2.0)
+			c.draw_arc(p, r + 8.0, 0.0, TAU, 32, UiKit.ARCANO_LUZ, 2.0)
 		elif i == _hov:
 			c.draw_arc(p, r + 6.0, 0.0, TAU, 32, Color(1, 1, 1, 0.7), 1.5)
 	_painel(c, font)
@@ -343,13 +380,13 @@ func _paint() -> void:
 	if _drag_on and _drag_id != "":
 		var gp := _mouse
 		icon(c, Rect2(gp - Vector2(17, 17), Vector2(34, 34)), _drag_id, player.classe, true, _t)
-		c.draw_rect(Rect2(gp - Vector2(17, 17), Vector2(34, 34)), Color(1, 0.85, 0.4), false, 2.0)
+		c.draw_rect(Rect2(gp - Vector2(17, 17), Vector2(34, 34)), UiKit.ARCANO_LUZ, false, 2.0)
 		if _drag_de >= 0 and _casa_em(gp) < 0:
 			# solto fora da barra = a magia sai da casa
 			c.draw_rect(Rect2(gp - Vector2(17, 17), Vector2(34, 34)), Color(1, 0.3, 0.25, 0.35))
 			c.draw_line(gp - Vector2(10, 10), gp + Vector2(10, 10), Color(1, 0.35, 0.3), 3.0)
 			c.draw_line(gp + Vector2(-10, 10), gp + Vector2(10, -10), Color(1, 0.35, 0.3), 3.0)
-			c.draw_string(font, gp + Vector2(22, 4), "Soltar aqui tira da barra", HORIZONTAL_ALIGNMENT_LEFT, 200, 12, Color(1, 0.6, 0.5))
+			c.draw_string(font, gp + Vector2(22, 4), "Soltar aqui tira da barra", HORIZONTAL_ALIGNMENT_LEFT, 200, 12, UiKit.AVISO)
 
 
 # ------------------------------------------------------------ painel de detalhes
@@ -376,11 +413,12 @@ func _painel(c: Control, font: Font) -> void:
 	var x0 := _lado + 16.0
 	var w := size.x - x0 - 6.0
 	var box := Rect2(x0, 4.0, w, size.y - BARRA_ALTURA - 12.0)
-	c.draw_rect(box, Color(0.04, 0.03, 0.07, 0.93))
-	c.draw_rect(box, Color(OURO.r, OURO.g, OURO.b, 0.7), false, 1.5)
+	if _quadro == null:
+		_quadro = UiKit.quadro(0.0)
+	c.draw_style_box(_quadro, box.grow(4.0))
 	var i := _sel if _sel >= 0 else _hov
 	if i < 0 or i >= _nos.size():
-		_ctext(c, font, box.get_center() + Vector2(0, -60), "Grimório do %s" % MageClass.display_name(player.vocacao), 16, Color(1, 0.88, 0.6))
+		_ctext(c, font, box.get_center() + Vector2(0, -60), "Grimório do %s" % MageClass.display_name(player.vocacao), 16, UiKit.TITULO)
 		c.draw_multiline_string(font, box.position + Vector2(12, box.size.y * 0.5 - 30), "Toque numa runa para ver a magia.\nArraste uma magia liberada para uma casa da barra (ou toque nela e depois na casa).\nAs magias abrem e melhoram pelo seu nível; usar qualquer uma sobe o nível mágico.", HORIZONTAL_ALIGNMENT_LEFT, w - 24, 13, 8, Color(0.8, 0.78, 0.9))
 		return
 	var n: Dictionary = _nos[i]
@@ -392,7 +430,7 @@ func _painel(c: Control, font: Font) -> void:
 	var ok := bool(n.ok)
 	var cor: Color = n.cor
 	var y := box.position.y + 22.0
-	c.draw_string(font, Vector2(x0 + 12, y), str(sp.get("nome", sid)), HORIZONTAL_ALIGNMENT_LEFT, w - 24, 17, Color(1, 0.88, 0.6))
+	c.draw_string(font, Vector2(x0 + 12, y), str(sp.get("nome", sid)), HORIZONTAL_ALIGNMENT_LEFT, w - 24, 17, UiKit.TITULO)
 	y += 20.0
 	var tipo := str(sp.get("kind", ""))
 	if str(n.k) == "e":
@@ -403,10 +441,10 @@ func _painel(c: Control, font: Font) -> void:
 		tipo = "Invocação fundida"
 	c.draw_string(font, Vector2(x0 + 12, y), tipo, HORIZONTAL_ALIGNMENT_LEFT, w - 24, 12, cor.lightened(0.3))
 	y += 18.0
-	c.draw_string(font, Vector2(x0 + 12, y), "Liberada" if ok else "Bloqueada", HORIZONTAL_ALIGNMENT_LEFT, w - 24, 13, Color(0.5, 1, 0.55) if ok else Color(1, 0.55, 0.4))
+	c.draw_string(font, Vector2(x0 + 12, y), "Liberada" if ok else "Bloqueada", HORIZONTAL_ALIGNMENT_LEFT, w - 24, 13, Color(0.5, 1, 0.55) if ok else UiKit.AVISO)
 	if not ok:
 		y += 16.0
-		c.draw_multiline_string(font, Vector2(x0 + 12, y), "Requer: " + player.spell_req(sid), HORIZONTAL_ALIGNMENT_LEFT, w - 24, 12, 3, Color(1, 0.7, 0.55))
+		c.draw_multiline_string(font, Vector2(x0 + 12, y), "Requer: " + player.spell_req(sid), HORIZONTAL_ALIGNMENT_LEFT, w - 24, 12, 3, UiKit.AVISO)
 		y += 38.0
 	else:
 		y += 8.0
@@ -416,17 +454,17 @@ func _painel(c: Control, font: Font) -> void:
 	if ok and not sp.is_empty():
 		if str(n.k) == "n" and str(sp.type) == "necro":
 			y += 34.0
-			c.draw_string(font, Vector2(x0 + 12, y), "%d de mana · recarga %d s" % [int(sp.mana), int(sp.cd)], HORIZONTAL_ALIGNMENT_LEFT, w - 24, 12, Color(1.0, 0.9, 0.62))
+			c.draw_string(font, Vector2(x0 + 12, y), "%d de mana · recarga %d s" % [int(sp.mana), int(sp.cd)], HORIZONTAL_ALIGNMENT_LEFT, w - 24, 12, UiKit.TEXTO)
 			y += 18.0
 		else:
-			c.draw_multiline_string(font, Vector2(x0 + 12, y), _numeros(sid, sp), HORIZONTAL_ALIGNMENT_LEFT, w - 24, 12, 3, Color(1.0, 0.9, 0.62))
+			c.draw_multiline_string(font, Vector2(x0 + 12, y), _numeros(sid, sp), HORIZONTAL_ALIGNMENT_LEFT, w - 24, 12, 3, UiKit.TEXTO)
 			y += 40.0
 		c.draw_string(font, Vector2(x0 + 12, y), _grau_txt(sid), HORIZONTAL_ALIGNMENT_LEFT, w - 24, 12, Color(0.7, 0.85, 1))
 		y += 16.0
 		var comp: Array = _contra(sp) if str(n.k) != "n" else [("Próxima: " + Necromante.proxima(player.level)) if sid == Necromante.CHAMADO and Necromante.proxima(player.level) != "" else "", ""]
 		c.draw_string(font, Vector2(x0 + 12, y), str(comp[0]), HORIZONTAL_ALIGNMENT_LEFT, w - 24, 11, Color(0.55, 1.0, 0.6))
 		y += 14.0
-		c.draw_string(font, Vector2(x0 + 12, y), str(comp[1]), HORIZONTAL_ALIGNMENT_LEFT, w - 24, 11, Color(1.0, 0.62, 0.5))
+		c.draw_string(font, Vector2(x0 + 12, y), str(comp[1]), HORIZONTAL_ALIGNMENT_LEFT, w - 24, 11, UiKit.AVISO)
 		y += 16.0
 		# variantes (a partir da melhoria 3), como na árvore antiga
 		var ops: Array = Variantes.opcoes(str(sp.get("type", "")))
@@ -438,9 +476,9 @@ func _painel(c: Control, font: Font) -> void:
 				var ch: String = chaves[k]
 				var r := Rect2(x0 + 12 + cw * k, y, cw - 4, 22)
 				_chips.append([r, ch])
-				c.draw_rect(r, Color(0.34, 0.24, 0.08) if ch == atual else Color(0.09, 0.07, 0.05))
-				c.draw_rect(r, Color(1, 0.82, 0.35) if ch == atual else Color(0.5, 0.38, 0.22), false, 1.5 if ch == atual else 1.0)
-				_ctext(c, font, r.get_center() + Vector2(0, 5), "Normal" if ch == "" else str(Variantes.LISTA[ch].nome), 11, Color(1, 0.94, 0.8))
+				c.draw_rect(r, UiKit.APERTO if ch == atual else UiKit.NOITE)
+				c.draw_rect(r, UiKit.ARCANO_LUZ if ch == atual else UiKit.FIO, false, 1.5 if ch == atual else 1.0)
+				_ctext(c, font, r.get_center() + Vector2(0, 5), "Normal" if ch == "" else str(Variantes.LISTA[ch].nome), 11, UiKit.TEXTO)
 	# nível mágico (um só, para todas as magias)
 	if not player.skills.get("magia", []).is_empty():
 		var sk: Array = player.skills.magia
@@ -450,15 +488,15 @@ func _painel(c: Control, font: Font) -> void:
 		var bar := Rect2(x0 + 12, by + 6, w - 24, 8)
 		c.draw_rect(bar, Color(0, 0, 0, 0.8))
 		c.draw_rect(Rect2(bar.position, Vector2(bar.size.x * f, bar.size.y)), cor)
-		c.draw_rect(bar, Color(0.5, 0.38, 0.22), false, 1.0)
+		c.draw_rect(bar, UiKit.FIO, false, 1.0)
 
 
 ## Runa que não é uma magia da barra: uma das invocações do Chamado ou uma magia que ainda não existe.
 func _painel_necro(c: Control, font: Font, n: Dictionary, x0: float, w: float, y: float) -> void:
 	var inv := str(n.k) == "i"
-	c.draw_string(font, Vector2(x0 + 12, y), str(n.nome), HORIZONTAL_ALIGNMENT_LEFT, w - 24, 17, Color(1, 0.88, 0.6))
+	c.draw_string(font, Vector2(x0 + 12, y), str(n.nome), HORIZONTAL_ALIGNMENT_LEFT, w - 24, 17, UiKit.TITULO)
 	c.draw_string(font, Vector2(x0 + 12, y + 20), "Chamado do Abismo · nível %d de 12" % int(n.grau) if inv else "%s · em breve" % str(_braco(int(n.i), "")[0]), HORIZONTAL_ALIGNMENT_LEFT, w - 24, 12, (n.cor as Color).lightened(0.3))
-	c.draw_string(font, Vector2(x0 + 12, y + 38), "Aberta" if bool(n.ok) else ("Abre no seu nível %d" if inv else "Prevista para o nível %d") % int(n.nivel), HORIZONTAL_ALIGNMENT_LEFT, w - 24, 13, Color(0.5, 1, 0.55) if bool(n.ok) else Color(1, 0.7, 0.45))
+	c.draw_string(font, Vector2(x0 + 12, y + 38), "Aberta" if bool(n.ok) else ("Abre no seu nível %d" if inv else "Prevista para o nível %d") % int(n.nivel), HORIZONTAL_ALIGNMENT_LEFT, w - 24, 13, Color(0.5, 1, 0.55) if bool(n.ok) else UiKit.AVISO)
 	c.draw_multiline_string(font, Vector2(x0 + 12, y + 62), str(n.desc) + ("\n\nFaz parte do Chamado do Abismo. Arraste para a barra para levar o Chamado." if inv else ""), HORIZONTAL_ALIGNMENT_LEFT, w - 24, 13, 12, Color(0.85, 0.82, 0.75))
 
 

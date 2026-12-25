@@ -84,7 +84,7 @@ func update_summons() -> void:
 		caixa.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var sp := AnimatedSprite2D.new()
 		caixa.add_child(sp)
-		var conta := UiKit.label("", 18, Color(1.0, 0.92, 0.75), true)
+		var conta := UiKit.label("", 18, UiKit.TEXTO, true)
 		conta.size = caixa.size
 		conta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		conta.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -220,7 +220,7 @@ func _bar(pos: Vector2, w: float, v: float, col: Color, label: String) -> void:
 	draw_rect(Rect2(pos, Vector2(w, 16)), Color(0, 0, 0, 0.6))
 	draw_rect(Rect2(pos + Vector2(2, 2), Vector2((w - 4) * clampf(v, 0, 1), 12)), col)
 	draw_rect(Rect2(pos + Vector2(2, 2), Vector2((w - 4) * clampf(v, 0, 1), 4)), col.lightened(0.3))
-	draw_rect(Rect2(pos, Vector2(w, 16)), Color(0.6, 0.48, 0.3), false, 1.5)
+	draw_rect(Rect2(pos, Vector2(w, 16)), UiKit.FIO, false, 1.5)
 	var font := ThemeDB.fallback_font
 	draw_string_outline(font, pos + Vector2(6, 13), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 3, Color.BLACK)
 	draw_string(font, pos + Vector2(6, 13), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1, 0.95, 0.9))
@@ -229,13 +229,13 @@ func _draw() -> void:
 	draw_rect(Rect2(0, 0, 64, 64), Color(0, 0, 0, 0.6))
 	if _av:
 		# fundo do avatar: luz quente de baixo, como a vitrine da ficha
-		draw_rect(Rect2(2, 2, 60, 60), Color(0.08, 0.06, 0.05))
-		ElemArt.circle(self, Vector2(32, 50), 30, Color(0.55, 0.35, 0.2, 0.25))
+		draw_rect(Rect2(2, 2, 60, 60), UiKit.NOITE)
+		ElemArt.circle(self, Vector2(32, 50), 30, Color(UiKit.ARCANO, 0.25))
 	if portrait:
 		var ts := portrait.get_size()
 		var side := minf(ts.x, ts.y * 0.66)
 		draw_texture_rect_region(portrait, Rect2(2, 2, 60, 60), Rect2((ts.x - side) * 0.5, 0, side, side))
-	draw_rect(Rect2(0, 0, 64, 64), Color(0.7, 0.55, 0.32), false, 2.0)
+	draw_rect(Rect2(0, 0, 64, 64), UiKit.FIO, false, 2.0)
 	var font := ThemeDB.fallback_font
 	# FPS embaixo do avatar (verde bom, amarelo médio, vermelho ruim)
 	var fc := Color(0.45, 1, 0.45) if fps >= 50 else (Color(1, 0.85, 0.3) if fps >= 30 else Color(1, 0.4, 0.35))
@@ -249,9 +249,9 @@ func _draw() -> void:
 		var hf: float = invoc[i][1]
 		var ix := 2.0 + (i % INV_FILA) * (INV_LADO + 4.0)
 		var iy := 86.0 + (i / INV_FILA) * (INV_LADO + 10.0)
-		draw_rect(Rect2(ix, iy, INV_LADO, INV_LADO), Color(0.08, 0.06, 0.05, 0.9))
+		draw_rect(Rect2(ix, iy, INV_LADO, INV_LADO), Color(UiKit.NOITE, 0.9))
 		ElemArt.circle(self, Vector2(ix + INV_LADO * 0.5, iy + INV_LADO * 0.8), INV_LADO * 0.45, Color(ic, 0.22))
-		draw_rect(Rect2(ix, iy, INV_LADO, INV_LADO), Color(0.7, 0.55, 0.32), false, 1.5)
+		draw_rect(Rect2(ix, iy, INV_LADO, INV_LADO), UiKit.FIO, false, 1.5)
 		draw_rect(Rect2(ix, iy + 1 + INV_LADO, INV_LADO, 5), Color(0, 0, 0, 0.7))
 		draw_rect(Rect2(ix + 1, iy + 2 + INV_LADO, (INV_LADO - 2) * clampf(hf, 0, 1), 3), Color(0.35, 0.85, 0.3) if hf > 0.35 else Color(0.9, 0.25, 0.2))
 	# membros do grupo abaixo das invocações: nome e nível em cima da foto, vida e mana ao lado
@@ -261,14 +261,14 @@ func _draw() -> void:
 		draw_string_outline(font, Vector2(2, y0 + 9), nome, HORIZONTAL_ALIGNMENT_LEFT, 130, 10, 3, Color.BLACK)
 		draw_string(font, Vector2(2, y0 + 9), nome, HORIZONTAL_ALIGNMENT_LEFT, 130, 10, Color(0.6, 1, 0.6))
 		var fy := y0 + 12.0
-		draw_rect(Rect2(2, fy, GR_LADO, GR_LADO), Color(0.08, 0.06, 0.05, 0.9))
-		draw_rect(Rect2(2, fy, GR_LADO, GR_LADO), Color(0.7, 0.55, 0.32), false, 1.5)
+		draw_rect(Rect2(2, fy, GR_LADO, GR_LADO), Color(UiKit.NOITE, 0.9))
+		draw_rect(Rect2(2, fy, GR_LADO, GR_LADO), UiKit.FIO, false, 1.5)
 		draw_rect(Rect2(GR_LADO + 8, fy + 4, 84, 12), Color(0, 0, 0, 0.65))
 		draw_rect(Rect2(GR_LADO + 9, fy + 5, 82 * clampf(float(grupo[j].hp), 0, 1), 10), Color(0.72, 0.08, 0.06))
-		draw_rect(Rect2(GR_LADO + 8, fy + 4, 84, 12), Color(0.6, 0.48, 0.3), false, 1.0)
+		draw_rect(Rect2(GR_LADO + 8, fy + 4, 84, 12), UiKit.FIO, false, 1.0)
 		draw_rect(Rect2(GR_LADO + 8, fy + 20, 84, 12), Color(0, 0, 0, 0.65))
 		draw_rect(Rect2(GR_LADO + 9, fy + 21, 82 * clampf(float(grupo[j].mp), 0, 1), 10), Color(0.12, 0.22, 0.8))
-		draw_rect(Rect2(GR_LADO + 8, fy + 20, 84, 12), Color(0.6, 0.48, 0.3), false, 1.0)
+		draw_rect(Rect2(GR_LADO + 8, fy + 20, 84, 12), UiKit.FIO, false, 1.0)
 	draw_string_outline(font, Vector2(72, 13), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color.BLACK)
 	draw_string(font, Vector2(72, 13), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.4, 0.95, 0.4))
 	_bar(Vector2(72, 19), 190, hp, Color(0.72, 0.08, 0.06), "Vida " + hp_txt)
@@ -284,14 +284,14 @@ func _draw() -> void:
 	_bar(Vector2(72, 39), 190, mp, Color(0.12, 0.22, 0.8), "Mana " + mp_txt)
 	# experiência (barra fina dourada) e ouro
 	draw_rect(Rect2(72, 58, 190, 5), Color(0, 0, 0, 0.6))
-	draw_rect(Rect2(73, 59, 188 * clampf(xp, 0, 1), 3), Color(0.95, 0.72, 0.2))
+	draw_rect(Rect2(73, 59, 188 * clampf(xp, 0, 1), 3), UiKit.ARCANO)
 	var gs := "%d ouro" % gold
 	draw_string_outline(font, Vector2(268, 63), gs, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 3, Color.BLACK)
-	draw_string(font, Vector2(268, 63), gs, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1, 0.85, 0.35))
+	draw_string(font, Vector2(268, 63), gs, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UiKit.MOEDA)
 	var larg := 210
 	if gold_bau > 0:
 		larg = 190
 		draw_string_outline(font, Vector2(268, 76), "%d no baú" % gold_bau, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 3, Color.BLACK)
-		draw_string(font, Vector2(268, 76), "%d no baú" % gold_bau, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.85, 0.78, 0.65))
+		draw_string(font, Vector2(268, 76), "%d no baú" % gold_bau, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, UiKit.TEXTO)
 	draw_string_outline(font, Vector2(72, 76), sub, HORIZONTAL_ALIGNMENT_LEFT, larg, 10, 3, Color.BLACK)
-	draw_string(font, Vector2(72, 76), sub, HORIZONTAL_ALIGNMENT_LEFT, larg, 10, Color(0.85, 0.78, 0.65))
+	draw_string(font, Vector2(72, 76), sub, HORIZONTAL_ALIGNMENT_LEFT, larg, 10, UiKit.TEXTO)

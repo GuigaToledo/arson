@@ -232,7 +232,7 @@ func _bloquear(motivo: String, ate_ms: float) -> void:
 	mk.call("ACESSO BLOQUEADO", 34, Color(1, 0.25, 0.2))
 	mk.call("Você está offline por conta do ban.", 18, Color(1, 0.9, 0.9))
 	mk.call("Sua conexão com Arson foi encerrada pela administração.", 15, Color(0.9, 0.8, 0.8))
-	mk.call("Motivo: %s" % (motivo if motivo != "" else "não informado"), 16, Color(1, 0.85, 0.6))
+	mk.call("Motivo: %s" % (motivo if motivo != "" else "não informado"), 16, UiKit.TITULO)
 	var cont: Label = mk.call("", 20, Color(1, 1, 1))
 	var timer := Timer.new()
 	timer.wait_time = 0.5

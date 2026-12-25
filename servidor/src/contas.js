@@ -15,6 +15,8 @@ const HEX32 = /^[0-9a-f]{32}$/;
 const HEX64 = /^[0-9a-f]{64}$/;
 const CAT_FIXA = new Set(["nivel", "magia", "producao", "dano", "cura"]);
 const OFICIO = /^producao:[a-z0-9_]{1,24}$/;
+// quem aparece no Top Rank: nem conta suspensa, nem personagem banido (o apagado já perde as marcas em /conta/apagar)
+const NO_RANK = " AND usuario NOT IN (SELECT usuario FROM contas WHERE suspensa = 1) AND nome_chave NOT IN (SELECT nome_chave FROM banidos WHERE ate = 0 OR ate > ?)";
 const LIMITE = { criar: 5, entrar: 12, nome: 40, ranking: 40, guardar: 30, pulso: 60, admin_erro: 5 };
 const FALHAS_MAX = 8;            // por usuário e endereço
 const FALHAS_CONTA = 60;         // somando todos os endereços (assim ninguém tranca a conta dos outros com 8 erros)
@@ -175,6 +177,7 @@ function garantir(sql) {
     quando INTEGER NOT NULL,
     PRIMARY KEY (categoria, nome_chave)
   )`);
+  sql.exec("CREATE TABLE IF NOT EXISTS banidos (nome_chave TEXT PRIMARY KEY, ate INTEGER NOT NULL)");
   sql.exec(`CREATE TABLE IF NOT EXISTS copias (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     usuario TEXT NOT NULL,
@@ -276,6 +279,16 @@ export class Contas {
   // ---- a equipe, pela máquina do servidor (comando "arson conta")
   async admin(corpo, agora) {
     const sql = this.sql();
+    // a lista inteira de banidos do mundo oficial: quem está nela não aparece no Top Rank
+    if (corpo.op === "banidos") {
+      if (!Array.isArray(corpo.lista) || corpo.lista.length > 5000) return json({ ok: false, erro: "Pedido inválido." }, 400);
+      sql.exec("DELETE FROM banidos");
+      for (const b of corpo.lista) {
+        const ch = chaveNome(b && b.nome);
+        if (ch) sql.exec("INSERT OR REPLACE INTO banidos (nome_chave, ate) VALUES (?, ?)", ch, Math.floor(Number(b.ate) || 0) * 1000);
+      }
+      return json({ ok: true, erro: "" });
+    }
     const u = chaveUsuario(corpo.usuario);
     const dono = u ? null : um(sql, "SELECT usuario FROM nomes WHERE nome_chave = ?", chaveNome(corpo.nome));
     const c = um(sql, "SELECT usuario, exibicao, bloqueio, suspensa, jogando_ate, criado FROM contas WHERE usuario = ?", u || (dono ? dono.usuario : ""));
@@ -344,14 +357,14 @@ export class Contas {
       if (excedeu(this.taxa, "ranking", ip, agora)) return devagar();
       const cat = String(url.searchParams.get("c") || "");
       if (!categoriaOk(cat)) return json({ ok: false, erro: "Categoria desconhecida." }, 400);
-      const lista = linhas(sql, "SELECT nome, classe, vocacao, valor, nivel FROM recordes WHERE categoria = ? ORDER BY valor DESC, quando ASC LIMIT 100", cat)
+      const lista = linhas(sql, "SELECT nome, classe, vocacao, valor, nivel FROM recordes WHERE categoria = ?" + NO_RANK + " ORDER BY valor DESC, quando ASC LIMIT 100", cat, agora)
         .map((r, i) => ({ pos: i + 1, nome: r.nome, classe: r.classe || "", vocacao: r.vocacao || "", valor: Number(r.valor), nivel: Number(r.nivel) }));
       let eu = {};
       const ch = chaveNome(url.searchParams.get("nome") || "");
       if (ch) {
-        const meu = um(sql, "SELECT valor, quando FROM recordes WHERE categoria = ? AND nome_chave = ?", cat, ch);
+        const meu = um(sql, "SELECT valor, quando FROM recordes WHERE categoria = ?" + NO_RANK + " AND nome_chave = ?", cat, agora, ch);
         if (meu) {
-          const n = um(sql, "SELECT COUNT(*) AS n FROM recordes WHERE categoria = ? AND (valor > ? OR (valor = ? AND quando < ?))", cat, Number(meu.valor), Number(meu.valor), Number(meu.quando));
+          const n = um(sql, "SELECT COUNT(*) AS n FROM recordes WHERE categoria = ?" + NO_RANK + " AND (valor > ? OR (valor = ? AND quando < ?))", cat, agora, Number(meu.valor), Number(meu.valor), Number(meu.quando));
           eu = { pos: Number(n ? n.n : 0) + 1, valor: Number(meu.valor) };
         }
       }

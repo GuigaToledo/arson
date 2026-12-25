@@ -25,7 +25,7 @@ func _ready() -> void:
 	var camada := CanvasLayer.new()
 	camada.layer = 55
 	add_child(camada)
-	_aviso = UiKit.label("", 15, Color(1, 0.9, 0.6), true)
+	_aviso = UiKit.label("", 15, UiKit.TITULO, true)
 	_aviso.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_aviso.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_aviso.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -60,7 +60,7 @@ func _input(ev: InputEvent) -> void:
 
 func confirmar() -> bool:
 	if _motivo != "":
-		pl._msg(_motivo, Color(1.0, 0.7, 0.5))
+		pl._msg(_motivo, UiKit.AVISO)
 		return false
 	Construcoes.erguer(pl, tipo, _g)
 	pl._msg("%s de pé! Toque no portão para cuidar dele." % ("Criadouro" if tipo == "criadouro" else "Plantação"), Color(0.8, 0.95, 0.8))

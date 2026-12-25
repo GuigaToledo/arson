@@ -7,6 +7,7 @@ var player: Player
 var _caixa: PanelContainer
 var _col: VBoxContainer
 var _convite := {}
+var _na_aba := false
 
 
 func _enter_tree() -> void:
@@ -23,7 +24,33 @@ func aberto() -> bool:
 	return _caixa != null
 
 
+## Dentro da aba Grupo do menu: a mesma janela, sem fechar nem título.
+func embutir(onde: Control) -> void:
+	if _caixa != null:
+		_caixa.queue_free()
+	_na_aba = true
+	_caixa = PanelContainer.new()
+	_caixa.add_theme_stylebox_override("panel", UiKit.cartao(false, 18.0))
+	_caixa.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_caixa.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	onde.add_child(_caixa)
+	onde.move_child(_caixa, 0)
+	_col = VBoxContainer.new()
+	_col.add_theme_constant_override("separation", 8)
+	_caixa.add_child(_col)
+	_montar()
+
+
+func soltar() -> void:
+	if _na_aba:
+		_na_aba = false
+		_caixa.queue_free()
+		_caixa = null
+
+
 func toggle() -> void:
+	if _na_aba:
+		return
 	if _caixa != null:
 		_caixa.queue_free()
 		_caixa = null
@@ -63,14 +90,14 @@ func _montar() -> void:
 			if is_instance_valid(p) and str(p.grupo) == meu:
 				_col.add_child(UiKit.label("• " + str(p.display_name), 14, Color(0.85, 1, 0.85)))
 		if meu == Grupo.TODOS:
-			_col.add_child(UiKit.label("Por enquanto todos os jogadores do servidor ficam no mesmo grupo. A experiência e o ouro são divididos por igual e as quedas são sorteadas entre todos, em qualquer distância do mapa.", 12, Color(0.7, 0.66, 0.58)))
+			_col.add_child(UiKit.label("Por enquanto todos os jogadores do servidor ficam no mesmo grupo. A experiência e o ouro são divididos por igual e as quedas são sorteadas entre todos, em qualquer distância do mapa.", 12, UiKit.DIM))
 		else:
 			_col.add_child(UiKit.button("Sair do grupo", func():
 				player.grupo = ""
 				_montar(), 14))
 	if not _convite.is_empty():
 		_col.add_child(UiKit.sep())
-		_col.add_child(UiKit.label("%s convidou você para o grupo." % str(_convite.get("nome", "?")), 14, Color(1, 0.9, 0.5)))
+		_col.add_child(UiKit.label("%s convidou você para o grupo." % str(_convite.get("nome", "?")), 14, UiKit.TITULO))
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 8)
 		h.add_child(UiKit.button("Aceitar", func():
@@ -84,7 +111,7 @@ func _montar() -> void:
 	_col.add_child(UiKit.sep())
 	var perto := _vizinhos()
 	if perto.is_empty():
-		_col.add_child(UiKit.label("Nenhum jogador por perto para convidar.", 13, Color(0.7, 0.66, 0.58)))
+		_col.add_child(UiKit.label("Nenhum jogador por perto para convidar.", 13, UiKit.DIM))
 	else:
 		_col.add_child(UiKit.label("Jogadores perto:", 14, UiKit.GOLD))
 		for p in perto:
@@ -99,8 +126,9 @@ func _montar() -> void:
 			b.custom_minimum_size = Vector2(96, 32)
 			h2.add_child(b)
 			_col.add_child(h2)
-	_col.add_child(UiKit.sep())
-	_col.add_child(UiKit.button("Fechar", toggle, 14, true))
+	if not _na_aba:
+		_col.add_child(UiKit.sep())
+		_col.add_child(UiKit.button("Fechar", toggle, 14, true))
 	for c in _col.get_children():
 		if c is Label:
 			(c as Label).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

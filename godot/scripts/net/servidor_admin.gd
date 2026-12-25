@@ -49,6 +49,7 @@ func preparar(r) -> void:
 		DirAccess.make_dir_recursive_absolute(PASTA + p)
 	_banidos = _ler(PASTA + "banidos.json", [])
 	_mudos = _ler(PASTA + "silenciados.json", [])
+	_avisar_rank()
 	# ordens que ficaram de antes de ligar não valem mais
 	for a in DirAccess.get_files_at(PASTA + "ordens"):
 		DirAccess.remove_absolute(PASTA + "ordens/" + a)
@@ -147,7 +148,7 @@ func _varrer() -> void:
 	var nb := _banidos.filter(_vale)
 	if nb.size() != _banidos.size():
 		_banidos = nb
-		_gravar(PASTA + "banidos.json", _banidos)
+		_gravar_banidos()
 	var nm := _mudos.filter(_vale)
 	if nm.size() != _mudos.size():
 		_mudos = nm
@@ -592,11 +593,32 @@ func _expulsar(u: String, texto: String, minutos: int, tipo := "expulso") -> voi
 	rede._net.expulsar(rede._net._de_quem(u), texto, tipo)
 
 
+func _gravar_banidos() -> void:
+	_gravar(PASTA + "banidos.json", _banidos)
+	_avisar_rank()
+
+
+## Manda a lista de banidos para as contas: eles somem do Top Rank enquanto durar o banimento (dono, 25/12/2026).
+func _avisar_rank() -> void:
+	var senha: String = rede._senha_do_servidor()
+	if senha == "":
+		return
+	var h := HTTPRequest.new()
+	h.timeout = 20.0
+	add_child(h)
+	h.request_completed.connect(func(_r, code, _h, _b):
+		if code != 200:
+			print("[arson-admin] Top Rank não recebeu os banidos (", code, ")")
+		h.queue_free())
+	var lista := _banidos.map(func(b): return {"nome": str(b.nome), "ate": float(b.ate)})
+	h.request.call_deferred(Conta.API + "/conta/admin", ["content-type: application/json", "x-servidor: " + senha], HTTPClient.METHOD_POST, JSON.stringify({"op": "banidos", "lista": lista}))
+
+
 func _banir(nome: String, inst: String, lugar: String, minutos: int, motivo: String, por: String) -> void:
 	var agora := Time.get_unix_time_from_system()
 	_banidos = _banidos.filter(func(b): return _vale(b) and str(b.nome).to_lower() != nome.to_lower())
 	_banidos.append({"nome": nome, "inst": inst, "ipk": lugar, "ate": 0 if minutos == 0 else agora + minutos * 60.0, "motivo": motivo, "por": por, "em": agora})
-	_gravar(PASTA + "banidos.json", _banidos)
+	_gravar_banidos()
 
 
 func _banir_ausente(nome: String, minutos: int, motivo: String, por: String) -> Dictionary:
@@ -611,7 +633,7 @@ func _desbanir(nome: String) -> Dictionary:
 	_fora.clear()
 	if _banidos.size() == antes:
 		return {"ok": false, "msg": "\"%s\" não está bloqueado." % nome}
-	_gravar(PASTA + "banidos.json", _banidos)
+	_gravar_banidos()
 	return {"ok": true, "msg": "%s pode voltar." % nome}
 
 
