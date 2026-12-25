@@ -8,6 +8,9 @@ extends Node
 const PRIMEIRO_CHEFE := "dragao_vendaval"
 ## Áreas cujo nível mínimo passa o do jogador em mais que isto recebem aviso.
 const FOLGA_PERIGO := 15
+## Já lidos com o mapa: na primeira viagem o jogo não para para carregar.
+const Rota := preload("res://scripts/game/rota.gd")
+const Caminho := preload("res://scripts/game/caminho.gd")
 
 var isl: Node2D
 var _t := 0.0
@@ -32,8 +35,29 @@ static func chefe_de_passagem(tipo: String) -> bool:
 	return tipo == PRIMEIRO_CHEFE or ilhas().any(func(i): return str(i.chefe) == tipo)
 
 
+## Por que o portal ainda não leva o jogador à ilha `k` ("" = leva).
+static func por_que_fechada(k: int, pl) -> String:
+	var il: Dictionary = ilhas()[k]
+	if not pl.mago_real:
+		return "%s só pelo portal: torne-se %s com o regente (nível %d)" % [il.nome, pl.titulo_primordial(), Pilares.NIVEL_REI]
+	if not liberada(k, pl.chefes_mortos):
+		return "Portal de %s fechado: derrote %s" % [il.nome, _nome_do_chefe(k)]
+	return ""
+
+
+## O chefe que abre o portal da ilha `k`.
+static func _nome_do_chefe(k: int) -> String:
+	var quem: String = PRIMEIRO_CHEFE if k == 0 else str(ilhas()[k - 1].chefe)
+	var info: Dictionary = Monster.TYPES.get(quem, {})
+	return str(info.get("name", info.get("nome", quem)))
+
+
 func _ready() -> void:
 	_montar_campo.call_deferred()
+	# o buscador de rotas do andar sozinho (prepara o mapa aos poucos, fora da linha principal)
+	var rota: Node = Rota.new()
+	rota.isl = isl
+	isl.add_child.call_deferred(rota)
 
 
 ## Um portal em cada área do continente (no meio dela). Só quem passa por ele o libera na cidade.
@@ -110,6 +134,10 @@ func _process(delta: float) -> void:
 func abrir_menu(pl) -> void:
 	if _painel != null and is_instance_valid(_painel):
 		return
+	# andando sozinho para uma missão: o destino já está escolhido
+	if pl.caminho != null and is_instance_valid(pl.caminho) and pl.caminho.portal_para() != Vector2.INF:
+		_ir(pl, pl.caminho.portal_para())
+		return
 	_painel = CanvasLayer.new()
 	_painel.layer = 60
 	add_child(_painel)
@@ -143,9 +171,7 @@ func abrir_menu(pl) -> void:
 			var destino := Vector2(float(il.chegada[0]), float(il.chegada[1]))
 			lista.add_child(UiKit.botao("%s (nível %d+)" % [il.nome, int(il.faixa[0])], _ir.bind(pl, destino)))
 		else:
-			var quem: String = PRIMEIRO_CHEFE if k == 0 else str(lis[k - 1].chefe)
-			var nome := str(Monster.TYPES.get(quem, {}).get("name", Monster.TYPES.get(quem, {}).get("nome", quem)))
-			lista.add_child(UiKit.label("%s: derrote %s" % [il.nome, nome], 13, Color(0.55, 0.5, 0.45)))
+			lista.add_child(UiKit.label("%s: derrote %s" % [il.nome, _nome_do_chefe(k)], 13, Color(0.55, 0.5, 0.45)))
 	lista.add_child(UiKit.sep())
 	lista.add_child(UiKit.label("Portais ativados", 15))
 	if pl.pontos.is_empty():

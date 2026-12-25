@@ -55,15 +55,16 @@ func _minerador() -> Node2D:
 	return mineracao
 
 
-## Vai até um ponto do mundo pelo caminho que dá para andar (clique no mapa). Devolve "" ou o motivo.
-func ir_para(mundo: Vector2) -> String:
+## Vai até um ponto do mundo pelo caminho que dá para andar (missões, clique no mapa). `op`: ver
+## game/caminho.gd. Devolve "" ou o motivo.
+func ir_para(mundo: Vector2, op := {}) -> String:
 	if caminho == null or not is_instance_valid(caminho):
 		caminho = (load("res://scripts/game/caminho.gd") as GDScript).new()
 		caminho.pl = self
 		add_child(caminho)
 	if mineracao != null and is_instance_valid(mineracao):
 		mineracao.parar()
-	var motivo: String = caminho.ir(mundo)
+	var motivo: String = caminho.ir(mundo, op)
 	if motivo != "":
 		_msg(motivo, Color(1.0, 0.7, 0.5))
 	return motivo

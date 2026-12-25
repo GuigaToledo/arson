@@ -170,6 +170,7 @@ func _draw() -> void:
 		_lojas()
 		_portais()
 		_estacoes()
+		_rota()
 		_seta()
 		_objetivo()
 	_moldura()
@@ -443,6 +444,28 @@ func _seta() -> void:
 	])
 	ElemArt.poly(self, sombra, Color(0.08, 0.05, 0.02))
 	ElemArt.poly(self, pts, Color(1.0, 0.91, 0.48))
+
+
+## O caminho que o personagem está fazendo sozinho: pontinhos claros até o destino.
+func _rota() -> void:
+	var c = player.get("caminho")
+	if c == null or not is_instance_valid(c) or not c.ativo():
+		return
+	var passo := 9.0 if inteiro else 7.0
+	for linha: PackedVector2Array in c.restante():
+		var sobra := passo
+		var a := _no_mapa(Iso.to_screen(linha[0]))
+		for i in range(1, linha.size()):
+			var b := _no_mapa(Iso.to_screen(linha[i]))
+			var d := a.distance_to(b)
+			while sobra <= d and d > 0.0:
+				var p := a.lerp(b, sobra / d)
+				if _dentro(p):
+					draw_circle(p, 1.9, Color(0.05, 0.03, 0.02, 0.55))
+					draw_circle(p, 1.15, Color(1.0, 0.88, 0.55, 0.85))
+				sobra += passo
+			sobra -= d
+			a = b
 
 
 ## Objetivo da missão: marcado com um alvo; fora do minimapa, uma seta na borda aponta o rumo.

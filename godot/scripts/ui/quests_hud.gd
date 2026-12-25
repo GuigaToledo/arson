@@ -135,7 +135,35 @@ func andar() -> String:
 	if a == Vector2.INF:
 		player._msg("Nada para ir agora.", Color(1.0, 0.7, 0.5))
 		return "sem destino"
-	return player.ir_para(a)
+	var bichos := _bichos(_tipo_seguido())
+	if bichos.is_empty():
+		return player.ir_para(a)
+	# caçada: vai ao grupo que chega mais rápido e para perto, já com visão do monstro
+	return player.ir_para(a, {"alvos": bichos, "perto": 4.0, "rever": func(): return _bichos(_tipo_seguido())})
+
+
+## O monstro da missão seguida ("" = a missão é falar com alguém, ou já foi cumprida).
+func _tipo_seguido() -> String:
+	if seguindo == "caca" and not player.task.is_empty() and not Quests.completa(player.task):
+		return str(player.task.type)
+	if seguindo == "mochila" and not player.mochila_missao.is_empty() and not bool(player.mochila_missao.feito):
+		return str(player.Mochilas.missao(int(player.mochila_missao.ordem)).get("chefe", ""))
+	return ""
+
+
+## Onde há monstros desse tipo: os vivos; se todos caíram, onde renascem. Um por grupo (uns 6 tiles).
+func _bichos(tipo: String) -> Array:
+	if tipo == "":
+		return []
+	var vivos := {}
+	var casas := {}
+	for m in get_tree().get_nodes_in_group("monsters"):
+		if m.mtype != tipo or m.reserva:
+			continue
+		if not m.dead:
+			vivos[Vector2i((Iso.to_grid(m.global_position) / 6.0).floor())] = m.global_position
+		casas[Vector2i((Iso.to_grid(m.home) / 6.0).floor())] = m.home
+	return vivos.values() if not vivos.is_empty() else casas.values()
 
 
 ## As missões abertas: chave -> texto.
