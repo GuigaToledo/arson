@@ -1,5 +1,20 @@
 [
  {
+  "versao": "0.26.86",
+  "data": "2026-12-25",
+  "titulo": "Runas, joias e cemitério do Necromancer",
+  "itens": [
+   "Três elementos novos, só do Necromancer: Sangue (magias de sangue mais fortes e cada golpe rouba vida), Osso (magias de morte mais fortes e invocações com mais vida e defesa) e Sombra (invocações que batem mais e um pouco em todas as magias).",
+   "Colheita de almas: as criaturas que você e suas invocações matam enchem um frasco. Com uma invocação de pé a alma vem inteira; sem nenhuma, metade. Elites valem 4 e chefes 25. O frasco cheio (60 almas) vira fragmentos no altar.",
+   "Cemitério Velho, encostado na muralha oeste da cidade: três altares e 18 covas. À noite o Necromancer cava as covas (clique, como numa rocha): saem fragmentos, às vezes uma joia pronta, e às vezes quem estava lá dentro se levanta. Cada cova abre uma vez por noite.",
+   "Cada chefe deixa o próprio osso, garra ou presa para o Necromancer. Ele é usado para fundir as runas gigantes de sangue, osso e sombra.",
+   "Joias novas na bancada do joalheiro: Rubi-Sangue, Pérola de Osso e Ônix das Sombras, lapidadas com 2 frascos de almas e 1 pedra comum. O bônus de cada uma aparece escrito.",
+   "Para o Necromancer, 6 em cada 10 fragmentos caídos de criaturas sem elemento agora são dos elementos dele.",
+   "PvP: as invocações vão direto no jogador inimigo. Só largam dele se uma criatura bater em você, e depois voltam.",
+   "Corrigido: o Ceifador e o Rei do Abismo viravam de costas na hora de atacar e erravam o golpe."
+  ]
+ },
+ {
   "versao": "0.26.85",
   "data": "2026-12-25",
   "titulo": "Grupo, PvP, rede de captura e conjuntos novos em tudo",

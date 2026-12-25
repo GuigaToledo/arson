@@ -286,6 +286,63 @@ def kit_plantacao_f():                                               # caixote c
     for i, (x, y, h) in enumerate(((-.45, .1, 1.0), (-.15, -.15, 1.25), (.12, .15, 1.45), (.42, -.05, 1.05), (.25, -.25, .8), (-.35, -.25, .75))):
         t = V((x * 1.35, y, -.15 + h)); tubo(bez([(x, y, -.2), (x, y, h * .5), t], 12), .032, v, 8)
         for k in range(16): a = k * 2.4; q = math.sqrt((k + .5) / 16); d = V((math.cos(a) * q, math.sin(a) * q, 1 - q * .8)); tubo(bez([t, t + d * .2, t + d * .34 - V((0, 0, .10 * q))], 6), [.018, .016, .014, .012, .010, .004], v, 5)
+@ic
+def frag_sangue_f():                                                 # coágulo que virou cristal
+    m = mat((.62, .01, .02), .10, 0, .4, 5, trans=.25, emi=.30, cor2=(.10, 0, .005)); [cristal(p, h, r, m, g, 5) for p, h, r, g in (((-.35, 0, .12), 1.25, .30, (0, .45, 0)), ((.42, -.1, .0), .95, .26, (0, -.55, .4)), ((.05, -.3, -.5), .7, .24, (0, 1.2, 0)))]
+    b = mat((.5, .0, .01), .05, 0, .1, 4, emi=.15); [tubo(bez([p, V(p) + V((.02, -.05, -.25)), V(p) + V((-.01, -.02, -.5 * k))], 12), [.05 + .05 * (i / 11) ** 3 for i in range(12)], b, 10) for p, k in (((-.55, -.2, -.25), 1), ((.5, -.25, -.3), 1.2), ((.02, -.42, -.62), .7))]
+@ic
+def frag_osso_f():                                                   # lascas de osso lavradas, com a alma ainda acesa nas rachaduras
+    m = OSSO(); g = mat((.35, 1, .6), .4, emi=2.2)
+    for p, a, k in (((-.42, 0, 0), .45, 1.15), ((.35, -.15, .05), -.5, 1.0), ((.0, -.35, -.35), 1.35, .75)):
+        q = V((math.sin(a), 0, math.cos(a))); P = [V(p) + q * (t - .5) * 1.5 * k for t in [i / 15 for i in range(16)]]; tubo(P, [(.17 * (1 - abs(i / 15 - .15) ** 1.2) * (1 - (i / 15) ** 5) + .012) * k for i in range(16)], m, 9, rug=.35)
+        n = V((q.z, 0, -q.x)); [tubo([V(p) + q * ((t - .55) * k + .12 * j) + n * (.02 * math.sin(i * 2.1)) + V((0, -.155 * k, 0)) for i, t in enumerate([.2 + z * .035 for z in range(7)])], .014, g, 6) for j in (0, 2, 4)]
+@ic
+def frag_sombra_f():                                                 # estilhaço negro com luz roxa por dentro
+    m = mat((.05, .03, .08), .12, .3, .5, 5, cor2=(.004, .002, .008)); g = mat((.5, .15, 1), .3, emi=2.6); [cristal(p, h, r, m, a, 4) for p, h, r, a in (((-.32, 0, .1), 1.5, .26, (0, .35, 0)), ((.40, -.1, -.05), 1.2, .22, (0, -.5, .4)), ((.05, .1, .25), 1.1, .18, (0, -.08, .2)), ((.0, -.3, -.55), .8, .2, (0, 1.3, 0)))]
+    [tubo([V(p) + V((x * i / 8 + .03 * math.sin(i * 2.2), -.21, z * i / 8)) for i in range(9)], [.030 * math.sin(3.14 * (i + .5) / 9) + .004 for i in range(9)], g, 6) for p, x, z in (((-.52, 0, -.3), .34, .85), ((.58, -.1, -.45), -.30, .65), ((-.3, -.32, -.62), .55, .12))]
+def _joia(m, lados=8, fundo=-.85):
+    v = []
+    for z, r in ((.40, .46), (.14, .86), (fundo, .02)): v += [V((math.cos(2 * math.pi * (j + .5 * (z == .14)) / lados) * r, math.sin(2 * math.pi * (j + .5 * (z == .14)) / lados) * r, z)) for j in range(lados)]
+    S = lados; x = malha(v, [tuple(range(S))] + [(j, (j + 1) % S, S + j) for j in range(S)] + [((j + 1) % S, S + (j + 1) % S, S + j) for j in range(S)] + [(S + j, S + (j + 1) % S, 2 * S + (j + 1) % S, 2 * S + j) for j in range(S)], m, False); x.rotation_euler = (.3, .15, .3); x.location.z = .15; return x
+@ic
+def gema_rubi_sangue_f():                                            # rubi em gota presa por garras, pingando
+    _joia(mat((.85, .0, .03), .03, 0, 0, 3, trans=.45, emi=.45, cor2=(.25, 0, .01)), 7, -.95); a = ACO(); [tubo(bez([(math.cos(t) * .25, math.sin(t) * .25, -.95), (math.cos(t) * 1.05, math.sin(t) * 1.05, -.45), (math.cos(t) * .80, math.sin(t) * .80, .34)], 14), [.055 * (1 - i / 15) + .008 for i in range(14)], a, 8) for t in (.4, 1.7, 2.9, 4.2, 5.4)]
+    b = mat((.6, 0, .01), .04, 0, .1, 4, emi=.25); bola((.12, -.2, -1.18), .13, b, (.8, .8, 1.3))
+@ic
+def gema_perola_osso_f():                                            # pérola na mão de osso
+    bola((0, -.05, .18), .60, mat((.86, .80, .70), .12, .15, .05, 2, cor2=(.62, .55, .48)), rug=.02); o = OSSO()
+    for i in range(5): t = -2.5 + i * .62; [tubo(P, [r * (.7 + .6 * abs(k / 9 * 2 - 1) ** 3) for k in range(10)], o, 10, rug=.15) for P, r in ((bez([(math.cos(t) * .16, math.sin(t) * .16, -.95), (math.cos(t) * .5, math.sin(t) * .5, -.75), (math.cos(t) * .66, math.sin(t) * .66, -.40)], 10), .085), (bez([(math.cos(t) * .67, math.sin(t) * .67, -.38), (math.cos(t) * .76, math.sin(t) * .76, -.1), (math.cos(t) * .68, math.sin(t) * .68, .18)], 10), .07), (bez([(math.cos(t) * .67, math.sin(t) * .67, .2), (math.cos(t) * .58, math.sin(t) * .58, .42), (math.cos(t) * .42, math.sin(t) * .42, .55)], 10), .05))]
+    bola((0, 0, -.98), .24, o, (1.1, 1, .7), rug=.2)
+@ic
+def gema_onix_sombra_f():                                            # ônix com um olho de luz roxa dentro
+    _joia(mat((.045, .03, .07), .04, .1, 0, 3, cor2=(.006, .004, .012)), 9, -.8); g = mat((.55, .18, 1), .3, emi=3.0); [tubo(bez([(-.50, -.86, .02), (0, -1.02, z), (.50, -.86, .02)], 16), [.036 * math.sin(3.14 * (i + .5) / 16) + .006 for i in range(16)], g, 6) for z in (.42, -.34)]; bola((0, -.98, .03), .12, g, (.50, .3, 1.35))
+    a = mat((.16, .10, .24), .3, .9, .2, 8); [tubo(bez([(math.cos(t) * .2, math.sin(t) * .2, -.9), (math.cos(t) * 1.1, math.sin(t) * 1.1, -.35), (math.cos(t) * .82, math.sin(t) * .82, .42)], 14), [.07 * (1 - i / 15) + .008 for i in range(14)], a, 8) for t in (.9, 2.3, 3.9, 5.5)]
+@ic
+def almas_f():                                                       # frasco de vidro com as almas acesas, tampa de caveira
+    v = mat((.55, .85, .72), .03, 0, 0, 2, trans=.94); g = mat((.35, 1, .62), .4, emi=1.8, cor2=(.04, .4, .2)); perfil = [(-.92, .30), (-.80, .58), (-.45, .74), (-.05, .66), (.22, .40), (.34, .24), (.60, .23)]
+    grade(lambda u, w: (lambda i, t: V((math.cos(w * 6.2832) * (perfil[i][1] * (1 - t) + perfil[i + 1][1] * t), math.sin(w * 6.2832) * (perfil[i][1] * (1 - t) + perfil[i + 1][1] * t), perfil[i][0] * (1 - t) + perfil[i + 1][0] * t)))(min(5, int(u * 6)), u * 6 - min(5, int(u * 6))), 48, 48, v, .03)
+    for t, k in ((0, 1.), (2.1, .8), (4.2, .9)): tubo([V((math.cos(t + i * .42) * .36 * k * (1 - i / 22), math.sin(t + i * .42) * .36 * k * (1 - i / 22), -.68 + i * .062)) for i in range(18)], [.13 * k * (1 - i / 18) ** .8 + .006 for i in range(18)], g, 10, rug=.3)
+    caveira((0, 0, .86), 2.6, OSSO(), (.1, 0, .35)); a = ACO(); [tubo([(math.cos(q) * r, math.sin(q) * r, z) for q in [i * .21 for i in range(31)]], .04, a, 8) for r, z in ((.26, .58), (.75, -.42))]
+def _amarra(a, b, r, ks, n):                                         # tiras de couro em volta e as runas acesas
+    d = (b - a).normalized(); c = COURO((.16, .05, .03)); w = d.cross(n)
+    for k in ks: q = a.lerp(b, k); tubo([q + n * math.cos(t) * r + w * math.sin(t) * r + d * .05 * math.sin(t) for t in [i * .21 for i in range(31)]], .038, c, 8)
+@ic
+def osso_chefe_f():                                                  # fêmur enorme amarrado com couro e dentes
+    m = mat((.86, .78, .62), .5, 0, .4, 9, cor2=(.26, .17, .10)); a, b = V((-.62, 0, -.72)), V((.58, 0, .66)); d = (b - a).normalized(); n = V((d.z, 0, -d.x)); tubo([a.lerp(b, i / 23) for i in range(24)], [.22 * (.72 + .75 * abs(i / 23 * 2 - 1) ** 3.2) for i in range(24)], m, 20, rug=.12)
+    for p, r in (((-.86, -.05, -.70), .28), ((-.60, .0, -.95), .26), ((.86, -.05, .60), .30), ((.56, .05, .92), .24)): bola(p, r, m, rug=.16)
+    _amarra(a, b, .20, (.38, .45, .52, .59), n); g = mat((1, .10, .04), .4, emi=2.8); [tubo([a.lerp(b, k) + n * x + d * z + V((0, -.23, 0)) for x, z in P], .024, g, 6) for k, P in ((.24, ((-.09, -.05), (0, .08), (.09, -.05))), (.75, ((-.08, 0), (.08, 0), (0, .11), (-.08, 0))))]
+    for k in (.38, .48, .58): q = a.lerp(b, k) + n * .18 + V((0, -.12, 0)); tubo(bez([q, q + n * .24 - V((0, 0, .08)), q + n * .34 - V((0, 0, .34))], 10), [.085 * (1 - i / 10) + .006 for i in range(10)], OSSO(), 10)
+@ic
+def presa_dragao_f():                                                # presa de dragão com a raiz em brasa
+    m = mat((.88, .80, .64), .28, 0, .35, 5, (1, 1, .4), cor2=(.34, .20, .10)); P = bez([(-.62, 0, .88), (.10, -.05, .62), (.55, 0, -.10), (.38, 0, -1.05)], 30); tubo(P, [.42 * (1 - (i / 29) ** 1.5) + .01 for i in range(30)], m, 24, rug=.10); g = mat((1, .25, .03), .4, 0, .6, 6, emi=2.2, cor2=(.35, .01, 0)); bola((-.66, 0, .92), .36, g, (1, .9, .8), rug=.35)
+    for k in (.18, .26): i = int(k * 29); q = P[i]; d = (P[i + 1] - P[i - 1]).normalized(); n = V((d.z, 0, -d.x)); r = .44 * (1 - k ** 1.5); tubo([q + n * math.cos(t) * r + V((0, math.sin(t) * r, 0)) for t in [j * .21 for j in range(31)]], .045, COURO((.16, .05, .03)), 8)
+    [tubo([P[i] + V((x, -.30 + .012 * i, z)) for x, z in Q], .024, g, 6) for i, Q in ((13, ((-.10, .06), (.02, -.02), (.10, .08))), (17, ((-.08, 0), (.04, .05), (.02, -.09), (-.08, 0))))]
+@ic
+def garra_fera_f():                                                  # três garras de fera num anel de osso e pelo
+    for i, x in enumerate((-.52, 0, .52)): tubo(bez([(x * .8, 0, .62), (x * 1.5, -.35, .35), (x * 1.35, -.30, -.40), (x * .85, 0, -1.02 + .18 * abs(i - 1))], 22), [.21 * (1 - (k / 21) ** 1.4) + .008 for k in range(22)], mat((.16, .11, .09), .18, 0, .4, 7, (1, 1, .4), cor2=(.03, .015, .012)), 16)
+    m = OSSO(); [bola((x * .85, .02, .72), .25, m, (1, .9, .8), rug=.2) for x in (-.52, 0, .52)]; tubo(bez([(-.85, .1, .72), (0, -.16, 1.05), (.85, .1, .72)], 20), .10, COURO((.16, .05, .03)), 10); p = mat((.20, .13, .08), .9, 0, .4, 14)
+    for k in range(46): x = -.72 + 1.44 * k / 45; tubo(bez([(x, -.08 + .1 * math.sin(k * 2.4), .86), (x * 1.05, -.24, .84 + .1 * math.sin(k)), (x * 1.12 + .05 * math.sin(k * 1.7), -.22, .58 + .10 * math.sin(k * 3.1))], 7), [.030 * (1 - j / 7) + .003 for j in range(7)], p, 5)
+    g = mat((1, .10, .04), .4, emi=2.6); [tubo([(x * 1.42 + a, -.52, .06 + z) for a, z in ((-.05, .08), (.04, .0), (-.03, -.09))], .020, g, 6) for x in (-.52, 0, .52)]
 I['cristal'] = cristal_; I['gema'] = gema_
 fixos = [o for o in sc.collection.objects]
 for nome, f in I.items():

@@ -7,6 +7,7 @@ const Ferraria := preload("res://scripts/game/ferraria.gd")
 const Joalheria := preload("res://scripts/game/joalheria.gd")
 const Marcenaria := preload("res://scripts/game/marcenaria.gd")
 const Runas := preload("res://scripts/game/runas.gd")
+const Almas := preload("res://scripts/game/almas.gd")
 const Aranhas := preload("res://scripts/game/aranhas.gd")
 const Livros := preload("res://scripts/game/livros.gd")
 const Couro := preload("res://scripts/game/couro.gd")
@@ -41,7 +42,7 @@ static func vazio(of) -> String:
 		"escrita":
 			return "Nenhum livro de conjunto na mochila." if pl.ferramentas.has(Marcenaria.AULA_ESCRITA) else "Peça a aula de escrita ao Corvin, o Escriba (é de graça). Ele ensina a escrever nos livros e a encantá-los."
 		"uniao": return "Peça a aula de junção à Aveline, a Druida (é de graça). Ela ensina a juntar a varinha com a pedra e a encantá-la."
-		"runa": return "Você não tem fragmentos de %s nem nada para gravar. Os fragmentos caem dos monstros desse elemento (e, dos que não têm elemento, ao acaso)." % Spellbook.ELEMENTS[of.elemento].nome
+		"runa": return "Este altar só responde ao Necromancer." if Runas.SOMBRIOS.has(of.elemento) and not Almas.eh_dele(pl) else ("Nada para oferecer. As criaturas que você e suas invocações matam enchem o frasco de almas; à noite, as covas daqui guardam fragmentos." if Runas.SOMBRIOS.has(of.elemento) else "Você não tem fragmentos de %s nem nada para gravar. Os fragmentos caem dos monstros desse elemento (e, dos que não têm elemento, ao acaso)." % Runas.nome_el(of.elemento))
 		"criadouro": return "Criadouro vazio. Aprenda a Rede de Captura com Corvin, na biblioteca, atordoe uma aranha e capture com a tecla C. Capture também uma colmeia: sem abelhas não há teia."
 		"plantacao": return "Nada plantado. A Zaira, a Aguadeira, vende as sementes. Elas crescem mesmo com o jogo fechado (até 12 horas)."
 	return "Nada por aqui."
@@ -69,12 +70,12 @@ static func cabecalho(of, topo: HBoxContainer) -> void:
 			if not minhas.is_empty():
 				topo.add_child(UiKit.botao("2ª gema do colar: %s" % ("%s (%s)" % [Joalheria.GEMAS[of._segunda][0], Joalheria.bonus_texto([of._segunda], of._ordem * 10)] if of._segunda != "" else "nenhuma"), of._trocar_segunda.bind(minhas), 12))
 		"uniao":
-			if of.elemento == "" or not Spellbook.ELEMENTS.has(of.elemento):
-				of.elemento = "fogo"
+			if not Runas.elementos_para(pl).has(of.elemento):
+				of.elemento = Runas.elementos_para(pl)[0]
 			if pl.ferramentas.has(Marcenaria.AULA):
 				_seletor(of, topo, "")
-				var els: Array = Runas.ELEMENTOS
-				topo.add_child(UiKit.botao("Runas de " + str(Spellbook.ELEMENTS[of.elemento].nome), func():
+				var els: Array = Runas.elementos_para(pl)
+				topo.add_child(UiKit.botao("Runas de " + Runas.nome_el(of.elemento), func():
 					of.elemento = els[(els.find(of.elemento) + 1) % els.size()]
 					of._render(""), 12))
 		"escrita":
@@ -91,7 +92,11 @@ static func cabecalho(of, topo: HBoxContainer) -> void:
 						of._tipo_escrita = tipos[posmod(tipos.find(of._tipo_escrita) + d, tipos.size())]
 						of._render(""), 15))
 		"runa":
-			_texto(topo, "Funda 4 fragmentos numa runa e grave no cajado, na armadura ou na joia.")
+			if Runas.SOMBRIOS.has(of.elemento):
+				if Almas.eh_dele(pl):
+					_texto(topo, "%s. Derrame almas, funda e grave.\n%s: %s." % [Almas.frasco_texto(pl), Runas.nome_el(of.elemento), Runas.FAZ_S[of.elemento]])
+			else:
+				_texto(topo, "Funda 4 fragmentos numa runa e grave no cajado, na armadura ou na joia.")
 		"tear":
 			_texto(topo, "%d teias viram 1 tecido. As teias vêm do criadouro." % Aranhas.TEIAS_POR_TECIDO)
 		"curtume":
@@ -270,6 +275,15 @@ static func _joalheria(of) -> Array:
 	var pedras := []
 	for g: String in Joalheria.GEMAS:
 		var tem := Posses.quantos(pl, "gema_" + g)
+		if Almas.JOIAS.has(g):
+			if not Almas.eh_dele(pl):
+				continue
+			var fl: String = Almas.falta_lapidar(pl)
+			var bruta: String = Almas.pedra_bruta(pl)
+			var lap := _mat(of, "gema_" + g, "Joias sombrias", [["almas_1", Almas.PARA_LAPIDAR, "Frascos de almas de qualquer grau", Almas.frascos(pl)], [bruta if bruta != "" else "gema_quartzo", 1]],
+				mini(Almas.frascos(pl) / Almas.PARA_LAPIDAR, 1), 10.0, fl, func(): return Almas.lapidar(pl, g), "Lapidar")
+			lap.texto = "Numa joia de nível %d dá %s.\nEngasta em anel e colar como as outras. Também aparece, às vezes, nas covas do Cemitério Velho.\nVocê tem %d." % [n * 10, Joalheria.bonus_texto([g], n * 10), tem]
+			out.append(lap)
 		var d: Array = Joalheria.GEMAS[g]
 		var buff := Joalheria.bonus_texto([g], n * 10)
 		pedras.append({"id": "pedra " + g, "nome": d[0], "grupo": "Pedras", "loot": "gema_" + g, "q": tem, "rotulo": buff, "apagado": tem == 0,
@@ -345,6 +359,14 @@ static func _pedra(of) -> Array:
 	var pl = of._pl
 	var el: String = of.elemento
 	var out := []
+	if Runas.SOMBRIOS.has(el):
+		if not Almas.eh_dele(pl):
+			return []
+		for g in range(1, Runas.GRAUS + 1):
+			var fr := "almas_%d" % g
+			var tenho := Posses.quantos(pl, fr)
+			if tenho > 0:
+				out.append(_mat(of, Runas.frag(el, g), "Derramar almas", [[fr, 1]], tenho, 3.0, "", func(): return Almas.derramar(pl, el, g), "Derramar"))
 	for grau in range(1, Runas.GRAUS + 1):
 		for tam in range(-1, Runas.TAMANHOS.size() - 1):
 			var id := Runas.frag(el, grau) if tam < 0 else Runas.runa(el, grau, tam)
@@ -352,7 +374,17 @@ static func _pedra(of) -> Array:
 			if q == 0:
 				continue
 			var sai := Runas.runa(el, grau, tam + 1)
-			out.append(_mat(of, sai, "Fundir", [[id, Runas.PARA_FUNDIR]], q / Runas.PARA_FUNDIR, 5.0, "" if q >= Runas.PARA_FUNDIR else "%d × %s" % [Runas.PARA_FUNDIR, Loot.nome(id)], func(): return Runas.fundir(pl, el, grau, tam), "Fundir"))
+			var usa := [[id, Runas.PARA_FUNDIR]]
+			var da := q / Runas.PARA_FUNDIR
+			var falta_f := "" if q >= Runas.PARA_FUNDIR else "%d × %s" % [Runas.PARA_FUNDIR, Loot.nome(id)]
+			if Runas.pede_osso(el, tam):
+				var osso: String = Almas.osso_para(pl, grau)
+				if osso == "":
+					falta_f = "um osso de chefe de nível %d ou mais" % Almas.NIVEL_OSSO[grau]
+				else:
+					usa.append([osso, 1])
+					da = mini(da, Posses.quantos(pl, osso))
+			out.append(_mat(of, sai, "Fundir", usa, da, 5.0, falta_f, func(): return Runas.fundir(pl, el, grau, tam), "Fundir"))
 	var vestidos: Array = pl.equipment.to_ids().values()
 	var itens: Array = pl.bag.filter(func(i): return Runas.profissao_de(str(i)) != "")
 	itens.sort_custom(func(a, b): return vestidos.has(a) and not vestidos.has(b))
@@ -365,7 +397,7 @@ static func _pedra(of) -> Array:
 			for tam in Runas.TAMANHOS.size():
 				if Posses.quantos(pl, Runas.runa(el, grau, tam)) > 0 and (melhor.is_empty() or Runas.bonus_pct(grau, tam) > Runas.bonus_pct(melhor[0], melhor[1])):
 					melhor = [grau, tam]
-		var falta := "aula de encantamento da Aveline, a Druida (é de graça)" if not pl.ferramentas.has(Marcenaria.AULA) else "uma runa de %s" % Spellbook.ELEMENTS[el].nome
+		var falta := "aula de encantamento da Aveline, a Druida (é de graça)" if not pl.ferramentas.has(Marcenaria.AULA) else "uma runa de %s" % Runas.nome_el(el)
 		var precisa := []
 		var acoes := []
 		if not melhor.is_empty() and pl.ferramentas.has(Marcenaria.AULA):

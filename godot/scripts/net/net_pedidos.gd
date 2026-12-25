@@ -123,6 +123,14 @@ func tratar(de: String, e: Dictionary) -> void:
 					if bool(e.get("h")):
 						a.enredar()
 				rede._net.espalhar({"t": "ev2", "e": {"t": "rede", "i": a.idx, "h": bool(e.get("h")), "from": de}}, Iso.to_grid(quem.global_position), de)
+		"cova":
+			# o Necromancer abriu uma cova do cemitério e alguém levantou: só à noite, ali dentro, e no máximo 24 de pé
+			var onde := Vector2(Guarda.num(e.get("x")), Guarda.num(e.get("y")))
+			var Cem = load("res://scripts/world/cemiterio.gd")
+			var Al = load("res://scripts/game/almas.gd")
+			if Cem.dentro(Iso.to_grid(onde), 1.0) and Iso.to_grid(quem.global_position).distance_to(Iso.to_grid(onde)) < 6.0 and Al.noite() and _ritmo(de, "cova", 0.1, 3.0):
+				if rede.world.get_children().filter(func(m): return m is Monster and m.idx > 300000 and m.idx < 400000 and not m.dead).size() < 24:
+					Al.erguer(rede.world, onde, Monster.level_of(quem))
 		"sp":
 			if not _ritmo(de, "sp", 25.0, 60.0):
 				return

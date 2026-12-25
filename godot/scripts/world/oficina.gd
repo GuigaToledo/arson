@@ -214,7 +214,7 @@ func _ready() -> void:
 	add_to_group("oficinas")
 	if tipo == "runa":
 		add_child(Sitio.desenho("runa_" + elemento))
-		var luz := LightKit.make(Spellbook.ELEMENTS[elemento].cor, 0.55, 0.55, false, 0.25)
+		var luz := LightKit.make(Runas.cor_el(elemento), 0.55, 0.55, false, 0.25)
 		luz.position = Vector2(-4, -52)
 		add_child(luz)
 	if em_casa:
@@ -269,8 +269,8 @@ func _profissao() -> String:
 func _draw() -> void:
 	if not ao_ar_livre() or not _nome_visivel:
 		return
-	var txt: String = str(Spellbook.ELEMENTS[elemento].nome) if tipo == "runa" else NOMES[tipo]
-	var cor: Color = Spellbook.ELEMENTS[elemento].cor.lightened(0.3) if tipo == "runa" else UiKit.TEXTO
+	var txt: String = (("Altar de " if Runas.SOMBRIOS.has(elemento) else "") + Runas.nome_el(elemento)) if tipo == "runa" else NOMES[tipo]
+	var cor: Color = Runas.cor_el(elemento).lightened(0.3) if tipo == "runa" else UiKit.TEXTO
 	var fonte := ThemeDB.fallback_font
 	draw_string_outline(fonte, Vector2(-100, 24), txt, HORIZONTAL_ALIGNMENT_CENTER, 200, 13, 4, Color(0, 0, 0, 0.85))
 	draw_string(fonte, Vector2(-100, 24), txt, HORIZONTAL_ALIGNMENT_CENTER, 200, 13, cor)
@@ -326,7 +326,7 @@ func _render(aviso: String) -> void:
 		f.queue_free()
 	_barra = null
 	_barra_txt = null
-	var nome: String = NOMES[tipo] + (" de " + str(Spellbook.ELEMENTS[elemento].nome) if tipo == "runa" else "")
+	var nome: String = ("Altar" if tipo == "runa" and Runas.SOMBRIOS.has(elemento) else str(NOMES[tipo])) + (" de " + Runas.nome_el(elemento) if tipo == "runa" else "")
 	_col.add_child(UiKit.cabeca(nome + (" %d" % (lugar + 1) if lugar > 0 else ""), 22))
 	var topo := HBoxContainer.new()
 	topo.add_theme_constant_override("separation", 14)
@@ -411,7 +411,7 @@ const LASCAS := {"forja": Color(1.0, 0.62, 0.2), "bigorna": Color(1.0, 0.7, 0.3)
 
 func _bater(gesto: String) -> void:
 	_pl.play_action(gesto if gesto != "" else str(GESTOS.get(tipo, "forge")), 0.55)
-	var cor = Spellbook.ELEMENTS[elemento].cor if tipo in ["runa", "uniao"] and Spellbook.ELEMENTS.has(elemento) else LASCAS.get(tipo)
+	var cor = Runas.cor_el(elemento) if tipo in ["runa", "uniao"] and elemento != "" else LASCAS.get(tipo)
 	if cor == null or randf() < 0.5:
 		return
 	var p := CPUParticles2D.new()

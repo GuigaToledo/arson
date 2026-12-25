@@ -1074,7 +1074,7 @@ func _teste_runas() -> void:
 	var centro := Vector2(CIDADE.position) + Vector2(CIDADE.size) * 0.5
 	var dist := pedras.map(func(o): return int(Iso.to_grid(o.position).distance_to(centro)))
 	print("RUNAS pedras=", pedras.size(), " livres=", livres, " distancias=", dist)
-	var ok := pedras.size() == 8 and livres == 8
+	var ok := pedras.size() == 11 and livres == 11      # 8 dos elementos e 3 altares do cemitério
 	player.prof = {}
 	player.loot = {}
 	player.bag.clear()

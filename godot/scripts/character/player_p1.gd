@@ -83,6 +83,10 @@ var prof := {}
 var ferramentas: Array = []
 ## Criadouro de aranhas (game/aranhas.gd) e o último instante contado, em ms.
 var fazenda := {}
+## Colheita de almas do Necromancer (game/almas.gd) e o poder sombrio que ele veste, em % (sangue, osso, sombra).
+var colheita := {}
+var sombrio := {"sangue": 0, "osso": 0, "sombra": 0}
+var _roubo := 0.0
 var fazenda_tick := 0
 ## Plantação de papiro (game/livros.gd).
 var plantio := {}
@@ -114,6 +118,8 @@ var gm_dano := 1.0
 var bag: Array = []
 ## PvP ligado: só fere e é ferido por quem também ligou, fora da cidade e fora do grupo. Não fica salvo: cada entrada começa desligado.
 var pvp := false
+## Quem me bateu há pouco: nome da criatura -> instante. No PvP é o que tira as invocações do adversário (summon.gd).
+var feriu_t := {}
 var pvp_t := 0.0            # segundos desde a luta, contando para trás: enquanto houver, não dá para desligar
 var _sem_perda := false     # quem o derrubou foi outro jogador
 ## Quem estou seguindo (game/seguir em player.gd).
@@ -509,6 +515,8 @@ func _recalc() -> void:
 	var g := gear()
 	max_hp = Ajustes.classe(classe, "vida_base") + Ajustes.classe(classe, "vida_nivel") * (level - 1) + float(g.get("vida", 0))
 	max_mp = Ajustes.classe(classe, "mana_base") + Ajustes.classe(classe, "mana_nivel") * (level - 1) + float(g.get("mana", 0))
+	for k: String in sombrio:
+		sombrio[k] = int(g.get(k, 0)) if vocacao == "necromancer" else 0
 	var v := (1.0 + float(g.get("velocidade", 0)) / 100.0) * Ajustes.classe(classe, "velocidade") * gm_vel
 	v *= 1.0 + 0.01 * float(level - 1)  # pedido: a velocidade total sobe 1% a cada nível
 	walk_speed = 120.0 * v

@@ -21,7 +21,14 @@ const GEMAS := {
 	"rubi": ["Rubi", 250, "#e8283c", ["magia"], 0.05, "muito raro"],
 	"diamante": ["Diamante", 350, "#f4feff", ["defesa", "vida"], 0.06, "épico"],
 	"coracao_fim": ["Coração do Fim", 450, "#ff2a90", ["magia"], 0.08, "lendário"],
+	"rubi_sangue": ["Rubi-Sangue", 1, "#d0182c", ["vida", "sangue"], 0.05, "sombria"],
+	"perola_osso": ["Pérola de Osso", 1, "#e8dcc0", ["defesa", "osso"], 0.05, "sombria"],
+	"onix_sombra": ["Ônix das Sombras", 1, "#8a4dff", ["magia", "sombra"], 0.04, "sombria"],
 }
+## As que as rochas e os chefes dão, da mais simples à melhor. As três sombrias são lapidadas pelo Necromancer (game/almas.gd).
+const COMUNS := ["quartzo", "ametista", "topazio", "safira", "esmeralda", "rubi", "diamante", "coracao_fim"]
+const FRACAO_SOMBRIA := 0.10
+const BUFFS := {"sangue": "dano de sangue", "osso": "vida e defesa das invocações", "sombra": "dano das invocações"}
 
 
 static func metal(ordem: int) -> String:
@@ -39,10 +46,10 @@ static func gemas_de(id: String) -> Array:
 static func bonus(gema: String, nivel: int) -> Dictionary:
 	var l := float(nivel)
 	# quanto o personagem tem, mais ou menos, de cada atributo no nível: a fração é sobre isso
-	var base := {"vida": 30.0 + 6.0 * l, "mana": 30.0 + 4.0 * l, "defesa": 14.0 + 0.8 * l, "magia": 100.0}
+	var base := {"vida": 30.0 + 6.0 * l, "mana": 30.0 + 4.0 * l, "defesa": 14.0 + 0.8 * l, "magia": 100.0, "sangue": 60.0 + 0.3 * l, "osso": 60.0 + 0.3 * l, "sombra": 60.0 + 0.3 * l}
 	var out := {}
 	for a: String in GEMAS[gema][3]:
-		out[a] = maxi(1, int(round(float(base[a]) * float(GEMAS[gema][4]))))
+		out[a] = maxi(1, int(round(float(base[a]) * (FRACAO_SOMBRIA if BUFFS.has(a) else float(GEMAS[gema][4])))))
 	return out
 
 
@@ -55,7 +62,7 @@ static func bonus_texto(gemas: Array, nivel: int) -> String:
 			soma[a] = int(soma.get(a, 0)) + int(b[a])
 	var t := PackedStringArray()
 	for a: String in soma:
-		t.append("+%d%s %s" % [soma[a], "%" if a == "magia" else "", a])
+		t.append("+%d%s %s" % [soma[a], "%" if a == "magia" or BUFFS.has(a) else "", BUFFS.get(a, a)])
 	return ", ".join(t)
 
 
@@ -80,7 +87,7 @@ static func aplicar(it: EquipmentItem, id: String) -> void:
 
 ## Gema solta por um monstro: a melhor que o nível dele permite (25% de chance de uma acima).
 static func gema_para(nivel: int) -> String:
-	var ks := GEMAS.keys()
+	var ks := COMUNS
 	var i := 0
 	for k in ks.size():
 		if nivel >= int(GEMAS[ks[k]][1]):

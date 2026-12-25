@@ -298,6 +298,8 @@ func take_damage(n: int, by: Node2D, from_net := false, els: Array = []) -> void
 	# o número que aparece; o anfitrião não mede de novo o golpe que o convidado já contou
 	if not from_net and n > 0 and Medidor.meu(by):
 		Medidor.dano(n, by is Summon or (_dot_batendo and _dot_aliado))
+	if not from_net and n > 0 and by is Player and int(by.sombrio.sangue) > 0:
+		by.roubar_vida(n)
 	# espelho: mostra o número na hora e manda o dano para quem hospeda
 	if fantoche() and not from_net:
 		hurt_t = 0.25

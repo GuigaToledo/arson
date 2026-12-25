@@ -101,6 +101,9 @@ func _reparte_sempre() -> bool:
 ## monstros que invocações, não há distinção e todas vão no mais perto. Com um alvo bom ela não fica trocando.
 func _escolher_alvo() -> Node2D:
 	var presas := _candidatos()
+	var luta := _presas_do_pvp(presas)
+	if not luta.is_empty():
+		presas = luta
 	if presas.is_empty():
 		return null
 	var turma := _turma()
@@ -117,6 +120,35 @@ func _escolher_alvo() -> Node2D:
 			nota = n
 			melhor = m
 	return melhor
+
+
+const LEMBRA := 4000      # ms em que a criatura que bateu no dono ainda conta como agressora
+
+
+## Regra do dono do jogo (2026-12-25): com o PvP ligado, todas vão no jogador inimigo; só largam dele pela criatura que bater no dono.
+## Devolve só os alvos permitidos agora, ou vazio quando não há adversário por perto.
+func _presas_do_pvp(presas: Array) -> Array:
+	var p := owner_p as Player
+	if p == null or not p.pvp:
+		return []
+	var rivais := presas.filter(func(m): return m.is_in_group("alvos_pvp"))
+	if rivais.is_empty():
+		return []
+	var agora := Time.get_ticks_msec()
+	var bravas := []
+	for nome: String in p.feriu_t.keys():
+		if agora - int(p.feriu_t[nome]) > LEMBRA:
+			p.feriu_t.erase(nome)
+			continue
+		var delas := presas.filter(func(m): return not m.is_in_group("alvos_pvp") and (str(m.display_name) == nome or str(m.info.get("name", "")) == nome))
+		var no_dono := delas.filter(func(m): return m.foe == p)
+		if no_dono.is_empty() and not delas.is_empty():      # no jogo do convidado a criatura não diz quem persegue: vale a mais perto do dono
+			delas.sort_custom(func(a, b): return a.global_position.distance_squared_to(p.global_position) < b.global_position.distance_squared_to(p.global_position))
+			no_dono = [delas[0]]
+		bravas.append_array(no_dono)
+	if not bravas.is_empty():
+		return bravas
+	return [p.foe] if rivais.has(p.foe) else rivais      # o adversário que o dono escolheu, se escolheu um
 
 
 ## Parada, fica de frente para o alvo; no meio de um golpe marcial, a direção é a do golpe.
@@ -186,7 +218,7 @@ func _physics_process(delta: float) -> void:
 	_scan_t -= delta
 	if _scan_t <= 0.0:
 		_scan_t = randf_range(0.25, 0.35)
-		if Settings.auto.get("summon_agressivo", true):
+		if Settings.auto.get("summon_agressivo", true) or not _presas_do_pvp(_candidatos()).is_empty():
 			foe = _escolher_alvo()
 		elif foe == null:
 			# passiva: só o que o dono está atacando ou quem bateu nela
@@ -212,6 +244,10 @@ func _physics_process(delta: float) -> void:
 			facing = Iso.dir_from_vector(foe.global_position - global_position)
 			if _atk_cd <= 0.0:
 				_strike()
+				if _ocupada > 0.0:
+					# o golpe acabou de começar: nada de passo agora, senão ele vira para o lado do passo e bate de costas
+					move(Vector2.ZERO, false, delta)
+					return
 	else:
 		var alvo := _posto_escolta(delta)
 		var to := alvo - global_position

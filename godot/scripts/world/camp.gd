@@ -89,7 +89,7 @@ func _dar_materiais() -> void:
 	var ordem: int = maxi(1, player.Series.ordem_para(nivel, player.level))
 	player.add_loot("min_" + Ferr.metal_do_conjunto(ordem), randi_range(3, 8))
 	player.add_loot("tora_" + Marc.madeira_do_conjunto(ordem), randi_range(2, 5))
-	player.add_loot(Run.frag(Run.ELEMENTOS[randi() % Run.ELEMENTOS.size()], Run.grau_do_nivel(ordem * 10)), randi_range(1, 3))
+	player.add_loot(Run.frag(Run.sortear(player), Run.grau_do_nivel(ordem * 10)), randi_range(1, 3))
 
 
 func _dar_item() -> void:

@@ -180,6 +180,42 @@ static func pvp(ilha) -> void:
 			print("PVP em 10 s, golpe de %d: %.0f%% da vida" % [int(caso[0]), soma * 100.0])
 			if soma < 0.3 or soma > 0.56:
 				f.append("10 s tiraram %.2f" % soma)
+		# as invocações vão no jogador inimigo, mesmo com criaturas mais perto; só trocam pela que bater em mim
+		p.vocacao = "necromancer"
+		p.immortal_t = 1.0e9
+		var c = load("res://scripts/game/ceifador.gd").criar(p, 1)
+		c.position = p.global_position + Vector2(-40, 20)
+		p.get_parent().add_child(c)
+		var bichos := []
+		for i in 3:
+			var m := Monster.new().configure(["orc", "goblin", "esqueleto"][i], p.global_position + Vector2(-90, 30 * i - 30), false, 999, 1)
+			ilha.entities.add_child(m)
+			m.max_hp = 1.0e12
+			m.hp = 1.0e12
+			m.info = m.info.duplicate(true)
+			m.info["aggro"] = 0.0
+			m.info["speed"] = 0.0
+			m.info["atk"] = 0.0      # não derruba a invocação no meio do teste
+			bichos.append(m)
+		await tree.create_timer(1.5).timeout
+		if c.foe != a:
+			f.append("a invocação não foi no jogador inimigo (%s)" % [c.foe])
+		p.take_damage(10, str(bichos[1].info.name))
+		await tree.create_timer(1.8).timeout
+		if c.foe != bichos[1]:
+			f.append("a invocação não trocou pela criatura que me bateu (%s)" % [c.foe])
+		print("PVP depois de trocar, quem ainda me bate: ", p.feriu_t, " e persegue ", bichos.map(func(m): return m.foe))
+		for m in bichos:      # as acertadas revidam em mim enquanto viverem: a volta é depois que elas caem
+			m.queue_free()
+		bichos.clear()
+		await tree.create_timer(1.8).timeout
+		if c.foe != a:
+			f.append("a invocação não voltou para o jogador")
+		print("PVP invocação: jogador, criatura que bateu, jogador de novo")
+		for m in bichos:
+			m.queue_free()
+		c.queue_free()
+		p.immortal_t = 0.0
 		a._imune = 0.0
 		if not a.cc_stun(5.0) or a.cc_stun(5.0):
 			f.append("controle sem imunidade")
@@ -281,4 +317,64 @@ static func anfitriao(ilha) -> void:
 		f.append("feriu o próprio grupo")
 	print("ANFITRIAO adulterado tirou %.0f%% de uma vez" % (tirou * 100.0))
 	print("ANFITRIAO OK" if f.is_empty() else "ANFITRIAO FALHOU " + "; ".join(f))
+	tree.quit()
+
+
+## --teste-frente: o Ceifador e o Rei do Abismo batem de frente para o alvo e acertam (antes viravam de costas ao começar o golpe).
+static func frente(ilha) -> void:
+	var tree: SceneTree = ilha.get_tree()
+	var gm = await load("res://scripts/world/teste_ceifador.gd").preparar(ilha)
+	if gm == null:
+		return
+	var p: Player = ilha.player
+	var f := []
+	for qual in ["ceifador", "rei"]:
+		if qual == "ceifador":
+			gm.invocar_ceifador(1)
+		else:
+			gm.invocar_rei(1)
+		var s = null
+		for i in 60:
+			await tree.create_timer(0.2).timeout
+			var x = gm.ceifador if qual == "ceifador" else gm.rei
+			if x != null and is_instance_valid(x) and x.get("_chegando") != true:
+				s = x
+			if s != null and s._ocupada <= 0.0:
+				break
+		if s == null:
+			f.append("%s não veio" % qual)
+			continue
+		# o alvo fica do lado oposto ao dono: o passo de volta é justamente o que virava as costas
+		gm.invocar("orc", 1, 60, 9.0e9, 0.01, 0.0, "passiva", 7.0)
+		var alvo = null
+		for m in tree.get_nodes_in_group("monsters"):
+			if not m.dead:
+				alvo = m
+		var golpes := 0
+		var costas := 0
+		var acertos := 0
+		var antes := ""
+		var vida: float = alvo.hp
+		var an := "ceifa" if qual == "ceifador" else "golpe"
+		var fim := Time.get_ticks_msec() + 14000
+		while Time.get_ticks_msec() < fim:
+			await tree.physics_frame
+			if s.anim == an and antes != an:
+				golpes += 1
+				await tree.physics_frame
+				await tree.physics_frame
+				if absf(Iso.dir_vector(s.facing).angle_to(alvo.global_position - s.global_position)) > PI / 3.0:
+					costas += 1
+				vida = alvo.hp
+				await tree.create_timer(1.0).timeout
+				if alvo.hp < vida:
+					acertos += 1
+			antes = s.anim
+		print("FRENTE_%s golpes=%d de_costas=%d acertos=%d" % [qual, golpes, costas, acertos])
+		if golpes < 3 or costas > 0 or acertos < golpes - 1:      # o último pode cair no fim do tempo
+			f.append("%s: %d golpes, %d de costas, %d acertos" % [qual, golpes, costas, acertos])
+		s.queue_free()
+		alvo.queue_free()
+		await tree.create_timer(0.5).timeout
+	print("FRENTE OK" if f.is_empty() else "FRENTE FALHOU: " + "; ".join(f))
 	tree.quit()

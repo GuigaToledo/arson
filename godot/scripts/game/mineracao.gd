@@ -143,6 +143,8 @@ func alternar_auto() -> void:
 
 ## Por que não dá para minerar esta rocha ("" = dá).
 func _recusa(r: Node2D) -> String:
+	if r.has_method("recusa"):      # cova do cemitério
+		return r.recusa(pl)
 	var m: Dictionary = r.metal
 	var ferramenta := str(m.get("ferramenta", FERRAMENTA))
 	var prof := str(m.get("prof", "mineracao"))
@@ -228,12 +230,12 @@ func _trabalhar(delta: float) -> void:
 		_golpe += GOLPE
 		_faisca = -BATIDA
 		pl.facing = Iso.dir_from_vector(rocha.global_position - pl.global_position)
-		pl.play_action("chop" if _prof == "corte" else "mine", GOLPE + 0.2)
+		pl.play_action("chop" if _prof == "corte" else ("hoe" if _prof == "cova" else "mine"), GOLPE + 0.2)
 	_falta -= delta
 	var t: Dictionary = rocha.trab
 	t.prog = clampf(1.0 - _falta / _ciclo, 0.0, 1.0)
 	# o que já deu tempo de sair: as unidades se espalham pela barra
-	while int(t.ent) < int(t.qtd) and float(t.prog) >= float(int(t.ent) + 1) / float(t.qtd):
+	while _prof != "cova" and int(t.ent) < int(t.qtd) and float(t.prog) >= float(int(t.ent) + 1) / float(t.qtd):
 		if not _entregar(false):
 			return
 	if float(t.gema) >= 0.0 and float(t.prog) >= float(t.gema):

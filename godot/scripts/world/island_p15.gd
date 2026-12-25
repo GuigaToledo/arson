@@ -145,6 +145,7 @@ func _build_casas() -> void:
 		load("res://scripts/world/oficina.gd").bancada(self, ferraria, false)
 	load("res://scripts/world/oficina.gd").pedras(self)
 	load("res://scripts/world/oficina.gd").criadouro(self)
+	load("res://scripts/world/cemiterio.gd").montar(self)
 	load("res://scripts/world/colmeia.gd").espalhar(self)
 	add_child(load("res://scripts/game/relogio.gd").new())
 	load("res://scripts/world/oficina.gd").plantacao(self)

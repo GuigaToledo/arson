@@ -68,6 +68,7 @@ func _load() -> void:
 	prof = {}
 	ferramentas = []
 	fazenda = {}
+	colheita = {}
 	fazenda_tick = 0
 	plantio = {}
 	coleta_auto = ""
@@ -79,6 +80,8 @@ func _load() -> void:
 		prof = pf if pf is Dictionary else {}
 		var fz = c.get_value("jogador", "fazenda", {})
 		fazenda = fz if fz is Dictionary else {}
+		var al = c.get_value("jogador", "almas", {})
+		colheita = al if al is Dictionary else {}
 		var pt = c.get_value("jogador", "plantio", {})
 		plantio = pt if pt is Dictionary else {}
 		coleta_auto = str(c.get_value("jogador", "coleta_auto", ""))
@@ -225,6 +228,7 @@ func save() -> void:
 	c.set_value("jogador", "profissoes", prof)
 	c.set_value("jogador", "ferramentas", ferramentas)
 	c.set_value("jogador", "fazenda", fazenda)
+	c.set_value("jogador", "almas", colheita)
 	c.set_value("jogador", "plantio", plantio)
 	c.set_value("jogador", "coleta_auto", coleta_auto)
 	c.set_value("jogador", "pontos", pontos)
@@ -482,6 +486,25 @@ func magic_mult(s: Dictionary) -> float:
 	return 1.35 if _is_evo_el(el) and el != "luz" else 1.0
 
 
+## Elemento das magias do Necromancer -> o atributo das runas e joias dele que as fortalece.
+const SOMBRIO := {"morte": "osso", "escuridao": "sombra", "sangue": "sangue"}
+
+
+## Runas e joias de sangue: cada golpe do Necromancer devolve um pouco de vida. No máximo 5% da vida por segundo.
+func roubar_vida(n: int) -> void:
+	var s := float(sombrio.sangue)
+	if s <= 0.0 or dead or hp >= max_hp:
+		return
+	var agora := Time.get_ticks_msec() / 1000.0
+	var por_s := max_hp * minf(0.05, s * 0.0005)
+	_roubo = maxf(_roubo, agora - 1.0)          # conta de gotejamento: até 1 segundo guardado
+	var cabe := (agora - _roubo) * por_s
+	var cura := minf(cabe, float(n) * s / 1000.0)
+	if cura >= 1.0:
+		_roubo += cura / por_s
+		hp = minf(max_hp, hp + cura)
+
+
 ## Poder (dano e cura): vem do nível de MAGIA do elemento, não do nível do personagem
 ## (o nível do personagem dá vida e mana). Segundo elemento mais forte; misturas = dano supremo.
 func spell_power(s: Dictionary) -> float:
@@ -494,8 +517,9 @@ func spell_power(s: Dictionary) -> float:
 	var bonus := float(g.get("magia", 0))
 	var cura := str(s.get("type", "")) == "heal"
 	for e in s.els:
-		# as magias do Necromancer aproveitam os itens dele, que ainda são os do Fogo (e os de Luz, na cura)
-		bonus += float(g.get({"morte": "fogo", "escuridao": "fogo", "sangue": "luz" if cura else "fogo"}.get(e, e), 0))
+		bonus += float(g.get(SOMBRIO.get(e, e), 0))
+	if vocacao == "necromancer":
+		bonus += float(g.get("sombra", 0)) / 3.0
 	p *= 1.0 + bonus / 100.0
 	# multiplicadores do editor: dano ou cura da classe e força do elemento
 	var el := str(s.els[0])

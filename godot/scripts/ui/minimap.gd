@@ -344,6 +344,7 @@ func _portais() -> void:
 			_nome(p, r, nome, cor if ativo else Color(0.62, 0.72, 0.74))
 
 
+const Cemiterio := preload("res://scripts/world/cemiterio.gd")
 const ESTACOES := {
 	"forja": "Forja", "bigorna": "Bigorna", "joalheria": "Joalheria", "marcenaria": "Serraria (bancada)",
 	"curtume": "Curtume", "escrita": "Escrita de livros", "livraria": "Papel e livros", "uniao": "Junção de varinhas",
@@ -352,15 +353,25 @@ const ESTACOES := {
 }
 
 
+## O Cemitério Velho aparece com o nome no mapa grande; os altares dele não levam losango.
+func _cemiterio() -> void:
+	var g: Vector2 = Cemiterio.meio()
+	var p: Vector2 = _no_mapa(Iso.to_screen(g))
+	if not inteiro or not _dentro(p) or (neblina != null and not neblina.visto(g)):
+		return
+	_nome(p, 3.0, "Cemitério Velho", Color(0.66, 0.95, 0.78))
+
+
 ## Estações de produção (bancadas, forja, pedras, criadouro, plantação): losango dourado, nome no mapa grande.
 func _estacoes() -> void:
 	var arvore := get_tree()
 	if arvore == null:
 		return
 	var feitos: Array = []
+	_cemiterio()
 	var nomes := {}
 	for n in arvore.get_nodes_in_group("oficinas"):
-		if not is_instance_valid(n) or not (n is Node2D) or bool(n.get("em_casa")) or not ESTACOES.has(str(n.get("tipo"))):
+		if not is_instance_valid(n) or not (n is Node2D) or bool(n.get("em_casa")) or not ESTACOES.has(str(n.get("tipo"))) or str(n.get("elemento")) in ["sangue", "osso", "sombra"]:
 			continue
 		var g: Vector2 = Iso.to_grid((n as Node2D).global_position)
 		if neblina != null and not neblina.visto(g):

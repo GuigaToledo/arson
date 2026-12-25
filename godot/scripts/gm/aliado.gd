@@ -71,13 +71,13 @@ static func _montar(a, dono: Player, t: String, bicho := {}) -> Summon:
 
 func _recalc() -> void:
 	var antes := max_hp
-	max_hp = vida_total
+	max_hp = vida_total * (1.0 + _sombrio("osso") / 100.0)
 	if antes > 0.0 and antes != max_hp:
 		hp = hp * max_hp / antes
 
 
 func power() -> float:
-	return forca
+	return forca * (1.0 + _sombrio("sombra") / 100.0)
 
 
 func _ready() -> void:

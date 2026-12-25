@@ -176,6 +176,7 @@ func _recalc() -> void:
 	max_hp = (100.0 + 12.0 * lv) * (1.0 + 0.03 * el_lv) * f
 	if is_instance_valid(owner_p) and owner_p.get("equipment") != null:
 		max_hp *= load("res://scripts/game/livros.gd").forca_tipo(owner_p, "invocacao")  # páginas do livro
+	max_hp *= 1.0 + _sombrio("osso") / 100.0
 	if old > 0.0 and old != max_hp:
 		hp = hp * max_hp / old
 
@@ -332,6 +333,11 @@ func _impacto_elemental(el: String, pos: Vector2) -> void:
 			SpellFx.ring(par, pos, 1.6, Color(0.55, 0.8, 0.3), 0.5)
 
 
+## Runas e joias sombrias do dono (Necromancer), em %: "osso" dá vida e defesa, "sombra" dá dano.
+func _sombrio(qual: String) -> float:
+	return float((owner_p as Player).sombrio[qual]) if is_instance_valid(owner_p) and owner_p is Player else 0.0
+
+
 func power() -> float:
 	var el_lv := 1.0
 	if is_instance_valid(owner_p) and owner_p.has_method("elem_level"):
@@ -339,7 +345,7 @@ func power() -> float:
 	# força pelo nível de magia do elemento (a vida acompanha o nível do dono)
 	if fused and is_instance_valid(owner_p) and owner_p.has_method("elem_level"):
 		el_lv = float(owner_p.elem_level(els[0]) + owner_p.elem_level(els[els.size() - 1]))
-	return (9.0 + 2.4 * el_lv) * (1.0 + 0.02 * el_lv) * (1.6 if fused else 1.0) * (2.0 if asc else 1.0)
+	return (9.0 + 2.4 * el_lv) * (1.0 + 0.02 * el_lv) * (1.6 if fused else 1.0) * (2.0 if asc else 1.0) * (1.0 + _sombrio("sombra") / 100.0)
 
 
 func _monsters() -> Array:
@@ -491,7 +497,7 @@ func take_damage(n: int, src) -> void:
 		tw.tween_property(visual, "position:y", -26.0, 0.15)
 		tw.tween_property(visual, "position:y", 0.0, 0.2)
 		return
-	n = NecroEstados.protege(self, maxi(1, n))
+	n = NecroEstados.protege(self, maxi(1, int(float(n) / (1.0 + _sombrio("osso") / 200.0))))
 	hp -= n
 	_hurt = 0.25
 	SpellArt.blood(get_parent(), global_position, float(n) / max_hp, str(els[0]))

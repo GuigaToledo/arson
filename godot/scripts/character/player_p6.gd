@@ -5,6 +5,7 @@ const Viagem := preload("res://scripts/world/viagem.gd")
 const Joalheria := preload("res://scripts/game/joalheria.gd")
 const Runas := preload("res://scripts/game/runas.gd")
 const Couro := preload("res://scripts/game/couro.gd")
+const Almas := preload("res://scripts/game/almas.gd")
 
 
 ## Queda própria do monstro que acabou de morrer (monstro posto no editor); null = a do tipo.
@@ -67,7 +68,10 @@ func gain_xp(n: int, g: int, _src: String, dividido := 1, rolar := true) -> void
 		_caindo = true
 		_roll_drop(_src)  # no grupo o saque é sorteado: só um membro rola as quedas
 		_caindo = false
-	var morto := str(Monster.lookup(_src).get("t", ""))
+	var ficha_m := Monster.lookup(_src)
+	var morto := str(ficha_m.get("t", ""))
+	if vocacao == "necromancer" and morto != "":
+		Almas.matou(self, morto, maxi(int(Monster.TYPES[morto].get("nivel", 1)), int(Rules.nivel_local.call(global_position)) if Rules.nivel_local.is_valid() else 0), bool(ficha_m.get("elite", false)))
 	_contar_chefe_mochila(morto)
 	if morto != "":
 		sabio_mortos[morto] = true
@@ -289,6 +293,8 @@ func _break_shield() -> void:
 func take_damage(n: int, src: String, nv_atk: int = -1) -> void:
 	if dead or Rules.is_safe(global_position):
 		return
+	if pvp:
+		feriu_t[src] = Time.get_ticks_msec()
 	if casulo_t > 0.0:
 		CombatText.add(global_position + Vector2(0, -112), "casulo", Color(0.95, 0.3, 0.3))
 		if has_meta("casulo") and is_instance_valid(get_meta("casulo")):

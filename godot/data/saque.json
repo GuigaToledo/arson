@@ -3844,5 +3844,1389 @@
   "preco": 300,
   "cor": "#9ab36a",
   "forma": "kit_plantacao"
+ },
+ "frag_sangue_1": {
+  "nome": "Fragmento de Sangue I",
+  "preco": 3,
+  "cor": "#d0182c",
+  "forma": "cristal"
+ },
+ "runa_sangue_1_0": {
+  "nome": "Runa pequena de Sangue I",
+  "preco": 12,
+  "cor": "#d0182c",
+  "forma": "olho"
+ },
+ "runa_sangue_1_1": {
+  "nome": "Runa média de Sangue I",
+  "preco": 48,
+  "cor": "#d0182c",
+  "forma": "olho"
+ },
+ "runa_sangue_1_2": {
+  "nome": "Runa grande de Sangue I",
+  "preco": 192,
+  "cor": "#d0182c",
+  "forma": "olho"
+ },
+ "runa_sangue_1_3": {
+  "nome": "Runa gigante de Sangue I",
+  "preco": 768,
+  "cor": "#d0182c",
+  "forma": "olho"
+ },
+ "frag_sangue_2": {
+  "nome": "Fragmento de Sangue II",
+  "preco": 4,
+  "cor": "#d0182c",
+  "forma": "cristal"
+ },
+ "runa_sangue_2_0": {
+  "nome": "Runa pequena de Sangue II",
+  "preco": 16,
+  "cor": "#d0182c",
+  "forma": "olho"
+ },
+ "runa_sangue_2_1": {
+  "nome": "Runa média de Sangue II",
+  "preco": 64,
+  "cor": "#d0182c",
+  "forma": "olho"
+ },
+ "runa_sangue_2_2": {
+  "nome": "Runa grande de Sangue II",
+  "preco": 256,
+  "cor": "#d0182c",
+  "forma": "olho"
+ },
+ "runa_sangue_2_3": {
+  "nome": "Runa gigante de Sangue II",
+  "preco": 1024,
+  "cor": "#d0182c",
+  "forma": "olho"
+ },
+ "frag_sangue_3": {
+  "nome": "Fragmento de Sangue III",
+  "preco": 5,
+  "cor": "#d0182c",
+  "forma": "cristal"
+ },
+ "runa_sangue_3_0": {
+  "nome": "Runa pequena de Sangue III",
+  "preco": 20,
+  "cor": "#d0182c",
+  "forma": "olho"
+ },
+ "runa_sangue_3_1": {
+  "nome": "Runa média de Sangue III",
+  "preco": 80,
+  "cor": "#d0182c",
+  "forma": "olho"
+ },
+ "runa_sangue_3_2": {
+  "nome": "Runa grande de Sangue III",
+  "preco": 320,
+  "cor": "#d0182c",
+  "forma": "olho"
+ },
+ "runa_sangue_3_3": {
+  "nome": "Runa gigante de Sangue III",
+  "preco": 1280,
+  "cor": "#d0182c",
+  "forma": "olho"
+ },
+ "frag_sangue_4": {
+  "nome": "Fragmento de Sangue IV",
+  "preco": 6,
+  "cor": "#d0182c",
+  "forma": "cristal"
+ },
+ "runa_sangue_4_0": {
+  "nome": "Runa pequena de Sangue IV",
+  "preco": 24,
+  "cor": "#d0182c",
+  "forma": "olho"
+ },
+ "runa_sangue_4_1": {
+  "nome": "Runa média de Sangue IV",
+  "preco": 96,
+  "cor": "#d0182c",
+  "forma": "olho"
+ },
+ "runa_sangue_4_2": {
+  "nome": "Runa grande de Sangue IV",
+  "preco": 384,
+  "cor": "#d0182c",
+  "forma": "olho"
+ },
+ "runa_sangue_4_3": {
+  "nome": "Runa gigante de Sangue IV",
+  "preco": 1536,
+  "cor": "#d0182c",
+  "forma": "olho"
+ },
+ "frag_sangue_5": {
+  "nome": "Fragmento de Sangue V",
+  "preco": 7,
+  "cor": "#d0182c",
+  "forma": "cristal"
+ },
+ "runa_sangue_5_0": {
+  "nome": "Runa pequena de Sangue V",
+  "preco": 28,
+  "cor": "#d0182c",
+  "forma": "olho"
+ },
+ "runa_sangue_5_1": {
+  "nome": "Runa média de Sangue V",
+  "preco": 112,
+  "cor": "#d0182c",
+  "forma": "olho"
+ },
+ "runa_sangue_5_2": {
+  "nome": "Runa grande de Sangue V",
+  "preco": 448,
+  "cor": "#d0182c",
+  "forma": "olho"
+ },
+ "runa_sangue_5_3": {
+  "nome": "Runa gigante de Sangue V",
+  "preco": 1792,
+  "cor": "#d0182c",
+  "forma": "olho"
+ },
+ "frag_sangue_6": {
+  "nome": "Fragmento de Sangue VI",
+  "preco": 8,
+  "cor": "#d0182c",
+  "forma": "cristal"
+ },
+ "runa_sangue_6_0": {
+  "nome": "Runa pequena de Sangue VI",
+  "preco": 32,
+  "cor": "#d0182c",
+  "forma": "olho"
+ },
+ "runa_sangue_6_1": {
+  "nome": "Runa média de Sangue VI",
+  "preco": 128,
+  "cor": "#d0182c",
+  "forma": "olho"
+ },
+ "runa_sangue_6_2": {
+  "nome": "Runa grande de Sangue VI",
+  "preco": 512,
+  "cor": "#d0182c",
+  "forma": "olho"
+ },
+ "runa_sangue_6_3": {
+  "nome": "Runa gigante de Sangue VI",
+  "preco": 2048,
+  "cor": "#d0182c",
+  "forma": "olho"
+ },
+ "frag_sangue_7": {
+  "nome": "Fragmento de Sangue VII",
+  "preco": 9,
+  "cor": "#d0182c",
+  "forma": "cristal"
+ },
+ "runa_sangue_7_0": {
+  "nome": "Runa pequena de Sangue VII",
+  "preco": 36,
+  "cor": "#d0182c",
+  "forma": "olho"
+ },
+ "runa_sangue_7_1": {
+  "nome": "Runa média de Sangue VII",
+  "preco": 144,
+  "cor": "#d0182c",
+  "forma": "olho"
+ },
+ "runa_sangue_7_2": {
+  "nome": "Runa grande de Sangue VII",
+  "preco": 576,
+  "cor": "#d0182c",
+  "forma": "olho"
+ },
+ "runa_sangue_7_3": {
+  "nome": "Runa gigante de Sangue VII",
+  "preco": 2304,
+  "cor": "#d0182c",
+  "forma": "olho"
+ },
+ "frag_sangue_8": {
+  "nome": "Fragmento de Sangue VIII",
+  "preco": 10,
+  "cor": "#d0182c",
+  "forma": "cristal"
+ },
+ "runa_sangue_8_0": {
+  "nome": "Runa pequena de Sangue VIII",
+  "preco": 40,
+  "cor": "#d0182c",
+  "forma": "olho"
+ },
+ "runa_sangue_8_1": {
+  "nome": "Runa média de Sangue VIII",
+  "preco": 160,
+  "cor": "#d0182c",
+  "forma": "olho"
+ },
+ "runa_sangue_8_2": {
+  "nome": "Runa grande de Sangue VIII",
+  "preco": 640,
+  "cor": "#d0182c",
+  "forma": "olho"
+ },
+ "runa_sangue_8_3": {
+  "nome": "Runa gigante de Sangue VIII",
+  "preco": 2560,
+  "cor": "#d0182c",
+  "forma": "olho"
+ },
+ "frag_sangue_9": {
+  "nome": "Fragmento de Sangue IX",
+  "preco": 11,
+  "cor": "#d0182c",
+  "forma": "cristal"
+ },
+ "runa_sangue_9_0": {
+  "nome": "Runa pequena de Sangue IX",
+  "preco": 44,
+  "cor": "#d0182c",
+  "forma": "olho"
+ },
+ "runa_sangue_9_1": {
+  "nome": "Runa média de Sangue IX",
+  "preco": 176,
+  "cor": "#d0182c",
+  "forma": "olho"
+ },
+ "runa_sangue_9_2": {
+  "nome": "Runa grande de Sangue IX",
+  "preco": 704,
+  "cor": "#d0182c",
+  "forma": "olho"
+ },
+ "runa_sangue_9_3": {
+  "nome": "Runa gigante de Sangue IX",
+  "preco": 2816,
+  "cor": "#d0182c",
+  "forma": "olho"
+ },
+ "frag_sangue_10": {
+  "nome": "Fragmento de Sangue X",
+  "preco": 12,
+  "cor": "#d0182c",
+  "forma": "cristal"
+ },
+ "runa_sangue_10_0": {
+  "nome": "Runa pequena de Sangue X",
+  "preco": 48,
+  "cor": "#d0182c",
+  "forma": "olho"
+ },
+ "runa_sangue_10_1": {
+  "nome": "Runa média de Sangue X",
+  "preco": 192,
+  "cor": "#d0182c",
+  "forma": "olho"
+ },
+ "runa_sangue_10_2": {
+  "nome": "Runa grande de Sangue X",
+  "preco": 768,
+  "cor": "#d0182c",
+  "forma": "olho"
+ },
+ "runa_sangue_10_3": {
+  "nome": "Runa gigante de Sangue X",
+  "preco": 3072,
+  "cor": "#d0182c",
+  "forma": "olho"
+ },
+ "frag_osso_1": {
+  "nome": "Fragmento de Osso I",
+  "preco": 3,
+  "cor": "#d8caa4",
+  "forma": "cristal"
+ },
+ "runa_osso_1_0": {
+  "nome": "Runa pequena de Osso I",
+  "preco": 12,
+  "cor": "#d8caa4",
+  "forma": "olho"
+ },
+ "runa_osso_1_1": {
+  "nome": "Runa média de Osso I",
+  "preco": 48,
+  "cor": "#d8caa4",
+  "forma": "olho"
+ },
+ "runa_osso_1_2": {
+  "nome": "Runa grande de Osso I",
+  "preco": 192,
+  "cor": "#d8caa4",
+  "forma": "olho"
+ },
+ "runa_osso_1_3": {
+  "nome": "Runa gigante de Osso I",
+  "preco": 768,
+  "cor": "#d8caa4",
+  "forma": "olho"
+ },
+ "frag_osso_2": {
+  "nome": "Fragmento de Osso II",
+  "preco": 4,
+  "cor": "#d8caa4",
+  "forma": "cristal"
+ },
+ "runa_osso_2_0": {
+  "nome": "Runa pequena de Osso II",
+  "preco": 16,
+  "cor": "#d8caa4",
+  "forma": "olho"
+ },
+ "runa_osso_2_1": {
+  "nome": "Runa média de Osso II",
+  "preco": 64,
+  "cor": "#d8caa4",
+  "forma": "olho"
+ },
+ "runa_osso_2_2": {
+  "nome": "Runa grande de Osso II",
+  "preco": 256,
+  "cor": "#d8caa4",
+  "forma": "olho"
+ },
+ "runa_osso_2_3": {
+  "nome": "Runa gigante de Osso II",
+  "preco": 1024,
+  "cor": "#d8caa4",
+  "forma": "olho"
+ },
+ "frag_osso_3": {
+  "nome": "Fragmento de Osso III",
+  "preco": 5,
+  "cor": "#d8caa4",
+  "forma": "cristal"
+ },
+ "runa_osso_3_0": {
+  "nome": "Runa pequena de Osso III",
+  "preco": 20,
+  "cor": "#d8caa4",
+  "forma": "olho"
+ },
+ "runa_osso_3_1": {
+  "nome": "Runa média de Osso III",
+  "preco": 80,
+  "cor": "#d8caa4",
+  "forma": "olho"
+ },
+ "runa_osso_3_2": {
+  "nome": "Runa grande de Osso III",
+  "preco": 320,
+  "cor": "#d8caa4",
+  "forma": "olho"
+ },
+ "runa_osso_3_3": {
+  "nome": "Runa gigante de Osso III",
+  "preco": 1280,
+  "cor": "#d8caa4",
+  "forma": "olho"
+ },
+ "frag_osso_4": {
+  "nome": "Fragmento de Osso IV",
+  "preco": 6,
+  "cor": "#d8caa4",
+  "forma": "cristal"
+ },
+ "runa_osso_4_0": {
+  "nome": "Runa pequena de Osso IV",
+  "preco": 24,
+  "cor": "#d8caa4",
+  "forma": "olho"
+ },
+ "runa_osso_4_1": {
+  "nome": "Runa média de Osso IV",
+  "preco": 96,
+  "cor": "#d8caa4",
+  "forma": "olho"
+ },
+ "runa_osso_4_2": {
+  "nome": "Runa grande de Osso IV",
+  "preco": 384,
+  "cor": "#d8caa4",
+  "forma": "olho"
+ },
+ "runa_osso_4_3": {
+  "nome": "Runa gigante de Osso IV",
+  "preco": 1536,
+  "cor": "#d8caa4",
+  "forma": "olho"
+ },
+ "frag_osso_5": {
+  "nome": "Fragmento de Osso V",
+  "preco": 7,
+  "cor": "#d8caa4",
+  "forma": "cristal"
+ },
+ "runa_osso_5_0": {
+  "nome": "Runa pequena de Osso V",
+  "preco": 28,
+  "cor": "#d8caa4",
+  "forma": "olho"
+ },
+ "runa_osso_5_1": {
+  "nome": "Runa média de Osso V",
+  "preco": 112,
+  "cor": "#d8caa4",
+  "forma": "olho"
+ },
+ "runa_osso_5_2": {
+  "nome": "Runa grande de Osso V",
+  "preco": 448,
+  "cor": "#d8caa4",
+  "forma": "olho"
+ },
+ "runa_osso_5_3": {
+  "nome": "Runa gigante de Osso V",
+  "preco": 1792,
+  "cor": "#d8caa4",
+  "forma": "olho"
+ },
+ "frag_osso_6": {
+  "nome": "Fragmento de Osso VI",
+  "preco": 8,
+  "cor": "#d8caa4",
+  "forma": "cristal"
+ },
+ "runa_osso_6_0": {
+  "nome": "Runa pequena de Osso VI",
+  "preco": 32,
+  "cor": "#d8caa4",
+  "forma": "olho"
+ },
+ "runa_osso_6_1": {
+  "nome": "Runa média de Osso VI",
+  "preco": 128,
+  "cor": "#d8caa4",
+  "forma": "olho"
+ },
+ "runa_osso_6_2": {
+  "nome": "Runa grande de Osso VI",
+  "preco": 512,
+  "cor": "#d8caa4",
+  "forma": "olho"
+ },
+ "runa_osso_6_3": {
+  "nome": "Runa gigante de Osso VI",
+  "preco": 2048,
+  "cor": "#d8caa4",
+  "forma": "olho"
+ },
+ "frag_osso_7": {
+  "nome": "Fragmento de Osso VII",
+  "preco": 9,
+  "cor": "#d8caa4",
+  "forma": "cristal"
+ },
+ "runa_osso_7_0": {
+  "nome": "Runa pequena de Osso VII",
+  "preco": 36,
+  "cor": "#d8caa4",
+  "forma": "olho"
+ },
+ "runa_osso_7_1": {
+  "nome": "Runa média de Osso VII",
+  "preco": 144,
+  "cor": "#d8caa4",
+  "forma": "olho"
+ },
+ "runa_osso_7_2": {
+  "nome": "Runa grande de Osso VII",
+  "preco": 576,
+  "cor": "#d8caa4",
+  "forma": "olho"
+ },
+ "runa_osso_7_3": {
+  "nome": "Runa gigante de Osso VII",
+  "preco": 2304,
+  "cor": "#d8caa4",
+  "forma": "olho"
+ },
+ "frag_osso_8": {
+  "nome": "Fragmento de Osso VIII",
+  "preco": 10,
+  "cor": "#d8caa4",
+  "forma": "cristal"
+ },
+ "runa_osso_8_0": {
+  "nome": "Runa pequena de Osso VIII",
+  "preco": 40,
+  "cor": "#d8caa4",
+  "forma": "olho"
+ },
+ "runa_osso_8_1": {
+  "nome": "Runa média de Osso VIII",
+  "preco": 160,
+  "cor": "#d8caa4",
+  "forma": "olho"
+ },
+ "runa_osso_8_2": {
+  "nome": "Runa grande de Osso VIII",
+  "preco": 640,
+  "cor": "#d8caa4",
+  "forma": "olho"
+ },
+ "runa_osso_8_3": {
+  "nome": "Runa gigante de Osso VIII",
+  "preco": 2560,
+  "cor": "#d8caa4",
+  "forma": "olho"
+ },
+ "frag_osso_9": {
+  "nome": "Fragmento de Osso IX",
+  "preco": 11,
+  "cor": "#d8caa4",
+  "forma": "cristal"
+ },
+ "runa_osso_9_0": {
+  "nome": "Runa pequena de Osso IX",
+  "preco": 44,
+  "cor": "#d8caa4",
+  "forma": "olho"
+ },
+ "runa_osso_9_1": {
+  "nome": "Runa média de Osso IX",
+  "preco": 176,
+  "cor": "#d8caa4",
+  "forma": "olho"
+ },
+ "runa_osso_9_2": {
+  "nome": "Runa grande de Osso IX",
+  "preco": 704,
+  "cor": "#d8caa4",
+  "forma": "olho"
+ },
+ "runa_osso_9_3": {
+  "nome": "Runa gigante de Osso IX",
+  "preco": 2816,
+  "cor": "#d8caa4",
+  "forma": "olho"
+ },
+ "frag_osso_10": {
+  "nome": "Fragmento de Osso X",
+  "preco": 12,
+  "cor": "#d8caa4",
+  "forma": "cristal"
+ },
+ "runa_osso_10_0": {
+  "nome": "Runa pequena de Osso X",
+  "preco": 48,
+  "cor": "#d8caa4",
+  "forma": "olho"
+ },
+ "runa_osso_10_1": {
+  "nome": "Runa média de Osso X",
+  "preco": 192,
+  "cor": "#d8caa4",
+  "forma": "olho"
+ },
+ "runa_osso_10_2": {
+  "nome": "Runa grande de Osso X",
+  "preco": 768,
+  "cor": "#d8caa4",
+  "forma": "olho"
+ },
+ "runa_osso_10_3": {
+  "nome": "Runa gigante de Osso X",
+  "preco": 3072,
+  "cor": "#d8caa4",
+  "forma": "olho"
+ },
+ "frag_sombra_1": {
+  "nome": "Fragmento de Sombra I",
+  "preco": 3,
+  "cor": "#8a4dff",
+  "forma": "cristal"
+ },
+ "runa_sombra_1_0": {
+  "nome": "Runa pequena de Sombra I",
+  "preco": 12,
+  "cor": "#8a4dff",
+  "forma": "olho"
+ },
+ "runa_sombra_1_1": {
+  "nome": "Runa média de Sombra I",
+  "preco": 48,
+  "cor": "#8a4dff",
+  "forma": "olho"
+ },
+ "runa_sombra_1_2": {
+  "nome": "Runa grande de Sombra I",
+  "preco": 192,
+  "cor": "#8a4dff",
+  "forma": "olho"
+ },
+ "runa_sombra_1_3": {
+  "nome": "Runa gigante de Sombra I",
+  "preco": 768,
+  "cor": "#8a4dff",
+  "forma": "olho"
+ },
+ "frag_sombra_2": {
+  "nome": "Fragmento de Sombra II",
+  "preco": 4,
+  "cor": "#8a4dff",
+  "forma": "cristal"
+ },
+ "runa_sombra_2_0": {
+  "nome": "Runa pequena de Sombra II",
+  "preco": 16,
+  "cor": "#8a4dff",
+  "forma": "olho"
+ },
+ "runa_sombra_2_1": {
+  "nome": "Runa média de Sombra II",
+  "preco": 64,
+  "cor": "#8a4dff",
+  "forma": "olho"
+ },
+ "runa_sombra_2_2": {
+  "nome": "Runa grande de Sombra II",
+  "preco": 256,
+  "cor": "#8a4dff",
+  "forma": "olho"
+ },
+ "runa_sombra_2_3": {
+  "nome": "Runa gigante de Sombra II",
+  "preco": 1024,
+  "cor": "#8a4dff",
+  "forma": "olho"
+ },
+ "frag_sombra_3": {
+  "nome": "Fragmento de Sombra III",
+  "preco": 5,
+  "cor": "#8a4dff",
+  "forma": "cristal"
+ },
+ "runa_sombra_3_0": {
+  "nome": "Runa pequena de Sombra III",
+  "preco": 20,
+  "cor": "#8a4dff",
+  "forma": "olho"
+ },
+ "runa_sombra_3_1": {
+  "nome": "Runa média de Sombra III",
+  "preco": 80,
+  "cor": "#8a4dff",
+  "forma": "olho"
+ },
+ "runa_sombra_3_2": {
+  "nome": "Runa grande de Sombra III",
+  "preco": 320,
+  "cor": "#8a4dff",
+  "forma": "olho"
+ },
+ "runa_sombra_3_3": {
+  "nome": "Runa gigante de Sombra III",
+  "preco": 1280,
+  "cor": "#8a4dff",
+  "forma": "olho"
+ },
+ "frag_sombra_4": {
+  "nome": "Fragmento de Sombra IV",
+  "preco": 6,
+  "cor": "#8a4dff",
+  "forma": "cristal"
+ },
+ "runa_sombra_4_0": {
+  "nome": "Runa pequena de Sombra IV",
+  "preco": 24,
+  "cor": "#8a4dff",
+  "forma": "olho"
+ },
+ "runa_sombra_4_1": {
+  "nome": "Runa média de Sombra IV",
+  "preco": 96,
+  "cor": "#8a4dff",
+  "forma": "olho"
+ },
+ "runa_sombra_4_2": {
+  "nome": "Runa grande de Sombra IV",
+  "preco": 384,
+  "cor": "#8a4dff",
+  "forma": "olho"
+ },
+ "runa_sombra_4_3": {
+  "nome": "Runa gigante de Sombra IV",
+  "preco": 1536,
+  "cor": "#8a4dff",
+  "forma": "olho"
+ },
+ "frag_sombra_5": {
+  "nome": "Fragmento de Sombra V",
+  "preco": 7,
+  "cor": "#8a4dff",
+  "forma": "cristal"
+ },
+ "runa_sombra_5_0": {
+  "nome": "Runa pequena de Sombra V",
+  "preco": 28,
+  "cor": "#8a4dff",
+  "forma": "olho"
+ },
+ "runa_sombra_5_1": {
+  "nome": "Runa média de Sombra V",
+  "preco": 112,
+  "cor": "#8a4dff",
+  "forma": "olho"
+ },
+ "runa_sombra_5_2": {
+  "nome": "Runa grande de Sombra V",
+  "preco": 448,
+  "cor": "#8a4dff",
+  "forma": "olho"
+ },
+ "runa_sombra_5_3": {
+  "nome": "Runa gigante de Sombra V",
+  "preco": 1792,
+  "cor": "#8a4dff",
+  "forma": "olho"
+ },
+ "frag_sombra_6": {
+  "nome": "Fragmento de Sombra VI",
+  "preco": 8,
+  "cor": "#8a4dff",
+  "forma": "cristal"
+ },
+ "runa_sombra_6_0": {
+  "nome": "Runa pequena de Sombra VI",
+  "preco": 32,
+  "cor": "#8a4dff",
+  "forma": "olho"
+ },
+ "runa_sombra_6_1": {
+  "nome": "Runa média de Sombra VI",
+  "preco": 128,
+  "cor": "#8a4dff",
+  "forma": "olho"
+ },
+ "runa_sombra_6_2": {
+  "nome": "Runa grande de Sombra VI",
+  "preco": 512,
+  "cor": "#8a4dff",
+  "forma": "olho"
+ },
+ "runa_sombra_6_3": {
+  "nome": "Runa gigante de Sombra VI",
+  "preco": 2048,
+  "cor": "#8a4dff",
+  "forma": "olho"
+ },
+ "frag_sombra_7": {
+  "nome": "Fragmento de Sombra VII",
+  "preco": 9,
+  "cor": "#8a4dff",
+  "forma": "cristal"
+ },
+ "runa_sombra_7_0": {
+  "nome": "Runa pequena de Sombra VII",
+  "preco": 36,
+  "cor": "#8a4dff",
+  "forma": "olho"
+ },
+ "runa_sombra_7_1": {
+  "nome": "Runa média de Sombra VII",
+  "preco": 144,
+  "cor": "#8a4dff",
+  "forma": "olho"
+ },
+ "runa_sombra_7_2": {
+  "nome": "Runa grande de Sombra VII",
+  "preco": 576,
+  "cor": "#8a4dff",
+  "forma": "olho"
+ },
+ "runa_sombra_7_3": {
+  "nome": "Runa gigante de Sombra VII",
+  "preco": 2304,
+  "cor": "#8a4dff",
+  "forma": "olho"
+ },
+ "frag_sombra_8": {
+  "nome": "Fragmento de Sombra VIII",
+  "preco": 10,
+  "cor": "#8a4dff",
+  "forma": "cristal"
+ },
+ "runa_sombra_8_0": {
+  "nome": "Runa pequena de Sombra VIII",
+  "preco": 40,
+  "cor": "#8a4dff",
+  "forma": "olho"
+ },
+ "runa_sombra_8_1": {
+  "nome": "Runa média de Sombra VIII",
+  "preco": 160,
+  "cor": "#8a4dff",
+  "forma": "olho"
+ },
+ "runa_sombra_8_2": {
+  "nome": "Runa grande de Sombra VIII",
+  "preco": 640,
+  "cor": "#8a4dff",
+  "forma": "olho"
+ },
+ "runa_sombra_8_3": {
+  "nome": "Runa gigante de Sombra VIII",
+  "preco": 2560,
+  "cor": "#8a4dff",
+  "forma": "olho"
+ },
+ "frag_sombra_9": {
+  "nome": "Fragmento de Sombra IX",
+  "preco": 11,
+  "cor": "#8a4dff",
+  "forma": "cristal"
+ },
+ "runa_sombra_9_0": {
+  "nome": "Runa pequena de Sombra IX",
+  "preco": 44,
+  "cor": "#8a4dff",
+  "forma": "olho"
+ },
+ "runa_sombra_9_1": {
+  "nome": "Runa média de Sombra IX",
+  "preco": 176,
+  "cor": "#8a4dff",
+  "forma": "olho"
+ },
+ "runa_sombra_9_2": {
+  "nome": "Runa grande de Sombra IX",
+  "preco": 704,
+  "cor": "#8a4dff",
+  "forma": "olho"
+ },
+ "runa_sombra_9_3": {
+  "nome": "Runa gigante de Sombra IX",
+  "preco": 2816,
+  "cor": "#8a4dff",
+  "forma": "olho"
+ },
+ "frag_sombra_10": {
+  "nome": "Fragmento de Sombra X",
+  "preco": 12,
+  "cor": "#8a4dff",
+  "forma": "cristal"
+ },
+ "runa_sombra_10_0": {
+  "nome": "Runa pequena de Sombra X",
+  "preco": 48,
+  "cor": "#8a4dff",
+  "forma": "olho"
+ },
+ "runa_sombra_10_1": {
+  "nome": "Runa média de Sombra X",
+  "preco": 192,
+  "cor": "#8a4dff",
+  "forma": "olho"
+ },
+ "runa_sombra_10_2": {
+  "nome": "Runa grande de Sombra X",
+  "preco": 768,
+  "cor": "#8a4dff",
+  "forma": "olho"
+ },
+ "runa_sombra_10_3": {
+  "nome": "Runa gigante de Sombra X",
+  "preco": 3072,
+  "cor": "#8a4dff",
+  "forma": "olho"
+ },
+ "almas_1": {
+  "nome": "Frasco de Almas I",
+  "preco": 10,
+  "cor": "#58e8a0",
+  "forma": "frasco"
+ },
+ "almas_2": {
+  "nome": "Frasco de Almas II",
+  "preco": 20,
+  "cor": "#58e8a0",
+  "forma": "frasco"
+ },
+ "almas_3": {
+  "nome": "Frasco de Almas III",
+  "preco": 30,
+  "cor": "#58e8a0",
+  "forma": "frasco"
+ },
+ "almas_4": {
+  "nome": "Frasco de Almas IV",
+  "preco": 40,
+  "cor": "#58e8a0",
+  "forma": "frasco"
+ },
+ "almas_5": {
+  "nome": "Frasco de Almas V",
+  "preco": 50,
+  "cor": "#58e8a0",
+  "forma": "frasco"
+ },
+ "almas_6": {
+  "nome": "Frasco de Almas VI",
+  "preco": 60,
+  "cor": "#58e8a0",
+  "forma": "frasco"
+ },
+ "almas_7": {
+  "nome": "Frasco de Almas VII",
+  "preco": 70,
+  "cor": "#58e8a0",
+  "forma": "frasco"
+ },
+ "almas_8": {
+  "nome": "Frasco de Almas VIII",
+  "preco": 80,
+  "cor": "#58e8a0",
+  "forma": "frasco"
+ },
+ "almas_9": {
+  "nome": "Frasco de Almas IX",
+  "preco": 90,
+  "cor": "#58e8a0",
+  "forma": "frasco"
+ },
+ "almas_10": {
+  "nome": "Frasco de Almas X",
+  "preco": 100,
+  "cor": "#58e8a0",
+  "forma": "frasco"
+ },
+ "gema_rubi_sangue": {
+  "nome": "Rubi-Sangue",
+  "preco": 1500,
+  "cor": "#d0182c",
+  "forma": "cristal"
+ },
+ "gema_perola_osso": {
+  "nome": "Pérola de Osso",
+  "preco": 1500,
+  "cor": "#e8dcc0",
+  "forma": "cristal"
+ },
+ "gema_onix_sombra": {
+  "nome": "Ônix das Sombras",
+  "preco": 1500,
+  "cor": "#8a4dff",
+  "forma": "cristal"
+ },
+ "ossochefe_rei_goblin": {
+  "nome": "Osso do Rei Goblin",
+  "preco": 132,
+  "cor": "#d8caa4",
+  "forma": "osso_chefe",
+  "chefe": 14
+ },
+ "ossochefe_chefe_orc": {
+  "nome": "Osso do Chefe Orc",
+  "preco": 292,
+  "cor": "#d8caa4",
+  "forma": "osso_chefe",
+  "chefe": 34
+ },
+ "ossochefe_capitao_korvo": {
+  "nome": "Osso do Capitão Korvo",
+  "preco": 140,
+  "cor": "#d8caa4",
+  "forma": "osso_chefe",
+  "chefe": 15
+ },
+ "ossochefe_golem_ancestral": {
+  "nome": "Osso do Golem Ancestral",
+  "preco": 260,
+  "cor": "#d8caa4",
+  "forma": "osso_chefe",
+  "chefe": 30
+ },
+ "ossochefe_slime_rei": {
+  "nome": "Osso do Slime Rei",
+  "preco": 100,
+  "cor": "#d8caa4",
+  "forma": "osso_chefe",
+  "chefe": 10
+ },
+ "ossochefe_lich_mortecinza": {
+  "nome": "Osso do Lich Mortecinza",
+  "preco": 276,
+  "cor": "#d8caa4",
+  "forma": "osso_chefe",
+  "chefe": 32
+ },
+ "ossochefe_matriarca_uivante": {
+  "nome": "Garras da Matriarca Uivante",
+  "preco": 372,
+  "cor": "#d8caa4",
+  "forma": "garra_fera",
+  "chefe": 44
+ },
+ "ossochefe_rainha_aracnidea": {
+  "nome": "Garras da Rainha Aracnídea",
+  "preco": 308,
+  "cor": "#d8caa4",
+  "forma": "garra_fera",
+  "chefe": 36
+ },
+ "ossochefe_polifemo": {
+  "nome": "Osso de Polifemo",
+  "preco": 356,
+  "cor": "#d8caa4",
+  "forma": "osso_chefe",
+  "chefe": 42
+ },
+ "ossochefe_dragao_rubro": {
+  "nome": "Presa do Dragão Rubro",
+  "preco": 420,
+  "cor": "#d8caa4",
+  "forma": "presa_dragao",
+  "chefe": 50
+ },
+ "ossochefe_dragao_obsidiana": {
+  "nome": "Presa do Dragão de Obsidiana",
+  "preco": 484,
+  "cor": "#d8caa4",
+  "forma": "presa_dragao",
+  "chefe": 58
+ },
+ "ossochefe_ignarion": {
+  "nome": "Presa de Ignarion",
+  "preco": 532,
+  "cor": "#d8caa4",
+  "forma": "presa_dragao",
+  "chefe": 64
+ },
+ "ossochefe_lorde_orc": {
+  "nome": "Osso do Lorde Orc",
+  "preco": 356,
+  "cor": "#d8caa4",
+  "forma": "osso_chefe",
+  "chefe": 42
+ },
+ "ossochefe_dragao_vendaval": {
+  "nome": "Presa do Dragão do Vendaval",
+  "preco": 740,
+  "cor": "#d8caa4",
+  "forma": "presa_dragao",
+  "chefe": 90
+ },
+ "ossochefe_dragao_verde": {
+  "nome": "Presa do Dragão Verde",
+  "preco": 468,
+  "cor": "#d8caa4",
+  "forma": "presa_dragao",
+  "chefe": 56
+ },
+ "ossochefe_dragao_glacial": {
+  "nome": "Presa do Dragão Glacial",
+  "preco": 532,
+  "cor": "#d8caa4",
+  "forma": "presa_dragao",
+  "chefe": 64
+ },
+ "ossochefe_dragao_pedra": {
+  "nome": "Presa do Dragão de Pedra",
+  "preco": 444,
+  "cor": "#d8caa4",
+  "forma": "presa_dragao",
+  "chefe": 53
+ },
+ "ossochefe_dragao_anciao": {
+  "nome": "Presa do Dragão Ancião",
+  "preco": 580,
+  "cor": "#d8caa4",
+  "forma": "presa_dragao",
+  "chefe": 70
+ },
+ "ossochefe_guardiao_labirinto": {
+  "nome": "Osso de Astério",
+  "preco": 332,
+  "cor": "#d8caa4",
+  "forma": "osso_chefe",
+  "chefe": 39
+ },
+ "ossochefe_fenrir_sombrio": {
+  "nome": "Garras de Fenrir Sombrio",
+  "preco": 340,
+  "cor": "#d8caa4",
+  "forma": "garra_fera",
+  "chefe": 40
+ },
+ "ossochefe_capitao_grumak": {
+  "nome": "Osso de Grumak",
+  "preco": 196,
+  "cor": "#d8caa4",
+  "forma": "osso_chefe",
+  "chefe": 22
+ },
+ "ossochefe_skoll_inverno": {
+  "nome": "Garras de Skoll",
+  "preco": 412,
+  "cor": "#d8caa4",
+  "forma": "garra_fera",
+  "chefe": 49
+ },
+ "ossochefe_morwen_carmesim": {
+  "nome": "Osso de Morwen",
+  "preco": 580,
+  "cor": "#d8caa4",
+  "forma": "osso_chefe",
+  "chefe": 70
+ },
+ "ossochefe_hrimnir_geleira": {
+  "nome": "Osso de Hrimnir",
+  "preco": 652,
+  "cor": "#d8caa4",
+  "forma": "osso_chefe",
+  "chefe": 79
+ },
+ "ossochefe_malakar_caido": {
+  "nome": "Osso de Sir Malakar",
+  "preco": 628,
+  "cor": "#d8caa4",
+  "forma": "osso_chefe",
+  "chefe": 76
+ },
+ "ossochefe_jotun_picos": {
+  "nome": "Osso de Jotun dos Picos",
+  "preco": 652,
+  "cor": "#d8caa4",
+  "forma": "osso_chefe",
+  "chefe": 79
+ },
+ "ossochefe_azghul_caldeira": {
+  "nome": "Osso de Azghul",
+  "preco": 676,
+  "cor": "#d8caa4",
+  "forma": "osso_chefe",
+  "chefe": 82
+ },
+ "ossochefe_colosso_magma": {
+  "nome": "Osso do Colosso de Magma",
+  "preco": 676,
+  "cor": "#d8caa4",
+  "forma": "osso_chefe",
+  "chefe": 82
+ },
+ "ossochefe_vorash_arauto": {
+  "nome": "Osso de Vorash",
+  "preco": 676,
+  "cor": "#d8caa4",
+  "forma": "osso_chefe",
+  "chefe": 82
+ },
+ "ossochefe_rainha_ankheg": {
+  "nome": "Garras da Rainha Ankheg",
+  "preco": 140,
+  "cor": "#d8caa4",
+  "forma": "garra_fera",
+  "chefe": 15
+ },
+ "ossochefe_zugra_xama": {
+  "nome": "Osso de Zug'ra",
+  "preco": 204,
+  "cor": "#d8caa4",
+  "forma": "osso_chefe",
+  "chefe": 23
+ },
+ "ossochefe_gorr_ogro": {
+  "nome": "Osso de Gorr",
+  "preco": 220,
+  "cor": "#d8caa4",
+  "forma": "osso_chefe",
+  "chefe": 25
+ },
+ "ossochefe_brontar_gigante": {
+  "nome": "Osso de Brontar",
+  "preco": 252,
+  "cor": "#d8caa4",
+  "forma": "osso_chefe",
+  "chefe": 29
+ },
+ "ossochefe_eco_primordial": {
+  "nome": "Presa do Eco Primordial",
+  "preco": 2412,
+  "cor": "#d8caa4",
+  "forma": "presa_dragao",
+  "chefe": 299
+ },
+ "ossochefe_guardiao_temporal": {
+  "nome": "Osso do Guardião Temporal",
+  "preco": 2812,
+  "cor": "#d8caa4",
+  "forma": "osso_chefe",
+  "chefe": 349
+ },
+ "ossochefe_senhor_das_sombras": {
+  "nome": "Osso do Senhor das Sombras",
+  "preco": 3212,
+  "cor": "#d8caa4",
+  "forma": "osso_chefe",
+  "chefe": 399
+ },
+ "ossochefe_tita_do_gelo_eterno": {
+  "nome": "Presa do Titã do Gelo Eterno",
+  "preco": 3612,
+  "cor": "#d8caa4",
+  "forma": "presa_dragao",
+  "chefe": 449
+ },
+ "ossochefe_avatar_do_caos": {
+  "nome": "Presa do Avatar do Caos",
+  "preco": 3940,
+  "cor": "#d8caa4",
+  "forma": "presa_dragao",
+  "chefe": 490
+ },
+ "ossochefe_omega_o_fim": {
+  "nome": "Presa de Ômega",
+  "preco": 4020,
+  "cor": "#d8caa4",
+  "forma": "presa_dragao",
+  "chefe": 500
+ },
+ "ossochefe_guardiao_do_eco": {
+  "nome": "Osso do Guardião do Eco",
+  "preco": 2100,
+  "cor": "#d8caa4",
+  "forma": "osso_chefe",
+  "chefe": 260
+ },
+ "ossochefe_matriarca_ressonante": {
+  "nome": "Garras da Matriarca Ressonante",
+  "preco": 2180,
+  "cor": "#d8caa4",
+  "forma": "garra_fera",
+  "chefe": 270
+ },
+ "ossochefe_colosso_da_memoria": {
+  "nome": "Osso do Colosso da Memória",
+  "preco": 2260,
+  "cor": "#d8caa4",
+  "forma": "osso_chefe",
+  "chefe": 280
+ },
+ "ossochefe_arauto_sanguineo": {
+  "nome": "Osso do Arauto Sanguíneo",
+  "preco": 2340,
+  "cor": "#d8caa4",
+  "forma": "osso_chefe",
+  "chefe": 290
+ },
+ "ossochefe_relojoeiro_partido": {
+  "nome": "Osso do Relojoeiro Partido",
+  "preco": 2500,
+  "cor": "#d8caa4",
+  "forma": "osso_chefe",
+  "chefe": 310
+ },
+ "ossochefe_colosso_prismatico": {
+  "nome": "Osso do Colosso Prismático",
+  "preco": 2580,
+  "cor": "#d8caa4",
+  "forma": "osso_chefe",
+  "chefe": 320
+ },
+ "ossochefe_vigia_dos_segundos": {
+  "nome": "Osso do Vigia dos Segundos",
+  "preco": 2660,
+  "cor": "#d8caa4",
+  "forma": "osso_chefe",
+  "chefe": 330
+ },
+ "ossochefe_rainha_cristalina": {
+  "nome": "Garras da Rainha Cristalina",
+  "preco": 2740,
+  "cor": "#d8caa4",
+  "forma": "garra_fera",
+  "chefe": 340
+ },
+ "ossochefe_lamento_coroado": {
+  "nome": "Osso do Lamento Coroado",
+  "preco": 2900,
+  "cor": "#d8caa4",
+  "forma": "osso_chefe",
+  "chefe": 360
+ },
+ "ossochefe_carrasco_etereo": {
+  "nome": "Osso do Carrasco Etéreo",
+  "preco": 2980,
+  "cor": "#d8caa4",
+  "forma": "osso_chefe",
+  "chefe": 370
+ },
+ "ossochefe_lamina_sem_rosto": {
+  "nome": "Osso da Lâmina sem Rosto",
+  "preco": 3060,
+  "cor": "#d8caa4",
+  "forma": "osso_chefe",
+  "chefe": 380
+ },
+ "ossochefe_morwen_das_trevas": {
+  "nome": "Osso da Dama das Trevas",
+  "preco": 3140,
+  "cor": "#d8caa4",
+  "forma": "osso_chefe",
+  "chefe": 390
+ },
+ "ossochefe_senhor_da_nevasca": {
+  "nome": "Garras do Senhor da Nevasca",
+  "preco": 3300,
+  "cor": "#d8caa4",
+  "forma": "garra_fera",
+  "chefe": 410
+ },
+ "ossochefe_gigante_da_geleira": {
+  "nome": "Osso do Gigante da Geleira",
+  "preco": 3380,
+  "cor": "#d8caa4",
+  "forma": "osso_chefe",
+  "chefe": 420
+ },
+ "ossochefe_ogro_de_gelo_negro": {
+  "nome": "Osso do Ogro de Gelo Negro",
+  "preco": 3460,
+  "cor": "#d8caa4",
+  "forma": "osso_chefe",
+  "chefe": 430
+ },
+ "ossochefe_serpe_do_inverno": {
+  "nome": "Osso da Serpe do Inverno",
+  "preco": 3540,
+  "cor": "#d8caa4",
+  "forma": "osso_chefe",
+  "chefe": 440
+ },
+ "ossochefe_forjador_das_erupcoes": {
+  "nome": "Osso do Forjador das Erupções",
+  "preco": 3700,
+  "cor": "#d8caa4",
+  "forma": "osso_chefe",
+  "chefe": 460
+ },
+ "ossochefe_minotauro_do_caos": {
+  "nome": "Osso do Minotauro do Caos",
+  "preco": 3780,
+  "cor": "#d8caa4",
+  "forma": "osso_chefe",
+  "chefe": 470
+ },
+ "ossochefe_lobo_da_entropia": {
+  "nome": "Garras do Lobo da Entropia",
+  "preco": 3860,
+  "cor": "#d8caa4",
+  "forma": "garra_fera",
+  "chefe": 480
  }
 }
