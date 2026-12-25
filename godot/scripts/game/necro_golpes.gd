@@ -10,7 +10,6 @@ const GARRAS := "necro:garras"
 const SANGRIA := "necro:sangria"
 const MEDO := "necro:medo"
 const LANCA := "necro:lanca"
-const EXPLOSAO := "necro:explosao"
 const TRANSFUSAO := "necro:transfusao"
 # níveis 40 a 68: regras em necro_golpes2.gd
 const CORVOS := "necro:corvos"
@@ -49,7 +48,7 @@ const DRAGAO := "prim:dragao"        # a montaria: quem voa é game/prim_ctl_p1.
 const FUSAO := "prim:fusao"
 const TRONO := "prim:trono"
 const PRIMS := [LUA, EXERCITO, AVATAR, CORACAO, ECLIPSE, JULGAMENTO, FUSAO, TRONO]
-const COM_GOLPE := [ESPINHOS, GARRAS, SANGRIA, MEDO, LANCA, EXPLOSAO, TRANSFUSAO, CORVOS, CASULO, PRAGA, CORRENTES, CRANIOS, PACTO, CEGUEIRA, COSTELAS,
+const COM_GOLPE := [ESPINHOS, GARRAS, SANGRIA, MEDO, LANCA, TRANSFUSAO, CORVOS, CASULO, PRAGA, CORRENTES, CRANIOS, PACTO, CEGUEIRA, COSTELAS,
 	MANTO, HEMORRAGIA, MARCA, MURALHA, MARE, OLHO, FOME, PODRIDAO, CEMITERIO, BANQUETE, CEIFA, PROCISSAO, NOITE, LUA, EXERCITO, AVATAR, CORACAO, ECLIPSE,
 	JULGAMENTO, FUSAO, TRONO]      # por extenso: o Godot 4.4 (o do instalador) não soma listas em constante
 const MAX_CORPOS := 10
@@ -182,27 +181,6 @@ static func lancar(p, id: String, s: Dictionary, aim: Vector2, pw: float, msg: D
 				_bate(p, m, pw, els)
 				if is_instance_valid(m) and not m.dead:
 					m.efeito_necro("medo", dura, p))
-		EXPLOSAO:
-			var l := corpos(p)
-			if l.is_empty():
-				p._msg("Nenhum corpo à vista para explodir", s.color)
-				return false
-			var lista := []
-			msg["cs"] = []
-			for m in l:
-				lista.append(corpo(m))
-				msg["cs"].append([snappedf(m.global_position.x, 0.1), snappedf(m.global_position.y, 0.1), int(m.idx)])
-			var raio := float(s.radius)
-			var vezes := 3 if vk == "tripla" else 1
-			var eco: bool = p.conjunto("cataclismo")
-			msg["ec"] = 1 if eco else 0
-			Fx.explosao(pai, p, lista, func(_i, onde: Vector2, parte: float):
-				if not is_instance_valid(p):
-					return
-				for v in vezes:
-					for m2 in p._monsters():
-						if Rules.gdist(onde, m2.global_position) <= raio + 0.3:
-							_bate(p, m2, pw * parte, els), eco)
 		CORVOS, CASULO, PRAGA, CORRENTES, CRANIOS, PACTO, CEGUEIRA, COSTELAS:
 			return load("res://scripts/game/necro_golpes2.gd").lancar(p, id, s, aim, pw, msg)
 		TRANSFUSAO:
@@ -279,10 +257,6 @@ static func mostrar(pai: Node, quem: Node2D, e: Dictionary, s: Dictionary, monst
 					else:
 						Fx.sangria(pai, quem, m)
 		MEDO: Fx.medo(pai, quem, float(s.radius), clampf(float(e.get("du", 3.0)), 1.0, 6.0))
-		EXPLOSAO:
-			var lista := corpos_da_rede(e, monstros)
-			if not lista.is_empty():
-				Fx.explosao(pai, quem, lista, Callable(), int(e.get("ec", 0)) == 1)
 		TRANSFUSAO:
 			var dele = quem.get("_sm_puppets")
 			Fx.transfusao(pai, quem, dele.duplicate() if dele is Array else [])
@@ -290,16 +264,6 @@ static func mostrar(pai: Node, quem: Node2D, e: Dictionary, s: Dictionary, monst
 		_ when NOVAS4.has(id): load("res://scripts/game/necro_golpes4.gd").mostrar(pai, quem, e, s, monstros)
 		_ when NOVAS.has(id): load("res://scripts/game/necro_golpes3.gd").mostrar(pai, quem, e, s, monstros)
 		_: load("res://scripts/game/necro_golpes2.gd").mostrar(pai, quem, e, s, monstros)
-
-
-## O ataque automático só explode corpos com inimigo em volta e que Levantar os Mortos não vai querer.
-static func vale_explodir(p, raio: float) -> bool:
-	var vivos: Array = p._monsters()
-	if not corpos(p).any(func(c): return vivos.any(func(m): return Rules.gdist(c.global_position, m.global_position) <= raio)):
-		return false
-	var N = load("res://scripts/game/necromante.gd")
-	return not p.bar.has(N.MORTOS) or not p.spell_unlocked(N.MORTOS) or not Settings.auto.get("summon_auto", true) \
-			or not N._corpos(p).any(func(m): return N.cabe(p, m.level, 1 if m.boss else 0))
 
 
 static func vale_transfundir(p) -> bool:

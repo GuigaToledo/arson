@@ -158,7 +158,7 @@ func _load() -> void:
 		# já foram 24 casas (até a v0.26.74), 36 (v0.26.75) e 48 (v0.26.78): com elas cheias, as magias que ficaram de fora entram nas novas
 		var sem_espaco: bool = bb is Array and bb.size() in [24, 36, 48] and not bb.has("")
 		if bb is Array and bb.size() in [8, 16, 24, 36, 48, 54, BARRA]:
-			bar = bb.map(func(x): return str(x))
+			bar = bb.map(func(x): return "necro:magos" if str(x) == "necro:explosao" else str(x))      # trocada em 25/12/2026
 			if bar.size() == 16:
 				# barra antiga (8 + 8): a fileira de cima passa a começar na casa 13
 				bar = bar.slice(0, 8) + ["", "", "", ""] + bar.slice(8, 16)

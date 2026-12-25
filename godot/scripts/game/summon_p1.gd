@@ -25,6 +25,8 @@ var els: Array = []
 var fused := false
 ## Aparece sem o brilho de invocação (morto-vivo: a cova já fez a entrada).
 var quieto := false
+## Foto dela ao lado da vida do dono (null = o próprio corpo, parado).
+var foto: SpriteFrames
 var hp := 100.0
 var max_hp := 100.0
 var dead := false
@@ -121,7 +123,8 @@ static func preparar(classe: String, arvore: SceneTree, vocacao := "") -> void:
 	for pil in [classe] if pilares.is_empty() else pilares:
 		folhas.append("res://assets/summons/fus_%s/sprites.json" % ("terra" if pil == "natureza" else pil))
 	if vocacao == "necromancer":        # ele chama só o Ceifador e o Rei
-		folhas = ["res://assets/summons/ceifador/sprites.json", "res://assets/summons/rei_abismo/sprites.json"]
+		folhas = ["res://assets/summons/ceifador/sprites.json", "res://assets/summons/rei_abismo/sprites.json",
+			"res://assets/summons/mago_esqueleto/sprites.json", "res://assets/summons/mago_esqueleto/cabeca/sprites.json"]
 	var fila: Array = []
 	for corpo: String in folhas:
 		if corpo == "" or not FileAccess.file_exists(corpo):

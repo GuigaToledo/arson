@@ -1,5 +1,17 @@
 [
  {
+  "versao": "0.26.89",
+  "data": "2026-12-25",
+  "titulo": "Mago Esqueleto",
+  "itens": [
+   "Necromancer: no lugar da Explosão de Cadáver entrou o Mago Esqueleto, no nível 32. Quem já tinha a antiga na barra fica com a nova na mesma casa.",
+   "São dois magos. Cada um arranca o próprio crânio e o arremessa em chamas verdes; quando ele explode, outro crânio chega ao pescoço em fogo verde.",
+   "A explosão fere em volta e envenena para sempre: 1% da vida por segundo. Nos chefes são 0,2% por segundo, e em outro jogador o veneno dura 8 segundos.",
+   "Quem morre envenenado estoura e passa o veneno para os monstros que estiverem perto.",
+   "Os magos lutam de longe e fogem quando um monstro encosta. Mortos, voltam em 10 segundos, e não ocupam vaga no grupo de mortos."
+  ]
+ },
+ {
   "versao": "0.26.88",
   "data": "2026-12-25",
   "titulo": "Montarias do nível 50 e baús novos",

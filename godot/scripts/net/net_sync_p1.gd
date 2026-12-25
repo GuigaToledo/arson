@@ -76,6 +76,9 @@ func _show_spell(caster, e: Dictionary) -> void:
 func _show_spell_inner(caster, e: Dictionary) -> void:
 	if caster == null or not is_instance_valid(caster) or world == null:
 		return
+	if str(e.get("id", "")) == "necro:magos":      # crânio, veneno ou estouro: quem age é o mago, não o dono
+		load("res://scripts/game/veneno.gd").mostrar(world, caster, e, self)
+		return
 	var sp := Spells.get_spell(str(e.get("id", "")), str(e.get("c", "")))
 	if sp.is_empty():
 		return

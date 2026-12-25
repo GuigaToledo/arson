@@ -115,7 +115,7 @@ static func podre(m) -> bool:
 
 ## Na Noite Eterna as magias de ataque saem outra vez, mais fracas. Ficam de fora as que marcam um alvo só: repetidas, apagariam a primeira.
 static func repete(p, id: String, s: Dictionary) -> bool:
-	return noite(p) and Spells.is_attack(s) and not id in ["necro:marca", "necro:hemorragia", "necro:podridao", "necro:correntes", "necro:cegueira", "necro:costelas", "necro:corvos", "necro:explosao", "necro:praga"]
+	return noite(p) and Spells.is_attack(s) and not id in ["necro:marca", "necro:hemorragia", "necro:podridao", "necro:correntes", "necro:cegueira", "necro:costelas", "necro:corvos", "necro:praga"]
 
 
 ## Dano já medido, que não passa de novo pelos bônus (o estouro da Hemorragia).

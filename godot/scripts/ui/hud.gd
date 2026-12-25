@@ -179,7 +179,7 @@ func _process_hud(_d: float) -> void:
 		if is_instance_valid(sm) and not sm.dead:
 			var lk: Dictionary = Summon.LOOK[sm.els[0]]
 			var corpo = sm.visual.body_item if sm.visual != null else null
-			_inv_fotos[k] = [lk.under, sm.hp / maxf(1.0, sm.max_hp), lk.hair, corpo.sprite_frames if corpo != null else null, 0.0]
+			_inv_fotos[k] = [lk.under, sm.hp / maxf(1.0, sm.max_hp), lk.hair, sm.foto if sm.foto != null else (corpo.sprite_frames if corpo != null else null), 0.0]
 	for k in _inv_fotos.keys():
 		var vivo = player.summons.get(k)
 		if not is_instance_valid(vivo) or vivo.dead:

@@ -10,6 +10,9 @@ const OSSO := "necro:osso"
 const GOLE := "necro:gole"
 const MORTOS := "necro:mortos"
 const CHAMADO := "necro:chamado"
+## Mago Esqueleto (nível 32): dois deles, com magia própria, fora do Chamado e do limite do grupo (game/mago_esqueleto.gd).
+const MAGOS := "necro:magos"
+const DUPLA := ["mago1", "mago2"]
 ## O que cada nível do Chamado traz. "legiao" = mais um nível do Ceifador, com um grupo maior; "chefe" não vem pronto: é a
 ## vaga de um chefe erguido com Levantar os Mortos.
 const ORDEM := ["ceifador", "legiao", "legiao", "legiao", "legiao", "legiao", "legiao", "legiao", "legiao", "chefe", "chefe", "rei"]
@@ -42,8 +45,8 @@ const SPELLS := {
 		"kind": "Escuridão · controle", "color": COR_SOMBRA, "desc": "Um rosto de sombra se ergue atrás de você e grita. Os inimigos em volta fogem apavorados; chefes não fogem, mas ficam mais fracos aos seus golpes."},
 	G.LANCA: {"nome": "Lança de Sangue", "tier": 4, "type": "line", "els": ["sangue"], "mana": 35, "cd": 4.0, "base": 36.0, "perL": 5.2, "range": 8.0,
 		"kind": "Sangue · linha", "color": COR_SANGUE, "desc": "Uma lança de sangue atravessa todos em linha reta, e de cada um deles o sangue volta para curar você."},
-	G.EXPLOSAO: {"nome": "Explosão de Cadáver", "tier": 6, "type": "area", "els": ["morte"], "mana": 65, "cd": 6.0, "base": 30.0, "perL": 4.0, "range": 12.0, "radius": 2.4,
-		"kind": "Morte · área", "color": COR_OSSO, "desc": "Até dez corpos à vista incham e estouram um depois do outro. Cada estouro fere quem estiver em volta dele. Corpo que explode não pode mais ser levantado."},
+	MAGOS: {"nome": "Mago Esqueleto", "tier": 5, "mana": 65, "cd": 4.0, "els": ["morte"], "kind": "Morte · invocação", "color": COR_OSSO,
+		"desc": "Dois magos esqueletos rompem do chão e lutam de longe: arrancam o próprio crânio e o arremessam em chamas verdes. A explosão fere em volta e envenena para sempre: 1% da vida por segundo (0,2% nos chefes; em outro jogador, por 8 segundos). Quem morre envenenado estoura e passa o veneno a quem está perto. Se um monstro encosta, eles fogem. Mortos, voltam em 10 segundos. Com os dois de pé, usar de novo dispensa."},
 	G.TRANSFUSAO: {"nome": "Transfusão", "tier": 4, "type": "transfusao", "els": ["sangue"], "mana": 20, "cd": 15.0,
 		"kind": "Sangue · cura do exército", "color": COR_SANGUE, "desc": "Veias saem do seu peito até cada invocação ferida: você perde até 30% da vida e todas recuperam boa parte da delas."},
 	G.CORVOS: {"nome": "Revoada de Corvos", "tier": 4, "type": "line", "els": ["escuridao"], "mana": 35, "cd": 8.0, "base": 42.0, "perL": 6.0, "range": 5.0,
@@ -97,7 +100,7 @@ const RETRATOS := ["ceifador", "natureza", "agua", "vento", "fogo", "terra", "ge
 const BRACOS := [
 	{"nome": "Invocação", "cor": Color(0.62, 0.35, 1.0), "prontas": [MORTOS, CHAMADO, "mont:cavalo"], "breve": [], "prim": ["prim:ascensao", G.EXERCITO, G.FUSAO, G.TRONO]},
 	{"nome": "Escuridão", "cor": Color(0.36, 0.42, 0.95), "prontas": [G.GARRAS, G.MEDO, G.CORVOS, G.CORRENTES, G.CEGUEIRA, G.MANTO, G.OLHO, G.FOME, G.PROCISSAO, G.NOITE], "prim": [G.ECLIPSE], "breve": []},
-	{"nome": "Morte", "cor": Color(0.86, 0.80, 0.68), "prontas": [OSSO, G.ESCUDO, G.ESPINHOS, G.EXPLOSAO, G.PRAGA, G.CRANIOS, G.COSTELAS, G.MURALHA, G.PODRIDAO, G.CEMITERIO], "prim": ["prim:dizimo", G.AVATAR, G.JULGAMENTO, G.DRAGAO], "breve": []},
+	{"nome": "Morte", "cor": Color(0.86, 0.80, 0.68), "prontas": [OSSO, G.ESCUDO, G.ESPINHOS, MAGOS, G.PRAGA, G.CRANIOS, G.COSTELAS, G.MURALHA, G.PODRIDAO, G.CEMITERIO], "prim": ["prim:dizimo", G.AVATAR, G.JULGAMENTO, G.DRAGAO], "breve": []},
 	{"nome": "Sangue", "cor": Color(0.88, 0.12, 0.18), "prontas": [GOLE, G.SANGRIA, G.LANCA, G.TRANSFUSAO, G.CASULO, G.PACTO, G.HEMORRAGIA, G.MARCA, G.MARE, G.BANQUETE, G.CEIFA], "prim": [G.LUA, G.CORACAO], "breve": []},
 ]
 
@@ -152,16 +155,17 @@ static func _vivo(a) -> bool:
 static func lancar(p: Player, id: String, s: Dictionary) -> void:
 	if float(p.cds.get(id, 0.0)) > 0.0:
 		return
-	if id == CHAMADO and _dispensar(p):
+	var quais := DUPLA if id == MAGOS else _abertas(p)
+	if id != MORTOS and _dispensar(p, quais):
 		p.cds[id] = 1.0
 		return
-	if id == CHAMADO and p._chamando <= 0 and _faltam(p).is_empty() and not _caidas(p).is_empty():
-		p._msg("Volta em %d s" % ceili(_caidas(p).map(func(q): return espera(p, q)).min()), COR.lightened(0.3))
+	if id != MORTOS and p._chamando <= 0 and _faltam(p, quais).is_empty() and not _caidas(p, quais).is_empty():
+		p._msg("Volta em %d s" % ceili(_caidas(p, quais).map(func(q): return espera(p, q)).min()), COR.lightened(0.3))
 		return
 	if p.mp < float(s.mana):
 		p._msg("Mana insuficiente", Color(0.5, 0.7, 1))
 		return
-	if not (_chamar(p) if id == CHAMADO else _levantar(p)):
+	if not (_levantar(p) if id == MORTOS else _chamar(p, quais, str(s.nome))):
 		return
 	p.cancelar_retorno("Retorno cancelado: você lançou uma magia")
 	p.mp -= float(s.mana)
@@ -175,8 +179,8 @@ static func _abertas(p: Player) -> Array:
 	return ORDEM.slice(0, p.spell_up(CHAMADO)).filter(func(q): return q == "ceifador" or q == "rei")
 
 
-static func _faltam(p: Player) -> Array:
-	return _abertas(p).filter(func(q): return not _vivo(p.summons.get(q)) and espera(p, q) <= 0.0)
+static func _faltam(p: Player, quais := _abertas(p)) -> Array:
+	return quais.filter(func(q): return not _vivo(p.summons.get(q)) and espera(p, q) <= 0.0)
 
 
 ## Segundos até a invocação morta em combate poder voltar.
@@ -184,15 +188,19 @@ static func espera(p: Player, q: String) -> float:
 	return maxf(0.0, (int(p.summons_volta.get(q, 0)) - Time.get_ticks_msec()) / 1000.0)
 
 
-static func _caidas(p: Player) -> Array:
-	return _abertas(p).filter(func(q): return not _vivo(p.summons.get(q)) and espera(p, q) > 0.0)
+static func _caidas(p: Player, quais := _abertas(p)) -> Array:
+	return quais.filter(func(q): return not _vivo(p.summons.get(q)) and espera(p, q) > 0.0)
 
 
 ## Passados os 10 segundos, as que morreram voltam sozinhas, cada uma na sua hora e sem gastar mana.
 static func _voltar(p: Player) -> void:
-	if p.dead or p._chamando > 0 or not p.bar.has(CHAMADO) or not p.spell_unlocked(CHAMADO):
+	if p.dead or p._chamando > 0:
 		return
-	var todas := _abertas(p)
+	var todas := []
+	if p.bar.has(CHAMADO) and p.spell_unlocked(CHAMADO):
+		todas.append_array(_abertas(p))
+	if p.bar.has(MAGOS) and p.spell_unlocked(MAGOS):
+		todas.append_array(DUPLA)
 	for q in todas:
 		if p.summons_volta.has(q) and espera(p, q) <= 0.0 and not _vivo(p.summons.get(q)):
 			p._chamando += 1
@@ -200,30 +208,30 @@ static func _voltar(p: Player) -> void:
 			return                            # uma por vez, para não travar a tela
 
 
-static func _dispensar(p: Player) -> bool:
-	if p.auto_cast or p._chamando > 0 or not _faltam(p).is_empty() or not _caidas(p).is_empty() or p.summons.is_empty():
+static func _dispensar(p: Player, quais := _abertas(p)) -> bool:
+	if p.auto_cast or p._chamando > 0 or not _faltam(p, quais).is_empty() or not _caidas(p, quais).is_empty() or quais.is_empty():
 		return false
-	for sm in p.summons.values():
+	for q in quais:
+		var sm = p.summons.get(q)
+		p.summons.erase(q)
 		if is_instance_valid(sm):
 			SpellFx.burst(p.get_parent(), sm.global_position + Vector2(0, -40), 30, 90.0, 0.6, 0.08, sm.color.lightened(0.4), sm.color)
 			sm.queue_free()
-	p.summons.clear()
 	p._msg("Invocações dispensadas", COR.lightened(0.3))
 	return true
 
 
-static func _chamar(p: Player) -> bool:
+static func _chamar(p: Player, todas := _abertas(p), nome := "Chamado do Abismo") -> bool:
 	if p._chamando > 0:
 		return false
 	atualizar(p)
-	var faltam := _faltam(p)
+	var faltam := _faltam(p, todas)
 	if faltam.is_empty():
 		return false
-	var todas := _abertas(p)
 	p._chamando = faltam.size()
 	for i in faltam.size():                  # uma de cada vez: carregar todas no mesmo quadro travaria a tela
 		p.get_tree().create_timer(0.15 + 0.35 * i).timeout.connect(_nascer.bind(p, faltam[i], todas.find(faltam[i]), todas.size()))
-	p._msg("Chamado do Abismo: %d" % faltam.size(), COR.lightened(0.3))
+	p._msg("%s: %d" % [nome, faltam.size()], COR.lightened(0.3))
 	return true
 
 
@@ -238,6 +246,7 @@ static func _nascer(p, q: String, i: int, n: int) -> void:
 	match q:
 		"ceifador": sm = load("res://scripts/game/ceifador.gd").criar(p, g)
 		"rei": sm = load("res://scripts/game/rei_abismo.gd").criar(p, g)
+		"mago1", "mago2": sm = load("res://scripts/game/mago_esqueleto.gd").criar(p, p.spell_up(MAGOS))
 	if sm == null:
 		return
 	var onde: Vector2 = p.global_position + Vector2.from_angle(TAU * i / maxf(2.0, n) + 0.5) * Vector2(150.0, 85.0)
@@ -255,6 +264,11 @@ static func atualizar(p: Player) -> void:
 		var sm = p.summons.get(q)
 		if _vivo(sm) and sm.nivel_magia != p.spell_up(CHAMADO):
 			sm.nivel_magia = maxi(1, p.spell_up(CHAMADO))
+			sm._recalc()
+	for q in DUPLA:
+		var sm = p.summons.get(q)
+		if _vivo(sm) and sm.nivel_magia != p.spell_up(MAGOS):
+			sm.nivel_magia = maxi(1, p.spell_up(MAGOS))
 			sm._recalc()
 
 
@@ -375,11 +389,11 @@ static func automatico(p: Player) -> void:
 	p._necro_ate = agora + 500
 	_voltar(p)
 	p.auto_cast = true
-	for id in [CHAMADO, G.CASULO, MORTOS, G.PACTO, G.NOITE, G.MANTO, G.BANQUETE, G.FOME, G.MURALHA, G.TRANSFUSAO]:
+	for id in [CHAMADO, MAGOS, G.CASULO, MORTOS, G.PACTO, G.NOITE, G.MANTO, G.BANQUETE, G.FOME, G.MURALHA, G.TRANSFUSAO]:
 		if not p.bar.has(id) or not p.spell_unlocked(id) or float(p.cds.get(id, 0.0)) > 0.0 or p.mp < float(SPELLS[id].mana):
 			continue
-		if id == CHAMADO:
-			if p._chamando > 0 or _faltam(p).is_empty():
+		if id == CHAMADO or id == MAGOS:
+			if p._chamando > 0 or _faltam(p, DUPLA if id == MAGOS else _abertas(p)).is_empty():
 				continue
 		elif id == G.CASULO or id == G.PACTO:
 			if not load("res://scripts/game/necro_golpes2.gd").vale(p, id):
@@ -402,7 +416,7 @@ static func automatico(p: Player) -> void:
 
 
 ## Símbolo da magia na barra e no Grimório: a mão de osso e a caveira do próprio jogo.
-const ICONES := [G.ESCUDO, G.ESPINHOS, G.GARRAS, G.SANGRIA, G.MEDO, G.LANCA, G.EXPLOSAO, G.TRANSFUSAO, G.CORVOS, G.CASULO, G.PRAGA, G.CORRENTES, G.CRANIOS, G.PACTO,
+const ICONES := [G.ESCUDO, G.ESPINHOS, G.GARRAS, G.SANGRIA, G.MEDO, G.LANCA, MAGOS, G.TRANSFUSAO, G.CORVOS, G.CASULO, G.PRAGA, G.CORRENTES, G.CRANIOS, G.PACTO,
 	G.CEGUEIRA, G.COSTELAS, G.MANTO, G.HEMORRAGIA, G.MARCA, G.MURALHA, G.MARE, G.OLHO, G.FOME, G.PODRIDAO, G.CEMITERIO, G.BANQUETE, G.CEIFA, G.PROCISSAO, G.NOITE,
 	G.LUA, G.EXERCITO, G.AVATAR, G.CORACAO, G.ECLIPSE, G.JULGAMENTO, G.DRAGAO, G.FUSAO, G.TRONO]      # ordem da folha
 static var _imagens := {}          # sem guardar, a imagem é solta antes de aparecer (fica um quadrado branco)

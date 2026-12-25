@@ -45,7 +45,7 @@ const VOCACOES := {
 		"desc": "Senhor das invocações: levanta os mortos e luta com um exército ao lado. Ataca com lanças de osso e se cura com sangue.",
 		"barra": ["necro:osso", "necro:gole", "necro:mortos", "necro:chamado", "", "", "", ""],
 		"so": ["necro:osso", "necro:gole", "necro:mortos", "necro:chamado", "necro:escudo", "necro:espinhos", "necro:garras", "necro:sangria",
-			"necro:medo", "necro:lanca", "necro:explosao", "necro:transfusao", "necro:corvos", "necro:casulo", "necro:praga", "necro:correntes",
+			"necro:medo", "necro:lanca", "necro:magos", "necro:transfusao", "necro:corvos", "necro:casulo", "necro:praga", "necro:correntes",
 			"necro:cranios", "necro:pacto", "necro:cegueira", "necro:costelas", "necro:manto", "necro:hemorragia", "necro:marca",
 			"necro:muralha", "necro:mare", "necro:olho", "necro:fome", "necro:podridao", "necro:cemiterio", "necro:banquete", "necro:ceifa", "necro:procissao", "necro:noite", "prim:ascensao", "prim:dizimo",
 			"prim:lua", "prim:exercito", "prim:avatar", "prim:coracao", "prim:eclipse", "prim:julgamento", "prim:dragao", "prim:fusao", "prim:trono", CATACLISMO]},

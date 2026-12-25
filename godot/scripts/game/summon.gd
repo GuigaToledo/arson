@@ -151,6 +151,11 @@ func _presas_do_pvp(presas: Array) -> Array:
 	return [p.foe] if rivais.has(p.foe) else rivais      # o adversário que o dono escolheu, se escolheu um
 
 
+## Para onde correr de quem encostou (só o Mago Esqueleto foge). Zero = fica e luta.
+func _foge() -> Vector2:
+	return Vector2.ZERO
+
+
 ## Parada, fica de frente para o alvo; no meio de um golpe marcial, a direção é a do golpe.
 func _encara() -> Node2D:
 	return foe if golpe.is_empty() and _ok(foe) else null
@@ -224,9 +229,11 @@ func _physics_process(delta: float) -> void:
 			# passiva: só o que o dono está atacando ou quem bateu nela
 			var of = owner_p.get("foe")
 			foe = of if _ok(of) else (last_attacker if _ok(last_attacker) else null)
-	var d := Vector2.ZERO
-	var running := false
-	if foe != null:
+	var d := _foge()
+	var running := d != Vector2.ZERO
+	if running:
+		pass      # quem luta de longe não deixa ninguém encostar
+	elif foe != null:
 		var dist := Rules.gdist(global_position, foe.global_position)
 		var salta := estilo != "" and _fila.is_empty() and _pausa <= 0.0 and dist > 1.8 and dist < 3.4 and Rules.has_sight(global_position, foe.global_position)
 		if dist > perto and not salta:

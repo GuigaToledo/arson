@@ -589,7 +589,7 @@ static func _magias(ilha, p: Player, saida: String) -> void:
 
 
 ## As oito magias dos níveis 8 a 36 (--so-novas): regras de cada uma e, com --saida, fotos no zoom mais longe.
-## --parte=nome roda só uma (escudo, espinhos, garras, sangria, medo, lanca, explosao, transfusao, direcoes, custo).
+## --parte=nome roda só uma (escudo, espinhos, garras, sangria, medo, lanca, magos, transfusao, direcoes, custo).
 static func _novas(ilha, p: Player, saida: String, falhas: Array) -> void:
 	const G := preload("res://scripts/game/necro_golpes.gd")
 	var tree: SceneTree = ilha.get_tree()
@@ -615,7 +615,7 @@ static func _novas(ilha, p: Player, saida: String, falhas: Array) -> void:
 	p.max_mp = 1.0e6
 	p.mp = 1.0e6
 	p._atk_cd = 1.0e9
-	for k in [["necro:escudo", 8], ["necro:espinhos", 12], ["necro:garras", 16], ["necro:sangria", 20], ["necro:medo", 24], ["necro:lanca", 28], ["necro:explosao", 32], ["necro:transfusao", 36],
+	for k in [["necro:escudo", 8], ["necro:espinhos", 12], ["necro:garras", 16], ["necro:sangria", 20], ["necro:medo", 24], ["necro:lanca", 28], ["necro:magos", 32], ["necro:transfusao", 36],
 			["necro:corvos", 40], ["necro:casulo", 44], ["necro:praga", 48], ["necro:correntes", 52], ["necro:cranios", 56], ["necro:pacto", 60], ["necro:cegueira", 64], ["necro:costelas", 68], ["necro:manto", 72], ["necro:hemorragia", 76], ["necro:marca", 80],
 			["necro:muralha", 84], ["necro:mare", 88], ["necro:olho", 92], ["necro:fome", 96],
 			["necro:podridao", 100], ["necro:cemiterio", 104], ["necro:banquete", 108], ["necro:ceifa", 112], ["necro:procissao", 116], ["necro:noite", 120],
@@ -724,23 +724,102 @@ static func _novas(ilha, p: Player, saida: String, falhas: Array) -> void:
 		var longe: float = l.reduce(func(s, m): return s + Rules.gdist(m.global_position, p.global_position), 0.0) / l.size()
 		confere.call(longe > perto + 1.5, "medo afasta: de %.1f para %.1f quadrados" % [perto, longe])
 		limpa.call()
-	if parte in ["", "explosao"]:
-		await tree.create_timer(0.5).timeout
-		confere.call(not lanca.call(G.EXPLOSAO), "explosão sem corpo não gasta nada")
-		var l := []
-		for i in 6:
-			var m: Monster = bicho.call(i, Vector2.from_angle(TAU * i / 6.0 + 0.3) * Vector2(260, 130), 50.0)
-			m._die(null)
-			m.nocaute_t = 0.0
-			l.append(m)
-		var v: Monster = bicho.call(0, Vector2(150, 30))
-		v.set_physics_process(false)
+	if parte in ["", "magos"]:
+		p.level = 60
+		p._recalc()
+		Settings.auto["summon_agressivo"] = true
+		p.cast_spell(N.MAGOS)
+		await tree.create_timer(2.0).timeout
+		var par: Array = N.DUPLA.map(func(q): return p.summons.get(q))
+		confere.call(par.all(func(a): return is_instance_valid(a) and not a.dead), "dois magos de pé")
+		confere.call(par.all(func(a): return a.foto != null and a._cabeca != null and a._cabeca.visible), "com cabeça e retrato")
+		var alvo: Monster = bicho.call(0, Vector2(300, 20), 4.0e6)
+		var viz := []
+		for i in 3:
+			viz.append(bicho.call(i + 1, Vector2(520 + 70 * i, 150 - 90 * i), 4.0e6))
+		for m in [alvo] + viz:
+			m.set_physics_process(false)
 		p.foe = null
+		var decapitou := false
+		var pegou := 0
+		await tira.call("magos", 0, [200, 760, 840, 920, 1000, 1100, 1250, 1450, 1650, 2300])
+		for i in 60:
+			await tree.create_timer(0.1).timeout
+			decapitou = decapitou or par.any(func(a): return is_instance_valid(a) and a._sem)
+			pegou = ([alvo] + viz).filter(func(m): return m.has_meta("vapor")).size()
+			if decapitou and pegou >= 1 and i > 25:
+				break
+		confere.call(decapitou, "o crânio saiu do pescoço")
+		confere.call(pegou >= 1, "envenenou %d" % pegou)
+		var V = load("res://scripts/game/veneno.gd").inst
+		confere.call(is_instance_valid(V) and V.doentes.size() >= 1, "o veneno está correndo")
+		for a in par:
+			a._atk_cd = 1.0e9          # só o veneno, daqui em diante
+		await tree.create_timer(2.5).timeout
+		var doente = V.doentes.keys()[0]
+		var h0: float = doente.hp
+		await tree.create_timer(3.05).timeout
+		var pct: float = (h0 - doente.hp) / doente.max_hp * 100.0
+		confere.call(pct > 1.5 and pct < 4.6, "o veneno tirou %.2f%% em 3 s" % pct)
+		# contágio: um vizinho são ao lado do doente que morre
+		var sao: Monster = bicho.call(2, doente.global_position - p.global_position + Vector2(60, 25), 4.0e6)
+		sao.set_physics_process(false)
+		await tree.process_frame
+		doente.hp = 1.0
+		doente.take_damage(50, p)
+		await tira.call("contagio", 0, [120, 300, 500, 900, 1600])
+		confere.call(sao.has_meta("vapor") and V.doentes.has(sao), "o veneno passou para o vizinho")
+		# fuga: um monstro em cima do mago
+		var mago = par[0]
+		for m in tree.get_nodes_in_group("monsters"):
+			if Rules.gdist(m.global_position, p.global_position) < 40.0:
+				m.queue_free()
+		await tree.create_timer(1.6).timeout
+		var bravo: Monster = bicho.call(1, mago.global_position - p.global_position + Vector2(50, 10), 4.0e6)
+		bravo.set_physics_process(false)
+		await tree.create_timer(1.3).timeout
+		confere.call(Rules.gdist(mago.global_position, bravo.global_position) > 2.4, "fugiu até %.1f quadrados" % Rules.gdist(mago.global_position, bravo.global_position))
+		for a in par:
+			a._atk_cd = 0.0
+		mago.hp = 1.0
+		for i in 30:
+			if not mago.dead:
+				mago.take_damage(99999, bravo)
+		confere.call(N.espera(p, "mago1") > 8.0 or N.espera(p, "mago2") > 8.0, "morto, volta em 10 s")
+		await tree.create_timer(0.5).timeout
+		for q in N.DUPLA:
+			p.summons_volta.erase(q)
+		p.cds.erase(N.MAGOS)
+		N.lancar(p, N.MAGOS, Spells.get_spell(N.MAGOS, "fogo"))
+		await tree.create_timer(1.2).timeout
+		confere.call(N.DUPLA.all(func(q): return N._vivo(p.summons.get(q))), "de volta os dois")
+		p.cds.erase(N.MAGOS)
+		N.lancar(p, N.MAGOS, Spells.get_spell(N.MAGOS, "fogo"))
+		await tree.process_frame
+		confere.call(not N.DUPLA.any(func(q): return N._vivo(p.summons.get(q))), "usar de novo dispensa")
+		# como os outros jogadores veem
+		var Al = load("res://scripts/net/aliados_rede.gd")
+		var esp = Al._criar(["m", "", 1.0, 0, "Mago Esqueleto", [], 0], "SE")
+		confere.call(esp != null and Al._pronta(["m"]), "espelho do mago")
+		esp.position = p.global_position + Vector2(80, 20)
+		p.get_parent().add_child(esp)
+		await tree.create_timer(1.2).timeout
+		esp.puppet_target = esp.global_position
+		esp.anim = "arremessa"
 		await tree.create_timer(0.8).timeout
-		confere.call(lanca.call(G.EXPLOSAO), "explosão com 6 corpos")
-		confere.call(l.all(func(m): return m.has_meta("levantado")) and N._corpos(p).is_empty(), "os corpos não podem mais ser levantados")
-		await tira.call("explosao", 0, [350, 750, 1000, 1130, 1300, 1700, 2400, 3300])
-		confere.call(v.hp < v.max_hp, "as explosões tiraram %d" % int(v.max_hp - v.hp))
+		confere.call(esp._sem, "o espelho perde a cabeça")
+		var m9: Monster = bicho.call(0, Vector2(260, 40), 4.0e6)
+		m9.set_physics_process(false)
+		var Ven = load("res://scripts/game/veneno.gd")
+		for e: Dictionary in [{"ec": 0, "ax": p.global_position.x, "ay": p.global_position.y, "du": 60, "ti": m9.idx, "gx": m9.global_position.x, "gy": m9.global_position.y}, {"ec": 1, "tis": [m9.idx]}, {"ec": 2, "ax": p.global_position.x, "ay": p.global_position.y, "tis": [m9.idx]}]:
+			Ven.mostrar(p.get_parent(), p, e, NetSync.inst)
+		esp.nova_cabeca()
+		await tree.create_timer(1.5).timeout
+		confere.call(not esp._sem and esp._cabeca.visible, "e ganha outra")
+		confere.call(m9.has_meta("vapor"), "vapor no monstro que outro envenenou")
+		esp.queue_free()
+		p.level = 36
+		p._recalc()
 		limpa.call()
 	if parte in ["", "transfusao"]:
 		p.hp = p.max_hp
@@ -787,15 +866,7 @@ static func _novas(ilha, p: Player, saida: String, falhas: Array) -> void:
 		confere.call(pulo.medo_t == 0.0, "monstro não renasce com medo")
 		limpa.call()
 		await tree.process_frame
-		var c: Monster = bicho.call(1, Vector2(-200, 60), 50.0)
-		c._die(null)
-		c.nocaute_t = 0.0
 		p.bar.fill("")
-		var longe2: Monster = bicho.call(0, Vector2(420, -60))
-		longe2.set_physics_process(false)
-		confere.call(not G.vale_explodir(p, 2.4), "o automático não explode corpo longe dos inimigos")
-		longe2.global_position = c.global_position + Vector2(60, 0)
-		confere.call(G.vale_explodir(p, 2.4), "e explode com inimigo ao lado")
 		p.shield_hp = 0.0
 		lanca.call(G.ESCUDO)
 		await tree.process_frame
@@ -806,14 +877,7 @@ static func _novas(ilha, p: Player, saida: String, falhas: Array) -> void:
 		p.shield_hp = 0.0
 		limpa.call()
 		await tree.process_frame
-		# conjuntos: Cataclismo repete a explosão, Arcanista ricocheteia
-		var c2: Monster = bicho.call(1, Vector2(-150, 60), 50.0)
-		c2._die(null)
-		c2.nocaute_t = 0.0
-		var golpes := []
-		FxN.explosao(p.get_parent(), p, [G.corpo(c2)], func(_i, _o, k): golpes.append(k), true)
-		await tree.create_timer(2.6).timeout
-		confere.call(golpes == [1.0, 0.5], "Cataclismo: a explosão ecoa %s" % str(golpes))
+		# conjunto do Arcanista: ricocheteia
 		for i in 4:
 			var pid := ItemSets.peca_id("arcanista", i)
 			p.bag.append(pid)
@@ -886,7 +950,7 @@ static func _novas(ilha, p: Player, saida: String, falhas: Array) -> void:
 				n += 1
 			return [snappedf((Time.get_ticks_usec() - t0) / 1000.0 / n, 0.1), snappedf(pior, 1.0)]
 		var alvo: Monster = bicho.call(2, Vector2(230, -30))
-		var lista := [G.MEDO, G.EXPLOSAO, G.ESPINHOS, G.LANCA, G.GARRAS, G.SANGRIA, G.ESCUDO]
+		var lista := [G.MEDO, G.ESPINHOS, G.LANCA, G.GARRAS, G.SANGRIA, G.ESCUDO]
 		if "--altas" in OS.get_cmdline_user_args():
 			lista = [G.PACTO, G.CEGUEIRA, G.COSTELAS, G.CORVOS, G.CASULO, G.PRAGA, G.CORRENTES, G.CRANIOS]
 			p.level = 400
@@ -896,10 +960,7 @@ static func _novas(ilha, p: Player, saida: String, falhas: Array) -> void:
 			await tree.create_timer(3.0).timeout
 		for id in lista:
 			for i in 8:
-				var m: Monster = bicho.call(i, Vector2.from_angle(TAU * i / 8.0) * Vector2(250, 125), 50.0 if id == G.EXPLOSAO else 5.0e4)
-				if id == G.EXPLOSAO:
-					m._die(null)
-					m.nocaute_t = 0.0
+				var m: Monster = bicho.call(i, Vector2.from_angle(TAU * i / 8.0) * Vector2(250, 125), 5.0e4)
 			await tree.create_timer(0.8).timeout
 			p.foe = alvo
 			var base: Array = await mede.call(1.0)

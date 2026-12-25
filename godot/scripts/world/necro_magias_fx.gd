@@ -13,6 +13,7 @@ const TOPO := Rei.TOPO
 const PISO := Rei.PISO
 const FOLHAS := {
 	"cranio": [preload("res://assets/vf/magia/necro_cranio.webp"), Vector2(160, 160), Vector2(80, 80)],
+	"cranio_verde": [preload("res://assets/vf/magia/mago_cranio.webp"), Vector2(160, 160), Vector2(80, 80)],      # mago_fx.gd
 	"espinho": [preload("res://assets/vf/magia/necro_espinho.webp"), Vector2(176, 224), Vector2(88, 184)],
 	"lanca": [preload("res://assets/vf/magia/necro_lanca_sangue.webp"), Vector2(160, 160), Vector2(80, 80)],
 	# níveis 40 a 68 (necro_magias2_fx.gd)
@@ -45,7 +46,6 @@ const ROSTO := preload("res://assets/vf/magia/necro_rosto.webp")
 const OSSO := preload("res://shaders/necro_osso.gdshader")
 const VULTO := preload("res://shaders/necro_vulto.gdshader")
 const ROSTO_SH := preload("res://shaders/necro_rosto.gdshader")
-const INCHA := preload("res://shaders/necro_incha.gdshader")
 const FENDA := preload("res://shaders/necro_fenda.gdshader")
 const LARGURA := 0.95              # quadrados para cada lado das magias em linha
 
@@ -925,113 +925,6 @@ static func lanca(pai: Node, dono: Node2D, gd: Vector2, alcance: float, acertou 
 	c.gd = gd
 	c.alc = alcance
 	Aux.nasce(pai, c, dono.global_position, dono, acertou)
-
-
-# ------------------------------------------------------------ 32 · Explosão de Cadáver
-## Fios de sangue correm até os corpos, que incham e estouram um depois do outro. explode(i, lugar) vem em cada estouro.
-class Explosao:
-	extends Cena
-	const COMECA := 0.95
-	const ECO := 1.2
-	var corpos: Array = []         # [lugar no mundo, folha .json, direção, tamanho]
-	var explode := Callable()
-	var eco := false               # conjunto Cataclismo: cada corpo estoura de novo, com metade do dano
-	var _c: Array = []             # [centro, desenho, instante, raio]
-
-	static func quando(i: int, n: int) -> float:
-		return COMECA + minf(0.26, 2.4 / maxf(1.0, n)) * i
-
-	func montar() -> void:
-		for i in corpos.size():
-			var c: Array = corpos[i]
-			var item: EquipmentItem = Actor.sprite_body(str(c[1])) if str(c[1]) != "" else null
-			var s: AnimatedSprite2D = null
-			var pe := rel(c[0])
-			var meio := pe
-			if item != null and item.sprite_frames.has_animation("death_" + str(c[2])):
-				var info := Cova.Aj.corpo_caido(str(c[1]), str(c[2]))
-				var esc: float = item.sprite_scale * float(c[3])
-				s = AnimatedSprite2D.new()
-				s.sprite_frames = item.sprite_frames
-				s.offset = item.anchor
-				s.scale = Vector2.ONE * esc
-				s.animation = "death_" + str(c[2])
-				s.frame = s.sprite_frames.get_frame_count(s.animation) - 1
-				var m := ShaderMaterial.new()
-				m.shader = INCHA
-				m.set_shader_parameter("meio", Vector2(info[0], info[1]))
-				m.set_shader_parameter("corpo", clampf(float(info[2]) / 155.0, 0.6, 2.5))
-				m.set_shader_parameter("sem", i * 2.0)
-				s.material = m
-				add_child(s)
-				s.position = c[0] - global_position
-				Cova.Aj.recorte(s)
-				meio = pe + Vector2(info[0], -info[1]) * esc / U
-			_c.append([meio, s, quando(i, corpos.size()), clampf(float(c[3]), 0.8, 1.8)])
-		dur = quando(maxi(0, corpos.size() - 1), corpos.size()) + 2.6 + (ECO if eco else 0.0)
-
-	func quadro() -> void:
-		orbe(Aju.lim(t, 0.0, 0.1) * (1.0 - Aju.lim(t, dur - 2.6, dur - 2.2)), true)
-		var p0 := ponta()
-		var cheio := _c.size() <= 6     # muitos corpos: menos peças em cada um
-		for i in _c.size():
-			var x: float = _c[i][0].x
-			var y: float = _c[i][0].y
-			var te: float = _c[i][2]
-			var gr: float = _c[i][3]
-			var u := t - te
-			var pr := pow(Aju.lim(t, te - 0.70, te), 1.4)
-			var s: AnimatedSprite2D = _c[i][1]
-			if u < 0.0:
-				if s != null:
-					s.material.set_shader_parameter("pressao", pr)
-					s.position = corpos[i][0] - global_position + Vector2(sin(t * 63.0 + i), sin(t * 51.0)) * pr * 1.2
-					s.modulate.a = forca
-				if pr > 0.0:
-					luz(x, y, 0.45, 0.75 * pr)
-				mancha(x, y - 0.005, 0.13 * gr * Aju.lim(t, 0.0, 0.4), 1.0, i * 1.9)
-				fio(p0, Vector2(x, y + 0.05), 0.08 if i % 2 == 1 else -0.08, 0.020, 0.0, i * 2, Aju.lim(t, 0.05 + 0.02 * i, 0.40 + 0.02 * i) + 1.03 * Aju.lim(t, 0.55 + 0.02 * i, 0.95 + 0.02 * i), 0.85)
-				continue
-			if s != null and s.visible:
-				s.visible = false
-				treme(2.4, 0.26)
-				if explode.is_valid():
-					explode.call(i, global_position + Vector2(x, -y) * U, 1.0)
-			elif s == null and not _marcos.has(i):
-				_marcos[i] = true
-				treme(2.4, 0.26)
-				if explode.is_valid():
-					explode.call(i, global_position + Vector2(x, -y) * U, 1.0)
-			if eco and u >= ECO:
-				estouro(x, y + 0.10, u - ECO, 0.36 * gr, 0.6, i * 7 + 5, y - 0.05)
-				onda(x, y, u - ECO, 0.5 * gr, 1.0, 0.6)
-				if u < ECO + 0.2:
-					clarao(x, y + 0.08, 0.24 * gr, 1.0 - (u - ECO) / 0.2, y - 0.06, i)
-				if not _marcos.has("eco%d" % i):
-					_marcos["eco%d" % i] = true
-					treme(1.4, 0.2)
-					if explode.is_valid():
-						explode.call(i, global_position + Vector2(x, -y) * U, 0.5)
-			estouro(x, y + 0.12, u, 0.46 * gr, 0.72, i * 3 + 1, y - 0.05)
-			if cheio:
-				estouro(x, y + 0.09, u, 0.33 * gr, 0.45, i * 5 + 9, y - 0.04, 0.27 * gr)
-			ossada(x, y, 0.07, u, 10 if cheio else 6, 1.12, i * 11 + 4, 0.00098)
-			respingo(x, y, 0.08, u, 16 if cheio else 9, 1.25, i * 9)
-			onda(x, y, u, 0.62 * gr, 1.0, 0.65)
-			poeira(x, y, u, 5 if cheio else 3, 0.24, i * 3, 0.65)
-			if u < 0.26:
-				clarao(x, y + 0.09, 0.34 * gr * (1.0 + u * 1.5), 1.0 - u / 0.26, y - 0.06, i)
-			if u < 0.6:
-				luz(x, y, 1.1 * gr, 1.35 * (1.0 - u / 0.6))
-			mancha(x, y - 0.005, (0.13 + 0.16 * Aju.lim(u, 0.0, 0.18)) * gr, 1.0 - Aju.lim(t, dur - 0.8, dur), i * 1.9)
-
-
-static func explosao(pai: Node, dono: Node2D, corpos: Array, explode := Callable(), eco := false) -> void:
-	var c := Explosao.new()
-	c.eco = eco
-	c.corpos = corpos
-	c.explode = explode
-	Aux.nasce(pai, c, dono.global_position, dono)
 
 
 # ------------------------------------------------------------ 36 · Transfusão

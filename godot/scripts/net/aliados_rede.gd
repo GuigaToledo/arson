@@ -10,7 +10,7 @@ const MAX := 30
 const FICHAS_CADA := 3000          # ms: quem acabou de chegar perto ainda não tem as fichas
 const LONGE_DO_DONO := 40.0        # quadrados: mais que isto não é invocação dele
 ## Quem ela é, pelo script dela. O resto ("e") são os elementais e golens.
-const ESPECIAIS := {"ceifador": "c", "rei_abismo": "r", "colosso": "k", "morto_vivo": "s", "alma_ceifada": "s", "chefe_possuido": "p", "aliado": "a"}
+const ESPECIAIS := {"ceifador": "c", "rei_abismo": "r", "colosso": "k", "morto_vivo": "s", "alma_ceifada": "s", "chefe_possuido": "p", "aliado": "a", "mago_esqueleto": "m"}
 static var _prox := 0
 static var _criou := 0             # ms da última criada: uma de cada vez, para não engasgar
 var _fichas_t := 0
@@ -192,6 +192,7 @@ static func _corpo(f: Array) -> String:
 		"c": return "res://assets/summons/ceifador/sprites.json"
 		"r": return "res://assets/summons/rei_abismo/sprites.json"
 		"k": return "res://assets/summons/colosso/sprites.json"
+		"m": return "res://assets/summons/mago_esqueleto/sprites.json"
 		"s", "p", "a":
 			return str(Monster.TYPES[f[1]].get("sprite", "")) if Monster.TYPES.has(f[1]) else ""
 	var els: Array = f[5]
@@ -208,7 +209,7 @@ static func _pronta(f: Array) -> bool:
 	var c := _corpo(f)
 	if c == "" or not FileAccess.file_exists(c):
 		return true
-	var g := c.get_base_dir() + "/golpes/sprites.json"
+	var g := c.get_base_dir() + ("/cabeca" if str(f[0]) == "m" else "/golpes") + "/sprites.json"
 	return Actor.corpo_pronto(c) and (not FileAccess.file_exists(g) or Actor.corpo_pronto(g))
 
 
@@ -224,7 +225,7 @@ static func _criar(f: Array, dir: String) -> Node2D:
 			return null
 		a = Summon.make(null, els, int(f[6]) == 1 and els.size() > 1, str(f[4]))
 	else:
-		var arq: String = {"c": "game/ceifador", "r": "game/rei_abismo", "k": "game/colosso", "s": "game/morto_vivo", "p": "game/chefe_possuido", "a": "gm/aliado"}[t]
+		var arq: String = {"c": "game/ceifador", "r": "game/rei_abismo", "k": "game/colosso", "s": "game/morto_vivo", "p": "game/chefe_possuido", "a": "gm/aliado", "m": "game/mago_esqueleto"}[t]
 		a = load("res://scripts/%s.gd" % arq).new()
 		a.els = ["fogo"]
 		a.body_path = corpo

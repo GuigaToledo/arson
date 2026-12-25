@@ -368,7 +368,9 @@ Teste automático: `--teste-necro --so-novas` (uma só: `--parte=escudo`, `espin
 - [ ] Sangria (20): o corte abre, o inimigo pinga sangue andando, e seis pulsos voltam curando você.
 - [ ] Medo (24): o rosto sobe atrás de você e grita; monstros em volta fogem. Chefe não foge e fica mais fraco aos golpes.
 - [ ] Lança de Sangue (28): atravessa a linha e o sangue de cada acerto volta como cura. As 8 direções.
-- [ ] Explosão de Cadáver (32): sem corpo, não gasta mana. Com corpos, até dez incham e estouram em sequência, mais fracos; esses corpos não podem mais ser levantados. O automático só usa quando Levantar os Mortos não tem vaga.
+- [ ] Mago Esqueleto (32, v0.26.89, no lugar da Explosão de Cadáver): dois magos lutam de longe, arremessam o próprio crânio em chamas verdes e ganham
+  outro no pescoço. A explosão envenena (1% da vida por segundo, vapor verde no corpo); quem morre envenenado estoura e passa o veneno aos vizinhos.
+  Monstro que encosta: eles fogem. Mortos: voltam em 10 s. Com os dois de pé, usar de novo dispensa.
 - [ ] Transfusão (36): sem invocação ferida, não gasta nada. Com feridas, você perde vida (nunca abaixo de cerca de 10%) e elas se enchem em três pulsos. O automático só usa com a sua vida alta e a delas baixa.
 - [ ] Espiral: as oito com ícone, mana e recarga. Magia nova entra no primeiro espaço vazio da barra.
 - [ ] Online: o outro jogador vê o desenho (o dano continua no anfitrião). O escudo de osso dele acompanha a vida do escudo.

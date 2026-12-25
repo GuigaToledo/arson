@@ -98,7 +98,7 @@ Primordiais (nascem completas), as duas classes: 250, 264, 277, 291, 305, 318, 3
 | 20 | Corrente de Luz | Corrente de Luz | Sangria |
 | 24 | Marca Ardente | Maré Sufocante | Medo |
 | 28 | Vendaval | Trepadeiras | Lança de Sangue |
-| 32 | Chuva de Fogo | Dilúvio | Explosão de Cadáver |
+| 32 | Chuva de Fogo | Dilúvio | Mago Esqueleto (até a v0.26.88: Explosão de Cadáver) |
 | 36 | Círculo Sagrado | Círculo Sagrado | Transfusão |
 | 40 | Chain Lightning | Estilhaço de Gelo | Revoada de Corvos |
 | 44 | Escudo de Vento | Escudo d'Água | Casulo de Sangue |

@@ -478,8 +478,6 @@ func _ataques(dd: float, folga := 0.0) -> Array:
 		var s := magia_variada(id)
 		if s.is_empty() or not Spells.is_attack(s) or not spell_unlocked(id):
 			continue
-		if id == "necro:explosao" and not load("res://scripts/game/necro_golpes.gd").vale_explodir(self, float(s.radius)):
-			continue
 		if id.begins_with("necro:") and not (load("res://scripts/game/necro_golpes2.gd").vale_atacar(self, id, s) and load("res://scripts/game/necro_golpes3.gd").vale_atacar(self, id, s) and load("res://scripts/game/necro_golpes4.gd").vale_atacar(self, id, s)):
 			continue
 		var recarga := float(cds.get(id, 0.0))
