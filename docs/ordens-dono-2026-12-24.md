@@ -107,3 +107,6 @@ Palavras do dono:
 
 - **Y) (25/12, 01:45, fim da lista)** "quero usar o meu site www.guigatoledo.com.br para hospedar o site do jogo arson para as pessoas nao verem a conexão com o github podemos fazer uma aba ww.guigatoledo.com.br/Arson". Inclui download, novidades e endereço das atualizações. Nada que gere custo.
 - **Z) (25/12, 01:45)** "no top rank, se o personagem for deletado ou banido ele some do rank".
+
+- **AA) (25/12, 01:50)** "coloque as duas casas faltantes na barra do arcanista de volta" (fileira dos números: 12 casas, as outras 14).
+- **AB) (25/12, 01:50)** "quero criar montarias de nivel 50 que serão as seguintes / uma Lhama para o Arcanista / um Cavalo de ossos para o Necromancer / e o Druida Vira um Tigre dente de sabres Branco / todos podem continuar lançando magia nessa forma ou montados, o mesmo vale para as voadoras".

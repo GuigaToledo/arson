@@ -184,7 +184,7 @@ func _draw_nivel(c: Control, font: Font, y: float) -> void:
 	c.draw_rect(bar, UiKit.FIO, false, 1.0)
 
 
-## Barra de magias (4 fileiras de 12 casas, mais 6 à direita) embaixo do Grimório, só com os ícones.
+## Barra de magias (4 fileiras de 14 casas) embaixo do Grimório, só com os ícones.
 ## De baixo para cima: números, Alt + números, Ctrl + números e F1 a F10.
 func _draw_bar(c: Control, font: Font) -> void:
 	_slots.clear()
