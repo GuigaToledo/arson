@@ -116,6 +116,7 @@ func _load() -> void:
 		quests_done = int(c.get_value("jogador", "missoes", 0))
 		quests_ilhas = int(c.get_value("jogador", "missoes_ilhas", 0))
 		mochila = clampi(int(c.get_value("jogador", "mochila", 0)), 0, Mochilas.QUANTAS)
+		espaco_bolsa = clampi(int(c.get_value("jogador", "espaco_bolsa", 0)), 0, 110)
 		var mm = c.get_value("jogador", "mochila_missao", {})
 		mochila_missao = mm if mm is Dictionary and int(mm.get("ordem", 0)) == mochila + 1 else {}
 		premios = Array(c.get_value("jogador", "premios", [])).map(func(x): return str(x))
@@ -182,6 +183,7 @@ func _load() -> void:
 			if int(niveis_el[el][0]) > magia():
 				skills.magia = [int(niveis_el[el][0]), 0.0]
 	level = Rules.level_for(xp)
+	call("renovar_itens")
 	_apply_test_max()
 	novas_na_barra()
 	_recalc()
@@ -251,6 +253,7 @@ func save() -> void:
 	c.set_value("jogador", "missoes_ilhas", quests_ilhas)
 	c.set_value("jogador", "mochila", mochila)
 	c.set_value("jogador", "mochila_missao", mochila_missao)
+	c.set_value("jogador", "espaco_bolsa", espaco_bolsa)
 	c.set_value("jogador", "premios", premios)
 	c.set_value("jogador", "saciedade", saciedade)
 	c.set_value("jogador", "sede", sede)
@@ -618,6 +621,8 @@ func skill_gain(k: String, amt: float) -> void:
 
 
 func _heal(v: float, col := Color(0.4, 1, 0.5), contar := true) -> void:
+	if pvp_t > 0.0:      # em luta com outro jogador a cura vale menos, senão ninguém cai
+		v *= 0.4
 	var n := int(round(v))
 	hp = minf(max_hp, hp + n)
 	CombatText.add(global_position + Vector2(0, -92), "+%d" % n, col)
@@ -644,6 +649,7 @@ func _bolsa_inicial() -> void:
 		equipment.load_ids({})
 		for id in kit:
 			equipment.equip(ItemDB.get_item(id))
+		call("vestir_mochila")
 	else:
 		for id in start_items:
 			if not bag.has(str(id)):

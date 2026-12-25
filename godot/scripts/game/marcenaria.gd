@@ -79,7 +79,7 @@ static func fazer(pl, ordem: int, tipo := "madeira") -> String:
 	var por_que := falta(pl, ordem, tipo)
 	if por_que != "":
 		return "Falta: %s." % por_que
-	var id: String = pl.Series.id_de(ordem, pl.classe, "cajado")
+	var id: String = pl.peca_da_oficina(ordem, "cajado")
 	if not Posses.trocar(pl, 0, {corpo_id(ordem, tipo): 1, "foco_" + Joalheria.metal(ordem): 1}, func(): return pl.give_item(load("res://scripts/game/runas.gd").unico(ItemVariants.sortear(id)))):
 		return "Sem espaço na mochila para o cajado."
 	var w := madeira_do_conjunto(ordem)

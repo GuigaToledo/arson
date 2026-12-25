@@ -86,6 +86,8 @@ var sede: Control
 var pot_vida: Control
 var pot_mana: Control
 var grupo_painel: Node
+var persegue_btn: Button
+var pausa_aviso: Label
 var leilao_painel: Node
 
 

@@ -6,7 +6,7 @@ const PATH := "user://arson_config.cfg"
 
 ## Automação (menu → Automação). Porcentagens de 5 a 95.
 static var auto := {
-	"alvo": false, "ataque": false,
+	"alvo": false, "ataque": false, "perseguir": false,
 	"sabio": true,
 	"cura": false, "cura_pct": 60,
 	"pocao_vida": false, "pocao_vida_pct": 35,
@@ -20,6 +20,24 @@ static var auto := {
 	"clarao_impacto": true,
 	"treino": false, "treino_id": "luz:1",
 }
+## Tecla Pause: o que estava ligado antes de pausar ({} = não está pausado). O arquivo guarda sempre o de antes da pausa.
+static var pausa := {}
+const AUTOMATICOS := ["alvo", "ataque", "perseguir", "sabio", "cura", "pocao_vida", "pocao_mana", "summon_agressivo", "summon_auto", "escudo_auto", "treino"]
+
+
+## Desliga todas as automações de uma vez, ou religa as que estavam ligadas. Devolve se ficou pausado.
+static func alternar_pausa() -> bool:
+	if pausa.is_empty():
+		for k in AUTOMATICOS:
+			pausa[k] = bool(auto[k])
+			auto[k] = false
+		return true
+	for k in pausa:
+		auto[k] = pausa[k] or auto[k]
+	pausa = {}
+	return false
+
+
 static var zoom := 1.9
 ## Tamanho do chat da tela (arrastando a borda).
 static var chat := Vector2(190, 66)
@@ -86,7 +104,10 @@ static func load_all() -> void:
 
 static func save() -> void:
 	var c := ConfigFile.new()
-	c.set_value("config", "auto", auto)
+	var a := auto.duplicate()
+	for k in pausa:
+		a[k] = pausa[k] or auto[k]
+	c.set_value("config", "auto", a)
 	c.set_value("config", "zoom", zoom)
 	c.set_value("config", "qualidade", quality)
 	c.set_value("config", "qualidade_v", 2)

@@ -46,7 +46,7 @@ func _pocoes() -> Array:
 func _a_venda_equip() -> Array:
 	var itens: Array[EquipmentItem] = []
 	for it in ItemDB.items.values():
-		if it is EquipmentItem and not String(it.id).contains("#") and not String(it.id).begins_with("serie."):
+		if player.vocacao == "" and it is EquipmentItem and not String(it.id).contains("#") and not String(it.id).begins_with("serie."):
 			itens.append(it)
 	# conjuntos por nível da classe: o que o jogador já alcança e o próximo
 	var atual := clampi(player.level / 10, 1, LIMITE_LOJA)  # as lojas vendem até o nível 250
@@ -56,7 +56,7 @@ func _a_venda_equip() -> Array:
 	if _loja() == "druida":
 		ordens = range(1, Lojas.NIVEL_DRUIDA / 10 + 1)  # varinhas até o nível 50
 	for ordem in ordens:
-		for peca in player.Series.PECAS:
+		for peca in (player.Series.PECAS if player.vocacao == "" else []):
 			itens.append(ItemDB.get_item(player.Series.id_de(ordem, player.classe, peca)))
 		itens.append(ItemDB.get_item(Aneis.id_de(ordem)))
 		itens.append(ItemDB.get_item(Amuletos.id_de(ordem)))
@@ -379,15 +379,15 @@ func _aula(flag: String, arte: String, titulo: String, texto: String, resposta: 
 			call("_render", resposta))
 
 
-## Corvin ensina o Laço de Captura.
+## Corvin ensina a Rede de Captura.
 func _licao_do_laco() -> void:
 	var t := "Atordoe, congele ou prenda a aranha e aperte C: ela vai com você para o criadouro."
 	if player.ferramentas.has(Aranhas.LACO):
-		_servico("laco", "Laço de Captura", t, "Aprendido", Callable(), true)
+		_servico("laco", "Rede de Captura", t, "Aprendido", Callable(), true)
 	elif player.level < Aranhas.NIVEL_LACO:
-		_servico("laco", "Laço de Captura", t, "No nível %d" % Aranhas.NIVEL_LACO, Callable(), true)
+		_servico("laco", "Rede de Captura", t, "No nível %d" % Aranhas.NIVEL_LACO, Callable(), true)
 	else:
-		_servico("laco", "Laço de Captura", t, "Aprender (grátis)", _aprender_laco)
+		_servico("laco", "Rede de Captura", t, "Aprender (grátis)", _aprender_laco)
 
 
 ## Aulas e pedidos de cada dono de loja.
@@ -398,7 +398,7 @@ func _oficio() -> void:
 			if Tut.passo(player) == 1:
 				_servico("kit_joalheiro", "Pedido do templo", "O templo pediu que eu lhe entregue o necessário para todos os ofícios, sem custo.", "Receber tudo", func():
 					Tut.dar_ferramentas(player)
-					call("_render", "Picareta, martelo, kit de joalheiro, machado, pilão, pena e tinta, tesoura e o laço. Agora as aulas: Zaira (papel e livros), Corvin (escrita) e Aveline (junção). Depois faça o conjunto nível 1 a 10."))
+					call("_render", "Picareta, martelo, kit de joalheiro, machado, pilão, pena e tinta, tesoura e a rede. Agora as aulas: Zaira (papel e livros), Corvin (escrita) e Aveline (junção). Depois faça o conjunto nível 1 a 10."))
 			_vitrine(_ferramentas())
 		"biblioteca":
 			_licao_do_laco()

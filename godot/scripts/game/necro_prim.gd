@@ -91,8 +91,7 @@ static func lancar(p, id: String, s: Dictionary, aim: Vector2, pw: float, msg: D
 			p.set_meta("colosso", col)
 		G.TRONO:
 			if p.voando:
-				p._msg("Desmonte antes de se sentar no trono", s.color)
-				return false
+				p._prim().pousar()      # desce da montaria e já se senta
 			G3.liga(p, "trono", dura, E.TRONO_RITMO + 0.1 * up)
 			p.target = null
 			G3._troca(p, "trono", Fx2.trono(pai, p, dura, grupo))

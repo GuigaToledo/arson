@@ -258,7 +258,7 @@ func _marcadores() -> void:
 		return
 	_monstros(arvore)
 	_pontos(arvore, "npcs", Color(0.95, 0.95, 0.92), 1.8, true)
-	_pontos(arvore, "remote_players", Color(0.30, 0.74, 0.32), 2.1)
+	_jogadores(arvore)
 	for b in arvore.get_nodes_in_group("baus"):
 		var q: Vector2 = _no_mapa(b.global_position)
 		if _dentro(q) and (neblina == null or neblina.visto(Iso.to_grid(b.global_position))):
@@ -429,6 +429,28 @@ func _monstros(arvore: SceneTree) -> void:
 			ElemArt.circle(self, p, 2.7, Color(0.88, 0.34, 0.10))
 		else:
 			ElemArt.circle(self, p, 1.7, Color(0.75, 0.16, 0.12))
+
+
+## Outros jogadores: os do meu grupo em qualquer lugar do mapa (azul; fora do quadro, na borda); os outros, só quando estão perto.
+const PERTO := 25.0
+
+
+func _jogadores(arvore: SceneTree) -> void:
+	for n in arvore.get_nodes_in_group("remote_players"):
+		if not is_instance_valid(n) or n.invis:
+			continue
+		var meu: bool = str(player.get("grupo")) != "" and str(n.grupo) == str(player.get("grupo"))
+		if not meu and Rules.gdist(n.global_position, player.global_position) > PERTO:
+			continue
+		var p: Vector2 = _no_mapa(n.global_position)
+		if not _dentro(p):
+			if not meu:
+				continue
+			p = p.clamp(Vector2(5, 5), size - Vector2(5, 5))
+		var cor := Color(0.35, 0.72, 1.0) if meu else (Color(0.95, 0.25, 0.2) if n.adversario() else Color(0.30, 0.74, 0.32))
+		if meu:
+			ElemArt.circle(self, p, 3.6, Color(0, 0, 0, 0.6))
+		ElemArt.circle(self, p, 2.6 if meu else 2.1, cor)
 
 
 func _pontos(arvore: SceneTree, grupo: String, cor: Color, raio: float, so_visto := false) -> void:

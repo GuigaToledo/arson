@@ -131,7 +131,7 @@ func _comprar_tesoura() -> void:
 func _aprender_laco() -> void:
 	player.ferramentas.append(Aranhas.LACO)
 	player.save()
-	call("_render", "Atordoe a aranha, lance o laço e leve-a ao criadouro, junto da muralha, fora do portão norte. Para ela tecer, capture também uma colmeia.")
+	call("_render", "Atordoe a aranha, jogue a rede e passe por cima para levá-la ao criadouro, junto da muralha, fora do portão norte. Para ela tecer, capture também uma colmeia.")
 
 
 func _comprar_kit() -> void:

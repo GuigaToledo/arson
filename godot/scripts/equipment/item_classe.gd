@@ -1,5 +1,5 @@
 extends RefCounted
-## Conjuntos por classe: um a cada 25 níveis, do 1 ao 500, com 12 peças que só a classe veste (metal para o Necromancer, tecido
+## Conjuntos por classe: níveis 1 e 10 e depois um a cada 25, até o 500, com 12 peças que só a classe veste (metal para o Necromancer, tecido
 ## para o Arcanista, couro para o Druida). Os nomes e as cores vêm de data/conjuntos_classe.json, os desenhos de conj_arte.gd e os
 ## atributos de item_curva.gd com o ajuste da classe. O item é montado pelo id "classe.<nível>.<classe>.<peça>".
 ## Sem class_name: quem usa faz preload.
@@ -42,7 +42,7 @@ static func partes(id: String) -> Array:
 	if p.size() != 4 or not ESTILOS.has(p[2]) or not SLOTS.has(p[3]):
 		return []
 	var n := int(p[1])
-	if n != 1 and (n < PASSO or n > 500 or n % PASSO != 0):
+	if n != 1 and n != 10 and (n < PASSO or n > 500 or n % PASSO != 0):
 		return []
 	return [n, p[2], p[3]]
 
@@ -53,7 +53,10 @@ static func conjunto(id: String) -> String:
 
 
 static func ficha(nivel: int, voc: String) -> Dictionary:
-	return dados().conjuntos[voc][nivel / PASSO]
+	for c: Dictionary in dados().conjuntos[voc]:
+		if int(c.nivel) == nivel:
+			return c
+	return dados().conjuntos[voc][0]
 
 
 ## Níveis que já têm desenho, do menor para o maior.
@@ -61,7 +64,7 @@ static func niveis(voc: String) -> Array:
 	var out := []
 	if ESTILOS.has(voc):
 		for c in dados().conjuntos[voc]:
-			if Arte.existe("%s_%d" % [voc, int(c.nivel)]):
+			if int(c.nivel) == 10 or Arte.existe("%s_%d" % [voc, int(c.nivel)]):      # o do 10 usa o desenho antigo até o novo chegar
 				out.append(int(c.nivel))
 	return out
 
@@ -77,7 +80,7 @@ static func nivel_para(nivel: int, voc: String) -> int:
 
 static func atributos(nivel: int, voc: String, peca: String) -> Dictionary:
 	if peca == "mochila":
-		return {"espacos": 10 + nivel / 5}
+		return {}      # os espaços vêm da missão de chefe (game/mochilas.gd)
 	var els: Array = dados().elementos[voc] if peca == "arma" or peca == "secundaria" else []
 	var st: Dictionary = Curva.atributos(SLOTS[peca], nivel, els)
 	var aj: Dictionary = dados().ajuste[voc]
@@ -115,6 +118,8 @@ static func montar(id: String) -> EquipmentItem:
 	it.detalhes = "Conjunto %s (nível %d), só para %s.\n%s" % [f.nome, nivel, NOMES[voc], f.desc]
 	for n in DEGRAUS:
 		it.detalhes += "\n%d peças: +%d vida e +%d%% magias" % [n, bonus_vida(nivel, n), bonus_magia(nivel, n)]
+	if peca == "mochila":
+		it.detalhes = "Bolsa %s.\nVem só das missões de chefe da Elyra: cada uma dá 25 espaços. Conta como peça de qualquer conjunto vestido." % f.nome
 	it.set_meta("icone", id.get_slice("~", 0).get_slice("#", 0))
 	it.set_meta("cor_serie", Color(str(f.detalhe)).lightened(0.35))
 	return it
@@ -181,8 +186,15 @@ static func completos(eq: EquipmentComponent) -> Array:
 	if eq != null:
 		for it: EquipmentItem in eq.all().values():
 			var c := conjunto(String(it.id))
-			if c != "":
+			if c != "" and it.slot != S.BACKPACK:
 				n[c] = int(n.get(c, 0)) + 1
+		# a bolsa vem das missões, em outro ritmo: vale para o conjunto com mais peças
+		if eq.get_item(S.BACKPACK) != null and not n.is_empty():
+			var maior: String = n.keys()[0]
+			for c: String in n:
+				if n[c] > n[maior]:
+					maior = c
+			n[maior] += 1
 	var res := []
 	for c: String in n:
 		var degrau := 0
@@ -210,6 +222,8 @@ static func sortear(bolsa: Array, nivel: int, voc: String) -> String:
 		return ""
 	var livres := []
 	for peca: String in PECAS:
+		if peca == "mochila":
+			continue      # só nas missões de chefe
 		var id := id_de(n, voc, peca)
 		if not bolsa.any(func(b): return String(b).get_slice("~", 0).get_slice("#", 0) == id):
 			livres.append(id)
@@ -217,4 +231,67 @@ static func sortear(bolsa: Array, nivel: int, voc: String) -> String:
 
 
 static func kit(nivel: int, voc: String) -> Array:
-	return PECAS.map(func(p): return id_de(nivel, voc, p))
+	return PECAS.filter(func(p): return p != "mochila").map(func(p): return id_de(nivel, voc, p))
+
+
+# ------------------------------------------------------------ peças antigas e oficinas
+## Peça das profissões -> peça do conjunto.
+const DA_OFICINA := {"capuz": "cabeca", "manto": "peito", "luvas": "maos", "calca": "pernas", "sandalias": "pes", "cajado": "arma", "livro": "secundaria"}
+const DO_PANO := {"cabeca": "capuz", "peito": "manto", "maos": "luvas", "pernas": "calca", "pes": "sandalias"}
+
+
+## O que a oficina faz na faixa `ordem` (1 a 50): a 1 é o conjunto 1; as outras, o maior até ordem x 10.
+static func nivel_da_ordem(ordem: int, voc: String) -> int:
+	return 1 if ordem <= 1 else maxi(1, nivel_para(ordem * 10, voc))
+
+
+static func da_oficina(ordem: int, voc: String, peca: String) -> String:
+	return id_de(nivel_da_ordem(ordem, voc), voc, str(DA_OFICINA.get(peca, peca)))
+
+
+## As faixas em que o conjunto muda (as únicas que a oficina mostra).
+static func ordens(voc: String) -> Array:
+	var out := []
+	for n: int in niveis(voc):
+		out.append(1 if n == 1 else (2 if n == 10 else ceili(n / 10.0)))
+	return out
+
+
+## [ordem, classe, peça] no formato das oficinas (item_series.gd), ou vazio.
+static func partes_oficina(id: String) -> Array:
+	var p := partes(id)
+	if p.is_empty():
+		return []
+	var peca: String = {"arma": "cajado", "secundaria": "livro"}.get(p[2], p[2])
+	if p[1] != "necromancer":
+		peca = DO_PANO.get(peca, peca)
+	return [1 if p[0] == 1 else (2 if p[0] == 10 else ceili(p[0] / 10.0)), p[1], peca]
+
+
+## Item antigo (por nível, solto, de chefe ou dos conjuntos especiais)?
+static func antigo(id: String) -> bool:
+	return not (id.begins_with("classe.") or id.begins_with("anel.") or id.begins_with("amu."))
+
+
+## O item novo no lugar de um antigo: a mesma peça no conjunto da classe, até 24 níveis acima se o personagem já alcança.
+## Runas, páginas e raridade continuam. Os outros ids voltam iguais.
+static func renovar(id: String, voc: String, nivel: int) -> String:
+	if not ESTILOS.has(voc) or not antigo(id):
+		return id
+	var it: EquipmentItem = (Engine.get_main_loop() as SceneTree).root.get_node("ItemDB").get_item(id)      # pelo nó: o ItemDB carrega este arquivo
+	if it == null:
+		return id
+	var slot: int = S.RING_1 if it.slot == S.RING_2 else it.slot
+	var peca = SLOTS.find_key(slot)
+	if peca == null:
+		return id
+	var novo := id_de(maxi(1, nivel_para(mini(it.level_req + PASSO - 1, maxi(nivel, 1)), voc)), voc, peca)
+	if id.contains("#r."):
+		novo += "#" + id.get_slice("~", 0).get_slice("#", 1)
+	return novo + ("~" + id.get_slice("~", 1) if id.contains("~") else "")
+
+
+## Espaços que as bolsas de antes davam (quem tinha não perde).
+static func espacos_antigos(id: String) -> int:
+	var p := partes(id)
+	return 10 + p[0] / 5 if not p.is_empty() and p[2] == "mochila" else 0

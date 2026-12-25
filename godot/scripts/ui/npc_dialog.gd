@@ -360,7 +360,7 @@ func _ficha_chefe() -> void:
 	_objetivo(v, null, "Derrotar %s" % Mo.nome_chefe(o), 1 if not mm.is_empty() and bool(mm.feito) else 0, 1)
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 10)
-	h.add_child(Vitrine.espaco({"mochila": o}, 56))
+	h.add_child(Vitrine.espaco({"item": player.Mochilas.item(o, player.vocacao)} if player.Mochilas.item(o, player.vocacao) != null else {"mochila": o}, 56))
 	h.add_child(_texto("%s\n%d espaços (você tem %d)" % [Mo.nome(o), Mo.espacos(o), player.espacos()], 14, TINTA))
 	v.add_child(h)
 	if mm.is_empty():

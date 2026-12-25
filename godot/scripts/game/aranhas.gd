@@ -24,6 +24,18 @@ const PECAS := [["capuz", "Capuz", 2], ["manto", "Manto", 4], ["luvas", "Luvas",
 	["calca", "Calça", 3], ["sandalias", "Sandálias", 1], ["capa", "Capa", 2]]
 
 
+## O que este personagem faz no corte: o Necromancer só a capa; o Arcanista em tecido e o Druida em couro curtido, com ombreiras.
+static func pecas(pl) -> Array:
+	match str(pl.vocacao):
+		"necromancer": return PECAS.filter(func(p): return p[0] == "capa")
+		"": return PECAS
+	return PECAS + [["ombros", "Ombreiras", 2]]
+
+
+static func material_do_corte(pl, ordem: int) -> String:
+	return ("curtido_%d" if pl.vocacao == "druida" else "tecido_%d") % faixa_do_conjunto(ordem)
+
+
 static func nome_tecido(faixa: int) -> String:
 	return Loot.nome("tecido_%d" % faixa)
 
@@ -215,13 +227,15 @@ static func falta_capturar(pl, m) -> String:
 		return "só aranhas de criação podem ser capturadas"
 	var faixa: int = TIPOS[m.mtype]
 	if not pl.ferramentas.has(LACO):
-		return "aprenda o Laço de Captura com Corvin, na biblioteca (nível %d)" % NIVEL_LACO
+		return "aprenda a Rede de Captura com Corvin, na biblioteca (nível %d)" % NIVEL_LACO
 	if criacao(pl) < faixa:
 		return "criação nível %d" % faixa
 	if com_vaga(pl) < 0:
 		return "criadouro cheio"
 	if not nocauteada and m._stun_t <= 0.0 and m._root_t <= 0.0:
 		return "atordoe, congele ou prenda a aranha antes (ou capture uma nocauteada)"
+	if m.rede_t > 0.0:
+		return "ela já está numa rede"
 	if pl.mp < MANA_LACO:
 		return "mana insuficiente"
 	return ""
@@ -255,7 +269,7 @@ static func capturar(pl, m) -> String:
 	pl.mp -= MANA_LACO
 	if randf() >= chance(pl, m):
 		m.escapou()
-		return "A aranha se soltou do laço!"
+		return "A aranha se soltou da rede!"
 	var faixa: int = TIPOS[m.mtype]
 	m.capturado()
 	guardar(pl, faixa)
@@ -283,7 +297,7 @@ static func falta_peca(pl, ordem: int, peca: Array) -> String:
 	var nv: int = pl.Series.nivel_confeccao(ordem, str(peca[0]))
 	if pl.nivel_de("alfaiataria") < nv:
 		return "alfaiataria nível %d" % nv
-	var id := "tecido_%d" % faixa_do_conjunto(ordem)
+	var id := material_do_corte(pl, ordem)
 	if Posses.quantos(pl, id) < int(peca[2]):
 		return "%d × %s" % [int(peca[2]), Loot.nome(id)]
 	return ""
@@ -293,9 +307,9 @@ static func cortar(pl, ordem: int, peca: Array) -> String:
 	var por_que := falta_peca(pl, ordem, peca)
 	if por_que != "":
 		return "Falta: %s." % por_que
-	var id := "serie.%d.%s.%s" % [ordem, pl.classe, peca[0]]
+	var id: String = pl.peca_da_oficina(ordem, str(peca[0]))
 	var faixa := faixa_do_conjunto(ordem)
-	if not Posses.trocar(pl, 0, {"tecido_%d" % faixa: int(peca[2])}, func(): return pl.give_item(load("res://scripts/game/runas.gd").unico(id))):
+	if not Posses.trocar(pl, 0, {material_do_corte(pl, ordem): int(peca[2])}, func(): return pl.give_item(load("res://scripts/game/runas.gd").unico(id))):
 		return "Sem espaço na mochila."
 	pl.ganhar_profissao("alfaiataria", "Alfaiataria", load("res://scripts/game/profissoes.gd").xp_item((8 + faixa) * int(peca[2]) * 2, pl.Series.nivel_confeccao(ordem, str(peca[0]))))
 	pl.save()

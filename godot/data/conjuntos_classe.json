@@ -75,6 +75,32 @@
     }
    },
    {
+    "nivel": 10,
+    "nome": "do Açougueiro de Almas",
+    "desc": "Avental de couro manchado sobre ferro cru, com ganchos que ainda balançam sozinhos.",
+    "cor": "#3a2220",
+    "detalhe": "#8a8078",
+    "brilho": "#000000",
+    "enfeites": [
+     "rebites",
+     "corrente"
+    ],
+    "pecas": {
+     "cabeca": "Elmo do Açougueiro de Almas",
+     "peito": "Couraça do Açougueiro de Almas",
+     "ombros": "Espaldeiras do Açougueiro de Almas",
+     "maos": "Manoplas do Açougueiro de Almas",
+     "pernas": "Grevas do Açougueiro de Almas",
+     "pes": "Escarpes do Açougueiro de Almas",
+     "capa": "Mortalha do Açougueiro de Almas",
+     "arma": "Cutelo do Açougueiro",
+     "secundaria": "Tábua de Corte",
+     "anel": "Anel de Gancho",
+     "amuleto": "Etiqueta de Carne",
+     "mochila": "Saco do Açougue"
+    }
+   },
+   {
     "nivel": 25,
     "nome": "do Profanador",
     "desc": "Ferro negro martelado às pressas, com pregos de túmulo no lugar dos rebites.",
@@ -654,6 +680,31 @@
      "anel": "Anel de Cobre",
      "amuleto": "Pingente de Vidro",
      "mochila": "Sacola de Aprendiz"
+    }
+   },
+   {
+    "nivel": 10,
+    "nome": "do Vidente do Deserto",
+    "desc": "Turbante azul da cor da noite, com véu no rosto e um mapa de estrelas bordado.",
+    "cor": "#1c2a5a",
+    "detalhe": "#d8b060",
+    "brilho": "#000000",
+    "enfeites": [
+     "cinto"
+    ],
+    "pecas": {
+     "cabeca": "Capuz do Vidente do Deserto",
+     "peito": "Toga do Vidente do Deserto",
+     "ombros": "Mantelete do Vidente do Deserto",
+     "maos": "Luvas do Vidente do Deserto",
+     "pernas": "Calças do Vidente do Deserto",
+     "pes": "Sapatos do Vidente do Deserto",
+     "capa": "Capa do Vidente do Deserto",
+     "arma": "Globo do Vidente",
+     "secundaria": "Mapa de Estrelas",
+     "anel": "Anel de Moeda",
+     "amuleto": "Olho de Vidro",
+     "mochila": "Bolsa de Caravana"
     }
    },
    {
@@ -1240,6 +1291,32 @@
      "anel": "Anel de Cipó",
      "amuleto": "Semente Furada",
      "mochila": "Alforje do Andarilho"
+    }
+   },
+   {
+    "nivel": 10,
+    "nome": "do Caçador do Pântano",
+    "desc": "Couro fervido, casca e musgo. Quem fica parado some no brejo.",
+    "cor": "#38402a",
+    "detalhe": "#8a7a54",
+    "brilho": "#000000",
+    "enfeites": [
+     "cinto",
+     "musgo"
+    ],
+    "pecas": {
+     "cabeca": "Máscara do Caçador do Pântano",
+     "peito": "Gibão do Caçador do Pântano",
+     "ombros": "Ombreiras do Caçador do Pântano",
+     "maos": "Braçadeiras do Caçador do Pântano",
+     "pernas": "Perneiras do Caçador do Pântano",
+     "pes": "Botas do Caçador do Pântano",
+     "capa": "Pelego do Caçador do Pântano",
+     "arma": "Raiz Torcida",
+     "secundaria": "Casco do Brejo",
+     "anel": "Anel de Junco",
+     "amuleto": "Dente de Cervo",
+     "mochila": "Cesto do Brejo"
     }
    },
    {

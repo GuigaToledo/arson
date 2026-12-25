@@ -45,7 +45,7 @@ static func ofertas(p: Player) -> Array:
 	var ordem := clampi(p.level / 10, 1, p.Series.QUANTOS)
 	var out := []
 	for peca in ["cajado", "livro"]:
-		var it := ItemDB.get_item(p.Series.id_de(ordem, p.classe, peca))
+		var it := ItemDB.get_item(p.peca_da_oficina(ordem, peca) if p.level >= 10 else p.peca_da_oficina(1, peca))
 		if it != null:
 			out.append("%s#r.%d.%d" % [it.id, sortear_raridade(), randi() % 100000])
 	return out

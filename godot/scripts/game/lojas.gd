@@ -59,7 +59,16 @@ static func de_chefe(it: EquipmentItem) -> bool:
 
 static func vende(loja: String, it: EquipmentItem) -> bool:
 	if String(it.id).begins_with("classe."):
-		return loja == "mercador"      # os conjuntos por classe ficam todos no Brann
+		var p: Array = ItemDB.Classe.partes(String(it.id))
+		if p.is_empty() or p[2] == "mochila":
+			return false      # a bolsa vem só das missões de chefe
+		match loja:      # o Brann tem o conjunto inteiro; os outros, o que é do ofício deles
+			"mercador": return true
+			"ferreiro": return p[1] == "necromancer" and it.item_type == "armadura" and p[2] != "capa"
+			"tecelagem": return p[2] == "capa" or (p[1] != "necromancer" and ItemDB.Classe.ARMADURA.has(p[2]))
+			"biblioteca": return p[2] == "secundaria"
+			"druida": return p[2] == "arma" and it.level_req <= NIVEL_DRUIDA
+		return false
 	match loja:
 		"mercador": return de_chefe(it)
 		"ferreiro": return not de_chefe(it) and material(it) == "metal" and not eh_varinha(it)
@@ -70,6 +79,8 @@ static func vende(loja: String, it: EquipmentItem) -> bool:
 
 
 static func compra(loja: String, it: EquipmentItem) -> bool:
+	if it.slot == EquipSlot.Slot.BACKPACK:
+		return false
 	match loja:
 		"mercador": return true
 		"ferreiro": return material(it) == "metal" and not eh_varinha(it)

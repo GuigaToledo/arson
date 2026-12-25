@@ -69,9 +69,26 @@ func toggle() -> void:
 	_montar()
 
 
-## Lista de jogadores perto de mim.
-func _vizinhos() -> Array:
-	return get_tree().get_nodes_in_group("remote_players").filter(func(p): return is_instance_valid(p) and Rules.gdist(player.global_position, p.global_position) <= 40.0)
+## Outros jogadores no mapa, do mais perto para o mais longe.
+func _outros() -> Array:
+	var l := get_tree().get_nodes_in_group("remote_players").filter(func(p): return is_instance_valid(p) and p.uid != "" and not p.invis)
+	l.sort_custom(func(a, b): return Rules.gdist(player.global_position, a.global_position) < Rules.gdist(player.global_position, b.global_position))
+	return l
+
+
+func _eu() -> String:
+	return NetSync.inst.uid if NetSync.inst else ""
+
+
+func _mandar(uid: String, k: String, grupo: String) -> void:
+	if NetSync.inst:
+		NetSync.inst.send({"t": "pinv", "to": uid, "k": k, "nome": player.display_name, "grupo": grupo})
+
+
+func _sair() -> void:
+	player.grupo = ""
+	Registro.add("aviso", "Você saiu do grupo.")
+	_montar()
 
 
 func _montar() -> void:
@@ -81,76 +98,181 @@ func _montar() -> void:
 		c.queue_free()
 	_col.add_child(UiKit.title("Grupo", 20))
 	var meu: String = player.grupo
+	var outros := _outros()
+	var membros := outros.filter(func(p): return meu != "" and str(p.grupo) == meu)
 	if meu == "":
-		_col.add_child(UiKit.label("Você não está em um grupo. Quem joga sozinho fica com tudo o que mata; no grupo, a experiência é dividida entre os membros que estão perto.", 13, UiKit.GOLD))
+		_col.add_child(UiKit.label("Sozinho você fica com tudo o que mata. Em grupo, quem está perto divide a experiência e o ouro por igual, e os itens vão um para cada, em rodízio.", 13, UiKit.DIM))
 	else:
-		_col.add_child(UiKit.label("Seu grupo:", 14, UiKit.GOLD))
-		_col.add_child(UiKit.label("• " + player.display_name + " (você)", 14, Color(0.85, 1, 0.85)))
-		for p in get_tree().get_nodes_in_group("remote_players"):
-			if is_instance_valid(p) and str(p.grupo) == meu:
-				_col.add_child(UiKit.label("• " + str(p.display_name), 14, Color(0.85, 1, 0.85)))
-		if meu == Grupo.TODOS:
-			_col.add_child(UiKit.label("Por enquanto todos os jogadores do servidor ficam no mesmo grupo. A experiência e o ouro são divididos por igual e as quedas são sorteadas entre todos, em qualquer distância do mapa.", 12, UiKit.DIM))
-		else:
-			_col.add_child(UiKit.button("Sair do grupo", func():
-				player.grupo = ""
-				_montar(), 14))
+		var lider: String = Grupo.lider(meu, [_eu()] + membros.map(func(p): return p.uid))
+		_col.add_child(_linha(player.display_name + " (você)", player.level, lider == _eu(), []))
+		for p in membros:
+			var bs := [["Parar" if player.seguindo == p else "Seguir", _seguir.bind(p)]]
+			if lider == _eu():
+				bs.append(["Expulsar", func():
+					_mandar(p.uid, "x", meu)
+					Registro.add("aviso", "%s foi tirado do grupo." % _nome(p))])
+			_col.add_child(_linha(_nome(p), p.level, lider == p.uid, bs))
+		if membros.is_empty():
+			_col.add_child(UiKit.label("Esperando alguém aceitar o convite.", 13, UiKit.DIM))
+		_col.add_child(UiKit.button("Sair do grupo", _sair, 14))
 	if not _convite.is_empty():
 		_col.add_child(UiKit.sep())
-		_col.add_child(UiKit.label("%s convidou você para o grupo." % str(_convite.get("nome", "?")), 14, UiKit.TITULO))
+		_col.add_child(UiKit.label("%s convidou você para o grupo." % _nome_do(_convite), 14, UiKit.TITULO))
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 8)
-		h.add_child(UiKit.button("Aceitar", func():
-			player.grupo = str(_convite.get("grupo", ""))
-			_convite = {}
-			_montar(), 14))
-		h.add_child(UiKit.button("Recusar", func():
-			_convite = {}
-			_montar(), 14))
+		h.add_child(UiKit.button("Aceitar", responder.bind(true), 14))
+		h.add_child(UiKit.button("Recusar", responder.bind(false), 14))
 		_col.add_child(h)
 	_col.add_child(UiKit.sep())
-	var perto := _vizinhos()
-	if perto.is_empty():
-		_col.add_child(UiKit.label("Nenhum jogador por perto para convidar.", 13, UiKit.DIM))
+	var fora := outros.filter(func(p): return not membros.has(p))
+	if fora.is_empty():
+		_col.add_child(UiKit.label("Nenhum outro jogador neste mapa.", 13, UiKit.DIM))
 	else:
-		_col.add_child(UiKit.label("Jogadores perto:", 14, UiKit.GOLD))
-		for p in perto:
-			var h2 := HBoxContainer.new()
-			h2.add_theme_constant_override("separation", 8)
-			var l := UiKit.label(str(p.display_name), 14)
-			l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			h2.add_child(l)
-			var igual: bool = meu != "" and str(p.grupo) == meu
-			var b := UiKit.button("No grupo" if igual else "Convidar", func(): _convidar(p), 13)
-			b.disabled = igual
-			b.custom_minimum_size = Vector2(96, 32)
-			h2.add_child(b)
-			_col.add_child(h2)
+		_col.add_child(UiKit.label("Jogadores no mapa:", 14, UiKit.GOLD))
+		for p in fora.slice(0, 8):
+			_col.add_child(_linha(_nome(p), p.level, false, [["Convidar", _convidar.bind(p)], ["Parar" if player.seguindo == p else "Seguir", _seguir.bind(p)]]))
+	_col.add_child(UiKit.sep())
+	_col.add_child(UiKit.label("PvP: %s" % ("ligado" if player.pvp else "desligado"), 14, Color(1, 0.45, 0.35) if player.pvp else UiKit.GOLD))
+	_col.add_child(UiKit.label("Só luta quem ligou dos dois lados, fora da cidade e do próprio grupo. O dano entre jogadores é bem menor, e quem cai não perde nada.", 13, UiKit.DIM))
+	_col.add_child(UiKit.button("Desligar o PvP" if player.pvp else "Ligar o PvP", func():
+		player.alternar_pvp()
+		_montar(), 14))
 	if not _na_aba:
 		_col.add_child(UiKit.sep())
 		_col.add_child(UiKit.button("Fechar", toggle, 14, true))
 	for c in _col.get_children():
 		if c is Label:
 			(c as Label).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_visto = _resumo()
 
 
-func _convidar(p: Node) -> void:
-	if player.grupo == "":
-		player.grupo = NetSync.inst.uid if NetSync.inst and NetSync.inst.uid != "" else "eu"
-	if NetSync.inst:
-		NetSync.inst.send({"t": "pinv", "to": p.uid, "nome": player.display_name, "grupo": player.grupo})
-	Registro.add("aviso", "Convite de grupo enviado para %s." % str(p.display_name))
+func _nome(p) -> String:
+	return str(p.display_name).get_slice(" · ", 0)
+
+
+func _nome_do(e: Dictionary) -> String:
+	return str(e.get("nome", "?")).get_slice(" · ", 0)
+
+
+func _linha(nome: String, nivel: int, lider: bool, botoes: Array) -> HBoxContainer:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 8)
+	var l := UiKit.label("%s  ·  nível %d%s" % [nome, nivel, "  ·  líder" if lider else ""], 14, UiKit.TITULO if lider else UiKit.TEXTO)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(l)
+	for b: Array in botoes:
+		var bt := UiKit.button(b[0], b[1], 13)
+		bt.custom_minimum_size = Vector2(88, 30)
+		h.add_child(bt)
+	return h
+
+
+func _seguir(p: Node2D) -> void:
+	if is_instance_valid(p):
+		player.seguir(p)
 	_montar()
 
 
-## Convite recebido pela rede.
+func _convidar(p: Node) -> void:
+	if not is_instance_valid(p):
+		return
+	if player.grupo == "":
+		player.grupo = _eu() if _eu() != "" else "eu"
+	_mandar(p.uid, "c", player.grupo)
+	Registro.add("aviso", "Convite de grupo enviado para %s." % _nome(p))
+	_montar()
+
+
+## Resposta ao convite, pela janela ou pelo aviso.
+func responder(aceita: bool) -> void:
+	if _convite.is_empty():
+		return
+	var e := _convite
+	_convite = {}
+	_tirar_aviso()
+	_mandar(str(e.get("from", "")), "a" if aceita else "r", str(e.get("grupo", "")))
+	if aceita:
+		player.grupo = str(e.get("grupo", ""))
+		Registro.add("aviso", "Você entrou no grupo de %s." % _nome_do(e))
+	_montar()
+
+
+## Chegou pela rede: convite (c), resposta (a, r) ou expulsão (x).
 func receber(e: Dictionary) -> void:
-	_convite = e
-	Registro.add("aviso", "%s convidou você para um grupo (tecla J)." % str(e.get("nome", "?")))
-	if _caixa == null:
-		toggle()
-	else:
-		_montar()
+	var nome := _nome_do(e)
+	match str(e.get("k", "c")):
+		"a":
+			Registro.add("aviso", "%s entrou no grupo." % nome)
+		"r":
+			Registro.add("aviso", "%s recusou o convite." % nome)
+		"x":
+			if str(e.get("grupo", "")) == player.grupo:
+				player.grupo = ""
+				Registro.add("aviso", "Você foi tirado do grupo.")
+		_:
+			if str(e.get("grupo", "")) == player.grupo:
+				return
+			_convite = e
+			Registro.add("aviso", "%s convidou você para um grupo." % nome)
+			_avisar(nome)
+	_montar()
+
+
+# ------------------------------------------------------------ aviso do convite
+var _aviso: PanelContainer
+var _aviso_t := 0.0
+var _visto := ""
+var _t := 0.0
+
+
+## Quadro pequeno no alto da tela, sem abrir a janela no meio de uma luta. Some sozinho em 30 segundos.
+func _avisar(nome: String) -> void:
+	_tirar_aviso()
+	_aviso = PanelContainer.new()
+	_aviso.add_theme_stylebox_override("panel", UiKit.box())
+	_aviso.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_aviso.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_aviso.offset_top = 96
+	add_child(_aviso)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
+	_aviso.add_child(v)
+	v.add_child(UiKit.label("%s convidou você para o grupo" % nome, 15, UiKit.TITULO, true))
+	var h := HBoxContainer.new()
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.add_theme_constant_override("separation", 10)
+	for b: Array in [["Aceitar", true], ["Recusar", false]]:
+		var bt := UiKit.button(b[0], responder.bind(b[1]), 14, b[1])
+		bt.focus_mode = Control.FOCUS_NONE
+		bt.custom_minimum_size = Vector2(110, 32)
+		h.add_child(bt)
+	v.add_child(h)
+	_aviso_t = 30.0
+
+
+func _tirar_aviso() -> void:
+	if _aviso != null and is_instance_valid(_aviso):
+		_aviso.queue_free()
+	_aviso = null
+
+
+func _resumo() -> String:
+	return str([player.grupo, player.pvp, player.seguindo != null, _convite.size(), _outros().map(func(p): return [p.uid, p.grupo, p.level])])
+
+
+func _process(delta: float) -> void:
+	if _aviso != null:
+		_aviso_t -= delta
+		if _aviso_t <= 0.0:
+			_convite = {}
+			_tirar_aviso()
+			_montar()
+	# a janela aberta acompanha quem entra, sai e aceita
+	_t -= delta
+	if _caixa != null and _t <= 0.0:
+		_t = 0.5
+		if _resumo() != _visto:
+			_montar()
 
 
 const Registro := preload("res://scripts/game/registro.gd")

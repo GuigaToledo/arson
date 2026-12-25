@@ -136,3 +136,4 @@ O contrato já existe em `godot/scripts/net/conta.gd`; falta o miolo.
 - Barra com 56 casas (14 por fileira); poções saíram dela e viraram caixinhas de `fome_medidor.gd` em cima da sede e da fome (`hud_p1.gd _ajustar_fome`).
 
 - v0.26.84: `quests_hud.gd _tipo_seguido` não passava o jogador para `Quests.completa`, então o que estava no baú não contava e ele seguia caçando.
+- v0.26.85: `ItemClasse.renovar` troca peças antigas pelas da classe (cópia do save em `<arquivo>.antes_dos_conjuntos`); oficinas fazem conjuntos por classe; bolsa só de chefe; grupo por convite (`game/grupo.gd`, convites guardados por quem hospeda); seguir, perseguir (X) e pausa (Pause) em `player.gd`/`settings.gd`; PvP por `game/alvo_pvp.gd` + `net_pedidos._pvp` (balde de 4%/s, máximo 15%); rede de captura (`game/rede_captura.gd`, desenho por `ferramentas/rede_captura.py`); morador `npc.gd _solto`. Testes novos: --teste-renovar, -morador, -rede, -perseguir, -pvp, -anfitriao.

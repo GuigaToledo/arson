@@ -94,6 +94,7 @@ func ir_por(pontos: Array, ao_chegar := Callable()) -> void:
 
 
 func parar_caminho() -> void:
+	_solto = 0.0
 	_caminho = []
 	_ao_chegar = Callable()
 
@@ -101,11 +102,13 @@ func parar_caminho() -> void:
 ## Longe da tela o morador anda sem conferir colisão (a cidade tem muita gente e muita parede;
 ## o caminho já segue chão livre).
 var _vel_solta := -1.0
+## Segundos que ainda anda sem colisão, para passar por quem o barrou.
+var _solto := 0.0
 
 
 func _deslizar(delta: float) -> void:
 	var vr: Rect2 = CharacterVisual.view_rect
-	if not guarda and vr.size.x > 0.0 and not vr.grow(260.0).has_point(global_position):
+	if _solto > 0.0 or (not guarda and vr.size.x > 0.0 and not vr.grow(260.0).has_point(global_position)):
 		global_position += velocity * delta
 		_vel_solta = velocity.length()
 		return
@@ -128,14 +131,20 @@ func _seguir_caminho(delta: float) -> void:
 		_caminho.pop_front()
 		_preso = 0.0
 		if _caminho.is_empty():
+			_solto = 0.0
 			move(Vector2.ZERO, false, delta)
 			if _ao_chegar.is_valid():
 				_ao_chegar.call()
 		return
+	# barrado por alguém parado na frente ou por um canto: segue no passo dele, atravessando, até desencostar.
+	# (antes ele era levado de uma vez até o próximo ponto do caminho, e na tela saía voando)
+	_solto = maxf(0.0, _solto - delta)
+	voando = _solto > 0.0      # sem conferir chão enquanto atravessa
 	move(falta, false, delta)
+	voando = false
 	_preso = _preso + delta if _vel_real() < 12.0 else 0.0
-	if _preso > 1.5:
-		global_position = alvo  # enroscou num canto: passa para o próximo ponto
+	if _preso > 0.5:
+		_solto = 1.2
 		_preso = 0.0
 
 

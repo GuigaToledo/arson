@@ -11,6 +11,7 @@ extends "res://scripts/net/net_sync_p1.gd"
 signal chat_received(who: String, text: String, tipo: String)
 
 const PAINEL_TROCA = preload("res://scripts/ui/trade_panel.gd")
+const Registro := preload("res://scripts/game/registro.gd")
 const GRUPO_PAINEL = preload("res://scripts/ui/grupo_panel.gd")
 const PAINEL_LEILAO = preload("res://scripts/ui/leilao_painel.gd")
 const Grupo := preload("res://scripts/game/grupo.gd")
@@ -292,7 +293,7 @@ func _enviar_eu() -> void:
 		"f": player.facing, "a": voando if not player.dead and voando != "" else player.anim, "n": player.display_name, "eq": eq,
 		"d": player.dead, "k": int(ceil(player.caido_t)) if player.caido_t > 0.0 else 0, "sf": Rules.is_safe(player.global_position),
 		"mt": Nuvem.montaria_na_rede(player) if not player.dead else "", "l": player.level, "c": player.classe, "hp": int(round(player.hp * 100.0 / player.max_hp)),
-		"mp": int(round(player.mp * 100.0 / maxf(1.0, player.max_mp))), "iv": player.invis, "pt": player.grupo,
+		"mp": int(round(player.mp * 100.0 / maxf(1.0, player.max_mp))), "iv": player.invis, "pt": player.grupo, "pv": player.pvp,
 	})
 
 
@@ -364,10 +365,11 @@ func _receber(d: Dictionary) -> void:
 			DayNight.force = -1.0
 			if Weather.inst != null:
 				Weather.inst.natural()
+	# caiu a conexão: os convites estavam com quem hospeda, então o grupo acaba e se monta de novo
+	if net_ready and not d.ready and player != null and player.grupo != "":
+		player.grupo = ""
+		Registro.add("aviso", "A conexão caiu e o grupo foi desfeito.")
 	net_ready = d.ready
-	# por enquanto todo mundo que entra no servidor fica no mesmo grupo (divide xp, ouro e saque)
-	if net_ready and player != null and player.grupo != Grupo.TODOS:
-		player.grupo = Grupo.TODOS
 	for c in d.chat:
 		chat_received.emit(str(c.n), str(c.text), str(c.k))
 	_jogadores(d.players)
@@ -446,9 +448,18 @@ func _evento(e: Dictionary) -> void:
 			_criatura_do_servidor(e)
 		"crx":
 			_tirar_criatura(int(Guarda.num(e.get("i"))))
+		"rede":
+			var ar = monstro(int(Guarda.num(e.get("i"), -1, 1.0e7, -1)))
+			var qm = remotes.get(str(e.get("from", "")))
+			if ar != null and qm != null and str(e.get("from", "")) != uid and not _srv:
+				load("res://scripts/game/rede_captura.gd").lancar(qm, ar, bool(e.get("h")), false)
+				if bool(e.get("h")):
+					ar.enredar()
 		"pinv":
 			if GRUPO_PAINEL.inst:
 				GRUPO_PAINEL.inst.receber(e)
+		"pvp":
+			player.golpe_pvp(Guarda.num(e.get("f"), 0, 0.2), Guarda.codigo(e.get("k", ""), 12), Guarda.num(e.get("d"), 0, 2), Guarda.nome(e.get("nome")))
 		"troca":
 			if PAINEL_TROCA.inst:
 				PAINEL_TROCA.inst.receber(e)

@@ -41,6 +41,9 @@ func _cycle(slot: int) -> void:
 		_refresh()
 		return
 	var cur := player.equipment.get_item(slot)
+	if slot == EquipSlot.Slot.BACKPACK and cur != null:      # a bolsa não sai das costas
+		info_label.text = "%s  ·  %d espaços\n%s" % [cur.display_name, player.espacos(), cur.detalhes]
+		return
 	# o anel que está no outro dedo não entra na troca
 	if slot in ANEIS:
 		var outro := player.equipment.get_item(ANEIS[0] if slot == ANEIS[1] else ANEIS[1])
@@ -280,7 +283,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 
 func _unequip_all() -> void:
 	for s in EquipSlot.all():
-		player.equipment.unequip(s)
+		if s != EquipSlot.Slot.BACKPACK:
+			player.equipment.unequip(s)
 
 
 func _process(_d: float) -> void:

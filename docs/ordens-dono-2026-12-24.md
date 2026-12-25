@@ -138,6 +138,25 @@ Rápidos: 1) conferir por foto barra, poções e laço (jogo dele fechado); 2) m
 Base (o resto depende): 4) peças antigas fora, oficinas fazendo os conjuntos novos, bolsa só por missão de chefe (X); 5) lançar magia montado em todas as voadoras (parte de AB).
 Jogo em grupo: 6) convite, XP e saque divididos, minimapa, seguir (AD); 7) PvP com redução de dano (AD).
 Começo do jogo: 8) rede de captura animada (AF); 9) tutorial novo (AE).
-Arte 3D (jogo dele fechado): 10) montarias do nível 50 (AB); 11) aparência dos personagens (Q); 12) 150 bolsas em levas (AC).
+Arte 3D (jogo dele fechado): 9b) conjuntos do nível 10 (AI, com as escolhas) e ícones iguais às peças (AJ); 10) montarias do nível 50 (AB); 11) aparência dos personagens (Q); 12) 150 bolsas em levas (AC).
 Fecho: 13) site em guigatoledo.com.br/Arson (Y); 14) relatório final.
 Decisão do dono em aberto: aumentar o dano do Druida; um clique só na missão já andar.
+
+- **AI) (25/12, 03:00) Conjunto do nível 10.** "dos sets que vamos remover pegue o de nivel 10 de todos e vamos dar uma bela evoluida grafica na pegada dos sets novos mas com o modelo antigo como base e vamos manter no nivel 10 para ter uma mudança mais rapida de set no começo / quero trocar aquele turbante de pano para algo que pareça um turbante indiano e me de sugestoes para todos / vamos evoluir tambem os icones e tal para combinar com a nova leva de items"
+  - Sugestões mandadas (1 a/b/c Arcanista, 2 a/b/c Druida, 3 a/b/c Necromancer), esperando resposta. No código: item_classe.gd aceita só 1 e múltiplos de 25 (PASSO); precisa aceitar 10 (partes, ficha, niveis, conjuntos_classe.json). Ao fazer X, NÃO apagar a arte/modelo antigo da série 1 (nível 10) antes disto. Bolsas dos níveis 10 e 20 seguem este conjunto. Ícones novos no padrão dos conjuntos.
+
+- **AJ) (25/12, 03:03)** "o capacete nivel 10 no icone nao se parece com o que ele é no personagem verifique isso em todos tambem". Fazer: folha comparando ícone x peça vestida nos 63 conjuntos (12 peças) e no do nível 10; regra: o ícone sai do MESMO modelo 3D que vai no corpo. Junto com AI.
+  - AI, escolhas do dono (25/12, 03:05): "1b 2a 3b".
+    - Arcanista = Vidente do Deserto: turbante indiano azul-escuro com véu cobrindo o rosto, moedas penduradas, mapa de estrelas bordado, globo de vidro no cajado.
+    - Druida = Caçador do Pântano: capuz de couro com crânio de cervo jovem, ombreiras de casca de árvore, capa de folhas e musgo, cajado de raiz torcida.
+    - Necromancer = Açougueiro de Almas: avental de couro manchado, ganchos, elmo fechado com grades, cutelo no cajado.
+
+- **AK) (25/12, 03:45)** "so quero aproveitar o de nivel 10 os outros antigos pode remover". **AL)** "tem que ter o botao forjar tudo para todos os items da bigorna" (fazer junto com X, também no corte, livro e cajado).
+- **AM) (25/12, 04:05)** "na bancada do joalheiro tem que mostar o que cada pedra dá de buff" (fazer junto com X).
+- **AN) (25/12, 03:55)** "tem um npc que perto das casas buga e sai voando as vezes quando passo por ele".
+- **AO) (25/12, 03:58)** "tem que ter as runas joias e etc para o necromancer para a criação com buffs do elemento dele, me ajude a pensar em formas interessantes de fazer esse farm". Sugestões mandadas (1 elementos, 2 a-e farm, 3 joias), esperando as escolhas. Fazer depois de X/AD, antes das bolsas; entra no tutorial (AE).
+- **AP) (25/12, 04:05)** "quero que tenha um modo follow de ataque tambem que voce ative e sempre que targetar anda ate o alvo". Modo perseguir: botão que liga e desliga, fica salvo; andar com as teclas tem prioridade. Entra na v0.26.85.
+- **AQ) (25/12, 04:10)** "quero que o botao pause do teclado pause o grande sabio completamente, ou seja vai desativar todas as automações, se apertar novamente ele religa". Tecla Pause: pausa e religa tudo como estava. Entra na v0.26.85.
+- **AR) (25/12, 04:25)** "tem que analizar todas as formas de farms, para ver os niveis nescessarios para fazer cada coisa, quanto de material precisa para cada item, o tempo que leva para cada coisa, e fazer uma projeção e progressão que acompanhe o level up e de para fazer o level e o farm simultaneos, logico que sempre vai ter que focar um tempo para farmar e outro para pegar nivel, mas como acontece junto temos que pensar nisso para nao ficar desproporcional a quantidade de item que precisa pegar para subir de nivel e conseguir fazer um set de niveis mais altos, inclusive tem que testar se toda a mecanica esta funcionando des do começo se tem tudo nescessario para fazer cada coisa e se os items para fazer estao bonitos e caracteristico para cada coisa vamos incluir essa etapa antes depois de adicionar as runas e joias do necromancer para ja organizar bem"
+  Etapa própria, logo depois das runas e joias do Necromancer (AO) e antes do tutorial (AE).
+- **ORDEM DE AGORA (25/12, 04:25):** publicar v0.26.85 (X, AL, AM, AN, AD, PvP, AF, AP, AQ) → AO → AR → AE → AI/AJ → AB → aparência → AC → jogo fechado (fotos, desempenho, apagar E:) → Y → relatório.

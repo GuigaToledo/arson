@@ -251,6 +251,7 @@ func abrir(pl) -> void:
 	fechar()
 	_pl = pl
 	_ordem = clampi((pl.nivel_de(_profissao()) - 1) / 10 + 1, 1, 50)
+	_mudar(0, false)
 	_memoria = {}
 	_painel = CanvasLayer.new()
 	_painel.layer = 60
@@ -377,9 +378,20 @@ func _trocar_segunda(minhas: Array) -> void:
 	_render("")
 
 
-func _mudar(passo: int) -> void:
-	_ordem = clampi(_ordem + passo, 1, 50)
-	_render("")
+## As faixas que esta bancada mostra: as joias vão de 10 em 10 níveis; o resto, só onde muda o conjunto da classe.
+func ordens() -> Array:
+	var da_classe: Array = ItemDB.Classe.ordens(_pl.vocacao) if tipo != "joalheria" else []
+	return da_classe if not da_classe.is_empty() else range(1, 51)
+
+
+func _mudar(passo: int, desenhar := true) -> void:
+	var lista := ordens()
+	var i := 0
+	while i + 1 < lista.size() and int(lista[i + 1]) <= _ordem:
+		i += 1
+	_ordem = int(lista[clampi(i + passo, 0, lista.size() - 1)])
+	if desenhar:
+		_render("")
 
 
 ## O personagem trabalha um instante (martelo desenhado) e então o resultado sai.

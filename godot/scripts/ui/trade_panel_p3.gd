@@ -41,6 +41,7 @@ func _mutar() -> bool:
 	_pode_desfazer = true
 	concluiu = true
 	salvou += 1
+	player.renovar_itens()      # peça antiga vinda de quem ainda não atualizou
 	player.save()
 	return true
 

@@ -5,6 +5,7 @@ extends RefCounted
 ## Sem class_name: quem usa faz preload.
 
 const Guarda := preload("res://scripts/net/net_guarda.gd")
+const Grupo := preload("res://scripts/game/grupo.gd")
 const Aranhas := preload("res://scripts/game/aranhas.gd")
 const LONGE := 45.0                # quadrados entre quem bate (ou a invocação dele) e o monstro
 const NECRO := ["medo", "erguido", "cego", "costelas"]
@@ -41,6 +42,55 @@ func esquecer(uid: String) -> void:
 	_contas.erase(uid)
 
 
+## Convite de grupo: c = convite, a = aceitou, r = recusou, x = expulsou. Só vale convidar para o grupo em que a pessoa está.
+func _grupo(de: String, quem, e: Dictionary) -> void:
+	var p := Guarda.codigo(e.get("to", ""), 16)
+	var k := Guarda.codigo(e.get("k", "c"), 1)
+	var g := Guarda.codigo(e.get("grupo", ""), 24)
+	var alvo = rede.quem(p)
+	if alvo == null or p == de or g == "" or g == Grupo.TODOS:
+		return
+	var da_casa := Grupo.vale(de, g)
+	match k:
+		"c", "":
+			var ja: Array = [rede.player] + rede.remotes.values()
+			if not da_casa or ja.filter(func(x): return x != null and is_instance_valid(x) and Grupo.grupo_de(x) == g).size() >= Grupo.MAXIMO:
+				return
+			Grupo.convidar(g, p)
+			k = "c"
+		"a", "r":
+			if k == "a" and not da_casa:
+				return
+		"x":
+			var uids: Array = ([rede.player] + rede.remotes.values()).filter(func(x): return x != null and is_instance_valid(x) and Grupo.grupo_de(x) == g).map(func(x): return Grupo.id_de(x))
+			if not da_casa or Grupo.lider(g, uids) != de:
+				return
+			Grupo.tirar(g, p)
+		_:
+			return
+	rede.send_to(p, {"t": "pinv", "to": p, "k": k, "from": de, "nome": quem.display_name, "grupo": g})
+
+
+## Golpe entre jogadores: os dois com o PvP ligado, de grupos diferentes, perto e fora da cidade. O balde é conferido aqui também:
+## um jogo adulterado não bate mais do que os outros.
+func _pvp(de: String, quem, e: Dictionary) -> void:
+	var p := Guarda.codigo(e.get("to", ""), 16)
+	var alvo = rede.quem(p)
+	if alvo == null or p == de or bool(alvo.dead) or bool(quem.dead) or not bool(quem.pvp) or not bool(alvo.pvp):
+		return
+	var g := Grupo.grupo_de(quem)
+	if (g != "" and g == Grupo.grupo_de(alvo)) or _dist(quem, alvo) > 24.0 or Rules.is_safe(quem.global_position) or Rules.is_safe(alvo.global_position):
+		return
+	var f := Guarda.num(e.get("f"), 0.0, 0.16)
+	var k := Guarda.codigo(e.get("k", ""), 12)
+	if k != "" and (not ["atordoado", "preso", "lento"].has(k) or not _ritmo(de, "pvpk" + p, 0.15, 1.0)):
+		k = ""
+	if f > 0.0 and not _ritmo(de, "pvp", 0.045, 0.19, f):
+		f = 0.0
+	if f > 0.0 or k != "":
+		rede.send_to(p, {"t": "pvp", "f": f, "k": k, "d": Guarda.num(e.get("d"), 0.0, 2.0), "nome": str(quem.display_name).get_slice(" · ", 0)})
+
+
 func _dist(a, b) -> float:
 	return Iso.to_grid(a.global_position).distance_to(Iso.to_grid(b.global_position))
 
@@ -61,6 +111,18 @@ func tratar(de: String, e: Dictionary) -> void:
 					m.capturado(true)
 				else:
 					m.escapou(true)
+		"rede":
+			# rede de captura: prende aqui e mostra a quem está perto
+			var a = rede.monstro(int(e.get("i", -1)))
+			if a != null and Aranhas.TIPOS.has(a.mtype) and _dist(quem, a) < 16.0 and _ritmo(de, "rede", 1.0, 3.0):
+				if de != rede.uid:
+					if a.rede_t > 0.0:
+						return
+					if not rede._srv:
+						load("res://scripts/game/rede_captura.gd").lancar(quem, a, bool(e.get("h")), false)
+					if bool(e.get("h")):
+						a.enredar()
+				rede._net.espalhar({"t": "ev2", "e": {"t": "rede", "i": a.idx, "h": bool(e.get("h")), "from": de}}, Iso.to_grid(quem.global_position), de)
 		"sp":
 			if not _ritmo(de, "sp", 25.0, 60.0):
 				return
@@ -72,9 +134,10 @@ func tratar(de: String, e: Dictionary) -> void:
 		"ally":
 			_ajuda(de, quem, e)
 		"pinv":
-			if _ritmo(de, "pinv", 0.5, 4.0):
-				var p := Guarda.codigo(e.get("to", ""), 16)
-				rede.send_to(p, {"t": "pinv", "to": p, "from": de, "nome": quem.display_name, "grupo": Guarda.texto(e.get("grupo", ""), 24)})
+			if _ritmo(de, "pinv", 0.5, 6.0):
+				_grupo(de, quem, e)
+		"pvp":
+			_pvp(de, quem, e)
 		"troca":
 			if str(e.get("to", "")) != "" and _ritmo(de, "troca", 15.0, 60.0):
 				e["from"] = de

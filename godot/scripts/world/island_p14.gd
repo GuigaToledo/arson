@@ -58,6 +58,18 @@ func start_game(slot: int) -> void:
 		load("res://scripts/world/teste_sabio.gd").run(self)
 	if "--teste-rendimento" in OS.get_cmdline_user_args():
 		load("res://scripts/world/teste_rendimento.gd").run(self)
+	if "--teste-rede" in OS.get_cmdline_user_args():
+		load("res://scripts/world/teste_acoes.gd").rede(self)
+	if "--teste-perseguir" in OS.get_cmdline_user_args():
+		load("res://scripts/world/teste_acoes.gd").perseguir(self)
+	if "--teste-pvp" in OS.get_cmdline_user_args():
+		load("res://scripts/world/teste_acoes.gd").pvp(self)
+	if "--teste-anfitriao" in OS.get_cmdline_user_args():
+		load("res://scripts/world/teste_acoes.gd").anfitriao(self)
+	if "--teste-morador" in OS.get_cmdline_user_args():
+		load("res://scripts/world/teste_morador.gd").run.call_deferred(self)
+	if "--teste-renovar" in OS.get_cmdline_user_args():
+		load("res://scripts/world/teste_renovar.gd").run.call_deferred(self)
 	if "--teste-vestir" in OS.get_cmdline_user_args():
 		load("res://scripts/world/teste_vestir.gd").run.call_deferred(self)
 	if "--teste-dano" in OS.get_cmdline_user_args():

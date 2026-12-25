@@ -42,7 +42,7 @@ static func vazio(of) -> String:
 			return "Nenhum livro de conjunto na mochila." if pl.ferramentas.has(Marcenaria.AULA_ESCRITA) else "Peça a aula de escrita ao Corvin, o Escriba (é de graça). Ele ensina a escrever nos livros e a encantá-los."
 		"uniao": return "Peça a aula de junção à Aveline, a Druida (é de graça). Ela ensina a juntar a varinha com a pedra e a encantá-la."
 		"runa": return "Você não tem fragmentos de %s nem nada para gravar. Os fragmentos caem dos monstros desse elemento (e, dos que não têm elemento, ao acaso)." % Spellbook.ELEMENTS[of.elemento].nome
-		"criadouro": return "Criadouro vazio. Aprenda o Laço de Captura com Corvin, na biblioteca, atordoe uma aranha e capture com a tecla C. Capture também uma colmeia: sem abelhas não há teia."
+		"criadouro": return "Criadouro vazio. Aprenda a Rede de Captura com Corvin, na biblioteca, atordoe uma aranha e capture com a tecla C. Capture também uma colmeia: sem abelhas não há teia."
 		"plantacao": return "Nada plantado. A Zaira, a Aguadeira, vende as sementes. Elas crescem mesmo com o jogo fechado (até 12 horas)."
 	return "Nada por aqui."
 
@@ -55,7 +55,7 @@ static func cabecalho(of, topo: HBoxContainer) -> void:
 		"bigorna":
 			_seletor(of, topo, "metal: " + str(Ferraria.Rocha.metais()[Ferraria.metal_do_conjunto(of._ordem)].nome))
 		"corte":
-			_seletor(of, topo, "tecido: " + Aranhas.nome_tecido(Aranhas.faixa_do_conjunto(of._ordem)))
+			_seletor(of, topo, "material: " + Loot.nome(Aranhas.material_do_corte(pl, of._ordem)))
 		"marcenaria":
 			_seletor(of, topo, "madeira: " + str(Marcenaria.Rocha.madeiras()[Marcenaria.madeira_do_conjunto(of._ordem)].nome))
 		"livraria":
@@ -67,7 +67,7 @@ static func cabecalho(of, topo: HBoxContainer) -> void:
 			if not minhas.has(of._segunda):
 				of._segunda = ""
 			if not minhas.is_empty():
-				topo.add_child(UiKit.botao("2ª gema do colar: %s" % (Joalheria.GEMAS[of._segunda][0] if of._segunda != "" else "nenhuma"), of._trocar_segunda.bind(minhas), 12))
+				topo.add_child(UiKit.botao("2ª gema do colar: %s" % ("%s (%s)" % [Joalheria.GEMAS[of._segunda][0], Joalheria.bonus_texto([of._segunda], of._ordem * 10)] if of._segunda != "" else "nenhuma"), of._trocar_segunda.bind(minhas), 12))
 		"uniao":
 			if of.elemento == "" or not Spellbook.ELEMENTS.has(of.elemento):
 				of.elemento = "fogo"
@@ -150,9 +150,13 @@ static func _botao(of, topo: HBoxContainer, t: String, cb: Callable, ok: bool, f
 ## « ‹ Conjunto 5 · Ferro › »
 static func _seletor(of, topo: HBoxContainer, extra: String) -> void:
 	var mat: Array = Series_.MATERIAIS[of._ordem - 1]
+	var titulo := "Conjunto %d · %s\nníveis %d a %d" % [of._ordem, mat[0], (of._ordem - 1) * 10 + 1, of._ordem * 10]
+	if of.tipo != "joalheria" and ItemDB.Classe.ESTILOS.has(of._pl.vocacao):
+		var nv: int = ItemDB.Classe.nivel_da_ordem(of._ordem, of._pl.vocacao)
+		titulo = "Conjunto %s\nnível %d" % [ItemDB.Classe.ficha(nv, of._pl.vocacao).nome, nv]
 	for passo in [-5, -1, 0, 1, 5]:
 		if passo == 0:
-			var l := UiKit.label("Conjunto %d · %s\nníveis %d a %d%s" % [of._ordem, mat[0], (of._ordem - 1) * 10 + 1, of._ordem * 10, " · " + extra if extra != "" else ""], 13, Color(mat[2]).lerp(Color.WHITE, 0.25))
+			var l := UiKit.label(titulo + (" · " + extra if extra != "" else ""), 13, Color(mat[2]).lerp(Color.WHITE, 0.25))
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			topo.add_child(l)
@@ -163,6 +167,23 @@ static func _seletor(of, topo: HBoxContainer, extra: String) -> void:
 
 
 # ------------------------------------------------------------ peças comuns
+## Botões de uma peça: fazer uma ou todas as que os materiais dão.
+static func _fazer(of, verbo: String, seg: float, um: Callable, da: int, falta: String, rotulo: String) -> Array:
+	var ok := falta == ""
+	var out := [_ac(of, "%s 1" % verbo if da > 1 else verbo, of._tr(seg, um), da <= 1, ok)]
+	if da > 1:
+		out.push_front(_ac(of, "%s tudo (%d · %s)" % [verbo, da, _seg(seg * da)], of._serie.bind(da, seg, um, rotulo), true, ok))
+	return out
+
+
+## Quantas dá para fazer com o que tem na mochila e no baú: [[material, quantos por peça], ...]
+static func _dao(pl, precisa: Array) -> int:
+	var n := 999
+	for p: Array in precisa:
+		n = mini(n, Posses.quantos(pl, str(p[0])) / int(p[1]))
+	return n
+
+
 static func _ac(of, rotulo: String, chamada: Callable, principal: bool, ok: bool) -> Array:
 	return [rotulo, chamada, principal, ok and not of._ocupado]
 
@@ -227,11 +248,12 @@ static func _bigorna(of) -> Array:
 	var n: int = of._ordem
 	var metal: String = Ferraria.metal_do_conjunto(n)
 	var out := []
-	for peca: Array in Ferraria.PECAS:
+	for peca: Array in Ferraria.pecas(pl):
 		var falta: String = Ferraria.falta(pl, n, peca)
 		var seg := float(Series_.nivel_confeccao(n, str(peca[0])))
-		out.append(_peca(of, Series_.id_de(n, pl.classe, str(peca[0])), str(peca[1]), "", [["lingote_" + metal, int(peca[2])], [str(Ferraria.FAIXAS[metal][2]), Ferraria.ACABAMENTOS]], seg, falta,
-			[_ac(of, "Forjar", of._tr(seg, func(): return Ferraria.forjar(pl, n, peca)), true, falta == "")]))
+		var precisa := [["lingote_" + metal, int(peca[2])], [str(Ferraria.FAIXAS[metal][2]), Ferraria.ACABAMENTOS]]
+		out.append(_peca(of, pl.peca_da_oficina(n, str(peca[0])), str(peca[1]), "", precisa, seg, falta,
+			_fazer(of, "Forjar", seg, func(): return Ferraria.forjar(pl, n, peca), _dao(pl, precisa), falta, str(peca[1]))))
 	var fv: String = Ferraria.falta_varinha(pl, n)
 	var v := _mat(of, "varinha_" + metal, "", [["lingote_" + metal, Ferraria.CORPO_LINGOTES]], Posses.quantos(pl, "lingote_" + metal) / Ferraria.CORPO_LINGOTES, 5.0, fv, func(): return Ferraria.varinha(pl, n), "Forjar")
 	v.texto += "\nCorpo de varinha, sem a pedra. A Aveline junta com a pedra e sai o cajado do conjunto."
@@ -245,12 +267,15 @@ static func _joalheria(of) -> Array:
 	var metal := "lingote_" + Joalheria.metal(n)
 	var lng := Posses.quantos(pl, metal)
 	var out := []
+	var pedras := []
 	for g: String in Joalheria.GEMAS:
 		var tem := Posses.quantos(pl, "gema_" + g)
+		var d: Array = Joalheria.GEMAS[g]
+		var buff := Joalheria.bonus_texto([g], n * 10)
+		pedras.append({"id": "pedra " + g, "nome": d[0], "grupo": "Pedras", "loot": "gema_" + g, "q": tem, "rotulo": buff, "apagado": tem == 0,
+			"texto": "Numa joia de nível %d dá %s.\nQuanto maior o nível da joia, mais a pedra dá.\n\nPedra %s, das rochas e dos chefes a partir do nível %d.\nVocê tem %d." % [n * 10, buff, d[5], int(d[1]), tem], "acoes": []})
 		if tem == 0:
 			continue
-		var d: Array = Joalheria.GEMAS[g]
-		var dica := "\nA gema dá +%d%% de %s." % [int(round(float(d[4]) * 100.0)), " e ".join(PackedStringArray(d[3]))]
 		var colar: Array = [g] if of._segunda == "" else [g, of._segunda]
 		for c in [false, true]:
 			var usa: Array = colar if c else [g]
@@ -266,15 +291,16 @@ static func _joalheria(of) -> Array:
 			if da > 1:
 				acoes.append(_ac(of, "Fazer tudo (%d)" % da, of._serie.bind(da, seg, um, "Colar" if c else "Anel"), false, falta == ""))
 			var e := _peca(of, "%s.%d#j.%s.1" % ["amu" if c else "anel", n, ".".join(PackedStringArray(usa))], ("Colar de %s" if c else "Anel de %s") % d[0], "Colares" if c else "Anéis", precisa, seg, falta, acoes)
-			e.texto += dica
+			e.rotulo = Joalheria.bonus_texto(usa, n * 10)
+			e.texto += "\nA pedra dá %s nesta joia." % Joalheria.bonus_texto(usa, n * 10)
 			out.append(e)
 		var ff: String = Joalheria.falta_foco(pl, n, g)
 		var f := _mat(of, "foco_" + Joalheria.metal(n), "Focos", [[metal, 1], ["gema_" + g, 1]], mini(tem, lng), float(Series_.nivel_confeccao(n, "foco")), ff, func(): return Joalheria.criar_foco(pl, n, g), "Fazer")
 		f.id += g
 		f.nome += " (com %s)" % d[0]
-		f.texto += "\nA pedra que vai no cajado."
+		f.texto += "\nA pedra que vai no cajado. Aqui qualquer uma serve: o tipo não muda o cajado, use a mais barata."
 		out.append(f)
-	return out
+	return out + pedras
 
 
 # ------------------------------------------------------------ madeira e construções
@@ -306,8 +332,9 @@ static func _uniao(of) -> Array:
 	for t in ["madeira", "metal"]:
 		var falta: String = Marcenaria.falta(pl, n, t)
 		var seg := float(Series_.nivel_confeccao(n, "cajado"))
-		var e := _peca(of, Series_.id_de(n, pl.classe, "cajado"), "Cajado com corpo de %s" % t, "Juntar", [[Marcenaria.corpo_id(n, t), 1], ["foco_" + Joalheria.metal(n), 1]], seg, falta,
-			[_ac(of, "Juntar", of._tr(seg, func(): return Marcenaria.fazer(pl, n, t)), true, falta == "")])
+		var precisa := [[Marcenaria.corpo_id(n, t), 1], ["foco_" + Joalheria.metal(n), 1]]
+		var e := _peca(of, pl.peca_da_oficina(n, "cajado"), "Cajado com corpo de %s" % t, "Juntar", precisa, seg, falta,
+			_fazer(of, "Juntar", seg, func(): return Marcenaria.fazer(pl, n, t), _dao(pl, precisa), falta, "Cajado"))
 		e.id = "cajado " + t
 		out.append(e)
 	return out + _pedra(of)
@@ -444,7 +471,9 @@ static func _livraria(of) -> Array:
 	var fc: int = Livros.faixa_do_conjunto(n)
 	var falta: String = Livros.falta_livro(pl, n)
 	var seg := float(Series_.nivel_confeccao(n, "livro"))
-	out.append(_peca(of, Series_.id_de(n, pl.classe, "livro"), "Livro do conjunto %d" % n, "Livro", [["folha_%d" % fc, Livros.FOLHAS_LIVRO], [Couro.curtido(fc), 1]], seg, falta, [_ac(of, "Montar", of._tr(seg, func(): return Livros.montar(pl, n)), true, falta == "")]))
+	var do_livro := [["folha_%d" % fc, Livros.FOLHAS_LIVRO], [Couro.curtido(fc), 1]]
+	var id_livro: String = pl.peca_da_oficina(n, "livro")
+	out.append(_peca(of, id_livro, ItemDB.get_item(id_livro).display_name, "Livro", do_livro, seg, falta, _fazer(of, "Montar", seg, func(): return Livros.montar(pl, n), _dao(pl, do_livro), falta, "Livro")))
 	var pilao := "" if pl.ferramentas.has(Livros.PILAO) else "pilão (Borin vende)"
 	for faixa: int in Aranhas.FAIXAS:
 		for par in [["papiro_%d" % faixa, "fibra_%d" % faixa, 3, "Moer"], ["fibra_%d" % faixa, "folha_%d" % faixa, 2, "Prensar"]]:
@@ -495,11 +524,12 @@ static func _corte(of) -> Array:
 	var pl = of._pl
 	var n: int = of._ordem
 	var out := []
-	for peca: Array in Aranhas.PECAS:
+	for peca: Array in Aranhas.pecas(pl):
 		var falta: String = Aranhas.falta_peca(pl, n, peca)
 		var seg := float(Series_.nivel_confeccao(n, str(peca[0])))
-		out.append(_peca(of, "serie.%d.%s.%s" % [n, pl.classe, peca[0]], str(peca[1]), "", [["tecido_%d" % Aranhas.faixa_do_conjunto(n), int(peca[2])]], seg, falta,
-			[_ac(of, "Cortar", of._tr(seg, func(): return Aranhas.cortar(pl, n, peca)), true, falta == "")]))
+		var precisa := [[Aranhas.material_do_corte(pl, n), int(peca[2])]]
+		out.append(_peca(of, pl.peca_da_oficina(n, str(peca[0])), str(peca[1]), "", precisa, seg, falta,
+			_fazer(of, "Cortar", seg, func(): return Aranhas.cortar(pl, n, peca), _dao(pl, precisa), falta, str(peca[1]))))
 	return out
 
 

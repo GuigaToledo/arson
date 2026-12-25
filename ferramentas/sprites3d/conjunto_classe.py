@@ -12,7 +12,7 @@ from mathutils import Vector as V, Matrix
 import conj_base as B
 from conj_base import C, hx
 AQUI = os.path.dirname(os.path.abspath(__file__)); sc = bpy.context.scene
-spec = json.load(open(os.path.join(AQUI, "..", "..", "godot", "data", "conjuntos_classe.json"), encoding="utf8"))["conjuntos"][CLASSE][N]
+spec = json.load(open(os.path.join(AQUI, "..", "..", "godot", "data", "conjuntos_classe.json"), encoding="utf8"))["conjuntos"][CLASSE]; spec = [c for c in spec if c["nivel"] == (N * 25 or 1)][0]
 R = rig.carregar(); arm, body = R.arm, R.body
 C.arm, C.body, C.n, C.t, C.enf = arm, body, N, N / 20, spec["enfeites"]; C.cor, C.det, C.luz = hx(spec["cor"], .045), hx(spec["detalhe"], .10), hx(spec["brilho"]); C.classe = CLASSE; C.icone = MODO == "icones"; C.nome = spec["nome"]; C.R = random.Random(N)
 mod = __import__({"necromancer": "conj_necro", "arcanista": "conj_arcano", "druida": "conj_druida"}[CLASSE]); import conj_itens

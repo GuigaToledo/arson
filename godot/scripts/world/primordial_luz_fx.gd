@@ -437,7 +437,7 @@ static func eclipse_alvo(pai: Node, m: Node2D, ativo: Callable) -> void:
 		if not is_instance_valid(m):
 			return false
 		if m.get("dead"):
-			# aranha nocauteada fica no chão para o Laço de Captura; chefe tem a própria queda
+			# aranha nocauteada fica no chão para a Rede de Captura; chefe tem a própria queda
 			if float(g.po) < 0.0:
 				g.po = t if not m.get("boss") == true and float(m.get("nocaute_t")) <= 0.0 else -2.0
 			if float(g.po) >= 0.0:

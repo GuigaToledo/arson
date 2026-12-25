@@ -204,6 +204,10 @@ func _process_hud(_d: float) -> void:
 	bars.update_avatar(player)
 	CombatText.step(get_process_delta_time())
 	names.foe = player.foe
+	if pausa_aviso != null:
+		pausa_aviso.visible = not Settings.pausa.is_empty()
+	if persegue_btn != null:
+		persegue_btn.modulate = Color(1.0, 0.72, 0.4) if bool(Settings.auto.get("perseguir", false)) else Color.WHITE
 	names.player = player
 	# barra, retrato e magias são desenhos caros: 12 vezes por segundo bastam (os nomes sobre as
 	# cabeças seguem a câmera e continuam a cada quadro)
@@ -273,6 +277,12 @@ func _unhandled_input(ev: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	if k and k.pressed and not k.echo and k.physical_keycode == KEY_L and leilao_painel and leilao_painel.aberto() and not chat_input.visible:
 		leilao_painel.toggle()
+		get_viewport().set_input_as_handled()
+	if k and k.pressed and not k.echo and (k.physical_keycode == KEY_PAUSE or k.keycode == KEY_PAUSE):
+		player.alternar_automacao()
+		get_viewport().set_input_as_handled()
+	if k and k.pressed and not k.echo and k.physical_keycode == KEY_X and not chat_input.visible and not NpcDialog.talking and get_viewport().gui_get_focus_owner() == null:
+		player.alternar_perseguir()
 		get_viewport().set_input_as_handled()
 	if k and k.pressed and not k.echo and k.physical_keycode == KEY_J and not chat_input.visible and not NpcDialog.talking and grupo_painel:
 		grupo_painel.toggle()

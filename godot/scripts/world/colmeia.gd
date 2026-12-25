@@ -1,5 +1,5 @@
 extends Node2D
-## Colmeia num galho, para capturar com o laço e levar ao criadouro. Cada jogador tem as suas; a
+## Colmeia num galho, para capturar com a rede e levar ao criadouro. Cada jogador tem as suas; a
 ## colmeia volta depois de um tempo. Sem class_name: quem usa faz preload.
 
 const Aranhas := preload("res://scripts/game/aranhas.gd")

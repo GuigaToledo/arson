@@ -79,12 +79,13 @@ func _morrer(src: String) -> void:
 	hp = 0.0
 	foe = null
 	target = null
-	var lost := int(xp * Ajustes.geral("perda_morte"))
+	var lost := 0 if _sem_perda else int(xp * Ajustes.geral("perda_morte"))      # para outro jogador não se perde nada
+	_sem_perda = false
 	xp -= lost
 	level = Rules.level_for(xp)
 	_apply_test_max()
 	_recalc()
-	CombatText.add(global_position + Vector2(0, -100), "Morto por %s (-%d xp)" % [src, lost], Color(1, 0.3, 0.25), true)
+	CombatText.add(global_position + Vector2(0, -100), ("Morto por %s (-%d xp)" % [src, lost]) if lost > 0 else "Derrotado por %s" % src, Color(1, 0.3, 0.25), true)
 	var tw := create_tween()
 	tw.tween_property(visual, "modulate", Color(0.2, 0.2, 0.2, 0.0), 1.0)
 	tw.tween_interval(1.6)
@@ -314,7 +315,7 @@ func _auto_attack(delta: float) -> void:
 		foe = null
 		return
 	var dist := Rules.gdist(global_position, foe.global_position)
-	if dist > 12.0:
+	if dist > (40.0 if bool(Settings.auto.get("perseguir", false)) else 12.0):
 		foe = null
 		return
 	if Settings.auto.ataque and not _ataques(dist).is_empty():

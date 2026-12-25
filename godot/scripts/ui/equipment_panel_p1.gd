@@ -450,7 +450,7 @@ func _refresh() -> void:
 	# com mochila grande (até 1275) só desenha os usados e uma folga de livres: menos nós, menos travadas
 	_ajustar_espacos(maxi(mini(player.espacos(), _bag.size() + FOLGA_LIVRES), _bag.size()))
 	_bt_mochila.set_mochila(player.mochila)
-	_bt_mochila.tooltip_text = "%s (%d espaços)" % [player.Mochilas.nome(player.mochila), player.espacos()]
+	_bt_mochila.tooltip_text = "%s (%d espaços)" % [player.Mochilas.nome(player.mochila, player.vocacao), player.espacos()]
 	for i in bag_slots.size():
 		var bs := bag_slots[i]
 		var e: Array = _bag[i] if i < _bag.size() else []

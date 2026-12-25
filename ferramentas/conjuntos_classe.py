@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lista de todos os equipamentos por classe, um conjunto a cada 25 níveis (1, 25, 50 ... 500).
+"""Lista de todos os equipamentos por classe, um conjunto a cada 25 níveis (1, 10, 25, 50 ... 500).
 Escreve godot/data/conjuntos_classe.json, lido pelo jogo (equipment/item_classe.gd), pela wiki (gerar_wiki.py) e pelo
 modelador (sprites3d/conjunto_classe.py). Para mudar um nome, uma cor ou um enfeite, mude aqui e rode de novo.
 
@@ -7,7 +7,7 @@ Cada linha: nome do conjunto | descrição | cor principal | cor do detalhe | br
 Enfeites: o que o modelador põe por cima da forma da classe; quanto maior o nível, mais enfeites."""
 import json, os
 
-NIVEIS = [1] + list(range(25, 501, 25))
+NIVEIS = [1, 10] + list(range(25, 501, 25))
 PECAS = {
     # peça: (nome por classe)
     'necromancer': {'cabeca': 'Elmo', 'peito': 'Couraça', 'ombros': 'Espaldeiras', 'maos': 'Manoplas', 'pernas': 'Grevas', 'pes': 'Escarpes', 'capa': 'Mortalha'},
@@ -21,6 +21,7 @@ TIPO = {'necromancer': ('metal', 'Armaduras de metal, foices e cajados de osso, 
 L = {}
 L['necromancer'] = """
 do Coveiro|Placas de ferro enferrujado amarradas com corda de enterro. Ainda têm terra nas dobras.|#4a4038|#7d5a3a|#000000|rebites corda|Pá do Coveiro|Tampa de Caixão|Anel de Arame|Prego de Caixão|Saco de Ossos
+do Açougueiro de Almas|Avental de couro manchado sobre ferro cru, com ganchos que ainda balançam sozinhos.|#3a2220|#8a8078|#000000|rebites corrente|Cutelo do Açougueiro|Tábua de Corte|Anel de Gancho|Etiqueta de Carne|Saco do Açougue
 do Profanador|Ferro negro martelado às pressas, com pregos de túmulo no lugar dos rebites.|#2b2a2e|#6e6a66|#5a3a8a|rebites pregos|Cajado de Vértebras|Escudo de Grade|Anel do Profanador|Medalhão Roubado|Mochila do Profanador
 da Cripta|Placas talhadas como portas de jazigo, frias mesmo ao sol.|#3b3d44|#8c8a80|#6a4ac0|rebites gravura corrente|Cetro da Cripta|Porta de Jazigo|Selo da Cripta|Chave do Jazigo|Baú de Costas da Cripta
 Ossífero|Costelas de gigante fechadas sobre o aço. Elas apertam quando o dono sente medo.|#2e2c30|#c9bd9c|#7a4ae0|costelas rebites|Foice de Costela|Escudo de Costelas|Anel de Falange|Colar de Dentes|Caixa Torácica
@@ -44,6 +45,7 @@ do Deus Morto|Um deus morreu dentro dela. Ele ainda não aceitou isso.|#060408|#
 """
 L['arcanista'] = """
 do Aprendiz|Lã crua, remendada nos cotovelos e com cheiro de vela.|#6a4434|#c0ae88|#000000|cinto|Varinha de Aveleira|Caderno de Rascunhos|Anel de Cobre|Pingente de Vidro|Sacola de Aprendiz
+do Vidente do Deserto|Turbante azul da cor da noite, com véu no rosto e um mapa de estrelas bordado.|#1c2a5a|#d8b060|#000000|cinto|Globo do Vidente|Mapa de Estrelas|Anel de Moeda|Olho de Vidro|Bolsa de Caravana
 do Estudioso|Linho azul com bolsos demais e manchas de tinta em todos eles.|#2c4266|#c8b070|#4a8aff|cinto bolsos|Cajado do Estudioso|Manual de Runas|Anel da Biblioteca|Lente de Leitura|Bolsa de Pergaminhos
 do Círculo Menor|Uniforme de quem passou no primeiro exame e sobreviveu à prática.|#6a2418|#e0b050|#ffa030|cinto barrado|Cajado do Círculo|Códice Menor|Anel do Círculo|Selo do Círculo|Mochila do Círculo
 da Brasa Viva|A barra da toga fica acesa, mas não queima quem a veste.|#5a1c14|#f0a040|#ff7a1a|barrado chamas cinto|Vara da Brasa|Grimório Aceso|Anel de Brasa|Carvão Eterno|Bolsa de Cinzas
@@ -67,6 +69,7 @@ da Criação|Não é uma roupa. É o rascunho de um universo que resolveu ficar.
 """
 L['druida'] = """
 do Andarilho|Couro cru costurado com tendão, gasto de tanto caminho.|#5c4228|#8a7048|#000000|cinto corda|Galho Torto|Tábua de Carvalho|Anel de Cipó|Semente Furada|Alforje do Andarilho
+do Caçador do Pântano|Couro fervido, casca e musgo. Quem fica parado some no brejo.|#38402a|#8a7a54|#000000|cinto musgo|Raiz Torcida|Casco do Brejo|Anel de Junco|Dente de Cervo|Cesto do Brejo
 do Coletor|Bolsas de ervas por todo lado e um cheiro bom de hortelã.|#4a4a28|#a08a50|#8ad04a|cinto bolsos folhas|Cajado de Freixo|Escudo de Vime|Anel de Raiz|Maço de Ervas|Cesto de Costas
 do Lobo Cinzento|Pele de um lobo velho que escolheu quem ia usá-la.|#4c4a48|#8c8880|#a0c0d0|pele presas cinto|Cajado do Lobo|Escudo de Pele|Anel de Presa|Uivo Entalhado|Mochila de Pele de Lobo
 do Bosque Antigo|O couro criou musgo e o musgo criou flores.|#34401e|#8aa050|#90e050|folhas musgo cinto|Raiz do Bosque|Escudo de Casca|Anel de Musgo|Bolota Antiga|Mochila Florida

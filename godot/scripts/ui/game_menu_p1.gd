@@ -368,13 +368,14 @@ func _page_auto() -> Control:
 	h.add_child(f)
 	var dir := _vbox(10)
 	dir.add_child(UiKit.title("O que ele faz sozinho", 18))
-	dir.add_child(_lbl("Ligue só o que quiser. Vale na hora e fica salvo.", 13, DIM))
+	dir.add_child(_lbl("Ligue só o que quiser. Vale na hora e fica salvo. A tecla Pause pausa e religa tudo de uma vez." if Settings.pausa.is_empty() else "Tudo pausado pela tecla Pause. Aperte de novo para religar o que estava ligado.", 13, DIM if Settings.pausa.is_empty() else Color(1.0, 0.72, 0.5)))
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 22)
 	grid.add_theme_constant_override("v_separation", 14)
 	for w in [
 		_toggle("alvo", "Alvo automático", "Mira sozinho o inimigo mais próximo (até 12 quadrados).", Color(1, 0.84, 0.42)),
+		_toggle("perseguir", "Perseguir o alvo", "Anda sozinho até o alvo sempre que você mira em um. Andar na mão tem prioridade. Atalho: tecla X.", Color(1, 0.72, 0.5)),
 		_toggle("ataque", "Magias de ataque automáticas", "Faz combos no alvo (e, sem mana para o combo, usa a magia mais forte que a mana pagar) e usa todas as magias de Luz: cura, renova as bênçãos quando acabam e protege você.", Color(1, 0.62, 0.36)),
 		_pct("cura", "Cura automática", "quando a vida chegar a", Color(0.46, 1, 0.58)),
 		_pct("pocao_vida", "Poção de vida automática", "quando a vida chegar a", Color(1, 0.50, 0.46)),

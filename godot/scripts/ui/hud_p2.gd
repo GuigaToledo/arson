@@ -74,11 +74,20 @@ func _build() -> void:
 	lb.add_theme_font_size_override("font_size", UiKit.fs(12))
 	lb.tooltip_text = "Leilão: comprar e vender itens e materiais (tecla L)"
 	menu.add_child(lb)
+	persegue_btn = _menu_btn("Perseguir", func(): player.alternar_perseguir())
+	persegue_btn.custom_minimum_size = Vector2(62, 30)
+	persegue_btn.add_theme_font_size_override("font_size", UiKit.fs(12))
+	persegue_btn.tooltip_text = "Perseguir o alvo: anda até o monstro sempre que você mira em um (tecla X)"
+	menu.add_child(persegue_btn)
 	ret_btn = _menu_btn("Voltar", func(): player.retornar())
 	ret_btn.custom_minimum_size = Vector2(62, 30)
 	ret_btn.add_theme_font_size_override("font_size", UiKit.fs(12))
 	ret_btn.tooltip_text = "Voltar à sua casa ou ao templo (T vai direto ao templo)"
 	menu.add_child(ret_btn)
+	pausa_aviso = UiKit.label("Automação\npausada\n(Pause)", 12, Color(1.0, 0.72, 0.5), true)
+	pausa_aviso.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pausa_aviso.visible = false
+	menu.add_child(pausa_aviso)
 
 	joystick = Joystick.new()
 	joystick.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)

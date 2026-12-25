@@ -167,7 +167,7 @@ static func montar(pl, ordem: int) -> String:
 	var por_que := falta_livro(pl, ordem)
 	if por_que != "":
 		return "Falta: %s." % por_que
-	var id := "serie.%d.%s.livro" % [ordem, pl.classe]
+	var id: String = pl.peca_da_oficina(ordem, "livro")
 	var faixa := faixa_do_conjunto(ordem)
 	if not Posses.trocar(pl, 0, {"folha_%d" % faixa: FOLHAS_LIVRO, Couro.curtido(faixa): 1}, func(): return pl.give_item(Runas.unico(id))):
 		return "Sem espaço na mochila."
@@ -191,7 +191,7 @@ static func vagas(pl) -> int:
 
 
 static func eh_livro(id: String) -> bool:
-	var p: Array = Runas.Series.partes(Runas.base_de(id))
+	var p: Array = Runas.partes_de(Runas.base_de(id))
 	return not p.is_empty() and p[2] == "livro"
 
 

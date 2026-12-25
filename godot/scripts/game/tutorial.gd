@@ -36,7 +36,11 @@ static func _marcar_pecas(achadas: Dictionary, lista: Array) -> void:
 			return
 		var s := str(raw).get_slice("~", 0)
 		var peca := ""
-		if s.begins_with("serie.1."):
+		if s.begins_with("classe.1."):
+			peca = {"arma": "cajado", "secundaria": "livro"}.get(s.get_slice(".", 3), s.get_slice(".", 3))
+			if not PECAS_SET.has(peca):
+				continue
+		elif s.begins_with("serie.1."):
 			peca = s.get_slice("#", 0).get_slice(".", 3)  # o cajado vem como "cajado#0.4.5" (variante)
 		elif s.begins_with("anel.1#"):
 			peca = "anel"

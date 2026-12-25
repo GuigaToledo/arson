@@ -112,6 +112,23 @@ var gm_dano := 1.0
 
 ## Itens que o jogador tem (a bolsa). Equipar só o que tem e com o nível pedido.
 var bag: Array = []
+## PvP ligado: só fere e é ferido por quem também ligou, fora da cidade e fora do grupo. Não fica salvo: cada entrada começa desligado.
+var pvp := false
+var pvp_t := 0.0            # segundos desde a luta, contando para trás: enquanto houver, não dá para desligar
+var _sem_perda := false     # quem o derrubou foi outro jogador
+## Quem estou seguindo (game/seguir em player.gd).
+var seguindo: Node2D
+var _seg_t := 0.0
+## Perseguir o alvo (Settings.auto.perseguir, tecla X): em player.gd.
+var alvo_mao: Node2D        # o alvo que o jogador escolheu com o clique ou a tecla
+var _pers_anda := false
+var _coleta_parada := ""      # o "sem parar" da coleta, guardado enquanto a tecla Pause segura tudo
+var _pers_ponto := Vector2.INF
+var _pers_pausa := 0.0
+var _pers_preso := 0.0
+var _pers_rota := false
+## Espaços a mais das bolsas de antes (hoje a bolsa só vem de missão).
+var espaco_bolsa := 0
 const START_BAG := ["varinha_aprendiz", "livro_feiticos", "chapeu_aprendiz", "sandalias", "capa_lobo_infernal", "saia_lobo_infernal", "escudo_mimico"]
 
 

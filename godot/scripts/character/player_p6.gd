@@ -329,6 +329,51 @@ func take_damage(n: int, src: String, nv_atk: int = -1) -> void:
 		_die(src)
 
 
+## Liga e desliga o PvP. Depois de lutar é preciso esperar 30 segundos parado de briga.
+func alternar_pvp() -> void:
+	if pvp and pvp_t > 0.0:
+		_msg("Você está em luta: espere %d s para desligar o PvP" % ceili(pvp_t), Color(1, 0.6, 0.4))
+		return
+	pvp = not pvp
+	_msg("PvP ligado: quem também ligou pode atacar você" if pvp else "PvP desligado", Color(1, 0.45, 0.35) if pvp else Color(0.7, 0.95, 0.75))
+
+
+func lutou_pvp() -> void:
+	pvp_t = 30.0
+
+
+## Golpe de outro jogador: `f` é a fração da minha vida (o jogo dele e o servidor já limitaram), `k` um controle curto.
+func golpe_pvp(f: float, k: String, dur: float, de: String) -> void:
+	if not pvp or dead or caido_t > 0.0 or Rules.is_safe(global_position) or casulo_t > 0.0 or _esq_imune > 0.0 or immortal_t > 0.0:
+		return
+	lutou_pvp()
+	if k != "":
+		apply_debuff(k, dur, 0.5, de)
+	if f <= 0.0:
+		return
+	# a armadura ainda conta: a de quem defende muito segura até um terço
+	var n := maxi(1, int(round(f * max_hp * (1.0 - minf(0.33, float(gear().get("defesa", 0)) / (float(gear().get("defesa", 0)) + 40.0 + 6.0 * level))))))
+	cancelar_retorno("Retorno interrompido pelo golpe")
+	if shield_hp > 0.0:      # os escudos valem um terço contra jogadores
+		var ab := minf(shield_hp, n * 3.0)
+		shield_hp -= ab
+		n -= int(ceil(ab / 3.0))
+		CombatText.add(global_position + Vector2(0, -78), "escudo -%d" % int(ab), shield_col)
+		if shield_hp <= 0.5:
+			_break_shield()
+		if n <= 0:
+			return
+	hp -= n
+	SpellArt.blood(get_parent(), global_position, float(n) / max_hp)
+	CombatText.add(global_position + Vector2(0, -88), str(n), Color(1, 0.15, 0.1))
+	visual.modulate = Color(1, 0.5, 0.45)
+	create_tween().tween_property(visual, "modulate", Color.WHITE, 0.25)
+	if hp <= 0.0:
+		_sem_perda = true
+		pvp_t = 0.0
+		_die(de)
+
+
 func _levantar(de: String) -> void:
 	caido_t = 0.0
 	dead = false
@@ -424,6 +469,8 @@ func target_nearest() -> void:
 		return
 	list.sort_custom(func(a, b): return a[0] < b[0])
 	foe = list[1][1] if list[0][1] == foe and list.size() > 1 else list[0][1]
+	alvo_mao = foe
+	_pers_pausa = 0.0
 
 
 func escolher_variante(id: String, v: String) -> void:

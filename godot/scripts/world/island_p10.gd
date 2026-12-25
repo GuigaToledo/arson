@@ -46,15 +46,18 @@ func _teste_grupo() -> void:
 	var sozinho: Array = G.dividem(player, player.global_position, todos)
 	player.grupo = "g1"
 	amigo.grupo = "g1"
+	amigo.uid = "amigo"
+	G.convidar("g1", G.id_de(player))
+	G.convidar("g1", "amigo")
 	var junto: Array = G.dividem(player, player.global_position, todos)
 	amigo.global_position = player.global_position + Vector2(5000, 0)
 	var longe: Array = G.dividem(player, player.global_position, todos)
-	player.grupo = "todos"
-	amigo.grupo = "todos"
-	var todos_longe: Array = G.dividem(player, player.global_position, todos)
+	G.convidados = {}
+	amigo.global_position = player.global_position
+	var penetra: int = G.dividem(player, player.global_position, todos).size()
 	player.grupo = "g1"
-	print("GRUPO sozinho=", sozinho.size(), " no grupo=", junto.size(), " amigo longe=", longe.size(), " grupo automatico (longe entra)=", todos_longe.size())
-	var ok: bool = sozinho.size() == 1 and junto.size() == 2 and longe.size() == 1 and todos_longe.size() == 2
+	print("GRUPO sozinho=", sozinho.size(), " no grupo=", junto.size(), " amigo longe=", longe.size(), " sem convite=", penetra)
+	var ok: bool = sozinho.size() == 1 and junto.size() == 2 and longe.size() == 1 and penetra == 1
 	# mensagem no chat
 	var xp0 := player.xp
 	player.gain_xp(50, 0, "Teste", 3)

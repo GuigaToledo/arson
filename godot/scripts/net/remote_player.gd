@@ -88,6 +88,9 @@ func _ready() -> void:
 
 ## Grupo em que o outro jogador está (vem no estado dele).
 var grupo := ""
+var pvp := false
+## O corpo que os meus golpes acertam (game/alvo_pvp.gd), enquanto for adversário.
+var alvo_pvp: Node2D
 
 
 func apply_state(s: Dictionary) -> void:
@@ -95,6 +98,7 @@ func apply_state(s: Dictionary) -> void:
 		return
 	_estado = s
 	grupo = str(s.get("pt", ""))
+	pvp = int(s.get("pv", 0)) == 1
 	_target = Vector2(float(s.get("x", position.x)), float(s.get("y", position.y)))
 	_vel = Vector2(float(s.get("vx", 0.0)), float(s.get("vy", 0.0)))
 	invis = int(s.get("iv", 0)) == 1
@@ -183,11 +187,29 @@ func _tick_aliados() -> void:
 
 
 func _exit_tree() -> void:
+	if is_instance_valid(alvo_pvp):
+		alvo_pvp.queue_free()
 	aliados.limpar_tudo()
 	_sm_puppets.clear()
 
 
+## Meu adversário: os dois com o PvP ligado e em grupos diferentes. Na cidade ninguém é.
+func adversario() -> bool:
+	var eu: Player = NetSync.inst.player if NetSync.inst != null else null
+	if eu == null or not pvp or not eu.pvp or Rules.is_safe(global_position) or Rules.is_safe(eu.global_position):
+		return false
+	return eu.grupo == "" or eu.grupo != grupo
+
+
 func _physics_process(delta: float) -> void:
+	if not leve:
+		var hostil := adversario()
+		if hostil and not is_instance_valid(alvo_pvp):
+			alvo_pvp = load("res://scripts/game/alvo_pvp.gd").criar(self)
+			get_parent().add_child(alvo_pvp)
+		elif not hostil and is_instance_valid(alvo_pvp):
+			alvo_pvp.queue_free()
+			alvo_pvp = null
 	_age += delta
 	_tick_aliados()
 	if leve:

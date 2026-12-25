@@ -197,15 +197,35 @@ func capturado(da_rede := false) -> void:
 	foe = null
 	_respawn = randf_range(120.0, 180.0)
 	nocaute_t = 0.0
+	rede_t = 0.0
 	_die_visual(false)
 	if fantoche() and not da_rede:
 		NetSync.inst.send({"t": "cap", "i": idx})
 
 
-## A aranha se soltou do laço: o controle acaba.
+## A rede caiu em cima dela: fica presa por 15 segundos, acordada ou nocauteada. O aviso pela rede quem manda é a captura.
+func enredar() -> void:
+	if dead and nocaute_t <= 0.0:
+		return
+	rede_t = 15.0
+	if not dead:
+		_stun_t = maxf(_stun_t, 15.0)
+		return
+	nocaute_t = 15.0
+	_respawn = maxf(_respawn, 20.0)
+	if _death_tw != null and is_instance_valid(_death_tw) and _death_tw.is_valid():
+		_death_tw.kill()
+	_death_tw = create_tween()
+	_death_tw.tween_interval(15.0)
+	_death_tw.tween_property(visual, "modulate", Color(0.2, 0.2, 0.2, 0.0), 0.8)
+	_death_tw.tween_callback(func(): visible = false)
+
+
+## A aranha se soltou da rede: o controle acaba.
 func escapou(da_rede := false) -> void:
 	_stun_t = 0.0
 	_root_t = 0.0
+	rede_t = 0.0
 	if fantoche() and not da_rede:
 		NetSync.inst.send({"t": "solta", "i": idx})
 
@@ -229,15 +249,14 @@ func _die(by: Node2D) -> void:
 		var killer: Node2D = by
 		if by.get("owner_p") != null and is_instance_valid(by.owner_p):
 			killer = by.owner_p
-		# experiência dividida entre os jogadores que estão jogando juntos (vivos e perto do monstro)
 		# só quem está no mesmo grupo (party) divide; sem grupo cada um fica com o que mata
 		var grupo: Array = Grupo.dividem(killer, global_position, get_tree().get_nodes_in_group("player") + get_tree().get_nodes_in_group("remote_players"))
 		var g: Array = info.gold
 		var ouro := randi_range(int(g[0]), int(g[1]))
 		# xp e ouro divididos por igual entre todos; o bônus de monstro mais forte é pelo nível de cada
-		# um. As quedas vão para um sorteado
+		# um. As quedas vão para um de cada vez, em rodízio
 		var parte_ouro := int(round(float(ouro) / float(grupo.size())))
-		var sorteado: Node2D = grupo[randi() % grupo.size()]
+		var sorteado: Node2D = Grupo.da_vez(grupo)
 		for p in grupo:
 			var parte := maxi(1, int(round(float(info.xp) * Rules.nivel_xp(level, level_of(p)) / float(grupo.size()))))
 			if p == sorteado:  # a queda própria do monstro (editor) vale só para quem sorteou
@@ -400,6 +419,7 @@ func _physics_inner(delta: float) -> void:
 		foe = null
 		move(global_position - medo_de, true, delta)
 		return
+	rede_t = maxf(0.0, rede_t - delta)
 	if dead and nocaute_t > 0.0:
 		nocaute_t = maxf(0.0, nocaute_t - delta)
 	if dead and _death_t > 0.0 and not reserva:

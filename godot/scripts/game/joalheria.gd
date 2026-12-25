@@ -35,21 +35,43 @@ static func gemas_de(id: String) -> Array:
 	return Array(id.get_slice("#j.", 1).split(".")).filter(func(g): return GEMAS.has(g))
 
 
+## O que uma gema soma numa joia deste nível: {atributo: quanto}.
+static func bonus(gema: String, nivel: int) -> Dictionary:
+	var l := float(nivel)
+	# quanto o personagem tem, mais ou menos, de cada atributo no nível: a fração é sobre isso
+	var base := {"vida": 30.0 + 6.0 * l, "mana": 30.0 + 4.0 * l, "defesa": 14.0 + 0.8 * l, "magia": 100.0}
+	var out := {}
+	for a: String in GEMAS[gema][3]:
+		out[a] = maxi(1, int(round(float(base[a]) * float(GEMAS[gema][4]))))
+	return out
+
+
+## O mesmo por extenso, somando as gemas: "+72 vida, +30 defesa".
+static func bonus_texto(gemas: Array, nivel: int) -> String:
+	var soma := {}
+	for g: String in gemas:
+		var b := bonus(g, nivel)
+		for a: String in b:
+			soma[a] = int(soma.get(a, 0)) + int(b[a])
+	var t := PackedStringArray()
+	for a: String in soma:
+		t.append("+%d%s %s" % [soma[a], "%" if a == "magia" else "", a])
+	return ", ".join(t)
+
+
 ## Soma o bônus das gemas aos atributos da joia (o nível é o do item).
 static func aplicar(it: EquipmentItem, id: String) -> void:
 	var gemas := gemas_de(id)
 	if gemas.is_empty():
 		return
-	var l := float(it.level_req)
-	# quanto o personagem tem, mais ou menos, de cada atributo no nível: a fração é sobre isso
-	var base := {"vida": 30.0 + 6.0 * l, "mana": 30.0 + 4.0 * l, "defesa": 14.0 + 0.8 * l, "magia": 100.0}
 	var st: Dictionary = it.stats.duplicate()
 	var nomes := PackedStringArray()
 	for g: String in gemas:
 		var d: Array = GEMAS[g]
 		nomes.append(str(d[0]))
-		for a: String in d[3]:
-			st[a] = int(st.get(a, 0)) + maxi(1, int(round(float(base[a]) * float(d[4]))))
+		var dela := bonus(g, it.level_req)
+		for a: String in dela:
+			st[a] = int(st.get(a, 0)) + int(dela[a])
 	it.stats = st
 	it.display_name = "%s com %s" % [it.display_name, " e ".join(nomes)]
 	it.placeholder_accent = Color.html(str(GEMAS[gemas[0]][2]))

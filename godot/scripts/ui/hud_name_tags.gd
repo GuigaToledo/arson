@@ -98,6 +98,13 @@ func _draw_tags() -> void:
 		var col := UiKit.TEXTO if actor is Npc else Color(0.35, 0.95, 0.35)
 		var fs := 8  # nomes 35% menores (eram 13)
 		var txt := actor.display_name
+		if actor.is_in_group("alvos_pvp"):
+			continue      # o nome é o do próprio jogador
+		if actor.is_in_group("remote_players"):
+			if actor.adversario():
+				col = Color(1.0, 0.28, 0.22)
+			elif player != null and player.grupo != "" and actor.grupo == player.grupo:
+				col = Color(0.45, 0.78, 1.0)
 		# outro jogador: passando o mouse em cima aparece o nível dele
 		if actor.is_in_group("remote_players"):
 			var mp := get_viewport().get_mouse_position()

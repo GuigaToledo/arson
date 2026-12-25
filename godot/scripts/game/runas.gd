@@ -75,11 +75,17 @@ static func runas_de(id: String) -> Array:
 
 
 ## Conjunto (1 a 50) do item que aceita runas; 0 se não aceita.
+## [ordem, elemento ou classe, peça] de uma peça das oficinas: por nível (antiga) ou do conjunto da classe.
+static func partes_de(b: String) -> Array:
+	var p: Array = Series.partes(b)
+	return p if not p.is_empty() else ItemDB.Classe.partes_oficina(b)
+
+
 static func ordem_do_item(id: String) -> int:
 	var b := base_de(id)
-	var p := Series.partes(b)
+	var p := partes_de(b)
 	if not p.is_empty():
-		return int(p[0]) if p[2] == "cajado" or p[2] == "livro" or PECAS_METAL.has(p[2]) or PECAS_PANO.has(p[2]) else 0
+		return int(p[0]) if p[2] == "cajado" or p[2] == "livro" or PECAS_METAL.has(p[2]) or PECAS_PANO.has(p[2]) or p[2] == "anel" or p[2] == "amuleto" else 0
 	if b.begins_with("anel.") or b.begins_with("amu."):
 		return int(b.get_slice("#", 0).get_slice(".", 1))
 	return 0
@@ -89,9 +95,11 @@ static func ordem_do_item(id: String) -> int:
 static func profissao_de(id: String) -> String:
 	if ordem_do_item(id) == 0:
 		return ""
-	var p := Series.partes(base_de(id))
-	if p.is_empty():
+	var p := partes_de(base_de(id))
+	if p.is_empty() or p[2] == "anel" or p[2] == "amuleto":
 		return "joalheria"
+	if p[2] == "ombros" and (p[1] == "arcanista" or p[1] == "druida"):
+		return "alfaiataria"
 	if PECAS_PANO.has(p[2]):
 		return "alfaiataria"
 	if p[2] == "livro":
@@ -113,7 +121,7 @@ static func grau_maximo(id: String) -> int:
 static func aplicar(it: EquipmentItem, id: String) -> void:
 	var lista := runas_de(id)
 	var escritas := escritas_de(id)
-	var p := Series.partes(base_de(id))
+	var p := partes_de(base_de(id))
 	if not escritas.is_empty():
 		var nomes_p := PackedStringArray()
 		for e: String in escritas:
@@ -123,7 +131,7 @@ static func aplicar(it: EquipmentItem, id: String) -> void:
 	if lista.is_empty():
 		return
 	var cajado: bool = not p.is_empty() and (p[2] == "cajado" or p[2] == "livro")
-	var meus: Array = Spellbook.elements_of(str(p[1])) if cajado else []
+	var meus: Array = (ItemDB.Classe.dados().elementos[p[1]] if ItemDB.Classe.ESTILOS.has(p[1]) else Spellbook.elements_of(str(p[1]))) if cajado else []
 	var st: Dictionary = it.stats.duplicate()
 	var nomes := PackedStringArray()
 	for r: Array in lista:

@@ -70,6 +70,144 @@ func ir_para(mundo: Vector2, op := {}) -> String:
 	return motivo
 
 
+## Segue outro jogador: anda até perto dele e acompanha. Andar com as teclas, morrer ou ele sumir encerra.
+func seguir(quem: Node2D) -> void:
+	if quem == null or seguindo == quem:
+		parar_de_seguir()
+		return
+	seguindo = quem
+	_seg_t = 0.0
+	_msg("Seguindo %s (ande para parar)" % str(quem.display_name).get_slice(" · ", 0), Color(0.75, 0.95, 0.85))
+
+
+func parar_de_seguir(por := "") -> void:
+	if seguindo == null:
+		return
+	seguindo = null
+	if caminho != null and is_instance_valid(caminho):
+		caminho.cancelar()
+	_msg(por if por != "" else "Você parou de seguir", Color(1.0, 0.7, 0.5))
+
+
+## Tecla Pause: para o Grande Sábio e tudo o que o jogo faz sozinho (alvo, ataque, cura, poções, escudo, invocação, perseguir, seguir,
+## coleta e caminhada). Apertar de novo religa o que estava ligado.
+func alternar_automacao() -> void:
+	if Settings.alternar_pausa():
+		_parar_perseguir()
+		parar_de_seguir()
+		foe = null
+		alvo_mao = null
+		if caminho != null and is_instance_valid(caminho) and caminho.ativo():
+			caminho.cancelar()
+			target = null
+		_coleta_parada = coleta_auto
+		if mineracao != null and is_instance_valid(mineracao):
+			mineracao.parar()
+		coleta_auto = ""
+		if sabio_ui != null and is_instance_valid(sabio_ui):
+			sabio_ui.queue_free()
+			sabio_ui = null
+		_msg("Automação pausada: tudo agora é na mão", Color(1.0, 0.72, 0.5))
+	else:
+		if _coleta_parada != "":
+			_minerador().retomar(_coleta_parada)
+			coleta_auto = _coleta_parada
+		_coleta_parada = ""
+		_msg("Automação religada", Color(0.7, 0.95, 0.75))
+
+
+func alternar_perseguir() -> void:
+	Settings.auto["perseguir"] = not bool(Settings.auto.get("perseguir", false))
+	Settings.save()
+	var liga: bool = Settings.auto.perseguir
+	_msg("Perseguir o alvo: ligado" if liga else "Perseguir o alvo: desligado", Color(1.0, 0.8, 0.55))
+	if not liga:
+		_parar_perseguir()
+
+
+func _parar_perseguir() -> void:
+	if not _pers_anda:
+		return
+	_pers_anda = false
+	if _pers_rota and caminho != null and is_instance_valid(caminho):
+		caminho.cancelar()
+		target = null
+	elif target != null and target == _pers_ponto:
+		target = null
+	_pers_rota = false
+	_pers_ponto = Vector2.INF
+
+
+## Com o modo ligado, anda até o alvo e para a uns 3 quadrados dele: em linha reta e, se algo barra, pelo caminho.
+## O que o jogador manda na mão (teclas, clique no chão, conversa) vem antes; um segundo depois a perseguição volta.
+func _tick_perseguir(delta: float) -> void:
+	if not bool(Settings.auto.get("perseguir", false)):
+		return
+	_pers_pausa -= delta
+	var andando: bool = caminho != null and is_instance_valid(caminho) and caminho.ativo()
+	if _pers_rota and not andando:
+		_pers_rota = false
+	if _direcao_entrada() != Vector2.ZERO or (target != null and target != _pers_ponto and not andando) or NpcDialog.talking:
+		_pers_pausa = 1.0
+		_pers_anda = false
+		_pers_rota = false
+		_pers_ponto = Vector2.INF
+		return
+	var longe := Rules.gdist(global_position, foe.global_position) if _alive_foe() else 0.0
+	if _pers_pausa > 0.0 or dead or longe <= (3.0 if _pers_anda else 4.0) or (Rules.is_safe(foe.global_position) and not _boneco(foe)):
+		_parar_perseguir()
+		return
+	if andando and not _pers_rota:      # viagem marcada pelo jogador: só o alvo escolhido na mão a interrompe
+		if foe != alvo_mao:
+			return
+		caminho.cancelar()
+		target = null
+	_pers_anda = true
+	if _pers_rota:
+		return
+	# em linha reta; meio segundo sem sair do lugar pede o caminho de verdade
+	var parado: bool = target == null and _pers_ponto != Vector2.INF or get_real_velocity().length() < 12.0
+	_pers_preso = _pers_preso + delta if parado and not (debuffs.has("preso") or debuffs.has("atordoado")) else 0.0
+	if _pers_preso > 0.5:
+		_pers_preso = 0.0
+		var m := foe
+		_pers_ponto = Vector2.INF
+		if ir_para(m.global_position, {"perto": 3.0, "rever": func(): return [m.global_position] if is_instance_valid(m) and not m.dead else []}) == "":
+			_pers_rota = true
+			return
+	_pers_ponto = foe.global_position
+	target = _pers_ponto
+
+
+func _tick_seguir(delta: float) -> void:
+	if _pers_anda:
+		return      # em luta, primeiro o alvo; depois volta para quem segue
+	if seguindo == null:
+		return
+	if not is_instance_valid(seguindo):
+		seguindo = null
+		_msg("Quem você seguia saiu", Color(1.0, 0.7, 0.5))
+		return
+	if dead or _direcao_entrada() != Vector2.ZERO:
+		parar_de_seguir()
+		return
+	_seg_t -= delta
+	if _seg_t > 0.0:
+		return
+	_seg_t = 0.35
+	var d := Rules.gdist(global_position, seguindo.global_position)
+	var indo: bool = caminho != null and is_instance_valid(caminho) and caminho.ativo()
+	if d <= 2.2:
+		if indo:
+			caminho.cancelar()
+		return
+	# refaz o caminho quando ele se afastou do ponto para onde eu ia
+	if d > 3.0 and (not indo or Rules.gdist(caminho.destino, seguindo.global_position) > maxf(2.0, d * 0.2)):
+		ir_para(seguindo.global_position)
+		if marker != null and marker.has_method("hide"):
+			marker.hide()
+
+
 ## Rocha de minério tocada na posição `p`.
 func rocha_at(p: Vector2) -> Node2D:
 	for r in get_tree().get_nodes_in_group("rochas"):
@@ -116,6 +254,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 		var m := monster_at(get_global_mouse_position())
 		if m != null:
 			foe = m
+			alvo_mao = m
+			_pers_pausa = 0.0
 			return
 		var of := oficina_at(get_global_mouse_position())
 		if of != null:
@@ -172,6 +312,9 @@ func _unhandled_input(ev: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_tick_perseguir(delta)
+	_tick_seguir(delta)
+	pvp_t = maxf(0.0, pvp_t - delta)
 	_passo_fisico(delta)
 	# barreira da borda: vale para andar, voar, teleporte, empurrão e o modo do mestre
 	var preso := Actor.dentro_do_mapa(global_position)

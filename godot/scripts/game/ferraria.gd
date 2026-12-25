@@ -18,6 +18,11 @@ const FAIXAS := {
 }
 
 
+## As peças que este personagem forja: a armadura de metal é do Necromancer; tecido e couro saem do corte.
+static func pecas(pl) -> Array:
+	return PECAS if pl.vocacao == "" or pl.vocacao == "necromancer" else []
+
+
 static func minerio_por_lingote(metal: Dictionary) -> int:
 	return 4 if int(metal.nivel) >= 180 else 3
 
@@ -103,7 +108,7 @@ static func forjar(pl, ordem: int, peca: Array) -> String:
 	if por_que != "":
 		return "Falta: %s." % por_que
 	var id := metal_do_conjunto(ordem)
-	var item_id: String = pl.Series.id_de(ordem, pl.classe, str(peca[0]))
+	var item_id: String = pl.peca_da_oficina(ordem, str(peca[0]))
 	if not Posses.trocar(pl, 0, {"lingote_" + id: int(peca[2]), str(FAIXAS[id][2]): ACABAMENTOS}, func(): return pl.give_item(load("res://scripts/game/runas.gd").unico(ItemVariants.sortear(item_id)))):
 		return "Sem espaço na mochila para a peça."
 	pl.ganhar_profissao("ferraria", "Ferraria", load("res://scripts/game/profissoes.gd").xp_item(int(Rocha.metais()[id].xp) * 4, pl.Series.nivel_confeccao(ordem, str(peca[0]))))

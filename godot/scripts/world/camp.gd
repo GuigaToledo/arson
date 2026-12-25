@@ -95,8 +95,8 @@ func _dar_materiais() -> void:
 func _dar_item() -> void:
 	var da_serie: String = player.Series.sortear(player.bag, player.Series.ordem_para(nivel, player.level), player.conjuntos_da_classe().pick_random())
 	var da_classe: String = ItemDB.Classe.sortear(player.bag, mini(nivel + 4, player.level + 5), player.vocacao)
-	if da_classe != "" and randf() < 0.35:
-		player.give_item(da_classe, true)
+	if ItemDB.Classe.ESTILOS.has(player.vocacao):
+		player.give_item(da_classe if da_classe != "" else player.Aneis.copia(player.Series.ordem_para(nivel, player.level)), true)
 		return
 	if da_serie != "" and randf() < 0.5:
 		player.give_item(ItemVariants.sortear(da_serie), true)

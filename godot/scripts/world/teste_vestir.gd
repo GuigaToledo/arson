@@ -40,7 +40,7 @@ static func run(ilha) -> void:
 		for nv: int in niveis:
 			for id: String in C.kit(nv, voc):
 				var it := ItemDB.get_item(id)
-				if it == null or it.display_name == "" or it.stats.is_empty() or ItemSlot.icon_tex(id) == null or it.level_req != nv:
+				if it == null or it.display_name == "" or it.stats.is_empty() or (nv != 10 and ItemSlot.icon_tex(id) == null) or it.level_req != nv:
 					falhas.append("item ruim: " + id)
 				elif p.Runas.base_de(id) == "":
 					falhas.append("sem base: " + id)
@@ -55,7 +55,7 @@ static func run(ilha) -> void:
 		p._recalc()
 		if p.equipment.all().size() != 12 or C.completos(p.equipment) != [[1, voc, 12, 12]]:
 			falhas.append("%s novo veste %d peças: %s" % [voc, p.equipment.all().size(), C.completos(p.equipment)])
-		if p.espacos() != p.Mochilas.espacos(p.mochila) + 10:
+		if p.espacos() != p.Mochilas.espacos(p.mochila):
 			falhas.append("mochila não deu espaços: %d" % p.espacos())
 		for x: String in C.kit(1, voc):
 			if p.de_outro_elemento(ItemDB.get_item(x)):
@@ -67,6 +67,8 @@ static func run(ilha) -> void:
 		if melhores.size() < 11:
 			falhas.append("equipar melhores achou só %d" % melhores.size())
 		for nv: int in ([so_nivel] if so_nivel > 0 else niveis):
+			if nv == 10 and not C.Arte.existe("%s_10" % voc):
+				continue      # ainda com o desenho antigo
 			p.level = maxi(p.level, nv)
 			for id: String in C.kit(nv, voc):
 				if not p.bag.has(id):

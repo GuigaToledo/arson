@@ -281,8 +281,14 @@ static func pegar_item(p: Player, id: String) -> String:
 	if p.cheia():
 		return "Sua mochila está cheia."
 	itens.erase(id)
-	p.bag.append(id)
-	ItemDB.get_item(id)
+	# peça antiga guardada: sai do baú já como a do conjunto de quem pega
+	var novo: String = ItemDB.Classe.renovar(id, p.vocacao, p.level)
+	if ItemDB.Classe.espacos_antigos(novo) > 0:
+		p.espaco_bolsa = maxi(p.espaco_bolsa, ItemDB.Classe.espacos_antigos(novo))
+		gravar_com(p)
+		return ""
+	p.bag.append(novo if not p.bag.has(novo) else load("res://scripts/game/runas.gd").unico(novo.get_slice("~", 0)))
+	ItemDB.get_item(str(p.bag.back()))
 	gravar_com(p)
 	return ""
 

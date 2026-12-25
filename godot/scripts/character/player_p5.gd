@@ -82,7 +82,8 @@ func _auto_play(delta: float) -> void:
 	if A.alvo and not na_cidade:
 		# sempre o inimigo mais próximo; só troca se o novo estiver claramente mais perto (evita ficar pulando)
 		var near := _nearest_to(global_position, 12.0, {})
-		if near and near != foe:
+		# perseguindo o alvo que eu escolhi, um mais perto não toma o lugar dele
+		if near and near != foe and not (bool(A.get("perseguir", false)) and _alive_foe() and foe == alvo_mao):
 			if not _alive_foe() or Rules.gdist(global_position, near.global_position) + 0.6 < Rules.gdist(global_position, foe.global_position):
 				foe = near
 	if A.get("summon_auto", true) and not na_cidade:
@@ -198,7 +199,7 @@ func _init() -> void:
 
 func espacos() -> int:
 	var costas: EquipmentItem = equipment.get_item(EquipSlot.Slot.BACKPACK) if equipment else null
-	return Mochilas.espacos(mochila) + (int(costas.stats.get("espacos", 0)) if costas != null else 0)
+	return Mochilas.espacos(mochila) + espaco_bolsa + (int(costas.stats.get("espacos", 0)) if costas != null else 0)
 
 
 func usados_de(itens: Array, saque: Dictionary) -> int:
@@ -248,6 +249,7 @@ func entregar_mochila() -> bool:
 		return false
 	mochila = int(mochila_missao.ordem)
 	mochila_missao = {}
+	vestir_mochila()
 	save()
 	return true
 
@@ -435,6 +437,9 @@ func ignora_saque(id: String) -> bool:
 
 
 func give_item(id: String, forcar := false) -> bool:
+	id = ItemDB.Classe.renovar(id, vocacao, level)      # as peças antigas saíram do jogo
+	if ItemDB.Classe.espacos_antigos(id) > 0:
+		return false      # bolsa: só nas missões de chefe
 	if bag.has(id) or ItemDB.get_item(id) == null:
 		return false
 	if _caindo and ignora_saque(id):
@@ -454,6 +459,83 @@ func give_item(id: String, forcar := false) -> bool:
 	Registro.add("item", "Item: %s (nível %d)" % [it.display_name, it.level_req])
 	save()
 	return true
+
+
+## A bolsa das costas: a do conjunto da classe no nível da última missão de chefe. Não ocupa lugar nem se vende.
+func vestir_mochila() -> void:
+	var C = ItemDB.Classe
+	if not C.ESTILOS.has(vocacao):
+		return
+	for id in bag.duplicate():
+		if C.espacos_antigos(str(id)) > 0:
+			espaco_bolsa = maxi(espaco_bolsa, C.espacos_antigos(str(id)))
+			bag.erase(id)
+	var nova: String = C.id_de(maxi(1, C.nivel_para(maxi(1, mochila * 10), vocacao)), vocacao, "mochila")
+	var atual: EquipmentItem = equipment.get_item(EquipSlot.Slot.BACKPACK)
+	if atual == null or String(atual.id) != nova:
+		equipment.equip(ItemDB.get_item(nova))
+
+
+## Troca o que é antigo pela mesma peça do conjunto da classe. A repetida vira ouro. Devolve quantas trocou.
+func renovar_itens() -> int:
+	var C = ItemDB.Classe
+	if not C.ESTILOS.has(vocacao):
+		return 0
+	# bolsa de antes: guarda os espaços que ela dava
+	var costas: EquipmentItem = equipment.get_item(EquipSlot.Slot.BACKPACK)
+	if costas != null and bag.has(String(costas.id)):
+		espaco_bolsa = maxi(espaco_bolsa, C.espacos_antigos(String(costas.id)))
+	var vestidos := equipment.to_ids()
+	var ids: Array = vestidos.values()
+	for id in bag:
+		if not ids.has(str(id)):
+			ids.append(str(id))
+	if not ids.any(func(i): return C.antigo(str(i))):
+		vestir_mochila()
+		return 0
+	# cópia do personagem como estava, uma vez só
+	var arq := Chars.path()
+	if FileAccess.file_exists(arq) and not FileAccess.file_exists(arq + ".antes_dos_conjuntos"):
+		DirAccess.copy_absolute(ProjectSettings.globalize_path(arq), ProjectSettings.globalize_path(arq + ".antes_dos_conjuntos"))
+	var tem := {}
+	for id: String in ids:
+		if not C.antigo(id):
+			tem[id] = true
+	var troca := {}
+	var ouro := 0
+	for id: String in ids:
+		if not C.antigo(id):
+			continue
+		var velho := ItemDB.get_item(id)
+		var novo: String = C.renovar(id, vocacao, level)
+		if velho == null or C.antigo(novo) or C.espacos_antigos(novo) > 0:
+			troca[id] = ""
+			continue
+		if tem.has(novo) or (not novo.contains("~") and tem.keys().any(func(t): return ItemVariants.base_id(t) == novo)):
+			troca[id] = ""
+			ouro += preco_de_venda(velho)
+			continue
+		tem[novo] = true
+		troca[id] = novo
+	bag = bag.map(func(i): return troca.get(str(i), str(i))).filter(func(i): return i != "")
+	for s in vestidos:
+		var era := str(vestidos[s])
+		if not troca.has(era):
+			continue
+		equipment.unequip(int(s))
+		var it := ItemDB.get_item(troca[era]) if troca[era] != "" else null
+		if it != null and level >= it.level_req:
+			equipment.equip_to(int(s), it)
+	gold += ouro
+	vestir_mochila()
+	var n := troca.size()
+	Registro.add("item", "Suas %d peças antigas viraram peças dos conjuntos novos%s." % [n, " (as repetidas renderam %d de ouro)" % ouro if ouro > 0 else ""])
+	return n
+
+
+## O que a oficina entrega para esta peça da faixa `ordem`.
+func peca_da_oficina(ordem: int, peca: String) -> String:
+	return ItemDB.Classe.da_oficina(ordem, vocacao, peca) if ItemDB.Classe.ESTILOS.has(vocacao) else Series.id_de(ordem, classe, peca)
 
 
 ## Peça de conjunto por classe: só a classe dela veste.
@@ -507,11 +589,11 @@ func _cair_amuleto(ordem: int, chance: float) -> void:
 func _cair_serie(ordem: int, chance: float, forcar := false) -> void:
 	if randf() >= chance:
 		return
-	if randf() < 0.6:      # as peças da própria classe caem mais que as dos conjuntos comuns
+	if ItemDB.Classe.ESTILOS.has(vocacao):
 		var da_classe: String = ItemDB.Classe.sortear(bag, mini(maxi(1, ordem) * 10 + 4, level + 5), vocacao)
 		if da_classe != "" and give_item(da_classe, forcar):
 			CombatText.add(global_position + Vector2(0, -205), "PEÇA DE CONJUNTO!", Color(1, 0.7, 0.3), true)
-			return
+		return
 	var conj: String = conjuntos_da_classe().pick_random()
 	var id := Series.sortear(bag, ordem, conj)
 	if id != "" and give_item(ItemVariants.sortear(id), forcar):
@@ -520,7 +602,7 @@ func _cair_serie(ordem: int, chance: float, forcar := false) -> void:
 
 ## Chance de cair uma peça de conjunto que ainda falta.
 func _cair_conjunto(chance: float, forcar := false) -> void:
-	if randf() >= chance:
+	if randf() >= chance or ItemDB.Classe.ESTILOS.has(vocacao):
 		return
 	var id := ItemSets.sortear(self)
 	if id != "" and give_item(id, forcar):
