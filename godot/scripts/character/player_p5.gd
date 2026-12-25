@@ -272,6 +272,13 @@ func _contar_chefe_mochila(tipo: String) -> void:
 
 
 func add_loot(id: String, q := 1) -> bool:
+	if not _por_loot(id, q):
+		return false
+	Vila.material(self, id, q)
+	return true
+
+
+func _por_loot(id: String, q: int) -> bool:
 	var tem := int(loot.get(id, 0))
 	var novas := int(ceil(float(tem + q) / Loot.STACK)) - int(ceil(float(tem) / Loot.STACK))
 	if novas > 0 and usados() + novas > espacos():

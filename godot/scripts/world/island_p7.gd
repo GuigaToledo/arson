@@ -277,7 +277,7 @@ func _teste_lojas() -> void:
 	var donos := {}
 	for n in get_tree().get_nodes_in_group("npcs"):
 		var loja: String = Lojas.loja_de(n.display_name)
-		if loja != "":
+		if loja != "" and not VilaIni.na_ilha(Iso.to_grid(n.global_position)):
 			donos[n.display_name.get_slice(",", 0)] = n
 	var casas := {"Brann": "loja", "Nadira": "loja", "Borin": "ferraria", "Joana": "casa_tarek", "Mara": "casa_tarek", "Dona Berta": "casa_nadira", "Corvin": "casa_elyra", "Zaira": "casa_zaira", "Tobias": "casa_12", "Aveline": "casa_lira", "Selene": "botica", "Rubi": "joalheiro", "Iara": "peixaria"}
 	var qual := ""

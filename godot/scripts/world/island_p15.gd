@@ -166,6 +166,7 @@ func _build_casas() -> void:
 	if predios.has("casa_12"):  # a casa do Caio e do Tobias, os lenhadores, é a serraria
 		load("res://scripts/world/oficina.gd").bancada(self, predios["casa_12"], false, "marcenaria", "mov_serra", Vector2(-1, -1))
 		load("res://scripts/world/oficina.gd").bancada(self, predios["casa_12"], false, "curtume", "mov_curtume", Vector2(-1, -1), 1)
+	load("res://scripts/world/vila_mundo.gd").oficinas(self)
 	for casa_id in HouseStore.casas():
 		if predios.has(casa_id):
 			load("res://scripts/world/oficina.gd").bancada(self, predios[casa_id], true)

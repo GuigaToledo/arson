@@ -167,8 +167,29 @@ func _subtitulo() -> String:
 	return str({"elfa": "Guilda dos Aventureiros", "rei": "Regente", "sacerdotisa": "Templo da luz"}.get(npc.role, "Morador"))
 
 
+const VILA_FALAS := {
+	"Gonçalo": "Então é você, %s! A forja é sua: o que sair dela, você veste. Toma as ferramentas de todos os ofícios.",
+	"Isaura": "Olá, %s. O tear, a mesa de corte e o curtume estão livres. Capricha nas costuras!",
+	"Zeca": "Fala, %s! Traga as toras que a serra faz o resto. Compro madeira também.",
+	"Dora": "Bem-vindo à escola, %s. Aqui se junta a varinha e se faz papel e livro.",
+	"Nilo": "Peixe fresco, %s! O forno está quente: traga o seu e a gente assa.",
+	"Âmbar": "Olá, %s! Anel, amuleto e foco se fazem nesta bancada. Só falta a gema.",
+}
+
+
 func _saudacao(nm: String) -> String:
+	match str(npc.get_meta("vila", "")):
+		"chefe":
+			if player.Vila.eh(player, "fim"):
+				return "Você salvou a vila, %s! Leve isto, com a nossa gratidão. O Raul já preparou o barco: na cidade vão precisar de alguém assim." % nm
+			if player.Vila.eh(player, "tome"):
+				return "Seja bem-vindo ao Cais Velho, %s! Aqui todo mundo pesca, planta e forja. Eu ensino você a se virar antes de ir para a cidade." % nm
+			return "O quadro no alto da tela diz o que fazer agora, %s. A seta dourada mostra o caminho." % nm
+		"barco":
+			return "Quando quiser ir para a cidade é só falar, %s. A maré está boa." % nm
 	if _loja() != "":
+		if VILA_FALAS.has(npc.display_name.get_slice(",", 0)):
+			return str(VILA_FALAS[npc.display_name.get_slice(",", 0)]) % nm
 		return str(Lojas.SAUDACAO[_loja()]) % nm
 	match npc.role:
 		"elfa": return "Bem-vindo à Guilda dos Aventureiros, %s! Eu sou a Elyra, cuido do balcão." % nm
@@ -257,6 +278,10 @@ func _coluna_do_npc() -> void:
 	var folga := Control.new()
 	folga.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_lado.add_child(folga)
+	if str(npc.get_meta("vila", "")) == "barco":
+		_lado.add_child(UiKit.botao("Ir para a cidade", _barco.bind(true), 14, true))
+	elif npc.display_name.begins_with("Marlon"):
+		_lado.add_child(UiKit.botao("Ir à Vila do Cais Velho", _barco.bind(false), 14, true))
 	if npc.role == "elfa":
 		_lado.add_child(UiKit.botao("Conversar", _conversar_elfa, 14))
 		_lado.add_child(UiKit.botao("Sobre a guilda", func(): _render(SOBRE_GUILDA), 14))
@@ -444,6 +469,21 @@ func _ficha_templo() -> void:
 			_servico("saco", "Um lugar para morar", "O templo cuida de quem chega: sua primeira casa não custa nada.", "Aceitar", _quest_casa)
 
 
+## O barco entre a Vila do Cais Velho e o porto da cidade.
+func _barco(cidade: bool) -> void:
+	var guia = get_tree().get_first_node_in_group("vila_guia")
+	if cidade and player.Vila.ativa(player):
+		if not player.Vila.eh(player, "barco"):
+			_render("Ainda não, %s! Termine o treinamento primeiro. Se já sabe jogar, o quadro no alto da tela tem o botão de pular." % player.display_name)
+			return
+		close()
+		if guia != null:
+			guia.embarcar()
+		return
+	close()
+	player.Vila.viajar(player, player.get_parent().get_parent(), player.Vila.ponto("porto_cidade" if cidade else "barco"))
+
+
 func _conversar_morador() -> void:
 	if npc.falas.is_empty():
 		_render("Bom dia.")
@@ -496,6 +536,7 @@ func open(n: Npc, p: Player) -> void:
 	_box.modulate.a = 0.0
 	create_tween().tween_property(_box, "modulate:a", 1.0, 0.12)
 	_render("")
+	player.Vila.conversou(player, str(n.display_name))
 
 
 func _esquecer_venda() -> void:

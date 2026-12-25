@@ -72,6 +72,8 @@ static func melhorar(pl, ferramenta: String) -> String:
 # ------------------------------------------------------------ assar o peixe
 ## Chance de queimar: 40% no nível do peixe, some 60 níveis depois.
 static func queima(pl, peixe: Dictionary) -> float:
+	if load("res://scripts/game/vila.gd").ativa(pl):      # no treinamento o Nilo não deixa queimar
+		return 0.0
 	return clampf(0.4 * (1.0 - float(pl.nivel_de("culinaria") - int(peixe.nivel)) / 60.0), 0.0, 0.4)
 
 

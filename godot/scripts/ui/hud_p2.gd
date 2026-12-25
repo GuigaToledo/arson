@@ -217,6 +217,10 @@ func _build() -> void:
 	clock_lbl.clip_text = true
 	clock_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	root.add_child(clock_lbl)
+	if player.Vila.ativa(player):
+		var guia = load("res://scripts/ui/vila_guia.gd").new()
+		guia.player = player
+		add_child(guia)
 	quests = QuestsHud.new()
 	quests.player = player
 	quests.set_anchors_preset(Control.PRESET_TOP_RIGHT)

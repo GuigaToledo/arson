@@ -117,6 +117,8 @@ const NIVEL_PECA := {"anel": 1, "amuleto": 2, "pes": 3, "sandalias": 3, "maos": 
 
 
 static func nivel_confeccao(ordem: int, peca: String) -> int:
+	if ordem <= 1:      # o primeiro conjunto se faz inteiro desde o nível 1 do ofício (é o do treinamento)
+		return 1
 	# a varinha (e a pedra dela) abre cada conjunto: a primeira se faz no nível 1, a segunda no 10, e assim por diante
 	if peca == "cajado" or peca == "foco":
 		return maxi(1, (ordem - 1) * 10)

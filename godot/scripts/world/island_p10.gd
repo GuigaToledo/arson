@@ -703,7 +703,7 @@ func _teste_ferraria() -> void:
 	await get_tree().create_timer(2.0).timeout
 	player.immortal_t = 900.0
 	var F = load("res://scripts/game/ferraria.gd")
-	var estacoes := get_tree().get_nodes_in_group("oficinas")
+	var estacoes := get_tree().get_nodes_in_group("oficinas").filter(func(o): return not VilaIni.na_ilha(Iso.to_grid(o.global_position)))
 	var forja: Array = estacoes.filter(func(o): return o.tipo == "forja")
 	var bigorna: Array = estacoes.filter(func(o): return o.tipo == "bigorna")
 	var ok := forja.size() == 1 and bigorna.size() == 1
@@ -732,7 +732,7 @@ func _teste_ferraria() -> void:
 	var peca: Array = F.PECAS[0]
 	var sem_martelo: bool = F.falta(player, 1, peca).contains("martelo")
 	player.ferramentas = ["martelo"]
-	var pede_nivel: bool = F.falta(player, 1, peca).contains("nível")
+	var pede_nivel: bool = not F.falta(player, 1, peca).contains("nível") and F.falta(player, 2, peca).contains("nível")  # o 1º conjunto é livre
 	player.prof["ferraria"] = 5000
 	bigorna[0].abrir(player)
 	var feito: String = F.forjar(player, 1, peca)

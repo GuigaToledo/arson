@@ -295,6 +295,50 @@
   [
    262.6,
    347.6
+  ],
+  [
+   416.0,
+   542.4
+  ],
+  [
+   421.0,
+   546.2
+  ],
+  [
+   410.6,
+   546.2
+  ],
+  [
+   427.2,
+   546.4
+  ],
+  [
+   401.4,
+   542.4
+  ],
+  [
+   437.8,
+   542.4
+  ],
+  [
+   415.8,
+   555.6
+  ],
+  [
+   420.8,
+   562.0
+  ],
+  [
+   448.2,
+   542.0
+  ],
+  [
+   416.2,
+   533.6
+  ],
+  [
+   430.4,
+   554.8
   ]
  ],
  "objetos": [
@@ -5283,6 +5327,1150 @@
    "flip": false,
    "sombra": false,
    "escala": 0.99
+  },
+  {
+   "nome": "palicada",
+   "x": 399.4,
+   "y": 532.6,
+   "cx": 399.4,
+   "cy": 532.6,
+   "w": 1.9,
+   "h": 0.25,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 399.4,
+   "y": 563.4,
+   "cx": 399.4,
+   "cy": 563.4,
+   "w": 1.9,
+   "h": 0.25,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 401.45,
+   "y": 532.6,
+   "cx": 401.45,
+   "cy": 532.6,
+   "w": 1.9,
+   "h": 0.25,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 401.45,
+   "y": 563.4,
+   "cx": 401.45,
+   "cy": 563.4,
+   "w": 1.9,
+   "h": 0.25,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 403.5,
+   "y": 532.6,
+   "cx": 403.5,
+   "cy": 532.6,
+   "w": 1.9,
+   "h": 0.25,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 403.5,
+   "y": 563.4,
+   "cx": 403.5,
+   "cy": 563.4,
+   "w": 1.9,
+   "h": 0.25,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 405.55,
+   "y": 532.6,
+   "cx": 405.55,
+   "cy": 532.6,
+   "w": 1.9,
+   "h": 0.25,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 405.55,
+   "y": 563.4,
+   "cx": 405.55,
+   "cy": 563.4,
+   "w": 1.9,
+   "h": 0.25,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 407.6,
+   "y": 532.6,
+   "cx": 407.6,
+   "cy": 532.6,
+   "w": 1.9,
+   "h": 0.25,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 407.6,
+   "y": 563.4,
+   "cx": 407.6,
+   "cy": 563.4,
+   "w": 1.9,
+   "h": 0.25,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 409.65,
+   "y": 532.6,
+   "cx": 409.65,
+   "cy": 532.6,
+   "w": 1.9,
+   "h": 0.25,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 409.65,
+   "y": 563.4,
+   "cx": 409.65,
+   "cy": 563.4,
+   "w": 1.9,
+   "h": 0.25,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 411.7,
+   "y": 532.6,
+   "cx": 411.7,
+   "cy": 532.6,
+   "w": 1.9,
+   "h": 0.25,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 411.7,
+   "y": 563.4,
+   "cx": 411.7,
+   "cy": 563.4,
+   "w": 1.9,
+   "h": 0.25,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 413.75,
+   "y": 532.6,
+   "cx": 413.75,
+   "cy": 532.6,
+   "w": 1.9,
+   "h": 0.25,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 413.75,
+   "y": 563.4,
+   "cx": 413.75,
+   "cy": 563.4,
+   "w": 1.9,
+   "h": 0.25,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 421.95,
+   "y": 532.6,
+   "cx": 421.95,
+   "cy": 532.6,
+   "w": 1.9,
+   "h": 0.25,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 421.95,
+   "y": 563.4,
+   "cx": 421.95,
+   "cy": 563.4,
+   "w": 1.9,
+   "h": 0.25,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 424.0,
+   "y": 532.6,
+   "cx": 424.0,
+   "cy": 532.6,
+   "w": 1.9,
+   "h": 0.25,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 424.0,
+   "y": 563.4,
+   "cx": 424.0,
+   "cy": 563.4,
+   "w": 1.9,
+   "h": 0.25,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 426.05,
+   "y": 532.6,
+   "cx": 426.05,
+   "cy": 532.6,
+   "w": 1.9,
+   "h": 0.25,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 426.05,
+   "y": 563.4,
+   "cx": 426.05,
+   "cy": 563.4,
+   "w": 1.9,
+   "h": 0.25,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 428.1,
+   "y": 532.6,
+   "cx": 428.1,
+   "cy": 532.6,
+   "w": 1.9,
+   "h": 0.25,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 428.1,
+   "y": 563.4,
+   "cx": 428.1,
+   "cy": 563.4,
+   "w": 1.9,
+   "h": 0.25,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 430.15,
+   "y": 532.6,
+   "cx": 430.15,
+   "cy": 532.6,
+   "w": 1.9,
+   "h": 0.25,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 430.15,
+   "y": 563.4,
+   "cx": 430.15,
+   "cy": 563.4,
+   "w": 1.9,
+   "h": 0.25,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 432.2,
+   "y": 532.6,
+   "cx": 432.2,
+   "cy": 532.6,
+   "w": 1.9,
+   "h": 0.25,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 432.2,
+   "y": 563.4,
+   "cx": 432.2,
+   "cy": 563.4,
+   "w": 1.9,
+   "h": 0.25,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 434.25,
+   "y": 532.6,
+   "cx": 434.25,
+   "cy": 532.6,
+   "w": 1.9,
+   "h": 0.25,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 434.25,
+   "y": 563.4,
+   "cx": 434.25,
+   "cy": 563.4,
+   "w": 1.9,
+   "h": 0.25,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 436.3,
+   "y": 532.6,
+   "cx": 436.3,
+   "cy": 532.6,
+   "w": 1.9,
+   "h": 0.25,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 436.3,
+   "y": 563.4,
+   "cx": 436.3,
+   "cy": 563.4,
+   "w": 1.9,
+   "h": 0.25,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 438.35,
+   "y": 532.6,
+   "cx": 438.35,
+   "cy": 532.6,
+   "w": 1.9,
+   "h": 0.25,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 438.35,
+   "y": 563.4,
+   "cx": 438.35,
+   "cy": 563.4,
+   "w": 1.9,
+   "h": 0.25,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 399.4,
+   "y": 532.6,
+   "cx": 399.4,
+   "cy": 532.6,
+   "w": 0.25,
+   "h": 1.9,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 439.6,
+   "y": 532.6,
+   "cx": 439.6,
+   "cy": 532.6,
+   "w": 0.25,
+   "h": 1.9,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 399.4,
+   "y": 534.65,
+   "cx": 399.4,
+   "cy": 534.65,
+   "w": 0.25,
+   "h": 1.9,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 439.6,
+   "y": 534.65,
+   "cx": 439.6,
+   "cy": 534.65,
+   "w": 0.25,
+   "h": 1.9,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 399.4,
+   "y": 536.7,
+   "cx": 399.4,
+   "cy": 536.7,
+   "w": 0.25,
+   "h": 1.9,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 439.6,
+   "y": 536.7,
+   "cx": 439.6,
+   "cy": 536.7,
+   "w": 0.25,
+   "h": 1.9,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 399.4,
+   "y": 538.75,
+   "cx": 399.4,
+   "cy": 538.75,
+   "w": 0.25,
+   "h": 1.9,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 439.6,
+   "y": 538.75,
+   "cx": 439.6,
+   "cy": 538.75,
+   "w": 0.25,
+   "h": 1.9,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 399.4,
+   "y": 540.8,
+   "cx": 399.4,
+   "cy": 540.8,
+   "w": 0.25,
+   "h": 1.9,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 439.6,
+   "y": 540.8,
+   "cx": 439.6,
+   "cy": 540.8,
+   "w": 0.25,
+   "h": 1.9,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 399.4,
+   "y": 546.95,
+   "cx": 399.4,
+   "cy": 546.95,
+   "w": 0.25,
+   "h": 1.9,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 439.6,
+   "y": 546.95,
+   "cx": 439.6,
+   "cy": 546.95,
+   "w": 0.25,
+   "h": 1.9,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 399.4,
+   "y": 549.0,
+   "cx": 399.4,
+   "cy": 549.0,
+   "w": 0.25,
+   "h": 1.9,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 439.6,
+   "y": 549.0,
+   "cx": 439.6,
+   "cy": 549.0,
+   "w": 0.25,
+   "h": 1.9,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 399.4,
+   "y": 551.05,
+   "cx": 399.4,
+   "cy": 551.05,
+   "w": 0.25,
+   "h": 1.9,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 439.6,
+   "y": 551.05,
+   "cx": 439.6,
+   "cy": 551.05,
+   "w": 0.25,
+   "h": 1.9,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 399.4,
+   "y": 553.1,
+   "cx": 399.4,
+   "cy": 553.1,
+   "w": 0.25,
+   "h": 1.9,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 439.6,
+   "y": 553.1,
+   "cx": 439.6,
+   "cy": 553.1,
+   "w": 0.25,
+   "h": 1.9,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 399.4,
+   "y": 555.15,
+   "cx": 399.4,
+   "cy": 555.15,
+   "w": 0.25,
+   "h": 1.9,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 439.6,
+   "y": 555.15,
+   "cx": 439.6,
+   "cy": 555.15,
+   "w": 0.25,
+   "h": 1.9,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 399.4,
+   "y": 557.2,
+   "cx": 399.4,
+   "cy": 557.2,
+   "w": 0.25,
+   "h": 1.9,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 439.6,
+   "y": 557.2,
+   "cx": 439.6,
+   "cy": 557.2,
+   "w": 0.25,
+   "h": 1.9,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 399.4,
+   "y": 559.25,
+   "cx": 399.4,
+   "cy": 559.25,
+   "w": 0.25,
+   "h": 1.9,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 439.6,
+   "y": 559.25,
+   "cx": 439.6,
+   "cy": 559.25,
+   "w": 0.25,
+   "h": 1.9,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 399.4,
+   "y": 561.3,
+   "cx": 399.4,
+   "cy": 561.3,
+   "w": 0.25,
+   "h": 1.9,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 439.6,
+   "y": 561.3,
+   "cx": 439.6,
+   "cy": 561.3,
+   "w": 0.25,
+   "h": 1.9,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 399.4,
+   "y": 563.35,
+   "cx": 399.4,
+   "cy": 563.35,
+   "w": 0.25,
+   "h": 1.9,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "palicada",
+   "x": 439.6,
+   "y": 563.35,
+   "cx": 439.6,
+   "cy": 563.35,
+   "w": 0.25,
+   "h": 1.9,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "poco_pedra",
+   "x": 417.6,
+   "y": 549.6,
+   "cx": 417.8,
+   "cy": 549.8,
+   "w": 1.4,
+   "h": 1.4,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "mural",
+   "x": 412.0,
+   "y": 547.2,
+   "cx": 412.05,
+   "cy": 547.35,
+   "w": 2.1,
+   "h": 0.4,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "banco_praca",
+   "x": 414.0,
+   "y": 552.6,
+   "cx": 414.05,
+   "cy": 552.7,
+   "w": 1.4,
+   "h": 0.45,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "banco_praca",
+   "x": 422.0,
+   "y": 552.6,
+   "cx": 422.05,
+   "cy": 552.7,
+   "w": 1.4,
+   "h": 0.45,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "canteiro",
+   "x": 411.6,
+   "y": 551.4,
+   "cx": 411.62,
+   "cy": 551.42,
+   "w": 1.76,
+   "h": 0.96,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "canteiro",
+   "x": 423.6,
+   "y": 551.4,
+   "cx": 423.62,
+   "cy": 551.42,
+   "w": 1.76,
+   "h": 0.96,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "barraca_peixe",
+   "x": 422.6,
+   "y": 547.6,
+   "cx": 422.65,
+   "cy": 547.8,
+   "w": 2.0,
+   "h": 1.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "carroca_feira",
+   "x": 427.2,
+   "y": 552.0,
+   "cx": 427.4,
+   "cy": 552.2,
+   "w": 1.8,
+   "h": 0.95,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "lenha",
+   "x": 408.6,
+   "y": 555.0,
+   "cx": 408.6,
+   "cy": 555.12,
+   "w": 1.6,
+   "h": 0.75,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "varal",
+   "x": 428.6,
+   "y": 554.6,
+   "cx": 428.6,
+   "cy": 554.75,
+   "w": 2.5,
+   "h": 0.2,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "redes",
+   "x": 441.0,
+   "y": 541.6,
+   "cx": 441.1,
+   "cy": 541.9,
+   "w": 2.0,
+   "h": 0.5,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "redes",
+   "x": 444.0,
+   "y": 546.6,
+   "cx": 444.1,
+   "cy": 546.9,
+   "w": 2.0,
+   "h": 0.5,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "feno",
+   "x": 429.8,
+   "y": 561.2,
+   "cx": 429.85,
+   "cy": 561.35,
+   "w": 1.4,
+   "h": 0.7,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "placa_rua",
+   "x": 415.6,
+   "y": 531.2,
+   "cx": 415.85,
+   "cy": 531.45,
+   "w": 0.3,
+   "h": 0.3,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "placa_rua",
+   "x": 440.6,
+   "y": 546.2,
+   "cx": 440.85,
+   "cy": 546.45,
+   "w": 0.3,
+   "h": 0.3,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "placa_rua",
+   "x": 397.6,
+   "y": 542.0,
+   "cx": 397.85,
+   "cy": 542.25,
+   "w": 0.3,
+   "h": 0.3,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "placa_rua",
+   "x": 420.8,
+   "y": 564.4,
+   "cx": 421.05,
+   "cy": 564.65,
+   "w": 0.3,
+   "h": 0.3,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "barco_vela",
+   "x": 458.6,
+   "y": 546.6,
+   "cx": 458.7,
+   "cy": 546.9,
+   "w": 4.0,
+   "h": 1.1,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0,
+   "agua": true
+  },
+  {
+   "nome": "barco",
+   "x": 451.6,
+   "y": 546.0,
+   "cx": 451.7,
+   "cy": 546.3,
+   "w": 2.8,
+   "h": 1.1,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0,
+   "agua": true
+  },
+  {
+   "nome": "barco",
+   "x": 453.0,
+   "y": 540.4,
+   "cx": 453.1,
+   "cy": 540.7,
+   "w": 2.8,
+   "h": 1.1,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0,
+   "agua": true
+  },
+  {
+   "nome": "barco",
+   "x": 459.6,
+   "y": 540.8,
+   "cx": 459.7,
+   "cy": 541.1,
+   "w": 2.8,
+   "h": 1.1,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0,
+   "agua": true
+  },
+  {
+   "nome": "npc_caixote",
+   "x": 446.4,
+   "y": 542.2,
+   "cx": 446.24,
+   "cy": 542.04,
+   "w": 0.32,
+   "h": 0.32,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "npc_caixote",
+   "x": 447.2,
+   "y": 542.6,
+   "cx": 447.04,
+   "cy": 542.44,
+   "w": 0.32,
+   "h": 0.32,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "npc_cesto",
+   "x": 433.6,
+   "y": 553.0,
+   "cx": 433.44,
+   "cy": 552.84,
+   "w": 0.32,
+   "h": 0.32,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "npc_balde2",
+   "x": 419.4,
+   "y": 551.2,
+   "cx": 419.24,
+   "cy": 551.04,
+   "w": 0.32,
+   "h": 0.32,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "npc_anfora",
+   "x": 420.4,
+   "y": 542.6,
+   "cx": 420.24,
+   "cy": 542.44,
+   "w": 0.32,
+   "h": 0.32,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "barril",
+   "x": 438.2,
+   "y": 547.4,
+   "cx": 438.04,
+   "cy": 547.24,
+   "w": 0.32,
+   "h": 0.32,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "barril",
+   "x": 401.0,
+   "y": 546.6,
+   "cx": 400.84,
+   "cy": 546.44,
+   "w": 0.32,
+   "h": 0.32,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "arvore",
+   "x": 430.79,
+   "y": 558.36,
+   "cx": 430.63,
+   "cy": 558.2,
+   "w": 0.32,
+   "h": 0.32,
+   "flip": true,
+   "sombra": true,
+   "escala": 1.04
+  },
+  {
+   "nome": "arbusto",
+   "x": 427.32,
+   "y": 546.21,
+   "cx": 427.16,
+   "cy": 546.05,
+   "w": 0.32,
+   "h": 0.32,
+   "flip": false,
+   "sombra": true,
+   "escala": 0.9
+  },
+  {
+   "nome": "arbusto",
+   "x": 429.02,
+   "y": 548.49,
+   "cx": 428.86,
+   "cy": 548.33,
+   "w": 0.32,
+   "h": 0.32,
+   "flip": false,
+   "sombra": true,
+   "escala": 1.02
+  },
+  {
+   "nome": "flores",
+   "x": 435.86,
+   "y": 553.91,
+   "cx": 435.7,
+   "cy": 553.75,
+   "w": 0.32,
+   "h": 0.32,
+   "flip": true,
+   "sombra": true,
+   "escala": 0.98
+  },
+  {
+   "nome": "pinheiro",
+   "x": 427.66,
+   "y": 550.15,
+   "cx": 427.5,
+   "cy": 549.99,
+   "w": 0.32,
+   "h": 0.32,
+   "flip": true,
+   "sombra": true,
+   "escala": 0.9
   }
  ],
  "guardas": [
@@ -5459,6 +6647,26 @@
     ]
    ],
    "face": "S"
+  },
+  {
+   "nome": "Nestor, Vigia da Vila",
+   "rota": [
+    [
+     416,
+     531.4
+    ]
+   ],
+   "face": "N"
+  },
+  {
+   "nome": "Marta, Vigia da Vila",
+   "rota": [
+    [
+     420.8,
+     531.4
+    ]
+   ],
+   "face": "N"
   }
  ],
  "viajante": [
@@ -5873,5 +7081,150 @@
  "portal": [
   257.5,
   343.5
- ]
+ ],
+ "vila": {
+  "nome": "Vila do Cais Velho",
+  "area": [
+   400,
+   533,
+   39,
+   30
+  ],
+  "fazendas": [
+   402,
+   563,
+   33,
+   20
+  ],
+  "chegada": [
+   404.8,
+   556.0
+  ],
+  "barco": [
+   448.6,
+   545.2
+  ],
+  "porto_cidade": [
+   293.5,
+   291.5
+  ],
+  "bonecos": [
+   [
+    414.4,
+    554.4
+   ],
+   [
+    421.6,
+    554.4
+   ]
+  ],
+  "plantacao": [
+   411.5,
+   577.0
+  ],
+  "criadouro": [
+   425.5,
+   577.0
+  ],
+  "colmeia": [
+   443.5,
+   565.5
+  ],
+  "ataque": [
+   418.5,
+   523.5
+  ],
+  "runa": [
+   408.5,
+   566.6
+  ],
+  "gente": [
+   {
+    "nome": "Mestre Tomé, o Chefe da Vila",
+    "modelo": "fregues_pe",
+    "pos": [
+     418.4,
+     548.2
+    ]
+   },
+   {
+    "nome": "Gonçalo, o Ferreiro",
+    "modelo": "ferreiro",
+    "casa": "vila_ferraria"
+   },
+   {
+    "nome": "Isaura, a Tecelã",
+    "modelo": "vendedora",
+    "casa": "vila_tecelagem"
+   },
+   {
+    "nome": "Zeca, o Lenhador",
+    "modelo": "carregador",
+    "casa": "vila_serraria"
+   },
+   {
+    "nome": "Dora, a Mestra",
+    "modelo": "aguadeira",
+    "casa": "vila_escola"
+   },
+   {
+    "nome": "Nilo, o Peixeiro",
+    "modelo": "carregador",
+    "casa": "vila_peixaria"
+   },
+   {
+    "nome": "Âmbar, a Joalheira",
+    "modelo": "anfora",
+    "casa": "vila_joalheiro"
+   },
+   {
+    "nome": "Raul, o Barqueiro",
+    "modelo": "viajante",
+    "pos": [
+     448.2,
+     543.2
+    ]
+   },
+   {
+    "nome": "Vó Lina",
+    "modelo": "aguadeira",
+    "rota": [
+     [
+      412.5,
+      545.2
+     ],
+     [
+      425.5,
+      545.2
+     ],
+     [
+      424.5,
+      554.6
+     ],
+     [
+      413,
+      554.6
+     ]
+    ]
+   },
+   {
+    "nome": "Ciro, o Aprendiz",
+    "modelo": "carregador",
+    "rota": [
+     [
+      418.4,
+      556
+     ],
+     [
+      418.4,
+      566
+     ],
+     [
+      418.4,
+      545
+     ]
+    ]
+   }
+  ]
+ }
 }

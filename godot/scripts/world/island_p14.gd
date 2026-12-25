@@ -62,6 +62,8 @@ func start_game(slot: int) -> void:
 		load("res://scripts/world/teste_acoes.gd").rede(self)
 	if "--teste-aparencia" in OS.get_cmdline_user_args():
 		load("res://scripts/world/teste_aparencia.gd").run(self)
+	if Array(OS.get_cmdline_user_args()).any(func(x): return str(x).begins_with("--teste-vila")):
+		load("res://scripts/world/teste_vila.gd").run(self)
 	if "--teste-vista" in OS.get_cmdline_user_args():
 		load("res://scripts/world/teste_vista.gd").run(self)
 	if "--teste-bolsas" in OS.get_cmdline_user_args():

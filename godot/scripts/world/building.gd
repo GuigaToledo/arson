@@ -142,7 +142,15 @@ func porta(fora := 0.0) -> Vector2:
 func npc_spot() -> Vector2:
 	var m := medida()
 	var n: Array = layout(tipo).get("npc", [m.x * 0.5, m.y * 0.5])
-	return og + local(Vector2(float(n[0]), float(n[1])))
+	var q := Vector2(float(n[0]), float(n[1]))
+	for mv in moveis():      # quem atende fica atrás do balcão, nunca dentro dele
+		var r := Rect2(float(mv[1]), float(mv[2]), float(mv[3]), float(mv[4])).grow(0.3)
+		if str(mv[0]).begins_with("mov_balcao") and r.has_point(q):
+			if r.size.x >= r.size.y:
+				q.y = r.position.y - 0.15
+			else:
+				q.x = r.position.x - 0.15
+	return og + local(q)
 
 
 ## Dá para passar voando pela parede neste ponto? "lado": 0 frente, 1 fundos, 2 e 3 laterais;

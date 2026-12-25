@@ -203,7 +203,7 @@ func _spawn_monsters() -> void:
 			n = _spawn_reservas_chefe(bm, reg, bp, n)
 	n = _spawn_acampamentos(n)
 	# bonecos de treino: dentro da cidade, no cruzamento em frente ao templo, bem à vista
-	for q: Vector2 in CityData.pontos(CityData.lista("bonecos")):
+	for q: Vector2 in CityData.pontos(CityData.lista("bonecos") + Array(VilaIni.dados().get("bonecos", []))):
 		var gq := q if map.walkable_grid(q) else _free_tile(q)
 		var dm := Monster.new().configure("boneco", Iso.to_screen(gq))
 		dm.name = "Boneco_%d" % n

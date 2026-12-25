@@ -65,8 +65,10 @@ func _spawn_characters(classe: String) -> void:
 	player.position = Iso.to_screen(map.spawn)
 	entities.add_child(player)
 	# volta onde estava (se o mapa não mudou e o lugar ainda é chão livre)
-	if player.saved_map == Player.map_hash and player.saved_pos.x >= 0 and map.walkable_grid(player.saved_pos):
+	# (o mapa da v0.26.95 só ganhou a ilha da vila: as posições dele continuam valendo)
+	if (player.saved_map == Player.map_hash or player.saved_map in [531719962, 642894450]) and player.saved_pos.x >= 0 and map.walkable_grid(player.saved_pos):
 		player.global_position = Iso.to_screen(player.saved_pos)
+	load("res://scripts/world/vila_mundo.gd").chegar(self)
 
 	var pts := []
 	for p: Vector2 in CityData.pontos(CityData.lista("viajante")):
@@ -130,6 +132,9 @@ func _spawn_characters(classe: String) -> void:
 	pesc.position = Iso.to_screen(CityData.v(CityData.tudo().get("pescador", [28.0, 147.3])))  # ponta do píer, parado
 	entities.add_child(pesc)
 	_dar_falas(pesc)
+	pesc.add_to_group("npcs")
+	pesc.role = "morador"
+	load("res://scripts/world/vila_mundo.gd").gente(self)
 	rotina = CityLife.new()
 	rotina.mapa = self
 	add_child(rotina)

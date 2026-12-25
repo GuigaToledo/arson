@@ -13,6 +13,7 @@ const NIVEL_LACO := 20
 const MANA_LACO := 40
 const ALCANCE_LACO := 6.0  # tiles
 const TESOURA := "tesoura"
+static var _vila: GDScript = load("res://scripts/game/vila.gd")
 const PRECO_TESOURA := 120
 const MAX_AUSENTE := 8 * 3600  # com o jogo fechado conta até 8 horas
 const TEIAS_POR_TECIDO := 2
@@ -241,6 +242,11 @@ static func por_colmeia(pl, faixa: int, lugar := 0) -> String:
 
 
 # ------------------------------------------------------------ captura
+## Mana da rede: no treinamento da vila o personagem ainda tem pouca.
+static func mana_laco(pl) -> int:
+	return 8 if _vila.ativa(pl) else MANA_LACO
+
+
 ## Por que não dá para capturar este monstro ("" = dá).
 static func falta_capturar(pl, m) -> String:
 	var nocauteada: bool = m.dead and float(m.nocaute_t) > 0.0
@@ -259,7 +265,7 @@ static func falta_capturar(pl, m) -> String:
 		return "atordoe, congele ou prenda a aranha antes (ou capture uma nocauteada)"
 	if m.rede_t > 0.0:
 		return "ela já está numa rede"
-	if pl.mp < MANA_LACO:
+	if pl.mp < mana_laco(pl):
 		return "mana insuficiente"
 	return ""
 
@@ -273,6 +279,8 @@ static func com_vaga(pl) -> int:
 
 
 static func chance(pl, m) -> float:
+	if _vila.ativa(pl):
+		return 1.0
 	var faixa: int = TIPOS.get(m.mtype, 1)
 	return minf(0.9, 0.35 + 0.01 * maxi(0, criacao(pl) - faixa) + 0.2 * clampf(1.0 - m.hp / m.max_hp, 0.0, 1.0))
 
@@ -282,6 +290,7 @@ static func guardar(pl, faixa: int) -> void:
 	atualizar(pl)
 	var onde := com_vaga(pl)
 	_fazenda(pl, 0 if onde == TODOS else onde).aranhas.append([faixa, 0.0])
+	_vila.evento(pl, "rede")
 	pl.ganhar_profissao("criacao", "Criação", 8 + faixa)
 	pl.save()
 
@@ -290,7 +299,7 @@ static func capturar(pl, m) -> String:
 	var por_que := falta_capturar(pl, m)
 	if por_que != "":
 		return "Não deu: %s." % por_que
-	pl.mp -= MANA_LACO
+	pl.mp -= mana_laco(pl)
 	if randf() >= chance(pl, m):
 		m.escapou()
 		return "A aranha se soltou da rede!"

@@ -717,6 +717,10 @@ func _bolsa_inicial() -> void:
 	bag = START_BAG.duplicate()
 	if Pilares.VOCACOES.has(vocacao):      # começa vestido com o conjunto de nível 1 da classe
 		var kit: Array = ItemDB.Classe.kit(1, vocacao)
+		if Vila.ativa(self):      # no treinamento a roupa é simples e a arma vem na bolsa: vestir é um dos passos
+			bag.assign(kit.filter(func(i): return str(i).get_slice(".", 3) == "arma"))
+			equipment.load_ids({})
+			return
 		bag.assign(kit)
 		equipment.load_ids({})
 		for id in kit:

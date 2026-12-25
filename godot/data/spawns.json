@@ -8398,5 +8398,305 @@
   "elite": false,
   "respawn": 0.0,
   "nivel": 26
+ },
+ {
+  "tipo": "rato",
+  "pos": [
+   394.5,
+   552.5
+  ],
+  "elite": false,
+  "respawn": 25.0,
+  "nivel": 1
+ },
+ {
+  "tipo": "rato",
+  "pos": [
+   394.5,
+   543.5
+  ],
+  "elite": false,
+  "respawn": 25.0,
+  "nivel": 1
+ },
+ {
+  "tipo": "rato",
+  "pos": [
+   385.5,
+   551.5
+  ],
+  "elite": false,
+  "respawn": 25.0,
+  "nivel": 2
+ },
+ {
+  "tipo": "rato",
+  "pos": [
+   386.5,
+   542.5
+  ],
+  "elite": false,
+  "respawn": 25.0,
+  "nivel": 1
+ },
+ {
+  "tipo": "rato",
+  "pos": [
+   385.5,
+   547.5
+  ],
+  "elite": false,
+  "respawn": 25.0,
+  "nivel": 1
+ },
+ {
+  "tipo": "rato",
+  "pos": [
+   390.5,
+   540.5
+  ],
+  "elite": false,
+  "respawn": 25.0,
+  "nivel": 2
+ },
+ {
+  "tipo": "rato",
+  "pos": [
+   389.5,
+   550.5
+  ],
+  "elite": false,
+  "respawn": 25.0,
+  "nivel": 1
+ },
+ {
+  "tipo": "rato",
+  "pos": [
+   389.5,
+   543.5
+  ],
+  "elite": false,
+  "respawn": 25.0,
+  "nivel": 1
+ },
+ {
+  "tipo": "rato",
+  "pos": [
+   390.5,
+   547.5
+  ],
+  "elite": false,
+  "respawn": 25.0,
+  "nivel": 2
+ },
+ {
+  "tipo": "cobra",
+  "pos": [
+   384.5,
+   545.5
+  ],
+  "elite": false,
+  "respawn": 25.0,
+  "nivel": 2
+ },
+ {
+  "tipo": "cobra",
+  "pos": [
+   386.5,
+   554.5
+  ],
+  "elite": false,
+  "respawn": 25.0,
+  "nivel": 3
+ },
+ {
+  "tipo": "cobra",
+  "pos": [
+   379.5,
+   548.5
+  ],
+  "elite": false,
+  "respawn": 25.0,
+  "nivel": 2
+ },
+ {
+  "tipo": "cobra",
+  "pos": [
+   388.5,
+   548.5
+  ],
+  "elite": false,
+  "respawn": 25.0,
+  "nivel": 3
+ },
+ {
+  "tipo": "aranha_jovem",
+  "pos": [
+   387.5,
+   569.5
+  ],
+  "elite": false,
+  "respawn": 25.0,
+  "nivel": 2
+ },
+ {
+  "tipo": "aranha_jovem",
+  "pos": [
+   383.5,
+   562.5
+  ],
+  "elite": false,
+  "respawn": 25.0,
+  "nivel": 3
+ },
+ {
+  "tipo": "aranha_jovem",
+  "pos": [
+   386.5,
+   558.5
+  ],
+  "elite": false,
+  "respawn": 25.0,
+  "nivel": 2
+ },
+ {
+  "tipo": "aranha_jovem",
+  "pos": [
+   393.5,
+   564.5
+  ],
+  "elite": false,
+  "respawn": 25.0,
+  "nivel": 3
+ },
+ {
+  "tipo": "aranha_jovem",
+  "pos": [
+   391.5,
+   569.5
+  ],
+  "elite": false,
+  "respawn": 25.0,
+  "nivel": 2
+ },
+ {
+  "tipo": "aranha_jovem",
+  "pos": [
+   382.5,
+   566.5
+  ],
+  "elite": false,
+  "respawn": 25.0,
+  "nivel": 3
+ },
+ {
+  "tipo": "slime_verde",
+  "pos": [
+   444.5,
+   527.5
+  ],
+  "elite": false,
+  "respawn": 25.0,
+  "nivel": 1
+ },
+ {
+  "tipo": "slime_verde",
+  "pos": [
+   445.5,
+   522.5
+  ],
+  "elite": false,
+  "respawn": 25.0,
+  "nivel": 2
+ },
+ {
+  "tipo": "slime_verde",
+  "pos": [
+   445.5,
+   531.5
+  ],
+  "elite": false,
+  "respawn": 25.0,
+  "nivel": 1
+ },
+ {
+  "tipo": "slime_verde",
+  "pos": [
+   441.5,
+   524.5
+  ],
+  "elite": false,
+  "respawn": 25.0,
+  "nivel": 2
+ },
+ {
+  "tipo": "slime_verde",
+  "pos": [
+   449.5,
+   533.5
+  ],
+  "elite": false,
+  "respawn": 25.0,
+  "nivel": 1
+ },
+ {
+  "tipo": "bandido_novato",
+  "pos": [
+   414.5,
+   519.5
+  ],
+  "elite": false,
+  "respawn": 25.0,
+  "nivel": 3
+ },
+ {
+  "tipo": "bandido_novato",
+  "pos": [
+   411.5,
+   514.5
+  ],
+  "elite": false,
+  "respawn": 25.0,
+  "nivel": 4
+ },
+ {
+  "tipo": "bandido_novato",
+  "pos": [
+   418.5,
+   518.5
+  ],
+  "elite": false,
+  "respawn": 25.0,
+  "nivel": 3
+ },
+ {
+  "tipo": "bandido_novato",
+  "pos": [
+   427.5,
+   516.5
+  ],
+  "elite": false,
+  "respawn": 25.0,
+  "nivel": 4
+ },
+ {
+  "tipo": "bandido_novato",
+  "pos": [
+   420.5,
+   513.5
+  ],
+  "elite": false,
+  "respawn": 25.0,
+  "nivel": 3
+ },
+ {
+  "tipo": "bandido_novato",
+  "pos": [
+   429.5,
+   512.5
+  ],
+  "elite": false,
+  "respawn": 25.0,
+  "nivel": 4
  }
 ]

@@ -10,6 +10,7 @@ const PROFESSORES := {"aula_papel": "Zaira", "aula_escrita": "Corvin", "aula_uni
 const PECAS_SET := ["cabeca", "peito", "maos", "pernas", "pes", "capa", "cajado", "livro", "anel", "amuleto"]
 const IGUAL := {"capuz": "cabeca", "manto": "peito", "luvas": "maos", "calca": "pernas", "sandalias": "pes", "amu": "amuleto"}
 const RECOMPENSA := 500
+static var _vila: GDScript = load("res://scripts/game/vila.gd")
 const PASSOS := 6
 
 
@@ -110,16 +111,22 @@ static func fazenda_contagem(p) -> Array:
 
 ## A missão está em andamento (aceita e ainda não concluída)?
 static func ativa(p) -> bool:
+	if _vila.ativa(p):
+		return true
 	return tem(p, "quest_casa") and not tem(p, "tut_ok")
 
 
 ## As aulas só abrem na etapa delas (ou depois, ou para quem nunca fez a missão).
 static func aula_liberada(p) -> bool:
+	if _vila.ativa(p):
+		return true
 	return not ativa(p) or passo(p) >= 2
 
 
 ## Texto do HUD: título da etapa com contador e, na linha de baixo, o que falta ("" = nenhuma missão).
 static func texto(p) -> String:
+	if _vila.ativa(p):
+		return _vila.texto(p)
 	var n := passo(p)
 	var cab := "Etapa %d/%d · " % [n + 1, PASSOS]
 	match n:
@@ -152,6 +159,8 @@ static func texto(p) -> String:
 
 ## Nome (começa com) do NPC a quem ir agora ("" = nenhum NPC).
 static func npc_alvo(p) -> String:
+	if _vila.ativa(p):
+		return str(_vila.passo(p).get("quem", ""))
 	match passo(p):
 		0:
 			return "" if tem(p, "quest_casa") else "Lira"
@@ -181,6 +190,8 @@ static func dar_ferramentas(p) -> void:
 
 ## Chamado pelo HUD: fecha o tutorial uma vez, com o prêmio.
 static func conferir(p) -> void:
+	if _vila.ativa(p):
+		return
 	# o que já foi feito não se perde se o item for vendido ou o papiro colhido
 	if passo(p) == 4 and not tem(p, "tut_set"):
 		p.ferramentas.append("tut_set")

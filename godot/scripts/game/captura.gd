@@ -149,7 +149,7 @@ func usar() -> void:
 	if por_que != "":
 		pl._msg("Não deu: %s." % por_que, Color(1.0, 0.75, 0.5))
 		return
-	pl.mp -= Aranhas.MANA_LACO
+	pl.mp -= Aranhas.mana_laco(pl)
 	pl.play_action("cast", 0.5)
 	var acertou := randf() < Aranhas.chance(pl, m)
 	rede = Rede.lancar(pl, m, acertou, true)

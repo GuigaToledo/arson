@@ -600,7 +600,7 @@ func _teste_bonecos() -> void:
 		player.foe = alvo
 		return
 	await get_tree().create_timer(1.0).timeout
-	var ok := bonecos.size() == 3 and Rules.is_safe(player.global_position)
+	var ok := bonecos.size() == 5 and Rules.is_safe(player.global_position)
 	# têm de estar desenhados (já ficaram invisíveis por "dormirem" na cidade)
 	for b in bonecos.filter(func(x): return Rules.gdist(x.global_position, player.global_position) < 6.0):
 		var desenhado: bool = b.visual.visible and not b.visual.layers[-1]._pose.is_empty()

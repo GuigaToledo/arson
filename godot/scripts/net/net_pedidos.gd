@@ -252,6 +252,9 @@ func _na_comuna(de: String, quem, e: Dictionary) -> Dictionary:
 			r["msg"] = "A arena está cheia. Espere uma luta terminar."
 			return r
 		return {"t": "comuna", "op": "arena_vai", "x": g.x, "y": g.y}
+	if op == "vila_ataque":
+		rede.admin.eventos.atacar_vila(de)
+		return {}
 	if op == "arena_sai":
 		rede.admin.eventos.sair_arena(de)
 		return {}

@@ -282,6 +282,8 @@ var spells_migrated := false
 ## Que magia abre e melhora em cada nível do personagem.
 const Progressao := preload("res://scripts/game/progressao.gd")
 const Teclas := preload("res://scripts/game/teclas.gd")
+## Treinamento de quem acabou de chegar (game/vila.gd).
+static var Vila: GDScript = load("res://scripts/game/vila.gd")
 const BarraMagias := preload("res://scripts/game/barra_magias.gd")
 
 

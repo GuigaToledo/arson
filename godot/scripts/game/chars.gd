@@ -62,8 +62,10 @@ static func info(n: int) -> Dictionary:
 	}
 
 
-static func create(n: int, classe: String, nm: String, vocacao := "", aparencia := {}) -> void:
+static func create(n: int, classe: String, nm: String, vocacao := "", aparencia := {}, na_vila := false) -> void:
 	var c := ConfigFile.new()
+	if na_vila:      # treinamento na Vila do Cais Velho (game/vila.gd)
+		c.set_value("jogador", "cidade", {"vila": {"p": 0}})
 	c.set_value("jogador", "aparencia", Aparencia.valida(aparencia))
 	if vocacao != "":
 		c.set_value("jogador", "vocacao", vocacao)

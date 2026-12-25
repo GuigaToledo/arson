@@ -218,6 +218,7 @@ static func plantar(pl, faixa: int, lugar := 0, vezes := 1) -> String:
 			f.canteiros.append([faixa, tempo_crescer(faixa) if Rules.craft_instantaneo else 0.0, 0, SA, FASES if Rules.craft_instantaneo else 0])
 		return true):
 		return "Falta: semente de %s." % nome(faixa)
+	load("res://scripts/game/vila.gd").evento(pl, "planta", n)
 	pl.ganhar_profissao("cultivo", "Cultivo", maxi(1, (8 + faixa) * n / 2))      # plantar também ensina
 	return "Plantado: %s%s." % ["%d × " % n if n > 1 else "", nome(faixa)]
 

@@ -3,7 +3,7 @@ extends RefCounted
 ## Brann (e Nadira) vendem poções e itens de chefe e compram de tudo; Borin cuida do que é de
 ## metal, mais armas e a mão do escudo; Joana (e Mara) cuidam das roupas de tecido.
 
-const DONOS := {"Iara": "peixaria", "Selene": "botica", "Rubi": "joalheiro", "Brann": "mercador", "Nadira": "mercador", "Borin": "ferreiro", "Joana": "tecelagem", "Mara": "tecelagem", "Dona Berta": "padaria", "Corvin": "biblioteca", "Zaira": "papelaria", "Tobias": "lenhador", "Aveline": "druida"}
+const DONOS := {"Gonçalo": "ferreiro", "Isaura": "tecelagem", "Zeca": "lenhador", "Dora": "papelaria", "Nilo": "peixaria", "Âmbar": "joalheiro", "Iara": "peixaria", "Selene": "botica", "Rubi": "joalheiro", "Brann": "mercador", "Nadira": "mercador", "Borin": "ferreiro", "Joana": "tecelagem", "Mara": "tecelagem", "Dona Berta": "padaria", "Corvin": "biblioteca", "Zaira": "papelaria", "Tobias": "lenhador", "Aveline": "druida"}
 ## Formas desenhadas que são de tecido.
 const TECIDO := ["hood", "wizardhat", "turban", "robe", "kilt", "wolfskirt", "pants", "cape", "wolfcape", "sandals", "apron"]
 const SAUDACAO := {

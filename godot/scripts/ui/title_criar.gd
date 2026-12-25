@@ -386,7 +386,7 @@ func _create() -> void:
 	if Conta.logado() and not livre.get("ok", false):
 		_dizer_nome(str(livre.get("erro", "Sem internet.")), UiKit.RUIM)
 		return
-	Chars.create(_slot_new, str(Pilares.VOCACOES[selected].kit), nm, selected, _novo.aparencia)
+	Chars.create(_slot_new, str(Pilares.VOCACOES[selected].kit), nm, selected, _novo.aparencia, true)
 	_novo = {}
 	# personagem novo: toda a automação ligada e a Cura Maior como magia de treino
 	for k in Settings.auto:

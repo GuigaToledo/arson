@@ -28,7 +28,7 @@ func _ready() -> void:
 		var ty := int(floor(gp.y))
 		if tx >= CIDADE.position.x and tx <= CIDADE.end.x and ty >= CIDADE.position.y and ty <= CIDADE.end.y:
 			return true  # dentro das muralhas (a vila abandonada e o resto do mapa não são zona segura)
-		return Ilhas.seguro(gp)
+		return Ilhas.seguro(gp) or load("res://scripts/game/vila.gd").seguro(gp)
 	var cm := CanvasModulate.new()
 	cm.color = Color(0.34, 0.31, 0.32)
 	add_child(cm)

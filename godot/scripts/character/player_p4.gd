@@ -20,6 +20,7 @@ func comer(id: String) -> bool:
 	saciedade = minf(Comida.MAXIMO, saciedade + s)
 	_come_cd = ComerFx.DURACAO
 	ComerFx.tocar(self, "comida")
+	Vila.evento(self, "comer")
 	CombatText.add(global_position + Vector2(0, -136), "Alimentado!", Color(1, 0.85, 0.5), true)
 	Registro.add("aviso", "Você comeu: %s. Recupera vida e mana em dobro por %d min." % [Loot.nome(id), int(ceil(saciedade / 60.0))])
 	save()
@@ -293,6 +294,7 @@ func use_pot(kind: String) -> void:
 			return
 		if not Settings.auto.infinitas:
 			hp_pot -= 1
+		Vila.evento(self, "pocao")
 		var v := 90 + 3 * level
 		hp = minf(max_hp, hp + v)
 		CombatText.add(global_position + Vector2(0, -92), "+%d" % v, Color(0.4, 1, 0.5))
@@ -304,6 +306,7 @@ func use_pot(kind: String) -> void:
 			return
 		if not Settings.auto.infinitas:
 			mp_pot -= 1
+		Vila.evento(self, "pocao")
 		var v2 := 60 + 3 * level
 		mp = minf(max_mp, mp + v2)
 		CombatText.add(global_position + Vector2(0, -92), "+%d mana" % v2, Color(0.45, 0.65, 1))
@@ -327,6 +330,8 @@ func _auto_attack(delta: float) -> void:
 	facing = Iso.dir_from_vector(foe.global_position - global_position)
 	play_action("cast", 0.35)
 	var tgt := foe
+	if _boneco(foe):
+		Vila.evento(self, "boneco")
 	# ataque básico com a cara do elemento (bola de fogo pequena, espinho, jato...), sem bola de luz
 	var ea := elem_a()
 	var de := global_position

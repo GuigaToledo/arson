@@ -62,6 +62,8 @@ var day_night: DayNight
 ## A partir desta linha do mapa a vegetação é montada só em volta do jogador (continent_decor.gd):
 ## no mundo novo é o mapa inteiro; os monstros são os de spawns.json.
 const CONT_Y := 0
+## Vila do Cais Velho (treinamento): game/vila.gd.
+static var VilaIni: GDScript = load("res://scripts/game/vila.gd")
 const ContinentDecor := preload("res://scripts/world/continent_decor.gd")
 var continente := {}
 var continente_decor: Node
@@ -317,7 +319,7 @@ const VARIANTES := {"arvore": 3, "arvore_outono": 2, "arvore_escura": 2, "arvore
 
 ## Cidade, cais e fazendas: ali não nasce mato.
 func sem_mato(t: Vector2i) -> bool:
-	return CIDADE.grow(3).has_point(t) or PORTO.has_point(t) or FAZENDAS.has_point(t)
+	return CIDADE.grow(3).has_point(t) or PORTO.has_point(t) or FAZENDAS.has_point(t) or VilaIni.sem_mato(Vector2(t))
 
 
 ## Peça desenhada por código: a origem da imagem vai no ponto `og` da grade.

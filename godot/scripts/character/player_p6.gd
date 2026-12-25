@@ -79,6 +79,7 @@ func gain_xp(n: int, g: int, _src: String, dividido := 1, rolar := true) -> void
 		chefes_mortos.append(morto)
 		CombatText.add(global_position + Vector2(0, -160), "Novo teleporte liberado no portal da cidade!" if mago_real else "Caminho das ilhas vencido! Falta o título de %s" % titulo_primordial(), Color(0.6, 0.9, 1.0), true)
 		save()
+	Vila.matou(self, morto)
 	# conta a morte para a tarefa da sacerdotisa
 	if not task.is_empty() and str(task.get("kind", "matar")) == "matar" and int(task.count) < int(task.need) and Monster.lookup(_src).get("t", "") == str(task.type):
 		task.count = int(task.count) + 1
@@ -407,6 +408,7 @@ func esquivar() -> void:
 	if dead or esq_cd > 0.0 or casulo_t > 0.0 or not corvos.is_empty() or debuffs.has("preso") or debuffs.has("atordoado"):
 		return
 	cancelar_retorno("Retorno cancelado")
+	Vila.evento(self, "esquiva")
 	var d := _direcao_entrada()
 	if d.length() < 0.2:
 		d = velocity if velocity.length() > 1.0 else Iso.dir_vector(facing)

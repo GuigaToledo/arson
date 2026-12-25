@@ -113,6 +113,15 @@ static func run(ilha) -> void:
 			for m in ev._inv.vivos:
 				m.dead = true
 	ok["invasao"] = falso.saiu.any(func(e): return str(e.get("op", "")) == "invasao" and int(e.ondas) == 4)
+	# o ataque à vila do treinamento: 5 bandidos perto do portão norte, uma leva por vez, que some no fim do prazo
+	var Vila = load("res://scripts/game/vila.gd")
+	p.global_position = Iso.to_screen(Vila.ponto("chegada"))
+	ev.atacar_vila("u1")
+	ev.atacar_vila("u1")
+	var leva: Array = ev._vila.u1.vivos if ev._vila.has("u1") else []
+	ok["vila"] = leva.size() == 5 and leva.all(func(m): return m.mtype == "bandido_novato" and Vila.na_ilha(Iso.to_grid(m.global_position)))
+	ev._vilas(200.0)
+	ok["vila acaba"] = ev._vila.is_empty()
 	var antes: int = p.gold
 	print("COMUNA ", Cv.premio_invasao(p, 4, 80), " | ", Cv.premio_arena(p, 6))
 	ok["premios"] = p.gold > antes and int(p.cidade.arena) == 6

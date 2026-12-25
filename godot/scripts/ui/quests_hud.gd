@@ -228,6 +228,8 @@ func _quanto(chave: String) -> float:
 			return clampf((mini(int(tk.get("count", 0)), caca) + mini(Quests.juntou(tk, player), Quests.pede(tk))) / maxf(1.0, precisa), 0.0, 1.0)
 		"mochila":
 			return 1.0 if bool(player.mochila_missao.get("feito", false)) else 0.0
+	if player.Vila.ativa(player):
+		return float(player.Vila.n_passo(player)) / player.Vila.total(player)
 	return float(Tut.passo(player)) / Tut.PASSOS
 
 
@@ -236,6 +238,8 @@ func alvo() -> Vector2:
 	if player == null or seguindo == "":
 		return Vector2.INF
 	if seguindo == "tut":
+		if player.Vila.ativa(player):
+			return player.Vila.alvo(player, get_tree())
 		if Tut.passo(player) == 0 and Tut.tem(player, "quest_casa"):
 			for c in get_tree().get_nodes_in_group("casas"):
 				if c.id == HouseStore.CASA_PRESENTE:

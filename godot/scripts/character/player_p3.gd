@@ -577,6 +577,7 @@ func cast_spell(id: String, world_pos = null) -> void:
 		invis = false
 	mp -= float(s.mana)
 	cds[id] = float(s.cd)
+	Vila.evento(self, "magias")
 	if not _eco_replay:
 		cds[Recargas.chave(id, s)] = Recargas.TEMPO[Recargas.grupo(id, s)]
 	if id == "prim:colapso":

@@ -260,6 +260,8 @@ func tocada(pl: Node2D, p: Vector2) -> bool:
 func abrir(pl) -> void:
 	fechar()
 	_pl = pl
+	if tipo == "criadouro":
+		load("res://scripts/game/vila.gd").evento(pl, "teia")
 	_ordem = clampi((pl.nivel_de(_profissao()) - 1) / 10 + 1, 1, 50)
 	_mudar(0, false)
 	_memoria = {}

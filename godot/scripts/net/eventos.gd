@@ -56,6 +56,7 @@ func _process(delta: float) -> void:
 		return
 	_t = 0.5
 	_invasao(0.5)
+	_vilas(0.5)
 	for u in _arena.keys():
 		_luta(u, 0.5)
 
@@ -123,6 +124,30 @@ func _fim_invasao(venceu: bool) -> void:
 	adm._avisar("", {"tipo": "aviso", "texto": "A horda foi vencida! A cidade está a salvo." if venceu else "A horda se dispersou antes do fim. Desta vez a muralha segurou."})
 	adm.registrar("INVASÃO terminou: %d onda(s)" % ondas)
 	_inv = {}
+
+
+# ------------------------------------------------------------ a vila do treinamento
+var _vila := {}                    # quem pediu -> {vivos, prazo}
+
+
+## Uma leva de bandidos na estrada da vila para quem está no passo do ataque (uma por vez para cada um).
+func atacar_vila(u: String) -> void:
+	var V: GDScript = load("res://scripts/game/vila.gd")
+	var r = adm.rede.quem(u)
+	if _vila.has(u) or _vila.size() >= 6 or r == null or not is_instance_valid(r) or not V.na_ilha(Iso.to_grid(r.global_position)):
+		return
+	var nv := clampi(int(r.level) - 1, 2, 9)
+	_vila[u] = {"prazo": 150.0, "vivos": _criar([["bandido_novato", nv]], 5, nv, V.ponto("ataque"), 5.0, 0.6)}
+
+
+func _vilas(d: float) -> void:
+	for u in _vila.keys():
+		var a: Dictionary = _vila[u]
+		a.prazo -= d
+		a.vivos = _vivos(a.vivos)
+		if a.prazo <= 0.0 or a.vivos.is_empty() or adm.rede.quem(u) == null:
+			_remover(a.vivos)
+			_vila.erase(u)
 
 
 # ------------------------------------------------------------ arena
