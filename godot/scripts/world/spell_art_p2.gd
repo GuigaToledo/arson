@@ -147,41 +147,6 @@ static func fire_patch(parent: Node, pos: Vector2, rx: float, dur: float, count 
 	parts(parent, pos + Vector2(0, -10), int(6 + rx * 0.1), 30.0, 1.3, 0.04, Color(1, 0.75, 0.3), Color(0.6, 0.1, 0.0), -70.0, 40.0)
 
 
-## Impacto no alvo, na cara do elemento.
-static func _impact_old(parent: Node, pos: Vector2, el: String, big := false) -> void:
-	var c := cor(el)
-	var s := 1.6 if big else 1.0
-	match el:
-		"fogo":
-			parts(parent, pos + Vector2(0, -40), int(30 * s), 120.0, 0.6, 0.07, Color(1, 0.85, 0.4), Color(0.8, 0.1, 0.0), -80.0)
-			fire_patch(parent, pos, 26.0 * s, 0.9, int(4 * s))
-		"lava":
-			parts(parent, pos + Vector2(0, -36), int(14 * s), 150.0, 0.8, 0.05, Color(1, 0.6, 0.15), Color(0.4, 0.05, 0.0), 420.0, 70.0)
-			lava_splash(parent, pos, int(7 * s), 40.0 * s)
-		"agua":
-			parts(parent, pos + Vector2(0, -36), int(30 * s), 160.0, 0.7, 0.045, Color(0.8, 0.95, 1), Color(0.2, 0.45, 1), 520.0, 70.0)
-			fx(parent, pos, 0.5, func(n: DrawFx, k: float): _no(n, Vector2.ZERO, 10 + 30 * k * s, Color(0.6, 0.85, 1, 1.0 - k), false, 2.0))
-		"gelo": parts(parent, pos + Vector2(0, -36), int(24 * s), 130.0, 0.7, 0.05, Color(1, 1, 1), Color(0.6, 0.85, 1), 380.0, 90.0)
-		"vento": fx(parent, pos + Vector2(0, -36), 0.4, func(n: DrawFx, k: float):
-			for i in 3:
-				ElemArt.arc(n, Vector2.ZERO, (10 + i * 8) * (0.5 + k) * s, k * 6 + i, k * 6 + i + 2.2, 14, Color(0.85, 1, 0.95, 1.0 - k), 2.0, SpellArt.AA))
-		"terra":
-			parts(parent, pos + Vector2(0, -30), int(20 * s), 150.0, 0.7, 0.06, Color(0.6, 0.5, 0.4), Color(0.35, 0.3, 0.25), 520.0, 80.0, Vector2.UP, false)
-			for i in int(4 * s):
-				var off := Vector2(randf_range(-14, 14), 0)
-				var sd := randi()
-				fxn(parent, pos + off, 0.7, func(n: DrawFx, k: float):
-					var h := sin(k * PI) * 26.0
-					rock(n, Vector2(off.x * k * 2.0, -h - 6), 3.5, Color(0.45, 0.38, 0.3), sd, k * 9.0))
-		"natureza": parts(parent, pos + Vector2(0, -36), int(16 * s), 110.0, 0.6, 0.05, Color(0.6, 0.9, 0.35), Color(0.2, 0.45, 0.1), 300.0)
-		"raio": parts(parent, pos + Vector2(0, -40), int(26 * s), 200.0, 0.3, 0.04, Color(1, 1, 0.9), Color(0.5, 0.5, 1), 0.0)
-	_no(parent, pos + Vector2(0, -36), c, 1.4 * s, 0.9 * s, 0.4)
-
-
-# ================================================================ efeitos novos dos elementos
-# Mesma ideia do fogo: vários formatos, tamanhos e ritmos somados, sem marcas no chão.
-# Fogo e lava continuam nas versões _old (já refeitas).
-
 static func _rs(sd: int) -> RandomNumberGenerator:
 	var r := RandomNumberGenerator.new()
 	r.seed = sd
@@ -245,14 +210,7 @@ static func debris(parent: Node, pos: Vector2, kind: String, count: int, spread:
 
 ## Nuvem de poeira, névoa ou vapor que se espalha e some.
 static func cloud(parent: Node, pos: Vector2, rx: float, col: Color, count := 7, life := 1.2, rise := 18.0) -> void:
-	if Settings.legado() <= 3:
-		count = maxi(2, count / 2)
-	fxn(parent, pos, life, func(n: DrawFx, k: float):
-		var rng := _rs(n.seed_v)
-		for i in count:
-			var p := Vector2(rng.randf_range(-1, 1) * rx, rng.randf_range(-0.45, 0.45) * rx) * (0.5 + k * 0.7) + Vector2(0, -rise * k - 8.0)
-			var r := rng.randf_range(10, 20) * (0.6 + k * 0.9)
-			ElemArt.puff(n, p, r, Color(col, col.a * sin(minf(1.0, k * 1.4) * PI))))
+	preload("res://scripts/world/golpes_fx.gd").poeira(parent, pos, rx, col, life)
 
 
 static func impact(parent: Node, pos: Vector2, el: String, big := false) -> void:
@@ -276,50 +234,7 @@ static func impact(parent: Node, pos: Vector2, el: String, big := false) -> void
 	if el == "fogo":
 		preload("res://scripts/world/fogo_fx.gd").explosao(parent, pos, big)
 		return
-	var s := 1.6 if big else 1.0
-	if Spellbook.ELEMENTS.has(el):
-		MagiaFx.clarao(parent, pos, el, 1.45 if big else 0.8)
-		if big:
-			MagiaFx.marca(parent, pos, el, 52.0, 4.0)
-	match el:
-		"fogo", "lava":
-			_impact_old(parent, pos, el, big)
-		"agua":
-			splash(parent, pos, int(14 * s), 110.0 * s)
-			cloud(parent, pos, 16.0 * s, Color(0.85, 0.93, 1.0, 0.25), 4, 0.7)
-		"gelo":
-			debris(parent, pos, "gelo", int(9 * s), 120.0 * s, 0.8, 200.0)
-			cloud(parent, pos + Vector2(0, -20), 18.0 * s, Color(0.9, 0.97, 1.0, 0.35), 5, 0.9)
-			fx(parent, pos + Vector2(0, -36), 0.6, func(n: DrawFx, k: float):
-				var rng := _rs(n.seed_v)
-				for i in 8:
-					var a := rng.randf() * TAU
-					ElemArt.flake(n, Vector2(cos(a), sin(a)) * (8.0 + 30.0 * k) * s, rng.randf_range(2.5, 4.5), a + k * 3.0, Color(1, 1, 1, 1.0 - k)))
-		"vento":
-			fx(parent, pos + Vector2(0, -36), 0.5, func(n: DrawFx, k: float):
-				for i in 4:
-					var a := i * TAU / 4.0 + k * 4.0
-					ElemArt.gust(n, Vector2.from_angle(a) * 6.0, Vector2.from_angle(a + 1.3), 40.0 * s * (0.4 + k), n.t, i * 1.7, 3.5 * s, 1.0 - k))
-			debris(parent, pos, "folha", int(5 * s), 140.0, 0.8, 120.0)
-			cloud(parent, pos, 14.0 * s, Color(0.75, 0.7, 0.6, 0.25), 4, 0.6)
-		"terra":
-			debris(parent, pos, "pedra", int(6 * s), 110.0 * s, 0.85, 240.0)
-			cloud(parent, pos, 22.0 * s, Color(0.55, 0.46, 0.36, 0.45), 6, 1.0)
-		"natureza":
-			debris(parent, pos, "folha", int(9 * s), 120.0 * s, 1.1, 160.0)
-			debris(parent, pos, "lasca", int(4 * s), 90.0, 0.6, 140.0)
-		"raio":
-			fx(parent, pos + Vector2(0, -40), 0.28, func(n: DrawFx, k: float):
-				for i in 4:
-					var a := n.seed_v % 7 + i * TAU / 4.0
-					ElemArt.bolt(n, Vector2.ZERO, Vector2.from_angle(a) * (24.0 + 20.0 * s), n.seed_v + i, 1.4, 1.0 - k))
-			parts(parent, pos + Vector2(0, -40), int(14 * s), 220.0, 0.25, 0.03, Color(1, 1, 0.95), Color(0.6, 0.6, 1), 0.0)
-		_:
-			fx(parent, pos + Vector2(0, -40), 0.6, func(n: DrawFx, k: float):
-				var rng := _rs(n.seed_v)
-				for i in 7:
-					var a := rng.randf() * TAU
-					ElemArt.star(n, Vector2.from_angle(a) * 26.0 * k * s, rng.randf_range(3, 7) * (1.0 - k), Color(1, 0.95, 0.7, 1.0 - k), k * 3.0))
+	preload("res://scripts/world/golpes_fx.gd").impacto(parent, pos, el, big)
 
 
 ## Algo caindo do céu (bola de fogo, granizo) com explosão.

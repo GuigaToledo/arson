@@ -1,5 +1,17 @@
 [
  {
+  "versao": "0.26.98",
+  "data": "2026-12-25",
+  "titulo": "Efeitos de estado e golpes dos chefes refeitos",
+  "itens": [
+   "Lento, encharcado, congelado, queimando, eletrizado, envenenado, atordoado e preso agora aparecem pintados no próprio corpo do monstro e em volta dele. Os do seu personagem também.",
+   "O pilar de terra foi refeito: rochas partidas, com brasa nas fendas, que rompem o chão e desmoronam.",
+   "Golpes dos chefes redesenhados: fogo, gelo, ácido, água, sombra, almas, espinhos, lâminas, teia, sopro dos dragões, feixe, urro e bombas.",
+   "O aviso no chão antes do golpe do chefe esquenta por dentro, e a borda acesa marca até onde ele pega.",
+   "Necromancer: o Mago Esqueleto passou para a árvore de Invocação."
+  ]
+ },
+ {
   "versao": "0.26.97",
   "data": "2026-12-25",
   "titulo": "Uma mochila só",

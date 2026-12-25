@@ -234,19 +234,7 @@ func rajada(m, com_dano: bool) -> void:
 
 
 func _jato(pai: Node, de: Vector2, ate: Vector2, cor: Color, sc: float) -> void:
-	var v := ate - de
-	var lado := v.orthogonal().normalized()
-	SpellArt.fx(pai, de, 0.5, func(n, k: float):
-		var macio := LightKit.radial()
-		for i in 26:
-			var f := fmod(k * 1.7 + i / 26.0, 1.0)
-			if f > k * 2.6:
-				continue
-			var p := v * f + lado * sin(i * 2.4 + k * 13.0) * 24.0 * f * sc
-			var w := (12.0 + 46.0 * f) * sc
-			var c := cor.lerp(Color(1, 1, 1), maxf(0.0, 0.55 - f)).darkened(maxf(0.0, f - 0.7))
-			c.a = (1.0 - k * k) * (1.0 - f * 0.4)
-			n.draw_texture_rect(macio, Rect2(p - Vector2(w, w) * 0.5, Vector2(w, w)), false, c))
+	SpellArt.MagiaFx.Golpes.cena(pai, de, 62.0 * sc, "jato", cor, cor.lerp(Color.WHITE, 0.6), true, 0.55, (ate - de) * 1.12, "", 4)
 
 
 ## A magia de área (ou o disparo) do dragão dita o elemento e o efeito das rajadas.

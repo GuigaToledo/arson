@@ -35,7 +35,7 @@ func _summon(id: String, s: Dictionary) -> bool:
 	sm.set_meta("magia", id)
 	summons[key] = sm
 	summons_volta.erase(key)
-	AnimeArt.invocacao(get_parent(), sm.position, s.els, id.begins_with("fus:"))
+	SpellArt.MagiaFx.area(get_parent(), sm.position, 84.0 if id.begins_with("fus:") else 66.0, s.els)
 	_msg("%s invocado!" % sm.display_name, s.color)
 	return true
 

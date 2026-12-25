@@ -49,11 +49,11 @@ func fantoche() -> bool:
 
 ## Cor do elemento enquanto o efeito dura, e o desenho do estado (gelo, raízes, chamas, faíscas).
 func _tint(delta: float) -> void:
-	if _sfx == null:
-		_sfx = StatusFx.new()
+	if _sfx == null and (_st_t > 0.0 or _root_t > 0.0 or _stun_t > 0.0 or _dot_t > 0.0):
+		_sfx = EstadoFx.new()
 		_sfx.m = self
 		add_child(_sfx)
-	if not _sfx.is_processing() and (_st_t > 0.0 or _root_t > 0.0 or _stun_t > 0.0 or _dot_t > 0.0):
+	if _sfx != null and not _sfx.is_processing() and (_st_t > 0.0 or _root_t > 0.0 or _stun_t > 0.0 or _dot_t > 0.0):
 		_sfx.set_process(true)
 	if _st_t <= 0.0:
 		return
@@ -61,9 +61,7 @@ func _tint(delta: float) -> void:
 	if hurt_t <= 0.0:
 		var tk := 0.0
 		if _st_t > 0.0:
-			tk = 0.14
-			if _st_el == "gelo":
-				tk = 0.35
+			tk = 0.10  # o desenho do estado cobre o corpo; aqui só um tom de leve
 		var tc := Color(0.55, 0.3, 0.22) if _st_el == "fogo" or _st_el == "lava" else _st_col
 		visual.modulate = Color.WHITE.lerp(tc, tk)
 

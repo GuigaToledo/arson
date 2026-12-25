@@ -62,9 +62,7 @@ static func apresentar(m) -> void:
 	CombatText.add(m.global_position + Vector2(0, -130.0 * sc), "☠ %s ☠" % str(m.display_name).to_upper(), cor.lightened(0.25), true)
 	m._roar_fx(cor)
 	var el_chefe := str(m.info.get("el", ""))
-	AnimeArt.invocacao(m.get_parent(), m.global_position, [el_chefe if AnimeArt.tem(el_chefe) else "terra"], true)
-	SpellArt.MagiaFx.circulo(m.get_parent(), m.global_position, 70.0 * sc, [str(m.info.get("el", "terra")) if str(m.info.get("el", "")) != "" else "terra"], 1.3)
-	pass
+	SpellArt.MagiaFx.Golpes.area(m.get_parent(), m.global_position, 130.0 * sc, el_chefe if el_chefe != "" else "terra")
 
 
 ## Queda de um chefe: clarão, colunas em volta e o chão marcado.
@@ -77,7 +75,7 @@ static func queda(m) -> void:
 	if el == "":
 		el = str((GOLPES.get(m.mtype, {}) as Dictionary).get("el", "luz"))
 	var pos: Vector2 = m.global_position
-	SpellArt.MagiaFx.area(pai, pos, 80.0 * sc, [el, "luz"], 2)
+	SpellArt.MagiaFx.area(pai, pos, 120.0 * sc, [el, "luz"])
 	CombatText.add(pos + Vector2(0, -140.0 * sc), "%s foi derrotado!" % str(m.display_name), Color(1, 0.88, 0.45), true)
 
 
@@ -182,9 +180,7 @@ static func usar(m, g: Dictionary, alvo) -> void:
 				var pai: Node = m.get_parent()
 				var olho := de + Vector2(0, -96.0 * sc)
 				var fim: Vector2 = pts[pts.size() - 1]
-				SpellArt.fx(pai, Vector2.ZERO, 0.45, func(n, k: float):
-					n.draw_line(olho, fim, Color(1.0, 0.3, 0.05, 0.75 * (1.0 - k)), 16.0 * (1.0 - k))
-					n.draw_line(olho, fim, Color(1.0, 0.95, 0.7, 1.0 - k), 5.0 * (1.0 - k))))
+				SpellArt.MagiaFx.Golpes.cena(pai, olho, 26.0, "feixe", Color(1.0, 0.27, 0.04), Color(1.0, 0.86, 0.5), true, 0.55, fim - olho, "", 6))
 
 
 ## Corre em linha reta até um pouco depois do alvo, ferindo quem estiver no caminho; repete.
@@ -248,11 +244,4 @@ static func _avisar(m, pontos: Array, el: String, cor: Color, raio: float, dur: 
 
 ## O que voa em arco até o aviso (bomba acesa ou casulo de teia).
 static func _lancar(pai: Node, de: Vector2, ate: Vector2, cor: Color, dur: float, teia: bool) -> void:
-	SpellArt.fx(pai, Vector2.ZERO, dur, func(n, k: float):
-		var p := de.lerp(ate, k) + Vector2(0, -sin(k * PI) * 130.0)
-		if teia:
-			ElemArt.circle(n, p, 6.0, Color(0.92, 0.94, 0.88))
-			n.draw_line(p, p + (de - ate).normalized() * 26.0, Color(0.9, 0.92, 0.86, 0.6), 1.5)
-		else:
-			ElemArt.circle(n, p, 7.0, Color(0.1, 0.08, 0.08))
-			SpellArt.MagiaFx.brilho(n, p + Vector2(4, -7), 9.0 + 3.0 * sin(n.t * 40.0), Color(cor, 0.95)), false, 6)
+	SpellArt.MagiaFx.Golpes.cena(pai, de, 40.0, "arco", cor, cor.lightened(0.5), true, dur, ate - de, "teia" if teia else "bomba", 6)

@@ -45,7 +45,7 @@ const SPELLS := {
 		"kind": "Escuridão · controle", "color": COR_SOMBRA, "desc": "Um rosto de sombra se ergue atrás de você e grita. Os inimigos em volta fogem apavorados; chefes não fogem, mas ficam mais fracos aos seus golpes."},
 	G.LANCA: {"nome": "Lança de Sangue", "tier": 4, "type": "line", "els": ["sangue"], "mana": 35, "cd": 4.0, "base": 36.0, "perL": 5.2, "range": 8.0,
 		"kind": "Sangue · linha", "color": COR_SANGUE, "desc": "Uma lança de sangue atravessa todos em linha reta, e de cada um deles o sangue volta para curar você."},
-	MAGOS: {"nome": "Mago Esqueleto", "tier": 5, "mana": 65, "cd": 4.0, "els": ["morte"], "kind": "Morte · invocação", "color": COR_OSSO,
+	MAGOS: {"nome": "Mago Esqueleto", "tier": 5, "mana": 65, "cd": 4.0, "els": ["morte"], "kind": "Invocação · morte", "color": COR_OSSO,
 		"desc": "Dois magos esqueletos rompem do chão e lutam de longe: arrancam o próprio crânio e o arremessam em chamas verdes. A explosão fere em volta e envenena para sempre: 1% da vida por segundo (0,2% nos chefes; em outro jogador, por 8 segundos). Quem morre envenenado estoura e passa o veneno a quem está perto. Se um monstro encosta, eles fogem. Mortos, voltam em 10 segundos. Com os dois de pé, usar de novo dispensa."},
 	G.TRANSFUSAO: {"nome": "Transfusão", "tier": 4, "type": "transfusao", "els": ["sangue"], "mana": 20, "cd": 15.0,
 		"kind": "Sangue · cura do exército", "color": COR_SANGUE, "desc": "Veias saem do seu peito até cada invocação ferida: você perde até 30% da vida e todas recuperam boa parte da delas."},
@@ -98,9 +98,9 @@ const SPELLS := {
 ## Braços da espiral (docs/classes-plano.md). "breve" = nome e nível já na tabela, magia ainda não existe; nomes provisórios.
 const RETRATOS := ["ceifador", "natureza", "agua", "vento", "fogo", "terra", "gelo", "raio", "lava", "rei"]
 const BRACOS := [
-	{"nome": "Invocação", "cor": Color(0.62, 0.35, 1.0), "prontas": [MORTOS, CHAMADO, "mont:cavalo"], "breve": [], "prim": ["prim:ascensao", G.EXERCITO, G.FUSAO, G.TRONO]},
+	{"nome": "Invocação", "cor": Color(0.62, 0.35, 1.0), "prontas": [MORTOS, CHAMADO, MAGOS, "mont:cavalo"], "breve": [], "prim": ["prim:ascensao", G.EXERCITO, G.FUSAO, G.TRONO]},
 	{"nome": "Escuridão", "cor": Color(0.36, 0.42, 0.95), "prontas": [G.GARRAS, G.MEDO, G.CORVOS, G.CORRENTES, G.CEGUEIRA, G.MANTO, G.OLHO, G.FOME, G.PROCISSAO, G.NOITE], "prim": [G.ECLIPSE], "breve": []},
-	{"nome": "Morte", "cor": Color(0.86, 0.80, 0.68), "prontas": [OSSO, G.ESCUDO, G.ESPINHOS, MAGOS, G.PRAGA, G.CRANIOS, G.COSTELAS, G.MURALHA, G.PODRIDAO, G.CEMITERIO], "prim": ["prim:dizimo", G.AVATAR, G.JULGAMENTO, G.DRAGAO], "breve": []},
+	{"nome": "Morte", "cor": Color(0.86, 0.80, 0.68), "prontas": [OSSO, G.ESCUDO, G.ESPINHOS, G.PRAGA, G.CRANIOS, G.COSTELAS, G.MURALHA, G.PODRIDAO, G.CEMITERIO], "prim": ["prim:dizimo", G.AVATAR, G.JULGAMENTO, G.DRAGAO], "breve": []},
 	{"nome": "Sangue", "cor": Color(0.88, 0.12, 0.18), "prontas": [GOLE, G.SANGRIA, G.LANCA, G.TRANSFUSAO, G.CASULO, G.PACTO, G.HEMORRAGIA, G.MARCA, G.MARE, G.BANQUETE, G.CEIFA], "prim": [G.LUA, G.CORACAO], "breve": []},
 ]
 

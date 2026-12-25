@@ -309,8 +309,7 @@ func _teste_ui(ui: EquipmentPanel, dlg: NpcDialog, gm: GameMenu) -> void:
 			mq.apply_effect("fogo", 30.0, player, false)
 			mq._tint(0.1)
 			mq._sfx._process(0.1)
-			mq._sfx.queue_redraw()
-			print("TESTE queimando partes=", mq._sfx.anchors().size())
+			print("TESTE queimando estado=", mq._sfx._estado())
 			break
 	player._roll_drop("Slime Rei")
 	player._roll_drop("Goblin Elite")

@@ -265,13 +265,13 @@ class Aviso:
 	var sk: Dictionary = {}
 	var _t := 0.0
 	var _feito := false
+	var _sem := 0.0
 
 	func _ready() -> void:
 		add_to_group("aviso_chefe")
 		z_index = -4
-		var mat := CanvasItemMaterial.new()
-		mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
-		material = mat
+		_sem = randf_range(1.0, 20.0)
+		material = BossMagia.Golpes.U.mat(BossMagia.Golpes.CHAO, 7, cor, cor.lerp(Color(1.0, 0.92, 0.75), 0.55))
 
 	func _process(delta: float) -> void:
 		_t += delta
@@ -291,32 +291,15 @@ class Aviso:
 		if pai != null:
 			if BossMagia.tem(chefe):
 				# um estouro grande desenha a marca no chão; os de um anel saem leves
-				BossMagia.explodir(pai, global_position, raio * 0.8, chefe, raio < 1.3)
+				BossMagia.explodir(pai, global_position, raio, chefe, raio < 1.3)
 			else:
-				SpellArt.impact(pai, global_position, tema, true)
-		if pai != null and raio >= 1.2:
-			AnimeArt.area(pai, global_position, raio * 90.5, tema, 1)  # o golpe no visual das magias (o aviso no chão vem antes)
+				BossMagia.Golpes.area(pai, global_position, raio * 84.0, tema, raio < 1.3)
 		if so_visual or dono == null or not is_instance_valid(dono) or dono.dead:
 			return
 		if dono.has_method("_atingir_aviso"):
 			dono._atingir_aviso(global_position, raio, sk)
 
-	func _elipse(dist: float) -> PackedVector2Array:
-		var pts := PackedVector2Array()
-		var c := Iso.to_grid(global_position)
-		for i in 24:
-			var ang := TAU * float(i) / 24.0
-			pts.append(Iso.to_screen(c + Vector2(cos(ang), sin(ang)) * dist) - global_position)
-		return pts
-
 	func _draw() -> void:
-		var k := clampf(_t / maxf(dur, 0.01), 0.0, 1.0)
-		var a := 0.55 + 0.45 * clampf(_t / 0.12, 0.0, 1.0)
-		var cheio := _elipse(raio * (0.42 + 0.58 * k))
-		ElemArt.poly(self, cheio, Color(cor, (0.18 + 0.34 * k) * a))
-		var borda := _elipse(raio)
-		borda.append(borda[0])
-		ElemArt.polyline(self, borda, Color(cor.lightened(0.22), 0.92 * a), 2.4)
-		var interno := _elipse(maxf(0.12, raio * (1.0 - k)))
-		interno.append(interno[0])
-		ElemArt.polyline(self, interno, Color(Color.WHITE, 0.5 * a * (1.0 - k * 0.7)), 1.5)
+		# 90,5 px = um tile de raio na tela; a borda acesa é o limite exato do golpe (0,955 do quadro)
+		var r := raio * 90.5 / 0.955
+		draw_rect(Rect2(-r, -r * 0.5, r * 2.0, r), Color(clampf(_t / maxf(dur, 0.01), 0.0, 1.0), _sem / 32.0, 1.0))

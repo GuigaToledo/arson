@@ -55,6 +55,7 @@ static func _prender(pai: Node, pos: Vector2, alvo: Node2D, dur: float, semente:
 	var e := 1.0
 	if alvo != null:
 		e = clampf(float(alvo.info.get("scale", 1.0)), 0.7, 2.0)
+		alvo.set_meta("raizes_ate", Time.get_ticks_msec() + int(dur * 1000.0))
 	for frente in [false, true]:
 		var q := quadro(pai, pos + Vector2(0, 1.0 if frente else -1.0), PRENDE, Rect2(-100.0 * e, -175.0 * e, 200.0 * e, 215.0 * e), dur,
 			{"escala": e, "semente": semente, "dur": dur, "frente": frente})

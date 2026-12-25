@@ -142,122 +142,9 @@ static func projectile(parent: Node, from: Vector2, target: Node2D, el: String, 
 	pr.speed = spd if spd > 0.0 else (380.0 if el == "terra" else 560.0)
 	pr.global_position = from
 	parent.add_child(pr)
-	# Estágio visual do projétil (B3)
-	estagio_overlay(parent, from, el, estagio)
 
 
 # ------------------------------------------------------------ cone e linha (magia 4)
-static func _cone_old(parent: Node, pos: Vector2, dir: Vector2, length_px: float, half_ang: float, el: String) -> void:
-	var c := cor(el)
-	var o := pos + Vector2(0, -36)
-	match el:
-		"fogo":
-			SpellFx.cone(parent, pos, dir, length_px, half_ang, Color(1, 0.85, 0.5), Color(0.8, 0.12, 0.02))
-			# lençol de chamas avançando no cone e o chão queimando onde passou
-			fx(parent, pos, 0.9, func(n: DrawFx, k: float):
-				var a := 1.0 - maxf(0.0, k - 0.55) / 0.45
-				var base := dir.angle()
-				for i in 9:
-					var t := base - half_ang + 2.0 * half_ang * (i + 0.5) / 9.0
-					for j in 3:
-						var f := minf(1.0, k * 2.2) * (0.35 + j * 0.3)
-						var p := Vector2(cos(t), sin(t) * 0.55) * length_px * f
-						flame(n, p, (22.0 + j * 10.0) * (1.0 - absf(f - 0.6)), 8.0 + j * 2.0, n.t, i * 2.1 + j, a))
-			for i in 3:
-				var fp := pos + Vector2(dir.x, dir.y * 0.55) * length_px * (0.45 + i * 0.22)
-				parent.get_tree().create_timer(0.15 + i * 0.1).timeout.connect(func(): fire_patch(parent, fp, 30.0, 1.2, 4))
-			parts(parent, o + dir * length_px * 0.6, 30, 30.0, 1.4, 0.12, Color(0.3, 0.28, 0.26, 0.6), Color(0.1, 0.1, 0.1, 0.0), -50.0, 180.0, Vector2.UP, false)
-		"agua":  # Onda: frente de água avançando
-			fx(parent, pos, 0.7, func(n: DrawFx, k: float):
-				var r := length_px * k
-				var base := dir.angle()
-				var pts := PackedVector2Array()
-				for i in 17:
-					var t := base - half_ang + 2.0 * half_ang * i / 16.0
-					pts.append(Vector2(cos(t) * r, sin(t) * r * 0.55) + Vector2(0, -12 - sin(i * 0.8 + k * 12) * 6))
-				ElemArt.polyline(n, pts, Color(0.3, 0.55, 1, 0.55 * (1.0 - k * 0.5)), 16.0, SpellArt.AA)
-				ElemArt.polyline(n, pts, Color(0.85, 0.95, 1, 1.0 - k * 0.5), 4.0, SpellArt.AA))
-			parts(parent, o + dir * length_px * 0.5, 50, 160.0, 0.8, 0.045, Color(0.8, 0.95, 1), Color(0.2, 0.45, 1), 450.0, rad_to_deg(half_ang), dir)
-		"gelo":
-			SpellFx.cone(parent, pos, dir, length_px, half_ang, Color(1, 1, 1), Color(0.5, 0.8, 1))
-			fx(parent, pos, 0.8, func(n: DrawFx, k: float):
-				for i in 8:
-					var t := dir.angle() - half_ang + 2.0 * half_ang * (i + 0.5) / 8.0
-					var p := Vector2(cos(t), sin(t) * 0.55) * length_px * minf(1.0, k * 1.8) * (0.5 + 0.5 * (i % 2))
-					var d2 := Vector2(cos(t), sin(t) * 0.55)
-					poly(n, PackedVector2Array([p - d2 * 10 + Vector2(0, -30), p + d2 * 10 + Vector2(0, -30), p + Vector2(0, -36) + Vector2(-d2.y, d2.x) * 4]), Color(0.8, 0.95, 1, 1.0 - k)))
-		"vento":
-			fx(parent, pos, 0.6, func(n: DrawFx, k: float):
-				for i in 10:
-					var t := dir.angle() - half_ang + 2.0 * half_ang * randf()
-					var d2 := Vector2(cos(t), sin(t) * 0.55)
-					var r0 := length_px * k * randf_range(0.3, 1.0)
-					n.draw_line(d2 * r0 + Vector2(0, -30), d2 * (r0 + 40) + Vector2(0, -30), Color(0.85, 1, 0.95, (1.0 - k) * 0.8), 2.0, SpellArt.AA))
-			parts(parent, o, 40, length_px * 2.0, 0.6, 0.05, Color(0.75, 0.7, 0.6), Color(0.5, 0.45, 0.4), 0.0, rad_to_deg(half_ang), dir, false)
-		"natureza":  # Trepadeiras chicoteando no cone
-			fxn(parent, pos, 1.0, func(n: DrawFx, k: float):
-				for i in 5:
-					var t := dir.angle() - half_ang + 2.0 * half_ang * (i + 0.5) / 5.0
-					var d2 := Vector2(cos(t), sin(t) * 0.55)
-					var pts := PackedVector2Array()
-					var g := minf(1.0, k * 2.5)
-					for j in 12:
-						var f := j / 11.0 * g
-						pts.append(d2 * length_px * f + Vector2(-d2.y, d2.x) * sin(f * 9 + i) * 10 + Vector2(0, -10 - f * 20))
-					ElemArt.polyline(n, pts, Color(0.2, 0.4, 0.1, 1.0 - maxf(0, k - 0.7) / 0.3), 4.0, SpellArt.AA)
-					ElemArt.polyline(n, pts, Color(0.4, 0.75, 0.25, 1.0 - maxf(0, k - 0.7) / 0.3), 2.0, SpellArt.AA))
-		_:
-			SpellFx.cone(parent, pos, dir, length_px, half_ang, c.lightened(0.4), c)
-
-
-static func _line_old(parent: Node, a: Vector2, b: Vector2, el: String) -> void:
-	var d := b - a
-	match el:
-		"lava":  # Rio de Lava: magma correndo pelo chão, esfriando no fim
-			var segs := 7
-			for i in segs:
-				var f := (i + 0.5) / segs
-				var p := a + d * f
-				var dl := f * 0.35
-				parent.get_tree().create_timer(dl).timeout.connect(func():
-					fxg(parent, p, 2.0, func(n: DrawFx, k: float):
-						var g := minf(1.0, k * 6.0)
-						var al := 1.0 - maxf(0.0, k - 0.6) / 0.4
-						lava(n, Vector2.ZERO, 30.0 * g, n.t, n.seed_v, al))
-					parts(parent, p + Vector2(0, -6), 5, 50.0, 0.8, 0.04, Color(1, 0.6, 0.15), Color(0.4, 0.05, 0), 260.0, 40.0))
-			fx(parent, a, 1.8, func(n: DrawFx, k: float):
-				var al := 1.0 - maxf(0, k - 0.6) / 0.4
-				for i in 10:
-					var f := fmod(k * 1.8 + i / 10.0, 1.0)
-					ElemArt.circle(n, d * f, 4.0, Color(1, 0.85, 0.4, al * 0.8)))
-		"raio":  # Corrente Elétrica
-			fx(parent, Vector2.ZERO, 0.4, func(n: DrawFx, k: float):
-				jag(n, a + Vector2(0, -44), b + Vector2(0, -40), Color(0.85, 0.85, 1, 1.0 - k), 3.0, 14, 14.0)
-				jag(n, a + Vector2(0, -44), b + Vector2(0, -40), Color(0.6, 0.6, 1, 0.7 * (1.0 - k)), 1.5, 14, 18.0))
-		"terra":  # Fenda: o chão se abre com estacas de pedra
-			shake(parent, 3.0, 0.35)
-			fxn(parent, a, 1.4, func(n: DrawFx, k: float):
-				var g := minf(1.0, k * 3.0)
-				var al := 1.0 - maxf(0, k - 0.6) / 0.4
-				var nrm := Vector2(-d.normalized().y, d.normalized().x)
-				var pts := PackedVector2Array()
-				for i in 14:
-					var f := i / 13.0 * g
-					pts.append(d * f + nrm * (i % 2 * 2 - 1) * 5)
-				if pts.size() > 1:
-					ElemArt.polyline(n, pts, Color(0.05, 0.03, 0.02, al), 7.0, SpellArt.AA)
-				for i in 6:
-					var f := (i + 0.5) / 6.0
-					if f <= g:
-						var p := d * f
-						var h := 26.0 * minf(1.0, (g - f) * 6.0) * al
-						poly(n, PackedVector2Array([p + Vector2(-7, 0), p + Vector2(-1, -h), p + Vector2(7, 0)]), Color(0.42, 0.36, 0.3, al)))
-			for i in 5:
-				parts(parent, a + d * (i + 1) / 5.0, 8, 120.0, 0.6, 0.05, Color(0.6, 0.5, 0.4), Color(0.35, 0.3, 0.25), 450.0, 50.0, Vector2.UP, false)
-		_:
-			SpellFx.line(parent, a, b, cor(el))
-
-
 ## Escudo quebrando: a bolha racha e estoura em cacos que voam girando e caem.
 static func shield_break(parent: Node, pos: Vector2, col: Color, els: Array) -> void:
 	var shards := []
@@ -355,16 +242,6 @@ static func _light_old(parent: Node, kind: String, pos: Vector2) -> void:
 			parts(parent, pos + Vector2(0, -40), 30, 40.0, 0.9, 0.04, Color(1, 1, 1), Color(0.7, 0.8, 1), 0.0)
 
 
-## Clarões e marcas correndo pelo caminho de um cone ou de uma linha.
-static func _rastro(parent: Node, de: Vector2, v: Vector2, el: String, passos: Array) -> void:
-	MagiaFx.clarao(parent, de, el, 0.7, 40.0)
-	for f: float in passos:
-		var p := de + v * f
-		parent.get_tree().create_timer(0.08 + f * 0.35).timeout.connect(func():
-			MagiaFx.clarao(parent, p, el, 0.55 + f * 0.4, 16.0)
-			MagiaFx.marca(parent, p, el, 26.0 + 26.0 * f, 3.8))
-
-
 static func cone(parent: Node, pos: Vector2, dir: Vector2, length_px: float, half_ang: float, el: String) -> void:
 	if el == "natureza":
 		preload("res://scripts/world/natureza_fx.gd").trepadeiras(parent, pos, dir, length_px)
@@ -385,66 +262,8 @@ static func cone(parent: Node, pos: Vector2, dir: Vector2, length_px: float, hal
 		preload("res://scripts/world/agua_fx.gd").onda(parent, pos, dir, length_px, half_ang)
 		shake(parent, 3.0, 0.4)
 		return
-	_rastro(parent, pos, Vector2(dir.x, dir.y * 0.55) * length_px, el, [0.45, 0.85])
-	if AnimeArt.tem(el):
-		AnimeArt.cone(parent, pos, dir, length_px, half_ang, el)
-		return
-	match el:
-		"fogo", "lava":
-			_cone_old(parent, pos, dir, length_px, half_ang, el)
-		"agua":  # Onda: parede de água avançando, espuma e gotas
-			fxn(parent, pos, 0.85, func(n: DrawFx, k: float):
-				var r := length_px * minf(1.0, k * 1.25)
-				var base := dir.angle()
-				var lp := PackedVector2Array()
-				for i in 17:
-					var t := base - half_ang + 2.0 * half_ang * i / 16.0
-					lp.append(Vector2(cos(t) * r, sin(t) * r * 0.55))
-				ElemArt.water_wall(n, lp, 34.0 * (1.0 - k * 0.5), n.t, 1.0 - maxf(0.0, k - 0.7) / 0.3))
-			for i in 4:
-				var f := 0.3 + i * 0.22
-				var p := pos + Vector2(dir.x, dir.y * 0.55) * length_px * f
-				parent.get_tree().create_timer(f * 0.65).timeout.connect(func(): splash(parent, p, 9, 90.0, Color(0.6, 0.85, 1.0, 0.9), 26.0))
-		"gelo":  # Sopro gelado: cristais nascendo pelo cone, névoa e flocos
-			fxn(parent, pos, 1.3, func(n: DrawFx, k: float):
-				var rng := _rs(n.seed_v)
-				var a := 1.0 - maxf(0.0, k - 0.7) / 0.3
-				var arr := []
-				for i in 16:
-					var t := dir.angle() + rng.randf_range(-half_ang, half_ang)
-					var f := rng.randf_range(0.2, 1.0)
-					arr.append([Vector2(cos(t), sin(t) * 0.55) * length_px * f, f, rng.randf_range(10, 30), rng.randf_range(3, 6), rng.randf_range(-0.5, 0.5)])
-				arr.sort_custom(func(p, q): return p[0].y < q[0].y)
-				for e in arr:
-					var gg := clampf((k * 2.0 - float(e[1])) * 3.0, 0.0, 1.0)
-					ElemArt.shard(n, e[0], float(e[2]) * gg, float(e[3]), float(e[4]), a))
-			for i in 4:
-				var p := pos + Vector2(dir.x, dir.y * 0.55) * length_px * (0.25 + i * 0.22)
-				cloud(parent, p, 26.0, Color(0.88, 0.96, 1.0, 0.4), 4, 1.1, 8.0)
-		"vento":  # Ventania: fitas de vento de comprimentos diferentes, folhas e poeira
-			fx(parent, pos + Vector2(0, -28), 0.7, func(n: DrawFx, k: float):
-				var rng := _rs(n.seed_v)
-				for i in 9:
-					var t := dir.angle() + rng.randf_range(-half_ang, half_ang)
-					var d := Vector2(cos(t), sin(t) * 0.55).normalized()
-					var st := length_px * clampf(k * 1.6 - rng.randf() * 0.4, 0.0, 1.0) * 0.6
-					ElemArt.gust(n, d * st, d, length_px * rng.randf_range(0.25, 0.5), n.t, i * 1.9, rng.randf_range(2.5, 5.0), 1.0 - k, 0.4))
-			debris(parent, pos + Vector2(dir.x, dir.y * 0.55) * length_px * 0.5, "folha", 8, 80.0, 0.9, 80.0)
-			cloud(parent, pos + Vector2(dir.x, dir.y * 0.55) * length_px * 0.6, 30.0, Color(0.72, 0.66, 0.56, 0.3), 5, 0.8)
-		"natureza":  # Chicote de cipós espinhentos pelo cone
-			fxn(parent, pos, 1.1, func(n: DrawFx, k: float):
-				var a := 1.0 - maxf(0.0, k - 0.7) / 0.3
-				for i in 5:
-					var t := dir.angle() - half_ang + 2.0 * half_ang * (i + 0.5) / 5.0
-					var d2 := Vector2(cos(t), sin(t) * 0.55)
-					var lp := PackedVector2Array()
-					for j in 14:
-						var f := j / 13.0
-						lp.append(d2 * length_px * f + Vector2(-d2.y, d2.x) * sin(f * 8.0 + i + n.t * 9.0) * 10.0 * f + Vector2(0, -8 - f * 18))
-					ElemArt.vine(n, lp, minf(1.0, k * 2.5), 4.0, i * 31, a))
-			debris(parent, pos + Vector2(dir.x, dir.y * 0.55) * length_px * 0.6, "folha", 8, 90.0, 1.0, 100.0)
-		_:
-			_cone_old(parent, pos, dir, length_px, half_ang, el)
+	preload("res://scripts/world/golpes_fx.gd").trilha(parent, pos, Vector2(dir.x, dir.y * 0.55) * length_px, el, 0.12)
+	shake(parent, 3.0, 0.4)
 
 
 static func line(parent: Node, a: Vector2, b: Vector2, el: String) -> void:
@@ -460,41 +279,7 @@ static func line(parent: Node, a: Vector2, b: Vector2, el: String) -> void:
 		preload("res://scripts/world/lava_fx.gd").rio(parent, a, b)
 		shake(parent, 3.0, 0.5)
 		return
-	var d := b - a
-	_rastro(parent, a, d, el, [0.3, 0.55, 0.8, 1.0])
-	if AnimeArt.tem(el):
-		AnimeArt.linha(parent, a, b, el)
-		if el == "raio":
-			impact(parent, b, "raio")
-		return
-	match el:
-		"raio":  # Corrente Elétrica: raio principal com galhos e um segundo raio tremendo
-			fx(parent, Vector2.ZERO, 0.45, func(n: DrawFx, k: float):
-				ElemArt.bolt(n, a + Vector2(0, -44), b + Vector2(0, -40), n.seed_v + int(n.t * 20.0), 2.0, 1.0 - k)
-				ElemArt.bolt(n, a + Vector2(0, -44), b + Vector2(0, -40), n.seed_v + 99 + int(n.t * 26.0), 1.0, 0.6 * (1.0 - k)))
-			impact(parent, b, "raio")
-		"terra":  # Fenda: o chão racha e estacas de pedra sobem uma atrás da outra
-			shake(parent, 3.0, 0.35)
-			fxn(parent, a, 1.5, func(n: DrawFx, k: float):
-				var g := minf(1.0, k * 3.0)
-				var al := 1.0 - maxf(0, k - 0.65) / 0.35
-				var nrm := Vector2(-d.normalized().y, d.normalized().x)
-				var rng := _rs(n.seed_v)
-				var pts := PackedVector2Array()
-				for i in 16:
-					var f := i / 15.0 * g
-					pts.append(d * f + nrm * rng.randf_range(-5, 5))
-				ElemArt.ribbon(n, pts, 4.5, 1.0, Color(0.06, 0.04, 0.03, al))
-				for i in 8:
-					var f := (i + 0.5) / 8.0
-					if f <= g:
-						var p := d * f + nrm * rng.randf_range(-10, 10)
-						var h := rng.randf_range(18, 36) * minf(1.0, (g - f) * 6.0)
-						ElemArt.shard(n, p, h, rng.randf_range(4, 8), rng.randf_range(-0.4, 0.4), al, Color(0.5, 0.42, 0.34)))
-			for i in 4:
-				var p := a + d * (i + 1) / 4.0
-				parent.get_tree().create_timer(i * 0.12).timeout.connect(func():
-					debris(parent, p, "pedra", 4, 60.0, 0.7, 200.0)
-					cloud(parent, p, 20.0, Color(0.55, 0.46, 0.36, 0.4), 3, 0.9))
-		_:
-			_line_old(parent, a, b, el)
+	preload("res://scripts/world/golpes_fx.gd").trilha(parent, a, b - a, el)
+	shake(parent, 3.0, 0.4)
+
+
