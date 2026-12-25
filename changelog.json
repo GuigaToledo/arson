@@ -1,5 +1,20 @@
 [
  {
+  "versao": "0.26.87",
+  "data": "2026-12-25",
+  "titulo": "Teclas do seu jeito, barra por elemento e corpos que esperam",
+  "itens": [
+   "Corrigido: o jogo fechava sozinho quando o Necromancer cavava uma cova no Cemitério Velho.",
+   "A configuração do Grande Sábio e o seu personagem agora ficam guardados também numa cópia de segurança: se o jogo fechar no meio da gravação, nada se perde. E cada personagem tem a automação dele: criar ou jogar com outro não mexe na sua.",
+   "Menu das teclas: em Ajustes, Teclas e controle, clique em qualquer casa da barra ou em qualquer ação e aperte a tecla nova. Vale usar Alt, Ctrl, Shift e os botões extras do mouse. Cada fileira também troca inteira de uma vez, e um botão volta tudo ao que era.",
+   "Barra por elemento: cada fileira agora é de um braço da espiral, com o ataque principal embaixo. O que não cabe vai para a fileira de cima de todas. A sua barra é arrumada sozinha uma vez, e em Ajustes, Teclas dá para voltar à ordem de antes. Depois disso, o que você arrastar fica onde você deixou.",
+   "Magia nova entra direto na fileira do elemento dela.",
+   "Necromancer: os corpos ficam no chão o dobro do tempo, para dar para Levantar os Mortos com calma.",
+   "Necromancer: com o grupo cheio, o corpo de nível maior toma o lugar do mais fraco, e o registro diz quem saiu. Corpos até 10 níveis acima do seu também podem ser levantados.",
+   "Ceifador: basta um golpe dele para a alma ser dele, mas só se você não levantar o corpo antes. A alma sai pouco antes de o corpo sumir e vai flutuando até a lanterna."
+  ]
+ },
+ {
   "versao": "0.26.86",
   "data": "2026-12-25",
   "titulo": "Runas, joias e cemitério do Necromancer",
