@@ -1,5 +1,18 @@
 [
  {
+  "versao": "0.26.78",
+  "data": "2026-12-24",
+  "titulo": "Conta com usuário e senha, nomes únicos e Top Rank",
+  "itens": [
+   "Conta com usuário e senha: seus personagens, o mapa e o baú da casa ficam guardados no servidor e abrem em qualquer computador",
+   "Quem já joga pode levar os personagens deste computador para a conta. Quem preferir continua jogando sem conta",
+   "Ao criar a conta aparece um código: anote, é ele que troca a senha se você esquecer",
+   "Cada nome de personagem da conta agora é único no servidor",
+   "Top Rank: os 100 primeiros em nível, nível de magia, produção, maior dano por segundo e maior cura por segundo. Aparecem os personagens de conta",
+   "Seu personagem e as invocações olham para onde andam. Parados, viram de frente para o alvo"
+  ]
+ },
+ {
   "versao": "0.26.77",
   "data": "2026-12-24",
   "titulo": "O mundo do Arson agora tem servidor próprio",
