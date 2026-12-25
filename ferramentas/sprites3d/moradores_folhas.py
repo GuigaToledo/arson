@@ -8,7 +8,7 @@ ALTURA = {"vo": .94, "aprendiz": .92, "escriba": .96, "prefeito": .97, "cozinhei
 MODELO_IMPORT = open(os.path.join(GODOT, "assets", "personagens", "base", "idle.webp.import"), encoding="utf8").read()
 for nome in NOMES:
     S = os.path.join(GODOT, "assets", "npcs", nome); os.makedirs(S, exist_ok=True); [os.remove(f) for f in glob.glob(S + "/*")]; A = {}; total = 0; k_ = ALTURA.get(nome, 1.)
-    for an in ("idle", "walk"):
+    for an in ("idle", "walk", "mine"):
         n = len(glob.glob(f"{Q}/{nome}/{an}_E_*.png"))
         if n == 0: continue
         qs, rec = [], []

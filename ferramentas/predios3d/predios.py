@@ -175,6 +175,18 @@ def taverna():
     ob.ferro.tubo([(.8 + i * .33, p.D + 1.0, 2.68 - .22 * abs(math.sin(math.pi * i * .33 / 3.75))) for i in range(33)], .012, (.08, .06, .05), 5); [ob.mad.viga((x, p.D + 1.0, 0), (x, p.D + 1.0, 2.75), .1, .1, tom(CARV), Y) for x in (.8, 11.36)]; return p, "taverna"
 
 
+def oficios():
+    """Casa dos Ofícios: onde se contrata gente (game/empregados.gd). Mural de anúncios e ferramentas na frente."""
+    p = Pele("casa_b", 43); ob = p.ob; VERDE = (.035, .13, .115); p.andar(3.0, "pedra", PEDRA, (1.9, 10.0), (2.6, 6.8), ("arco", 1.2, 1.5), None, musgo=.08); f, l = p.faces[0]; p.andar(2.6, "enxaimel", (.66, .50, .26), (1.8, 5.9, 10.3), (2.6, 6.9), folhas=VERDE, flores=FLOR, avanco=.42, desenho="v"); p.telhado(3.7, "bico", (.30, .13, .045), jan=[(4.7, .8)]); p.lucarna(3.2, 1.2, "bico", (.30, .13, .045)); p.lucarna(8.9, 1.2, "bico", (.30, .13, .045))
+    chamine(ob, 9.6, 2.3, p.z + 1, p.topo + 1., PEDRA); p.placa("oficio", forma="redonda", lado=1.2, cor=VERDE); p.lanternas(p.pu - p.dw - .5, p.pu + p.dw + 1.5)
+    x0, y = 7.9, p.D + .42      # mural de vagas
+    for x in (x0, x0 + 1.7): ob.mad.caixa(x, y, 0, .1, .1, 2.15, tom(CARV), .015)
+    ob.mad.caixa(x0 + .08, y + .02, .85, 1.64, .06, 1.05, tom(PINHO), .01); ob.mad.prisma([(x0 - .15, y - .16, 2.08), (x0 - .15, y + .05, 2.36), (x0 - .15, y + .26, 2.08)], (2.1, 0, 0), tom(CARV))
+    for i, (u, v) in enumerate(((.16, 1.42), (.52, 1.36), (.92, 1.45), (1.26, 1.36), (.22, .96), (.62, .92), (1.02, .98), (1.34, .93))): ob.pano.caixa(x0 + .08 + u, y + .085, v, .26, .012, .34, R.choice([(.70, .62, .44), (.64, .55, .36), (.74, .68, .54)]), .002); ob.ferro.caixa(x0 + .19 + u, y + .097, v + .29, .03, .012, .03, (.4, .05, .04), .003)
+    for i, x in enumerate((1.0, 1.32, 1.62)): ob.mad.tubo([(x, p.D + .62, 0), (x + .06, p.D + .12, 1.75)], .024, tom(PINHO), 8)      # pá, enxada e vassoura encostadas
+    ob.ferro.caixa(.93, p.D + .56, .0, .2, .05, .28, (.26, .26, .28), .02); ob.ferro.caixa(1.28, p.D + .10, 1.68, .2, .22, .03, (.26, .26, .28), .01); caixote(ob, 2.3, p.D + .55, 0, .6, .15); saco(ob, 3.05, p.D + .5, cor=(.46, .37, .24)); barril(ob, 10.6, p.D + .5); moita(ob, 11.5, p.D + .45, .40, flor=(.62, .45, .10)); return p, "oficios"
+
+
 def olaria():
     p = Pele("casa_b", 37); ob = p.ob; p.andar(3.1, "reboco", (.50, .25, .115), (2.0, 9.8), (2.6, 6.8), ("quadro", 1.2, 1.15), (.055, .17, .17), musgo=.05); f, l = p.faces[0]; p.telhado(3.1, "canal", (.38, .17, .075), "reboco", (.50, .25, .115), jan=[(4.6, .8)], jt=("redonda", 1.1, 1.1), eixo="x"); p.lucarna(3.0, .9, "canal", (.38, .17, .075), cor_p=(.50, .25, .115)); p.lucarna(9.4, .9, "canal", (.38, .17, .075), cor_p=(.50, .25, .115))
     for q in (f, l): [ob.reboco.bloco(q.p(u, 2.35, -.02), q.u * .34, q.n * .035, Z * .34, (.60, .52, .36) if i % 2 else (.055, .17, .17), .01) for i, u in enumerate([.2 + .36 * k for k in range(int(q.w / .36))]) if any(a <= u and u + .34 <= b for a, b in q.livres(2.5))]
@@ -363,7 +375,7 @@ def casebre():
     p = Pele("casinha_b", 131); ob = p.ob; p.andar(2.8, "reboco", (.50, .41, .27), (1.5, 7.9), (2.2,), ("quadro", 1.0, 1.0), (.14, .08, .045)); f, l = p.faces[0]; p.telhado(3.2, "palha", (.31, .22, .10), "tabua_pe", (.20, .125, .07), jan=[(3.1, .8)], jt=("quadro", .9, .85), e=.6); chamine(ob, 1.2, 1.4, p.z + .9, p.topo + .6, PEDRA); p.lanternas(p.pu - p.dw - .35, z=2.1); saco(ob, 7.4, p.D + .5); barril(ob, 8.2, p.D + .5); moita(ob, .8, p.D + .5, .38); [tronco(ob, (p.L + .15, 3.4 + (i + k * .5) * .28, .14 + k * .25), (p.L + .7, 3.4 + (i + k * .5) * .28, .14 + k * .25), .14) for k, n in ((0, 6), (1, 5), (2, 4)) for i in range(n)]; return p, "casebre"
 
 
-PELES = {f.__name__: f for f in (alfaiate, padaria, mercador, ferraria, livraria, druida, escriba, taverna, olaria, serraria, correio, joalheiro, botica, peixaria, quartel, estabulo, moleiro, guilda, casa_de_guilda, catedral, castelo, mansao, cabana, chale, sobrado, torre_casa, casa_azul, casa_musgo, casa_vinho, casebre)}
+PELES = {f.__name__: f for f in (alfaiate, padaria, mercador, ferraria, livraria, druida, escriba, taverna, olaria, serraria, correio, joalheiro, botica, peixaria, quartel, estabulo, moleiro, oficios, guilda, casa_de_guilda, catedral, castelo, mansao, cabana, chale, sobrado, torre_casa, casa_azul, casa_musgo, casa_vinho, casebre)}
 if __name__ == "__main__":
     a = sys.argv[sys.argv.index("--") + 1:]; pasta = a[0]; quais = list(PELES) if a[1] == "todas" else a[1].split(",")
     for n in quais:

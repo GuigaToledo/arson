@@ -29,6 +29,7 @@ const CAMPO_TESTE := Vector2(410.5, 406.5)
 var predios := {}
 ## Rotina dos moradores pela hora do jogo.
 var rotina: CityLife
+var empregados: Node
 var player: Player
 
 

@@ -268,6 +268,7 @@ func _marcadores() -> void:
 
 ## Marcas das lojas e dos NPCs com função: letra, cor e nome (o nome só no mapa grande).
 const SERVICOS := {
+	"oficios": ["O", Color(0.35, 0.85, 0.7), "Casa dos Ofícios"],
 	"mercador": ["$", Color(1.0, 0.82, 0.25), "Mercador"],
 	"ferreiro": ["F", Color(1.0, 0.5, 0.2), "Ferreiro"],
 	"botica": ["+", Color(0.95, 0.35, 0.45), "Botica"],

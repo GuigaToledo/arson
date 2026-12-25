@@ -3,10 +3,11 @@ extends RefCounted
 ## Brann (e Nadira) vendem poções e itens de chefe e compram de tudo; Borin cuida do que é de
 ## metal, mais armas e a mão do escudo; Joana (e Mara) cuidam das roupas de tecido.
 
-const DONOS := {"Gonçalo": "ferreiro", "Isaura": "tecelagem", "Zeca": "lenhador", "Dora": "papelaria", "Nilo": "peixaria", "Âmbar": "joalheiro", "Iara": "peixaria", "Selene": "botica", "Rubi": "joalheiro", "Brann": "mercador", "Nadira": "mercador", "Borin": "ferreiro", "Joana": "tecelagem", "Mara": "tecelagem", "Dona Berta": "padaria", "Corvin": "biblioteca", "Zaira": "papelaria", "Tobias": "lenhador", "Aveline": "druida"}
+const DONOS := {"Otília": "oficios", "Gonçalo": "ferreiro", "Isaura": "tecelagem", "Zeca": "lenhador", "Dora": "papelaria", "Nilo": "peixaria", "Âmbar": "joalheiro", "Iara": "peixaria", "Selene": "botica", "Rubi": "joalheiro", "Brann": "mercador", "Nadira": "mercador", "Borin": "ferreiro", "Joana": "tecelagem", "Mara": "tecelagem", "Dona Berta": "padaria", "Corvin": "biblioteca", "Zaira": "papelaria", "Tobias": "lenhador", "Aveline": "druida"}
 ## Formas desenhadas que são de tecido.
 const TECIDO := ["hood", "wizardhat", "turban", "robe", "kilt", "wolfskirt", "pants", "cape", "wolfcape", "sandals", "apron"]
 const SAUDACAO := {
+	"oficios": "Seja bem-vindo à Casa dos Ofícios, %s! Eu arranjo quem trabalhe para você. A diária sai do baú da sua casa, e o que a pessoa fizer volta para lá.",
 	"mercador": "Olá, %s! Compro de tudo. Vendo poções e as peças da sua classe.",
 	"ferreiro": "Bem-vindo à forja, %s. Vendo e compro armas, escudos, joias e armaduras de metal.",
 	"botica": "Seja bem-vindo à botica, %s. Poções de vida e de mana, feitas hoje.",

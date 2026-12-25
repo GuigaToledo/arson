@@ -9,12 +9,12 @@ PRED, PEC = sys.argv[1], sys.argv[2]
 T = .643
 TIPOS = json.load(open("godot/data/tipos_predio.json", encoding="utf8"))["tipos"]
 PORTA = {"alfaiate": "azul", "padaria": "carvalho", "mercador": "verde", "ferraria": "escura", "livraria": "azul", "druida": "verde", "escriba": "roxa", "taverna": "carvalho", "olaria": "azul", "serraria": "clara", "correio": "azul",
-    "joalheiro": "vinho", "botica": "verde", "peixaria": "azul", "quartel": "escura", "estabulo": "clara", "moleiro": "clara", "guilda": "carvalho", "casa_de_guilda": "vinho", "catedral": "carvalho", "castelo": "escura", "mansao": "vinho", "cabana": "clara", "chale": "azul",
+    "joalheiro": "vinho", "botica": "verde", "peixaria": "azul", "quartel": "escura", "estabulo": "clara", "moleiro": "clara", "oficios": "verde", "guilda": "carvalho", "casa_de_guilda": "vinho", "catedral": "carvalho", "castelo": "escura", "mansao": "vinho", "cabana": "clara", "chale": "azul",
     "sobrado": "verde", "torre_casa": "escura", "casa_azul": "azul", "casa_musgo": "clara", "casa_vinho": "vinho", "casebre": "clara"}
 # o que sai para fora da parede e barra a passagem: (x, y, largura, fundo) em metros; L e D são os lados da casa
 FORA = {"padaria": lambda L, D: [(L, 1.9, .95, 2.6)], "ferraria": lambda L, D: [(L, 1.2, 1.25, 2.2), (L + .72, 4.55, .5, .7)], "escriba": lambda L, D: [(L - 2.4, D, 2.9, .8), (L, D - 2.4, .8, 2.7)], "olaria": lambda L, D: [(L, 2.9, 1.3, 2.6)],
     "serraria": lambda L, D: [(L + .15, 4.4, 1.4, 3.1)], "quartel": lambda L, D: [(L, -.6, 1.1, 3.)], "guilda": lambda L, D: [(L, -.5, 1.6, 3.3)], "casa_de_guilda": lambda L, D: [(-.8, D, 2.8, 1.25), (L - 1.7, D, 2.9, 1.25), (L, D - 1.6, 1.2, 1.7)],
-    "castelo": lambda L, D: [(-1.7, D - 2.4, 1.7, 2.5), (-1.6, D, 4.2, 1.9), (L - 2.4, D, 4.3, 1.9), (L, D - 2.4, 1.9, 2.6), (L, -.9, 1.6, 3.4)], "estabulo": lambda L, D: [(.3, D + .1, 2.3, .8)], "moleiro": lambda L, D: [(.35, D + .1, 1.7, .9), (2.6, D, 2.6, .6), (11.2, D + .1, 2.3, .8)]}
+    "castelo": lambda L, D: [(-1.7, D - 2.4, 1.7, 2.5), (-1.6, D, 4.2, 1.9), (L - 2.4, D, 4.3, 1.9), (L, D - 2.4, 1.9, 2.6), (L, -.9, 1.6, 3.4)], "estabulo": lambda L, D: [(.3, D + .1, 2.3, .8)], "oficios": lambda L, D: [(.8, D + .05, 2.6, .8), (7.8, D + .3, 2., .35), (10.3, D + .1, 1.5, .8)], "moleiro": lambda L, D: [(.35, D + .1, 1.7, .9), (2.6, D, 2.6, .6), (11.2, D + .1, 2.3, .8)]}
 
 
 def limpa_sombra(im):

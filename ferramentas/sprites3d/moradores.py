@@ -346,6 +346,18 @@ def manta_sela(): grade(lambda u, v: V(((u - .5) * .22, -.10 * math.cos((v - .5)
 
 # ------------------------------------------------------------------ poses dos braços (eixos da pessoa; ombro -> punho)
 v3 = lambda *a: V(a); ABERTA, FECHADA = (10, 18, 14), (62, 78, 55)
+# ferramentas de quem se contrata (game/empregados.gd)
+def enxada(): haste(1.12, PAU((.40, .24, .11)), .015); a = ACO(); tubo([(0, 0, .74), (0, -.05, .765), (0, -.09, .75)], .013, a, None, 9); chapa([(-.075, -.0), (.075, -.0), (.095, -.17), (0, -.185), (-.095, -.17)], .007, a, None, None) if False else caixa((0, -.10, .665), (.16, .016, .19), a, None, .006)
+def picareta(): haste(.92, PAU((.36, .21, .10)), .016); a = ACO(); caixa((0, 0, .60), (.05, .07, .06), a, None, .010); [tubo(bez([(0, s * .02, .61), (0, s * .14, .625), (0, s * .25, .56), (0, s * .30, .50)], 14), np.linspace(.024, .005, 14).tolist(), a, None, 8) for s in (-1, 1)]
+def concha(): haste(.60, PAU((.40, .24, .11)), .012); bola((0, -.004, .42), .050, PAU((.40, .24, .11)), None, (1, .5, 1.3))
+def frasco(cor=(.55, .05, .42)): torno([(.001, -.05), (.042, -.046), (.058, 0), (.040, .045), (.018, .065), (.018, .115), (.026, .12)], gema("poc" + str(cor), cor, .35), None, seg=18); bola((0, 0, .125), .018, PAU(), None, seg=10)
+def escova(): caixa((0, 0, 0), (.06, .055, .15), PAU((.45, .26, .12)), None, .016); [tubo([(x, -.02, z), (x * 1.1, -.065, z)], .007, pn("#d9c79a"), None, 5) for x in (-.02, 0, .02) for z in np.linspace(-.06, .06, 8)]
+def novelo_(): bola((0, 0, .02), .075, pn("#e8e6ee", "teia", "#b9b4cc", 30), None, (1, 1, .9)); [tubo([(math.cos(a) * .077, math.sin(a) * .077 * math.cos(b), .02 + math.sin(a) * .070 * math.sin(b)) for a in np.linspace(0, TAU, 26)], .004, pn("#ffffff"), None, 5) for b in np.linspace(0, 3, 9)]
+def curva(g):
+    """tronco inclinado para a frente, em graus"""
+    for n, q in ((S1, .5), (S2, .5)): pb = C.arm.pose.bones[n]; c = pb.head.copy(); ax = pb.id_data.matrix_world.to_quaternion().inverted() @ (Matrix.Rotation(0, 3, "Z") @ E.eixo_x); pb.matrix = Matrix.Translation(c) @ Matrix.Rotation(rad(g * q), 4, ax) @ Matrix.Translation(-c) @ pb.matrix; bpy.context.view_layer.update()
+
+
 def frente(M, Q, s, y=-.33, z=-.30, larg=.0, bal=0.):
     """as duas mãos por baixo de alguma coisa na frente do corpo: devolve o meio"""
     pr, _, _ = M.braco("r", Q, v3(.045 - larg, y, z + bal), v3(-.55, .55, -.5), v3(.35, -.9, .05), v3(0, 0, 1)); M.dedos("r", ABERTA, (0, 8, 8)); pl, _, _ = M.braco("l", Q, v3(-.045 + larg, y, z + bal), v3(.55, .55, -.5), v3(-.35, -.9, .05), v3(0, 0, 1)); M.dedos("l", ABERTA, (0, 8, 8)); return (pr + pl) / 2
@@ -359,8 +371,16 @@ def osso_m(n): return C.arm.matrix_world @ C.arm.pose.bones[n].matrix
 
 
 def pose(M, Q, jogo, k, n):
+    ob = jogo == "mine"; E.eixo_x = Q @ V((1, 0, 0)); u = [0, .35, .75, 1, .85, .25, 0, 0][k % 8] if n == 8 else 0      # u: ferramenta no alto (1) ou no chão (0)
+    if ob: curva({"golpe": 30 - 32 * u, "mexe": 9, "colhe": 14, "escova": 10}.get(E.obra, 0))
     an = jogo == "walk"; f = TAU * k / n; s, c = math.sin(f), math.cos(f); bal = .010 * abs(c) if an else .005 * s; sw = .05 * s if an else 0; g = E.grupos
     for tipo, i in E.poses:
+        if ob and tipo == "ombro" and E.obra == "golpe":        # as duas mãos no cabo, do alto da cabeça até o chão
+            m_ = lambda a, b: a + (b - a) * u; o_ = V((m_(.13, .10), m_(-.36, -.20), m_(-.30, .10))); d_ = V((m_(.05, .0), m_(-.78, .66), m_(-.62, .75))).normalized()
+            p, d = segura(M, Q, "r", tuple(o_), tuple(d_), (-.8, .4, -.5)); eixado(g[i], p, d, Q, tuple(V((0, -.5, -.85)) * (1 - u) + V((0, -.89, .45)) * u)); segura(M, Q, "l", tuple(o_ + V((-.36, 0, 0)) - d_ * .24), tuple(d_), (.8, .4, -.5)); continue
+        if ob and tipo == "ergue" and E.obra == "mexe": p, d = segura(M, Q, "r", (.13 + .07 * c, -.33 + .06 * s, -.13), (.05 - .16 * c, -.12 - .10 * s, 1 if E.pe else -1)); eixado(g[i], p, d, Q); continue
+        if ob and tipo == "ergue" and E.obra == "escova": p, d = segura(M, Q, "r", (.08, -.40, -.08 + .17 * c), (.1, .1, 1), (-.7, .4, -.5)); eixado(g[i], p, d, Q); continue
+        if ob and tipo == "ergue" and E.obra == "colhe": q_ = .5 - .5 * c; p, d = segura(M, Q, "r", (.05 + .10 * q_, -.42 + .20 * q_, .16 - .40 * q_), (0, -.2, 1), (-.7, .4, -.5)); eixado(g[i], p, d, Q); continue
         if tipo == "frente": p = frente(M, Q, 0, bal=bal, **E.kw); poe(g[i], p + Q @ v3(0, -.075, .032), Q)
         elif tipo == "ombro":            # cabo apoiado no ombro direito
             p, d = segura(M, Q, "r", (.02, -.17 , -.17 + bal), (-.16, .62, .78), (-.6, .5, -.8)); eixado(g[i], p, d, Q, (0, .78, -.62) if E.fio_cima else (0, -.7, .6))
@@ -402,7 +422,7 @@ exec(open(os.path.join(AQUI, "moradores_lista.py"), encoding="utf8").read())
 # ------------------------------------------------------------------ foto
 def fazer(nome):
     sexo, f = GENTE[nome]; bpy.ops.wm.read_factory_settings(use_empty=True); B._M.clear(); B.TOR[:] = TOR0; C.lista = []; C.n = 1; C.t = 0; C.enf = []; C.R = random.Random(3)
-    R = rig.carregar("Superhero_" + ("Female" if sexo == "F" else "Male")); C.arm, C.body = R.arm, R.body; B.C = C; sc = bpy.context.scene; E.barriga = 0.; E.grupos = []; E.poses = []; E.kw = {}; E.lac = sexo == "F"; E.bvh = None; E.calca = None; E.dz = .043 if sexo == "F" else 0.; E.corta_perna = 0; E.corta_tronco = None; E.sobr = "#2a1a10"; E.fio_cima = False; E.carga = (-.02, .02, .06); E.giro = None
+    R = rig.carregar("Superhero_" + ("Female" if sexo == "F" else "Male")); C.arm, C.body = R.arm, R.body; B.C = C; sc = bpy.context.scene; E.barriga = 0.; E.grupos = []; E.poses = []; E.kw = {}; E.lac = sexo == "F"; E.bvh = None; E.calca = None; E.dz = .043 if sexo == "F" else 0.; E.corta_perna = 0; E.corta_tronco = None; E.sobr = "#2a1a10"; E.fio_cima = False; E.obra = None; E.pe = False; E.carga = (-.02, .02, .06); E.giro = None
     R.pivot.rotation_euler = (0, 0, 0); C.arm.data.pose_position = "REST"; bpy.context.view_layer.update(); f(); 
     if E.dz:        # a cabeça e os ombros dela ficam mais baixos que os do molde
         for o in C.lista:
@@ -419,15 +439,17 @@ def fazer(nome):
     for en, cor, gi, ta in ((4.5, (1, .86, .68), (50, 0, -55), 6), (3., (.55, .65, 1), (60, 0, 150), 4), (.6, (.7, .6, .55), (70, 0, 40), 30)): ld = bpy.data.lights.new("sol", "SUN"); ld.energy = en; ld.color = cor; ld.angle = rad(ta); lo = bpy.data.objects.new("sol", ld); lo.rotation_euler = [rad(a) for a in gi]; sc.collection.objects.link(lo)
     w = bpy.data.worlds.new("w"); w.use_nodes = True; next(x for x in w.node_tree.nodes if x.type == "BACKGROUND").inputs[1].default_value = .18; sc.world = w
     pasta = os.path.join(OUT, nome); os.makedirs(pasta, exist_ok=True); fila = [("idle", "Idle_Loop", 6), ("walk", "Walk_Loop", 8)] if MODO == "jogo" else [("idle", "Idle_Loop", 8)]
+    if E.obra and MODO == "jogo": fila.append(("mine", "Idle_Loop", 8))
+    if E.obra and MODO == "previa": fila = [("idle", "Idle_Loop", 8), ("mine", "Idle_Loop", 8)]
     for jogo, an, n in fila:
         fim = R.animacao(an)
         for di, d in enumerate(("E", "SE", "S", "SW", "W", "NW", "N", "NE")):
             if MODO == "previa" and d not in ("SE", "S", "NW"): continue
             a = di * math.pi / 4; R.pivot.rotation_euler = (0, 0, math.atan2(-math.sin(a) * 2, math.cos(a)) + math.pi / 2)
-            for k in range(n if MODO == "jogo" else 1):
+            for k in (range(n) if MODO == "jogo" else (0, 3) if jogo == "mine" else (0,)):
                 arq = os.path.join(pasta, "%s_%s_%02d.png" % (jogo, d, k))
                 if MODO == "jogo" and os.path.exists(arq): continue
-                R.quadro(1 + round(k * (fim - 1) / n)); jogo == "idle" and postura(.62 if sexo == "F" else .45); olha(Matrix.Rotation(R.pivot.rotation_euler.z, 3, "Z"), 15); pose(M, Matrix.Rotation(R.pivot.rotation_euler.z, 3, "Z"), jogo, k, n); sc.render.filepath = arq; bpy.ops.render.render(write_still=True)
+                R.quadro(1 + round(k * (fim - 1) / n)); jogo != "walk" and postura(.62 if sexo == "F" else .45); olha(Matrix.Rotation(R.pivot.rotation_euler.z, 3, "Z"), 15); pose(M, Matrix.Rotation(R.pivot.rotation_euler.z, 3, "Z"), jogo, k, n); sc.render.filepath = arq; bpy.ops.render.render(write_still=True)
     print("MORADOR", nome, "pronto", flush=True)
 
 

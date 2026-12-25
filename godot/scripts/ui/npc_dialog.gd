@@ -140,13 +140,14 @@ func _task() -> void:
 
 
 # ------------------------------------------------------------ tela
-const PAPEIS := {"peixaria": "Peixaria do porto", "mercador": "Mercador", "botica": "Botica", "joalheiro": "Joalheria", "ferreiro": "Mestre da forja", "tecelagem": "Tecelagem", "padaria": "Padaria", "biblioteca": "Biblioteca", "papelaria": "Papel e livros", "lenhador": "Serraria", "druida": "Varinhas e encantos"}
+const PAPEIS := {"oficios": "Casa dos Ofícios", "peixaria": "Peixaria do porto", "mercador": "Mercador", "botica": "Botica", "joalheiro": "Joalheria", "ferreiro": "Mestre da forja", "tecelagem": "Tecelagem", "padaria": "Padaria", "biblioteca": "Biblioteca", "papelaria": "Papel e livros", "lenhador": "Serraria", "druida": "Varinhas e encantos"}
 
 
 func _abas() -> Array:
 	match _loja():
 		"mercador": return [["pocoes", "Poções"], ["itens", "Relíquias de chefes"], ["vender", "Vender"]]
 		"botica": return [["pocoes", "Poções"]]
+		"oficios": return [["gente", "Contratar"]]
 		"joalheiro": return [["itens", "Comprar"], ["oficio", "Ferramentas"], ["vender", "Vender"]]
 		"padaria", "lenhador", "tecelagem", "peixaria": return [["itens", "Comprar"], ["vender", "Vender"]]
 		"ferreiro": return [["itens", "Comprar"], ["oficio", "Ferramentas"], ["vender", "Vender"]]
@@ -251,6 +252,7 @@ const ONDE := [["Elyra", "Guilda", "Caçadas, missões de chefe, recompensas e g
 	["Aveline", "Druida", "Varinhas: juntar com a pedra e encantar."], ["Corvin", "Biblioteca", "Livros de magia, grimórios e tomos."], ["Zaira", "Papelaria", "Papel, livros e a plantação de papiro."],
 	["Tobias", "Serraria", "Madeira, machados e o corpo da varinha."], ["Dona Berta", "Padaria", "Pão, torta e ensopado."], ["Iara", "Peixaria", "Vara, peixe e o forno."], ["Anselmo", "Correio", "Cartas, ouro e itens para outros jogadores."],
 	["Lívia", "Feira", "Venda as suas coisas numa barraca."], ["Tarek", "Encomendas", "Os pedidos do dia, que rendem reputação."], ["Caetano", "Arena", "Ondas de monstros e o placar dos melhores."],
+	["Otília", "Casa dos Ofícios", "Contrate quem cuide da plantação, das aranhas, da mina, da cozinha e das montarias."],
 	["Breno", "Estábulo", "Cavalos e montarias."], ["Marlon", "Porto", "O barco para a Vila do Cais Velho."],
 	["Mestre Tomé", "Chefe da vila", "Ensina quem está começando."], ["Gonçalo", "Forja da vila", "Armas e ferramentas."], ["Isaura", "Costura da vila", "Roupas e couro."], ["Zeca", "Serraria da vila", "Madeira."],
 	["Dora", "Escola da vila", "Varinha, papel e livro."], ["Nilo", "Peixaria da vila", "Peixe e forno."], ["Âmbar", "Joias da vila", "Anel, amuleto e foco."], ["Raul", "Barco", "A viagem até a cidade."]]
@@ -383,6 +385,7 @@ func _pagina_da_loja() -> void:
 				"papelaria": _vitrine(_papelaria(), "Cultive papiro para eu ter o que vender a você.")
 				_: _vitrine(_a_venda_equip(), "Não há equipamentos à venda.")
 		"oficio": _oficio()
+		"gente": load("res://scripts/ui/gente_pagina.gd").montar(self)
 		"vender":
 			_venda_em_lote()
 			if not _confirmando:

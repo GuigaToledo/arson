@@ -231,3 +231,4 @@ Decisão do dono em aberto: aumentar o dano do Druida; um clique só na missão 
 - **CP. Grande Sábio no Insert (fim da lista).** "colocar no final da lista / vamos mudar o botao de ativar e desativar o grande sabio para o insert, testei na quest inicial e nao funcionou"
 - **FEITO na v0.27.2:** CC, BR, BM (árvores, pedras, minérios), CH, CI, CJ, CK, CL, CN, CO, CP. **Falta, nesta ordem:** BZ + CM, CE, CG, resto do CF, desempenho e fotos.
 - FEITO na v0.27.3 (25/12): BZ (interiores por ofício, moinho, estábulo com montarias e Breno cuidando). Próximo: CM funcionários.
+- FEITO na v0.27.4 (25/12): CM (Casa dos Ofícios, Otília, seis funcionários com animação, diária do baú). Ideias extras à espera do dono: lenhador, pescador, ajudante de ferreiro, vendedor no leilão, guarda da casa. Próximo: CE transmog.

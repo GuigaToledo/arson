@@ -389,6 +389,14 @@ static func pegar_saque(p: Player, id: String) -> String:
 	var q := int(saque.get(id, 0))
 	if q <= 0:
 		return "Isso não está no baú."
+	if id == "pocao_vida" or id == "pocao_mana":      # poções vão para o cinto, sem ocupar a mochila
+		if id == "pocao_vida":
+			p.hp_pot += q
+		else:
+			p.mp_pot += q
+		saque.erase(id)
+		gravar_com(p)
+		return ""
 	var tem_q := int(p.loot.get(id, 0))
 	var novas := int(ceil(float(tem_q + q) / Loot.STACK)) - int(ceil(float(tem_q) / Loot.STACK))
 	if novas > 0 and p.usados() + novas > p.espacos():

@@ -490,6 +490,8 @@ func _recalc() -> void:
 	v *= 1.0 + 0.01 * float(level - 1)  # pedido: a velocidade total sobe 1% a cada nível
 	if MontariaDe.de(self) != null:
 		v *= MontariaDe.RAPIDO
+		if fazenda.get("gente") is Dictionary and float((fazenda.gente.get("estabulo", {}) as Dictionary).get("resta", 0.0)) > 0.0:
+			v *= 1.10      # montaria escovada pela tratadora contratada
 	walk_speed = 120.0 * v
 	run_speed = 210.0 * v
 	hp = minf(hp, max_hp)

@@ -46,6 +46,9 @@ gente("lenhador2", "M")(lambda: _lenhador("#3c6a34", "#20140c", "longa", MORENA,
 def _():
     corpo(CLARA, "#b8b2a8"); baixo("#d9ceb4"); casaco(pn("#27365e"), .10, pn("#c39a45"), off=.030, abre=.05, bot=0); gola(pn("#d9ceb4"), 1.50, 1.57); cinto(cr("#4a2c18"), off=.048); [nas_costas(lambda q=q: pergaminho((0, 0, 0), (0, .25, 1), .24, q), p, None, P) for q, p in (("#8c2a22", (-.215, .06, .98)), ("#2f6b35", (-.225, .00, .95)))]; bolsinha(-128, 1.0, cr("#5a3a1c"), .065, .06)
     sapato(cr("#3a2416")); cabelo(None, "#c9c4ba", "longa"); boina(pn("#1f2b4c")); oculos(LATAO()); leva("livro", livro, True); leva("escreve", pena_escrever)
+@gente("encarregada", "F")
+def _():
+    corpo(NEGRA, "#0e0806", .02); camisa(pn("#efe6d2"), 1., fofa=.012); saia(pn("#1f4a48"), .08, .31, barra=pn("#d2a850")); colete(pn("#17383a"), .97, .045, borda=pn("#d2a850"), bot=4); colar(LATAO(), gema("esm", (.05, .4, .2), .2)); sapato(cr("#3a2416")); cabelo("coque", "#0e0806"); brincos(LATAO()); oculos(LATAO()); leva("livro", livro, True); leva("escreve", pena_escrever)
 @gente("papeleira", "F")
 def _():
     corpo(PARDA, "#140d08"); camisa(pn("#e9dfc6"), 1., fofa=.010); saia(pn("#b98a3c"), .08, .31, barra=pn("#6b2f22")); colete(pn("#6b2f22"), .97, .045, borda=pn("#e2bd66"), bot=4); xale(pn("#e0cfa2"), pn("#b98a3c"), 1.30, False); cinto(cr("#4a2c18"), off=.044); sapato(cr("#4a2c18")); cabelo("coque", "#1b110a"); brincos(LATAO()); oculos(LATAO())
@@ -135,3 +138,24 @@ def _():
 def _():
     corpo(CLARA, "#5a3216", .07); camisa(pn("#7a8a5a"), .52); calca(pn("#5a4630"), .12, .016, .010); suspensorio(cr("#3a2214")); cinto(cr("#2c1a10")); botas(cr("#4a2c18"), .30); boina(pn("#6b4a34")); cabelo("curto", "#7a4a22", "cheia"); leva("ergue", caneca); leva("cintura"); leva("fecha")
     E.poses = [E.poses[2], E.poses[0], E.poses[1]]
+# ---- gente que se contrata na Casa dos Ofícios (game/empregados.gd): E.obra diz o gesto do trabalho
+@gente("trab_fazendeiro", "M")
+def _():
+    corpo(MORENA, "#3a2212"); camisa(pn("#c9b27a"), .50); calca(pn("#5a6a3a"), .30, .018, .014); suspensorio(cr("#4a2c18")); cinto(cr("#2c1a10")); botas(cr("#4a2c18"), .36, cr("#6a4a2a")); chapeu(estampa(pn("#cfae62"), "listra", hx("#a8823c"), (0, 0, 40), .4), .215, .110, .100, pn("#7a2f22"), .02, .03); cabelo("curto", "#3a2212", "curta"); lenco2(pn("#7a2f22")); bolsinha(125, .99, pn("#b8a070"), .075, .06); E.obra = "golpe"; leva("ombro", enxada); leva("fecha")
+@gente("trab_minerador", "M")
+def _():
+    corpo(CLARA, "#5a2a12", .05); camisa(pn("#8a8274", "po", "#5a5448", 6), .52); calca(pn("#3f3a34"), .12, .018, .014); colete(cr("#5a3f26"), .96, .06, borda=cr("#2c1a10"), bot=3); cinto(cr("#2c1a10"), off=.036, larg=.06); botas(cr("#2f2018"), .40, cr("#5a3a22")); luvas(cr("#5a3a1c"), .03); cupula(ACO(), 1.775, 1.68, .030, .050, LATAO(), .0, volume=.02); cabelo(None, "#6b3014", "longa"); nas_costas(corda_, (-.21, .02, .93), RZ(90) @ RX(8), P); bolsinha(-40, .97, cr("#5a3a1c"), .07, .06); E.obra = "golpe"; leva("ombro", picareta); leva("fecha")
+@gente("trab_aranhas", "F")
+def _():
+    corpo(CLARA, "#1c1418"); camisa(pn("#3a3348"), 1.); saia(pn("#2c2838"), .12, .30, barra=pn("#8a86a8")); corpete(cr("#2a1c26"), pn("#c9c4dc"), 1.03, 1.33); avental(pn("#6a6480"), .50, False, 50, off=.040); cinto(cr("#1c1218"), LATAO(), .044, 1.03, .05); luvas(cr("#4a3a30"), .10); botas(cr("#1c1412"), .34); capuz(pn("#3a3348"), pn("#8a86a8")); cabelo("longo", "#1c1418"); E.obra = "colhe"; leva("quadril", cesto, .15, .11, lambda r, h: [grupo_em(novelo_, p) for p in ((-.05, .02, h), (.06, -.03, h), (0, .06, h + .03))]); leva("ergue", novelo_)
+@gente("trab_cozinheiro", "M")
+def _():
+    corpo(CLARA, "#4a2a14", .13); camisa(pn("#f2ecdf"), .60); calca(pn("#4a4a52"), .12, .018, .012); avental(pn("#f7f2e6", "chef", "#cbb894", 5), .34, True, 66, tira=pn("#e9ddc4")); lenco2(pn("#a8331f")); touca(pn("#f7f2e6"), pn("#e2d8c2")); cabelo("curto", "#4a2a14", "bigode") if False else cabelo("curto", "#4a2a14", "cheia"); sapato(cr("#2c1a10")); E.obra = "mexe"; leva("ergue", concha); leva("cintura")
+@gente("trab_pocoes", "M")
+def _():
+    o = LATAO(); corpo(MORENA, "#c9c4ba"); baixo("#d9ceb4"); casaco(pn("#3a1f4a"), .14, o, None, .030, .05, bot=4); gola(pn("#2a1636"), 1.49, 1.58); cinto(cr("#3a2212"), o, .048, 1.03, .06)
+    for i, (a, c) in enumerate(((-145, (.62, .03, .08)), (-122, (.08, .20, .75)), (-55, (.62, .03, .08)), (-32, (.10, .50, .18)))): p = tronco(rad(a), .985, .066, 1.); torno([(.001, -.035), (.022, -.033), (.024, .012), (.009, .028), (.009, .044)], gema("vidro%d" % i, c, .35), P, p, seg=14); bola(p + V((0, 0, .048)), .011, PAU(), P, seg=8)
+    luvas(cr("#4a2c18"), .06); sapato(cr("#2c1a10")); cabelo("curto", "#cfcac0", "longa"); oculos(o); E.obra = "mexe"; E.pe = True; leva("ergue", frasco); leva("cintura")
+@gente("trab_estabulo", "F")
+def _():
+    corpo(MORENA, "#4a2210"); camisa(estampa(pn("#3a5a7a"), "xadrez", (.55, .50, .40), (9, 0, 12), .15, 1.4), .52); calca(cr("#8a6a42"), .12, .012, .012); colete(cr("#5a3418"), .95, .06, borda=cr("#a5763c"), bot=2); cinto(cr("#2c1a10")); botas(cr("#2c1a10"), .50, cr("#6a4020")); chapeu(cr("#7a5230"), .18, .105, .105, cr("#2c1a10"), -.01, .10); cabelo("longo", "#5a2a12"); nas_costas(corda_, (-.21, .02, .93), RZ(90) @ RX(8), P); E.obra = "escova"; leva("ergue", escova); leva("cintura")

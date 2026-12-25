@@ -5350,5 +5350,17 @@
   "preco": 8,
   "cor": "#5ad06a",
   "forma": "frasco"
+ },
+ "pocao_vida": {
+  "nome": "Poção de Vida",
+  "preco": 5,
+  "cor": "#d8283c",
+  "forma": "frasco"
+ },
+ "pocao_mana": {
+  "nome": "Poção de Mana",
+  "preco": 5,
+  "cor": "#3478e0",
+  "forma": "frasco"
  }
 }

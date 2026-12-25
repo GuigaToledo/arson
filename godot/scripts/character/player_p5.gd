@@ -278,6 +278,9 @@ func _contar_chefe_mochila(tipo: String) -> void:
 
 
 func add_loot(id: String, q := 1) -> bool:
+	if has_meta("empregado"):      # colhido por gente contratada: vai na carga dela
+		load("res://scripts/game/empregados.gd").carregar(self, str(get_meta("empregado")), id, q)
+		return true
 	if not _por_loot(id, q):
 		return false
 	Vila.material(self, id, q)

@@ -7027,6 +7027,15 @@
    "nome": "Olavo, o Moleiro",
    "modelo": "moleiro",
    "casa": "celeiro"
+  },
+  {
+   "nome": "Otília, a Encarregada",
+   "modelo": "encarregada",
+   "casa": "casa_oficios",
+   "pos": [
+    297.8,
+    349.6
+   ]
   }
  ],
  "dorme": {
@@ -7042,7 +7051,8 @@
   "Lívia, a Feirante": "morada_bento",
   "Matias, o Feirante": "morada_marlon",
   "Olavo, o Moleiro": "celeiro",
-  "Breno, o Cavalariço": "estabulo"
+  "Breno, o Cavalariço": "estabulo",
+  "Otília, a Encarregada": "casa_oficios"
  },
  "bonecos": [
   [

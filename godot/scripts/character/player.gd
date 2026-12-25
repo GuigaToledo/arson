@@ -37,6 +37,8 @@ func nivel_de(profissao: String) -> int:
 
 
 func ganhar_profissao(profissao: String, nome: String, pontos_xp: int) -> void:
+	if has_meta("empregado"):
+		return
 	var antes := nivel_de(profissao)
 	pontos_xp = int(round(pontos_xp * CidadeViva.xp_profissao() * Profissoes.ritmo(antes, level)))
 	prof[profissao] = int(prof.get(profissao, 0)) + pontos_xp

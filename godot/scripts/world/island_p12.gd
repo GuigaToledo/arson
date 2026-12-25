@@ -134,6 +134,9 @@ func _spawn_characters(classe: String) -> void:
 	rotina = CityLife.new()
 	rotina.mapa = self
 	add_child(rotina)
+	empregados = load("res://scripts/world/empregados_mundo.gd").new()
+	empregados.ilha = self
+	add_child(empregados)
 	var walker := Npc.new().configure("Viajante",
 		{"skin": Color(0.5, 0.38, 0.3), "under": Color(0.2, 0.17, 0.14), "hair": Color(0.15, 0.1, 0.07), "eyes": Color(0.2, 0.15, 0.1)},
 		["gibao_verde", "calca_tecido", "botas_couro", "capa_viagem"], "S", pts)
