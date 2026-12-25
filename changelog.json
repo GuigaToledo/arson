@@ -1,5 +1,23 @@
 [
  {
+  "versao": "0.27.2",
+  "data": "2026-12-25",
+  "titulo": "Moradores novos, árvores, baú, cantil e fazendas vivas",
+  "itens": [
+   "Os 37 moradores da cidade e da vila foram refeitos, muito mais nítidos e vestidos de acordo com a profissão.",
+   "Árvores, pedras, moitas e minérios novos, em 3D. A batida de cada um agora é igual ao desenho: onde parece que dá para passar, dá.",
+   "Montado, o personagem agora cavalga de verdade, com qualquer conjunto de armadura.",
+   "Baú de casa: tudo aparece aberto, sem precisar de busca, e há o botão Guardar tudo em Equipamentos e em Materiais. Comida, água, poções e o que você está usando ficam com você.",
+   "Cantil na mochila: dá 10 goles. Encha num poço, numa fonte ou na beira da água, com animação. Com sede, a vida e a mana voltam pela metade.",
+   "Plantar e colher papiro e teias: a janela fecha e o personagem faz um por um. As plantas e as teias crescem com o tempo. Cada papiro colhido dá 2 sementes.",
+   "Aranhas macho e fêmea no mapa e no criadouro. Um casal do mesmo nível faz ninho: o macho morre e nascem dois filhotes. Quando lota, os mais fracos dão lugar aos mais fortes.",
+   "O Ceifador ganhou o Gole de Sangue, que cura ele e os aliados dele, e só troca aliados por outros mais fortes.",
+   "Pare o mouse 1 segundo numa magia da barra para ver o nome dela.",
+   "O Grande Sábio liga e desliga na tecla Insert. Agora funciona também em personagem novo, inclusive na missão da vila inicial.",
+   "Editor de mapas com as peças novas."
+  ]
+ },
+ {
   "versao": "0.27.1",
   "data": "2026-12-25",
   "titulo": "Corpo novo do personagem e pose de montar",
