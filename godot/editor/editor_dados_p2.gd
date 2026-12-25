@@ -50,8 +50,7 @@ func _magia(id: String) -> void:
 
 
 func _item_original(id: String) -> EquipmentItem:
-	var caminho := "res://data/items/%s.tres" % id
-	return load(caminho) if ResourceLoader.exists(caminho) else null
+	return ItemDB.Classe.montar(id)
 
 
 func _item(id: String) -> void:

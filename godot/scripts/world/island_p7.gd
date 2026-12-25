@@ -198,8 +198,8 @@ func _teste_aneis() -> void:
 	var eq := player.equipment
 	for s in EquipSlot.all():
 		eq.unequip(s)
-	var a := "anel_energia"
-	var b := "chefe_anel_aracnideo"
+	var a := "anel.3"
+	var b := "anel.4"
 	for id in [a, b]:
 		if not player.bag.has(id):
 			player.bag.append(id)
@@ -303,26 +303,25 @@ func _teste_lojas() -> void:
 		var n: Npc = donos[nome]
 		var b: Building = predios[casas[nome]]
 		var dentro := Rect2(b.og, b.rect.size).grow(6.0).has_point(Iso.to_grid(n.global_position))  # moradores saem e voltam da casa
-		var vende: Array = ItemDB.items.values().filter(func(i): return Lojas.vende(n.get_meta("loja", "mercador"), i))
+		var vende: Array = []
+		for voc in ItemDB.Classe.ESTILOS:
+			vende += ItemDB.Classe.kit(1, voc).map(func(i): return ItemDB.get_item(i)).filter(func(i): return Lojas.vende(n.get_meta("loja", "mercador"), i))
 		print("LOJAS ", nome, " na casa=", dentro, " itens=", vende.size(), " papel=", n.role)
 		ok = ok and dentro and (not vende.is_empty() or n.get_meta("loja", "") in ["padaria", "papelaria", "lenhador"])
-	var barato := ItemDB.items.values().filter(func(i): return Lojas.de_chefe(i) and NpcDialog.item_price(String(i.id)) < 100000)
-	print("LOJAS chefe barato=", barato.size())
-	ok = ok and barato.is_empty()
 	# cada loja só compra o que é dela
 	player.level = 60
 	player.gold = 0
 	for s in EquipSlot.all():
 		player.equipment.unequip(s)
-	player.bag.assign(["chapeu_aprendiz", "elmo_ferro"])
+	player.bag.assign(["classe.1.arcanista.cabeca", "classe.1.necromancer.cabeca"])
 	dlg.open(donos["Joana"], player)
-	dlg._sell_item("elmo_ferro")
-	dlg._sell_item("elmo_ferro")
-	var recusou := player.bag.has("elmo_ferro")
-	dlg._sell_item("chapeu_aprendiz")
-	var pediu := player.bag.has("chapeu_aprendiz")
-	dlg._sell_item("chapeu_aprendiz")
-	var vendeu := not player.bag.has("chapeu_aprendiz") and player.gold > 0
+	dlg._sell_item("classe.1.necromancer.cabeca")
+	dlg._sell_item("classe.1.necromancer.cabeca")
+	var recusou := player.bag.has("classe.1.necromancer.cabeca")
+	dlg._sell_item("classe.1.arcanista.cabeca")
+	var pediu := player.bag.has("classe.1.arcanista.cabeca")
+	dlg._sell_item("classe.1.arcanista.cabeca")
+	var vendeu := not player.bag.has("classe.1.arcanista.cabeca") and player.gold > 0
 	print("LOJAS tecelagem recusa metal=", recusou, " confirma=", pediu, " vende=", vendeu)
 	for t in ["itens", "vender"]:
 		for nome in donos:

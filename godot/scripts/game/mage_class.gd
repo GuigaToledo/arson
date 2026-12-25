@@ -11,8 +11,8 @@ const DATA := {
 	"fogo": {
 		"nome": "Mago do Fogo", "elementos": ["Fogo", "Lava"],
 		"cor": Color(1.0, 0.45, 0.12), "cor2": Color(0.85, 0.2, 0.05),
-		"cajado": "cajado_brasa",
-		"itens": ["capa_lobo_infernal", "saia_lobo_infernal", "escudo_mimico", "cajado_brasa"],
+		"cajado": "classe.1.arcanista.arma",
+		"itens": ["classe.1.arcanista.cabeca", "classe.1.arcanista.peito", "classe.1.arcanista.ombros", "classe.1.arcanista.maos", "classe.1.arcanista.pernas", "classe.1.arcanista.pes", "classe.1.arcanista.capa", "classe.1.arcanista.arma", "classe.1.arcanista.secundaria"],
 		"olhos": Color(1.0, 0.62, 0.15), "nucleo": Color(1, 0.45, 0.08),
 		"desc": "Queima os inimigos com dano contínuo. A lava atordoa quem ela atinge.",
 		"efeitos": "Fogo: queimadura · Lava: queimadura + atordoamento",
@@ -21,8 +21,8 @@ const DATA := {
 	"agua": {
 		"nome": "Mago da Água", "elementos": ["Água", "Gelo"],
 		"cor": Color(0.3, 0.7, 1.0), "cor2": Color(0.7, 0.92, 1.0),
-		"cajado": "cajado_mare",
-		"itens": ["capuz_mare", "manto_mare", "capa_mare", "cajado_mare"],
+		"cajado": "classe.1.arcanista.arma",
+		"itens": ["classe.1.arcanista.cabeca", "classe.1.arcanista.peito", "classe.1.arcanista.ombros", "classe.1.arcanista.maos", "classe.1.arcanista.pernas", "classe.1.arcanista.pes", "classe.1.arcanista.capa", "classe.1.arcanista.arma", "classe.1.arcanista.secundaria"],
 		"olhos": Color(0.4, 0.85, 1.0), "nucleo": Color(0.3, 0.7, 1.0),
 		"desc": "A água impede o alvo de se curar. O gelo congela e deixa os inimigos lentos.",
 		"efeitos": "Água: bloqueia cura · Gelo: congela + lentidão",
@@ -31,8 +31,8 @@ const DATA := {
 	"vento": {
 		"nome": "Mago do Vento", "elementos": ["Vento", "Raio"],
 		"cor": Color(0.75, 0.95, 0.85), "cor2": Color(0.65, 0.6, 1.0),
-		"cajado": "cajado_tempestade",
-		"itens": ["capuz_tempestade", "manto_tempestade", "capa_tempestade", "cajado_tempestade"],
+		"cajado": "classe.1.arcanista.arma",
+		"itens": ["classe.1.arcanista.cabeca", "classe.1.arcanista.peito", "classe.1.arcanista.ombros", "classe.1.arcanista.maos", "classe.1.arcanista.pernas", "classe.1.arcanista.pes", "classe.1.arcanista.capa", "classe.1.arcanista.arma", "classe.1.arcanista.secundaria"],
 		"olhos": Color(0.8, 0.75, 1.0), "nucleo": Color(0.7, 0.65, 1.0),
 		"desc": "O vento afasta os inimigos. O raio eletriza, paralisa e dá choques contínuos.",
 		"efeitos": "Vento: afasta · Raio: eletrizado + paralisia",
@@ -41,8 +41,8 @@ const DATA := {
 	"terra": {
 		"nome": "Mago da Terra", "elementos": ["Natureza", "Terra"],
 		"cor": Color(0.75, 0.55, 0.3), "cor2": Color(0.4, 0.85, 0.3),
-		"cajado": "cajado_raiz",
-		"itens": ["ombreiras_pedra", "manto_raiz", "capa_musgo", "cajado_raiz"],
+		"cajado": "classe.1.druida.arma",
+		"itens": ["classe.1.druida.cabeca", "classe.1.druida.peito", "classe.1.druida.ombros", "classe.1.druida.maos", "classe.1.druida.pernas", "classe.1.druida.pes", "classe.1.druida.capa", "classe.1.druida.arma", "classe.1.druida.secundaria"],
 		"olhos": Color(0.5, 0.95, 0.35), "nucleo": Color(0.45, 0.85, 0.25),
 		"desc": "A terra atordoa. Raízes com espinhos prendem os inimigos no chão e os ferem.",
 		"efeitos": "Terra: atordoamento · Natureza: raízes com espinhos",

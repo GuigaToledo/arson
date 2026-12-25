@@ -1,5 +1,17 @@
 [
  {
+  "versao": "0.26.92",
+  "data": "2026-12-25",
+  "titulo": "Só conjuntos novos",
+  "itens": [
+   "Os equipamentos antigos saíram do jogo de vez: desenhos, ícones e itens.",
+   "Quem ainda tinha algum vestido, na mochila ou no baú recebe a mesma peça do conjunto de nível 1 da sua classe. Runas continuam na peça, e as repetidas viram ouro.",
+   "Anéis e amuletos por nível agora têm o ícone da joia do conjunto daquela faixa.",
+   "Enquanto o desenho de um conjunto está baixando, o personagem aparece com as peças do nível 1 da classe.",
+   "O jogo ficou uns 260 MB mais leve por dentro."
+  ]
+ },
+ {
   "versao": "0.26.91",
   "data": "2026-12-25",
   "titulo": "Conjuntos novos do nível 10",

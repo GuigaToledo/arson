@@ -164,6 +164,9 @@ static var _icons := {}
 static func icon_tex(id: String) -> Texture2D:
 	if id.begins_with("classe."):
 		return ItemDB.Classe.icone(id)
+	if id.begins_with("anel.") or id.begins_with("amu."):      # joia por nível: o desenho 3D da joia do conjunto daquela faixa
+		var nv: int = ItemDB.Classe.nivel_para(int(id.get_slice("#", 0).get_slice("~", 0).get_slice(".", 1)) * 10, ItemDB.vocacao)
+		return ItemDB.Classe.icone(ItemDB.Classe.id_de(maxi(1, nv), ItemDB.vocacao, "anel" if id.begins_with("anel.") else "amuleto"))
 	if not _icons.has(id):
 		var p := "res://assets/itens/%s.png" % str(id).get_slice("~", 0).get_slice("#", 0)
 		_icons[id] = load(p) if ResourceLoader.exists(p) else null

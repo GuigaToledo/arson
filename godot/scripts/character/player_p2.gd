@@ -199,11 +199,18 @@ func _load() -> void:
 				skills.magia = [int(niveis_el[el][0]), 0.0]
 	level = Rules.level_for(xp)
 	call("renovar_itens")
+	_aposentar_bau.call_deferred()      # depois de tudo lido: ele grava o personagem junto
 	_apply_test_max()
 	novas_na_barra()
 	_recalc()
 	hp = max_hp
 	mp = max_mp
+
+
+func _aposentar_bau() -> void:
+	var ganho := HouseStore.aposentar_itens(self)
+	if ganho > 0:
+		Registro.add("item", "Peças antigas repetidas do baú viraram %d de ouro." % ganho)
 
 
 ## Tira ids repetidos da mochila (cada item fabricado já é único; a mesma string várias vezes

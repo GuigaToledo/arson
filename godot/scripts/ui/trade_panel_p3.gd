@@ -263,7 +263,8 @@ func _testes() -> bool:
 		print("TROCA passo falhou: distancia")
 		return false
 	_falso.global_position = player.global_position
-	player.bag = player.START_BAG.duplicate()
+	player.bag = ItemDB.Classe.kit(1, "arcanista")
+	player.equipment.equip(ItemDB.get_item("classe.1.arcanista.peito"))
 	player.gold = 500
 	player.loot = {"osso": 5, "gosma_verde": 3}
 	player.task = {"kind": "coletar", "type": "rato", "item": "gosma_verde", "need": 10, "count": 1, "xp": 1, "ouro": 1, "titulo": "t"}
@@ -272,10 +273,10 @@ func _testes() -> bool:
 	if solto == "" or vestido == "":
 		print("TROCA passo falhou: itens iniciais")
 		return false
-	var receber := "turbante_mistico"
+	var receber := "anel.3"
 	if player.bag.has(receber) or receber == solto:
-		receber = "amuleto_mana"
-	var unico := "varinha_aprendiz#1.2.3"
+		receber = "amu.3"
+	var unico := "classe.10.arcanista.arma#1.2.3"
 	if ItemDB.get_item(unico) == null or player.bag.has(unico):
 		print("TROCA passo falhou: unico")
 		return false

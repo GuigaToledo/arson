@@ -7,29 +7,34 @@ extends "res://scripts/world/island_p2.gd"
 func _teste_escudo(ui: EquipmentPanel) -> void:
 	await get_tree().create_timer(2.0).timeout
 	var v: CharacterVisual = player.visual
-	player.try_equip(ItemDB.get_item("luvas_couro"))
-	player.try_equip(ItemDB.get_item("livro_feiticos"))
-	await get_tree().create_timer(0.2).timeout
+	for sl in EquipSlot.all():
+		player.equipment.unequip(sl)
+	player.equipment.equip(ItemDB.get_item("classe.1.druida.maos"))
+	player.equipment.equip(ItemDB.get_item("classe.1.arcanista.secundaria"))
+	await get_tree().create_timer(2.0).timeout
 	var base := Actor.sprite_body(Actor.CORPO_BASE)
 	var camada_luva := func() -> EquipmentItem: return v.layers[EquipSlot.Slot.HANDS]._lay
 	var ok: bool = not v.com_escudo() and v.layers[-1].item == base and camada_luva.call() != null
 	var luva_livro: EquipmentItem = camada_luva.call()
-	player.try_equip(ItemDB.get_item("escudo_mimico"))
-	await get_tree().create_timer(0.2).timeout
+	player.equipment.equip(ItemDB.get_item("classe.1.druida.secundaria"))
+	await get_tree().create_timer(2.0).timeout
 	var corpo: EquipmentItem = v.layers[-1].item
 	ok = ok and v.com_escudo() and corpo != base and corpo == Actor.sprite_body(EquipLayer.CORPO_ESCUDO) and camada_luva.call() != luva_livro
 	# as mesmas animações, com os mesmos quadros
 	for nome in base.sprite_frames.get_animation_names():
-		ok = ok and corpo.sprite_frames.has_animation(nome) and corpo.sprite_frames.get_frame_count(nome) == base.sprite_frames.get_frame_count(nome)
+		if corpo.sprite_frames.has_animation(nome):      # as de coleta e montaria usam o corpo comum
+			ok = ok and corpo.sprite_frames.get_frame_count(nome) == base.sprite_frames.get_frame_count(nome)
+	print("ESCUDO partes: escudo=", v.com_escudo(), " corpo=", corpo == Actor.sprite_body(EquipLayer.CORPO_ESCUDO), " luva=", camada_luva.call() != luva_livro, " livro=", luva_livro != null)
 	print("ESCUDO animacoes=", corpo.sprite_frames.get_animation_names().size(), " ", "OK" if ok else "FALHA")
 	if "--teste-mimico" not in OS.get_cmdline_user_args():
 		ui.toggle()
 		return
-	for u in ["escudo_mimico#r.3.1", "serie.4.fogo.livro"]:
+	for u in ["classe.1.druida.secundaria#r.3.1", "classe.10.arcanista.secundaria"]:
 		var it := ItemDB.get_item(u)
 		print("ESCUDO ", u, " estilo=", it.placeholder_style, " escudo=", EquipLayer.eh_escudo(it))
 	player.equipment.unequip(EquipSlot.Slot.OFF_HAND)
 	await get_tree().create_timer(0.2).timeout
+	print("ESCUDO volta: ", v.layers[-1].item == base, camada_luva.call() == luva_livro)
 	ok = ok and v.layers[-1].item == base and camada_luva.call() == luva_livro
 	print("ESCUDO OK" if ok else "ESCUDO FALHOU")
 

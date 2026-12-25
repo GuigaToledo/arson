@@ -136,7 +136,7 @@ var _pers_preso := 0.0
 var _pers_rota := false
 ## Espaços a mais das bolsas de antes (hoje a bolsa só vem de missão).
 var espaco_bolsa := 0
-const START_BAG := ["varinha_aprendiz", "livro_feiticos", "chapeu_aprendiz", "sandalias", "capa_lobo_infernal", "saia_lobo_infernal", "escudo_mimico"]
+const START_BAG := []
 
 
 ## Bolsa de saque: id do material -> quantidade (vende no Brann).

@@ -1,7 +1,6 @@
 extends Node
-## Catálogo de itens (autoload "ItemDB"). Lê todos os .tres de res://data/items/.
+## Catálogo de itens (autoload "ItemDB"): todos são montados pelo id (conjuntos por classe, anéis e amuletos).
 
-const ITEMS_DIR := "res://data/items"
 const Series := preload("res://scripts/equipment/item_series.gd")
 const Classe := preload("res://scripts/equipment/item_classe.gd")
 const Aneis := preload("res://scripts/equipment/aneis.gd")
@@ -9,20 +8,11 @@ const Amuletos := preload("res://scripts/equipment/amuletos.gd")
 const RUNAS := "res://scripts/game/runas.gd"
 
 var items: Dictionary = {}
+## Classe de quem joga: o que ainda citar um item que saiu do jogo mostra a peça de nível 1 dela.
+var vocacao := "arcanista"
 
 
 func _ready() -> void:
-	var dir := DirAccess.open(ITEMS_DIR)
-	if dir == null:
-		push_error("ItemDB: pasta de itens não encontrada")
-		return
-	for f in dir.get_files():
-		var file := f.trim_suffix(".remap")
-		if not (file.ends_with(".tres") or file.ends_with(".res")):
-			continue
-		var res = load(ITEMS_DIR + "/" + file)
-		if res is EquipmentItem:
-			items[res.id] = res
 	_aplicar_ajustes()
 
 
@@ -53,6 +43,8 @@ func _aplicar_ajustes() -> void:
 func get_item(id) -> EquipmentItem:
 	var s := str(id)
 	var it: EquipmentItem = items.get(StringName(s))
+	if it == null and not s.begins_with("serie.") and not Classe.ficha_antiga(s).is_empty():
+		return get_item(Classe.aposentar(s, vocacao))      # saiu do jogo
 	if it == null and s.contains("~"):
 		# item com runas gravadas: o base mais os bônus escritos no id
 		var base := get_item(s.get_slice("~", 0))

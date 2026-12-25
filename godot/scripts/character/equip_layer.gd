@@ -19,7 +19,7 @@ var _lay_ac_spr: AnimatedSprite2D
 const Classe := preload("res://scripts/equipment/item_classe.gd")
 ## Folha em uso (as dos conjuntos por classe chegam depois: conferir() troca quando chegam).
 var _veio := ""
-## Armadura toda do mesmo conjunto: 1 = a folha única está chegando (usa o desenho antigo), 2 = ela já desenha esta peça.
+## Armadura toda do mesmo conjunto: 1 = a folha única está chegando (usa as peças do nível 1), 2 = ela já desenha esta peça.
 var inteiro := 0
 
 
@@ -70,7 +70,6 @@ func set_item(it: EquipmentItem) -> void:
 	queue_redraw()
 
 
-const LUVAS_ESCUDO := "res://assets/equip/gloves_escudo/sprites.json"
 const CORPO_ESCUDO := "res://assets/personagens/base_escudo/sprites.json"
 
 
@@ -81,10 +80,10 @@ static func eh_escudo(it: EquipmentItem) -> bool:
 
 ## Uma folha de conjunto chegou: refaz a camada se for a dela.
 func conferir() -> void:
-	if item == null or slot < 0 or slot == CharacterVisual.CAPE_FRONT or inteiro > 0 or not String(item.id).begins_with("classe."):
+	if item == null or slot < 0 or slot == CharacterVisual.CAPE_FRONT or inteiro > 1 or not String(item.id).begins_with("classe."):
 		return
 	var dono := get_parent() as CharacterVisual
-	var c := camada(item, dono != null and dono.com_escudo())
+	var c := camada(item, dono != null and dono.com_escudo(), inteiro == 1)
 	if not c.is_empty() and str(c[0]) != _veio:
 		set_item(item)
 
@@ -102,12 +101,9 @@ static func _tint(c: Color, ref: float) -> Color:
 ## modelo próprio (pasta com o nome do item) têm as cores no desenho; os outros usam o desenho
 ## do estilo, tingido com as cores do item. Vazio se não houver camada.
 static func camada(it: EquipmentItem, com_escudo := false, sem_classe := false) -> Array:
-	var da_classe := "" if sem_classe else Classe.folha(it, com_escudo)
+	var da_classe := Classe.folha(it, com_escudo, sem_classe)
 	if da_classe != "":
 		return [da_classe, Color.WHITE, Color.WHITE]
-	# com o escudo mímico vestido, as luvas são as da mão fechada na alça
-	if com_escudo and String(it.placeholder_style) == "gloves" and FileAccess.file_exists(LUVAS_ESCUDO):
-		return [LUVAS_ESCUDO, _tint(it.placeholder_color, 0.8), _tint(it.placeholder_accent, 0.85)]
 	if it.has_meta("modelo"):
 		# arma de nível alto: usa o desenho 3D de outro item, com um leve tom
 		var emprestado := "res://assets/equip/%s/sprites.json" % str(it.get_meta("modelo"))

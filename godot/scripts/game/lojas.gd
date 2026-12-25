@@ -7,7 +7,7 @@ const DONOS := {"Brann": "mercador", "Nadira": "mercador", "Borin": "ferreiro", 
 ## Formas desenhadas que são de tecido.
 const TECIDO := ["hood", "wizardhat", "turban", "robe", "kilt", "wolfskirt", "pants", "cape", "wolfcape", "sandals", "apron"]
 const SAUDACAO := {
-	"mercador": "Olá, %s! Compro de tudo. Vendo poções e, para quem tem ouro de sobra, relíquias dos chefes.",
+	"mercador": "Olá, %s! Compro de tudo. Vendo poções e as peças da sua classe.",
 	"ferreiro": "Bem-vindo à forja, %s. Vendo e compro armas, escudos, joias e armaduras de metal.",
 	"padaria": "Bom dia, %s! Pão quentinho, biscoito, queijo, torta e ensopado. Quem está de barriga cheia recupera vida e mana em dobro.",
 	"biblioteca": "Seja bem-vindo à biblioteca, %s. Livros de magia, grimórios e tomos: compro e vendo.",

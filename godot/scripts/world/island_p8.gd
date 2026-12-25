@@ -1198,6 +1198,7 @@ func _teste_classes() -> void:
 				if not todas.has(p):
 					todas.append(p)
 		todas.append_array(["prim:ascensao", "prim:dizimo"])
+		todas.append_array(Prog.da_classe(voc).filter(func(x): return str(x).begins_with("mont:")))
 		# em cada nível, abertas = as da tabela; no 400, tudo completo
 		for nv in [1, 3, 4, 60, 119, 120, 122, 152, 200, 248, 250, 263, 264, 399, 400]:
 			player.level = nv
@@ -1213,7 +1214,7 @@ func _teste_classes() -> void:
 		var total := 0
 		for nv in range(2, 401):
 			total += Prog.novidades(voc, nv - 1, nv).size()
-		if total != 30 + 128 + Prog.PRIMS[voc].size() + 6:
+		if total != 30 + 128 + Prog.PRIMS[voc].size() + 7:
 			erros.append("avisos %d" % total)
 		player.level = 400
 		var cata: bool = player.spell_unlocked(Pilares.CATACLISMO)

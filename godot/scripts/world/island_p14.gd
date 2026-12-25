@@ -206,8 +206,6 @@ func start_game(slot: int) -> void:
 		call("_teste_fps_partes")
 	if "--teste-premios" in _test_args():
 		_teste_premios(dlg)
-	if "--teste-conjuntos" in _test_args():
-		_teste_conjuntos(hud)
 	if "--teste-variantes" in _test_args():
 		_teste_variantes()
 	if "--teste-combos" in _test_args():
@@ -370,8 +368,6 @@ func start_game(slot: int) -> void:
 		_teste_venda()
 	if "--teste-balanco" in _test_args():
 		_teste_balanco()
-	if "--teste-series" in _test_args():
-		_teste_series()
 	if "--teste-voo" in _test_args():
 		_teste_voo()
 	if "--teste-arvores" in _test_args():
@@ -494,16 +490,6 @@ func start_game(slot: int) -> void:
 			for k in 3:
 				await get_tree().create_timer(3.0).timeout
 				print("TESTE fps=", Engine.get_frames_per_second(), " objetos=", Performance.get_monitor(Performance.OBJECT_NODE_COUNT), " desenhos=", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), " cpu_ms=", snappedf(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, 0.01))
-		if str(arg) == "--teste-itens":
-			var mp0 := player.max_mp
-			player.equipment.unequip(EquipSlot.Slot.HEAD)
-			var neg := player.try_equip(ItemDB.get_item("diadema_arcano")) if player.level < 35 else false
-			player.level = 40
-			player._recalc()
-			for id in ["chapeu_feiticeiro", "manto_arquimago", "calca_encantada", "botas_macias", "capa_estelar", "tomo_ancestral", "cetro_magma", "amuleto_mana", "anel_energia"]:
-				player.give_item(id)
-				player.try_equip(ItemDB.get_item(id))
-			print("TESTE itens recusou_sem_nivel=", not neg, " atributos=", player.gear(), " mana_max=", int(mp0), "->", int(player.max_mp), " bolsa=", player.bag.size())
 		if str(arg) == "--teste-progressao":
 			player._reset_skills()
 			var b0 := player.elem_b()

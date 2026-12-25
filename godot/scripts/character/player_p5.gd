@@ -194,7 +194,7 @@ func _init() -> void:
 		"core": true,
 	}
 	body_path = "res://assets/personagens/mago/corpo.tres"
-	start_items = ["capa_lobo_infernal", "saia_lobo_infernal", "escudo_mimico", "cajado_brasa"]
+	start_items = ItemDB.Classe.kit(1, "arcanista")
 
 
 func espacos() -> int:
@@ -476,11 +476,12 @@ func vestir_mochila() -> void:
 		equipment.equip(ItemDB.get_item(nova))
 
 
-## Troca o que é antigo pela mesma peça do conjunto da classe. A repetida vira ouro. Devolve quantas trocou.
+## Troca o que é antigo pela mesma peça do conjunto de nível 1 da classe. A repetida vira ouro. Devolve quantas trocou.
 func renovar_itens() -> int:
 	var C = ItemDB.Classe
 	if not C.ESTILOS.has(vocacao):
 		return 0
+	ItemDB.vocacao = vocacao
 	# bolsa de antes: guarda os espaços que ela dava
 	var costas: EquipmentItem = equipment.get_item(EquipSlot.Slot.BACKPACK)
 	if costas != null and bag.has(String(costas.id)):
@@ -507,7 +508,7 @@ func renovar_itens() -> int:
 		if not C.antigo(id):
 			continue
 		var velho := ItemDB.get_item(id)
-		var novo: String = C.renovar(id, vocacao, level)
+		var novo: String = C.aposentar(id, vocacao)
 		if velho == null or C.antigo(novo) or C.espacos_antigos(novo) > 0:
 			troca[id] = ""
 			continue

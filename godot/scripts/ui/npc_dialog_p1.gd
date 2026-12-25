@@ -13,7 +13,6 @@ const GOLD := UiKit.TEXTO
 const DIM := UiKit.DIM
 
 ## Preço fixo de alguns itens das lojas: [id, preço]. O resto sai de item_price().
-const SHOP := [["varinha_aprendiz", 30], ["livro_feiticos", 40], ["chapeu_aprendiz", 40], ["sandalias", 20], ["manto_estudioso", 60], ["saia_linho", 30], ["colar_protecao", 150], ["turbante_mistico", 300], ["botas_ligeiras", 350], ["amuleto_mana", 400]]
 
 
 static var inst: NpcDialog
@@ -172,14 +171,11 @@ func _comer_aqui(id: String, preco: int) -> void:
 		call("_render", "Que delícia! Barriga cheia por %d min: vida e mana em dobro." % int(ceil(player.saciedade / 60.0)))
 
 
-## Preço de um equipamento: o da tabela SHOP, ou nível e atributos. Chefe custa o triplo.
+## Preço de um equipamento: conforme o nível e os atributos. Chefe custa o triplo.
 static func item_price(id: String) -> int:
 	var o = Ajustes.secao("itens").get(id.get_slice("~", 0).get_slice("#", 0), {})
 	if o.has("preco"):
 		return int(o.preco)
-	for linha in SHOP:
-		if String(linha[0]) == id:
-			return int(linha[1])
 	var it := ItemDB.get_item(id)
 	if it == null:
 		return 0

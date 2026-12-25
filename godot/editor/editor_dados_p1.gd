@@ -43,9 +43,12 @@ var _chaves: Array = []
 
 func _ids_itens() -> Array:
 	var out: Array = []
-	for id in ItemDB.items:
-		if not String(id).contains("#"):
-			out.append(String(id))
+	for voc in ItemDB.Classe.ESTILOS:      # os itens do jogo são os conjuntos por classe
+		for nv in ItemDB.Classe.niveis(voc):
+			out.append_array(ItemDB.Classe.kit(nv, voc))
+	for id in ed.ajustes.get("itens", {}):
+		if not out.has(str(id)):
+			out.append(str(id))
 	out.sort()
 	return out
 

@@ -272,6 +272,34 @@ static func guardar_item(p: Player, id: String) -> String:
 	return ""
 
 
+## O que é antigo no baú vira a peça de nível 1 da classe de quem entrou. A repetida vira ouro (devolvido).
+static func aposentar_itens(p) -> int:
+	conferir()
+	if segura > 0 or p.segura_save > 0 or not ItemDB.Classe.ESTILOS.has(p.vocacao) or not itens.any(func(i): return ItemDB.Classe.antigo(str(i))):
+		return 0
+	if FileAccess.file_exists(arquivo) and not FileAccess.file_exists(arquivo + ".antes_dos_conjuntos"):
+		DirAccess.copy_absolute(ProjectSettings.globalize_path(arquivo), ProjectSettings.globalize_path(arquivo + ".antes_dos_conjuntos"))
+	var ganho := 0
+	var fica := itens.filter(func(i): return not ItemDB.Classe.antigo(str(i)))
+	for id in itens:
+		if not ItemDB.Classe.antigo(str(id)):
+			continue
+		var novo: String = ItemDB.Classe.aposentar(str(id), p.vocacao)
+		if ItemDB.Classe.antigo(novo):
+			continue      # item que nunca existiu
+		if ItemDB.Classe.espacos_antigos(novo) > 0:
+			p.espaco_bolsa = maxi(p.espaco_bolsa, ItemDB.Classe.espacos_antigos(novo))
+		elif fica.has(novo) or (not novo.contains("~") and fica.any(func(t): return ItemVariants.base_id(str(t)) == novo)):
+			ganho += p.preco_de_venda(ItemDB.get_item(str(id)))
+		else:
+			fica.append(novo)
+			ItemDB.get_item(novo)
+	itens = fica
+	p.gold += ganho
+	gravar_com(p)
+	return ganho
+
+
 static func pegar_item(p: Player, id: String) -> String:
 	conferir()
 	if not itens.has(id):
@@ -282,7 +310,7 @@ static func pegar_item(p: Player, id: String) -> String:
 		return "Sua mochila está cheia."
 	itens.erase(id)
 	# peça antiga guardada: sai do baú já como a do conjunto de quem pega
-	var novo: String = ItemDB.Classe.renovar(id, p.vocacao, p.level)
+	var novo: String = ItemDB.Classe.aposentar(id, p.vocacao)
 	if ItemDB.Classe.espacos_antigos(novo) > 0:
 		p.espaco_bolsa = maxi(p.espaco_bolsa, ItemDB.Classe.espacos_antigos(novo))
 		gravar_com(p)

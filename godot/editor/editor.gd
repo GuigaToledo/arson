@@ -186,16 +186,16 @@ func _teste_dados() -> bool:
 	var m: Dictionary = monstros.rato_gigante
 	m.hp = 999
 	m["habilidades"] = [dados._catalogo()[0][2].duplicate(true)]
-	m["itens_caem"] = [["capuz_aprendiz", 0.5]]
+	m["itens_caem"] = [["classe.1.arcanista.cabeca", 0.5]]
 	dados.atual = "rato"
 	var travou: bool = not dados.apagar()
 	dados._gravar_ajuste("magias", "fogo:1", "mana", 55.0, 12.0)
 	dados._gravar_ajuste("classes", "fogo", "dano", 1.5, 1.0)
 	dados._gravar_ajuste("classes", "agua", "dano", 1.0, 1.0)
 	dados.categoria = "itens"
-	dados.atual = "capuz_aprendiz"
+	dados.atual = "classe.1.arcanista.cabeca"
 	var item: bool = dados.duplicar("capuz_real")
-	ok = ok and item and travou and ajustes.itens.capuz_real.base == "capuz_aprendiz" and not ajustes.classes.has("agua") and ItemDB.get_item("capuz_real") != null
+	ok = ok and item and travou and ajustes.itens.capuz_real.base == "classe.1.arcanista.cabeca" and not ajustes.classes.has("agua") and ItemDB.get_item("capuz_real") != null
 	modo_dados(false)
 	ferramenta = "spawn"
 	spawn_novo = "rato_gigante"

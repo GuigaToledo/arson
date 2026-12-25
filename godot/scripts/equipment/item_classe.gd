@@ -12,7 +12,7 @@ const ARMADURA := ["cabeca", "peito", "ombros", "maos", "pernas", "pes", "capa"]
 const S := EquipSlot.Slot
 const SLOTS := {"cabeca": S.HEAD, "peito": S.CHEST, "ombros": S.SHOULDERS, "maos": S.HANDS, "pernas": S.LEGS, "pes": S.FEET, "capa": S.CAPE,
 	"arma": S.MAIN_HAND, "secundaria": S.OFF_HAND, "anel": S.RING_1, "amuleto": S.ACCESSORIES, "mochila": S.BACKPACK}
-## Desenho antigo usado só enquanto o pacote do conjunto não chega.
+## Tipo de cada peça (tecido, metal, cajado, livro...): lojas, brilho e variações usam.
 const ESTILOS := {
 	"necromancer": ["helm", "plate", "pauldron", "gauntlets", "greaves", "sabatons", "cape", "staff", "mimic", "ring", "amulet", "mochila"],
 	"arcanista": ["hood", "robe", "pauldron", "gloves", "pants", "sandals", "cape", "staff", "book", "ring", "amulet", "mochila"],
@@ -147,7 +147,7 @@ static func icone(id: String) -> Texture2D:
 
 
 ## Folha 3D da peça vestida ("" = não tem ou ainda não chegou). A mão esquerda muda com o que ela segura.
-static func folha(it: EquipmentItem, com_escudo: bool) -> String:
+static func folha(it: EquipmentItem, com_escudo: bool, basica := false) -> String:
 	var p := partes(String(it.id))
 	if p.is_empty() or p[2] == "anel" or p[2] == "amuleto":
 		return ""
@@ -155,6 +155,10 @@ static func folha(it: EquipmentItem, com_escudo: bool) -> String:
 	if peca == "maos" and com_escudo != (p[1] != "arcanista"):
 		peca = "maos_b"
 	var conj := "%s_%d" % [p[1], p[0]]
+	if not basica and Arte.tem(conj, peca):
+		return "conj:%s/%s" % [conj, peca]
+	# enquanto o pacote não chega: o conjunto de nível 1 da classe, que vem com o jogo
+	conj = "%s_1" % p[1]
 	return "conj:%s/%s" % [conj, peca] if Arte.tem(conj, peca) else ""
 
 
@@ -273,19 +277,41 @@ static func antigo(id: String) -> bool:
 	return not (id.begins_with("classe.") or id.begins_with("anel.") or id.begins_with("amu."))
 
 
+static var _antigos = null
+
+
+## [espaço, nível] de um item que saiu do jogo (data/itens_antigos.json) ou de um "serie.*"; vazio se não existe.
+static func ficha_antiga(id: String) -> Array:
+	if _antigos == null:
+		_antigos = JSON.parse_string(FileAccess.get_file_as_string("res://data/itens_antigos.json"))
+	var a = _antigos.get(id.get_slice("~", 0).get_slice("#", 0))
+	if a != null:
+		return [int(a[0]), int(a[1])]
+	if id.begins_with("serie."):
+		var it: EquipmentItem = (Engine.get_main_loop() as SceneTree).root.get_node("ItemDB").get_item(id)      # pelo nó: o ItemDB carrega este arquivo
+		if it != null:
+			return [it.slot, it.level_req]
+	return []
+
+
+## Troca do que o jogador já tinha: sempre a peça do conjunto de nível 1 da classe (ordem do dono, 25/12).
+static func aposentar(id: String, voc: String) -> String:
+	return renovar(id, voc, 1)
+
+
 ## O item novo no lugar de um antigo: a mesma peça no conjunto da classe, até 24 níveis acima se o personagem já alcança.
 ## Runas, páginas e raridade continuam. Os outros ids voltam iguais.
 static func renovar(id: String, voc: String, nivel: int) -> String:
 	if not ESTILOS.has(voc) or not antigo(id):
 		return id
-	var it: EquipmentItem = (Engine.get_main_loop() as SceneTree).root.get_node("ItemDB").get_item(id)      # pelo nó: o ItemDB carrega este arquivo
-	if it == null:
+	var velha := ficha_antiga(id)
+	if velha.is_empty():
 		return id
-	var slot: int = S.RING_1 if it.slot == S.RING_2 else it.slot
+	var slot: int = S.RING_1 if velha[0] == S.RING_2 else velha[0]
 	var peca = SLOTS.find_key(slot)
 	if peca == null:
 		return id
-	var novo := id_de(maxi(1, nivel_para(mini(it.level_req + PASSO - 1, maxi(nivel, 1)), voc)), voc, peca)
+	var novo := id_de(maxi(1, nivel_para(mini(velha[1] + PASSO - 1, maxi(nivel, 1)), voc)), voc, peca)
 	if id.contains("#r."):
 		novo += "#" + id.get_slice("~", 0).get_slice("#", 1)
 	return novo + ("~" + id.get_slice("~", 1) if id.contains("~") else "")

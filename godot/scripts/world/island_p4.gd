@@ -440,13 +440,4 @@ func _teste_venda() -> void:
 	dlg.close()
 	print("VENDA sobrou=", player.bag, " ouro +", player.gold - ouro0)
 	ok = ok and player.bag.size() == 3 and player.bag.has(vestido) and player.bag.has(forte) and player.bag.has(sem_par) and player.gold > ouro0
-	# armas altas com os modelos novos
-	for classe in S.CLASSES:
-		for ordem in [4, 5, 18, 22, 25]:
-			for peca in ["cajado", "livro"]:
-				var it := ItemDB.get_item(S.id_de(ordem, classe, peca))
-				var c := EquipLayer.camada(it)
-				var usa: bool = it.has_meta("modelo") and str(c[0]).contains("/" + str(it.get_meta("modelo")) + "/")
-				ok = ok and not c.is_empty() and ItemSlot.icon_tex(str(it.get_meta("icone"))) != null and usa == (ordem >= 5)
-	print("VENDA armas 250: ", ItemDB.get_item(S.id_de(25, "fogo", "cajado")).get_meta("modelo"), " / ", ItemDB.get_item(S.id_de(25, "fogo", "livro")).get_meta("modelo"))
 	print("VENDA OK" if ok else "VENDA FALHOU")

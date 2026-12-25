@@ -99,6 +99,8 @@ func _rodar() -> void:
 	player.chefes_mortos = []
 	player.ferramentas = []
 	player.casa = ""
+	for sl in EquipSlot.all():
+		player.equipment.unequip(sl)
 	player.bag.clear()
 	player.loot = {}
 	player.prof = {}

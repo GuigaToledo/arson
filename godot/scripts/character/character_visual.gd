@@ -185,7 +185,9 @@ func _conferir_conjunto() -> void:
 
 
 func _chegou_folha(conj: String, peca: String) -> void:
-	if equipment == null or not equipment.all().values().any(func(it): return Classe.conjunto(String(it.id)) == conj):
+	if equipment == null or not equipment.all().values().any(func(it):
+		var c := Classe.conjunto(String(it.id))
+		return c == conj or (c != "" and c.get_slice("_", 0) + "_1" == conj)):      # as do nível 1 cobrem as que ainda não chegaram
 		return
 	_conferir_conjunto()
 	if peca == "completo":

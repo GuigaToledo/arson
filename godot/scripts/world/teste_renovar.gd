@@ -35,7 +35,7 @@ static func run(ilha) -> void:
 		p.renovar_itens()
 		if p.bag.any(func(i): return C.antigo(str(i))) or p.equipment.to_ids().values().any(func(i): return C.antigo(str(i))):
 			f.append("%s: sobrou antigo %s" % [voc, p.bag])
-		if not p.bag.has("classe.100.%s.peito" % voc) or p.equipment.get_item(S.CHEST) == null:
+		if not p.bag.has("classe.1.%s.peito" % voc) or p.equipment.get_item(S.CHEST) == null:
 			f.append("%s: peito %s" % [voc, p.bag])
 		var arma: EquipmentItem = p.equipment.get_item(S.MAIN_HAND)
 		if arma == null or Runas.runas_de(String(arma.id)).size() != 1:
@@ -77,6 +77,20 @@ static func run(ilha) -> void:
 			f.append("%s: %d peças de armadura" % [voc, feitas])
 		if not Livros.eh_livro(p.peca_da_oficina(5, "livro")):
 			f.append("%s: livro" % voc)
+		# baú: vira nível 1, repetida vira ouro
+		var casa := [HouseStore.itens.duplicate(), HouseStore.arquivo]
+		HouseStore.itens = ["chapeu_feiticeiro#set.arcanista", "elmo_ferro", "manto_mare", "serie.20.%s.cajado~fogo-2-1||78" % cl, "anel.4", "classe.75.%s.capa" % voc]
+		p.segura_save = 0
+		var g0: int = p.gold
+		HouseStore.aposentar_itens(p)
+		p.segura_save = 1
+		var b2: Array = HouseStore.itens
+		if b2.size() != 5 or b2.any(func(i): return C.antigo(str(i))) or not b2.has("classe.1.%s.cabeca" % voc) or not b2.has("classe.1.%s.peito" % voc) or p.gold <= g0:
+			f.append("%s: baú %s" % [voc, b2])
+		HouseStore.itens = casa[0]
+	for id: String in JSON.parse_string(FileAccess.get_file_as_string("res://data/itens_antigos.json")):
+		if ItemDB.get_item(id) == null or C.partes(C.aposentar(id, "druida")).is_empty():
+			f.append("antigo sem troca: " + id)
 	for g: String in Joalheria.GEMAS:
 		var liso := ItemDB.get_item("anel.10")
 		var com := ItemDB.get_item("anel.10#j.%s.1" % g)

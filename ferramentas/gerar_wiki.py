@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Gera wiki.json (lido por wiki.html) a partir dos dados do próprio jogo:
 classes (mage_class.gd), magias (spellbook.gd), monstros (data/monstros.json),
-regiões (data/regioes.json), itens (data/items/*.tres) e NPCs (lista abaixo).
+regiões (data/regioes.json), conjuntos por classe (data/conjuntos_classe.json) e NPCs (lista abaixo).
 Roda no GitHub Actions a cada publicação, então a wiki nunca fica desatualizada.
 
 uso: python3 ferramentas/gerar_wiki.py <saida/wiki.json>
@@ -38,16 +38,7 @@ for m in re.finditer(r'"(\w+)": \{\s*"nome": "([^"]+)", "elementos": \[([^\]]*)\
     classes.append({'id': m.group(1), 'nome': m.group(2), 'elementos': els, 'desc': m.group(4),
                     'fusoes': f})
 
-itens = []
-for f in sorted(glob.glob(f'{G}/data/items/*.tres')):
-    t = open(f, encoding='utf-8').read()
-    get = lambda k, d='': (re.search(rf'^{k} = (.*)$', t, re.M) or [None, d])[1]
-    stats = {}
-    st = get('stats', '{}')
-    for k, v in re.findall(r'"(\w+)": (-?[\d.]+)', st):
-        stats[k] = float(v) if '.' in v else int(v)
-    itens.append({'id': os.path.basename(f)[:-5], 'nome': get('display_name').strip('"'), 'tipo': get('item_type', '"armadura"').strip('"'),
-                  'slot': int(get('slot', '1')), 'nivel': int(get('level_req', '1')), 'atributos': stats})
+itens = []      # os itens soltos saíram do jogo: só há conjuntos por classe, anéis e amuletos
 
 ajustes = json.load(open(f'{G}/data/ajustes.json', encoding='utf-8')) if os.path.exists(f'{G}/data/ajustes.json') else {}
 for chave, mud in ajustes.get('itens', {}).items():
@@ -79,7 +70,7 @@ for k, m in mons_raw.items():
 monstros.sort(key=lambda x: (x['chefe'], x['nivel'], x['xp']))
 _nomes = {i['id']: i['nome'] for i in itens}
 for m in monstros:
-    m['drop'] = ('%s (%d%%)' % (_nomes.get(m['drop'], m['drop']), round(m['drop_chance'] * 100))) if m['drop'] else ''
+    m['drop'] = 'Peça do conjunto da classe (%d%%)' % round(m['drop_chance'] * 100) if m['drop'] else ''
 
 regioes = json.load(open(f'{G}/data/regioes.json', encoding='utf-8')) if os.path.exists(f'{G}/data/regioes.json') else []
 regioes = [{'nome': r['nome'], 'desc': r['desc'], 'monstros': [m['nome'] for m in monstros if m['regiao'] == r['nome']]} for r in regioes]
@@ -189,15 +180,6 @@ for m in re.finditer(r'"(\w+)": \[([^\]]*)\]', bloco):
     for v in gd_strings(m.group(2)):
         variantes.append([TIPO.get(m.group(1), m.group(1)), var_info[v][0], var_info[v][1]])
 
-conjuntos = []
-for m in re.finditer(r'"(\w+)": \{"nome": "([^"]+)", "nivel": (\d+),.*?"pecas": \[(.*?)\],\s*"atributos": (\{.*?\}), "dois": (\{.*?\}),\s*"quatro": "([^"]+)"', ler('scripts/equipment/item_sets.gd'), re.S):
-    pecas = []
-    for _, rotulo in re.findall(r'\["(\w+)", "([^"]+)"\]', m.group(4)):
-        pecas.append(rotulo)
-    conjuntos.append({'titulo': '%s (nível %s)' % (m.group(2), m.group(3)), 'itens': [
-        'Peças: ' + ', '.join(pecas), 'Cada peça: atributos do seu espaço no nível %d' % (int(m.group(3)) + 3),
-        '2 peças vestidas: ' + atributos(m.group(6)), '4 peças vestidas: ' + m.group(7)]})
-
 casas = [[n, p + ' de ouro', e + ' espaços'] for n, p, e in re.findall(r'"casa_\d+": \["([^"]+)", (\d+), (\d+)\]', ler('scripts/game/house_store.gd'))]
 
 iv = ler('scripts/equipment/item_variants.gd')
@@ -280,29 +262,22 @@ paginas = {
         {'titulo': 'Mochila cheia', 'itens': [
             'Saque e equipamentos de monstros comuns ficam no chão (não entram)',
             'Prêmios de chefe, baú de acampamento e missão entram mesmo assim e aparecem em vermelho']},
-        {'titulo': 'Conjuntos por nível', 'texto': 'Um conjunto para cada classe a cada 10 níveis, do 10 ao 500, com 9 peças: cabeça, peito, ombros, luvas, pernas, botas, capa, cajado e livro. Vestindo 4 peças do mesmo conjunto você ganha o bônus da tabela.',
-         'tabela': {'cab': ['Nível', 'Conjunto', 'Bônus com 4 peças'], 'linhas': serie_linhas}},
-        {'titulo': 'Como conseguir os conjuntos por nível', 'itens': [
-            'Monstros deixam peças da sua classe perto do nível deles, sem passar muito do seu: chance pequena nos comuns, maior nos elites e certa nos chefes',
-            'Também saem de baús de acampamento e das recompensas de missões',
-            'Brann vende as peças da sua classe do conjunto atual e do próximo',
-            'A partir do conjunto de nível 50, vestir 4 peças envolve o mago numa aura',
-            'A partir do nível 50 cajados e livros usam modelos mais detalhados']},
+        {'titulo': 'Como conseguir as peças da sua classe', 'itens': [
+            'Chefes e baús de acampamento deixam peças do conjunto perto do nível deles',
+            'As profissões fazem todas as peças; a guilda oferece arma e livro ou escudo',
+            'Brann vende as peças da sua classe do conjunto atual e do próximo']},
         {'titulo': 'Vender tudo', 'texto': 'O botão Vender todo o saque, na loja, também leva os equipamentos que não servem mais. Ele mostra a lista e pede confirmação.', 'itens': [
             'Nunca vende o que está vestido',
             'Equipamentos de outro elemento são vendidos em qualquer nível',
             'Os demais só quando são mais fracos que o vestido no mesmo espaço e não pedem um nível maior',
             'Se o espaço estiver vazio, o item fica com você']},
-        {'titulo': 'Conjuntos', 'texto': 'Itens de moldura verde. Caem de chefes, baús de acampamento e, raramente, de elites, e podem aparecer nas recompensas de missões. Nenhum é vendido.'},
-    ] + conjuntos + [
         {'titulo': 'Atributos e nível', 'itens': [
             'Os atributos saem do espaço e do nível do item: quanto maior o nível, maiores os atributos',
-            'Itens especiais valem alguns níveis a mais: chefe e conjunto verde 3, únicos 1 a 3, recompensa Comum 2, Rara 4 e Épica 6',
+            'Recompensas da guilda valem alguns níveis a mais: Comum 2, Rara 4 e Épica 6',
             'Como o reforço é sempre menor que 10, um item 10 níveis acima nunca fica atrás']},
-        {'titulo': 'Cajados, varinhas e cetros únicos', 'texto': 'Cada um que cai, sai de um baú ou é comprado sorteia madeira, núcleo e temperamento, e vem com atributos de 1 a 3 níveis acima.'},
         {'titulo': 'Recompensa à escolha', 'itens': [
             'A cada %s missões entregues, a Elyra oferece 3 equipamentos e você fica com um' % a_cada,
-            'Raridades: Comum (verde), Raro (azul) e Épico (laranja), com atributos 2, 4 e 6 níveis acima; às vezes aparece uma peça de conjunto',
+            'Raridades: Comum (verde), Raro (azul) e Épico (laranja), com atributos 2, 4 e 6 níveis acima',
             'A oferta fica guardada até você escolher; antes disso a Elyra não dá missão nova']},
         {'titulo': 'Troca entre jogadores', 'itens': [
             'Perto de outro jogador aparece o botão Trocar (tecla G no PC)',
