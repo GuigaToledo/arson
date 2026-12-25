@@ -29,7 +29,7 @@ const PILARES := {
 }
 ## Classes do jogador (2026-12-23). "" = Mago antigo, com todos os pilares, que ainda não escolheu a classe.
 ## `kit` é a chave antiga de `classe` (itens, cajado e olhos); `saque` são os conjuntos que os monstros deixam.
-## O Necromancer (só ele invoca) está em teste: `so` lista o que ele usa. As magias até o nível 68 existem;
+## O Necromancer (o único que levanta os mortos) está em teste: `so` lista o que ele usa. As magias até o nível 68 existem;
 ## do 72 ao 120 a árvore de Morte, Sangue e Escuridão ainda é só nome (docs/classes-plano.md).
 const VOCACOES := {
 	"arcanista": {"nome": "Arcanista", "pilares": ["luz", "fogo", "vento"], "kit": "fogo", "saque": ["fogo", "vento"],
@@ -50,7 +50,7 @@ const VOCACOES := {
 			"necro:muralha", "necro:mare", "necro:olho", "necro:fome", "necro:podridao", "necro:cemiterio", "necro:banquete", "necro:ceifa", "necro:procissao", "necro:noite", "prim:ascensao", "prim:dizimo",
 			"prim:lua", "prim:exercito", "prim:avatar", "prim:coracao", "prim:eclipse", "prim:julgamento", "prim:dragao", "prim:fusao", "prim:trono", CATACLISMO]},
 }
-## Magias que saíram dos pilares e esperam o Necromancer (as invocações, de número 5, também).
+## Magias que saíram dos pilares e esperam o Necromancer (as invocações de elemento, de número 5, voltaram para os braços em 24/12/2026).
 const DO_NECROMANCER := ["prim:ascensao", "prim:dizimo", "prim:lua", "prim:exercito", "prim:avatar", "prim:coracao", "prim:eclipse",
 	"prim:julgamento", "prim:dragao", "prim:fusao", "prim:trono"]
 
@@ -87,9 +87,6 @@ static func permitida(id: String, vocacao: String) -> bool:
 			if (PILARES[k].prim as Array).has(id) or str(PILARES[k].central) == id:
 				pid = k
 	else:
-		var tier := id.get_slice(":", 1).get_slice("@", 0).to_int()
-		if tier == 5 and el != "luz":
-			return false      # invocação
 		if el == "fus":
 			pid = id.get_slice("@", 1) if id.contains("@") else str(VOCACOES[vocacao].kit)
 			if pid == "terra":

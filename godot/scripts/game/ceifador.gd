@@ -9,7 +9,7 @@ const Necro := preload("res://scripts/game/necromante.gd")
 const CORPO := "res://assets/summons/ceifador/sprites.json"
 const PONTOS := "res://data/ceifador_pontos.json"
 const COR := Color(0.62, 0.35, 1.0)
-const CABEM := 10                  # almas na lanterna e aliados ao mesmo tempo
+const LANTERNA := 10               # almas na lanterna ao mesmo tempo
 const NIVEL_MAX := 12
 const GOLPE := 0.85                # duração da ceifada; a lâmina passa pela frente na metade
 const ALCANCE := 2.3               # quadrados
@@ -43,6 +43,11 @@ static func criar(dono: Player, nivel := 1) -> Summon:
 	c.quieto = true
 	c.perto = 1.6
 	return c
+
+
+## Tamanho do grupo de mortos do dono neste nível (necromante.gd). Chamado pelo painel do mestre: dez.
+func cabem() -> int:
+	return Necro.comuns(owner_p) if owner_p is Player and owner_p.summons.get("ceifador") == self else 10
 
 
 ## 50% da força do monstro no nível 1 da magia, 100% no 12.
@@ -175,20 +180,22 @@ func _physics_process(delta: float) -> void:
 	if _ceifa_t >= 0.0:
 		_ceifa_t += delta
 		_desenhar_corte()
-	var cheio := float(almas.size()) / CABEM
+	var teto := cabem()
+	var lote := mini(LANTERNA, teto)
+	var cheio := float(almas.size()) / lote
 	_lanterna.cheio = cheio
 	(visual.layers[-1]._sprite.material as ShaderMaterial).set_shader_parameter("luz", 0.35 + 1.5 * cheio)
 	if _soltando or almas.is_empty() or _ceifa_t >= 0.0:
 		return
 	_ve_t -= delta
-	if almas.size() >= CABEM:
+	if almas.size() >= lote:
 		_soltar_almas()
 	elif _ve_t <= 0.0:
 		# com parte do grupo já de pé, a lanterna solta assim que as almas preenchem os lugares vazios (ou quando nenhuma
 		# outra daquele nível caberia)
 		_ve_t = 0.5
 		var de_pe := _melhores(0)
-		if _a_caminho == 0 and (de_pe < CABEM and almas.size() + de_pe >= CABEM or almas.size() + _melhores(almas.map(func(d): return d.nivel).min()) >= CABEM):
+		if _a_caminho == 0 and (de_pe < teto and almas.size() + de_pe >= teto or almas.size() + _melhores(almas.map(func(d): return d.nivel).min()) >= teto):
 			_soltar_almas()
 
 
@@ -223,10 +230,10 @@ func _strike() -> void:
 
 ## A alma do morto vai para a lanterna (se ainda couber).
 func _colher(m: Node2D) -> void:
-	if almas.size() + _a_caminho >= CABEM or m.has_meta("levantado") or m.info.get("dummy", false) or m.boss or not str(m.body_path).ends_with(".json"):
+	if almas.size() + _a_caminho >= mini(LANTERNA, cabem()) or m.has_meta("levantado") or m.info.get("dummy", false) or m.boss or not str(m.body_path).ends_with(".json"):
 		return
 	# com o grupo cheio, só interessa a alma mais forte do que alguém que já está nele
-	if _melhores(m.level) + almas.filter(func(d): return d.nivel >= m.level).size() >= CABEM:
+	if _melhores(m.level) + almas.filter(func(d): return d.nivel >= m.level).size() >= cabem():
 		return
 	# (chefe fica no chão: é de Levantar os Mortos ou do Rei do Abismo)
 	m.set_meta("levantado", true)      # a alma já tem dono: Levantar os Mortos não usa este corpo
@@ -245,11 +252,11 @@ func _melhores(nivel: int) -> int:
 
 func _guardar(d: Dictionary) -> void:
 	_a_caminho = maxi(0, _a_caminho - 1)
-	if dead or almas.size() >= CABEM:
+	if dead or almas.size() >= mini(LANTERNA, cabem()):
 		return
 	almas.append(d)
 	Efx.Aju.clarao(get_parent(), lugar_da_lanterna(), 0.08 * Efx.U, 0.9, 0.4, 5)
-	CombatText.add(global_position + Vector2(0, -125), "Almas %d/%d" % [almas.size(), CABEM], COR.lightened(0.35))
+	CombatText.add(global_position + Vector2(0, -125), "Almas %d/%d" % [almas.size(), mini(LANTERNA, cabem())], COR.lightened(0.35))
 
 
 ## Lanterna cheia: ergue, estoura e cada alma cai em volta e levanta como aliada.
@@ -265,12 +272,12 @@ func _soltar_almas() -> void:
 	var pai := get_parent()
 	var de := lugar_da_lanterna()
 	Efx.estouro(pai, de, global_position)
-	# no máximo dez no grupo, sempre os de maior nível: quem sobra some quando a alma mais forte fica de pé (aparar)
+	# o grupo tem limite (cabem), sempre os de maior nível: quem sobra some quando a alma mais forte fica de pé (aparar)
 	aliados = aliados.filter(func(a): return is_instance_valid(a) and not a.dead)
 	leva.sort_custom(func(a, b): return a.nivel > b.nivel)
 	var entram := []
 	for d in leva:
-		if _melhores(d.nivel) + entram.size() < CABEM:
+		if _melhores(d.nivel) + entram.size() < cabem():
 			entram.append(d)
 	leva = entram
 	for i in leva.size():
@@ -296,7 +303,7 @@ func _brotar(d: Dictionary, onde: Vector2, dir: String) -> void:
 func _nasceu(d: Dictionary, onde: Vector2, dir: String) -> void:
 	if not dead and is_inside_tree() and is_instance_valid(owner_p):
 		aliados.append(Alma.nascer(self, d, onde, dir))
-		while aliados.size() > CABEM:
+		while aliados.size() > cabem():
 			var sai = aliados[0]
 			for a in aliados:
 				if a.nivel < sai.nivel:

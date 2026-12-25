@@ -103,19 +103,19 @@ static func run(ilha) -> void:
 		await tree.create_timer(1.0).timeout
 		foto.call("chamado%d" % i)
 	print("NECRO de pé: ", p.summons.keys(), " rede=", load("res://scripts/net/aliados_rede.gd").meus(p).size())
-	if p.summons.size() != 10 or not N._faltam(p).is_empty():
-		falhas.append("chamado trouxe %d de 10" % p.summons.size())
+	if p.summons.size() != 2 or not N._faltam(p).is_empty():
+		falhas.append("chamado trouxe %d de 2" % p.summons.size())
 	if p.summons.has("rei") and p.summons.rei.nivel_magia != 12:
 		falhas.append("Rei no nível %d" % p.summons.rei.nivel_magia)
 	var fraca: Array = p.summons.values().filter(func(s): return s.max_hp < 50.0 or s.power() <= 1.0)
 	if not fraca.is_empty():
 		falhas.append("invocação sem força")
-	# mortos: 12 corpos comuns e 3 chefes, para 10 vagas comuns e 2 de chefe
+	# mortos: 24 corpos comuns e 3 chefes, para 18 vagas comuns e 2 de chefe
 	var tipos: Array = Monster.TYPES.keys().filter(func(t): return str(Monster.TYPES[t].get("sprite", "")).ends_with(".json") and not Monster.TYPES[t].get("dummy", false))
 	var chefes: Array = tipos.filter(func(t): return bool(Monster.TYPES[t].get("chefe", false))).slice(0, 3)
 	var comuns: Array = tipos.filter(func(t): return not bool(Monster.TYPES[t].get("chefe", false)))
-	for i in 12:
-		_corpo(ilha, comuns[i % comuns.size()], p.global_position + Vector2.from_angle(TAU * i / 12.0) * Vector2(260, 140))
+	for i in 24:
+		_corpo(ilha, comuns[i % comuns.size()], p.global_position + Vector2.from_angle(TAU * i / 24.0) * Vector2(260, 140))
 	for i in 3:
 		_corpo(ilha, chefes[i], p.global_position + Vector2(-200 + 200 * i, -100))
 	await tree.create_timer(0.6).timeout
@@ -132,7 +132,7 @@ static func run(ilha) -> void:
 	var v: Array = N._de_pe(p)
 	var bs := v.filter(func(a): return a.boss).size()
 	print("NECRO mortos de pé: comuns=", v.size() - bs, " chefes=", bs, " subindo=", p._subindo)
-	if v.size() - bs + N._almas(p).size() != 10 or bs > 2 or bs < 1:
+	if v.size() - bs + N._almas(p).size() != N.comuns(p) or N.comuns(p) != 18 or bs > 2 or bs < 1:
 		falhas.append("mortos: %d comuns e %d chefes" % [v.size() - bs, bs])
 	# todos juntos em combate
 	for i in 8:
@@ -149,19 +149,19 @@ static func run(ilha) -> void:
 	print("NECRO fps com %d aliados em combate: %.0f, pior quadro %.0f ms" % [tree.get_nodes_in_group("summons").size(), (Engine.get_frames_drawn() - q0) / 8.0, pior])
 	foto.call("combate")
 	# automático repõe quem caiu; de novo com todos de pé, dispensa
-	p.summons.agua._die()
+	p.summons.rei._die()
 	await tree.create_timer(0.2).timeout
 	p.cds.clear()
 	p._auto_summon()
 	await tree.create_timer(1.0).timeout
-	if N._vivo(p.summons.get("agua")):
-		falhas.append("a Água voltou antes dos 10 segundos")
+	if N._vivo(p.summons.get("rei")):
+		falhas.append("o Rei voltou antes dos 10 segundos")
 	await tree.create_timer(9.6).timeout
 	p.cds.clear()
 	p._auto_summon()
 	await tree.create_timer(1.0).timeout
-	if not N._vivo(p.summons.get("agua")):
-		falhas.append("o automático não repôs a Água")
+	if not N._vivo(p.summons.get("rei")):
+		falhas.append("o automático não repôs o Rei")
 	p.cds.clear()
 	p.cast_spell(N.CHAMADO)
 	await tree.create_timer(0.5).timeout
@@ -319,7 +319,7 @@ static func _volta(ilha, p: Player, confere: Callable, limpa: Callable, saida: S
 	N._chamar(p)
 	await tree.create_timer(6.0).timeout
 	var todas: int = p.summons.size()
-	confere.call(todas >= 3 and N._vivo(p.summons.get("ceifador")), "invocações de pé: %d" % todas)
+	confere.call(todas == 2 and N._vivo(p.summons.get("ceifador")), "invocações de pé: %d" % todas)
 	var outra: String = p.summons.keys().filter(func(k): return k != "ceifador")[0]
 	var t0 := Time.get_ticks_msec()
 	p.summons["ceifador"]._die()

@@ -511,7 +511,7 @@ const TECLAS := [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, 
 	KEY_F1, KEY_F2, KEY_F3, KEY_F4, KEY_F5, KEY_F6, KEY_F7, KEY_F8, KEY_F9, KEY_F10]
 
 
-## Casa da barra (0 a 47) de uma tecla, ou -1. Os números valem para a fileira da tecla segurada (nenhuma, Alt ou Ctrl; o
+## Casa da barra (0 a 47; as seis últimas são só do mouse) de uma tecla, ou -1. Os números valem para a fileira da tecla segurada (nenhuma, Alt ou Ctrl; o
 ## AltGr, que é Ctrl + Alt, conta como Alt) e F1 a F10 para a de cima.
 static func casa_da_tecla(kc: int, alt := false, ctrl := false) -> int:
 	if kc >= KEY_F1 and kc <= KEY_F10:

@@ -1,4 +1,4 @@
-## Barra de atalhos: quatro fileiras de 12 magias e as 2 poções. Mostra recarga, nível bloqueado e falta de mana.
+## Barra de atalhos: quatro fileiras de 12 magias, as 2 poções e, em cima delas, 6 casas a mais (só do mouse). Mostra recarga, nível bloqueado e falta de mana.
 class_name SpellBar
 extends Control
 const SZ := 31.0
@@ -8,7 +8,7 @@ const N := 12
 const FILEIRAS := 4
 ## Os números das casas das fileiras de cima começam aqui (casa da barra = número - FILA2 + N).
 const FILA2 := 14
-const TOTAL := FILA2 + N * (FILEIRAS - 1)
+const TOTAL := FILA2 + N * (FILEIRAS - 1) + 2 * (FILEIRAS - 1)
 const ALTURA := SZ * FILEIRAS + GAP * (FILEIRAS - 1)
 ## Teclas de cada fileira: número, Alt + número, Ctrl + número e F1 a F10.
 const LETRA := ["", "A", "C", "F"]
@@ -21,8 +21,15 @@ var holder: Control
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
+## [fileira, coluna] de uma casa da barra. As seis últimas ficam à direita das fileiras de cima, sobre as poções.
+static func lugar(c: int) -> Vector2i:
+	var extra := c - N * FILEIRAS
+	return Vector2i(1 + int(extra / 2.0), N + extra % 2) if extra >= 0 else Vector2i(int(float(c) / N), c % N)
+
 ## O que se escreve no canto da casa. F11 e F12 têm outro uso no jogo: essas duas casas são só do mouse e ficam sem nada.
 static func tecla(casa: int) -> String:
+	if casa >= N * FILEIRAS:
+		return ""
 	var fila := int(float(casa) / N)
 	var n := casa % N + 1
 	return "" if fila == 3 and n > 10 else str(LETRA[fila]) + str(n)
@@ -35,9 +42,9 @@ func _casa(i: int) -> int:
 
 func _rect(i: int) -> Rect2:
 	var c := _casa(i)
-	var fila := int(float(c) / N) if c >= 0 else 0          # 0 = a de baixo (as poções ficam nela)
-	var x := c % N * (SZ + GAP) if c >= 0 else i * (SZ + GAP) + 10.0
-	return Rect2(Vector2(x, (FILEIRAS - 1 - fila) * (SZ + GAP)), Vector2(SZ, SZ))
+	var onde := lugar(c) if c >= 0 else Vector2i(0, i)      # 0 = a fileira de baixo (as poções ficam nela)
+	var x := onde.y * (SZ + GAP) + (10.0 if onde.y >= N else 0.0)
+	return Rect2(Vector2(x, (FILEIRAS - 1 - onde.x) * (SZ + GAP)), Vector2(SZ, SZ))
 
 func slot_at(pos: Vector2) -> int:
 	if holder == null or not holder.is_visible_in_tree():

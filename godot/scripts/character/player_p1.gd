@@ -252,7 +252,7 @@ const Progressao := preload("res://scripts/game/progressao.gd")
 
 ## Casas da barra de magias: quatro fileiras de 12 (48 no total; a classe com mais magias tem 45). De baixo para cima:
 ## teclas 1 a 9 e 0, Alt + número, Ctrl + número e F1 a F10. As casas 11 e 12 de cada fileira são só do mouse.
-const BARRA := 48
+const BARRA := 54
 const POR_FILEIRA := 12
 
 

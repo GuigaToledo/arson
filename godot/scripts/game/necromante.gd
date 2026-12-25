@@ -9,9 +9,12 @@ const OSSO := "necro:osso"
 const GOLE := "necro:gole"
 const MORTOS := "necro:mortos"
 const CHAMADO := "necro:chamado"
-## Quem chega em cada nível do Chamado. "chefe" não vem pronto: é a vaga de um chefe erguido com Levantar os Mortos.
-const ORDEM := ["ceifador", "natureza", "agua", "vento", "fogo", "terra", "gelo", "raio", "lava", "chefe", "chefe", "rei"]
-const COMUNS := 10                 # monstros comuns de pé, contando as almas do Ceifador
+## O que cada nível do Chamado traz. "legiao" = mais um nível do Ceifador, com um grupo maior; "chefe" não vem pronto: é a
+## vaga de um chefe erguido com Levantar os Mortos.
+const ORDEM := ["ceifador", "legiao", "legiao", "legiao", "legiao", "legiao", "legiao", "legiao", "legiao", "chefe", "chefe", "rei"]
+## Monstros comuns de pé (almas do Ceifador e mortos levantados) em cada nível do Ceifador; o primeiro é antes dele. No fim são
+## 18 comuns, 2 chefes, o Ceifador e o Rei: os mesmos 22 de quando os oito elementos eram do Necromancer.
+const GRUPO := [2, 4, 6, 8, 10, 12, 13, 15, 16, 18]
 const ALCANCE := 8.0               # quadrados até o corpo
 const COR := Color(0.62, 0.35, 1.0)
 const COR_OSSO := Color(0.86, 0.80, 0.68)
@@ -25,7 +28,7 @@ const SPELLS := {
 	GOLE: {"nome": "Gole de Sangue", "tier": 1, "type": "heal", "els": ["sangue"], "mana": 25, "cd": 1.5, "base": 45.0, "perL": 6.0,
 		"kind": "Sangue · cura", "color": Color(0.9, 0.16, 0.2), "desc": "O sangue do inimigo mais perto (ou o do chão, se não houver nenhum) corre até você e fecha as suas feridas e as das suas invocações."},
 	MORTOS: {"nome": "Levantar os Mortos", "tier": 5, "mana": 40, "cd": 4.0, "kind": "Invocação", "color": COR_OSSO,
-		"desc": "Mãos de osso puxam os corpos caídos por perto, de nível até o seu, e eles voltam como sombras ao seu lado, com os próprios golpes e a força do nível que tinham. Até 10 monstros comuns; chefes pedem as vagas do Chamado do Abismo. Com o grupo cheio, corpo de nível maior toma o lugar do mais fraco."},
+		"desc": "Mãos de osso puxam os corpos caídos por perto, de nível até o seu, e eles voltam como sombras ao seu lado, com os próprios golpes e a força do nível que tinham. O Ceifador aumenta o grupo, de 2 até 18 monstros comuns; chefes pedem as vagas do Chamado do Abismo. Com o grupo cheio, corpo de nível maior toma o lugar do mais fraco."},
 	G.ESCUDO: {"nome": "Escudo de Osso", "tier": 3, "type": "shield", "els": ["morte"], "mana": 35, "cd": 8.0, "base": 40.0, "perL": 8.0, "dur": 60.0,
 		"kind": "Morte · escudo", "color": COR_OSSO, "desc": "Seis crânios saltam da terra e giram em volta de você com ossos e costelas. Cada golpe recebido estilhaça um deles."},
 	G.ESPINHOS: {"nome": "Espinhos de Osso", "tier": 4, "type": "line", "els": ["morte"], "mana": 30, "cd": 3.0, "base": 30.0, "perL": 4.5, "range": 7.0,
@@ -85,7 +88,7 @@ const SPELLS := {
 	G.NOITE: {"nome": "Noite Eterna", "tier": 6, "type": "noite", "els": ["escuridao"], "mana": 120, "cd": 55.0, "dur": 18.0,
 		"kind": "Escuridão · fortalece o grupo", "color": COR_SOMBRA, "desc": "A treva fecha o céu e olhos se abrem nela. Por 18 segundos o grupo bate em dobro e as suas magias de ataque se repetem sozinhas. De noite o efeito é seu de graça, do anoitecer ao amanhecer."},
 	CHAMADO: {"nome": "Chamado do Abismo", "tier": 5, "mana": 100, "cd": 10.0, "kind": "Invocação · 12 níveis", "color": COR,
-		"desc": "Traz de uma vez tudo o que você já abriu: Ceifador, Natureza, Água, Vento, Fogo, Terra, Gelo, Raio, Lava, duas vagas de chefe e o Rei do Abismo. Com todos de pé, usar de novo os dispensa."},
+		"desc": "Traz o Ceifador. Cada nível o deixa mais forte e aumenta o grupo de mortos que luta com você, de 4 até 18; depois vêm duas vagas de chefe e o Rei do Abismo. Com todos de pé, usar de novo os dispensa."},
 }
 
 ## Braços da espiral (docs/classes-plano.md). "breve" = nome e nível já na tabela, magia ainda não existe; nomes provisórios.
@@ -109,11 +112,11 @@ static func runas(braco: int) -> Array:
 		for i in ORDEM.size():
 			var q: String = ORDEM[i]
 			var vaga := ORDEM.slice(0, i + 1).count("chefe")
-			var nome := "Ceifador" if q == "ceifador" else ("Rei do Abismo" if q == "rei" else ("%dª vaga de chefe" % vaga if q == "chefe" else str(Summon.LOOK[q].nome)))
-			var desc: String = {"ceifador": "Caça com a foice e guarda as almas de quem mata. Com dez na lanterna, solta todas e elas lutam ao seu lado.",
+			var nome := "Ceifador" if q == "ceifador" else ("Rei do Abismo" if q == "rei" else ("%dª vaga de chefe" % vaga if q == "chefe" else "Ceifador nível %d" % (i + 1)))
+			var desc: String = {"ceifador": "Caça com a foice e guarda na lanterna as almas de quem mata. Quando solta, elas lutam ao seu lado. O grupo vai a %d mortos." % GRUPO[1],
 				"rei": "Corta com fogo a distância, solta magia negra em área, cura-se com sangue e possui um chefe caído.",
-				"chefe": "Levantar os Mortos passa a aceitar mais um chefe, com os golpes dele."}.get(q, "Luta ao seu lado com o poder do elemento, junto de todas as outras.")
-			out.append({"id": "necro:inv%d" % (i + 1), "k": "i", "cor": COR if not Spellbook.ELEMENTS.has(q) else Spellbook.ELEMENTS[q].cor, "nome": nome, "desc": desc,
+				"chefe": "Levantar os Mortos passa a aceitar mais um chefe, com os golpes dele."}.get(q, "O Ceifador e as almas dele ficam mais fortes, e o grupo de mortos cresce para %d." % GRUPO[mini(i + 1, 9)])
+			out.append({"id": "necro:inv%d" % (i + 1), "k": "i", "cor": COR, "nome": nome, "desc": desc,
 				"nivel": Progressao.NIVEIS_CHAMADO[i], "grau": i + 1})
 	for x: Array in b.breve:
 		out.append({"id": "necro:breve%d%s" % [braco, x[0]], "k": "b", "cor": b.cor, "nome": x[0], "nivel": x[1],
@@ -138,7 +141,7 @@ static func proxima(nivel_pl: int) -> String:
 	if g >= ORDEM.size():
 		return ""
 	var q: String = ORDEM[g]
-	return "%s no nível %d" % [{"ceifador": "Ceifador", "rei": "Rei do Abismo", "chefe": "vaga de chefe"}.get(q, str(Spellbook.ELEMENTS[q].nome) if Spellbook.ELEMENTS.has(q) else q), Progressao.nivel(CHAMADO, "necromancer", "", g + 1)]
+	return "%s no nível %d" % [{"ceifador": "Ceifador", "rei": "Rei do Abismo", "chefe": "vaga de chefe"}.get(q, "grupo de %d" % GRUPO[mini(g + 1, 9)]), Progressao.nivel(CHAMADO, "necromancer", "", g + 1)]
 
 
 static func _vivo(a) -> bool:
@@ -168,7 +171,7 @@ static func lancar(p: Player, id: String, s: Dictionary) -> void:
 
 # ------------------------------------------------------------ Chamado do Abismo
 static func _abertas(p: Player) -> Array:
-	return ORDEM.slice(0, p.spell_up(CHAMADO)).filter(func(q): return q != "chefe")
+	return ORDEM.slice(0, p.spell_up(CHAMADO)).filter(func(q): return q == "ceifador" or q == "rei")
 
 
 static func _faltam(p: Player) -> Array:
@@ -234,7 +237,6 @@ static func _nascer(p, q: String, i: int, n: int) -> void:
 	match q:
 		"ceifador": sm = load("res://scripts/game/ceifador.gd").criar(p, g)
 		"rei": sm = load("res://scripts/game/rei_abismo.gd").criar(p, g)
-		_: sm = Summon.make(p, [q], false)
 	if sm == null:
 		return
 	var onde: Vector2 = p.global_position + Vector2.from_angle(TAU * i / maxf(2.0, n) + 0.5) * Vector2(150.0, 85.0)
@@ -244,8 +246,6 @@ static func _nascer(p, q: String, i: int, n: int) -> void:
 	p.get_parent().add_child(sm)
 	p.summons[q] = sm
 	p.summons_volta.erase(q)
-	if Spellbook.ELEMENTS.has(q):
-		AnimeArt.invocacao(p.get_parent(), onde, [q], false, false)
 
 
 ## O nível da magia mudou: Ceifador e Rei que já estão de pé acompanham.
@@ -258,6 +258,10 @@ static func atualizar(p: Player) -> void:
 
 
 # ------------------------------------------------------------ Levantar os Mortos
+static func comuns(p: Player) -> int:
+	return int(GRUPO[mini(p.spell_up(CHAMADO), GRUPO.size() - 1)])
+
+
 static func vagas_de_chefe(p: Player) -> int:
 	return ORDEM.slice(0, p.spell_up(CHAMADO)).count("chefe")
 
@@ -282,7 +286,7 @@ static func melhores(p: Player, nivel: int, tipo: int, alma := false) -> int:
 
 ## O grupo guarda os de maior nível: cabe quem ocupa uma vaga livre ou é mais forte do que alguém que já está nele.
 static func cabe(p: Player, nivel: int, tipo: int) -> bool:
-	return melhores(p, nivel, tipo) < (vagas_de_chefe(p) if tipo == 1 else COMUNS)
+	return melhores(p, nivel, tipo) < (vagas_de_chefe(p) if tipo == 1 else comuns(p))
 
 
 static func _corpos(p: Player) -> Array:
@@ -341,7 +345,7 @@ static func aparar(p) -> void:
 		return
 	var chefes: Array = _de_pe(p).filter(func(a): return a.boss)
 	var almas := _almas(p)
-	for par in [[p.sombras.filter(func(a): return not a.boss) + almas, COMUNS], [chefes, vagas_de_chefe(p)]]:
+	for par in [[p.sombras.filter(func(a): return not a.boss) + almas, comuns(p)], [chefes, vagas_de_chefe(p)]]:
 		var l: Array = par[0]
 		while l.size() > par[1]:
 			var sai = l[0]
@@ -412,11 +416,19 @@ static func icone(n: CanvasItem, r: Rect2, id: String, cinza: bool) -> void:
 		return
 	var quad := -1
 	if id.begins_with("necro:inv"):
-		quad = RETRATOS.find(ORDEM[int(id.trim_prefix("necro:inv")) - 1])
+		quad = RETRATOS.find(str(ORDEM[int(id.trim_prefix("necro:inv")) - 1]).replace("legiao", "ceifador"))
 	elif id == GOLE or id.begins_with("necro:breve3"):
 		quad = 10
 	if quad >= 0:
 		n.draw_texture_rect_region(_imagem("necro_retratos"), r, Rect2(quad * 96, 0, 96, 96), Color(0.42, 0.42, 0.45) if cinza else Color(1.3, 1.3, 1.3))
+		var g := int(id.trim_prefix("necro:inv")) if id.begins_with("necro:inv") else 0
+		if g > 1 and ORDEM[g - 1] == "legiao":      # quantos mortos o grupo passa a ter
+			var ft := ThemeDB.fallback_font
+			var tam := int(r.size.y * 0.42)
+			var txt := str(GRUPO[g])
+			var onde := r.end - Vector2(ft.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x + r.size.x * 0.06, r.size.y * 0.08)
+			n.draw_string_outline(ft, onde, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, 5, Color(0, 0, 0, 0.95))
+			n.draw_string(ft, onde, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, Color(0.6, 0.6, 0.6) if cinza else Color(0.93, 0.86, 1.0))
 		return
 	var mao := id == MORTOS or id.begins_with("necro:breve2")
 	var tex := _imagem("necro_maos" if mao else "ceifador_alma")

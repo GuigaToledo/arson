@@ -459,7 +459,7 @@ func _painel_necro(c: Control, font: Font, n: Dictionary, x0: float, w: float, y
 	c.draw_string(font, Vector2(x0 + 12, y), str(n.nome), HORIZONTAL_ALIGNMENT_LEFT, w - 24, 17, Color(1, 0.88, 0.6))
 	c.draw_string(font, Vector2(x0 + 12, y + 20), "Chamado do Abismo · nível %d de 12" % int(n.grau) if inv else "%s · em breve" % str(_braco(int(n.i), "")[0]), HORIZONTAL_ALIGNMENT_LEFT, w - 24, 12, (n.cor as Color).lightened(0.3))
 	c.draw_string(font, Vector2(x0 + 12, y + 38), "Aberta" if bool(n.ok) else ("Abre no seu nível %d" if inv else "Prevista para o nível %d") % int(n.nivel), HORIZONTAL_ALIGNMENT_LEFT, w - 24, 13, Color(0.5, 1, 0.55) if bool(n.ok) else Color(1, 0.7, 0.45))
-	c.draw_multiline_string(font, Vector2(x0 + 12, y + 62), str(n.desc) + ("\n\nVem junto com as outras ao usar o Chamado do Abismo. Arraste para a barra para levar o Chamado." if inv else ""), HORIZONTAL_ALIGNMENT_LEFT, w - 24, 13, 12, Color(0.85, 0.82, 0.75))
+	c.draw_multiline_string(font, Vector2(x0 + 12, y + 62), str(n.desc) + ("\n\nFaz parte do Chamado do Abismo. Arraste para a barra para levar o Chamado." if inv else ""), HORIZONTAL_ALIGNMENT_LEFT, w - 24, 13, 12, Color(0.85, 0.82, 0.75))
 
 
 ## "Nível 2/5 · sobe no seu nível 154"
