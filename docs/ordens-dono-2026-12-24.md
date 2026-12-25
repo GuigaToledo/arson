@@ -229,3 +229,4 @@ Decisão do dono em aberto: aumentar o dano do Druida; um clique só na missão 
 - **CO. Cantil (25/12, 17:00, depois do CN).** "quero que faça um cantil de agua para ficar na mochila que tem que ser enchido no poço ou na beira da agua depois de 10 usos quero animação do playe enchendo o cantil"
 - **RITMO (25/12, 17:00).** "resetou vamos fazer uma tarefa por vez novamente, assim que finalizar as que estao fazendo, agora quero fazer durar 1 semana os creditos" -> sem agentes depois de portais (CG) e transmog (CE); poucas chamadas, saídas curtas.
 - **CP. Grande Sábio no Insert (fim da lista).** "colocar no final da lista / vamos mudar o botao de ativar e desativar o grande sabio para o insert, testei na quest inicial e nao funcionou"
+- **FEITO na v0.27.2:** CC, BR, BM (árvores, pedras, minérios), CH, CI, CJ, CK, CL, CN, CO, CP. **Falta, nesta ordem:** BZ + CM, CE, CG, resto do CF, desempenho e fotos.

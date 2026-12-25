@@ -148,7 +148,11 @@ func _spawn_characters(classe: String) -> void:
 			var desvio: Array = m.get("desvio", [0.0, 0.0])
 			# "pos": lugar escolhido no editor de mapas dentro da casa; sem ele, o ponto do prédio + desvio
 			var lugar: Vector2 = CityData.v(m.pos) if m.get("pos") is Array else _spot(str(m.casa)) + Vector2(float(desvio[0]), float(desvio[1]))
-			_morador(str(m.nome), str(m.modelo), [lugar], true)
+			var andar_por: Array = [lugar]
+			var onde_mora: Building = predios.get(str(m.casa))
+			if onde_mora != null and not onde_mora.ronda.is_empty() and not m.has("pos"):      # trabalha andando pela casa
+				andar_por = onde_mora.ronda.map(func(q): return onde_mora.og + onde_mora.local(Vector2(float(q[0]), float(q[1]))))
+			_morador(str(m.nome), str(m.modelo), andar_por, true)
 		else:
 			_morador(str(m.nome), str(m.modelo), CityData.pontos(m.rota))
 

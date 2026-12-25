@@ -1,5 +1,17 @@
 [
  {
+  "versao": "0.27.3",
+  "data": "2026-12-25",
+  "titulo": "Casas com cara de cada ofício e estábulo de verdade",
+  "itens": [
+   "Todas as casas foram mobiliadas de novo, cada uma com o que seu dono precisa: ferraria, padaria, taverna, correio, botica, olaria, livraria, peixaria, quartel, guilda, escola e as moradias",
+   "49 móveis novos em 3D, com mais detalhe e no tamanho certo das pessoas",
+   "O moinho do Olavo agora parece um moinho por fora e por dentro: pedra de moer, moega, sacos de farinha e trigo. O Olavo trabalha lá dentro",
+   "Estábulo de verdade: três baias, uma para cada montaria (lhama, tigre branco e cavalo), com palha, cocho, água e selas. O Breno passa de baia em baia cuidando delas",
+   "Tapetes e palha ficam no chão, por baixo de quem anda"
+  ]
+ },
+ {
   "versao": "0.27.2",
   "data": "2026-12-25",
   "titulo": "Moradores novos, árvores, baú, cantil e fazendas vivas",

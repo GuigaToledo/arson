@@ -6801,8 +6801,8 @@
    "modelo": "padeira",
    "casa": "casa_nadira",
    "pos": [
-    308.8,
-    323.8
+    308.9,
+    324.2
    ]
   },
   {
@@ -6810,8 +6810,8 @@
    "modelo": "tecela",
    "casa": "casa_tarek",
    "pos": [
-    307,
-    315.7
+    310.2,
+    312.8
    ]
   },
   {
@@ -6841,8 +6841,8 @@
    "modelo": "papeleira",
    "casa": "casa_zaira",
    "pos": [
-    269,
-    302.1
+    270.2,
+    301.1
    ]
   },
   {
@@ -6851,7 +6851,7 @@
    "casa": "loja",
    "pos": [
     298.4,
-    323
+    323.2
    ]
   },
   {
@@ -6859,8 +6859,8 @@
    "modelo": "oleira",
    "casa": "casa_samira",
    "pos": [
-    295.6,
-    313.8
+    297.5,
+    313.6
    ]
   },
   {
@@ -6868,8 +6868,8 @@
    "modelo": "carregador",
    "casa": "casa_9",
    "pos": [
-    300.5,
-    333.5
+    298.6,
+    333.6
    ]
   },
   {
@@ -6877,8 +6877,8 @@
    "modelo": "ferreiro",
    "casa": "ferraria",
    "pos": [
-    298.8,
-    301.4
+    299.2,
+    301.9
    ]
   },
   {
@@ -6886,8 +6886,8 @@
    "modelo": "druida",
    "casa": "casa_lira",
    "pos": [
-    279.3,
-    301.1
+    281.0,
+    301.2
    ]
   },
   {
@@ -6896,7 +6896,7 @@
    "casa": "casa_elyra",
    "pos": [
     259.8,
-    300.6
+    300.9
    ]
   },
   {
@@ -6904,8 +6904,8 @@
    "modelo": "cozinheira",
    "casa": "casa_9",
    "pos": [
-    295.7,
-    334.3
+    296.6,
+    333.2
    ]
   },
   {
@@ -6913,8 +6913,8 @@
    "modelo": "lenhador2",
    "casa": "casa_12",
    "pos": [
-    310,
-    302.5
+    310.0,
+    302.2
    ]
   },
   {
@@ -6944,8 +6944,8 @@
    "modelo": "costureira",
    "casa": "casa_tarek",
    "pos": [
-    308.4,
-    312.7
+    308.6,
+    313.1
    ]
   },
   {
@@ -7026,16 +7026,7 @@
   {
    "nome": "Olavo, o Moleiro",
    "modelo": "moleiro",
-   "rota": [
-    [
-     251.5,
-     382
-    ],
-    [
-     251.5,
-     376
-    ]
-   ]
+   "casa": "celeiro"
   }
  ],
  "dorme": {

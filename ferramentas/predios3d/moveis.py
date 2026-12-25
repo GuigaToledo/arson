@@ -100,6 +100,7 @@ def _(ob, w, d):
     h = .34; ob.mad.caixa(.02, .02, .03, w - .04, d - .04, h, tom(MAD), .02)
     for i in range(9):
         a, b = math.pi * i / 9, math.pi * (i + 1) / 9; r = d / 2 - .02; q = lambda t, k=1.: (d / 2 - math.cos(t) * r * k, .37 + math.sin(t) * r * .75 * k); (y0, z0), (y1, z1), (y2, z2), (y3, z3) = q(a), q(b), q(b, .8), q(a, .8); ob.mad.prisma([(.02, y0, z0), (.02, y1, z1), (.02, y2, z2), (.02, y3, z3)], (w - .04, 0, 0), tom(MAD, .14))
+    for x in (.035, w - .065): ob.mad.prisma([(x, d / 2 - math.cos(math.pi * i / 12) * (d / 2 - .03), .36 + math.sin(math.pi * i / 12) * (d / 2 - .03) * .74) for i in range(13)], (.03, 0, 0), tom(MAD, .06))      # as pontas da tampa
     for x in (.05, w / 2 - .03, w - .11):
         ob.ferro.caixa(x, d - .03, .03, .06, .02, h, FE, .006); T_ = [(x + .03, d / 2 - math.cos(t) * (d / 2 - .01), .37 + math.sin(t) * (d / 2 - .01) * .76) for t in np.linspace(0, math.pi, 12)]
         for p, q in zip(T_, T_[1:]): ob.ferro.viga(p, q, .06, .014, FE, V(((0, 0, 1))), .003)

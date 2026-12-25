@@ -85,7 +85,7 @@ def _(ob, w, d):
 @peca("mov_moega", 1.0, .8, 1.9)
 def _(ob, w, d):
     pes(ob, .05, .05, w - .05, d - .05, 1.1, .09); ob.mad.caixa(.05, .05, .5, w - .1, d - .1, .10, tom(MAD)); q = lambda e, z: [V((e, e, z)), V((w - e, e, z)), V((w - e, d - e, z)), V((e, d - e, z))]; A_, B_ = q(.32, 1.02), q(.0, 1.72)
-    for i in range(4): j = (i + 1) % 4; ob.mad.quad(A_[i], A_[j], B_[j], B_[i], tom(MAD, .1)); ob.mad.quad(A_[j], A_[i], B_[i] * 1. + V((0, 0, .0)), B_[j], tom(CLA, .1))
+    for i in range(4): j = (i + 1) % 4; n_ = (A_[j] - A_[i]).cross(B_[i] - A_[i]).normalized() * .03; ob.mad.prisma([A_[i], A_[j], B_[j], B_[i]], n_, tom(MAD, .1))
     for a, b in zip(B_, B_[1:] + B_[:1]): ob.mad.viga(a, b, .06, .06, tom(ESC), Z)
     ob.palha.bola((w / 2, d / 2, 1.52), .40, (.60, .42, .15), (1.0, .8, .45), 14, .1); ob.mad.caixa(w / 2 - .12, d / 2 - .1, .78, .24, .5, .10, tom(CLA)); saco(ob, w / 2, d - .02, 0, .17, (.62, .56, .46))
 @peca("mov_graos", 1.6, .8, 1.0)

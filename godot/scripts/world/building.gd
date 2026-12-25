@@ -49,6 +49,13 @@ var enfeites_proprios = null
 var nome_placa := ""
 ## Onde ficam as bancadas de trabalho desta casa: {qual: [x, y]}, em tiles do desenho original.
 var bancadas_proprias := {}
+## Onde fica quem atende, as luzes e os bichos deste prédio (ferramentas/interiores_oficio.py).
+var npc_proprio = null
+var luzes_proprias = null
+var bichos: Array = []
+var ronda: Array = []          # caminho de quem trabalha andando lá dentro (tratador, moleiro)
+var repouso = null             # onde o dono fica à noite, livre de móveis e com a porta em linha reta
+const PISO := ["mov_tapete_g", "mov_tapete_p", "mov_pele_urso", "mov_palha_chao"]      # ficam no chão, por baixo de todos
 
 static var _layout := {}
 static var _tipos := {}
@@ -97,6 +104,11 @@ func usar_arrumacao(d: Dictionary) -> void:
 	moveis_proprios = d.get("moveis")
 	enfeites_proprios = d.get("enfeites")
 	bancadas_proprias = d.get("bancadas", {})
+	npc_proprio = d.get("npc")
+	luzes_proprias = d.get("luzes")
+	bichos = d.get("bichos", [])
+	ronda = d.get("ronda", [])
+	repouso = d.get("repouso")
 	nome_placa = str(d.get("nome", ""))
 	atras = bool(d.get("atras", false))
 
@@ -141,8 +153,10 @@ func porta(fora := 0.0) -> Vector2:
 ## Ponto (em tiles) onde o morador do prédio fica.
 func npc_spot() -> Vector2:
 	var m := medida()
-	var n: Array = layout(tipo).get("npc", [m.x * 0.5, m.y * 0.5])
+	var n: Array = npc_proprio if npc_proprio is Array else layout(tipo).get("npc", [m.x * 0.5, m.y * 0.5])
 	var q := Vector2(float(n[0]), float(n[1]))
+	if atras and npc_proprio is Array:
+		q.y = m.y - q.y
 	for mv in moveis():      # quem atende fica atrás do balcão, nunca dentro dele
 		var r := Rect2(float(mv[1]), float(mv[2]), float(mv[3]), float(mv[4])).grow(0.3)
 		if str(mv[0]).begins_with("mov_balcao") and r.has_point(q):
@@ -191,7 +205,8 @@ func build(island: Node2D, fundos: Node2D, ents: Node2D) -> void:
 	if not sem_porta:
 		_build_door(ents)
 	_build_salientes()
-	_build_decor(ents)
+	_build_decor(ents, fundos)
+	_build_bichos(ents)
 	if "--grade-predios" in OS.get_cmdline_user_args():
 		_build_grade()
 
@@ -460,7 +475,17 @@ func _build_loja(ents: Node2D, loja: Dictionary) -> void:
 		ents.add_child(base)
 
 
-func _build_decor(ents: Node2D) -> void:
+## Montarias de verdade nas baias do estábulo: respiram, mexem a cabeça e olham para o corredor. [tipo, x, y, direção]
+func _build_bichos(ents: Node2D) -> void:
+	for d: Array in bichos:
+		var a: Node2D = load("res://scripts/world/bicho_baia.gd").new()
+		a.tipo = str(d[0])
+		a.lado = int(d[3])
+		a.position = Iso.to_screen(og + local(Vector2(float(d[1]), float(d[2]))))
+		ents.add_child(a)
+
+
+func _build_decor(ents: Node2D, fundos: Node2D) -> void:
 	var lay := layout(tipo)
 	var loja := loja_de(id)
 	_build_loja(ents, loja)
@@ -483,7 +508,8 @@ func _build_decor(ents: Node2D) -> void:
 		# o recuo é medido no desenho original; a escala negativa espelha junto
 		sp.offset = (Iso.to_screen(og - arte * 0.5) - Iso.to_screen(og)) / 0.5 - Vector2(float(a[0]), float(a[1]))
 		sp.name = "Deco_" + nm
-		ents.add_child(sp)
+		sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		(fundos if PISO.has(nm) else ents).add_child(sp)
 		if m.size() > 5 and int(m[5]) == 1:
 			var cb := StaticBody2D.new()
 			cb.name = "ColMovel_" + nm
@@ -495,7 +521,7 @@ func _build_decor(ents: Node2D) -> void:
 			_poly(cb, x0, y0, x1, y1)
 			isl.add_child(cb)
 	var cores := {"fogo": [Color(1.0, 0.55, 0.22), 1.1, 1.8], "sala": [Color(1.0, 0.8, 0.5), 0.75, 2.2], "vela": [Color(1.0, 0.75, 0.4), 0.8, 1.9]}
-	for l in lay.get("luzes", []):
+	for l in (luzes_proprias if luzes_proprias is Array else lay.get("luzes", [])):
 		var c: Array = cores.get(str(l[2]), cores["sala"])
 		var li := LightKit.make(c[0], c[1], c[2], false, 0.12)
 		li.range_item_cull_mask = 3

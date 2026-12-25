@@ -78,7 +78,7 @@ func _spot_casa(id: String) -> Vector2:
 	for b in predios:
 		if str(b.id) == id:
 			var lay: Dictionary = _interiores.get(str(b.tipo), {})
-			var n: Array = lay.get("npc", [float(b.w) * 0.5, float(b.h) * 0.5])
+			var n: Array = b.get("npc", lay.get("npc", [float(b.w) * 0.5, float(b.h) * 0.5]))
 			var l := Vector2(float(n[0]), float(n[1]))
 			return Vector2(float(b.x), float(b.y)) + (Vector2(l.y, l.x) if bool(b.get("giro", false)) else l)
 	return Vector2.ZERO

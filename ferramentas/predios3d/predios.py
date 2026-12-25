@@ -249,6 +249,21 @@ def estabulo():
     p.placa("ferradura", forma="tabua", lado=1.25); p.lanternas(p.pu - p.dw - .5); ob.mad.caixa(12.2, D + .3, 0, 1.4, .6, .55, tom(PINHO), .02); ob.agua.caixa(12.28, D + .38, .5, 1.24, .44, .02, (.06, .14, .17)); return p, "estabulo"
 
 
+def moleiro():
+    p = Pele("ferraria", 69); ob = p.ob; p.andar(3.2, "pedra", PEDRA_C, (2.0, 5.4), (2.4, 8.4), ("quadro", 1.1, 1.0), (.16, .10, .05), musgo=.12); f, l = p.faces[0]; D = p.D; p.telhado(4.2, "tabuinha", (.24, .15, .085), "tabua_pe", (.34, .24, .13), e=.7, jan=None); chamine(ob, 1.4, 1.6, p.z + 1.2, p.topo + .6, PEDRA_C)
+    ob.liso.caixa(p.L + .0, D / 2 - .85, p.z + .25, .07, 1.7, 1.75, (.020, .014, .010), .01); [ob.mad.caixa(p.L + .06, D / 2 + s * .95 - .08, p.z + .15, .12, .16, 1.95, tom(CARV)) for s in (-1, 1)]; ob.mad.caixa(p.L + .06, D / 2 - 1.05, p.z + 2.0, .12, 2.1, .16, tom(CARV)); ob.mad.caixa(p.L + .04, D / 2 - 1.05, p.z + .12, .55, 2.1, .10, tom(PINHO))      # porta de carga no alto, por onde sobem os sacos
+    ob.mad.viga((p.L - .4, D / 2, p.z + 2.75), (p.L + 1.45, D / 2, p.z + 2.75), .17, .20, tom(CARV)); ob.mad.viga((p.L + .1, D / 2, p.z + 2.15), (p.L + .95, D / 2, p.z + 2.70), .11, .11, tom(CARV)); g = V((p.L + 1.25, D / 2, p.z + 2.55)); ob.ferro.tubo([g + V((0, -.06, 0)), g + V((0, .06, 0))], .17, (.10, .095, .09), 16)
+    ob.ferro.tubo([g + V((.12, 0, 0)), g + V((.12, 0, -2.35))], .022, (.36, .29, .18), 6); saco(ob, g.x + .12, D / 2, g.z - 3.05, .32, (.62, .55, .42))
+    for x, inc, r in ((3.3, .34, .82), (4.55, .26, .66)):                                       # mós gastas encostadas na parede
+        c = V((x, D + .28 + inc * .5, r * .97)); e = V((0, 1, .22 + inc * .3)).normalized(); ob.liso.tubo([c - e * .12, c + e * .12], r, tom((.40, .38, .35), .06), 36); ob.liso.tubo([c + e * .11, c + e * .135], r * .17, (.03, .028, .025), 18); u_ = X; v_ = e.cross(X)
+        for k in range(10): a_ = k * math.pi / 5; d_ = u_ * math.cos(a_) + v_ * math.sin(a_); ob.liso.viga(c + e * .125 + d_ * r * .24, c + e * .125 + d_ * r * .92, .03, .012, (.24, .225, .21), e, .004)
+    for x, y, z, s in ((11.6, .55, 0, .34), (12.4, .60, 0, .36), (13.1, .50, 0, .33), (12.0, .50, .56, .33), (12.8, .52, .58, .32)): saco(ob, x, D + y, z, s, tom((.62, .55, .42), .10))
+    for cx in (.75, 1.65):                                                                      # feixes de trigo de pé
+        for k in range(150): a_ = R.uniform(0, 6.28); q_ = R.random() ** .5; b_ = V((cx + math.cos(a_) * .20 * q_, D + .55 + math.sin(a_) * .18 * q_, .02)); t_ = V((cx + math.cos(a_) * .46 * q_, D + .55 + math.sin(a_) * .36 * q_, 1.15 + R.uniform(-.12, .15))); m_ = b_.lerp(t_, .45) * 1.; m_.x = cx + (m_.x - cx) * .55; ob.palha.tubo([b_, m_, t_], .012, tom(PALHA, .25), 4); ob.palha.bola(t_, .035, tom((.62, .44, .16), .2), (.8, .8, 2.3), 5)
+        ob.palha.tubo([(cx, D + .55, .50), (cx, D + .55, .58)], .19, (.34, .24, .10), 14)
+    p.placa("trigo", forma="tabua", lado=1.25); p.lanternas(p.pu - p.dw - .5); return p, "moleiro"
+
+
 # ================================================================== grandes
 def guilda():
     p = Pele("guilda", 71); ob = p.ob; p.andar(3.4, "pedra", PEDRA, (2.0, 5.2, 13.4, 16.6), (2.6, 9.6), ("losango", 1.4, 1.5), None, musgo=.08); f, l = p.faces[0]; p.andar(2.8, "enxaimel", (.60, .48, .32), (1.6, 4.4, 14.4, 17.2), (2.4, 6.2, 10.0), folhas=(.04, .08, .22), flores=FLOR, avanco=.45); p.telhado(4.6, "bico", (.23, .055, .035), cor_p=(.60, .48, .32), jan=[(4.6, .9), (7.9, .9)], jt=("quadro", 1.1, 1.2))
@@ -348,7 +363,7 @@ def casebre():
     p = Pele("casinha_b", 131); ob = p.ob; p.andar(2.8, "reboco", (.50, .41, .27), (1.5, 7.9), (2.2,), ("quadro", 1.0, 1.0), (.14, .08, .045)); f, l = p.faces[0]; p.telhado(3.2, "palha", (.31, .22, .10), "tabua_pe", (.20, .125, .07), jan=[(3.1, .8)], jt=("quadro", .9, .85), e=.6); chamine(ob, 1.2, 1.4, p.z + .9, p.topo + .6, PEDRA); p.lanternas(p.pu - p.dw - .35, z=2.1); saco(ob, 7.4, p.D + .5); barril(ob, 8.2, p.D + .5); moita(ob, .8, p.D + .5, .38); [tronco(ob, (p.L + .15, 3.4 + (i + k * .5) * .28, .14 + k * .25), (p.L + .7, 3.4 + (i + k * .5) * .28, .14 + k * .25), .14) for k, n in ((0, 6), (1, 5), (2, 4)) for i in range(n)]; return p, "casebre"
 
 
-PELES = {f.__name__: f for f in (alfaiate, padaria, mercador, ferraria, livraria, druida, escriba, taverna, olaria, serraria, correio, joalheiro, botica, peixaria, quartel, estabulo, guilda, casa_de_guilda, catedral, castelo, mansao, cabana, chale, sobrado, torre_casa, casa_azul, casa_musgo, casa_vinho, casebre)}
+PELES = {f.__name__: f for f in (alfaiate, padaria, mercador, ferraria, livraria, druida, escriba, taverna, olaria, serraria, correio, joalheiro, botica, peixaria, quartel, estabulo, moleiro, guilda, casa_de_guilda, catedral, castelo, mansao, cabana, chale, sobrado, torre_casa, casa_azul, casa_musgo, casa_vinho, casebre)}
 if __name__ == "__main__":
     a = sys.argv[sys.argv.index("--") + 1:]; pasta = a[0]; quais = list(PELES) if a[1] == "todas" else a[1].split(",")
     for n in quais:

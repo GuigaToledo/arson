@@ -9,12 +9,12 @@ PRED, PEC = sys.argv[1], sys.argv[2]
 T = .643
 TIPOS = json.load(open("godot/data/tipos_predio.json", encoding="utf8"))["tipos"]
 PORTA = {"alfaiate": "azul", "padaria": "carvalho", "mercador": "verde", "ferraria": "escura", "livraria": "azul", "druida": "verde", "escriba": "roxa", "taverna": "carvalho", "olaria": "azul", "serraria": "clara", "correio": "azul",
-    "joalheiro": "vinho", "botica": "verde", "peixaria": "azul", "quartel": "escura", "estabulo": "clara", "guilda": "carvalho", "casa_de_guilda": "vinho", "catedral": "carvalho", "castelo": "escura", "mansao": "vinho", "cabana": "clara", "chale": "azul",
+    "joalheiro": "vinho", "botica": "verde", "peixaria": "azul", "quartel": "escura", "estabulo": "clara", "moleiro": "clara", "guilda": "carvalho", "casa_de_guilda": "vinho", "catedral": "carvalho", "castelo": "escura", "mansao": "vinho", "cabana": "clara", "chale": "azul",
     "sobrado": "verde", "torre_casa": "escura", "casa_azul": "azul", "casa_musgo": "clara", "casa_vinho": "vinho", "casebre": "clara"}
 # o que sai para fora da parede e barra a passagem: (x, y, largura, fundo) em metros; L e D são os lados da casa
 FORA = {"padaria": lambda L, D: [(L, 1.9, .95, 2.6)], "ferraria": lambda L, D: [(L, 1.2, 1.25, 2.2), (L + .72, 4.55, .5, .7)], "escriba": lambda L, D: [(L - 2.4, D, 2.9, .8), (L, D - 2.4, .8, 2.7)], "olaria": lambda L, D: [(L, 2.9, 1.3, 2.6)],
     "serraria": lambda L, D: [(L + .15, 4.4, 1.4, 3.1)], "quartel": lambda L, D: [(L, -.6, 1.1, 3.)], "guilda": lambda L, D: [(L, -.5, 1.6, 3.3)], "casa_de_guilda": lambda L, D: [(-.8, D, 2.8, 1.25), (L - 1.7, D, 2.9, 1.25), (L, D - 1.6, 1.2, 1.7)],
-    "castelo": lambda L, D: [(-1.7, D - 2.4, 1.7, 2.5), (-1.6, D, 4.2, 1.9), (L - 2.4, D, 4.3, 1.9), (L, D - 2.4, 1.9, 2.6), (L, -.9, 1.6, 3.4)], "estabulo": lambda L, D: [(.3, D + .1, 2.3, .8)]}
+    "castelo": lambda L, D: [(-1.7, D - 2.4, 1.7, 2.5), (-1.6, D, 4.2, 1.9), (L - 2.4, D, 4.3, 1.9), (L, D - 2.4, 1.9, 2.6), (L, -.9, 1.6, 3.4)], "estabulo": lambda L, D: [(.3, D + .1, 2.3, .8)], "moleiro": lambda L, D: [(.35, D + .1, 1.7, .9), (2.6, D, 2.6, .6), (11.2, D + .1, 2.3, .8)]}
 
 
 def limpa_sombra(im):
@@ -66,7 +66,7 @@ def grava(im, rel, **k):
         if "mipmaps/generate=false" in t: open("godot/" + rel + ".import", "w", encoding="utf8", newline="\n").write(t.replace("mipmaps/generate=false", "mipmaps/generate=true"))
 
 
-os.makedirs("godot/assets/predios", exist_ok=True); peles = {}
+os.makedirs("godot/assets/predios", exist_ok=True); peles = json.load(open("godot/data/peles_predio.json", encoding="utf8"))      # dá para levar uma casa só
 for f in sorted(glob.glob(os.path.join(PRED, "*.json"))):
     n = os.path.basename(f)[:-5]; d = json.load(open(f)); a, an = recorta(limpa_sombra(Image.open(f[:-5] + ".png")), d["ancora"]); t = TIPOS[d["tipo"]]; L, D = t["w"] / T, t["h"] / T
     grava(Image.fromarray(a), "assets/predios/%s.webp" % n, quality=92, method=6, alpha_quality=95); luz(a, "assets/predios/%s_luz.webp" % n); d["ancora"] = an + [d["ancora"][2]]; d["porta"] = "porta_" + PORTA[n]
@@ -81,7 +81,7 @@ for f in sorted(glob.glob(os.path.join(PEC, "*.png"))):
     if n == "portao_folha": Image.open(f).convert("RGBA").save("godot/assets/objetos/portao_folha.png"); continue
     d = json.load(open(f[:-4] + ".json"))
     if n.startswith("moinho_pas_"): continue
-    a, an = recorta(limpa_sombra(Image.open(f)), d["ancora"]); an[1] = round(an[1] + 25.6 * (n == "lampiao"), 1); grava(Image.fromarray(a), "assets/objetos/%s.png" % n, optimize=True); (luz(a, "assets/objetos/%s_luz.png" % n) if n in BRILHA else None); anc[n] = an; ocupa[n] = d["ocupa"]
+    a, an = recorta(limpa_sombra(Image.open(f)), d["ancora"]); an[1] = round(an[1] + 25.6 * (n == "lampiao"), 1); grava(Image.fromarray(a), "assets/objetos/%s.png" % n, optimize=True); (luz(a, "assets/objetos/%s_luz.png" % n) if n in BRILHA else None); anc[n] = an; ocupa.update({n: d["ocupa"]} if "ocupa" in d else {})
 pas = [os.path.join(PEC, "moinho_pas_%d.png" % q) for q in range(12)]
 if all(os.path.exists(p) for p in pas):                          # as 12 posições das pás numa folha só (4 x 3)
     ims = [np.array(Image.open(p).convert("RGBA")) for p in pas]; al = np.max([i[..., 3] for i in ims], 0); ys, xs = np.where(al > 3); x0, x1, y0, y1 = xs.min() - 2, xs.max() + 3, ys.min() - 2, ys.max() + 3; w, h = x1 - x0, y1 - y0; F = Image.new("RGBA", (w * 4, h * 3))
