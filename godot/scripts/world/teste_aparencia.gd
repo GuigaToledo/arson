@@ -8,7 +8,10 @@ const Arte := preload("res://scripts/equipment/conj_arte.gd")
 static func run(ilha) -> void:
 	var tree: SceneTree = ilha.get_tree()
 	var saida := ""
+	var nv_conj := 75
 	for a in OS.get_cmdline_user_args():
+		if str(a).begins_with("--nivel="):
+			nv_conj = int(str(a).split("=")[1])
 		if str(a).begins_with("--saida="):
 			saida = str(a).split("=", true, 1)[1]
 	await tree.create_timer(3.0).timeout
@@ -86,8 +89,8 @@ static func run(ilha) -> void:
 	ve.call(quer.raca == "orc" and p.aparencia == quer and Chars.info(Chars.slot).aparencia == quer and p.visual.aparencia.a == quer, "mudar aparência veste e guarda")
 	if saida != "":
 		for conj in ["arcanista", "druida", "necromancer"]:
-			for pc in ["elmo", "peito", "luvas", "calca", "botas", "capa", "arma", "escudo", "ombros", "cinto", "mochila", "livro"]:
-				var peca: EquipmentItem = ItemDB.get_item("classe.75.%s.%s" % [conj, pc])
+			for pc in ItemDB.Classe.PECAS:
+				var peca: EquipmentItem = ItemDB.get_item("classe.%d.%s.%s" % [nv_conj, conj, pc])
 				if peca != null:
 					p.equipment.equip(peca)
 			await espera.call(3.0)

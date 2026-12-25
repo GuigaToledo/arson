@@ -3,6 +3,10 @@
   "tam": 5072946,
   "sha256": "605bc8eee5c87a8cdeee0a0da024af55599300c487e5cf58e0818450020440ca"
  },
+ "arcanista_10": {
+  "tam": 5993864,
+  "sha256": "217a3248849d2cb35ab6f099d2d1bac983907f3d6449909a5db8d237e4706e89"
+ },
  "arcanista_25": {
   "tam": 5609594,
   "sha256": "33fa89bec12b2c1a67fbca8d4d2ef957eaf267168329f092bb78ff041aac7bb7"
@@ -87,6 +91,10 @@
   "tam": 5003817,
   "sha256": "6013b3c96cf1864f2d799f07bbe17316006894f862e1d05e195b10bc383a86a9"
  },
+ "druida_10": {
+  "tam": 6961498,
+  "sha256": "cdf095ec41dbc72df47aebcf7a15551f3db14b27fa9e1db61e097225896a2e64"
+ },
  "druida_25": {
   "tam": 6335832,
   "sha256": "ed37842baa2a1bd069dde3e0825a86dd38e6d8cbbd7511ef8422dae728d578aa"
@@ -170,6 +178,10 @@
  "necromancer_1": {
   "tam": 4866827,
   "sha256": "4b9b7a118a9d96e847ceb5121a91559daaf2d28245c0e391fa5b7dcc388eef1e"
+ },
+ "necromancer_10": {
+  "tam": 5807548,
+  "sha256": "145e33fd3aca723b7265f1868cf7c70a33efe44e1c65ceba041574698dc401c5"
  },
  "necromancer_25": {
   "tam": 5118528,

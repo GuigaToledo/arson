@@ -64,7 +64,7 @@ static func niveis(voc: String) -> Array:
 	var out := []
 	if ESTILOS.has(voc):
 		for c in dados().conjuntos[voc]:
-			if int(c.nivel) == 10 or Arte.existe("%s_%d" % [voc, int(c.nivel)]):      # o do 10 usa o desenho antigo até o novo chegar
+			if Arte.existe("%s_%d" % [voc, int(c.nivel)]):
 				out.append(int(c.nivel))
 	return out
 
