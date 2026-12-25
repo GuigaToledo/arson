@@ -71,9 +71,9 @@ func _draw() -> void:
 				if not player.spell_unlocked(id):
 					dim = 0.4
 				else:
-					var cd := float(player.cds.get(id, 0.0))
+					var cd := player.recarga(id)
 					if cd > 0.0:
-						cdf = cd / float(s.cd)
+						cdf = Player.Recargas.fracao(player.cds, id, s)
 					elif player.mp < float(s.mana):
 						dim = 0.45
 		else:

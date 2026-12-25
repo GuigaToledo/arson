@@ -241,7 +241,9 @@ func _numeros(sid: String, sp: Dictionary) -> String:
 	elif float(v.get("base", 0.0)) > 0.0:
 		partes.append("Dano %d a %d" % [int(poder * 0.75), int(poder)])
 	partes.append("Mana %d" % int(v.get("mana", 0)))
+	var gr: String = Player.Recargas.grupo(sid, v)
 	partes.append("Recarga %s s" % str(snappedf(float(v.get("cd", 0.0)), 0.1)))
+	partes.append("Grupo %s (%d s)" % [Player.Recargas.NOME[gr], int(Player.Recargas.TEMPO[gr])])
 	if v.has("range"):
 		partes.append("Alcance %s" % str(v.range))
 	if v.has("radius"):

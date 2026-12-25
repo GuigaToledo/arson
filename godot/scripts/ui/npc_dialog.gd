@@ -214,6 +214,18 @@ func _render(say: String) -> void:
 		_ficha_templo()
 
 
+## Moradores que abrem uma parte do painel da cidade: [aba, texto do botão].
+const SERVICOS := {"Anselmo": ["correio", "Correio"], "Lívia": ["feira", "Ver a feira"], "Matias": ["feira", "Ver a feira"],
+	"Tarek": ["mural", "Encomendas do dia"], "Caio": ["obra", "Obra da cidade"], "Dona Hilda": ["mural", "Encomendas do dia"]}
+
+
+func _da_cidade(aba: String) -> void:
+	close()
+	var p = load("res://scripts/ui/cidade_painel.gd").inst
+	if p != null:
+		p.abrir(aba)
+
+
 func _coluna_do_npc() -> void:
 	var r: Control = Retrato.new().preparar(npc.body_path)
 	r.custom_minimum_size = Vector2(168, 210)
@@ -227,6 +239,10 @@ func _coluna_do_npc() -> void:
 	var s := UiKit.label(_subtitulo(), 13, DIM)
 	s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_lado.add_child(s)
+	if npc.role != "elfa" and _loja() != "" and player.CidadeViva.desconto(player) > 0.0:
+		var dl := UiKit.label("%s · %d%% de desconto" % [player.CidadeViva.RANKS[player.CidadeViva.rank(player)][1], int(round(player.CidadeViva.desconto(player) * 100.0))], 12, UiKit.MOEDA)
+		dl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_lado.add_child(dl)
 	_lado.add_child(UiKit.divisor())
 	var bolsa := HBoxContainer.new()
 	bolsa.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -246,6 +262,9 @@ func _coluna_do_npc() -> void:
 		_lado.add_child(UiKit.botao("Sobre a guilda", func(): _render(SOBRE_GUILDA), 14))
 	elif not npc.falas.is_empty() or npc.role == "morador":
 		_lado.add_child(UiKit.botao("Conversar", _conversar_morador, 14))
+		var sv: Array = SERVICOS.get(npc.display_name.get_slice(",", 0), [])
+		if not sv.is_empty():
+			_lado.add_child(UiKit.botao(sv[1], _da_cidade.bind(sv[0]), 14, true))
 	_lado.add_child(UiKit.botao("Até logo", close, 14))
 
 

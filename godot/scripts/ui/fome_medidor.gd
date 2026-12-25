@@ -96,6 +96,9 @@ func _pocao(vida: bool) -> void:
 	draw_rect(Rect2(c + Vector2(-3, -12), Vector2(6, 6)), Color(0.6, 0.45, 0.3))
 	draw_circle(c + Vector2(0, 2), 9.0, cor)
 	draw_circle(c + Vector2(-3, -1), 3.0, Color(1, 1, 1, 0.5))
+	if player._pot_cd > 0.0:           # uma poção por segundo
+		var f := clampf(player._pot_cd, 0.0, 1.0)
+		draw_rect(Rect2(0, LADO * (1.0 - f), LADO, LADO * f), Color(0, 0, 0, 0.65))
 	draw_rect(r, UiKit.FIO, false, 1.5)
 	var fonte := ThemeDB.fallback_font
 	var tecla: String = Player.Teclas.da("vida" if vida else "mana").replace("sem tecla", "").left(6)

@@ -52,6 +52,7 @@ var chat_input: LineEdit
 var _inv_fotos := {}
 var names: NameTags
 var spellbar: SpellBar
+var grupos_recarga: Control
 ## A barra de magias é desenhada uma vez numa textura (12 vezes por segundo); na tela vai só a imagem.
 var spellbar_sv: SubViewport
 var spellbar_view: TextureRect
@@ -89,6 +90,7 @@ var grupo_painel: Node
 var persegue_btn: Button
 var pausa_aviso: Label
 var leilao_painel: Node
+var cidade_painel: Node
 
 
 ## Botões de magia segurados (toque/mouse -> casa): relança sempre que a recarga zera.
@@ -253,6 +255,7 @@ func _set_mobile(on: bool) -> void:
 	esq_btn.visible = on
 	wheel.visible = on
 	spellbar_view.visible = not on
+	grupos_recarga.visible = not on
 	if troca_btn:
 		troca_btn.text = "Trocar" if on else "Trocar\nG"
 		troca_btn.queue_redraw()

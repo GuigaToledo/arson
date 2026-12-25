@@ -97,6 +97,7 @@ func _ouro() -> int:
 
 ## Paga e recebe de uma vez. `entrega` devolve se coube; se não coube, o ouro não sai.
 func _pagar(oque: String, preco: int, entrega: Callable) -> bool:
+	preco = player.CidadeViva.com_desconto(player, preco)      # reputação na cidade e mercado coberto
 	if _ouro() < preco:
 		call("_render", "%s custa %d de ouro, e você tem %d." % [oque, preco, _ouro()])
 		return false
@@ -120,7 +121,7 @@ func _comprar_ferramenta(id: String, preco: int, nome: String, aviso: String) ->
 func _comprar_semente(faixa: int, quantas: int) -> void:
 	var preco := (2 + faixa / 4) * quantas
 	if _pagar("Isso", preco, func(): return player.add_loot("semente_%d" % faixa, quantas)):
-		call("_render", "Boas sementes. Plante na plantação, fora do portão norte da cidade.")
+		call("_render", "Boas sementes. Plante numa das quatro plantações da cidade, ao sul.")
 
 
 func _comprar_tesoura() -> void:

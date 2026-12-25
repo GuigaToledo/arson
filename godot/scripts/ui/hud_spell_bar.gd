@@ -74,14 +74,19 @@ func _draw() -> void:
 			if not s.is_empty():
 				var bid := str(player.bar[cb])
 				SpellTree.icon(self, Rect2(r.position + Vector2(3, 2), Vector2(SZ - 6, SZ - 6)), bid, player.classe, player.spell_unlocked(bid), Time.get_ticks_msec() / 1000.0)
-			var cd := float(player.cds.get(str(player.bar[cb]) if cb < player.bar.size() else "", 0.0))
+			var cd := player.recarga(str(player.bar[cb])) if cb < player.bar.size() else 0.0
 			if s.is_empty():
 				pass
 			elif not player.spell_unlocked(str(player.bar[cb])):
 				draw_rect(r, Color(0, 0, 0, 0.35))
 			elif cd > 0.0:
-				var f := cd / float(s.cd)
+				var f := Player.Recargas.fracao(player.cds, str(player.bar[cb]), s)
 				draw_rect(Rect2(r.position + Vector2(0, r.size.y * (1.0 - f)), Vector2(r.size.x, r.size.y * f)), Color(0, 0, 0, 0.65))
+				if cd >= 2.05:      # segundos que faltam, nas recargas próprias da magia
+					var seg := str(int(ceil(cd)))
+					var lw := font.get_string_size(seg, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+					draw_string_outline(font, r.get_center() + Vector2(-lw * 0.5, 6), seg, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color.BLACK)
+					draw_string(font, r.get_center() + Vector2(-lw * 0.5, 6), seg, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, UiKit.TEXTO)
 			elif player.mp < float(s.mana):
 				draw_rect(r, Color(0, 0, 0.15, 0.5))
 		draw_rect(r, UiKit.FIO, false, 1.5)

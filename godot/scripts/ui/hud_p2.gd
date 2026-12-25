@@ -172,6 +172,10 @@ func _build() -> void:
 	leilao_painel.player = player
 	leilao_painel.name = "Leilao"
 	add_child(leilao_painel)
+	cidade_painel = preload("res://scripts/ui/cidade_painel.gd").new()
+	cidade_painel.player = player
+	cidade_painel.name = "Cidade"
+	add_child(cidade_painel)
 	grupo_painel = preload("res://scripts/ui/grupo_panel.gd").new()
 	grupo_painel.player = player
 	grupo_painel.name = "Grupo"
@@ -258,6 +262,14 @@ func _build() -> void:
 	spellbar_view.offset_bottom = -10
 	spellbar.holder = spellbar_view
 	root.add_child(spellbar_view)
+	grupos_recarga = preload("res://scripts/ui/grupos_recarga.gd").new()      # ataque, cura e apoio, em cima da barra
+	grupos_recarga.player = player
+	grupos_recarga.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	grupos_recarga.offset_left = -SpellBar.METADE
+	grupos_recarga.offset_right = -SpellBar.METADE + grupos_recarga.custom_minimum_size.x
+	grupos_recarga.offset_top = -(SpellBar.ALTURA + 10.0 + 25.0)
+	grupos_recarga.offset_bottom = -(SpellBar.ALTURA + 14.0)
+	root.add_child(grupos_recarga)
 
 	Registro.limpar()
 	# diz qual versão está rodando (o app atualiza sozinho e reinicia: assim dá para conferir)

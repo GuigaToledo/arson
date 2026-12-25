@@ -20,6 +20,13 @@ static func run(ilha) -> void:
 	var nivel := int(_arg("nivel", "500"))
 	var seg := float(_arg("seg", "24"))
 	var p: Player = ilha.player
+	var forca := _arg("forca", "")          # --forca=1.8: troca a tabela; --sem-grupos: como era antes das recargas em grupo
+	if "--sem-grupos" in OS.get_cmdline_user_args():
+		for g in p.Recargas.TEMPO:
+			p.Recargas.TEMPO[g] = 0.0
+		forca = "1"
+	if forca != "":
+		p.Recargas.FORCA = {"": [[1, float(forca)], [500, float(forca)]]}
 	Chars.create(4, str(Pilares.VOCACOES[voc].kit), "Teste Dano", voc)
 	Chars.use(4)
 	p.classe = str(Chars.info(4).classe)
@@ -82,6 +89,8 @@ static func run(ilha) -> void:
 		if p.foe == null or not is_instance_valid(p.foe):
 			p.foe = chefe
 		for id in p.cds:
+			if str(id).begins_with("g:"):
+				continue
 			if float(p.cds[id]) > float(antes.get(id, 0.0)) + 0.05:
 				usos[id] = int(usos.get(id, 0)) + 1
 		antes = p.cds.duplicate()
@@ -90,7 +99,11 @@ static func run(ilha) -> void:
 			faixas[int(t / 10.0)] = float(faixas.get(int(t / 10.0), 0.0)) + e[1] / 10.0
 			deles += e[1] if e[2] else 0
 		Medidor._dano.clear()
-	print("DANO %s nivel %d: %.0f por segundo (aliados %.0f), maior golpe %d, poder base %.0f, usos %s" % [voc, nivel, total / seg, deles / seg, Medidor.maior_hit, p.spell_power(Spells.get_spell(p.bar[0], p.classe)), usos])
+	for k in Medidor.origem:           # o veneno tira uma parte da vida: com a vida de mentira deste chefe, a conta fica sem sentido
+		if str(k).begins_with("veneno"):
+			total -= Medidor.origem[k][1]
+			deles -= Medidor.origem[k][1]
+	print("DANO %s nivel %d: %.0f por segundo (aliados %.0f), maior golpe %d, poder base %.0f, lancadas %d, usos %s" % [voc, nivel, total / seg, deles / seg, Medidor.maior_hit, p.spell_power(Spells.get_spell(p.bar[0], p.classe)), usos.values().reduce(func(a, b): return a + b, 0), usos])
 	print("DANO fim %s: magia %d, equip %.2f, bonus %.2f" % [voc, p.magia(), p.gm_dano, 1.25 if p.buff_t > 0.0 else 1.0])
 	print("DANO faixas %s: " % voc, faixas.values().map(func(v): return "%.1fM" % (v / 1.0e6)))
 	var l := Medidor.origem.keys()

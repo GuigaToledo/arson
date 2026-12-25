@@ -88,6 +88,10 @@ func start_game(slot: int) -> void:
 		load("res://scripts/world/teste_renovar.gd").run.call_deferred(self)
 	if "--teste-vestir" in OS.get_cmdline_user_args():
 		load("res://scripts/world/teste_vestir.gd").run.call_deferred(self)
+	if "--teste-comuna" in OS.get_cmdline_user_args():
+		load("res://scripts/world/teste_comuna.gd").run(self)
+	if "--teste-recargas" in OS.get_cmdline_user_args():
+		load("res://scripts/world/teste_recargas.gd").run(self)
 	if "--teste-dano" in OS.get_cmdline_user_args():
 		load("res://scripts/world/teste_dano.gd").run.call_deferred(self)
 	if "--teste-chefe-barra" in OS.get_cmdline_user_args():

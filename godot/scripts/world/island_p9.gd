@@ -207,7 +207,7 @@ func _teste_chain() -> void:
 	player.mp = player.max_mp
 	var s := Spells.get_spell("raio:1", "vento")
 	print("CHAIN magia=", s.nome, " tipo=", s.type, " cd=", s.cd, " alcance=", s.range, " desbloqueada=", player.spell_unlocked("raio:1"))
-	var ok: bool = s.type == "chain" and is_equal_approx(float(s.cd), 0.9) and player.spell_unlocked("raio:1")
+	var ok: bool = s.type == "chain" and is_equal_approx(float(s.cd), 2.0) and player.spell_unlocked("raio:1")
 	for m in get_tree().get_nodes_in_group("monsters"):
 		m.queue_free()
 	await get_tree().create_timer(2.0).timeout
@@ -440,6 +440,7 @@ func _teste_identidade() -> void:
 func _teste_treino() -> void:
 	await get_tree().create_timer(2.5).timeout
 	player.immortal_t = 99999.0
+	player.global_position = Iso.to_screen(WorldMap.CAMPO_MEIO)      # na cidade nenhum monstro vira alvo
 	for m in get_tree().get_nodes_in_group("monsters"):
 		m.queue_free()
 	await get_tree().create_timer(0.3).timeout

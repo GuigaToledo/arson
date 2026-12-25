@@ -15,6 +15,7 @@ const AJUDAS := {"heal": "n", "renasc": "n", "hot": "d", "buff": "d", "rev": ""}
 var rede                           # NetSync
 var _contas := {}                  # uid -> {pedido: [créditos, ms]}
 var _leilao = null
+var _comuna = null
 
 
 func _init(r) -> void:
@@ -81,11 +82,11 @@ func _pvp(de: String, quem, e: Dictionary) -> void:
 	var g := Grupo.grupo_de(quem)
 	if (g != "" and g == Grupo.grupo_de(alvo)) or _dist(quem, alvo) > 24.0 or Rules.is_safe(quem.global_position) or Rules.is_safe(alvo.global_position):
 		return
-	var f := Guarda.num(e.get("f"), 0.0, 0.16)
+	var f := Guarda.num(e.get("f"), 0.0, 0.23)
 	var k := Guarda.codigo(e.get("k", ""), 12)
 	if k != "" and (not ["atordoado", "preso", "lento"].has(k) or not _ritmo(de, "pvpk" + p, 0.15, 1.0)):
 		k = ""
-	if f > 0.0 and not _ritmo(de, "pvp", 0.045, 0.19, f):
+	if f > 0.0 and not _ritmo(de, "pvp", 0.08, 0.27, f):
 		f = 0.0
 	if f > 0.0 or k != "":
 		rede.send_to(p, {"t": "pvp", "f": f, "k": k, "d": Guarda.num(e.get("d"), 0.0, 2.0), "nome": str(quem.display_name).get_slice(" · ", 0)})
@@ -156,6 +157,10 @@ func tratar(de: String, e: Dictionary) -> void:
 				rede.send_to(str(e.to), e)
 		"leilao":
 			rede.send_to(de, _no_leilao(de, quem, e))
+		"comuna":
+			var r := _na_comuna(de, quem, e)
+			if not r.is_empty():
+				rede.send_to(de, r)
 		"gm":
 			if rede.admin != null:
 				rede.admin.do_jogador(de, e)
@@ -229,6 +234,45 @@ func _ajuda(de: String, quem, e: Dictionary) -> void:
 		"n": vai["n"] = Guarda.num(e.get("n"), 0.0, Guarda.dano_max(quem.level))
 		"d": vai["d"] = Guarda.num(e.get("d"), 0.0, 300.0)
 	rede.send_to(para, vai)
+
+
+## Correio, obras, guildas e arena (net/comuna.gd e net/eventos.gd): também só no servidor dedicado.
+func _na_comuna(de: String, quem, e: Dictionary) -> Dictionary:
+	var op := str(e.get("op", ""))
+	var r := {"t": "comuna", "op": op, "r": int(Guarda.num(e.get("r"))), "ok": false}
+	if not NetSync.servidor() or rede.admin == null:
+		r["msg"] = "Isso só funciona com o servidor do jogo ligado."
+		return r
+	if not _ritmo(de, "comuna", 3.0, 12.0):
+		r["msg"] = "Devagar: muitos pedidos seguidos."
+		return r
+	if op == "arena_vem":
+		var g: Vector2 = rede.admin.eventos.entrar_arena(de)
+		if g == Vector2.INF:
+			r["msg"] = "A arena está cheia. Espere uma luta terminar."
+			return r
+		return {"t": "comuna", "op": "arena_vai", "x": g.x, "y": g.y}
+	if op == "arena_sai":
+		rede.admin.eventos.sair_arena(de)
+		return {}
+	var nome := str(quem.display_name).get_slice(" · ", 0)
+	if op == "arena":
+		e = {"op": "arena", "r": e.get("r", 0)}      # a marca só vale contada pelo servidor
+	r = _a_comuna().processar(nome, e)
+	if r.ok and op in ["enviar", "pegar", "doar", "g_criar", "g_ouro"]:
+		rede.admin.registrar("CIDADE %s %s %s" % [nome, op, str({"para": e.get("para", ""), "x": e.get("x", ""), "q": e.get("q", ""), "ouro": e.get("ouro", "")})])
+	return r
+
+
+func _a_comuna():
+	if _comuna == null:
+		_comuna = load("res://scripts/net/comuna.gd").new()
+		_comuna.carregar()
+	return _comuna
+
+
+func marca_da_arena(nome: String, ondas: int, nivel: int) -> void:
+	_a_comuna().processar(nome, {"op": "arena", "ondas": ondas, "nivel": nivel})
 
 
 ## Só o servidor dedicado guarda anúncios. O dono de um anúncio é a instalação que o servidor de salas carimbou, não a que

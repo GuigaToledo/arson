@@ -141,6 +141,7 @@ const CAMPOS := {
 	"pvp": {"to": "", "f": 0.0, "k": "", "d": 0.0},
 	"troca": null,
 	"leilao": null,
+	"comuna": null,
 	"gm": null,
 }
 

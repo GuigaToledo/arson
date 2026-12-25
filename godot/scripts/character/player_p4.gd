@@ -201,7 +201,7 @@ func _auto_summon() -> void:
 		var cur = summons.get(key)
 		if cur != null and is_instance_valid(cur) and not cur.dead:
 			continue
-		if float(cds.get(id, 0.0)) > 0.0 or mp < float(s2.mana):
+		if recarga(id) > 0.0 or mp < float(s2.mana):
 			continue
 		cast_spell(id)
 		return
@@ -352,12 +352,12 @@ func _auto_prim() -> bool:
 	var acaba: bool = not foe.boss and _sabio_vizinhos() == 1 and _acaba_facil(dd)
 	for casa in lista:
 		var id := str(casa)
-		if acaba and not float(cds.get(id, 0.0)) > 0.0:
+		if acaba and not recarga(id) > 0.0:
 			return false               # uma magia comum já derruba este: guarda as grandes
 		if not id.begins_with("prim:") or ["prim:fenda", "prim:voar", "prim:dragao", "prim:coruja", "prim:transposicao"].has(id) or not spell_unlocked(id):
 			continue
 		var s := Spells.get_spell(id, classe)
-		if float(cds.get(id, 0.0)) > 0.0 or mp < float(s.mana) or dd > 9.0:
+		if recarga(id) > 0.0 or mp < float(s.mana) or dd > 9.0:
 			continue
 		if id == "prim:colapso" and prim != null and is_instance_valid(prim) and prim.colapso_ativo():
 			continue
@@ -384,6 +384,8 @@ var _falhou := {}
 func lancar_auto(id: String) -> bool:
 	if Time.get_ticks_msec() < int(_falhou.get(id, 0)):
 		return false
+	if recarga(id) > 0.0:
+		return false              # só esperando a vez: não conta como falha
 	var antes := float(cds.get(id, 0.0))
 	cast_spell(id)
 	if float(cds.get(id, 0.0)) > antes:
@@ -433,7 +435,7 @@ func _sabio_controle() -> bool:
 		var s := magia_variada(id)
 		if s.is_empty() or str(s.type) != "cc" or not spell_unlocked(id):
 			continue
-		if float(cds.get(id, 0.0)) > 0.0 or mp < float(s.mana) or dd > float(s.get("range", 7.0)) + 0.3:
+		if recarga(id) > 0.0 or mp < float(s.mana) or dd > float(s.get("range", 7.0)) + 0.3:
 			continue
 		if el != "" and (s.get("els", []) as Array).has(el) and ["fogo", "agua", "gelo", "raio"].has(el):
 			continue
@@ -480,10 +482,10 @@ func _ataques(dd: float, folga := 0.0) -> Array:
 			continue
 		if id.begins_with("necro:") and not (load("res://scripts/game/necro_golpes2.gd").vale_atacar(self, id, s) and load("res://scripts/game/necro_golpes3.gd").vale_atacar(self, id, s) and load("res://scripts/game/necro_golpes4.gd").vale_atacar(self, id, s)):
 			continue
-		var recarga := float(cds.get(id, 0.0))
-		if recarga > folga or dd > float(s.get("range", 7.0)) + 0.3 or Time.get_ticks_msec() < int(_falhou.get(id, 0)):
+		var falta := float(cds.get(id, 0.0)) if folga > 0.0 else recarga(id)
+		if falta > folga or dd > float(s.get("range", 7.0)) + 0.3 or Time.get_ticks_msec() < int(_falhou.get(id, 0)):
 			continue
-		res.append({"id": id, "tipo": str(s.type), "mana": float(s.mana), "recarga": recarga,
+		res.append({"id": id, "tipo": str(s.type), "mana": float(s.mana), "recarga": falta,
 			"forca": _valor_magia(id, s, vizinhos), "cd": float(s.cd)})
 	return res
 
@@ -524,7 +526,7 @@ func escolher_ataque(dd: float) -> String:
 	duas.sort()
 	valor = duas[-1] + (duas[-2] if duas.size() > 1 else 0.0)
 	if combo_t <= 0.0:
-		var depois := _ataques(dd, 1.2)
+		var depois := _ataques(dd, 2.0)
 		for p in pagas:
 			if not Combos.LISTA.has(p.tipo):
 				continue
@@ -561,7 +563,7 @@ func melhor_cura(livro := false) -> String:
 	for casa in ids:
 		var id := str(casa)
 		var s := magia_variada(id)
-		if s.is_empty() or not ["heal", "chainheal"].has(str(s.type)) or not spell_unlocked(id) or float(cds.get(id, 0.0)) > 0.0 or mp < float(s.mana):
+		if s.is_empty() or not ["heal", "chainheal"].has(str(s.type)) or not spell_unlocked(id) or recarga(id) > 0.0 or mp < float(s.mana):
 			continue
 		var v := spell_power(s) * (1.55 if s.type == "chainheal" else 0.87)      # a corrente volta e cura de novo
 		var fica := maxf(0.0, falta - v)
@@ -612,7 +614,7 @@ func _auto_luz() -> bool:
 	for n in querer:
 		var id := "luz:%d" % n
 		var s := magia_variada(id)
-		if s.is_empty() or not spell_unlocked(id) or float(cds.get(id, 0.0)) > 0.0:
+		if s.is_empty() or not spell_unlocked(id) or recarga(id) > 0.0:
 			continue
 		if n == 7 and immortal_t > 0.0:
 			continue

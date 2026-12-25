@@ -178,7 +178,7 @@ static func pvp(ilha) -> void:
 				if s % maxi(1, 40 / int(caso[1])) == 0:
 					soma += a.fracao(float(caso[0]) * randf_range(0.6, 1.0))
 			print("PVP em 10 s, golpe de %d: %.0f%% da vida" % [int(caso[0]), soma * 100.0])
-			if soma < 0.3 or soma > 0.56:
+			if soma < 0.6 or soma > 1.0:
 				f.append("10 s tiraram %.2f" % soma)
 		# as invocações vão no jogador inimigo, mesmo com criaturas mais perto; só trocam pela que bater em mim
 		p.vocacao = "necromancer"

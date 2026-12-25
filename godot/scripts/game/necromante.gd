@@ -153,7 +153,7 @@ static func _vivo(a) -> bool:
 
 
 static func lancar(p: Player, id: String, s: Dictionary) -> void:
-	if float(p.cds.get(id, 0.0)) > 0.0:
+	if p.recarga(id) > 0.0:
 		return
 	var quais := DUPLA if id == MAGOS else _abertas(p)
 	if id != MORTOS and _dispensar(p, quais):
@@ -170,6 +170,7 @@ static func lancar(p: Player, id: String, s: Dictionary) -> void:
 	p.cancelar_retorno("Retorno cancelado: você lançou uma magia")
 	p.mp -= float(s.mana)
 	p.cds[id] = float(s.cd)
+	p.cds[p.Recargas.chave(id, s)] = p.Recargas.TEMPO[p.Recargas.grupo(id, s)]
 	p.skill_gain("fogo", float(s.mana))      # o nível mágico é um só
 	p.play_action("cast", 0.45)
 
@@ -390,7 +391,7 @@ static func automatico(p: Player) -> void:
 	_voltar(p)
 	p.auto_cast = true
 	for id in [CHAMADO, MAGOS, G.CASULO, MORTOS, G.PACTO, G.NOITE, G.MANTO, G.BANQUETE, G.FOME, G.MURALHA, G.TRANSFUSAO]:
-		if not p.bar.has(id) or not p.spell_unlocked(id) or float(p.cds.get(id, 0.0)) > 0.0 or p.mp < float(SPELLS[id].mana):
+		if not p.bar.has(id) or not p.spell_unlocked(id) or p.recarga(id) > 0.0 or p.mp < float(SPELLS[id].mana):
 			continue
 		if id == CHAMADO or id == MAGOS:
 			if p._chamando > 0 or _faltam(p, DUPLA if id == MAGOS else _abertas(p)).is_empty():

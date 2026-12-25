@@ -74,6 +74,7 @@ func _load() -> void:
 	fazenda_tick = 0
 	plantio = {}
 	coleta_auto = ""
+	cidade = {}
 	Settings.do_personagem(Chars.path())
 	var c := ConfigFile.new()
 	var abriu := c.load(Chars.path())
@@ -91,6 +92,8 @@ func _load() -> void:
 		var pt = c.get_value("jogador", "plantio", {})
 		plantio = pt if pt is Dictionary else {}
 		coleta_auto = str(c.get_value("jogador", "coleta_auto", ""))
+		var cd = c.get_value("jogador", "cidade", {})
+		cidade = cd if cd is Dictionary else {}
 		var pv = c.get_value("jogador", "pontos", {})
 		pontos = pv if pv is Dictionary else {}
 		if int(c.get_value("jogador", "portais_v", 0)) < 1:
@@ -250,6 +253,7 @@ func save() -> void:
 	c.set_value("jogador", "almas", colheita)
 	c.set_value("jogador", "plantio", plantio)
 	c.set_value("jogador", "coleta_auto", coleta_auto)
+	c.set_value("jogador", "cidade", cidade)
 	c.set_value("jogador", "pontos", pontos)
 	c.set_value("jogador", "portais_v", 1)
 	c.set_value("jogador", "classe", classe)
@@ -544,9 +548,11 @@ func spell_power(s: Dictionary) -> float:
 		bonus += float(g.get("sombra", 0)) / 3.0
 	p *= 1.0 + bonus / 100.0
 	# multiplicadores do editor: dano ou cura da classe e força do elemento
-	var el := str(s.els[0])
+	var el := str(s.els[0]) if not s.els.is_empty() else ""
 	p *= Ajustes.classe(classe, "cura" if el == "luz" or (el == "sangue" and cura) else "dano")
 	p *= float(Ajustes.secao("elementos").get(el, {}).get("forca", 1.0))
+	if str(s.get("type", "")) != "summon" and Recargas.grupo(sid, s) == "ataque":
+		p *= Recargas.forca(vocacao, level)
 	p *= Livros.forca_tipo(self, Livros.tipo_de(s))  # páginas escritas no livro
 	return p * (1.25 if buff_t > 0.0 else 1.0) * gm_dano
 

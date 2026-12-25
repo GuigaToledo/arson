@@ -5,9 +5,9 @@ extends Monster
 ## A luta dura o mesmo entre quaisquer classes: magias, venenos e invocações gastam o mesmo balde, que enche devagar.
 ## Sem class_name: quem usa faz load.
 
-const ENCHE := 0.04          # da vida do adversário por segundo (25 s de golpes seguidos derrubam)
-const CABE := 0.15           # o maior golpe
-const MIN_GOLPE := 0.02      # um golpe fraco perto do meu mais forte
+const ENCHE := 0.07          # da vida do adversário por segundo (uns 12 s de golpes seguidos derrubam)
+const CABE := 0.22           # o maior golpe
+const MIN_GOLPE := 0.05      # um golpe fraco perto do meu mais forte
 const CONTROLE := {"atordoar": ["atordoado", 1.0], "congelar": ["atordoado", 1.0], "prender": ["preso", 1.5], "segurar": ["preso", 0.8], "puxar": ["preso", 0.8],
 	"frear": ["lento", 2.0], "gelado": ["lento", 2.0], "assustar": ["lento", 1.5], "caos": ["lento", 1.5]}
 const IMUNE := 8.0           # depois de um controle, este tempo sem outro
@@ -47,7 +47,7 @@ func _ready() -> void:
 		_col.disabled = true
 
 
-## O golpe vale entre 2% e 15% da vida, conforme o tamanho dele perto do meu maior dos últimos 10 s, e nunca mais do que há no balde.
+## O golpe vale entre 5% e 22% da vida, conforme o tamanho dele perto do meu maior dos últimos 10 s, e nunca mais do que há no balde.
 func fracao(n: float) -> float:
 	if _maior_t <= 0.0 or n > _maior:
 		_maior = maxf(n, 1.0)

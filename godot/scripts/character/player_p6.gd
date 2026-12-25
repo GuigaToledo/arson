@@ -84,6 +84,7 @@ func gain_xp(n: int, g: int, _src: String, dividido := 1, rolar := true) -> void
 		task.count = int(task.count) + 1
 		if Quests.completa(task, self):
 			CombatText.add(global_position + Vector2(0, -140), "Missão concluída! Volte até Elyra", Color(1, 0.9, 0.5), true)
+	n = int(round(n * CidadeViva.xp_monstros()))
 	xp += n
 	gold += g
 	if n > 0:

@@ -4,6 +4,7 @@ extends RefCounted
 ## Nível do elemento >= nível da magia libera. Fusões: 3 = elementos no MESMO nível (>= 3);
 ## 7 e 8 = os dois elementos no nível. As 8 casas da barra guardam ids.
 
+const Recargas := preload("res://scripts/game/recargas.gd")
 ## Elementos que atacam em linha no nível 4 (os outros, em cone).
 const LINE := ["lava", "raio", "terra"]
 
@@ -19,6 +20,11 @@ static func get_spell(id: String, classe: String) -> Dictionary:
 	if s.is_empty():
 		return s
 	var r := Ajustes.sobre("magias", id, s)
+	var cd := Recargas.minima(id, r)
+	if cd > float(r.get("cd", 0.0)):
+		if r.is_read_only():
+			r = r.duplicate()
+		r["cd"] = cd
 	if r.has("nome"):
 		r.curto = short(str(r.nome))
 	return r

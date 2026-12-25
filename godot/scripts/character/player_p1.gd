@@ -92,6 +92,8 @@ var fazenda_tick := 0
 var plantio := {}
 ## Coleta "sem parar" ligada ("mineracao" ou "corte"): fica salva e volta depois de recarregar.
 var coleta_auto := ""
+## Vida na cidade: reputação, encomendas do dia e melhor marca da arena (game/cidade_viva.gd).
+var cidade := {}
 var quests_ilhas := 0  # quantas missões da fila das Ilhas do Fim já foram entregues
 ## Recompensas esperando escolha no balcão da Elyra (ids dos itens oferecidos).
 var premios: Array = []
@@ -293,6 +295,16 @@ const POR_FILEIRA := 12
 var hp_pot := 5
 var mp_pot := 5
 var _pot_cd := 0.0
+const CidadeViva := preload("res://scripts/game/cidade_viva.gd")
+const Recargas := preload("res://scripts/game/recargas.gd")
+## Magia apertada um instante antes de a recarga acabar: sai sozinha assim que puder.
+var _fila := ""
+var _fila_t := 0.0
+
+
+## Segundos que faltam para esta magia poder sair (a recarga dela ou a do grupo).
+func recarga(id: String) -> float:
+	return Recargas.falta(cds, id, Spells.get_spell(id, self.classe)) if id != "" else 0.0
 var _auto_t := 0.0
 
 

@@ -15,7 +15,7 @@ const ENTRADAS_MIN := 30.0         # e por minuto
 const CRIATURAS_MAX := 80
 const GM_BANE_ATE := 7 * 1440      # minutos: mais que isto, só administrador
 ## O que cada papel pode pedir de dentro do jogo. A máquina pode tudo.
-const DO_GM := ["lista", "aviso", "falar", "expulsar", "silenciar", "banir", "desbanir", "banidos", "dar", "criar", "limpar", "renascer", "paralisar", "clima", "hora"]
+const DO_GM := ["invasao", "lista", "aviso", "falar", "expulsar", "silenciar", "banir", "desbanir", "banidos", "dar", "criar", "limpar", "renascer", "paralisar", "clima", "hora"]
 const DAR_GM := ["curar", "reviver", "teleportar"]
 
 var rede                           # NetSync
@@ -29,6 +29,7 @@ var _entradas := {}                # endereço -> [créditos, ms]
 var _suspeito := {}                # uid -> vezes
 var _provas := {}                  # uid -> {nonce, nome, erros}
 var _criaturas: Array = []
+var eventos: Node      # invasões e arena
 var _seq := 0
 var _xp_ate := 0.0
 var _clima := -1
@@ -45,6 +46,9 @@ var _rec := 0
 func preparar(r) -> void:
 	rede = r
 	rede.admin = self
+	eventos = load("res://scripts/net/eventos.gd").new()
+	eventos.adm = self
+	add_child(eventos)
 	for p in ["", "ordens", "respostas", "gm"]:
 		DirAccess.make_dir_recursive_absolute(PASTA + p)
 	_banidos = _ler(PASTA + "banidos.json", [])
@@ -488,6 +492,8 @@ func _fazer(op: String, o: Dictionary, quem: String, de_uid: String) -> Dictiona
 	match op:
 		"lista":
 			return {"ok": true, "msg": "", "d": {"jogadores": _lista(), "xp": rede.xp_vezes, "fps": int(Engine.get_frames_per_second()), "parados": _parados, "criaturas": _criaturas.size()}}
+		"invasao":
+			return {"ok": eventos.comecar_invasao(), "msg": "Invasão chamada (precisa de alguém jogando e de nenhuma em andamento)."}
 		"aviso":
 			if texto == "":
 				return {"ok": false, "msg": "Diga o texto do aviso."}

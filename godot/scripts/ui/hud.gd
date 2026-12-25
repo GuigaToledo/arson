@@ -145,7 +145,7 @@ func _process_hud(_d: float) -> void:
 				held.append(casa)
 	for si in held:
 		var sid: String = str(player.bar[si]) if si < player.bar.size() else ""
-		if sid != "" and float(player.cds.get(sid, 0.0)) <= 0.0 and player._action_time <= 0.0 and player.spell_unlocked(sid) and player.mp >= float(Spells.get_spell(sid, player.classe).get("mana", 0)):
+		if sid != "" and player.recarga(sid) <= 0.0 and player._action_time <= 0.0 and player.spell_unlocked(sid) and player.mp >= float(Spells.get_spell(sid, player.classe).get("mana", 0)):
 			player.cast_slot(si)
 			if mobile:
 				wheel.flash(si)

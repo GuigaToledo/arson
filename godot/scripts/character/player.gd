@@ -38,6 +38,7 @@ func nivel_de(profissao: String) -> int:
 
 func ganhar_profissao(profissao: String, nome: String, pontos_xp: int) -> void:
 	var antes := nivel_de(profissao)
+	pontos_xp = int(round(pontos_xp * CidadeViva.xp_profissao()))
 	prof[profissao] = int(prof.get(profissao, 0)) + pontos_xp
 	CombatText.add(global_position + Vector2(0, -118), "+%d XP de %s" % [pontos_xp, nome.to_lower()], Color(0.7, 0.9, 1.0))
 	if nivel_de(profissao) > antes:

@@ -289,7 +289,12 @@ func cast_spell(id: String, world_pos = null) -> void:
 			summons.erase(key)
 			_msg("%s dispensado" % cur.display_name, s.color)
 			return
-	if float(cds.get(id, 0.0)) > 0.0 or not corvos.is_empty():
+	if not corvos.is_empty():
+		return
+	if recarga(id) > 0.0 and not _eco_replay:
+		if not auto_cast and recarga(id) <= Recargas.FILA:
+			_fila = id            # apertou um pouco antes: sai sozinha quando abrir
+			_fila_t = Recargas.FILA + 0.5
 		return
 	if mp < float(s.mana):
 		_msg("Mana insuficiente", Color(0.5, 0.7, 1))
@@ -572,6 +577,8 @@ func cast_spell(id: String, world_pos = null) -> void:
 		invis = false
 	mp -= float(s.mana)
 	cds[id] = float(s.cd)
+	if not _eco_replay:
+		cds[Recargas.chave(id, s)] = Recargas.TEMPO[Recargas.grupo(id, s)]
 	if id == "prim:colapso":
 		cds[id] = 0.4  # a recarga de verdade começa quando a onda é lançada
 	if prim != null and is_instance_valid(prim) and not _eco_replay:

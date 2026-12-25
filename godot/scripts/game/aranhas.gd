@@ -166,12 +166,12 @@ static func atualizar(pl) -> void:
 	if agora > 0.0:
 		if visto > 0.0:
 			# o que já passou com o jogo aberto conta inteiro; o resto (fechado) até o limite
-			produzir(pl, clampf(agora - visto, 0.0, maxf(MAX_AUSENTE, aberto)))
+			produzir(pl, clampf(agora - visto, 0.0, maxf(MAX_AUSENTE, aberto)) * float(pl.CidadeViva.pressa_fazenda()))
 		else:
-			produzir(pl, aberto)
+			produzir(pl, aberto * float(pl.CidadeViva.pressa_fazenda()))
 		f["visto"] = maxf(agora, visto)
 	else:
-		produzir(pl, aberto)
+		produzir(pl, aberto * float(pl.CidadeViva.pressa_fazenda()))
 		if visto > 0.0:
 			f["visto"] = visto + aberto
 

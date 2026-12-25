@@ -34,17 +34,17 @@ func _auto_play(delta: float) -> void:
 		if tid == "luz:1" and vocacao == "necromancer":
 			tid = "necro:gole"
 		var ts := Spells.get_spell(tid, classe)
-		if not ts.is_empty() and spell_unlocked(tid) and float(cds.get(tid, 0.0)) <= 0.0 and (not Spells.is_attack(ts) or _alive_foe()):
+		if not ts.is_empty() and spell_unlocked(tid) and recarga(tid) <= 0.0 and (not Spells.is_attack(ts) or _alive_foe()):
 			if lancar_auto(tid):
 				return
 	# escudo na barra: ativa sozinho e de novo sempre que quebra ou acaba
 	if A.get("escudo_auto", true) and shield_hp <= 0.0 and _action_time <= 0.0:
 		for id in bar:
 			var sh := magia_variada(str(id))
-			if not sh.is_empty() and sh.type == "shield" and spell_unlocked(str(id)) and float(cds.get(str(id), 0.0)) <= 0.0 and mp >= float(sh.mana):
+			if not sh.is_empty() and sh.type == "shield" and spell_unlocked(str(id)) and recarga(str(id)) <= 0.0 and mp >= float(sh.mana):
 				if lancar_auto(str(id)):
 					return
-	if A.cura and heal_id != "" and hp_pct <= float(A.cura_pct) and float(cds.get(heal_id, 0.0)) <= 0.0 and _action_time <= 0.0:
+	if A.cura and heal_id != "" and hp_pct <= float(A.cura_pct) and recarga(heal_id) <= 0.0 and _action_time <= 0.0:
 		var hm := float(Spells.get_spell(heal_id, classe).mana)
 		if mp < hm and A.pocao_mana and _pot_cd <= 0.0:
 			use_pot("mp")
@@ -173,6 +173,14 @@ func _process(delta: float) -> void:
 	for k in cds:
 		cds[k] = maxf(0.0, float(cds[k]) - delta * NecroEstados.ritmo(self))
 	_pot_cd -= delta
+	if _fila != "":
+		_fila_t -= delta
+		if _fila_t <= 0.0:
+			_fila = ""
+		elif recarga(_fila) <= 0.0 and _action_time <= 0.0:
+			var vez := _fila
+			_fila = ""
+			cast_spell(vez)
 	_tick_retorno(delta)
 	combo_t = maxf(0.0, combo_t - delta)
 	_auto_attack(delta)

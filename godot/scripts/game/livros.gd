@@ -70,7 +70,7 @@ static func lugares(pl) -> Array:
 
 
 static func atualizar(pl) -> void:
-	var seg := Relogio.credito(_plantio(pl), "cultivo", MAX_AUSENTE)
+	var seg := Relogio.credito(_plantio(pl), "cultivo", MAX_AUSENTE) * float(pl.CidadeViva.pressa_fazenda())
 	for i: int in lugares(pl):
 		for c: Array in _plantio(pl, i).canteiros:
 			var fim := tempo_crescer(int(c[0]))

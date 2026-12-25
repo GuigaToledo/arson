@@ -13,6 +13,7 @@ signal chat_received(who: String, text: String, tipo: String)
 const PAINEL_TROCA = preload("res://scripts/ui/trade_panel.gd")
 const Registro := preload("res://scripts/game/registro.gd")
 const GRUPO_PAINEL = preload("res://scripts/ui/grupo_panel.gd")
+const PAINEL_CIDADE = preload("res://scripts/ui/cidade_painel.gd")
 const PAINEL_LEILAO = preload("res://scripts/ui/leilao_painel.gd")
 const Grupo := preload("res://scripts/game/grupo.gd")
 const Aviso := preload("res://scripts/ui/aviso_servidor.gd")
@@ -462,13 +463,16 @@ func _evento(e: Dictionary) -> void:
 			if GRUPO_PAINEL.inst:
 				GRUPO_PAINEL.inst.receber(e)
 		"pvp":
-			player.golpe_pvp(Guarda.num(e.get("f"), 0, 0.2), Guarda.codigo(e.get("k", ""), 12), Guarda.num(e.get("d"), 0, 2), Guarda.nome(e.get("nome")))
+			player.golpe_pvp(Guarda.num(e.get("f"), 0, 0.3), Guarda.codigo(e.get("k", ""), 12), Guarda.num(e.get("d"), 0, 2), Guarda.nome(e.get("nome")))
 		"troca":
 			if PAINEL_TROCA.inst:
 				PAINEL_TROCA.inst.receber(e)
 		"leilao":
 			if PAINEL_LEILAO.inst:
 				PAINEL_LEILAO.inst.receber(e)
+		"comuna":
+			if PAINEL_CIDADE.inst and _net.confiavel():
+				PAINEL_CIDADE.inst.receber(e)
 		"adm":
 			# presente, aviso ou ordem da administração: só vale vindo do servidor oficial
 			if _net.confiavel():
