@@ -3,6 +3,13 @@
 Ele foi dormir e deixou tudo autorizado: **não perguntar mais nada, não fazer prévias, testar sozinho, corrigir e publicar em levas; ele corrige quando acordar.**
 Nunca gastar dinheiro (nada pago, nem teste grátis). Janelas de teste no monitor 1, em tela cheia, zoom mais longe.
 
+## SITUAÇÃO (25/12, 15h) - vale sobre as marcas antigas abaixo
+
+**No ar (até a v0.26.99):** servidor, contas, nomes únicos, Top Rank, menus em abas, criação de personagem, magias do Necromancer, X, Y, Z, AA a AD, AE (v0.26.96), AF a AQ, AR (projecao-farm.md, v0.26.95), AS (v0.26.93 e v0.26.94), AT a BD, BF, BG, BH, BI, BK, BP, BT, BU, BV.
+**Na v0.27.0:** BW, BQ, BS, CA, BN, BO, CB, CD, BJ.
+**Em andamento:** BX e BY (montando as folhas do corpo).
+**Falta, nesta ordem:** CC (pose de montar, com BE), BR, BL, BM, BE, BZ, CE (transmog), CF (cenário épico, com BM), desempenho e fotos com o jogo do dono fechado, dano do Druida no nível 500, documento do Google (parou na v0.26.79).
+
 ## 1. Primeiro: as 22 magias que faltam do Necromancer
 
 Estilo: "bem realista e bastante diabólico, com estilo que saiu tudo do inferno, do pior pesadelo de alguém, como na franquia Diablo".
@@ -204,3 +211,10 @@ Decisão do dono em aberto: aumentar o dano do Druida; um clique só na missão 
 - **BW (FEITO na v0.27.0). Aparência no inventário e esconder peças (25/12, 15:15).** "a aparencia do personagem nao muda no inventario somente na aba personagem e no jogo, coloque opção de pode esconder a visualização do capacete e de cada peça de equipamento separadamente para poder ver sempre o rosto do personagem ou outra parte se quiser, sem perder os atributos"
 - **BX. Sunga box sem roupa (25/12, 15:15).** "inclusive quero que o personagem sem item em vez de ficar com essa roupa colada, quero que ele fique de sunga box quando estiver sem item,"
 - **BY. Corpo do personagem mais nítido (25/12, 15:15, junto com BR).** "de uma valorizada nos graficos do personagem tambem, estou achando com pouco pixel, cuidado para nao mudar a anatomia para nao afetar o encaixe nas armaduras e armas"
+- **BZ. Interiores e estábulo (25/12, 16:20, fim da lista).** "a casa do olavo o moleiro nao faz sentido, tem cabeças de cavalo para fora, quando entro é outro interior / ajuste o interior de todas as casas para condizer com a sua devida função, decoração e funcionalidade, verifique se elas tem tudo que precisam para tal e no estabulo coloque cavalos e montarias de verdade, coloque um espaço adequado para cada montaria e coloque quem cuida do estabulo para cuidar dessas montarias"
+- **CA. Perseguição dos summons (25/12, 14:45, URGENTE, antes do resto).** "quero uma mecanica mais inteligente de perseguição dos summons eles ficam toda hora presos em qualquer quina ou objeto e param de me perseguir ou nao chegam nos inimigos"
+- **CB. Ícones das montarias novas (25/12, 14:55).** "faltou os icones das novas montarias"
+- **CC. Pose de montar (25/12, 14:55).** "na foto da montaria nivel 50 vi que o personagem fica sentado de forma etranha, ele tem que montar na criatura para cavalgar nela". Uma perna de cada lado da sela, em todas as montarias (lhama, cavalo de ossos e as voadoras). Junto com BE, que já redesenha a pose sentada dos conjuntos.
+- **CD. Chefe das missões de mochila (25/12, 14:45).** "as missoes de mochila tem que ser bosses do nivel mais perto possivel da mochila para o desafio ficar interessante, se nao tiver no nivel exato coloque o que tiver alguns niveis acima para ficar desafiador"
+- **CE. Aba de transmog (25/12, 14:50, FIM DA LISTA).** "quero uma aba de transmog no menu, com todos os equipamento que eu ja dropei ou tive em meu inventario / e conforme eu vou desbloqueando eu vou podendo mudar minha aparencia sem mudar os stats dos items que estou usando, para poder montar a aparencia que eu quiser em todos os items equipados dos meus personagens"
+- **CF. Cenário épico (25/12, 14:55, FIM DA LISTA).** "quero evolução grafica em todo o cenario do jogo, deixe tudo muito mais bonito, detalhado e realista, falo das arvores, o chao, as pedras, e as mudanças do tempo e tudo mais que tiver pelo cenario, faça isso prestando atenção na colisão tambem deixe um cenario épico de rpg, mais bonito que o estilo do jogo skyrim se conseguir". (Colisão junto com BM.)

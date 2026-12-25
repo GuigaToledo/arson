@@ -1,250 +1,270 @@
 {
-"Jorge, Soldado": [
-"Rondo a rua dos sábios: biblioteca, papel e druida de um lado; correio, botica e joalheria do outro.",
-"Se um monstro passar pelo portão, corra para perto de um guarda.",
-"A guilda e o templo ficam virando a esquina, de frente para a feira."
-],
-"Marcos, Soldado": [
-"Portão sul. Daqui para fora são as fazendas; daqui para dentro, o cheiro do pão da Dona Berta.",
-"O Sérgio corre de aranha. Eu corro atrás do Sérgio. Alguém tem de ficar no posto.",
-"Monstro que chega perto do portão não volta para contar."
-],
-"Tiago, Cabo": [
-"Este é o portão norte. Lá fora ficam o porto e o Cemitério Velho.",
-"Quem vem pescar passa por mim. Quem vem cavar, também.",
-"Monstro perto da muralha é problema nosso. Duelo entre aventureiros é problema de quem aceitou."
-],
-"Lúcia, Cabo": [
-"Este é o portão leste. Seguindo a estrada, os slimes são só o começo.",
-"Cuide do que carrega: os carregadores da avenida são honestos, mas o vento não é.",
-"Bom passeio."
-],
-"Davi, Soldado": [
-"Divido o portão norte com o Cabo Tiago. Ele fica com a conversa, eu fico com o vento do porto.",
-"A peixaria da Iara é a casinha azul. O Marlon fica na ponta do píer.",
-"Se vier correndo com um monstro atrás, passe entre nós dois. O resto é com a gente."
-],
-"Renan, Sargento": [
-"Este é o portão oeste. A mata lá fora é fechada e não perdoa distração.",
-"Se procura uma casa para comprar, as moradas ficam logo aqui dentro.",
-"Boa caçada."
-],
-"Helena, Sargento": [
-"Guilda e templo ficam na feira; o castelo, a noroeste; os ofícios, aqui no leste. Só não confunda a ferraria com a loja.",
-"Guilda a oeste, templo a leste, castelo ao norte. Só não confunda a ferraria com a loja.",
-"Se perder o caminho, siga os lampiões."
-],
-"Galadriel, Capitã da Guarda": [
-"Estou de guarda diante do trono. Peço que não encoste nos estandartes.",
-"O Regente atende quem tem boa causa. Fale com ele com respeito.",
-"Sirvo ao castelo há anos. Sou a Capitã Galadriel e só respondo ao General Ethan."
-],
-"Bruno, Soldado": [
-"O portão leste não fecha nunca. Só quem fecha os olhos sou eu, e bem rápido.",
-"Respondo ao Cabo Tiago. Ele manda e eu obedeço, simples assim."
-],
-"Valéria, Tenente": [
-"Sou tenente do castelo. Comando os soldados do salão e respondo à Capitã Galadriel.",
-"A hierarquia da guarda é simples: soldado, cabo, sargento, tenente, capitã e, acima de todos, o General Ethan."
-],
-"Otávio, Tenente": [
-"Tenente Otávio, às ordens. Ajudo a Tenente Valéria a manter o castelo em ordem.",
-"Quando a Capitã Galadriel manda, a guarda inteira se move."
-],
-"Ethan, General da Guarda": [
-"Sou o General Ethan, comandante de toda a guarda da cidade.",
-"Abaixo de mim a Capitã Galadriel, depois tenentes, sargentos, cabos e soldados. Cada um sabe seu posto.",
-"Proteja a cidade e a cidade protegerá você."
-],
-"Lorde Aldric, o Regente": [
-"Bem-vindo ao salão do castelo. Poucos chegam até aqui.",
-"Governo esta cidade enquanto o rei não volta. Há quem diga que ele nunca volta.",
-"A cidade vive do comércio e dos aventureiros. Aprecio quem protege os dois.",
-"Se quiser servir à cidade, procure Elyra, na guilda."
-],
-"Viajante": [
-"Ando de vila em vila. A cidade murada ao sul vale a visita.",
-"Já atravessei o continente a pé. O leste é duro, o norte é pior.",
-"Cuidado com o cemitério. Prefiro não contar o que vi lá."
-],
-"Zaira, a Aguadeira": [
-"Cuido das plantações de papiro, fora do portão sul. Compro e vendo papel, e ensino a fazer papel e livros.",
-"Na minha casa ficam o pilão e a prensa. Peça a aula e eu mostro como moer, prensar e montar o livro.",
-"Quem escreve precisa de bom papel. Corvin ensina a escrever; eu ensino a fazer o que ele escreve."
-],
-"Nadira, a Vendedora": [
-"Vendo de tudo um pouco na feira. Hoje o dia está fraco.",
-"Brann compra o saque dos monstros por bom preço. Pergunte a ele antes de vender por aí.",
-"Cuidado com os limos: grudam e sujam a roupa."
-],
-"Samira, a Oleira": [
-"Faço ânforas e potes. Cada um sai diferente do outro, e é isso que o torna bonito.",
-"O barro bom vem do rio, perto da vila.",
-"Se quebrar um vaso aqui, vai ter que pagar."
-],
-"Tarek, o Carregador": [
-"Carrego caixas pela avenida o dia todo. Minhas costas já reclamam.",
-"A ferraria recebe muito minério. Uma caixa pesa mais que um mago crescido.",
-"Se precisar de ajuda com peso, não olhe para mim."
-],
-"Borin, o Ferreiro": [
-"Aqui na forja o fogo nunca apaga. Cuide para não encostar nele.",
-"Aço bom pede paciência. Pressa só entorta a lâmina.",
-"Fiz as dobradiças dos portões da cidade. Abrem sem ranger."
-],
-"Aveline, a Druida": [
-"Ensino a juntar a varinha, de madeira ou de metal, com a pedra, e a encantá-la com runas. Faço isso na minha casa.",
-"Compro todas as varinhas. Vendo varinhas até o nível 50, mas sem encantamentos.",
-"A madeira vem da serraria do Tobias; a de metal, da bigorna do Borin."
-],
-"Corvin, o Escriba": [
-"Eu ensino a escrever nos livros e a encantá-los. As páginas escritas dão força à magia.",
-"Para escrever você precisa de folhas de papel (Zaira faz) e de um livro montado.",
-"Letra bonita é meu orgulho. Cada página escrita guarda um tipo de magia."
-],
-"Dona Hilda, a Cozinheira": [
-"Está sentindo o cheiro do ensopado? É receita de família.",
-"Aventureiro come pouco e gasta muito. Coma antes de sair.",
-"Se trouxer cogumelos do bosque, eu pago em ensopado."
-],
-"Rufus, o Lenhador": [
-"Corto madeira para as casas da cidade. A floresta da ilha é generosa.",
-"Machado afiado é metade do trabalho.",
-"Se vir um pinheiro bonito, deixe em pé."
-],
-"Mara, a Costureira": [
-"Remendo capas e mantos de mago. Magia queima tecido como ninguém.",
-"Fio bom e agulha fina resolvem quase tudo.",
-"Seu manto está com um rasgo. Não, é sério."
-],
-"Tobias, o Lenhador": [
-"Vendo machados e compro e vendo madeira. Minha casa é uma serraria: é lá que se faz a varinha.",
-"Madeira boa pede machado bom. Corte as árvores raras e traga as toras aqui.",
-"A varinha de madeira nasce na serraria; quem junta com a pedra e encanta é a Aveline."
-],
-"Ilsa, a Lavadeira": [
-"Lavo roupa no poço, atrás de casa. A água aqui é fria e limpa.",
-"Mago sujo de cinzas dá o dobro de trabalho.",
-"Se quiser a capa limpa, é só trazer."
-],
-"Marlon, o Pescador": [
-"Pesco na ponta do píer. Hoje a rede veio leve.",
-"O peixe do lago é pequeno, mas rende uma boa sopa.",
-"Se ouvir um barulho na água, é só o lago. Quase sempre."
-],
-"Dona Berta, a Padeira": [
-"O pão sai quentinho toda manhã. Chegue cedo.",
-"Tenho um forno que tem mais anos que o templo.",
-"Mago gosta de pão com mel. Todo mundo gosta."
-],
-"Joana, a Tecelã": [
-"Teço mantos de lã para o inverno. A ilha é úmida.",
-"Cada fio vem de uma ovelha que eu conheço pelo nome.",
-"Gosta da cor do meu tear? Pintei eu mesma."
-],
-"Caio, o Lenhador": [
-"Rufus corta na cidade, eu na vila. Somos concorrentes, mas amigos.",
-"Carvalho bom estala quando queima.",
-"Acenda a fogueira antes de escurecer."
-],
-"Sérgio, Soldado": [
-"Aqui fora são as fazendas: quatro plantações de papiro e quatro criadouros de aranha. Cada um guarda o que é seu.",
-"O moinho não para nem com chuva.",
-"Aranha solta? Grite. Eu corro também."
-],
-"Íris, Cabo": [
-"De dia o portão oeste é tranquilo. À noite eu conto os uivos.",
-"As moradas ficam deste lado da cidade. Tem casa à venda."
-],
-"Caetano, Mestre de Armas": [
-"Bata nos bonecos à vontade. Eles não reclamam e eu também não.",
-"Na arena não vale magia contra quem não aceitou o duelo.",
-"Postura, distância, mana. Nessa ordem."
-],
-"Selene, a Boticária": [
-"Poção boa não tem gosto bom. Se tiver, desconfie."
-],
-"Rubi, a Joalheira": [
-"Uma gema bem engastada vale por dez soltas no bolso."
-],
-"Anselmo, o Carteiro": [
-"Aqui é o correio. Carta anda mais depressa que mago cansado.",
-"As caixas vermelhas da rua são minhas. Confiro todas, todo dia.",
-"Se receber carta sem nome, entregue aos guardas."
-],
-"Iara, a Peixeira": [
-"Peixe fresco, pescado hoje pelo Marlon. O de ontem eu já fritei.",
-"Gosta de pescar? O píer é de todos.",
-"Peixe do fundo do lago brilha no escuro. Dizem que dá sorte."
-],
-"Breno, o Cavalariço": [
-"Lhama cospe, cavalo de ossos morde e tigre branco faz o que quer. Eu cuido dos três.",
-"Montaria descansada corre mais. Ou assim eu digo a elas.",
-"Aos 50 níveis você já aguenta uma sela."
-],
-"Lívia, a Feirante": [
-"Fruta da manhã, pão do meio-dia. Escolha antes que acabe!",
-"A feira é a alma da cidade. O castelo que me perdoe."
-],
-"Matias, o Feirante": [
-"Tecido de aranha: leve como fumaça, forte como aço.",
-"Poção, pano, peixe, espada. Se não tem na feira, não existe."
-],
-"Olavo, o Moleiro": [
-"Quatro pás, um vento e muita paciência. É assim que se faz farinha.",
-"O papiro que você planta cresce mesmo quando você vai embora.",
-"Se ouvir um rangido à noite, é só o moinho."
-],
-"Mestre Tomé, o Chefe da Vila": [
-"Este cais é velho, mas nunca faltou peixe nem amigo.",
-"Faltou material no meio do serviço? Fale comigo de novo que eu reponho.",
-"Antes da paliçada, os bandidos entravam até na minha cozinha."
-],
-"Raul, o Barqueiro": [
-"A cidade fica a uma maré daqui. O barco não afunda... quase nunca.",
-"No porto da cidade, o Marlon traz de volta quem tiver saudade.",
-"Quando o vento vira para o norte, é sinal de confusão na estrada."
-],
-"Vó Lina": [
-"Coma alguma coisa, criatura! De barriga cheia a ferida fecha mais depressa.",
-"Eu fiava a teia destas aranhas antes de a Isaura nascer.",
-"Não ande à noite no bosque do sudoeste sem a rede."
-],
-"Ciro, o Aprendiz": [
-"Eu bato naquele boneco todo dia. Ele nunca reclamou.",
-"Um dia vou de barco para a cidade também!",
-"Cada pancada no boneco ensina um pouco. Ele não machuca ninguém."
-],
-"Marta, Vigia da Vila": [
-"Se o sino tocar, venha para o portão norte.",
-"Bandido novato foge quando leva a primeira."
-],
-"Nestor, Vigia da Vila": [
-"Dentro da paliçada ninguém encosta em você.",
-"Vi fumaça na estrada do norte. Não gostei."
-],
-"Baltazar, Vigia da Vila": [
-"Este é o portão oeste. A mina fica na estrada, e os ratos também.",
-"Trinta anos olhando para a mesma árvore. Ela cresceu, eu não."
-],
-"Rute, Vigia da Vila": [
-"O Baltazar fala com a árvore. Eu finjo que não escuto.",
-"Rato perto da paliçada? Deixe comigo e siga para a mina."
-],
-"Leandro, Vigia do Cais": [
-"Quem chega de barco passa por aqui. Quem foge também, então eu olho para os dois lados.",
-"A maré traz peixe, notícia e problema. O peixe eu deixo passar."
-],
-"Cecília, Vigia do Cais": [
-"O barco para a cidade grande sai daqui quando você estiver pronto.",
-"Já vi três capitães jurarem que viram uma sereia. Os três precisavam de óculos."
-],
-"Amaro, Vigia da Vila": [
-"Portão sul: horta, criadouro e colmeia. Não pise nos canteiros, a Vó Lina conta as folhas.",
-"De noite a gente acende o fogo e o Nestor conta a mesma história. Ainda não sei o final."
-],
-"Quitéria, Vigia da Vila": [
-"Eu cuido da horta sem tocar numa enxada: basta uma lança e cara feia.",
-"Se ouvir zumbido, é a colmeia. Se ouvir grito, é alguém que mexeu nela."
-]
+ "Jorge, Soldado": [
+  "Rondo a rua dos sábios: biblioteca, papel e druida de um lado; correio, botica e joalheria do outro.",
+  "Se um monstro passar pelo portão, corra para perto de um guarda.",
+  "A guilda e o templo ficam virando a esquina, de frente para a feira."
+ ],
+ "Marcos, Soldado": [
+  "Portão sul. Daqui para fora são as fazendas; daqui para dentro, o cheiro do pão da Dona Berta.",
+  "O Sérgio corre de aranha. Eu corro atrás do Sérgio. Alguém tem de ficar no posto.",
+  "Monstro que chega perto do portão não volta para contar."
+ ],
+ "Tiago, Cabo": [
+  "Este é o portão norte. Lá fora ficam o porto e o Cemitério Velho.",
+  "Quem vem pescar passa por mim. Quem vem cavar, também.",
+  "Monstro perto da muralha é problema nosso. Duelo entre aventureiros é problema de quem aceitou."
+ ],
+ "Lúcia, Cabo": [
+  "Este é o portão leste. Seguindo a estrada, os slimes são só o começo.",
+  "Cuide do que carrega: os carregadores da avenida são honestos, mas o vento não é.",
+  "Bom passeio."
+ ],
+ "Davi, Soldado": [
+  "Divido o portão norte com o Cabo Tiago. Ele fica com a conversa, eu fico com o vento do porto.",
+  "A peixaria da Iara é a casinha azul. O Marlon fica na ponta do píer.",
+  "Se vier correndo com um monstro atrás, passe entre nós dois. O resto é com a gente."
+ ],
+ "Renan, Sargento": [
+  "Este é o portão oeste. A mata lá fora é fechada e não perdoa distração.",
+  "Se procura uma casa para comprar, as moradas ficam logo aqui dentro.",
+  "Boa caçada."
+ ],
+ "Helena, Sargento": [
+  "Guilda e templo ficam na feira; o castelo, a noroeste; os ofícios, aqui no leste. Só não confunda a ferraria com a loja.",
+  "Guilda a oeste, templo a leste, castelo ao norte. Só não confunda a ferraria com a loja.",
+  "Se perder o caminho, siga os lampiões."
+ ],
+ "Galadriel, Capitã da Guarda": [
+  "Estou de guarda diante do trono. Peço que não encoste nos estandartes.",
+  "O Regente atende quem tem boa causa. Fale com ele com respeito.",
+  "Sirvo ao castelo há anos. Sou a Capitã Galadriel e só respondo ao General Ethan."
+ ],
+ "Bruno, Soldado": [
+  "O portão leste não fecha nunca. Só quem fecha os olhos sou eu, e bem rápido.",
+  "Respondo ao Cabo Tiago. Ele manda e eu obedeço, simples assim.",
+  "Perdi no dado para a Lúcia. Agora ela escolhe quem segura a lança."
+ ],
+ "Valéria, Tenente": [
+  "Sou tenente do castelo. Comando os soldados do salão e respondo à Capitã Galadriel.",
+  "A hierarquia da guarda é simples: soldado, cabo, sargento, tenente, capitã e, acima de todos, o General Ethan.",
+  "Soldado que reclama da armadura nunca levou uma garra no peito."
+ ],
+ "Otávio, Tenente": [
+  "Tenente Otávio, às ordens. Ajudo a Tenente Valéria a manter o castelo em ordem.",
+  "Quando a Capitã Galadriel manda, a guarda inteira se move.",
+  "Poli este elmo até enxergar o meu futuro. Era mais polimento."
+ ],
+ "Ethan, General da Guarda": [
+  "Sou o General Ethan, comandante de toda a guarda da cidade.",
+  "Abaixo de mim a Capitã Galadriel, depois tenentes, sargentos, cabos e soldados. Cada um sabe seu posto.",
+  "Proteja a cidade e a cidade protegerá você."
+ ],
+ "Lorde Aldric, o Regente": [
+  "Bem-vindo ao salão do castelo. Poucos chegam até aqui.",
+  "Governo esta cidade enquanto o rei não volta. Há quem diga que ele nunca volta.",
+  "A cidade vive do comércio e dos aventureiros. Aprecio quem protege os dois.",
+  "As obras da cidade são de todos: cada pedra e cada tábua entregue vira muro, ponte ou festa. Fale comigo para ajudar.",
+  "Se quiser servir à cidade, procure Elyra, na guilda."
+ ],
+ "Viajante": [
+  "Ando de cidade em cidade. Esta aqui tem a melhor muralha e o pior bardo.",
+  "Já atravessei o continente a pé. O leste é duro, o norte é pior.",
+  "Cuidado com o cemitério. Prefiro não contar o que vi lá."
+ ],
+ "Nadira, a Vendedora": [
+  "Vendo de tudo um pouco na feira. Hoje o dia está fraco.",
+  "Brann compra o saque dos monstros por bom preço. Pergunte a ele antes de vender por aí.",
+  "Cuidado com os limos: grudam e sujam a roupa."
+ ],
+ "Samira, a Oleira": [
+  "Faço ânforas e potes. Cada um sai diferente do outro, e é isso que o torna bonito.",
+  "O barro bom vem da beira do rio. O melhor eu não conto onde fica.",
+  "Se quebrar um vaso aqui, vai ter que pagar."
+ ],
+ "Tarek, o Carregador": [
+  "Carrego caixas pela avenida o dia todo. Minhas costas já reclamam.",
+  "A ferraria recebe muito minério. Uma caixa pesa mais que um mago crescido.",
+  "Os pedidos do dia passam todos por mim: quem entrega ganha moedas e o respeito da cidade."
+ ],
+ "Borin, o Ferreiro": [
+  "Aqui na forja o fogo nunca apaga. Cuide para não encostar nele.",
+  "Aço bom pede paciência. Pressa só entorta a lâmina.",
+  "Fiz as dobradiças dos portões da cidade. Abrem sem ranger."
+ ],
+ "Aveline, a Druida": [
+  "Ensino a juntar a varinha, de madeira ou de metal, com a pedra, e a encantá-la com runas. Faço isso na minha casa.",
+  "Compro todas as varinhas. Vendo varinhas até o nível 50, mas sem encantamentos.",
+  "A madeira vem da serraria do Tobias; a de metal, da bigorna do Borin."
+ ],
+ "Corvin, o Escriba": [
+  "Eu ensino a escrever nos livros e a encantá-los. As páginas escritas dão força à magia.",
+  "Para escrever você precisa de folhas de papel (Zaira faz) e de um livro montado.",
+  "Letra bonita é meu orgulho. Cada página escrita guarda um tipo de magia."
+ ],
+ "Dona Hilda, a Cozinheira": [
+  "Está sentindo o cheiro do ensopado? É receita de família.",
+  "Aventureiro come pouco e gasta muito. A Berta vende o pão, eu ensino a molhar no caldo.",
+  "Se trouxer cogumelos do bosque, eu pago em ensopado."
+ ],
+ "Rufus, o Lenhador": [
+  "Corto madeira para as casas da cidade. A floresta da ilha é generosa.",
+  "Machado afiado é metade do trabalho.",
+  "Se vir um pinheiro bonito, deixe em pé.",
+  "Contei os anéis de uma tora ontem. Era mais velha que o Regente. Pedi desculpas."
+ ],
+ "Mara, a Costureira": [
+  "Remendo capas e mantos de mago. Magia queima tecido como ninguém.",
+  "Fio bom e agulha fina resolvem quase tudo.",
+  "Seu manto está com um rasgo. Não, é sério."
+ ],
+ "Tobias, o Lenhador": [
+  "Vendo machados e compro e vendo madeira. Minha casa é uma serraria: é lá que se faz a varinha.",
+  "Madeira boa pede machado bom. Corte as árvores raras e traga as toras aqui.",
+  "A varinha de madeira nasce na serraria; quem junta com a pedra e encanta é a Aveline."
+ ],
+ "Ilsa, a Lavadeira": [
+  "Lavo roupa no poço, atrás de casa. A água aqui é fria e limpa.",
+  "Mago sujo de cinzas dá o dobro de trabalho.",
+  "Se quiser a capa limpa, é só trazer.",
+  "Sangue sai com água fria. Icor de demônio, só com fé."
+ ],
+ "Marlon, o Pescador": [
+  "Pesco na ponta do píer. Hoje a rede veio leve.",
+  "O peixe do lago é pequeno, mas rende uma boa sopa.",
+  "Se ouvir um barulho na água, é só o lago. Quase sempre."
+ ],
+ "Dona Berta, a Padeira": [
+  "O pão sai quentinho toda manhã. Chegue cedo.",
+  "Tenho um forno que tem mais anos que o templo.",
+  "Mago gosta de pão com mel. Todo mundo gosta.",
+  "O bolo que caiu no chão é o do Tobias. Ele não sabe."
+ ],
+ "Joana, a Tecelã": [
+  "Teço mantos de lã para o inverno. A ilha é úmida.",
+  "Cada fio vem de uma ovelha que eu conheço pelo nome.",
+  "Gosta da cor do meu tear? Pintei eu mesma."
+ ],
+ "Caio, o Lenhador": [
+  "Rufus corta perto do muro, eu mais para o sul. Somos concorrentes, mas amigos.",
+  "Carvalho bom estala quando queima.",
+  "Acenda a fogueira antes de escurecer."
+ ],
+ "Sérgio, Soldado": [
+  "Aqui fora são as fazendas: quatro plantações de papiro e quatro criadouros de aranha. Cada um guarda o que é seu.",
+  "O moinho não para nem com chuva.",
+  "Aranha solta? Grite. Eu corro também."
+ ],
+ "Íris, Cabo": [
+  "De dia o portão oeste é tranquilo. À noite eu conto os uivos.",
+  "As moradas ficam deste lado da cidade. Tem casa à venda.",
+  "O Renan diz que a mata está quieta demais. Diz todo dia, há seis anos."
+ ],
+ "Caetano, Mestre de Armas": [
+  "Bata nos bonecos à vontade. Eles não reclamam e eu também não.",
+  "Quer se testar? A arena solta uma onda atrás da outra. Eu anoto até onde você aguentou.",
+  "Na arena não vale magia contra quem não aceitou o duelo.",
+  "Postura, distância, mana. Nessa ordem."
+ ],
+ "Selene, a Boticária": [
+  "Poção boa não tem gosto bom. Se tiver, desconfie.",
+  "A vermelha fecha ferida, a azul devolve a mana. Não troque: a língua fica verde por uma semana.",
+  "Frasco vazio eu aceito de volta. Frasco quebrado, não. Dedo cortado, eu cobro.",
+  "Aprendi a receita com um necromante. Mudei só um ingrediente. Não pergunte qual."
+ ],
+ "Rubi, a Joalheira": [
+  "Uma gema bem engastada vale por dez soltas no bolso.",
+  "Rubi dá força, safira dá mana e esmeralda dá sorte. Na bancada está tudo explicado.",
+  "Sim, meu nome é Rubi. Não, não sou feita de uma. Já perguntaram.",
+  "Pedra trincada chora quando a gente lapida. As boas cantam."
+ ],
+ "Anselmo, o Carteiro": [
+  "Aqui é o correio. Carta anda mais depressa que mago cansado.",
+  "Mande carta, ouro ou item para quem quiser. Eu entrego até para quem está longe.",
+  "As caixas vermelhas da rua são minhas. Confiro todas, todo dia.",
+  "Se receber carta sem nome, entregue aos guardas."
+ ],
+ "Iara, a Peixeira": [
+  "Peixe fresco, pescado hoje pelo Marlon. O de ontem eu já fritei.",
+  "Gosta de pescar? O píer é de todos.",
+  "Peixe do fundo do lago brilha no escuro. Dizem que dá sorte."
+ ],
+ "Breno, o Cavalariço": [
+  "Lhama cospe, cavalo de ossos morde e tigre branco faz o que quer. Eu cuido dos três.",
+  "Montaria descansada corre mais. Ou assim eu digo a elas.",
+  "Aos 50 níveis você já aguenta uma sela.",
+  "Coruja não gosta de sela nova. Nem de sela velha. Coruja não gosta de nada antes do meio-dia."
+ ],
+ "Lívia, a Feirante": [
+  "Fruta da manhã, pão do meio-dia. Escolha antes que acabe!",
+  "A feira é a alma da cidade. O castelo que me perdoe.",
+  "Monte a sua barraca: o que você não usa, outro procura. É só me dizer o preço."
+ ],
+ "Matias, o Feirante": [
+  "Tecido de aranha: leve como fumaça, forte como aço.",
+  "Poção, pano, peixe, espada. Se não tem na feira, não existe.",
+  "Deixe comigo o que quer vender. Eu grito por você; a garganta já é minha mesmo."
+ ],
+ "Olavo, o Moleiro": [
+  "Quatro pás, um vento e muita paciência. É assim que se faz farinha.",
+  "O papiro que você planta cresce mesmo quando você vai embora.",
+  "Se ouvir um rangido à noite, é só o moinho.",
+  "Moinho parado é homem dormindo. Os dois rendem pouco, mas só um ronca."
+ ],
+ "Mestre Tomé, o Chefe da Vila": [
+  "Este cais é velho, mas nunca faltou peixe nem amigo.",
+  "Faltou material no meio do serviço? Fale comigo de novo que eu reponho.",
+  "Antes da paliçada, os bandidos entravam até na minha cozinha."
+ ],
+ "Raul, o Barqueiro": [
+  "A cidade fica a uma maré daqui. O barco não afunda... quase nunca.",
+  "No porto da cidade, o Marlon traz de volta quem tiver saudade.",
+  "Quando o vento vira para o norte, é sinal de confusão na estrada."
+ ],
+ "Vó Lina": [
+  "Coma alguma coisa, criatura! De barriga cheia a ferida fecha mais depressa.",
+  "Eu fiava a teia destas aranhas antes de a Isaura nascer.",
+  "Não ande à noite no bosque do sudoeste sem a rede."
+ ],
+ "Ciro, o Aprendiz": [
+  "Eu bato naquele boneco todo dia. Ele nunca reclamou.",
+  "Um dia vou de barco para a cidade também!",
+  "Cada pancada no boneco ensina um pouco. Ele não machuca ninguém."
+ ],
+ "Marta, Vigia da Vila": [
+  "Se o sino tocar, venha para o portão norte.",
+  "Bandido novato foge quando leva a primeira."
+ ],
+ "Nestor, Vigia da Vila": [
+  "Dentro da paliçada ninguém encosta em você.",
+  "Vi fumaça na estrada do norte. Não gostei."
+ ],
+ "Baltazar, Vigia da Vila": [
+  "Este é o portão oeste. A mina fica na estrada, e os ratos também.",
+  "Trinta anos olhando para a mesma árvore. Ela cresceu, eu não."
+ ],
+ "Rute, Vigia da Vila": [
+  "O Baltazar fala com a árvore. Eu finjo que não escuto.",
+  "Rato perto da paliçada? Deixe comigo e siga para a mina."
+ ],
+ "Leandro, Vigia do Cais": [
+  "Quem chega de barco passa por aqui. Quem foge também, então eu olho para os dois lados.",
+  "A maré traz peixe, notícia e problema. O peixe eu deixo passar."
+ ],
+ "Cecília, Vigia do Cais": [
+  "O barco para a cidade grande sai daqui quando você estiver pronto.",
+  "Já vi três capitães jurarem que viram uma sereia. Os três precisavam de óculos."
+ ],
+ "Amaro, Vigia da Vila": [
+  "Portão sul: horta, criadouro e colmeia. Não pise nos canteiros, a Vó Lina conta as folhas.",
+  "De noite a gente acende o fogo e o Nestor conta a mesma história. Ainda não sei o final."
+ ],
+ "Quitéria, Vigia da Vila": [
+  "Eu cuido da horta sem tocar numa enxada: basta uma lança e cara feia.",
+  "Se ouvir zumbido, é a colmeia. Se ouvir grito, é alguém que mexeu nela."
+ ],
+ "Zaira, a Papeleira": [
+  "Cuido das plantações de papiro, fora do portão sul. Compro e vendo papel, e ensino a fazer papel e livros.",
+  "Na minha casa ficam o pilão e a prensa. Peça a aula e eu mostro como moer, prensar e montar o livro.",
+  "Quem escreve precisa de bom papel. Corvin ensina a escrever; eu ensino a fazer o que ele escreve."
+ ]
 }

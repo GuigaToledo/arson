@@ -4,6 +4,7 @@ extends RefCounted
 ##   obras:   uma por vez; todos doam e, pronta, dá um bônus a todos por 3 dias
 ##   guildas: criar, convidar, sair, cofre de ouro que sobe o nível da guilda (mais experiência para os membros)
 ##   arena:   melhores marcas (ondas vencidas) da semana
+##   vip:     quem da lista de amigos está no jogo agora, ou quando foi visto
 ## Guardado em user://comuna.json. Num anfitrião que não é o servidor, fica indisponível (net_pedidos.gd).
 
 const ARQ := "user://comuna.json"
@@ -13,6 +14,8 @@ const TEXTO_MAX := 240
 const OURO_MAX := 1000000000
 const QTD_MAX := 100000
 const GUILDA_MAX := 30
+const AMIGOS_MAX := 40
+const VISTOS_MAX := 5000
 const PRECO_GUILDA := 5000
 ## Ouro no cofre para cada nível da guilda (1 a 5): cada nível dá 1% de experiência a mais.
 const NIVEIS_GUILDA := [0, 50000, 250000, 1000000, 5000000]
@@ -32,6 +35,8 @@ var obra := {"i": 0, "tem": {}, "quem": {}}
 var ativa := {}                  # id da obra pronta -> vale até
 var guildas := {}                # id -> {nome, sigla, dono, membros: [nomes], convites: [nomes], cofre}
 var arena := {"semana": 0, "marcas": {}}
+var vistos := {}                 # nome em minúsculas -> [nome, quando, nível]
+var online_fn: Callable = Callable()      # nome em minúsculas -> nível, de quem está no jogo agora (net_pedidos.gd)
 var _prox := 1
 var gravar := true
 var agora_fn: Callable = Callable()
@@ -46,7 +51,7 @@ func carregar() -> void:
 		return
 	var d = JSON.parse_string(FileAccess.get_file_as_string(ARQ))
 	if d is Dictionary:
-		for k in ["cartas", "obra", "ativa", "guildas", "arena"]:
+		for k in ["cartas", "obra", "ativa", "guildas", "arena", "vistos"]:
 			if d.get(k) is Dictionary:
 				set(k, d[k])
 		_prox = int(d.get("prox", 1))
@@ -59,7 +64,7 @@ func _salvar() -> void:
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
 		return
-	f.store_string(JSON.stringify({"cartas": cartas, "obra": obra, "ativa": ativa, "guildas": guildas, "arena": arena, "prox": _prox}))
+	f.store_string(JSON.stringify({"cartas": cartas, "obra": obra, "ativa": ativa, "guildas": guildas, "arena": arena, "vistos": vistos, "prox": _prox}))
 	f.close()
 	DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(ARQ))
 
@@ -134,6 +139,9 @@ func processar(nome: String, e: Dictionary) -> Dictionary:
 	if eu == "":
 		r["msg"] = "Não consegui identificar você."
 		return r
+	var on: Dictionary = online_fn.call() if online_fn.is_valid() else {}
+	if on.has(eu):
+		vistos[eu] = [nome, agora(), int(on[eu][1])]
 	var erro := ""
 	match op:
 		"ver":
@@ -157,6 +165,8 @@ func processar(nome: String, e: Dictionary) -> Dictionary:
 				if cx.is_empty():
 					cartas.erase(eu)
 				_salvar()
+		"vip":
+			r["vip"] = _amigos(e.get("nomes", []))
 		"doar":
 			erro = _doar(nome, e, r)
 		"g_criar", "g_convidar", "g_aceitar", "g_recusar", "g_sair", "g_tirar", "g_ouro":
@@ -178,6 +188,26 @@ func processar(nome: String, e: Dictionary) -> Dictionary:
 		r["msg"] = erro
 	r["geral"] = resumo(nome)
 	return r
+
+
+## Os amigos pedidos: nome em minúsculas -> [nome certo, está no jogo?, nível, visto quando]. Quem o servidor nunca viu não volta.
+func _amigos(nomes) -> Dictionary:
+	var on: Dictionary = online_fn.call() if online_fn.is_valid() else {}
+	var t := agora()
+	for k in on:
+		vistos[k] = [on[k][0], t, int(on[k][1])]
+	if vistos.size() > VISTOS_MAX:
+		var velhos := vistos.keys()
+		velhos.sort_custom(func(a, b): return int(vistos[a][1]) < int(vistos[b][1]))
+		for k in velhos.slice(0, VISTOS_MAX / 10):
+			vistos.erase(k)
+	var out := {}
+	if nomes is Array:
+		for n in (nomes as Array).slice(0, AMIGOS_MAX):
+			var k := _chave(n)
+			if vistos.has(k):
+				out[k] = [vistos[k][0], on.has(k), int(vistos[k][2]), int(vistos[k][1])]
+	return out
 
 
 func _limpar_caixa(eu: String) -> Array:

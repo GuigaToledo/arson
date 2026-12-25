@@ -7,7 +7,7 @@ const Cv := preload("res://scripts/game/cidade_viva.gd")
 const Comuna := preload("res://scripts/net/comuna.gd")
 const Posses := preload("res://scripts/game/posses.gd")
 const Vitrine := preload("res://scripts/ui/vitrine.gd")
-const ABAS := [["mural", "Mural"], ["obra", "Obra da cidade"], ["feira", "Feira"], ["correio", "Correio"], ["guilda", "Guilda"], ["arena", "Arena"]]
+const ABAS := [["mural", "Mural"], ["obra", "Obra da cidade"], ["feira", "Feira"], ["correio", "Correio"], ["amigos", "Amigos VIP"], ["guilda", "Guilda"], ["arena", "Arena"]]
 static var inst
 var player: Player
 var servico_local = null           # testes: a comuna no lugar do servidor
@@ -15,6 +15,7 @@ var _col: VBoxContainer
 var _caixa: Control
 var _corpo: VBoxContainer
 var _aba := "mural"
+var _so: Array = []                # as abas de quem abriu (vazio = todas, pelo menu do jogo)
 var _msg := ""
 var _r := 0
 var _acoes := {}
@@ -23,6 +24,10 @@ var _marcas: Array = []
 var _escrita := {"para": "", "txt": "", "ouro": "", "x": "", "k": "", "q": 1}
 var _campos := {}
 var _t := 3.0
+var _vip_t := 6.0
+var _vip := {}                    # nome em minúsculas -> [nome, está no jogo?, nível, visto quando]
+var _vip_lido := false
+var bau := false                  # aberto pelo baú da casa: a mercadoria também pode ir direto para ele
 var arena_onda := -1               # -1 = fora da arena
 var _de_onde := Vector2.INF
 var _sair: Button
@@ -42,8 +47,10 @@ func aberto() -> bool:
 	return _caixa != null
 
 
-func abrir(aba := "mural") -> void:
+func abrir(aba := "mural", so := [], do_bau := false) -> void:
 	_aba = aba
+	_so = so
+	bau = do_bau
 	_msg = ""
 	if _caixa == null:
 		_col = UiKit.montar_janela(self, Vector2(860, 580), fechar)
@@ -65,6 +72,7 @@ func _ao_trocar() -> void:
 	match _aba:
 		"correio": _pedir("caixa", {}, func(e): _cartas = e.get("cartas", []))
 		"arena": _pedir("arena", {}, func(e): _marcas = e.get("marcas", []))
+		"amigos": _ver_amigos()
 		"mural", "feira": pass
 		_: _pedir("ver", {})
 
@@ -131,7 +139,12 @@ func _process(delta: float) -> void:
 			var antes := int(Cv.geral.get("cartas", 0))
 			_pedir("ver", {}, func(_e):
 				if int(Cv.geral.get("cartas", 0)) > antes:
-					_avisa("Chegou carta para você no correio."))
+					_avisa("Chegou carta para você. Pegue no correio ou no baú da sua casa."))
+	_vip_t -= delta
+	if _vip_t <= 0.0:       # um amigo entrou no jogo: avisa
+		_vip_t = 15.0
+		if player != null and not amigos(player).is_empty() and online() and not NetSync.servidor():
+			_ver_amigos()
 	if arena_onda >= 0 and _sair == null:
 		_sair = UiKit.botao("Sair da arena", func(): _pedir("arena_sai"), 14, true)
 		_sair.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
@@ -168,17 +181,19 @@ func _voltar_da_arena(ondas: int) -> void:
 func _render() -> void:
 	if _col == null:
 		return
-	for n in ["para", "txt", "ouro", "g1", "g2"]:
+	for n in ["para", "txt", "ouro", "g1", "g2", "vip"]:
 		if _campos.has(n) and is_instance_valid(_campos[n]):
 			_escrita[n] = _campos[n].text
 	_campos = {}
 	for f in _col.get_children():
 		f.queue_free()
-	_col.add_child(UiKit.cabeca("A cidade"))
-	_col.add_child(UiKit.abas(ABAS.map(func(a): return [a[0], a[1] + (" (%d)" % int(Cv.geral.cartas) if a[0] == "correio" and int(Cv.geral.get("cartas", 0)) > 0 else "")]), _aba, func(a: String):
-		_aba = a
-		_msg = ""
-		_ao_trocar()))
+	var abas := ABAS.filter(func(a): return _so.is_empty() or _so.has(a[0]))
+	_col.add_child(UiKit.cabeca("A cidade" if abas.size() > 1 else str(abas[0][1])))
+	if abas.size() > 1:
+		_col.add_child(UiKit.abas(abas.map(func(a): return [a[0], a[1] + (" (%d)" % int(Cv.geral.cartas) if a[0] == "correio" and int(Cv.geral.get("cartas", 0)) > 0 else "")]), _aba, func(a: String):
+			_aba = a
+			_msg = ""
+			_ao_trocar()))
 	var faixa := HBoxContainer.new()
 	faixa.add_theme_constant_override("separation", 8)
 	faixa.add_child(Vitrine.espaco({"arte": load("res://assets/itens/mat/moeda_f.png")}, 24))
@@ -374,8 +389,11 @@ func _aba_correio() -> void:
 			leva.append("%d × %s" % [int(a.q), Loot.nome(str(a.x))])
 		elif str(a.k) == "i" and ItemDB.get_item(str(a.x)) != null:
 			leva.append(ItemDB.get_item(str(a.x)).display_name)
+		var bts := [["Pegar" if not leva.is_empty() else "Guardar", _pegar.bind(int(a.id))]]
+		if bau and str(a.k) != "":
+			bts.append(["Pôr no baú", _pegar.bind(int(a.id), true)])
 		_cartao({"arte": load("res://assets/itens/mat/moeda_f.png")} if int(a.ouro) > 0 and str(a.k) == "" else (_mat(str(a.x)) if str(a.k) == "m" else {}),
-			"De %s" % str(a.de), str(a.txt) + ("\nTraz: %s." % ", ".join(leva) if not leva.is_empty() else ""), [["Pegar" if not leva.is_empty() else "Guardar", _pegar.bind(int(a.id))]])
+			"De %s" % str(a.de), str(a.txt) + ("\nTraz: %s." % ", ".join(leva) if not leva.is_empty() else ""), bts)
 
 
 func _enviar() -> void:
@@ -408,24 +426,149 @@ func _enviar() -> void:
 		_escrita = {"para": "", "txt": "", "ouro": "", "x": "", "k": "", "q": 1})
 
 
-func _pegar(id: int) -> void:
+func _pegar(id: int, no_bau := false) -> void:
 	var c: Array = _cartas.filter(func(a): return int(a.id) == id)
 	if c.is_empty():
 		return
-	if str(c[0].k) != "" and player.cheia() and not player.loot.has(str(c[0].x)):
+	if no_bau and not HouseStore.ilimitado() and HouseStore.usados() >= HouseStore.capacidade():
+		_msg = "O baú está cheio."
+		_render()
+		return
+	if not no_bau and str(c[0].k) != "" and player.cheia() and not player.loot.has(str(c[0].x)):
 		_msg = "Mochila cheia: abra um espaço antes de pegar."
 		_render()
 		return
 	_pedir("pegar", {"id": id}, func(e: Dictionary):
 		var a: Dictionary = e.carta
 		player.gold += maxi(0, int(a.ouro))
-		if str(a.k) == "m":
+		if no_bau and str(a.k) == "m":
+			HouseStore.saque[str(a.x)] = int(HouseStore.saque.get(str(a.x), 0)) + int(a.q)
+		elif no_bau and str(a.k) == "i":
+			HouseStore.itens.append(load("res://scripts/game/runas.gd").unico(str(a.x)) if HouseStore.itens.has(str(a.x)) or player.bag.has(str(a.x)) else str(a.x))
+		elif str(a.k) == "m":
 			player.loot[str(a.x)] = int(player.loot.get(str(a.x), 0)) + int(a.q)
 		elif str(a.k) == "i":
 			player.give_item(load("res://scripts/game/runas.gd").unico(str(a.x)) if player.bag.has(str(a.x)) else str(a.x), true)
 		player.save()
 		_cartas = _cartas.filter(func(z): return int(z.id) != id)
-		_msg = "Pronto, está com você.")
+		if no_bau:
+			HouseStore.salvar()
+		_msg = "Pronto, está no baú." if no_bau else "Pronto, está com você.")
+
+
+# ------------------------------------------------------------ amigos VIP
+## A lista é do personagem (salva com ele): só os nomes. Quem está no jogo quem diz é o servidor.
+static func amigos(pl) -> Array:
+	if not pl.cidade.get("vip") is Array:
+		return []
+	return pl.cidade.vip
+
+
+func e_amigo(nome: String) -> bool:
+	return amigos(player).any(func(n): return Comuna._chave(n) == Comuna._chave(nome))
+
+
+func por_amigo(nome: String) -> String:
+	nome = Comuna._limpo(nome, 24)
+	if nome.length() < 2:
+		return "Escreva o nome do personagem."
+	if Comuna._chave(nome) == Comuna._chave(str(player.display_name).get_slice(" · ", 0)):
+		return "Esse é você."
+	if e_amigo(nome):
+		return "%s já está na lista." % nome
+	if amigos(player).size() >= Comuna.AMIGOS_MAX:
+		return "A lista está cheia (%d amigos)." % Comuna.AMIGOS_MAX
+	player.cidade["vip"] = amigos(player) + [nome]
+	player.save()
+	_vip_t = 0.5
+	return "%s entrou na sua lista VIP." % nome
+
+
+func tirar_amigo(nome: String) -> void:
+	player.cidade["vip"] = amigos(player).filter(func(n): return Comuna._chave(n) != Comuna._chave(nome))
+	_vip.erase(Comuna._chave(nome))
+	player.save()
+
+
+func _ver_amigos() -> void:
+	_vip_t = 15.0
+	_pedir("vip", {"nomes": amigos(player)}, func(e: Dictionary):
+		var novo: Dictionary = e.get("vip", {})
+		var entrou := novo.keys().filter(func(k): return bool(novo[k][1]) and not (_vip.has(k) and bool(_vip[k][1])))
+		if not entrou.is_empty():
+			var nomes := ", ".join(entrou.map(func(k): return str(novo[k][0])))
+			load("res://scripts/game/registro.gd").add("aviso", ("Amigos no jogo: %s." if not _vip_lido else ("Entrou no jogo: %s." if entrou.size() == 1 else "Entraram no jogo: %s.")) % nomes)
+			if _vip_lido:
+				CombatText.add(player.global_position + Vector2(0, -140), "%s entrou no jogo" % nomes, Color(0.65, 1.0, 0.7), true)
+		_vip = novo
+		_vip_lido = true)
+
+
+static func _ha_quanto(s: int) -> String:
+	if s < 3600:
+		return "há %d min" % maxi(1, int(s / 60.0))
+	return "há %d h" % int(s / 3600.0) if s < 86400 else "há %d dia%s" % [int(s / 86400.0), "" if s < 172800 else "s"]
+
+
+func _aba_amigos() -> void:
+	_linha("Veja quando um amigo entra no jogo e mande carta, ouro e mercadoria mesmo com ele fora. O que mandarem para você chega no correio e no baú da sua casa.", 13, UiKit.DIM)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 8)
+	var c := _campo("vip", "Nome do personagem", 260, 24)
+	h.add_child(c)
+	var por := func():
+		_msg = por_amigo(c.text)
+		if e_amigo(c.text):
+			c.text = ""
+			_escrita.erase("vip")
+		_ver_amigos()
+		_render()
+	c.text_submitted.connect(func(_x): por.call())
+	h.add_child(UiKit.botao("Adicionar", por, 14, true))
+	_corpo.add_child(h)
+	var l := amigos(player).duplicate()
+	var on := func(n) -> bool: return bool((_vip.get(Comuna._chave(n), ["", false]) as Array)[1])
+	l.sort_custom(func(a, b): return str(a).naturalnocasecmp_to(str(b)) < 0 if on.call(a) == on.call(b) else on.call(a))
+	_linha("Seus amigos: %d no jogo, %d na lista" % [l.filter(on).size(), l.size()], 16, UiKit.TITULO)
+	if l.is_empty():
+		_linha("Ninguém ainda. Escreva um nome acima ou use o botão VIP na janela do Grupo.", 13, UiKit.DIM)
+	var agora := int(Cv.geral.get("agora", Time.get_unix_time_from_system()))
+	for n in l:
+		var d: Array = _vip.get(Comuna._chave(n), [])
+		var nome := str(d[0]) if not d.is_empty() else str(n)
+		var p := PanelContainer.new()
+		p.add_theme_stylebox_override("panel", UiKit.cartao(on.call(n), 10.0))
+		var f := HBoxContainer.new()
+		f.add_theme_constant_override("separation", 10)
+		p.add_child(f)
+		var v := VBoxContainer.new()
+		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		f.add_child(v)
+		_linha(nome + ("  ·  nível %d" % int(d[2]) if not d.is_empty() else ""), 15, UiKit.TITULO if on.call(n) else UiKit.DIM, v)
+		_linha("No jogo agora" if on.call(n) else ("Fora do jogo, visto %s" % _ha_quanto(agora - int(d[3])) if not d.is_empty() else "Ainda não foi visto no servidor"), 13, Color(0.55, 1.0, 0.6) if on.call(n) else UiKit.DIM, v)
+		var bts := [["Mandar carta ou item", func():
+			_escrita["para"] = nome
+			_campos = {}
+			_aba = "correio"
+			if not _so.is_empty() and not _so.has("correio"):
+				_so = _so + ["correio"]
+			_msg = ""
+			_ao_trocar()]]
+		var perto := get_tree().get_nodes_in_group("remote_players").filter(func(rp): return is_instance_valid(rp) and Comuna._chave(str(rp.display_name).get_slice(" · ", 0)) == Comuna._chave(nome))
+		if not perto.is_empty() and load("res://scripts/ui/grupo_panel.gd").inst != null:
+			bts.append(["Chamar para o grupo", func():
+				load("res://scripts/ui/grupo_panel.gd").inst._convidar(perto[0])
+				_msg = "Convite enviado para %s." % nome
+				_render()])
+		bts.append(["Tirar", func():
+			tirar_amigo(nome)
+			_msg = "%s saiu da lista." % nome
+			_render()])
+		for b in bts:
+			var bt := UiKit.botao(b[0], b[1], 13)
+			bt.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			f.add_child(bt)
+		_corpo.add_child(p)
 
 
 func _aba_guilda() -> void:

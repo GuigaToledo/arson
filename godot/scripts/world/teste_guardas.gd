@@ -26,6 +26,33 @@ static func run(ilha) -> void:
 	for g in guardas:
 		var gp := Iso.to_grid(posto_de.call(g))
 		ve.call(ilha.map.walkable_grid(gp) and g.falas.size() > 0 and (Rect2(ilha.CIDADE).grow(3.0).has_point(gp) or Rect2(398, 530, 45, 37).has_point(gp)), "%s em %s" % [g.display_name, gp])
+	# menus: cada serviço com a pessoa certa, e o guarda ensina o caminho
+	var d = NpcDialog.inst
+	var gente := {}
+	for n in tree.get_nodes_in_group("npcs"):
+		gente[str(n.display_name).get_slice(",", 0)] = n
+	var botoes := func() -> Array: return d._lado.find_children("*", "Button", true, false).map(func(b): return b.text)
+	var espera := {"Lívia": "Ver a feira", "Matias": "Ver a feira", "Anselmo": "Correio", "Tarek": "Encomendas do dia", "Lorde Aldric": "Obra da cidade", "Caetano": "Arena", "Elyra": "Guilda de jogadores", "Jorge": "Mural da cidade", "Dona Hilda": "", "Caio": ""}
+	for quem: String in espera:
+		if not gente.has(quem):
+			ve.call(false, "%s existe" % quem)
+			continue
+		d.open(gente[quem], p)
+		var tx: Array = botoes.call()
+		var servico := tx.filter(func(t): return t in ["Ver a feira", "Correio", "Encomendas do dia", "Obra da cidade", "Arena", "Guilda de jogadores", "Mural da cidade"])
+		ve.call(servico == ([espera[quem]] if espera[quem] != "" else []), "%s mostra %s" % [quem, servico])
+	var painel = load("res://scripts/ui/cidade_painel.gd").inst
+	d.open(gente["Lívia"], p)
+	d._da_cidade("feira")
+	ve.call(painel.aberto() and painel._so == ["feira"], "a feira abre só a feira")
+	painel.fechar()
+	for quem: String in ["Jorge", "Nestor"]:
+		d.open(gente[quem], p)
+		var ir: Array = d._col.find_children("*", "Button", true, false).filter(func(b): return b.text == "Levar-me até lá")
+		ve.call(ir.size() == (20 if quem == "Jorge" else 8), "%s ensina %d lugares" % [quem, ir.size()])
+	d.close()
+	var pontos: Array = d.ONDE.map(func(o): return o[0])
+	ve.call(pontos.all(func(n): return gente.has(n)), "todos da lista existem: faltam %s" % str(pontos.filter(func(n): return not gente.has(n))))
 	# um guarda do portão sul vê um rato, luta e volta
 	var gd = guardas.filter(func(g): return str(g.display_name).begins_with("Marcos"))[0]
 	p.global_position = gd.global_position + Vector2(0, -330)

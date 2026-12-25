@@ -155,6 +155,11 @@ func _tipo_seguido() -> String:
 	return ""
 
 
+## Na missão da mochila, o mesmo chefe em nível baixo (ele vive em mais de um lugar) não serve.
+func _fraco(m) -> bool:
+	return seguindo == "mochila" and not player.mochila_missao.is_empty() and not player.Mochilas.vale(int(player.mochila_missao.ordem), m.mtype, int(m.level))
+
+
 ## Onde há monstros desse tipo: os vivos; se todos caíram, onde renascem. Um por grupo (uns 6 tiles).
 func _bichos(tipo: String) -> Array:
 	if tipo == "":
@@ -162,7 +167,7 @@ func _bichos(tipo: String) -> Array:
 	var vivos := {}
 	var casas := {}
 	for m in get_tree().get_nodes_in_group("monsters"):
-		if m.mtype != tipo or m.reserva:
+		if m.mtype != tipo or m.reserva or _fraco(m):
 			continue
 		if not m.dead:
 			vivos[Vector2i((Iso.to_grid(m.global_position) / 6.0).floor())] = m.global_position
@@ -274,7 +279,7 @@ func alvo() -> Vector2:
 	var d_casa := INF
 	var eu := player.global_position
 	for m in get_tree().get_nodes_in_group("monsters"):
-		if m.mtype != tipo or m.reserva:
+		if m.mtype != tipo or m.reserva or _fraco(m):
 			continue
 		if not m.dead:
 			var d: float = eu.distance_squared_to(m.global_position)

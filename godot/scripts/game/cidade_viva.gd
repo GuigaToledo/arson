@@ -119,7 +119,7 @@ static func encomendas(pl) -> Array:
 	s.seed = hash("%s|%d" % [Chars.nome, dia()])
 	var faixas: Array = Aranhas.FAIXAS.map(func(f): return {"id": str(f), "nivel": f})
 	var tipos := [["mineracao", "Mineração", "min_", _metais, 14, "Borin, o Ferreiro"], ["corte", "Corte", "tora_", _madeiras, 14, "Tobias, o Lenhador"],
-		["cultivo", "Cultivo", "papiro_", faixas, 18, "Zaira, a Aguadeira"], ["criacao", "Criação", "teia_", faixas, 8, "Joana, a Tecelã"],
+		["cultivo", "Cultivo", "papiro_", faixas, 18, "Zaira, a Papeleira"], ["criacao", "Criação", "teia_", faixas, 8, "Joana, a Tecelã"],
 		["caca", "Caça", "pelecrua_", faixas, 12, "Aveline, a Druida"], ["pesca", "Pesca", "peixe_", _peixes, 14, "Iara, a Peixeira"]]
 	var ordem := [0, 1, 2, 3, 4, 5]
 	for i in range(5, 0, -1):

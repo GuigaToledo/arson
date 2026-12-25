@@ -1027,6 +1027,54 @@
    "escala": 1.0
   },
   {
+   "nome": "arena_quina",
+   "x": 292.5,
+   "y": 346.5,
+   "cx": 292.5,
+   "cy": 346.5,
+   "w": 0.5,
+   "h": 0.5,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "arena_quina",
+   "x": 305.0,
+   "y": 346.5,
+   "cx": 305.0,
+   "cy": 346.5,
+   "w": 0.5,
+   "h": 0.5,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "arena_quina",
+   "x": 292.5,
+   "y": 359.0,
+   "cx": 292.5,
+   "cy": 359.0,
+   "w": 0.5,
+   "h": 0.5,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "arena_quina",
+   "x": 305.0,
+   "y": 359.0,
+   "cx": 305.0,
+   "cy": 359.0,
+   "w": 0.5,
+   "h": 0.5,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
    "nome": "arena_x",
    "x": 293,
    "y": 346.5,
@@ -1041,9 +1089,9 @@
   {
    "nome": "arena_x",
    "x": 293,
-   "y": 360.0,
+   "y": 359.0,
    "cx": 293,
-   "cy": 360.0,
+   "cy": 359.0,
    "w": 2,
    "h": 0.5,
    "flip": false,
@@ -1065,9 +1113,9 @@
   {
    "nome": "arena_x",
    "x": 295,
-   "y": 360.0,
+   "y": 359.0,
    "cx": 295,
-   "cy": 360.0,
+   "cy": 359.0,
    "w": 2,
    "h": 0.5,
    "flip": false,
@@ -1089,9 +1137,9 @@
   {
    "nome": "arena_x",
    "x": 297,
-   "y": 360.0,
+   "y": 359.0,
    "cx": 297,
-   "cy": 360.0,
+   "cy": 359.0,
    "w": 2,
    "h": 0.5,
    "flip": false,
@@ -1125,9 +1173,9 @@
   {
    "nome": "arena_x",
    "x": 301,
-   "y": 360.0,
+   "y": 359.0,
    "cx": 301,
-   "cy": 360.0,
+   "cy": 359.0,
    "w": 2,
    "h": 0.5,
    "flip": false,
@@ -1149,9 +1197,9 @@
   {
    "nome": "arena_x",
    "x": 303,
-   "y": 360.0,
+   "y": 359.0,
    "cx": 303,
-   "cy": 360.0,
+   "cy": 359.0,
    "w": 2,
    "h": 0.5,
    "flip": false,
@@ -6789,7 +6837,7 @@
    ]
   },
   {
-   "nome": "Zaira, a Aguadeira",
+   "nome": "Zaira, a Papeleira",
    "modelo": "aguadeira",
    "casa": "casa_zaira",
    "pos": [
@@ -6992,7 +7040,7 @@
  ],
  "dorme": {
   "Caio, o Lenhador": "morada_caio",
-  "Zaira, a Aguadeira": "casa_zaira",
+  "Zaira, a Papeleira": "casa_zaira",
   "Samira, a Oleira": "casa_samira",
   "Tarek, o Carregador": "morada_tarek",
   "Aveline, a Druida": "casa_lira",

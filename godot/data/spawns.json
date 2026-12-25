@@ -27,7 +27,7 @@
   ],
   "elite": false,
   "respawn": 0.0,
-  "nivel": 157
+  "nivel": 153
  },
  {
   "tipo": "dragao_verde",
@@ -67,7 +67,7 @@
   ],
   "elite": false,
   "respawn": 0.0,
-  "nivel": 95
+  "nivel": 102
  },
  {
   "tipo": "dragao_anciao",
@@ -77,7 +77,7 @@
   ],
   "elite": false,
   "respawn": 0.0,
-  "nivel": 239
+  "nivel": 243
  },
  {
   "tipo": "dragao_vendaval",
@@ -107,7 +107,7 @@
   ],
   "elite": false,
   "respawn": 0.0,
-  "nivel": 79
+  "nivel": 73
  },
  {
   "tipo": "fenrir_sombrio",
@@ -117,7 +117,7 @@
   ],
   "elite": false,
   "respawn": 0.0,
-  "nivel": 89
+  "nivel": 83
  },
  {
   "tipo": "capitao_grumak",
@@ -147,7 +147,7 @@
   ],
   "elite": false,
   "respawn": 0.0,
-  "nivel": 169
+  "nivel": 163
  },
  {
   "tipo": "hrimnir_geleira",
@@ -157,7 +157,7 @@
   ],
   "elite": false,
   "respawn": 0.0,
-  "nivel": 181
+  "nivel": 173
  },
  {
   "tipo": "malakar_caido",
@@ -177,7 +177,7 @@
   ],
   "elite": false,
   "respawn": 0.0,
-  "nivel": 209
+  "nivel": 204
  },
  {
   "tipo": "azghul_caldeira",
@@ -187,7 +187,7 @@
   ],
   "elite": false,
   "respawn": 0.0,
-  "nivel": 225
+  "nivel": 214
  },
  {
   "tipo": "colosso_magma",
@@ -207,7 +207,7 @@
   ],
   "elite": false,
   "respawn": 0.0,
-  "nivel": 239
+  "nivel": 233
  },
  {
   "tipo": "rainha_ankheg",
@@ -237,7 +237,7 @@
   ],
   "elite": false,
   "respawn": 0.0,
-  "nivel": 47
+  "nivel": 43
  },
  {
   "tipo": "brontar_gigante",

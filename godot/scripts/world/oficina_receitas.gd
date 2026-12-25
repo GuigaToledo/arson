@@ -38,13 +38,13 @@ static func vazio(of) -> String:
 	var pl = of._pl
 	match str(of.tipo):
 		"joalheria": return "Você não tem gemas. Elas saem das rochas de minério e, às vezes, dos chefes."
-		"livraria": return "Peça a aula de papel e livros à Zaira, a Aguadeira (é de graça). Ela ensina a moer, prensar e montar o livro."
+		"livraria": return "Peça a aula de papel e livros à Zaira, a Papeleira (é de graça). Ela ensina a moer, prensar e montar o livro."
 		"escrita":
 			return "Nenhum livro de conjunto na mochila." if pl.ferramentas.has(Marcenaria.AULA_ESCRITA) else "Peça a aula de escrita ao Corvin, o Escriba (é de graça). Ele ensina a escrever nos livros e a encantá-los."
 		"uniao": return "Peça a aula de junção à Aveline, a Druida (é de graça). Ela ensina a juntar a varinha com a pedra e a encantá-la."
 		"runa": return "Este altar só responde ao Necromancer." if Runas.SOMBRIOS.has(of.elemento) and not Almas.eh_dele(pl) else ("Nada para oferecer. As criaturas que você e suas invocações matam enchem o frasco de almas; à noite, as covas daqui guardam fragmentos." if Runas.SOMBRIOS.has(of.elemento) else "Você não tem fragmentos de %s nem nada para gravar. Os fragmentos caem dos monstros desse elemento (e, dos que não têm elemento, ao acaso)." % Runas.nome_el(of.elemento))
 		"criadouro": return "Criadouro vazio. Aprenda a Rede de Captura com Corvin, na biblioteca, atordoe uma aranha e capture com a tecla da rede (Ajustes, Teclas). Capture também uma colmeia: sem abelhas não há teia."
-		"plantacao": return "Nada plantado. A Zaira, a Aguadeira, vende as sementes. Elas crescem mesmo com o jogo fechado (até 12 horas)."
+		"plantacao": return "Nada plantado. A Zaira, a Papeleira, vende as sementes. Elas crescem mesmo com o jogo fechado (até 12 horas)."
 	return "Nada por aqui."
 
 

@@ -352,7 +352,7 @@ static func sprite_body(json_path: String, sufixo := "") -> EquipmentItem:
 		it.set_meta("sombra", Vector2(float(d.sombra[0]), float(d.sombra[1])))
 	# altura do desenho acima dos pés (o nome e a barra de vida ficam logo acima)
 	if d.anims.has("idle"):
-		it.set_meta("topo", float(d.anims.idle.pe[1]) * float(d.get("escala", 0.47)))
+		it.set_meta("topo", float(d.get("topo", float(d.anims.idle.pe[1]) * float(d.get("escala", 0.47)))))
 	if anims.is_empty():
 		it = null
 	_bodies[chave] = it

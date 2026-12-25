@@ -152,6 +152,8 @@ func _abas() -> Array:
 		"ferreiro": return [["itens", "Comprar"], ["oficio", "Ferramentas"], ["vender", "Vender"]]
 		"papelaria": return [["itens", "Comprar"], ["oficio", "Aula"], ["vender", "Vender"]]
 		"biblioteca", "druida": return [["itens", "Comprar"], ["oficio", "Aulas"], ["vender", "Vender"]]
+	if npc.guarda:
+		return [["onde", "Onde fica"]]
 	if npc.role == "elfa":
 		var a := [["missao", "Caçada"]]
 		if player.mochila < player.Mochilas.QUANTAS:
@@ -164,6 +166,8 @@ func _abas() -> Array:
 func _subtitulo() -> String:
 	if _loja() != "":
 		return str(PAPEIS.get(_loja(), ""))
+	if npc.guarda:
+		return "Guarda da cidade"
 	return str({"elfa": "Guilda dos Aventureiros", "rei": "Regente", "sacerdotisa": "Templo da luz"}.get(npc.role, "Morador"))
 
 
@@ -194,7 +198,7 @@ func _saudacao(nm: String) -> String:
 	match npc.role:
 		"elfa": return "Bem-vindo à Guilda dos Aventureiros, %s! Eu sou a Elyra, cuido do balcão." % nm
 		"rei": return "Aproxime-se, %s." % nm
-		"morador": return "Olá, %s." % nm
+		"morador": return ("Precisa de informação, %s? Diga o que procura e eu mostro o caminho." if npc.guarda else "Olá, %s.") % nm
 	return "Que a luz te guarde, %s. As missões de caça ficam com a Elyra, na Guilda." % nm
 
 
@@ -229,6 +233,8 @@ func _render(say: String) -> void:
 			"missao": _ficha_cacada()
 			"chefe": _ficha_chefe()
 			"premios": _pagina_premios()
+	elif npc.guarda:
+		_pagina_onde()
 	elif npc.role == "rei":
 		_ficha_rei(nm)
 	elif npc.role != "morador":
@@ -237,14 +243,64 @@ func _render(say: String) -> void:
 
 ## Moradores que abrem uma parte do painel da cidade: [aba, texto do botão].
 const SERVICOS := {"Anselmo": ["correio", "Correio"], "Lívia": ["feira", "Ver a feira"], "Matias": ["feira", "Ver a feira"],
-	"Tarek": ["mural", "Encomendas do dia"], "Caio": ["obra", "Obra da cidade"], "Dona Hilda": ["mural", "Encomendas do dia"]}
+	"Tarek": ["mural", "Encomendas do dia"], "Lorde Aldric": ["obra", "Obra da cidade"], "Caetano": ["arena", "Arena"]}
+## O que o guarda sabe ensinar: quem cuida de cada coisa, na cidade e na vila do treinamento.
+const ONDE := [["Elyra", "Guilda", "Caçadas, missões de chefe, recompensas e guildas de jogadores."], ["Lorde Aldric", "Castelo", "O título de Primordial e a obra da cidade."],
+	["Lira", "Templo", "Cura de graça e a sua primeira casa."], ["Brann", "Mercado", "Compra de tudo; vende poções e relíquias de chefes."], ["Borin", "Ferraria", "Armas, armaduras de metal e a forja."],
+	["Joana", "Tecelagem", "Roupas, capas e tecidos."], ["Rubi", "Joalheria", "Anéis, amuletos, gemas e a bancada de joias."], ["Selene", "Botica", "Poções de vida e de mana."],
+	["Aveline", "Druida", "Varinhas: juntar com a pedra e encantar."], ["Corvin", "Biblioteca", "Livros de magia, grimórios e tomos."], ["Zaira", "Papelaria", "Papel, livros e a plantação de papiro."],
+	["Tobias", "Serraria", "Madeira, machados e o corpo da varinha."], ["Dona Berta", "Padaria", "Pão, torta e ensopado."], ["Iara", "Peixaria", "Vara, peixe e o forno."], ["Anselmo", "Correio", "Cartas, ouro e itens para outros jogadores."],
+	["Lívia", "Feira", "Venda as suas coisas numa barraca."], ["Tarek", "Encomendas", "Os pedidos do dia, que rendem reputação."], ["Caetano", "Arena", "Ondas de monstros e o placar dos melhores."],
+	["Breno", "Estábulo", "Cavalos e montarias."], ["Marlon", "Porto", "O barco para a Vila do Cais Velho."],
+	["Mestre Tomé", "Chefe da vila", "Ensina quem está começando."], ["Gonçalo", "Forja da vila", "Armas e ferramentas."], ["Isaura", "Costura da vila", "Roupas e couro."], ["Zeca", "Serraria da vila", "Madeira."],
+	["Dora", "Escola da vila", "Varinha, papel e livro."], ["Nilo", "Peixaria da vila", "Peixe e forno."], ["Âmbar", "Joias da vila", "Anel, amuleto e foco."], ["Raul", "Barco", "A viagem até a cidade."]]
 
 
 func _da_cidade(aba: String) -> void:
 	close()
 	var p = load("res://scripts/ui/cidade_painel.gd").inst
 	if p != null:
-		p.abrir(aba)
+		p.abrir(aba, [aba])
+
+
+## Guarda: a lista de quem cuida de quê, deste lado do mar, com o caminho até lá.
+func _pagina_onde() -> void:
+	var rolo := ScrollContainer.new()
+	rolo.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	rolo.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_col.add_child(rolo)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", 5)
+	rolo.add_child(v)
+	var na_vila: bool = player.Vila.na_ilha(Iso.to_grid(npc.global_position))
+	var gente := {}
+	for n in get_tree().get_nodes_in_group("npcs"):
+		if player.Vila.na_ilha(Iso.to_grid(n.global_position)) == na_vila:
+			gente[str(n.display_name).get_slice(",", 0)] = n
+	for o: Array in ONDE:
+		var n: Node2D = gente.get(o[0])
+		if n == null:
+			continue
+		var p := PanelContainer.new()
+		p.add_theme_stylebox_override("panel", UiKit.cartao(false, 9.0))
+		v.add_child(p)
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 12)
+		p.add_child(h)
+		var t := VBoxContainer.new()
+		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		t.add_theme_constant_override("separation", 0)
+		h.add_child(t)
+		t.add_child(UiKit.title("%s · %s" % [o[1], o[0]], 15))
+		t.add_child(_texto(str(o[2]), 12, DIM))
+		var b := UiKit.botao("Levar-me até lá", func():
+			var alvo: Vector2 = n.global_position if is_instance_valid(n) else Vector2.INF
+			close()
+			if alvo != Vector2.INF:
+				player.ir_para(alvo), 13, true)
+		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h.add_child(b)
 
 
 func _coluna_do_npc() -> void:
@@ -284,10 +340,11 @@ func _coluna_do_npc() -> void:
 		_lado.add_child(UiKit.botao("Ir à Vila do Cais Velho", _barco.bind(false), 14, true))
 	if npc.role == "elfa":
 		_lado.add_child(UiKit.botao("Conversar", _conversar_elfa, 14))
+		_lado.add_child(UiKit.botao("Guilda de jogadores", _da_cidade.bind("guilda"), 14, true))
 		_lado.add_child(UiKit.botao("Sobre a guilda", func(): _render(SOBRE_GUILDA), 14))
 	elif not npc.falas.is_empty() or npc.role == "morador":
 		_lado.add_child(UiKit.botao("Conversar", _conversar_morador, 14))
-		var sv: Array = SERVICOS.get(npc.display_name.get_slice(",", 0), [])
+		var sv: Array = SERVICOS.get(npc.display_name.get_slice(",", 0), ["mural", "Mural da cidade"] if npc.guarda and not player.Vila.na_ilha(Iso.to_grid(npc.global_position)) else [])
 		if not sv.is_empty():
 			_lado.add_child(UiKit.botao(sv[1], _da_cidade.bind(sv[0]), 14, true))
 	_lado.add_child(UiKit.botao("Até logo", close, 14))

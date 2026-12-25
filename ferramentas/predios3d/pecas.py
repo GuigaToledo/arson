@@ -354,6 +354,16 @@ def _arena(eixo, s):
     ob.pedra.bloco(u * (L / 2 - .24) + n * (e - .18) + Z * 0, u * .48, n * .30, Z * 1.35, tom((.40, .33, .22)), .04); f = Face(n * (e + .12), u, n, L, 0, 1); ob.mad.tubo([f.p(L / 2, 1.3, 0) - n * .12, f.p(L / 2, 1.6, 0) - n * .12], .10, FERRO, 10); chama(ob, f.p(L / 2, 1.58, -.12), .34); ob.lampada(f.p(L / 2, 1.85, .2), (1., .5, .18), 22); p.topo = 2.1; return p
 def arena_x(): return _arena("x", 149)
 def arena_y(): return _arena("y", 151)
+def arena_quina():
+    """Pilar de canto da mureta: um pouco mais largo e mais alto que ela, com base, faixa e chapéu de pedra."""
+    p = Peca(.5, .5, 153); ob = p.ob; L = p.L; g = .07; p.sombra = True; a, b = -g, L + g; c = b - a; O = V((a, a, 0))
+    pedras(ob, Face(O + Y * c, X, Y, c, 0, 1.30), (.36, .29, .19), (.22, .32), (.3, .5)); pedras(ob, Face(O + X * c, Y, X, c, 0, 1.30), (.36, .29, .19), (.22, .32), (.3, .5))
+    ob.pedra.bloco(O + V((.03, .03, 0)), X * (c - .045), Y * (c - .045), Z * 1.30, (.20, .16, .105), .01)
+    for i in range(5):                                            # pedras de canto, uma comprida para cada lado
+        w, e = (.34, .20) if i % 2 else (.20, .34); ob.pedra.bloco(V((b - w, b - e, .20 + i * .205 + .09 * (i > 3))), X * (w + .03), Y * (e + .03), Z * .19, tom((.40, .33, .22), .1), .025)
+    for z, s, h, k in ((0, .06, .20, .86), (1.02, .035, .09, 1.05), (1.30, .10, .13, 1.18), (1.43, .02, .10, 1.10), (1.53, -.10, .10, 1.16)):
+        ob.pedra.bloco(O + V((-s, -s, z)), X * (c + 2 * s), Y * (c + 2 * s), Z * h, tom((.38 * k, .31 * k, .21 * k), .06), .035)
+    p.topo = 2.1; p.ocupa = [-.04, -.04, .58, .58]; return p
 
 
 def armas_arena():
@@ -390,7 +400,7 @@ for _q in range(12): globals()["moinho_pas_%d" % _q] = (lambda q: (lambda: _pas(
 
 PECAS = [n for n in """muralha_x muralha_x2 muralha_x3 muralha_y muralha_y2 muralha_y3 muralha_quina torre_cidade torre_castelo portao_arco_x portao_arco_y
 barraca_frutas barraca_peixe barraca_tecidos barraca_pocoes barraca_paes barraca_armas fonte poco_pedra mural caixa_correio placa_rua estandarte_rua banco_praca canteiro lampiao
-feno lenha carroca_feira varal barco barco_vela redes arena_x arena_y armas_arena moinho pier_a pier_b""".split()] + ["moinho_pas_%d" % q for q in range(12)]
+feno lenha carroca_feira varal barco barco_vela redes arena_x arena_y arena_quina armas_arena moinho pier_a pier_b""".split()] + ["moinho_pas_%d" % q for q in range(12)]
 
 
 def foto_chapada(nome, arq):

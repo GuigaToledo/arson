@@ -25,6 +25,9 @@ const GUARDA_ALCANCE := 9.0             # a que distância do posto o monstro j�
 const GUARDA_LARGA := 13.0             # mais longe do posto do que isto ele desiste e volta
 var _posto := Vector2.INF              # de onde ele saiu para lutar
 var _volta: Array = []                 # por onde passou, para voltar pelo mesmo caminho
+## Conversando com outro morador (world/conversas.gd): para e olha para ele até esta hora.
+var conversa_com: Node2D = null
+var conversa_ate := 0
 
 
 ## Sentado (rei no trono): o corpo desce um pouco, como quem está no assento.
@@ -195,6 +198,10 @@ func _fis_inner(delta: float) -> void:
 	# para de andar enquanto conversa com o jogador
 	if NpcDialog.talking and NpcDialog.inst and NpcDialog.inst.npc == self:
 		move(Vector2.ZERO, false, delta)
+		return
+	if conversa_ate > 0 and is_instance_valid(conversa_com) and Time.get_ticks_msec() < conversa_ate:
+		move(Vector2.ZERO, false, delta)
+		facing = Iso.dir_from_vector(conversa_com.global_position - global_position)
 		return
 	if not _caminho.is_empty():
 		_seguir_caminho(delta)

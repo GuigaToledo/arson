@@ -146,7 +146,8 @@ obj("armas_arena", 243.4, 313.0); obj("lenha", 314.4, 305.2) if livre(315, 306) 
 obj("lenha", 256.2, 361.0); obj("varal", 250.8, 351.6); obj("varal", 300.6, 359.6)
 obj("canteiro", 232.6, 349.9); obj("canteiro", 252.4, 345.6); obj("banco_praca", 235.6, 364.2); obj("banco_praca", 231.4, 364.0); obj("banco_praca", 286.4, 358.2); obj("canteiro", 285.8, 368.4); obj("canteiro", 267.8, 326.2) if livre(268, 326) and livre(269, 326) else None
 obj("feno", 303.8, 334.2); obj("feno", 315.0, 336.0)
-for i in range(6): obj("arena_x", 293 + i * 2, 346.5); obj("arena_x", 293 + i * 2, 360.0) if i not in (3,) else None      # arena
+for i in range(6): obj("arena_x", 293 + i * 2, 346.5); obj("arena_x", 293 + i * 2, 359.0) if i not in (3,) else None      # arena
+for q in ((292.5, 346.5), (305.0, 346.5), (292.5, 359.0), (305.0, 359.0)): obj("arena_quina", *q)
 for i in range(6): obj("arena_y", 292.5, 347 + i * 2); obj("arena_y", 305.0, 347 + i * 2) if i not in (4,) else None
 obj("armas_arena", 302.0, 361.4); obj("armas_arena", 313.4, 354.8)
 obj("redes", 303.0, 287.6); obj("barraca_peixe", 305.6, 288.4); obj("lenha", 310.0, 291.2)

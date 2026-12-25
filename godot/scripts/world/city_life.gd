@@ -31,6 +31,7 @@ const CANCAO := [
 var mapa: Node2D  # a ilha
 var moradores: Array = []  # {npc, casa, dia: Array, estado}
 var bardo: Npc
+var conversas: Node          # os moradores conversando entre si
 var _luz: PointLight2D
 var _estado := ""
 var _t := 0.0
@@ -57,6 +58,9 @@ func _ready() -> void:
 	_luz = LightKit.make(Color(1.0, 0.58, 0.22), 0.0, 1.8, false, 0.25)
 	_luz.position = Iso.to_screen(fogo_em) + Vector2(0, -24)
 	mapa.add_child(_luz)
+	conversas = load("res://scripts/world/conversas.gd").new()
+	conversas.mapa = mapa
+	add_child(conversas)
 
 
 func _casa_pontos(i: int) -> Dictionary:
@@ -183,6 +187,8 @@ func _process(delta: float) -> void:
 		CombatText.add(bardo.global_position + Vector2(0, -105), CANCAO[_verso % CANCAO.size()], Color(1.0, 0.85, 0.5), true)
 		_verso += 1
 		return
+	if not conversas.agora.is_empty() or randf() < 0.6:
+		return      # estão conversando: ninguém fala por cima
 	var perto: Array = moradores.filter(func(m): return is_instance_valid(m.npc) and not m.npc.andando() and Rules.gdist(m.npc.global_position, Iso.to_screen(CityData.praca())) < 6.0)
 	if perto.is_empty():
 		return
@@ -191,7 +197,8 @@ func _process(delta: float) -> void:
 	HouseStore.carregar()
 	for id in HouseStore.donas:
 		linhas.append("Souberam? A %s foi comprada!" % HouseStore.dados(id)[0])
-	CombatText.add(quem.global_position + Vector2(0, -100), str(linhas[randi() % linhas.size()]), Color(0.9, 0.92, 1.0))
+	quem.fala = str(linhas[randi() % linhas.size()])
+	quem.fala_ate = Time.get_ticks_msec() + 5000
 
 
 ## Notas musicais subindo do bardo.

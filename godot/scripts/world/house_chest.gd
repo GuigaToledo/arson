@@ -117,7 +117,10 @@ func _render() -> void:
 		_a_venda(c)
 		return
 	(_col.get_parent() as Control).custom_minimum_size = Vector2(900, 560).min(get_viewport().get_visible_rect().size - Vector2(24, 24))
-	_col.add_child(UiKit.abas([["itens", "Equipamentos"], ["saque", "Materiais"], ["ouro", "Ouro"]], _aba, func(a: String):
+	_col.add_child(UiKit.abas([["itens", "Equipamentos"], ["saque", "Materiais"], ["ouro", "Ouro"], ["correio", "Correio" + (" (%d)" % _cartas() if _cartas() > 0 else "")]], _aba, func(a: String):
+		if a == "correio":
+			_correio()
+			return
 		_aba = a
 		_aviso = ""
 		_render()))
@@ -139,6 +142,19 @@ func _render() -> void:
 		"itens": _vitrine(_itens(), "Nada guardado e nada solto na mochila.")
 		"saque": _vitrine(_materiais(), "Nenhum material guardado nem na mochila.")
 		"ouro": _ouro()
+
+
+## Cartas à espera, segundo a última resposta do servidor.
+func _cartas() -> int:
+	return int(load("res://scripts/game/cidade_viva.gd").geral.get("cartas", 0))
+
+
+## O correio também chega no baú de casa: a mesma janela da agência, com a opção de pôr direto no baú.
+func _correio() -> void:
+	var p = load("res://scripts/ui/cidade_painel.gd").inst
+	if p != null:
+		fechar()
+		p.abrir("correio", ["correio", "amigos"], true)
 
 
 func _a_venda(c: Array) -> void:

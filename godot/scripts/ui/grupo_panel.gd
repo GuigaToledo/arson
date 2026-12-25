@@ -111,7 +111,7 @@ func _montar() -> void:
 				bs.append(["Expulsar", func():
 					_mandar(p.uid, "x", meu)
 					Registro.add("aviso", "%s foi tirado do grupo." % _nome(p))])
-			_col.add_child(_linha(_nome(p), p.level, lider == p.uid, bs))
+			_col.add_child(_linha(_nome(p), p.level, lider == p.uid, bs + _vip_de(p)))
 		if membros.is_empty():
 			_col.add_child(UiKit.label("Esperando alguém aceitar o convite.", 13, UiKit.DIM))
 		_col.add_child(UiKit.button("Sair do grupo", _sair, 14))
@@ -130,7 +130,8 @@ func _montar() -> void:
 	else:
 		_col.add_child(UiKit.label("Jogadores no mapa:", 14, UiKit.GOLD))
 		for p in fora.slice(0, 8):
-			_col.add_child(_linha(_nome(p), p.level, false, [["Convidar", _convidar.bind(p)], ["Parar" if player.seguindo == p else "Seguir", _seguir.bind(p)]]))
+			_col.add_child(_linha(_nome(p), p.level, false, [["Convidar", _convidar.bind(p)], ["Parar" if player.seguindo == p else "Seguir", _seguir.bind(p)]] + _vip_de(p)))
+	_col.add_child(UiKit.button("Lista VIP de amigos", _abrir_vip, 14))
 	_col.add_child(UiKit.sep())
 	_col.add_child(UiKit.label("PvP: %s" % ("ligado" if player.pvp else "desligado"), 14, Color(1, 0.45, 0.35) if player.pvp else UiKit.GOLD))
 	_col.add_child(UiKit.label("Só luta quem ligou dos dois lados, fora da cidade e do próprio grupo. O dano entre jogadores é bem menor, e quem cai não perde nada.", 13, UiKit.DIM))
@@ -144,6 +145,32 @@ func _montar() -> void:
 		if c is Label:
 			(c as Label).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_visto = _resumo()
+
+
+## Botão que põe na lista VIP quem ainda não está nela.
+func _vip_de(p) -> Array:
+	var c = load("res://scripts/ui/cidade_painel.gd").inst
+	if c == null or c.e_amigo(_nome(p)):
+		return []
+	return [["+ VIP", func():
+		if is_instance_valid(p):
+			Registro.add("aviso", c.por_amigo(_nome(p)))
+		_montar()]]
+
+
+func _abrir_vip() -> void:
+	var c = load("res://scripts/ui/cidade_painel.gd").inst
+	if c == null:
+		return
+	if _na_aba:      # dentro do menu do jogo: fecha o menu
+		var m: Node = _caixa.get_parent()
+		while m != null and not m.has_method("toggle"):
+			m = m.get_parent()
+		if m != null:
+			m.call("toggle")
+	elif not _na_aba and _caixa != null:
+		toggle()
+	c.abrir("amigos", ["amigos", "correio"])
 
 
 func _nome(p) -> String:

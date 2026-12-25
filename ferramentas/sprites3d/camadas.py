@@ -19,7 +19,7 @@ MOTOR = args[4] if len(args) > 4 else "CYCLES"
 MASCARA = bool(os.environ.get("MASCARA"))
 MODELO = args[5] if len(args) > 5 else ""  # .glb com o modelo próprio do item
 DIRS = ["E", "SE", "S", "SW", "W", "NW", "N", "NE"]
-SIZE = 256
+SIZE = int(os.environ.get("TAM", "256"))      # TAM=512: o corpo com o dobro de pontos (o jogo desenha pela metade, "escala" no sprites.json)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 import rig, itens3d, roupas, maos
@@ -29,12 +29,29 @@ sc = bpy.context.scene
 
 
 def roupa_de_baixo():
-    """Camisa de linho e calção simples (o que aparece sem itens)."""
-    m1 = roupas.tecido("linho", (0.085, 0.065, 0.045), 200.0)
-    m2 = roupas.tecido("linho2", (0.05, 0.04, 0.032), 200.0)
-    p = [roupas.casca(body, "camisa", {"pelvis", "spine_01", "spine_02", "spine_03", "clavicle_l", "clavicle_r", "upperarm_l", "upperarm_r"},
-            0.45, 0.008, m1, corta=lambda co: co.z > 1.56 or abs(co.x) > 0.42),
-         roupas.casca(body, "calcao", {"pelvis", "thigh_l", "thigh_r"}, 0.45, 0.008, m2, corta=lambda co: co.z < 0.62 or co.z > 1.08)]
+    """Sunga boxer (o que aparece sem itens): malha escura, cós mais claro com fio."""
+    m1 = roupas.tecido("sunga", (0.022, 0.024, 0.034), 260.0)
+    m2 = roupas.tecido("cos", (0.16, 0.14, 0.13), 320.0)
+    o = roupas.casca(body, "sunga", {"pelvis", "spine_01", "spine_02", "thigh_l", "thigh_r"}, 0.30, 0.006, m1, corta=lambda co: co.z < 0.66 or co.z > 1.16)
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    def corte(z, dentro=False, fora=False):      # barra reta: corta a malha no plano em vez de tirar vértices
+        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], dist=1e-5, plane_co=(0, 0, z), plane_no=(0, 0, 1), clear_inner=dentro, clear_outer=fora)
+    corte(0.795, dentro=True)
+    corte(0.803)
+    corte(1.012)
+    corte(1.046, fora=True)
+    for f in bm.faces:
+        z = f.calc_center_median().z
+        f.material_index = 1 if z > 1.012 or z < 0.803 else 0      # cós e bainha
+    for v in bm.verts:
+        if v.co.z > 1.012:
+            v.co += v.normal * 0.003
+    bm.to_mesh(o.data)
+    bm.free()
+    o.data.materials.append(m2)
+    p = [o]
     return p
 
 
@@ -75,6 +92,14 @@ def mascara():
 
 if MASCARA:
     mascara()
+else:      # a sobrancelha vinha sem cor (branca)
+    for o in malhas_modelo:
+        if o.name == "Eyebrows":
+            pr = o.data.materials[0].node_tree.nodes["Principled BSDF"]
+            for l in list(pr.inputs["Base Color"].links):
+                o.data.materials[0].node_tree.links.remove(l)
+            pr.inputs["Base Color"].default_value = (0.045, 0.024, 0.013, 1)
+            pr.inputs["Roughness"].default_value = 0.8
 if ESTILO == "base":
     pecas = []
 else:
@@ -116,7 +141,7 @@ if MASCARA:      # sem luz e sem placa de vídeo
     sc.cycles.use_denoising = False
     sc.cycles.max_bounces = 0
     sc.render.use_persistent_data = True
-elif MOTOR == "CYCLES":
+elif MOTOR == "CYCLES" and not os.environ.get("SO_CPU"):
     prefs = bpy.context.preferences.addons["cycles"].preferences
     prefs.compute_device_type = "OPTIX"
     prefs.get_devices()
@@ -127,7 +152,7 @@ elif MOTOR == "CYCLES":
 sc.render.film_transparent = True
 # deixa núcleos livres para o computador continuar usável durante o render longo
 sc.render.threads_mode = "FIXED"
-sc.render.threads = 20
+sc.render.threads = int(os.environ.get("NUCLEOS", "20"))
 sc.render.resolution_x = SIZE
 sc.render.resolution_y = SIZE
 sc.render.image_settings.file_format = "PNG"
@@ -136,7 +161,7 @@ sc.view_settings.view_transform = "Filmic" if "Filmic" in [i.name for i in bpy.t
 sc.view_settings.look = "None"
 if MASCARA:
     sc.view_settings.view_transform = "Standard"
-    sc.render.threads = 16
+    sc.render.threads = int(os.environ.get("NUCLEOS", "16"))
 cd = bpy.data.cameras.new("cam")
 cd.type = "ORTHO"
 cd.ortho_scale = 2.6
@@ -225,6 +250,8 @@ for item in SPEC.split(","):
     fend = R.animacao(partes[0])
     meta["anims"][jogo] = nq
     for di, d in enumerate(DIRS):
+        if os.environ.get("SO_DIRS") and d not in os.environ["SO_DIRS"].split(","):
+            continue
         a = di * math.pi / 4.0
         gx, gy = math.cos(a), math.sin(a) * 2.0
         R.pivot.rotation_euler = (0, 0, math.atan2(-gy, gx) + math.pi / 2.0)

@@ -271,6 +271,14 @@ func _a_comuna():
 	if _comuna == null:
 		_comuna = load("res://scripts/net/comuna.gd").new()
 		_comuna.carregar()
+		_comuna.online_fn = func() -> Dictionary:
+			var d := {}
+			for u in rede.remotes:
+				var rp = rede.remotes[u]
+				if is_instance_valid(rp) and not rp.invis:      # da equipe, invisível, não aparece
+					var n := str(rp.display_name).get_slice(" · ", 0)
+					d[n.strip_edges().to_lower()] = [n, int(rp.level)]
+			return d
 	return _comuna
 
 

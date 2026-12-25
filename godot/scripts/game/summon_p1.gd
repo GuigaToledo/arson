@@ -548,8 +548,8 @@ func _turma() -> Array:
 	return _turmas.get(_centro(), [self])
 
 
-## Posição no lado do dono: andando, um de cada lado; parado, rondando ao redor dele.
-func _posto_escolta(delta: float) -> Vector2:
+## O dono está andando? Para que lado? (a cada passo, mesmo no meio da luta)
+func _ver_dono() -> void:
 	var op: Vector2 = _centro().global_position
 	var mv := op - _dono_pos
 	_dono_pos = op
@@ -557,7 +557,12 @@ func _posto_escolta(delta: float) -> Vector2:
 		_dono_dir = _dono_dir.lerp(mv.normalized(), 0.2).normalized()
 		_dono_anda = 0.4
 	else:
-		_dono_anda = maxf(0.0, _dono_anda - delta)
+		_dono_anda = maxf(0.0, _dono_anda - get_physics_process_delta_time())
+
+
+## Posição no lado do dono: andando, um de cada lado; parado, rondando ao redor dele.
+func _posto_escolta(delta: float) -> Vector2:
+	var op: Vector2 = _centro().global_position
 	var lista: Array = _turma()
 	var n := maxi(1, lista.size())
 	var i := maxi(0, lista.find(self))

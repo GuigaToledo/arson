@@ -265,7 +265,13 @@ func entregar_mochila() -> bool:
 func _contar_chefe_mochila(tipo: String) -> void:
 	if mochila_missao.is_empty() or bool(mochila_missao.feito):
 		return
-	if tipo == str(Mochilas.missao(int(mochila_missao.ordem)).get("chefe", "")):
+	if tipo == "" or tipo != str(Mochilas.missao(int(mochila_missao.ordem)).get("chefe", "")):
+		return
+	var perto: Node2D = null      # quem morreu foi o desse tipo que está mais perto daqui
+	for m in get_tree().get_nodes_in_group("monsters"):
+		if m.mtype == tipo and not m.reserva and (perto == null or global_position.distance_squared_to(m.global_position) < global_position.distance_squared_to(perto.global_position)):
+			perto = m
+	if perto == null or Mochilas.vale(int(mochila_missao.ordem), tipo, int(perto.level)):
 		mochila_missao.feito = true
 		CombatText.add(global_position + Vector2(0, -175), "Chefe derrotado! Busque sua mochila com Elyra", Color(1, 0.9, 0.5), true)
 		save()

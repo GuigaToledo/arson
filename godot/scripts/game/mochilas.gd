@@ -48,6 +48,12 @@ static func missao(ordem: int) -> Dictionary:
 	return tabela()[ordem - 1] if ordem >= 1 and ordem <= tabela().size() else {}
 
 
+## Este monstro vale para a missão? Há chefes que vivem em mais de um lugar, em níveis diferentes: só conta o do nível da mochila.
+static func vale(ordem: int, tipo: String, nivel: int) -> bool:
+	var m := missao(ordem)
+	return not m.is_empty() and tipo == str(m.chefe) and nivel >= int(m.nivel) - 3
+
+
 static func nome_chefe(ordem: int) -> String:
 	var t := str(missao(ordem).get("chefe", ""))
 	return str(Monster.TYPES[t].name) if Monster.TYPES.has(t) else t

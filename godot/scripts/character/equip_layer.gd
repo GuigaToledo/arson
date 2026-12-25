@@ -56,6 +56,7 @@ func set_item(it: EquipmentItem) -> void:
 		_sprite.centered = true
 		_sprite.offset = item.anchor
 		_sprite.scale = Vector2.ONE * item.sprite_scale
+		_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS      # o corpo tem pontos de sobra: de longe não serrilha
 		add_child(_sprite)
 	if slot == -1 and item and item.sprite_frames:
 		body_colors["sprite_body"] = true

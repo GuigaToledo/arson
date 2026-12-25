@@ -430,7 +430,8 @@ func _page_grupo() -> Control:
 	var v := _vbox(10)
 	lado.add_child(v)
 	v.add_child(UiKit.title("Com outros jogadores", 19))
-	for b in [["A cidade", "Encomendas do dia, obra coletiva, feira, correio, guilda e arena.", func(): if hud.cidade_painel: hud.cidade_painel.abrir()],
+	for b in [["Amigos VIP", "Quem está no jogo agora, carta e mercadoria para cada um.", func(): if hud.cidade_painel: hud.cidade_painel.abrir("amigos", ["amigos", "correio"])],
+		["A cidade", "Encomendas do dia, obra coletiva, feira, correio, guilda e arena.", func(): if hud.cidade_painel: hud.cidade_painel.abrir()],
 		["Leilão", "Compre e venda com todos do servidor.", func(): if hud.leilao_painel: hud.leilao_painel.toggle()],
 			["Trocar com quem está perto", "Os dois precisam aceitar.", func(): if hud.troca_painel: hud.troca_painel.pedir()],
 			["Bate-papo", "Escreva para todos.", func(): if on_chat.is_valid(): on_chat.call()]]:

@@ -142,6 +142,36 @@ static func run(ilha) -> void:
 				await RenderingServer.frame_post_draw
 				ilha.get_viewport().get_texture().get_image().save_jpg("%s/cid_%s.jpg" % [str(arg).split("=", true, 1)[1], aba], 0.9)
 	ok["painel"] = painel.aberto() and painel._cartas.size() >= 1
+	# amigos VIP: quem está no jogo, quem saiu e quem nunca foi visto
+	var no_jogo := {"beto": ["Beto", 91], "ana teste": ["Ana Teste", 80]}
+	s.online_fn = func() -> Dictionary: return no_jogo
+	ok["vip nomes"] = painel.por_amigo("x").begins_with("Escreva") and painel.por_amigo("beto").contains("entrou") and painel.por_amigo("BETO").contains("já está") and painel.por_amigo("Zeca").contains("entrou")
+	painel.abrir("amigos", ["amigos", "correio"])
+	await tree.create_timer(0.5).timeout
+	ok["vip online"] = bool(painel._vip.beto[1]) and int(painel._vip.beto[2]) == 91 and not painel._vip.has("zeca") and painel._col.get_child_count() >= 4
+	no_jogo.erase("beto")
+	hora[0] += 7200
+	painel._ver_amigos()
+	await tree.create_timer(0.3).timeout
+	ok["vip saiu"] = not bool(painel._vip.beto[1]) and painel._ha_quanto(hora[0] - int(painel._vip.beto[3])) == "há 2 h"
+	p.save()
+	p.cidade = {}
+	p.reload()
+	ok["vip salvo"] = painel.amigos(p).size() == 2
+	painel.tirar_amigo("ZECA")
+	ok["vip tira"] = painel.amigos(p) == ["beto"]
+	# correio pelo baú da casa: a mercadoria vai direto para ele
+	s.processar("Beto", {"op": "enviar", "para": "Ana Teste", "k": "m", "x": "min_cobre", "q": 7})
+	HouseStore.donas = [HouseStore.CASA_PRESENTE]
+	HouseStore.saque = {}
+	painel.abrir("correio", ["correio", "amigos"], true)
+	await tree.create_timer(0.5).timeout
+	var cobre: Array = painel._cartas.filter(func(c): return str(c.x) == "min_cobre")
+	var antes_bau: int = int(p.loot.get("min_cobre", 0))
+	if not cobre.is_empty():
+		painel._pegar(int(cobre[0].id), true)
+	await tree.create_timer(0.4).timeout
+	ok["correio no bau"] = int(HouseStore.saque.get("min_cobre", 0)) == 7 and int(p.loot.get("min_cobre", 0)) == antes_bau
 	painel.fechar()
 	print("COMUNA ", ok)
 	print("COMUNA ", "OK" if ok.values().all(func(v): return v) else "FALHOU: %s" % str(ok.keys().filter(func(k): return not ok[k])))

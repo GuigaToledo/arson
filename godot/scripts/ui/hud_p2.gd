@@ -391,7 +391,7 @@ func _posicionar_chat() -> void:
 func _falar_npc() -> void:
 	var perto := []
 	for n in get_tree().get_nodes_in_group("npcs"):
-		if not n.visible or Rules.gdist(player.global_position, n.global_position) > 12.0:
+		if not n.visible or n.conversa_ate > Time.get_ticks_msec() or Rules.gdist(player.global_position, n.global_position) > 12.0:
 			continue
 		var f: Array = n.falas if not n.falas.is_empty() else FALAS_SOLTAS.get(n.role, [])
 		if not f.is_empty():

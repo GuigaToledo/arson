@@ -4,6 +4,95 @@ extends "res://scripts/game/summon_p1.gd"
 
 
 ## Empurra para longe de outras invocações do mesmo dono (colisão suave).
+const Desvio := preload("res://scripts/game/desvio.gd")
+static var antigo := false        # teste: anda como antes (reto), para comparar
+var _rota := {}                  # caminho em volta do obstáculo: {pts, chega, fim, alvo, ate}
+var _direto := true
+var _direto_t := 0.0
+var _seguindo_rota := false      # neste quadro ela quis andar até um lugar
+var _onde_estava := Vector2.ZERO
+var _preso := 0.0                # segundos querendo andar sem sair do lugar
+var _solta := 0.0                # segundos que ainda anda sem ser barrada, para sair de onde encalhou
+var _perdida := 0.0              # segundos sem ter como chegar ao dono
+var _sem_rota := {}              # monstro que não dá para alcançar -> até quando (ms)
+var _larga := false              # o dono foi embora: larga a luta e vai atrás
+
+
+## Para onde dar o passo agora, para chegar em `alvo` (na tela) dando a volta no que estiver na frente.
+func _rumo(alvo: Vector2, delta: float) -> Vector2:
+	if antigo or not walkable.is_valid():
+		return alvo - global_position
+	_seguindo_rota = true
+	var g := Iso.to_grid(global_position)
+	if not walkable.call(global_position):
+		# caiu dentro de uma pedra ou na água (empurrão, árvore que cresceu): sai pelo lado mais perto
+		_solta = 0.25
+		_rota = {}
+		var s := Desvio.livre_perto(g)
+		return (Iso.to_screen(s) - global_position) if s != Vector2.INF else alvo - global_position
+	var b := Iso.to_grid(alvo)
+	_direto_t -= delta
+	if _direto_t <= 0.0:
+		_direto_t = 0.12
+		_direto = Desvio.reta(g, b)
+	if _direto and _preso < 0.3:
+		_rota = {}
+		return alvo - global_position
+	var agora := Time.get_ticks_msec()
+	if (_rota.is_empty() or agora > int(_rota.ate) or (b.distance_to(_rota.alvo) > 1.5 and agora > int(_rota.ate) - 2100)) and Desvio.vez():
+		_rota = Desvio.achar(g, b)
+		_rota["alvo"] = b
+		_rota["ate"] = agora + 2500
+	if _rota.is_empty():
+		return alvo - global_position      # espera a vez de buscar
+	var pts: PackedVector2Array = _rota.pts
+	while not pts.is_empty() and g.distance_to(pts[0]) < 0.3:
+		pts.remove_at(0)
+	_rota.pts = pts
+	if pts.is_empty():
+		if not _rota.chega:
+			return Vector2.ZERO
+		_rota = {}
+		return alvo - global_position
+	return Iso.to_screen(pts[0]) - global_position
+
+
+## Quanto falta para dar o lugar por inalcançável: o caminho acaba longe demais do alvo.
+func _sem_caminho(alvo: Vector2, serve: float) -> bool:
+	return not _rota.is_empty() and not _rota.chega and (_rota.fim as Vector2).distance_to(Iso.to_grid(alvo)) > serve
+
+
+## Quis andar e não saiu do lugar? Depois de um instante ela se solta e atravessa a quina.
+func _conferir_passo(delta: float) -> void:
+	var andou := global_position.distance_to(_onde_estava)
+	_onde_estava = global_position
+	if _seguindo_rota and andou < run_speed * delta * 0.2:
+		_preso += delta
+		if _preso > 0.5:
+			_preso = 0.0
+			_solta = 0.45
+			_rota = {}
+	else:
+		_preso = maxf(0.0, _preso - delta * 0.5)
+	_seguindo_rota = false
+	_solta = maxf(0.0, _solta - delta)
+
+
+## Reaparece ao lado do dono (longe demais, ou sem caminho até ele).
+func _para_o_dono(centro: Node2D) -> void:
+	var c: Vector2 = centro.global_position
+	global_position = c
+	for v: Vector2 in [Vector2(-60, 20), Vector2(60, 20), Vector2(0, 45), Vector2(-50, -30), Vector2(50, -30)]:
+		if not walkable.is_valid() or walkable.call(c + v):
+			global_position = c + v
+			break
+	foe = null
+	_rota = {}
+	_perdida = 0.0
+	_preso = 0.0
+	_onde_estava = global_position
+
+
 func _separacao() -> Vector2:
 	var push := Vector2.ZERO
 	for o in _turma():
@@ -89,6 +178,8 @@ func _candidatos() -> Array:
 
 func _alcanca(m: Node2D) -> bool:
 	var vr := CharacterVisual.view_rect
+	if int(_sem_rota.get(m, 0)) > Time.get_ticks_msec():
+		return false
 	return (vr.size.x > 0.0 and vr.has_point(m.global_position)) or Rules.gdist(owner_p.global_position, m.global_position) < 9.0
 
 
@@ -167,6 +258,8 @@ func _igualar_velocidade() -> void:
 	if p == null:
 		return
 	run_speed = (p.run_speed if p.run_toggle else p.walk_speed) * (0.55 if p.debuffs.has("lento") else 1.0)
+	if foe == null and not antigo and Rules.gdist(global_position, _centro().global_position) > 5.0:
+		run_speed *= 1.35      # ficou para trás: aperta o passo até alcançar
 	walk_speed = minf(run_speed, 120.0)
 
 
@@ -210,9 +303,18 @@ func _physics_process(delta: float) -> void:
 		visual.position.y = -10.0 + sin(_t * 2.5) * 4.0
 	var centro := _centro()
 	var od := Rules.gdist(global_position, centro.global_position)
-	if od > 20.0 or bool(owner_p.get("dead")):
-		global_position = centro.global_position + Vector2(-40, 20)
+	_conferir_passo(delta)
+	if od > 20.0 or bool(owner_p.get("dead")) or _perdida > 1.5:
+		_para_o_dono(centro)
+	# o dono saiu andando e a luta ficou para trás: larga e vai atrás dele
+	if od > 9.0 and _dono_anda > 0.0 and not antigo:
+		_larga = true
+	elif od < 5.0:
+		_larga = false
+	if _larga:
 		foe = null
+		_scan_t = 0.2
+	_ver_dono()
 	if not _ok(foe) or not (_alcanca(foe) or Rules.gdist(owner_p.global_position, foe.global_position) <= LEASH):
 		foe = null
 		_scan_t = minf(_scan_t, 0.1)
@@ -237,8 +339,16 @@ func _physics_process(delta: float) -> void:
 		var dist := Rules.gdist(global_position, foe.global_position)
 		var salta := estilo != "" and _fila.is_empty() and _pausa <= 0.0 and dist > 1.8 and dist < 3.4 and Rules.has_sight(global_position, foe.global_position)
 		if dist > perto and not salta:
-			d = foe.global_position - global_position
+			d = _rumo(foe.global_position, delta)
 			running = true
+			if _sem_caminho(foe.global_position, perto + 0.7):
+				if _sem_rota.size() > 30:
+					_sem_rota.clear()
+				_sem_rota[foe] = Time.get_ticks_msec() + 4000      # do outro lado da água, em cima da pedra: procura outro
+				foe = null
+				_rota = {}
+				_scan_t = 0.0
+				d = Vector2.ZERO
 		elif estilo != "":
 			facing = Iso.dir_from_vector(foe.global_position - global_position)
 			if _pausa <= 0.0:
@@ -257,14 +367,30 @@ func _physics_process(delta: float) -> void:
 					return
 	else:
 		var alvo := _posto_escolta(delta)
+		if not antigo and walkable.is_valid() and not walkable.call(alvo):
+			alvo = centro.global_position
 		var to := alvo - global_position
 		if to.length() > 14.0:
-			d = to
+			d = _rumo(alvo, delta)
+			if _sem_caminho(centro.global_position, 3.0) and od > 3.5:
+				_perdida += delta
+			else:
+				_perdida = 0.0
 			running = to.length() > 330.0 or _dono_anda > 0.0
 	# luta puxando o inimigo para perto do alcance das magias do dono (sem colar nele)
 	if foe != null and d == Vector2.ZERO and (_pausa > 0.0 or _atk_cd > 0.0):
 		d = _isca()
-	d += _separacao()
+	var sep := _separacao()
+	if antigo:
+		d += sep
+	else:
+		if d != Vector2.ZERO:
+			d = d.normalized() * clampf(d.length(), 150.0, 400.0)
+			sep = sep.limit_length(60.0 if not _rota.is_empty() else d.length() * 0.6)
+		if sep != Vector2.ZERO and (not walkable.is_valid() or walkable.call(global_position + sep.normalized() * 22.0)):
+			d += sep      # a irmã não empurra ninguém para dentro da pedra
 	passinho = foe != null and not running
+	voando = _solta > 0.0
 	move(d, running, delta)
+	voando = false
 	passinho = false

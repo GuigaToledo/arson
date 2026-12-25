@@ -415,6 +415,56 @@ func _revive() -> void:
 		BossPhases.reiniciar(self)
 
 
+## Regra do dono do jogo (2026-12-25): quem ataca de longe se afasta de quem vem bater de perto. Corre um pouco, toma
+## fôlego (é a chance de quem persegue) e volta a correr; atira sempre que pode. Não foge para longe de casa.
+const ENCOSTOU := 2.7            # tiles: daqui para dentro alguém está tentando bater de perto
+const FUGA := 2.2                # segundos correndo antes do fôlego
+const FOLEGO := 1.1
+const ARRANCO := 0.7             # no começo da corrida ele é mais rápido que quem persegue; depois, mais lento
+var recuando := false
+var _fuga_t := 0.0
+var _folego_t := 0.0
+var _fuga_v := 0.0              # velocidade da corrida: acompanha a de quem persegue
+var _ameacas: Array = []
+
+
+func _recuo(delta: float) -> Vector2:
+	if float(info.range) <= 2.0 or drag != null or info.get("dummy", false):
+		return Vector2.ZERO
+	if _folego_t > 0.0:
+		_folego_t -= delta
+		recuando = false
+		return Vector2.ZERO
+	var ate := minf(float(info.range) * 0.75, 4.5) if recuando else ENCOSTOU
+	var soma := Vector2.ZERO
+	var rapido := 0.0
+	for a in _ameacas:
+		if is_instance_valid(a) and _valid_alvo(a):
+			var dg := Rules.gdist(global_position, a.global_position)
+			if dg < ate:
+				soma += (global_position - a.global_position).normalized() / maxf(0.4, dg)
+				rapido = maxf(rapido, float(a.run_speed) if a is Actor else 0.0)
+	if soma == Vector2.ZERO:
+		recuando = false
+		_fuga_t = maxf(0.0, _fuga_t - delta)
+		return Vector2.ZERO
+	recuando = true
+	_fuga_t += delta
+	_fuga_v = minf(rapido * (0.6 if boss else (1.2 if _fuga_t < ARRANCO else 0.8)), 420.0)
+	if _fuga_t > FUGA:
+		_fuga_t = 0.0
+		_folego_t = FOLEGO
+		return Vector2.ZERO
+	var casa := home - global_position
+	var quer := soma.normalized() + casa.normalized() * clampf((Rules.gdist(global_position, home) - 5.0) / 5.0, 0.0, 1.3)
+	quer = quer.normalized() if quer.length() > 0.15 else soma.orthogonal().normalized()
+	for g: float in [0.0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9]:
+		var v := quer.rotated(g)
+		if not walkable.is_valid() or walkable.call(global_position + v * 46.0):
+			return v
+	return Vector2.ZERO
+
+
 func _physics_inner(delta: float) -> void:
 	if medo_t > 0.0 and not dead and not fantoche():
 		medo_t -= delta
@@ -509,6 +559,8 @@ func _physics_inner(delta: float) -> void:
 			# sempre vira para quem estiver mais perto (jogador, amigo ou invocação)
 			if Rules.gdist(global_position, p.global_position) + 0.25 < Rules.gdist(global_position, foe.global_position):
 				foe = p
+	if foe != null and float(info.range) > 2.0 and _scan > 0.39:
+		_ameacas = _foes_near(global_position, 4.6)
 	if drag != null and drag.descanso(self, delta):
 		return
 	if foe == null and _far and not info.get("dummy", false):
@@ -532,8 +584,11 @@ func _physics_inner(delta: float) -> void:
 			if _atk_cd <= 0.0:
 				_atk_cd = (minf(float(info.aspd), 1.2) if _ilha else float(info.aspd)) * (BossPhases.mult_golpe(fase) if boss else 1.0)
 				_attack()
-			if float(info.range) > 2.0 and dist < 1.8:
-				d = global_position - foe.global_position
+			if float(info.range) > 2.0 and _action_time <= 0.0:
+				d = _recuo(delta)
+				running = d != Vector2.ZERO
+				if d == Vector2.ZERO and dist < 1.8 and _folego_t <= 0.0:
+					d = global_position - foe.global_position
 		else:
 			d = foe.global_position - global_position
 			running = true
@@ -560,6 +615,8 @@ func _physics_inner(delta: float) -> void:
 	if extra != 1.0:
 		walk_speed *= extra
 		run_speed = _chase_speed(walk_speed)
+	if recuando and running:
+		run_speed = maxf(run_speed, _fuga_v)
 	if caos_t > 0.0:
 		if caos_modo == 1:
 			d = Vector2.from_angle(randf() * TAU) * (d.length() + 1.0)  # distorção: anda sem rumo
