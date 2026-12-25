@@ -1,5 +1,21 @@
 [
  {
+  "versao": "0.26.96",
+  "data": "2026-12-25",
+  "titulo": "Vila do Cais Velho: o novo começo",
+  "itens": [
+   "Quem cria um personagem agora começa na Vila do Cais Velho, uma ilha de pescadores e lenhadores com paliçada, praça, oficinas, mina, mata, horta e cais.",
+   "O treinamento ensina o jogo passo a passo, com as teclas que você usa: andar, câmera, mapa, ficha, magias, poções, comida, esquiva e o Grande Sábio.",
+   "Depois vem a produção: cortar, minerar, pescar, capturar aranha, plantar e fazer, com as próprias mãos, o conjunto completo da sua classe, o livro, o anel, o amuleto e a primeira runa.",
+   "Cada classe faz o seu: metal e osso para o Necromancer, tecido para o Arcanista, couro e madeira para o Druida. O material de cada passo é entregue na hora.",
+   "No fim, bandidos atacam a vila. Defenda o portão, receba o prêmio do Mestre Tomé e pegue o barco para a cidade.",
+   "Já sabe jogar? O botão Pular entrega o conjunto e as ferramentas e leva direto à cidade.",
+   "Quem já tem personagem não é obrigado a nada, mas pode visitar a vila: fale com o Marlon, no porto.",
+   "O primeiro conjunto da classe agora pode ser feito inteiro desde o nível 1 do ofício.",
+   "Manequins, estante de tecidos e pães das lojas foram refeitos em 3D, e os vendedores não ficam mais dentro do balcão."
+  ]
+ },
+ {
   "versao": "0.26.95",
   "data": "2026-12-25",
   "titulo": "Pesca, mineração e plantio novos",
