@@ -8288,5 +8288,115 @@
   "elite": false,
   "respawn": 0.0,
   "gerado": "aranhas"
+ },
+ {
+  "tipo": "ciclope",
+  "pos": [
+   180.5,
+   364.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 32
+ },
+ {
+  "tipo": "ciclope",
+  "pos": [
+   171.5,
+   366.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 33
+ },
+ {
+  "tipo": "ciclope",
+  "pos": [
+   164.5,
+   358.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 33
+ },
+ {
+  "tipo": "ciclope",
+  "pos": [
+   156.5,
+   366.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 34
+ },
+ {
+  "tipo": "ciclope",
+  "pos": [
+   157.5,
+   388.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 34
+ },
+ {
+  "tipo": "ciclope",
+  "pos": [
+   163.5,
+   395.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 35
+ },
+ {
+  "tipo": "necromante",
+  "pos": [
+   214.5,
+   366.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 26
+ },
+ {
+  "tipo": "necromante",
+  "pos": [
+   206.5,
+   371.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 27
+ },
+ {
+  "tipo": "necromante",
+  "pos": [
+   223.5,
+   349.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 27
+ },
+ {
+  "tipo": "necromante",
+  "pos": [
+   240.5,
+   326.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 27
+ },
+ {
+  "tipo": "necromante",
+  "pos": [
+   215.5,
+   378.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 26
  }
 ]
