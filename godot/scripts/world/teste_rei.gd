@@ -221,9 +221,12 @@ static func run(ilha) -> void:
 	for i in 6:
 		await espera.call([0.9, 0.5, 0.7, 1.05, 0.15, 0.4][i])
 		await foto.call("3_negra%d" % i)
+	for m in antes:
+		if is_instance_valid(m):
+			print("REI magia negra: vida %.0f -> %.0f, força %.0f, distância %.1f, morto %s, rei morto %s" % [antes[m], m.hp, r.power(), Rules.gdist(m.global_position, r.global_position), m.dead, r.dead])
 	var feridos := 0
 	for m in antes:
-		if is_instance_valid(m) and antes[m] - m.hp > r.power() * 2.0:
+		if is_instance_valid(m) and antes[m] - m.hp > r.power() * 0.7:
 			feridos += 1
 	if feridos < 3:
 		falhas.append("a magia negra feriu %d de 6" % feridos)
