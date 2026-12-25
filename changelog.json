@@ -1,5 +1,17 @@
 [
  {
+  "versao": "0.26.81",
+  "data": "2026-12-25",
+  "titulo": "Portais mais rápidos e atualização sem travar",
+  "itens": [
+   "O jogo não trava mais ao se atualizar sozinho: ele salva, abre a versão nova e fecha a antiga na hora",
+   "O menu do portal abre assim que você encosta nele. Antes era preciso esperar 1 segundo no centro",
+   "Passar andando pelo portal da cidade não abre mais a lista no caminho",
+   "Andar sozinho: na ida ele usa o portal ativo que deixa mais perto da missão, e na volta o portal ativo mais próximo de você",
+   "Se você está no campo e a próxima missão fica perto de outro portal ativo, ele vai direto de um portal ao outro, sem passar pela cidade"
+  ]
+ },
+ {
   "versao": "0.26.80",
   "data": "2026-12-24",
   "titulo": "Andar sozinho pelas estradas e pelos portais",
