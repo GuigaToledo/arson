@@ -104,6 +104,10 @@ func _ready() -> void:
 	# voltou de uma atualização automática: entra direto no mesmo personagem e no mesmo lugar
 	var volta := AppUpdate.ler_retorno()
 	var r := int(volta.get("slot", 0))
+	if r >= 1 and Conta.logado():      # com conta: segura a conta e pega o mais novo, como na tela de personagens
+		var pr: Dictionary = await Conta.preparar(r)
+		if not pr.get("ok", false) and str(pr.get("erro", "")) != "Sem internet.":
+			r = 0
 	if r >= 1 and r <= Chars.MAX and Chars.info(r).existe and Chars.info(r).vocacao != "":
 		Chars.use(r)
 		start_game(r)

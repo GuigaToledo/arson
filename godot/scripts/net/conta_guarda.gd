@@ -31,7 +31,7 @@ func _process(delta: float) -> void:
 		return
 	if not _no_mundo:
 		_no_mundo = true
-		_t = 25.0
+		_t = 5.0          # logo na entrada: o nome de um personagem novo fica reservado na hora
 	_t -= delta
 	if _t > 0.0:
 		return

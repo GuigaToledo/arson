@@ -102,3 +102,10 @@ O contrato já existe em `godot/scripts/net/conta.gd`; falta o miolo.
 - Worker publicado: versão 82002fca (anterior a6bea46f). Na máquina: `arson conta ver|codigo|soltar|voltar|suspender|liberar QUEM`.
 - Limite conhecido: o progresso ainda é calculado no computador do jogador; e quem joga sem conta pode usar um nome que já tem dono.
 - Junto: olhar para o alvo só parado (`character/actor.gd`, `--teste-olhar`). Invocação abrindo espaço na luta continua de frente (`passinho`).
+
+## 24/12, 23h50: v0.26.79, baús, summons e barra
+
+- Baús (ramo `baus`): `game/posses.gd` é a fonte única de quanto o jogador tem e de como gasta, tudo ou nada. `HouseStore.gravar_com` grava o personagem com um recibo do novo estado do baú e depois o baú; se o jogo fechar no meio, o recibo termina o serviço uma vez só. Ficaram de fora: leilão, troca, presentes, "vender tudo" e comer automático. Prova: `--teste-baus`.
+- `--teste-questfim` está desatualizado desde a v0.26.66 (procura o botão "Preciso de um lugar"): falta consertar o teste.
+- Summons: `Progressao.INVOCACOES` (outras classes) e `Necromante.GRUPO` (2 antes do Ceifador; 4, 6, 8, 10, 12, 13, 15, 16, 18). Tabela em `docs/classes-plano.md`.
+- Barra: 54 casas (`SpellBar.lugar`). As 6 novas são só do mouse e servem bem para as invocações automáticas.
