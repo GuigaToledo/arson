@@ -126,6 +126,81 @@ static func run(ilha) -> void:
 	fora.save(ARQ)
 	confere.call("duas janelas", not Posses.pagar(p, 300) and HouseStore.ouro == 10 and Posses.pagar(p, 10) and Posses.ouro(p) == 0 and igual.call(), _memoria(p))
 
+	# guardar tudo: o vestido, a comida e o cantil ficam; o resto vai de uma vez, e a janela mostra tudo sem busca
+	_por(p, 0, {"osso": 4, "teia_1": 7, "pao": 3}, 0, {"osso": 1})
+	var roupa: String = ItemDB.Classe.id_de(1, "arcanista", "peito")
+	var solto: String = ItemDB.Classe.id_de(25, "arcanista", "peito")
+	p.bag = [roupa, solto]
+	p.equipment.equip(ItemDB.get_item(roupa))
+	confere.call("conta o que guarda", HouseStore.quantos_guarda(p, true) == 1 and HouseStore.quantos_guarda(p, false) == 2, [HouseStore.quantos_guarda(p, true), HouseStore.quantos_guarda(p, false), p.bag])
+	HouseStore.guardar_tudo(p, true)
+	HouseStore.guardar_tudo(p, false)
+	confere.call("guardar tudo", p.bag == [roupa] and HouseStore.itens == [solto] and p.loot == {"pao": 3} and int(HouseStore.saque.osso) == 5 and int(HouseStore.saque.teia_1) == 7 and igual.call(), _memoria(p))
+	for n in 260:
+		HouseStore.saque["osso_%d" % n] = 2
+	var bau = tree.get_first_node_in_group("casas")
+	for h in tree.get_nodes_in_group("casas"):
+		if h.id == "casa_10":
+			bau = h
+	bau.player = p
+	p.global_position = bau.global_position + Vector2(30, 30)      # de longe a janela se fecha sozinha
+	bau.abrir(p)
+	bau._aba = "saque"
+	bau._render()
+	await tree.create_timer(1.0).timeout
+	var vits: Array = bau._col.get_children().filter(func(x): return x.has_method("celulas"))
+	var n_cel: int = vits.back().celulas().size() if not vits.is_empty() else -1
+	confere.call("baú mostra tudo", n_cel == HouseStore.saque.size() + 1 and vits.back().find_children("*", "LineEdit", true, false).is_empty(), n_cel)
+	await foto.call("bau_tudo")
+	bau.fechar()
+
+	# cantil: bebe, acaba, avisa e enche na beira da água; andar para outro lado larga
+	p.cantil = 1
+	p.sede = 5.0
+	p._come_cd = 0.0
+	p.beber()
+	var bebeu: bool = p.sede == 100.0 and p.cantil == 0
+	p.sede = 5.0
+	p._come_cd = 0.0
+	p.beber()
+	confere.call("cantil acaba", bebeu and p.sede < 6.0 and p.cantil == 0, [p.sede, p.cantil])
+	var poco = tree.get_first_node_in_group("agua_limpa")
+	confere.call("poços no mapa", tree.get_nodes_in_group("agua_limpa").size() >= 4)
+	p.global_position = Iso.to_screen(Iso.to_grid(poco.global_position) + Vector2(2.0, 1.2))
+	await tree.create_timer(0.5).timeout
+	p.sede = 90.0      # com sede ele beberia um gole assim que enchesse
+	var foi: String = p.Cantil.encher(p)
+	await tree.create_timer(2.2).timeout
+	await foto.call("cantil_poco")
+	await tree.create_timer(3.4).timeout
+	confere.call("enche no poço", foi == "" and p.cantil == 10 and p.Cantil.de(p) == null, [foi, p.cantil, p.global_position])
+	var margens := []
+	for mg: Vector2 in [Vector2(300, 300), Vector2(265, 380), Vector2(200, 330)]:
+		for raio in range(4, 60, 3):
+			var a: Dictionary = p.Cantil.agua_perto(p, mg + Vector2(raio, 0))
+			if not a.is_empty() and not bool(a.poco):
+				margens.append(a.lugar)
+				break
+	confere.call("acha a margem", margens.size() >= 1, margens)
+	if not margens.is_empty():
+		p.cantil = 0
+		p.global_position = Iso.to_screen(margens[0])
+		await tree.create_timer(0.5).timeout
+		foi = p.Cantil.encher(p)
+		await tree.create_timer(1.9).timeout
+		await foto.call("cantil_margem")
+		await tree.create_timer(3.0).timeout
+		confere.call("enche na margem", foi == "" and p.cantil == 10, [foi, p.cantil])
+		p.cantil = 3
+		p.Cantil.encher(p)
+		await tree.create_timer(0.8).timeout
+		p.target = p.global_position + Vector2(0, 300)
+		await tree.create_timer(0.4).timeout
+		confere.call("andar larga o cantil", p.cantil == 3 and p.Cantil.de(p) == null, p.cantil)
+		p.target = null
+	for sl in EquipSlot.all():
+		p.equipment.unequip(sl)
+
 	# uma receita de cada oficina, com o material dividido: um pouco com o personagem e o resto no baú
 	p.ferramentas = ["picareta", "machado", "martelo", "laco", "tesoura", "pilao", "pena_tinta", "kit_joalheiro", "aula_uniao", "aula_papel", "aula_escrita"]
 	var kit: Dictionary = Construcoes.KITS["criadouro"]

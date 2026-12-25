@@ -16,7 +16,7 @@ const RESERVADAS := [KEY_ESCAPE, KEY_ENTER, KEY_KP_ENTER, KEY_F11, KEY_F12, KEY_
 const ACOES := [
 	["cima", "Andar para cima", KEY_W], ["baixo", "Andar para baixo", KEY_S], ["esquerda", "Andar para a esquerda", KEY_A], ["direita", "Andar para a direita", KEY_D],
 	["alvo", "Marcar o inimigo perto", KEY_SPACE], ["esquivar", "Esquivar", KEY_SHIFT], ["rede", "Jogar a rede (ou esquivar)", KEY_C], ["corrida", "Corrida automática", KEY_R],
-	["vida", "Poção de vida", KEY_Q], ["mana", "Poção de mana", KEY_E], ["perseguir", "Perseguir o alvo", KEY_X], ["pausa", "Pausar o Grande Sábio", KEY_PAUSE],
+	["vida", "Poção de vida", KEY_Q], ["mana", "Poção de mana", KEY_E], ["perseguir", "Perseguir o alvo", KEY_X], ["pausa", "Ligar e desligar o Grande Sábio", KEY_INSERT],
 	["templo", "Voltar ao templo", KEY_T], ["amigo", "Levantar um amigo (segurar)", KEY_F], ["mapa", "Mapa", KEY_M], ["bolsa", "Bolsa", KEY_I],
 	["ficha", "Ficha do personagem", KEY_P], ["grupo", "Grupo", KEY_J], ["leilao", "Leilão", KEY_L], ["troca", "Trocar com um jogador", KEY_G],
 ]

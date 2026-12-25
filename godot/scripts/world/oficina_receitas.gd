@@ -10,6 +10,7 @@ const Runas := preload("res://scripts/game/runas.gd")
 const Almas := preload("res://scripts/game/almas.gd")
 const Aranhas := preload("res://scripts/game/aranhas.gd")
 const Livros := preload("res://scripts/game/livros.gd")
+const Lida := preload("res://scripts/game/lida.gd")
 const Couro := preload("res://scripts/game/couro.gd")
 const Construcoes := preload("res://scripts/game/construcoes.gd")
 const Series_ := preload("res://scripts/equipment/item_series.gd")
@@ -109,7 +110,11 @@ static func cabecalho(of, topo: HBoxContainer) -> void:
 			var comem: int = Aranhas.alimentadas(pl, of.lugar).size()
 			_texto(topo, "Aranhas %d/%d (alimentadas %d) · colmeias %d/%d" % [f.aranhas.size(), Aranhas.vagas(pl), comem, f.colmeias.size(), Aranhas.vagas_colmeia(pl)], comem < f.aranhas.size())
 			var prontas: int = Aranhas.teias_prontas(pl, of.lugar)
-			_botao(of, topo, "Colher teias (%d)" % prontas, of._tr(2.0, func(): return Aranhas.colher(pl, of.lugar)), prontas > 0, true)
+			if f.has("ninho"):
+				_texto(topo, "Ninho: %s, filhotes em %s" % [str(Monster.TYPES[Aranhas.TIPOS.find_key(int(f.ninho.faixa))].name), _seg(maxf(0.0, Aranhas.tempo_ninho(int(f.ninho.faixa)) - float(f.ninho.t)))])
+			elif f.aranhas.size() > 1:
+				_texto(topo, "Sem ninho: precisa de macho e fêmea do mesmo nível, alimentados, e de vaga ou aranha mais fraca")
+			_botao(of, topo, "Colher teias (%d)" % prontas, of.na_lida(func(): return Lida.colher_teias(pl, of.sitio)), prontas > 0, true)
 			_do_lugar(of, topo)
 		"plantacao":
 			Livros.atualizar(pl)
@@ -126,7 +131,7 @@ static func cabecalho(of, topo: HBoxContainer) -> void:
 				_botao(of, topo, "Curar %d doente(s)" % ruins, of._tr(1.5, func(): return Livros.curar(pl, of.lugar)), true, true)
 			if mortas > 0:
 				_botao(of, topo, "Limpar %d morta(s)" % mortas, of._tr(2.0, func(): return Livros.limpar(pl, of.lugar), "hoe"), true)
-			_botao(of, topo, "Colher %d" % pr, of._tr(2.0, func(): return Livros.colher(pl, of.lugar)), pr > 0, true)
+			_botao(of, topo, "Colher %d" % pr, of.na_lida(func(): return Lida.colher_papiro(pl, of.sitio)), pr > 0, true)
 			_do_lugar(of, topo)
 
 
@@ -449,9 +454,13 @@ static func _criadouro(of) -> Array:
 		var q := 0
 		var com := 0
 		var perto := 0.0
+		var machos := 0
+		var filhotes := 0
 		for i in f.aranhas.size():
 			if int(f.aranhas[i][0]) == faixa:
 				q += 1
+				machos += int(f.aranhas[i][2])
+				filhotes += int(float(f.aranhas[i][1]) < 0.0)
 				if comem.has(i):
 					com += 1
 					perto = maxf(perto, float(f.aranhas[i][1]) / Aranhas.tempo_teia(faixa))
@@ -459,13 +468,13 @@ static func _criadouro(of) -> Array:
 			var mt: Dictionary = Monster.TYPES[Aranhas.TIPOS.find_key(faixa)]
 			var c: Array = mt.colors.get("tinta", [1, 1, 1])
 			out.append({"id": "ar%d" % faixa, "nome": str(mt.name), "grupo": "Aranhas", "arte": _retrato(str(mt.sprite)), "arte_cor": Color(float(c[0]), float(c[1]), float(c[2])),
-				"rotulo": "× %d" % q, "texto": "Dá %s.\nUma teia a cada %d min por aranha.\nAlimentadas: %d de %d. A próxima teia está %d%% pronta." % [Loot.nome("teia_%d" % faixa), int(Aranhas.tempo_teia(faixa) / 60.0), com, q, int(perto * 100.0)],
+				"rotulo": "× %d" % q, "texto": "Fêmeas: %d · machos: %d%s\n" % [q - machos, machos, " · filhotes: %d" % filhotes if filhotes > 0 else ""] + "Dá %s.\nUma teia a cada %d min por aranha.\nAlimentadas: %d de %d. A próxima teia está %d%% pronta." % [Loot.nome("teia_%d" % faixa), int(Aranhas.tempo_teia(faixa) / 60.0), com, q, int(perto * 100.0)],
 				"aviso": "" if com == q else "Com fome: ponha uma colmeia de nível %d ou mais. Cada colmeia alimenta 4 aranhas." % faixa,
-				"acoes": [_ac(of, "Soltar 1", of._tr(1.0, func(): return Aranhas.soltar(pl, faixa, of.lugar)), false, true)]})
+				"acoes": [_ac(of, "Soltar fêmea", of._tr(1.0, func(): return Aranhas.soltar(pl, faixa, of.lugar, 0)), false, q > machos), _ac(of, "Soltar macho", of._tr(1.0, func(): return Aranhas.soltar(pl, faixa, of.lugar, 1)), false, machos > 0)]})
 		var pr := int(f.teias.get(str(faixa), 0))
 		if pr > 0:
 			out.append({"id": "te%d" % faixa, "nome": Loot.nome("teia_%d" % faixa), "grupo": "Teias prontas", "loot": "teia_%d" % faixa, "q": pr, "rotulo": "", "texto": "Pronta para colher. No tear, %d teias viram 1 %s." % [Aranhas.TEIAS_POR_TECIDO, Aranhas.nome_tecido(faixa)],
-				"acoes": [_ac(of, "Colher tudo", of._tr(2.0, func(): return Aranhas.colher(pl, of.lugar)), true, true)]})
+				"acoes": [_ac(of, "Colher tudo", of.na_lida(func(): return Lida.colher_teias(pl, of.sitio)), true, true)]})
 		var aqui: int = f.colmeias.filter(func(x): return int(x) == faixa).size()
 		var na_bolsa := Posses.quantos(pl, "colmeia_%d" % faixa)
 		if aqui + na_bolsa > 0:
@@ -487,8 +496,8 @@ static func _plantacao(of) -> Array:
 			var n := mini(q, livres)
 			var alto: bool = Livros.cultivo(pl) < faixa
 			out.append({"id": "se%d" % faixa, "nome": Loot.nome("semente_%d" % faixa), "grupo": "Sementes", "loot": "semente_%d" % faixa, "q": q, "rotulo": "", "apagado": alto,
-				"texto": "Cresce em %d min, em 4 fases, e dá %d papiros ou mais por canteiro.\nNo fim de cada fase, %.1f%% podem adoecer; com adubo, bem menos.\nCanteiros livres: %d · sementes: %s" % [int(Livros.tempo_crescer(faixa) / 60.0), Livros.COLHEITA, Livros.doenca(0, Livros.cultivo(pl), faixa) * 100.0, livres, Posses.texto(pl, "semente_%d" % faixa)], "aviso": "Falta: cultivo nível %d" % faixa if alto else "",
-				"acoes": [_ac(of, "Plantar %d" % maxi(1, n), of._tr(1.0 + n * 0.25, func(): return Livros.plantar(pl, faixa, of.lugar, 99), "hoe"), true, n > 0 and not alto), _ac(of, "1", of._tr(1.0, func(): return Livros.plantar(pl, faixa, of.lugar), "hoe"), false, n > 0 and not alto)]})
+				"texto": "Cresce em %d min, em 4 fases, e dá %d papiros ou mais e 2 sementes por canteiro.\nNo fim de cada fase, %.1f%% podem adoecer; com adubo, bem menos.\nCanteiros livres: %d · sementes: %s" % [int(Livros.tempo_crescer(faixa) / 60.0), Livros.COLHEITA, Livros.doenca(0, Livros.cultivo(pl), faixa) * 100.0, livres, Posses.texto(pl, "semente_%d" % faixa)], "aviso": "Falta: cultivo nível %d" % faixa if alto else "",
+				"acoes": [_ac(of, "Plantar %d" % maxi(1, n), of.na_lida(func(): return Lida.plantar(pl, of.sitio, faixa, 99)), true, n > 0 and not alto), _ac(of, "1", of.na_lida(func(): return Lida.plantar(pl, of.sitio, faixa, 1)), false, n > 0 and not alto)]})
 		var meus: Array = p.canteiros.filter(func(c): return int(c[0]) == faixa)
 		if not meus.is_empty():
 			var fim := Livros.tempo_crescer(faixa)
@@ -502,7 +511,7 @@ static func _plantacao(of) -> Array:
 					resto = minf(resto, fim - float(c[1]))
 			out.append({"id": "pa%d" % faixa, "nome": Livros.nome(faixa), "grupo": "Crescendo", "loot": "papiro_%d" % faixa, "q": meus.size() * Livros.COLHEITA, "rotulo": "%d/%d" % [pr, meus.size()],
 				"texto": "%d canteiros · %d prontos · %d adubados%s%s" % [meus.size(), pr, com, "" if pr + mortas >= meus.size() else "\nO próximo fica pronto em %s." % _seg(resto), ("\n%d doentes: cure antes da próxima fase, senão morrem." % mal if mal > 0 else "") + ("\n%d mortas: limpe para plantar de novo." % mortas if mortas > 0 else "")],
-				"acoes": [_ac(of, "Colher os prontos", of._tr(2.0, func(): return Livros.colher(pl, of.lugar)), true, pr > 0)]})
+				"acoes": [_ac(of, "Colher os prontos", of.na_lida(func(): return Lida.colher_papiro(pl, of.sitio)), true, pr > 0)]})
 	return out
 
 

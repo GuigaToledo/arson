@@ -130,8 +130,6 @@ func _process(d: float) -> void:
 	_zoom = Settings.zoom
 	if id == "menu" and get_tree().get_nodes_in_group("menu_aberto").size() > 0:
 		Vila.evento(player, "menu")
-	if id == "sabio" and Settings.pausa.is_empty():
-		Vila.evento(player, "sabio")
 	var feito: Dictionary = Vila.conferir(player)
 	if not feito.is_empty():
 		_festa(feito)

@@ -25,6 +25,10 @@ var A: Vector2
 var B: Vector2
 var C: Vector2
 var D: Vector2
+## Colisão tirada do modelo 3D (pontos na grade do mapa); vazia = o losango de gpos e gsize.
+var pegada := PackedVector2Array()
+## Maciço de rocha: só fica transparente com o jogador do lado de trás dele.
+var bloco := false
 var _bounds: Rect2
 var _player: Node2D
 var _fade := 1.0
@@ -108,6 +112,11 @@ func _ready() -> void:
 	var foot := PackedVector2Array([A, B, C, D])
 	var cp := CollisionPolygon2D.new()
 	cp.polygon = foot
+	if not pegada.is_empty():
+		var pts := PackedVector2Array()
+		for q in pegada:
+			pts.append(Iso.to_screen(q) - position)
+		cp.polygon = pts
 	add_child(cp)
 	if casts_shadow and false:  # oclusores davam faixas de sombra; agora a sombra é a mancha macia
 		var occ := LightOccluder2D.new()
@@ -122,7 +131,7 @@ func _ready() -> void:
 			_bounds.position.x = -_bounds.position.x - _bounds.size.x
 		_bounds.position += tex_foot
 		_bounds = _bounds.grow(-_bounds.size.x * 0.08)
-	if tex != null or height > 20.0:
+	if (tex != null or height > 20.0) and not bloco:
 		_add_ground_shadow()
 	set_process(false)
 	if fade_when_behind or tex != null:
@@ -180,6 +189,9 @@ func _exit_tree() -> void:
 func _fade_step(pl: Node2D, delta: float) -> void:
 	var lp := pl.global_position - global_position
 	var behind := lp.y < 0.0 and _bounds.grow(6).has_point(lp + Vector2(0, -35))
+	if behind and bloco:
+		var g := Iso.to_grid(pl.global_position)
+		behind = g.x < gpos.x + gsize.x and g.y < gpos.y + gsize.y
 	var f := move_toward(_fade, (0.28 if trunk_solid else 0.35) if behind else 1.0, delta * 3.0)
 	if f == _fade:
 		return

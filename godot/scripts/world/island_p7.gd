@@ -379,12 +379,13 @@ func _teste_comida() -> void:
 	Settings.auto = auto_antes
 	print("COMIDA regen sem=", snappedf(sem, 0.01), " com=", snappedf(com, 0.01), " saciedade=", int(player.saciedade), " sobrou=", player.loot.get("pao", 0))
 	ok = ok and comeu and com > sem * 1.7 and int(player.loot.get("pao", 0)) == 1 and player.alimentado()
-	# aos 10% come e bebe sozinho (a comida só precisa estar na mochila; o cantil é infinito)
+	# aos 10% come e bebe sozinho (a comida só precisa estar na mochila; o cantil tem 10 goles)
 	player._come_cd = 0.0
+	player.cantil = 10
 	player.saciedade = 100.0
 	player.sede = 8.0
 	await get_tree().create_timer(0.5).timeout
-	var bebeu: bool = player.sede > 99.0
+	var bebeu: bool = player.sede > 99.0 and player.cantil == 9
 	var tem_fx: bool = player.get_children().any(func(n): return n.has_meta("comer_fx"))
 	player._come_cd = 0.0
 	await get_tree().create_timer(2.0).timeout

@@ -277,7 +277,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 	if k and k.pressed and not k.echo and tc == KEY_L and leilao_painel and leilao_painel.aberto() and not chat_input.visible:
 		leilao_painel.toggle()
 		get_viewport().set_input_as_handled()
-	if k and k.pressed and not k.echo and tc == KEY_PAUSE:
+	if k and k.pressed and not k.echo and tc == KEY_INSERT and not chat_input.visible:
 		player.alternar_automacao()
 		get_viewport().set_input_as_handled()
 	if k and k.pressed and not k.echo and tc == KEY_X and not chat_input.visible and not NpcDialog.talking and get_viewport().gui_get_focus_owner() == null:

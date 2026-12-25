@@ -7,7 +7,13 @@ const Recargas := preload("res://scripts/game/recargas.gd")
 const LADO := 21.0
 const VAO := 4.0
 const GRUPOS := ["ataque", "cura", "apoio"]
+const ESPERA := 1.0            # segundos com o mouse parado numa magia até o nome dela aparecer
 var player: Player
+var barra: SpellBar
+var _casa := -1               # magia debaixo do mouse
+var _parado := 0.0
+var _nome := 0.0              # brilho do nome (0 a 1)
+var _dito := ""               # a magia do nome que está na tela
 var _mostra := {}      # grupo -> brilho de quando ele abre
 
 
@@ -30,7 +36,7 @@ func _get_tooltip(em: Vector2) -> String:
 func _process(delta: float) -> void:
 	if player == null or not is_visible_in_tree():
 		return
-	var muda := false
+	var muda := _ver_mouse(delta, get_viewport().get_mouse_position())
 	for g in GRUPOS:
 		var falta := float(player.cds.get("g:" + g, 0.0))
 		if falta > 0.0:
@@ -43,6 +49,28 @@ func _process(delta: float) -> void:
 		queue_redraw()
 	if Engine.get_process_frames() % 30 == 0:
 		_encostar()
+
+
+## O nome da magia ao lado das recargas, depois de um segundo com o mouse em cima dela na barra. Verdadeiro se mudou algo.
+func _ver_mouse(delta: float, onde: Vector2) -> bool:
+	var i := barra.slot_at(onde) if barra != null else -1
+	if i != _casa:
+		_casa = i
+		_parado = 0.0
+	_parado += delta
+	var id := ""
+	if i >= 0 and _parado >= ESPERA:
+		var c := barra._casa(i)
+		id = str(player.bar[c]) if c >= 0 and c < player.bar.size() else ""
+	if id != "":
+		_dito = id
+	var antes := _nome
+	_nome = move_toward(_nome, 1.0 if id != "" else 0.0, delta * 6.0)
+	return _nome != antes
+
+
+func nome_na_tela() -> String:
+	return str(player.magia_variada(_dito).get("nome", "")) if _nome > 0.0 and _dito != "" else ""
 
 
 ## Fica logo acima da fileira mais alta que já aparece.
@@ -72,3 +100,10 @@ func _draw() -> void:
 			draw_rect(Rect2(r.position + Vector2(0, r.size.y * (1.0 - f)), Vector2(r.size.x, r.size.y * f)), Color(0, 0, 0, 0.72))
 		var cor: Color = Recargas.COR[g]
 		draw_rect(r, UiKit.FIO.lerp(cor, 1.0 if f > 0.0 else float(_mostra.get(g, 0.0))), false, 1.5)
+	var nome := nome_na_tela()
+	if nome != "":
+		var fonte := ThemeDB.fallback_font
+		var p := Vector2(GRUPOS.size() * (LADO + VAO) + 8.0, LADO * 0.5 + 5.0)
+		var cor_n := Color(player.magia_variada(_dito).get("color", UiKit.TITULO)).lerp(Color.WHITE, 0.55)
+		draw_string_outline(fonte, p, nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 5, Color(0, 0, 0, _nome))
+		draw_string(fonte, p, nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(cor_n, _nome))

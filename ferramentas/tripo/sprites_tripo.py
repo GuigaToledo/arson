@@ -181,6 +181,12 @@ def montar_cena(S):
         sc.cycles.denoiser = "OPTIX"
     except TypeError:
         pass
+    if os.environ.get("NUCLEOS"):      # só o processador, para não disputar a placa de vídeo com o jogo aberto
+        sc.cycles.device = "CPU"
+        sc.cycles.denoiser = "OPENIMAGEDENOISE"
+        sc.cycles.samples = 20
+        sc.render.threads_mode = "FIXED"
+        sc.render.threads = int(os.environ["NUCLEOS"])
     sc.render.use_persistent_data = True
     sc.render.film_transparent = True
     sc.render.resolution_x = S

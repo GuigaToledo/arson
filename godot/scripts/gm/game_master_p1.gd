@@ -287,10 +287,8 @@ func _reverencia(n: Node, texto: String) -> void:
 	n.fala = texto
 	n.fala_ate = Time.get_ticks_msec() + 7000
 	n.facing = Iso.dir_from_vector(p.global_position - n.global_position)
-	# interrompe a rotina, se ajoelha (sentado) ou levanta os braços (conjurar) e volta depois
-	if n._corpo_sentado != null and n.visual != null:
-		n.visual.set_body(n._corpo_sentado)
-	elif n.has_method("play_action"):
+	# interrompe a rotina e volta depois
+	if n.has_method("play_action"):
 		n.play_action("cast", 0.9)
 	n.set_physics_process(false)
 	get_tree().create_timer(7.0).timeout.connect(func():

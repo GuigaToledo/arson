@@ -109,11 +109,11 @@ static func perseguir(ilha) -> void:
 	await tree.create_timer(0.8).timeout
 	if p._pers_anda or p.target != longe and p.global_position.distance_to(longe) > 30.0:
 		f.append("não respeitou o clique no chão")
-	# tecla Pause: desliga tudo, guarda o de antes no arquivo e religa
+	# tecla Insert: desliga tudo, guarda o de antes no arquivo e religa
 	Settings.auto["ataque"] = true
 	var antes: Dictionary = Settings.auto.duplicate()
 	var tecla := InputEventKey.new()
-	tecla.physical_keycode = KEY_PAUSE
+	tecla.physical_keycode = KEY_INSERT
 	tecla.pressed = true
 	Input.parse_input_event(tecla)
 	await tree.create_timer(0.3).timeout
@@ -135,6 +135,19 @@ static func perseguir(ilha) -> void:
 	await tree.create_timer(0.3).timeout
 	if str(Settings.auto) != str(antes):
 		f.append("Pause não religou como estava")
+	# personagem novo, com tudo desligado: a tecla liga a luta sozinha, e apertar de novo desliga
+	for k: String in Settings.LUTA:
+		Settings.auto[k] = false
+	Input.parse_input_event(tecla.duplicate())
+	await tree.create_timer(0.3).timeout
+	if not Settings.auto.ataque or not Settings.auto.alvo or not Settings.pausa.is_empty():
+		f.append("a tecla não ligou o Grande Sábio parado")
+	Input.parse_input_event(tecla.duplicate())
+	await tree.create_timer(0.3).timeout
+	if Settings.auto.ataque or Settings.pausa.is_empty():
+		f.append("a tecla não desligou o Grande Sábio")
+	Settings.alternar_pausa()
+	Settings.auto = antes.duplicate()
 	Settings.auto["perseguir"] = false
 	print("PERSEGUIR parou a %.1f, depois a %.1f" % [d1, d2])
 	print("PERSEGUIR OK" if f.is_empty() else "PERSEGUIR FALHOU " + "; ".join(f))

@@ -14,10 +14,13 @@ var memoria := {}
 var vazio := "Nada por aqui."
 ## No leilão só vale o ouro que está com o personagem.
 var so_mochila := false
-const MAXIMO := 210
+## Sem campo de busca e em seções, uma por grupo, com tudo à mostra (o baú de casa).
+var em_secoes := false
+const POR_QUADRO := 150      # com muita coisa, a grade enche aos poucos em vez de travar a tela
 const COM_BUSCA := 36
 
-var _grade: HFlowContainer
+var _grade: VBoxContainer
+var _enche := 0              # qual enchimento está valendo
 var _detalhe: VBoxContainer
 var _filtros: HFlowContainer
 
@@ -37,7 +40,9 @@ func montar(lista: Array, p: Player, mem: Dictionary) -> Control:
 	_filtros.add_theme_constant_override("h_separation", 4)
 	_filtros.add_theme_constant_override("v_separation", 4)
 	esq.add_child(_filtros)
-	if entradas.size() > COM_BUSCA or str(memoria.get("busca", "")) != "":
+	if em_secoes:
+		memoria.erase("busca")
+	elif entradas.size() > COM_BUSCA or str(memoria.get("busca", "")) != "":
 		var le := LineEdit.new()
 		le.placeholder_text = "Buscar pelo nome..."
 		le.text = str(memoria.get("busca", ""))
@@ -54,10 +59,9 @@ func montar(lista: Array, p: Player, mem: Dictionary) -> Control:
 	rol.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	rol.custom_minimum_size = Vector2(0, 120)
 	esq.add_child(rol)
-	_grade = HFlowContainer.new()
+	_grade = VBoxContainer.new()
 	_grade.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_grade.add_theme_constant_override("h_separation", 6)
-	_grade.add_theme_constant_override("v_separation", 6)
+	_grade.add_theme_constant_override("separation", 6)
 	rol.add_child(_grade)
 	var ficha := PanelContainer.new()
 	ficha.add_theme_stylebox_override("panel", UiKit.quadro(16.0))
@@ -118,9 +122,6 @@ func _encher() -> void:
 	for c in _grade.get_children():
 		c.queue_free()
 	var lista := _visiveis()
-	var sobra := lista.size() - MAXIMO
-	if sobra > 0:
-		lista = lista.slice(0, MAXIMO)
 	if lista.is_empty():
 		var l := UiKit.label(vazio, 14, UiKit.DIM)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -130,11 +131,41 @@ func _encher() -> void:
 		return
 	if not lista.any(func(e): return str(e.id) == str(memoria.get("sel", ""))):
 		memoria.sel = str(lista[0].id)
-	for e: Dictionary in lista:
-		_grade.add_child(_celula(e))
-	if sobra > 0:
-		_grade.add_child(UiKit.label("e mais %d: use a busca" % sobra, 12, UiKit.DIM))
+	_por_celulas(lista)
 	_mostrar(lista.filter(func(e): return str(e.id) == str(memoria.sel))[0])
+
+
+## Põe as células na grade; o que passa do primeiro punhado entra nos quadros seguintes.
+func _por_celulas(lista: Array) -> void:
+	_enche += 1
+	var minha := _enche
+	var grupo := "?"
+	var fila: HFlowContainer
+	for i in lista.size():
+		if i > 0 and i % POR_QUADRO == 0:
+			await get_tree().process_frame
+			if not is_inside_tree() or minha != _enche:
+				return
+		var g := str(lista[i].get("grupo", "")) if em_secoes else ""
+		if fila == null or g != grupo:
+			grupo = g
+			if em_secoes and g != "":
+				_grade.add_child(UiKit.label("%s  (%d)" % [g, lista.filter(func(e): return str(e.get("grupo", "")) == g).size()], 14, UiKit.TITULO))
+			fila = HFlowContainer.new()
+			fila.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			fila.add_theme_constant_override("h_separation", 6)
+			fila.add_theme_constant_override("v_separation", 6)
+			_grade.add_child(fila)
+		fila.add_child(_celula(lista[i]))
+
+
+## Todas as células da grade.
+func celulas() -> Array:
+	var out := []
+	for f in _grade.get_children():
+		if f is HFlowContainer:
+			out.append_array(f.get_children())
+	return out
 
 
 static func espaco(e: Dictionary, lado: float) -> Control:
@@ -229,7 +260,7 @@ func _toque(ev: InputEvent, e: Dictionary) -> void:
 
 func escolher(id: String) -> void:
 	memoria.sel = id
-	for c in _grade.get_children():
+	for c in celulas():
 		if c.get_child_count() > 0 and c.get_child(0) is ItemSlot:
 			var s: ItemSlot = c.get_child(0)
 			s.selected = str(s.get_meta("entrada", "")) == id

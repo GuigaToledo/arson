@@ -117,7 +117,7 @@ static func run(ilha) -> void:
 			var fx: int = Aranhas.FAIXAS[(i / 6 + lugar * 3) % 10]
 			pt.canteiros.append([fx, Livros.tempo_crescer(fx) * minf(1.0, (i % 6 + 1) / 5.0)])
 	var sitios := tree.get_nodes_in_group("sitios")
-	confere.call("sitios", sitios.size() == 2 * Aranhas.DA_CIDADE + 2, sitios.size())
+	confere.call("sitios", sitios.size() == 2 * Aranhas.DA_CIDADE + 4, sitios.size())
 	for o in [est.criadouro, est.plantacao] + extras:
 		var s = o.sitio
 		p.global_position = s.global_position + Iso.to_screen(Vector2(-1.2, s.meia + 0.9))
@@ -142,6 +142,68 @@ static func run(ilha) -> void:
 	confere.call("plantar lote", int(p.loot.get("semente_1", 0)) < 20, p.loot.get("semente_1", 0))
 	Aranhas.colher(p, 1)
 	confere.call("colher teias do segundo", int(p.loot.get("teia_30", 0)) >= 16 and Aranhas.teias_prontas(p, 1) == 0 and Aranhas.teias_prontas(p, 0) > 0)
+	# plantar e colher um por um: o painel fecha, o personagem vai a cada lugar, as plantas não trocam de canteiro
+	var Lida := preload("res://scripts/game/lida.gd")
+	var sp = est.plantacao.sitio
+	Livros._plantio(p, 0).canteiros.clear()
+	p.loot = {"semente_1": 5}
+	p.global_position = est.plantacao.global_position + Iso.to_screen(Vector2(0.4, 0.5))
+	est.plantacao.abrir(p)
+	est.plantacao.na_lida(func(): return Lida.plantar(p, sp, 1, 99)).call()
+	confere.call("painel fechou", est.plantacao._painel == null and Lida.de(p) != null)
+	var t0 := Time.get_ticks_msec()
+	await tree.create_timer(3.0).timeout
+	var meio: int = Livros._plantio(p, 0).canteiros.size()
+	while Lida.de(p) != null and Time.get_ticks_msec() - t0 < 25000:
+		await tree.create_timer(0.2).timeout
+	confere.call("plantou um a um", meio > 0 and meio < 5 and Livros._plantio(p, 0).canteiros.size() == 5 and not p.loot.has("semente_1"), "no meio %d, %.1f s" % [meio, (Time.get_ticks_msec() - t0) / 1000.0])
+	for c in Livros._plantio(p, 0).canteiros:
+		c[1] = Livros.tempo_crescer(1)
+		c[3] = 0
+		c[4] = Livros.FASES
+	Livros._plantio(p, 0).canteiros[0][1] = 5.0
+	var ficou: int = int(Livros._plantio(p, 0).canteiros[0][5])
+	Lida.colher_papiro(p, sp)
+	t0 = Time.get_ticks_msec()
+	while Lida.de(p) != null and Time.get_ticks_msec() - t0 < 25000:
+		await tree.create_timer(0.2).timeout
+	confere.call("colheu um a um", int(p.loot.get("papiro_1", 0)) >= 12 and int(p.loot.get("semente_1", 0)) == 8 and Livros._plantio(p, 0).canteiros.size() == 1 and int(Livros._plantio(p, 0).canteiros[0][5]) == ficou, p.loot)
+	var sc = est.criadouro.sitio
+	Aranhas._fazenda(p, 0).teias = {"1": 11, "30": 9}
+	p.global_position = est.criadouro.global_position + Iso.to_screen(Vector2(0.3, 0.5))
+	await tree.create_timer(1.2).timeout
+	Lida.colher_teias(p, sc)
+	t0 = Time.get_ticks_msec()
+	await tree.create_timer(4.0).timeout
+	var sobra: int = Aranhas.teias_prontas(p, 0)
+	while Lida.de(p) != null and Time.get_ticks_msec() - t0 < 40000:
+		await tree.create_timer(0.2).timeout
+	confere.call("colheu teia a teia", sobra > 0 and sobra < 20 and Aranhas.teias_prontas(p, 0) <= 1 and int(p.loot.get("teia_1", 0)) >= 11 and sc.vazias.is_empty(), "no meio %d, %.1f s, %s" % [sobra, (Time.get_ticks_msec() - t0) / 1000.0, p.loot])
+	# casais: o macho morre, nascem dois; as fracas dão lugar às fortes; o criadouro cheio só de fortes para
+	var fz: Dictionary = Aranhas._fazenda(p, 0)
+	p.prof["criacao"] = 0
+	fz.erase("ninho")
+	fz.aranhas = [[30, 0.0, 0], [30, 0.0, 1], [1, 0.0], [1, 0.0], [1, 0.0]]
+	fz.colmeias = [450, 450]
+	await tree.create_timer(1.0).timeout
+	var tn := Aranhas.tempo_ninho(30)
+	Aranhas._produzir_em(p, 0, 5.0)
+	var com_ninho: bool = fz.has("ninho") and int(fz.ninho.faixa) == 30
+	await tree.create_timer(1.0).timeout
+	var chamou: bool = sc.bicho(int(fz.ninho.m)) != null and (sc.bicho(int(fz.ninho.m))._quer == "namoro" or sc.bicho(int(fz.ninho.m))._estado == "namoro")
+	await tree.create_timer(26.0 if so == "" else 1.0).timeout
+	var ovos: bool = sc._saco.visible
+	Aranhas._produzir_em(p, 0, tn - 10.0)
+	await tree.create_timer(1.0).timeout
+	Aranhas._produzir_em(p, 0, 12.0)
+	var fortes: Array = fz.aranhas.filter(func(a): return int(a[0]) == 30)
+	confere.call("casal", com_ninho and chamou and ovos and fortes.size() == 3 and fortes.filter(func(a): return float(a[1]) < 0.0).size() == 2 and fz.aranhas.size() == 6, "ninho=%s chamou=%s ovos=%s %s" % [com_ninho, chamou, ovos, fz.aranhas])
+	await tree.create_timer(1.0).timeout
+	confere.call("bichos seguem a lista", sc._bichos.size() == fz.aranhas.size(), sc._bichos.size())
+	for vez in 12:
+		Aranhas._produzir_em(p, 0, 4.0 * 3600.0)
+	confere.call("so fortes no fim", fz.aranhas.size() == 6 and fz.aranhas.all(func(a): return int(a[0]) == 30) and not fz.has("ninho"), fz.aranhas)
+	p.prof["criacao"] = 100000000
 	# desmontar
 	var d1 := Construcoes.desmontar(p, "criadouro", 1)
 	var total: int = Aranhas._fazenda(p, 0).aranhas.size()
@@ -150,7 +212,7 @@ static func run(ilha) -> void:
 		d1 = Construcoes.desmontar(p, "criadouro", 1)
 	confere.call("desmontar", Construcoes.extras(p, "criadouro").is_empty() and int(p.loot.get("kit_fazenda", 0)) == 1, "%s (%d)" % [d1, total])
 	await tree.create_timer(1.0).timeout
-	confere.call("sitio some", tree.get_nodes_in_group("sitios").size() == 2 * Aranhas.DA_CIDADE + 1)
+	confere.call("sitio some", tree.get_nodes_in_group("sitios").size() == 2 * Aranhas.DA_CIDADE + 3)
 	p.immortal_t = 0.0
 	p.shield_t = 0.0
 	p.shield_hp = 0.0

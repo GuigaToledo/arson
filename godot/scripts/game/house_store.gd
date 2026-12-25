@@ -336,6 +336,54 @@ static func guardar_saque(p: Player, id: String) -> String:
 	return ""
 
 
+## Fica com o personagem quando ele manda guardar tudo: comida e bebida (as poções e o cantil nem são material).
+static func fica_na_mochila(id: String) -> bool:
+	return Player.Comida.eh(id) or id.begins_with("pocao") or id.begins_with("*")
+
+
+## O que o "Guardar tudo" levaria: equipamentos soltos na mochila ou pilhas de material.
+static func quantos_guarda(p: Player, equipamentos: bool) -> int:
+	if equipamentos:
+		var vestidos: Array = p.equipment.to_ids().values()
+		return p.bag.filter(func(i): return not vestidos.has(i)).size()
+	return p.loot.keys().filter(func(k): return int(p.loot[k]) > 0 and not fica_na_mochila(str(k))).size()
+
+
+## Guarda de uma vez tudo o que pode ir para o baú (uma gravação só). O que está vestido fica no corpo.
+static func guardar_tudo(p: Player, equipamentos: bool) -> String:
+	conferir()
+	var foram := 0
+	var ficou := 0
+	if equipamentos:
+		var vestidos: Array = p.equipment.to_ids().values()
+		for id in p.bag.duplicate():
+			if vestidos.has(id):
+				continue
+			if not ilimitado() and usados() >= capacidade():
+				ficou += 1
+				continue
+			p.bag.erase(id)
+			itens.append(id)
+			foram += 1
+	else:
+		for k in p.loot.keys():
+			var q := int(p.loot[k])
+			if q <= 0 or fica_na_mochila(str(k)):
+				continue
+			var novo := saque.duplicate()
+			novo[k] = int(novo.get(k, 0)) + q
+			if not ilimitado() and itens.size() + _pilhas(novo) > capacidade():
+				ficou += 1
+				continue
+			saque = novo
+			p.loot.erase(k)
+			foram += 1
+	if foram == 0:
+		return "O baú está cheio." if ficou > 0 else "Nada para guardar."
+	gravar_com(p)
+	return "Guardado: %d %s.%s" % [foram, "equipamentos" if equipamentos else "materiais", " O baú encheu e %d ficaram com você." % ficou if ficou > 0 else ""]
+
+
 static func pegar_saque(p: Player, id: String) -> String:
 	conferir()
 	var q := int(saque.get(id, 0))

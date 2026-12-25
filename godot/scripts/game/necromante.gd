@@ -117,7 +117,7 @@ static func runas(braco: int) -> Array:
 			var q: String = ORDEM[i]
 			var vaga := ORDEM.slice(0, i + 1).count("chefe")
 			var nome := "Ceifador" if q == "ceifador" else ("Rei do Abismo" if q == "rei" else ("%dª vaga de chefe" % vaga if q == "chefe" else "Ceifador nível %d" % (i + 1)))
-			var desc: String = {"ceifador": "Caça com a foice: um golpe dele basta para a alma da criatura ir para a lanterna, um pouco antes de o corpo sumir (se você não levantar antes). Quando solta, elas lutam ao seu lado. O grupo vai a %d mortos." % GRUPO[1],
+			var desc: String = {"ceifador": "Caça com a foice: um golpe dele basta para a alma da criatura ir para a lanterna, um pouco antes de o corpo sumir (se você não levantar antes). Quando solta, elas lutam ao seu lado, sempre as de maior nível. Com o Gole de Sangue ele cura a si mesmo e às almas dele. O grupo vai a %d mortos." % GRUPO[1],
 				"rei": "Corta com fogo a distância, solta magia negra em área, cura-se com sangue e possui um chefe caído.",
 				"chefe": "Levantar os Mortos passa a aceitar mais um chefe, com os golpes dele."}.get(q, "O Ceifador e as almas dele ficam mais fortes, e o grupo de mortos cresce para %d." % GRUPO[mini(i + 1, 9)])
 			out.append({"id": "necro:inv%d" % (i + 1), "k": "i", "cor": COR, "nome": nome, "desc": desc,

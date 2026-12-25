@@ -128,6 +128,36 @@ static func run(ilha) -> void:
 		if absf(a0.max_hp - a0.dados.vida * f) > 0.6 or absf(a0.power() - c.ataque_comum() * a0.dados.jeito * f) > 0.1 or absf(a0.hp - a0.max_hp) > 0.6:
 			falhas.append("força no nível %d: vida %.0f de %.0f, ataque %.1f de %.1f" % [nv, a0.max_hp, a0.dados.vida, a0.power(), c.ataque_comum() * a0.dados.jeito])
 	print("CEIFADOR ataque: Ceifador %.0f, invocação comum %.0f, almas %s" % [c.power(), Summon.make(p, [p.elem_a()], false).power(), vivos.map(func(a): return int(a.power()))])
+	# Gole de Sangue: cura ele e as almas, não o jogador
+	c._recalc()
+	c.hp = c.max_hp * 0.4
+	for q in vivos:
+		q.hp = q.max_hp * 0.4
+	p.hp = p.max_hp * 0.5
+	var hp_p: float = p.hp
+	c._gole_t = 0.0
+	c._soltando = false
+	await tree.create_timer(2.2).timeout
+	await foto.call("5_gole")
+	var curou: int = vivos.filter(func(q): return is_instance_valid(q) and q.hp > q.max_hp * 0.6).size()
+	print("CEIFADOR gole: ele %.2f, almas curadas %d de %d, jogador %+.0f" % [c.hp / c.max_hp, curou, vivos.size(), p.hp - hp_p])
+	if c.hp < c.max_hp * 0.6 or curou != vivos.size():
+		falhas.append("o gole não curou ele e as almas")
+	if p.hp - hp_p > p.max_hp * 0.2:
+		falhas.append("o gole curou o jogador")
+	# lanterna cheia: alma mais forte entra no lugar da mais fraca
+	var guardadas: Array = c.almas
+	c.almas = []
+	for q in mini(c.LANTERNA, c.cabem()):
+		c.almas.append({"nivel": 10 + q})
+	c._soltando = true
+	c._guardar({"nivel": 99})
+	c._guardar({"nivel": 5})
+	var ns: Array = c.almas.map(func(d): return d.nivel)
+	if ns.has(10) or ns.has(5) or not ns.has(99):
+		falhas.append("a lanterna não ficou com as mais fortes: %s" % [ns])
+	c.almas = guardadas
+	c._soltando = false
 	# sem monstros: ficam em volta do Ceifador
 	await tree.create_timer(1.0).timeout
 	for a in vivos:

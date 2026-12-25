@@ -5,11 +5,19 @@ extends "res://scripts/character/player_p3.gd"
 func beber() -> void:
 	if sede >= 99.0 or _come_cd > 0.0:
 		return
+	if cantil <= 0:
+		if _avisou_cantil <= 0.0:
+			_avisou_cantil = 45.0
+			CombatText.add(global_position + Vector2(0, -136), "Cantil vazio!", Color(1.0, 0.72, 0.45), true)
+			Registro.add("aviso", "O cantil está vazio. Clique num poço, numa fonte ou na beira da água para encher.")
+		return
+	cantil -= 1
 	sede = 100.0
 	_come_cd = ComerFx.DURACAO
 	ComerFx.tocar(self, "bebida")
 	CombatText.add(global_position + Vector2(0, -136), "Hidratado!", Color(0.5, 0.8, 1.0), true)
-	Registro.add("aviso", "Você bebeu do cantil e matou a sede.")
+	Registro.add("aviso", "Você bebeu do cantil e matou a sede. " + ("Restam %d goles." % cantil if cantil > 1 else "Resta 1 gole." if cantil == 1 else "Foi o último gole: encha num poço, numa fonte ou na beira da água."))
+	save()
 
 
 ## Come um alimento do saque. Devolve falso se não tem ou não é comida.
@@ -30,10 +38,11 @@ func comer(id: String) -> bool:
 ## Aos 10% de fome ou de sede o personagem cuida disso sozinho (parado ou não).
 func _tick_fome(delta: float) -> void:
 	_come_cd = maxf(0.0, _come_cd - delta)
+	_avisou_cantil = maxf(0.0, _avisou_cantil - delta)
 	sede = maxf(0.0, sede - delta * 100.0 / SEDE_SEG)
 	if _come_cd > 0.0 or dead:
 		return
-	if sede <= 10.0:
+	if sede <= 10.0 and (cantil > 0 or _avisou_cantil <= 0.0):
 		beber()
 	elif saciedade <= Comida.MAXIMO * 0.10:
 		var id := melhor_comida()

@@ -155,6 +155,7 @@ func _load() -> void:
 			pilares_ativos[pid_classe] = true
 		saciedade = clampf(float(c.get_value("jogador", "saciedade", 0.0)), 0.0, Comida.MAXIMO)
 		sede = clampf(float(c.get_value("jogador", "sede", 100.0)), 0.0, 100.0)
+		cantil = clampi(int(c.get_value("jogador", "cantil", Cantil.USOS)), 0, Cantil.USOS)
 		# a promoção passou do nível 60 para o 250: quem está abaixo volta a falar com o regente quando chegar lá
 		mago_real = bool(c.get_value("jogador", "mago_real", false)) and Rules.level_for(xp) >= Pilares.NIVEL_REI
 		var bb = c.get_value("jogador", "barra", [])
@@ -286,6 +287,7 @@ func save() -> void:
 	c.set_value("jogador", "premios", premios)
 	c.set_value("jogador", "saciedade", saciedade)
 	c.set_value("jogador", "sede", sede)
+	c.set_value("jogador", "cantil", cantil)
 	c.set_value("jogador", "mago_real", _real.get("mago_real", mago_real))
 	c.set_value("jogador", "magias_nivel", spell_pts)
 	c.set_value("jogador", "variantes", variantes)

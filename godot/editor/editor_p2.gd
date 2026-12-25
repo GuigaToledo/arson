@@ -386,10 +386,16 @@ func _montar_painel() -> void:
 						n = n.trim_suffix(".png")
 						if not nomes.has(n):
 							nomes.append(n)
+			for n: String in Cenario.dados():  # do cenário novo: o que se põe à mão (as pedras têm um nome só)
+				if not n.contains("macico") and not n.begins_with("rocha_") and not n.begins_with("rara_") and not n.contains("_verde") and not n.contains("_terra") and not n.contains("_cinza") and not n.ends_with("a_neve") and not (n.begins_with("pedra") and n.ends_with("_neve")) and not nomes.has(n):
+					nomes.append(n)
+			for n: String in Cenario.EXEMPLO:
+				if not nomes.has(n):
+					nomes.append(n)
 			nomes.sort()
 			painel.add_child(call("_escolha_visual", "objeto", nomes.map(func(n): return [n, n, call("_tex_obj", n)]), objeto_novo, func(v): objeto_novo = v; _montar_painel.call_deferred(), 3))
 			var prev := TextureRect.new()
-			prev.texture = load("res://assets/objetos/%s.png" % objeto_novo)
+			prev.texture = call("_tex_obj", objeto_novo)
 			prev.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			prev.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			prev.custom_minimum_size = Vector2(260, 130)

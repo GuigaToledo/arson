@@ -1,5 +1,5 @@
 {
- "px_por_metro": 98,
+ "px_por_metro": 147,
  "gira": -90,
  "quadros": {
   "idle": 8,
@@ -9,8 +9,10 @@
   "guarda": {
    "modelo": "npc_guarda_rig.glb",
    "espada": true,
-   "anim_de": {"punch": "espada"},
-   "quadro": 520,
+   "anim_de": {
+    "punch": "espada"
+   },
+   "quadro": 780,
    "alt": 1.92,
    "quadros": {
     "idle": 8,
@@ -22,7 +24,8 @@
     10
    ],
    "passo": 24,
-   "abre": 0.22
+   "abre": 0.22,
+   "qualidade": 86
   },
   "rei": {
    "modelo": "npc_rei_rig.glb",
@@ -31,19 +34,25 @@
     "idle": 6
    },
    "sentado": true,
-   "abre": 0.24
+   "abre": 0.24,
+   "quadro": 672,
+   "qualidade": 86
   },
   "sacerdotisa": {
    "modelo": "npc_templo_rig.glb",
    "alt": 1.78,
    "passo": 14,
-   "abre": 0.17
+   "abre": 0.17,
+   "quadro": 672,
+   "qualidade": 86
   },
   "elfa": {
    "modelo": "npc_guilda_rig.glb",
    "alt": 1.76,
    "passo": 21,
-   "abre": 0.17
+   "abre": 0.17,
+   "quadro": 672,
+   "qualidade": 86
   }
  }
 }

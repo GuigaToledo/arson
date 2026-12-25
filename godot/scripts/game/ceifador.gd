@@ -6,6 +6,7 @@ extends Summon
 const Efx := preload("res://scripts/world/ceifador_fx.gd")
 const Alma := preload("res://scripts/game/alma_ceifada.gd")
 const Necro := preload("res://scripts/game/necromante.gd")
+const NecroFx := preload("res://scripts/world/necro_fx.gd")
 const CORPO := "res://assets/summons/ceifador/sprites.json"
 const PONTOS := "res://data/ceifador_pontos.json"
 const COR := Color(0.62, 0.35, 1.0)
@@ -25,12 +26,16 @@ var _a_caminho := 0                # almas arrancadas que ainda não chegaram
 var _soltando := false
 var _ve_t := 0.0
 var _ceifa_t := -1.0
+var _gole_t := 3.0
 var _lanterna: Node2D
 var _rastro_fx: Node2D
 ## Quem levou ao menos um golpe dele (monstro -> até quando vale). Se morrer e o dono não levantar o corpo, a alma é do Ceifador:
 ## ela sai no fim, logo antes de o corpo sumir.
 var _marcados := {}
 const MARCA_MS := 60000
+## Gole de Sangue: cura ele e as almas dele (nunca o jogador), quando alguém está ferido.
+const GOLE_RECARGA := 9.0
+const GOLE_FERIDO := 0.7            # dele; das almas, 0.6 para duas ou 0.35 para uma
 const ALMA_ANTES := 1.25           # segundos antes de o corpo começar a sumir
 
 
@@ -90,7 +95,7 @@ func _ready() -> void:
 	var it := visual.body_item
 	_baixar_lanterna(it)
 	visual.corpo_extra = it
-	visual.ritmo_extra = {"ceifa": 10.0 / GOLPE, "solta": 7.0, "guarda": 14.0}
+	visual.ritmo_extra = {"ceifa": 10.0 / GOLPE, "solta": 7.0, "guarda": 14.0, "gole": 9.0}
 	visual.ritmo_corpo = {"idle": 5.0, "walk": 9.0}
 	var sp: AnimatedSprite2D = visual.layers[-1]._sprite
 	sp.material = Efx._mat(Efx.CORPO)
@@ -116,7 +121,11 @@ static func _baixar_lanterna(it: EquipmentItem) -> void:
 		it.sprite_frames.add_animation("guarda_" + d)
 		for q in range(6, -1, -1):
 			it.sprite_frames.add_frame("guarda_" + d, it.sprite_frames.get_frame_texture("solta_" + d, q))
+		it.sprite_frames.add_animation("gole_" + d)      # ergue a lanterna para beber o sangue
+		for q in 7:
+			it.sprite_frames.add_frame("gole_" + d, it.sprite_frames.get_frame_texture("solta_" + d, q))
 	it.animations.append("guarda")
+	it.animations.append("gole")
 
 
 ## [lanterna, ponta, base da lâmina] no quadro atual, em pixels a partir do pé.
@@ -124,6 +133,8 @@ func _ponto(an: String, d: String, q: int) -> Array:
 	if an == "guarda":
 		an = "solta"
 		q = 6 - q
+	elif an == "gole":
+		an = "solta"
 	var l: Array = _pontos[an if _pontos.has(an) else "idle"][Actor.SPRITE_DIRS.find(d)]
 	return l[clampi(q, 0, l.size() - 1)]
 
@@ -162,6 +173,8 @@ var _anim_antes := ""
 func _espelho(delta: float) -> void:
 	if anim == "ceifa" and _anim_antes != "ceifa":
 		_ceifa_t = 0.0
+	elif anim == "gole" and _anim_antes != "gole":
+		NecroFx.gole(get_parent(), self, null, 1.3)
 	_anim_antes = anim
 	if _ceifa_t >= 0.0:
 		_ceifa_t += delta
@@ -189,7 +202,13 @@ func _physics_process(delta: float) -> void:
 	var cheio := float(almas.size()) / lote
 	_lanterna.cheio = cheio
 	(visual.layers[-1]._sprite.material as ShaderMaterial).set_shader_parameter("luz", 0.35 + 1.5 * cheio)
-	if _soltando or almas.is_empty() or _ceifa_t >= 0.0:
+	_gole_t -= delta
+	if _gole_t <= 0.0 and not _soltando and _ceifa_t < 0.0 and _ocupada <= 0.0:
+		_gole_t = 0.4
+		if _precisa_de_sangue():
+			_gole()
+			return
+	if _soltando or almas.is_empty() or _ceifa_t >= 0.0 or _ocupada > 0.0 and anim == "gole":
 		return
 	_ve_t -= delta
 	if almas.size() >= lote:
@@ -201,6 +220,52 @@ func _physics_process(delta: float) -> void:
 		var de_pe := _melhores(0)
 		if _a_caminho == 0 and (de_pe < teto and almas.size() + de_pe >= teto or almas.size() + _melhores(almas.map(func(d): return d.nivel).min()) >= teto):
 			_soltar_almas()
+
+
+## Os dele que estão de pé.
+func _dele() -> Array:
+	return aliados.filter(func(a): return is_instance_valid(a) and not a.dead)
+
+
+func _precisa_de_sangue() -> bool:
+	if hp < max_hp * GOLE_FERIDO:
+		return true
+	var feridos := 0
+	for a in _dele():
+		if a.hp < a.max_hp * 0.35:
+			return true
+		if a.hp < a.max_hp * 0.6:
+			feridos += 1
+	return feridos >= 2
+
+
+## Gole de Sangue: o sangue do inimigo mais perto (ou do chão) sobe até a lanterna e fecha as feridas dele e das almas.
+func _gole() -> void:
+	_gole_t = GOLE_RECARGA
+	_ocupada = 1.3
+	var presa: Node2D = null
+	for m in _monsters():
+		if Rules.gdist(m.global_position, global_position) < 7.0 and (presa == null or global_position.distance_squared_to(m.global_position) < global_position.distance_squared_to(presa.global_position)):
+			presa = m
+	play_action("gole", 0.8)
+	NecroFx.gole(get_parent(), self, presa, 1.3)
+	var bebem := _dele().filter(func(a): return a.hp < a.max_hp * 0.98)
+	bebem.sort_custom(func(a, b): return a.hp / a.max_hp < b.hp / b.max_hp)
+	for a in bebem.slice(0, 5):      # o desenho em cinco basta; a cura é de todos
+		NecroFx.gole(get_parent(), a, self, 0.8)
+	await get_tree().create_timer(0.5).timeout
+	if dead or not is_inside_tree():
+		return
+	if is_instance_valid(presa) and not presa.dead:
+		presa.take_damage(Rules.roll(power() * 1.2, float(presa.info.def)), self)
+	var parte := 0.25 + 0.01 * nivel_magia
+	heal(max_hp * parte)
+	for a in _dele():
+		if a.hp < a.max_hp:
+			a.heal(a.max_hp * parte)
+	await get_tree().create_timer(0.35).timeout
+	if not dead and is_inside_tree() and not _soltando:
+		play_action("guarda", 0.45)
 
 
 ## No meio de um golpe ou poder a direção não muda: o desenho do corte segue a direção do começo.
@@ -231,7 +296,8 @@ func _strike() -> void:
 
 ## A alma do morto vai para a lanterna (se ainda couber).
 func _colher(m: Node2D) -> void:
-	if almas.size() + _a_caminho >= mini(LANTERNA, cabem()) or m.has_meta("levantado") or m.info.get("dummy", false) or m.boss or not str(m.body_path).ends_with(".json"):
+	# lanterna cheia: a alma mais forte ainda entra, no lugar da mais fraca (_guardar)
+	if almas.size() + _a_caminho >= mini(LANTERNA, cabem()) and not almas.any(func(d): return d.nivel < m.level) or m.has_meta("levantado") or m.info.get("dummy", false) or m.boss or not str(m.body_path).ends_with(".json"):
 		return
 	# com o grupo cheio, só interessa a alma mais forte do que alguém que já está nele
 	if _melhores(m.level) + almas.filter(func(d): return d.nivel >= m.level).size() >= cabem():
@@ -253,8 +319,16 @@ func _melhores(nivel: int) -> int:
 
 func _guardar(d: Dictionary) -> void:
 	_a_caminho = maxi(0, _a_caminho - 1)
-	if dead or almas.size() >= mini(LANTERNA, cabem()):
+	if dead:
 		return
+	if almas.size() >= mini(LANTERNA, cabem()):
+		var fraca: Dictionary = almas[0]
+		for q in almas:
+			if q.nivel < fraca.nivel:
+				fraca = q
+		if fraca.nivel >= d.nivel:
+			return
+		almas.erase(fraca)
 	almas.append(d)
 	Efx.Aju.clarao(get_parent(), lugar_da_lanterna(), 0.08 * Efx.U, 0.9, 0.4, 5)
 	CombatText.add(global_position + Vector2(0, -125), "Almas %d/%d" % [almas.size(), mini(LANTERNA, cabem())], COR.lightened(0.35))

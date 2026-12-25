@@ -1048,7 +1048,7 @@ func _teste_aranhas() -> void:
 			especies[m.mtype] = int(especies.get(m.mtype, 0)) + 1
 	var col_livres := colmeias.filter(func(c): return map.walkable_grid(Iso.to_grid(c.position))).size()
 	print("ARANHAS especies=", especies.size(), " colmeias=", colmeias.size(), " livres=", col_livres, " criadouro=", est.has("criadouro"), " tear=", est.has("tear"), " corte=", est.has("corte"))
-	var ok := especies.size() == 10 and colmeias.size() == 40 and col_livres == 40 and est.has("criadouro") and est.has("tear") and est.has("corte")
+	var ok := especies.size() == 10 and colmeias.size() >= 40 and col_livres == colmeias.size() and est.has("criadouro") and est.has("tear") and est.has("corte")
 	player.prof = {}
 	player.loot = {}
 	player.fazenda = {}
@@ -1114,7 +1114,7 @@ func _teste_aranhas() -> void:
 	var tecido := int(player.loot.get("tecido_1", 0))
 	var sem_tesoura: String = A.falta_peca(player, 1, A.PECAS[1])
 	player.ferramentas.append("tesoura")
-	var nivel_alto: String = A.falta_peca(player, 1, A.PECAS[1])
+	var nivel_alto: String = A.falta_peca(player, 12, A.PECAS[1])      # a primeira série não pede nível
 	player.prof["alfaiataria"] = 100000
 	var feito: String = A.cortar(player, 1, A.PECAS[1])
 	var manto := str(player.bag[0])

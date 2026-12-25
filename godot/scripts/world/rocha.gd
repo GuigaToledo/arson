@@ -2,10 +2,7 @@ extends Node2D
 ## Recurso do mundo: rocha de minério ou árvore rara. Um trabalho a esgota; volta depois de um tempo.
 ## Cada jogador tem as suas (não passam pela rede). Sem class_name: quem usa faz preload.
 
-const OBJ := "res://assets/objetos/"
-## Ponto da imagem que fica no chão.
-const APOIO := Vector2(75, 138)
-const ESCALA := 0.5
+const Cenario := preload("res://scripts/world/cenario.gd")
 
 ## Árvores: cai ao ser cortada, o toco fica 1 minuto e depois ela cresce por mais 1 minuto.
 const QUEDA := 1.15
@@ -92,19 +89,21 @@ func _ready() -> void:
 	add_to_group("cenario")  # o Perf esconde o que está longe da tela
 	_sprite = Sprite2D.new()
 	_sprite.centered = false
-	_sprite.scale = Vector2(ESCALA, ESCALA)
-	var apoio: Array = metal.get("apoio", [APOIO.x, APOIO.y])
-	_sprite.position = -Vector2(float(apoio[0]), float(apoio[1])) * ESCALA
-	if metal.has("apoio"):
-		altura = float(apoio[1]) * ESCALA
+	var d: Array = Cenario.dados().get(_nome(), [])
+	if d.size() > 2:
+		altura = maxf(62.0, float(d[1]) * float(d[2]))
 	_pivo.add_child(_sprite)
 	var corpo := StaticBody2D.new()
 	corpo.collision_mask = 0
-	var forma := CollisionShape2D.new()
-	var c := CircleShape2D.new()
-	c.radius = 15.0
-	forma.shape = c
-	corpo.position = Vector2(0, -6)
+	# a base do desenho é a colisão
+	var forma := CollisionPolygon2D.new()
+	var pts := PackedVector2Array()
+	for q in Cenario.pegada(_nome(), false, 1.0):
+		pts.append(Iso.to_screen(q))
+	if pts.is_empty():
+		for i in 8:
+			pts.append(Vector2.from_angle(i * TAU / 8.0) * Vector2(18.0, 9.0))
+	forma.polygon = pts
 	corpo.add_child(forma)
 	add_child(corpo)
 	_encher()
@@ -125,10 +124,23 @@ func _encher() -> void:
 			_corpo_da_peca(true)
 		queue_free()
 		return
-	_sprite.texture = load(OBJ + str(metal.get("img", "rocha_" + str(metal.id))) + ".png")
-	if metal.has("apoio"):
-		_sprite.position = -Vector2(float(metal.apoio[0]), float(metal.apoio[1])) * ESCALA
+	_desenhar(_nome())
 	set_process(true)
+
+
+func _nome() -> String:
+	return str(metal.get("img", "rocha_" + str(metal.id)))
+
+
+## Põe um desenho do cenário novo com o pé no lugar certo; `foot` = onde fica o pé.
+func _desenhar(nm: String, foot := Vector2.ZERO) -> void:
+	var d: Array = Cenario.dados().get(nm, [])
+	if d.size() < 3:
+		return
+	_sprite.texture = load(Cenario.DIR + nm + ".webp")
+	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_sprite.scale = Vector2.ONE * float(d[2])
+	_sprite.position = foot - Vector2(float(d[0]), float(d[1])) * float(d[2])
 
 
 func cheia() -> bool:
@@ -157,9 +169,7 @@ func esgotar() -> void:
 		_iniciar_queda()
 		return
 	_volta_em = Time.get_ticks_msec() + int(metal.volta) * 1000
-	_sprite.texture = load(OBJ + str(metal.get("vazia", "rocha_vazia")) + ".png")
-	if metal.has("vazia"):
-		_sprite.position = -Vector2(75, 40) * ESCALA  # o toco fica no pé da árvore
+	_desenhar(str(metal.get("vazia", "rocha_vazia")))
 
 
 ## Posição e escala do desenho da árvore comum, iguais às da peça.
@@ -178,16 +188,11 @@ func _mostrar_arvore() -> void:
 	if prop != null:
 		_copiar_peca()
 	else:
-		_sprite.texture = load(OBJ + str(metal.get("img", "rocha_" + str(metal.id))) + ".png")
-		if metal.has("apoio"):
-			_sprite.position = -Vector2(float(metal.apoio[0]), float(metal.apoio[1])) * ESCALA
+		_desenhar(_nome())
 
 
 func _mostrar_toco() -> void:
-	_sprite.texture = load(OBJ + "rara_toco.png")
-	_sprite.scale = Vector2(ESCALA, ESCALA)
-	var foot: Vector2 = prop.tex_foot if prop != null else Vector2.ZERO
-	_sprite.position = foot - Vector2(75, 40) * ESCALA
+	_desenhar("rara_toco", prop.tex_foot if prop != null else Vector2.ZERO)
 	_pivo.rotation = 0.0
 	_pivo.scale = Vector2.ONE
 	_pivo.modulate = Color.WHITE
@@ -299,7 +304,7 @@ func _draw() -> void:
 	var fonte := ThemeDB.fallback_font
 	var larg := fonte.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
 	# nas árvores o nome vai ao pé: em cima a copa cobriria
-	var pos := Vector2(-larg * 0.5, 18.0 if (metal.has("apoio") or prop != null) else -66.0)
+	var pos := Vector2(-larg * 0.5, 18.0 if (eh_arvore() or prop != null) else -66.0)
 	draw_string_outline(fonte, pos, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 4, Color(0, 0, 0, 0.9))
 	draw_string(fonte, pos, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color.html(str(metal.cor)).lightened(0.35) if cheia() else Color(0.6, 0.57, 0.52))
 

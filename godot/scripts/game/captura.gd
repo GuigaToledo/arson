@@ -174,9 +174,10 @@ func _recolher(m: Node2D) -> void:
 		pl._msg("O criadouro está cheio: ela foi solta.", Color(1.0, 0.75, 0.5))
 		return
 	var faixa: int = Aranhas.TIPOS[m.mtype]
+	var macho: bool = m.macho()
 	m.capturado()
-	Aranhas.guardar(pl, faixa)
-	pl._msg("Capturada! Ela já está no seu criadouro.", Color(0.8, 0.95, 0.8))
+	Aranhas.guardar(pl, faixa, int(macho))
+	pl._msg("Capturada! %s: já está no seu criadouro." % Aranhas.nome_sexo(macho).capitalize(), Color(0.8, 0.95, 0.8))
 
 
 func _escreve(p: Vector2, aviso: String, cor: Color) -> void:

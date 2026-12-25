@@ -148,7 +148,7 @@ func aplicar(per: String, instantaneo: bool) -> void:
 func _bardo(tocando: bool) -> void:
 	if tocando and bardo == null:
 		bardo = Npc.new().configure("Bento, o Bardo", {}, [], "S")
-		bardo.body_path = "res://assets/npcs/viajante/sprites.json"
+		bardo.body_path = "res://assets/npcs/bardo/sprites.json"
 		bardo.position = Iso.to_screen(CityData.praca() + Vector2(-1.5, -0.2))
 		bardo.idle_facing = "E"
 		bardo.facing = "E"

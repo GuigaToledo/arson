@@ -6798,7 +6798,7 @@
  "moradores": [
   {
    "nome": "Dona Berta, a Padeira",
-   "modelo": "taverneira",
+   "modelo": "padeira",
    "casa": "casa_nadira",
    "pos": [
     308.8,
@@ -6807,7 +6807,7 @@
   },
   {
    "nome": "Joana, a Tecelã",
-   "modelo": "vendedora",
+   "modelo": "tecela",
    "casa": "casa_tarek",
    "pos": [
     307,
@@ -6816,7 +6816,7 @@
   },
   {
    "nome": "Caio, o Lenhador",
-   "modelo": "carregador",
+   "modelo": "lenhador",
    "rota": [
     [
      263,
@@ -6838,7 +6838,7 @@
   },
   {
    "nome": "Zaira, a Papeleira",
-   "modelo": "aguadeira",
+   "modelo": "papeleira",
    "casa": "casa_zaira",
    "pos": [
     269,
@@ -6847,7 +6847,7 @@
   },
   {
    "nome": "Nadira, a Vendedora",
-   "modelo": "vendedora",
+   "modelo": "feirante",
    "casa": "loja",
    "pos": [
     298.4,
@@ -6856,7 +6856,7 @@
   },
   {
    "nome": "Samira, a Oleira",
-   "modelo": "anfora",
+   "modelo": "oleira",
    "casa": "casa_samira",
    "pos": [
     295.6,
@@ -6883,7 +6883,7 @@
   },
   {
    "nome": "Aveline, a Druida",
-   "modelo": "sacerdotisa",
+   "modelo": "druida",
    "casa": "casa_lira",
    "pos": [
     279.3,
@@ -6892,7 +6892,7 @@
   },
   {
    "nome": "Corvin, o Escriba",
-   "modelo": "fregues",
+   "modelo": "escriba",
    "casa": "casa_elyra",
    "pos": [
     259.8,
@@ -6901,7 +6901,7 @@
   },
   {
    "nome": "Dona Hilda, a Cozinheira",
-   "modelo": "taverneira",
+   "modelo": "cozinheira",
    "casa": "casa_9",
    "pos": [
     295.7,
@@ -6910,7 +6910,7 @@
   },
   {
    "nome": "Tobias, o Lenhador",
-   "modelo": "viajante",
+   "modelo": "lenhador2",
    "casa": "casa_12",
    "pos": [
     310,
@@ -6919,7 +6919,7 @@
   },
   {
    "nome": "Rufus, o Lenhador",
-   "modelo": "fregues",
+   "modelo": "lenhador",
    "rota": [
     [
      291.4,
@@ -6941,7 +6941,7 @@
   },
   {
    "nome": "Mara, a Costureira",
-   "modelo": "vendedora",
+   "modelo": "costureira",
    "casa": "casa_tarek",
    "pos": [
     308.4,
@@ -6950,7 +6950,7 @@
   },
   {
    "nome": "Ilsa, a Lavadeira",
-   "modelo": "aguadeira",
+   "modelo": "lavadeira",
    "rota": [
     [
      226,
@@ -6972,32 +6972,32 @@
   },
   {
    "nome": "Selene, a Boticária",
-   "modelo": "sacerdotisa",
+   "modelo": "boticaria",
    "casa": "botica"
   },
   {
    "nome": "Rubi, a Joalheira",
-   "modelo": "vendedora",
+   "modelo": "joalheira",
    "casa": "joalheiro"
   },
   {
    "nome": "Anselmo, o Carteiro",
-   "modelo": "viajante",
+   "modelo": "carteiro",
    "casa": "correio"
   },
   {
    "nome": "Iara, a Peixeira",
-   "modelo": "aguadeira",
+   "modelo": "peixeira",
    "casa": "peixaria"
   },
   {
    "nome": "Breno, o Cavalariço",
-   "modelo": "carregador",
+   "modelo": "cavalarico",
    "casa": "estabulo"
   },
   {
    "nome": "Lívia, a Feirante",
-   "modelo": "vendedora",
+   "modelo": "feirante",
    "rota": [
     [
      267.4,
@@ -7011,7 +7011,7 @@
   },
   {
    "nome": "Matias, o Feirante",
-   "modelo": "fregues",
+   "modelo": "feirante2",
    "rota": [
     [
      285.4,
@@ -7025,7 +7025,7 @@
   },
   {
    "nome": "Olavo, o Moleiro",
-   "modelo": "carregador",
+   "modelo": "moleiro",
    "rota": [
     [
      251.5,
@@ -7229,7 +7229,7 @@
   "gente": [
    {
     "nome": "Mestre Tomé, o Chefe da Vila",
-    "modelo": "fregues_pe",
+    "modelo": "prefeito",
     "pos": [
      418.4,
      548.2
@@ -7237,37 +7237,37 @@
    },
    {
     "nome": "Gonçalo, o Ferreiro",
-    "modelo": "ferreiro",
+    "modelo": "ferreiro2",
     "casa": "vila_ferraria"
    },
    {
     "nome": "Isaura, a Tecelã",
-    "modelo": "vendedora",
+    "modelo": "tecela",
     "casa": "vila_tecelagem"
    },
    {
     "nome": "Zeca, o Lenhador",
-    "modelo": "carregador",
+    "modelo": "lenhador2",
     "casa": "vila_serraria"
    },
    {
     "nome": "Dora, a Mestra",
-    "modelo": "aguadeira",
+    "modelo": "mestra",
     "casa": "vila_escola"
    },
    {
     "nome": "Nilo, o Peixeiro",
-    "modelo": "carregador",
+    "modelo": "peixeiro",
     "casa": "vila_peixaria"
    },
    {
     "nome": "Âmbar, a Joalheira",
-    "modelo": "anfora",
+    "modelo": "joalheira",
     "casa": "vila_joalheiro"
    },
    {
     "nome": "Raul, o Barqueiro",
-    "modelo": "viajante",
+    "modelo": "barqueiro",
     "pos": [
      448.2,
      543.2
@@ -7275,7 +7275,7 @@
    },
    {
     "nome": "Vó Lina",
-    "modelo": "aguadeira",
+    "modelo": "vo",
     "rota": [
      [
       412.5,
@@ -7297,7 +7297,7 @@
    },
    {
     "nome": "Ciro, o Aprendiz",
-    "modelo": "carregador",
+    "modelo": "aprendiz",
     "rota": [
      [
       418.4,

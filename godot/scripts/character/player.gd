@@ -90,7 +90,7 @@ func parar_de_seguir(por := "") -> void:
 	_msg(por if por != "" else "Você parou de seguir", Color(1.0, 0.7, 0.5))
 
 
-## Tecla Pause: para o Grande Sábio e tudo o que o jogo faz sozinho (alvo, ataque, cura, poções, escudo, invocação, perseguir, seguir,
+## Tecla Insert: para o Grande Sábio e tudo o que o jogo faz sozinho (alvo, ataque, cura, poções, escudo, invocação, perseguir, seguir,
 ## coleta e caminhada). Apertar de novo religa o que estava ligado.
 func alternar_automacao() -> void:
 	if Settings.alternar_pausa():
@@ -108,13 +108,14 @@ func alternar_automacao() -> void:
 		if sabio_ui != null and is_instance_valid(sabio_ui):
 			sabio_ui.queue_free()
 			sabio_ui = null
-		_msg("Automação pausada: tudo agora é na mão", Color(1.0, 0.72, 0.5))
+		_msg("Grande Sábio desligado: tudo agora é na mão", Color(1.0, 0.72, 0.5))
 	else:
 		if _coleta_parada != "":
 			_minerador().retomar(_coleta_parada)
 			coleta_auto = _coleta_parada
 		_coleta_parada = ""
-		_msg("Automação religada", Color(0.7, 0.95, 0.75))
+		_msg("Grande Sábio ligado: ele luta e cuida de você", Color(0.7, 0.95, 0.75))
+	Vila.evento(self, "sabio")
 
 
 func alternar_perseguir() -> void:
@@ -218,6 +219,18 @@ func rocha_at(p: Vector2) -> Node2D:
 	return null
 
 
+## Clicou num poço, numa fonte ou na água da beira (a água funda, longe de onde se pisa, não conta)?
+func _tocou_agua(p: Vector2) -> bool:
+	for f in get_tree().get_nodes_in_group("agua_limpa"):
+		var q: Vector2 = f.global_position
+		var l: float = f.gsize.x * 45.0
+		if f.visible and absf(p.x - q.x) < l and p.y < q.y + l * 0.5 and p.y > q.y - l * 1.3:
+			return true
+	var g := Iso.to_grid(p)
+	var mp: WorldMap = Cantil.mapa(self)
+	return mp != null and mp.at(floori(g.x), floori(g.y)) == "~" and not Cantil.agua_perto(self, g, 1.6).is_empty()
+
+
 ## Zoom da câmera (menu → Gráficos, roda do mouse, + e -).
 func set_zoom(z: float) -> void:
 	Settings.zoom = clampf(z, Settings.ZOOM_MIN, Settings.ZOOM_MAX)
@@ -274,6 +287,11 @@ func _unhandled_input(ev: InputEvent) -> void:
 		if pedra != null:
 			_minerador().tocar(pedra)
 			return
+		if cantil < Cantil.USOS and foe == null and _tocou_agua(get_global_mouse_position()):
+			var nao: String = Cantil.encher(self, get_global_mouse_position())
+			if nao == "":
+				marker.show_at(get_global_mouse_position())
+				return
 		target = get_global_mouse_position()
 		marker.show_at(target)
 	if mb and mb.pressed and (mb.button_index == MOUSE_BUTTON_WHEEL_UP or mb.button_index == MOUSE_BUTTON_WHEEL_DOWN):

@@ -65,6 +65,7 @@ const CONT_Y := 0
 ## Vila do Cais Velho (treinamento): game/vila.gd.
 static var VilaIni: GDScript = load("res://scripts/game/vila.gd")
 const ContinentDecor := preload("res://scripts/world/continent_decor.gd")
+const Cenario := preload("res://scripts/world/cenario.gd")
 var continente := {}
 var continente_decor: Node
 ## Arquivo dos monstros postos à mão (os testes trocam).
@@ -332,9 +333,17 @@ func piece(nm: String, og: Vector2, fpos: Vector2, fsize: Vector2, flip := false
 		var qual := 1 + absi(int(og.x * 31.0) ^ int(og.y * 57.0)) % int(VARIANTES[nm])
 		if qual > 1:
 			nm += str(qual)
+	nm = Cenario.nome(map, nm, og)
+	var novo: Array = Cenario.dados().get(nm, [])
+	var peg := PackedVector2Array()
+	if not novo.is_empty() and fsize.x > 0.06:  # mato que se atravessa continua sem colisão
+		peg = Cenario.pegada(nm, flip, sc)
+		var cx := Cenario.caixa(peg)
+		fpos = og + cx.position
+		fsize = cx.size
 	# pedras e rochas: a colisão acompanha o tamanho da pedra desenhada (antes era um quadradinho
 	# fixo no meio e o personagem entrava dentro da pedra)
-	if nm.begins_with("pedra") or nm.begins_with("rochedo") or nm == "pedregulho":
+	if novo.is_empty() and (nm.begins_with("pedra") or nm.begins_with("rochedo") or nm == "pedregulho"):
 		var tex: Texture2D = load(OBJ + nm + ".png")
 		if tex:
 			var wpx := tex.get_width() * 0.5 * sc
@@ -348,7 +357,20 @@ func piece(nm: String, og: Vector2, fpos: Vector2, fsize: Vector2, flip := false
 	var center := Iso.to_screen(fpos + fsize * 0.5)
 	# imagens desenhadas em resolução dupla: escala 0.5 no jogo
 	p.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	p.with_image(OBJ + nm + ".png", 0.5 * sc, Iso.to_screen(og) - center, flip, an)
+	if novo.is_empty():
+		p.with_image(OBJ + nm + ".png", 0.5 * sc, Iso.to_screen(og) - center, flip, an)
+	else:
+		var arq := Cenario.DIR + nm + ".webp"
+		p.with_image(arq, float(novo[2]) * sc, Iso.to_screen(og) - center, flip, Vector2(novo[0], novo[1]))
+		if not peg.is_empty():
+			p.pegada = Transform2D(0.0, og) * peg
+		p.bloco = nm.begins_with("macico")
+		if float(novo[3]) > 0.0:
+			Prop._cuts[arq] = float(novo[3])
+	if peg.is_empty():
+		p.pegada = Cenario.forma(nm, fpos, fsize, flip)
+		if nm == "poco_pedra" or nm == "fonte":
+			p.add_to_group("agua_limpa")      # dá para encher o cantil
 	p.casts_shadow = shadow
 	p.trunk_solid = nm.begins_with("arvore") or nm.begins_with("pinheiro")
 	entities.add_child(p)
@@ -357,7 +379,7 @@ func piece(nm: String, og: Vector2, fpos: Vector2, fsize: Vector2, flip := false
 	if p.trunk_solid and p.tex != null and not Rocha_.arv_estado.is_empty():
 		Rocha_.reanexar.call_deferred(p)
 	# variação natural (ART_DIRECTION: tom ±8%) para árvores, pedras e plantas não repetirem
-	if nm.begins_with("arvore") or nm.begins_with("pedra") or nm.begins_with("rochedo") or nm.begins_with("pinheiro") or nm.begins_with("samambaia") or nm.begins_with("arbusto") or nm == "pedregulho":
+	if nm.begins_with("arvore") or nm.begins_with("pedra") or nm.begins_with("rochedo") or nm.begins_with("pinheiro") or nm.begins_with("samambaia") or nm.begins_with("arbusto") or nm == "pedregulho" or nm.begins_with("macico"):
 		var hsh := absi(int(og.x * 73.0) ^ int(og.y * 151.0))
 		var v := 0.92 + float(hsh % 17) / 100.0
 		var w := float((hsh / 17) % 9) / 100.0

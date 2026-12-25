@@ -165,7 +165,7 @@ func _process(delta: float) -> void:
 				_morrer(_caido_por)
 		return
 	_tick_reanimar(delta)
-	var fome_x := (Comida.REGEN if saciedade > 0.0 else 1.0) * (2.0 if mago_real else 1.0)
+	var fome_x := (Comida.REGEN if saciedade > 0.0 else 1.0) * (2.0 if mago_real else 1.0) * (0.5 if sede <= 0.0 else 1.0)
 	saciedade = maxf(0.0, saciedade - delta)
 	_tick_fome(delta)
 	mp = minf(max_mp, mp + delta * Ajustes.classe(classe, "mana_seg") * fome_x)

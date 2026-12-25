@@ -18,6 +18,7 @@ const PRECO_PILAO := 60
 const PRECO_PENA := 80
 const MAX_AUSENTE := 12 * 3600  # com o jogo fechado cresce até 12 horas
 const COLHEITA := 3             # papiros por canteiro, no mínimo
+const SEMENTES := 2              # que cada planta colhida devolve
 const FASES := 4
 const DOENCA := [0.10, 0.04, 0.012]   # chance no fim de cada fase: sem adubo, adubo, adubo de cinza
 const ADUBOS := ["", "adubo", "adubo_forte"]
@@ -202,20 +203,96 @@ static func prontos(pl, lugar := Aranhas.TODOS) -> int:
 	return n
 
 
+## Cada planta tem o seu canteiro, o sexto número dela: colher uma não muda as outras de lugar. Põe o número em quem não tem.
+static func arrumar(f: Dictionary) -> void:
+	var usados := {}
+	var sem := []
+	for c: Array in f.canteiros:
+		while c.size() < 5:
+			c.append(0)
+		if c.size() > 5 and not usados.has(int(c[5])):
+			usados[int(c[5])] = true
+		else:
+			sem.append(c)
+	var i := 0
+	for c: Array in sem:
+		while usados.has(i):
+			i += 1
+		usados[i] = true
+		if c.size() > 5:
+			c[5] = i
+		else:
+			c.append(i)
+
+
+## Canteiros vazios, na ordem em que se enchem.
+static func livres(pl, lugar := 0) -> Array:
+	var f := _plantio(pl, lugar)
+	arrumar(f)
+	var usados: Array = f.canteiros.map(func(c): return int(c[5]))
+	return range(canteiros(pl)).filter(func(i): return not usados.has(i)).slice(0, maxi(0, canteiros(pl) - usados.size()))
+
+
+static func vagas_prontas(pl, lugar := 0) -> Array:
+	var f := _plantio(pl, lugar)
+	arrumar(f)
+	return f.canteiros.filter(func(c): return pronta(c)).map(func(c): return int(c[5]))
+
+
+## Por que não dá para plantar ("" = dá).
+static func falta_plantar(pl, faixa: int, lugar := 0) -> String:
+	if cultivo(pl) < faixa:
+		return "Falta: cultivo nível %d." % faixa
+	if livres(pl, lugar).is_empty():
+		return "Todos os canteiros estão ocupados."
+	if Posses.quantos(pl, "semente_%d" % faixa) < 1:
+		return "Falta: semente de %s." % nome(faixa)
+	return ""
+
+
+## Uma semente num canteiro (game/lida.gd). Quem chama salva no fim.
+static func plantar_em(pl, faixa: int, lugar: int, vaga: int) -> bool:
+	if falta_plantar(pl, faixa, lugar) != "" or not livres(pl, lugar).has(vaga):
+		return false
+	var f := _plantio(pl, lugar)
+	if not Posses.trocar(pl, 0, {"semente_%d" % faixa: 1}, func():
+		f.canteiros.append([faixa, tempo_crescer(faixa) if Rules.craft_instantaneo else 0.0, 0, SA, FASES if Rules.craft_instantaneo else 0, vaga])
+		return true):
+		return false
+	load("res://scripts/game/vila.gd").evento(pl, "planta", 1)
+	pl.ganhar_profissao("cultivo", "Cultivo", maxi(1, (8 + faixa) / 2))
+	return true
+
+
+## Colhe um canteiro pronto: [papiros, sementes]. Cada planta colhida devolve sementes dela mesma para plantar o dobro.
+static func colher_em(pl, lugar: int, vaga: int) -> Array:
+	var f := _plantio(pl, lugar)
+	arrumar(f)
+	for c: Array in f.canteiros:
+		if int(c[5]) != vaga or not pronta(c):
+			continue
+		var faixa := int(c[0])
+		var n := rende(c, cultivo(pl))
+		if not pl.add_loot("papiro_%d" % faixa, n):
+			return [0, 0]
+		f.canteiros.erase(c)
+		var s := SEMENTES if pl.add_loot("semente_%d" % faixa, SEMENTES) else 0
+		pl.ganhar_profissao("cultivo", "Cultivo", (8 + faixa) * n)
+		return [n, s]
+	return [0, 0]
+
+
 ## Planta até `quantos` canteiros de uma vez (o que houver de vaga e de semente).
 static func plantar(pl, faixa: int, lugar := 0, vezes := 1) -> String:
 	atualizar(pl)
 	var f := _plantio(pl, lugar)
-	if cultivo(pl) < faixa:
-		return "Falta: cultivo nível %d." % faixa
-	if f.canteiros.size() >= canteiros(pl):
-		return "Todos os canteiros estão ocupados."
-	if Posses.quantos(pl, "semente_%d" % faixa) < 1:
-		return "Falta: semente de %s." % nome(faixa)
+	var recusa := falta_plantar(pl, faixa, lugar)
+	if recusa != "":
+		return recusa
 	var n := mini(vezes, mini(canteiros(pl) - f.canteiros.size(), Posses.quantos(pl, "semente_%d" % faixa)))
 	if not Posses.trocar(pl, 0, {"semente_%d" % faixa: n}, func():
-		for i in n:
-			f.canteiros.append([faixa, tempo_crescer(faixa) if Rules.craft_instantaneo else 0.0, 0, SA, FASES if Rules.craft_instantaneo else 0])
+		for i in livres(pl, lugar).slice(0, n):
+			f.canteiros.append([faixa, tempo_crescer(faixa) if Rules.craft_instantaneo else 0.0, 0, SA, FASES if Rules.craft_instantaneo else 0, i])
 		return true):
 		return "Falta: semente de %s." % nome(faixa)
 	load("res://scripts/game/vila.gd").evento(pl, "planta", n)
@@ -225,24 +302,16 @@ static func plantar(pl, faixa: int, lugar := 0, vezes := 1) -> String:
 
 static func colher(pl, lugar := 0) -> String:
 	atualizar(pl)
-	var f := _plantio(pl, lugar)
 	var total := 0
-	var xp := 0
-	var resta := []
-	for c: Array in f.canteiros:
-		var faixa := int(c[0])
-		var n := rende(c, cultivo(pl))
-		if pronta(c) and pl.add_loot("papiro_%d" % faixa, n):
-			total += n
-			xp += (8 + faixa) * n
-		else:
-			resta.append(c)
+	var sementes := 0
+	for i: int in vagas_prontas(pl, lugar):
+		var r := colher_em(pl, lugar, i)
+		total += r[0]
+		sementes += r[1]
 	if total == 0:
 		return "Nada pronto para colher." if prontos(pl, lugar) == 0 else "Sem espaço na mochila."
-	f.canteiros = resta
-	pl.ganhar_profissao("cultivo", "Cultivo", xp)
 	pl.save()
-	return "Você colheu %d papiros." % total
+	return "Você colheu %d papiros e %d sementes." % [total, sementes]
 
 
 # ------------------------------------------------------------ pilão, prensa e livro

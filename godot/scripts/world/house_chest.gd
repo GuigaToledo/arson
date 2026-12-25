@@ -137,6 +137,12 @@ func _render() -> void:
 			player.casa = id
 			player.save()
 			_fazer("Pronto: você passa a acordar aqui."), 13))
+	if _aba == "itens" or _aba == "saque":
+		var q: int = HouseStore.quantos_guarda(player, _aba == "itens")
+		var bt := UiKit.botao("Guardar tudo (%d)" % q if q > 0 else "Guardar tudo", func(): _fazer(HouseStore.guardar_tudo(player, _aba == "itens")), 14, true)
+		bt.disabled = q == 0
+		bt.tooltip_text = "Leva para o baú tudo o que está na mochila e não está vestido." if _aba == "itens" else "Leva para o baú todos os materiais. Comida, água e poções ficam com você."
+		faixa.add_child(bt)
 	_col.add_child(faixa)
 	match _aba:
 		"itens": _vitrine(_itens(), "Nada guardado e nada solto na mochila.")
@@ -187,6 +193,7 @@ func _vitrine(lista: Array, vazio: String) -> void:
 		_memoria[_aba] = {}
 	var v := Vitrine.new()
 	v.vazio = vazio
+	v.em_secoes = true
 	_col.add_child(v)
 	v.montar(lista, player, _memoria[_aba])
 

@@ -379,6 +379,13 @@ func _pick(i: int) -> void:
 		return
 	var e: Array = _bag[i]
 	match str(e[0]):
+		"cantil":
+			_sel_loot = ""
+			var nao: String = player.Cantil.encher(player)
+			info_label.text = player.Cantil.texto(player) + ("  Enchendo..." if nao == "" else "  O personagem bebe sozinho quando a sede chega a 10%.\n" + nao)
+			if nao == "" and not na_aba:
+				panel.visible = false
+			_refresh()
 		"pocao":
 			_sel_loot = ""
 			info_label.text = ("Poção de vida  ·  %d  ·  %s (ou o botão vermelho)" if e[1] == "hp" else "Poção de mana  ·  %d  ·  %s (ou o botão azul)") % [int(e[2]), Player.Teclas.da("vida" if e[1] == "hp" else "mana")]
@@ -434,7 +441,7 @@ func _refresh() -> void:
 	for k in player.loot:
 		if not player.Comida.eh(str(k)):
 			total += int(player.loot[k]) * Loot.preco(str(k))
-	_bag = []
+	_bag = [["cantil", player.cantil]]      # não ocupa espaço
 	if player.hp_pot > 0:
 		_bag.append(["pocao", "hp", player.hp_pot])
 	if player.mp_pot > 0:
@@ -444,12 +451,12 @@ func _refresh() -> void:
 	for l in ids:
 		_bag.append(["saque", l[0], l[1]])
 	# com mochila grande (até 1275) só desenha os usados e uma folga de livres: menos nós, menos travadas
-	_ajustar_espacos(maxi(mini(player.espacos(), _bag.size() + FOLGA_LIVRES), _bag.size()))
+	_ajustar_espacos(maxi(mini(player.espacos() + 1, _bag.size() + FOLGA_LIVRES), _bag.size()))
 	for i in bag_slots.size():
 		var bs := bag_slots[i]
 		var e: Array = _bag[i] if i < _bag.size() else []
 		# com muitos itens, só redesenha o espaço que mudou
-		var passou := i >= player.espacos()
+		var passou := i > player.espacos()
 		var marca := str(e) + str(passou)
 		if not e.is_empty() and str(e[0]) == "item":
 			marca += str(player.level >= ItemDB.get_item(str(e[1])).level_req)
@@ -467,6 +474,11 @@ func _refresh() -> void:
 			bs.tooltip_text = ""
 			continue
 		match str(e[0]):
+			"cantil":
+				bs.set_loot("*cantil", int(e[1]))
+				bs.tooltip_text = player.Cantil.texto(player)
+				if int(e[1]) == 0:
+					bs.modulate = Color(0.62, 0.58, 0.58)
 			"pocao":
 				bs.set_potion(str(e[1]), int(e[2]))
 				bs.tooltip_text = "Poção de vida" if e[1] == "hp" else "Poção de mana"
@@ -480,8 +492,8 @@ func _refresh() -> void:
 				bs.selected = str(e[1]) == _sel_loot
 				bs.tooltip_text = Loot.nome(str(e[1]))
 		bs.queue_redraw()
-	_bag_title.text = "Mochila  %d/%d  ·  o saque vale %d ouro no Brann" % [_bag.size(), player.espacos(), total]
-	_bag_title.add_theme_color_override("font_color", Color(1, 0.45, 0.35) if _bag.size() > player.espacos() else UiKit.GOLD)
+	_bag_title.text = "Mochila  %d/%d  ·  o saque vale %d ouro no Brann" % [_bag.size() - 1, player.espacos(), total]
+	_bag_title.add_theme_color_override("font_color", Color(1, 0.45, 0.35) if _bag.size() - 1 > player.espacos() else UiKit.GOLD)
 	gold_label.text = "Ouro: %s" % player.Posses.texto_ouro(player)
 	if info_label.text == "":
 		info_label.text = "Toque num espaço para trocar de item, ou num item da bolsa para vestir."

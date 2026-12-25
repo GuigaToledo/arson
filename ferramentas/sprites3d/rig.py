@@ -18,7 +18,7 @@ class Rig:
     def __init__(self, model):
         bpy.ops.import_scene.gltf(filepath=os.path.join(Q, model + ".gltf"))
         self.arm = [o for o in bpy.data.objects if o.type == "ARMATURE"][0]
-        self.body = [o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith("SuperHero")][0]
+        self.body = [o for o in bpy.data.objects if o.type == "MESH" and o.name.lower().startswith("superhero")][0]
         for o in bpy.data.objects:
             if o.name == "Icosphere":
                 o.hide_render = True

@@ -80,6 +80,31 @@ static func run(ilha) -> void:
 			ok = ok and (float(s.get("cd", 0.0)) <= 0.0 or float(s.cd) >= float(R.TEMPO[g]))
 	for g in grupos:
 		print("RECARGAS grupo %s: %s" % [g, ", ".join(grupos[g])])
+	# mouse parado numa magia da barra: o nome dela aparece ao lado das recargas depois de um segundo, e some ao sair
+	var gr: Control = null
+	for c in tree.root.find_children("*", "Control", true, false):
+		if c.has_method("nome_na_tela"):
+			gr = c
+	var achou := false
+	if gr != null and gr.barra != null:
+		gr.set_process(false)
+		var alvo_n := Vector2.INF
+		var bh: Control = gr.barra.holder
+		for i in gr.barra.TOTAL:
+			var pt: Vector2 = bh.get_global_rect().position + gr.barra._rect(i).get_center()
+			if alvo_n == Vector2.INF and gr.barra.slot_at(pt) == i and str(p.bar[gr.barra._casa(i)]) != "":
+				alvo_n = pt
+		print("RECARGAS barra à vista: ", bh.is_visible_in_tree())
+		gr._ver_mouse(0.6, alvo_n)
+		var cedo: String = gr.nome_na_tela()
+		gr._ver_mouse(0.5, alvo_n)
+		gr._ver_mouse(0.3, alvo_n)
+		var nome: String = gr.nome_na_tela()
+		gr._ver_mouse(1.0, Vector2(-500, -500))
+		achou = cedo == "" and nome != "" and gr.nome_na_tela() == ""
+		print("RECARGAS nome da magia: ponto=%s cedo='%s' depois='%s' ao sair='%s'" % [alvo_n, cedo, nome, gr.nome_na_tela()])
+		gr.set_process(true)
+	ok = ok and achou
 	await _foto(ilha, tree, "recargas")
 	print("RECARGAS ", "OK" if ok else "FALHOU")
 	tree.quit()

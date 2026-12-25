@@ -126,12 +126,12 @@ c["vila"] = {"nome": NOME, "area": list(VILA), "fazendas": [402, 563, 33, 20], "
              "plantacao": [411.5, 577.0], "criadouro": [425.5, 577.0], "colmeia": [443.5, 565.5], "ataque": [418.5, 523.5], "runa": [408.5, 566.6]}
 p = lambda i, dx, dy: [em[i]["x"] + dx, em[i]["y"] + dy]
 c["vila"]["gente"] = [  # nome, corpo, prédio (dono de oficina fica dentro) ou lugar
-    {"nome": "Mestre Tomé, o Chefe da Vila", "modelo": "rei" if False else "fregues_pe", "pos": [418.4, 548.2]},
-    {"nome": "Gonçalo, o Ferreiro", "modelo": "ferreiro", "casa": "vila_ferraria"}, {"nome": "Isaura, a Tecelã", "modelo": "vendedora", "casa": "vila_tecelagem"},
-    {"nome": "Zeca, o Lenhador", "modelo": "carregador", "casa": "vila_serraria"}, {"nome": "Dora, a Mestra", "modelo": "aguadeira", "casa": "vila_escola"},
-    {"nome": "Nilo, o Peixeiro", "modelo": "taverneira" if False else "carregador", "casa": "vila_peixaria"}, {"nome": "Âmbar, a Joalheira", "modelo": "anfora", "casa": "vila_joalheiro"},
-    {"nome": "Raul, o Barqueiro", "modelo": "viajante", "pos": [448.2, 543.2]}, {"nome": "Vó Lina", "modelo": "aguadeira", "rota": [[412.5, 545.2], [425.5, 545.2], [424.5, 554.6], [413, 554.6]]},
-    {"nome": "Ciro, o Aprendiz", "modelo": "carregador", "rota": [[418.4, 556], [418.4, 566], [418.4, 545]]}]
+    {"nome": "Mestre Tomé, o Chefe da Vila", "modelo": "prefeito", "pos": [418.4, 548.2]},
+    {"nome": "Gonçalo, o Ferreiro", "modelo": "ferreiro2", "casa": "vila_ferraria"}, {"nome": "Isaura, a Tecelã", "modelo": "tecela", "casa": "vila_tecelagem"},
+    {"nome": "Zeca, o Lenhador", "modelo": "lenhador2", "casa": "vila_serraria"}, {"nome": "Dora, a Mestra", "modelo": "mestra", "casa": "vila_escola"},
+    {"nome": "Nilo, o Peixeiro", "modelo": "peixeiro", "casa": "vila_peixaria"}, {"nome": "Âmbar, a Joalheira", "modelo": "joalheira", "casa": "vila_joalheiro"},
+    {"nome": "Raul, o Barqueiro", "modelo": "barqueiro", "pos": [448.2, 543.2]}, {"nome": "Vó Lina", "modelo": "vo", "rota": [[412.5, 545.2], [425.5, 545.2], [424.5, 554.6], [413, 554.6]]},
+    {"nome": "Ciro, o Aprendiz", "modelo": "aprendiz", "rota": [[418.4, 556], [418.4, 566], [418.4, 545]]}]
 c["guardas"] += [{"nome": "Nestor, Vigia da Vila", "rota": [[416, 531.4]], "face": "N"}, {"nome": "Marta, Vigia da Vila", "rota": [[420.8, 531.4]], "face": "N"}]
 gravar("cidade.json", c, modo_de("cidade.json"))
 

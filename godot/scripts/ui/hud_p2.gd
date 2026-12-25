@@ -84,7 +84,7 @@ func _build() -> void:
 	ret_btn.add_theme_font_size_override("font_size", UiKit.fs(12))
 	ret_btn.tooltip_text = "Voltar à sua casa ou ao templo (T vai direto ao templo)"
 	menu.add_child(ret_btn)
-	pausa_aviso = UiKit.label("Automação\npausada\n(Pause)", 12, Color(1.0, 0.72, 0.5), true)
+	pausa_aviso = UiKit.label("Grande Sábio\ndesligado\n(%s)" % Player.Teclas.da("pausa"), 12, Color(1.0, 0.72, 0.5), true)
 	pausa_aviso.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	pausa_aviso.visible = false
 	menu.add_child(pausa_aviso)
@@ -117,7 +117,7 @@ func _build() -> void:
 	sede.tipo = "sede"
 	sede.player = player
 	sede.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	sede.tooltip_text = "Sede: bebe do cantil sozinho aos 10%."
+	sede.tooltip_text = "Sede: bebe do cantil sozinho aos 10%. O número é quantos goles restam; encha num poço, numa fonte ou na beira da água."
 	root.add_child(sede)
 	pot_vida = FomeMedidor.new()
 	pot_vida.tipo = "vida"
@@ -268,6 +268,7 @@ func _build() -> void:
 	root.add_child(spellbar_view)
 	grupos_recarga = preload("res://scripts/ui/grupos_recarga.gd").new()      # ataque, cura e apoio, em cima da barra
 	grupos_recarga.player = player
+	grupos_recarga.barra = spellbar
 	grupos_recarga.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	grupos_recarga.offset_left = -SpellBar.METADE
 	grupos_recarga.offset_right = -SpellBar.METADE + grupos_recarga.custom_minimum_size.x

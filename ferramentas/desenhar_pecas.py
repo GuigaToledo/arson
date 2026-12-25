@@ -108,8 +108,6 @@ def main():
 
     import desenhar_objetos  # barris, poço, barraca, cemitério, caverna, acampamentos
     desenhar_objetos.desenhar()
-    import desenhar_arvores
-    desenhar_arvores.desenhar()
 
     import json
     # mescla com o arquivo existente: outras ferramentas (cidade, interiores, reduzir_cascos) guardam

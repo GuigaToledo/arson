@@ -131,7 +131,7 @@ var _seg_t := 0.0
 ## Perseguir o alvo (Settings.auto.perseguir, tecla X): em player.gd.
 var alvo_mao: Node2D        # o alvo que o jogador escolheu com o clique ou a tecla
 var _pers_anda := false
-var _coleta_parada := ""      # o "sem parar" da coleta, guardado enquanto a tecla Pause segura tudo
+var _coleta_parada := ""      # o "sem parar" da coleta, guardado enquanto a tecla Insert segura tudo
 var _pers_ponto := Vector2.INF
 var _pers_pausa := 0.0
 var _pers_preso := 0.0
@@ -186,8 +186,12 @@ var mago_real := false
 const Primordiais := preload("res://scripts/game/primordiais.gd")
 ## Fome: segundos de barriga cheia que restam (veja game/comida.gd).
 var saciedade := 0.0
-## Sede: de 0 a 100 (%). O cantil é infinito por enquanto: aos 10% o personagem bebe e volta a 100.
+## Sede: de 0 a 100 (%). Aos 10% o personagem bebe um gole do cantil e volta a 100. Com sede no zero, vida e mana voltam pela metade.
 var sede := 100.0
+## Goles que restam no cantil (game/cantil.gd): vazio, só volta a beber depois de encher num poço, numa fonte ou na beira da água.
+var cantil := 10
+var _avisou_cantil := 0.0
+const Cantil := preload("res://scripts/game/cantil.gd")
 const SEDE_SEG := 1800.0
 const Comida := preload("res://scripts/game/comida.gd")
 const Aneis := preload("res://scripts/equipment/aneis.gd")

@@ -413,6 +413,18 @@ func _tr(segundos: float, fazer: Callable, gesto := "") -> Callable:
 	return _trabalhar.bind(fazer, segundos, gesto)
 
 
+## Trabalho no cercado, um por um (game/lida.gd): o painel fecha e o personagem vai a cada lugar. Se não der, o painel diz por quê.
+func na_lida(comecar: Callable) -> Callable:
+	return func():
+		if _ocupado:
+			return
+		var recusa := str(comecar.call())
+		if recusa == "":
+			fechar()
+		else:
+			_render(recusa)
+
+
 ## O movimento e a ferramenta de cada ofício (CharacterVisual.FERRAMENTAS).
 const GESTOS := {"forja": "forge", "bigorna": "forge", "joalheria": "forge", "runa": "forge", "uniao": "forge", "marcenaria": "saw", "tear": "weave", "corte": "scissor",
 	"livraria": "pestle", "escrita": "quill", "curtume": "scrape", "criadouro": "scissor", "plantacao": "reap"}

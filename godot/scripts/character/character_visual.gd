@@ -11,7 +11,7 @@ const AuraSerie := preload("res://scripts/character/aura_serie.gd")
 var _aura_serie: Node2D
 ## Animações com ritmo próprio (quadros por segundo).
 const RITMO := {"sleep": 2.2, "wake": 5.5, "dive": 12.0, "mine": 8.0 / 0.9, "chop": 8.0 / 0.9, "forge": 8.0 / 0.8,
-	"saw": 6.0 / 0.8, "scissor": 6.0 / 0.9, "pestle": 6.0 / 0.9, "quill": 6.0 / 1.2, "scrape": 6.0 / 1.0, "weave": 6.0 / 1.1, "reap": 6.0 / 0.9, "hoe": 8.0 / 0.9}
+	"saw": 6.0 / 0.8, "scissor": 6.0 / 0.9, "pestle": 6.0 / 0.9, "quill": 6.0 / 1.2, "scrape": 6.0 / 1.0, "weave": 6.0 / 1.1, "reap": 6.0 / 0.9, "fill": 6.0 / 2.7, "hoe": 8.0 / 0.9}
 ## Animações de coleta: a ferramenta toma o lugar da arma (e a mão esquerda fica livre no cabo).
 ## Vale também para os outros jogadores, que só recebem o nome da animação.
 const FERRAMENTAS := {"mine": "picareta", "chop": "machado", "forge": "martelo", "saw": "serrote", "scissor": "tesoura", "pestle": "pilao",

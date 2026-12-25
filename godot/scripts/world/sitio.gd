@@ -6,6 +6,7 @@ extends Node2D
 const OBJ := "res://assets/objetos/"
 const Aranhas := preload("res://scripts/game/aranhas.gd")
 const Livros := preload("res://scripts/game/livros.gd")
+const Lida_ := preload("res://scripts/game/lida.gd")
 const PERTO := 24.0
 const LONGE := 32.0
 const PRUMO := Vector2(0.0, 42.6)   # pixels de um metro para cima
@@ -22,11 +23,12 @@ var fantasma := false      # só a prévia de quem está escolhendo o lugar
 var _montado := false
 var _partes: Node2D
 var _t := 0.0
-var _molduras: Array = []  # [teia, passo mostrado]
+var _molduras: Array = []  # [teia, quanto dela está feito (0 a 1), quanto mostra]
+var vazias := {}           # armações que o jogador acabou de colher (game/lida.gd)
 var _bichos: Array = []
 var _colmeias: Array = []
 var _fardos: Array = []
-var _canteiros: Array = [] # [chão, planta, planta, chave mostrada]
+var _canteiros: Array = [] # [chão, planta, planta, chave mostrada, estágio]
 
 
 func _ready() -> void:
@@ -150,13 +152,17 @@ func _montar_criadouro() -> void:
 	for y: float in FILAS:
 		for x: float in COLUNAS:
 			_por("faz_armacao_x", Vector2(x, y))
-			var teia := _por("faz_teia_x1", Vector2(x, y + 0.02))
+			var teia := _por("faz_teia_x6", Vector2(x, y + 0.02))
 			teia.visible = false
-			_molduras.append([teia, 0])
+			teia.material = _tecido()
+			_molduras.append([teia, -1.0, 0.0])
 	_por("faz_casulo", Vector2(1.55, 1.75))
 	_por("faz_casulo", Vector2(-2.0, 1.2), 0.45, true)
 	_por("faz_ovos", Vector2(-2.05, 0.35))
 	_por("faz_ovos", Vector2(1.9, 2.05), 0.42, true)
+	_saco = _por("faz_ovos", NINHO, 0.17)
+	_saco.visible = false
+	_casal = ""
 	for i in 6:
 		var c := _por("faz_colmeia", Vector2(2.05, -2.0 + i * 0.62), 0.46, i % 2 == 1)
 		c.visible = false
@@ -171,6 +177,10 @@ func _montar_criadouro() -> void:
 
 
 func _ver_criadouro(pl) -> void:
+	_relogio -= 0.4
+	if _relogio <= 0.0 and Lida_.de(pl) == null:      # de perto, o tempo do ninho e das teias anda a cada segundo
+		_relogio = 1.0
+		Aranhas.atualizar(pl)
 	var f: Dictionary = Aranhas._fazenda(pl, lugar)
 	var lista: Array = f.aranhas
 	var comem: Array = Aranhas.alimentadas(pl, lugar)
@@ -181,37 +191,261 @@ func _ver_criadouro(pl) -> void:
 		_colmeias[i].visible = i < f.colmeias.size()
 	for i in _fardos.size():
 		_fardos[i].visible = prontas > i * 6 + 9
-	# as aranhas: a mesma lista do save, uma por uma
-	while _bichos.size() > lista.size():
-		_bichos.pop_back().queue_free()
+	# as aranhas: a mesma lista do save, cada uma pelo número dela
+	Aranhas.arrumar(f)
+	var primeira := _bichos.is_empty()
+	var ficam := {}
+	for a: Array in lista:
+		ficam[int(a[3])] = true
+	var nasceu := false
 	for i in lista.size():
-		var faixa := int(lista[i][0])
-		if i >= _bichos.size():
-			var b := Bicho.new()
-			b.casa = i % _molduras.size()
+		if bicho(int(lista[i][3])) == null and float(lista[i][1]) < -Aranhas.CRESCE + 8.0:
+			nasceu = not primeira
+	for b: Bicho in _bichos.duplicate():
+		if not ficam.has(b.numero):      # o macho morre no ninho; a mais fraca vai embora; a solta também
+			_bichos.erase(b)
+			if nasceu and b.macho and str(b.numero) == _casal.get_slice(" ", 1):
+				b.morrer()
+			else:
+				b.ir_embora()
+	if nasceu:
+		_abrir_casulo()
+	for i in lista.size():
+		var a: Array = lista[i]
+		var b := bicho(int(a[3]))
+		if b == null:
+			b = Bicho.new()
+			b.numero = int(a[3])
+			b.macho = int(a[2]) == 1
 			b.sitio = self
+			b.casa = i % _molduras.size()
 			_partes.add_child(b)
-			b.vestir(faixa)
+			b.vestir(int(a[0]), float(a[1]) < 0.0, nasceu and float(a[1]) < 0.0)
 			_bichos.append(b)
-		elif _bichos[i].faixa != faixa:
-			_bichos[i].vestir(faixa)
-		_bichos[i].com_fome = not comem.has(i)
+		b.casa = i % _molduras.size()
+		b.com_fome = not comem.has(i)
+		b.crescer(clampf(1.0 + float(a[1]) / Aranhas.CRESCE, 0.0, 1.0))
+	_ver_ninho(f, primeira)
 	# as teias: primeiro as prontas; nas outras armações, o quanto a aranha dali já teceu
+	var cheias := teias_cheias(prontas)
 	for i in _molduras.size():
-		var passo := 0
-		if i < prontas:
-			passo = 6
+		var feito := 0.0
+		if cheias.has(i):
+			feito = 1.0
 		else:
 			for j in range(i, lista.size(), _molduras.size()):
-				if comem.has(j):
-					passo = maxi(passo, 1 + int(5.0 * float(lista[j][1]) / Aranhas.tempo_teia(int(lista[j][0]))))
-		if _molduras[i][1] != passo:
-			_molduras[i][1] = passo
-			var s: Sprite2D = _molduras[i][0]
-			s.visible = passo > 0
-			if passo > 0:
-				s.texture = load(OBJ + "faz_teia_x%d.png" % mini(passo, 6))
-				s.offset = -ancora("faz_teia_x%d" % mini(passo, 6))
+				if comem.has(j) and float(lista[j][1]) >= 0.0:
+					feito = maxf(feito, 0.04 + 0.95 * float(lista[j][1]) / Aranhas.tempo_teia(int(lista[j][0])))
+		if not _enrolando.has(i):
+			_mostrar_teia(i, feito, 0.9)
+
+
+## Armações com teia pronta: as primeiras, menos as que o jogador acabou de colher.
+func teias_cheias(prontas: int) -> Array:
+	return range(_molduras.size()).filter(func(i): return not vazias.has(i)).slice(0, prontas)
+
+
+static func armacao(i: int) -> Vector2:
+	return Vector2(COLUNAS[i % 3], FILAS[i / 3])
+
+
+var _enrolando := {}
+
+# ------------------------------------------------------------ ninho
+## Onde os casais se encontram e o casulo de ovos cresce.
+const NINHO := Vector2(1.0, 1.25)
+var _saco: Sprite2D
+var _casal := ""          # quem está no ninho agora
+var _relogio := 0.0
+
+
+func bicho(numero: int) -> Bicho:
+	for b: Bicho in _bichos:
+		if b.numero == numero:
+			return b
+	return null
+
+
+## Casal novo: dançam, cruzam e ela põe os ovos. O casulo cresce com o tempo e, no fim, os dois voltam para perto dele.
+func _ver_ninho(f: Dictionary, primeira: bool) -> void:
+	var n: Dictionary = f.get("ninho", {})
+	var quem := "%d %d" % [int(n.f), int(n.m)] if not n.is_empty() else ""
+	if quem != _casal:
+		_casal = quem
+		if quem != "" and not primeira and float(n.t) < 40.0:
+			var ela := bicho(int(n.f))
+			var ele := bicho(int(n.m))
+			if ela != null and ele != null:
+				ela.par = ele
+				ele.par = ela
+				ela.chamar("namoro", NINHO)
+				ele.chamar("namoro", NINHO + Vector2(-0.55, 0.1))
+	if n.is_empty():
+		if _saco.visible and not _saco.has_meta("abre"):
+			_saco.visible = false
+		return
+	var dur := Aranhas.tempo_ninho(int(n.faixa))
+	var ela2 := bicho(int(n.f))
+	var cruzando: bool = ela2 != null and (ela2._estado == "namoro" or ela2._quer == "namoro")
+	if cruzando:
+		return
+	_saco.visible = true
+	_saco.scale = Vector2.ONE * lerpf(0.16, 0.5, clampf(float(n.t) / dur, 0.0, 1.0))
+	if dur - float(n.t) < 12.0 and dur > 60.0:
+		var ele2 := bicho(int(n.m))
+		if ela2 != null and ele2 != null and ele2._estado != "vigia" and ele2._quer != "vigia":
+			ela2.chamar("vigia", NINHO + Vector2(0.42, 0.0))
+			ele2.chamar("vigia", NINHO + Vector2(-0.42, 0.12))
+
+
+## Ela pôs os ovos.
+func botou() -> void:
+	_saco.visible = true
+	_saco.scale = Vector2.ONE * 0.02
+	_saco.create_tween().tween_property(_saco, "scale", Vector2.ONE * 0.17, 0.8).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## O casulo treme, rasga e os filhotes saem.
+func _abrir_casulo() -> void:
+	_saco.visible = true
+	_saco.scale = Vector2.ONE * 0.5
+	_saco.set_meta("abre", true)
+	var tw := _saco.create_tween()
+	for i in 9:
+		tw.tween_property(_saco, "rotation", (0.09 if i % 2 == 0 else -0.09) * (0.4 + i * 0.1), 0.13)
+	tw.tween_callback(_fiapos)
+	tw.tween_property(_saco, "scale", Vector2(0.62, 0.05), 0.25)
+	tw.tween_callback(func():
+		_saco.visible = false
+		_saco.rotation = 0.0
+		_saco.remove_meta("abre"))
+
+
+func _fiapos() -> void:
+	var p := CPUParticles2D.new()
+	p.texture = load("res://assets/itens/mat/frag.png")
+	p.one_shot = true
+	p.emitting = true
+	p.explosiveness = 0.95
+	p.amount = 16
+	p.lifetime = 0.9
+	p.direction = Vector2(0, -1)
+	p.spread = 75.0
+	p.gravity = Vector2(0, 90)
+	p.initial_velocity_min = 25.0
+	p.initial_velocity_max = 70.0
+	p.angle_max = 360.0
+	p.scale_amount_min = 0.03
+	p.scale_amount_max = 0.07
+	p.color = Color(0.86, 0.86, 0.80, 0.85)
+	p.position = Iso.to_screen(NINHO) + Vector2(0, -10)
+	p.z_index = 2
+	add_child(p)
+	p.finished.connect(p.queue_free)
+
+
+
+## A teia vai até este tanto, devagar; na primeira vez já aparece como está.
+func _mostrar_teia(i: int, feito: float, seg: float) -> void:
+	var m: Array = _molduras[i]
+	if is_equal_approx(m[1], feito):
+		return
+	var s: Sprite2D = m[0]
+	var primeira: bool = m[1] < 0.0
+	m[1] = feito
+	var passa := func(v: float):
+		m[2] = v
+		s.visible = v > 0.005
+		(s.material as ShaderMaterial).set_shader_parameter("feito", v)
+	if primeira or fantasma:
+		passa.call(feito)
+		return
+	if s.has_meta("tw") and is_instance_valid(s.get_meta("tw")):
+		(s.get_meta("tw") as Tween).kill()
+	var tw := s.create_tween()
+	s.set_meta("tw", tw)
+	tw.tween_method(passa, float(m[2]), feito, seg)
+
+
+## Até onde a espiral desta armação já chegou, em metros a partir do meio (-1 = pronta ou vazia).
+func frente(i: int) -> float:
+	var v := float(_molduras[i][2]) if i < _molduras.size() else 1.0
+	return clampf(0.72 * inverse_lerp(0.12, 1.0, v), 0.07, 0.66) if v > 0.03 and v < 0.985 else -1.0
+
+
+## O jogador corta a teia: ela se desfaz da borda para o meio.
+func enrolar(i: int, seg: float) -> void:
+	vazias[i] = true
+	if not _montado:
+		return
+	_enrolando[i] = true
+	_mostrar_teia(i, 0.0, seg)
+	get_tree().create_timer(seg + 0.05).timeout.connect(func(): _enrolando.erase(i))
+
+
+## E vira um novelo que pula para a mochila.
+func novelo(i: int, pl: Node2D) -> void:
+	if _montado:
+		_voar("faz_ovos", armacao(i) + Vector2(0, 0.05), -44.0, pl, 0.2, 0)
+
+
+## Uma peça do sítio salta até o jogador e some.
+func _voar(nome: String, g: Vector2, alto: float, pl: Node2D, esc: float, giro: int, mat: Material = null) -> void:
+	var s := desenho(nome, Vector2.ZERO, esc)
+	s.material = mat
+	s.z_index = 3
+	add_child(s)
+	var de := Iso.to_screen(g) + Vector2(0, alto)
+	s.position = de
+	var tw := s.create_tween()
+	tw.tween_method(func(k: float):
+		if is_instance_valid(pl):
+			var ate: Vector2 = pl.global_position - global_position + Vector2(0, -44)
+			s.position = de.lerp(ate, k * k) + Vector2(0, -38.0 * sin(k * PI))
+			s.rotation = giro * k * 1.3
+			s.scale = Vector2.ONE * esc * (1.0 - 0.6 * k), 0.0, 1.0, 0.55)
+	tw.tween_callback(s.queue_free)
+
+
+## A teia é tecida de verdade: primeiro os raios, depois a espiral, do meio para a borda, e o fio novo brilha.
+const TECIDO := "shader_type canvas_item;
+uniform sampler2D raios : filter_linear;
+uniform float feito = 0.0;
+uniform vec2 meio;          // o meio da teia, em pixels da figura
+uniform vec2 desvio;        // de um pixel desta figura para o mesmo lugar na dos raios
+void fragment() {
+	vec2 tam = 1.0 / TEXTURE_PIXEL_SIZE;
+	vec2 px = UV * tam;
+	vec2 d = px - meio;
+	float x = d.x / 69.6;
+	float y = (x * 34.8 - d.y) / 85.2;
+	float r = length(vec2(x, y)) / 0.76;
+	float volta = r - (atan(y, x) / 6.28318 + 0.5) * 0.09;
+	vec2 uv2 = (px + desvio) / vec2(textureSize(raios, 0));
+	vec4 fio = texture(raios, uv2);
+	fio *= step(0.0, min(uv2.x, uv2.y)) * step(max(uv2.x, uv2.y), 1.0) * step(r, feito / 0.12);
+	float f = (feito - 0.12) / 0.88 * 1.04;
+	float tem = feito >= 0.985 ? 1.0 : 1.0 - smoothstep(f - 0.015, f + 0.005, volta);
+	vec4 c = texture(TEXTURE, UV);
+	c.a *= tem * step(0.12, feito);
+	vec4 s = c.a > fio.a ? c : fio;
+	float novo = feito < 0.985 ? smoothstep(0.09, 0.0, abs(volta - f)) * step(volta, f) : 0.0;
+	s.rgb += novo * (0.25 + 0.25 * sin(TIME * 5.0 + r * 20.0)) * vec3(0.8, 0.9, 1.0);
+	COLOR = s;
+}"
+
+
+static func _tecido() -> ShaderMaterial:
+	if not _mat.has("tecido"):
+		var sh := Shader.new()
+		sh.code = TECIDO
+		_mat["tecido"] = sh
+	var m := ShaderMaterial.new()
+	m.shader = _mat["tecido"]
+	m.set_shader_parameter("raios", load(OBJ + "faz_teia_x1.png"))
+	m.set_shader_parameter("meio", ancora("faz_teia_x6") - PRUMO * 1.03 / 0.5)
+	m.set_shader_parameter("desvio", ancora("faz_teia_x1") - ancora("faz_teia_x6"))
+	return m
 
 
 ## Uma aranha do criadouro: desce, anda pelo terreiro, volta para a armação dela e tece em espiral.
@@ -232,10 +466,19 @@ class Bicho extends Node2D:
 	var _alto := Vector2.ZERO
 	var _acc := 0.0
 	var _dir := "S"
+	var numero := 0
+	var macho := false
+	var filhote := false
+	var par: Bicho
+	var _quer := ""         # o que vai fazer quando chegar aonde foi chamada
+	var _cena := 0.0
+	var _esc := 1.0
+	var _brilho: Sprite2D
 
-	func vestir(f: int) -> void:
+	func vestir(f: int, jovem := false, no_ninho := false) -> void:
 		var primeira := faixa == 0
 		faixa = f
+		filhote = jovem
 		var t: String = Aranhas.TIPOS.find_key(f)
 		var mt: Dictionary = Monster.TYPES[t]
 		var it := Actor.sprite_body(str(mt.sprite))
@@ -250,10 +493,17 @@ class Bicho extends Node2D:
 			add_child(_sp)
 		_sp.sprite_frames = it.sprite_frames
 		_sp.offset = it.anchor
-		_sp.scale = Vector2.ONE * it.sprite_scale * (0.62 if f == 1 else 0.78)
+		_esc = it.sprite_scale * (0.62 if f == 1 else 0.78) * float(Monster.TAM_SEXO[int(macho)])
+		_sp.scale = Vector2.ONE * _esc
 		var c: Array = mt.colors.get("tinta", [1, 1, 1])
-		_sp.self_modulate = Color(float(c[0]), float(c[1]), float(c[2]))
-		if primeira:
+		_sp.self_modulate = Color(float(c[0]), float(c[1]), float(c[2])) * (Monster.COR_SEXO[int(macho)] as Color)
+		if jovem:
+			_g = NINHO if no_ninho else Vector2(randf_range(-1.8, 1.6), randf_range(0.9, 2.0))
+			_comecar("andando")
+			if no_ninho:
+				visible = false
+				get_tree().create_timer(1.3).timeout.connect(func(): visible = true)
+		elif primeira:
 			_g = _pe_da_casa()
 			_comecar("tecendo")
 			_raio = randf_range(0.15, 0.7)
@@ -263,7 +513,41 @@ class Bicho extends Node2D:
 	func _pe_da_casa() -> Vector2:
 		return Vector2(COLUNAS[casa % 3], FILAS[casa / 3]) + Vector2(0.0, 0.09)
 
+	## O filhote cresce aos poucos até o tamanho de adulto.
+	func crescer(u: float) -> void:
+		filhote = u < 1.0
+		_sp.scale = Vector2.ONE * _esc * lerpf(0.30, 1.0, u)
+		_sombra.scale = Vector2(0.17, 0.08) * lerpf(0.35, 1.0, u)
+
+	## Vai até `onde` e lá começa `que` ("namoro", "vigia").
+	func chamar(que: String, onde: Vector2) -> void:
+		_quer = que
+		_alvo = onde
+		_cena = 0.0
+		if _alto != Vector2.ZERO:
+			_estado = "descendo"
+		else:
+			_estado = "indo"
+
+	func morrer() -> void:
+		_estado = "morte"
+		_t = 0.0
+		_alto = Vector2.ZERO
+		if _sp.sprite_frames.has_animation("death_" + _dir):
+			_sp.sprite_frames.set_animation_loop("death_" + _dir, false)
+			_sp.play("death_" + _dir, 0.6)
+		var tw := create_tween()
+		tw.tween_interval(6.0)
+		tw.tween_property(self, "modulate:a", 0.0, 2.0)
+		tw.tween_callback(queue_free)
+
+	func ir_embora() -> void:
+		chamar("sai", Vector2(0.0, sitio.meia + 0.6))
+
 	func _comecar(e: String) -> void:
+		if _quer != "" and e == "andando":
+			_estado = "indo"
+			return
 		_estado = e
 		match e:
 			"tecendo":
@@ -284,7 +568,25 @@ class Bicho extends Node2D:
 		var dt := minf(_acc, 0.2)
 		_acc = 0.0
 		var antes := position + _alto
+		if _estado == "morte":
+			return
 		match _estado:
+			"indo":
+				_g = _g.move_toward(_alvo, VEL * 1.5 * dt)
+				if _g == _alvo:
+					_estado = _quer
+					_quer = ""
+					_cena = 0.0
+					if _estado == "sai":
+						create_tween().tween_property(self, "modulate:a", 0.0, 0.7).finished.connect(queue_free)
+			"sai":
+				pass
+			"vigia":
+				_cena += dt
+				if _cena > 40.0:
+					_comecar("andando")
+			"namoro":
+				_namorar(dt)
 			"tecendo":
 				if com_fome:
 					_comecar("andando")
@@ -299,7 +601,7 @@ class Bicho extends Node2D:
 			"parada":
 				_t -= dt
 				if _t <= 0.0:
-					_comecar("andando" if com_fome or randf() < 0.45 else "voltando")
+					_comecar("andando" if com_fome or filhote or randf() < 0.45 else "voltando")
 			_:
 				_g = _g.move_toward(_alvo, VEL * dt * (0.55 if com_fome else 1.0))
 				if _g == _alvo:
@@ -319,18 +621,59 @@ class Bicho extends Node2D:
 		if _sp.animation != nm or not _sp.is_playing():
 			_sp.play(nm, 1.0)
 
+	## Ele dança em volta dela, chegando perto; depois os dois se juntam e ela põe os ovos.
+	func _namorar(dt: float) -> void:
+		_cena += dt
+		if not is_instance_valid(par) or par._estado != "namoro":
+			if _cena > 14.0:
+				_alto = Vector2.ZERO
+				_comecar("andando")
+			elif _cena < 9.0:
+				_cena = minf(_cena, 0.1) if is_instance_valid(par) and par._estado in ["indo", "descendo"] else _cena
+			return
+		if not macho:
+			_cena = par._cena
+			_dir = Iso.dir_from_vector(par.position - position) if par.position.distance_to(position) > 6.0 else _dir
+			if _cena > 9.0:
+				_alto = Vector2(sin(_cena * 26.0) * 0.6, 0.0)
+			if _cena >= 14.0:
+				_alto = Vector2.ZERO
+				par._alto = Vector2.ZERO
+				par._luz(false)
+				sitio.botou()
+				par._comecar("andando")
+				_comecar("andando")
+			return
+		if _cena < 9.0:
+			var a := PI + _cena * 1.35 + 0.35 * sin(_cena * 5.0)
+			_g = NINHO + Vector2.from_angle(a) * lerpf(0.60, 0.20, _cena / 9.0)
+		else:
+			_g = _g.move_toward(NINHO + Vector2(0.03, 0.03), dt * 0.6)
+			_alto = Vector2(sin(_cena * 26.0) * 0.8, -6.0 * clampf(_cena - 9.0, 0.0, 1.0))
+			_luz(true)
+
+	func _luz(liga: bool) -> void:
+		if liga and _brilho == null:
+			_brilho = Sprite2D.new()
+			_brilho.texture = LightKit.radial()
+			_brilho.modulate = Color(0.85, 0.10, 0.12, 0.0)
+			_brilho.scale = Vector2(0.42, 0.24)
+			_brilho.show_behind_parent = true
+			add_child(_brilho)
+		if _brilho != null:
+			_brilho.modulate.a = (0.28 + 0.16 * sin(_cena * 5.0)) if liga else 0.0
+
 	func _na_teia() -> Vector2:
 		var x := cos(_ang) * _raio
 		return LADO_X * x - PRUMO * (1.03 - sin(_ang) * _raio * 0.92)
 
-	## Da beira para o meio, volta a volta, com paradinhas para colar o fio.
+	## Na ponta da espiral, volta a volta, com paradinhas para colar o fio; com a teia pronta, passeia pela borda.
 	func _tecer(dt: float) -> void:
 		_t -= dt
+		var f: float = sitio.frente(casa)
 		if fmod(_t, 1.6) > 0.35:
-			_ang += dt * 0.55 / maxf(_raio, 0.14)
-			_raio = maxf(0.05, _raio - dt * 0.035)
-			if _raio <= 0.06:
-				_raio = 0.62
+			_ang += dt * (0.55 if f >= 0.0 else 0.2) / maxf(_raio, 0.14)
+			_raio = move_toward(_raio, f if f >= 0.0 else 0.62, dt * 0.25)
 		_alto = _alto.move_toward(_na_teia(), 60.0 * dt)
 		if _t <= 0.0:
 			_estado = "descendo"
@@ -421,12 +764,16 @@ func _montar_plantacao() -> void:
 		var b := _por("pap_1_0", g + Vector2(0.20, 0.18), 0.46, i % 3 == 1)
 		a.visible = false
 		b.visible = false
-		_canteiros.append([chao, a, b, ""])
+		_canteiros.append([chao, a, b, "", -1])
 	_por("pap_espantalho", Vector2(0.0, -0.02), 0.5)
 
 
 func _ver_plantacao(pl) -> void:
-	var lista: Array = Livros._plantio(pl, lugar).canteiros
+	var plantio: Dictionary = Livros._plantio(pl, lugar)
+	Livros.arrumar(plantio)
+	var lista := {}
+	for q: Array in plantio.canteiros:
+		lista[int(q[5])] = q
 	var total := Livros.canteiros(pl)
 	for i in _canteiros.size():
 		var c: Array = _canteiros[i]
@@ -435,14 +782,14 @@ func _ver_plantacao(pl) -> void:
 		var f := 0.0
 		var saude := 0
 		var adubo := 0
-		if i < lista.size():
+		if lista.has(i):
 			faixa = int(lista[i][0])
 			f = clampf(float(lista[i][1]) / Livros.tempo_crescer(faixa), 0.0, 1.0)
 			est = 4 if f >= 1.0 else mini(3, int(f * 4.0))
-			if lista[i].size() > 3:
-				saude = int(lista[i][3])
-				adubo = int(lista[i][2])
+			saude = int(lista[i][3])
+			adubo = int(lista[i][2])
 		var chave := "%s %d %d %d %d" % [i < total, est, faixa, saude, adubo]
+		var primeira: bool = c[3] == ""
 		if c[3] != chave:
 			c[3] = chave
 			var nome := ("pap_canteiro" if i % 2 == 0 else "pap_canteiro2") if i < total else "pap_seco"
@@ -458,7 +805,61 @@ func _ver_plantacao(pl) -> void:
 					s.offset = -ancora(n)
 					s.material = _vento(faixa, saude)      # doente amarela, morta seca e caída
 		if est >= 0:
-			var esc := 0.40 + 0.10 * (1.0 if est == 4 else fmod(f * 4.0, 1.0))
 			for k in 2:
-				var s2: Sprite2D = c[1 + k]
-				s2.scale = Vector2(signf(s2.scale.x) * esc, esc)
+				_crescer(c[1 + k], (i + k * 2) % 3, est, f, primeira, int(c[4]) < 0)
+		c[4] = est
+
+
+## A altura vai de um desenho ao outro sem salto. Semente nova brota da terra; o resto cresce devagar até o tamanho de agora.
+func _crescer(s: Sprite2D, qual: int, est: int, f: float, ja: bool, brota: bool) -> void:
+	var alto := func(e: int) -> float: return maxf(1.0, ancora("pap_%d_%d" % [qual, e]).y)
+	var esc := 0.49
+	if est < 4:
+		esc = 0.46 * lerpf(1.0, 0.95 * alto.call(est + 1) / alto.call(est), clampf(f * 4.0 - est, 0.0, 1.0))
+	var lado := -1.0 if s.scale.x < 0.0 else 1.0
+	var quer := Vector2(lado * lerpf(0.46, esc, 0.45), esc)
+	if ja or fantasma:
+		s.scale = quer
+	elif brota:
+		s.scale = Vector2(lado * 0.2, 0.02)
+		var tw := s.create_tween()
+		tw.tween_property(s, "scale", quer, 1.1 if est == 0 else 2.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		s.set_meta("brota", Time.get_ticks_msec() + 2300)
+	elif not s.scale.is_equal_approx(quer) and Time.get_ticks_msec() > int(s.get_meta("brota", 0)):
+		s.create_tween().tween_property(s, "scale", quer, 0.4)
+
+
+## A enxada abre a terra: torrões e respingos de água do canteiro.
+func abrir_terra(i: int) -> void:
+	if not _montado:
+		return
+	for agua in [false, true]:
+		var p := CPUParticles2D.new()
+		p.texture = load("res://assets/itens/mat/frag.png") if not agua else LightKit.radial()
+		p.one_shot = true
+		p.emitting = true
+		p.explosiveness = 0.85
+		p.amount = 9
+		p.lifetime = 0.6
+		p.direction = Vector2(0, -1)
+		p.spread = 55.0
+		p.gravity = Vector2(0, 260)
+		p.initial_velocity_min = 35.0
+		p.initial_velocity_max = 85.0
+		p.angle_max = 360.0
+		p.scale_amount_min = 0.02 if agua else 0.035
+		p.scale_amount_max = 0.05 if agua else 0.08
+		p.color = Color(0.45, 0.62, 0.62, 0.7) if agua else Color(0.34, 0.23, 0.14)
+		p.position = Iso.to_screen(canteiro(i)) + Vector2(0, -3)
+		p.z_index = 2
+		add_child(p)
+		p.finished.connect(p.queue_free)
+
+
+## A foice passa: as duas touceiras tombam e voam para a mochila.
+func ceifar(i: int, pl: Node2D) -> void:
+	if not _montado:
+		return
+	var c: Array = _canteiros[i]
+	for k in 2:
+		_voar("pap_%d_4" % ((i + k * 2) % 3), canteiro(i) + (Vector2(-0.20, -0.16) if k == 0 else Vector2(0.20, 0.18)), 0.0, pl, 0.46, 1 if k == 0 else -1, c[1 + k].material)

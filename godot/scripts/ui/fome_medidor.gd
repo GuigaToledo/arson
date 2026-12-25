@@ -1,7 +1,7 @@
 extends Control
 ## Medidores de fome e de sede (canto de baixo, à direita): uma caixinha do tamanho da das poções,
 ## com o desenho (biscoito ou gota) e a porcentagem. Aos 10% o personagem come e bebe sozinho
-## (a comida só precisa estar na mochila; o cantil é infinito). Tocar na caixinha também come/bebe.
+## (a comida só precisa estar na mochila; o cantil tem 10 goles). Tocar na caixinha também come/bebe, e perto da água enche.
 ## As poções de vida e de mana usam a mesma caixinha, em cima da sede e da fome: tecla, frasco e quantidade.
 ## Sem class_name: o HUD faz preload.
 
@@ -40,7 +40,12 @@ func _gui_input(ev: InputEvent) -> void:
 		elif tipo == "vida" or tipo == "mana":
 			player.use_pot("hp" if tipo == "vida" else "mp")
 		else:
-			player.beber()
+			# perto da água o toque enche; longe, bebe; vazio, diz onde encher
+			var nao: String = player.Cantil.encher(player)
+			if nao != "" and player.sede < 99.0 and player.cantil > 0:
+				player.beber()
+			elif nao != "":
+				Registro.add("aviso", "%s %s" % [player.Cantil.texto(player), nao])
 		accept_event()
 
 
@@ -79,6 +84,10 @@ func _draw() -> void:
 		draw_circle(c + Vector2(-2, 1), 1.8, Color(1, 1, 1, 0.6))
 	draw_rect(r, UiKit.FIO, false, 1.5)
 	var fonte := ThemeDB.fallback_font
+	if tipo == "sede":      # goles que restam, no canto
+		var g := str(player.cantil)
+		draw_string_outline(fonte, Vector2(3, 11), g, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 3, Color.BLACK)
+		draw_string(fonte, Vector2(3, 11), g, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, UiKit.TITULO if player.cantil > 2 else Color(1, 0.45, 0.35))
 	var t := "%d%%" % p
 	var tw := fonte.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
 	draw_string_outline(fonte, Vector2(LADO * 0.5 - tw * 0.5, LADO - 3), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 3, Color.BLACK)

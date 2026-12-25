@@ -644,38 +644,16 @@ func _teste_bonecos() -> void:
 	print("BONECOS OK" if ok else "BONECOS FALHOU")
 
 
-## Teste (--teste-sentados): quem senta levanta para andar, volta a sentar em casa; quem tem rota anda em pé.
-func _teste_sentados() -> void:
-	DayNight.force = 0.3  # de dia, para a rotina deixar cada um em casa
-	await get_tree().create_timer(2.0).timeout
-	var achar := func(nome: String) -> Npc:
-		for m in rotina.moradores:
-			if str(m.npc.display_name).begins_with(nome):
-				return m.npc
-		return null
-	var corvin: Npc = achar.call("Corvin")
-	var rufus: Npc = achar.call("Rufus")
-	# Borin fica o dia todo na forja (é loja): não está na rotina
-	var borin: Npc = null
-	for n in get_tree().get_nodes_in_group("npcs"):
-		if n.display_name.begins_with("Borin"):
-			borin = n
-	var corpo := func(n: Npc) -> EquipmentItem: return n.visual.body_item
-	var ok := corvin != null and rufus != null and borin != null
-	rotina.set_process(false)
-	await get_tree().create_timer(1.0).timeout
-	var sentado: bool = corpo.call(corvin) == corvin._corpo_sentado and corvin._corpo_sentado != null
-	print("SENTADOS corvin sentado em casa=", sentado, " rufus em pe=", corpo.call(rufus) == rufus._corpo_pe and rufus._corpo_pe != null)
-	ok = ok and sentado and corpo.call(rufus) == rufus._corpo_pe
-	var casa := corvin.global_position
-	corvin.ir_por([casa + Vector2(60, 30)])
-	await get_tree().create_timer(0.25).timeout
-	var andando_pe: bool = corpo.call(corvin) == corvin._corpo_pe and corvin.visual.body_item.animations.has("walk")
-	await get_tree().create_timer(2.5).timeout
-	corvin.ir_por([casa])
-	await get_tree().create_timer(3.5).timeout
-	var voltou: bool = corpo.call(corvin) == corvin._corpo_sentado
-	print("SENTADOS andando em pe=", andando_pe, " voltou a sentar=", voltou, " ferreiro anda=", borin.visual.body_item.animations.has("walk"))
-	ok = ok and andando_pe and voltou and borin.visual.body_item.animations.has("walk")
-	rotina.set_process(true)
-	print("SENTADOS OK" if ok else "SENTADOS FALHOU")
+## Teste (--teste-moradores): todo morador tem o desenho do seu ofício, parado e andando.
+func _teste_moradores() -> void:
+	await get_tree().create_timer(3.0).timeout
+	var falhas := 0
+	var vistos := {}
+	for n: Npc in get_tree().get_nodes_in_group("npc_corpos"):
+		var it: EquipmentItem = Actor.sprite_body(n.body_path) if n.body_path.ends_with(".json") else null
+		var ok := it != null and it.supports("idle") and (it.supports("walk") or n.sentado)
+		vistos[n.body_path.get_base_dir().get_file()] = true
+		if not ok:
+			falhas += 1
+			print("MORADORES sem desenho: ", n.display_name, " ", n.body_path)
+	print("MORADORES modelos=", vistos.size(), " falhas=", falhas, " OK" if falhas == 0 else " FALHOU")

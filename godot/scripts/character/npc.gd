@@ -36,29 +36,13 @@ var sentado := false
 var pescando := false
 
 
-## Corpos sentados: quando a pessoa anda (ou sai do lugar dela) usa o corpo em pé.
-const EM_PE := {"fregues": "fregues_pe", "mercador": "mercador_pe"}
-var _corpo_sentado: EquipmentItem
-var _corpo_pe: EquipmentItem
-var _assento := Vector2.ZERO
-var _parado_t := 1.0
-
-
 func _ready() -> void:
 	# o desenho só é carregado quando um jogador chega perto (a ilha carrega os mais próximos
 	# primeiro): carregar todos os moradores ao entrar deixava a tela parada por segundos
-	if body_path.ends_with(".json") and not EM_PE.has(body_path.get_base_dir().get_file()):
+	if body_path.ends_with(".json"):
 		corpo_depois = true
 	super._ready()
 	add_to_group("npc_corpos")  # perf.gd põe para dormir os que estão longe de todos os jogadores
-	var modelo := body_path.get_base_dir().get_file()
-	# quem tem rota fixa de caminhada nunca senta
-	if EM_PE.has(modelo) and visual:
-		_corpo_pe = sprite_body("res://assets/npcs/%s/sprites.json" % EM_PE[modelo])
-		_corpo_sentado = null if not waypoints.is_empty() else sprite_body(body_path)
-		_assento = position
-		if _corpo_sentado == null:
-			visual.set_body(_corpo_pe)
 	if sentado and visual:
 		visual.position.y -= 3.0
 	if pescando:
@@ -170,19 +154,6 @@ func _seguir_caminho(delta: float) -> void:
 		_preso = 0.0
 
 
-## Levanta para andar e volta a sentar quando está parado no próprio lugar.
-func _levantar_ou_sentar(delta: float) -> void:
-	if _corpo_pe == null or _corpo_sentado == null:
-		return
-	if velocity.length() > 1.0 or andando():
-		_parado_t = 0.0
-		visual.set_body(_corpo_pe)
-		return
-	_parado_t += delta
-	if _parado_t > 0.4:
-		visual.set_body(_corpo_sentado if global_position.distance_to(_assento) < 48.0 else _corpo_pe)
-
-
 func _physics_process(delta: float) -> void:
 	var t0 := Prof.t()
 	_fis_inner(delta)
@@ -190,9 +161,6 @@ func _physics_process(delta: float) -> void:
 
 
 func _fis_inner(delta: float) -> void:
-	var t1 := Prof.t()
-	_levantar_ou_sentar(delta)
-	Prof.add("npc_sentar", t1)
 	if guarda and _guarda_combate(delta):
 		return
 	# para de andar enquanto conversa com o jogador

@@ -60,6 +60,9 @@ func _quadro(r: Rect2) -> PackedVector2Array:
 func _tex_obj(nome: String) -> Texture2D:
 	if not _mini.has(nome):
 		var p := "res://assets/objetos/%s.png" % nome
+		var novo := str(Cenario.EXEMPLO.get(nome, nome))
+		if Cenario.dados().has(novo):  # árvores, pedras e mato: os desenhos novos do cenário
+			p = Cenario.DIR + novo + ".webp"
 		_mini[nome] = load(p) if ResourceLoader.exists(p) else null
 	return _mini[nome]
 
@@ -113,7 +116,8 @@ func _desenhar() -> void:
 			continue
 		var t := _tex_obj(str(ob.nome))
 		if t != null and iso and zoom > 0.25:
-			var s: Vector2 = t.get_size() * 0.5 * float(ob.get("escala", 1.0)) * zoom
+			var dc: Array = Cenario.dados().get(str(Cenario.EXEMPLO.get(str(ob.nome), ob.nome)), [])
+			var s: Vector2 = t.get_size() * (float(dc[2]) if dc.size() > 2 else 0.5) * float(ob.get("escala", 1.0)) * zoom
 			# largura negativa desenha espelhado
 			var canto := p - Vector2(s.x * 0.5, s.y * 0.88)
 			if bool(ob.get("flip", false)):

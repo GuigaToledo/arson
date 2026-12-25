@@ -118,7 +118,7 @@ func _draw_tags() -> void:
 			var dg := 2 if mon.info.get("dummy", false) else Rules.danger(mon.level, int(player.level) if player else 1)
 			col = Rules.danger_color(dg)
 			if not mon.info.get("dummy", false):
-				txt = "%s  Nv %d" % [actor.display_name, mon.level]
+				txt = "%s%s  Nv %d" % [actor.display_name, (" macho" if mon.macho() else " fêmea") if mon.tem_sexo() else "", mon.level]
 			edge = Color(1, 0.35, 0.25) if mon.boss else (Color(1, 0.82, 0.3) if mon.elite else col)
 			if mon.boss:
 				fs = 10

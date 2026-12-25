@@ -245,7 +245,26 @@ static func _load_types() -> Dictionary:
 	return raw
 
 
+## Aranhas de criação são macho ou fêmea (a mesma para todos os jogadores): ela maior e avermelhada, ele menor e mais escuro.
+func macho() -> bool:
+	return hash(idx if idx >= 0 else get_instance_id()) % 2 == 0
+
+
+func tem_sexo() -> bool:
+	return not boss and _Sexo.TIPOS.has(mtype)
+
+
+const _Sexo := preload("res://scripts/game/aranhas.gd")
+const TAM_SEXO := [1.12, 0.84]
+const COR_SEXO := [Color(1.12, 0.92, 0.92), Color(0.76, 0.80, 0.94)]
+
+
 func _ready() -> void:
+	if tem_sexo():
+		body_colors = body_colors.duplicate()
+		var tn = body_colors.get("tinta", [1.0, 1.0, 1.0])
+		var ct := (Color(tn[0], tn[1], tn[2]) if tn is Array else Color(str(tn))) * (COR_SEXO[int(macho())] as Color)
+		body_colors["tinta"] = [ct.r, ct.g, ct.b]
 	# já nasce ao lado de alguém: carrega o corpo na hora
 	for p in get_tree().get_nodes_in_group("player"):
 		if Rules.gdist(position, p.global_position) < 24.0:
@@ -254,7 +273,7 @@ func _ready() -> void:
 	add_to_group("monsters")
 	for i in info.get("habilidades", []).size():
 		_scd[i] = randf() * float(info.habilidades[i].get("cd", 6.0)) * 0.6
-	visual.scale = Vector2.ONE * float(info.scale)
+	visual.scale = Vector2.ONE * float(info.scale) * (float(TAM_SEXO[int(macho())]) if tem_sexo() else 1.0)
 	if elite or boss:
 		var au := RankAura.new()
 		au.boss = boss

@@ -3,7 +3,8 @@ extends Node
 ## grande demais para criar tudo de uma vez: pesaria como o resto do mapa inteiro).
 ## Usado com preload (sem class_name).
 
-const PEDACO := 12
+const Cenario := preload("res://scripts/world/cenario.gd")
+const PEDACO := Cenario.BLOCO
 const RAIO := 2  # pedaços criados em volta do jogador
 const SOLTA := 3  # além disso são apagados
 
@@ -67,9 +68,27 @@ func _montar(c: Vector2i) -> void:
 		for x in range(maxi(0, c.x * PEDACO), mini(map.w, (c.x + 1) * PEDACO)):
 			if y >= y0 or x >= map.base_w:
 				_tile(map, x, y)
+	_rochas(map, c)
 	var nos: Array = ents.get_children().slice(antes)
 	nos.append_array(ilha.get_children().slice(antes_ilha))
 	_feitos[c] = nos
+
+
+## Maciços de rocha: a base de cada um enche os tiles bloqueados, sem vãos que parecem passagem.
+func _rochas(map: WorldMap, c: Vector2i) -> void:
+	var area := Rect2i(c * PEDACO, Vector2i(PEDACO, PEDACO)).intersection(Rect2i(0, 0, map.w, map.h))
+	for m in Cenario.rochas(map, area, _livre):
+		var meio := Vector2(m.x, m.y) + Vector2.ONE * m.z * 0.5
+		ilha.piece(Cenario.macico(map, m), meio, meio - Vector2.ONE * m.z * 0.5, Vector2.ONE * m.z, false, false)
+
+
+func _livre(t: Vector2i) -> bool:
+	if t.y < y0 and t.x < ilha.map.base_w:
+		return false
+	for c: Vector3 in clareiras:
+		if absf(t.x - c.x) < c.z and absf(t.y - c.y) < c.z:
+			return false
+	return not ilha.sem_mato(t)
 
 
 func _arvore(nm: String, og: Vector2, flip: bool, sc: float, cor := Color.WHITE) -> void:
@@ -144,14 +163,6 @@ func _tile(map: WorldMap, x: int, y: int) -> void:
 		"l":
 			if r1 < 0.5:
 				GlowProps.lava_pool(ents_(), Iso.to_screen(Vector2(x + 0.5, y + 0.5)), x * 7 + y * 13, 52.0 + r1 * 60.0)
-		"R":
-			var beira := false
-			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-				if map.walkable_grid(Vector2(x + d.x + 0.5, y + d.y + 0.5)):
-					beira = true
-			# na borda, toda pedra; no miolo da cordilheira, picos espalhados e maiores
-			if beira or r1 < 0.14:
-				ilha.piece("rochedo" if r2 < 0.5 else "rochedo2", Vector2(x + 0.5, y + 0.5), Vector2(x + 0.1, y + 0.1), Vector2(0.8, 0.8), flip, false, (0.9 + r2 * 0.3) if beira else (1.3 + r2 * 0.7))
 
 
 ## Meio lado (tiles) e centro da peça sólida que `_tile` põe neste tile: Vector3(x, y, meio); meio 0 = nada
@@ -161,35 +172,42 @@ static func solido(map: WorldMap, x: int, y: int, ch: String) -> Vector3:
 	if not "fj.:,rkngvw".contains(ch):
 		return Vector3.ZERO
 	var r1 := map.tile_rand(x, y, 21)
-	var meio := 0.0
+	var sc := 0.85 + map.tile_rand(x, y, 3) * 0.35
+	var flip := map.tile_rand(x, y, 4) > 0.5
+	var nm := ""
 	match ch:
 		"f":
-			meio = 0.17 if r1 < 0.13 else 0.0
+			nm = "arvore" if r1 < 0.13 else ""
 		"j":
-			meio = 0.17 if r1 < 0.12 else 0.0
+			nm = "arvore_selva" if r1 < 0.12 else ""
 		".":
-			meio = 0.17 if r1 < 0.025 else (_pedra(182.0, 0.7) if r1 > 0.985 else 0.0)
+			nm = "arvore" if r1 < 0.025 else ("pedra2" if r1 > 0.985 else "")
+			sc = 0.7 if r1 > 0.985 else sc
 		":", ",":
-			meio = _pedra(202.0, 0.8) if r1 > 0.988 else 0.0
+			nm = "pedra" if r1 > 0.988 and flip else ""
+			sc = 0.8
 		"r", "k":
-			meio = _pedra(228.0, 0.85 + map.tile_rand(x, y, 3) * 0.35) if r1 < 0.07 else 0.0
+			nm = "pedregulho" if r1 < 0.07 else ""
 		"n":
-			meio = 0.17 if r1 < 0.07 else (_pedra(182.0, 0.9) if r1 > 0.985 else 0.0)
+			nm = "pinheiro_neve" if r1 < 0.07 else ("pedra2" if r1 > 0.985 else "")
+			sc = 0.9 if r1 > 0.985 else sc
 		"g":
-			meio = 0.17 if r1 < 0.06 else 0.0
+			nm = "arvore_morta" if r1 < 0.06 else ""
 		"v", "w":
-			meio = 0.17 if r1 < 0.035 else (_pedra(228.0, 0.8 * (0.85 + map.tile_rand(x, y, 3) * 0.35)) if r1 > 0.97 else 0.0)
-	if meio <= 0.0:
+			nm = "arvore_morta" if r1 < 0.035 else ("pedregulho" if r1 > 0.97 else "")
+			sc *= 0.8 if r1 > 0.97 else 1.0
+	if nm == "":
 		return Vector3.ZERO
 	for c: Vector3 in clareiras:
 		if absf(x - c.x) < c.z and absf(y - c.y) < c.z:
 			return Vector3.ZERO
-	return Vector3(x + map.tile_rand(x, y, 1) * 0.6 + 0.2, y + map.tile_rand(x, y, 2) * 0.6 + 0.2, meio)
-
-
-## Meio lado da colisão de uma pedra, pela largura da imagem (a conta de `piece` em island_p1.gd).
-static func _pedra(largura: float, sc: float) -> float:
-	return clampf(largura * 0.5 * sc / 64.0 * 0.58, 0.35, 1.25) * 0.5
+	var og := Vector2(x + map.tile_rand(x, y, 1) * 0.6 + 0.2, y + map.tile_rand(x, y, 2) * 0.6 + 0.2)
+	var peg := Cenario.pegada(Cenario.nome(map, nm, og), flip, sc)
+	if peg.is_empty():
+		return Vector3(og.x, og.y, 0.17)
+	var cx := Cenario.caixa(peg)
+	og += cx.get_center()
+	return Vector3(og.x, og.y, maxf(cx.size.x, cx.size.y) * 0.5)
 
 
 func ents_() -> Node2D:

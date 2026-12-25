@@ -62,9 +62,9 @@ func _draw() -> void:
 		var gira := -1.1 * clampf((_t - 0.45) / 0.35, 0.0, 1.0) * some
 		draw_set_transform(pos, gira, Vector2.ONE)
 		if some > 0.0:
-			draw_rect(Rect2(-4.5, -4, 9, 11), Color(0.35, 0.22, 0.1, some))
-			draw_rect(Rect2(-3.2, -2.8, 6.4, 8.5), Color(0.55, 0.38, 0.2, some))
-			draw_rect(Rect2(-1.8, -7, 3.6, 3.5), Color(0.25, 0.25, 0.28, some))
+			var t: Texture2D = preload("res://scripts/game/cantil.gd").TEX
+			var lado := t.get_size() * (22.0 / maxf(t.get_width(), t.get_height()))
+			draw_texture_rect(t, Rect2(-lado * 0.5, lado), false, Color(1, 1, 1, some))
 		draw_set_transform(Vector2.ZERO)
 		if _t > 0.7:
 			for i in 5:

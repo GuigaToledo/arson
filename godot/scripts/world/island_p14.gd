@@ -238,8 +238,8 @@ func start_game(slot: int) -> void:
 		_teste_fases()
 	if "--teste-bonecos" in _test_args() or "--teste-verbonecos" in _test_args():
 		_teste_bonecos()
-	if "--teste-sentados" in _test_args():
-		_teste_sentados()
+	if "--teste-moradores" in _test_args():
+		_teste_moradores()
 	if "--teste-ajustes" in _test_args():
 		_teste_ajustes()
 	if "--teste-continente-sul" in _test_args() or "--teste-versul" in _test_args():

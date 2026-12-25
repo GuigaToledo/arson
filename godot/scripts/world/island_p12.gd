@@ -36,10 +36,6 @@ func _morador(nome: String, modelo: String, pontos: Array, exato := false) -> vo
 		n.set_meta("loja", loja)
 		n.role = "mercador" if loja == "mercador" else "loja"
 		n.add_to_group("npcs")
-	if nome.begins_with("Tobias"):  # o lenhador carrega o machado
-		var mc := Node2D.new()
-		mc.set_script(load("res://scripts/character/machado_npc.gd"))
-		n.add_child(mc)
 	if nome.begins_with("Dona Berta"):
 		n.add_to_group("npcs")
 	if loja != "":
@@ -127,7 +123,7 @@ func _spawn_characters(classe: String) -> void:
 	cec.add_to_group("npcs")
 	entities.add_child(cec)
 	var pesc := Npc.new().configure("Marlon, o Pescador", {}, [], "S")
-	pesc.body_path = _corpo_npc("viajante")
+	pesc.body_path = _corpo_npc("barqueiro")
 	pesc.pescando = true
 	pesc.position = Iso.to_screen(CityData.v(CityData.tudo().get("pescador", [28.0, 147.3])))  # ponta do píer, parado
 	entities.add_child(pesc)

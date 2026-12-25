@@ -20,14 +20,19 @@ static var auto := {
 	"clarao_impacto": true,
 	"treino": false, "treino_id": "luz:1",
 }
-## Tecla Pause: o que estava ligado antes de pausar ({} = não está pausado). O arquivo guarda sempre o de antes da pausa.
+## Tecla Insert: o que estava ligado antes de pausar ({} = não está pausado). O arquivo guarda sempre o de antes da pausa.
 static var pausa := {}
 const AUTOMATICOS := ["alvo", "ataque", "perseguir", "sabio", "cura", "pocao_vida", "pocao_mana", "summon_agressivo", "summon_auto", "escudo_auto", "treino"]
 
 
+## O que faz o Grande Sábio lutar e cuidar do personagem.
+const LUTA := ["alvo", "ataque", "cura", "pocao_vida", "pocao_mana"]
+
+
 ## Desliga todas as automações de uma vez, ou religa as que estavam ligadas. Devolve se ficou pausado.
+## Com a luta toda desligada (personagem novo) não há o que pausar: liga a luta.
 static func alternar_pausa() -> bool:
-	if pausa.is_empty():
+	if pausa.is_empty() and LUTA.any(func(k): return auto[k]):
 		for k in AUTOMATICOS:
 			pausa[k] = bool(auto[k])
 			auto[k] = false
@@ -35,6 +40,10 @@ static func alternar_pausa() -> bool:
 	for k in pausa:
 		auto[k] = pausa[k] or auto[k]
 	pausa = {}
+	if not LUTA.any(func(k): return auto[k]):
+		for k in LUTA:
+			auto[k] = true
+	save()
 	return false
 
 

@@ -87,7 +87,7 @@ static func passos(p) -> Array:
 		{"id": "comer", "t": "Coma alguma coisa", "f": "Clique no pão, no canto da tela. De barriga cheia, a vida e a mana voltam em dobro.", "quer": 1, "da": {"pao": 3}},
 		{"id": "esquiva", "t": "Esquive", "f": "Aperte {esquivar} andando para dar um salto. É assim que se escapa dos golpes fortes.", "quer": 1},
 		{"id": "ratos", "t": "Limpe o caminho da mina", "f": "Saia pelo portão oeste e derrote 5 ratos. O que cair vai para a bolsa.", "bicho": "rato", "quer": 5},
-		{"id": "sabio", "t": "Conheça o Grande Sábio", "f": "Ele luta e cuida de você sozinho. {pausa} liga e desliga a ajuda dele a qualquer hora: aperte uma vez.", "quer": 1},
+		{"id": "sabio", "t": "Conheça o Grande Sábio", "f": "Ele luta e cuida de você sozinho. Aperte {pausa} para ligar; apertando de novo, ele para. Vale a qualquer hora.", "quer": 1},
 		{"id": "ferr", "t": "Pegue as ferramentas", "f": "O Gonçalo, na ferraria da vila, tem tudo de que você precisa para os ofícios.", "quem": "Gonçalo", "quer": 1},
 		{"id": "lenha", "t": "Corte lenha", "f": "Pelo portão norte se chega à mata. Clique num salgueiro e junte 3 toras.", "rocha": "salgueiro", "item": "tora_salgueiro", "quer": 3},
 		{"id": "minerio", "t": "Minere cobre", "f": "As pedras alaranjadas ficam a oeste. Junte 6 minérios de cobre.", "rocha": "cobre", "item": "min_cobre", "quer": 6},

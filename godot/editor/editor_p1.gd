@@ -30,6 +30,7 @@ const VAOS := [["4", "Portão grande (4 tiles)"], ["3", "Portão médio (3 tiles
 const ARQUIVOS := ["maps/mundo.txt", "predios.json", "cidade.json", "regioes.json", "acampamentos.json", "monstros.json", "saque.json", "quests.json", "falas.json", "ajustes.json", "spawns.json", "continente.json", "niveis_zonas.json",
 	"rochas.json", "arvores.json", "colmeias.json", "pesqueiros.json", "mochilas.json"]
 const EditorDados := preload("res://editor/editor_dados.gd")
+const Cenario := preload("res://scripts/world/cenario.gd")
 const TEXTOS := ["ilhas.json", "niveis_zonas.json", "lojas_interior.json", "mochilas.json", "balanceamento.json", "interiores.json", "madeiras.json", "metais.json", "rochas.json", "arvores.json", "categorias.json", "colmeias.json", "pesqueiros.json", "peixes.json", "bolsas.json", "conversas.json", "peles_predio.json", "tipos_predio.json", "aparencia.json", "rendimento.json", "ajustes.json", "spawns.json", "regioes.json", "acampamentos.json", "cidade.json", "predios.json", "falas.json", "monstros.json", "quests.json", "saque.json"]
 ## URL do GitHub para verificação de versão (raw do repositório).
 const GITHUB_RAW := "https://raw.githubusercontent.com/guigatoledo/arson/main/godot/data"
