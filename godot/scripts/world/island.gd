@@ -89,7 +89,7 @@ func _ready() -> void:
 	if Conta.logado():
 		Chars.migrate()
 	var testing: bool = Array(OS.get_cmdline_user_args()).any(func(a): return str(a).begins_with("--teste")) or DisplayServer.get_name() == "headless"
-	if "--teste-titulo" in OS.get_cmdline_user_args() or "--teste-conta-telas" in OS.get_cmdline_user_args() or "--teste-inicio-app" in OS.get_cmdline_user_args() or "--teste-abertura" in OS.get_cmdline_user_args():
+	if "--teste-titulo" in OS.get_cmdline_user_args() or "--teste-conta-telas" in OS.get_cmdline_user_args() or "--teste-foco" in OS.get_cmdline_user_args() or "--teste-inicio-app" in OS.get_cmdline_user_args() or "--teste-abertura" in OS.get_cmdline_user_args():
 		testing = false
 	if testing:
 		if not Chars.info(1).existe:
@@ -137,6 +137,8 @@ func _ready() -> void:
 	ts.inicio_app = AppUpdate.no_pc() or "--teste-inicio-app" in _test_args()
 	add_child(ts)
 	ts.setup()
+	if "--teste-foco" in _test_args():
+		preload("res://scripts/world/teste_foco.gd").ligar(get_tree())
 	if "--teste-conta-telas" in _test_args():
 		preload("res://scripts/world/teste_conta.gd").telas(ts)
 	Boot.step("tela inicial montada")
@@ -155,8 +157,10 @@ func _ready() -> void:
 		await get_tree().create_timer(0.5).timeout
 		Chars.delete(3)
 		ts._show_create(3)
+		ts._ir_etapa("classe")
 		ts._select(MageClass.CRIAVEIS[0])
 		print("TESTE titulo cartas=", ts._cards.size(), " criaveis=", MageClass.CRIAVEIS)
+		ts._ir_etapa("nome")
 		ts._name.text = "Aguinha"
 		ts._create()
 		await get_tree().create_timer(0.5).timeout

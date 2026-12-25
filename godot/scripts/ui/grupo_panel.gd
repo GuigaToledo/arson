@@ -7,6 +7,7 @@ var player: Player
 var _caixa: PanelContainer
 var _col: VBoxContainer
 var _convite := {}
+var _na_aba := false
 
 
 func _enter_tree() -> void:
@@ -23,7 +24,33 @@ func aberto() -> bool:
 	return _caixa != null
 
 
+## Dentro da aba Grupo do menu: a mesma janela, sem fechar nem título.
+func embutir(onde: Control) -> void:
+	if _caixa != null:
+		_caixa.queue_free()
+	_na_aba = true
+	_caixa = PanelContainer.new()
+	_caixa.add_theme_stylebox_override("panel", UiKit.cartao(false, 18.0))
+	_caixa.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_caixa.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	onde.add_child(_caixa)
+	onde.move_child(_caixa, 0)
+	_col = VBoxContainer.new()
+	_col.add_theme_constant_override("separation", 8)
+	_caixa.add_child(_col)
+	_montar()
+
+
+func soltar() -> void:
+	if _na_aba:
+		_na_aba = false
+		_caixa.queue_free()
+		_caixa = null
+
+
 func toggle() -> void:
+	if _na_aba:
+		return
 	if _caixa != null:
 		_caixa.queue_free()
 		_caixa = null
@@ -99,8 +126,9 @@ func _montar() -> void:
 			b.custom_minimum_size = Vector2(96, 32)
 			h2.add_child(b)
 			_col.add_child(h2)
-	_col.add_child(UiKit.sep())
-	_col.add_child(UiKit.button("Fechar", toggle, 14, true))
+	if not _na_aba:
+		_col.add_child(UiKit.sep())
+		_col.add_child(UiKit.button("Fechar", toggle, 14, true))
 	for c in _col.get_children():
 		if c is Label:
 			(c as Label).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

@@ -357,9 +357,12 @@ func start_game(slot: int) -> void:
 		if str(arg3).begins_with("--teste-troca-dupla="):
 			preload("res://scripts/ui/trade_panel.gd").testar_dupla(str(arg3).split("=")[1])
 	hud.game_menu = gm
+	gm.hud = hud
 	gm.on_chat = hud._open_chat
 	gm.on_equip = hud._toggle_panel
 	gm.on_full = hud._fullscreen
+	if "--teste-fotomenu" in _test_args():
+		preload("res://scripts/world/fotos_menu.gd").rodar(self, hud, _test_args())
 	if "--teste-noite" in OS.get_cmdline_user_args():
 		DayNight.force = 0.85
 	if "--teste-ui" in OS.get_cmdline_user_args():

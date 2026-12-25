@@ -1,0 +1,56 @@
+extends RefCounted
+## Fotos do menu do jogo (--teste-fotomenu, e --so=aba para uma só): grava user://menu/<aba>.jpg. Sem class_name.
+
+const NOMES := ["Korvath", "Lysandra", "Mordrek", "Aurel", "Nyx", "Thalor", "Vespera", "Drakan", "Ilmare", "Sombra", "Eldrin", "Kaelis", "Orwen", "Zephira", "Balthus", "Morgana", "Ravenor", "Selune", "Torvald", "Ysolde"]
+
+
+## Lista de mentira do Top Rank, só para as fotos e os testes.
+static func lista(categoria: String) -> Dictionary:
+	var l := []
+	var topo: float = {"nivel": 612.0, "magia": 388.0, "dano": 81400000.0, "cura": 9120000.0}.get(categoria, 240.0)
+	for i in 100:
+		var voc: String = ["arcanista", "necromancer", "druida"][(i * 7 + i / 3) % 3]
+		var n: String = NOMES[i % NOMES.size()] + ("" if i < NOMES.size() else ["", " II", " III", " IV", " V"][i / NOMES.size()])
+		l.append({"pos": i + 1, "nome": n, "classe": "fogo", "vocacao": voc, "valor": floorf(topo * pow(0.965, i)), "nivel": 600 - i * 4})
+	return {"ok": true, "erro": "", "lista": l, "eu": {"pos": 137, "valor": floorf(topo * 0.006) + 12.0}, "quando": 0}
+
+
+static func rodar(ilha: Node, hud: Hud, args: Array) -> void:
+	var tree := ilha.get_tree()
+	var pl: Player = hud.player
+	await tree.create_timer(1.0).timeout
+	pl.immortal_t = 99999.0
+	pl.level = 60
+	pl.skills.magia = [48, 0.0]
+	pl.gold = 1254300
+	pl._recalc()
+	var so := ""
+	for a in args:
+		if str(a).begins_with("--so="):
+			so = str(a).substr(5)
+	preload("res://scripts/ui/menu_rank.gd").de_mentira = lista
+	DirAccess.make_dir_recursive_absolute("user://menu")
+	var gm: GameMenu = hud.game_menu
+	Foco.modo = "teclado"
+	var passos := []
+	for a in GameMenu.ABAS:
+		passos.append([a[0], gm.abrir.bind(a[0])])
+	passos.append(["rank_producao", func(): gm.abrir("rank"); gm._rank_onde.get_child(0).trocar("producao:ferraria")])
+	passos.append(["ajustes_teclas", func(): gm.abrir("ajustes"); gm._secao(gm._ajustes, "teclas")])
+	passos.append(["ajustes_conta", func(): gm.abrir("ajustes"); gm._secao(gm._ajustes, "conta")])
+	passos.append(["sistema_sair", func(): gm.abrir("sistema"); gm._secao(gm._sistema, "sair")])
+	passos.append(["sistema_diag", func(): gm.abrir("sistema"); gm._secao(gm._sistema, "diag")])
+	passos.append(["bolsa_rapida", func(): gm.toggle(); hud.panel.toggle()])
+	passos.append(["mapa_rapido", func(): hud.panel.toggle(); hud.mapa_grande()])
+	passos.append(["jogo", func(): hud.mapa_grande()])
+	for p in passos:
+		if so != "" and not str(p[0]) in so.split(","):
+			continue
+		p[1].call()
+		await tree.create_timer(1.2, true, false, true).timeout
+		for i in 3:
+			await RenderingServer.frame_post_draw
+		ilha.get_viewport().get_texture().get_image().save_jpg("user://menu/%s.jpg" % p[0], 0.88)
+		print("FOTOMENU ", p[0])
+	print("FOTOSMENU ok")
+	tree.quit()

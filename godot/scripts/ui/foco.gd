@@ -6,7 +6,8 @@ extends Node
 ## Q e E / LB e RB trocam de aba; o analógico direito e PageUp / PageDown rolam.
 ##
 ## Marcas (set_meta) num Control: "foco_pula" (não entra, nem o que está dentro), "foco_primeiro" (onde o foco começa),
-## "foco" (entra mesmo sem ser botão; clique simulado), "foco_clique" (botão que ouve o clique do mouse, não o pressed), "foco_abas" (fila de abas, posta pelo UiKit.abas).
+## "foco" (entra mesmo sem ser botão; clique simulado), "foco_clique" (botão que ouve o clique do mouse, não o pressed), "foco_abas" (fila de abas, posta pelo UiKit.abas),
+## "foco_ao_pousar" (função chamada quando o foco chega).
 ## Desenho próprio com vários pontos: foco_pontos() -> [[id, Rect2], ...], foco_usar(id) e, se quiser, foco_em(id).
 
 signal mudou      # trocou entre mouse, teclado e controle
@@ -41,7 +42,8 @@ var _botao_dir := -1
 
 
 # ------------------------------------------------------------ para as telas
-## Põe uma janela sob o foco. opções: "prende" (tela cheia: segura andar, magias e poções), "abas" (recebe -1 ou +1), "start".
+## Põe uma janela sob o foco. opções: "prende" (tela cheia: segura andar, magias e poções), "abas" (recebe -1 ou +1), "start",
+## "teclas" (recebe a tecla que ninguém usou; verdadeiro = usou).
 static func janela(raiz: Control, voltar: Callable, opcoes := {}) -> void:
 	_ligar()
 	for j in _janelas:
@@ -52,7 +54,7 @@ static func janela(raiz: Control, voltar: Callable, opcoes := {}) -> void:
 			return
 	_conta += 1
 	_janelas.append({"raiz": raiz, "voltar": voltar, "abas": opcoes.get("abas", Callable()), "prende": bool(opcoes.get("prende", false)),
-		"start": opcoes.get("start", Callable()), "ordem": _conta, "via": false, "alvo": null, "id": null, "onde": Rect2()})
+		"start": opcoes.get("start", Callable()), "teclas": opcoes.get("teclas", Callable()), "ordem": _conta, "via": false, "alvo": null, "id": null, "onde": Rect2()})
 
 
 ## Uma tela que segura o teclado inteiro está aberta: o personagem não anda, não lança magia nem bebe poção.
@@ -253,6 +255,8 @@ func _pousar(j: Dictionary, a: Dictionary) -> void:
 		(c as LineEdit).caret_column = (c as LineEdit).text.length()
 	elif dono != null and j.raiz.is_ancestor_of(dono):
 		dono.release_focus()
+	if c.has_meta("foco_ao_pousar"):
+		(c.get_meta("foco_ao_pousar") as Callable).call()
 	if a.id != null and c.has_method("foco_em"):
 		c.call("foco_em", a.id)
 
@@ -476,9 +480,9 @@ func _tecla(k: InputEventKey, j: Dictionary) -> bool:
 	var escreve := dono is LineEdit or dono is TextEdit
 	if escreve and not j.raiz.is_ancestor_of(dono):
 		return false                                   # a pessoa está no bate-papo
-	if k.ctrl_pressed or k.alt_pressed or k.meta_pressed:
-		return false
 	var kc := k.physical_keycode if k.physical_keycode != 0 else k.keycode
+	if k.ctrl_pressed or k.alt_pressed or k.meta_pressed:
+		return bool(j.prende) and not escreve and Player.casa_da_tecla(kc, k.alt_pressed, k.ctrl_pressed) >= 0      # Alt + 1 é magia
 	var dir := Vector2.ZERO
 	if SETAS.has(kc):
 		dir = SETAS[kc]
@@ -541,7 +545,13 @@ func _tecla(k: InputEventKey, j: Dictionary) -> bool:
 			if r != null:
 				r.scroll_vertical += int(r.size.y * 0.8) * (-1 if kc == KEY_PAGEUP else 1)
 			return true
-	return false
+	if escreve:
+		return false
+	var cb: Callable = j.teclas
+	if cb.is_valid() and not k.echo and bool(cb.call(kc)):
+		return true
+	# tela cheia aberta: nenhuma tecla chega ao personagem (magia, poção, esquiva, templo)
+	return bool(j.prende) and not (kc in [KEY_F11, KEY_F12] or (kc == KEY_F2 and GameMaster.ativo()))
 
 
 ## Mexeu no teclado: o anel aparece. A tecla que só faz aparecer não anda (o foco pousa no lugar de sempre).

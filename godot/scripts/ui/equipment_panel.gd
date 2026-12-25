@@ -144,7 +144,8 @@ func _build() -> void:
 	var gap2 := Control.new()
 	gap2.custom_minimum_size = Vector2(8, 0)
 	top.add_child(gap2)
-	var close := UiKit.button("X", toggle, 16, true)
+	var close := UiKit.button("X", toggle, 16)
+	_bt_fechar = close
 	close.custom_minimum_size = Vector2(38, 30)
 	top.add_child(close)
 

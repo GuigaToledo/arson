@@ -66,6 +66,13 @@ func _atualizar() -> void:
 		_lista.add_child(_txt("Nenhum jogador encontrado.", 12, Color(0.7, 0.65, 0.8)))
 
 
+func _menu_do_jogo() -> GameMenu:
+	for n in get_tree().root.find_children("*", "CanvasLayer", true, false):
+		if n is GameMenu:
+			return n
+	return null
+
+
 func _aba_jogadores() -> Control:
 	var v := VBoxContainer.new()
 	_busca = LineEdit.new()
@@ -103,6 +110,23 @@ func _aba_jogadores() -> Control:
 			gm.teleportar(Iso.to_grid(outros[i].global_position) + Vector2(1, 1)))
 	h.add_child(ir)
 	v.add_child(h)
+	var h2 := HBoxContainer.new()
+	var copiar := Button.new()
+	copiar.text = "Copiar código do progresso"
+	copiar.pressed.connect(func():
+		var m := _menu_do_jogo()
+		if m != null:
+			DisplayServer.clipboard_set(m._export_code()))
+	h2.add_child(copiar)
+	var colar := Button.new()
+	colar.text = "Importar código copiado"
+	colar.tooltip_text = "Troca o progresso deste personagem pelo do código que está na área de transferência."
+	colar.pressed.connect(func():
+		var m := _menu_do_jogo()
+		if m != null:
+			m.import_code(DisplayServer.clipboard_get()))
+	h2.add_child(colar)
+	v.add_child(h2)
 	v.add_child(_txt("Mudar nível, curar, reviver e trazer um jogador até você: aba Moderação (pede o token de administrador).", 11, Color(0.7, 0.62, 0.8)))
 	return v
 

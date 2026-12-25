@@ -67,8 +67,37 @@ func _grid_page(stack: Control) -> ScrollContainer:
 	return sc
 
 
+## A bolsa mora na aba Inventário enquanto o menu está nela; soltar() devolve para a janela rápida.
+var na_aba := false
+var _bt_fechar: Button
+
+
+func embutir(onde: Control) -> void:
+	if na_aba:
+		return
+	na_aba = true
+	_bt_fechar.visible = false
+	panel.reparent(onde, false)
+	panel.custom_minimum_size = Vector2.ZERO
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	panel.visible = true
+	_lay_show.call_deferred()
+	_refresh()
+
+
+func soltar() -> void:
+	if not na_aba:
+		return
+	na_aba = false
+	_bt_fechar.visible = true
+	panel.reparent(self, false)
+	panel.visible = false
+	_place()
+
+
 func _place() -> void:
-	if panel == null:
+	if panel == null or na_aba:
 		return
 	var vp := get_viewport().get_visible_rect().size
 	var r := UiKit.center_rect(vp, Vector2(600, 470))
@@ -459,6 +488,8 @@ func _refresh() -> void:
 
 
 func toggle() -> void:
+	if na_aba:
+		return
 	panel.visible = not panel.visible
 	if panel.visible:
 		_place()
