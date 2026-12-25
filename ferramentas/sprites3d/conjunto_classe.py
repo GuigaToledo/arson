@@ -1,26 +1,28 @@
 # Conjuntos por classe (godot/data/conjuntos_classe.json) vestidos no corpo do jogo. Posa o corpo uma vez por quadro e
 # fotografa todas as peças nas 8 direções numa imagem só (cópias instanciadas, cada uma na sua célula de 256 px).
-# uso: blender -b --factory-startup --python conjunto_classe.py -- <pasta> <classe> <n 0..20> <teste|jogo|icones|retrato> [anim,anim]
+# uso: blender -b --factory-startup --python conjunto_classe.py -- <pasta> <classe> <n 0..20, ou "dez" para o nível 10> <teste|jogo|icones|retrato> [anim,anim]
 #      NUVEM = nuvem.blend (de primordial_vento_pecas.py), para a pose sentada. Depois: python conjunto_folhas.py <pasta> <classe> <n>
 import bpy, sys, os, math, json, time, random, glob
 import numpy as np
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
-A = sys.argv[sys.argv.index("--") + 1:]; OUT, CLASSE, N, MODO = A[0], A[1], int(A[2]), A[3]; SO = A[4].split(",") if len(A) > 4 else None
+A = sys.argv[sys.argv.index("--") + 1:]; DEZ = A[2] == "dez"; OUT, CLASSE, N, MODO = A[0], A[1], 0 if DEZ else int(A[2]), A[3]; SO = A[4].split(",") if len(A) > 4 else None
 bpy.ops.wm.read_factory_settings(use_empty=True)
 import rig, maos, roupas
 from mathutils import Vector as V, Matrix
 import conj_base as B
 from conj_base import C, hx
 AQUI = os.path.dirname(os.path.abspath(__file__)); sc = bpy.context.scene
-spec = json.load(open(os.path.join(AQUI, "..", "..", "godot", "data", "conjuntos_classe.json"), encoding="utf8"))["conjuntos"][CLASSE]; spec = [c for c in spec if c["nivel"] == (N * 25 or 1)][0]
+spec = json.load(open(os.path.join(AQUI, "..", "..", "godot", "data", "conjuntos_classe.json"), encoding="utf8"))["conjuntos"][CLASSE]; spec = [c for c in spec if c["nivel"] == (10 if DEZ else N * 25 or 1)][0]
 R = rig.carregar(); arm, body = R.arm, R.body
 C.arm, C.body, C.n, C.t, C.enf = arm, body, N, N / 20, spec["enfeites"]; C.cor, C.det, C.luz = hx(spec["cor"], .045), hx(spec["detalhe"], .10), hx(spec["brilho"]); C.classe = CLASSE; C.icone = MODO == "icones"; C.nome = spec["nome"]; C.R = random.Random(N)
 mod = __import__({"necromancer": "conj_necro", "arcanista": "conj_arcano", "druida": "conj_druida"}[CLASSE]); import conj_itens
-B.C = C; mod.materiais()
+B.C = C
+if DEZ: import conj_dez; ROUPA = conj_dez.preparar(mod)
+else: mod.materiais(); ROUPA = mod.PECAS
 ESCUDO = CLASSE != "arcanista"                               # necromancer e druida levam escudo; o arcanista, livro
 PECAS = {}
 t0 = time.time()
-for nome, f in list(mod.PECAS.items()) + [("arma", conj_itens.arma), ("secundaria", conj_itens.secundaria), ("mochila", conj_itens.mochila)] + ([("anel", conj_itens.anel), ("amuleto", conj_itens.amuleto)] if MODO == "icones" else []):
+for nome, f in list(ROUPA.items()) + [("arma", conj_itens.arma), ("secundaria", conj_itens.secundaria), ("mochila", conj_itens.mochila)] + ([("anel", conj_itens.anel), ("amuleto", conj_itens.amuleto)] if MODO == "icones" else []):
     C.lista = []; f(); PECAS[nome] = C.lista
 print("MODELADO %.1fs" % (time.time() - t0), {k: len(v) for k, v in PECAS.items()}, flush=True)
 C.lista = []

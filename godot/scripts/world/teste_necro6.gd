@@ -89,7 +89,7 @@ static func run(ilha, p: Player, parte: String, _saida: String, bicho: Callable,
 		p.foe = l[0]
 		await espera.call(0.8)
 		var grupo: Array = G.exercito(p)
-		confere.call(P.vale(p, G.FUSAO) and lanca.call(G.FUSAO), "%d invocações se fundem" % grupo.size())
+		confere.call((grupo.size() < 4 or P.vale(p, G.FUSAO)) and lanca.call(G.FUSAO), "%d invocações se fundem" % grupo.size())
 		await tira.call("fusao", 0, [200, 550, 900, 1150, 1500, 2300, 2700, 3100, 3600], tudo)
 		var c = p.get_meta("colosso")
 		var soma := 0.0

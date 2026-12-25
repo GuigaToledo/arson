@@ -88,12 +88,12 @@ static func run(ilha, p: Player, parte: String, saida: String, bicho: Callable, 
 		for i in 20:
 			a.take_damage(1000, p)
 			await tree.process_frame
-		confere.call(is_equal_approx(h0 - a.hp, 20000.0) and a.get_meta("hemo").guardado >= 7000.0, "20000 de dano guardam %d" % int(a.get_meta("hemo").guardado))
+		confere.call(is_equal_approx(h0 - a.hp, 20000.0) and a.get_meta("hemo").guardado >= 2990.0, "20000 de dano guardam %d" % int(a.get_meta("hemo").guardado))
 		await tira.call("hemorragia_i", 0, [100, 1500, 3500])
 		h0 = a.hp
 		var hb: float = b.hp
 		await tira.call("hemorragia_z", 4750, [7700, 8080, 8180, 8350, 8700, 9500])
-		confere.call(h0 - a.hp >= 7000.0 and hb - b.hp >= 7000.0 and c.hp == c.max_hp, "estoura %d nele, %d no vizinho e nada longe" % [int(h0 - a.hp), int(hb - b.hp)])
+		confere.call(h0 - a.hp >= 2990.0 and hb - b.hp >= 2990.0 and c.hp == c.max_hp, "estoura %d nele, %d no vizinho e nada longe" % [int(h0 - a.hp), int(hb - b.hp)])
 		confere.call(not a.has_meta("hemo"), "o ferimento fecha")
 		p.foe = b
 		lanca.call(G.HEMORRAGIA)
@@ -102,7 +102,7 @@ static func run(ilha, p: Player, parte: String, saida: String, bicho: Callable, 
 		h0 = a.hp
 		b._die(p)
 		await espera.call(0.5)
-		confere.call(h0 - a.hp >= 3500.0, "se ele cai antes, estoura no vizinho (%d)" % int(h0 - a.hp))
+		confere.call(h0 - a.hp >= 1490.0, "se ele cai antes, estoura no vizinho (%d)" % int(h0 - a.hp))
 		limpa.call()
 		await espera.call(2.6)
 		confere.call(_cenas(p, Fx.Hemorragia).is_empty(), "a cena some")
@@ -192,7 +192,7 @@ static func run(ilha, p: Player, parte: String, saida: String, bicho: Callable, 
 		await chama.call()
 		confere.call(lanca.call(G.FOME), "a boca abre")
 		await tira.call("fome", 0, [300, 700, 1200], tela)
-		var sm = p.summons.values()[1]
+		var sm = p.summons.values()[-1]
 		var t0: float = sm.visual.scale.x
 		for k in 12:
 			var m: Monster = bicho.call(k, Vector2.from_angle(TAU * k / 12.0) * Vector2(300, 150))

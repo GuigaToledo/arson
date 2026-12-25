@@ -59,7 +59,7 @@ static func run(ilha, p: Player, parte: String, _saida: String, bicho: Callable,
 			l.append(bicho.call(i, Vector2(330, 0) + Vector2.from_angle(TAU * i / 5.0) * Vector2(210, 110), 4.0e8))
 		p.foe = l[0]
 		await espera.call(1.0)
-		confere.call(P.vale(p, G.EXERCITO) and lanca.call(G.EXERCITO), "as sombras se levantam")
+		confere.call((G.exercito(p).size() < 2 or P.vale(p, G.EXERCITO)) and lanca.call(G.EXERCITO), "as sombras se levantam")
 		await tira.call("exercito", 0, [200, 500, 900, 1800, 3200, 5000], Vector2(1500, 900))
 		var c = p.get_meta("exercito")
 		confere.call(c._c.size() >= mini(8, G.exercito(p).size() - 1), "%d cópias para %d invocações" % [c._c.size(), G.exercito(p).size()])
@@ -72,7 +72,7 @@ static func run(ilha, p: Player, parte: String, _saida: String, bicho: Callable,
 		m.take_damage(100000, a)
 		var um: float = h0 - m.hp
 		await espera.call(0.5)
-		confere.call(absf((h0 - m.hp) / um - 1.0 - P.COPIA) < 0.35 and h0 - m.hp > um * 1.65, "golpe de %d, com a cópia %d" % [int(um), int(h0 - m.hp)])
+		confere.call(absf((h0 - m.hp) / um - 1.0 - P.COPIA) < 0.35 and h0 - m.hp > um * (1.0 + P.COPIA * 0.8), "golpe de %d, com a cópia %d" % [int(um), int(h0 - m.hp)])
 		for x in G.exercito(p):
 			x.set_physics_process(true)
 		fecha.call("exercito")

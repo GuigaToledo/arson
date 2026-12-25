@@ -3,7 +3,7 @@
 # Cada conjunto tem 25 min por tentativa e 3 tentativas; se falhar, anota e segue para o próximo.
 S=${TRAB:?}; W=$(cygpath -m "$S"); P=${PY:?}
 B="/c/Program Files (x86)/Steam/steamapps/common/Blender/blender.exe"; D=$S/producao.txt; cd "$(dirname "$0")/../.."
-for x in "$@"; do cl=${x%%:*}; n=${x##*:}; [ $n = 0 ] && nv=1 || nv=$((n*25)); t0=$SECONDS; J=jg_$cl$n; I=ic_$cl$n
+for x in "$@"; do cl=${x%%:*}; n=${x##*:}; case $n in 0) nv=1;; dez) nv=10;; *) nv=$((n*25));; esac; t0=$SECONDS; J=jg_$cl$n; I=ic_$cl$n
 [ -f $S/pronto_$cl$n ] && continue; mkdir -p $S/$J $S/$I; ok=0
 for t in 1 2 3; do
 timeout -k 10 1500 "$B" -b --factory-startup --python ferramentas/sprites3d/conjunto_classe.py -- $W/$J $cl $n jogo > $S/bui_$J.txt 2>&1
