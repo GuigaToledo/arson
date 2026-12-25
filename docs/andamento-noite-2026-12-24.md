@@ -94,3 +94,10 @@ O contrato já existe em `godot/scripts/net/conta.gd`; falta o miolo.
 4. Oferecer levar os personagens deste computador para a conta, com cópia guardada. Continua dando para jogar sem conta.
 5. Trocar as três consultas de 15 s de `player_identity.gd` por uma só a cada 60 s (senão 10 jogadores passam do limite grátis).
 6. Nomes sem repetir e Top Rank: nível, magia, produção, maior dano e maior cura por segundo.
+
+## 24/12, 23h: v0.26.78, contas e Top Rank
+
+- O primeiro código do login entrou no ramo `conta` às 20h06, feito por outra ferramenta enquanto o limite do Claude estava esgotado. Revisei e corrigi: senha embaralhada 120 mil vezes (eram 2.500); trocar ou recuperar a senha tira quem estava conectado; código de recuperação vale uma vez; 8 erros travam só para quem errou; sessão guardada como resumo; a conta joga em um computador por vez, porque o baú é um só; levar o personagem para a conta move em vez de copiar (não duplica itens); computador novo busca os personagens antes de mostrar a lista; fechar o jogo guarda em até 5 s; cópias antigas de hora em hora (12).
+- Provas: `--teste-conta-rede` com o servidor local (dois computadores de mentira, 30 conferências), `--teste-conta` e `--teste-scripts` no 4.7.2 e no 4.4.1, SINAL ok.
+- Worker publicado: versão 82002fca (anterior a6bea46f). Na máquina: `arson conta ver|codigo|soltar|voltar|suspender|liberar QUEM`.
+- Limite conhecido: o progresso ainda é calculado no computador do jogador; e quem joga sem conta pode usar um nome que já tem dono.

@@ -7,12 +7,19 @@ extends RefCounted
 
 const API := "https://arson-sinal.arson-rpg.workers.dev"
 const SESSAO := "user://conta_sessao.json"
-const ITER := 2500
+const LEVADOS := "user://levados_para_conta/"
+## Quantas vezes a senha é embaralhada: quem roubasse o banco do servidor levaria anos para adivinhar uma senha boa.
+const ITER := 120000
 
 static var _usuario := ""
 static var _token := ""
 static var _estado := ""
 static var _marca := {}
+## Endereço do servidor (os testes trocam por um deste computador).
+static var api := API
+## A sessão venceu ou foi encerrada por outra pessoa com a senha: a tela pede para entrar de novo.
+static var venceu := false
+static var _guardando := false
 
 
 static func logado() -> bool:
@@ -137,7 +144,11 @@ static func trocar_senha(atual: String, nova: String) -> Dictionary:
 
 static func sair() -> void:
 	if logado():
-		await _pedir("/conta/sair", HTTPClient.METHOD_POST, {})
+		await _pedir("/conta/sair", HTTPClient.METHOD_POST, {}, 6.0)
+	_esquecer()
+
+
+static func _esquecer() -> void:
 	_usuario = ""
 	_token = ""
 	_estado = ""
@@ -177,30 +188,87 @@ static func ranking(categoria: String) -> Dictionary:
 static func apagar(vaga: int) -> Dictionary:
 	if not logado():
 		return {"ok": true, "erro": ""}
-	return await _pedir("/conta/apagar", HTTPClient.METHOD_POST, {"vaga": vaga})
+	var r := await _pedir("/conta/apagar", HTTPClient.METHOD_POST, {"vaga": vaga})
+	if r.get("ok", false):
+		_marca.erase(vaga)
+		_gravar_num(_rev_arq(vaga), 0)
+	return r
+
+
+## Traz para este computador os personagens da conta que estão mais novos no servidor (e tira os que foram apagados
+## em outro). Chamada antes de mostrar a tela de personagens. Sem internet, ficam os daqui.
+static func sincronizar() -> Dictionary:
+	if not logado():
+		return {"ok": true, "erro": ""}
+	var r := await _pedir("/conta/lista", HTTPClient.METHOD_POST, {})
+	if not r.get("ok", false):
+		if venceu:
+			_esquecer()
+		return r
+	var la := {}
+	for p in r.get("personagens", []):
+		if p is Dictionary:
+			la[int(p.get("vaga", 0))] = int(p.get("revisao", 0))
+	for n in range(1, Chars.MAX + 1):
+		var daqui := _ler_num(_rev_arq(n))
+		if la.has(n) and (int(la[n]) > daqui or not FileAccess.file_exists(Chars.path(n))):
+			var c := await _pedir("/conta/pegar", HTTPClient.METHOD_POST, {"vaga": n})
+			if not c.get("ok", false):
+				return c
+			_aplicar(n, c, false)
+		elif not la.has(n) and daqui > 0:
+			_copia(Chars.path(n))
+			Chars.delete(n)
+			_gravar_num(_rev_arq(n), 0)
+	return r
 
 
 static func soltar(vaga: int) -> Dictionary:
 	if not logado():
 		return {"ok": true, "erro": ""}
-	var r := await _pedir("/conta/soltar", HTTPClient.METHOD_POST, {"vaga": vaga})
-	return r
+	return await _pedir("/conta/soltar", HTTPClient.METHOD_POST, {"vaga": vaga}, 3.0)
+
+
+## Fecha o jogo guardando antes o personagem. Os botões de sair chamam isto em vez de get_tree().quit().
+static func fechar_jogo() -> void:
+	var arvore := Engine.get_main_loop() as SceneTree
+	var guarda := arvore.root.get_node_or_null("ContaGuarda")
+	if logado() and guarda != null:
+		guarda.fechar()
+	else:
+		for p in arvore.get_nodes_in_group("player"):
+			if p is Player:
+				p.save()
+		arvore.quit()
 
 
 ## Sobe o personagem se o arquivo mudou; senão só avisa que continua aberto aqui.
-static func guardar(vaga: int, forcar := false) -> Dictionary:
+static func guardar(vaga: int, forcar := false, espera := 20.0) -> Dictionary:
 	if not logado():
 		return {"ok": true, "erro": ""}
+	# um envio por vez: dois juntos teriam a mesma revisão e o segundo seria recusado
+	while _guardando:
+		await Engine.get_main_loop().process_frame
+	_guardando = true
+	var r := await _guardar(vaga, forcar, espera)
+	_guardando = false
+	return r
+
+
+static func _guardar(vaga: int, forcar: bool, espera: float) -> Dictionary:
 	Medidor.dps()
 	Medidor.hps()
 	var marca := _marca_de(vaga)
 	if not forcar and str(_marca.get(vaga, "")) == marca and marca != "":
 		_estado = "guardando"
-		var p := await _pedir("/conta/pulso", HTTPClient.METHOD_POST, {"vaga": vaga})
+		var p := await _pedir("/conta/pulso", HTTPClient.METHOD_POST, {"vaga": vaga}, espera)
 		_estado = "guardado" if p.get("ok", false) else "sem_internet"
 		return p
 	_estado = "guardando"
 	var info := Chars.info(vaga)
+	if not info.existe:
+		_estado = "guardado"
+		return {"ok": true, "erro": ""}
 	var r := await _pedir("/conta/guardar", HTTPClient.METHOD_POST, {
 		"vaga": vaga,
 		"revisao": _ler_num(_rev_arq(vaga)),
@@ -213,7 +281,7 @@ static func guardar(vaga: int, forcar := false) -> Dictionary:
 		"mapa": _b64(Chars.mapa(vaga)),
 		"casa": _b64(HouseStore.arquivo),
 		"recordes": _recordes(vaga),
-	})
+	}, espera)
 	if r.get("ok", false):
 		_gravar_num(_rev_arq(vaga), int(r.get("revisao", 0)))
 		if int(r.get("revisao_casa", 0)) > 0 and str(r.get("casa", "")) == "":
@@ -223,7 +291,7 @@ static func guardar(vaga: int, forcar := false) -> Dictionary:
 			_gravar_num(_rev_casa_arq(), int(r.get("revisao_casa", 0)))
 			HouseStore._lido = ""
 			HouseStore.carregar()
-		_marca[vaga] = _marca_de(vaga)
+		_marca[vaga] = marca
 		_estado = "guardado"
 	elif str(r.get("cfg", "")) != "":
 		_copia(Chars.path(vaga))
@@ -234,29 +302,56 @@ static func guardar(vaga: int, forcar := false) -> Dictionary:
 	return r
 
 
-## Leva os personagens deste computador para a conta. Os originais continuam em user://
-## e uma segunda cópia fica na pasta da conta.
+## Leva os personagens deste computador para a conta. Eles mudam de lugar (senão os itens existiriam duas vezes); os
+## arquivos de antes ficam guardados em user://levados_para_conta/. Nome que já tem dono ganha um número no fim.
 static func importar_deste_computador() -> Dictionary:
 	if not logado():
 		return {"ok": false, "erro": "Entre na conta primeiro."}
-	var copia := Chars.raiz + "copia_deste_computador/"
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(copia))
+	DirAccess.make_dir_recursive_absolute(LEVADOS)
+	var trocados: Array = []
+	var bau_antes := HouseStore.arquivo
+	if not FileAccess.file_exists(bau_antes) and _ler_num(_rev_casa_arq()) == 0:
+		_copiar("user://arson_casa.cfg", bau_antes)
+		HouseStore._lido = ""
+		HouseStore.carregar()
 	for n in range(1, Chars.MAX + 1):
-		_copiar("user://arson_p%d.cfg" % n, copia + "arson_p%d.cfg" % n)
-		_copiar("user://arson_p%d.cfg" % n, Chars.path(n))
-		_copiar("user://arson_mapa_p%d.bin" % n, copia + "arson_mapa_p%d.bin" % n)
+		var daqui := "user://arson_p%d.cfg" % n
+		if not FileAccess.file_exists(daqui) or _ler_num(_rev_arq(n)) > 0:
+			continue
+		_copiar(daqui, Chars.path(n))
 		_copiar("user://arson_mapa_p%d.bin" % n, Chars.mapa(n))
-	_copiar("user://arson_casa.cfg", copia + "arson_casa.cfg")
-	_copiar("user://arson_casa.cfg", HouseStore.arquivo)
-	HouseStore._lido = ""
-	HouseStore.carregar()
-	var ultimo := {"ok": true, "erro": ""}
-	for n in range(1, Chars.MAX + 1):
-		if FileAccess.file_exists(Chars.path(n)):
-			ultimo = await guardar(n, true)
-			if not ultimo.get("ok", false):
-				return ultimo
-	return ultimo
+		var r := await guardar(n, true)
+		var nome := str(Chars.info(n).get("nome", ""))
+		var i := 2
+		while str(r.get("codigo", "")) == "nome" and i < 40:
+			_renomear(n, "%s %d" % [nome.substr(0, 13).strip_edges(), i])
+			i += 1
+			if (await nome_livre(str(Chars.info(n).nome))).get("livre", false):
+				r = await guardar(n, true)
+		if not r.get("ok", false):
+			return r
+		if i > 2:
+			trocados.append("%s virou %s" % [nome, str(Chars.info(n).nome)])
+		_mover(daqui)
+		_mover("user://arson_mapa_p%d.bin" % n)
+	_mover("user://arson_casa.cfg")
+	return {"ok": true, "erro": "", "trocados": trocados}
+
+
+static func _renomear(vaga: int, nome: String) -> void:
+	var c := ConfigFile.new()
+	if c.load(Chars.path(vaga)) == OK:
+		c.set_value("jogador", "nome", nome)
+		c.save(Chars.path(vaga))
+
+
+static func _mover(de: String) -> void:
+	if not FileAccess.file_exists(de):
+		return
+	var para := LEVADOS + de.get_file()
+	if FileAccess.file_exists(para):
+		para += ".%d" % int(Time.get_unix_time_from_system())
+	DirAccess.rename_absolute(de, para)
 
 
 static func tem_local() -> bool:
@@ -283,6 +378,8 @@ static func teste() -> bool:
 	var a := await _derivar("segredo1", sal)
 	var b := await _derivar("segredo1", sal)
 	var c := await _derivar("segredo2", sal)
+	# conferido com o hashlib do Python
+	ok = ok and pbkdf2("segredo1".to_utf8_buffer(), sal, 1000) == "87b564dca45ada96302510a05ccf367bf708bcf0dd70180b857878b3ef3d47b3"
 	ok = ok and a.length() == 64 and a == b and a != c
 	ok = ok and _limpar_nome(" Ana   Luz ") == "Ana Luz"
 	return ok
@@ -291,6 +388,8 @@ static func teste() -> bool:
 static func _assumir(nome: String, token: String, lembrar := true) -> void:
 	_usuario = nome
 	_token = token
+	venceu = false
+	_marca.clear()
 	_usar_pasta()
 	if lembrar:
 		_gravar_sessao(true)
@@ -336,14 +435,16 @@ static func _sal(u: String) -> PackedByteArray:
 	return s.hex_decode()
 
 
-static func _pedir(rota: String, metodo: int, corpo := {}) -> Dictionary:
+static func _pedir(rota: String, metodo: int, corpo := {}, espera := 20.0) -> Dictionary:
 	var http := HTTPRequest.new()
-	http.timeout = 20.0
+	http.timeout = espera
+	http.process_mode = Node.PROCESS_MODE_ALWAYS
 	(Engine.get_main_loop() as SceneTree).root.add_child(http)
 	var hd := PackedStringArray(["Content-Type: application/json"])
 	if _token != "":
 		hd.append("x-conta: " + _token)
-	var err := http.request(API + rota, hd, metodo, "" if metodo == HTTPClient.METHOD_GET else JSON.stringify(corpo))
+	hd.append("x-inst: " + PlayerIdentity.instalacao_id())
+	var err := http.request(api + rota, hd, metodo, "" if metodo == HTTPClient.METHOD_GET else JSON.stringify(corpo))
 	if err != OK:
 		http.queue_free()
 		return {"ok": false, "erro": "Sem internet."}
@@ -355,53 +456,44 @@ static func _pedir(rota: String, metodo: int, corpo := {}) -> Dictionary:
 	var j = JSON.parse_string(PackedByteArray(res[3]).get_string_from_utf8())
 	if not j is Dictionary:
 		return {"ok": false, "erro": "O servidor de contas ainda não respondeu."}
+	if str(j.get("codigo", "")) == "sessao":
+		venceu = true
 	if int(res[1]) != 200 and str(j.get("erro", "")) == "":
 		j["ok"] = false
 		j["erro"] = "O servidor não aceitou o pedido."
 	return j
 
 
+## PBKDF2-HMAC-SHA256 (o Godot não traz pronto), fora do quadro principal para a tela não parar.
 static func _derivar(senha: String, sal: PackedByteArray) -> String:
-	# em fatias, para a tela não congelar enquanto a senha é embaralhada
-	var chave := senha.to_utf8_buffer()
-	var bloco := _hmac(chave, _juntar(sal, PackedByteArray([0, 0, 0, 1])))
-	var acc := bloco.duplicate()
-	for i in range(1, ITER):
-		bloco = _hmac(chave, bloco)
-		for k in acc.size():
-			acc[k] = acc[k] ^ bloco[k]
-		if i % 40 == 0:
-			await Engine.get_main_loop().process_frame
-	return acc.hex_encode()
+	var saida := [""]
+	var id := WorkerThreadPool.add_task(func(): saida[0] = pbkdf2(senha.to_utf8_buffer(), sal, ITER))
+	while not WorkerThreadPool.is_task_completed(id):
+		await Engine.get_main_loop().process_frame
+	WorkerThreadPool.wait_for_task_completion(id)
+	return str(saida[0])
 
 
-## HMAC-SHA256. O Godot 4.4 não traz o PBKDF2 pronto; _derivar usa isto.
-static func _hmac(chave: PackedByteArray, msg: PackedByteArray) -> PackedByteArray:
-	var k := chave
-	if k.size() > 64:
-		var hc := HashingContext.new()
-		hc.start(HashingContext.HASH_SHA256)
-		hc.update(k)
-		k = hc.finish()
-	k = k.duplicate()
-	k.resize(64)
-	var ipad := PackedByteArray()
-	var opad := PackedByteArray()
-	ipad.resize(64)
-	opad.resize(64)
-	for i in 64:
-		ipad[i] = k[i] ^ 0x36
-		opad[i] = k[i] ^ 0x5c
-	var h1 := HashingContext.new()
-	h1.start(HashingContext.HASH_SHA256)
-	h1.update(ipad)
-	h1.update(msg)
-	var interno := h1.finish()
-	var h2 := HashingContext.new()
-	h2.start(HashingContext.HASH_SHA256)
-	h2.update(opad)
-	h2.update(interno)
-	return h2.finish()
+static func pbkdf2(chave: PackedByteArray, sal: PackedByteArray, voltas: int) -> String:
+	var cr := Crypto.new()
+	var u := cr.hmac_digest(HashingContext.HASH_SHA256, chave, _juntar(sal, PackedByteArray([0, 0, 0, 1])))
+	var a := u.decode_s64(0)
+	var b := u.decode_s64(8)
+	var c := u.decode_s64(16)
+	var d := u.decode_s64(24)
+	for i in range(1, voltas):
+		u = cr.hmac_digest(HashingContext.HASH_SHA256, chave, u)
+		a ^= u.decode_s64(0)
+		b ^= u.decode_s64(8)
+		c ^= u.decode_s64(16)
+		d ^= u.decode_s64(24)
+	var o := PackedByteArray()
+	o.resize(32)
+	o.encode_s64(0, a)
+	o.encode_s64(8, b)
+	o.encode_s64(16, c)
+	o.encode_s64(24, d)
+	return o.hex_encode()
 
 
 static func _juntar(a: PackedByteArray, b: PackedByteArray) -> PackedByteArray:
@@ -506,6 +598,10 @@ static func _recordes(vaga: int) -> Array:
 			if nv > 1:
 				out.append({"categoria": "producao:" + str(k), "valor": nv})
 	out.append({"categoria": "producao", "valor": maior})
+	# poderes de teste não entram no Top Rank
+	for pl in (Engine.get_main_loop() as SceneTree).get_nodes_in_group("player"):
+		if pl is Player and not pl._real.is_empty():
+			return out
 	if Medidor.max_dps > 0:
 		out.append({"categoria": "dano", "valor": Medidor.max_dps})
 	if Medidor.max_hps > 0:

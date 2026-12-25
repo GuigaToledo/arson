@@ -15,8 +15,15 @@ const HEX32 = /^[0-9a-f]{32}$/;
 const HEX64 = /^[0-9a-f]{64}$/;
 const CAT_FIXA = new Set(["nivel", "magia", "producao", "dano", "cura"]);
 const OFICIO = /^producao:[a-z0-9_]{1,24}$/;
-const LIMITE = { criar: 5, entrar: 12, nome: 40, ranking: 40, guardar: 30 };
-const FALHAS_MAX = 8;
+const LIMITE = { criar: 5, entrar: 12, nome: 40, ranking: 40, guardar: 30, pulso: 60, admin_erro: 5 };
+const FALHAS_MAX = 8;            // por usuário e endereço
+const FALHAS_CONTA = 60;         // somando todos os endereços (assim ninguém tranca a conta dos outros com 8 erros)
+const SESSAO_MS = 30 * 24 * 3600 * 1000;
+const SESSAO_CURTA_MS = 12 * 3600 * 1000;
+const SESSOES_MAX = 10;
+const COPIA_MS = 3600 * 1000;    // uma cópia antiga por hora de jogo
+const COPIAS_MAX = 12;
+const RESERVADOS = /^(servidor|server|admin|administrador|gm|gamemaster|moderador|arson|sistema|suporte)/i;
 const BLOQUEIO_MS = 15 * 60 * 1000;
 const TRAVA_MS = 3 * 60 * 1000;
 const CAMPO_MAX = 900_000;
@@ -48,6 +55,7 @@ export function conferirNome(s) {
   if (!t) return "Escreva um nome.";
   if (t.length > 16) return "No máximo 16 caracteres.";
   if (!NOME_OK.test(t)) return "Use letras e números no nome.";
+  if (RESERVADOS.test(t)) return "Esse nome é da equipe do jogo.";
   return "";
 }
 
@@ -75,18 +83,9 @@ async function resumir(salServidor, resumoCliente) {
   return sha256hex(salServidor + ":" + resumoCliente);
 }
 
-function salFalso(usuario) {
-  // sal estável para quem não tem conta, para a resposta não dizer se o usuário existe
-  let h = 2166136261;
-  const s = "arson-sal:" + usuario;
-  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
-  const b = new Uint8Array(16);
-  let x = h >>> 0;
-  for (let i = 0; i < 16; i++) {
-    x = Math.imul(x ^ (x >>> 13), 1274126177) >>> 0;
-    b[i] = x & 255;
-  }
-  return [...b].map((n) => n.toString(16).padStart(2, "0")).join("");
+// sal estável para quem não tem conta: a resposta não diz se o usuário existe (o segredo impede refazer a conta por fora)
+async function salFalso(usuario, segredo) {
+  return (await sha256hex(`sal:${segredo || "sem"}:${usuario}`)).slice(0, 32);
 }
 
 function tokenNovo() {
@@ -128,11 +127,15 @@ function garantir(sql) {
     rec_hash TEXT NOT NULL,
     falhas INTEGER NOT NULL DEFAULT 0,
     bloqueio INTEGER NOT NULL DEFAULT 0,
+    suspensa INTEGER NOT NULL DEFAULT 0,
+    jogando TEXT NOT NULL DEFAULT '',
+    jogando_ate INTEGER NOT NULL DEFAULT 0,
     criado INTEGER NOT NULL
   )`);
   sql.exec(`CREATE TABLE IF NOT EXISTS sessoes (
     token TEXT PRIMARY KEY,
     usuario TEXT NOT NULL,
+    longa INTEGER NOT NULL DEFAULT 1,
     expira INTEGER NOT NULL
   )`);
   sql.exec(`CREATE TABLE IF NOT EXISTS personagens (
@@ -144,8 +147,6 @@ function garantir(sql) {
     vocacao TEXT NOT NULL DEFAULT '',
     nivel INTEGER NOT NULL DEFAULT 1,
     revisao INTEGER NOT NULL DEFAULT 0,
-    jogando TEXT NOT NULL DEFAULT '',
-    jogando_ate INTEGER NOT NULL DEFAULT 0,
     cfg TEXT NOT NULL DEFAULT '',
     mapa TEXT NOT NULL DEFAULT '',
     atualizado INTEGER NOT NULL DEFAULT 0,
@@ -195,7 +196,7 @@ function excedeu(taxa, tipo, ip, agora) {
     taxa.set(k, c);
   }
   c.n += 1;
-  return c.n > (LIMITE[tipo] || 20);
+  return c.n > (LIMITE[tipo] || 20) * (taxa.folga || 1);
 }
 
 function campo(s) {
@@ -204,26 +205,32 @@ function campo(s) {
   return t;
 }
 
-function travado(row, token, agora) {
-  return !!(row && row.jogando && row.jogando !== token && row.jogando_ate > agora);
+// A conta joga em um computador por vez: o baú da casa é um só para todos os personagens dela.
+function travada(conta, inst, agora) {
+  return !!(conta.jogando && conta.jogando !== inst && Number(conta.jogando_ate) > agora);
 }
 
-function sessaoDe(sql, req, agora) {
+// o servidor guarda só o resumo da chave da sessão: quem visse o banco não entraria em conta nenhuma
+async function sessaoDe(sql, req, agora) {
   const t = String(req.headers.get("x-conta") || "");
   if (!HEX64.test(t)) return null;
-  const s = um(sql, "SELECT token, usuario, expira FROM sessoes WHERE token = ?", t);
+  const r = await sha256hex(t);
+  const s = um(sql, "SELECT token, usuario, longa, expira FROM sessoes WHERE token = ?", r);
   if (!s) return null;
   if (Number(s.expira) < agora) {
-    sql.exec("DELETE FROM sessoes WHERE token = ?", t);
+    sql.exec("DELETE FROM sessoes WHERE token = ?", r);
     return null;
   }
+  const dura = Number(s.longa) ? SESSAO_MS : SESSAO_CURTA_MS;
+  if (Number(s.expira) - agora < dura * 0.9) sql.exec("UPDATE sessoes SET expira = ? WHERE token = ?", agora + dura, r);
   return s;
 }
 
-function abrirSessao(sql, usuario, lembrar, agora) {
+async function abrirSessao(sql, usuario, lembrar, agora) {
   const token = tokenNovo();
-  const expira = agora + (lembrar ? 30 : 0.5) * 24 * 3600 * 1000;
-  sql.exec("INSERT INTO sessoes (token, usuario, expira) VALUES (?, ?, ?)", token, usuario, expira);
+  sql.exec("DELETE FROM sessoes WHERE expira < ?", agora);
+  sql.exec("INSERT INTO sessoes (token, usuario, longa, expira) VALUES (?, ?, ?, ?)", await sha256hex(token), usuario, lembrar ? 1 : 0, agora + (lembrar ? SESSAO_MS : SESSAO_CURTA_MS));
+  for (const s of linhas(sql, "SELECT token FROM sessoes WHERE usuario = ? ORDER BY expira DESC", usuario).slice(SESSOES_MAX)) sql.exec("DELETE FROM sessoes WHERE token = ?", s.token);
   return token;
 }
 
@@ -233,7 +240,7 @@ function resumoPersonagens(sql, usuario) {
   }));
 }
 
-async function gravarRecorde(sql, categoria, nome, nomeChave, usuario, classe, vocacao, valor, nivel, agora) {
+function gravarRecorde(sql, categoria, nome, nomeChave, usuario, classe, vocacao, valor, nivel, agora) {
   if (!categoriaOk(categoria) || valor < 1 || valor > 2_000_000_000) return;
   const velho = um(sql, "SELECT valor FROM recordes WHERE categoria = ? AND nome_chave = ?", categoria, nomeChave);
   if (velho && Number(velho.valor) >= valor) return;
@@ -252,6 +259,8 @@ export class Contas {
     this.state = state;
     this.env = env;
     this.taxa = new Map();
+    this.taxa.folga = Number(env.FOLGA_DE_TESTE) || 1;   // só o teste local liga: ele faz em segundos o que gente faz em horas
+    this.erros = new Map();   // "usuario|ip" -> {n, ate}
     this.pronto = false;
   }
 
@@ -262,6 +271,44 @@ export class Contas {
       this.pronto = true;
     }
     return sql;
+  }
+
+  // ---- a equipe, pela máquina do servidor (comando "arson conta")
+  async admin(corpo, agora) {
+    const sql = this.sql();
+    const u = chaveUsuario(corpo.usuario);
+    const dono = u ? null : um(sql, "SELECT usuario FROM nomes WHERE nome_chave = ?", chaveNome(corpo.nome));
+    const c = um(sql, "SELECT usuario, exibicao, bloqueio, suspensa, jogando_ate, criado FROM contas WHERE usuario = ?", u || (dono ? dono.usuario : ""));
+    if (!c) return json({ ok: false, erro: "Não achei essa conta." }, 404);
+    switch (corpo.op) {
+      case "ver":
+        return json({ ok: true, usuario: c.exibicao, criada: Number(c.criado), suspensa: !!Number(c.suspensa), jogando: Number(c.jogando_ate) > agora, personagens: resumoPersonagens(sql, c.usuario),
+          copias: linhas(sql, "SELECT id, vaga, quando, length(cfg) AS tam FROM copias WHERE usuario = ? ORDER BY id DESC", c.usuario) });
+      case "codigo": {
+        const codigo = codigoRecuperacao();
+        sql.exec("UPDATE contas SET rec_hash = ?, bloqueio = 0, falhas = 0 WHERE usuario = ?", await sha256hex(codigoChave(codigo)), c.usuario);
+        return json({ ok: true, codigo });
+      }
+      case "soltar":
+        sql.exec("UPDATE contas SET jogando = '', jogando_ate = 0, bloqueio = 0, falhas = 0 WHERE usuario = ?", c.usuario);
+        return json({ ok: true });
+      case "suspender":
+      case "liberar":
+        sql.exec("UPDATE contas SET suspensa = ? WHERE usuario = ?", corpo.op === "suspender" ? 1 : 0, c.usuario);
+        if (corpo.op === "suspender") sql.exec("DELETE FROM sessoes WHERE usuario = ?", c.usuario);
+        return json({ ok: true });
+      case "voltar": {
+        const k = um(sql, "SELECT * FROM copias WHERE id = ? AND usuario = ?", Number(corpo.copia) || 0, c.usuario);
+        if (!k) return json({ ok: false, erro: "Não achei essa cópia." }, 404);
+        if (Number(c.jogando_ate) > agora) return json({ ok: false, erro: "A pessoa está jogando. Peça para ela sair." }, 409);
+        const p = um(sql, "SELECT revisao, cfg, mapa FROM personagens WHERE usuario = ? AND vaga = ?", c.usuario, Number(k.vaga));
+        if (!p) return json({ ok: false, erro: "Esse personagem foi apagado." }, 409);
+        sql.exec("INSERT INTO copias (usuario, vaga, revisao, quando, cfg, mapa) VALUES (?, ?, ?, ?, ?, ?)", c.usuario, Number(k.vaga), Number(p.revisao), agora, p.cfg, p.mapa);
+        sql.exec("UPDATE personagens SET cfg = ?, mapa = ?, revisao = revisao + 1, atualizado = ? WHERE usuario = ? AND vaga = ?", k.cfg, k.mapa, agora, c.usuario, Number(k.vaga));
+        return json({ ok: true });
+      }
+    }
+    return json({ ok: false, erro: "Ordem desconhecida." }, 400);
   }
 
   async fetch(req) {
@@ -278,7 +325,7 @@ export class Contas {
       if (erro) return json({ ok: false, erro }, 400);
       const u = chaveUsuario(url.searchParams.get("u"));
       const c = um(sql, "SELECT sal_cliente FROM contas WHERE usuario = ?", u);
-      return json({ ok: true, sal: c ? c.sal_cliente : salFalso(u), erro: "" });
+      return json({ ok: true, sal: c ? c.sal_cliente : await salFalso(u, this.env.SERVIDOR_TOKEN), erro: "" });
     }
 
     if (req.method === "GET" && rota === "/conta/nome") {
@@ -288,8 +335,7 @@ export class Contas {
       if (erro) return json({ ok: true, livre: false, erro });
       const ch = chaveNome(bruto);
       const dono = um(sql, "SELECT usuario, vaga FROM nomes WHERE nome_chave = ?", ch);
-      const token = String(req.headers.get("x-conta") || "");
-      const s = HEX64.test(token) ? um(sql, "SELECT usuario FROM sessoes WHERE token = ?", token) : null;
+      const s = await sessaoDe(sql, req, agora);
       const meu = dono && s && dono.usuario === s.usuario;
       return json({ ok: true, livre: !dono || meu, erro: dono && !meu ? "Esse nome já está em uso." : "" });
     }
@@ -314,12 +360,23 @@ export class Contas {
 
     let corpo = {};
     if (req.method === "POST") {
-      const tam = Number(req.headers.get("content-length") || 0);
-      if (tam > 3_000_000) return json({ ok: false, erro: "Pedido grande demais." }, 413);
-      corpo = await req.json().catch(() => null);
+      if (Number(req.headers.get("content-length") || 0) > 3_000_000) return json({ ok: false, erro: "Pedido grande demais." }, 413);
+      const texto = await req.text();
+      if (texto.length > 3_000_000) return json({ ok: false, erro: "Pedido grande demais." }, 413);
+      try { corpo = JSON.parse(texto); } catch (e) { corpo = null; }
       if (!corpo || typeof corpo !== "object") return json({ ok: false, erro: "Pedido inválido." }, 400);
     } else if (req.method !== "GET") {
       return json({ ok: false, erro: "Pedido inválido." }, 405);
+    }
+
+    if (rota === "/conta/admin") {
+      const c = this.taxa.get("admin_erro:" + ip);
+      if (c && c.ate > agora && c.n >= LIMITE.admin_erro) return devagar();
+      if (!this.env.SERVIDOR_TOKEN || !iguais(req.headers.get("x-servidor") || "", this.env.SERVIDOR_TOKEN)) {
+        excedeu(this.taxa, "admin_erro", ip, agora);
+        return json({ ok: false, erro: "não autorizado" }, 401);
+      }
+      return this.admin(corpo, agora);
     }
 
     if (rota === "/conta/criar") {
@@ -336,7 +393,7 @@ export class Contas {
         "INSERT INTO contas (usuario, exibicao, sal_cliente, sal_servidor, resumo, rec_hash, falhas, bloqueio, criado) VALUES (?, ?, ?, ?, ?, ?, 0, 0, ?)",
         u, String(corpo.usuario).trim(), String(corpo.sal), salServidor, await resumir(salServidor, String(corpo.resumo)), await sha256hex(codigoChave(codigo)), agora,
       );
-      const token = abrirSessao(sql, u, true, agora);
+      const token = await abrirSessao(sql, u, corpo.lembrar !== false, agora);
       return json({ ok: true, erro: "", token, recuperacao: codigo, usuario: String(corpo.usuario).trim(), personagens: [] });
     }
 
@@ -347,7 +404,11 @@ export class Contas {
       const u = chaveUsuario(corpo.usuario);
       const c = um(sql, "SELECT * FROM contas WHERE usuario = ?", u);
       if (!c) return json({ ok: false, erro: "Usuário ou senha não confere." }, 401);
-      if (Number(c.bloqueio) > agora) return json({ ok: false, erro: "Muitas tentativas. Espere 15 minutos." }, 429);
+      if (Number(c.suspensa)) return json({ ok: false, erro: "Esta conta foi suspensa pela administração." }, 403);
+      const quem = u + "|" + ip;
+      if (this.erros.size > 20000) for (const [k, v] of this.erros) if (v.ate < agora) this.erros.delete(k);
+      const e = this.erros.get(quem);
+      if ((e && e.ate > agora && e.n >= FALHAS_MAX) || Number(c.bloqueio) > agora) return json({ ok: false, erro: "Muitas tentativas. Espere 15 minutos." }, 429);
       let bate = false;
       if (rota === "/conta/entrar") {
         if (!HEX64.test(String(corpo.resumo || ""))) return json({ ok: false, erro: "Usuário ou senha não confere." }, 401);
@@ -358,12 +419,20 @@ export class Contas {
         bate = iguais(c.rec_hash, await sha256hex(ch));
       }
       if (!bate) {
-        const falhas = Number(c.falhas) + 1;
-        const bloqueio = falhas >= FALHAS_MAX ? agora + BLOQUEIO_MS : 0;
-        sql.exec("UPDATE contas SET falhas = ?, bloqueio = ? WHERE usuario = ?", falhas >= FALHAS_MAX ? 0 : falhas, bloqueio, u);
-        return json({ ok: false, erro: bloqueio ? "Muitas tentativas. Espere 15 minutos." : "Usuário ou senha não confere." }, 401);
+        const n = (e && e.ate > agora ? e.n : 0) + 1;
+        this.erros.set(quem, { n, ate: agora + BLOQUEIO_MS });
+        // a soma é feita no banco: dois pedidos ao mesmo tempo contam como dois
+        sql.exec("UPDATE contas SET falhas = falhas + 1 WHERE usuario = ?", u);
+        sql.exec("UPDATE contas SET falhas = 0, bloqueio = ? WHERE usuario = ? AND falhas >= ?", agora + BLOQUEIO_MS, u, FALHAS_CONTA);
+        return json({ ok: false, erro: n >= FALHAS_MAX ? "Muitas tentativas. Espere 15 minutos." : rota === "/conta/entrar" ? "Usuário ou senha não confere." : "Usuário ou código não confere." }, 401);
       }
+      this.erros.delete(quem);
+      let recuperacao = "";
       if (rota === "/conta/recuperar") {
+        // o código vale uma vez: sai um novo, e quem estava conectado nesta conta sai
+        recuperacao = codigoRecuperacao();
+        sql.exec("UPDATE contas SET rec_hash = ? WHERE usuario = ?", await sha256hex(codigoChave(recuperacao)), u);
+        sql.exec("DELETE FROM sessoes WHERE usuario = ?", u);
         const salServidor = salNovo();
         sql.exec(
           "UPDATE contas SET sal_cliente = ?, sal_servidor = ?, resumo = ?, falhas = 0, bloqueio = 0 WHERE usuario = ?",
@@ -372,24 +441,31 @@ export class Contas {
       } else {
         sql.exec("UPDATE contas SET falhas = 0, bloqueio = 0 WHERE usuario = ?", u);
       }
-      const token = abrirSessao(sql, u, corpo.lembrar !== false, agora);
+      const token = await abrirSessao(sql, u, corpo.lembrar !== false, agora);
       const bau = um(sql, "SELECT revisao FROM baus WHERE usuario = ?", u);
       return json({
-        ok: true, erro: "", token, usuario: c.exibicao, personagens: resumoPersonagens(sql, u), revisao_casa: bau ? Number(bau.revisao) : 0,
+        ok: true, erro: "", token, recuperacao, usuario: c.exibicao, personagens: resumoPersonagens(sql, u), revisao_casa: bau ? Number(bau.revisao) : 0,
       });
     }
 
-    const s = sessaoDe(sql, req, agora);
-    if (!s) return json({ ok: false, erro: "Entre de novo na conta." }, 401);
+    const s = await sessaoDe(sql, req, agora);
+    if (!s) return json({ ok: false, erro: "Entre de novo na conta.", codigo: "sessao" }, 401);
     const u = s.usuario;
+    const inst = String(req.headers.get("x-inst") || "");
+    if (!HEX32.test(inst)) return json({ ok: false, erro: "Pedido inválido." }, 400);
+    const soltar = () => sql.exec("UPDATE contas SET jogando = '', jogando_ate = 0 WHERE usuario = ? AND jogando = ?", u, inst);
+    const segurar = () => sql.exec("UPDATE contas SET jogando = ?, jogando_ate = ? WHERE usuario = ?", inst, agora + TRAVA_MS, u);
 
     if (rota === "/conta/sair") {
       sql.exec("DELETE FROM sessoes WHERE token = ?", s.token);
-      sql.exec("UPDATE personagens SET jogando = '', jogando_ate = 0 WHERE usuario = ? AND jogando = ?", u, s.token);
+      soltar();
       return json({ ok: true, erro: "" });
     }
 
+    if (rota === "/conta/lista") return json({ ok: true, erro: "", personagens: resumoPersonagens(sql, u) });
+
     if (rota === "/conta/senha") {
+      if (excedeu(this.taxa, "entrar", ip, agora)) return devagar();
       const c = um(sql, "SELECT * FROM contas WHERE usuario = ?", u);
       if (!c || !HEX64.test(String(corpo.resumo || "")) || !HEX32.test(String(corpo.sal || "")) || !HEX64.test(String(corpo.resumo_novo || ""))) {
         return json({ ok: false, erro: "Senha mal formada." }, 400);
@@ -400,17 +476,21 @@ export class Contas {
         "UPDATE contas SET sal_cliente = ?, sal_servidor = ?, resumo = ? WHERE usuario = ?",
         String(corpo.sal), salServidor, await resumir(salServidor, String(corpo.resumo_novo)), u,
       );
+      sql.exec("DELETE FROM sessoes WHERE usuario = ? AND token <> ?", u, s.token);
       return json({ ok: true, erro: "" });
     }
 
     const vaga = Number(corpo.vaga);
     if (!Number.isInteger(vaga) || vaga < 1 || vaga > 4) return json({ ok: false, erro: "Vaga inválida." }, 400);
     const row = um(sql, "SELECT * FROM personagens WHERE usuario = ? AND vaga = ?", u, vaga);
+    const conta = um(sql, "SELECT jogando, jogando_ate FROM contas WHERE usuario = ?", u);
+    const fora = travada(conta, inst, agora);
+    const ocupada = () => json({ ok: false, erro: "Esta conta está jogando em outro computador.", codigo: "ocupada" }, 409);
 
     if (rota === "/conta/preparar") {
-      if (travado(row, s.token, agora)) return json({ ok: false, erro: "Este personagem está aberto em outro computador." }, 409);
-      const ate = agora + TRAVA_MS;
-      if (row) sql.exec("UPDATE personagens SET jogando = ?, jogando_ate = ? WHERE usuario = ? AND vaga = ?", s.token, ate, u, vaga);
+      if (excedeu(this.taxa, "guardar", ip, agora)) return devagar();
+      if (fora) return ocupada();
+      segurar();
       const bau = um(sql, "SELECT revisao, dados FROM baus WHERE usuario = ?", u);
       return json({
         ok: true,
@@ -427,29 +507,40 @@ export class Contas {
       });
     }
 
+    // só olhar (a tela de escolher personagem num computador novo): não segura a conta
+    if (rota === "/conta/pegar") {
+      if (excedeu(this.taxa, "guardar", ip, agora)) return devagar();
+      if (!row) return json({ ok: false, erro: "Personagem não encontrado." }, 404);
+      return json({ ok: true, erro: "", revisao: Number(row.revisao), cfg: row.cfg, mapa: row.mapa });
+    }
+
     if (rota === "/conta/pulso") {
-      if (!row) return json({ ok: true, erro: "", revisao: 0 });
-      if (travado(row, s.token, agora)) return json({ ok: false, erro: "Este personagem está aberto em outro computador." }, 409);
-      sql.exec("UPDATE personagens SET jogando = ?, jogando_ate = ? WHERE usuario = ? AND vaga = ?", s.token, agora + TRAVA_MS, u, vaga);
-      return json({ ok: true, erro: "", revisao: Number(row.revisao) });
+      if (excedeu(this.taxa, "pulso", ip, agora)) return devagar();
+      if (fora) return ocupada();
+      segurar();
+      return json({ ok: true, erro: "", revisao: row ? Number(row.revisao) : 0 });
     }
 
     if (rota === "/conta/soltar") {
-      if (row && row.jogando === s.token) sql.exec("UPDATE personagens SET jogando = '', jogando_ate = 0 WHERE usuario = ? AND vaga = ?", u, vaga);
+      soltar();
       return json({ ok: true, erro: "" });
     }
 
     if (rota === "/conta/apagar") {
       if (excedeu(this.taxa, "guardar", ip, agora)) return devagar();
-      if (travado(row, s.token, agora)) return json({ ok: false, erro: "Este personagem está aberto em outro computador." }, 409);
-      if (row && row.nome_chave) sql.exec("DELETE FROM nomes WHERE nome_chave = ? AND usuario = ?", row.nome_chave, u);
+      if (fora) return ocupada();
+      if (row && row.nome_chave) {
+        sql.exec("DELETE FROM nomes WHERE nome_chave = ? AND usuario = ?", row.nome_chave, u);
+        sql.exec("DELETE FROM recordes WHERE nome_chave = ? AND usuario = ?", row.nome_chave, u);
+      }
+      sql.exec("DELETE FROM copias WHERE usuario = ? AND vaga = ?", u, vaga);
       sql.exec("DELETE FROM personagens WHERE usuario = ? AND vaga = ?", u, vaga);
       return json({ ok: true, erro: "" });
     }
 
     if (rota === "/conta/guardar") {
       if (excedeu(this.taxa, "guardar", ip, agora)) return devagar();
-      if (travado(row, s.token, agora)) return json({ ok: false, erro: "Este personagem está aberto em outro computador." }, 409);
+      if (fora) return ocupada();
       const revisao = Number(corpo.revisao);
       if (!Number.isInteger(revisao) || revisao < 0) return json({ ok: false, erro: "Revisão inválida." }, 400);
       const atual = row ? Number(row.revisao) : 0;
@@ -461,7 +552,7 @@ export class Contas {
       if (erroN) return json({ ok: false, erro: erroN }, 400);
       const ch = chaveNome(nome);
       const dono = um(sql, "SELECT usuario, vaga FROM nomes WHERE nome_chave = ?", ch);
-      if (dono && (dono.usuario !== u || Number(dono.vaga) !== vaga)) return json({ ok: false, erro: "Esse nome já está em uso." }, 409);
+      if (dono && (dono.usuario !== u || Number(dono.vaga) !== vaga)) return json({ ok: false, erro: "Esse nome já está em uso.", codigo: "nome" }, 409);
       const cfg = campo(corpo.cfg);
       const mapa = campo(corpo.mapa);
       const casa = campo(corpo.casa);
@@ -470,21 +561,28 @@ export class Contas {
       const vocacao = String(corpo.vocacao || "").slice(0, 24);
       const nivel = Math.max(1, Math.min(100000, Math.floor(Number(corpo.nivel) || 1)));
       if (row && row.cfg) {
-        sql.exec("INSERT INTO copias (usuario, vaga, revisao, quando, cfg, mapa) VALUES (?, ?, ?, ?, ?, ?)", u, vaga, atual, agora, row.cfg, row.mapa || "");
-        const velhas = linhas(sql, "SELECT id FROM copias WHERE usuario = ? AND vaga = ? ORDER BY id DESC", u, vaga);
-        for (const c of velhas.slice(3)) sql.exec("DELETE FROM copias WHERE id = ?", c.id);
+        const velhas = linhas(sql, "SELECT id, quando FROM copias WHERE usuario = ? AND vaga = ? ORDER BY id DESC", u, vaga);
+        if (!velhas.length || agora - Number(velhas[0].quando) >= COPIA_MS) {
+          sql.exec("INSERT INTO copias (usuario, vaga, revisao, quando, cfg, mapa) VALUES (?, ?, ?, ?, ?, ?)", u, vaga, atual, agora, row.cfg, row.mapa || "");
+          for (const c of velhas.slice(COPIAS_MAX - 1)) sql.exec("DELETE FROM copias WHERE id = ?", c.id);
+        }
       }
-      if (row && row.nome_chave && row.nome_chave !== ch) sql.exec("DELETE FROM nomes WHERE nome_chave = ? AND usuario = ?", row.nome_chave, u);
+      if (!cfg) return json({ ok: false, erro: "Arquivo do personagem inválido." }, 400);
+      if (row && row.nome_chave && row.nome_chave !== ch) {
+        sql.exec("DELETE FROM nomes WHERE nome_chave = ? AND usuario = ?", row.nome_chave, u);
+        sql.exec("DELETE FROM recordes WHERE nome_chave = ? AND usuario = ?", row.nome_chave, u);
+      }
+      segurar();
       if (!dono) sql.exec("INSERT INTO nomes (nome_chave, usuario, vaga) VALUES (?, ?, ?)", ch, u, vaga);
       const nova = atual + 1;
       sql.exec(
-        `INSERT INTO personagens (usuario, vaga, nome, nome_chave, classe, vocacao, nivel, revisao, jogando, jogando_ate, cfg, mapa, atualizado)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `INSERT INTO personagens (usuario, vaga, nome, nome_chave, classe, vocacao, nivel, revisao, cfg, mapa, atualizado)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT (usuario, vaga) DO UPDATE SET
            nome = excluded.nome, nome_chave = excluded.nome_chave, classe = excluded.classe, vocacao = excluded.vocacao,
-           nivel = excluded.nivel, revisao = excluded.revisao, jogando = excluded.jogando, jogando_ate = excluded.jogando_ate,
+           nivel = excluded.nivel, revisao = excluded.revisao,
            cfg = excluded.cfg, mapa = excluded.mapa, atualizado = excluded.atualizado`,
-        u, vaga, nome, ch, classe, vocacao, nivel, nova, s.token, agora + TRAVA_MS, cfg, mapa, agora,
+        u, vaga, nome, ch, classe, vocacao, nivel, nova, cfg, mapa, agora,
       );
       let revisaoCasa = 0;
       let casaFora = "";
@@ -506,7 +604,7 @@ export class Contas {
       if (Array.isArray(corpo.recordes)) {
         for (const r of corpo.recordes.slice(0, 24)) {
           if (!r || typeof r !== "object") continue;
-          await gravarRecorde(sql, String(r.categoria || ""), nome, ch, u, classe, vocacao, Math.floor(Number(r.valor) || 0), nivel, agora);
+          gravarRecorde(sql, String(r.categoria || ""), nome, ch, u, classe, vocacao, Math.floor(Number(r.valor) || 0), nivel, agora);
         }
       }
       return json({ ok: true, erro: "", revisao: nova, revisao_casa: revisaoCasa, casa: casaPedida === casaAtual ? "" : casaFora });

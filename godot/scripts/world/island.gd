@@ -3,6 +3,10 @@ extends "res://scripts/world/island_p15.gd"
 
 
 func _ready() -> void:
+	for ua in OS.get_cmdline_user_args():
+		if str(ua).begins_with("--teste-conta-rede="):
+			await preload("res://scripts/world/teste_conta.gd").run(get_tree(), str(ua).split("=", true, 1)[1])
+			return
 	# não monta o mundo: só confere usuário, senha e nome neste computador
 	if "--teste-conta" in OS.get_cmdline_user_args():
 		var ok_conta: bool = await Conta.teste()
@@ -84,7 +88,7 @@ func _ready() -> void:
 	if Conta.logado():
 		Chars.migrate()
 	var testing: bool = Array(OS.get_cmdline_user_args()).any(func(a): return str(a).begins_with("--teste")) or DisplayServer.get_name() == "headless"
-	if "--teste-titulo" in OS.get_cmdline_user_args() or "--teste-inicio-app" in OS.get_cmdline_user_args() or "--teste-abertura" in OS.get_cmdline_user_args():
+	if "--teste-titulo" in OS.get_cmdline_user_args() or "--teste-conta-telas" in OS.get_cmdline_user_args() or "--teste-inicio-app" in OS.get_cmdline_user_args() or "--teste-abertura" in OS.get_cmdline_user_args():
 		testing = false
 	if testing:
 		if not Chars.info(1).existe:
@@ -128,6 +132,8 @@ func _ready() -> void:
 	ts.inicio_app = AppUpdate.no_pc() or "--teste-inicio-app" in _test_args()
 	add_child(ts)
 	ts.setup()
+	if "--teste-conta-telas" in _test_args():
+		preload("res://scripts/world/teste_conta.gd").telas(ts)
 	Boot.step("tela inicial montada")
 	_mark_ok()
 	ts.chosen.connect(start_game)

@@ -31,7 +31,7 @@ func _show_menu() -> void:
 	col.position = Vector2(34.0 + larg * 0.5 - 150.0, topo)
 	col.custom_minimum_size = Vector2(300, 0)
 	raiz.add_child(col)
-	var jogar := UiKit.botao("JOGAR", _show_slots, 25, true)
+	var jogar := UiKit.botao("JOGAR", _abrir_personagens, 25, true)
 	jogar.custom_minimum_size = Vector2(300, 62)
 	col.add_child(jogar)
 	var conta_txt := ("Conta: %s" % Conta.usuario()) if Conta.logado() else "Conta"
@@ -45,7 +45,7 @@ func _show_menu() -> void:
 	if _abertura:
 		itens.append(["Rever a abertura", _rever])
 	if AppUpdate.no_pc():
-		itens.append(["Sair", func(): get_tree().quit()])
+		itens.append(["Sair", func(): Conta.fechar_jogo()])
 	for l in itens:
 		var b := UiKit.botao(l[0], l[1], 16)
 		b.custom_minimum_size = Vector2(300, 42)
@@ -148,25 +148,44 @@ func _conta_sair() -> void:
 		_show_menu()
 
 
+## Com conta, traz primeiro do servidor os personagens mais novos (computador novo começa sem nenhum).
+func _abrir_personagens() -> void:
+	if not Conta.logado():
+		_show_slots()
+		return
+	var col := _janela("Personagens", Vector2(420, 160))
+	col.add_child(_lbl("Buscando na conta de %s..." % Conta.usuario(), 15, DIM))
+	var r: Dictionary = await Conta.sincronizar()
+	if not is_instance_valid(self):
+		return
+	if Conta.venceu:
+		_show_conta_fora()
+		_conta_msg.text = "Entre de novo na conta."
+		return
+	_show_slots()
+	if not r.get("ok", false):
+		_erro("Sem falar com o servidor: estes são os personagens guardados neste computador.")
+
+
 func _depois_da_conta(r: Dictionary) -> void:
 	Chars.migrate()
 	var lista: Array = r.get("personagens", [])
 	if Conta.vazia(lista) and Conta.tem_local():
 		_show_importar()
 	else:
-		_show_slots()
+		_abrir_personagens()
 
 
-func _show_codigo(codigo: String) -> void:
+func _show_codigo(codigo: String, volta := {}) -> void:
 	var col := _janela("Anote este código", Vector2(560, 340))
 	col.add_child(_lbl("Ele troca a senha se você esquecer. Não aparece de novo.", 15, DIM))
 	col.add_child(_lbl(codigo, 22, GOLD))
-	col.add_child(_button("Anotei", func(): _show_importar() if Conta.tem_local() else _show_slots(), true, 16))
+	col.add_child(_button("Anotei", func(): _depois_da_conta(volta), true, 16))
 
 
 func _show_importar() -> void:
 	var col := _janela("Personagens deste computador", Vector2(580, 320))
-	col.add_child(_lbl("Levar os personagens daqui para a conta? Eles continuam neste computador, e uma cópia fica guardada junto da conta.", 15, DIM))
+	col.add_child(_lbl("Levar os personagens daqui para a conta? Eles passam a abrir em qualquer computador com o seu usuário, e uma cópia fica guardada aqui.", 15, DIM))
 	_conta_msg = _lbl("", 14, Color(1, 0.55, 0.45))
 	col.add_child(_conta_msg)
 	var row := HBoxContainer.new()
@@ -186,6 +205,8 @@ func _importar() -> void:
 		_conta_msg.text = str(r.get("erro", "Não levou."))
 		return
 	_show_slots()
+	if not r.get("trocados", []).is_empty():
+		_erro("Nome repetido: " + ", ".join(r.trocados) + ".")
 
 
 func _show_recuperar() -> void:
@@ -211,7 +232,7 @@ func _recuperar() -> void:
 	if not r.get("ok", false):
 		_conta_msg.text = str(r.get("erro", "Não troquei."))
 		return
-	_depois_da_conta(r)
+	_show_codigo(str(r.get("recuperacao", "")), r)
 
 
 func _show_trocar() -> void:

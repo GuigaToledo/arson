@@ -98,6 +98,12 @@ ${A}ARSON: administração do servidor${N}
  ${C}Game Masters${N}
   arson gm criar NOME [admin]           cria a chave de um GM (admin pode tudo)
   arson gm lista   |  arson gm revogar NOME
+ ${C}Contas dos jogadores${N} (QUEM = usuário ou nome de um personagem)
+  arson conta ver QUEM                  personagens e cópias antigas
+  arson conta codigo QUEM               novo código para quem esqueceu a senha
+  arson conta soltar QUEM               destrava a conta presa em outro computador ou por erros de senha
+  arson conta voltar QUEM CÓPIA         volta o personagem para uma cópia antiga
+  arson conta suspender QUEM  |  arson conta liberar QUEM
  ${C}Servidor${N}
   arson reiniciar [segundos]            avisa todos e reinicia
   arson parar  |  arson ligar  |  arson atualizar
@@ -127,6 +133,27 @@ gm() {
       # o próprio jogo tira o acesso na hora e apaga a chave
       ordem "$(o --arg n "$nome" '{op:"gm_revogar",nome:$n}')" ;;
     *) echo "Use: arson gm criar NOME [admin] | lista | revogar NOME" ;;
+  esac
+}
+
+conta() {
+  local op="${1:-}" quem="${2:-}" api=https://arson-sinal.arson-rpg.workers.dev r campo
+  case "$op" in ver|codigo|soltar|voltar|suspender|liberar) ;; *) echo "Use: arson conta ver|codigo|soltar|voltar|suspender|liberar QUEM"; return 1 ;; esac
+  precisa "o usuário ou o nome do personagem" "$quem"
+  for campo in usuario nome; do
+    # a senha da máquina vai pela entrada, nunca na linha de comando (que outros programas poderiam ver)
+    r="$(printf 'header = "x-servidor: %s"\n' "$(cat /etc/arson/sinal.token)" | curl -sS -m 15 -K - -X POST -H 'content-type: application/json' \
+      --data "$(jq -cn --arg op "$op" --arg c "$campo" --arg q "$quem" --arg k "${3:-}" '{op:$op,copia:$k} + {($c):$q}')" "$api/conta/admin")" || { echo "${R}O servidor de contas não respondeu.${N}"; return 1; }
+    [ "$(jq -r '.erro // ""' <<<"$r" 2>/dev/null)" = "Não achei essa conta." ] || break
+  done
+  if [ "$(jq -r '.ok' <<<"$r" 2>/dev/null)" != true ]; then echo "✘ $(jq -r '.erro // "resposta estranha"' <<<"$r" 2>/dev/null)"; return 1; fi
+  case "$op" in
+    ver) jq -r '"Conta: \(.usuario)   criada em \(.criada/1000|floor|strflocaltime("%d/%m/%Y"))   \(if .suspensa then "SUSPENSA" elif .jogando then "jogando agora" else "fora do jogo" end)",
+        (.personagens[] | "  vaga \(.vaga): \(.nome)  nível \(.nivel)  \(.vocacao)"),
+        (if (.copias|length) > 0 then "Cópias antigas:" else empty end),
+        (.copias[] | "  cópia \(.id): vaga \(.vaga), \(.quando/1000|floor|strflocaltime("%d/%m %H:%M"))")' <<<"$r" ;;
+    codigo) echo "Código novo: $(jq -r .codigo <<<"$r")"; echo "Mande só para o dono da conta. No jogo: Conta, Esqueci a senha." ;;
+    *) echo "✔ Feito." ;;
   esac
 }
 
@@ -171,6 +198,7 @@ case "$c" in
   menu) menu ;;
   status) status ;;
   jogadores|online) jogadores ;;
+  conta) conta "$@" ;;
   aviso) precisa "o texto" "${1:-}"; ordem "$(o --arg x "$*" '{op:"aviso",texto:$x}')" ;;
   falar) precisa "o texto" "${1:-}"; ordem "$(o --arg x "$*" '{op:"falar",texto:$x}')" ;;
   expulsar) precisa "o nome" "${1:-}"; n="$1"; shift; ordem "$(o --arg n "$n" --arg m "$*" '{op:"expulsar",nome:$n,motivo:$m}')" ;;
