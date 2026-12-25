@@ -1,5 +1,19 @@
 [
  {
+  "versao": "0.26.79",
+  "data": "2026-12-24",
+  "titulo": "Baú de casa vale em tudo e summons de volta aos elementos",
+  "itens": [
+   "O ouro e os materiais do baú da sua casa valem nas missões, nas lojas e em todas as oficinas. Não precisa mais buscar nada em casa",
+   "O jogo gasta primeiro o que está com você, e o baú completa o que faltar. As telas mostram quanto vem do baú, como \"12 (8 no baú)\"",
+   "Dá para gravar runas e escrever páginas em peças guardadas no baú. \"Vender tudo\" nunca mexe no que está em casa",
+   "Mochila cheia: a compra vai para o baú. Sem casa, a compra não é feita e o ouro não sai (antes ele se perdia)",
+   "Os summons de elemento voltaram: Fogo, Vento, Lava e Raio para o Arcanista; Natureza, Água, Terra e Gelo para o Druida, mais as fusões. Abrem do nível 30 ao 210",
+   "Necromancer: cada nível do Ceifador aumenta o grupo de mortos, de 4 até 18. Com os 2 chefes, o Ceifador e o Rei são 22, o mesmo máximo de antes",
+   "Barra de magias com mais 6 casas, em cima das poções: cabem todas as magias de todas as classes"
+  ]
+ },
+ {
   "versao": "0.26.78",
   "data": "2026-12-24",
   "titulo": "Conta com usuário e senha, nomes únicos e Top Rank",
