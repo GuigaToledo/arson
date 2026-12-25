@@ -82,6 +82,9 @@ const FALAS_SOLTAS := {
 const FomeMedidor := preload("res://scripts/ui/fome_medidor.gd")
 var fome: Control
 var sede: Control
+## Poções de vida e de mana, em cima da sede e da fome (no celular elas ficam no leque).
+var pot_vida: Control
+var pot_mana: Control
 var grupo_painel: Node
 var leilao_painel: Node
 
@@ -228,6 +231,13 @@ func _ajustar_fome() -> void:
 	sede.offset_left = -10.0 - lado * 2.0 - 4.0
 	sede.offset_bottom = baixo
 	sede.offset_top = baixo - lado
+	for par in [[pot_vida, sede], [pot_mana, fome]]:
+		var pot: Control = par[0]
+		pot.visible = not mobile
+		pot.offset_left = par[1].offset_left
+		pot.offset_right = par[1].offset_right
+		pot.offset_bottom = baixo - lado - 4.0
+		pot.offset_top = baixo - lado * 2.0 - 4.0
 
 
 ## Troca os controles: celular = joystick, correr e leque de magias; PC = só a barra (teclado).

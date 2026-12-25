@@ -37,13 +37,9 @@ func _start(pos: Vector2, idx: int) -> bool:
 			# fileiras de cima: casas 13 a 36 da barra
 			player.cast_slot(si - SpellBar.FILA2 + SpellBar.N)
 			_hold[idx] = si - SpellBar.FILA2 + SpellBar.N
-		elif si < SpellBar.N:
+		else:
 			player.cast_slot(si)
 			_hold[idx] = si
-		elif si == SpellBar.N:
-			player.use_pot("hp")
-		else:
-			player.use_pot("mp")
 		return true
 	if not mobile:
 		return false

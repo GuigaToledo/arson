@@ -2,13 +2,14 @@ extends Control
 ## Medidores de fome e de sede (canto de baixo, à direita): uma caixinha do tamanho da das poções,
 ## com o desenho (biscoito ou gota) e a porcentagem. Aos 10% o personagem come e bebe sozinho
 ## (a comida só precisa estar na mochila; o cantil é infinito). Tocar na caixinha também come/bebe.
+## As poções de vida e de mana usam a mesma caixinha, em cima da sede e da fome: tecla, frasco e quantidade.
 ## Sem class_name: o HUD faz preload.
 
 const Comida := preload("res://scripts/game/comida.gd")
 const Registro := preload("res://scripts/game/registro.gd")
 const LADO := 31.0
 var player: Player
-## "fome" ou "sede"
+## "fome", "sede", "vida" ou "mana" (as duas últimas são as poções)
 var tipo := "fome"
 var _pisca := 0.0
 
@@ -36,6 +37,8 @@ func _gui_input(ev: InputEvent) -> void:
 	if toque and player != null:
 		if tipo == "fome":
 			comer_algo()
+		elif tipo == "vida" or tipo == "mana":
+			player.use_pot("hp" if tipo == "vida" else "mp")
 		else:
 			player.beber()
 		accept_event()
@@ -53,6 +56,9 @@ func comer_algo() -> String:
 
 func _draw() -> void:
 	if player == null:
+		return
+	if tipo == "vida" or tipo == "mana":
+		_pocao(tipo == "vida")
 		return
 	var p := porcentagem()
 	var f := p / 100.0
@@ -74,6 +80,28 @@ func _draw() -> void:
 	draw_rect(r, UiKit.FIO, false, 1.5)
 	var fonte := ThemeDB.fallback_font
 	var t := "%d%%" % p
+	var tw := fonte.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+	draw_string_outline(fonte, Vector2(LADO * 0.5 - tw * 0.5, LADO - 3), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 3, Color.BLACK)
+	draw_string(fonte, Vector2(LADO * 0.5 - tw * 0.5, LADO - 3), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, UiKit.TEXTO)
+
+
+func _pocao(vida: bool) -> void:
+	var r := Rect2(Vector2.ZERO, Vector2(LADO, LADO))
+	var q: int = player.hp_pot if vida else player.mp_pot
+	draw_rect(r, Color(UiKit.NOITE, 0.88))
+	var c := r.get_center() + Vector2(0, -5)
+	var cor := Color(0.85, 0.15, 0.12) if vida else Color(0.2, 0.35, 0.95)
+	if q <= 0:
+		cor = cor.darkened(0.6)
+	draw_rect(Rect2(c + Vector2(-3, -12), Vector2(6, 6)), Color(0.6, 0.45, 0.3))
+	draw_circle(c + Vector2(0, 2), 9.0, cor)
+	draw_circle(c + Vector2(-3, -1), 3.0, Color(1, 1, 1, 0.5))
+	draw_rect(r, UiKit.FIO, false, 1.5)
+	var fonte := ThemeDB.fallback_font
+	var tecla := "Q" if vida else "E"
+	draw_string_outline(fonte, Vector2(3, 11), tecla, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 3, Color.BLACK)
+	draw_string(fonte, Vector2(3, 11), tecla, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, UiKit.TITULO)
+	var t := str(q)
 	var tw := fonte.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
 	draw_string_outline(fonte, Vector2(LADO * 0.5 - tw * 0.5, LADO - 3), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 3, Color.BLACK)
 	draw_string(fonte, Vector2(LADO * 0.5 - tw * 0.5, LADO - 3), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, UiKit.TEXTO)

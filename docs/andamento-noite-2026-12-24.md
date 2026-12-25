@@ -130,3 +130,7 @@ O contrato já existe em `godot/scripts/net/conta.gd`; falta o miolo.
 - Menus: paleta e peças em `UiKit`; teclado e controle em `ui/foco.gd`; entrada dividida em `title_conta`, `title_personagens`, `title_criar`. Importar código só no painel de GM. Prova: `--teste-foco`, `--teste-fotomenu`, `--teste-fototitulo`. Controle de Xbox só simulado.
 - Coruja: `prim:coruja` (359), `druida_coruja.py`, rede com o campo `"mt"` (versão antiga mostra a nuvem). Prova: `--teste-coruja`. Falta ver com dois jogadores e com os conjuntos vestidos.
 - Top Rank: tabela `banidos` no Worker; o servidor do jogo manda a lista inteira ao abrir e a cada mudança (`servidor_admin.gd _avisar_rank`, ordem `banidos` de `/conta/admin`). Conta suspensa também some. Provado no Worker local.
+
+## 25/12, 2h: v0.26.83
+
+- Barra com 56 casas (14 por fileira); poções saíram dela e viraram caixinhas de `fome_medidor.gd` em cima da sede e da fome (`hud_p1.gd _ajustar_fome`).

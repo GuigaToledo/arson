@@ -110,6 +110,16 @@ func _build() -> void:
 	sede.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	sede.tooltip_text = "Sede: bebe do cantil sozinho aos 10%."
 	root.add_child(sede)
+	pot_vida = FomeMedidor.new()
+	pot_vida.tipo = "vida"
+	pot_vida.tooltip_text = "Poção de vida (tecla Q)"
+	pot_mana = FomeMedidor.new()
+	pot_mana.tipo = "mana"
+	pot_mana.tooltip_text = "Poção de mana (tecla E)"
+	for pot in [pot_vida, pot_mana]:
+		pot.player = player
+		pot.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+		root.add_child(pot)
 	_ajustar_fome()
 
 	run_btn = RoundButton.new()
