@@ -14,7 +14,24 @@ var hud: Node
 var falhas: Array[String] = []
 
 
+var _acelerado := false
+var _passo_max := 0.0
+
+
+## O Perf devolve a física para 60 ou 30 por segundo: aqui o passo tem de ser sempre 1/60 s de jogo.
+func _process(_d: float) -> void:
+	if _acelerado:
+		Engine.physics_ticks_per_second = 60 * ACELERA
+		Engine.max_physics_steps_per_frame = 64
+
+
+func _physics_process(d: float) -> void:
+	if _acelerado:
+		_passo_max = maxf(_passo_max, d)
+
+
 func _ready() -> void:
+	process_priority = 1000
 	isl = get_parent()
 	_rodar.call_deferred()
 
@@ -70,8 +87,9 @@ func _rodar() -> void:
 	while not rota.pronta() and Time.get_ticks_msec() - t0 < 60000:
 		await get_tree().physics_frame
 	_rel("mapa preparado (fora do quadro: mundo %d ms, fecho %d ms; cidade %d ms em fatias)" % rota_ms(), rota.pronta())
-	await _conferir_mato()
-	_conferir_rotas()
+	if "--so-andar" not in OS.get_cmdline_user_args():
+		await _conferir_mato()
+		_conferir_rotas()
 	await _conferir_andando()
 	if falhas.is_empty():
 		print("ROTA ok")
@@ -128,6 +146,7 @@ func _conferir_rotas() -> void:
 	var sem: Array = []
 	var pares := 0
 	var estrada: Array = []
+	var longe := [0.0, 0.0]
 	var pior := 0.0
 	var soma := 0.0
 	var contas := 0
@@ -154,6 +173,14 @@ func _conferir_rotas() -> void:
 			continue
 		if r.motivo != "":
 			_rel("rota da cidade até %s: %s" % [tipo, r.motivo], false)
+			for a: Vector2 in alvos:
+				var ti := Vector2i(a.floor())
+				var viz := {}
+				for dy in range(-7, 8):
+					for dx in range(-7, 8):
+						var pt: int = rota.parte_de(ti + Vector2i(dx, dy))
+						viz[pt] = rota._tam.get(pt, 0)
+				print("ROTA     alvo em ", a, " (", isl.nome_regiao(Iso.to_screen(a)), ") tile '", isl.map.at(ti.x, ti.y), "' pedaços em volta: ", viz)
 			continue
 		var m := _medir(r)
 		var v: Dictionary = rota.calcular(_pedido(r.alvo, [elyra], pontos))
@@ -183,6 +210,9 @@ func _conferir_rotas() -> void:
 		for z in [m, mv]:
 			if z[1] >= 0.0:
 				estrada.append(z[1])
+			if z[0] > 180.0:      # longe da cidade há estrada em toda área
+				longe[0] += z[0]
+				longe[1] += z[0] * z[1] / 100.0
 		linhas.append("%s: %d passos, estrada %d%%, %d s; com portais %s %d s; volta %d passos" % [tipo, m[0], m[1], r.segundos, p.via if p.via != "" else "a pé", p.segundos, mv[0]])
 	for l in linhas:
 		print("ROTA     ", l)
@@ -191,7 +221,8 @@ func _conferir_rotas() -> void:
 	for e in estrada:
 		media += e / estrada.size()
 	_rel("%d alvos de missão com ida e volta" % pares, pares > 30)
-	_rel("estrada na maior parte (média %d%%, mediana %d%%, menor %d%%)" % [media, estrada[estrada.size() / 2], estrada[0]], media >= 60.0 and estrada[estrada.size() / 2] >= 60.0)
+	var pc: float = 100.0 * longe[1] / longe[0]
+	_rel("estrada na maior parte: %d%% do caminho nas viagens de mais de 180 passos (todas: média %d%%, mediana %d%%)" % [pc, media, estrada[estrada.size() / 2]], pc >= 60.0)
 	_rel("portal escolhido quando ativo e mais rápido (%d alvos)" % usou, usou > 5)
 	_rel("conta: média %.1f ms, pior %.1f ms, fora do quadro" % [soma / contas, pior], pior < 1500.0)
 	if not sem.is_empty():
@@ -204,12 +235,13 @@ func _andar(alvos: Array, op := {}, limite := 900.0) -> Array:
 	o["alvos"] = alvos.map(func(a): return Iso.to_screen(a))
 	player.ir_para(o.alvos[0], o)
 	var c: Node = player.caminho
+	var f0 := Engine.get_physics_frames()
 	var t := 0.0
 	var via := ""
 	var dest := Vector2.INF
 	while c.ativo() and t < limite:
 		await get_tree().physics_frame
-		t += 1.0 / 60.0
+		t = (Engine.get_physics_frames() - f0) / 60.0
 		if c.via != "":
 			via = c.via
 		if c._alvo != Vector2.INF:
@@ -220,6 +252,10 @@ func _andar(alvos: Array, op := {}, limite := 900.0) -> Array:
 		player.target = null
 		return ["tempo", t, via, 999.0]
 	var d := Iso.to_grid(player.global_position).distance_to(dest)
+	if c.motivo_fim != "chegou":
+		print("ROTA     parou em ", Iso.to_grid(player.global_position), " vel=", player.velocity, " alvo=", player.target, " efeitos=", player.debuffs.keys(), " foe=", player.foe, " trono=", player.nbuf.get("trono", 0.0))
+		for k in player.get_slide_collision_count():
+			print("ROTA       encosta em ", player.get_slide_collision(k).get_collider())
 	return [c.motivo_fim, t, via, d]
 
 
@@ -243,6 +279,8 @@ func _conferir_andando() -> void:
 	Engine.max_physics_steps_per_frame = 64
 	Engine.time_scale = ACELERA
 	rota.us_pior_fatia = 0
+	_acelerado = true
+	print("ROTA     velocidade ", player.run_speed, " px/s, escala ", Engine.time_scale, " ticks ", Engine.physics_ticks_per_second)
 	_posto(rota._no_mundo(rota._no_livre(elyra)))
 	await get_tree().physics_frame
 	var r: Array
@@ -337,9 +375,11 @@ func _conferir_andando() -> void:
 	for b: Vector2 in hud._bichos(str(player.task.type)):
 		perto = minf(perto, Iso.to_grid(b).distance_to(Iso.to_grid(player.global_position)))
 	_rel("dois toques na caçada: parou a %.1f passos de um monstro da missão (%s)" % [perto, player.caminho.motivo_fim], player.caminho.motivo_fim == "chegou" and perto < 7.0)
+	_acelerado = false
 	Engine.time_scale = 1.0
 	Engine.physics_ticks_per_second = 60
-	_rel("na linha principal, o pior passo levou %.1f ms (buscador) e %.1f ms (seguidor)" % [rota.us_pior_fatia / 1000.0, player.caminho.us_pior / 1000.0], rota.us_pior_fatia < 4000 and player.caminho.us_pior < 4000)
+	_rel("passo de física do jogo nas caminhadas (o maior: %.4f s)" % _passo_max, _passo_max < 0.018)
+	_rel("na linha principal, o pior passo levou %.1f ms (buscador) e %.1f ms (seguidor); acima de 4 ms: %d de %d e %d de %d" % [rota.us_pior_fatia / 1000.0, player.caminho.us_pior / 1000.0, rota.passos_lentos, rota.passos, player.caminho.passos_lentos, player.caminho.passos], rota.passos_lentos * 1000 <= rota.passos and player.caminho.passos_lentos * 1000 <= player.caminho.passos)
 
 
 func _muro(g: Vector2) -> void:

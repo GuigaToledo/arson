@@ -51,6 +51,7 @@ func cancelar() -> void:
 	if _andando and is_instance_valid(_buscador):
 		_buscador.desistir()
 		_buscador.soltar()
+	_soltar_corpos(true)
 	_andando = false
 	_pedindo = false
 	_n += 1
@@ -278,11 +279,46 @@ func _barrado(ponto: Vector2, a: Vector2, b: Vector2) -> void:
 		_pedir()
 
 
+var _atraso := 0.0
+var _corpos := {}   # monstro ou pessoa que barrava -> instante (ms) em que volta a barrar
+
+
+## Monstro colado na frente não segura a viagem: encostou e quase parou, passa por ele por uns instantes.
+func _abrir_passagem(delta: float) -> void:
+	_soltar_corpos(false)
+	var quem: Array = []
+	for k in pl.get_slide_collision_count():
+		var c = pl.get_slide_collision(k).get_collider()
+		if c is CharacterBody2D and not quem.has(c):
+			quem.append(c)
+	if quem.is_empty() or pl.get_real_velocity().length() > pl.velocity.length() * 0.5:
+		_atraso = maxf(0.0, _atraso - delta)
+		return
+	_atraso += delta
+	if _atraso < 0.3:
+		return
+	for c in quem:
+		if not _corpos.has(c):
+			pl.add_collision_exception_with(c)
+		_corpos[c] = Time.get_ticks_msec() + 1500
+
+
+func _soltar_corpos(todos: bool) -> void:
+	for c in _corpos.keys():
+		if not is_instance_valid(c):
+			_corpos.erase(c)
+		elif todos or (Time.get_ticks_msec() > int(_corpos[c]) and pl.global_position.distance_to(c.global_position) > 40.0):
+			pl.remove_collision_exception_with(c)
+			_corpos.erase(c)
+
+
 func _preso() -> bool:
 	return pl.debuffs.has("preso") or pl.debuffs.has("atordoado") or pl.casulo_t > 0.0
 
 
 var us_pior := 0                       # maior tempo gasto num passo (testes)
+var passos := 0
+var passos_lentos := 0                 # passaram de 4 ms
 
 
 func _physics_process(delta: float) -> void:
@@ -290,7 +326,10 @@ func _physics_process(delta: float) -> void:
 		return
 	var t0 := Time.get_ticks_usec()
 	_passo(delta)
-	us_pior = maxi(us_pior, Time.get_ticks_usec() - t0)
+	t0 = Time.get_ticks_usec() - t0
+	us_pior = maxi(us_pior, t0)
+	passos += 1
+	passos_lentos += 1 if t0 > 4000 else 0
 
 
 func _passo(delta: float) -> void:
@@ -327,6 +366,7 @@ func _passo(delta: float) -> void:
 	if _t_olhar <= 0.0 and not _pedindo:
 		_t_olhar = 0.2
 		_olhar(g)
+	_abrir_passagem(delta)
 	_t_rever -= delta
 	if _t_rever <= 0.0:
 		_t_rever = 1.5

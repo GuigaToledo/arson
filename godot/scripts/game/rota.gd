@@ -46,6 +46,8 @@ var _quando := Callable()
 var _resposta := {}
 var ms_ultima := 0.0               # tempo da última conta (fora do quadro)
 var ms_preparo := [0.0, 0.0, 0.0]  # mundo, cidade, fecho
+var passos := 0
+var passos_lentos := 0             # passaram de 4 ms
 var us_pior_fatia := 0             # maior tempo gasto num passo na linha principal
 
 
@@ -79,7 +81,10 @@ func desistir() -> void:
 func _physics_process(delta: float) -> void:
 	var t0 := Time.get_ticks_usec()
 	_passo(delta)
-	us_pior_fatia = maxi(us_pior_fatia, Time.get_ticks_usec() - t0)
+	t0 = Time.get_ticks_usec() - t0
+	us_pior_fatia = maxi(us_pior_fatia, t0)
+	passos += 1
+	passos_lentos += 1 if t0 > 4000 else 0
 
 
 func _passo(delta: float) -> void:
@@ -203,7 +208,8 @@ func _anotar_pecas() -> void:
 		_rochas_do_mundo.append(Iso.to_grid(r.global_position))
 
 
-## Bloqueia os tiles que uma peça quadrada (centro e meio lado, em tiles) toma de verdade.
+## Bloqueia o tile da peça (centro e meio lado, em tiles). Os vizinhos em que uma pedra grande só entra
+## um pedaço ficam caros: em terra estreita às vezes é por ali que se passa.
 func _tapar(c: Vector2, meio: float) -> void:
 	_grade.set_point_solid(Vector2i(c.floor()))
 	if meio < 0.25:
@@ -213,7 +219,7 @@ func _tapar(c: Vector2, meio: float) -> void:
 	for y in range(a.y, b.y + 1):
 		for x in range(a.x, b.x + 1):
 			if _grade.is_in_bounds(x, y):
-				_grade.set_point_solid(Vector2i(x, y))
+				_grade.set_point_weight_scale(Vector2i(x, y), 12.0)
 
 
 ## Numera os pedaços de terra: dois tiles com o mesmo número têm caminho a pé entre si.
@@ -506,7 +512,17 @@ func _calcular(p: Dictionary) -> Dictionary:
 	var portal: Vector2 = p.portal
 	var t_portal := _pisar(portal, 0, 3) if portal != Vector2.INF else Vector2i(-1, -1)
 	var parte_cidade := parte_de(t_portal) if t_portal.x >= 0 else 0
-	var de_t := _pisar(de, 0, 40 if voa else 8)
+	# de onde ele está: um chão ligado à cidade ou a uma ilha; só na falta deles, um canto isolado qualquer
+	var conhecidas := {parte_cidade: true}
+	for il: Dictionary in p.ilhas:
+		conhecidas[parte_de(Vector2i((il.chegada as Vector2).floor()))] = true
+	var de_t := Vector2i(-1, -1)
+	for pt: int in conhecidas:
+		var c := _pisar(de, pt, 40 if voa else 8) if pt > 0 else Vector2i(-1, -1)
+		if c.x >= 0 and (de_t.x < 0 or Vector2(c).distance_to(de) < Vector2(de_t).distance_to(de)):
+			de_t = c
+	if de_t.x < 0:
+		de_t = _pisar(de, 0, 8)
 	if de_t.x < 0:
 		return {"motivo": "Não há caminho a partir daqui"}
 	var parte_eu := parte_de(de_t)
