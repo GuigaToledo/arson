@@ -282,9 +282,18 @@ func _preso() -> bool:
 	return pl.debuffs.has("preso") or pl.debuffs.has("atordoado") or pl.casulo_t > 0.0
 
 
+var us_pior := 0                       # maior tempo gasto num passo (testes)
+
+
 func _physics_process(delta: float) -> void:
 	if not _andando:
 		return
+	var t0 := Time.get_ticks_usec()
+	_passo(delta)
+	us_pior = maxi(us_pior, Time.get_ticks_usec() - t0)
+
+
+func _passo(delta: float) -> void:
 	if pl.dead or pl._direcao_entrada() != Vector2.ZERO or (pl.target != null and (_meu == Vector2.INF or pl.target.distance_to(_meu) > 2.0)):
 		motivo_fim = "outro comando"
 		cancelar()  # o jogador mandou outra coisa
