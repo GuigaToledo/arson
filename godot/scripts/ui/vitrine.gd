@@ -175,6 +175,15 @@ func _celula(e: Dictionary) -> Control:
 		s.modulate *= Color(0.5, 0.47, 0.45)
 	elif bool(e.get("feito", false)):
 		s.modulate = Color(0.5, 0.5, 0.5)
+	if str(e.get("grupo", "")) == "No baú":  # guardado em casa: leva a figura do baú no canto
+		var b := TextureRect.new()
+		b.texture = preload("res://assets/objetos/mov_bau.png")
+		b.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		b.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		b.size = Vector2(20, 19)
+		b.position = Vector2(3, 3)
+		b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		s.add_child(b)
 	v.add_child(s)
 	var p := int(e.get("preco", -1))
 	var l := UiKit.label(curto(p) if p >= 0 else str(e.get("rotulo", "")), 11, Color(1, 0.84, 0.4) if player == null or bool(e.get("venda", false)) or _ouro() >= p else Color(1, 0.42, 0.34))

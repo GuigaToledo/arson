@@ -285,8 +285,13 @@ func _draw() -> void:
 	# experiência (barra fina dourada) e ouro
 	draw_rect(Rect2(72, 58, 190, 5), Color(0, 0, 0, 0.6))
 	draw_rect(Rect2(73, 59, 188 * clampf(xp, 0, 1), 3), Color(0.95, 0.72, 0.2))
-	var gs := "%d ouro" % gold + (" (%d no baú)" % gold_bau if gold_bau > 0 else "")
+	var gs := "%d ouro" % gold
 	draw_string_outline(font, Vector2(268, 63), gs, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 3, Color.BLACK)
 	draw_string(font, Vector2(268, 63), gs, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1, 0.85, 0.35))
-	draw_string_outline(font, Vector2(72, 76), sub, HORIZONTAL_ALIGNMENT_LEFT, 210, 10, 3, Color.BLACK)
-	draw_string(font, Vector2(72, 76), sub, HORIZONTAL_ALIGNMENT_LEFT, 210, 10, Color(0.85, 0.78, 0.65))
+	var larg := 210
+	if gold_bau > 0:
+		larg = 190
+		draw_string_outline(font, Vector2(268, 76), "%d no baú" % gold_bau, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 3, Color.BLACK)
+		draw_string(font, Vector2(268, 76), "%d no baú" % gold_bau, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.85, 0.78, 0.65))
+	draw_string_outline(font, Vector2(72, 76), sub, HORIZONTAL_ALIGNMENT_LEFT, larg, 10, 3, Color.BLACK)
+	draw_string(font, Vector2(72, 76), sub, HORIZONTAL_ALIGNMENT_LEFT, larg, 10, Color(0.85, 0.78, 0.65))

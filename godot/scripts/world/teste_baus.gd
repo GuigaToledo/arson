@@ -284,8 +284,12 @@ static func run(ilha) -> void:
 		p.ferramentas.append("martelo")
 		for tipo: String in ["bigorna", "forja", "runa"]:
 			var of: Array = tree.get_nodes_in_group("oficinas").filter(func(o): return o.tipo == tipo)
+			p.global_position = of[0].global_position + Vector2(0, 40)
+			await tree.create_timer(1.0).timeout
 			of[0].abrir(p)
 			of[0]._ordem = 1
+			if tipo == "runa":
+				of[0].elemento = "fogo"
 			of[0]._render("")
 			await foto.call(tipo)
 			of[0].fechar()
