@@ -1,5 +1,16 @@
 [
  {
+  "versao": "0.27.1",
+  "data": "2026-12-25",
+  "titulo": "Corpo novo do personagem e pose de montar",
+  "itens": [
+   "O corpo do personagem foi todo refeito, com o dobro da nitidez: pele, músculos e rosto mais definidos.",
+   "Sem equipamento, o personagem agora fica de sunga box, e não mais com a roupa colada.",
+   "Quem monta passa a cavalgar de verdade, com uma perna de cada lado, na lhama, no cavalo de ossos, na coruja e no dragão. Com armadura vestida, a pose nova chega na próxima versão.",
+   "A lhama e o cavalo de ossos ficaram do tamanho certo para quem monta."
+  ]
+ },
+ {
   "versao": "0.27.0",
   "data": "2026-12-25",
   "titulo": "Amigos VIP, invocações mais espertas e aparência no inventário",
