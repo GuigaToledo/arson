@@ -2,7 +2,7 @@
 extends "res://scripts/ui/title_personagens.gd"
 
 const ETAPAS := [["raca", "Raça"], ["classe", "Classe"], ["aparencia", "Aparência"], ["nome", "Nome"]]
-const CAMPOS_NOMES := {"pele": "Pele", "cabelo": "Cabelo", "cor_cabelo": "Cor do cabelo", "barba": "Barba", "olhos": "Olhos"}
+const Opcoes := preload("res://scripts/ui/aparencia_opcoes.gd")
 
 var selected := "arcanista"
 ## Mago antigo escolhendo a classe (a vaga já tem personagem).
@@ -248,77 +248,15 @@ func _etapa_aparencia(meio: Container) -> void:
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.add_theme_constant_override("separation", 9)
 	rolo.add_child(v)
-	for campo in CAMPOS_NOMES:
-		_linha_de_opcoes(v, campo)
-	# "elmo" chega com o ramo da aparência: a caixa aparece sozinha quando o campo existir
-	if Aparencia.padrao().has("elmo"):
-		var ck := CheckBox.new()
-		ck.text = "Mostrar o elmo por cima do cabelo"
-		ck.focus_mode = Control.FOCUS_NONE
-		ck.button_pressed = bool(_novo.aparencia.get("elmo", true))
-		ck.toggled.connect(func(on):
-			_novo.aparencia["elmo"] = on
-			_bo.vestir(_novo.aparencia))
-		v.add_child(ck)
+	Opcoes.montar(v, _novo.aparencia, func(): _bo.vestir(_novo.aparencia))
 	var s := UiKit.button("Sortear", _sortear, 14)
 	s.custom_minimum_size = Vector2(150, 34)
 	s.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	v.add_child(s)
 
 
-## Uma característica: nome, o que está escolhido e todas as opções à vista (cor = amostra, resto = palavra).
-func _linha_de_opcoes(onde: Container, campo: String) -> void:
-	var cab := HBoxContainer.new()
-	cab.add_theme_constant_override("separation", 10)
-	var t := UiKit.title(CAMPOS_NOMES[campo], 17)
-	cab.add_child(t)
-	var qual := _lbl("", 14, DIM, false)
-	qual.autowrap_mode = TextServer.AUTOWRAP_OFF
-	qual.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	cab.add_child(qual)
-	onde.add_child(cab)
-	var f := HFlowContainer.new()
-	f.add_theme_constant_override("h_separation", 7)
-	f.add_theme_constant_override("v_separation", 7)
-	onde.add_child(f)
-	var botoes := {}
-	var pintar := func():
-		for id in botoes:
-			var meu := str(_novo.aparencia[campo]) == str(id)
-			var b: Button = botoes[id][0]
-			var o: Dictionary = botoes[id][1]
-			if meu:
-				qual.text = str(o.nome) if o.has("cor") else ""
-			if not o.has("cor"):
-				UiKit.vestir_botao(b, 14, false, meu, 8)
-				continue
-			for st in ["normal", "hover", "pressed"]:
-				var sb := UiKit.inner(o.cor, Color.WHITE if meu else (UiKit.ARCANO_LUZ if st == "hover" else UiKit.FIO), 6, 0)
-				sb.set_border_width_all(3 if meu else 1)
-				b.add_theme_stylebox_override(st, sb)
-	for o in Aparencia.opcoes(campo, str(_novo.aparencia.raca)):
-		var b := Button.new()
-		b.focus_mode = Control.FOCUS_NONE
-		b.custom_minimum_size = Vector2(38, 32) if o.has("cor") else Vector2(92, 32)
-		b.tooltip_text = str(o.nome) if o.has("cor") else ""
-		b.text = "" if o.has("cor") else str(o.nome)
-		var id := str(o.id)
-		b.pressed.connect(func():
-			_novo.aparencia[campo] = id
-			_bo.vestir(_novo.aparencia)
-			pintar.call())
-		f.add_child(b)
-		botoes[id] = [b, o]
-		if campo == "pele" and str(_novo.aparencia[campo]) == id:
-			b.set_meta("foco_primeiro", true)
-	pintar.call()
-
-
 func _sortear() -> void:
-	for campo in CAMPOS_NOMES:
-		var l := Aparencia.opcoes(campo, str(_novo.aparencia.raca))
-		if not l.is_empty():
-			_novo.aparencia[campo] = str(l.pick_random().id)
+	Opcoes.sortear(_novo.aparencia)
 	var virado: int = _bo.lado
 	_ir_etapa("aparencia")
 	_bo.lado = virado

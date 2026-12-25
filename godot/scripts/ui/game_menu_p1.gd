@@ -84,7 +84,7 @@ func _refresh_char() -> void:
 	f.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_char_box.add_child(f)
 	f.atualizar()
-	_boneco.mostrar(player.classe, player.equipment.to_ids(), Chars.info(Chars.slot).get("aparencia", {}))
+	_boneco.mostrar(player.classe, player.equipment.to_ids(), player.aparencia)
 	_refresh_progresso()
 
 
@@ -213,6 +213,8 @@ func _page_char() -> Control:
 		b.custom_minimum_size.x = 130
 		g.add_child(b)
 	esq.add_child(g)
+	var esp := UiKit.botao("Mudar aparência", func(): preload("res://scripts/ui/espelho.gd").abrir(get_tree().root, player), 13)
+	esq.add_child(esp)
 	_progresso = _vbox(4)
 	esq.add_child(_progresso)
 	_char_box = _vbox(8)

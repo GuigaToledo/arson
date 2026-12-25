@@ -62,6 +62,8 @@ const MontariaDe := preload("res://scripts/world/montaria.gd")
 var monta_em := ""               # a montaria do nível 50 ("" = a pé)
 var montaria := false            # voa no dragão do Necromancer, não na nuvem
 var coruja := false              # voa na coruja do Druida
+## Código da aparência já vestida (character/aparencia.gd).
+var _ap := ""
 var _eq_key := ""
 
 
@@ -155,6 +157,10 @@ func apply_state(s: Dictionary) -> void:
 		var corpo := Actor.class_body(c)
 		if FileAccess.file_exists(corpo):
 			visual.set_body(Actor.sprite_body(corpo))
+	var ap := str(s.get("ap", ""))
+	if ap != _ap and visual.body_item != null:
+		_ap = ap
+		Aparencia.aplicar(visual, Aparencia.ler(ap))
 	caido = int(s.get("k", 0))
 	visible = not dead or caido > 0
 	facing = str(s.get("f", "S"))

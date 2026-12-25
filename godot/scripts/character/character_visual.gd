@@ -63,6 +63,8 @@ var draw_hz := 30.0
 var is_main := false
 ## Retrato da tela inicial: não está no mundo, então o corte de quem está fora da tela não vale.
 var retrato := false
+## Cabelo, barba, raça e cor da pele (aparencia_camada.gd). Nulo = o corpo de sempre.
+var aparencia
 var _eye_light: PointLight2D
 var _core_light: PointLight2D
 
@@ -164,6 +166,8 @@ func _conferir_conjunto() -> void:
 				Classe.Arte.no().chegou.connect(_chegou_folha)
 				break
 	var nome := Classe.inteiro(equipment)
+	if aparencia != null and aparencia.a.elmo == "esconder":
+		nome = ""      # a folha única já vem com o elmo: peça por peça
 	var novo: EquipmentItem = Classe.Arte.folha(nome + "/completo") if nome != "" and Classe.Arte.tem(nome, "completo") else null
 	var modo := 0 if nome == "" else (1 if novo == null else 2)
 	if novo == conjunto and nome == _conj_nome:
@@ -382,6 +386,10 @@ func _tick_inner(delta: float, new_dir: String, new_anim: String, speed: float) 
 		if layers.has(sl):
 			var ly: EquipLayer = layers[sl]
 			ly.visible = ly.item != null and not (lod and not is_main)
+	if aparencia != null:
+		aparencia.quadro(anim, dir, _frame)
+		if layers.has(S.HEAD) and aparencia.a.elmo == "esconder":
+			layers[S.HEAD].visible = false
 	if armadura != null and na_mao == "":
 		for s3 in layers:
 			if not FORA_DA_ARMADURA.has(s3):
@@ -435,6 +443,18 @@ func _depth(slot: int, f: Vector2) -> float:
 	return BASE_DEPTH.get(slot, 0.0)
 
 
+## Elmo vestido e aparecendo (cobre o cabelo)?
+func elmo_a_mostra() -> bool:
+	return equipment != null and equipment.get_item(S.HEAD) != null and (aparencia == null or aparencia.a.elmo != "esconder")
+
+
+## A aparência mudou: monta de novo a pose na próxima vez.
+func refazer() -> void:
+	_draw_acc = 1.0
+	_conferir_conjunto()
+	_reorder(true)
+
+
 func _reorder(force: bool) -> void:
 	var chave := dir + ("_sit" if anim == "sit" else "")
 	if not force and _order_key == chave:
@@ -443,5 +463,13 @@ func _reorder(force: bool) -> void:
 	var f := Iso.dir_vector(dir)
 	var keys: Array = layers.keys()
 	keys.sort_custom(func(a, b): return _depth(a, f) < _depth(b, f))
-	for i in keys.size():
-		move_child(layers[keys[i]], i)
+	if aparencia == null or aparencia._sp.is_empty():
+		for i in keys.size():
+			move_child(layers[keys[i]], i)
+		return
+	var todos := keys.map(func(k): return [_depth(k, f), layers[k]])
+	for p: String in aparencia._sp:
+		todos.append([aparencia.profundidade(p, dir), aparencia._sp[p]])
+	todos.sort_custom(func(x, y): return x[0] < y[0])
+	for i in todos.size():
+		move_child(todos[i][1], i)

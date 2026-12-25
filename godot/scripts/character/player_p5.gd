@@ -560,6 +560,7 @@ func try_equip(it: EquipmentItem) -> bool:
 ## Recarrega o progresso do arquivo (depois de importar um código).
 func reload() -> void:
 	_load()
+	Aparencia.aplicar(visual, aparencia)
 	foe = null
 
 

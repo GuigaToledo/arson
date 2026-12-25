@@ -14,5 +14,6 @@
  ],
  "cores_cabelo": {"preto": "17120f", "castanho": "4a2d1a", "ruivo": "9a3f16", "loiro": "d6ab5a", "platinado": "dcdad0", "grisalho": "8b8b8f", "vermelho": "a81f1a", "azul": "2f4fa8", "roxo": "6a2f9a", "verde": "2f7a45"},
  "barbas": [{"id": "nenhuma", "nome": "Sem barba"}, {"id": "curta", "nome": "Curta"}, {"id": "cheia", "nome": "Cheia"}, {"id": "longa", "nome": "Longa"}],
+ "elmos": [{"id": "mostrar", "nome": "Mostrar o elmo"}, {"id": "esconder", "nome": "Esconder o elmo"}],
  "olhos": {"castanho": "5a3a1e", "azul": "4f8fd8", "verde": "4fae5a", "ambar": "e0a02f", "violeta": "9a5fd8", "vermelho": "d83a2a", "cinza": "a8b0b8"}
 }

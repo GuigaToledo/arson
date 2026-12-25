@@ -316,7 +316,7 @@ func _clean(s):
 		"f": Guarda.codigo(s.get("f", "S"), 2), "a": Guarda.codigo(s.get("a", "idle"), 12), "n": Guarda.nome(s.get("n")),
 		"eq": eq, "d": 1 if s.get("d") else 0, "k": int(Guarda.num(s.get("k"), 0, 60)), "sf": 1 if s.get("sf") else 0, "l": int(Guarda.num(s.get("l"), 1, 9999, 1)),
 		"c": Guarda.codigo(s.get("c", ""), 8), "hp": int(Guarda.num(s.get("hp"), 0, 100, 100)), "mp": int(Guarda.num(s.get("mp"), 0, 100, 100)), "iv": 1 if s.get("iv") else 0,
-		"pt": Guarda.codigo(s.get("pt", ""), 24), "pv": 1 if s.get("pv") else 0, "mt": Guarda.codigo(s.get("mt", ""), 8), "sh": sh, "shf": Guarda.num(s.get("shf"), 0, 1), "shp": 1 if s.get("shp") else 0,
+		"pt": Guarda.codigo(s.get("pt", ""), 24), "pv": 1 if s.get("pv") else 0, "mt": Guarda.codigo(s.get("mt", ""), 8), "ap": Guarda.codigo(s.get("ap", ""), 24), "sh": sh, "shf": Guarda.num(s.get("shf"), 0, 1), "shp": 1 if s.get("shp") else 0,
 	}
 
 
@@ -362,7 +362,7 @@ func _repassar(u: String, s: Dictionary, exceto: String) -> void:
 	if exceto != "":
 		_conns[exceto]["g"] = onde
 	# o que muda o tempo todo vai curto ("q"); a ficha inteira só quando algo nela muda (e no resumo de cada segundo)
-	var resto: int = [s.eq, s.d, s.k, s.sf, s.l, s.c, s.iv, s.pt, s.sh, s.shp, s.n, s.get("gm", 0), s.get("mt", ""), s.get("pv", 0)].hash()
+	var resto: int = [s.eq, s.d, s.k, s.sf, s.l, s.c, s.iv, s.pt, s.sh, s.shp, s.n, s.get("gm", 0), s.get("mt", ""), s.get("pv", 0), s.get("ap", "")].hash()
 	var inteiro: bool = int(_resto.get(u, 0)) != resto
 	_resto[u] = resto
 	var m1 := ""

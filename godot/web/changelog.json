@@ -1,5 +1,17 @@
 [
  {
+  "versao": "0.26.90",
+  "data": "2026-12-25",
+  "titulo": "A cara do seu personagem",
+  "itens": [
+   "A raça, a cor da pele, o cabelo, a barba e os olhos escolhidos na criação agora aparecem no personagem, com orelhas de elfo, presas de orc e chifres de infernal.",
+   "São sete penteados (curto, longo, rabo de cavalo, moicano, tranças, ondulado e coque), três barbas e dez cores de cabelo.",
+   "Quem já tinha personagem também pode escolher: menu, aba Personagem, botão \"Mudar aparência\". É de graça e vale quantas vezes quiser.",
+   "Nova opção de esconder o elmo para o cabelo aparecer. O elmo continua valendo os pontos dele.",
+   "Os outros jogadores veem a sua aparência."
+  ]
+ },
+ {
   "versao": "0.26.89",
   "data": "2026-12-25",
   "titulo": "Mago Esqueleto",

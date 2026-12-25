@@ -10,6 +10,7 @@ extends RefCounted
 const BASE := "https://github.com/guigatoledo/arson/releases/download/conjuntos/"
 const LOCAL := "res://assets/classe/pacotes/%s.conj"
 const PASTA := "user://conjuntos"
+const DO_JOGO := "aparencia"      # cabelos, barbas e orelhas: vêm sempre no jogo, fora da lista dos conjuntos
 const LISTA := "res://data/conjuntos_pacotes.json"
 ## Quadros da pose sentada (0 a 15) que saíram da produção com a parte de cima cortada: no lugar deles entra o inteiro mais perto.
 ## Sai daqui quando a pose for redesenhada (ferramentas/sprites3d/conjunto_classe.py).
@@ -67,10 +68,10 @@ static func existe(conj: String) -> bool:
 static func _abrir(conj: String) -> Dictionary:
 	if _cab.has(conj):
 		return _cab[conj]
-	if not existe(conj):
+	if conj != DO_JOGO and not existe(conj):
 		return {}
 	var arq := LOCAL % conj
-	if not FileAccess.file_exists(arq) or ("--so-baixados" in OS.get_cmdline_user_args() and not conj.ends_with("_1")):      # o teste finge que o pacote não veio junto
+	if not FileAccess.file_exists(arq) or ("--so-baixados" in OS.get_cmdline_user_args() and not conj.ends_with("_1") and conj != DO_JOGO):      # o teste finge que o pacote não veio junto
 		arq = PASTA + "/" + nome_no_site(conj)
 		if not FileAccess.file_exists(arq):
 			no().pedir(conj)
@@ -174,7 +175,7 @@ static func _montar(chave: String, imgs: Array) -> EquipmentItem:
 				if anim == "sit" and n == 2 and chave.ends_with("/completo"):
 					j = rec[sentado_inteiro(chave.get_slice("/", 0), di * 2 + q)]
 				var at := AtlasTexture.new()
-				at.atlas = tex[int(info.img)]
+				at.atlas = tex[int(j[6]) if j.size() > 6 else int(info.img)]
 				at.region = Rect2(j[0], j[1], j[2], j[3])
 				at.margin = Rect2(j[4], j[5], lado - j[2], lado - j[3])
 				sf.add_frame(nm, at)

@@ -3,6 +3,8 @@
 # animações e direções, com a mesma câmera de render.py. Uma passagem AOV ("acc") marca as
 # partes de detalhe (metal, gema): o jogo pinta a parte principal com a cor do item e o detalhe
 # com a cor de destaque. Com "base", renderiza o corpo com a roupa de baixo (sem itens).
+# MASCARA=1 (com "base"): em vez do corpo, a máscara de cores dele, na mesma pose: vermelho = pele, verde = íris,
+# azul = sobrancelha, preto = roupa de baixo. O jogo usa para trocar a cor da pele, dos olhos e da sobrancelha.
 # uso: blender -b --python camadas.py -- <pasta_saida> <estilo|base> "idle=Idle_Loop:8,..." [amostras] [motor]
 import bpy, sys, os, math, glob, json
 from mathutils import Vector
@@ -14,6 +16,7 @@ OUT, ESTILO, SPEC = args[0], args[1], args[2]
 ESTILO, ESCUDO = ESTILO.split("+")[0], ESTILO.endswith("+escudo")
 AMOSTRAS = int(args[3]) if len(args) > 3 else 24
 MOTOR = args[4] if len(args) > 4 else "CYCLES"
+MASCARA = bool(os.environ.get("MASCARA"))
 MODELO = args[5] if len(args) > 5 else ""  # .glb com o modelo próprio do item
 DIRS = ["E", "SE", "S", "SW", "W", "NW", "N", "NE"]
 SIZE = 256
@@ -37,6 +40,41 @@ def roupa_de_baixo():
 
 malhas_modelo = [o for o in bpy.data.objects if o.type == "MESH"]
 base = roupa_de_baixo()
+def mascara():
+    """Troca os materiais do corpo por cores puras (sem luz)."""
+    def puro(nome, cor=None):
+        m = bpy.data.materials.new(nome)
+        m.use_nodes = True
+        nt = m.node_tree
+        nt.nodes.clear()
+        e = nt.nodes.new("ShaderNodeEmission")
+        nt.links.new(e.outputs[0], nt.nodes.new("ShaderNodeOutputMaterial").inputs[0])
+        if cor:
+            e.inputs[0].default_value = (*cor, 1)
+        else:
+            a = nt.nodes.new("ShaderNodeAttribute")
+            a.attribute_name = "iris"
+            nt.links.new(a.outputs["Color"], e.inputs[0])
+        return m
+    cores = {"Eyebrows": puro("m_sobr", (0, 0, 1)), "Eyes": puro("m_iris"), "pele": puro("m_pele", (1, 0, 0)), "roupa": puro("m_roupa", (0, 0, 0))}
+    for o in malhas_modelo + base:
+        if o.name == "Eyes":     # íris: a calota da frente de cada olho
+            at = o.data.color_attributes.new("iris", "FLOAT_COLOR", "POINT")
+            for lado in (-1, 1):
+                vs = [v for v in o.data.vertices if v.co.x * lado > 0]
+                c = sum((v.co for v in vs), Vector()) / len(vs)
+                for v in vs:
+                    at.data[v.index].color = (0, 1.0 if (v.co - c).normalized().dot(Vector((0, -1, 0))) > 0.80 else 0.0, 0, 1)
+        m = cores.get(o.name) or cores["roupa" if o in base else "pele"]
+        for i in range(max(1, len(o.data.materials))):
+            if i < len(o.data.materials):
+                o.data.materials[i] = m
+            else:
+                o.data.materials.append(m)
+
+
+if MASCARA:
+    mascara()
 if ESTILO == "base":
     pecas = []
 else:
@@ -74,7 +112,11 @@ if MOTOR == "CYCLES":
     sc.cycles.use_denoising = True
 else:
     sc.eevee.taa_render_samples = AMOSTRAS
-if MOTOR == "CYCLES":
+if MASCARA:      # sem luz e sem placa de vídeo
+    sc.cycles.use_denoising = False
+    sc.cycles.max_bounces = 0
+    sc.render.use_persistent_data = True
+elif MOTOR == "CYCLES":
     prefs = bpy.context.preferences.addons["cycles"].preferences
     prefs.compute_device_type = "OPTIX"
     prefs.get_devices()
@@ -92,6 +134,9 @@ sc.render.image_settings.file_format = "PNG"
 sc.render.image_settings.color_mode = "RGBA"
 sc.view_settings.view_transform = "Filmic" if "Filmic" in [i.name for i in bpy.types.ColorManagedViewSettings.bl_rna.properties["view_transform"].enum_items] else "AgX"
 sc.view_settings.look = "None"
+if MASCARA:
+    sc.view_settings.view_transform = "Standard"
+    sc.render.threads = 16
 cd = bpy.data.cameras.new("cam")
 cd.type = "ORTHO"
 cd.ortho_scale = 2.6

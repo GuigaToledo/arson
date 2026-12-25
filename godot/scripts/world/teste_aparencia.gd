@@ -1,0 +1,143 @@
+extends RefCounted
+## Teste (--teste-aparencia): cabelo, barba, raça, pele e elmo desenhados no jogador, em todas as escolhas da tela de criação, e o
+## código curto da rede. Com --saida=<pasta>, fotografa uma grade de personagens (com janela).
+
+const Arte := preload("res://scripts/equipment/conj_arte.gd")
+
+
+static func run(ilha) -> void:
+	var tree: SceneTree = ilha.get_tree()
+	var saida := ""
+	for a in OS.get_cmdline_user_args():
+		if str(a).begins_with("--saida="):
+			saida = str(a).split("=", true, 1)[1]
+	await tree.create_timer(3.0).timeout
+	var p: Player = ilha.player
+	p.immortal_t = 9999.0
+	var f := []
+	var ve := func(ok: bool, o_que: String) -> void:
+		print("AP %s: %s" % ["ok" if ok else "ERRO", o_que])
+		if not ok:
+			f.append(o_que)
+	var espera := func(s: float) -> void: await tree.create_timer(s).timeout
+	# rede: ida e volta de todas as escolhas, e lixo vira o padrão
+	var ruins := 0
+	for raca in Aparencia.opcoes("raca"):
+		for campo in ["pele", "cabelo", "cor_cabelo", "barba", "olhos", "elmo"]:
+			for o in Aparencia.opcoes(campo, raca.id):
+				var a := Aparencia.valida({"raca": raca.id, campo: o.id})
+				if Aparencia.ler(Aparencia.codigo(a)) != a or Aparencia.codigo(a).length() > 24:
+					ruins += 1
+	ve.call(ruins == 0, "código da rede vai e volta igual")
+	ve.call(Aparencia.ler("99.x.-3.;;") == Aparencia.valida({}), "código estragado vira o padrão")
+	for s in EquipSlot.all():
+		p.equipment.unequip(s)
+	var v: CharacterVisual = p.visual
+	Aparencia.aplicar(v, {"raca": "humano", "cabelo": "longo", "cor_cabelo": "ruivo", "barba": "cheia", "pele": "clara"})
+	await espera.call(1.5)
+	var ap = v.aparencia
+	ve.call(ap != null and ap._sp.size() == 3, "cabelo longo e barba montados (%d folhas)" % (ap._sp.size() if ap != null else 0))
+	var mostra := func() -> Array: return ap._sp.keys().filter(func(k): return ap._sp[k].visible)
+	ve.call(mostra.call().size() == 3, "aparecem: %s" % str(mostra.call()))
+	ve.call(v.layers[-1]._sprite.material != null, "a pele tem a máscara do corpo")
+	var falta := []
+	for d: String in Actor.SPRITE_DIRS:
+		for an in ["idle", "walk", "run", "cast", "damage", "death", "cast_walk", "cast_run", "mine", "sit", "craft", "collect", "chop", "saw"]:
+			v.tick(1.0, d, an, 100.0)
+			for k in ap._sp:
+				if not ap._sp[k].visible:
+					falta.append("%s %s %s" % [k, an, d])
+			if v.layers[-1]._sprite.material == null:
+				falta.append("pele %s %s" % [an, d])
+	ve.call(falta.is_empty(), "todas as animações e direções %s" % str(falta.slice(0, 6)))
+	v.tick(1.0, "S", "idle", 0.0)
+	ve.call(ap._sp.longo_tras.get_index() < v.layers[-1].get_index() and ap._sp.longo_topo.get_index() > v.layers[-1].get_index(), "de frente, as costas do cabelo ficam atrás do corpo")
+	var elmo: EquipmentItem = null
+	for it: EquipmentItem in ItemDB.for_slot(EquipSlot.Slot.HEAD):
+		if elmo == null:
+			elmo = it
+	if elmo != null:
+		p.equipment.equip(elmo)
+		v.tick(1.0, "S", "idle", 0.0)
+		ve.call(mostra.call().is_empty() and v.layers[EquipSlot.Slot.HEAD].visible, "com elmo o cabelo some")
+		Aparencia.aplicar(v, {"raca": "humano", "cabelo": "longo", "elmo": "esconder"})
+		v.tick(1.0, "S", "idle", 0.0)
+		ve.call(mostra.call().size() >= 1 and not v.layers[EquipSlot.Slot.HEAD].visible, "elmo escondido: o cabelo volta")
+		p.equipment.unequip(EquipSlot.Slot.HEAD)
+	for raca in Aparencia.opcoes("raca"):
+		Aparencia.aplicar(v, {"raca": raca.id})
+		await espera.call(0.7)
+		v.tick(1.0, "S", "idle", 0.0)
+		ve.call(ap._sp.size() == (raca.pecas as Array).size(), "%s: %d peças da raça" % [raca.nome, ap._sp.size()])
+	# "Mudar aparência" do menu: abre, troca e guarda
+	var E = load("res://scripts/ui/espelho.gd")
+	E.abrir(ilha, p)
+	await espera.call(0.4)
+	var esp = ilha.get_children().filter(func(c): return c.get_script() == E)[0]
+	esp._raca("orc")
+	esp._sortear()
+	await espera.call(0.8)
+	if saida != "":
+		await RenderingServer.frame_post_draw
+		ilha.get_viewport().get_texture().get_image().save_jpg(saida + "/espelho.jpg", 0.93)
+	var quer: Dictionary = Aparencia.valida(esp._a)
+	esp._aplicar()
+	await espera.call(0.4)
+	ve.call(quer.raca == "orc" and p.aparencia == quer and Chars.info(Chars.slot).aparencia == quer and p.visual.aparencia.a == quer, "mudar aparência veste e guarda")
+	if saida != "":
+		for conj in ["arcanista", "druida", "necromancer"]:
+			for pc in ["elmo", "peito", "luvas", "calca", "botas", "capa", "arma", "escudo", "ombros", "cinto", "mochila", "livro"]:
+				var peca: EquipmentItem = ItemDB.get_item("classe.75.%s.%s" % [conj, pc])
+				if peca != null:
+					p.equipment.equip(peca)
+			await espera.call(3.0)
+			for modo in ["mostrar", "esconder"]:
+				Aparencia.aplicar(p.visual, {"raca": "elfo", "cabelo": "longo", "cor_cabelo": "ruivo", "barba": "curta", "elmo": modo})
+				await espera.call(1.2)
+				await RenderingServer.frame_post_draw
+				var im: Image = ilha.get_viewport().get_texture().get_image()
+				im.get_region(Rect2i(im.get_width() / 2 - 160, im.get_height() / 2 - 200, 320, 300)).save_png("%s/vest_%s_%s.png" % [saida, conj, modo])
+		await _fotos(ilha, saida)
+	print("APARENCIA %s" % ("OK" if f.is_empty() else "FALHOU " + str(f)))
+	tree.quit()
+
+
+static func _fotos(ilha, saida: String) -> void:
+	var tree: SceneTree = ilha.get_tree()
+	var tela := CanvasLayer.new()
+	tela.layer = 120
+	ilha.add_child(tela)
+	var fundo := ColorRect.new()
+	fundo.color = Color(0.30, 0.33, 0.29)
+	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	tela.add_child(fundo)
+	var vis := []
+	var racas := Aparencia.opcoes("raca")
+	var cab := Aparencia.opcoes("cabelo")
+	var cores := Aparencia.opcoes("cor_cabelo")
+	var barbas := Aparencia.opcoes("barba")
+	for l in racas.size():
+		for c in cab.size():
+			var b := Node2D.new()
+			b.position = Vector2(60 + c * 118, 150 + l * 148)
+			b.scale = Vector2.ONE * 1.25
+			tela.add_child(b)
+			var eq := EquipmentComponent.new()
+			b.add_child(eq)
+			var x := CharacterVisual.new()
+			x.body_item = Actor.sprite_body(Actor.CORPO_BASE)
+			x.is_main = true
+			x.retrato = true
+			b.add_child(x)
+			x.setup(eq)
+			var peles := Aparencia.opcoes("pele", racas[l].id)
+			Aparencia.aplicar(x, {"raca": racas[l].id, "pele": peles[c % peles.size()].id, "cabelo": cab[c].id, "cor_cabelo": cores[(c + l * 3) % cores.size()].id, "barba": barbas[(c + l) % barbas.size()].id,
+				"olhos": Aparencia.opcoes("olhos")[(c + l) % 7].id})
+			vis.append(x)
+	await tree.create_timer(2.0).timeout
+	for d: String in Actor.SPRITE_DIRS:
+		for x in vis:
+			x.tick(1.0, d, "idle", 0.0)
+		await RenderingServer.frame_post_draw
+		ilha.get_viewport().get_texture().get_image().save_jpg("%s/apar_%s.jpg" % [saida, d], 0.93)
+	tela.queue_free()

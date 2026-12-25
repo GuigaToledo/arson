@@ -310,6 +310,7 @@ func _ready() -> void:
 	_criar_asas.call_deferred()
 	spawn_pos = position
 	_load()
+	Aparencia.aplicar(visual, aparencia)
 	camera = Camera2D.new()
 	Settings.load_all()
 	camera.zoom = Vector2.ONE * Settings.zoom_camera()

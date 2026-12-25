@@ -296,7 +296,7 @@ func _enviar_eu() -> void:
 		"f": player.facing, "a": voando if not player.dead and voando != "" else player.anim, "n": player.display_name, "eq": eq,
 		"d": player.dead, "k": int(ceil(player.caido_t)) if player.caido_t > 0.0 else 0, "sf": Rules.is_safe(player.global_position),
 		"mt": Nuvem.montaria_na_rede(player) + MontariaDe.na_rede(player) if not player.dead else "", "l": player.level, "c": player.classe, "hp": int(round(player.hp * 100.0 / player.max_hp)),
-		"mp": int(round(player.mp * 100.0 / maxf(1.0, player.max_mp))), "iv": player.invis, "pt": player.grupo, "pv": player.pvp,
+		"mp": int(round(player.mp * 100.0 / maxf(1.0, player.max_mp))), "iv": player.invis, "ap": Aparencia.codigo(player.aparencia), "pt": player.grupo, "pv": player.pvp,
 	})
 
 
