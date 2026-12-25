@@ -358,7 +358,7 @@ func on_screen(n: Node2D) -> bool:
 	return view_world_rect().grow(-12.0).has_point(n.global_position + Vector2(0, -24)) and Rules.has_sight(global_position, n.global_position)
 
 
-## O jogador olha sempre para o alvo (o último pedido do dono: mesmo andando, e virando junto se o alvo andar).
+## Parado, o jogador olha para o alvo e vira junto se ele andar. Andando, olha para onde anda (character/actor.gd).
 func _encara() -> Node2D:
 	return foe if _alive_foe() else null
 

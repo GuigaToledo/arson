@@ -101,3 +101,4 @@ O contrato já existe em `godot/scripts/net/conta.gd`; falta o miolo.
 - Provas: `--teste-conta-rede` com o servidor local (dois computadores de mentira, 30 conferências), `--teste-conta` e `--teste-scripts` no 4.7.2 e no 4.4.1, SINAL ok.
 - Worker publicado: versão 82002fca (anterior a6bea46f). Na máquina: `arson conta ver|codigo|soltar|voltar|suspender|liberar QUEM`.
 - Limite conhecido: o progresso ainda é calculado no computador do jogador; e quem joga sem conta pode usar um nome que já tem dono.
+- Junto: olhar para o alvo só parado (`character/actor.gd`, `--teste-olhar`). Invocação abrindo espaço na luta continua de frente (`passinho`).

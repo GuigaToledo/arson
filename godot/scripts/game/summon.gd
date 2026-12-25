@@ -119,7 +119,7 @@ func _escolher_alvo() -> Node2D:
 	return melhor
 
 
-## Sempre de frente para o alvo; no meio de um golpe marcial, a direção é a do golpe.
+## Parada, fica de frente para o alvo; no meio de um golpe marcial, a direção é a do golpe.
 func _encara() -> Node2D:
 	return foe if golpe.is_empty() and _ok(foe) else null
 
@@ -222,4 +222,6 @@ func _physics_process(delta: float) -> void:
 	if foe != null and d == Vector2.ZERO and (_pausa > 0.0 or _atk_cd > 0.0):
 		d = _isca()
 	d += _separacao()
+	passinho = foe != null and not running
 	move(d, running, delta)
+	passinho = false

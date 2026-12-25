@@ -31,25 +31,22 @@ func _show_menu() -> void:
 	col.position = Vector2(34.0 + larg * 0.5 - 150.0, topo)
 	col.custom_minimum_size = Vector2(300, 0)
 	raiz.add_child(col)
-	var jogar := UiKit.botao("JOGAR", _abrir_personagens, 25, true)
-	jogar.custom_minimum_size = Vector2(300, 62)
-	col.add_child(jogar)
-	var itens := [["Conta" if not Conta.logado() else Conta.usuario().left(14), _show_conta], ["Top Rank", _show_rank], ["Atualizações", _show_updates], ["Wiki do jogo", _wiki]]
+	var itens := [["Conta" if not Conta.logado() else "Conta: %s" % Conta.usuario(), _show_conta], ["Top Rank", _show_rank], ["Atualizações", _show_updates], ["Wiki do jogo", _wiki]]
 	if _abertura:
 		itens.append(["Rever a abertura", _rever])
-	if AppUpdate.no_pc():
-		itens.append(["Sair", func(): Conta.fechar_jogo()])
-	# em pares: numa tela de 720 linhas cabem todos
-	var pares := GridContainer.new()
-	pares.columns = 2
-	pares.add_theme_constant_override("h_separation", 8)
-	pares.add_theme_constant_override("v_separation", 7)
-	col.add_child(pares)
+	itens.append(["Sair do jogo", func(): Conta.fechar_jogo()])
+	# um embaixo do outro; em tela baixa os botões encolhem para o "Sair do jogo" caber
+	var livre := tela.y - 38.0 - topo
+	var alto := clampf(livre / (itens.size() + 1.5) - 6.0, 26.0, 42.0)
+	col.add_theme_constant_override("separation", 6)
+	var jogar := UiKit.botao("JOGAR", _abrir_personagens, 25 if alto > 38.0 else 21, true)
+	jogar.custom_minimum_size = Vector2(300, alto * 1.48)
+	col.add_child(jogar)
 	for l in itens:
-		var b := UiKit.botao(l[0], l[1], 15)
-		b.custom_minimum_size = Vector2(146, 42)
+		var b := UiKit.botao(l[0], l[1], 16 if alto > 38.0 else 14)
+		b.custom_minimum_size = Vector2(300, alto)
 		b.clip_text = true
-		pares.add_child(b)
+		col.add_child(b)
 	var log := _log()
 	if not log.is_empty():
 		var v := _lbl("Versão %s · %s" % [log[0].get("versao", ""), log[0].get("titulo", "")], 13, Color(0.95, 0.8, 0.58), false)
