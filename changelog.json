@@ -1,5 +1,28 @@
 [
  {
+  "versao": "0.26.99",
+  "data": "2026-12-25",
+  "titulo": "Guardas nos portões e combate na cidade",
+  "itens": [
+   "Seus summons agora causam dano nos monstros mesmo com você dentro da cidade. Você também pode lutar ali, e os monstros podem revidar.",
+   "O PvP vale na cidade para quem estiver com o botão de PvP ligado. A vila dos iniciantes continua segura.",
+   "Cada entrada da cidade, do castelo e da vila inicial tem pelo menos dois guardas.",
+   "Os guardas atacam os monstros que chegam perto do portão e voltam para o posto. Antes eles perseguiam sem limite e acabavam perdidos longe da cidade."
+  ]
+ },
+ {
+  "versao": "0.26.98",
+  "data": "2026-12-25",
+  "titulo": "Efeitos de estado e golpes dos chefes refeitos",
+  "itens": [
+   "Lento, encharcado, congelado, queimando, eletrizado, envenenado, atordoado e preso agora aparecem pintados no próprio corpo do monstro e em volta dele. Os do seu personagem também.",
+   "O pilar de terra foi refeito: rochas partidas, com brasa nas fendas, que rompem o chão e desmoronam.",
+   "Golpes dos chefes redesenhados: fogo, gelo, ácido, água, sombra, almas, espinhos, lâminas, teia, sopro dos dragões, feixe, urro e bombas.",
+   "O aviso no chão antes do golpe do chefe esquenta por dentro, e a borda acesa marca até onde ele pega.",
+   "Necromancer: o Mago Esqueleto passou para a árvore de Invocação."
+  ]
+ },
+ {
   "versao": "0.26.97",
   "data": "2026-12-25",
   "titulo": "Uma mochila só",
