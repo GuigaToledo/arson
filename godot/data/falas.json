@@ -1,17 +1,18 @@
 {
 "Jorge, Soldado": [
 "Rondo a rua dos sábios: biblioteca, papel e druida de um lado; correio, botica e joalheria do outro.",
-"Se ouvir uivos à noite, fique perto da fogueira. Os monstros não passam da muralha.",
+"Se um monstro passar pelo portão, corra para perto de um guarda.",
 "A guilda e o templo ficam virando a esquina, de frente para a feira."
 ],
 "Marcos, Soldado": [
-"Sou soldado raso, mas o pátio do castelo é meu posto e eu o respeito.",
-"Se precisar de ajuda, é só chamar."
+"Portão sul. Daqui para fora são as fazendas; daqui para dentro, o cheiro do pão da Dona Berta.",
+"O Sérgio corre de aranha. Eu corro atrás do Sérgio. Alguém tem de ficar no posto.",
+"Monstro que chega perto do portão não volta para contar."
 ],
 "Tiago, Cabo": [
 "Este é o portão norte. Lá fora ficam o porto e o Cemitério Velho.",
 "Quem vem pescar passa por mim. Quem vem cavar, também.",
-"Dentro das muralhas ninguém luta. É regra da cidade."
+"Monstro perto da muralha é problema nosso. Duelo entre aventureiros é problema de quem aceitou."
 ],
 "Lúcia, Cabo": [
 "Este é o portão leste. Seguindo a estrada, os slimes são só o começo.",
@@ -19,9 +20,9 @@
 "Bom passeio."
 ],
 "Davi, Soldado": [
-"Cuido do porto. Barco atraca, peixe desce, gaivota rouba.",
+"Divido o portão norte com o Cabo Tiago. Ele fica com a conversa, eu fico com o vento do porto.",
 "A peixaria da Iara é a casinha azul. O Marlon fica na ponta do píer.",
-"Se cair na água, nade para o lado das lanternas."
+"Se vier correndo com um monstro atrás, passe entre nós dois. O resto é com a gente."
 ],
 "Renan, Sargento": [
 "Este é o portão oeste. A mata lá fora é fechada e não perdoa distração.",
@@ -221,5 +222,29 @@
 "Nestor, Vigia da Vila": [
 "Dentro da paliçada ninguém encosta em você.",
 "Vi fumaça na estrada do norte. Não gostei."
+],
+"Baltazar, Vigia da Vila": [
+"Este é o portão oeste. A mina fica na estrada, e os ratos também.",
+"Trinta anos olhando para a mesma árvore. Ela cresceu, eu não."
+],
+"Rute, Vigia da Vila": [
+"O Baltazar fala com a árvore. Eu finjo que não escuto.",
+"Rato perto da paliçada? Deixe comigo e siga para a mina."
+],
+"Leandro, Vigia do Cais": [
+"Quem chega de barco passa por aqui. Quem foge também, então eu olho para os dois lados.",
+"A maré traz peixe, notícia e problema. O peixe eu deixo passar."
+],
+"Cecília, Vigia do Cais": [
+"O barco para a cidade grande sai daqui quando você estiver pronto.",
+"Já vi três capitães jurarem que viram uma sereia. Os três precisavam de óculos."
+],
+"Amaro, Vigia da Vila": [
+"Portão sul: horta, criadouro e colmeia. Não pise nos canteiros, a Vó Lina conta as folhas.",
+"De noite a gente acende o fogo e o Nestor conta a mesma história. Ainda não sei o final."
+],
+"Quitéria, Vigia da Vila": [
+"Eu cuido da horta sem tocar numa enxada: basta uma lança e cara feia.",
+"Se ouvir zumbido, é a colmeia. Se ouvir grito, é alguém que mexeu nela."
 ]
 }

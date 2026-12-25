@@ -206,7 +206,7 @@ func _pouso(m, alvo) -> Vector2:
 	for r in [3.0, 4.0, 2.2, 5.0]:
 		for i in 12:
 			var p := Iso.to_screen(base + Vector2.from_angle(a0 + TAU * i / 12.0) * r)
-			if (not Actor.walkable.is_valid() or Actor.walkable.call(p)) and not Rules.is_safe(p):
+			if (not Actor.walkable.is_valid() or Actor.walkable.call(p)) and not Rules.in_city(p):
 				return p
 	return _saida
 

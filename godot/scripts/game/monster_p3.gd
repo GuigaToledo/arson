@@ -121,7 +121,7 @@ func _puppet(delta: float) -> void:
 	visual.tick(delta, facing, anim, spd)
 
 
-## De dentro da cidade só dá para atingir os bonecos de treino (ninguém caça protegido pelo muro).
+## De dentro de uma zona segura só dá para atingir os bonecos de treino (ninguém caça sem poder ser atingido).
 func _protegido(by: Node2D) -> bool:
 	return by != null and is_instance_valid(by) and not info.get("dummy", false) and Rules.is_safe(by.global_position)
 

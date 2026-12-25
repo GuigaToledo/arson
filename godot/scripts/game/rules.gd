@@ -132,8 +132,10 @@ static func skill_need(k: String, l: int) -> int:
 	return int(round((10.0 if k == "defesa" else 30.0) * pow(l, 1.5)))
 
 
-## Zona segura: o calçamento da vila (ninguém ataca nem é atacado ali).
+## Zona segura: a vila dos iniciantes e a chegada das ilhas (ninguém ataca nem é atacado ali).
 static var safe_check: Callable = Callable()
+## Dentro das muralhas da cidade: descansa-se mais rápido, mas há luta com monstros e duelo como lá fora.
+static var city_check: Callable = Callable()
 ## Linha de visão (magias não atravessam paredes): definida pelo mapa.
 static var sight_check: Callable = Callable()
 
@@ -144,6 +146,11 @@ static func has_sight(a: Vector2, b: Vector2) -> bool:
 
 static func is_safe(pos: Vector2) -> bool:
 	return safe_check.is_valid() and safe_check.call(pos)
+
+
+## Cidade ou zona segura.
+static func in_city(pos: Vector2) -> bool:
+	return is_safe(pos) or (city_check.is_valid() and city_check.call(pos))
 
 
 ## Nível máximo dos monstros pela distância da vila (em tiles do ponto inicial):

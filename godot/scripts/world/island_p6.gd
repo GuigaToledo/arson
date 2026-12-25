@@ -600,7 +600,7 @@ func _teste_bonecos() -> void:
 		player.foe = alvo
 		return
 	await get_tree().create_timer(1.0).timeout
-	var ok := bonecos.size() == 5 and Rules.is_safe(player.global_position)
+	var ok := bonecos.size() == 5 and Rules.in_city(player.global_position)
 	# têm de estar desenhados (já ficaram invisíveis por "dormirem" na cidade)
 	for b in bonecos.filter(func(x): return Rules.gdist(x.global_position, player.global_position) < 6.0):
 		var desenhado: bool = b.visual.visible and not b.visual.layers[-1]._pose.is_empty()
@@ -633,13 +633,13 @@ func _teste_bonecos() -> void:
 	var magia: int = numeros.call()
 	print("BONECOS golpe basico=", basico, " magia=", magia, " gastou mana=", player.mp < mana)
 	ok = ok and basico > 0 and magia > 0
-	# um monstro comum não leva dano de quem está dentro da cidade
+	# na cidade também se luta: o monstro comum leva o dano
 	var rato := Monster.new().configure("rato", player.global_position + Vector2(60, 0), false, 3)
 	entities.add_child(rato)
 	var h0 := rato.hp
 	rato.take_damage(5, player)
-	print("BONECOS rato protegido=", rato.hp == h0)
-	ok = ok and rato.hp == h0
+	print("BONECOS rato ferido=", rato.hp < h0)
+	ok = ok and rato.hp < h0
 	rato.queue_free()
 	print("BONECOS OK" if ok else "BONECOS FALHOU")
 

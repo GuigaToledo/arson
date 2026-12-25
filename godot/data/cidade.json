@@ -6500,30 +6500,18 @@
    "nome": "Marcos, Soldado",
    "rota": [
     [
-     228,
-     315.5
-    ],
-    [
-     249,
-     315.5
-    ],
-    [
-     249,
-     317
-    ],
-    [
-     228,
-     317
+     266.8,
+     374.4
     ]
    ],
-   "face": "N"
+   "face": "S"
   },
   {
    "nome": "Tiago, Cabo",
    "rota": [
     [
-     286.3,
-     294.3
+     286.2,
+     294.2
     ]
    ],
    "face": "S"
@@ -6564,36 +6552,28 @@
    "nome": "Valéria, Tenente",
    "rota": [
     [
-     235.4,
-     316.5
-    ],
-    [
-     235.4,
-     319.4
+     235.2,
+     327.4
     ]
    ],
-   "face": "N"
+   "face": "S"
   },
   {
    "nome": "Otávio, Tenente",
    "rota": [
     [
      240.8,
-     323.2
+     327.4
     ]
    ],
-   "face": "N"
+   "face": "S"
   },
   {
    "nome": "Davi, Soldado",
    "rota": [
     [
-     294,
-     292.9
-    ],
-    [
-     311,
-     293.9
+     291.8,
+     294.2
     ]
    ],
    "face": "S"
@@ -6622,7 +6602,7 @@
    "nome": "Sérgio, Soldado",
    "rota": [
     [
-     261.4,
+     261.2,
      374.4
     ]
    ],
@@ -6667,6 +6647,66 @@
     ]
    ],
    "face": "N"
+  },
+  {
+   "nome": "Baltazar, Vigia da Vila",
+   "rota": [
+    [
+     398.4,
+     541.4
+    ]
+   ],
+   "face": "S"
+  },
+  {
+   "nome": "Rute, Vigia da Vila",
+   "rota": [
+    [
+     398.4,
+     546.6
+    ]
+   ],
+   "face": "S"
+  },
+  {
+   "nome": "Leandro, Vigia do Cais",
+   "rota": [
+    [
+     440.8,
+     541.4
+    ]
+   ],
+   "face": "S"
+  },
+  {
+   "nome": "Cecília, Vigia do Cais",
+   "rota": [
+    [
+     440.8,
+     546.6
+    ]
+   ],
+   "face": "S"
+  },
+  {
+   "nome": "Amaro, Vigia da Vila",
+   "rota": [
+    [
+     414.6,
+     565.0
+    ]
+   ],
+   "face": "S"
+  },
+  {
+   "nome": "Quitéria, Vigia da Vila",
+   "rota": [
+    [
+     421.2,
+     565.0
+    ]
+   ],
+   "face": "S"
   }
  ],
  "viajante": [

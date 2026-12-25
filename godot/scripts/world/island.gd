@@ -21,13 +21,14 @@ func _ready() -> void:
 	Actor.walkable = map.walkable
 	Actor.limite = Rect2(2.0, 2.0, map.w - 4.0, map.h - 4.0)  # a borda do mapa é uma barreira
 	Rules.sight_check = map.line_clear
-	# zona segura: só a cidade murada (antes valia '#' e 'I' em qualquer lugar, e bichos da vila ficavam intocáveis)
-	Rules.safe_check = func(pos: Vector2) -> bool:
+	# a cidade murada tem luta e duelo (quem protege são os guardas); segura mesmo, só a vila dos iniciantes e a chegada das ilhas
+	Rules.city_check = func(pos: Vector2) -> bool:
 		var gp := Iso.to_grid(pos)
 		var tx := int(floor(gp.x))
 		var ty := int(floor(gp.y))
-		if tx >= CIDADE.position.x and tx <= CIDADE.end.x and ty >= CIDADE.position.y and ty <= CIDADE.end.y:
-			return true  # dentro das muralhas (a vila abandonada e o resto do mapa não são zona segura)
+		return tx >= CIDADE.position.x and tx <= CIDADE.end.x and ty >= CIDADE.position.y and ty <= CIDADE.end.y
+	Rules.safe_check = func(pos: Vector2) -> bool:
+		var gp := Iso.to_grid(pos)
 		return Ilhas.seguro(gp) or load("res://scripts/game/vila.gd").seguro(gp)
 	var cm := CanvasModulate.new()
 	cm.color = Color(0.34, 0.31, 0.32)

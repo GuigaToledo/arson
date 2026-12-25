@@ -21,7 +21,10 @@ var dead := false
 var _foe: Node2D = null
 var _atk := 0.0
 var _scan := 0.0
-const GUARDA_ALCANCE := 9.0
+const GUARDA_ALCANCE := 9.0             # a que distância do posto o monstro já é problema do guarda
+const GUARDA_LARGA := 13.0             # mais longe do posto do que isto ele desiste e volta
+var _posto := Vector2.INF              # de onde ele saiu para lutar
+var _volta: Array = []                 # por onde passou, para voltar pelo mesmo caminho
 
 
 ## Sentado (rei no trono): o corpo desce um pouco, como quem está no assento.
@@ -215,24 +218,41 @@ func _fis_inner(delta: float) -> void:
 			_wp = (_wp + 1) % waypoints.size()
 
 
-## Devolve true quando está lutando (já moveu). Persegue o monstro mais perto e golpeia.
+## Devolve true quando está lutando (já moveu). Ataca quem chega perto do posto e volta para ele quando acaba.
 func _guarda_combate(delta: float) -> bool:
 	_atk -= delta
 	_scan -= delta
-	if _foe != null and (not is_instance_valid(_foe) or _foe.dead or Rules.gdist(global_position, _foe.global_position) > GUARDA_ALCANCE + 4.0):
+	var base := _posto if _posto != Vector2.INF else global_position
+	if _foe != null and (not is_instance_valid(_foe) or _foe.dead or Rules.gdist(base, _foe.global_position) > GUARDA_LARGA or Rules.gdist(base, global_position) > GUARDA_LARGA):
 		_foe = null
+		_scan = 0.0
 	if _foe == null and _scan <= 0.0:
 		_scan = 0.3
 		var bd := GUARDA_ALCANCE
 		for m in get_tree().get_nodes_in_group("monsters"):
-			if not (m is Monster) or m.dead or m.info.get("dummy", false):
+			if not (m is Monster) or m.dead or m.info.get("dummy", false) or Rules.gdist(base, m.global_position) > GUARDA_ALCANCE:
 				continue
 			var d := Rules.gdist(global_position, m.global_position)
-			if d < bd:
+			if d < bd and Rules.has_sight(global_position, m.global_position):
 				bd = d
 				_foe = m
 	if _foe == null:
+		if _posto != Vector2.INF and _caminho.is_empty():      # acabou: volta por onde veio
+			var pts := _volta.duplicate()
+			pts.reverse()
+			pts.append(_posto)
+			_posto = Vector2.INF
+			_volta.clear()
+			ir_por(pts)
 		return false
+	if _posto == Vector2.INF:
+		# chamado de novo no meio da volta: o posto continua sendo o fim do caminho
+		_posto = _caminho[-1] if not _caminho.is_empty() else global_position
+		_volta = _caminho.duplicate()
+		_volta.reverse()
+		parar_caminho()
+	if _volta.is_empty() or global_position.distance_to(_volta[-1]) > 56.0:
+		_volta.append(global_position)
 	var dist := Rules.gdist(global_position, _foe.global_position)
 	if dist > 1.4:
 		move(_foe.global_position - global_position, true, delta)
@@ -242,7 +262,9 @@ func _guarda_combate(delta: float) -> bool:
 		if _atk <= 0.0:
 			_atk = 0.8
 			play_action("punch", 0.65)  # tempo de sacar a espada e cortar (desenho do guarda)
-			_foe.take_damage(int(Rules.roll(60.0, float(_foe.info.get("def", 0))) ), self)
+			# a lâmina dele pesa mais nos monstros grandes, menos nos chefes
+			var forte := float(_foe.max_hp) * (0.01 if _foe.boss else 0.14)
+			_foe.take_damage(int(maxf(Rules.roll(60.0, float(_foe.info.get("def", 0))), forte)), self)
 	return true
 
 

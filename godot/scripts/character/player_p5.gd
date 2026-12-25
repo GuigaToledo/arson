@@ -169,7 +169,7 @@ func _process(delta: float) -> void:
 	saciedade = maxf(0.0, saciedade - delta)
 	_tick_fome(delta)
 	mp = minf(max_mp, mp + delta * Ajustes.classe(classe, "mana_seg") * fome_x)
-	hp = minf(max_hp, hp + delta * Ajustes.classe(classe, "vida_seg") * (3.0 if Rules.is_safe(global_position) else 1.0) * fome_x)
+	hp = minf(max_hp, hp + delta * Ajustes.classe(classe, "vida_seg") * (3.0 if Rules.in_city(global_position) else 1.0) * fome_x)
 	for k in cds:
 		cds[k] = maxf(0.0, float(cds[k]) - delta * NecroEstados.ritmo(self))
 	_pot_cd -= delta
