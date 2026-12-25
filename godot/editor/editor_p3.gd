@@ -636,7 +636,8 @@ func _baixar_proximo_github() -> void:
 ## Estações de produção que o jogo monta dentro de cada prédio: id do prédio -> nomes.
 const ESTACOES_PREDIO := {
 	"ferraria": ["Forja", "Bigorna"], "casa_elyra": ["Escrita de livros"], "casa_zaira": ["Papel e livros"],
-	"casa_lira": ["Junção de varinhas"], "casa_tarek": ["Tear", "Mesa de corte"], "casa_12": ["Serraria (bancada)"],
+	"casa_lira": ["Junção de varinhas"], "casa_tarek": ["Tear", "Mesa de corte"], "casa_12": ["Serraria (bancada)", "Curtume"], "joalheiro": ["Bancada de joalheiro"],
+	"vila_ferraria": ["Forja", "Bigorna"], "vila_joalheiro": ["Bancada de joalheiro"], "vila_escola": ["Papel e livros", "Junção de varinhas"], "vila_tecelagem": ["Tear", "Mesa de corte", "Curtume"], "vila_serraria": ["Serraria (bancada)"],
 }
 var _lojas_nomes := {}
 

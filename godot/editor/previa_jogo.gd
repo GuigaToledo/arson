@@ -12,6 +12,7 @@ var camada_predios: Node2D
 var camada_muros: Node2D
 var camada_enfeites: Node2D
 var camada_mato: Node2D
+var camada_recursos: Node2D
 var camada_gente: Node2D
 var camada_bichos: Node2D
 var _raiz_ents: Node2D
@@ -105,7 +106,7 @@ func montar_predios(ed) -> void:
 		b.id = ident
 		b.tipo = str(d["tipo"])
 		b.rect = Rect2(float(d["x"]), float(d["y"]), float(d["w"]), float(d["h"]))
-		b.sem_porta = b.id.begins_with("vila_") or not bool(d.get("porta", true))
+		b.sem_porta = not bool(d.get("porta", true))
 		b.giro = bool(d.get("giro", false))
 		b.usar_arrumacao(d)
 		add_child(b)
@@ -113,11 +114,10 @@ func montar_predios(ed) -> void:
 		predios[ident] = b
 		_partes_predio[ident] = [b, cont, fundo]
 		entities = cont
-		if ident == "ferraria":
+		if ident in ["ferraria", "vila_ferraria"]:
 			OficinaJ.montar(self, b)
 		for bc in ed.BANCADAS.get(ident, []):
-			var lugar: Vector2 = OficinaJ.BANCADA_FERRARIA if ident == "ferraria" else Vector2(-1, -1)
-			OficinaJ.bancada(self, b, false, str(bc[0]), str(bc[1]), lugar, int(bc[2]))
+			OficinaJ.bancada(self, b, false, str(bc[0]), str(bc[1]), Vector2(-1, -1), int(bc[2]))
 		entities = _raiz_ents
 	for ident in _partes_predio.keys():
 		if not vivos.has(ident):
@@ -154,6 +154,11 @@ func montar_enfeites(ed) -> void:
 	OficinaJ.pedras(self)
 	OficinaJ.criadouro(self)
 	OficinaJ.plantacao(self)
+	load("res://scripts/world/cemiterio.gd").montar(self)
+	var vila: Dictionary = CityData.tudo().get("vila", {})
+	for chave in ["criadouro", "plantacao"]:
+		if vila.get(chave) is Array:
+			OficinaJ.sitio_em(self, chave, 0, CityData.v(vila[chave]))
 	for c: Vector2 in CityData.pontos(CityData.lista("lampioes")):
 		if not map.walkable_grid(c):
 			continue
@@ -177,6 +182,35 @@ func montar_enfeites(ed) -> void:
 		var p: Node2D = Portal_.new()
 		p.cor = Color(0.3, 0.9, 0.7)
 		p.montar(self, tile, tile, "Portal: " + str(nome), 0)
+
+
+## Minérios, árvores de madeira, colmeias e cardumes, com os dados que o editor tem na memória.
+func montar_recursos(ed) -> void:
+	camada_recursos = _nova_camada(camada_recursos)
+	var Rocha := load("res://scripts/world/rocha.gd")
+	for par in [["rochas", Rocha.metais()], ["arvores", Rocha.madeiras()]]:
+		for r in ed.naturais[par[0]]:
+			if par[1].has(str(r[0])):
+				var o: Node2D = Rocha.new()
+				o.metal = par[1][str(r[0])]
+				o.position = Iso.to_screen(Vector2(float(r[1]), float(r[2])))
+				camada_recursos.add_child(o)
+	for c in ed.naturais.colmeias:
+		var o: Node2D = load("res://scripts/world/colmeia.gd").new()
+		o.faixa = int(c[0])
+		o.position = Iso.to_screen(Vector2(float(c[1]), float(c[2])))
+		camada_recursos.add_child(o)
+	var Cardume := load("res://scripts/world/cardume.gd")
+	for l in ed.naturais.pesqueiros:
+		var peixes: Array = l.peixes.map(func(id): return Cardume.especie(str(id))).filter(func(e): return not e.is_empty())
+		if peixes.is_empty():
+			continue
+		for q in l.pts:      # no editor aparecem todos os pontos de uma vez
+			var o: Node2D = Cardume.new()
+			o.peixes = peixes
+			o.pts = [q]
+			o._por()
+			camada_recursos.add_child(o)
 
 
 ## Monstros: só são criados perto do que está na tela.
@@ -205,12 +239,14 @@ func montar_gente(ed) -> void:
 	for m: Dictionary in CityData.lista("moradores"):
 		var lugar: Vector2 = ed.lugar_morador(m) if m.has("casa") else CityData.v(m.rota[0])
 		_pessoa(str(m.nome), str(m.modelo), lugar)
+	for g: Dictionary in ed.gente_da_vila():
+		_pessoa(str(g.nome), str(g.modelo), CityData.v(g.rota[0]) if g.has("rota") else ed.lugar_morador(g))
 	for gd: Dictionary in CityData.lista("guardas"):
 		_pessoa(str(gd.nome), "guarda", CityData.v(gd.rota[0]))
 	var viajante: Array = CityData.tudo().get("viajante", [])
 	if not viajante.is_empty():
 		_pessoa("Viajante", "viajante", CityData.v(viajante[0]))
-	_pessoa("Marlon, o Pescador", "viajante", CityData.v(CityData.tudo().get("pescador", [28.0, 147.3])))
+	_pessoa("Marlon, o Pescador", "barqueiro", CityData.v(CityData.tudo().get("pescador", [28.0, 147.3])))
 
 
 func _pessoa(nome: String, modelo: String, gp: Vector2) -> void:
@@ -310,6 +346,6 @@ func contar() -> Dictionary:
 	for c in _vida:
 		bichos += _vida[c].size()
 	var cidade_n := 0
-	for n in [camada_predios, camada_muros, camada_enfeites]:  # prédios: um grupo cada
+	for n in [camada_predios, camada_muros, camada_enfeites, camada_recursos]:  # prédios: um grupo cada
 		cidade_n += n.get_child_count() if n else 0
 	return {"predios": predios.size(), "cidade": cidade_n, "mato": mato, "monstros": bichos, "vida": camada_gente.get_child_count() if camada_gente else 0}

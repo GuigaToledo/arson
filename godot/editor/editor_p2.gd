@@ -295,8 +295,7 @@ func _painel_sel() -> void:
 					dorme.erase(p.nome)
 				p.nome = t)
 			if p.has("modelo"):
-				painel.add_child(_rotulo("Aparência"))
-				painel.add_child(_escolha(MODELOS.map(func(n): return [n, n]), str(p.modelo), func(v): marcar(); p.modelo = v))
+				call("_campo_modelo", p)
 				painel.add_child(_rotulo("Onde dorme (rotina da cidade)"))
 				var casas: Array = [["", "não tem rotina"]]
 				for b2 in predios:
@@ -438,7 +437,8 @@ func _montar_painel() -> void:
 			painel.add_child(_rotulo("Para ter menos monstros sorteados, mude \"Quantidade de monstros sorteados\" em Regras gerais ou a chance em cada região."))
 		"pessoa":
 			painel.add_child(_rotulo("Clique no vazio para criar; arraste os pontos da rota."))
-			painel.add_child(_escolha(MODELOS.map(func(n): return [n, n]), modelo_novo, func(v): modelo_novo = v))
+			painel.add_child(_rotulo("Dentro da Vila do Cais Velho o morador novo entra na vila."))
+			painel.add_child(call("_escolha_visual", "modelo", call("modelos"), modelo_novo, func(v): modelo_novo = v))
 		"chefe":
 			var ops: Array = [["acampamento", "Acampamento novo", null]]
 			for k in monstros:

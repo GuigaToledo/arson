@@ -136,7 +136,7 @@ func atualizar_previa() -> Array:
 		previa_mundo.montar_chao(linhas)
 		previa_mundo.soltar_mato()
 		feito.append("chao")
-	for parte in ["predios", "muros", "enfeites", "bichos", "gente"]:
+	for parte in ["predios", "muros", "enfeites", "recursos", "bichos", "gente"]:
 		if agora[parte] != _marcas.get(parte):
 			previa_mundo.call("montar_" + parte, self)
 			feito.append(parte)

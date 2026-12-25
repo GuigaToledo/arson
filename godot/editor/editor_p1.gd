@@ -20,16 +20,17 @@ const TERRENOS := [
 	["l", "Lava", Color(0.95, 0.42, 0.08)], ["b", "Acampamento (bandidos)", Color(0.46, 0.38, 0.2)], ["o", "Acampamento (orcs)", Color(0.4, 0.28, 0.16)],
 	["y", "Chão dos ciclopes", Color(0.55, 0.46, 0.26)],
 ]
-const FERRAMENTAS := [["terreno", "Terreno"], ["objeto", "Objetos"], ["predio", "Prédios"], ["portao", "Portões e portas"], ["ponto", "Pontos"], ["movel", "Móveis das casas"], ["pessoa", "Pessoas"], ["spawn", "Monstros (onde nascem)"], ["chefe", "Chefes e acampamentos"], ["area", "Áreas e níveis"]]
+const FERRAMENTAS := [["terreno", "Terreno"], ["objeto", "Objetos"], ["predio", "Prédios"], ["portao", "Portões e portas"], ["ponto", "Pontos"], ["movel", "Móveis das casas"], ["recurso", "Minérios, madeiras, colmeias e pesca"], ["pessoa", "Pessoas"], ["spawn", "Monstros (onde nascem)"], ["chefe", "Chefes e acampamentos"], ["area", "Áreas e níveis"]]
 const PONTOS := [["lampioes", "Lampião"], ["bonecos", "Boneco de treino"], ["praca", "Praça (roda da noite)"], ["pescador", "Pescador"],
-	["plantacao", "Plantação de papiro"], ["criadouro", "Criadouro de aranhas"], ["runa", "Pedra rúnica"]]
+	["plantacao", "Plantação de papiro"], ["criadouro", "Criadouro de aranhas"],
+	["plantacoes", "Mais uma plantação (até 4)"], ["criadouros", "Mais um criadouro (até 4)"], ["cemiterio", "Cemitério (altares e covas)"], ["portal", "Portal da cidade"], ["runa", "Pedra rúnica"]]
 ## Larguras dos vãos que podem ser abertos numa muralha: [tiles, nome].
 const VAOS := [["4", "Portão grande (4 tiles)"], ["3", "Portão médio (3 tiles)"], ["2", "Porta (2 tiles)"]]
-const MODELOS := ["taverneira", "vendedora", "carregador", "aguadeira", "anfora", "sacerdotisa", "fregues", "mercador", "ferreiro", "viajante", "guarda"]
 ## Arquivos que o editor grava.
-const ARQUIVOS := ["maps/mundo.txt", "predios.json", "cidade.json", "regioes.json", "acampamentos.json", "monstros.json", "saque.json", "quests.json", "falas.json", "ajustes.json", "spawns.json", "continente.json", "niveis_zonas.json"]
+const ARQUIVOS := ["maps/mundo.txt", "predios.json", "cidade.json", "regioes.json", "acampamentos.json", "monstros.json", "saque.json", "quests.json", "falas.json", "ajustes.json", "spawns.json", "continente.json", "niveis_zonas.json",
+	"rochas.json", "arvores.json", "colmeias.json", "pesqueiros.json", "mochilas.json"]
 const EditorDados := preload("res://editor/editor_dados.gd")
-const TEXTOS := ["ilhas.json", "niveis_zonas.json", "lojas_interior.json", "mochilas.json", "balanceamento.json", "interiores.json", "madeiras.json", "metais.json", "rochas.json", "arvores.json", "categorias.json", "colmeias.json", "ajustes.json", "spawns.json", "regioes.json", "acampamentos.json", "cidade.json", "predios.json", "falas.json", "monstros.json", "quests.json", "saque.json"]
+const TEXTOS := ["ilhas.json", "niveis_zonas.json", "lojas_interior.json", "mochilas.json", "balanceamento.json", "interiores.json", "madeiras.json", "metais.json", "rochas.json", "arvores.json", "categorias.json", "colmeias.json", "pesqueiros.json", "peixes.json", "bolsas.json", "conversas.json", "peles_predio.json", "tipos_predio.json", "aparencia.json", "rendimento.json", "ajustes.json", "spawns.json", "regioes.json", "acampamentos.json", "cidade.json", "predios.json", "falas.json", "monstros.json", "quests.json", "saque.json"]
 ## URL do GitHub para verificação de versão (raw do repositório).
 const GITHUB_RAW := "https://raw.githubusercontent.com/guigatoledo/arson/main/godot/data"
 const GITHUB_API := "https://api.github.com/repos/guigatoledo/arson/commits?path=godot/data&per_page=1"
@@ -38,7 +39,7 @@ const GITHUB_API := "https://api.github.com/repos/guigatoledo/arson/commits?path
 ## Onde o jogo põe as estações se o cidade.json não disser (oficina.gd).
 const ESTACOES_PADRAO := {"plantacao": [304.5, 383.5], "criadouro": [258.5, 322.5]}
 const Runas := preload("res://scripts/game/runas.gd")
-const CIDADE_MURADA := Rect2i(267, 296, 45, 77)
+const CIDADE_MURADA := Rect2i(222, 296, 97, 77)
 
 var base := "res://data"
 var linhas: PackedStringArray = PackedStringArray()

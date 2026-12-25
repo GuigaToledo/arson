@@ -448,6 +448,68 @@ static func rodar(ed) -> bool:
 				sem_tampar = false
 				print("EDITOR novo tampa a porta: ", bf.id, " ", m)
 	rel.call("porta nos fundos", tem_arte and sem_tampar)
+
+	# o que entrou com a cidade nova
+	ed._usar_ferramenta("recurso")
+	var zz_nr: int = ed.naturais.rochas.size()
+	ed.recurso_novo = "rochas:prata"
+	var chao_r: Vector2 = Vector2(ed.naturais.rochas[0][1], ed.naturais.rochas[0][2]) + Vector2(2, 0)
+	ed.criar(chao_r)
+	var zz_pos_r: bool = ed.naturais.rochas.size() == zz_nr + 1 and str(ed.naturais.rochas[-1][0]) == "prata"
+	ed.mover_sel(chao_r + Vector2(1, 1))
+	var andou_r: bool = is_equal_approx(float(ed.naturais.rochas[-1][1]), floorf(chao_r.x + 1.0) + 0.5)
+	ed.atualizar_previa()
+	var zz_no_jogo: int = ed.previa_mundo.camada_recursos.get_child_count()
+	ed.sel["pos"] = chao_r
+	var copiou_r: bool = ed.copiar() == 1 and ed.colar(chao_r + Vector2(3, 0)) == 1 and ed.naturais.rochas.size() == zz_nr + 2
+	ed.apagar()
+	ed.desfazer()
+	ed.desfazer()
+	ed.desfazer()
+	rel.call("minerios e madeiras", zz_pos_r and andou_r and copiou_r and zz_no_jogo > zz_nr and ed.naturais.rochas.size() == zz_nr)
+	var zz_q0: Array = ed.naturais.pesqueiros[0].pts[0].duplicate()
+	ed.sel = {"tipo": "pesqueiros", "i": 0, "k": 0}
+	ed._montar_painel()
+	ed.mover_sel(Vector2(zz_q0[2], zz_q0[3]))      # em terra: não sai do lugar
+	var preso_p: bool = ed.naturais.pesqueiros[0].pts[0] == zz_q0
+	ed.recurso_novo = "pesqueiros:ponto"
+	var zz_np0: int = ed.naturais.pesqueiros[0].pts.size()
+	ed.criar(Vector2(zz_q0[0], zz_q0[1]))
+	rel.call("pesca na beira", preso_p and ed.naturais.pesqueiros[0].pts.size() == zz_np0 + 1)
+	ed.desfazer()
+	ed._usar_ferramenta("predio")
+	ed.pele_nova = "padaria"
+	ed.predio_novo = "casa_a"
+	var zz_npr: int = ed.predios.size()
+	ed.criar(Vector2(344, 340))
+	ed.atualizar_previa()
+	var zz_novo_id := str(ed.predios[-1].id)
+	rel.call("casa com desenho novo", ed.predios.size() == zz_npr + 1 and str(ed.predios[-1].get("pele", "")) == "padaria" and not ed.previa_mundo.predios[zz_novo_id].da_pele().is_empty() and ed._opcoes_pele().all(func(o): return o[2] != null))
+	ed.desfazer()
+	ed.pele_nova = ""
+	ed._usar_ferramenta("pessoa")
+	var zz_ng: int = ed.gente_da_vila().size()
+	ed.modelo_novo = "padeira"
+	ed.criar(ed._v(ed.cidade.vila.chegada))
+	var zz_entrou: bool = ed.gente_da_vila().size() == zz_ng + 1
+	ed.apagar()
+	for gi in zz_ng:
+		if str(ed.gente_da_vila()[gi].nome).begins_with("Raul"):
+			ed.sel = {"tipo": "gente", "i": gi, "k": -1}
+			ed._montar_painel()
+	ed.apagar()      # o treinamento precisa dele
+	rel.call("gente da vila", zz_entrou and ed.gente_da_vila().size() == zz_ng and ed.modelos().size() > 8 and ed.modelos().all(func(m): return m[2] != null))
+	ed._usar_ferramenta("ponto")
+	var zz_tipos_p := {}
+	for zz_it in ed.itens():
+		zz_tipos_p[zz_it.tipo] = true
+		ed.sel = zz_it
+		ed._montar_painel()
+		ed.mover_sel(zz_it.pos)
+	rel.call("lugares da vila", zz_tipos_p.has("vila") and zz_tipos_p.has("plantacoes") and zz_tipos_p.has("cemiterio") and zz_tipos_p.has("portal"))
+	rel.call("mochilas", ed.mochilas.size() > 40)
+	for a in ed.verificar():
+		print("EDITOR aviso: ", a)
 	ed.ver_como_no_jogo(false)
 	ed.carregar()
 	return est["ok"]

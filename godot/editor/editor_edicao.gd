@@ -2,11 +2,11 @@
 ## e pintar as áreas do continente. Fica entre editor_extras.gd e editor.gd na cadeia de herança.
 extends "res://editor/editor_extras.gd"
 
-const ABAS := [["Mapa", ["terreno", "predio", "portao", "objeto", "ponto", "movel"]], ["Habitantes", ["pessoa", "spawn", "chefe"]], ["Áreas", ["area"]]]
+const ABAS := [["Mapa", ["terreno", "predio", "portao", "objeto", "ponto", "movel", "recurso"]], ["Habitantes", ["pessoa", "spawn", "chefe"]], ["Áreas", ["area"]]]
 ## Tipos que dá para marcar em grupo (prédios mexem no piso e portões na muralha: um de cada vez).
-const EM_GRUPO := ["movel", "enfeite", "objeto", "lampioes", "bonecos", "spawn", "chefe", "acampamento", "guardas", "moradores"]
+const EM_GRUPO := ["movel", "enfeite", "objeto", "lampioes", "bonecos", "spawn", "chefe", "acampamento", "guardas", "moradores", "rochas", "arvores", "colmeias"]
 
-const NOMES_CURTOS := {"movel": "Móveis", "portao": "Portões", "spawn": "Monstros", "chefe": "Chefes"}
+const NOMES_CURTOS := {"movel": "Móveis", "portao": "Portões", "spawn": "Monstros", "chefe": "Chefes", "recurso": "Recursos"}
 
 var _refazer_pilha: Array = []
 var varios: Array = []
@@ -136,6 +136,7 @@ func copiar() -> int:
 			"chefe": d = regioes[i].chefes[int(s.k)]
 			"guardas", "moradores": d = cidade[s.tipo][i]
 			"predio": d = predios[i]
+			"rochas", "arvores", "colmeias": d = get("naturais")[s.tipo][i]
 		if d == null:
 			continue
 		var pos: Vector2 = s.pos if s.has("pos") else Vector2.ZERO
@@ -173,6 +174,11 @@ func colar(onde: Vector2) -> int:
 			"lampioes", "bonecos":
 				cidade[tipo].append(_andar(n, d))
 				i = cidade[tipo].size() - 1
+			"rochas", "arvores", "colmeias":
+				n[1] = floorf(float(n[1]) + d.x) + 0.5
+				n[2] = floorf(float(n[2]) + d.y) + 0.5
+				get("naturais")[tipo].append(n)
+				i = get("naturais")[tipo].size() - 1
 			"spawn":
 				n.pos = _andar(n.pos, d)
 				n.erase("gerado")

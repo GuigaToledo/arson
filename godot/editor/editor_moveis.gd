@@ -1,23 +1,26 @@
-## Parte 7 de 8: arrumar as casas por dentro (móveis, enfeites das lojas e bancadas). Cada casa
+## Parte 7 de 9: arrumar as casas por dentro (móveis, enfeites das lojas e bancadas). Cada casa
 ## guarda a própria arrumação no predios.json; o que ninguém mexeu continua o padrão.
-## Fica entre editor_jogo.gd e editor.gd na cadeia de herança.
+## Fica entre editor_jogo.gd e editor_novidades.gd na cadeia de herança.
 extends "res://editor/editor_jogo.gd"
 
 const Oficina_ := preload("res://scripts/world/oficina.gd")
 const DENTRO := ["movel", "enfeite", "bancada"]
 ## Bancadas de trabalho que o jogo põe em cada casa: [qual, desenho, quantos cantos pular].
 const BANCADAS := {
-	"casa_elyra": [["escrita", "mov_estante", 0]], "casa_zaira": [["livraria", "mov_estante", 0]],
-	"casa_lira": [["uniao", "mov_mesa_trabalho", 0]], "casa_tarek": [["tear", "mov_mesa_longa", 0], ["corte", "mov_mesa_trabalho", 1]],
-	"casa_12": [["marcenaria", "mov_mesa_trabalho", 0]], "ferraria": [["joalheria", "mov_joalheria", 0]],
+	"casa_elyra": [["escrita", "mov_escrita", 0]], "casa_zaira": [["livraria", "mov_prensa", 0]],
+	"casa_lira": [["uniao", "mov_mesa_trabalho", 0]], "casa_tarek": [["tear", "mov_tear", 0], ["corte", "mov_corte", 1]],
+	"casa_12": [["marcenaria", "mov_serra", 0], ["curtume", "mov_curtume", 1]], "joalheiro": [["joalheria", "mov_joalheria", 0]],
+	"vila_joalheiro": [["joalheria", "mov_joalheria", 0]], "vila_escola": [["livraria", "mov_prensa", 0], ["uniao", "mov_mesa_trabalho", 4]],
+	"vila_tecelagem": [["tear", "mov_tear", 0], ["corte", "mov_corte", 1], ["curtume", "mov_curtume", 2]], "vila_serraria": [["marcenaria", "mov_serra", 0]],
 }
 const NOMES_BANCADA := {"escrita": "Escrivaninha (livros)", "livraria": "Bancada de papel", "uniao": "Junção de varinhas", "tear": "Tear",
-	"corte": "Mesa de corte", "marcenaria": "Serraria", "joalheria": "Bancada de joalheiro"}
+	"corte": "Mesa de corte", "marcenaria": "Serraria", "joalheria": "Bancada de joalheiro", "curtume": "Curtume (couro)"}
 const NOMES_ENFEITE := {"paes": "Pães", "rolos": "Rolos de tecido", "manequim": "Manequim"}
 
 ## Prédios que o jogo procura pelo identificador: esses não mudam de identificador (o nome sim).
 const IDS_DO_JOGO := ["templo", "loja", "guilda", "salao", "ferraria", "casa_elyra", "casa_zaira", "casa_lira", "casa_tarek", "casa_nadira",
-	"casa_10", "casa_11", "casa_12", "casa_13"]
+	"casa_10", "casa_11", "casa_12", "casa_13", "joalheiro", "correio", "botica", "estabulo", "quartel", "casa_de_guilda", "peixaria", "celeiro",
+	"vila_ferraria", "vila_tecelagem", "vila_serraria", "vila_escola", "vila_salao", "vila_peixaria", "vila_joalheiro"]
 const NOMES_TIPO := {"casa_a": "Casa (modelo A)", "casa_b": "Casa grande (modelo B)", "casinha_a": "Casinha (modelo A)", "casinha_b": "Casinha (modelo B)",
 	"capela": "Capela", "loja": "Loja", "ferraria": "Ferraria", "guilda": "Guilda", "templo": "Templo", "salao": "Salão"}
 

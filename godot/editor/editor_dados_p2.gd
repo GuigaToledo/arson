@@ -125,8 +125,10 @@ func _missao(q: Dictionary) -> void:
 			q["item"] = ed.saque.keys()[0]
 		_depois()))
 	_linha("Monstro", _opcoes(_op_monstros(), str(q.monstro), func(v): q.monstro = v))
-	if str(q.tipo) == "coletar":
+	if str(q.tipo) == "coletar" or q.has("qtd_item"):
 		_linha("Material", _opcoes(_op_saque(), str(q.get("item", "")), func(v): q["item"] = v))
+	if q.has("qtd_item"):
+		_num_de(q, "qtd_item", "Quantidade do material", 1, 1000, 1)
 	_num_de(q, "qtd", "Quantidade", 1, 1000, 1)
 	_num_de(q, "min", "Nível mínimo", 1, 999, 1)
 	_num_de(q, "xp", "Experiência de recompensa", 0, 100000000, 10)
@@ -147,6 +149,18 @@ func _missao(q: Dictionary) -> void:
 			call("_listar")
 			_depois()))
 	_form.add_child(h)
+
+
+## A mochila deste nível só sai derrotando este chefe.
+func _mochila(m: Dictionary) -> void:
+	_titulo("Mochila de nível %d" % int(m.nivel))
+	var chefes: Array = _op_monstros().filter(func(o): return ed.monstros.get(str(o[0]), {}).get("chefe", false) or str(o[0]) == str(m.chefe))
+	_linha("Chefe que guarda a mochila", _opcoes(chefes, str(m.chefe), func(v):
+		m.chefe = v
+		call("_listar")
+		_depois()))
+	_linha("Onde ele fica (texto da missão)", _entrada(str(m.get("onde", "")), func(v): m["onde"] = v))
+	_nota("O nível do chefe deve ser igual ou um pouco acima do nível da mochila.")
 
 
 ## Lista de monstros com quantidade (repetir um monstro aumenta o peso dele no sorteio).
@@ -341,6 +355,7 @@ func _montar() -> void:
 		"itens": _item(atual)
 		"saque": _material(ed.saque[atual])
 		"missoes": _missao(ed.quests[int(atual)])
+		"mochilas": _mochila(ed.mochilas[int(atual)])
 		"regioes": _regiao(ed.regioes[int(atual)])
 		"acampamentos": _acampamento(ed.acampamentos[int(atual)])
 		"geral": _regras()

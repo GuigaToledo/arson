@@ -1,5 +1,5 @@
-## Parte 8 de 8 de editor.gd (a classe foi dividida em arquivos curtos que se herdam em cadeia).
-extends "res://editor/editor_moveis.gd"
+## Parte 9 de 9 de editor.gd (a classe foi dividida em arquivos curtos que se herdam em cadeia).
+extends "res://editor/editor_novidades.gd"
 
 
 # ------------------------------------------------------------ mouse e teclado
@@ -229,7 +229,7 @@ func _teste_dados() -> bool:
 func _teste() -> void:
 	var destino := "user://editor_teste"
 	DirAccess.make_dir_recursive_absolute(destino + "/maps")
-	for a in ARQUIVOS + ["tipos_predio.json", "ilhas.json", "lojas_interior.json", "interiores.json"]:
+	for a in ARQUIVOS + ["tipos_predio.json", "ilhas.json", "lojas_interior.json", "interiores.json", "peles_predio.json", "peixes.json", "metais.json", "madeiras.json"]:
 		DirAccess.copy_absolute("res://data/" + a, destino + "/" + a)
 	base = destino
 	carregar()

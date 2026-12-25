@@ -6,7 +6,7 @@ extends HBoxContainer
 ## Os dados ficam no editor (ed.*), que cuida de desfazer, salvar e publicar.
 
 const CATEGORIAS := [["monstros", "Monstros"], ["classes", "Personagens (classes)"], ["magias", "Magias"], ["itens", "Itens e equipamentos"],
-	["saque", "Materiais de saque"], ["missoes", "Missões"], ["regioes", "Onde os monstros nascem (regiões)"], ["acampamentos", "Acampamentos"],
+	["saque", "Materiais de saque"], ["missoes", "Missões"], ["mochilas", "Mochilas (chefe de cada nível)"], ["regioes", "Onde os monstros nascem (regiões)"], ["acampamentos", "Acampamentos"],
 	["geral", "Regras gerais"], ["combos", "Combos"], ["variantes", "Variantes de magia"], ["conjuntos", "Conjuntos"], ["casas", "Casas à venda"], ["falas", "Falas dos moradores"]]
 const ELEMENTOS := ["fogo", "lava", "agua", "gelo", "vento", "raio", "terra", "natureza"]
 const ATRIBUTOS := [["vida", "Vida"], ["mana", "Mana"], ["defesa", "Defesa"], ["magia", "Magias (%)"], ["ataque", "Ataque"], ["velocidade", "Velocidade (%)"],
@@ -90,6 +90,9 @@ func _entradas() -> Array:
 		"missoes":
 			for i in ed.quests.size():
 				out.append([str(i), "%d. %s" % [i + 1, ed.quests[i].titulo]])
+		"mochilas":
+			for i in ed.mochilas.size():
+				out.append([str(i), "nv %d · %s" % [int(ed.mochilas[i].nivel), ed._nome_monstro(str(ed.mochilas[i].chefe))]])
 		"regioes":
 			for i in ed.regioes.size():
 				out.append([str(i), str(ed.regioes[i].nome)])
