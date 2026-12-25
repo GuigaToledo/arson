@@ -105,6 +105,7 @@ func ir(mundo: Vector2, op := {}) -> String:
 	_falta_antes = INF
 	_sem_avancar = 0
 	_ultimo = pl.global_position
+	pl.target = null              # o que ele estava fazendo antes não conta como "outro comando"
 	_pedir()
 	pl.marker.show_at(destino)
 	return ""

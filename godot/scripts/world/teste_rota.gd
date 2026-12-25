@@ -16,6 +16,7 @@ var falhas: Array[String] = []
 
 var _acelerado := false
 var _passo_max := 0.0
+var _comecos: Array = []   # tempo (us) de cada ir_para
 var _ctl_soma := 0
 var _ctl_n := 0
 var _ctl_lentos := 0
@@ -249,7 +250,9 @@ func _conferir_rotas() -> void:
 func _andar(alvos: Array, op := {}, limite := 900.0) -> Array:
 	var o := op.duplicate()
 	o["alvos"] = alvos.map(func(a): return Iso.to_screen(a))
+	var tu := Time.get_ticks_usec()
 	player.ir_para(o.alvos[0], o)
+	_comecos.append(Time.get_ticks_usec() - tu)
 	var c: Node = player.caminho
 	var f0 := Engine.get_physics_frames()
 	var t := 0.0
@@ -408,12 +411,41 @@ func _conferir_andando() -> void:
 	for b: Vector2 in hud._bichos(str(player.task.type)):
 		perto = minf(perto, Iso.to_grid(b).distance_to(Iso.to_grid(player.global_position)))
 	_rel("dois toques na caçada: parou a %.1f passos de um monstro da missão (%s)" % [perto, player.caminho.motivo_fim], player.caminho.motivo_fim == "chegou" and perto < 7.0)
+	# 11: quem dá as missões do começo, um depois do outro (dentro das casas, com móveis), e o baú da casa
+	var fala := []
+	for nome in ["Lira", "Borin", "Zaira", "Corvin", "Aveline", "Elyra"]:
+		for n in get_tree().get_nodes_in_group("npcs"):
+			if str(n.display_name).begins_with(nome):
+				r = await _andar([Iso.to_grid(n.global_position)], {}, 200.0)
+				fala.append("%s %.1f" % [nome, r[3]])
+				if r[0] != "chegou" or r[3] > 2.5:
+					_rel("cidade: chegar a %s (%s, a %.1f passos)" % [nome, r[0], r[3]], false)
+				break
+	for casa in get_tree().get_nodes_in_group("casas"):
+		if casa.id == HouseStore.CASA_PRESENTE:
+			r = await _andar([Iso.to_grid(casa.global_position)], {}, 200.0)
+			fala.append("baú da casa %.1f" % r[3])
+			_rel("cidade: chegar ao baú da casa (%s)" % r[0], r[0] == "chegou" and r[3] < 3.2)
+	_rel("andou até quem dá as missões do começo: %s" % ", ".join(fala), fala.size() == 7)
+	# 12: outro destino no meio da viagem (clique no mapa) troca de rumo sem parar
+	_posto(Vector2(330.5, 349.5))
+	player.ir_para(Iso.to_screen(Vector2(410.5, 340.5)))
+	for k in 60:
+		await get_tree().physics_frame
+	player.ir_para(Iso.to_screen(Vector2(330.5, 352.5)))
+	for k in 20:
+		await get_tree().physics_frame
+	_rel("novo destino no meio da viagem", player.caminho.ativo() and player.caminho._alvo.distance_to(Vector2(330.5, 352.5)) < 1.0)
+	player.caminho.cancelar()
 	_acelerado = false
 	Engine.time_scale = 1.0
 	Engine.physics_ticks_per_second = 60
 	_rel("passo de física do jogo nas caminhadas (o maior: %.4f s; o jogo usa 1/60, ou 1/30 em luta pesada)" % _passo_max, _passo_max < 0.034)
 	var c: Node = player.caminho
 	var medio: float = float(c.us_soma) / maxi(1, c.passos)
+	var primeiro: int = _comecos[0]
+	_comecos.sort()
+	_rel("dar a ordem: a primeira %.1f ms, mediana %.1f ms" % [primeiro / 1000.0, _comecos[_comecos.size() / 2] / 1000.0], _comecos[_comecos.size() / 2] < 4000)
 	print("ROTA     controle (conta fixa de %.2f ms): passou de 4 ms em %d de %d passos" % [_ctl_soma / 1000.0 / maxi(1, _ctl_n), _ctl_lentos, _ctl_n])
 	_rel("linha principal: o seguidor gasta %.2f ms por passo; acima de 4 ms em %d de %d (buscador: %d de %d)" % [medio / 1000.0, c.passos_lentos, c.passos, rota.passos_lentos, rota.passos], medio < 500.0 and c.passos_lentos <= 3 + _ctl_lentos * 3 and rota.passos_lentos <= 3 + _ctl_lentos * 3)
 

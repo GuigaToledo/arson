@@ -8,6 +8,9 @@ extends Node
 const PRIMEIRO_CHEFE := "dragao_vendaval"
 ## Áreas cujo nível mínimo passa o do jogador em mais que isto recebem aviso.
 const FOLGA_PERIGO := 15
+## Já lidos com o mapa: na primeira viagem o jogo não para para carregar.
+const Rota := preload("res://scripts/game/rota.gd")
+const Caminho := preload("res://scripts/game/caminho.gd")
 
 var isl: Node2D
 var _t := 0.0
@@ -52,7 +55,7 @@ static func _nome_do_chefe(k: int) -> String:
 func _ready() -> void:
 	_montar_campo.call_deferred()
 	# o buscador de rotas do andar sozinho (prepara o mapa aos poucos, fora da linha principal)
-	var rota: Node = load("res://scripts/game/rota.gd").new()
+	var rota: Node = Rota.new()
 	rota.isl = isl
 	isl.add_child.call_deferred(rota)
 
