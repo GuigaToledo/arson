@@ -1,5 +1,27 @@
 [
  {
+  "versao": "0.26.94",
+  "data": "2026-12-25",
+  "titulo": "Cidade viva, recargas novas e 150 bolsas",
+  "itens": [
+   "As magias agora têm recarga em grupo, como no Tibia: ataque 2 segundos, cura 1 segundo, apoio 2 segundos e poções 1 segundo. Atacar não trava a cura, e curar não trava o ataque.",
+   "Invocar conta como ataque. As magias de cura da Luz e do Sangue contam como cura. Cada magia ainda tem a própria recarga.",
+   "Como se lança menos magia, cada golpe ficou mais forte: o dano por segundo continua o mesmo de antes.",
+   "Apertou um pouco antes da hora? A magia sai sozinha assim que a recarga termina. Três ícones acima da barra mostram a recarga de ataque, cura e apoio.",
+   "Encomendas do dia: três moradores pedem material e pagam ouro, experiência e reputação. Veja no mural, no menu ou com a Dona Hilda e o Tarek.",
+   "Reputação na cidade, de Forasteiro a Lenda: quanto maior, maior o desconto nas lojas.",
+   "Correio: mande cartas, ouro, material e equipamento para outro jogador, mesmo com ele fora do jogo.",
+   "Obras coletivas: todos doam material e, quando a obra fica pronta, a cidade inteira ganha um bônus por 3 dias.",
+   "Guildas: funde a sua, convide até o limite de membros e suba o nível dela com o ouro do cofre.",
+   "Arena: ondas de monstros cada vez mais fortes, com chefe a cada 5 ondas e placar da semana.",
+   "Invasões: de tempos em tempos os monstros atacam o portão sul. Quem ajuda a defender ganha ouro, experiência e reputação.",
+   "Feira na praça com mercadoria diferente todo dia.",
+   "150 bolsas novas: cada missão de chefe dá uma bolsa com desenho próprio, 50 para cada classe. As mais altas brilham, soltam partículas, ganham partes vivas e aura; a última deixa rastro. Se a qualidade gráfica baixar, os efeitos somem e a bolsa fica.",
+   "PvP: o dano entre jogadores quase dobrou.",
+   "Druida mais forte nos níveis altos."
+  ]
+ },
+ {
   "versao": "0.26.93",
   "data": "2026-12-25",
   "titulo": "Cidade medieval nova",
