@@ -43,11 +43,27 @@ static func tarefa_de(q: Dictionary) -> Dictionary:
 	return t
 
 
+const Posses := preload("res://scripts/game/posses.gd")
+
+
+## Quantos itens a missão pede (0 = nenhum).
+static func pede(tk: Dictionary) -> int:
+	return int(tk.get("need", 0)) if str(tk.get("kind", "matar")) == "coletar" else int(tk.get("need_item", 0))
+
+
+## Itens da missão já juntados: os que caíram depois de aceitar ou, se for mais, os que o jogador tem na mochila e no baú.
+static func juntou(tk: Dictionary, pl = null) -> int:
+	var n := int(tk.get("count", 0)) if str(tk.get("kind", "matar")) == "coletar" else int(tk.get("count_item", 0))
+	if pl != null and pede(tk) > n:
+		n = maxi(n, mini(pede(tk), Posses.quantos(pl, str(tk.get("item", "")))))
+	return n
+
+
 ## Todas as partes da missão cumpridas (matar e, se houver, os itens).
-static func completa(tk: Dictionary) -> bool:
-	if int(tk.count) < int(tk.need):
+static func completa(tk: Dictionary, pl = null) -> bool:
+	if str(tk.get("kind", "matar")) != "coletar" and int(tk.count) < int(tk.need):
 		return false
-	return not tk.has("need_item") or int(tk.get("count_item", 0)) >= int(tk.need_item)
+	return juntou(tk, pl) >= pede(tk)
 
 
 ## Missão de caçar e coletar na mesma tarefa.
@@ -69,12 +85,13 @@ static func briefing(tk: Dictionary) -> String:
 
 
 ## Linha curta do HUD.
-static func hud(tk: Dictionary) -> String:
+static func hud(tk: Dictionary, pl = null) -> String:
 	var coletar := str(tk.get("kind", "matar")) == "coletar"
-	if completa(tk):
+	if completa(tk, pl):
 		return "Missão concluída! Volte até Elyra"
+	var bau: String = Posses.marca(str(tk.get("item", ""))) if pl != null and pede(tk) > 0 else ""
 	if mista(tk):
-		return "Caçar %d/%d %s · %d/%d %s" % [int(tk.count), int(tk.need), nome_monstro(str(tk.type)), int(tk.get("count_item", 0)), int(tk.need_item), Loot.nome(str(tk.item))]
+		return "Caçar %d/%d %s · %d/%d %s%s" % [int(tk.count), int(tk.need), nome_monstro(str(tk.type)), juntou(tk, pl), int(tk.need_item), Loot.nome(str(tk.item)), bau]
 	if coletar:
-		return "Coletar: %d/%d %s" % [int(tk.count), int(tk.need), Loot.nome(str(tk.item))]
+		return "Coletar: %d/%d %s%s" % [juntou(tk, pl), int(tk.need), Loot.nome(str(tk.item)), bau]
 	return "Caçar: %d/%d %s" % [int(tk.count), int(tk.need), nome_monstro(str(tk.type))]

@@ -3,6 +3,7 @@ extends RefCounted
 ## joalheria com o metal do conjunto) = o cajado do conjunto. Sem class_name: quem usa faz preload.
 
 const Rocha := preload("res://scripts/world/rocha.gd")
+const Posses := preload("res://scripts/game/posses.gd")
 const Joalheria := preload("res://scripts/game/joalheria.gd")
 const TORAS := 3
 ## madeira -> [primeiro conjunto, último conjunto]
@@ -40,8 +41,8 @@ static func falta_corpo(pl, ordem: int) -> String:
 	var nv: int = pl.Series.nivel_confeccao(ordem, "cajado")
 	if pl.nivel_de("marcenaria") < nv:
 		return "marcenaria nível %d" % nv
-	if int(pl.loot.get("tora_" + w, 0)) < TORAS:
-		return "%d toras de %s (tem %d)" % [TORAS, Rocha.madeiras()[w].nome, int(pl.loot.get("tora_" + w, 0))]
+	if Posses.quantos(pl, "tora_" + w) < TORAS:
+		return "%d toras de %s (tem %d)" % [TORAS, Rocha.madeiras()[w].nome, Posses.quantos(pl, "tora_" + w)]
 	return ""
 
 
@@ -50,9 +51,8 @@ static func serrar(pl, ordem: int) -> String:
 	if por_que != "":
 		return "Falta: %s." % por_que
 	var w := madeira_do_conjunto(ordem)
-	if not pl.add_loot(corpo_id(ordem, "madeira")):
+	if not Posses.trocar(pl, 0, {"tora_" + w: TORAS}, func(): return pl.add_loot(corpo_id(ordem, "madeira"))):
 		return "Sem espaço na mochila."
-	pl._tirar_loot("tora_" + w, TORAS)
 	pl.ganhar_profissao("marcenaria", "Marcenaria", load("res://scripts/game/profissoes.gd").xp_item(int(Rocha.madeiras()[w].xp) * 2, pl.Series.nivel_confeccao(ordem, "cajado")))
 	pl.save()
 	return "Você serrou: %s." % Loot.nome(corpo_id(ordem, "madeira"))
@@ -67,10 +67,10 @@ static func falta(pl, ordem: int, tipo := "madeira") -> String:
 	if pl.nivel_de(prof) < nv:
 		return "%s nível %d" % [prof, nv]
 	var corpo := corpo_id(ordem, tipo)
-	if int(pl.loot.get(corpo, 0)) < 1:
+	if Posses.quantos(pl, corpo) < 1:
 		return "1 × %s (%s)" % [Loot.nome(corpo), "bigorna do Borin" if tipo == "metal" else "serraria do Tobias"]
 	var foco := "foco_" + Joalheria.metal(ordem)
-	if int(pl.loot.get(foco, 0)) < 1:
+	if Posses.quantos(pl, foco) < 1:
 		return "1 × %s (faça na joalheria)" % Loot.nome(foco)
 	return ""
 
@@ -80,10 +80,8 @@ static func fazer(pl, ordem: int, tipo := "madeira") -> String:
 	if por_que != "":
 		return "Falta: %s." % por_que
 	var id: String = pl.Series.id_de(ordem, pl.classe, "cajado")
-	if not pl.give_item(load("res://scripts/game/runas.gd").unico(ItemVariants.sortear(id))):
+	if not Posses.trocar(pl, 0, {corpo_id(ordem, tipo): 1, "foco_" + Joalheria.metal(ordem): 1}, func(): return pl.give_item(load("res://scripts/game/runas.gd").unico(ItemVariants.sortear(id)))):
 		return "Sem espaço na mochila para o cajado."
-	pl._tirar_loot(corpo_id(ordem, tipo), 1)
-	pl._tirar_loot("foco_" + Joalheria.metal(ordem), 1)
 	var w := madeira_do_conjunto(ordem)
 	pl.ganhar_profissao("marcenaria", "Marcenaria", load("res://scripts/game/profissoes.gd").xp_item(int(Rocha.madeiras()[w].xp) * 2, pl.Series.nivel_confeccao(ordem, "cajado")))
 	pl.save()

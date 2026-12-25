@@ -325,6 +325,8 @@ func _pick_loot(i: int) -> void:
 		info_label.text = "%s  ·  %d unid.  ·  %d ouro cada no Brann (total %d)" % [Loot.nome(_sel_loot), q, Loot.preco(_sel_loot), q * Loot.preco(_sel_loot)]
 		if player.Comida.eh(_sel_loot):
 			info_label.text = "%s  ·  %d unid.  ·  só a Dona Berta (padaria) compra comida" % [Loot.nome(_sel_loot), q]
+		if player.Posses.no_bau(id) > 0:
+			info_label.text += "  ·  mais %d no baú" % player.Posses.no_bau(id)
 		if kit != "":
 			info_label.text = "%s  ·  %d unid.\nToque de novo para escolher o lugar no chão." % [Loot.nome(id), q]
 		if player.Comida.eh(id):
@@ -445,7 +447,7 @@ func _refresh() -> void:
 		bs.queue_redraw()
 	_bag_title.text = "Mochila  %d/%d  ·  o saque vale %d ouro no Brann" % [_bag.size(), player.espacos(), total]
 	_bag_title.add_theme_color_override("font_color", Color(1, 0.45, 0.35) if _bag.size() > player.espacos() else UiKit.GOLD)
-	gold_label.text = "%d ouro" % player.gold
+	gold_label.text = "Ouro: %s" % player.Posses.texto_ouro(player)
 	if info_label.text == "":
 		info_label.text = "Toque num espaço para trocar de item, ou num item da bolsa para vestir."
 	_fit_portrait()

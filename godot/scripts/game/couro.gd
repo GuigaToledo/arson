@@ -3,6 +3,7 @@ extends RefCounted
 ## O couro serve para as capas dos livros, para os kits de criadouro e plantação e para as armaduras de couro.
 ## Sem class_name: quem usa faz preload.
 
+const Posses := preload("res://scripts/game/posses.gd")
 const FAIXAS := [1, 30, 70, 120, 150, 180, 250, 350, 400, 450]
 const PELES_POR_COURO := 2
 const CHANCE := 0.5
@@ -44,10 +45,10 @@ static func queda(pl, mt: Dictionary, nivel: int, elite: bool) -> void:
 
 ## Peles que servem para a faixa: as cruas dela e as antigas equivalentes.
 static func peles(pl, faixa: int) -> int:
-	var n := int(pl.loot.get(crua(faixa), 0))
+	var n := Posses.quantos(pl, crua(faixa))
 	for id: String in ANTIGAS:
 		if int(ANTIGAS[id]) == faixa:
-			n += int(pl.loot.get(id, 0))
+			n += Posses.quantos(pl, id)
 	return n
 
 
@@ -64,30 +65,21 @@ static func curtir(pl, faixa: int, quantos: int) -> String:
 	if por_que != "":
 		return "Falta: %s." % por_que
 	var n := mini(quantos, peles(pl, faixa) / PELES_POR_COURO)
-	if not pl.add_loot(curtido(faixa), n):
+	var servem: Array = [crua(faixa)] + ANTIGAS.keys().filter(func(k): return int(ANTIGAS[k]) == faixa)
+	if not Posses.trocar(pl, 0, Posses.juntar(pl, servem, n * PELES_POR_COURO), func(): return pl.add_loot(curtido(faixa), n)):
 		return "Sem espaço na mochila."
-	var resta := n * PELES_POR_COURO
-	for id: String in [crua(faixa)] + ANTIGAS.keys().filter(func(k): return int(ANTIGAS[k]) == faixa):
-		var q := mini(resta, int(pl.loot.get(id, 0)))
-		if q > 0:
-			pl._tirar_loot(id, q)
-			resta -= q
 	pl.ganhar_profissao("curtume", "Curtume", (8 + faixa) * n)
 	pl.save()
 	return "Você curtiu: %d × %s." % [n, Loot.nome(curtido(faixa))]
 
 
-## Couros de qualquer faixa (os kits aceitam todos; gasta primeiro o mais simples).
+## Couros de qualquer faixa, da mochila e do baú (os kits aceitam todos; gasta primeiro o mais simples).
 static func total(pl) -> int:
 	var n := 0
 	for f: int in FAIXAS:
-		n += int(pl.loot.get(curtido(f), 0))
+		n += Posses.quantos(pl, curtido(f))
 	return n
 
 
-static func gastar(pl, quantos: int) -> void:
-	for f: int in FAIXAS:
-		var q := mini(quantos, int(pl.loot.get(curtido(f), 0)))
-		if q > 0:
-			pl._tirar_loot(curtido(f), q)
-			quantos -= q
+static func separar(pl, quantos: int) -> Dictionary:
+	return Posses.juntar(pl, FAIXAS.map(func(f): return curtido(f)), quantos)

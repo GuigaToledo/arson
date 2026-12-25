@@ -136,7 +136,7 @@ func _sabio_tick() -> void:
 		sabio_fala("Aviso", "Sua vida está baixa. Recue ou use uma cura.", "vida", 12.0)
 	if mp * 100.0 / max_mp <= 15.0:
 		sabio_fala("Aviso", "Sua mana está acabando.", "mana", 15.0)
-	var feita := not task.is_empty() and Quests.completa(task)
+	var feita := not task.is_empty() and Quests.completa(task, self)
 	if feita and not _sabio_missao:
 		sabio_fala("Aviso", "Missão cumprida! Volte até Elyra.", "quest", 5.0)
 	_sabio_missao = feita
@@ -269,22 +269,27 @@ func add_loot(id: String, q := 1) -> bool:
 		if HouseStore.transbordar_saque(id, q):
 			Registro.add("saque", "Saque: +%d %s (foi para o baú)" % [q, Loot.nome(id)])
 			CombatText.add(global_position + Vector2(0, -136), "+%d %s (baú)" % [q, Loot.nome(id)], Loot.cor(id).lightened(0.3))
+			_conta_na_missao(id, q)
 			return true
 		avisar_cheia()
 		return false
 	loot[id] = tem + q
 	Registro.add("saque", "Saque: +%d %s" % [q, Loot.nome(id)])
 	CombatText.add(global_position + Vector2(0, -136), "+%d %s" % [q, Loot.nome(id)], Loot.cor(id).lightened(0.3))
-	# missão de coleta da Elyra: conta os itens que caem depois de aceitar
+	_conta_na_missao(id, q)
+	return true
+
+
+## Missão de coleta da Elyra: conta os itens que caem depois de aceitar (na mochila ou direto para o baú).
+func _conta_na_missao(id: String, q: int) -> void:
 	if not task.is_empty() and str(task.get("kind", "matar")) == "matar" and task.has("need_item") and str(task.get("item", "")) == id and int(task.get("count_item", 0)) < int(task.need_item):
 		task.count_item = mini(int(task.need_item), int(task.get("count_item", 0)) + q)
-		if Quests.completa(task):
+		if Quests.completa(task, self):
 			CombatText.add(global_position + Vector2(0, -156), "Missão concluída! Volte até Elyra", Color(1, 0.9, 0.5), true)
 	if not task.is_empty() and str(task.get("kind", "matar")) == "coletar" and str(task.get("item", "")) == id and int(task.count) < int(task.need):
 		task.count = mini(int(task.need), int(task.count) + q)
 		if int(task.count) >= int(task.need):
 			CombatText.add(global_position + Vector2(0, -156), "Coleta concluída! Volte até Elyra", Color(1, 0.9, 0.5), true)
-	return true
 
 
 ## Tira `q` unidades de um material da mochila.

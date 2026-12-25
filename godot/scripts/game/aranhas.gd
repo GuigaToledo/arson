@@ -6,6 +6,7 @@ extends RefCounted
 
 const Profissoes := preload("res://scripts/game/profissoes.gd")
 const Relogio := preload("res://scripts/game/relogio.gd")
+const Posses := preload("res://scripts/game/posses.gd")
 
 const LACO := "laco"
 const NIVEL_LACO := 20
@@ -188,17 +189,19 @@ static func por_colmeia(pl, faixa: int, lugar := 0) -> String:
 	atualizar(pl)
 	var f := _fazenda(pl, lugar)
 	var id := "colmeia_%d" % faixa
-	if int(pl.loot.get(id, 0)) < 1:
+	if Posses.quantos(pl, id) < 1:
 		return "Você não tem essa colmeia."
 	if f.colmeias.size() >= vagas_colmeia(pl):
 		# troca a colmeia mais fraca pela nova
 		f.colmeias.sort()
 		if int(f.colmeias[0]) >= faixa:
 			return "Sem vaga para outra colmeia."
-		f.colmeias.remove_at(0)
-	f.colmeias.append(faixa)
-	pl._tirar_loot(id, 1)
-	pl.save()
+	if not Posses.trocar(pl, 0, {id: 1}, func():
+		if f.colmeias.size() >= vagas_colmeia(pl):
+			f.colmeias.remove_at(0)
+		f.colmeias.append(faixa)
+		return true):
+		return "Você não tem essa colmeia."
 	return "A colmeia já está no criadouro: as abelhas saíram."
 
 
@@ -262,14 +265,13 @@ static func capturar(pl, m) -> String:
 # ------------------------------------------------------------ tear e mesa de corte
 static func tecer(pl, faixa: int, quantos: int) -> String:
 	var teia := "teia_%d" % faixa
-	var n := mini(quantos, int(pl.loot.get(teia, 0)) / TEIAS_POR_TECIDO)
+	var n := mini(quantos, Posses.quantos(pl, teia) / TEIAS_POR_TECIDO)
 	if pl.nivel_de("alfaiataria") < faixa:
 		return "Falta: alfaiataria nível %d." % faixa
 	if n <= 0:
 		return "Falta: %d teias." % TEIAS_POR_TECIDO
-	if not pl.add_loot("tecido_%d" % faixa, n):
+	if not Posses.trocar(pl, 0, {teia: n * TEIAS_POR_TECIDO}, func(): return pl.add_loot("tecido_%d" % faixa, n)):
 		return "Sem espaço na mochila."
-	pl._tirar_loot(teia, n * TEIAS_POR_TECIDO)
 	pl.ganhar_profissao("alfaiataria", "Alfaiataria", (8 + faixa) * n)
 	pl.save()
 	return "Você teceu: %d × %s." % [n, nome_tecido(faixa)]
@@ -282,7 +284,7 @@ static func falta_peca(pl, ordem: int, peca: Array) -> String:
 	if pl.nivel_de("alfaiataria") < nv:
 		return "alfaiataria nível %d" % nv
 	var id := "tecido_%d" % faixa_do_conjunto(ordem)
-	if int(pl.loot.get(id, 0)) < int(peca[2]):
+	if Posses.quantos(pl, id) < int(peca[2]):
 		return "%d × %s" % [int(peca[2]), Loot.nome(id)]
 	return ""
 
@@ -292,10 +294,9 @@ static func cortar(pl, ordem: int, peca: Array) -> String:
 	if por_que != "":
 		return "Falta: %s." % por_que
 	var id := "serie.%d.%s.%s" % [ordem, pl.classe, peca[0]]
-	if not pl.give_item(load("res://scripts/game/runas.gd").unico(id)):
-		return "Sem espaço na mochila."
 	var faixa := faixa_do_conjunto(ordem)
-	pl._tirar_loot("tecido_%d" % faixa, int(peca[2]))
+	if not Posses.trocar(pl, 0, {"tecido_%d" % faixa: int(peca[2])}, func(): return pl.give_item(load("res://scripts/game/runas.gd").unico(id))):
+		return "Sem espaço na mochila."
 	pl.ganhar_profissao("alfaiataria", "Alfaiataria", load("res://scripts/game/profissoes.gd").xp_item((8 + faixa) * int(peca[2]) * 2, pl.Series.nivel_confeccao(ordem, str(peca[0]))))
 	pl.save()
 	return "Você fez: %s." % ItemDB.get_item(id).display_name

@@ -103,6 +103,7 @@ var _talk: Node2D = null
 # ------------------------------------------------------------ progresso
 const Series := preload("res://scripts/equipment/item_series.gd")
 const Registro := preload("res://scripts/game/registro.gd")
+const Posses := preload("res://scripts/game/posses.gd")
 
 ## Game Master: multiplicadores de velocidade e de dano (1 = normal; só o GM mexe nisto).
 var gm_vel := 1.0
@@ -116,6 +117,9 @@ const START_BAG := ["varinha_aprendiz", "livro_feiticos", "chapeu_aprendiz", "sa
 
 ## Bolsa de saque: id do material -> quantidade (vende no Brann).
 var loot: Dictionary = {}
+## Troca que mexe também no baú de casa: a gravação espera ela terminar (posses.gd) e leva o recibo (HouseStore.gravar_com).
+var segura_save := 0
+var bau_recibo := {}
 
 
 # ------------------------------------------------------------ mochila (espaços da bolsa)

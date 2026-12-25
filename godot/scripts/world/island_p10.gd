@@ -1588,7 +1588,7 @@ func _teste_bau() -> void:
 	HouseStore.saque["tora_salgueiro"] = 12
 	var ws: Array = get_tree().get_nodes_in_group("oficinas").filter(func(o): return o.tipo == "marcenaria")
 	ws[0].abrir(player)
-	var puxou: bool = int(player.loot.get("tora_salgueiro", 0)) == 12 and not HouseStore.saque.has("tora_salgueiro")
+	var puxou: bool = player.Posses.quantos(player, "tora_salgueiro") == 12 and int(HouseStore.saque.get("tora_salgueiro", 0)) == 12  # conta sem tirar do baú
 	var msg: String = load("res://scripts/game/marcenaria.gd").serrar(player, 1)
 	ws[0].fechar()
 	var volta: bool = int(HouseStore.saque.get("tora_salgueiro", 0)) + int(player.loot.get("tora_salgueiro", 0)) == 9

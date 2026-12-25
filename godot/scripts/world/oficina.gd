@@ -250,7 +250,6 @@ func tocada(pl: Node2D, p: Vector2) -> bool:
 func abrir(pl) -> void:
 	fechar()
 	_pl = pl
-	HouseStore.puxar_materiais(pl)  # o que está no baú da casa vale para a receita
 	_ordem = clampi((pl.nivel_de(_profissao()) - 1) / 10 + 1, 1, 50)
 	_memoria = {}
 	_painel = CanvasLayer.new()
@@ -279,8 +278,6 @@ func _draw() -> void:
 func fechar() -> void:
 	if _painel != null and is_instance_valid(_painel):
 		_painel.queue_free()
-		if is_instance_valid(_pl):
-			HouseStore.devolver_excedente(_pl)  # o que passou do espaço da mochila volta ao baú
 	_painel = null
 
 

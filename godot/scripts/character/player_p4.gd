@@ -15,11 +15,8 @@ func beber() -> void:
 ## Come um alimento do saque. Devolve falso se não tem ou não é comida.
 func comer(id: String) -> bool:
 	var s := Comida.segundos(id)
-	if s <= 0 or int(loot.get(id, 0)) <= 0:
+	if s <= 0 or not Posses.gastar(self, id, 1):
 		return false
-	loot[id] = int(loot[id]) - 1
-	if int(loot[id]) <= 0:
-		loot.erase(id)
 	saciedade = minf(Comida.MAXIMO, saciedade + s)
 	_come_cd = ComerFx.DURACAO
 	ComerFx.tocar(self, "comida")

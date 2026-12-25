@@ -169,7 +169,8 @@ func _process_hud(_d: float) -> void:
 	var a := Rules.xp_to_reach(player.level)
 	var b := Rules.xp_to_reach(player.level + 1)
 	bars.xp = float(player.xp - a) / float(maxi(1, b - a))
-	bars.gold = player.gold
+	bars.gold = player.Posses.ouro(player)
+	bars.gold_bau = player.Posses.ouro_bau()
 	# a linha de status é curta (o registro completo fica na aba Diagnóstico do menu)
 	var stt: String = net.status
 	# sem conexão, mostra o motivo mais por extenso

@@ -204,6 +204,7 @@ var title := ""
 var sub := ""
 var xp := 0.0
 var gold := 0
+var gold_bau := 0  # a parte do ouro que está no baú de casa
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -287,5 +288,10 @@ func _draw() -> void:
 	var gs := "%d ouro" % gold
 	draw_string_outline(font, Vector2(268, 63), gs, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 3, Color.BLACK)
 	draw_string(font, Vector2(268, 63), gs, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1, 0.85, 0.35))
-	draw_string_outline(font, Vector2(72, 76), sub, HORIZONTAL_ALIGNMENT_LEFT, 210, 10, 3, Color.BLACK)
-	draw_string(font, Vector2(72, 76), sub, HORIZONTAL_ALIGNMENT_LEFT, 210, 10, Color(0.85, 0.78, 0.65))
+	var larg := 210
+	if gold_bau > 0:
+		larg = 190
+		draw_string_outline(font, Vector2(268, 76), "%d no baú" % gold_bau, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 3, Color.BLACK)
+		draw_string(font, Vector2(268, 76), "%d no baú" % gold_bau, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.85, 0.78, 0.65))
+	draw_string_outline(font, Vector2(72, 76), sub, HORIZONTAL_ALIGNMENT_LEFT, larg, 10, 3, Color.BLACK)
+	draw_string(font, Vector2(72, 76), sub, HORIZONTAL_ALIGNMENT_LEFT, larg, 10, Color(0.85, 0.78, 0.65))
