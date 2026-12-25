@@ -9,7 +9,7 @@ const TRAS := "res://assets/vf/magia/druida_coruja.webp"
 const FRENTE := "res://assets/vf/magia/druida_corujaf.webp"
 const SELA := Vector2(168, 121)    # no quadro de 336 x 280
 const K := 0.95
-const ASSENTO := 9.0               # a sela fica isto abaixo da origem de quem está sentado (px)
+const ASSENTO := 6.0               # a sela fica isto abaixo da origem de quem está sentado (px)
 const ALTO := -88.0                # as garras ficam acima do chão
 const CHEGA := 0.62                # quanto ela leva para descer até a pessoa
 const SALTO := 0.40                # a pessoa sai do chão
@@ -57,6 +57,7 @@ func _ready() -> void:
 static func _folha(caminho: String) -> Sprite2D:
 	var s := Sprite2D.new()
 	s.texture = load(caminho)
+	s.material = Fx.material_corpo()
 	s.hframes = 8
 	s.vframes = 8
 	s.centered = false

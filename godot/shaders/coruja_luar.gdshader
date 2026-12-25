@@ -11,5 +11,5 @@ void fragment() {
 	float bruma = fbm(vec2(x * 1.6, y * 3.0 - v_c.g * 2.0));
 	float a = smoothstep(1.0, 0.15, abs(x) + (r - 0.5) * 0.55) * smoothstep(0.18, 0.95, r) * (0.55 + 0.75 * bruma);
 	a *= smoothstep(0.0, 0.35, y) * smoothstep(1.0, 0.84, y + 0.10 * x * x);
-	COLOR = vec4(vec3(0.42, 0.56, 0.86) * a * v_c.r * 0.55, 1.0);
+	COLOR = vec4(vec3(0.42, 0.56, 0.86) * a * v_c.r * 0.27, 1.0);
 }

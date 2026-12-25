@@ -6,6 +6,7 @@ extends RefCounted
 const PENAS := "res://assets/vf/magia/druida_penas.webp"      # 8 giros x 4 tipos, 128 px
 const PO := preload("res://shaders/coruja_po.gdshader")
 const LUAR := preload("res://shaders/coruja_luar.gdshader")
+const CORPO := preload("res://shaders/coruja_corpo.gdshader")
 const Q := 128.0
 
 static var _mats := {}
@@ -18,6 +19,10 @@ static func _mat(sh: Shader) -> ShaderMaterial:
 		m.shader = sh
 		_mats[sh] = m
 	return _mats[sh]
+
+
+static func material_corpo() -> ShaderMaterial:
+	return _mat(CORPO)
 
 
 static func _tx() -> Texture2D:
@@ -67,12 +72,12 @@ class Cena:
 		add_child(f)
 		_camada[nome] = f
 
-	func montar(penas: Texture2D, branco: Texture2D, po: Material, luar: Material) -> void:
+	func montar(penas: Texture2D, branco: Texture2D, po: Material, luar: Material, corpo: Material) -> void:
 		y_sort_enabled = true
 		_nova("luar", branco, luar, 0, -3.0)
 		_nova("po", branco, po, -1, 0.0)
-		_nova("tras", penas, null, 0, -2.0)
-		_nova("frente", penas, null, 0, 3.0)
+		_nova("tras", penas, corpo, 0, -2.0)
+		_nova("frente", penas, corpo, 0, 3.0)
 
 	func acabar() -> void:
 		_fim = true
@@ -183,7 +188,7 @@ static func _cena(pai: Node, onde: Vector2, dono: Node2D) -> Cena:
 	c.dono = dono
 	c.position = onde
 	pai.add_child(c)
-	c.montar(load(PENAS), _tx(), _mat(PO), _mat(LUAR))
+	c.montar(load(PENAS), _tx(), _mat(PO), _mat(LUAR), material_corpo())
 	return c
 
 
@@ -218,6 +223,7 @@ class Partida:
 static func partida(pai: Node, dono: Node2D, corpo: Sprite2D, alto: float, lado: float) -> void:
 	var s := Partida.new()
 	s.texture = corpo.texture
+	s.material = corpo.material
 	s.hframes = 8
 	s.vframes = 8
 	s.centered = false

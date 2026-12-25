@@ -31,6 +31,9 @@ static func run(ilha) -> void:
 		return
 	p.invis = false
 	p.photo_mode = true
+	for n in p.get_children():          # as asas de luz da imortalidade tapavam a coruja nas fotos
+		if n.get_script() == preload("res://scripts/world/asas.gd"):
+			n.modulate.a = 0.0
 	var falhas := []
 	var confere := func(ok: bool, oque: String) -> void:
 		print("CORUJA %s: %s" % ["ok" if ok else "FALHA", oque])
@@ -94,6 +97,8 @@ static func run(ilha) -> void:
 	else:
 		ge.free()
 	# voar
+	if Weather.inst != null:
+		Weather.inst.forcado = 0          # céu limpo nas fotos
 	DayNight.force = 0.0 if "--noite" in args else 0.5
 	p.hp = p.max_hp
 	p.mp = p.max_mp
