@@ -3,6 +3,7 @@ extends RefCounted
 ## que traz TODAS as invocações já abertas. Regras do dono em docs/classes-plano.md.
 ## Sem class_name: quem usa faz preload ou load (Spells também lê daqui).
 
+const Registro := preload("res://scripts/game/registro.gd")
 const Progressao := preload("res://scripts/game/progressao.gd")
 const G := preload("res://scripts/game/necro_golpes.gd")      # regras das magias dos níveis 12 a 36
 const OSSO := "necro:osso"
@@ -113,7 +114,7 @@ static func runas(braco: int) -> Array:
 			var q: String = ORDEM[i]
 			var vaga := ORDEM.slice(0, i + 1).count("chefe")
 			var nome := "Ceifador" if q == "ceifador" else ("Rei do Abismo" if q == "rei" else ("%dª vaga de chefe" % vaga if q == "chefe" else "Ceifador nível %d" % (i + 1)))
-			var desc: String = {"ceifador": "Caça com a foice e guarda na lanterna as almas de quem mata. Quando solta, elas lutam ao seu lado. O grupo vai a %d mortos." % GRUPO[1],
+			var desc: String = {"ceifador": "Caça com a foice: um golpe dele basta para a alma da criatura ir para a lanterna, um pouco antes de o corpo sumir (se você não levantar antes). Quando solta, elas lutam ao seu lado. O grupo vai a %d mortos." % GRUPO[1],
 				"rei": "Corta com fogo a distância, solta magia negra em área, cura-se com sangue e possui um chefe caído.",
 				"chefe": "Levantar os Mortos passa a aceitar mais um chefe, com os golpes dele."}.get(q, "O Ceifador e as almas dele ficam mais fortes, e o grupo de mortos cresce para %d." % GRUPO[mini(i + 1, 9)])
 			out.append({"id": "necro:inv%d" % (i + 1), "k": "i", "cor": COR, "nome": nome, "desc": desc,
@@ -279,6 +280,8 @@ static func _almas(p: Player) -> Array:
 ## Quantos do grupo valem tanto quanto um monstro deste nível (contando quem ainda sobe da cova). No empate fica quem já
 ## está; só a alma do Ceifador passa à frente de um morto levantado.
 static func melhores(p: Player, nivel: int, tipo: int, alma := false) -> int:
+	if Time.get_ticks_msec() - int(p._subiu_ms) > 12000:      # a cova que sumiu antes de alguém ficar de pé não segura vaga
+		p._subindo = [[], []]
 	var piso := nivel + (1 if alma else 0)
 	var n: int = _de_pe(p).filter(func(a): return int(a.boss) == tipo and a.nivel >= piso).size() + p._subindo[tipo].filter(func(v): return v >= piso).size()
 	return n if tipo == 1 else n + _almas(p).filter(func(a): return a.nivel >= nivel).size()
@@ -302,7 +305,8 @@ static func _corpos(p: Player) -> Array:
 static func _levantar(p: Player) -> bool:
 	var corpos := _corpos(p)
 	if corpos.is_empty():
-		p._msg("Nenhum corpo por perto que você possa levantar", COR_OSSO)
+		var alto := p.get_tree().get_nodes_in_group("monsters").filter(func(m): return m.dead and m.visible and not m.has_meta("levantado") and m.level > p.level and Rules.gdist(p.global_position, m.global_position) <= ALCANCE)
+		p._msg("Nenhum corpo por perto que você possa levantar" if alto.is_empty() else "Corpo de nível %d: forte demais para o seu nível" % alto[0].level, COR_OSSO)
 		return false
 	var resta := 2 * p.spell_up(MORTOS)      # 2 corpos por uso no nível 1, 10 no 5
 	var n := 0
@@ -312,6 +316,7 @@ static func _levantar(p: Player) -> bool:
 			continue
 		if load("res://scripts/game/morto_vivo.gd").levantar(p, m, _de_pe_agora.bind(p, tipo, m.level)):
 			p._subindo[tipo].append(m.level)
+			p._subiu_ms = Time.get_ticks_msec()
 			resta -= 1
 			n += 1
 	if n == 0:
@@ -354,6 +359,9 @@ static func aparar(p) -> void:
 					sai = a
 			l.erase(sai)
 			p.sombras.erase(sai)
+			var entrou = l.filter(func(a): return a.nivel > sai.nivel)
+			if not entrou.is_empty():
+				Registro.add("aviso", "%s de nível %d saiu do grupo: entrou um mais forte (nível %d)." % [str(sai.info.get("name", sai.display_name)), sai.nivel, entrou.map(func(a): return a.nivel).max()])
 			if sai in almas:
 				sai.mestre.aliados.erase(sai)
 			sai.sumir()

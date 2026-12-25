@@ -263,6 +263,9 @@ var summons_volta := {}
 ## Necromancer (game/necromante.gd): mortos levantados, níveis de quem ainda sobe da cova [comuns, chefes] e chamados a caminho.
 var sombras: Array = []
 var _subindo := [[], []]
+var _subiu_ms := 0          # quando o último começou a subir (quem não ficou de pé a tempo não ocupa vaga)
+var barra_antes: Array = []  # a barra como estava antes de arrumar por elemento, para dar para voltar
+var barra_braco := false     # já foi arrumada por elemento uma vez
 var _chamando := 0
 var _necro_ate := 0
 
@@ -275,10 +278,13 @@ var spells_migrated := false
 
 ## Que magia abre e melhora em cada nível do personagem.
 const Progressao := preload("res://scripts/game/progressao.gd")
+const Teclas := preload("res://scripts/game/teclas.gd")
+const BarraMagias := preload("res://scripts/game/barra_magias.gd")
 
 
 ## Casas da barra de magias: quatro fileiras de 14. De baixo para cima:
-## teclas 1 a 9 e 0, Alt + número, Ctrl + número e F1 a F10. As casas 11 e 12 de cada fileira são só do mouse.
+## teclas 1 a 9 e 0, Alt + número, Ctrl + número e F1 a F10 (dá para trocar em Ajustes, Teclas; game/teclas.gd).
+## Cada fileira é de um braço da espiral (game/barra_magias.gd), até o jogador mudar.
 const BARRA := 56
 const POR_FILEIRA := 12
 

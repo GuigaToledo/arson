@@ -190,12 +190,12 @@ func _draw_bar(c: Control, font: Font) -> void:
 	_slots.clear()
 	var y := size.y - 34.0
 	_draw_nivel(c, font, y)
-	var lab := "Escolha a casa:" if _sel_id != "" else "Número:"
+	var lab := "Escolha a casa:" if _sel_id != "" else _nome_fila(0)
 	c.draw_string(font, Vector2(2, y + 19), lab, HORIZONTAL_ALIGNMENT_LEFT, 100, 11, UiKit.TITULO if _sel_id != "" else UiKit.DIM)
 	var x0 := 104.0
 	var w := minf(46.0, (size.x - x0 - 100.0) / 14.0)
 	for fila in range(1, SpellBar.FILEIRAS):
-		c.draw_string(font, Vector2(2, y - 33.0 * fila + 19.0), ["", "Alt + número:", "Ctrl + número:", "F1 a F10:"][fila], HORIZONTAL_ALIGNMENT_LEFT, 100, 11, UiKit.DIM)
+		c.draw_string(font, Vector2(2, y - 33.0 * fila + 19.0), _nome_fila(fila), HORIZONTAL_ALIGNMENT_LEFT, 100, 11, UiKit.DIM)
 	_slots.resize(Player.BARRA)
 	for i in Player.BARRA:
 		var onde := SpellBar.lugar(i)
@@ -209,6 +209,11 @@ func _draw_bar(c: Control, font: Font) -> void:
 			var bid := str(player.bar[i])
 			icon(c, Rect2(r.position + Vector2(3, 3), Vector2(24, 24)), bid, player.classe, player.spell_unlocked(bid), _t)
 		c.draw_string(font, r.position + Vector2(2, 9), SpellBar.tecla(i), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, UiKit.TITULO)
+
+
+func _nome_fila(f: int) -> String:
+	var j: int = Player.Teclas.jogo_da_fileira(f)
+	return "%s:" % Player.Teclas.FILEIRAS[j] if j >= 0 and j < 5 else ""
 
 
 ## Linha com os números da magia para este personagem agora.

@@ -281,13 +281,15 @@ func _unhandled_input(ev: InputEvent) -> void:
 		return
 	if mb and mb.pressed and mb.button_index == MOUSE_BUTTON_RIGHT:
 		cast_at(get_global_mouse_position())
+	if mb and mb.pressed and not Teclas.esperando and Teclas.casa(Teclas.do_evento(mb)) >= 0:      # botão do meio e os laterais
+		cast_slot(Teclas.casa(Teclas.do_evento(mb)), get_global_mouse_position())
 	var mm := ev as InputEventMouseMotion
 	if mm and mm.button_mask & MOUSE_BUTTON_MASK_LEFT and target != null:
 		target = get_global_mouse_position()
 	var k := ev as InputEventKey
 	if get_viewport().gui_get_focus_owner() == null and k and k.pressed and not k.echo:
-		var kc := k.physical_keycode
-		var casa := casa_da_tecla(kc, k.alt_pressed, k.ctrl_pressed)
+		var casa := -1 if Teclas.esperando else casa_da_tecla(k.physical_keycode, k.alt_pressed, k.ctrl_pressed, k.shift_pressed)
+		var kc := Teclas.canon(k)
 		if casa >= 0:
 			cast_slot(casa, get_global_mouse_position())
 		elif kc == KEY_EQUAL or kc == KEY_KP_ADD or kc == KEY_MINUS or kc == KEY_KP_SUBTRACT:

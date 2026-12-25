@@ -457,5 +457,6 @@ func _create() -> void:
 			if k != "modo60":
 				Settings.auto[k] = not k in ["so_meu_nivel", "perseguir"]
 	Settings.auto["treino_id"] = "luz:1"
+	Settings.dono = Chars.path(_slot_new)
 	Settings.save()
 	_play(_slot_new)

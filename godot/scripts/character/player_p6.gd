@@ -559,25 +559,11 @@ func bar_spell(i: int) -> Dictionary:
 	return magia_variada(str(bar[i]))
 
 
-## Teclas que lançam as magias da barra.
-const TECLAS := [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0,
-	KEY_F1, KEY_F2, KEY_F3, KEY_F4, KEY_F5, KEY_F6, KEY_F7, KEY_F8, KEY_F9, KEY_F10]
-
-
-## Casa da barra (0 a 47; as seis últimas são só do mouse) de uma tecla, ou -1. Os números valem para a fileira da tecla segurada (nenhuma, Alt ou Ctrl; o
-## AltGr, que é Ctrl + Alt, conta como Alt) e F1 a F10 para a de cima.
-static func casa_da_tecla(kc: int, alt := false, ctrl := false) -> int:
-	if kc >= KEY_F1 and kc <= KEY_F10:
-		# Alt + F4 fecha o jogo; com o modo GM ligado, F2 abre o painel dele
-		return -1 if alt or ctrl or (kc == KEY_F2 and GameMaster.ativo()) else 3 * POR_FILEIRA + kc - KEY_F1
-	var n := -1
-	if kc >= KEY_1 and kc <= KEY_9:
-		n = kc - KEY_1
-	elif kc == KEY_0:
-		n = 9
-	elif kc >= KEY_KP_1 and kc <= KEY_KP_8:
-		n = kc - KEY_KP_1
-	return n + POR_FILEIRA * (1 if alt else (2 if ctrl else 0)) if n >= 0 else -1
+## Casa da barra de uma tecla, ou -1. As teclas de cada casa são do jogador (game/teclas.gd).
+static func casa_da_tecla(kc: int, alt := false, ctrl := false, shift := false) -> int:
+	if kc == KEY_F2 and GameMaster.ativo():      # com o modo GM ligado, F2 abre o painel dele
+		return -1
+	return Teclas.casa(Teclas.codigo(kc, alt, ctrl, shift))
 
 
 func set_bar(i: int, id: String) -> void:

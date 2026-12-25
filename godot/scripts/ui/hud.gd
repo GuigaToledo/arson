@@ -140,11 +140,9 @@ func _process_hud(_d: float) -> void:
 	var foco := get_viewport().gui_get_focus_owner()
 	# escrevendo no chat (ou em outro campo), os números são texto
 	if not mobile and not Foco.prende() and not (foco is LineEdit or foco is TextEdit):
-		for tecla: int in Player.TECLAS:
-			if Input.is_physical_key_pressed(tecla):
-				var casa := Player.casa_da_tecla(tecla, Input.is_physical_key_pressed(KEY_ALT), Input.is_physical_key_pressed(KEY_CTRL))
-				if casa >= 0:
-					held.append(casa)
+		for casa: int in Player.Teclas.casas_seguradas():
+			if not (Player.Teclas.da_casa(casa) == KEY_F2 and GameMaster.ativo()):
+				held.append(casa)
 	for si in held:
 		var sid: String = str(player.bar[si]) if si < player.bar.size() else ""
 		if sid != "" and float(player.cds.get(sid, 0.0)) <= 0.0 and player._action_time <= 0.0 and player.spell_unlocked(sid) and player.mp >= float(Spells.get_spell(sid, player.classe).get("mana", 0)):
@@ -246,7 +244,8 @@ func _process(_d: float) -> void:
 
 func _unhandled_input(ev: InputEvent) -> void:
 	var k := ev as InputEventKey
-	if k and k.pressed and not k.echo and k.physical_keycode == KEY_R and not chat_input.visible and player != null and player.caido_t > 0.0:
+	var tc: int = Player.Teclas.canon(k) if k else 0      # a tecla original da ação, mesmo que o jogador a tenha trocado
+	if k and k.pressed and not k.echo and tc == KEY_R and not chat_input.visible and player != null and player.caido_t > 0.0:
 		player.desistir()
 		get_viewport().set_input_as_handled()
 	if k and k.pressed and not k.echo and (k.keycode == KEY_ENTER or k.keycode == KEY_KP_ENTER) and not chat_input.visible:
@@ -258,13 +257,13 @@ func _unhandled_input(ev: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if k and k.pressed and not k.echo and not chat_input.visible and not NpcDialog.talking and get_viewport().gui_get_focus_owner() == null:
-		if k.physical_keycode == KEY_M:
+		if tc == KEY_M:
 			mapa_grande()
 			get_viewport().set_input_as_handled()
 		elif k.physical_keycode == KEY_ESCAPE and _mapa_g != null:
 			mapa_grande()
 			get_viewport().set_input_as_handled()
-		elif k.physical_keycode == KEY_P and game_menu:
+		elif tc == KEY_P and game_menu:
 			if game_menu.visible and game_menu._cur == 0:
 				game_menu.toggle()
 			else:
@@ -272,22 +271,22 @@ func _unhandled_input(ev: InputEvent) -> void:
 					game_menu.toggle()
 				game_menu._show(0)
 			get_viewport().set_input_as_handled()
-	if k and k.pressed and not k.echo and k.physical_keycode == KEY_L and not chat_input.visible and not NpcDialog.talking and leilao_painel and not (game_menu and game_menu.visible):
+	if k and k.pressed and not k.echo and tc == KEY_L and not chat_input.visible and not NpcDialog.talking and leilao_painel and not (game_menu and game_menu.visible):
 		leilao_painel.toggle()
 		get_viewport().set_input_as_handled()
-	if k and k.pressed and not k.echo and k.physical_keycode == KEY_L and leilao_painel and leilao_painel.aberto() and not chat_input.visible:
+	if k and k.pressed and not k.echo and tc == KEY_L and leilao_painel and leilao_painel.aberto() and not chat_input.visible:
 		leilao_painel.toggle()
 		get_viewport().set_input_as_handled()
-	if k and k.pressed and not k.echo and (k.physical_keycode == KEY_PAUSE or k.keycode == KEY_PAUSE):
+	if k and k.pressed and not k.echo and tc == KEY_PAUSE:
 		player.alternar_automacao()
 		get_viewport().set_input_as_handled()
-	if k and k.pressed and not k.echo and k.physical_keycode == KEY_X and not chat_input.visible and not NpcDialog.talking and get_viewport().gui_get_focus_owner() == null:
+	if k and k.pressed and not k.echo and tc == KEY_X and not chat_input.visible and not NpcDialog.talking and get_viewport().gui_get_focus_owner() == null:
 		player.alternar_perseguir()
 		get_viewport().set_input_as_handled()
-	if k and k.pressed and not k.echo and k.physical_keycode == KEY_J and not chat_input.visible and not NpcDialog.talking and grupo_painel:
+	if k and k.pressed and not k.echo and tc == KEY_J and not chat_input.visible and not NpcDialog.talking and grupo_painel:
 		grupo_painel.toggle()
 		get_viewport().set_input_as_handled()
-	if k and k.pressed and not k.echo and k.physical_keycode == KEY_G and not chat_input.visible and not NpcDialog.talking and not (game_menu and game_menu.visible):
+	if k and k.pressed and not k.echo and tc == KEY_G and not chat_input.visible and not NpcDialog.talking and not (game_menu and game_menu.visible):
 		if troca_painel:
 			troca_painel.pedir()  # sem o botão na tela (computador): a tecla G pede a troca do mesmo jeito
 			get_viewport().set_input_as_handled()

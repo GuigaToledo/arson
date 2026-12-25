@@ -277,7 +277,7 @@ func bind(p: Player) -> void:
 
 func _unhandled_input(ev: InputEvent) -> void:
 	var k := ev as InputEventKey
-	if k and k.pressed and not k.echo and (k.physical_keycode == KEY_I or k.physical_keycode == KEY_B) and get_viewport().gui_get_focus_owner() == null:
+	if k and k.pressed and not k.echo and Player.Teclas.canon(k) in [KEY_I, KEY_B] and get_viewport().gui_get_focus_owner() == null:
 		toggle()
 
 

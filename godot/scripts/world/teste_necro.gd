@@ -237,16 +237,28 @@ static func _grupo(ilha, p: Player, confere: Callable, limpa: Callable) -> void:
 			await tree.create_timer(0.2).timeout
 			if N._corpos(p).filter(func(m): return N.cabe(p, m.level, int(m.boss))).is_empty():
 				break
-	for i in 10:
+	for i in 18:
 		_morto(ilha, p, "goblin", 20 + i, i)
 	await erguer.call()
-	confere.call(niveis.call(p.sombras) == range(20, 30), "dez goblins de pé: %s" % [niveis.call(p.sombras)])
+	confere.call(niveis.call(p.sombras) == range(20, 38), "dezoito goblins de pé: %s" % [niveis.call(p.sombras)])
 	var fraco: Monster = _morto(ilha, p, "goblin", 10, 0)
 	for i in 3:
 		_morto(ilha, p, "goblin", 100 + i, i + 1)
 	await erguer.call()
-	confere.call(niveis.call(p.sombras) == [23, 24, 25, 26, 27, 28, 29, 100, 101, 102], "os três fortes tomam o lugar dos três fracos: %s" % [niveis.call(p.sombras)])
+	confere.call(niveis.call(p.sombras) == range(23, 38) + [100, 101, 102], "os três fortes tomam o lugar dos três fracos: %s" % [niveis.call(p.sombras)])
 	confere.call(not fraco.has_meta("levantado") and not N._levantar(p), "corpo mais fraco fica no chão")
+	# cova que sumiu no meio (troca de mapa): a vaga presa solta sozinha
+	p._subindo[0] = range(18).map(func(_i): return 500)
+	p._subiu_ms = Time.get_ticks_msec()
+	var presa: bool = N.cabe(p, 150, 0)
+	p._subiu_ms = Time.get_ticks_msec() - 13000
+	confere.call(not presa and N.cabe(p, 150, 0) and p._subindo[0].is_empty(), "vaga presa por uma cova perdida solta em 12 s")
+	var MV = load("res://scripts/game/morto_vivo.gd")
+	var acima: Monster = _morto(ilha, p, "goblin", 238, 5)
+	var longe: Monster = _morto(ilha, p, "goblin", 245, 6)
+	confere.call(MV.pode(p, acima, 8.0) and not MV.pode(p, longe, 8.0), "corpo até 10 níveis acima do dono sobe; mais que isso não")
+	acima.queue_free()
+	longe.queue_free()
 	var forte = p.sombras.filter(func(a): return a.nivel == 102)[0]
 	var mole = p.sombras.filter(func(a): return a.nivel == 23)[0]
 	confere.call(forte.power() > mole.power() * 2.0 and forte.max_hp > mole.max_hp * 2.0, "força do nível capturado: 102 bate %d e tem %d de vida; 23 bate %d e tem %d" % [forte.power(), forte.max_hp, mole.power(), mole.max_hp])
@@ -264,7 +276,20 @@ static func _grupo(ilha, p: Player, confere: Callable, limpa: Callable) -> void:
 		c._colher(_morto(ilha, p, "goblin", 60 + i, i))
 	for i in 24:
 		await tree.create_timer(0.5).timeout
-	confere.call(niveis.call(p.sombras + c.aliados) == [63, 64, 65, 66, 67, 68, 69, 100, 101, 102], "almas e mortos juntos, os dez maiores: %s" % [niveis.call(p.sombras + c.aliados)])
+	confere.call(niveis.call(p.sombras + c.aliados) == range(33, 38) + range(60, 70) + [100, 101, 102], "almas e mortos juntos, os dezoito maiores: %s" % [niveis.call(p.sombras + c.aliados)])
+	# um golpe marca; a alma só sai no fim do corpo, e quem o dono levanta antes não vai para ele
+	var vivo := Monster.new().configure("goblin", c.global_position + Vector2(60, 20), false, 999, 150)
+	ilha.entities.add_child(vivo)
+	c._marcados[vivo] = Time.get_ticks_msec() + c.MARCA_MS
+	vivo._die(null)
+	await tree.create_timer(2.5).timeout
+	confere.call(not vivo.has_meta("levantado") and MV.pode(p, vivo, 20.0), "2,5 s depois o corpo ainda é do dono")
+	await tree.create_timer(2.2).timeout
+	confere.call(vivo.has_meta("levantado") and vivo.visible, "no fim a alma vai para o Ceifador, com o corpo ainda no chão")
+	c.almas.clear()
+	await tree.create_timer(3.2).timeout
+	c.almas.clear()
+	c._a_caminho = 0
 	# três caem: a lanterna completa o grupo sem esperar as dez almas
 	for a in c.aliados.slice(0, 3):
 		a._die()
@@ -272,7 +297,7 @@ static func _grupo(ilha, p: Player, confere: Callable, limpa: Callable) -> void:
 		c._colher(_morto(ilha, p, "goblin", 66, i))
 	for i in 16:
 		await tree.create_timer(0.5).timeout
-	confere.call(N._de_pe(p).size() + N._almas(p).size() == 10 and c.almas.is_empty(), "três caíram e três almas completam o grupo: %s, na lanterna %d" % [niveis.call(p.sombras + c.aliados), c.almas.size()])
+	confere.call(N._de_pe(p).size() + N._almas(p).size() == 18 and c.almas.is_empty(), "três caíram e três almas completam o grupo: %s, na lanterna %d" % [niveis.call(p.sombras + c.aliados), c.almas.size()])
 	limpa.call()
 	# chefes: duas vagas
 	var chefes: Array = Monster.TYPES.keys().filter(func(t): return bool(Monster.TYPES[t].get("chefe", false)) and str(Monster.TYPES[t].get("sprite", "")).ends_with(".json"))
@@ -438,13 +463,14 @@ static func _barra(p: Player) -> Array:
 		p.novas_na_barra()
 		if p.bar.filter(func(x): return x != "").size() != 2 or p.bar.size() != Player.BARRA:
 			falhas.append("%s nível 1: %s" % [voc, p.bar])
-		p.bar[2] = "x"                   # casa ocupada: a nova vai para a seguinte
+		p.bar[2] = "x"                   # casa ocupada: a nova vai para outra
 		p.level = 4
 		p.novas_na_barra()
 		var nova := str(p.Progressao.ORDEM[voc][2])
-		if str(p.bar[3]) != nova:
+		var casa: int = p.bar.find(nova)
+		if casa < 0 or not p.BarraMagias.Teclas.fileira(p.BarraMagias.linha(nova, voc)).has(casa):      # na fileira do braço dela
 			falhas.append("%s nível 4: %s" % [voc, p.bar])
-		p.bar[3] = ""                    # tirada pelo jogador: não volta
+		p.bar[maxi(0, casa)] = ""        # tirada pelo jogador: não volta
 		p.novas_na_barra()
 		if p.bar.has(nova):
 			falhas.append("%s: a magia tirada voltou" % voc)
@@ -460,7 +486,7 @@ static func _barra(p: Player) -> Array:
 		p.level = 250
 		p.mago_real = true
 		p.novas_na_barra()
-		if str(p.bar[5]) != str(p.Progressao.PRIMS[voc][0]) and voc != "necromancer":
+		if not p.bar.has(str(p.Progressao.PRIMS[voc][0])):
 			falhas.append("%s promoção: %s" % [voc, p.bar])
 		# no fim do jogo, com tudo aberto, cada magia da classe tem a sua casa
 		p.level = 400

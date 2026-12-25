@@ -10,8 +10,6 @@ const FILEIRAS := 4
 const FILA2 := 14
 const TOTAL := FILA2 + N * (FILEIRAS - 1) + 2 * FILEIRAS
 const ALTURA := SZ * FILEIRAS + GAP * (FILEIRAS - 1)
-## Teclas de cada fileira: número, Alt + número, Ctrl + número e F1 a F10.
-const LETRA := ["", "A", "C", "F"]
 ## Meia largura da barra (com as casas a mais).
 const METADE := ((N + 2) * (SZ + GAP) + 10.0) * 0.5
 var player: Player
@@ -26,13 +24,9 @@ static func lugar(c: int) -> Vector2i:
 	var extra := c - N * FILEIRAS
 	return Vector2i((1 + int(extra / 2.0)) % FILEIRAS, N + extra % 2) if extra >= 0 else Vector2i(int(float(c) / N), c % N)
 
-## O que se escreve no canto da casa. F11 e F12 têm outro uso no jogo: essas duas casas são só do mouse e ficam sem nada.
+## O que se escreve no canto da casa: a tecla que o jogador escolheu (nada, se ela é só do mouse).
 static func tecla(casa: int) -> String:
-	if casa >= N * FILEIRAS:
-		return ""
-	var fila := int(float(casa) / N)
-	var n := casa % N + 1
-	return "" if fila == 3 and n > 10 else str(LETRA[fila]) + str(n)
+	return Player.Teclas.curto(casa)
 
 ## Casa da barra do jogador de um número de casa (-1 = número sem casa).
 func _casa(i: int) -> int:

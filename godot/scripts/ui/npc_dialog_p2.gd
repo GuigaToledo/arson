@@ -381,7 +381,7 @@ func _aula(flag: String, arte: String, titulo: String, texto: String, resposta: 
 
 ## Corvin ensina a Rede de Captura.
 func _licao_do_laco() -> void:
-	var t := "Atordoe, congele ou prenda a aranha e aperte C: ela vai com você para o criadouro."
+	var t := "Atordoe, congele ou prenda a aranha e aperte %s: ela vai com você para o criadouro." % Player.Teclas.da("rede")
 	if player.ferramentas.has(Aranhas.LACO):
 		_servico("laco", "Rede de Captura", t, "Aprendido", Callable(), true)
 	elif player.level < Aranhas.NIVEL_LACO:

@@ -18,6 +18,7 @@ const FOLGA := 7.0           # quanto o anel passa do botão
 const ZONA := 0.55
 const ESPERA := 0.38
 const REPETE := 0.11
+const Teclas := preload("res://scripts/game/teclas.gd")
 const SETAS := {KEY_UP: Vector2.UP, KEY_DOWN: Vector2.DOWN, KEY_LEFT: Vector2.LEFT, KEY_RIGHT: Vector2.RIGHT}
 const LETRAS := {KEY_W: Vector2.UP, KEY_S: Vector2.DOWN, KEY_A: Vector2.LEFT, KEY_D: Vector2.RIGHT}
 const DIRECIONAL := {JOY_BUTTON_DPAD_UP: Vector2.UP, JOY_BUTTON_DPAD_DOWN: Vector2.DOWN, JOY_BUTTON_DPAD_LEFT: Vector2.LEFT, JOY_BUTTON_DPAD_RIGHT: Vector2.RIGHT}
@@ -459,7 +460,7 @@ func _trocar_modo(m: String) -> void:
 
 
 func _input(ev: InputEvent) -> void:
-	if ev.device == APARELHO:
+	if ev.device == APARELHO or Teclas.esperando:
 		return
 	if ev is InputEventMouseMotion:
 		if (ev as InputEventMouseMotion).relative.length() > 1.5 and ev.device != 77:
@@ -487,7 +488,7 @@ func _tecla(k: InputEventKey, j: Dictionary) -> bool:
 		return false                                   # a pessoa está no bate-papo
 	var kc := k.physical_keycode if k.physical_keycode != 0 else k.keycode
 	if k.ctrl_pressed or k.alt_pressed or k.meta_pressed:
-		return bool(j.prende) and not escreve and ((kc >= KEY_0 and kc <= KEY_9) or (kc >= KEY_KP_1 and kc <= KEY_KP_8))      # Alt + 1 é magia
+		return bool(j.prende) and not escreve and ((kc >= KEY_0 and kc <= KEY_9) or (kc >= KEY_KP_1 and kc <= KEY_KP_8) or Teclas.casa(Teclas.do_evento(k)) >= 0)      # Alt + 1 é magia
 	var dir := Vector2.ZERO
 	if SETAS.has(kc):
 		dir = SETAS[kc]
@@ -553,7 +554,7 @@ func _tecla(k: InputEventKey, j: Dictionary) -> bool:
 	if escreve:
 		return false
 	var cb: Callable = j.teclas
-	if cb.is_valid() and not k.echo and bool(cb.call(kc)):
+	if cb.is_valid() and not k.echo and bool(cb.call(Teclas.canon(k))):
 		return true
 	# tela cheia aberta: nenhuma tecla chega ao personagem (magia, poção, esquiva, templo)
 	return bool(j.prende) and not (kc in [KEY_F11, KEY_F12] or (kc == KEY_F2 and gm.is_valid() and bool(gm.call())))

@@ -83,13 +83,12 @@ static func load_all() -> void:
 		return
 	_loaded = true
 	var c := ConfigFile.new()
-	if c.load(PATH) != OK:
-		return
-	var a = c.get_value("config", "auto", {})
-	if a is Dictionary:
-		for k in auto:
-			if a.has(k) and typeof(a[k]) == typeof(auto[k]):
-				auto[k] = a[k]
+	if c.load(PATH) != OK or not c.has_section("config"):      # arquivo cortado no meio (o jogo fechou enquanto gravava): vale a cópia
+		if c.load(PATH + ".copia") != OK:
+			return
+	_por(c.get_value("config", "auto", {}))
+	var de_cada = c.get_value("config", "autos", {})
+	_autos = de_cada if de_cada is Dictionary else {}
 	zoom = clampf(float(c.get_value("config", "zoom", zoom)), ZOOM_MIN, ZOOM_MAX)
 	quality = clampi(int(c.get_value("config", "qualidade", 0)), 0, 10)
 	if int(c.get_value("config", "qualidade_v", 1)) < 2:  # salvo na escala antiga de 6 níveis: converte para a de 10
@@ -102,12 +101,37 @@ static func load_all() -> void:
 	abertura_vista = c.get_value("config", "abertura", false) == true
 
 
+static func _por(a) -> void:
+	if a is Dictionary:
+		for k in auto:
+			if a.has(k) and typeof(a[k]) == typeof(auto[k]):
+				auto[k] = a[k]
+
+
+## A automação de cada personagem (caminho do arquivo dele -> escolhas): criar ou jogar com outro não mexe na deste.
+static var _autos := {}
+static var dono := ""
+
+
+## Entrou no jogo com este personagem: vale a automação dele. Quem ainda não tem uma própria fica com a que estava.
+static func do_personagem(quem: String) -> void:
+	load_all()
+	if not pausa.is_empty() and quem != dono:
+		alternar_pausa()
+	if quem != dono and _autos.has(quem):
+		_por(_autos[quem])
+	dono = quem
+
+
 static func save() -> void:
 	var c := ConfigFile.new()
 	var a := auto.duplicate()
 	for k in pausa:
 		a[k] = pausa[k] or auto[k]
 	c.set_value("config", "auto", a)
+	if dono != "":
+		_autos[dono] = a
+	c.set_value("config", "autos", _autos)
 	c.set_value("config", "zoom", zoom)
 	c.set_value("config", "qualidade", quality)
 	c.set_value("config", "qualidade_v", 2)
@@ -115,7 +139,18 @@ static func save() -> void:
 	c.set_value("config", "medidor", medidor_aberto)
 	c.set_value("config", "missoes_fechadas", missoes_fechadas)
 	c.set_value("config", "abertura", abertura_vista)
-	c.save(PATH)
+	gravar(c, PATH)
+
+
+## Grava num arquivo ao lado e só depois troca: se o jogo fechar no meio, o de antes continua inteiro (e fica guardado em .copia).
+static func gravar(c: ConfigFile, onde: String) -> int:
+	var novo := onde + ".novo"
+	var e := c.save(novo)
+	if e != OK:
+		return e
+	if FileAccess.file_exists(onde) and ConfigFile.new().load(onde) == OK:
+		DirAccess.copy_absolute(onde, onde + ".copia")
+	return DirAccess.rename_absolute(novo, onde)
 
 
 ## Quantas vezes por segundo os monstros e outros personagens são redesenhados (o jogador sempre 24).

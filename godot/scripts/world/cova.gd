@@ -12,6 +12,7 @@ var trab := {}
 var prop: Node2D = null
 var altura := 58.0
 var n := 0
+var _pivo: Node2D            # game/mineracao.gd sacode esta peça a cada golpe, como nas rochas
 var _fechada: Sprite2D
 var _aberta: Sprite2D
 var _nevoa: CPUParticles2D
@@ -23,8 +24,10 @@ func _ready() -> void:
 	add_to_group("cenario")
 	_fechada = Sitio.desenho(DESENHOS[n % DESENHOS.size()])
 	_aberta = Sitio.desenho("cova_aberta")
-	add_child(_fechada)
-	add_child(_aberta)
+	_pivo = Node2D.new()
+	add_child(_pivo)
+	_pivo.add_child(_fechada)
+	_pivo.add_child(_aberta)
 	_nevoa = CPUParticles2D.new()
 	_nevoa.amount = 7
 	_nevoa.lifetime = 3.2

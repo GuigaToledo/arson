@@ -127,7 +127,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 
 func _unhandled_key_input(ev: InputEvent) -> void:
 	var k := ev as InputEventKey
-	if k != null and k.pressed and not k.echo and k.physical_keycode == KEY_C and alvo != null:
+	if k != null and k.pressed and not k.echo and Player.Teclas.canon(k) == KEY_C and alvo != null:
 		usar()
 		get_viewport().set_input_as_handled()
 

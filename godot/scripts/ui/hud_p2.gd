@@ -67,17 +67,17 @@ func _build() -> void:
 	var gb := _menu_btn("Grupo", func(): if grupo_painel: grupo_painel.toggle())
 	gb.custom_minimum_size = Vector2(62, 30)
 	gb.add_theme_font_size_override("font_size", UiKit.fs(12))
-	gb.tooltip_text = "Grupo: convidar jogadores e dividir a experiência (tecla J)"
+	gb.tooltip_text = "Grupo: convidar jogadores e dividir a experiência (%s)" % Player.Teclas.da("grupo")
 	menu.add_child(gb)
 	var lb := _menu_btn("Leilão", func(): if leilao_painel: leilao_painel.toggle())
 	lb.custom_minimum_size = Vector2(62, 30)
 	lb.add_theme_font_size_override("font_size", UiKit.fs(12))
-	lb.tooltip_text = "Leilão: comprar e vender itens e materiais (tecla L)"
+	lb.tooltip_text = "Leilão: comprar e vender itens e materiais (%s)" % Player.Teclas.da("leilao")
 	menu.add_child(lb)
 	persegue_btn = _menu_btn("Perseguir", func(): player.alternar_perseguir())
 	persegue_btn.custom_minimum_size = Vector2(62, 30)
 	persegue_btn.add_theme_font_size_override("font_size", UiKit.fs(12))
-	persegue_btn.tooltip_text = "Perseguir o alvo: anda até o monstro sempre que você mira em um (tecla X)"
+	persegue_btn.tooltip_text = "Perseguir o alvo: anda até o monstro sempre que você mira em um (%s)" % Player.Teclas.da("perseguir")
 	menu.add_child(persegue_btn)
 	ret_btn = _menu_btn("Voltar", func(): player.retornar())
 	ret_btn.custom_minimum_size = Vector2(62, 30)
@@ -121,10 +121,10 @@ func _build() -> void:
 	root.add_child(sede)
 	pot_vida = FomeMedidor.new()
 	pot_vida.tipo = "vida"
-	pot_vida.tooltip_text = "Poção de vida (tecla Q)"
+	pot_vida.tooltip_text = "Poção de vida (%s)" % Player.Teclas.da("vida")
 	pot_mana = FomeMedidor.new()
 	pot_mana.tipo = "mana"
-	pot_mana.tooltip_text = "Poção de mana (tecla E)"
+	pot_mana.tooltip_text = "Poção de mana (%s)" % Player.Teclas.da("mana")
 	for pot in [pot_vida, pot_mana]:
 		pot.player = player
 		pot.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)

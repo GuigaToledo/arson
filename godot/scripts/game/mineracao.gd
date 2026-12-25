@@ -414,6 +414,8 @@ func _acertou() -> void:
 		rocha.get_parent().add_child(p)
 		p.finished.connect(p.queue_free)
 	var no: Node2D = rocha.prop if rocha.prop != null and is_instance_valid(rocha.prop) else rocha._pivo
+	if no == null:      # sem isto o jogo instalado fecha na hora (chamar função de peça que não existe)
+		return
 	var tw := no.create_tween()
 	tw.tween_property(no, "rotation", (0.012 if madeira else 0.02) * lado, 0.04)
 	tw.tween_property(no, "rotation", -0.008 * lado, 0.07)

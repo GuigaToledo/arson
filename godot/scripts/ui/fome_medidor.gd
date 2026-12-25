@@ -98,7 +98,7 @@ func _pocao(vida: bool) -> void:
 	draw_circle(c + Vector2(-3, -1), 3.0, Color(1, 1, 1, 0.5))
 	draw_rect(r, UiKit.FIO, false, 1.5)
 	var fonte := ThemeDB.fallback_font
-	var tecla := "Q" if vida else "E"
+	var tecla: String = Player.Teclas.da("vida" if vida else "mana").replace("sem tecla", "").left(6)
 	draw_string_outline(fonte, Vector2(3, 11), tecla, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 3, Color.BLACK)
 	draw_string(fonte, Vector2(3, 11), tecla, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, UiKit.TITULO)
 	var t := str(q)

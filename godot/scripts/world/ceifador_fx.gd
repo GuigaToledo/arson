@@ -213,8 +213,8 @@ static func arrancar(pai: Node, m: Node2D, lanterna: Callable, chegou: Callable)
 	var c := Cometa.new()
 	c.com_caveira = false
 	c.tam = 0.036
-	c.espera = 0.65
-	c.dur = 0.9
+	c.espera = 0.75
+	c.dur = 1.7                   # vai flutuando
 	c.sem = randf() * 20.0
 	c.alvo = lanterna
 	var de := pe + Vector2(0, -topo)

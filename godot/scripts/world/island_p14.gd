@@ -60,6 +60,8 @@ func start_game(slot: int) -> void:
 		load("res://scripts/world/teste_rendimento.gd").run(self)
 	if "--teste-rede" in OS.get_cmdline_user_args():
 		load("res://scripts/world/teste_acoes.gd").rede(self)
+	if "--teste-teclas" in OS.get_cmdline_user_args():
+		load("res://scripts/world/teste_teclas.gd").run(self)
 	if "--teste-necrorunas" in OS.get_cmdline_user_args():
 		load("res://scripts/world/teste_necrorunas.gd").run(self)
 	if "--teste-frente" in OS.get_cmdline_user_args():

@@ -18,8 +18,10 @@ func _apply_test_max() -> void:
 func _reset_skills() -> void:
 	# um só nível mágico para tudo (elemento base, segundo elemento a partir do 31, Luz e misturas)
 	skills = {"magia": [1, 0.0], "defesa": [1, 0.0]}
-	bar = Spells.default_bar(classe, vocacao)
+	bar = BarraMagias.arrumar(Spells.default_bar(classe, vocacao), vocacao)
 	barra_vistas = {}
+	barra_braco = true
+	barra_antes = []
 
 
 func elem_a() -> String:
@@ -72,8 +74,12 @@ func _load() -> void:
 	fazenda_tick = 0
 	plantio = {}
 	coleta_auto = ""
+	Settings.do_personagem(Chars.path())
 	var c := ConfigFile.new()
-	if c.load(Chars.path()) == OK:
+	var abriu := c.load(Chars.path())
+	if FileAccess.file_exists(Chars.path()) and (abriu != OK or not c.has_section("jogador")):      # gravação cortada no meio: vale a cópia de antes
+		abriu = c.load(Chars.path() + ".copia")
+	if abriu == OK:
 		chefes_mortos = Array(c.get_value("jogador", "chefes", []))
 		ferramentas = Array(c.get_value("jogador", "ferramentas", []))
 		var pf = c.get_value("jogador", "profissoes", {})
@@ -169,6 +175,12 @@ func _load() -> void:
 				var inicial := Spells.default_bar(classe, vocacao)
 				for ib in inicial.size():
 					bar[ib] = inicial[ib]
+		barra_braco = bool(c.get_value("jogador", "barra_braco", false)) or not Pilares.VOCACOES.has(vocacao)
+		barra_antes = Array(c.get_value("jogador", "barra_antes", []))
+		if not barra_braco:      # 25/12/2026: cada fileira passou a ser de um braço da espiral; arruma uma vez, com volta em Ajustes, Teclas
+			barra_braco = true
+			barra_antes = bar.duplicate()
+			bar = BarraMagias.arrumar(bar, vocacao)
 		barra_vistas = {}
 		for bv in ([] if sem_espaco else c.get_value("jogador", "barra_vistas", [])):
 			barra_vistas[str(bv)] = true
@@ -251,6 +263,8 @@ func save() -> void:
 	c.set_value("jogador", "pilares_ativos", pilares_ativos)
 	c.set_value("jogador", "sabio_mortos", sabio_mortos.keys())
 	c.set_value("jogador", "barra", bar)
+	c.set_value("jogador", "barra_braco", barra_braco)
+	c.set_value("jogador", "barra_antes", barra_antes)
 	c.set_value("jogador", "barra_vistas", barra_vistas.keys())
 	c.set_value("jogador", "tarefa", task)
 	c.set_value("jogador", "missoes", quests_done)
@@ -272,7 +286,7 @@ func save() -> void:
 	if not dead:
 		c.set_value("jogador", "posicao", Iso.to_grid(global_position))
 		c.set_value("jogador", "mapa", map_hash)
-	c.save(Chars.path())
+	Settings.gravar(c, Chars.path())
 
 
 ## Asas da Ascensão: uma camada atrás e outra na frente do corpo (ver scripts/world/asas.gd).
@@ -529,7 +543,27 @@ func spell_power(s: Dictionary) -> float:
 	return p * (1.25 if buff_t > 0.0 else 1.0) * gm_dano
 
 
-## Toda magia que abre entra sozinha no primeiro espaço vazio da barra, uma vez só; com a barra cheia, fica no Grimório.
+## Arruma a barra de novo, uma fileira por braço da espiral, com todas as magias já abertas. A de antes fica guardada.
+func arrumar_barra() -> void:
+	var todas: Array = Progressao.da_classe(vocacao).filter(spell_unlocked)
+	var tem := bar.map(func(x): return Progressao._chave(str(x), classe))
+	barra_antes = bar.duplicate()
+	bar = BarraMagias.arrumar(bar + todas.filter(func(x): return not tem.has(x)), vocacao)
+	call("save")
+
+
+func desarrumar_barra() -> void:
+	if barra_antes.is_empty():
+		return
+	var agora := bar.duplicate()
+	bar = barra_antes.duplicate()
+	while bar.size() < BARRA:
+		bar.append("")
+	barra_antes = agora
+	call("save")
+
+
+## Toda magia que abre entra sozinha em um espaço vazio da fileira do elemento dela, uma vez só; com a barra cheia, fica no Grimório.
 ## Com o Game Master ligado (nível emprestado) nada muda.
 func novas_na_barra(avisar := false) -> void:
 	if not _real.is_empty():
@@ -543,7 +577,7 @@ func novas_na_barra(avisar := false) -> void:
 		barra_vistas[id] = true
 		if tem.has(id):
 			continue
-		var casa_livre := bar.find("")
+		var casa_livre := BarraMagias.casa_para(bar, id, vocacao)
 		var nome_m := str(Spells.get_spell(id, classe).get("nome", id))
 		if casa_livre >= 0:
 			bar[casa_livre] = id

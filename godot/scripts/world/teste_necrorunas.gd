@@ -126,6 +126,51 @@ static func run(ilha) -> void:
 		if not Actor.walkable.is_valid() or Actor.walkable.call(k.global_position + Vector2(0, 34)):
 			livre += 1
 	ve.call(livre == covas.size(), "dá para chegar em todas as covas: %d" % livre)
+	# a batida sacode o desenho da cova (na v0.26.86 ela não tinha a peça, e o jogo instalado fechava)
+	var mina = p._minerador()
+	mina.rocha = covas[1]
+	mina._prof = "cova"
+	mina._acertou()
+	await tree.create_timer(0.05).timeout
+	var mexe: float = covas[1]._pivo.rotation
+	ve.call(mexe != 0.0, "a cova treme com a batida: %.3f" % mexe)
+	mina.rocha = null
+	# arquivo cortado no meio (o jogo fechou enquanto gravava): a cópia vale; e a automação é de cada personagem
+	var tinha: Dictionary = Settings.auto.duplicate()
+	var quem := Settings.dono
+	Settings.dono = "a"
+	Settings.auto["cura_pct"] = 90
+	Settings.save()
+	Settings.dono = "b"
+	Settings.auto["cura_pct"] = 40
+	Settings.save()
+	Settings.do_personagem("a")
+	ve.call(int(Settings.auto.cura_pct) == 90, "automação de cada personagem")
+	Settings.save()
+	Settings.save()
+	var corta := FileAccess.open(Settings.PATH, FileAccess.WRITE)
+	corta.store_string("[conf")
+	corta.close()
+	Settings._loaded = false
+	Settings.auto["cura_pct"] = 60
+	Settings.dono = ""
+	Settings.do_personagem("a")
+	ve.call(int(Settings.auto.cura_pct) == 90, "configuração volta da cópia: %s" % Settings.auto.cura_pct)
+	Settings.auto = tinha
+	Settings.dono = quem
+	Settings.save()
+	p.save()
+	p.save()
+	var ouro: int = p.gold
+	corta = FileAccess.open(Chars.path(), FileAccess.WRITE)
+	corta.store_string("[joga")
+	corta.close()
+	p.gold = -5
+	var nv: int = p.level
+	p._load()
+	p.level = nv
+	p._recalc()
+	ve.call(p.gold == ouro, "personagem volta da cópia: %d de %d" % [p.gold, ouro])
 	p.loot = {}
 	var frags := 0
 	var mortos := 0

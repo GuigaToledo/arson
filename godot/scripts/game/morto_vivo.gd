@@ -7,9 +7,13 @@ const Cova := preload("res://scripts/world/cova_fx.gd")
 const COR := Color(0.62, 0.35, 1.0)
 
 
-## O corpo ainda está no chão, perto do dono, e o nível dele é até o do dono?
+## Quantos níveis acima do dono o corpo ainda pode ter (o reforço de 3 do elite não conta).
+const FOLGA := 10
+
+
+## O corpo ainda está no chão, perto do dono, e o nível dele não passa muito do nível do dono?
 static func pode(dono: Player, m, alcance: float) -> bool:
-	return m is Monster and m.dead and m.visible and m.nocaute_t <= 0.0 and not m.has_meta("levantado") and m.level <= dono.level \
+	return m is Monster and m.dead and m.visible and m.nocaute_t <= 0.0 and not m.has_meta("levantado") and m.level - (3 if m.elite else 0) <= dono.level + FOLGA \
 		and str(m.body_path).ends_with(".json") and Rules.gdist(dono.global_position, m.global_position) <= alcance
 
 

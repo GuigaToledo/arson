@@ -153,6 +153,7 @@ func _die_organic(tw: Tween) -> void:
 		visual.position = base + Vector2(sin(t * 70.0), cos(t * 53.0)) * 3.5 * k * sc, 0.0, 1.0, 0.8)
 	tw.tween_property(visual, "modulate", Color(0.62, 0.34, 0.26), 1.6)
 	tw.tween_property(visual, "modulate", Color(0.34, 0.27, 0.25), 2.2)
+	tw.tween_interval(2.6)
 	tw.set_parallel(true)
 	tw.tween_property(visual, "position", base + Vector2(0, 7.0 * sc), 3.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	tw.tween_property(visual, "scale", Vector2(1.0, 0.94) * sc, 3.0)
@@ -166,6 +167,7 @@ func _die_organic(tw: Tween) -> void:
 
 
 func _die_visual(nocaute := true) -> void:
+	morreu_ms = Time.get_ticks_msec()
 	nocaute_t = NOCAUTE if (nocaute and not boss and not reserva and _Aranhas.TIPOS.has(mtype) and body_path.ends_with(".json")) else 0.0
 	if boss and not reserva:
 		Golpes.queda(self)
@@ -184,7 +186,7 @@ func _die_visual(nocaute := true) -> void:
 		if boss and str(info.get("el", "")) == "fogo":
 			_die_organic(tw)
 			return
-		tw.tween_interval(NOCAUTE if nocaute_t > 0.0 else 2.6)
+		tw.tween_interval(NOCAUTE if nocaute_t > 0.0 else CORPO_S)
 	tw.tween_property(visual, "modulate", Color(0.2, 0.2, 0.2, 0.0), 0.8)
 	tw.tween_callback(func(): visible = false)
 

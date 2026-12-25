@@ -386,7 +386,7 @@ func _pick(i: int) -> void:
 	match str(e[0]):
 		"pocao":
 			_sel_loot = ""
-			info_label.text = ("Poção de vida  ·  %d  ·  tecla Q (ou o botão vermelho)" if e[1] == "hp" else "Poção de mana  ·  %d  ·  tecla E (ou o botão azul)") % int(e[2])
+			info_label.text = ("Poção de vida  ·  %d  ·  %s (ou o botão vermelho)" if e[1] == "hp" else "Poção de mana  ·  %d  ·  %s (ou o botão azul)") % [int(e[2]), Player.Teclas.da("vida" if e[1] == "hp" else "mana")]
 			_refresh()
 		"item":
 			_pick_bag(_bag_ids.find(str(e[1])))

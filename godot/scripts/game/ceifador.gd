@@ -27,7 +27,11 @@ var _ve_t := 0.0
 var _ceifa_t := -1.0
 var _lanterna: Node2D
 var _rastro_fx: Node2D
-var _feridos := {}                 # no convidado a morte chega depois, pela rede
+## Quem levou ao menos um golpe dele (monstro -> até quando vale). Se morrer e o dono não levantar o corpo, a alma é do Ceifador:
+## ela sai no fim, logo antes de o corpo sumir.
+var _marcados := {}
+const MARCA_MS := 60000
+const ALMA_ANTES := 1.25           # segundos antes de o corpo começar a sumir
 
 
 static func criar(dono: Player, nivel := 1) -> Summon:
@@ -170,12 +174,12 @@ func _physics_process(delta: float) -> void:
 		_espelho(delta)
 	if dead or puppet:
 		return
-	# convidado: o monstro que ele feriu morreu na máquina de quem hospeda
-	for m in _feridos.keys():
-		if not is_instance_valid(m) or Time.get_ticks_msec() > int(_feridos[m]):
-			_feridos.erase(m)
-		elif m.dead:
-			_feridos.erase(m)
+	var agora := Time.get_ticks_msec()
+	for m in _marcados.keys():
+		if not is_instance_valid(m) or m.has_meta("levantado") or (agora > int(_marcados[m]) if not m.dead else not m.visible):
+			_marcados.erase(m)
+		elif m.dead and m.nocaute_t <= 0.0 and agora - int(m.morreu_ms) >= int((m.CORPO_S - ALMA_ANTES) * 1000.0):
+			_marcados.erase(m)
 			_colher(m)
 	if _ceifa_t >= 0.0:
 		_ceifa_t += delta
@@ -222,10 +226,7 @@ func _strike() -> void:
 		if ate.length() > ALCANCE + folga or (ate.length() > 0.6 and absf(frente.angle_to(ate)) > deg_to_rad(105.0)):
 			continue
 		m.take_damage(Rules.roll(power() * 1.5, float(m.info.def)), self)
-		if m.dead:
-			_colher(m)
-		elif m.fantoche():
-			_feridos[m] = Time.get_ticks_msec() + 1000
+		_marcados[m] = Time.get_ticks_msec() + MARCA_MS
 
 
 ## A alma do morto vai para a lanterna (se ainda couber).
