@@ -1,5 +1,17 @@
 [
  {
+  "versao": "0.26.91",
+  "data": "2026-12-25",
+  "titulo": "Conjuntos novos do nível 10",
+  "itens": [
+   "Arcanista: Vidente do Deserto, com turbante indiano, pluma e moedas, véu no rosto, estrelas bordadas, globo de vidro no cajado e um mapa do céu no lugar do livro.",
+   "Druida: Caçador do Pântano, com crânio de cervo no capuz, capa de folhas, casco de tartaruga e cajado de raiz torcida.",
+   "Necromancer: Açougueiro de Almas, com elmo de grade, avental manchado, ganchos e um cutelo no cajado.",
+   "Os ícones das 12 peças saem do mesmo modelo que o personagem veste.",
+   "Já vêm com o jogo, sem precisar baixar nada."
+  ]
+ },
+ {
   "versao": "0.26.90",
   "data": "2026-12-25",
   "titulo": "A cara do seu personagem",
