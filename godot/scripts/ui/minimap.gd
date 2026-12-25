@@ -201,11 +201,13 @@ func _draw() -> void:
 		_estacoes()
 		_seta()
 		_objetivo()
+	if _bolas.size() != _bolas_agora.size():
+		queue_redraw.call_deferred()      # primeira vez: agora já sabe onde ficam as bolinhas
 	_moldura()
 	if inteiro and not na_aba:
 		var fonte := ThemeDB.fallback_font
-		draw_string_outline(fonte, Vector2(14, 24), "Mapa — toque num ponto para ir até lá · X ou M fecham", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, Color.BLACK)
-		draw_string(fonte, Vector2(14, 24), "Mapa — toque num ponto para ir até lá · X ou M fecham", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, MOLDURA)
+		draw_string_outline(fonte, Vector2(18, 28), "Mapa — toque num ponto para ir até lá · X ou M fecham", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, Color.BLACK)
+		draw_string(fonte, Vector2(18, 28), "Mapa — toque num ponto para ir até lá · X ou M fecham", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, UiKit.TEXTO)
 
 
 ## k deixa uns 45 tiles de raio na horizontal, seja qual for o size do Control.
@@ -492,7 +494,18 @@ func _objetivo() -> void:
 	ElemArt.poly(self, PackedVector2Array([ponta, base + lado * 6.5, base - lado * 6.5]), cor)
 
 
+var _quadro: StyleBox
+
+
 func _moldura() -> void:
+	if na_aba:                       # a página do menu já traz a moldura
+		return
+	if inteiro:
+		if _quadro == null:
+			_quadro = UiKit.quadro(0.0)
+			_quadro.set("fundo", "")
+		draw_style_box(_quadro, Rect2(Vector2.ZERO, size))
+		return
 	var b := 2.0
 	draw_rect(Rect2(0, 0, size.x, b), MOLDURA, true)
 	draw_rect(Rect2(0, size.y - b, size.x, b), MOLDURA, true)
