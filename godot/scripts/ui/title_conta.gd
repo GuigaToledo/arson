@@ -124,7 +124,7 @@ func _input(ev: InputEvent) -> void:
 # ------------------------------------------------------------ entrar e criar
 func _show_conta_fora(modo := "entrar") -> void:
 	var criar := modo == "criar"
-	var col := _nova_conta("Conta", Vector2(560, 560 if criar else 540))
+	var col := _nova_conta("Conta", Vector2(560, 500 if criar else 470))
 	col.add_child(UiKit.abas([["entrar", "Entrar"], ["criar", "Criar conta"]], modo, _show_conta_fora))
 	col.add_child(_lbl("Escolha um usuário e uma senha. Seus personagens passam a abrir em qualquer computador." if criar else "Com a conta, seus personagens abrem em qualquer computador.", 14, DIM))
 	_conta_u = _campo(col, "Usuário")
@@ -250,7 +250,7 @@ func _depois_da_conta(r: Dictionary) -> void:
 
 # ------------------------------------------------------------ dentro da conta
 func _show_conta_dentro() -> void:
-	var col := _nova_conta("Conta de %s" % Conta.usuario(), Vector2(540, 370))
+	var col := _nova_conta("Conta de %s" % Conta.usuario(), Vector2(540, 330))
 	var est: String = str({"guardado": "Guardado no servidor.", "guardando": "Guardando...", "sem_internet": "Sem internet: o progresso fica neste computador até a rede voltar."}.get(Conta.estado(), ""))
 	_conta_msg = _lbl(est, 14, DIM)
 	col.add_child(_conta_msg)
@@ -276,7 +276,7 @@ func _conta_sair() -> void:
 
 
 func _show_codigo(codigo: String, volta := {}) -> void:
-	var col := _nova_conta("Anote este código", Vector2(580, 360), func(): _depois_da_conta(volta))
+	var col := _nova_conta("Anote este código", Vector2(580, 280), func(): _depois_da_conta(volta))
 	col.add_child(_lbl("Ele troca a senha se você esquecer. Não aparece de novo.", 15, DIM))
 	var q := PanelContainer.new()
 	q.add_theme_stylebox_override("panel", UiKit.pergaminho(20.0))
@@ -298,7 +298,7 @@ func _show_codigo(codigo: String, volta := {}) -> void:
 
 
 func _show_importar() -> void:
-	var col := _nova_conta("Personagens deste computador", Vector2(600, 340), Callable(self, "_show_slots"))
+	var col := _nova_conta("Personagens deste computador", Vector2(600, 260), Callable(self, "_show_slots"))
 	col.add_child(_lbl("Levar os personagens daqui para a conta? Eles passam a abrir em qualquer computador com o seu usuário, e uma cópia fica guardada aqui.", 15, UiKit.TEXTO))
 	_linha_msg(col)
 	_espaco(col)
@@ -321,7 +321,7 @@ func _importar() -> void:
 
 # ------------------------------------------------------------ senha
 func _show_recuperar() -> void:
-	var col := _nova_conta("Esqueci a senha", Vector2(560, 520), _show_conta_fora)
+	var col := _nova_conta("Esqueci a senha", Vector2(560, 440), _show_conta_fora)
 	col.add_child(_lbl("Escreva o código que você anotou ao criar a conta e uma senha nova.", 14, DIM))
 	_conta_u = _campo(col, "Usuário")
 	_conta_s = _campo(col, "Código", false, 40)
@@ -357,7 +357,7 @@ func _recuperar() -> void:
 
 
 func _show_trocar() -> void:
-	var col := _nova_conta("Trocar a senha", Vector2(540, 420), _show_conta_dentro)
+	var col := _nova_conta("Trocar a senha", Vector2(540, 380), _show_conta_dentro)
 	_conta_u = null
 	_conta_s = _campo(col, "Senha de agora", true, 72)
 	_conta_s2 = _campo(col, "Senha nova", true, 72)

@@ -16,6 +16,7 @@ var _nos: Array = []  # {id, pid, k, pos, r, cor, ok, ...}
 var _geo := Vector2.ZERO
 var _lado := 400.0
 var _centro := Vector2.ZERO
+var _quadro: StyleBox
 var _sel := -1
 var _hov := -1
 var _drag_id := ""
@@ -412,8 +413,9 @@ func _painel(c: Control, font: Font) -> void:
 	var x0 := _lado + 16.0
 	var w := size.x - x0 - 6.0
 	var box := Rect2(x0, 4.0, w, size.y - BARRA_ALTURA - 12.0)
-	c.draw_rect(box, Color(0.04, 0.03, 0.07, 0.93))
-	c.draw_rect(box, Color(OURO.r, OURO.g, OURO.b, 0.7), false, 1.5)
+	if _quadro == null:
+		_quadro = UiKit.quadro(0.0)
+	c.draw_style_box(_quadro, box.grow(4.0))
 	var i := _sel if _sel >= 0 else _hov
 	if i < 0 or i >= _nos.size():
 		_ctext(c, font, box.get_center() + Vector2(0, -60), "Grimório do %s" % MageClass.display_name(player.vocacao), 16, UiKit.TITULO)

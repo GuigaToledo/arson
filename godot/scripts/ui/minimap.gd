@@ -158,6 +158,9 @@ func _exit_tree() -> void:
 
 ## Nomes já escritos neste desenho: um nome novo procura um lado livre e, se não houver, não sai por cima dos outros.
 var _nomes: Array = []
+## Bolinhas do desenho anterior: o nome evita cobrir a bolinha de outro lugar enquanto houver um lado livre.
+var _bolas: Array = []
+var _bolas_agora: Array = []
 ## Dentro da aba Mapa do menu a dica de fechar não aparece.
 var na_aba := false
 
@@ -165,10 +168,13 @@ var na_aba := false
 func _nome(p: Vector2, r: float, texto: String, cor: Color) -> void:
 	var fonte := ThemeDB.fallback_font
 	var w := fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-	for d in [Vector2(r + 3, 4), Vector2(-r - 3 - w, 4), Vector2(-w * 0.5, -r - 4), Vector2(-w * 0.5, r + 12)]:
-		var q: Vector2 = p + d
+	_bolas_agora.append(p)
+	for d in [[r + 3, 4.0, true], [-r - 3 - w, 4.0, true], [-w * 0.5, -r - 4, true], [-w * 0.5, r + 12, true], [r + 3, 4.0, false], [-r - 3 - w, 4.0, false], [-w * 0.5, -r - 4, false], [-w * 0.5, r + 12, false]]:
+		var q := p + Vector2(float(d[0]), float(d[1]))
 		var ret := Rect2(q.x - 1, q.y - 9, w + 2, 12)
 		if q.x < 4.0 or q.x + w > size.x - 4.0 or _nomes.any(func(o: Rect2): return o.intersects(ret)):
+			continue
+		if bool(d[2]) and _bolas.any(func(o: Vector2): return o.distance_to(p) > 1.0 and ret.grow(2.0).has_point(o)):
 			continue
 		_nomes.append(ret)
 		draw_string_outline(fonte, q, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 4, Color.BLACK)
@@ -178,6 +184,8 @@ func _nome(p: Vector2, r: float, texto: String, cor: Color) -> void:
 
 func _draw() -> void:
 	_nomes.clear()
+	_bolas = _bolas_agora
+	_bolas_agora = []
 	if size.x < 2.0 or size.y < 2.0:
 		return
 	draw_rect(Rect2(Vector2.ZERO, size), FUNDO, true)

@@ -138,7 +138,7 @@ func _build() -> void:
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(10, 0)
 	top.add_child(gap)
-	_bt_ficha = UiKit.button("Ficha completa", ver_ficha, 12, true)
+	_bt_ficha = UiKit.button("Ficha completa", ver_ficha, 12)
 	_bt_ficha.custom_minimum_size = Vector2(112, 30)
 	top.add_child(_bt_ficha)
 	var gap2 := Control.new()
@@ -207,7 +207,7 @@ func _build() -> void:
 	_bag_title = UiKit.label("Bolsa", 14, UiKit.GOLD)
 	_bag_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tabs.add_child(_bag_title)
-	var org := UiKit.button("Organizar", _organizar, 12, true)
+	var org := UiKit.button("Organizar", _organizar, 12)
 	org.custom_minimum_size = Vector2(88, 28)
 	org.tooltip_text = "Poções, equipamentos do melhor para o pior e por último o saque"
 	tabs.add_child(org)

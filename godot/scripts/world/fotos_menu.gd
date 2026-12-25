@@ -44,7 +44,7 @@ static func rodar(ilha: Node, hud: Hud, args: Array) -> void:
 	passos.append(["mapa_rapido", func(): hud.panel.toggle(); hud.mapa_grande()])
 	passos.append(["jogo", func(): hud.mapa_grande()])
 	for p in passos:
-		if so != "" and not str(p[0]) in so.split(","):
+		if so != "" and not so.split(",").has(str(p[0])):
 			continue
 		p[1].call()
 		await tree.create_timer(1.2, true, false, true).timeout
@@ -77,15 +77,19 @@ static func titulo(ts: TitleScreen, args: Array) -> void:
 	Foco.modo = "teclado"
 	await tree.create_timer(2.0, true, false, true).timeout
 	var passos := [["inicial", ts._show_menu], ["entrar", ts._show_conta_fora], ["criar_conta", ts._show_conta_fora.bind("criar")], ["codigo", ts._show_codigo.bind("ABCD-EFGH-JKLM-NPQR")],
-		["levar", ts._show_importar], ["esqueci", ts._show_recuperar], ["personagens", ts._show_slots], ["vaga_livre", func(): ts._vaga = 4; ts._show_slots(); ts._escolher_vaga(4)], ["apagar", ts._show_apagar.bind(1)],
+		["levar", ts._show_importar], ["esqueci", ts._show_recuperar], ["personagens", ts._show_slots], ["vaga_livre", func(): ts._vaga = 4; ts._show_slots(); ts._escolher_vaga(4); (func(): Foco.focar(ts._vagas[4])).call_deferred()], ["apagar", ts._show_apagar.bind(1)],
 		["espera", ts._espera.bind("Korvath", "Preparando o personagem...")], ["raca", ts._show_create.bind(4)], ["classe", ts._ir_etapa.bind("classe")],
 		["aparencia", ts._ir_etapa.bind("aparencia")], ["nome", func(): ts._ir_etapa("nome"); ts._name.text = "Eldrin"; ts._dizer_nome("Nome livre", UiKit.BOM)],
 		["novidades", ts._show_updates], ["rank", func(): ts._show_menu(); ts._show_rank()]]
 	for p in passos:
-		if so != "" and not str(p[0]) in so.split(","):
+		if so != "" and not so.split(",").has(str(p[0])):
 			continue
 		p[1].call()
 		await tree.create_timer(1.6, true, false, true).timeout
+		for k in 80:                 # o desenho pelo processador é lento: espera a tela acabar de aparecer
+			if ts._page != null and ts._page.modulate.a > 0.99 and float(ts._abertura._faixas[0].get_meta("a", 0.0)) < 0.01:
+				break
+			await tree.create_timer(0.5, true, false, true).timeout
 		for k in 3:
 			await RenderingServer.frame_post_draw
 		ts.get_viewport().get_texture().get_image().save_jpg("user://titulo/%s.jpg" % p[0], 0.88)

@@ -57,6 +57,11 @@ static func janela(raiz: Control, voltar: Callable, opcoes := {}) -> void:
 		"start": opcoes.get("start", Callable()), "teclas": opcoes.get("teclas", Callable()), "ordem": _conta, "via": false, "alvo": null, "id": null, "onde": Rect2()})
 
 
+## Diz se o modo GM está ligado (F2 é o painel dele). O GameMaster se apresenta aqui: chamado pelo nome, ele puxaria o jogo
+## inteiro para dentro das peças de janela, e a ordem de abrir os scripts viraria sorte.
+static var gm := Callable()
+
+
 ## Uma tela que segura o teclado inteiro está aberta: o personagem não anda, não lança magia nem bebe poção.
 static func prende() -> bool:
 	return _prende
@@ -482,7 +487,7 @@ func _tecla(k: InputEventKey, j: Dictionary) -> bool:
 		return false                                   # a pessoa está no bate-papo
 	var kc := k.physical_keycode if k.physical_keycode != 0 else k.keycode
 	if k.ctrl_pressed or k.alt_pressed or k.meta_pressed:
-		return bool(j.prende) and not escreve and Player.casa_da_tecla(kc, k.alt_pressed, k.ctrl_pressed) >= 0      # Alt + 1 é magia
+		return bool(j.prende) and not escreve and ((kc >= KEY_0 and kc <= KEY_9) or (kc >= KEY_KP_1 and kc <= KEY_KP_8))      # Alt + 1 é magia
 	var dir := Vector2.ZERO
 	if SETAS.has(kc):
 		dir = SETAS[kc]
@@ -551,7 +556,7 @@ func _tecla(k: InputEventKey, j: Dictionary) -> bool:
 	if cb.is_valid() and not k.echo and bool(cb.call(kc)):
 		return true
 	# tela cheia aberta: nenhuma tecla chega ao personagem (magia, poção, esquiva, templo)
-	return bool(j.prende) and not (kc in [KEY_F11, KEY_F12] or (kc == KEY_F2 and GameMaster.ativo()))
+	return bool(j.prende) and not (kc in [KEY_F11, KEY_F12] or (kc == KEY_F2 and gm.is_valid() and bool(gm.call())))
 
 
 ## Mexeu no teclado: o anel aparece. A tecla que só faz aparecer não anda (o foco pousa no lugar de sempre).

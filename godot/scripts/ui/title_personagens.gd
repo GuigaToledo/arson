@@ -234,7 +234,7 @@ func _play(n: int) -> void:
 # ------------------------------------------------------------ apagar (só escrevendo o nome)
 func _show_apagar(n: int) -> void:
 	var nome := str(Chars.info(n).nome)
-	var col := _nova_conta("Apagar personagem", Vector2(560, 380), Callable(self, "_show_slots"))
+	var col := _nova_conta("Apagar personagem", Vector2(560, 310), Callable(self, "_show_slots"))
 	col.add_child(_lbl("%s, nível %d, some para sempre com os itens e o ouro. Isto não tem volta." % [nome, int(Chars.info(n).nivel)], 15, UiKit.AVISO))
 	_apaga_nome = _campo(col, "Para confirmar, escreva: " + nome, false, 24)
 	_linha_msg(col)

@@ -11,6 +11,7 @@ static func ativar(jogador: Player) -> void:
 	g.name = "GameMaster"
 	jogador.add_child(g)
 	inst = g
+	Foco.gm = GameMaster.ativo
 	g._transformar()
 
 

@@ -185,7 +185,7 @@ func _mostrar_meu(r: Dictionary) -> void:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_meu.add_child(l)
 		return
-	var h := _colunas(int(eu.pos), nome, vocacao, float(eu.get("valor", 0)), Color.WHITE)
+	var h := _colunas(int(eu.pos), nome if nome != "" else "Você", vocacao, float(eu.get("valor", 0)), Color.WHITE)
 	_meu.add_child(h)
 
 
@@ -205,7 +205,8 @@ func _colunas(pos: int, quem: String, voc: String, valor: float, cor: Color) -> 
 	a.custom_minimum_size = Vector2(54, 0)
 	a.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	h.add_child(a)
-	h.add_child(Retrato.new().de(voc, Vector2(30, 30)))
+	if voc != "":
+		h.add_child(Retrato.new().de(voc, Vector2(30, 30)))
 	var b := UiKit.label(quem, 15, cor)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.clip_text = true
@@ -246,7 +247,7 @@ func _trofeu(n: Dictionary, k: int) -> Control:
 	var c := UiKit.label(MageClass.display_name(voc) if voc != "" else " ", 12, UiKit.DIM)
 	c.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(c)
-	var val := UiKit.label(_valor(float(n.get("valor", 0)), k != 0) if not n.is_empty() else " ", 17 if k == 0 else 15, Color.WHITE, true)
+	var val := UiKit.label(_valor(float(n.get("valor", 0))) if not n.is_empty() else " ", 17 if k == 0 else 15, Color.WHITE, true)
 	val.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(val)
 	var base := Control.new()                          # o degrau: o primeiro fica mais alto
