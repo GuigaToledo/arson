@@ -1,5 +1,23 @@
 [
  {
+  "versao": "0.26.84",
+  "data": "2026-12-25",
+  "titulo": "Missão completa volta para a guilda",
+  "itens": [
+   "Com a missão completa, andar sozinho leva você de volta à Elyra. Antes, se parte dos itens estivesse no baú de casa, o personagem continuava caçando",
+   "Botão do laço de captura bem menor, e o aviso em cima da aranha caída não sai mais cortado nem some no escuro"
+  ]
+ },
+ {
+  "versao": "0.26.83",
+  "data": "2026-12-25",
+  "titulo": "Poções no canto",
+  "itens": [
+   "As poções de vida e de mana agora ficam no canto de baixo, em cima da água e da comida. As teclas Q e E continuam iguais, e clicar nelas também usa",
+   "No lugar delas a fileira de baixo ficou com as duas casas de magia, em todas as classes"
+  ]
+ },
+ {
   "versao": "0.26.82",
   "data": "2026-12-25",
   "titulo": "Menus novos em abas e a coruja do Druida",
