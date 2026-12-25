@@ -3,5 +3,5 @@ shader_type canvas_item;
 // param antes de apagar o desenho das penas.
 void light() {
 	float n = dot(LIGHT_COLOR.rgb, vec3(0.33)) * LIGHT_ENERGY;
-	LIGHT = vec4(COLOR.rgb * LIGHT_COLOR.rgb * LIGHT_ENERGY * 0.7 / (1.0 + 0.7 * n), LIGHT_COLOR.a);
+	LIGHT = vec4(COLOR.rgb * LIGHT_COLOR.rgb * LIGHT_ENERGY * 0.85 / (1.0 + 0.7 * n), LIGHT_COLOR.a);
 }
