@@ -1,6 +1,6 @@
 extends RefCounted
 ## Criadouros e plantações que o jogador ergue onde quiser: o kit sai da serraria, é usado da mochila e vira mais um lugar,
-## com as próprias vagas. O primeiro de cada (perto da cidade) é de todos e não se desmonta.
+## com as próprias vagas. Os da cidade (4 de cada, fora do portão sul) são de todos e não se desmontam.
 ## Os extras ficam no save: fazenda.extras / plantio.extras = [{"x", "y", ...o mesmo do primeiro}]. Sem class_name: quem usa faz preload.
 
 const Aranhas := preload("res://scripts/game/aranhas.gd")
@@ -20,9 +20,9 @@ static func tipo_do_kit(id: String) -> String:
 	return ""
 
 
-## Quantos lugares deste tipo dá para ter, contando o da cidade: 2 no começo, mais um a cada 50 níveis, até 6.
+## Quantos dá para erguer, além dos da cidade: 1 no começo, mais um a cada 50 níveis, até 5.
 static func maximo(pl, tipo: String) -> int:
-	return mini(6, 2 + pl.nivel_de(str(KITS[tipo].prof)) / 50)
+	return mini(5, 1 + pl.nivel_de(str(KITS[tipo].prof)) / 50)
 
 
 static func extras(pl, tipo: String) -> Array:
@@ -69,8 +69,8 @@ static func recusa(pl, ilha, tipo: String, g: Vector2) -> String:
 	var k: Dictionary = KITS[tipo]
 	if Posses.quantos(pl, str(k.id)) < 1:
 		return "Você não tem o %s" % str(k.nome).to_lower()
-	if 1 + extras(pl, tipo).size() >= maximo(pl, tipo):
-		return "Você já tem %d. O nível %d de %s libera mais um" % [maximo(pl, tipo), (maximo(pl, tipo) - 1) * 50, "criação" if tipo == "criadouro" else "cultivo"] if maximo(pl, tipo) < 6 else "Você já tem o máximo de 6"
+	if extras(pl, tipo).size() >= maximo(pl, tipo):
+		return "Você já tem %d. O nível %d de %s libera mais um" % [maximo(pl, tipo), maximo(pl, tipo) * 50, "criação" if tipo == "criadouro" else "cultivo"] if maximo(pl, tipo) < 5 else "Você já tem o máximo de 6"
 	var m := float(k.meia) + 0.4
 	if Rules.gdist(pl.global_position, Iso.to_screen(g)) > 14.0:
 		return "Longe demais: chegue mais perto"
@@ -124,7 +124,7 @@ static func desmontar(pl, tipo: String, lugar: int) -> String:
 		if Aranhas.teias_prontas(pl, lugar) > 0:
 			return "Não deu: sem espaço na mochila para as teias."
 		var livres := 0
-		for i in l.size() + 1:
+		for i: int in Aranhas.lugares(pl):
 			if i != lugar:
 				livres += maxi(0, Aranhas.vagas(pl) - Aranhas._fazenda(pl, i).aranhas.size())
 		if livres < f.aranhas.size():
@@ -132,7 +132,7 @@ static func desmontar(pl, tipo: String, lugar: int) -> String:
 		if not pl.add_loot(str(KITS[tipo].id)):
 			return "Não deu: sem espaço na mochila."
 		for a in f.aranhas:
-			for i in l.size() + 1:
+			for i: int in Aranhas.lugares(pl):
 				if i != lugar and Aranhas._fazenda(pl, i).aranhas.size() < Aranhas.vagas(pl):
 					Aranhas._fazenda(pl, i).aranhas.append(a)
 					break

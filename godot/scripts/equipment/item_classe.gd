@@ -30,6 +30,24 @@ static func dados() -> Dictionary:
 	return _dados
 
 
+static var _bolsas = null
+
+
+## {niveis: [20, 40...], nomes: {classe: [...]}}: as bolsas das missões de chefe que não são a do conjunto (data/bolsas.json).
+static func bolsas() -> Dictionary:
+	if _bolsas == null:
+		_bolsas = JSON.parse_string(FileAccess.get_file_as_string("res://data/bolsas.json"))
+	return _bolsas
+
+
+## Nível da bolsa que a missão `ordem` (1 a 50, uma a cada 10 níveis) dá: a própria ou, onde há conjunto, a dele.
+static func nivel_da_bolsa(ordem: int, voc: String) -> int:
+	var n := maxi(1, ordem * 10)
+	if bolsas().niveis.has(float(n)) and Arte.existe("%s_b%d" % [voc, n]):
+		return n
+	return maxi(1, nivel_para(n, voc))
+
+
 static func id_de(nivel: int, voc: String, peca: String) -> String:
 	return "classe.%d.%s.%s" % [nivel, voc, peca]
 
@@ -42,6 +60,8 @@ static func partes(id: String) -> Array:
 	if p.size() != 4 or not ESTILOS.has(p[2]) or not SLOTS.has(p[3]):
 		return []
 	var n := int(p[1])
+	if p[3] == "mochila" and bolsas().niveis.has(float(n)):
+		return [n, p[2], p[3]]      # bolsa própria de uma missão de chefe
 	if n != 1 and n != 10 and (n < PASSO or n > 500 or n % PASSO != 0):
 		return []
 	return [n, p[2], p[3]]
@@ -49,7 +69,9 @@ static func partes(id: String) -> Array:
 
 static func conjunto(id: String) -> String:
 	var p := partes(id)
-	return "" if p.is_empty() else "%s_%d" % [p[1], p[0]]
+	if p.is_empty():
+		return ""
+	return "%s_%s%d" % [p[1], "b" if p[2] == "mochila" and bolsas().niveis.has(float(p[0])) else "", p[0]]
 
 
 static func ficha(nivel: int, voc: String) -> Dictionary:
@@ -57,6 +79,15 @@ static func ficha(nivel: int, voc: String) -> Dictionary:
 		if int(c.nivel) == nivel:
 			return c
 	return dados().conjuntos[voc][0]
+
+
+## O conjunto da faixa: o do próprio nível ou o mais alto abaixo dele (as bolsas usam as cores dele).
+static func ficha_da_faixa(nivel: int, voc: String) -> Dictionary:
+	var melhor: Dictionary = dados().conjuntos[voc][0]
+	for c: Dictionary in dados().conjuntos[voc]:
+		if int(c.nivel) <= nivel and int(c.nivel) > int(melhor.nivel):
+			melhor = c
+	return melhor
 
 
 ## Níveis que já têm desenho, do menor para o maior.
@@ -96,10 +127,11 @@ static func montar(id: String) -> EquipmentItem:
 	var nivel: int = p[0]
 	var voc: String = p[1]
 	var peca: String = p[2]
-	var f := ficha(nivel, voc)
+	var propria: int = bolsas().niveis.find(float(nivel)) if peca == "mochila" else -1
+	var f := ficha_da_faixa(nivel, voc) if propria >= 0 else ficha(nivel, voc)
 	var it := EquipmentItem.new()
 	it.id = StringName(id)
-	it.display_name = str(f.pecas[peca])
+	it.display_name = str(bolsas().nomes[voc][propria]) if propria >= 0 else str(f.pecas[peca])
 	it.slot = SLOTS[peca]
 	it.level_req = nivel
 	it.stats = atributos(nivel, voc, peca)
@@ -119,10 +151,22 @@ static func montar(id: String) -> EquipmentItem:
 	for n in DEGRAUS:
 		it.detalhes += "\n%d peças: +%d vida e +%d%% magias" % [n, bonus_vida(nivel, n), bonus_magia(nivel, n)]
 	if peca == "mochila":
-		it.detalhes = "Bolsa %s.\nVem só das missões de chefe da Elyra: cada uma dá 25 espaços. Conta como peça de qualquer conjunto vestido." % f.nome
+		it.detalhes = "Nas cores do conjunto %s.\nVem só das missões de chefe da Elyra: cada uma dá 25 espaços. Conta como peça de qualquer conjunto vestido." % f.nome
+		var efeito := efeito_da_bolsa(nivel)
+		if efeito != "":
+			it.detalhes += "\n" + efeito
 	it.set_meta("icone", id.get_slice("~", 0).get_slice("#", 0))
 	it.set_meta("cor_serie", Color(str(f.detalhe)).lightened(0.35))
 	return it
+
+
+## O que a bolsa faz nas costas (character/bolsa_fx.gd), do nível 50 em diante.
+static func efeito_da_bolsa(nivel: int) -> String:
+	for e in [[500, "Única: aura, peças vivas e rastro por onde você passa."], [400, "Aura própria e peças que flutuam em volta."], [300, "Viva: ela respira e tem peças que flutuam."],
+			[200, "Brilha e solta partículas."], [100, "As costuras e as runas brilham."], [50, "Os enfeites balançam com o passo."]]:
+		if nivel >= int(e[0]):
+			return str(e[1])
+	return ""
 
 
 const NOMES := {"necromancer": "Necromancer", "arcanista": "Arcanista", "druida": "Druida"}
@@ -135,12 +179,13 @@ static func icone(id: String) -> Texture2D:
 		return null
 	var chave := "%s_%d.%s" % [p[1], p[0], p[2]]
 	if not _icones.has(chave):
-		var arq := "res://assets/classe/icones/%s_%d.webp" % [p[1], p[0]]
+		var propria: int = bolsas().niveis.find(float(p[0])) if p[2] == "mochila" else -1
+		var arq := "res://assets/classe/icones/%s_%s.webp" % [p[1], "bolsas" if propria >= 0 else str(p[0])]
 		var at: AtlasTexture = null
 		if ResourceLoader.exists(arq):
 			at = AtlasTexture.new()
 			at.atlas = load(arq)
-			var i := PECAS.find(p[2])
+			var i: int = propria if propria >= 0 else PECAS.find(p[2])
 			at.region = Rect2(160 * (i % 4), 160 * (i / 4), 160, 160)
 		_icones[chave] = at
 	return _icones[chave]
@@ -155,6 +200,8 @@ static func folha(it: EquipmentItem, com_escudo: bool, basica := false) -> Strin
 	if peca == "maos" and com_escudo != (p[1] != "arcanista"):
 		peca = "maos_b"
 	var conj := "%s_%d" % [p[1], p[0]]
+	if peca == "mochila" and bolsas().niveis.has(float(p[0])):
+		conj = "%s_b%d" % [p[1], p[0]]
 	if not basica and Arte.tem(conj, peca):
 		return "conj:%s/%s" % [conj, peca]
 	# enquanto o pacote não chega: o conjunto de nível 1 da classe, que vem com o jogo

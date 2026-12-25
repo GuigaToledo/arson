@@ -32,6 +32,23 @@ static func now_phase() -> float:
 	return WorldTime.fase()
 
 
+## Quanto está escuro (0 = dia claro, 1 = noite): acende as janelas e os lampiões desenhados.
+static func escuro() -> float:
+	var f := now_phase()
+	return maxf(clampf((f - DAY + 0.09) / 0.09, 0.0, 1.0) * (1.0 - clampf((f - 0.97) / 0.03, 0.0, 1.0) * 0.4), 0.6 * (1.0 - clampf(f / 0.06, 0.0, 1.0)))
+
+
+static var _aceso: CanvasItemMaterial
+
+
+## Material do que tem luz própria: a noite não escurece.
+static func aceso() -> CanvasItemMaterial:
+	if _aceso == null:
+		_aceso = CanvasItemMaterial.new()
+		_aceso.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	return _aceso
+
+
 static func is_night_now() -> bool:
 	return now_phase() >= DAY
 

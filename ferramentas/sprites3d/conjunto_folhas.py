@@ -1,6 +1,7 @@
 # Recorta as fotos de conjunto_classe.py e monta o pacote do conjunto (godot/assets/classe/pacotes/<classe>_<nivel>.conj, lido por
 # equipment/conj_arte.gd): um .webp por peça, com todas as animações em quadros justos. Também corta os ícones (a lista com o SHA-256 é de conjuntos_lista.py).
 # uso: python conjunto_folhas.py <pasta das fotos> <classe> <nivel> [pasta dos ícones]
+# EMENDA=1: as fotos são só de algumas animações; elas entram no lugar das antigas dentro do pacote que já existe (conjuntos_sentar.sh).
 import sys, os, json, struct, hashlib, io
 import numpy as np
 from PIL import Image
@@ -27,17 +28,19 @@ for grupo, linhas in meta["linhas"].items():
                     a_, b_ = ox // 4 * 4, oy // 4 * 4; w_, h_ = -(-(ox - a_ + f.width) // 4) * 4, -(-(oy - b_ + f.height) // 4) * 4; g = Image.new("RGBA", (w_, h_)); g.paste(f, (ox - a_, oy - b_)); f = g.convert("RGBa").resize((w_ * q4 // 4, h_ * q4 // 4), Image.LANCZOS).convert("RGBA"); ox, oy = a_ * q4 // 4, b_ * q4 // 4
                 Q[l][(an, d, k)] = (f, ox, oy)
     # a placa de vídeo sem memória entrega desenho vazio ou estragado: apaga a foto para o Blender refazer e desiste do pacote
-    chave = "completo" if grupo == "todas" else linhas[0]; med = {}; falha = set()
+    chave = "completo" if "completo" in linhas else linhas[0]; med = {}; falha = set()
     for (an, d, k), q in Q[chave].items():
         a = np.asarray(q[0]).astype(float) if q else None; o = a[..., 3] > 200 if q else None; med[(an, d, k)] = (int(o.sum()), a[..., :3][o].mean(0)) if q and o.any() else (0, np.zeros(3))
     for an, n in anims.items():
         for d in range(8):
             v = [med[(an, d, k)] for k in range(n)]; m = np.median([x[0] for x in v]); c = np.median([x[1] for x in v if x[0]] or [np.zeros(3)], axis=0)
             if chave == "completo": falha |= {(an, k) for k in range(n) if v[k][0] < .35 * m or v[k][0] == 0 or np.abs(v[k][1] - c).max() > 45}
+    if linhas == ["mochila"]:                                # bolsa sozinha: quadro quase vazio nas 8 direções
+        for an, n in anims.items(): v = [sum(med[(an, d, k)][0] for d in range(8)) for k in range(n)]; falha |= {(an, k) for k in range(n) if v[k] < .35 * np.median(v) or v[k] == 0}
     if falha:
         for an, k in falha: [os.remove(os.path.join(FOTOS, "%s_%s_%02d%s" % (grupo, an, k, x))) for x in (".png", ".json")]
         sys.exit("fotos estragadas apagadas para refazer: " + ", ".join("%s_%s_%02d" % (grupo, an, k) for an, k in sorted(falha)))
-    if grupo == "todas":                                     # retrato para a wiki: de frente e de costas
+    if "completo" in linhas and "idle" in anims:                                     # retrato para a wiki: de frente e de costas
         R = Image.new("RGBA", (440, 270))
         for i, (d, ordem) in enumerate(((1, ("mochila", "completo", "secundaria", "arma")), (5, ("completo", "secundaria", "arma", "mochila")))):
             for l in ordem:
@@ -72,6 +75,13 @@ for grupo, linhas in meta["linhas"].items():
                         q = qs.get((an, d, k)); r.append([pos[(an, d, k)][0], pos[(an, d, k)][1], q[0].width, q[0].height, q[1], q[2]] if q else [0, 0, 1, 1, 0, 0])
                 if any(v[2] > 1 for v in r): saida["anims"][an] = {"n": anims[an], "img": gi, "recortes": r}
         pacote[nome] = saida
+if os.environ.get("EMENDA"):
+    velho = open(os.path.join(DEST, "pacotes", NOME + ".conj"), "rb").read(); h = struct.unpack("<I", velho[4:8])[0]; fv = json.loads(velho[8:8 + h])["folhas"]; corpo = velho[8 + h:]
+    for nome, s in pacote.items():
+        v = fv[nome]; assert v["tamanho"] == s["tamanho"] and v["pe_quadro"] == s["pe_quadro"], nome
+        base = len(v["imagens"]); v["imagens"] += [[len(corpo) + a, t] for a, t in s["imagens"]]
+        for an, x in s["anims"].items(): x["img"] += base; v["anims"][an] = x
+    pacote, blob = fv, [corpo] + blob
 cab = json.dumps({"folhas": pacote}, separators=(",", ":")).encode(); arq = os.path.join(DEST, "pacotes", NOME + ".conj")
 with open(arq + ".tmp", "wb") as f: f.write(b"CNJ1" + struct.pack("<I", len(cab)) + cab + b"".join(blob))
 os.replace(arq + ".tmp", arq)

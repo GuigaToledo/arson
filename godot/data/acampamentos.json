@@ -48,8 +48,8 @@
   "lider": "necromante",
   "titulo": "Mortimer, o Coveiro",
   "pos": [
-   272.5,
-   386.5
+   290.5,
+   414.5
   ],
   "nivel": 24
  },
@@ -66,8 +66,8 @@
   "lider": "troll_caverna",
   "titulo": "Grum, o Quebra-Ossos",
   "pos": [
-   245.5,
-   354.5
+   210.5,
+   368.5
   ],
   "nivel": 30
  },

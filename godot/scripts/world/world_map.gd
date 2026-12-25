@@ -115,6 +115,9 @@ func walkable(screen_pos: Vector2) -> bool:
 	return walkable_grid(Iso.to_grid(screen_pos))
 
 
+const PIER := Rect2i(300, 275, 14, 13)
+
+
 ## Texturas de peso para o shader do chão (uma cor por tipo de terreno).
 func weight_textures() -> Array:
 	var i0 := Image.create(w, h, false, Image.FORMAT_RGBA8)
@@ -130,6 +133,7 @@ func weight_textures() -> Array:
 				"n": a.r = 1  # neve: grama por baixo, coberta pela terceira textura
 				":", "b", "o", "y": a.g = 1
 				",": a.b = 1
+				"=" when PIER.has_point(Vector2i(x, y)): b.b = 1   # píer: água por baixo das tábuas
 				"#", "=", "H", "T", "M", "Q", "I": a.a = 1
 				"f", "j": b.r = 1
 				"r", "k", "R", "v", "w", "z", "l": b.g = 1

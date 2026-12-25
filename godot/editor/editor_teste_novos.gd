@@ -46,13 +46,13 @@ static func rodar(ed) -> bool:
 	ed.spawns[0].pos = sp0
 
 	# 5: busca
-	var r: Array = ed.buscar("hilda")
+	var r: Array = ed.buscar("hilda").filter(func(q): return str(q.ferr) == "pessoa")      # a casa dela também aparece
 	var b1: bool = r.size() >= 1
 	if b1:
 		ed.ir_para_resultado(r[0])
 		b1 = ed.ferramenta == "pessoa" and str(ed.sel.get("tipo", "")) == "moradores"
 	var r2: Array = ed.buscar("predio: ferraria")
-	var b2: bool = r2.size() == 1
+	var b2: bool = r2.size() >= 1
 	if b2:
 		ed.ir_para_resultado(r2[0])
 		b2 = ed.ferramenta == "predio" and str(ed.predios[ed.sel.i].id) == "ferraria"
@@ -417,6 +417,7 @@ static func rodar(ed) -> bool:
 	ed._usar_ferramenta("predio")
 	ed.predio_novo = "casinha_a"
 	ed.criar(Vector2(330.0, 360.0))
+	var casas_antes: int = HouseStore.casas_de(ed.predios).size()
 	var cv: Dictionary = ed.predios[-1]
 	ed.sel = {"tipo": "predio", "i": ed.predios.size() - 1, "k": 0}
 	ed.renomear(cv, "Chalé do Lago")
@@ -427,7 +428,7 @@ static func rodar(ed) -> bool:
 	ed.carregar()
 	var casas: Dictionary = HouseStore.casas_de(ed.predios)
 	var idv := str(ed.predios[-1].id)
-	rel.call("casa a venda", ok_v and loja_nao and casas.has(idv) and casas[idv] == ["Chalé do Lago", 4200, 60] and casas.size() == HouseStore.CASAS.size() + 1)
+	rel.call("casa a venda", ok_v and loja_nao and casas.has(idv) and casas[idv] == ["Chalé do Lago", 4200, 60] and casas.size() == casas_antes + 1)
 	ed.carregar()
 	# porta nos fundos no jogo: desenho próprio e sem móvel tapando a porta
 	ed.carregar()

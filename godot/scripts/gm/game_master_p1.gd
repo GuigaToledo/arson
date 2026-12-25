@@ -27,7 +27,7 @@ var vel_mult := 1.0
 var pos_anterior := Vector2.INF
 var _mask_orig := 1
 var _layer_orig := 1
-const LOCAIS := [["Praça da cidade", Vector2(289, 364)], ["Campo de testes", WorldMap.CAMPO_MEIO], ["Castelo", Vector2(289, 363)], ["Guilda (dentro)", Vector2(275, 337)], ["Templo (dentro)", Vector2(296, 336)], ["Vila dos Slimes", Vector2(325, 363)], ["Selva", Vector2(288, 386)], ["Colinas dos Ogros", Vector2(200, 438)], ["Fortaleza do Lorde", Vector2(421, 277)], ["Pântano", Vector2(104, 350)], ["Caldeira", Vector2(430, 203)], ["Vendaval", Vector2(531, 326)]]
+const LOCAIS := [["Praça da cidade", Vector2(283, 342)], ["Campo de testes", WorldMap.CAMPO_MEIO], ["Castelo", Vector2(238, 316)], ["Guilda (dentro)", Vector2(261, 325)], ["Templo (dentro)", Vector2(275, 325)], ["Fazendas", Vector2(264, 385)], ["Porto", Vector2(303, 292)], ["Vila dos Slimes", Vector2(330, 363)], ["Selva", Vector2(312, 392)], ["Colinas dos Ogros", Vector2(200, 438)], ["Fortaleza do Lorde", Vector2(421, 277)], ["Pântano", Vector2(104, 350)], ["Caldeira", Vector2(430, 203)], ["Vendaval", Vector2(531, 326)]]
 const FAV := "user://gm_favoritos.json"
 
 

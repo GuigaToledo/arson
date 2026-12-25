@@ -133,9 +133,9 @@ func atualizar(pl: Node2D) -> void:
 	if not _montado:
 		return
 	if tipo == "criadouro":
-		if lugar < Aranhas.quantos(pl):
+		if Aranhas.lugares(pl).has(lugar):
 			_ver_criadouro(pl)
-	elif lugar < Livros.quantas(pl):
+	elif Livros.lugares(pl).has(lugar):
 		_ver_plantacao(pl)
 
 

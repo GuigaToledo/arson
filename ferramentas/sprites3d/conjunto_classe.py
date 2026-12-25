@@ -1,6 +1,7 @@
 # Conjuntos por classe (godot/data/conjuntos_classe.json) vestidos no corpo do jogo. Posa o corpo uma vez por quadro e
 # fotografa todas as peças nas 8 direções numa imagem só (cópias instanciadas, cada uma na sua célula de 256 px).
 # uso: blender -b --factory-startup --python conjunto_classe.py -- <pasta> <classe> <n 0..20, ou "dez" para o nível 10> <teste|jogo|icones|retrato> [anim,anim]
+#      BOLSA=<nível> fotografa só a bolsa de missão desse nível (conj_bolsas.py), com a armadura de <n> recortando; BOLSAS=20,40,... com o modo icones: folha de ícones.
 #      NUVEM = nuvem.blend (de primordial_vento_pecas.py), para a pose sentada. Depois: python conjunto_folhas.py <pasta> <classe> <n>
 import bpy, sys, os, math, json, time, random, glob
 import numpy as np
@@ -15,18 +16,28 @@ AQUI = os.path.dirname(os.path.abspath(__file__)); sc = bpy.context.scene
 spec = json.load(open(os.path.join(AQUI, "..", "..", "godot", "data", "conjuntos_classe.json"), encoding="utf8"))["conjuntos"][CLASSE]; spec = [c for c in spec if c["nivel"] == (10 if DEZ else N * 25 or 1)][0]
 R = rig.carregar(); arm, body = R.arm, R.body
 C.arm, C.body, C.n, C.t, C.enf = arm, body, N, N / 20, spec["enfeites"]; C.cor, C.det, C.luz = hx(spec["cor"], .045), hx(spec["detalhe"], .10), hx(spec["brilho"]); C.classe = CLASSE; C.icone = MODO == "icones"; C.nome = spec["nome"]; C.R = random.Random(N)
+BOLSA = int(os.environ.get("BOLSA", 0)); BOLSAS = [int(x) for x in os.environ.get("BOLSAS", "").split(",") if x]
 mod = __import__({"necromancer": "conj_necro", "arcanista": "conj_arcano", "druida": "conj_druida"}[CLASSE]); import conj_itens
 B.C = C
-if DEZ: import conj_dez; ROUPA = conj_dez.preparar(mod)
+if BOLSAS:                                                   # folha de ícones: cada bolsa com as cores do conjunto da faixa dela
+    import conj_bolsas; todos = json.load(open(os.path.join(AQUI, "..", "..", "godot", "data", "conjuntos_classe.json"), encoding="utf8"))["conjuntos"][CLASSE]
+    PECAS = {}
+    for q in BOLSAS:
+        e = [c for c in todos if c["nivel"] == (10 if q < 25 else q // 25 * 25)][0]; B._M.clear(); C.n = q // 25; C.t = q / 500; C.enf = e["enfeites"]; C.cor, C.det, C.luz = hx(e["cor"], .045), hx(e["detalhe"], .10), hx(e["brilho"]); C.nome = e["nome"]; C.lista = []
+        t0 = time.time(); PECAS["mochila%d" % q] = conj_bolsas.mochila(q)[0]; print("BOLSA", CLASSE, q, conj_bolsas.modelo(q, CLASSE), sum(len(o.data.polygons) for o in PECAS["mochila%d" % q]), "%.1fs" % (time.time() - t0), flush=True)
+if "BOLSAS_FX" in os.environ: import conj_bolsas; BOLSAS = [1]; PECAS = conj_bolsas.motivos()
+if BOLSAS: ROUPA = {}
+elif DEZ: import conj_dez; ROUPA = conj_dez.preparar(mod)
 else: mod.materiais(); ROUPA = mod.PECAS
 ESCUDO = CLASSE != "arcanista"                               # necromancer e druida levam escudo; o arcanista, livro
-PECAS = {}
+if not BOLSAS: PECAS = {}
 t0 = time.time()
-for nome, f in list(ROUPA.items()) + [("arma", conj_itens.arma), ("secundaria", conj_itens.secundaria), ("mochila", conj_itens.mochila)] + ([("anel", conj_itens.anel), ("amuleto", conj_itens.amuleto)] if MODO == "icones" else []):
+for nome, f in [] if BOLSAS else list(ROUPA.items()) + [("arma", conj_itens.arma), ("secundaria", conj_itens.secundaria)] if BOLSA else list(ROUPA.items()) + [("arma", conj_itens.arma), ("secundaria", conj_itens.secundaria), ("mochila", conj_itens.mochila)] + ([("anel", conj_itens.anel), ("amuleto", conj_itens.amuleto)] if MODO == "icones" else []):
     C.lista = []; f(); PECAS[nome] = C.lista
 print("MODELADO %.1fs" % (time.time() - t0), {k: len(v) for k, v in PECAS.items()}, flush=True)
 C.lista = []
-VEST = list(mod.PECAS)
+VEST = list(mod.PECAS); PIVOS = []
+if BOLSA: import conj_bolsas; C.t = BOLSA / 500; PECAS["mochila"], PIVOS = conj_bolsas.mochila(BOLSA)
 
 
 def junta(objs):
@@ -50,7 +61,7 @@ def junta(objs):
 
 
 if MODO != "icones":
-    for k in VEST + ["mochila"]: PECAS[k] = junta(PECAS[k]) if PECAS[k] else []
+    for k in VEST + ([] if BOLSA else ["mochila"]): PECAS[k] = junta(PECAS[k]) if PECAS[k] else []
 
 
 # ------------------------------------------------------------------ cena
@@ -81,7 +92,9 @@ corpo = [o for o in bpy.data.objects if o.type == "MESH" and not o.hide_render a
 
 
 if MODO == "icones":
-    import conj_icones; conj_icones.fazer(OUT, PECAS, CLASSE, N, spec, sc, cam, SOIS, SO); print("PRONTO"); sys.exit()
+    import conj_icones
+    if BOLSAS: conj_icones.ORDEM = list(PECAS)
+    conj_icones.fazer(OUT, PECAS, CLASSE, N, spec, sc, cam, SOIS, SO); print("PRONTO"); sys.exit()
 
 def rec():
     m = bpy.data.materials.new("recorte"); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); o = nt.nodes.new("ShaderNodeOutputMaterial"); h = nt.nodes.new("ShaderNodeHoldout"); nt.links.new(h.outputs[0], o.inputs[0]); return m
@@ -112,7 +125,9 @@ R.pivot.rotation_euler = (0, 0, 0)
 # ------------------------------------------------------------------ células: cada cópia recortada justa e todas arrumadas numa imagem só
 PX = 256 / 2.6; el = math.radians(30); DIREITA = V((1, 0, 0)); ACIMA = V((0, math.sin(el), math.cos(el))); FUNDO = V((0, math.cos(el), -math.sin(el)))
 ANG = [math.atan2(-math.sin(i * math.pi / 4) * 2, math.cos(i * math.pi / 4)) + math.pi / 2 for i in range(8)]
-LINHAS = {"todas": VEST + ["completo", "arma", "secundaria", "mochila"], "outra": ["maos"]}; LARG = 3072; BASE = V((400, 0, 0)); GR = []
+LINHAS = {"todas": VEST + ["completo", "arma", "secundaria", "mochila"], "outra": ["maos"]}
+if BOLSA: LINHAS = {"todas": ["mochila"]}
+LARG = 3072; BASE = V((400, 0, 0)); GR = []
 for l in LINHAS["todas"]:
     for d in range(8):
         for c in (["corpo"] + VEST if l == "completo" else ["recorte", l] + (["recorte_v"] if l in ("arma", "secundaria", "mochila") else []) + (["recorte_c"] if l in ("arma", "secundaria") else [])) + ["nuvem"]:
@@ -132,14 +147,15 @@ def caixas(ls, giros, desce):
         if len(pts) == 0: continue
         for d in range(8):
             g = giros[d]; x = pts[:, 0] * math.cos(g) - pts[:, 1] * math.sin(g); y = pts[:, 0] * math.sin(g) + pts[:, 1] * math.cos(g); v = -(y * math.sin(el) + pts[:, 2] * math.cos(el)) + desce
-            x0, x1, y0, y1 = [int(math.floor(k)) for k in (x.min() * PX - 3, x.max() * PX + 4, v.min() * PX - 3, v.max() * PX + 4)]; out[(l, d)] = [max(-190, x0), max(-262, y0), min(190, x1), min(118, y1)]
+            x0, x1, y0, y1 = [int(math.floor(k)) for k in (x.min() * PX - 3, x.max() * PX + 4, v.min() * PX - 3, v.max() * PX + 4)]; out[(l, d)] = [x0, y0, x1, y1] if l == "nuvem" else [max(-190, x0), max(-262, y0), min(190, x1), min(118, y1)]
     return out
 
 
-def arruma(cx, corpo_, vest_):
+def arruma(cx, corpo_, vest_, nuvem_=None):
     """lugar de cada peça na folha; a célula reserva também o espaço do recorte (corpo e armadura), que apagaria as vizinhas"""
     x = y = h = 0; pos = {}; U = {}
     for (l, d), a in cx.items(): b = (vest_ if l in ("arma", "secundaria", "mochila", "completo") else corpo_)[d]; U[(l, d)] = [min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3])]
+    for (l, d), a in U.items() if nuvem_ else (): b = nuvem_[d]; U[(l, d)] = [min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3])]      # a nuvem também recorta: sem o lugar dela, apagava a cabeça do desenho vizinho
     for k in sorted(U, key=lambda k: -(U[k][3] - U[k][1])):
         a = U[k]; w, al = a[2] - a[0], a[3] - a[1]
         if x + w > LARG: x, y, h = 0, y + h, 0
@@ -163,6 +179,8 @@ def posa(jogo, nome, k, nq):
     else:
         f = R.animacao(nome); R.quadro(1 + round(k * (f - 1) / max(1, (nq if jogo in ("idle", "walk", "run", "craft", "collect") else nq - 1))))
     M.aplicar(jogo, k, nq)
+    for i, (e, p) in enumerate(PIVOS):                        # o que está pendurado balança com o passo
+        a = {"idle": 3, "walk": 12, "run": 22, "cast_walk": 12, "cast_run": 22, "death": 0}.get(jogo, 7); f = 2 * math.pi * k / nq + i * .9; e.rotation_euler = (math.radians(a) * math.sin(f), math.radians(a) * .7 * math.sin(f + 1.1), 0)
 
 
 SENT = []
@@ -187,7 +205,7 @@ def foto(g, jogo, k):
     if os.environ.get("PAUSA") and any(time.time() - os.path.getmtime(f) < 180 for f in glob.glob(os.environ["PAUSA"] + "*")): print("PAUSA: o jogo abriu, solto a placa de vídeo", flush=True); sys.exit()
     if jogo == "sit": import sentado; giros = [sentado.chao(d * 2 + k) + math.pi / 2 for d in range(8)]
     else: giros = ANG
-    cx = caixas(ls + ["completo", "corpo"], giros, DESCE if jogo == "sit" else 0); co_ = {d: cx.pop(("corpo", d)) for d in range(8)}; ve_ = {d: cx[("completo", d)] if "completo" in ls else cx.pop(("completo", d)) for d in range(8)}; pos, alt = arruma(cx, co_, ve_)
+    cx = caixas(ls + ["completo", "corpo"] + (["nuvem"] if jogo == "sit" else []), giros, DESCE if jogo == "sit" else 0); nu_ = {d: cx.pop(("nuvem", d)) for d in range(8)} if jogo == "sit" else None; co_ = {d: cx.pop(("corpo", d)) for d in range(8)}; ve_ = {d: cx[("completo", d)] if "completo" in ls else cx.pop(("completo", d)) for d in range(8)}; pos, alt = arruma(cx, co_, ve_, nu_)
     for c in ("recorte_v", "recorte_c"):                      # sentado, a saia e a capa em pé não recortam nada
         for o in COL[c].objects: o.hide_render = jogo == "sit" and o.name.startswith(("p_saia", "p_capa", "p_solto"))
     alt = max(64, (alt + 63) // 64 * 64); sc.render.resolution_x = LARG; sc.render.resolution_y = alt; cd.ortho_scale = max(LARG, alt) / PX
@@ -204,7 +222,7 @@ for jogo, nome, nq in TODAS:
     if jogo == "sit" and nuvem is None: continue
     for k in range(nq):
         if MODO == "teste" and "INTEIRA" not in os.environ and k not in {"walk": (2,), "run": (2, 6), "cast": (2,), "death": (7,), "idle": (0,)}.get(jogo, (1,)): continue
-        for g in (("todas", "outra") if MODO == "jogo" else ("todas",)):
+        for g in (tuple(LINHAS) if MODO == "jogo" else ("todas",)):
             M.com_escudo = ESCUDO if g == "todas" else not ESCUDO
             if jogo == "sit":
                 if not SENT: senta()

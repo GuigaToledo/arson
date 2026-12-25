@@ -49,7 +49,7 @@ func _quest_casa() -> void:
 	if not player.ferramentas.has("quest_casa"):
 		player.ferramentas.append("quest_casa")
 		player.save()
-	_render("O templo cuida de quem chega. Vá até a Casa do Beco, perto da praça: o baú na porta é seu. Toque nele e a casa será sua, sem custo. A missão aparece no canto da tela.")
+	_render("O templo cuida de quem chega. Vá até a Casa do Beco, nas moradas, perto do portão oeste: o baú na porta é seu. Toque nele e a casa será sua, sem custo. A missão aparece no canto da tela.")
 
 
 func _cure() -> void:
@@ -140,12 +140,14 @@ func _task() -> void:
 
 
 # ------------------------------------------------------------ tela
-const PAPEIS := {"mercador": "Mercador", "ferreiro": "Mestre da forja", "tecelagem": "Tecelagem", "padaria": "Padaria", "biblioteca": "Biblioteca", "papelaria": "Papel e livros", "lenhador": "Serraria", "druida": "Varinhas e encantos"}
+const PAPEIS := {"mercador": "Mercador", "botica": "Botica", "joalheiro": "Joalheria", "ferreiro": "Mestre da forja", "tecelagem": "Tecelagem", "padaria": "Padaria", "biblioteca": "Biblioteca", "papelaria": "Papel e livros", "lenhador": "Serraria", "druida": "Varinhas e encantos"}
 
 
 func _abas() -> Array:
 	match _loja():
 		"mercador": return [["pocoes", "Poções"], ["itens", "Relíquias de chefes"], ["vender", "Vender"]]
+		"botica": return [["pocoes", "Poções"]]
+		"joalheiro": return [["itens", "Comprar"], ["oficio", "Ferramentas"], ["vender", "Vender"]]
 		"padaria", "lenhador", "tecelagem": return [["itens", "Comprar"], ["vender", "Vender"]]
 		"ferreiro": return [["itens", "Comprar"], ["oficio", "Ferramentas"], ["vender", "Vender"]]
 		"papelaria": return [["itens", "Comprar"], ["oficio", "Aula"], ["vender", "Vender"]]

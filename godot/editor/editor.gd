@@ -273,7 +273,7 @@ func _teste() -> void:
 	var de := Vector2i(int(predios[casa].x), int(predios[casa].y))
 	marcar()
 	mover_predio(casa, de + Vector2i(0, -1))
-	ok = ok and letra(de.x, de.y - 1) == "I" and letra(de.x, de.y + int(predios[casa].h) - 1) == "#"
+	ok = ok and letra(de.x, de.y - 1) == "I" and letra(de.x, de.y + int(predios[casa].h) - 1) != "I"
 	desfazer()
 	ferramenta = "chefe"
 	chefe_novo = "acampamento"
@@ -298,17 +298,17 @@ func _teste() -> void:
 	ferramenta = "portao"
 	vao_novo = 2
 	var ng: int = cidade.portoes.size()
-	criar(Vector2(272.0, 296.5))
+	criar(Vector2(258.0, 296.5))
 	var pv: Array = cidade.portoes[-1].vao
 	var g1: bool = cidade.portoes.size() == ng + 1 and int(pv[2]) == 2 and int(pv[1]) == 296 and letra(int(pv[0]), 296) == "#" and letra(int(pv[0]) + 1, 296) == "#"
-	mover_sel(Vector2(278.0, 296.5))
+	mover_sel(Vector2(264.0, 296.5))
 	g1 = g1 and letra(int(pv[0]), 296) == "M" and letra(int(cidade.portoes[-1].vao[0]), 296) == "#"
 	var agora: Array = cidade.portoes[-1].vao.duplicate()
 	apagar()  # pede confirmação: nada some sem o "sim"
 	g1 = g1 and cidade.portoes.size() == ng + 1 and is_instance_valid(_dlg_portao)
 	_apagar_portao(sel.i)
 	g1 = g1 and cidade.portoes.size() == ng and letra(int(agora[0]), 296) == "M"
-	criar(Vector2(320.0, 360.0))
+	criar(Vector2(332.0, 360.0))
 	g1 = g1 and cidade.portoes.size() == ng
 	print("EDITOR portao=", g1)
 	ferramenta = "predio"

@@ -212,8 +212,8 @@
  {
   "tipo": "rainha_ankheg",
   "pos": [
-   295.5,
-   389.5
+   294.5,
+   412.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -222,8 +222,8 @@
  {
   "tipo": "zugra_xama",
   "pos": [
-   226.5,
-   369.5
+   212.5,
+   378.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -1872,8 +1872,8 @@
  {
   "tipo": "aranha_gigante",
   "pos": [
-   288.5,
-   386.5
+   351.5,
+   401.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -1882,8 +1882,8 @@
  {
   "tipo": "lagarta_carniceira",
   "pos": [
-   299.5,
-   386.5
+   348.5,
+   404.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -1892,8 +1892,8 @@
  {
   "tipo": "lagarta_carniceira",
   "pos": [
-   304.5,
-   388.5
+   344.5,
+   403.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -2792,8 +2792,8 @@
  {
   "tipo": "ankheg",
   "pos": [
-   280.5,
-   389.5
+   275.5,
+   418.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -2802,8 +2802,8 @@
  {
   "tipo": "lobo_caverna",
   "pos": [
-   292.5,
-   397.5
+   287.5,
+   410.5
   ],
   "elite": true,
   "respawn": 0.0,
@@ -2812,8 +2812,8 @@
  {
   "tipo": "onca",
   "pos": [
-   285.5,
-   402.5
+   281.5,
+   423.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -2822,8 +2822,8 @@
  {
   "tipo": "onca",
   "pos": [
-   290.5,
-   407.5
+   267.5,
+   423.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -2832,8 +2832,8 @@
  {
   "tipo": "onca",
   "pos": [
-   299.5,
-   399.5
+   257.5,
+   415.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -2842,8 +2842,8 @@
  {
   "tipo": "onca",
   "pos": [
-   278.5,
-   399.5
+   282.5,
+   414.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -2852,8 +2852,8 @@
  {
   "tipo": "onca",
   "pos": [
-   269.5,
-   393.5
+   252.5,
+   420.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -2882,8 +2882,8 @@
  {
   "tipo": "onca",
   "pos": [
-   254.5,
-   387.5
+   261.5,
+   430.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -2892,8 +2892,8 @@
  {
   "tipo": "onca",
   "pos": [
-   267.5,
-   402.5
+   263.5,
+   420.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -2912,8 +2912,8 @@
  {
   "tipo": "onca",
   "pos": [
-   259.5,
-   395.5
+   268.5,
+   411.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -2922,8 +2922,8 @@
  {
   "tipo": "ankheg",
   "pos": [
-   250.5,
-   393.5
+   256.5,
+   409.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -2943,7 +2943,7 @@
   "tipo": "ankheg",
   "pos": [
    252.5,
-   347.5
+   414.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -2962,8 +2962,8 @@
  {
   "tipo": "orc",
   "pos": [
-   256.5,
-   405.5
+   276.5,
+   432.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -2992,8 +2992,8 @@
  {
   "tipo": "orc",
   "pos": [
-   245.5,
-   401.5
+   243.5,
+   413.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -3002,8 +3002,8 @@
  {
   "tipo": "orc",
   "pos": [
-   220.5,
-   381.5
+   272.5,
+   415.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -3042,8 +3042,8 @@
  {
   "tipo": "ankheg",
   "pos": [
-   237.5,
-   402.5
+   248.5,
+   421.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -3072,8 +3072,8 @@
  {
   "tipo": "troll_caverna",
   "pos": [
-   254.5,
-   376.5
+   211.5,
+   349.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -3082,8 +3082,8 @@
  {
   "tipo": "troll_caverna",
   "pos": [
-   247.5,
-   370.5
+   212.5,
+   343.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -3092,8 +3092,8 @@
  {
   "tipo": "orc",
   "pos": [
-   249.5,
-   381.5
+   206.5,
+   326.5
   ],
   "elite": true,
   "respawn": 0.0,
@@ -3102,8 +3102,8 @@
  {
   "tipo": "urso",
   "pos": [
-   249.5,
-   363.5
+   205.5,
+   341.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -3112,8 +3112,8 @@
  {
   "tipo": "urso",
   "pos": [
-   238.5,
-   370.5
+   202.5,
+   322.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -3122,8 +3122,8 @@
  {
   "tipo": "urso",
   "pos": [
-   242.5,
-   381.5
+   213.5,
+   336.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -3132,8 +3132,8 @@
  {
   "tipo": "aranha_gigante",
   "pos": [
-   239.5,
-   362.5
+   198.5,
+   348.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -3142,8 +3142,8 @@
  {
   "tipo": "urso",
   "pos": [
-   232.5,
-   380.5
+   201.5,
+   367.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -3152,8 +3152,8 @@
  {
   "tipo": "urso",
   "pos": [
-   226.5,
-   376.5
+   187.5,
+   334.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -3162,8 +3162,8 @@
  {
   "tipo": "urso",
   "pos": [
-   231.5,
-   364.5
+   198.5,
+   334.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -3172,8 +3172,8 @@
  {
   "tipo": "orc_xama",
   "pos": [
-   219.5,
-   372.5
+   197.5,
+   324.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -3182,8 +3182,8 @@
  {
   "tipo": "urso",
   "pos": [
-   235.5,
-   356.5
+   193.5,
+   352.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -3192,8 +3192,8 @@
  {
   "tipo": "urso",
   "pos": [
-   237.5,
-   393.5
+   194.5,
+   337.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -3202,8 +3202,8 @@
  {
   "tipo": "urso",
   "pos": [
-   228.5,
-   388.5
+   213.5,
+   367.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -3212,8 +3212,8 @@
  {
   "tipo": "urso",
   "pos": [
-   242.5,
-   344.5
+   207.5,
+   346.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -3222,8 +3222,8 @@
  {
   "tipo": "urso",
   "pos": [
-   228.5,
-   357.5
+   196.5,
+   345.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -3232,8 +3232,8 @@
  {
   "tipo": "urso",
   "pos": [
-   247.5,
-   336.5
+   210.5,
+   339.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -3242,8 +3242,8 @@
  {
   "tipo": "urso",
   "pos": [
-   252.5,
-   331.5
+   203.5,
+   334.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -3262,8 +3262,8 @@
  {
   "tipo": "urso",
   "pos": [
-   235.5,
-   345.5
+   208.5,
+   352.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -3272,8 +3272,8 @@
  {
   "tipo": "urso",
   "pos": [
-   217.5,
-   361.5
+   206.5,
+   357.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -3282,8 +3282,8 @@
  {
   "tipo": "urso",
   "pos": [
-   227.5,
-   395.5
+   208.5,
+   377.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -3292,8 +3292,8 @@
  {
   "tipo": "urso",
   "pos": [
-   236.5,
-   337.5
+   207.5,
+   321.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -3312,8 +3312,8 @@
  {
   "tipo": "aranha_gigante",
   "pos": [
-   220.5,
-   353.5
+   203.5,
+   346.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -3352,8 +3352,8 @@
  {
   "tipo": "orc_xama",
   "pos": [
-   245.5,
-   323.5
+   213.5,
+   360.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -3362,8 +3362,8 @@
  {
   "tipo": "orc_xama",
   "pos": [
-   229.5,
-   339.5
+   202.5,
+   317.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -3372,8 +3372,8 @@
  {
   "tipo": "troll_caverna",
   "pos": [
-   236.5,
-   330.5
+   206.5,
+   362.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -3392,8 +3392,8 @@
  {
   "tipo": "troll_caverna",
   "pos": [
-   214.5,
-   349.5
+   211.5,
+   318.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -3402,8 +3402,8 @@
  {
   "tipo": "troll_caverna",
   "pos": [
-   249.5,
-   312.5
+   195.5,
+   321.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -3432,8 +3432,8 @@
  {
   "tipo": "orc_xama",
   "pos": [
-   218.5,
-   342.5
+   203.5,
+   355.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -3442,28 +3442,28 @@
  {
   "tipo": "orc_xama",
   "pos": [
-   229.5,
+   186.5,
+   347.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 28
+ },
+ {
+  "tipo": "aranha_gigante",
+  "pos": [
+   206.5,
+   367.5
+  ],
+  "elite": false,
+  "respawn": 0.0,
+  "nivel": 28
+ },
+ {
+  "tipo": "aranha_gigante",
+  "pos": [
+   188.5,
    330.5
-  ],
-  "elite": false,
-  "respawn": 0.0,
-  "nivel": 28
- },
- {
-  "tipo": "aranha_gigante",
-  "pos": [
-   237.5,
-   319.5
-  ],
-  "elite": false,
-  "respawn": 0.0,
-  "nivel": 28
- },
- {
-  "tipo": "aranha_gigante",
-  "pos": [
-   221.5,
-   335.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -3482,8 +3482,8 @@
  {
   "tipo": "ciclope_jovem",
   "pos": [
-   240.5,
-   312.5
+   209.5,
+   329.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -3502,8 +3502,8 @@
  {
   "tipo": "ciclope_jovem",
   "pos": [
-   244.5,
-   304.5
+   210.5,
+   315.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -3512,8 +3512,8 @@
  {
   "tipo": "aranha_gigante",
   "pos": [
-   225.5,
-   321.5
+   193.5,
+   342.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -3522,8 +3522,8 @@
  {
   "tipo": "ciclope_jovem",
   "pos": [
-   232.5,
-   311.5
+   193.5,
+   326.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -3532,8 +3532,8 @@
  {
   "tipo": "ciclope_jovem",
   "pos": [
-   218.5,
-   324.5
+   203.5,
+   374.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -3552,8 +3552,8 @@
  {
   "tipo": "aranha_gigante",
   "pos": [
-   236.5,
-   305.5
+   199.5,
+   377.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -3602,8 +3602,8 @@
  {
   "tipo": "orc_xama",
   "pos": [
-   226.5,
-   307.5
+   212.5,
+   326.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -3612,8 +3612,8 @@
  {
   "tipo": "orc_xama",
   "pos": [
-   220.5,
-   312.5
+   203.5,
+   326.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -8352,8 +8352,8 @@
  {
   "tipo": "necromante",
   "pos": [
-   214.5,
-   366.5
+   204.5,
+   313.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -8372,8 +8372,8 @@
  {
   "tipo": "necromante",
   "pos": [
-   223.5,
-   349.5
+   213.5,
+   333.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -8382,8 +8382,8 @@
  {
   "tipo": "necromante",
   "pos": [
-   240.5,
-   326.5
+   213.5,
+   354.5
   ],
   "elite": false,
   "respawn": 0.0,
@@ -8392,8 +8392,8 @@
  {
   "tipo": "necromante",
   "pos": [
-   215.5,
-   378.5
+   202.5,
+   382.5
   ],
   "elite": false,
   "respawn": 0.0,

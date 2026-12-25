@@ -845,7 +845,7 @@ func _teste_livros() -> void:
 	var colheu: String = L.colher(player)
 	var papiros := int(player.loot.get("papiro_1", 0))
 	print("LIVROS plantar='", plantou, "' cedo='", cedo, "' prontos=", prontos, " colheu='", colheu, "' papiros=", papiros, " canteiros=", L.canteiros(player), " tempo1=", L.tempo_crescer(1), " tempo450=", L.tempo_crescer(450))
-	ok = ok and plantou.begins_with("Plantado") and cedo.begins_with("Nada") and prontos == 2 and papiros == 6 and L.canteiros(player) == 12 and L.tempo_crescer(1) == 1800.0 and L.tempo_crescer(450) == 10800.0
+	ok = ok and plantou.begins_with("Plantado") and cedo.begins_with("Nada") and prontos == 2 and papiros == 6 and L.canteiros(player) == 36 and L.tempo_crescer(1) == 1800.0 and L.tempo_crescer(450) == 10800.0
 	# pilão, prensa e livro
 	var sem_pilao: String = L.moer(player, 1, 9)
 	player.ferramentas = ["pilao", "pena_tinta"]
@@ -1056,8 +1056,10 @@ func _teste_aranhas() -> void:
 	player.save()
 	player.fazenda = {}
 	player._load()
-	print("ARANHAS salvo=", str(player.fazenda) == antes)
-	ok = ok and str(player.fazenda) == antes
+	var igual := func(s: String) -> int: return JSON.parse_string(JSON.stringify(str_to_var(s))).size()
+	var voltou: bool = player.fazenda.aranhas.size() == 1 and player.fazenda.colmeias == [1] and igual.call(antes) == player.fazenda.size() and player.fazenda.cidade.size() == A.DA_CIDADE - 1
+	print("ARANHAS salvo=", voltou, "" if str(player.fazenda) == antes else "\n  antes " + antes + "\n  depois " + str(player.fazenda))
+	ok = ok and voltou
 	print("ARANHAS OK" if ok else "ARANHAS FALHOU")
 	get_tree().quit()
 

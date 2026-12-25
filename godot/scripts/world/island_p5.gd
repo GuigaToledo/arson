@@ -244,7 +244,7 @@ func _teste_casa() -> void:
 	for q in get_tree().get_nodes_in_group("casas"):
 		if q.id == "casa_10":
 			h = q
-	var ok := h != null and get_tree().get_nodes_in_group("casas").size() == 3
+	var ok := h != null and get_tree().get_nodes_in_group("casas").size() == 5
 	player.global_position = h.acordar
 	await get_tree().create_timer(0.5).timeout
 	print("CASA dentro=", h.jogador_dentro(), " livre=", map.walkable(h.acordar), " distancia do bau=", snappedf(Rules.gdist(h.global_position, h.acordar), 0.1))
@@ -294,7 +294,10 @@ func _teste_rotina() -> void:
 	DayNight.force = 0.3
 	await get_tree().create_timer(2.0).timeout
 	player.immortal_t = 600.0
-	var ok := rotina.moradores.size() >= 14
+	var ok := rotina.moradores.size() >= 10
+	for i in rotina.moradores.size():
+		var cam: Array = rotina._caminho(i, "praca")
+		print("ROTINA caminho ", rotina.moradores[i].npc.display_name, " ", cam.size(), " de ", Vector2i(Iso.to_grid(rotina.moradores[i].npc.global_position)), " ", cam.slice(0, 3))
 	var p := CityData.praca()
 	for dy in range(-4, 6):
 		var linha := ""

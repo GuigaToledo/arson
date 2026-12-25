@@ -9,7 +9,10 @@ const MAP_PATH := "res://data/maps/mundo.txt"
 const CHUNK := 12
 const MARGIN := 10
 ## Cidade murada: área de dentro das muralhas, em tiles (ligar_mundo.py).
-const CIDADE := Rect2i(267, 296, 45, 77)
+const CIDADE := Rect2i(222, 296, 97, 77)
+## O cais (fora do portão norte) e as fazendas (fora do portão sul): são da cidade, sem mato nem monstro.
+const PORTO := Rect2i(264, 274, 60, 22)
+const FAZENDAS := Rect2i(222, 373, 78, 30)
 ## Ilhas do Fim (níveis 250 a 500): mapa à parte, alcançado pelo portal da cidade.
 const Ilhas := preload("res://scripts/world/ilhas.gd")
 const TEX := "res://assets/textures/"
@@ -205,7 +208,7 @@ func _teste_socorro(hud: Hud) -> void:
 	var ok := true
 	for g in [Vector2(27, 26), Vector2(27, 7), Vector2(28, 99), Vector2(82, 37), Vector2(86, 11), Vector2(132, 22)]:
 		print("SOCORRO regiao ", g, " = '", nome_regiao(Iso.to_screen(g)), "'")
-	player.global_position = Iso.to_screen(VILA_CENTRO)
+	player.global_position = Iso.to_screen(CAMPO_TESTE)
 	var p0 := player.global_position
 	player.facing = "E"
 	player.esquivar()
@@ -309,7 +312,12 @@ func _spawn_fixos(n: int) -> int:
 
 ## Peças com mais de um desenho (nome, nome2, nome3): o lugar no mapa escolhe qual.
 const VARIANTES := {"arvore": 3, "arvore_outono": 2, "arvore_escura": 2, "arvore_morta": 2, "pinheiro": 2,
-	"pinheiro_neve": 2, "samambaia": 2, "arbusto": 2, "flores": 3}
+	"pinheiro_neve": 2, "samambaia": 2, "arbusto": 2, "flores": 3, "muralha_x": 3, "muralha_y": 3}
+
+
+## Cidade, cais e fazendas: ali não nasce mato.
+func sem_mato(t: Vector2i) -> bool:
+	return CIDADE.grow(3).has_point(t) or PORTO.has_point(t) or FAZENDAS.has_point(t)
 
 
 ## Peça desenhada por código: a origem da imagem vai no ponto `og` da grade.
@@ -337,10 +345,13 @@ func piece(nm: String, og: Vector2, fpos: Vector2, fsize: Vector2, flip := false
 	var an := Vector2(a[0], a[1]) if a is Array else Vector2(-1, -1)
 	var center := Iso.to_screen(fpos + fsize * 0.5)
 	# imagens desenhadas em resolução dupla: escala 0.5 no jogo
+	p.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	p.with_image(OBJ + nm + ".png", 0.5 * sc, Iso.to_screen(og) - center, flip, an)
 	p.casts_shadow = shadow
 	p.trunk_solid = nm.begins_with("arvore") or nm.begins_with("pinheiro")
 	entities.add_child(p)
+	if Prop.BRILHA.has(nm) and p.tex != null:
+		Prop.acender(p, nm, p.tex_foot, p._tex_rect(), flip)
 	if p.trunk_solid and p.tex != null and not Rocha_.arv_estado.is_empty():
 		Rocha_.reanexar.call_deferred(p)
 	# variação natural (ART_DIRECTION: tom ±8%) para árvores, pedras e plantas não repetirem

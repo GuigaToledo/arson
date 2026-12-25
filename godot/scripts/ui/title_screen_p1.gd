@@ -8,7 +8,7 @@ signal chosen(slot: int)
 
 const GOLD := UiKit.TEXTO
 const DIM := UiKit.DIM
-const WIKI := "https://guigatoledo.github.io/arson/wiki.html"
+const WIKI := "https://www.guigatoledo.com.br/Arson/wiki.html"
 const Heroi := preload("res://scripts/ui/mostra.gd").Folha
 const Boneco := preload("res://scripts/ui/boneco.gd")
 const Dicas := preload("res://scripts/ui/dicas.gd")

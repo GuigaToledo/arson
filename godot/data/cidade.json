@@ -1,79 +1,5877 @@
 {
  "portoes": [
-  {"vao":[287,296,4,1],"dentro":[0,1]},
-  {"vao":[311,341,1,4],"dentro":[-1,0]}
+  {
+   "vao": [
+    287,
+    296,
+    4,
+    1
+   ],
+   "dentro": [
+    0,
+    1
+   ]
+  },
+  {
+   "vao": [
+    318,
+    341,
+    1,
+    4
+   ],
+   "dentro": [
+    -1,
+    0
+   ]
+  },
+  {
+   "vao": [
+    222,
+    335,
+    1,
+    4
+   ],
+   "dentro": [
+    1,
+    0
+   ]
+  },
+  {
+   "vao": [
+    262,
+    372,
+    4,
+    1
+   ],
+   "dentro": [
+    0,
+    -1
+   ]
+  },
+  {
+   "vao": [
+    236,
+    325,
+    4,
+    1
+   ],
+   "dentro": [
+    0,
+    -1
+   ]
+  }
  ],
- "castelo": [272,344,35,27],
+ "castelo": [
+  221,
+  295,
+  35,
+  33
+ ],
  "lampioes": [
-  [269.4,358.7],
-  [291,369.8],
-  [269.7,368.3],
-  [308.2,369.3],
-  [269.5,351.3],
-  [308.6,356.1],
-  [288.3,325.7],
-  [308.5,297.6],
-  [286.4,315],
-  [268.2,297.3],
-  [286.4,304],
-  [286.1,297.4],
-  [270,343],
-  [308.6,343.6],
-  [273.8,279.1],
-  [296.9,273.4],
-  [283.6,275.2]
+  [
+   286.4,
+   301.5
+  ],
+  [
+   291.6,
+   301.5
+  ],
+  [
+   286.4,
+   311
+  ],
+  [
+   291.6,
+   311
+  ],
+  [
+   286.4,
+   320.5
+  ],
+  [
+   291.6,
+   322.5
+  ],
+  [
+   264.3,
+   331.3
+  ],
+  [
+   264.3,
+   345.4
+  ],
+  [
+   283.4,
+   341.4
+  ],
+  [
+   292.4,
+   345.6
+  ],
+  [
+   273.4,
+   333.4
+  ],
+  [
+   281.2,
+   334.4
+  ],
+  [
+   257,
+   308.3
+  ],
+  [
+   266,
+   308.3
+  ],
+  [
+   277,
+   308.3
+  ],
+  [
+   297.5,
+   309.3
+  ],
+  [
+   306.6,
+   309.3
+  ],
+  [
+   314.6,
+   309.3
+  ],
+  [
+   305,
+   319.8
+  ],
+  [
+   299,
+   338.3
+  ],
+  [
+   311,
+   345.4
+  ],
+  [
+   300,
+   345.4
+  ],
+  [
+   316.2,
+   345.4
+  ],
+  [
+   228,
+   334.6
+  ],
+  [
+   244,
+   334.6
+  ],
+  [
+   252,
+   339.5
+  ],
+  [
+   232.7,
+   339.6
+  ],
+  [
+   242.8,
+   347.0
+  ],
+  [
+   225.4,
+   350.3
+  ],
+  [
+   238.4,
+   350.4
+  ],
+  [
+   238.4,
+   360.6
+  ],
+  [
+   252,
+   360.6
+  ],
+  [
+   261.4,
+   352
+  ],
+  [
+   266.4,
+   352
+  ],
+  [
+   261.4,
+   366
+  ],
+  [
+   266.4,
+   366
+  ],
+  [
+   291,
+   357
+  ],
+  [
+   303.4,
+   361.4
+  ],
+  [
+   291.8,
+   368.8
+  ],
+  [
+   228,
+   313.4
+  ],
+  [
+   249,
+   313.4
+  ],
+  [
+   228,
+   318.4
+  ],
+  [
+   249,
+   318.4
+  ],
+  [
+   293.5,
+   293.6
+  ],
+  [
+   301.6,
+   286.5
+  ],
+  [
+   307.6,
+   286.5
+  ],
+  [
+   312.4,
+   293.4
+  ],
+  [
+   302.6,
+   293.6
+  ],
+  [
+   261.6,
+   376.5
+  ],
+  [
+   266.6,
+   382
+  ],
+  [
+   249.6,
+   382.5
+  ],
+  [
+   261.6,
+   388
+  ],
+  [
+   218.5,
+   334.4
+  ],
+  [
+   321,
+   340.4
+  ],
+  [
+   321,
+   345.6
+  ],
+  [
+   255,
+   341
+  ],
+  [
+   262.6,
+   347.6
+  ]
  ],
  "objetos": [
-  {"nome":"npc_anfora","x":281.7,"y":335.7,"cx":281.54,"cy":335.54,"w":0.32,"h":0.32,"flip":false,"sombra":true,"escala":0.94},
-  {"nome":"poco","x":282.6,"y":334.7,"cx":282.09,"cy":334.19,"w":1.02999997138977,"h":1.02999997138977,"flip":false,"sombra":true,"escala":1},
-  {"nome":"npc_balde2","x":283.4,"y":334,"cx":283.24,"cy":333.84,"w":0.319999992847443,"h":0.319999992847443,"flip":false,"sombra":true,"escala":1}
+  {
+   "nome": "fonte",
+   "x": 275,
+   "y": 335,
+   "cx": 275.15,
+   "cy": 335.15,
+   "w": 3.7,
+   "h": 3.7,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "barraca_frutas",
+   "x": 266.2,
+   "y": 331.2,
+   "cx": 266.25,
+   "cy": 331.4,
+   "w": 2.0,
+   "h": 1.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "barraca_paes",
+   "x": 270.4,
+   "y": 331.2,
+   "cx": 270.45,
+   "cy": 331.4,
+   "w": 2.0,
+   "h": 1.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "barraca_pocoes",
+   "x": 284.2,
+   "y": 331.2,
+   "cx": 284.25,
+   "cy": 331.4,
+   "w": 2.0,
+   "h": 1.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "barraca_tecidos",
+   "x": 288.2,
+   "y": 331.2,
+   "cx": 288.25,
+   "cy": 331.4,
+   "w": 2.0,
+   "h": 1.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "barraca_peixe",
+   "x": 266.2,
+   "y": 342.6,
+   "cx": 266.25,
+   "cy": 342.8,
+   "w": 2.0,
+   "h": 1.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "barraca_armas",
+   "x": 272.4,
+   "y": 342.6,
+   "cx": 272.45,
+   "cy": 342.8,
+   "w": 2.0,
+   "h": 1.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "carroca_feira",
+   "x": 288.6,
+   "y": 335.6,
+   "cx": 288.8,
+   "cy": 335.8,
+   "w": 1.8,
+   "h": 0.95,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "mural",
+   "x": 268.4,
+   "y": 328.2,
+   "cx": 268.45,
+   "cy": 328.35,
+   "w": 2.1,
+   "h": 0.4,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "mural",
+   "x": 257.2,
+   "y": 329.6,
+   "cx": 257.25,
+   "cy": 329.75,
+   "w": 2.1,
+   "h": 0.4,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "placa_rua",
+   "x": 291.4,
+   "y": 339.4,
+   "cx": 291.65,
+   "cy": 339.65,
+   "w": 0.3,
+   "h": 0.3,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "placa_rua",
+   "x": 263.4,
+   "y": 339.0,
+   "cx": 263.65,
+   "cy": 339.25,
+   "w": 0.3,
+   "h": 0.3,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "placa_rua",
+   "x": 286.2,
+   "y": 308.4,
+   "cx": 286.45,
+   "cy": 308.65,
+   "w": 0.3,
+   "h": 0.3,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "caixa_correio",
+   "x": 263.3,
+   "y": 316.0,
+   "cx": 263.5,
+   "cy": 316.2,
+   "w": 0.5,
+   "h": 0.5,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "caixa_correio",
+   "x": 283.2,
+   "y": 328.6,
+   "cx": 283.4,
+   "cy": 328.8,
+   "w": 0.5,
+   "h": 0.5,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "banco_praca",
+   "x": 273.2,
+   "y": 335.4,
+   "cx": 273.3,
+   "cy": 335.45,
+   "w": 0.45,
+   "h": 1.4,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "banco_praca",
+   "x": 273.2,
+   "y": 338.0,
+   "cx": 273.3,
+   "cy": 338.05,
+   "w": 0.45,
+   "h": 1.4,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "banco_praca",
+   "x": 279.6,
+   "y": 333.4,
+   "cx": 279.65,
+   "cy": 333.5,
+   "w": 1.4,
+   "h": 0.45,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "banco_praca",
+   "x": 275.4,
+   "y": 340.2,
+   "cx": 275.45,
+   "cy": 340.3,
+   "w": 1.4,
+   "h": 0.45,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "canteiro",
+   "x": 264.6,
+   "y": 334.8,
+   "cx": 264.62,
+   "cy": 334.82,
+   "w": 0.96,
+   "h": 1.76,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "canteiro",
+   "x": 264.6,
+   "y": 340.6,
+   "cx": 264.62,
+   "cy": 340.62,
+   "w": 0.96,
+   "h": 1.76,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "canteiro",
+   "x": 291.6,
+   "y": 333.2,
+   "cx": 291.62,
+   "cy": 333.22,
+   "w": 0.96,
+   "h": 1.76,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "canteiro",
+   "x": 281.6,
+   "y": 344.6,
+   "cx": 281.62,
+   "cy": 344.62,
+   "w": 1.76,
+   "h": 0.96,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "estandarte_rua",
+   "x": 269.2,
+   "y": 329.0,
+   "cx": 269.45,
+   "cy": 329.25,
+   "w": 0.3,
+   "h": 0.3,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "estandarte_rua",
+   "x": 281.4,
+   "y": 329.0,
+   "cx": 281.65,
+   "cy": 329.25,
+   "w": 0.3,
+   "h": 0.3,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "estandarte_rua",
+   "x": 253.8,
+   "y": 328.2,
+   "cx": 254.05,
+   "cy": 328.45,
+   "w": 0.3,
+   "h": 0.3,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "estandarte_rua",
+   "x": 286.0,
+   "y": 299.0,
+   "cx": 286.25,
+   "cy": 299.25,
+   "w": 0.3,
+   "h": 0.3,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "estandarte_rua",
+   "x": 291.4,
+   "y": 299.0,
+   "cx": 291.65,
+   "cy": 299.25,
+   "w": 0.3,
+   "h": 0.3,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "estandarte_rua",
+   "x": 286.0,
+   "y": 325.2,
+   "cx": 286.25,
+   "cy": 325.45,
+   "w": 0.3,
+   "h": 0.3,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "estandarte_rua",
+   "x": 291.4,
+   "y": 325.2,
+   "cx": 291.65,
+   "cy": 325.45,
+   "w": 0.3,
+   "h": 0.3,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "estandarte_rua",
+   "x": 235.2,
+   "y": 320.2,
+   "cx": 235.45,
+   "cy": 320.45,
+   "w": 0.3,
+   "h": 0.3,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "estandarte_rua",
+   "x": 240.2,
+   "y": 320.2,
+   "cx": 240.45,
+   "cy": 320.45,
+   "w": 0.3,
+   "h": 0.3,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "estandarte_rua",
+   "x": 235.2,
+   "y": 328.4,
+   "cx": 235.45,
+   "cy": 328.65,
+   "w": 0.3,
+   "h": 0.3,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "estandarte_rua",
+   "x": 240.2,
+   "y": 328.4,
+   "cx": 240.45,
+   "cy": 328.65,
+   "w": 0.3,
+   "h": 0.3,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "estandarte_rua",
+   "x": 272.2,
+   "y": 358.2,
+   "cx": 272.45,
+   "cy": 358.45,
+   "w": 0.3,
+   "h": 0.3,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "estandarte_rua",
+   "x": 283.4,
+   "y": 358.2,
+   "cx": 283.65,
+   "cy": 358.45,
+   "w": 0.3,
+   "h": 0.3,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "poco_pedra",
+   "x": 247.6,
+   "y": 351.0,
+   "cx": 247.8,
+   "cy": 351.2,
+   "w": 1.4,
+   "h": 1.4,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "poco_pedra",
+   "x": 313.2,
+   "y": 314.2,
+   "cx": 313.4,
+   "cy": 314.4,
+   "w": 1.4,
+   "h": 1.4,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "poco_pedra",
+   "x": 283.4,
+   "y": 309.2,
+   "cx": 283.6,
+   "cy": 309.4,
+   "w": 1.4,
+   "h": 1.4,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "canteiro",
+   "x": 226.4,
+   "y": 319.2,
+   "cx": 226.42,
+   "cy": 319.22,
+   "w": 1.76,
+   "h": 0.96,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "canteiro",
+   "x": 246.2,
+   "y": 319.2,
+   "cx": 246.22,
+   "cy": 319.22,
+   "w": 1.76,
+   "h": 0.96,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "canteiro",
+   "x": 226.4,
+   "y": 311.6,
+   "cx": 226.42,
+   "cy": 311.62,
+   "w": 1.76,
+   "h": 0.96,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "canteiro",
+   "x": 247.4,
+   "y": 311.6,
+   "cx": 247.42,
+   "cy": 311.62,
+   "w": 1.76,
+   "h": 0.96,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "armas_arena",
+   "x": 243.4,
+   "y": 313.0,
+   "cx": 243.4,
+   "cy": 313.2,
+   "w": 1.8,
+   "h": 0.35,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "lenha",
+   "x": 314.4,
+   "y": 305.2,
+   "cx": 314.4,
+   "cy": 305.32,
+   "w": 1.6,
+   "h": 0.75,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "lenha",
+   "x": 256.2,
+   "y": 361.0,
+   "cx": 256.2,
+   "cy": 361.12,
+   "w": 1.6,
+   "h": 0.75,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "varal",
+   "x": 250.8,
+   "y": 351.6,
+   "cx": 250.8,
+   "cy": 351.75,
+   "w": 2.5,
+   "h": 0.2,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "varal",
+   "x": 300.6,
+   "y": 359.6,
+   "cx": 300.6,
+   "cy": 359.75,
+   "w": 2.5,
+   "h": 0.2,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "canteiro",
+   "x": 232.6,
+   "y": 349.9,
+   "cx": 232.62,
+   "cy": 349.92,
+   "w": 1.76,
+   "h": 0.96,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "canteiro",
+   "x": 252.4,
+   "y": 345.6,
+   "cx": 252.42,
+   "cy": 345.62,
+   "w": 1.76,
+   "h": 0.96,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "banco_praca",
+   "x": 235.6,
+   "y": 364.2,
+   "cx": 235.65,
+   "cy": 364.3,
+   "w": 1.4,
+   "h": 0.45,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "banco_praca",
+   "x": 231.4,
+   "y": 364.0,
+   "cx": 231.45,
+   "cy": 364.1,
+   "w": 1.4,
+   "h": 0.45,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "banco_praca",
+   "x": 286.4,
+   "y": 358.2,
+   "cx": 286.45,
+   "cy": 358.3,
+   "w": 1.4,
+   "h": 0.45,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "canteiro",
+   "x": 285.8,
+   "y": 368.4,
+   "cx": 285.82,
+   "cy": 368.42,
+   "w": 1.76,
+   "h": 0.96,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "canteiro",
+   "x": 267.8,
+   "y": 326.2,
+   "cx": 267.82,
+   "cy": 326.22,
+   "w": 1.76,
+   "h": 0.96,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "feno",
+   "x": 303.8,
+   "y": 334.2,
+   "cx": 303.85,
+   "cy": 334.35,
+   "w": 1.4,
+   "h": 0.7,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "feno",
+   "x": 315.0,
+   "y": 336.0,
+   "cx": 315.05,
+   "cy": 336.15,
+   "w": 1.4,
+   "h": 0.7,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "arena_x",
+   "x": 293,
+   "y": 346.5,
+   "cx": 293,
+   "cy": 346.5,
+   "w": 2,
+   "h": 0.5,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "arena_x",
+   "x": 293,
+   "y": 360.0,
+   "cx": 293,
+   "cy": 360.0,
+   "w": 2,
+   "h": 0.5,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "arena_x",
+   "x": 295,
+   "y": 346.5,
+   "cx": 295,
+   "cy": 346.5,
+   "w": 2,
+   "h": 0.5,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "arena_x",
+   "x": 295,
+   "y": 360.0,
+   "cx": 295,
+   "cy": 360.0,
+   "w": 2,
+   "h": 0.5,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "arena_x",
+   "x": 297,
+   "y": 346.5,
+   "cx": 297,
+   "cy": 346.5,
+   "w": 2,
+   "h": 0.5,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "arena_x",
+   "x": 297,
+   "y": 360.0,
+   "cx": 297,
+   "cy": 360.0,
+   "w": 2,
+   "h": 0.5,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "arena_x",
+   "x": 299,
+   "y": 346.5,
+   "cx": 299,
+   "cy": 346.5,
+   "w": 2,
+   "h": 0.5,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "arena_x",
+   "x": 301,
+   "y": 346.5,
+   "cx": 301,
+   "cy": 346.5,
+   "w": 2,
+   "h": 0.5,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "arena_x",
+   "x": 301,
+   "y": 360.0,
+   "cx": 301,
+   "cy": 360.0,
+   "w": 2,
+   "h": 0.5,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "arena_x",
+   "x": 303,
+   "y": 346.5,
+   "cx": 303,
+   "cy": 346.5,
+   "w": 2,
+   "h": 0.5,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "arena_x",
+   "x": 303,
+   "y": 360.0,
+   "cx": 303,
+   "cy": 360.0,
+   "w": 2,
+   "h": 0.5,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "arena_y",
+   "x": 292.5,
+   "y": 347,
+   "cx": 292.5,
+   "cy": 347,
+   "w": 0.5,
+   "h": 2,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "arena_y",
+   "x": 305.0,
+   "y": 347,
+   "cx": 305.0,
+   "cy": 347,
+   "w": 0.5,
+   "h": 2,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "arena_y",
+   "x": 292.5,
+   "y": 349,
+   "cx": 292.5,
+   "cy": 349,
+   "w": 0.5,
+   "h": 2,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "arena_y",
+   "x": 305.0,
+   "y": 349,
+   "cx": 305.0,
+   "cy": 349,
+   "w": 0.5,
+   "h": 2,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "arena_y",
+   "x": 292.5,
+   "y": 351,
+   "cx": 292.5,
+   "cy": 351,
+   "w": 0.5,
+   "h": 2,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "arena_y",
+   "x": 305.0,
+   "y": 351,
+   "cx": 305.0,
+   "cy": 351,
+   "w": 0.5,
+   "h": 2,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "arena_y",
+   "x": 292.5,
+   "y": 353,
+   "cx": 292.5,
+   "cy": 353,
+   "w": 0.5,
+   "h": 2,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "arena_y",
+   "x": 305.0,
+   "y": 353,
+   "cx": 305.0,
+   "cy": 353,
+   "w": 0.5,
+   "h": 2,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "arena_y",
+   "x": 292.5,
+   "y": 355,
+   "cx": 292.5,
+   "cy": 355,
+   "w": 0.5,
+   "h": 2,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "arena_y",
+   "x": 292.5,
+   "y": 357,
+   "cx": 292.5,
+   "cy": 357,
+   "w": 0.5,
+   "h": 2,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "arena_y",
+   "x": 305.0,
+   "y": 357,
+   "cx": 305.0,
+   "cy": 357,
+   "w": 0.5,
+   "h": 2,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "armas_arena",
+   "x": 302.0,
+   "y": 361.4,
+   "cx": 302.0,
+   "cy": 361.6,
+   "w": 1.8,
+   "h": 0.35,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "armas_arena",
+   "x": 313.4,
+   "y": 354.8,
+   "cx": 313.4,
+   "cy": 355.0,
+   "w": 1.8,
+   "h": 0.35,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "redes",
+   "x": 303.0,
+   "y": 287.6,
+   "cx": 303.1,
+   "cy": 287.9,
+   "w": 2.0,
+   "h": 0.5,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "barraca_peixe",
+   "x": 305.6,
+   "y": 288.4,
+   "cx": 305.65,
+   "cy": 288.6,
+   "w": 2.0,
+   "h": 1.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "lenha",
+   "x": 310.0,
+   "y": 291.2,
+   "cx": 310.0,
+   "cy": 291.32,
+   "w": 1.6,
+   "h": 0.75,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "pier_a",
+   "x": 302,
+   "y": 279,
+   "cx": 302,
+   "cy": 279,
+   "w": 1,
+   "h": 1,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0,
+   "chao": true
+  },
+  {
+   "nome": "pier_b",
+   "x": 308,
+   "y": 277,
+   "cx": 308,
+   "cy": 277,
+   "w": 1,
+   "h": 1,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0,
+   "chao": true
+  },
+  {
+   "nome": "barco",
+   "x": 297.6,
+   "y": 282.0,
+   "cx": 297.7,
+   "cy": 282.3,
+   "w": 2.8,
+   "h": 1.1,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0,
+   "agua": true
+  },
+  {
+   "nome": "barco",
+   "x": 304.6,
+   "y": 283.0,
+   "cx": 304.7,
+   "cy": 283.3,
+   "w": 2.8,
+   "h": 1.1,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0,
+   "agua": true
+  },
+  {
+   "nome": "barco_vela",
+   "x": 310.6,
+   "y": 280.0,
+   "cx": 310.7,
+   "cy": 280.3,
+   "w": 4.0,
+   "h": 1.1,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0,
+   "agua": true
+  },
+  {
+   "nome": "barco",
+   "x": 303.6,
+   "y": 276.0,
+   "cx": 303.7,
+   "cy": 276.3,
+   "w": 2.8,
+   "h": 1.1,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0,
+   "agua": true
+  },
+  {
+   "nome": "placa_rua",
+   "x": 286.0,
+   "y": 293.0,
+   "cx": 286.25,
+   "cy": 293.25,
+   "w": 0.3,
+   "h": 0.3,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "placa_rua",
+   "x": 266.4,
+   "y": 376.2,
+   "cx": 266.65,
+   "cy": 376.45,
+   "w": 0.3,
+   "h": 0.3,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "moinho",
+   "x": 253.4,
+   "y": 376.6,
+   "cx": 253.95,
+   "cy": 377.15,
+   "w": 2.9,
+   "h": 2.9,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "feno",
+   "x": 233.6,
+   "y": 388.4,
+   "cx": 233.65,
+   "cy": 388.55,
+   "w": 1.4,
+   "h": 0.7,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "feno",
+   "x": 233.8,
+   "y": 391.6,
+   "cx": 233.85,
+   "cy": 391.75,
+   "w": 1.4,
+   "h": 0.7,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "feno",
+   "x": 250.6,
+   "y": 389.2,
+   "cx": 250.65,
+   "cy": 389.35,
+   "w": 1.4,
+   "h": 0.7,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "feno",
+   "x": 258.2,
+   "y": 386.6,
+   "cx": 258.25,
+   "cy": 386.75,
+   "w": 1.4,
+   "h": 0.7,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "carroca_feira",
+   "x": 257.8,
+   "y": 381.2,
+   "cx": 258.0,
+   "cy": 381.4,
+   "w": 1.8,
+   "h": 0.95,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "lenha",
+   "x": 230.6,
+   "y": 386.2,
+   "cx": 230.6,
+   "cy": 386.32,
+   "w": 1.6,
+   "h": 0.75,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "npc_anfora",
+   "x": 303.4,
+   "y": 314.6,
+   "cx": 303.24,
+   "cy": 314.44,
+   "w": 0.32,
+   "h": 0.32,
+   "flip": false,
+   "sombra": true,
+   "escala": 1.0
+  },
+  {
+   "nome": "npc_anfora",
+   "x": 303.9,
+   "y": 315.2,
+   "cx": 303.74,
+   "cy": 315.04,
+   "w": 0.32,
+   "h": 0.32,
+   "flip": false,
+   "sombra": true,
+   "escala": 1.0
+  },
+  {
+   "nome": "npc_balde2",
+   "x": 249.4,
+   "y": 353.2,
+   "cx": 249.24,
+   "cy": 353.04,
+   "w": 0.32,
+   "h": 0.32,
+   "flip": false,
+   "sombra": true,
+   "escala": 1.0
+  },
+  {
+   "nome": "npc_cesto_banana",
+   "x": 283.6,
+   "y": 333.3,
+   "cx": 283.44,
+   "cy": 333.14,
+   "w": 0.32,
+   "h": 0.32,
+   "flip": false,
+   "sombra": true,
+   "escala": 1.0
+  },
+  {
+   "nome": "npc_cesto_batata",
+   "x": 275.0,
+   "y": 332.9,
+   "cx": 274.84,
+   "cy": 332.74,
+   "w": 0.32,
+   "h": 0.32,
+   "flip": false,
+   "sombra": true,
+   "escala": 1.0
+  },
+  {
+   "nome": "npc_caixote",
+   "x": 301.6,
+   "y": 290.6,
+   "cx": 301.44,
+   "cy": 290.44,
+   "w": 0.32,
+   "h": 0.32,
+   "flip": false,
+   "sombra": true,
+   "escala": 1.0
+  },
+  {
+   "nome": "npc_balde",
+   "x": 304.6,
+   "y": 291.6,
+   "cx": 304.44,
+   "cy": 291.44,
+   "w": 0.32,
+   "h": 0.32,
+   "flip": false,
+   "sombra": true,
+   "escala": 1.0
+  },
+  {
+   "nome": "arvore",
+   "x": 315.74,
+   "y": 300.49,
+   "cx": 315.57,
+   "cy": 300.32,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.94
+  },
+  {
+   "nome": "arvore",
+   "x": 283.7,
+   "y": 324.93,
+   "cx": 283.53,
+   "cy": 324.76,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.87
+  },
+  {
+   "nome": "arvore",
+   "x": 225.14,
+   "y": 331.63,
+   "cx": 224.97,
+   "cy": 331.46,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.89
+  },
+  {
+   "nome": "arvore",
+   "x": 255.31,
+   "y": 300.94,
+   "cx": 255.14,
+   "cy": 300.77,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.9
+  },
+  {
+   "nome": "arvore",
+   "x": 225.19,
+   "y": 368.32,
+   "cx": 225.02,
+   "cy": 368.15,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.89
+  },
+  {
+   "nome": "arvore",
+   "x": 315.31,
+   "y": 326.69,
+   "cx": 315.14,
+   "cy": 326.52,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.13
+  },
+  {
+   "nome": "arvore",
+   "x": 235.44,
+   "y": 298.07,
+   "cx": 235.27,
+   "cy": 297.9,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.04
+  },
+  {
+   "nome": "arvore",
+   "x": 264.81,
+   "y": 310.73,
+   "cx": 264.64,
+   "cy": 310.56,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.09
+  },
+  {
+   "nome": "arvore",
+   "x": 260.83,
+   "y": 333.54,
+   "cx": 260.66,
+   "cy": 333.37,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.1
+  },
+  {
+   "nome": "arvore",
+   "x": 229.11,
+   "y": 370.88,
+   "cx": 228.94,
+   "cy": 370.71,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.14
+  },
+  {
+   "nome": "arvore",
+   "x": 248.69,
+   "y": 306.72,
+   "cx": 248.52,
+   "cy": 306.55,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.12
+  },
+  {
+   "nome": "arvore",
+   "x": 273.06,
+   "y": 314.88,
+   "cx": 272.89,
+   "cy": 314.71,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.9
+  },
+  {
+   "nome": "arvore",
+   "x": 270.51,
+   "y": 310.34,
+   "cx": 270.34,
+   "cy": 310.17,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.86
+  },
+  {
+   "nome": "arvore",
+   "x": 246.79,
+   "y": 298.15,
+   "cx": 246.62,
+   "cy": 297.98,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.02
+  },
+  {
+   "nome": "arvore",
+   "x": 226.96,
+   "y": 298.69,
+   "cx": 226.79,
+   "cy": 298.52,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.92
+  },
+  {
+   "nome": "arvore",
+   "x": 268.51,
+   "y": 348.28,
+   "cx": 268.34,
+   "cy": 348.11,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.04
+  },
+  {
+   "nome": "arvore",
+   "x": 315.92,
+   "y": 367.22,
+   "cx": 315.75,
+   "cy": 367.05,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.99
+  },
+  {
+   "nome": "arvore",
+   "x": 249.14,
+   "y": 300.62,
+   "cx": 248.97,
+   "cy": 300.45,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.1
+  },
+  {
+   "nome": "arvore",
+   "x": 250.13,
+   "y": 367.17,
+   "cx": 249.96,
+   "cy": 367.0,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.93
+  },
+  {
+   "nome": "arvore",
+   "x": 277.11,
+   "y": 363.54,
+   "cx": 276.94,
+   "cy": 363.37,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.97
+  },
+  {
+   "nome": "arvore",
+   "x": 260.19,
+   "y": 366.51,
+   "cx": 260.02,
+   "cy": 366.34,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.11
+  },
+  {
+   "nome": "arvore",
+   "x": 251.64,
+   "y": 331.55,
+   "cx": 251.47,
+   "cy": 331.38,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.04
+  },
+  {
+   "nome": "arvore",
+   "x": 236.48,
+   "y": 300.89,
+   "cx": 236.31,
+   "cy": 300.72,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.97
+  },
+  {
+   "nome": "arvore",
+   "x": 249.58,
+   "y": 323.36,
+   "cx": 249.41,
+   "cy": 323.19,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.89
+  },
+  {
+   "nome": "arvore",
+   "x": 226.31,
+   "y": 301.69,
+   "cx": 226.14,
+   "cy": 301.52,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.93
+  },
+  {
+   "nome": "arvore",
+   "x": 312.61,
+   "y": 298.82,
+   "cx": 312.44,
+   "cy": 298.65,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.99
+  },
+  {
+   "nome": "arvore",
+   "x": 253.95,
+   "y": 370.52,
+   "cx": 253.78,
+   "cy": 370.35,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.15
+  },
+  {
+   "nome": "arvore",
+   "x": 224.08,
+   "y": 321.54,
+   "cx": 223.91,
+   "cy": 321.37,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.91
+  },
+  {
+   "nome": "arvore",
+   "x": 229.22,
+   "y": 323.32,
+   "cx": 229.05,
+   "cy": 323.15,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.9
+  },
+  {
+   "nome": "arvore",
+   "x": 238.32,
+   "y": 367.23,
+   "cx": 238.15,
+   "cy": 367.06,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.12
+  },
+  {
+   "nome": "arvore",
+   "x": 257.22,
+   "y": 354.35,
+   "cx": 257.05,
+   "cy": 354.18,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.9
+  },
+  {
+   "nome": "arvore",
+   "x": 226.21,
+   "y": 308.2,
+   "cx": 226.04,
+   "cy": 308.03,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.98
+  },
+  {
+   "nome": "arvore",
+   "x": 224.99,
+   "y": 316.25,
+   "cx": 224.82,
+   "cy": 316.08,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.06
+  },
+  {
+   "nome": "arvore",
+   "x": 225.94,
+   "y": 327.97,
+   "cx": 225.77,
+   "cy": 327.8,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.08
+  },
+  {
+   "nome": "arvore",
+   "x": 285.9,
+   "y": 352.65,
+   "cx": 285.73,
+   "cy": 352.48,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.98
+  },
+  {
+   "nome": "arvore",
+   "x": 234.98,
+   "y": 331.65,
+   "cx": 234.81,
+   "cy": 331.48,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.92
+  },
+  {
+   "nome": "arvore",
+   "x": 260.91,
+   "y": 356.33,
+   "cx": 260.74,
+   "cy": 356.16,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "arvore",
+   "x": 244.32,
+   "y": 352.61,
+   "cx": 244.15,
+   "cy": 352.44,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.01
+  },
+  {
+   "nome": "arvore",
+   "x": 286.5,
+   "y": 364.04,
+   "cx": 286.33,
+   "cy": 363.87,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.1
+  },
+  {
+   "nome": "arvore",
+   "x": 226.8,
+   "y": 351.2,
+   "cx": 226.63,
+   "cy": 351.03,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.01
+  },
+  {
+   "nome": "arvore",
+   "x": 240.22,
+   "y": 299.77,
+   "cx": 240.05,
+   "cy": 299.6,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.12
+  },
+  {
+   "nome": "arvore",
+   "x": 316.17,
+   "y": 332.66,
+   "cx": 316.0,
+   "cy": 332.49,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.88
+  },
+  {
+   "nome": "arvore",
+   "x": 292.32,
+   "y": 303.32,
+   "cx": 292.15,
+   "cy": 303.15,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.06
+  },
+  {
+   "nome": "arvore",
+   "x": 315.86,
+   "y": 359.35,
+   "cx": 315.69,
+   "cy": 359.18,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.94
+  },
+  {
+   "nome": "arvore",
+   "x": 230.95,
+   "y": 300.82,
+   "cx": 230.78,
+   "cy": 300.65,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.11
+  },
+  {
+   "nome": "arvore",
+   "x": 244.06,
+   "y": 299.9,
+   "cx": 243.89,
+   "cy": 299.73,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.96
+  },
+  {
+   "nome": "arvore_outono",
+   "x": 225.02,
+   "y": 365.17,
+   "cx": 224.85,
+   "cy": 365.0,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.13
+  },
+  {
+   "nome": "arvore_outono",
+   "x": 309.72,
+   "y": 359.79,
+   "cx": 309.55,
+   "cy": 359.62,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.86
+  },
+  {
+   "nome": "arvore_outono",
+   "x": 288.25,
+   "y": 348.8,
+   "cx": 288.08,
+   "cy": 348.63,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.08
+  },
+  {
+   "nome": "arvore_outono",
+   "x": 257.55,
+   "y": 351.2,
+   "cx": 257.38,
+   "cy": 351.03,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.09
+  },
+  {
+   "nome": "arvore_outono",
+   "x": 305.62,
+   "y": 300.79,
+   "cx": 305.45,
+   "cy": 300.62,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.1
+  },
+  {
+   "nome": "arvore_outono",
+   "x": 304.45,
+   "y": 324.58,
+   "cx": 304.28,
+   "cy": 324.41,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.9
+  },
+  {
+   "nome": "arvore_outono",
+   "x": 282.02,
+   "y": 313.23,
+   "cx": 281.85,
+   "cy": 313.06,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.91
+  },
+  {
+   "nome": "arvore_outono",
+   "x": 314.43,
+   "y": 311.45,
+   "cx": 314.26,
+   "cy": 311.28,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.12
+  },
+  {
+   "nome": "arvore_outono",
+   "x": 277.18,
+   "y": 310.61,
+   "cx": 277.01,
+   "cy": 310.44,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.93
+  },
+  {
+   "nome": "arvore_outono",
+   "x": 304.18,
+   "y": 321.09,
+   "cx": 304.01,
+   "cy": 320.92,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.07
+  },
+  {
+   "nome": "arvore_outono",
+   "x": 268.31,
+   "y": 321.95,
+   "cx": 268.14,
+   "cy": 321.78,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.03
+  },
+  {
+   "nome": "pinheiro",
+   "x": 247.72,
+   "y": 303.52,
+   "cx": 247.55,
+   "cy": 303.35,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.99
+  },
+  {
+   "nome": "pinheiro",
+   "x": 232.66,
+   "y": 298.45,
+   "cx": 232.49,
+   "cy": 298.28,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.07
+  },
+  {
+   "nome": "pinheiro",
+   "x": 251.66,
+   "y": 306.97,
+   "cx": 251.49,
+   "cy": 306.8,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.05
+  },
+  {
+   "nome": "pinheiro",
+   "x": 227.04,
+   "y": 305.33,
+   "cx": 226.87,
+   "cy": 305.16,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.01
+  },
+  {
+   "nome": "pinheiro",
+   "x": 230.62,
+   "y": 319.43,
+   "cx": 230.45,
+   "cy": 319.26,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.03
+  },
+  {
+   "nome": "pinheiro",
+   "x": 251.58,
+   "y": 302.11,
+   "cx": 251.41,
+   "cy": 301.94,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.97
+  },
+  {
+   "nome": "pinheiro",
+   "x": 251.16,
+   "y": 319.5,
+   "cx": 250.99,
+   "cy": 319.33,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.93
+  },
+  {
+   "nome": "pinheiro",
+   "x": 244.19,
+   "y": 322.15,
+   "cx": 244.02,
+   "cy": 321.98,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.05
+  },
+  {
+   "nome": "pinheiro",
+   "x": 246.15,
+   "y": 309.6,
+   "cx": 245.98,
+   "cy": 309.43,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.9
+  },
+  {
+   "nome": "pinheiro",
+   "x": 250.79,
+   "y": 309.91,
+   "cx": 250.62,
+   "cy": 309.74,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.89
+  },
+  {
+   "nome": "arbusto",
+   "x": 228.1,
+   "y": 308.94,
+   "cx": 228.1,
+   "cy": 308.94,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.08
+  },
+  {
+   "nome": "arbusto",
+   "x": 286.42,
+   "y": 348.68,
+   "cx": 286.42,
+   "cy": 348.68,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.13
+  },
+  {
+   "nome": "arbusto",
+   "x": 285.16,
+   "y": 313.83,
+   "cx": 285.16,
+   "cy": 313.83,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "arbusto",
+   "x": 265.34,
+   "y": 314.47,
+   "cx": 265.34,
+   "cy": 314.47,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.9
+  },
+  {
+   "nome": "arbusto",
+   "x": 285.13,
+   "y": 326.45,
+   "cx": 285.13,
+   "cy": 326.45,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.91
+  },
+  {
+   "nome": "arbusto",
+   "x": 315.51,
+   "y": 347.41,
+   "cx": 315.51,
+   "cy": 347.41,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.04
+  },
+  {
+   "nome": "arbusto",
+   "x": 244.91,
+   "y": 360.23,
+   "cx": 244.91,
+   "cy": 360.23,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.98
+  },
+  {
+   "nome": "arbusto",
+   "x": 306.34,
+   "y": 299.23,
+   "cx": 306.34,
+   "cy": 299.23,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.97
+  },
+  {
+   "nome": "arbusto",
+   "x": 296.14,
+   "y": 320.63,
+   "cx": 296.14,
+   "cy": 320.63,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.09
+  },
+  {
+   "nome": "arbusto",
+   "x": 267.82,
+   "y": 297.04,
+   "cx": 267.82,
+   "cy": 297.04,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.05
+  },
+  {
+   "nome": "arbusto",
+   "x": 292.23,
+   "y": 311.83,
+   "cx": 292.23,
+   "cy": 311.83,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.95
+  },
+  {
+   "nome": "arbusto",
+   "x": 313.21,
+   "y": 368.74,
+   "cx": 313.21,
+   "cy": 368.74,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.95
+  },
+  {
+   "nome": "arbusto",
+   "x": 225.27,
+   "y": 359.68,
+   "cx": 225.27,
+   "cy": 359.68,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.85
+  },
+  {
+   "nome": "arbusto",
+   "x": 273.18,
+   "y": 310.08,
+   "cx": 273.18,
+   "cy": 310.08,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.88
+  },
+  {
+   "nome": "arbusto",
+   "x": 282.18,
+   "y": 361.58,
+   "cx": 282.18,
+   "cy": 361.58,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.92
+  },
+  {
+   "nome": "arbusto",
+   "x": 260.81,
+   "y": 368.82,
+   "cx": 260.81,
+   "cy": 368.82,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.14
+  },
+  {
+   "nome": "arbusto",
+   "x": 274.85,
+   "y": 367.59,
+   "cx": 274.85,
+   "cy": 367.59,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.1
+  },
+  {
+   "nome": "arbusto",
+   "x": 227.12,
+   "y": 367.01,
+   "cx": 227.12,
+   "cy": 367.01,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.09
+  },
+  {
+   "nome": "arbusto",
+   "x": 289.89,
+   "y": 351.57,
+   "cx": 289.89,
+   "cy": 351.57,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.85
+  },
+  {
+   "nome": "arbusto",
+   "x": 317.51,
+   "y": 352.48,
+   "cx": 317.51,
+   "cy": 352.48,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.89
+  },
+  {
+   "nome": "arbusto",
+   "x": 308.28,
+   "y": 346.86,
+   "cx": 308.28,
+   "cy": 346.86,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.89
+  },
+  {
+   "nome": "arbusto",
+   "x": 223.31,
+   "y": 328.44,
+   "cx": 223.31,
+   "cy": 328.44,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.15
+  },
+  {
+   "nome": "arbusto",
+   "x": 284.57,
+   "y": 355.46,
+   "cx": 284.57,
+   "cy": 355.46,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.02
+  },
+  {
+   "nome": "arbusto",
+   "x": 269.92,
+   "y": 353.76,
+   "cx": 269.92,
+   "cy": 353.76,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.89
+  },
+  {
+   "nome": "arbusto",
+   "x": 315.33,
+   "y": 303.78,
+   "cx": 315.33,
+   "cy": 303.78,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.07
+  },
+  {
+   "nome": "arbusto",
+   "x": 250.16,
+   "y": 331.89,
+   "cx": 250.16,
+   "cy": 331.89,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.87
+  },
+  {
+   "nome": "arbusto",
+   "x": 307.8,
+   "y": 359.73,
+   "cx": 307.8,
+   "cy": 359.73,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.93
+  },
+  {
+   "nome": "arbusto",
+   "x": 289.33,
+   "y": 356.75,
+   "cx": 289.33,
+   "cy": 356.75,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.97
+  },
+  {
+   "nome": "arbusto",
+   "x": 233.87,
+   "y": 341.53,
+   "cx": 233.87,
+   "cy": 341.53,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.06
+  },
+  {
+   "nome": "arbusto",
+   "x": 228.75,
+   "y": 351.89,
+   "cx": 228.75,
+   "cy": 351.89,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.09
+  },
+  {
+   "nome": "arbusto",
+   "x": 313.42,
+   "y": 321.56,
+   "cx": 313.42,
+   "cy": 321.56,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.88
+  },
+  {
+   "nome": "arbusto",
+   "x": 283.63,
+   "y": 322.69,
+   "cx": 283.63,
+   "cy": 322.69,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.89
+  },
+  {
+   "nome": "arbusto",
+   "x": 252.08,
+   "y": 343.38,
+   "cx": 252.08,
+   "cy": 343.38,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "arbusto",
+   "x": 247.19,
+   "y": 340.94,
+   "cx": 247.19,
+   "cy": 340.94,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.08
+  },
+  {
+   "nome": "arbusto",
+   "x": 246.81,
+   "y": 370.34,
+   "cx": 246.81,
+   "cy": 370.34,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.05
+  },
+  {
+   "nome": "arbusto",
+   "x": 274.62,
+   "y": 297.18,
+   "cx": 274.62,
+   "cy": 297.18,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.98
+  },
+  {
+   "nome": "arbusto",
+   "x": 243.1,
+   "y": 358.71,
+   "cx": 243.1,
+   "cy": 358.71,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.95
+  },
+  {
+   "nome": "arbusto",
+   "x": 289.32,
+   "y": 363.37,
+   "cx": 289.32,
+   "cy": 363.37,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.88
+  },
+  {
+   "nome": "arbusto",
+   "x": 316.28,
+   "y": 316.21,
+   "cx": 316.28,
+   "cy": 316.21,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.89
+  },
+  {
+   "nome": "arbusto",
+   "x": 285.04,
+   "y": 323.73,
+   "cx": 285.04,
+   "cy": 323.73,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.94
+  },
+  {
+   "nome": "arbusto",
+   "x": 284.08,
+   "y": 348.13,
+   "cx": 284.08,
+   "cy": 348.13,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.93
+  },
+  {
+   "nome": "arbusto",
+   "x": 250.96,
+   "y": 360.83,
+   "cx": 250.96,
+   "cy": 360.83,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.88
+  },
+  {
+   "nome": "arbusto",
+   "x": 285.61,
+   "y": 320.94,
+   "cx": 285.61,
+   "cy": 320.94,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.9
+  },
+  {
+   "nome": "arbusto",
+   "x": 271.76,
+   "y": 352.92,
+   "cx": 271.76,
+   "cy": 352.92,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.96
+  },
+  {
+   "nome": "arbusto",
+   "x": 224.01,
+   "y": 314.77,
+   "cx": 224.01,
+   "cy": 314.77,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.9
+  },
+  {
+   "nome": "arbusto",
+   "x": 249.4,
+   "y": 369.04,
+   "cx": 249.4,
+   "cy": 369.04,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.05
+  },
+  {
+   "nome": "arbusto",
+   "x": 269.24,
+   "y": 356.87,
+   "cx": 269.24,
+   "cy": 356.87,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.11
+  },
+  {
+   "nome": "arbusto",
+   "x": 223.69,
+   "y": 364.29,
+   "cx": 223.69,
+   "cy": 364.29,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "arbusto",
+   "x": 255.08,
+   "y": 350.54,
+   "cx": 255.08,
+   "cy": 350.54,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.96
+  },
+  {
+   "nome": "arbusto",
+   "x": 265.52,
+   "y": 302.86,
+   "cx": 265.52,
+   "cy": 302.86,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.1
+  },
+  {
+   "nome": "arbusto",
+   "x": 273.17,
+   "y": 319.54,
+   "cx": 273.17,
+   "cy": 319.54,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.02
+  },
+  {
+   "nome": "arbusto",
+   "x": 279.75,
+   "y": 319.49,
+   "cx": 279.75,
+   "cy": 319.49,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.06
+  },
+  {
+   "nome": "arbusto",
+   "x": 226.81,
+   "y": 331.95,
+   "cx": 226.81,
+   "cy": 331.95,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.91
+  },
+  {
+   "nome": "arbusto",
+   "x": 254.28,
+   "y": 319.9,
+   "cx": 254.28,
+   "cy": 319.9,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.14
+  },
+  {
+   "nome": "arbusto",
+   "x": 277.87,
+   "y": 367.04,
+   "cx": 277.87,
+   "cy": 367.04,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.11
+  },
+  {
+   "nome": "arbusto",
+   "x": 245.48,
+   "y": 350.13,
+   "cx": 245.48,
+   "cy": 350.13,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.88
+  },
+  {
+   "nome": "arbusto",
+   "x": 272.26,
+   "y": 370.6,
+   "cx": 272.26,
+   "cy": 370.6,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.05
+  },
+  {
+   "nome": "arbusto",
+   "x": 276.1,
+   "y": 360.66,
+   "cx": 276.1,
+   "cy": 360.66,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.11
+  },
+  {
+   "nome": "arbusto",
+   "x": 223.28,
+   "y": 303.93,
+   "cx": 223.28,
+   "cy": 303.93,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.89
+  },
+  {
+   "nome": "arbusto",
+   "x": 304.85,
+   "y": 363.12,
+   "cx": 304.85,
+   "cy": 363.12,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.85
+  },
+  {
+   "nome": "flores",
+   "x": 316.24,
+   "y": 349.37,
+   "cx": 316.24,
+   "cy": 349.37,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.12
+  },
+  {
+   "nome": "flores",
+   "x": 287.03,
+   "y": 350.78,
+   "cx": 287.03,
+   "cy": 350.78,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.92
+  },
+  {
+   "nome": "flores",
+   "x": 287.58,
+   "y": 361.72,
+   "cx": 287.58,
+   "cy": 361.72,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.08
+  },
+  {
+   "nome": "flores",
+   "x": 305.04,
+   "y": 302.51,
+   "cx": 305.04,
+   "cy": 302.51,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.11
+  },
+  {
+   "nome": "flores",
+   "x": 234.13,
+   "y": 328.42,
+   "cx": 234.13,
+   "cy": 328.42,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.89
+  },
+  {
+   "nome": "flores",
+   "x": 246.16,
+   "y": 304.18,
+   "cx": 246.16,
+   "cy": 304.18,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.02
+  },
+  {
+   "nome": "flores",
+   "x": 242.24,
+   "y": 332.84,
+   "cx": 242.24,
+   "cy": 332.84,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.93
+  },
+  {
+   "nome": "flores",
+   "x": 282.4,
+   "y": 319.71,
+   "cx": 282.4,
+   "cy": 319.71,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.08
+  },
+  {
+   "nome": "flores",
+   "x": 280.94,
+   "y": 310.07,
+   "cx": 280.94,
+   "cy": 310.07,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.1
+  },
+  {
+   "nome": "flores",
+   "x": 289.2,
+   "y": 362.01,
+   "cx": 289.2,
+   "cy": 362.01,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.93
+  },
+  {
+   "nome": "flores",
+   "x": 246.65,
+   "y": 306.17,
+   "cx": 246.65,
+   "cy": 306.17,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.88
+  },
+  {
+   "nome": "flores",
+   "x": 284.15,
+   "y": 327.56,
+   "cx": 284.15,
+   "cy": 327.56,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.9
+  },
+  {
+   "nome": "flores",
+   "x": 315.05,
+   "y": 323.21,
+   "cx": 315.05,
+   "cy": 323.21,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.11
+  },
+  {
+   "nome": "flores",
+   "x": 251.75,
+   "y": 328.32,
+   "cx": 251.75,
+   "cy": 328.32,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.99
+  },
+  {
+   "nome": "flores",
+   "x": 226.35,
+   "y": 322.65,
+   "cx": 226.35,
+   "cy": 322.65,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.87
+  },
+  {
+   "nome": "flores",
+   "x": 225.01,
+   "y": 301.47,
+   "cx": 225.01,
+   "cy": 301.47,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.1
+  },
+  {
+   "nome": "flores",
+   "x": 285.91,
+   "y": 319.3,
+   "cx": 285.91,
+   "cy": 319.3,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.04
+  },
+  {
+   "nome": "flores",
+   "x": 227.86,
+   "y": 303.78,
+   "cx": 227.86,
+   "cy": 303.78,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.05
+  },
+  {
+   "nome": "flores",
+   "x": 281.49,
+   "y": 311.98,
+   "cx": 281.49,
+   "cy": 311.98,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.06
+  },
+  {
+   "nome": "flores",
+   "x": 270.23,
+   "y": 352.58,
+   "cx": 270.23,
+   "cy": 352.58,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.98
+  },
+  {
+   "nome": "flores",
+   "x": 250.63,
+   "y": 303.27,
+   "cx": 250.63,
+   "cy": 303.27,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.12
+  },
+  {
+   "nome": "flores",
+   "x": 249.01,
+   "y": 310.44,
+   "cx": 249.01,
+   "cy": 310.44,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.15
+  },
+  {
+   "nome": "flores",
+   "x": 255.67,
+   "y": 302.96,
+   "cx": 255.67,
+   "cy": 302.96,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.03
+  },
+  {
+   "nome": "flores",
+   "x": 229.0,
+   "y": 322.11,
+   "cx": 229.0,
+   "cy": 322.11,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.11
+  },
+  {
+   "nome": "flores",
+   "x": 275.5,
+   "y": 309.4,
+   "cx": 275.5,
+   "cy": 309.4,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.14
+  },
+  {
+   "nome": "flores",
+   "x": 285.24,
+   "y": 360.82,
+   "cx": 285.24,
+   "cy": 360.82,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.91
+  },
+  {
+   "nome": "flores",
+   "x": 225.44,
+   "y": 329.08,
+   "cx": 225.44,
+   "cy": 329.08,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.9
+  },
+  {
+   "nome": "flores",
+   "x": 314.85,
+   "y": 321.99,
+   "cx": 314.85,
+   "cy": 321.99,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.12
+  },
+  {
+   "nome": "flores",
+   "x": 224.36,
+   "y": 308.38,
+   "cx": 224.36,
+   "cy": 308.38,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.99
+  },
+  {
+   "nome": "flores",
+   "x": 224.44,
+   "y": 299.72,
+   "cx": 224.44,
+   "cy": 299.72,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.92
+  },
+  {
+   "nome": "flores",
+   "x": 308.38,
+   "y": 320.69,
+   "cx": 308.38,
+   "cy": 320.69,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.94
+  },
+  {
+   "nome": "flores",
+   "x": 248.02,
+   "y": 308.54,
+   "cx": 248.02,
+   "cy": 308.54,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.86
+  },
+  {
+   "nome": "flores",
+   "x": 260.1,
+   "y": 354.03,
+   "cx": 260.1,
+   "cy": 354.03,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.91
+  },
+  {
+   "nome": "flores",
+   "x": 245.81,
+   "y": 322.54,
+   "cx": 245.81,
+   "cy": 322.54,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.91
+  },
+  {
+   "nome": "flores",
+   "x": 226.66,
+   "y": 369.92,
+   "cx": 226.66,
+   "cy": 369.92,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.94
+  },
+  {
+   "nome": "flores",
+   "x": 242.98,
+   "y": 355.99,
+   "cx": 242.98,
+   "cy": 355.99,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.06
+  },
+  {
+   "nome": "flores",
+   "x": 260.94,
+   "y": 359.99,
+   "cx": 260.94,
+   "cy": 359.99,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.91
+  },
+  {
+   "nome": "flores",
+   "x": 255.89,
+   "y": 299.58,
+   "cx": 255.89,
+   "cy": 299.58,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.95
+  },
+  {
+   "nome": "flores",
+   "x": 234.0,
+   "y": 332.56,
+   "cx": 234.0,
+   "cy": 332.56,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.96
+  },
+  {
+   "nome": "flores",
+   "x": 228.96,
+   "y": 300.7,
+   "cx": 228.96,
+   "cy": 300.7,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.03
+  },
+  {
+   "nome": "flores",
+   "x": 315.12,
+   "y": 313.6,
+   "cx": 315.12,
+   "cy": 313.6,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.95
+  },
+  {
+   "nome": "flores",
+   "x": 245.35,
+   "y": 299.13,
+   "cx": 245.35,
+   "cy": 299.13,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.01
+  },
+  {
+   "nome": "flores",
+   "x": 256.3,
+   "y": 332.18,
+   "cx": 256.3,
+   "cy": 332.18,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.03
+  },
+  {
+   "nome": "flores",
+   "x": 265.39,
+   "y": 299.17,
+   "cx": 265.39,
+   "cy": 299.17,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.99
+  },
+  {
+   "nome": "flores",
+   "x": 224.1,
+   "y": 329.97,
+   "cx": 224.1,
+   "cy": 329.97,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.93
+  },
+  {
+   "nome": "flores",
+   "x": 315.68,
+   "y": 363.74,
+   "cx": 315.68,
+   "cy": 363.74,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.11
+  },
+  {
+   "nome": "flores",
+   "x": 275.38,
+   "y": 370.87,
+   "cx": 275.38,
+   "cy": 370.87,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.98
+  },
+  {
+   "nome": "flores",
+   "x": 306.46,
+   "y": 320.41,
+   "cx": 306.46,
+   "cy": 320.41,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.9
+  },
+  {
+   "nome": "flores",
+   "x": 259.7,
+   "y": 352.1,
+   "cx": 259.7,
+   "cy": 352.1,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.14
+  },
+  {
+   "nome": "flores",
+   "x": 250.18,
+   "y": 307.86,
+   "cx": 250.18,
+   "cy": 307.86,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.07
+  },
+  {
+   "nome": "flores",
+   "x": 239.7,
+   "y": 364.38,
+   "cx": 239.7,
+   "cy": 364.38,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.91
+  },
+  {
+   "nome": "flores",
+   "x": 283.25,
+   "y": 312.43,
+   "cx": 283.25,
+   "cy": 312.43,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.98
+  },
+  {
+   "nome": "flores",
+   "x": 229.02,
+   "y": 350.07,
+   "cx": 229.02,
+   "cy": 350.07,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.01
+  },
+  {
+   "nome": "flores",
+   "x": 237.47,
+   "y": 350.67,
+   "cx": 237.47,
+   "cy": 350.67,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.9
+  },
+  {
+   "nome": "flores",
+   "x": 243.3,
+   "y": 350.33,
+   "cx": 243.3,
+   "cy": 350.33,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.87
+  },
+  {
+   "nome": "flores",
+   "x": 264.41,
+   "y": 312.12,
+   "cx": 264.41,
+   "cy": 312.12,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.98
+  },
+  {
+   "nome": "flores",
+   "x": 303.48,
+   "y": 368.31,
+   "cx": 303.48,
+   "cy": 368.31,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.1
+  },
+  {
+   "nome": "flores",
+   "x": 282.7,
+   "y": 310.92,
+   "cx": 282.7,
+   "cy": 310.92,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.92
+  },
+  {
+   "nome": "flores",
+   "x": 267.4,
+   "y": 352.8,
+   "cx": 267.4,
+   "cy": 352.8,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "flores",
+   "x": 282.21,
+   "y": 370.22,
+   "cx": 282.21,
+   "cy": 370.22,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.97
+  },
+  {
+   "nome": "flores",
+   "x": 286.38,
+   "y": 362.5,
+   "cx": 286.38,
+   "cy": 362.5,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.05
+  },
+  {
+   "nome": "flores",
+   "x": 251.54,
+   "y": 300.88,
+   "cx": 251.54,
+   "cy": 300.88,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.86
+  },
+  {
+   "nome": "flores",
+   "x": 289.82,
+   "y": 365.72,
+   "cx": 289.82,
+   "cy": 365.72,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.08
+  },
+  {
+   "nome": "flores",
+   "x": 250.23,
+   "y": 298.92,
+   "cx": 250.23,
+   "cy": 298.92,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.96
+  },
+  {
+   "nome": "flores",
+   "x": 292.82,
+   "y": 322.86,
+   "cx": 292.82,
+   "cy": 322.86,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.99
+  },
+  {
+   "nome": "flores",
+   "x": 251.1,
+   "y": 330.08,
+   "cx": 251.1,
+   "cy": 330.08,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.93
+  },
+  {
+   "nome": "flores",
+   "x": 277.76,
+   "y": 319.42,
+   "cx": 277.76,
+   "cy": 319.42,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.92
+  },
+  {
+   "nome": "flores",
+   "x": 316.96,
+   "y": 364.75,
+   "cx": 316.96,
+   "cy": 364.75,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.09
+  },
+  {
+   "nome": "flores",
+   "x": 316.39,
+   "y": 352.95,
+   "cx": 316.39,
+   "cy": 352.95,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.96
+  },
+  {
+   "nome": "flores",
+   "x": 267.39,
+   "y": 351.42,
+   "cx": 267.39,
+   "cy": 351.42,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.12
+  },
+  {
+   "nome": "flores",
+   "x": 288.95,
+   "y": 353.23,
+   "cx": 288.95,
+   "cy": 353.23,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.91
+  },
+  {
+   "nome": "flores",
+   "x": 289.62,
+   "y": 349.23,
+   "cx": 289.62,
+   "cy": 349.23,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.13
+  },
+  {
+   "nome": "flores",
+   "x": 314.22,
+   "y": 363.22,
+   "cx": 314.22,
+   "cy": 363.22,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.97
+  },
+  {
+   "nome": "flores",
+   "x": 282.36,
+   "y": 327.45,
+   "cx": 282.36,
+   "cy": 327.45,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.04
+  },
+  {
+   "nome": "flores",
+   "x": 230.02,
+   "y": 351.53,
+   "cx": 230.02,
+   "cy": 351.53,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.97
+  },
+  {
+   "nome": "flores",
+   "x": 316.79,
+   "y": 366.1,
+   "cx": 316.79,
+   "cy": 366.1,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.05
+  },
+  {
+   "nome": "flores",
+   "x": 231.38,
+   "y": 323.26,
+   "cx": 231.38,
+   "cy": 323.26,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.06
+  },
+  {
+   "nome": "flores",
+   "x": 288.39,
+   "y": 366.33,
+   "cx": 288.39,
+   "cy": 366.33,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.02
+  },
+  {
+   "nome": "flores",
+   "x": 261.54,
+   "y": 332.27,
+   "cx": 261.54,
+   "cy": 332.27,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.07
+  },
+  {
+   "nome": "flores",
+   "x": 289.54,
+   "y": 370.51,
+   "cx": 289.54,
+   "cy": 370.51,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.92
+  },
+  {
+   "nome": "flores",
+   "x": 315.92,
+   "y": 325.51,
+   "cx": 315.92,
+   "cy": 325.51,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.91
+  },
+  {
+   "nome": "flores",
+   "x": 241.56,
+   "y": 330.57,
+   "cx": 241.56,
+   "cy": 330.57,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.98
+  },
+  {
+   "nome": "flores",
+   "x": 250.09,
+   "y": 312.94,
+   "cx": 250.09,
+   "cy": 312.94,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.13
+  },
+  {
+   "nome": "flores",
+   "x": 259.14,
+   "y": 350.32,
+   "cx": 259.14,
+   "cy": 350.32,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.9
+  },
+  {
+   "nome": "flores",
+   "x": 287.92,
+   "y": 354.21,
+   "cx": 287.92,
+   "cy": 354.21,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.96
+  },
+  {
+   "nome": "flores",
+   "x": 316.02,
+   "y": 319.83,
+   "cx": 316.02,
+   "cy": 319.83,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.93
+  },
+  {
+   "nome": "flores",
+   "x": 233.88,
+   "y": 330.5,
+   "cx": 233.88,
+   "cy": 330.5,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.01
+  },
+  {
+   "nome": "flores",
+   "x": 251.4,
+   "y": 368.58,
+   "cx": 251.4,
+   "cy": 368.58,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.89
+  },
+  {
+   "nome": "flores",
+   "x": 270.2,
+   "y": 319.49,
+   "cx": 270.2,
+   "cy": 319.49,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.09
+  },
+  {
+   "nome": "flores",
+   "x": 293.6,
+   "y": 301.19,
+   "cx": 293.6,
+   "cy": 301.19,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.06
+  },
+  {
+   "nome": "flores",
+   "x": 310.78,
+   "y": 298.15,
+   "cx": 310.78,
+   "cy": 298.15,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.08
+  },
+  {
+   "nome": "flores",
+   "x": 238.77,
+   "y": 351.6,
+   "cx": 238.77,
+   "cy": 351.6,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.93
+  },
+  {
+   "nome": "flores",
+   "x": 304.74,
+   "y": 313.03,
+   "cx": 304.74,
+   "cy": 313.03,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.06
+  },
+  {
+   "nome": "flores",
+   "x": 266.59,
+   "y": 309.64,
+   "cx": 266.59,
+   "cy": 309.64,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.89
+  },
+  {
+   "nome": "flores",
+   "x": 282.11,
+   "y": 324.08,
+   "cx": 282.11,
+   "cy": 324.08,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.94
+  },
+  {
+   "nome": "flores",
+   "x": 267.86,
+   "y": 356.68,
+   "cx": 267.86,
+   "cy": 356.68,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.85
+  },
+  {
+   "nome": "flores",
+   "x": 278.03,
+   "y": 361.88,
+   "cx": 278.03,
+   "cy": 361.88,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.1
+  },
+  {
+   "nome": "flores",
+   "x": 316.9,
+   "y": 300.93,
+   "cx": 316.9,
+   "cy": 300.93,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.11
+  },
+  {
+   "nome": "flores",
+   "x": 229.22,
+   "y": 319.95,
+   "cx": 229.22,
+   "cy": 319.95,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.03
+  },
+  {
+   "nome": "flores",
+   "x": 248.28,
+   "y": 302.43,
+   "cx": 248.28,
+   "cy": 302.43,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.9
+  },
+  {
+   "nome": "flores",
+   "x": 253.25,
+   "y": 354.77,
+   "cx": 253.25,
+   "cy": 354.77,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.04
+  },
+  {
+   "nome": "flores",
+   "x": 244.07,
+   "y": 298.66,
+   "cx": 244.07,
+   "cy": 298.66,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.89
+  },
+  {
+   "nome": "flores",
+   "x": 276.4,
+   "y": 301.45,
+   "cx": 276.4,
+   "cy": 301.45,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.89
+  },
+  {
+   "nome": "flores",
+   "x": 273.86,
+   "y": 312.07,
+   "cx": 273.86,
+   "cy": 312.07,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.87
+  },
+  {
+   "nome": "flores",
+   "x": 256.9,
+   "y": 353.03,
+   "cx": 256.9,
+   "cy": 353.03,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.97
+  },
+  {
+   "nome": "flores",
+   "x": 225.72,
+   "y": 304.13,
+   "cx": 225.72,
+   "cy": 304.13,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.04
+  },
+  {
+   "nome": "flores",
+   "x": 314.74,
+   "y": 298.27,
+   "cx": 314.74,
+   "cy": 298.27,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.96
+  },
+  {
+   "nome": "flores",
+   "x": 303.92,
+   "y": 364.01,
+   "cx": 303.92,
+   "cy": 364.01,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.88
+  },
+  {
+   "nome": "flores",
+   "x": 315.62,
+   "y": 310.72,
+   "cx": 315.62,
+   "cy": 310.72,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.97
+  },
+  {
+   "nome": "flores",
+   "x": 316.8,
+   "y": 322.27,
+   "cx": 316.8,
+   "cy": 322.27,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.06
+  },
+  {
+   "nome": "arvore",
+   "x": 272.11,
+   "y": 400.05,
+   "cx": 271.94,
+   "cy": 399.88,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.93
+  },
+  {
+   "nome": "arvore",
+   "x": 244.33,
+   "y": 399.21,
+   "cx": 244.16,
+   "cy": 399.04,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.88
+  },
+  {
+   "nome": "arvore",
+   "x": 247.45,
+   "y": 397.27,
+   "cx": 247.28,
+   "cy": 397.1,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.87
+  },
+  {
+   "nome": "arvore",
+   "x": 277.48,
+   "y": 398.93,
+   "cx": 277.31,
+   "cy": 398.76,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.01
+  },
+  {
+   "nome": "arvore",
+   "x": 289.12,
+   "y": 395.41,
+   "cx": 288.95,
+   "cy": 395.24,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.06
+  },
+  {
+   "nome": "arvore",
+   "x": 229.37,
+   "y": 396.01,
+   "cx": 229.2,
+   "cy": 395.84,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.01
+  },
+  {
+   "nome": "arvore",
+   "x": 254.13,
+   "y": 399.67,
+   "cx": 253.96,
+   "cy": 399.5,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.11
+  },
+  {
+   "nome": "arvore",
+   "x": 264.41,
+   "y": 397.31,
+   "cx": 264.24,
+   "cy": 397.14,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.1
+  },
+  {
+   "nome": "arvore",
+   "x": 229.08,
+   "y": 399.85,
+   "cx": 228.91,
+   "cy": 399.68,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.11
+  },
+  {
+   "nome": "arvore",
+   "x": 226.25,
+   "y": 388.57,
+   "cx": 226.08,
+   "cy": 388.4,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.86
+  },
+  {
+   "nome": "arvore",
+   "x": 290.49,
+   "y": 398.67,
+   "cx": 290.32,
+   "cy": 398.5,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.88
+  },
+  {
+   "nome": "arvore",
+   "x": 267.98,
+   "y": 396.31,
+   "cx": 267.81,
+   "cy": 396.14,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "arvore",
+   "x": 280.21,
+   "y": 395.1,
+   "cx": 280.04,
+   "cy": 394.93,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.07
+  },
+  {
+   "nome": "arvore",
+   "x": 260.88,
+   "y": 395.19,
+   "cx": 260.71,
+   "cy": 395.02,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.95
+  },
+  {
+   "nome": "arvore",
+   "x": 254.15,
+   "y": 394.37,
+   "cx": 253.98,
+   "cy": 394.2,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.13
+  },
+  {
+   "nome": "arvore",
+   "x": 284.53,
+   "y": 400.84,
+   "cx": 284.36,
+   "cy": 400.67,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.88
+  },
+  {
+   "nome": "arvore",
+   "x": 294.59,
+   "y": 398.36,
+   "cx": 294.42,
+   "cy": 398.19,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.9
+  },
+  {
+   "nome": "arvore",
+   "x": 257.94,
+   "y": 398.66,
+   "cx": 257.77,
+   "cy": 398.49,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.12
+  },
+  {
+   "nome": "arvore",
+   "x": 235.29,
+   "y": 397.33,
+   "cx": 235.12,
+   "cy": 397.16,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.86
+  },
+  {
+   "nome": "arvore",
+   "x": 240.45,
+   "y": 396.63,
+   "cx": 240.28,
+   "cy": 396.46,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.06
+  },
+  {
+   "nome": "arvore",
+   "x": 257.41,
+   "y": 392.23,
+   "cx": 257.24,
+   "cy": 392.06,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.14
+  },
+  {
+   "nome": "arvore",
+   "x": 239.16,
+   "y": 400.49,
+   "cx": 238.99,
+   "cy": 400.32,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.93
+  },
+  {
+   "nome": "flores",
+   "x": 224.45,
+   "y": 381.7,
+   "cx": 224.45,
+   "cy": 381.7,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.03
+  },
+  {
+   "nome": "flores",
+   "x": 230.67,
+   "y": 390.27,
+   "cx": 230.67,
+   "cy": 390.27,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.15
+  },
+  {
+   "nome": "flores",
+   "x": 229.34,
+   "y": 388.24,
+   "cx": 229.34,
+   "cy": 388.24,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.06
+  },
+  {
+   "nome": "flores",
+   "x": 224.43,
+   "y": 375.66,
+   "cx": 224.43,
+   "cy": 375.66,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.02
+  },
+  {
+   "nome": "flores",
+   "x": 296.42,
+   "y": 397.08,
+   "cx": 296.42,
+   "cy": 397.08,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.04
+  },
+  {
+   "nome": "flores",
+   "x": 284.88,
+   "y": 395.67,
+   "cx": 284.88,
+   "cy": 395.67,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.96
+  },
+  {
+   "nome": "flores",
+   "x": 281.61,
+   "y": 400.89,
+   "cx": 281.61,
+   "cy": 400.89,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.14
+  },
+  {
+   "nome": "flores",
+   "x": 229.43,
+   "y": 393.17,
+   "cx": 229.43,
+   "cy": 393.17,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.15
+  },
+  {
+   "nome": "flores",
+   "x": 275.24,
+   "y": 398.82,
+   "cx": 275.24,
+   "cy": 398.82,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.91
+  },
+  {
+   "nome": "flores",
+   "x": 236.23,
+   "y": 400.91,
+   "cx": 236.23,
+   "cy": 400.91,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.1
+  },
+  {
+   "nome": "flores",
+   "x": 256.56,
+   "y": 395.47,
+   "cx": 256.56,
+   "cy": 395.47,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.94
+  },
+  {
+   "nome": "flores",
+   "x": 287.65,
+   "y": 376.93,
+   "cx": 287.65,
+   "cy": 376.93,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.02
+  },
+  {
+   "nome": "flores",
+   "x": 259.95,
+   "y": 397.49,
+   "cx": 259.95,
+   "cy": 397.49,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.01
+  },
+  {
+   "nome": "flores",
+   "x": 291.87,
+   "y": 378.76,
+   "cx": 291.87,
+   "cy": 378.76,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.91
+  },
+  {
+   "nome": "flores",
+   "x": 279.44,
+   "y": 397.84,
+   "cx": 279.44,
+   "cy": 397.84,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.94
+  },
+  {
+   "nome": "flores",
+   "x": 258.1,
+   "y": 395.81,
+   "cx": 258.1,
+   "cy": 395.81,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.15
+  },
+  {
+   "nome": "flores",
+   "x": 233.96,
+   "y": 398.34,
+   "cx": 233.96,
+   "cy": 398.34,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.02
+  },
+  {
+   "nome": "flores",
+   "x": 292.54,
+   "y": 395.68,
+   "cx": 292.54,
+   "cy": 395.68,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.14
+  },
+  {
+   "nome": "flores",
+   "x": 277.33,
+   "y": 395.61,
+   "cx": 277.33,
+   "cy": 395.61,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.13
+  },
+  {
+   "nome": "flores",
+   "x": 269.06,
+   "y": 400.18,
+   "cx": 269.06,
+   "cy": 400.18,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.12
+  },
+  {
+   "nome": "flores",
+   "x": 296.64,
+   "y": 390.38,
+   "cx": 296.64,
+   "cy": 390.38,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.87
+  },
+  {
+   "nome": "flores",
+   "x": 267.05,
+   "y": 400.52,
+   "cx": 267.05,
+   "cy": 400.52,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.87
+  },
+  {
+   "nome": "flores",
+   "x": 241.15,
+   "y": 398.82,
+   "cx": 241.15,
+   "cy": 398.82,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.05
+  },
+  {
+   "nome": "flores",
+   "x": 264.84,
+   "y": 399.92,
+   "cx": 264.84,
+   "cy": 399.92,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.12
+  },
+  {
+   "nome": "flores",
+   "x": 262.11,
+   "y": 398.29,
+   "cx": 262.11,
+   "cy": 398.29,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.07
+  },
+  {
+   "nome": "flores",
+   "x": 232.34,
+   "y": 394.87,
+   "cx": 232.34,
+   "cy": 394.87,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.09
+  },
+  {
+   "nome": "flores",
+   "x": 234.68,
+   "y": 395.59,
+   "cx": 234.68,
+   "cy": 395.59,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.91
+  },
+  {
+   "nome": "flores",
+   "x": 297.89,
+   "y": 388.42,
+   "cx": 297.89,
+   "cy": 388.42,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.09
+  },
+  {
+   "nome": "flores",
+   "x": 279.92,
+   "y": 400.34,
+   "cx": 279.92,
+   "cy": 400.34,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "flores",
+   "x": 225.82,
+   "y": 375.91,
+   "cx": 225.82,
+   "cy": 375.91,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.03
+  },
+  {
+   "nome": "flores",
+   "x": 289.34,
+   "y": 381.21,
+   "cx": 289.34,
+   "cy": 381.21,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.08
+  },
+  {
+   "nome": "flores",
+   "x": 273.99,
+   "y": 396.35,
+   "cx": 273.99,
+   "cy": 396.35,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.97
+  },
+  {
+   "nome": "flores",
+   "x": 248.45,
+   "y": 377.39,
+   "cx": 248.45,
+   "cy": 377.39,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.87
+  },
+  {
+   "nome": "flores",
+   "x": 272.51,
+   "y": 398.39,
+   "cx": 272.51,
+   "cy": 398.39,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.1
+  },
+  {
+   "nome": "flores",
+   "x": 228.07,
+   "y": 397.06,
+   "cx": 228.07,
+   "cy": 397.06,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.98
+  },
+  {
+   "nome": "flores",
+   "x": 230.49,
+   "y": 397.42,
+   "cx": 230.49,
+   "cy": 397.42,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.87
+  },
+  {
+   "nome": "flores",
+   "x": 257.5,
+   "y": 389.44,
+   "cx": 257.5,
+   "cy": 389.44,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.99
+  },
+  {
+   "nome": "flores",
+   "x": 293.06,
+   "y": 380.51,
+   "cx": 293.06,
+   "cy": 380.51,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": false,
+   "sombra": false,
+   "escala": 1.11
+  },
+  {
+   "nome": "flores",
+   "x": 286.55,
+   "y": 395.73,
+   "cx": 286.55,
+   "cy": 395.73,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.88
+  },
+  {
+   "nome": "flores",
+   "x": 297.27,
+   "y": 379.8,
+   "cx": 297.27,
+   "cy": 379.8,
+   "w": 0.05,
+   "h": 0.05,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.02
+  },
+  {
+   "nome": "arvore",
+   "x": 284.64,
+   "y": 284.44,
+   "cx": 284.47,
+   "cy": 284.27,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.03
+  },
+  {
+   "nome": "arvore",
+   "x": 282.45,
+   "y": 286.91,
+   "cx": 282.28,
+   "cy": 286.74,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.15
+  },
+  {
+   "nome": "arvore",
+   "x": 284.71,
+   "y": 279.49,
+   "cx": 284.54,
+   "cy": 279.32,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.87
+  },
+  {
+   "nome": "arvore",
+   "x": 280.67,
+   "y": 289.5,
+   "cx": 280.5,
+   "cy": 289.33,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.93
+  },
+  {
+   "nome": "arvore",
+   "x": 280.3,
+   "y": 280.42,
+   "cx": 280.13,
+   "cy": 280.25,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.86
+  },
+  {
+   "nome": "arvore",
+   "x": 285.59,
+   "y": 276.3,
+   "cx": 285.42,
+   "cy": 276.13,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.0
+  },
+  {
+   "nome": "arvore",
+   "x": 289.16,
+   "y": 276.51,
+   "cx": 288.99,
+   "cy": 276.34,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": true,
+   "sombra": false,
+   "escala": 0.95
+  },
+  {
+   "nome": "arvore",
+   "x": 285.24,
+   "y": 288.23,
+   "cx": 285.07,
+   "cy": 288.06,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.11
+  },
+  {
+   "nome": "arvore",
+   "x": 281.68,
+   "y": 283.25,
+   "cx": 281.51,
+   "cy": 283.08,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": true,
+   "sombra": false,
+   "escala": 1.15
+  },
+  {
+   "nome": "arvore",
+   "x": 284.44,
+   "y": 291.12,
+   "cx": 284.27,
+   "cy": 290.95,
+   "w": 0.34,
+   "h": 0.34,
+   "flip": false,
+   "sombra": false,
+   "escala": 0.99
+  }
  ],
  "guardas": [
-  {"nome":"Jorge, Soldado","rota":[[268.4,298.4],[288.5,298.8],[289.1,329.6],[268.3,329.6]],"face":"S"},
-  {"nome":"Marcos, Soldado","rota":[[280.2,366.6],[304.6,366.1],[289.7,360.1]],"face":"N"},
-  {"nome":"Tiago, Cabo","rota":[[288.4,294.7]],"face":"S"},
-  {"nome":"Bruno, Soldado","rota":[[313.4,340.5]],"face":"S"},
-  {"nome":"Helena, Sargento","rota":[[308.5,330.5],[308.6,299.3],[290.3,299.5],[290.5,329.6]],"face":"S"},
-  {"nome":"Valéria, Tenente","rota":[[288.5,356.9],[289.3,350.4],[296.9,354.5]],"face":"N"},
-  {"nome":"Otávio, Tenente","rota":[[284.7,357.8],[281.9,349.9],[285.7,350]],"face":"N"},
-  {"nome":"Davi, Soldado","rota":[[267.3,295.3],[310.9,295.2]],"face":"S"},
-  {"nome":"Lúcia, Cabo","rota":[[313.8,345.9]],"face":"S"},
-  {"nome":"Renan, Sargento","rota":[[313.1,372.7],[312.6,296.6]],"face":"S"}
+  {
+   "nome": "Jorge, Soldado",
+   "rota": [
+    [
+     256,
+     306.5
+    ],
+    [
+     285,
+     306.5
+    ],
+    [
+     288,
+     317.5
+    ],
+    [
+     257,
+     317.5
+    ]
+   ],
+   "face": "S"
+  },
+  {
+   "nome": "Marcos, Soldado",
+   "rota": [
+    [
+     228,
+     315.5
+    ],
+    [
+     249,
+     315.5
+    ],
+    [
+     249,
+     317
+    ],
+    [
+     228,
+     317
+    ]
+   ],
+   "face": "N"
+  },
+  {
+   "nome": "Tiago, Cabo",
+   "rota": [
+    [
+     286.3,
+     294.3
+    ]
+   ],
+   "face": "S"
+  },
+  {
+   "nome": "Bruno, Soldado",
+   "rota": [
+    [
+     320.4,
+     340.2
+    ]
+   ],
+   "face": "S"
+  },
+  {
+   "nome": "Helena, Sargento",
+   "rota": [
+    [
+     293,
+     307.5
+    ],
+    [
+     314,
+     307.5
+    ],
+    [
+     314,
+     318.4
+    ],
+    [
+     293,
+     318.4
+    ]
+   ],
+   "face": "S"
+  },
+  {
+   "nome": "Valéria, Tenente",
+   "rota": [
+    [
+     235.4,
+     316.5
+    ],
+    [
+     235.4,
+     319.4
+    ]
+   ],
+   "face": "N"
+  },
+  {
+   "nome": "Otávio, Tenente",
+   "rota": [
+    [
+     240.8,
+     323.2
+    ]
+   ],
+   "face": "N"
+  },
+  {
+   "nome": "Davi, Soldado",
+   "rota": [
+    [
+     294,
+     292.9
+    ],
+    [
+     311,
+     293.9
+    ]
+   ],
+   "face": "S"
+  },
+  {
+   "nome": "Lúcia, Cabo",
+   "rota": [
+    [
+     320.4,
+     345.8
+    ]
+   ],
+   "face": "S"
+  },
+  {
+   "nome": "Renan, Sargento",
+   "rota": [
+    [
+     219.6,
+     339.6
+    ]
+   ],
+   "face": "S"
+  },
+  {
+   "nome": "Sérgio, Soldado",
+   "rota": [
+    [
+     261.4,
+     374.4
+    ]
+   ],
+   "face": "S"
+  },
+  {
+   "nome": "Íris, Cabo",
+   "rota": [
+    [
+     219.6,
+     334.2
+    ]
+   ],
+   "face": "S"
+  },
+  {
+   "nome": "Caetano, Mestre de Armas",
+   "rota": [
+    [
+     307.4,
+     356.4
+    ]
+   ],
+   "face": "S"
+  }
  ],
  "viajante": [
-  [277.6,286.3],
-  [300.8,289.4],
-  [289.6,290.5],
-  [288.8,342.5],
-  [307.7,343.4],
-  [272,343.1],
-  [288.9,342.5],
-  [288.1,291]
+  [
+   288.8,
+   290
+  ],
+  [
+   288.8,
+   330.4
+  ],
+  [
+   282.8,
+   330.4
+  ],
+  [
+   282.8,
+   343.2
+  ],
+  [
+   315,
+   343.2
+  ],
+  [
+   282.8,
+   343.2
+  ],
+  [
+   282.8,
+   330.4
+  ],
+  [
+   288.8,
+   330.4
+  ]
  ],
- "pescador": [316.8,288.8],
+ "pescador": [
+  305.4,
+  279.6
+ ],
  "moradores": [
-  {"nome":"Dona Berta, a Padeira","modelo":"taverneira","casa":"casa_nadira","pos":[271.8,313.8]},
-  {"nome":"Joana, a Tecelã","modelo":"vendedora","casa":"casa_tarek","pos":[294,316.7]},
-  {"nome":"Caio, o Lenhador","modelo":"carregador","rota":[[307.8,370.8],[271.1,370.4]]},
-  {"nome":"Zaira, a Aguadeira","modelo":"aguadeira","casa":"casa_zaira","pos":[302,326.1]},
-  {"nome":"Nadira, a Vendedora","modelo":"vendedora","casa":"loja","pos":[273.4,324]},
-  {"nome":"Samira, a Oleira","modelo":"anfora","casa":"casa_samira","pos":[278.6,314.8]},
-  {"nome":"Tarek, o Carregador","modelo":"carregador","casa":"casa_9","pos":[307.5,313.5]},
-  {"nome":"Borin, o Ferreiro","modelo":"ferreiro","casa":"ferraria","pos":[282.8,324.4]},
-  {"nome":"Aveline, a Druida","modelo":"sacerdotisa","casa":"casa_lira","pos":[293.3,325.1]},
-  {"nome":"Corvin, o Escriba","modelo":"fregues","casa":"casa_elyra","pos":[305.8,334.6]},
-  {"nome":"Dona Hilda, a Cozinheira","modelo":"taverneira","casa":"casa_9","pos":[302.7,314.3]},
-  {"nome":"Tobias, o Lenhador","modelo":"viajante","casa":"casa_12","pos":[296,304.5]},
-  {"nome":"Rufus, o Lenhador","modelo":"fregues","rota":[[309.7,370.6],[309.5,344.5]]},
-  {"nome":"Mara, a Costureira","modelo":"vendedora","casa":"casa_tarek","pos":[295.4,313.7]},
-  {"nome":"Ilsa, a Lavadeira","modelo":"aguadeira","rota":[[268.9,342.6],[269.7,370]]}
+  {
+   "nome": "Dona Berta, a Padeira",
+   "modelo": "taverneira",
+   "casa": "casa_nadira",
+   "pos": [
+    308.8,
+    323.8
+   ]
+  },
+  {
+   "nome": "Joana, a Tecelã",
+   "modelo": "vendedora",
+   "casa": "casa_tarek",
+   "pos": [
+    307,
+    315.7
+   ]
+  },
+  {
+   "nome": "Caio, o Lenhador",
+   "modelo": "carregador",
+   "rota": [
+    [
+     263,
+     349
+    ],
+    [
+     263,
+     370
+    ],
+    [
+     276,
+     369
+    ],
+    [
+     263,
+     369
+    ]
+   ]
+  },
+  {
+   "nome": "Zaira, a Aguadeira",
+   "modelo": "aguadeira",
+   "casa": "casa_zaira",
+   "pos": [
+    269,
+    302.1
+   ]
+  },
+  {
+   "nome": "Nadira, a Vendedora",
+   "modelo": "vendedora",
+   "casa": "loja",
+   "pos": [
+    298.4,
+    323
+   ]
+  },
+  {
+   "nome": "Samira, a Oleira",
+   "modelo": "anfora",
+   "casa": "casa_samira",
+   "pos": [
+    295.6,
+    313.8
+   ]
+  },
+  {
+   "nome": "Tarek, o Carregador",
+   "modelo": "carregador",
+   "casa": "casa_9",
+   "pos": [
+    300.5,
+    333.5
+   ]
+  },
+  {
+   "nome": "Borin, o Ferreiro",
+   "modelo": "ferreiro",
+   "casa": "ferraria",
+   "pos": [
+    298.8,
+    301.4
+   ]
+  },
+  {
+   "nome": "Aveline, a Druida",
+   "modelo": "sacerdotisa",
+   "casa": "casa_lira",
+   "pos": [
+    279.3,
+    301.1
+   ]
+  },
+  {
+   "nome": "Corvin, o Escriba",
+   "modelo": "fregues",
+   "casa": "casa_elyra",
+   "pos": [
+    259.8,
+    300.6
+   ]
+  },
+  {
+   "nome": "Dona Hilda, a Cozinheira",
+   "modelo": "taverneira",
+   "casa": "casa_9",
+   "pos": [
+    295.7,
+    334.3
+   ]
+  },
+  {
+   "nome": "Tobias, o Lenhador",
+   "modelo": "viajante",
+   "casa": "casa_12",
+   "pos": [
+    310,
+    302.5
+   ]
+  },
+  {
+   "nome": "Rufus, o Lenhador",
+   "modelo": "fregues",
+   "rota": [
+    [
+     291.4,
+     349
+    ],
+    [
+     291.4,
+     369.8
+    ],
+    [
+     303,
+     369.8
+    ],
+    [
+     291.4,
+     369.8
+    ]
+   ]
+  },
+  {
+   "nome": "Mara, a Costureira",
+   "modelo": "vendedora",
+   "casa": "casa_tarek",
+   "pos": [
+    308.4,
+    312.7
+   ]
+  },
+  {
+   "nome": "Ilsa, a Lavadeira",
+   "modelo": "aguadeira",
+   "rota": [
+    [
+     226,
+     348.4
+    ],
+    [
+     246,
+     348.4
+    ],
+    [
+     246,
+     351.6
+    ],
+    [
+     246,
+     348.4
+    ]
+   ]
+  },
+  {
+   "nome": "Selene, a Boticária",
+   "modelo": "sacerdotisa",
+   "casa": "botica"
+  },
+  {
+   "nome": "Rubi, a Joalheira",
+   "modelo": "vendedora",
+   "casa": "joalheiro"
+  },
+  {
+   "nome": "Anselmo, o Carteiro",
+   "modelo": "viajante",
+   "casa": "correio"
+  },
+  {
+   "nome": "Iara, a Peixeira",
+   "modelo": "aguadeira",
+   "casa": "peixaria"
+  },
+  {
+   "nome": "Breno, o Cavalariço",
+   "modelo": "carregador",
+   "casa": "estabulo"
+  },
+  {
+   "nome": "Lívia, a Feirante",
+   "modelo": "vendedora",
+   "rota": [
+    [
+     267.4,
+     333.6
+    ],
+    [
+     271.6,
+     333.6
+    ]
+   ]
+  },
+  {
+   "nome": "Matias, o Feirante",
+   "modelo": "fregues",
+   "rota": [
+    [
+     285.4,
+     333.6
+    ],
+    [
+     289.4,
+     333.6
+    ]
+   ]
+  },
+  {
+   "nome": "Olavo, o Moleiro",
+   "modelo": "carregador",
+   "rota": [
+    [
+     251.5,
+     382
+    ],
+    [
+     251.5,
+     376
+    ]
+   ]
+  }
  ],
- "dorme": {"Caio, o Lenhador":"casa_12","Zaira, a Aguadeira":"casa_zaira","Samira, a Oleira":"casa_samira","Tarek, o Carregador":"casa_9","Aveline, a Druida":"casa_lira","Dona Hilda, a Cozinheira":"casa_9","Tobias, o Lenhador":"casa_12","Rufus, o Lenhador":"casa_9","Ilsa, a Lavadeira":"casa_samira"},
+ "dorme": {
+  "Caio, o Lenhador": "morada_caio",
+  "Zaira, a Aguadeira": "casa_zaira",
+  "Samira, a Oleira": "casa_samira",
+  "Tarek, o Carregador": "morada_tarek",
+  "Aveline, a Druida": "casa_lira",
+  "Dona Hilda, a Cozinheira": "morada_hilda",
+  "Tobias, o Lenhador": "morada_tobias",
+  "Rufus, o Lenhador": "morada_rufus",
+  "Ilsa, a Lavadeira": "morada_ilsa",
+  "Lívia, a Feirante": "morada_bento",
+  "Matias, o Feirante": "morada_marlon",
+  "Olavo, o Moleiro": "celeiro",
+  "Breno, o Cavalariço": "estabulo"
+ },
  "bonecos": [
-  [282.9,338.7]
+  [
+   244.6,
+   316.4
+  ],
+  [
+   308.6,
+   357.8
+  ],
+  [
+   311.4,
+   357.8
+  ]
  ],
- "praca": {"centro":[287.4,285.9],"avenida":289,"caminho":[[289,298.7],[303.8,343],[278,346.5],[278,362]]},
- "plantacao": [300.3,287.9],
- "criadouro": [266.9,288],
- "runas": {"agua":[297,275.8],"terra":[276.4,281.9],"raio":[290,275.9],"vento":[287.1,276.3],"natureza":[278.3,279.9],"gelo":[293.1,275.3],"fogo":[284.2,277.3],"lava":[281.6,278.4]}
+ "praca": {
+  "centro": [
+   284.4,
+   337.6
+  ],
+  "avenida": 289,
+  "caminho": [
+   [
+    288.8,
+    330.4
+   ],
+   [
+    284.4,
+    337.6
+   ]
+  ]
+ },
+ "plantacao": [
+  231,
+  379
+ ],
+ "criadouro": [
+  271,
+  389
+ ],
+ "runas": {
+  "agua": [
+   291.4,
+   283.4
+  ],
+  "terra": [
+   281.4,
+   281.9
+  ],
+  "raio": [
+   292.4,
+   276.8
+  ],
+  "vento": [
+   287.1,
+   275.6
+  ],
+  "natureza": [
+   283.6,
+   279.4
+  ],
+  "gelo": [
+   295.4,
+   276.2
+  ],
+  "fogo": [
+   285.0,
+   277.3
+  ],
+  "lava": [
+   281.6,
+   277.4
+  ]
+ },
+ "plantacoes": [
+  [
+   231,
+   379
+  ],
+  [
+   241,
+   379
+  ],
+  [
+   272,
+   379
+  ],
+  [
+   282,
+   379
+  ]
+ ],
+ "criadouros": [
+  [
+   271,
+   389
+  ],
+  [
+   278,
+   389
+  ],
+  [
+   285,
+   389
+  ],
+  [
+   292,
+   389
+  ]
+ ],
+ "cemiterio": [
+  271.5,
+  286.5
+ ],
+ "portal": [
+  257.5,
+  343.5
+ ]
 }

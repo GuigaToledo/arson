@@ -1,5 +1,20 @@
 [
  {
+  "versao": "0.26.93",
+  "data": "2026-12-25",
+  "titulo": "Cidade medieval nova",
+  "itens": [
+   "A cidade foi refeita do zero: muralha de pedra com torres e portões, castelo, catedral, praça com fonte e feira, ruas de pedra e bairros com estilo próprio.",
+   "São 29 fachadas diferentes, com telhados de telha, ardósia, palha e tábua, placas entalhadas e janelas que se acendem à noite.",
+   "Todo morador tem casa e cada serviço tem a sua loja. Novas: a Botica da Selene (poções), a Joalheria da Rubi (anéis e amuletos), a peixaria, o correio e o estábulo.",
+   "Porto novo no lago do norte, com píeres de madeira, barcos e pescadores. Fazendas ao sul, com moinho.",
+   "Quatro plantações de papiro e quatro criadouros de aranha na cidade. O papiro agora ocupa o terreno inteiro: 36 canteiros em cada um.",
+   "Cinco casas à venda, de tamanhos e preços diferentes: do Beco (1.500 de ouro, 40 espaços) à Mansão do Lago (30.000 de ouro, 220 espaços). Quem já tinha casa continua com ela.",
+   "Os moradores andam pelas ruas, e não mais em linha reta pelas paredes.",
+   "O site do jogo agora fica em www.guigatoledo.com.br/Arson."
+  ]
+ },
+ {
   "versao": "0.26.92",
   "data": "2026-12-25",
   "titulo": "Só conjuntos novos",

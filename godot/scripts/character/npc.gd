@@ -93,6 +93,22 @@ func ir_por(pontos: Array, ao_chegar := Callable()) -> void:
 	_wait = 0.0
 
 
+## Dormindo (longe de todos os jogadores, perf.gd) ele não anda quadro a quadro: a rotina o adianta uma vez por segundo.
+func adiantar(seg: float) -> void:
+	var resta := maxf(walk_speed, 40.0) * seg
+	while resta > 0.0 and not _caminho.is_empty():
+		var alvo: Vector2 = _caminho[0]
+		var falta := global_position.distance_to(alvo)
+		if falta > resta:
+			global_position = global_position.move_toward(alvo, resta)
+			return
+		global_position = alvo
+		resta -= falta
+		_caminho.pop_front()
+		if _caminho.is_empty() and _ao_chegar.is_valid():
+			_ao_chegar.call()
+
+
 func parar_caminho() -> void:
 	_solto = 0.0
 	_caminho = []

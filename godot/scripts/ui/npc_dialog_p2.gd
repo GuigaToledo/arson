@@ -132,7 +132,7 @@ func _papelaria() -> Array:
 			continue
 		var preco := 2 + faixa / 4
 		out.append({"id": "semente_%d" % faixa, "nome": "Semente de %s" % Livros.nome(faixa), "loot": "semente_%d" % faixa, "grupo": "Sementes", "preco": preco, "cada": true,
-			"texto": "Plante na plantação, fora do portão norte da cidade.\nVocê tem %s." % Posses.texto(player, "semente_%d" % faixa),
+			"texto": "Plante na plantação, nas fazendas, fora do portão sul da cidade.\nVocê tem %s." % Posses.texto(player, "semente_%d" % faixa),
 			"acoes": [["Comprar 5", func(): _comprar_semente(faixa, 5), true, _ouro() >= preco * 5], ["1", func(): _comprar_semente(faixa, 1), false, _ouro() >= preco], ["20", func(): _comprar_semente(faixa, 20), false, _ouro() >= preco * 20]]})
 	for faixa: int in Aranhas.FAIXAS:
 		if Livros.cultivo(player) >= faixa and Loot.DATA.has("folha_%d" % faixa):
@@ -400,10 +400,12 @@ func _oficio() -> void:
 					Tut.dar_ferramentas(player)
 					call("_render", "Picareta, martelo, kit de joalheiro, machado, pilão, pena e tinta, tesoura e a rede. Agora as aulas: Zaira (papel e livros), Corvin (escrita) e Aveline (junção). Depois faça o conjunto nível 1 a 10."))
 			_vitrine(_ferramentas())
+		"joalheiro":
+			_vitrine(_ferramentas().filter(func(f): return ["kit_joalheiro", "bancada", Joalheria.FERRAMENTA].has(str(f.id))))
 		"biblioteca":
 			_licao_do_laco()
 			_aula("aula_escrita", "pena_tinta", "Escrever e encantar livros", "Escreva as páginas com folhas de papel (a Zaira faz). Cada página dá força a um tipo de magia.", "Escreva as páginas com folhas de papel (Zaira faz). Cada página dá força a um tipo de magia. A escrivaninha fica aqui, na biblioteca.")
 		"druida":
 			_aula("aula_uniao", "varinha", "Juntar e encantar varinhas", "O corpo vem da serraria do Tobias ou da bigorna do Borin; a pedra, da joalheria. A junção se faz na minha casa.", "Traga o corpo da varinha (serraria do Tobias ou bigorna do Borin) e a pedra. A junção e o encantamento se fazem na minha casa.")
 		"papelaria":
-			_aula("aula_papel", "pilao", "Fazer papel e livros", "O papiro vira fibra no pilão, a fibra vira folha na prensa e as folhas viram livro.", "Muito bem. O pilão e a prensa ficam aqui na minha casa; a plantação, fora do portão norte da cidade.")
+			_aula("aula_papel", "pilao", "Fazer papel e livros", "O papiro vira fibra no pilão, a fibra vira folha na prensa e as folhas viram livro.", "Muito bem. O pilão e a prensa ficam aqui na minha casa; a plantação, nas fazendas, fora do portão sul da cidade.")

@@ -29,7 +29,7 @@ jobs:
 
       - name: Montar o site
         run: |
-          cp godot/web/index.html godot/web/atualizacoes.html godot/web/wiki.html godot/web/site.css godot/web/changelog.json .
+          cp godot/web/index.html godot/web/atualizacoes.html godot/web/wiki.html godot/web/site.css godot/web/casa.js godot/web/changelog.json .
           python3 ferramentas/gerar_wiki.py wiki.json
           echo "{\"v\":\"${GITHUB_SHA::7}\"}" > version.json
 
@@ -37,7 +37,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add -A index.html atualizacoes.html wiki.html site.css changelog.json wiki.json version.json godot/assets arte
+          git add -A index.html atualizacoes.html wiki.html site.css casa.js changelog.json wiki.json version.json godot/assets arte
           if git diff --cached --quiet; then echo "Nada mudou"; exit 0; fi
           git commit -m "build: site (${GITHUB_SHA::7})"
           for i in 1 2 3; do git pull --rebase origin main && git push && break; sleep 5; done

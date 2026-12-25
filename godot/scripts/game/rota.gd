@@ -172,7 +172,7 @@ func _montar_mundo() -> void:
 					_grade.set_point_weight_scale(t, BEIRA)
 			else:
 				_grade.set_point_weight_scale(t, CASA if c == casa else FORA)
-			if cidade.has_point(t):
+			if isl.sem_mato(t):
 				continue   # a cidade e o entorno da muralha não têm mato
 			var s := Decor.solido(_map, x, y, String.chr(c))
 			if s.z > 0.0:
@@ -360,7 +360,7 @@ func _fechar_cidade() -> void:
 
 ## Um ponto da rua, na cidade (onde se chega pelos portais de volta).
 func _rua() -> Vector2:
-	return _portais_do_mundo[0] + Vector2(3.0, 0.0) if not _portais_do_mundo.is_empty() else Vector2(289.0, 343.0)
+	return _portais_do_mundo[0] + Vector2(3.0, 0.0) if not _portais_do_mundo.is_empty() else Vector2(284.5, 342.5)
 
 
 # ------------------------------------------------------------ bloqueios achados andando

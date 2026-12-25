@@ -1,0 +1,12 @@
+# Site do jogo em www.guigatoledo.com.br/Arson (plano grátis). Publicar: cd servidor/site && node ../node_modules/wrangler/bin/wrangler.js deploy
+name = "arson-site"
+main = "index.js"
+compatibility_date = "2025-01-01"
+workers_dev = false
+preview_urls = false
+routes = [
+  { pattern = "www.guigatoledo.com.br/Arson*", zone_name = "guigatoledo.com.br" },
+  { pattern = "www.guigatoledo.com.br/arson*", zone_name = "guigatoledo.com.br" },
+  { pattern = "guigatoledo.com.br/Arson*", zone_name = "guigatoledo.com.br" },
+  { pattern = "guigatoledo.com.br/arson*", zone_name = "guigatoledo.com.br" },
+]

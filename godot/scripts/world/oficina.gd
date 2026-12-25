@@ -29,7 +29,7 @@ var elemento := ""  # das pedras rúnicas
 const BANCADA_FERRARIA := Vector2(5.9, 2.7)
 const BANCADA_TAM := Vector2(1.6, 0.8)
 var em_casa := false
-var lugar := 0        # qual criadouro ou plantação (0 = o da cidade)
+var lugar := 0        # qual criadouro ou plantação (0 a -3 = os da cidade)
 var sitio: Node2D     # o desenho dele
 var _segunda := ""  # segunda gema do colar
 
@@ -75,11 +75,20 @@ static func pedras(isl: Node2D) -> void:
 
 
 static func criadouro(isl: Node2D) -> void:
-	sitio_em(isl, "criadouro", 0, _area_livre(isl, _lugar("criadouro", CRIADOURO), Construcoes.KITS.criadouro.meia))
+	_da_cidade(isl, "criadouro", CRIADOURO)
 
 
 static func plantacao(isl: Node2D) -> void:
-	sitio_em(isl, "plantacao", 0, _area_livre(isl, _lugar("plantacao", PLANTACAO), Construcoes.KITS.plantacao.meia))
+	_da_cidade(isl, "plantacao", PLANTACAO)
+
+
+## Os lugares da cidade: 0 é o de sempre (cidade.json "criadouro" e "plantacao", que o editor muda); os outros têm os números -1, -2 e -3
+## (cidade.json "criadouros" e "plantacoes", a partir do segundo). Cada um guarda as próprias aranhas ou plantas.
+static func _da_cidade(isl: Node2D, qual: String, padrao: Vector2) -> void:
+	var pontos := [_lugar(qual, padrao)]
+	pontos.append_array(CityData.pontos(CityData.lista("criadouros" if qual == "criadouro" else "plantacoes").slice(1)))
+	for i in mini(pontos.size(), Aranhas.DA_CIDADE):
+		sitio_em(isl, qual, -i, _area_livre(isl, pontos[i], Construcoes.KITS[qual].meia))
 
 
 ## Ergue um criadouro ou plantação com o centro em `centro`: o desenho (sitio.gd) e a estação, que fica no portão.
@@ -212,6 +221,7 @@ static func canto_livre(moveis: Array, tam: Vector2, pular := 0) -> Vector2:
 
 func _ready() -> void:
 	add_to_group("oficinas")
+	material = DayNight.aceso()  # o nome no chão não escurece à noite
 	if tipo == "runa":
 		add_child(Sitio.desenho("runa_" + elemento))
 		var luz := LightKit.make(Runas.cor_el(elemento), 0.55, 0.55, false, 0.25)

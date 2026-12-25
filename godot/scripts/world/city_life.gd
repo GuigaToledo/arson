@@ -4,8 +4,9 @@ extends Node
 ##   dia (06h–18h): cada um nos seus afazeres, como sempre
 ##   fim de tarde (18h–23h30): roda na praça da fogueira, com o bardo e fofocas
 ##   madrugada (23h30–06h): cada um em casa
-## O caminho segue as ruas: porta de casa → rua → avenida → praça.
+## O caminho segue as ruas (ruas.gd): porta de casa → rua → praça.
 
+const Ruas := preload("res://scripts/world/ruas.gd")
 const FOFOCAS := [
 	"Viu os acampamentos lá fora? Dizem que tem baú cheio.",
 	"O Brann aumentou o preço da poção de novo, aposto.",
@@ -68,7 +69,7 @@ func _casa_pontos(i: int) -> Dictionary:
 
 func _lugar_praca(i: int) -> Vector2:
 	var ang := TAU * i / maxi(1, moradores.size()) + 0.25
-	var r := 2.3 if i % 2 == 0 else 3.3
+	var r: float = [2.2, 3.2, 4.0][i % 3]
 	return CityData.praca() + Vector2(cos(ang), sin(ang)) * r
 
 
@@ -86,38 +87,23 @@ func _caminho(i: int, destino: String) -> Array:
 		pts.append(c.porta_in)
 		pts.append(c.porta_out)
 		onde = c.porta_out
-	# o pátio do castelo fica depois da passagem (último ponto de fora para dentro é a praça)
-	var cam := CityData.caminho_praca()
-	var ave := CityData.avenida()
-	var no_patio: bool = cam.size() > 1 and onde.y > (cam[0].y + cam[1].y) * 0.5
-	if no_patio and destino != "praca":
-		for k in range(cam.size() - 1, -1, -1):
-			if cam[k].y <= onde.y + 1.0:
-				pts.append(cam[k])
-	elif not no_patio:
-		# até a avenida, pela rua mais perto
-		pts.append(Vector2(ave, onde.y))
+	var fim: Vector2
+	var predio = null            # termina dentro desta casa
 	match destino:
-		"praca":
-			if not no_patio:
-				pts.append_array(cam)
-			pts.append(_lugar_praca(i))
+		"praca": fim = _lugar_praca(i)
 		"casa":
 			if c.is_empty():
 				return []
-			pts.append(Vector2(ave, c.porta_out.y))
-			pts.append(c.porta_out)
-			pts.append(c.porta_in)
-			pts.append(c.dentro)
+			predio = c
 		_:
-			var fim := Iso.to_grid(m.pos)
+			fim = Iso.to_grid(m.pos)
 			if not c.is_empty() and Rect2(c.predio.og, c.predio.rect.size).has_point(fim):
-				pts.append(Vector2(ave, c.porta_out.y))
-				pts.append(c.porta_out)
-				pts.append(c.porta_in)
-			else:
-				pts.append(Vector2(ave, fim.y))
-			pts.append(fim)
+				predio = c
+	pts.append_array(Ruas.caminho(mapa, onde, fim if predio == null else c.porta_out))
+	if predio == null:
+		pts.append(fim)          # o lugar dele pode ficar encostado numa barraca, fora da grade das ruas
+	if predio != null:
+		pts.append_array([c.porta_out, c.porta_in, c.dentro if destino == "casa" else fim])
 	return pts
 
 
@@ -178,6 +164,9 @@ func _process(delta: float) -> void:
 	_t -= delta
 	if _t <= 0.0:
 		_t = 1.0
+		for m in moradores:
+			if is_instance_valid(m.npc) and not m.npc.is_physics_processing():
+				m.npc.adiantar(1.0)
 		var per := periodo(DayNight.now_phase())
 		if per != _estado:
 			aplicar(per, _estado == "")

@@ -52,9 +52,7 @@ static func _marcar_pecas(achadas: Dictionary, lista: Array) -> void:
 
 
 static func fazenda_pronta(p) -> bool:
-	var f: Dictionary = p.fazenda
-	var pl: Dictionary = p.plantio
-	return not Array(f.get("aranhas", [])).is_empty() and not Array(f.get("colmeias", [])).is_empty() and not Array(pl.get("canteiros", [])).is_empty()
+	return fazenda_contagem(p) == [1, 1, 1]
 
 
 static func aulas_feitas(p) -> int:
@@ -102,9 +100,12 @@ static func pecas_faltando(p) -> Array:
 	return PECAS_SET.filter(func(k): return not tem_.has(k))
 
 
-## [aranhas, colmeias, canteiros] da fazenda inicial.
+## [aranhas, colmeias, canteiros] (0 ou 1 de cada) somando os 4 lugares da cidade e os que o jogador ergueu.
 static func fazenda_contagem(p) -> Array:
-	return [mini(1, Array(p.fazenda.get("aranhas", [])).size()), mini(1, Array(p.fazenda.get("colmeias", [])).size()), mini(1, Array(p.plantio.get("canteiros", [])).size())]
+	var tem_em := func(dado: Dictionary, chave: String) -> int:
+		var todos: Array = [dado] + Array(dado.get("cidade", [])) + Array(dado.get("extras", []))
+		return 1 if todos.any(func(d): return d is Dictionary and not Array(d.get(chave, [])).is_empty()) else 0
+	return [tem_em.call(p.fazenda, "aranhas"), tem_em.call(p.fazenda, "colmeias"), tem_em.call(p.plantio, "canteiros")]
 
 
 ## A missão está em andamento (aceita e ainda não concluída)?

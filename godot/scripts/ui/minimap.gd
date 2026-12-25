@@ -270,6 +270,8 @@ func _marcadores() -> void:
 const SERVICOS := {
 	"mercador": ["$", Color(1.0, 0.82, 0.25), "Mercador"],
 	"ferreiro": ["F", Color(1.0, 0.5, 0.2), "Ferreiro"],
+	"botica": ["+", Color(0.95, 0.35, 0.45), "Botica"],
+	"joalheiro": ["J", Color(0.4, 0.9, 1.0), "Joalheria"],
 	"tecelagem": ["T", Color(0.65, 0.5, 1.0), "Tecelagem"],
 	"padaria": ["P", Color(0.95, 0.75, 0.5), "Padaria"],
 	"biblioteca": ["B", Color(0.55, 0.75, 1.0), "Biblioteca"],
@@ -299,6 +301,11 @@ func _simbolo_mapa(p: Vector2, r: float, s: String) -> void:
 		"ferreiro":
 			draw_rect(Rect2(p + Vector2(-r, -r * 0.5), Vector2(r * 2.0, r * 0.7)), c)
 			draw_rect(Rect2(p + Vector2(-r * 0.4, r * 0.2), Vector2(r * 0.8, r * 0.6)), c)
+		"botica":
+			draw_circle(p + Vector2(0, r * 0.3), r * 0.6, c)
+			draw_line(p + Vector2(0, -r), p, c, 1.6)
+		"joalheiro":
+			draw_colored_polygon(PackedVector2Array([p + Vector2(0, -r), p + Vector2(r * 0.8, 0), p + Vector2(0, r), p + Vector2(-r * 0.8, 0)]), c)
 		"tecelagem":
 			draw_line(p + Vector2(-r, -r * 0.5), p + Vector2(r, -r * 0.5), c, 1.0)
 			draw_line(p + Vector2(-r, r * 0.5), p + Vector2(r, r * 0.5), c, 1.0)

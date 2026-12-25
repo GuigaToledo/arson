@@ -17,6 +17,8 @@ var _lay_spr: AnimatedSprite2D
 var _lay_ac: EquipmentItem
 var _lay_ac_spr: AnimatedSprite2D
 const Classe := preload("res://scripts/equipment/item_classe.gd")
+const BolsaFx := preload("res://scripts/character/bolsa_fx.gd")
+var _fx: Node2D      # efeitos da bolsa das costas
 ## Folha em uso (as dos conjuntos por classe chegam depois: conferir() troca quando chegam).
 var _veio := ""
 ## Armadura toda do mesmo conjunto: 1 = a folha única está chegando (usa as peças do nível 1), 2 = ela já desenha esta peça.
@@ -40,6 +42,9 @@ func set_item(it: EquipmentItem) -> void:
 	for sp in [_lay_spr, _lay_ac_spr]:
 		if sp:
 			sp.queue_free()
+	if _fx != null:
+		_fx.soltar()
+		_fx = null
 	_lay_spr = null
 	_lay_ac_spr = null
 	_lay = null
@@ -63,6 +68,13 @@ func set_item(it: EquipmentItem) -> void:
 			_lay_ac = Actor.sprite_body(c[0], "_ac")
 			_lay_spr = _layer_sprite(_lay, c[1])
 			_lay_ac_spr = _layer_sprite(_lay_ac, c[2])
+			var p: Array = Classe.partes(String(item.id)) if slot == EquipSlot.Slot.BACKPACK else []
+			if _lay_spr != null and not p.is_empty() and BolsaFx.tem(p[0]):
+				var f: Dictionary = Classe.ficha_da_faixa(p[0], p[1])
+				var luz := Color(str(f.brilho))
+				_fx = BolsaFx.new()
+				_fx.definir(p[0], p[1], luz if luz.get_luminance() > 0.02 else Color(str(f.detalhe)).lightened(0.3), _lay_spr)
+				_fx.montar(self)
 	if item and item.glow > 0.0 and slot != CharacterVisual.CAPE_FRONT:
 		_light = LightKit.make(item.placeholder_accent, item.glow, 0.35, false, 0.15)
 		add_child(_light)
@@ -150,6 +162,8 @@ func update_pose(dir: String, anim: String, frame: int, pose: Dictionary) -> voi
 	_pose = pose
 	_play(_lay_spr, _lay, anim, dir, frame)
 	_play(_lay_ac_spr, _lay_ac, anim, dir, frame)
+	if _fx != null:
+		_fx.pose(_lay_spr.visible and anim != "death")
 	if _sprite:
 		var r := item.resolve(anim, dir)
 		var anim_name: String = r.name

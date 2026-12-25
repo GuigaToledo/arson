@@ -157,7 +157,7 @@ func explosao_de_farm() -> void:
 	var Aranhas := preload("res://scripts/game/aranhas.gd")
 	var Livros := preload("res://scripts/game/livros.gd")
 	var maxima: int = Aranhas.FAIXAS[Aranhas.FAIXAS.size() - 1]
-	for lugar in range(Aranhas.quantos(self) - 1, -1, -1):
+	for lugar: int in Aranhas.lugares(self):
 		var fz: Dictionary = Aranhas._fazenda(self, lugar)
 		fz.colmeias = []
 		for i in Aranhas.vagas_colmeia(self):
@@ -165,7 +165,7 @@ func explosao_de_farm() -> void:
 		fz.aranhas = []
 		for i in Aranhas.vagas(self):
 			fz.aranhas.append([Aranhas.FAIXAS[i % Aranhas.FAIXAS.size()], 0.0])
-	for lugar in range(Livros.quantas(self) - 1, -1, -1):
+	for lugar: int in Livros.lugares(self):
 		var pt: Dictionary = Livros._plantio(self, lugar)
 		pt.canteiros = []
 		for i in Livros.canteiros(self):

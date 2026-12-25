@@ -1,0 +1,716 @@
+{
+ "alfaiate": {
+  "tipo": "casa_a",
+  "ancora": [
+   595.6,
+   539.4,
+   0.75
+  ],
+  "altura": 5.65,
+  "telhado": 9.15,
+  "janelas_f": [
+   0.77,
+   5.27
+  ],
+  "janelas_l": [
+   1.48,
+   3.92
+  ],
+  "placa": true,
+  "porta": "porta_azul"
+ },
+ "botica": {
+  "tipo": "casinha_b",
+  "ancora": [
+   413.9,
+   422.2,
+   0.75
+  ],
+  "altura": 2.95,
+  "telhado": 6.75,
+  "janelas_f": [
+   0.68,
+   4.79
+  ],
+  "janelas_l": [
+   1.0,
+   2.54
+  ],
+  "placa": true,
+  "porta": "porta_verde"
+ },
+ "cabana": {
+  "tipo": "casa_a",
+  "ancora": [
+   613.6,
+   359.0,
+   0.75
+  ],
+  "altura": 2.95,
+  "telhado": 6.65,
+  "janelas_f": [
+   0.87,
+   5.3
+  ],
+  "janelas_l": [
+   1.51,
+   4.08
+  ],
+  "placa": true,
+  "porta": "porta_clara"
+ },
+ "casa_azul": {
+  "tipo": "casa_a",
+  "ancora": [
+   573.6,
+   331.0,
+   0.75
+  ],
+  "altura": 3.0,
+  "telhado": 7.4,
+  "janelas_f": [
+   0.8,
+   5.3
+  ],
+  "janelas_l": [
+   1.38,
+   4.08
+  ],
+  "placa": true,
+  "porta": "porta_azul"
+ },
+ "casa_de_guilda": {
+  "tipo": "guilda",
+  "ancora": [
+   796.2,
+   472.2,
+   0.75
+  ],
+  "altura": 6.4,
+  "telhado": 12.8,
+  "janelas_f": [
+   1.13,
+   3.18,
+   8.2,
+   10.26
+  ],
+  "janelas_l": [
+   1.38,
+   3.57,
+   5.88
+  ],
+  "placa": true,
+  "porta": "porta_vinho",
+  "solidos": [
+   [
+    -0.51,
+    8.0,
+    1.8,
+    0.8
+   ],
+   [
+    10.91,
+    8.0,
+    1.86,
+    0.8
+   ],
+   [
+    12.0,
+    6.97,
+    0.77,
+    1.09
+   ]
+  ]
+ },
+ "casa_musgo": {
+  "tipo": "casa_b",
+  "ancora": [
+   573.6,
+   331.6,
+   0.75
+  ],
+  "altura": 2.95,
+  "telhado": 7.05,
+  "janelas_f": [
+   0.93,
+   6.01
+  ],
+  "janelas_l": [
+   1.38,
+   4.08
+  ],
+  "placa": true,
+  "porta": "porta_clara"
+ },
+ "casa_vinho": {
+  "tipo": "casa_b",
+  "ancora": [
+   597.6,
+   447.2,
+   0.75
+  ],
+  "altura": 5.55,
+  "telhado": 9.05,
+  "janelas_f": [
+   0.93,
+   6.01
+  ],
+  "janelas_l": [
+   1.38,
+   4.08
+  ],
+  "placa": true,
+  "porta": "porta_vinho"
+ },
+ "casebre": {
+  "tipo": "casinha_b",
+  "ancora": [
+   432.9,
+   354.2,
+   0.75
+  ],
+  "altura": 2.8,
+  "telhado": 6.0,
+  "janelas_f": [
+   0.68,
+   4.79
+  ],
+  "janelas_l": [
+   1.13
+  ],
+  "placa": true,
+  "porta": "porta_clara"
+ },
+ "castelo": {
+  "tipo": "salao",
+  "ancora": [
+   1103.2,
+   1584.3,
+   0.75
+  ],
+  "altura": 9.8,
+  "telhado": 22.6,
+  "janelas_f": [
+   2.03,
+   4.47,
+   11.67,
+   13.86
+  ],
+  "janelas_l": [
+   1.9,
+   5.11,
+   8.07
+  ],
+  "placa": true,
+  "porta": "porta_escura",
+  "solidos": [
+   [
+    -1.09,
+    9.46,
+    1.09,
+    1.61
+   ],
+   [
+    -1.03,
+    11.0,
+    2.7,
+    1.22
+   ],
+   [
+    14.46,
+    11.0,
+    2.76,
+    1.22
+   ],
+   [
+    16.0,
+    9.46,
+    1.22,
+    1.67
+   ],
+   [
+    16.0,
+    -0.58,
+    1.03,
+    2.19
+   ]
+  ]
+ },
+ "catedral": {
+  "tipo": "templo",
+  "ancora": [
+   641.9,
+   1596.6,
+   0.75
+  ],
+  "altura": 5.4,
+  "telhado": 22.8,
+  "janelas_f": [
+   0.93,
+   2.93,
+   7.49,
+   9.48
+  ],
+  "janelas_l": [
+   1.13,
+   3.18
+  ],
+  "placa": true,
+  "porta": "porta_carvalho"
+ },
+ "chale": {
+  "tipo": "casa_b",
+  "ancora": [
+   617.6,
+   341.4,
+   0.75
+  ],
+  "altura": 3.0,
+  "telhado": 6.9,
+  "janelas_f": [
+   0.93,
+   6.01
+  ],
+  "janelas_l": [
+   1.38,
+   3.95
+  ],
+  "placa": true,
+  "porta": "porta_azul"
+ },
+ "correio": {
+  "tipo": "casa_a",
+  "ancora": [
+   572.6,
+   539.2,
+   0.75
+  ],
+  "altura": 5.5,
+  "telhado": 13.5,
+  "janelas_f": [
+   0.8,
+   5.24
+  ],
+  "janelas_l": [
+   1.38,
+   3.83
+  ],
+  "placa": true,
+  "porta": "porta_azul"
+ },
+ "druida": {
+  "tipo": "casa_a",
+  "ancora": [
+   614.6,
+   357.0,
+   0.75
+  ],
+  "altura": 3.0,
+  "telhado": 6.6,
+  "janelas_f": [
+   0.87,
+   5.3
+  ],
+  "janelas_l": [
+   1.64,
+   4.15
+  ],
+  "placa": true,
+  "porta": "porta_verde"
+ },
+ "escriba": {
+  "tipo": "casa_a",
+  "ancora": [
+   589.6,
+   532.7,
+   0.75
+  ],
+  "altura": 5.7,
+  "telhado": 13.9,
+  "janelas_f": [
+   0.8
+  ],
+  "janelas_l": [
+   1.25,
+   2.93
+  ],
+  "placa": true,
+  "porta": "porta_roxa",
+  "solidos": [
+   [
+    5.46,
+    6.0,
+    1.86,
+    0.51
+   ],
+   [
+    7.0,
+    4.46,
+    0.51,
+    1.74
+   ]
+  ]
+ },
+ "estabulo": {
+  "tipo": "ferraria",
+  "ancora": [
+   708.9,
+   337.8,
+   0.75
+  ],
+  "altura": 3.2,
+  "telhado": 7.2,
+  "janelas_f": [
+   1.0,
+   3.18
+  ],
+  "janelas_l": [],
+  "placa": true,
+  "porta": "porta_clara",
+  "solidos": [
+   [
+    0.19,
+    7.06,
+    1.48,
+    0.51
+   ]
+  ]
+ },
+ "ferraria": {
+  "tipo": "ferraria",
+  "ancora": [
+   657.9,
+   420.4,
+   0.75
+  ],
+  "altura": 3.3,
+  "telhado": 6.9,
+  "janelas_f": [
+   1.13,
+   3.31
+  ],
+  "janelas_l": [
+   4.79
+  ],
+  "placa": true,
+  "porta": "porta_escura",
+  "solidos": [
+   [
+    9.0,
+    0.77,
+    0.8,
+    1.41
+   ],
+   [
+    9.46,
+    2.93,
+    0.32,
+    0.45
+   ]
+  ]
+ },
+ "guilda": {
+  "tipo": "guilda",
+  "ancora": [
+   768.2,
+   606.9,
+   0.75
+  ],
+  "altura": 6.4,
+  "telhado": 14.8,
+  "janelas_f": [
+   1.0,
+   3.05,
+   8.33,
+   10.38
+  ],
+  "janelas_l": [
+   1.38,
+   5.88
+  ],
+  "placa": true,
+  "porta": "porta_carvalho",
+  "solidos": [
+   [
+    12.0,
+    -0.32,
+    1.03,
+    2.12
+   ]
+  ]
+ },
+ "joalheiro": {
+  "tipo": "casinha_a",
+  "ancora": [
+   418.9,
+   741.0,
+   0.75
+  ],
+  "altura": 5.45,
+  "telhado": 8.85,
+  "janelas_f": [
+   0.55,
+   3.83
+  ],
+  "janelas_l": [
+   1.0,
+   2.54
+  ],
+  "placa": true,
+  "porta": "porta_vinho"
+ },
+ "livraria": {
+  "tipo": "casa_b",
+  "ancora": [
+   592.6,
+   485.0,
+   0.75
+  ],
+  "altura": 5.85,
+  "telhado": 9.65,
+  "janelas_f": [
+   0.93,
+   5.95
+  ],
+  "janelas_l": [
+   1.38,
+   4.08
+  ],
+  "placa": true,
+  "porta": "porta_azul"
+ },
+ "mansao": {
+  "tipo": "guilda",
+  "ancora": [
+   757.2,
+   497.2,
+   0.75
+  ],
+  "altura": 6.3,
+  "telhado": 10.5,
+  "janelas_f": [
+   1.06,
+   3.12,
+   8.26,
+   10.32
+  ],
+  "janelas_l": [
+   1.38,
+   3.7,
+   6.01
+  ],
+  "placa": true,
+  "porta": "porta_vinho"
+ },
+ "mercador": {
+  "tipo": "loja",
+  "ancora": [
+   679.9,
+   534.2,
+   0.75
+  ],
+  "altura": 5.9,
+  "telhado": 9.8,
+  "janelas_f": [
+   0.93,
+   3.31,
+   7.94
+  ],
+  "janelas_l": [
+   1.38,
+   4.6
+  ],
+  "placa": true,
+  "porta": "porta_verde"
+ },
+ "olaria": {
+  "tipo": "casa_b",
+  "ancora": [
+   573.6,
+   279.4,
+   0.75
+  ],
+  "altura": 3.1,
+  "telhado": 6.2,
+  "janelas_f": [
+   1.0,
+   6.01
+  ],
+  "janelas_l": [
+   1.38,
+   4.08
+  ],
+  "placa": true,
+  "porta": "porta_azul",
+  "solidos": [
+   [
+    8.0,
+    1.86,
+    0.84,
+    1.67
+   ]
+  ]
+ },
+ "padaria": {
+  "tipo": "casa_a",
+  "ancora": [
+   573.6,
+   313.2,
+   0.75
+  ],
+  "altura": 3.05,
+  "telhado": 6.75,
+  "janelas_f": [
+   0.8,
+   5.24
+  ],
+  "janelas_l": [
+   4.15
+  ],
+  "placa": true,
+  "porta": "porta_carvalho",
+  "solidos": [
+   [
+    7.0,
+    1.22,
+    0.61,
+    1.67
+   ]
+  ]
+ },
+ "peixaria": {
+  "tipo": "casinha_b",
+  "ancora": [
+   402.9,
+   365.2,
+   0.75
+  ],
+  "altura": 3.0,
+  "telhado": 6.0,
+  "janelas_f": [
+   0.68,
+   4.79
+  ],
+  "janelas_l": [
+   1.0,
+   2.54
+  ],
+  "placa": true,
+  "porta": "porta_azul"
+ },
+ "quartel": {
+  "tipo": "loja",
+  "ancora": [
+   609.9,
+   370.2,
+   0.75
+  ],
+  "altura": 6.0,
+  "telhado": 12.0,
+  "janelas_f": [
+   1.0,
+   3.31,
+   7.88
+  ],
+  "janelas_l": [
+   1.38,
+   4.73
+  ],
+  "placa": true,
+  "porta": "porta_escura",
+  "solidos": [
+   [
+    9.0,
+    -0.39,
+    0.71,
+    1.93
+   ]
+  ]
+ },
+ "serraria": {
+  "tipo": "casa_a",
+  "ancora": [
+   590.6,
+   377.4,
+   0.75
+  ],
+  "altura": 3.1,
+  "telhado": 6.9,
+  "janelas_f": [
+   0.87,
+   5.3
+  ],
+  "janelas_l": [
+   1.45
+  ],
+  "placa": true,
+  "porta": "porta_clara",
+  "solidos": [
+   [
+    7.1,
+    2.83,
+    0.9,
+    1.99
+   ]
+  ]
+ },
+ "sobrado": {
+  "tipo": "casa_b",
+  "ancora": [
+   610.6,
+   569.9,
+   0.75
+  ],
+  "altura": 8.2,
+  "telhado": 11.8,
+  "janelas_f": [
+   1.0,
+   6.01
+  ],
+  "janelas_l": [
+   1.38,
+   4.08
+  ],
+  "placa": true,
+  "porta": "porta_verde"
+ },
+ "taverna": {
+  "tipo": "casa_b",
+  "ancora": [
+   599.6,
+   474.8,
+   0.75
+  ],
+  "altura": 5.8,
+  "telhado": 9.5,
+  "janelas_f": [
+   1.0,
+   6.08
+  ],
+  "janelas_l": [
+   1.38,
+   3.95
+  ],
+  "placa": true,
+  "porta": "porta_carvalho"
+ },
+ "torre_casa": {
+  "tipo": "casinha_a",
+  "ancora": [
+   427.9,
+   1026.2,
+   0.75
+  ],
+  "altura": 8.5,
+  "telhado": 13.5,
+  "janelas_f": [
+   3.83
+  ],
+  "janelas_l": [
+   1.0,
+   2.54
+  ],
+  "placa": true,
+  "porta": "porta_escura"
+ }
+}

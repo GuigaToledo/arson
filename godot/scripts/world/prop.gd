@@ -46,6 +46,42 @@ func with_image(path: String, sc: float, foot := Vector2.ZERO, flip := false, an
 	return self
 
 
+## Peças com luz própria (lampião, tocha, janela de torre): <nome>_luz.png aparece por cima quando escurece.
+const BRILHA := ["lampiao", "placa_rua", "arena_x", "arena_y", "portao_arco_x", "portao_arco_y", "torre_cidade", "torre_castelo", "moinho", "fonte", "mural"]
+
+
+class Aceso extends Node2D:
+	var tex: Texture2D
+	var dst := Rect2()
+	var espelho := false
+	var _t := 0.0
+
+	func _process(delta: float) -> void:
+		_t -= delta
+		if _t <= 0.0:
+			_t = 0.7
+			modulate.a = DayNight.escuro()
+
+	func _draw() -> void:
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1, 1) if espelho else Vector2.ONE)
+		draw_texture_rect(tex, dst, false)
+
+
+## Põe a camada acesa em `pai`, com a imagem no retângulo `dst` (relativo a `onde`).
+static func acender(pai: Node2D, nome: String, onde: Vector2, dst: Rect2, espelho := false) -> void:
+	var t: Texture2D = load("res://assets/objetos/%s_luz.png" % nome)
+	if t == null:
+		return
+	var a := Aceso.new()
+	a.tex = t
+	a.dst = dst
+	a.espelho = espelho
+	a.position = onde
+	a.material = DayNight.aceso()
+	a.modulate.a = 0.0
+	pai.add_child(a)
+
+
 func setup(k: String, gp: Vector2, gs: Vector2, h: float, col: Color) -> Prop:
 	kind = k
 	gpos = gp

@@ -87,7 +87,7 @@ func _tile(map: WorldMap, x: int, y: int) -> void:
 		if absf(x - c.x) < c.z and absf(y - c.y) < c.z:
 			return
 	# a cidade murada e o entorno da muralha têm as próprias peças
-	if ilha.CIDADE.grow(3).has_point(Vector2i(x, y)):
+	if ilha.sem_mato(Vector2i(x, y)):
 		return
 	var r1 := map.tile_rand(x, y, 21)
 	var r2 := map.tile_rand(x, y, 22)

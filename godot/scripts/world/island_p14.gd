@@ -62,6 +62,10 @@ func start_game(slot: int) -> void:
 		load("res://scripts/world/teste_acoes.gd").rede(self)
 	if "--teste-aparencia" in OS.get_cmdline_user_args():
 		load("res://scripts/world/teste_aparencia.gd").run(self)
+	if "--teste-vista" in OS.get_cmdline_user_args():
+		load("res://scripts/world/teste_vista.gd").run(self)
+	if "--teste-bolsas" in OS.get_cmdline_user_args():
+		load("res://scripts/world/teste_bolsas.gd").run(self)
 	if "--teste-montaria" in OS.get_cmdline_user_args():
 		load("res://scripts/world/teste_montaria.gd").run(self)
 	if "--teste-baufx" in OS.get_cmdline_user_args():

@@ -4,10 +4,10 @@ extends Node2D
 ## o jogador chega perto, e viga de pedra por cima. Fechado, bloqueia a passagem.
 
 const PX_M := 46.0
-const LEAF_H := 3.0   # metros
-const ARCO := 1.1     # quanto o topo do vão desce nos pilares (arco)
+const LEAF_H := 3.55   # metros
+const ARCO := 1.2     # quanto o topo do vão desce nos pilares (arco)
 ## Madeira com ferragens (ferramentas/hunyuan/aplicar_cenario.py). A pedra de cima, com as ameias
-## e o arco, é uma imagem feita junto com as muralhas (ferramentas/desenhar_cidade.py).
+## e o arco, é uma imagem feita junto com as muralhas (ferramentas/predios3d/pecas.py).
 const FOLHA := preload("res://assets/objetos/portao_folha.png")
 const ARCO_X := preload("res://assets/objetos/portao_arco_x.png")
 const ARCO_Y := preload("res://assets/objetos/portao_arco_y.png")
@@ -24,10 +24,12 @@ var _center := Vector2.ZERO
 
 func build(island: Node2D, ents: Node2D) -> void:
 	isl = island
+	_acender.call_deferred()
 	horiz = rect.size.x > rect.size.y
 	_center = rect.position + rect.size * 0.5
 	position = Iso.to_screen(_center)
 	name = "Portao"
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	ents.add_child(self)
 	_body = StaticBody2D.new()
 	_cp = CollisionPolygon2D.new()
@@ -40,6 +42,13 @@ func build(island: Node2D, ents: Node2D) -> void:
 	_body.add_child(_cp)
 	_body.add_to_group("portao")  # o caminho do mapa atravessa: abre quando o jogador chega
 	island.add_child(_body)
+
+
+## Os lampiões do arco e o brasão, acesos à noite.
+func _acender() -> void:
+	var nome := "portao_arco_x" if horiz else "portao_arco_y"
+	var a: Array = isl.anchors.get(nome, [0, 0])
+	Prop.acender(self, nome, Vector2.ZERO, Rect2(Iso.to_screen(rect.position) - position - Vector2(a[0], a[1]) * 0.5, (ARCO_X if horiz else ARCO_Y).get_size() * 0.5))
 
 
 func _p(g: Vector2, z: float) -> Vector2:

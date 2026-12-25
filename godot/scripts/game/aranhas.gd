@@ -68,11 +68,18 @@ static func tempo_teia(faixa: int) -> float:
 	return lerpf(1200.0, 3600.0, float(i) / float(FAIXAS.size() - 1))
 
 
-## O criadouro `lugar`: 0 é o da cidade; 1 em diante, os que o jogador ergueu (construcoes.gd).
+## Quantos criadouros (e quantas plantações) a cidade tem.
+const DA_CIDADE := 4
+const TODOS := 99
+
+
+## O criadouro `lugar`: 0 é o primeiro da cidade; -1 a -3, os outros dela (fazenda.cidade); 1 em diante, os que o jogador ergueu (construcoes.gd).
 static func _fazenda(pl, lugar := 0) -> Dictionary:
 	var f: Dictionary = pl.fazenda
 	if lugar > 0:
 		f = pl.fazenda.extras[lugar - 1]
+	elif lugar < 0:
+		f = da_cidade(pl.fazenda, lugar)
 	for k in ["aranhas", "colmeias"]:
 		if not f.has(k):
 			f[k] = []
@@ -81,9 +88,25 @@ static func _fazenda(pl, lugar := 0) -> Dictionary:
 	return f
 
 
-static func quantos(pl) -> int:
-	var l = pl.fazenda.get("extras", [])
-	return 1 + (l.size() if l is Array else 0)
+## O que está guardado num dos outros lugares da cidade (lugar -1 a -3): dado.cidade = [{...}, {...}, {...}].
+static func da_cidade(dado: Dictionary, lugar: int) -> Dictionary:
+	if not dado.get("cidade") is Array:
+		dado["cidade"] = []
+	while dado.cidade.size() < DA_CIDADE - 1:
+		dado.cidade.append({})
+	if not dado.cidade[-lugar - 1] is Dictionary:
+		dado.cidade[-lugar - 1] = {}
+	return dado.cidade[-lugar - 1]
+
+
+## Todos os lugares: os da cidade (0, -1, -2, -3) e os que o jogador ergueu (1, 2...).
+static func lugares_de(dado: Dictionary) -> Array:
+	var l = dado.get("extras", [])
+	return range(0, -DA_CIDADE, -1) + range(1, 1 + (l.size() if l is Array else 0))
+
+
+static func lugares(pl) -> Array:
+	return lugares_de(pl.fazenda)
 
 
 ## Quantas aranhas têm o que comer: cada colmeia alimenta 4 aranhas da faixa dela ou abaixo.
@@ -111,7 +134,7 @@ static func alimentadas(pl, lugar := 0) -> Array:
 static func produzir(pl, segundos: float) -> void:
 	if segundos <= 0.0:
 		return
-	for lugar in quantos(pl):
+	for lugar: int in lugares(pl):
 		_produzir_em(pl, lugar, segundos)
 
 
@@ -153,10 +176,10 @@ static func atualizar(pl) -> void:
 			f["visto"] = visto + aberto
 
 
-## Teias prontas num criadouro (ou em todos, com -1).
-static func teias_prontas(pl, lugar := -1) -> int:
+## Teias prontas num criadouro (ou em todos).
+static func teias_prontas(pl, lugar := TODOS) -> int:
 	var n := 0
-	for i in quantos(pl) if lugar < 0 else [lugar]:
+	for i: int in lugares(pl) if lugar == TODOS else [lugar]:
 		var t: Dictionary = _fazenda(pl, i).teias
 		for k in t:
 			n += int(t[k])
@@ -230,7 +253,7 @@ static func falta_capturar(pl, m) -> String:
 		return "aprenda a Rede de Captura com Corvin, na biblioteca (nível %d)" % NIVEL_LACO
 	if criacao(pl) < faixa:
 		return "criação nível %d" % faixa
-	if com_vaga(pl) < 0:
+	if com_vaga(pl) == TODOS:
 		return "criadouro cheio"
 	if not nocauteada and m._stun_t <= 0.0 and m._root_t <= 0.0:
 		return "atordoe, congele ou prenda a aranha antes (ou capture uma nocauteada)"
@@ -241,12 +264,12 @@ static func falta_capturar(pl, m) -> String:
 	return ""
 
 
-## Primeiro criadouro com vaga (-1 = todos cheios).
+## Primeiro criadouro com vaga (TODOS = estão todos cheios).
 static func com_vaga(pl) -> int:
-	for i in quantos(pl):
+	for i: int in lugares(pl):
 		if _fazenda(pl, i).aranhas.size() < vagas(pl):
 			return i
-	return -1
+	return TODOS
 
 
 static func chance(pl, m) -> float:
@@ -257,7 +280,8 @@ static func chance(pl, m) -> float:
 ## Entra para o criadouro (a criatura em si some por conta de monster.capturado).
 static func guardar(pl, faixa: int) -> void:
 	atualizar(pl)
-	_fazenda(pl, maxi(0, com_vaga(pl))).aranhas.append([faixa, 0.0])
+	var onde := com_vaga(pl)
+	_fazenda(pl, 0 if onde == TODOS else onde).aranhas.append([faixa, 0.0])
 	pl.ganhar_profissao("criacao", "Criação", 8 + faixa)
 	pl.save()
 

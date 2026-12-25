@@ -461,7 +461,7 @@ func give_item(id: String, forcar := false) -> bool:
 	return true
 
 
-## A bolsa das costas: a do conjunto da classe no nível da última missão de chefe. Não ocupa lugar nem se vende.
+## A bolsa das costas: a da última missão de chefe. Não ocupa lugar nem se vende.
 func vestir_mochila() -> void:
 	var C = ItemDB.Classe
 	if not C.ESTILOS.has(vocacao):
@@ -470,7 +470,7 @@ func vestir_mochila() -> void:
 		if C.espacos_antigos(str(id)) > 0:
 			espaco_bolsa = maxi(espaco_bolsa, C.espacos_antigos(str(id)))
 			bag.erase(id)
-	var nova: String = C.id_de(maxi(1, C.nivel_para(maxi(1, mochila * 10), vocacao)), vocacao, "mochila")
+	var nova: String = C.id_de(C.nivel_da_bolsa(mochila, vocacao), vocacao, "mochila")
 	var atual: EquipmentItem = equipment.get_item(EquipSlot.Slot.BACKPACK)
 	if atual == null or String(atual.id) != nova:
 		equipment.equip(ItemDB.get_item(nova))

@@ -42,9 +42,9 @@ static func cultivo(pl) -> int:
 	return pl.nivel_de("cultivo")
 
 
-## Canteiros de cada plantação: 12, mais um a cada 15 níveis de Cultivo, até 36.
-static func canteiros(pl) -> int:
-	return mini(36, 12 + cultivo(pl) / 15)
+## Canteiros de cada plantação: a área toda dela (6 x 6), desde o começo.
+static func canteiros(_pl) -> int:
+	return 36
 
 
 ## Segundos para crescer: 30 minutos (faixa 1) até 3 horas (faixa 450).
@@ -53,33 +53,34 @@ static func tempo_crescer(faixa: int) -> float:
 	return lerpf(1800.0, 10800.0, float(i) / float(Aranhas.FAIXAS.size() - 1))
 
 
-## A plantação `lugar`: 0 é a da cidade; 1 em diante, as que o jogador ergueu (construcoes.gd).
+## A plantação `lugar`: 0 é a primeira da cidade; -1 a -3, as outras dela; 1 em diante, as que o jogador ergueu (construcoes.gd).
 static func _plantio(pl, lugar := 0) -> Dictionary:
 	var f: Dictionary = pl.plantio
 	if lugar > 0:
 		f = pl.plantio.extras[lugar - 1]
+	elif lugar < 0:
+		f = Aranhas.da_cidade(pl.plantio, lugar)
 	if not f.has("canteiros"):
 		f["canteiros"] = []
 	return f
 
 
-static func quantas(pl) -> int:
-	var l = pl.plantio.get("extras", [])
-	return 1 + (l.size() if l is Array else 0)
+static func lugares(pl) -> Array:
+	return Aranhas.lugares_de(pl.plantio)
 
 
 static func atualizar(pl) -> void:
 	var seg := Relogio.credito(_plantio(pl), "cultivo", MAX_AUSENTE)
-	for i in quantas(pl):
+	for i: int in lugares(pl):
 		for c: Array in _plantio(pl, i).canteiros:
 			var fim := tempo_crescer(int(c[0]))
 			c[1] = fim if Rules.craft_instantaneo else minf(float(c[1]) + maxf(0.0, seg), fim)
 
 
-## Canteiros prontos numa plantação (ou em todas, com -1).
-static func prontos(pl, lugar := -1) -> int:
+## Canteiros prontos numa plantação (ou em todas).
+static func prontos(pl, lugar := Aranhas.TODOS) -> int:
 	var n := 0
-	for i in quantas(pl) if lugar < 0 else [lugar]:
+	for i: int in lugares(pl) if lugar == Aranhas.TODOS else [lugar]:
 		for c: Array in _plantio(pl, i).canteiros:
 			if float(c[1]) >= tempo_crescer(int(c[0])):
 				n += 1

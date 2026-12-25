@@ -29,10 +29,10 @@ static func nome(ordem: int, voc := "") -> String:
 	return "Mochila de Viajante" if ordem <= 0 else "Mochila %s" % str(Series.MATERIAIS[mini(ordem, QUANTAS) - 1][0])
 
 
-## A bolsa do conjunto da classe para essa missão (nulo sem classe).
+## A bolsa da classe para essa missão (nulo sem classe).
 static func item(ordem: int, voc: String) -> EquipmentItem:
 	var C = load("res://scripts/equipment/item_classe.gd")      # sem preload: o jogador carrega este arquivo
-	return (Engine.get_main_loop() as SceneTree).root.get_node("ItemDB").get_item(C.id_de(maxi(1, C.nivel_para(maxi(1, ordem * 10), voc)), voc, "mochila")) if C.ESTILOS.has(voc) else null
+	return (Engine.get_main_loop() as SceneTree).root.get_node("ItemDB").get_item(C.id_de(C.nivel_da_bolsa(ordem, voc), voc, "mochila")) if C.ESTILOS.has(voc) else null
 
 
 static func cor(ordem: int) -> Color:

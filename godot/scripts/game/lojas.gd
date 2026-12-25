@@ -3,12 +3,14 @@ extends RefCounted
 ## Brann (e Nadira) vendem poções e itens de chefe e compram de tudo; Borin cuida do que é de
 ## metal, mais armas e a mão do escudo; Joana (e Mara) cuidam das roupas de tecido.
 
-const DONOS := {"Brann": "mercador", "Nadira": "mercador", "Borin": "ferreiro", "Joana": "tecelagem", "Mara": "tecelagem", "Dona Berta": "padaria", "Corvin": "biblioteca", "Zaira": "papelaria", "Tobias": "lenhador", "Aveline": "druida"}
+const DONOS := {"Selene": "botica", "Rubi": "joalheiro", "Brann": "mercador", "Nadira": "mercador", "Borin": "ferreiro", "Joana": "tecelagem", "Mara": "tecelagem", "Dona Berta": "padaria", "Corvin": "biblioteca", "Zaira": "papelaria", "Tobias": "lenhador", "Aveline": "druida"}
 ## Formas desenhadas que são de tecido.
 const TECIDO := ["hood", "wizardhat", "turban", "robe", "kilt", "wolfskirt", "pants", "cape", "wolfcape", "sandals", "apron"]
 const SAUDACAO := {
 	"mercador": "Olá, %s! Compro de tudo. Vendo poções e as peças da sua classe.",
 	"ferreiro": "Bem-vindo à forja, %s. Vendo e compro armas, escudos, joias e armaduras de metal.",
+	"botica": "Seja bem-vindo à botica, %s. Poções de vida e de mana, feitas hoje.",
+	"joalheiro": "Olá, %s! Anéis, amuletos e gemas. A bancada de joalheiro é livre: pode usar à vontade.",
 	"padaria": "Bom dia, %s! Pão quentinho, biscoito, queijo, torta e ensopado. Quem está de barriga cheia recupera vida e mana em dobro.",
 	"biblioteca": "Seja bem-vindo à biblioteca, %s. Livros de magia, grimórios e tomos: compro e vendo.",
 	"tecelagem": "Olá, %s! Chapéus, turbantes, mantos, saias, calças e capas: vendo e compro tecidos.",
@@ -53,6 +55,10 @@ static func material(it: EquipmentItem) -> String:
 	return "metal"
 
 
+static func eh_joia(it: EquipmentItem) -> bool:
+	return it.slot in [EquipSlot.Slot.ACCESSORIES, EquipSlot.Slot.RING_1, EquipSlot.Slot.RING_2]
+
+
 static func de_chefe(it: EquipmentItem) -> bool:
 	return String(it.id).begins_with("chefe_")
 
@@ -71,6 +77,7 @@ static func vende(loja: String, it: EquipmentItem) -> bool:
 		return false
 	match loja:
 		"mercador": return de_chefe(it)
+		"joalheiro": return not de_chefe(it) and eh_joia(it)
 		"ferreiro": return not de_chefe(it) and material(it) == "metal" and not eh_varinha(it)
 		"tecelagem": return not de_chefe(it) and material(it) == "tecido"
 		"biblioteca": return not de_chefe(it) and material(it) == "livro"
@@ -83,6 +90,7 @@ static func compra(loja: String, it: EquipmentItem) -> bool:
 		return false
 	match loja:
 		"mercador": return true
+		"joalheiro": return eh_joia(it)
 		"ferreiro": return material(it) == "metal" and not eh_varinha(it)
 		"tecelagem": return material(it) == "tecido"
 		"biblioteca": return material(it) == "livro"

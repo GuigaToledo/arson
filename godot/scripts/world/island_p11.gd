@@ -137,7 +137,7 @@ func _teste_cidade() -> void:
 				livre[q] = true
 				fila.append(q)
 	var ok := true
-	var alvos := {"vila": VILA_CENTRO, "campos": Vector2(82, 30), "pier": Vector2(28, 146), "praca": CityData.praca() + Vector2(2, 2), "portao": Vector2(27.5, 58)}
+	var alvos := {"vila": VILA_CENTRO, "fazendas": Vector2(260.5, 384.5), "pier_a": Vector2(304.5, 279.5), "pier_b": Vector2(310.5, 277.5), "praca": CityData.praca() + Vector2(2, 2), "portao": Vector2(264.5, 374.5)}
 	for id in predios:
 		if not str(id).begins_with("vila_"):
 			alvos[str(id)] = predios[id].npc_spot()
@@ -157,7 +157,7 @@ func _teste_cidade() -> void:
 ## Teste (--teste-retorno): volta ao templo depois de 3 s; andar e levar golpe cancelam.
 func _teste_retorno(hud: Hud) -> void:
 	await get_tree().create_timer(2.0).timeout
-	var longe := Iso.to_screen(VILA_CENTRO)
+	var longe := Iso.to_screen(CAMPO_TESTE)
 	var casa_antes := player.casa
 	player.casa = ""
 	player.immortal_t = 0.0

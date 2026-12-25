@@ -117,7 +117,7 @@ static func run(ilha) -> void:
 			var fx: int = Aranhas.FAIXAS[(i / 6 + lugar * 3) % 10]
 			pt.canteiros.append([fx, Livros.tempo_crescer(fx) * minf(1.0, (i % 6 + 1) / 5.0)])
 	var sitios := tree.get_nodes_in_group("sitios")
-	confere.call("sitios", sitios.size() == 4, sitios.size())
+	confere.call("sitios", sitios.size() == 2 * Aranhas.DA_CIDADE + 2, sitios.size())
 	for o in [est.criadouro, est.plantacao] + extras:
 		var s = o.sitio
 		p.global_position = s.global_position + Iso.to_screen(Vector2(-1.2, s.meia + 0.9))
@@ -150,7 +150,7 @@ static func run(ilha) -> void:
 		d1 = Construcoes.desmontar(p, "criadouro", 1)
 	confere.call("desmontar", Construcoes.extras(p, "criadouro").is_empty() and int(p.loot.get("kit_fazenda", 0)) == 1, "%s (%d)" % [d1, total])
 	await tree.create_timer(1.0).timeout
-	confere.call("sitio some", tree.get_nodes_in_group("sitios").size() == 3)
+	confere.call("sitio some", tree.get_nodes_in_group("sitios").size() == 2 * Aranhas.DA_CIDADE + 1)
 	p.immortal_t = 0.0
 	p.shield_t = 0.0
 	p.shield_hp = 0.0

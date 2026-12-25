@@ -152,6 +152,8 @@ func _build_casas() -> void:
 	var sitios = load("res://scripts/world/sitios.gd").new()  # os que o jogador ergueu
 	sitios.ilha = self
 	add_child(sitios)
+	if predios.has("joalheiro"):  # a joalheria da Rubi
+		load("res://scripts/world/oficina.gd").bancada(self, predios["joalheiro"], false, "joalheria", "mov_joalheria", Vector2(-1, -1))
 	if predios.has("casa_elyra"):  # a biblioteca de Corvin: escrever e encantar livros
 		load("res://scripts/world/oficina.gd").bancada(self, predios["casa_elyra"], false, "escrita", "mov_escrita", Vector2(-1, -1))
 	if predios.has("casa_zaira"):  # a casa da Zaira: papel e livros (pilão, prensa e montagem)
@@ -274,19 +276,40 @@ func _build_cidade() -> void:
 		var post := piece("lampiao", c, c - Vector2(0.07, 0.07), Vector2(0.14, 0.14), false, false)
 		var l := LightKit.make(Color(1.0, 0.65, 0.3), 1.0, 1.7, false, 0.12)
 		l.range_item_cull_mask = 3
-		l.position = post.tex_foot + Vector2(23, -96)
+		l.position = post.tex_foot + Vector2(25, -85)
 		post.add_child(l)
 	# poços, tendas, bancos e enfeites
 	for o: Dictionary in CityData.lista("objetos"):
 		var col := Vector2(float(o.cx), float(o.cy))
 		var tam := Vector2(float(o.w), float(o.h))
-		if not map.walkable_grid(col + tam * 0.5):
+		if not map.walkable_grid(col + tam * 0.5) and not bool(o.get("agua", false)):
 			continue
-		piece(str(o.nome), Vector2(float(o.x), float(o.y)), col, tam, bool(o.get("flip", false)), bool(o.get("sombra", true)), float(o.get("escala", 1.0)))
-	# estátua no alto da praça, fora da roda da fogueira (o meio dela)
-	var praca := CityData.praca() + Vector2(-7, -5)
-	if map.walkable_grid(praca):
-		piece("estatua", praca, praca - Vector2(0.65, 0.65), Vector2(1.3, 1.3))
+		var onde := Vector2(float(o.x), float(o.y))
+		if o.get("chao", false):      # tábuas do píer: chão pintado, anda-se por cima
+			_piso(str(o.nome), onde)
+			continue
+		var pc := piece(str(o.nome), onde, col, tam, bool(o.get("flip", false)), bool(o.get("sombra", true)), float(o.get("escala", 1.0)))
+		if str(o.nome) == "moinho" and anchors.get("moinho_pas") is Array:
+			load("res://scripts/world/moinho.gd").por(pc, onde, anchors["moinho_pas"])
+		elif str(o.nome).begins_with("barco"):  # balança na água
+			var balanco := pc.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+			balanco.tween_property(pc, "position:y", pc.position.y + 3.0, 1.7 + fmod(onde.x, 0.6))
+			balanco.tween_property(pc, "position:y", pc.position.y, 1.7 + fmod(onde.x, 0.6))
+
+
+func _piso(nome: String, onde: Vector2) -> void:
+	var t: Texture2D = load("res://assets/objetos/%s.png" % nome)
+	if t == null:
+		return
+	var a: Array = anchors.get(nome, [0, 0])
+	var sp := Sprite2D.new()
+	sp.texture = t
+	sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	sp.centered = false
+	sp.scale = Vector2(0.5, 0.5)
+	sp.offset = -Vector2(float(a[0]), float(a[1]))
+	sp.position = Iso.to_screen(onde)
+	fundos.add_child(sp)
 
 
 func _build_lights() -> void:
