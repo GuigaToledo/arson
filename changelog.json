@@ -1,5 +1,19 @@
 [
  {
+  "versao": "0.26.80",
+  "data": "2026-12-24",
+  "titulo": "Andar sozinho pelas estradas e pelos portais",
+  "itens": [
+   "Andar sozinho até as missões, e voltar, agora funciona no mapa inteiro, sem limite de distância",
+   "O personagem segue pela estrada. Perto do destino, sai dela e corta reto pelo mapa, desviando de árvores, pedras, água e muralhas",
+   "Se um portal que você já ativou for mais rápido, ele vai pelo portal sozinho, na ida e na volta",
+   "Os portais do campo agora também levam: pise em um portal ativo para voltar à cidade ou ir a outro portal ativo",
+   "Nas caçadas, ele escolhe o grupo de monstros mais rápido de alcançar e para perto, pronto para lutar",
+   "O caminho aparece em pontinhos no minimapa e no mapa grande. Qualquer tecla de andar ou clique no chão cancela",
+   "Os Ciclopes e os Necromantes voltaram ao mapa: as missões deles podem ser concluídas de novo"
+  ]
+ },
+ {
   "versao": "0.26.79",
   "data": "2026-12-24",
   "titulo": "Baú de casa vale em tudo e summons de volta aos elementos",
