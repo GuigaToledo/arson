@@ -77,3 +77,20 @@ Ordens do documento (etapa 9): 9f, os conjuntos em 3D. O nível 1 das três clas
 - Top Rank: nível, magia, produção (geral e por ofício), maior dano por segundo e maior cura por segundo. Botão na tela inicial e na aba Progresso.
 - A identificação do jogador, que fazia três consultas a cada 15 s, agora faz uma (`/pulso`) a cada 60 s.
 - Servidor: classe `Contas` (SQLite, migração v2) em `servidor/src/contas.js`. O worker ainda não foi publicado, então as contas ainda não ligam no jogo de verdade. Testes que passaram: `--teste-conta` no Godot 4.4.1 e no 4.7.2 (CONTA OK) e `node servidor/teste_contas.mjs` (CONTAS OK).
+
+## 24/12, 19h30: onde estou agora
+
+- Servidor oficial NO AR desde 19h21 (mundo principal, versão fbb5f92). Provado nele pela internet: entrada, golpes, eventos e ferramentas de GM; 8 jogadores com 22% de um núcleo e uns 280 KB/s; banir com recusa na volta, silenciar, revogar chave, cópia de segurança; reinício com 6 jogadores dentro e todos de volta.
+- Chave de administrador do dono guardada no computador dele; vale na próxima entrada no jogo. Atalho "Arson - Servidor" na área de trabalho.
+- Agentes, cada um na sua pasta e ramo (`arson-caminho`, `arson-baus`, `arson-aparencia`, `arson-menus`): ainda trabalhando, nada juntado nem publicado.
+- Limite do plano quase no fim às 19h30; renova às 22h30.
+
+### Próximo passo: login (ramo `conta`, pasta `arson-servidor`)
+
+O contrato já existe em `godot/scripts/net/conta.gd`; falta o miolo.
+1. Cloudflare: classe nova `Contas` (SQLite, migração v2) com contas, sessões, personagens (número de revisão e quem está jogando), cópias antigas, nomes únicos e recordes.
+2. A senha não sai do computador: o jogo faz PBKDF2 e o servidor guarda só um resumo com sal. Mínimo de 8 letras, código de recuperação mostrado uma vez, limite de tentativas.
+3. Personagens da conta em pasta própria (`user://contas/<usuario>/`): personagem, mapa e baú da casa. Envio a cada 60 a 120 s se mudou, e ao sair. O mesmo personagem não abre em dois computadores.
+4. Oferecer levar os personagens deste computador para a conta, com cópia guardada. Continua dando para jogar sem conta.
+5. Trocar as três consultas de 15 s de `player_identity.gd` por uma só a cada 60 s (senão 10 jogadores passam do limite grátis).
+6. Nomes sem repetir e Top Rank: nível, magia, produção, maior dano e maior cura por segundo.
