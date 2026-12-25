@@ -1,5 +1,20 @@
 [
  {
+  "versao": "0.27.4",
+  "data": "2026-12-25",
+  "titulo": "Casa dos Ofícios: contrate quem trabalhe para você",
+  "itens": [
+   "Casa nova na cidade, ao sul do centro: a Casa dos Ofícios. Lá a Otília contrata gente para trabalhar para você.",
+   "Fazendeiro: colhe os seus papiros, replanta, limpa as plantas mortas e usa a cura do baú nas doentes.",
+   "Criadora de aranhas: passa pelos criadouros e recolhe as teias prontas.",
+   "Minerador: vai às pedras fora do portão leste e traz o melhor minério que o seu nível de mineração permite.",
+   "Cozinheiro e fazedor de poções: trabalham dentro da sua casa. As poções saem do baú direto para o seu cinto.",
+   "Tratadora do estábulo: escova as suas montarias, que correm 10% mais enquanto ela estiver paga.",
+   "A diária vale 8 horas de trabalho e sai do ouro do baú da sua casa. Sem ouro no baú, a pessoa para e espera.",
+   "Todos andam pela cidade, fazem o serviço com a ferramenta na mão e guardam o resultado no baú. Com o jogo fechado, o trabalho continua por até 12 horas."
+  ]
+ },
+ {
   "versao": "0.27.3",
   "data": "2026-12-25",
   "titulo": "Casas com cara de cada ofício e estábulo de verdade",
