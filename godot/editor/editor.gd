@@ -362,7 +362,7 @@ func _teste() -> void:
 	sel = {"tipo": "spawn", "i": sp_i, "k": 0}
 	_montar_painel()
 	spawns[sp_i]["saque"] = [["osso", 0.9]]
-	spawns[sp_i]["itens"] = [["elmo_ferro", 0.5]]
+	spawns[sp_i]["itens"] = [["classe.1.necromancer.cabeca", 0.5]]
 	_montar_painel()
 	var painel_ok: bool = painel.get_child_count() > 8
 	ok = ok and salvar()

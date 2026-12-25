@@ -217,7 +217,7 @@ func _op_saque() -> Array:
 
 
 func _op_itens() -> Array:
-	return _ids_itens().map(func(i): return [i, str(ItemDB.get_item(i).display_name)])
+	return _ids_itens().filter(func(i): return ItemDB.get_item(i) != null).map(func(i): return [i, str(ItemDB.get_item(i).display_name)])
 
 
 ## Lista de [id, chance]: escolher o que cai e a porcentagem.

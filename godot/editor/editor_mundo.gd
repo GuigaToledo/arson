@@ -205,7 +205,7 @@ func painel_spawn(sp: Dictionary) -> void:
 		var it0 = ItemDB.get_item(str(itens[k][0]))
 		painel.add_child(_linha_queda(itens, k, str(it0.display_name) if it0 != null else str(itens[k][0])))
 	var novo_id := LineEdit.new()
-	novo_id.placeholder_text = "id do item (ex.: elmo_ferro)"
+	novo_id.placeholder_text = "id do item (ex.: classe.1.druida.arma)"
 	painel.add_child(novo_id)
 	painel.add_child(_botao("Adicionar item", func():
 		var id := novo_id.text.strip_edges()
