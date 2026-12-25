@@ -1,5 +1,24 @@
 [
  {
+  "versao": "0.26.85",
+  "data": "2026-12-25",
+  "titulo": "Grupo, PvP, rede de captura e conjuntos novos em tudo",
+  "itens": [
+   "Grupo de verdade: convide, aceite ou recuse, saia, e o líder pode expulsar. Quem está perto divide a experiência e o ouro por igual, e os itens vão um para cada, em rodízio. Sem grupo, você fica com tudo o que mata",
+   "Seguir outro jogador: botão Seguir na janela do Grupo (tecla J). Andar na mão encerra",
+   "PvP: ligue na janela do Grupo. Só luta quem ligou dos dois lados, fora da cidade e do próprio grupo. O dano entre jogadores é bem menor, igual entre as classes, e quem cai não perde nada",
+   "No minimapa aparecem o seu grupo, em azul e a qualquer distância, e os jogadores que estão perto",
+   "Perseguir o alvo (tecla X ou botão): anda sozinho até o monstro sempre que você mira em um",
+   "Tecla Pause: pausa o Grande Sábio e todas as automações de uma vez. Apertando de novo, religa o que estava ligado",
+   "Rede de captura no lugar do laço: jogue a rede em cima da aranha, ela se debate, e você passa por cima para recolher. Em 15 segundos ela rasga a rede e foge",
+   "Os equipamentos antigos viraram as peças novas da sua classe, na mesma parte do corpo e com as runas mantidas. Peças repetidas viraram ouro. O nível 10 ainda usa o desenho antigo até o novo ficar pronto",
+   "As oficinas agora fazem os conjuntos novos: metal para o Necromancer, tecido para o Arcanista e couro para o Druida, com botão para fazer todas as peças de uma vez",
+   "As bolsas vêm só das missões de chefe, e os espaços que você já tinha continuam",
+   "O joalheiro mostra o que cada pedra dá de bônus",
+   "Corrigido: um morador perto das casas saía voando quando você passava na frente dele"
+  ]
+ },
+ {
   "versao": "0.26.84",
   "data": "2026-12-25",
   "titulo": "Missão completa volta para a guilda",
