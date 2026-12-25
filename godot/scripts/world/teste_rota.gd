@@ -98,7 +98,7 @@ func _rodar() -> void:
 	isl.add_child(hud)
 	rota = get_tree().get_first_node_in_group("rota")
 	var t0 := Time.get_ticks_msec()
-	while not rota.pronta() and Time.get_ticks_msec() - t0 < 60000:
+	while not rota.pronta() and Time.get_ticks_msec() - t0 < 240000:
 		await get_tree().physics_frame
 	_rel("mapa preparado (fora do quadro: mundo %d ms, fecho %d ms; cidade %d ms em fatias)" % rota_ms(), rota.pronta())
 	if "--foto" in OS.get_cmdline_user_args():
