@@ -1,5 +1,22 @@
 [
  {
+  "versao": "0.26.95",
+  "data": "2026-12-25",
+  "titulo": "Pesca, mineração e plantio novos",
+  "itens": [
+   "Pesca: cardumes borbulham nos rios, lagos e no mar. Compre a vara com a Iara, na peixaria do porto, chegue perto de um cardume e pesque. São 8 peixes, do lambari ao leviatã, cada um a partir de um nível.",
+   "Asse o peixe no forno da peixaria: comer peixe assado recupera vida e mana em dobro por alguns minutos.",
+   "Minerar, cortar e pescar agora funcionam por tentativa, como no RuneScape: a cada tentativa há uma chance de conseguir, e ela sobe com o seu nível. A chance aparece em cima da barra.",
+   "Picareta, machado e vara podem ser aprimorados com o Borin, o Tobias e a Iara: cada tentativa fica mais rápida.",
+   "O papiro cresce em 4 fases. Em cada uma a planta pode adoecer: use o remédio da Zaira antes que ela morra.",
+   "Adubo: diminui a doença e aumenta a colheita. Há o comum e o forte, também na Zaira.",
+   "Plantar já dá experiência, e colher dá mais.",
+   "Os ofícios acompanham o seu personagem: se o nível do ofício ficou para trás, a experiência dele vem mais rápida. Fazer o conjunto da sua faixa não toma mais tempo do que chegar ao nível dela.",
+   "O ganho de experiência do ofício agora mostra quanto falta para o próximo nível.",
+   "Pesca e Culinária entraram na ficha do personagem, e a Iara entrou nas encomendas do dia."
+  ]
+ },
+ {
   "versao": "0.26.94",
   "data": "2026-12-25",
   "titulo": "Cidade viva, recargas novas e 150 bolsas",
