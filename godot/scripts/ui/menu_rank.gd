@@ -260,12 +260,14 @@ class Retrato:
 	extends Control
 	var arte := ""
 	var parte := Rect2()
+	var _tex: Texture2D            # presa aqui: solta no fim do _draw, a imagem sairia branca
 
 	func de(voc: String, lado: Vector2) -> Retrato:
 		var a: Array = ARTE.get(voc, [])
 		if not a.is_empty():
 			arte = str(a[0])
 			parte = a[1]
+			_tex = load("res://assets/abertura/%s.webp" % arte)
 		custom_minimum_size = lado
 		size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -275,7 +277,7 @@ class Retrato:
 		var r := Rect2(Vector2.ZERO, size)
 		draw_rect(r, UiKit.POCO)
 		if arte != "":
-			var t: Texture2D = load("res://assets/abertura/%s.webp" % arte)
+			var t := _tex
 			var q := Vector2(t.get_width() / 8.0, t.get_height())
 			var lado := parte.size.x * q.x
 			draw_texture_rect_region(t, r.grow(-1.0), Rect2(parte.position * q, Vector2(lado, lado)), Color(1.35, 1.35, 1.4))
@@ -289,6 +291,11 @@ class Trofeu:
 	var vocacao := ""
 	var vazio := false
 	var _q := -1
+	var _tex: Texture2D
+
+	func _ready() -> void:
+		if ARTE.has(vocacao):
+			_tex = load("res://assets/abertura/%s.webp" % str(ARTE[vocacao][0]))
 
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -312,7 +319,7 @@ class Trofeu:
 			draw_rect(Rect2(dentro.position.x, dentro.end.y - dentro.size.y * 0.7 * k, dentro.size.x, dentro.size.y * 0.7 * k), Color(metal, 0.035))
 		var a: Array = ARTE.get(vocacao, [])
 		if not a.is_empty():
-			var t: Texture2D = load("res://assets/abertura/%s.webp" % str(a[0]))
+			var t := _tex
 			var q := Vector2(t.get_width() / 8.0, t.get_height())
 			var parte := Rect2(q * Vector2(0.02, 0.0), q * Vector2(0.96, 0.96))
 			parte.size.y = minf(parte.size.y, parte.size.x * dentro.size.y / dentro.size.x)

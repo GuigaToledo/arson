@@ -118,7 +118,7 @@ func _seam_x() -> float:
 
 func _ctext(c: Control, font: Font, p: Vector2, s: String, fs: int, col: Color) -> void:
 	var w := font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	c.draw_string(font, p - Vector2(w * 0.5, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
+	c.draw_string(font, Vector2(maxf(2.0, p.x - w * 0.5), p.y), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
 
 
 func _req_lv(id: String) -> String:

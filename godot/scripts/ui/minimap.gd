@@ -156,7 +156,28 @@ func _exit_tree() -> void:
 		neblina.salvar()
 
 
+## Nomes já escritos neste desenho: um nome novo procura um lado livre e, se não houver, não sai por cima dos outros.
+var _nomes: Array = []
+## Dentro da aba Mapa do menu a dica de fechar não aparece.
+var na_aba := false
+
+
+func _nome(p: Vector2, r: float, texto: String, cor: Color) -> void:
+	var fonte := ThemeDB.fallback_font
+	var w := fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+	for d in [Vector2(r + 3, 4), Vector2(-r - 3 - w, 4), Vector2(-w * 0.5, -r - 4), Vector2(-w * 0.5, r + 12)]:
+		var q: Vector2 = p + d
+		var ret := Rect2(q.x - 1, q.y - 9, w + 2, 12)
+		if q.x < 4.0 or q.x + w > size.x - 4.0 or _nomes.any(func(o: Rect2): return o.intersects(ret)):
+			continue
+		_nomes.append(ret)
+		draw_string_outline(fonte, q, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 4, Color.BLACK)
+		draw_string(fonte, q, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, cor)
+		return
+
+
 func _draw() -> void:
+	_nomes.clear()
 	if size.x < 2.0 or size.y < 2.0:
 		return
 	draw_rect(Rect2(Vector2.ZERO, size), FUNDO, true)
@@ -167,13 +188,13 @@ func _draw() -> void:
 		draw_texture(_tex, Vector2.ZERO)
 		draw_set_transform_matrix(Transform2D())
 		_marcadores()
-		_lojas()
 		_portais()
+		_lojas()
 		_estacoes()
 		_seta()
 		_objetivo()
 	_moldura()
-	if inteiro:
+	if inteiro and not na_aba:
 		var fonte := ThemeDB.fallback_font
 		draw_string_outline(fonte, Vector2(14, 24), "Mapa — toque num ponto para ir até lá · X ou M fecham", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, Color.BLACK)
 		draw_string(fonte, Vector2(14, 24), "Mapa — toque num ponto para ir até lá · X ou M fecham", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, MOLDURA)
@@ -291,7 +312,6 @@ func _portais() -> void:
 	var arvore := get_tree()
 	if arvore == null:
 		return
-	var fonte := ThemeDB.fallback_font
 	for n in arvore.get_nodes_in_group("portais"):
 		if not is_instance_valid(n) or not (n is Node2D):
 			continue
@@ -310,10 +330,7 @@ func _portais() -> void:
 			ElemArt.arc(self, p, r - 0.6, 0, TAU, 14, cor, 1.4)
 		if inteiro:
 			var nome: String = str(n.get_meta("area")) if campo else str(n.get("titulo"))
-			if not ativo:
-				nome += " (inativo)"
-			draw_string_outline(fonte, p + Vector2(r + 3, 4), nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 4, Color.BLACK)
-			draw_string(fonte, p + Vector2(r + 3, 4), nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, cor)
+			_nome(p, r, nome, cor if ativo else Color(0.62, 0.72, 0.74))
 
 
 const ESTACOES := {
@@ -329,7 +346,6 @@ func _estacoes() -> void:
 	var arvore := get_tree()
 	if arvore == null:
 		return
-	var fonte := ThemeDB.fallback_font
 	var feitos: Array = []
 	var nomes := {}
 	for n in arvore.get_nodes_in_group("oficinas"):
@@ -349,8 +365,7 @@ func _estacoes() -> void:
 		var nome: String = ESTACOES[str(n.get("tipo"))]
 		if inteiro and not nomes.has(nome):
 			nomes[nome] = true
-			draw_string_outline(fonte, p + Vector2(r + 3, 4), nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 4, Color.BLACK)
-			draw_string(fonte, p + Vector2(r + 3, 4), nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, cor)
+			_nome(p, r, nome, cor)
 
 
 ## Aparecem sempre (mesmo em lugar não explorado); os ajudantes dividem a marca do dono.
@@ -359,7 +374,6 @@ func _lojas() -> void:
 	if arvore == null:
 		return
 	var feitos := {}
-	var fonte := ThemeDB.fallback_font
 	for n in arvore.get_nodes_in_group("npcs"):
 		if not (n is Node2D):
 			continue
@@ -376,8 +390,7 @@ func _lojas() -> void:
 		ElemArt.circle(self, p, r, info[1])
 		_simbolo_mapa(p, r * 0.75, s)
 		if inteiro:
-			draw_string_outline(fonte, p + Vector2(r + 3, 4), info[2], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 4, Color.BLACK)
-			draw_string(fonte, p + Vector2(r + 3, 4), info[2], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, info[1])
+			_nome(p, r, str(info[2]), info[1])
 
 
 var _na_tela := Rect2()

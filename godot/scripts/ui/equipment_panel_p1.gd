@@ -82,8 +82,18 @@ func embutir(onde: Control) -> void:
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	panel.visible = true
+	_bt_ficha.visible = false
+	_grade_larga(true)
 	_lay_show.call_deferred()
 	_refresh()
+
+
+## No menu a bolsa usa a largura e a altura da tela; na janela rápida volta às duas fileiras.
+func _grade_larga(sim: bool) -> void:
+	_grade.columns = 19 if sim else GRID_COLS
+	var pilha: Control = _grade.get_parent().get_parent()
+	for c in [pilha, pilha.get_parent()]:
+		c.size_flags_vertical = Control.SIZE_EXPAND_FILL if sim else Control.SIZE_FILL
 
 
 func soltar() -> void:
@@ -91,6 +101,8 @@ func soltar() -> void:
 		return
 	na_aba = false
 	_bt_fechar.visible = true
+	_bt_ficha.visible = true
+	_grade_larga(false)
 	panel.reparent(self, false)
 	panel.visible = false
 	_place()

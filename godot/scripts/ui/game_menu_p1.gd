@@ -201,7 +201,7 @@ func _page_char() -> Control:
 	esq.custom_minimum_size = Vector2(300, 0)
 	h.add_child(esq)
 	_boneco = Boneco.new()
-	_boneco.escala = 2.3
+	_boneco.escala = 3.0
 	_boneco.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_boneco.custom_minimum_size = Vector2(0, 190)
 	esq.add_child(_boneco)

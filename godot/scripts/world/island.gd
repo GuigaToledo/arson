@@ -89,7 +89,7 @@ func _ready() -> void:
 	if Conta.logado():
 		Chars.migrate()
 	var testing: bool = Array(OS.get_cmdline_user_args()).any(func(a): return str(a).begins_with("--teste")) or DisplayServer.get_name() == "headless"
-	if "--teste-titulo" in OS.get_cmdline_user_args() or "--teste-conta-telas" in OS.get_cmdline_user_args() or "--teste-foco" in OS.get_cmdline_user_args() or "--teste-inicio-app" in OS.get_cmdline_user_args() or "--teste-abertura" in OS.get_cmdline_user_args():
+	if "--teste-titulo" in OS.get_cmdline_user_args() or "--teste-conta-telas" in OS.get_cmdline_user_args() or "--teste-fototitulo" in OS.get_cmdline_user_args() or "--teste-foco" in OS.get_cmdline_user_args() or "--teste-inicio-app" in OS.get_cmdline_user_args() or "--teste-abertura" in OS.get_cmdline_user_args():
 		testing = false
 	if testing:
 		if not Chars.info(1).existe:
@@ -137,6 +137,8 @@ func _ready() -> void:
 	ts.inicio_app = AppUpdate.no_pc() or "--teste-inicio-app" in _test_args()
 	add_child(ts)
 	ts.setup()
+	if "--teste-fototitulo" in _test_args():
+		preload("res://scripts/world/fotos_menu.gd").titulo(ts, _test_args())
 	if "--teste-foco" in _test_args():
 		preload("res://scripts/world/teste_foco.gd").ligar(get_tree())
 	if "--teste-conta-telas" in _test_args():

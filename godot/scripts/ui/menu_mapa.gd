@@ -21,6 +21,7 @@ func _ready() -> void:
 	add_child(q)
 	_mapa = Mapa.new()
 	_mapa.inteiro = true
+	_mapa.na_aba = true
 	_mapa.set_meta("foco_pula", true)
 	q.add_child(_mapa)
 	if hud != null and hud.minimap != null:
@@ -33,7 +34,7 @@ func _ready() -> void:
 	lado.add_theme_constant_override("separation", 6)
 	add_child(lado)
 	lado.add_child(UiKit.title("Ir até", 18))
-	_aviso = UiKit.label("Escolha um lugar ou clique no mapa. O personagem vai andando.", 13, UiKit.DIM)
+	_aviso = UiKit.label("Escolha um lugar ou clique no mapa. O personagem vai andando. Portal vazado ainda não foi ativado.", 13, UiKit.DIM)
 	_aviso.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	lado.add_child(_aviso)
 	lado.add_child(UiKit.fio())
@@ -86,7 +87,7 @@ func destinos() -> Array:
 	for n in get_tree().get_nodes_in_group("portais"):
 		if n is Node2D and (not n.has_meta("area") or player.pontos.has(str(n.get_meta("area")))):
 			var nome: String = str(n.get_meta("area")) if n.has_meta("area") else str(n.get("titulo"))
-			if nome != "" and not usados.has("p" + nome):
+			if nome != "" and nome != "Voltar à cidade" and not usados.has("p" + nome):
 				usados["p" + nome] = true
 				l.append([nome, n.global_position, Color(0.75, 0.5, 1.0) if not n.has_meta("area") else Color(0.3, 0.9, 0.7), "Portais"])
 	for n in get_tree().get_nodes_in_group("oficinas"):

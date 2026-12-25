@@ -57,6 +57,9 @@ func falar(etiqueta: String, texto: String, chave := "", espera := 0.0) -> void:
 
 
 func _process(d: float) -> void:
+	visible = not Foco.prende()      # com o menu aberto o aviso cobria as abas; ele volta ao fechar
+	if not visible:
+		return
 	if not _atual.is_empty():
 		_t += d
 		var n := int(_t / LETRA)

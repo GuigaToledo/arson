@@ -314,6 +314,8 @@ func _secoes(d: Dictionary, lista: Array) -> Control:
 	h.add_child(onde)
 	d.onde = onde
 	d.fazer = {}
+	if is_same(d, _sistema):
+		d.fazer[""] = _page_resumo
 	d.botoes = {}
 	d.paginas = {}
 	for s in lista:
@@ -338,9 +340,12 @@ func _secao(d: Dictionary, chave: String) -> void:
 	d.atual = chave
 	for k in d.botoes:
 		UiKit.vestir_botao(d.botoes[k], 16, false, k == chave, 14)
+		d.botoes[k].remove_meta("foco_primeiro")
+	if d.botoes.has(chave):
+		d.botoes[chave].set_meta("foco_primeiro", true)
 	for k in d.paginas:
 		d.paginas[k].visible = k == chave
-	if chave == "":
+	if chave == "" and not d.fazer.has(""):
 		return
 	if not d.paginas.has(chave):
 		var dentro: Control = (d.fazer[chave] as Callable).call()
@@ -358,6 +363,21 @@ func _secao(d: Dictionary, chave: String) -> void:
 
 
 # ------------------------------------------------------------ Sistema
+## O que aparece antes de escolher: quem está jogando e onde o progresso está guardado.
+func _page_resumo() -> Control:
+	var v := _vbox(10)
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.custom_minimum_size = Vector2(0, 330)
+	var onde := "Este personagem fica só neste computador."
+	if Conta.logado():
+		onde = {"guardando": "Guardando no servidor...", "sem_internet": "Sem internet: o progresso fica neste computador até a rede voltar."}.get(Conta.estado(), "Guardado na conta de %s." % Conta.usuario())
+	for x in [[UiKit.title(_nome(), 28), 0], [UiKit.divisor(), 0], [_lbl("%s, nível %d" % [MageClass.display_name(player.vocacao), player.level], 17), 0], [_lbl(onde, 15, DIM), 0], [_lbl("O jogo é online e não para com o menu aberto.", 14, DIM), 0]]:
+		if x[0] is Label:
+			x[0].horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(x[0])
+	return v
+
+
 func _pergunta(titulo: String, texto: String, sim: String, cb: Callable) -> Control:
 	var v := _vbox(12)
 	v.alignment = BoxContainer.ALIGNMENT_CENTER

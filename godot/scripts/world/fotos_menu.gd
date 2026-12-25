@@ -54,3 +54,41 @@ static func rodar(ilha: Node, hud: Hud, args: Array) -> void:
 		print("FOTOMENU ", p[0])
 	print("FOTOSMENU ok")
 	tree.quit()
+
+
+## Fotos das telas de entrada (--teste-fototitulo): grava user://titulo/<tela>.jpg. Usa só vagas livres do perfil de teste.
+static func titulo(ts: TitleScreen, args: Array) -> void:
+	var tree := ts.get_tree()
+	var i := 0
+	for p in [["Korvath", "arcanista", 412000], ["Lysandra", "necromancer", 9100], ["Thalor", "druida", 260]]:
+		i += 1
+		if not Chars.info(i).existe:
+			Chars.create(i, str(Pilares.VOCACOES[p[1]].kit), p[0], p[1], {"raca": ["humano", "elfo", "orc"][i - 1]})
+			var c := ConfigFile.new()
+			c.load(Chars.path(i))
+			c.set_value("jogador", "xp", int(p[2]))
+			c.save(Chars.path(i))
+	preload("res://scripts/ui/menu_rank.gd").de_mentira = lista
+	DirAccess.make_dir_recursive_absolute("user://titulo")
+	var so := ""
+	for a in args:
+		if str(a).begins_with("--so="):
+			so = str(a).substr(5)
+	Foco.modo = "teclado"
+	await tree.create_timer(2.0, true, false, true).timeout
+	var passos := [["inicial", ts._show_menu], ["entrar", ts._show_conta_fora], ["criar_conta", ts._show_conta_fora.bind("criar")], ["codigo", ts._show_codigo.bind("ABCD-EFGH-JKLM-NPQR")],
+		["levar", ts._show_importar], ["esqueci", ts._show_recuperar], ["personagens", ts._show_slots], ["vaga_livre", func(): ts._vaga = 4; ts._show_slots(); ts._escolher_vaga(4)], ["apagar", ts._show_apagar.bind(1)],
+		["espera", ts._espera.bind("Korvath", "Preparando o personagem...")], ["raca", ts._show_create.bind(4)], ["classe", ts._ir_etapa.bind("classe")],
+		["aparencia", ts._ir_etapa.bind("aparencia")], ["nome", func(): ts._ir_etapa("nome"); ts._name.text = "Eldrin"; ts._dizer_nome("Nome livre", UiKit.BOM)],
+		["novidades", ts._show_updates], ["rank", func(): ts._show_menu(); ts._show_rank()]]
+	for p in passos:
+		if so != "" and not str(p[0]) in so.split(","):
+			continue
+		p[1].call()
+		await tree.create_timer(1.6, true, false, true).timeout
+		for k in 3:
+			await RenderingServer.frame_post_draw
+		ts.get_viewport().get_texture().get_image().save_jpg("user://titulo/%s.jpg" % p[0], 0.88)
+		print("FOTOTITULO ", p[0])
+	print("FOTOSTITULO ok")
+	tree.quit()
