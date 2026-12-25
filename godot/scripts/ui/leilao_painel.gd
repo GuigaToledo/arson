@@ -287,7 +287,7 @@ func _render() -> void:
 		f.queue_free()
 	_col.add_child(UiKit.cabeca("Leilão"))
 	if not _servidor_ok or not _online():
-		var av := UiKit.label("O leilão só funciona com o servidor do jogo ligado e conectado.", 15, Color(1, 0.6, 0.45))
+		var av := UiKit.label("O leilão só funciona com o servidor do jogo ligado e conectado.", 15, UiKit.AVISO)
 		av.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		av.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_col.add_child(av)
@@ -300,7 +300,7 @@ func _render() -> void:
 	var faixa := HBoxContainer.new()
 	faixa.add_theme_constant_override("separation", 8)
 	faixa.add_child(Vitrine.espaco({"arte": load("res://assets/itens/mat/moeda_f.png")}, 24))
-	faixa.add_child(UiKit.label(Vitrine.milhar(player.gold), 15, Color(1, 0.85, 0.35), true))
+	faixa.add_child(UiKit.label(Vitrine.milhar(player.gold), 15, UiKit.MOEDA, true))
 	var m := UiKit.label(_msg, 13, Color(0.7, 1, 0.75))
 	m.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	m.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -411,7 +411,7 @@ func _ficha_anuncio() -> void:
 	le.text = _preco_txt
 	le.custom_minimum_size = Vector2(260, 38)
 	le.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	le.add_theme_stylebox_override("normal", UiKit.inner(Color(0.05, 0.03, 0.025, 0.95), Color(0.66, 0.44, 0.2), 4, 8))
+	le.add_theme_stylebox_override("normal", UiKit.inner(Color(UiKit.POCO, 0.95), UiKit.FIO, 4, 8))
 	le.text_changed.connect(func(t: String): _preco_txt = t)
 	v.add_child(le)
 	var tx := UiKit.label("O leilão fica com 5% do preço. O anúncio dura 7 dias e você pode ter até 20.", 13, UiKit.DIM)

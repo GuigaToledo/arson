@@ -57,7 +57,7 @@ func _node(c: Control, font: Font, p: Vector2, id: String, round: bool, info: Di
 	else:
 		icon(c, r, id, player.classe, ok, _t)
 	if hov:
-		c.draw_rect(r.grow(3), Color(1, 0.92, 0.6), false, 2.0)
+		c.draw_rect(r.grow(3), UiKit.ARCANO_LUZ, false, 2.0)
 	# selo: nível de melhoria (liberada) ou nível que falta (bloqueada)
 	var badge := ""
 	var bcol := Color(0.35, 0.95, 0.4)
@@ -65,7 +65,7 @@ func _node(c: Control, font: Font, p: Vector2, id: String, round: bool, info: Di
 		badge = str(player.spell_up(id))
 	else:
 		badge = _req_lv(id)
-		bcol = Color(0.75, 0.7, 0.62)
+		bcol = UiKit.DIM
 	if badge != "":
 		var fs := 11
 		var bw := font.get_string_size(badge, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 6
@@ -75,7 +75,7 @@ func _node(c: Control, font: Font, p: Vector2, id: String, round: bool, info: Di
 		c.draw_string(font, br.position + Vector2(3, 10.5), badge, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, bcol)
 	if player.bar.has(id):
 		ElemArt.circle(c, r.position + Vector2(2, 2), 4.5, Color(0, 0, 0, 0.9))
-		ElemArt.circle(c, r.position + Vector2(2, 2), 3.2, Color(1, 0.8, 0.3))
+		ElemArt.circle(c, r.position + Vector2(2, 2), 3.2, UiKit.TITULO)
 
 
 ## Quarto painel, à direita: as 9 Magias Primordiais do Mago Primordial (3 de todos, 3 de Luz e 3 da
@@ -88,10 +88,10 @@ func _paint_primordiais(c: Control, font: Font) -> void:
 	m.set_shader_parameter("locked", 0.0 if player.mago_real else 0.7)
 	var pr := Rect2(_ppx, 0, _ppw, _treeh)
 	c.draw_rect(pr, Color(0, 0, 0, 0.9), false, 3.0)
-	c.draw_rect(pr.grow(-2), Color(0.5, 0.38, 0.2, 0.9), false, 1.0)
+	c.draw_rect(pr.grow(-2), Color(UiKit.FIO, 0.9), false, 1.0)
 	var tr := Rect2(_ppx + 4, 4, _ppw - 8, HEAD - 6)
-	c.draw_rect(tr, Color(0.06, 0.04, 0.03, 0.94))
-	c.draw_rect(tr, Color(0.72, 0.55, 0.3), false, 1.5)
+	c.draw_rect(tr, Color(UiKit.NOITE, 0.94))
+	c.draw_rect(tr, UiKit.FIO, false, 1.5)
 	_ctext(c, font, tr.get_center() + Vector2(0, 5), "Mago Primordial", 13, Color(0.85, 0.7, 1.0))
 	for i in 10:
 		var id: String = ids[i]
@@ -105,8 +105,8 @@ func _paint_primordiais(c: Control, font: Font) -> void:
 		var rr := Rect2(_ppx + 6, _treeh - 56, _ppw - 12, 48)
 		c.draw_rect(rr, Color(0.05, 0.03, 0.08, 0.92))
 		c.draw_rect(rr, Color(0.8, 0.6, 1.0), false, 1.5)
-		c.draw_string(font, rr.position + Vector2(6, 18), "Peça ao rei a promoção a", HORIZONTAL_ALIGNMENT_LEFT, rr.size.x - 10, 12, Color(1, 0.92, 0.8))
-		c.draw_string(font, rr.position + Vector2(6, 35), "Primordial (nível 250).", HORIZONTAL_ALIGNMENT_LEFT, rr.size.x - 10, 12, Color(1, 0.92, 0.8))
+		c.draw_string(font, rr.position + Vector2(6, 18), "Peça ao rei a promoção a", HORIZONTAL_ALIGNMENT_LEFT, rr.size.x - 10, 12, UiKit.TEXTO)
+		c.draw_string(font, rr.position + Vector2(6, 35), "Primordial (nível 250).", HORIZONTAL_ALIGNMENT_LEFT, rr.size.x - 10, 12, UiKit.TEXTO)
 
 
 func _cx(panel: int, col: int) -> float:
@@ -127,12 +127,12 @@ func _lpos(t: int) -> Vector2:
 func _plaque(c: Control, font: Font, i: int, name: String, lv: int, sk: Array, k: String) -> void:
 	var r := Rect2(_px[i] + 4, 4, _pw - 8, HEAD - 6)
 	var col: Color = Spellbook.ELEMENTS[k].cor
-	c.draw_rect(r, Color(0.06, 0.04, 0.03, 0.94))
-	c.draw_rect(Rect2(r.position, Vector2(r.size.x, r.size.y * 0.45)), Color(1, 0.9, 0.7, 0.05))
-	c.draw_rect(r, Color(0.72, 0.55, 0.3), false, 1.5)
+	c.draw_rect(r, Color(UiKit.NOITE, 0.94))
+	c.draw_rect(Rect2(r.position, Vector2(r.size.x, r.size.y * 0.45)), Color(UiKit.FIO_LUZ, 0.05))
+	c.draw_rect(r, UiKit.FIO, false, 1.5)
 	# cantos ornamentados
 	for q in [r.position, Vector2(r.end.x, r.position.y), Vector2(r.position.x, r.end.y), r.end]:
-		ElemArt.star(c, q, 5.0, Color(0.95, 0.78, 0.45), PI / 4.0)
+		ElemArt.star(c, q, 5.0, UiKit.ARCANO_LUZ, PI / 4.0)
 	_ctext(c, font, r.get_center() + Vector2(0, 5), name, 15, col.lightened(0.35))
 
 
@@ -145,7 +145,7 @@ func _arrow(c: Control, pts: PackedVector2Array, col: Color, on: bool) -> void:
 	var hs := clampf(_icon * 0.2, 5.0, 8.0)
 	var body := pts.duplicate()
 	body[n - 1] = end - d * hs * 0.8
-	var fill := col.lightened(0.15) if on else Color(0.36, 0.33, 0.3)
+	var fill := col.lightened(0.15) if on else UiKit.FIO
 	if on:
 		ElemArt.polyline(c, body, Color(col, 0.22), 9.0)
 	ElemArt.polyline(c, body, Color(0, 0, 0, 0.85), 6.0)
@@ -172,16 +172,16 @@ func _link(c: Control, a: Vector2, b: Vector2, col: Color, on: bool) -> void:
 ## Nível mágico: um quadrado com o número e uma barrinha de progresso, no canto de baixo à direita.
 func _draw_nivel(c: Control, font: Font, y: float) -> void:
 	var sq := Rect2(size.x - 80.0, y - 34.0, 52.0, 64.0)
-	c.draw_rect(sq, Color(0.05, 0.04, 0.03, 0.92))
-	c.draw_rect(sq, Color(0.72, 0.55, 0.3), false, 1.5)
-	_ctext(c, font, Vector2(sq.get_center().x, sq.position.y + 14), "Nível mágico", 8, Color(0.85, 0.75, 0.55))
+	c.draw_rect(sq, Color(UiKit.POCO, 0.92))
+	c.draw_rect(sq, UiKit.FIO, false, 1.5)
+	_ctext(c, font, Vector2(sq.get_center().x, sq.position.y + 14), "Nível mágico", 8, UiKit.TEXTO)
 	_ctext(c, font, Vector2(sq.get_center().x, sq.position.y + 44), str(player.magia()), 24, Color(1, 1, 1))
 	var sk: Array = player.skills.magia
 	var f := clampf(float(sk[1]) / float(Rules.skill_need("magia", int(sk[0]))), 0.0, 1.0)
 	var bar := Rect2(sq.end.x + 6.0, sq.position.y, 9.0, sq.size.y)
 	c.draw_rect(bar, Color(0, 0, 0, 0.85))
-	c.draw_rect(Rect2(bar.position.x, bar.end.y - bar.size.y * f, bar.size.x, bar.size.y * f), Color(1, 0.8, 0.4))
-	c.draw_rect(bar, Color(0.5, 0.38, 0.22), false, 1.0)
+	c.draw_rect(Rect2(bar.position.x, bar.end.y - bar.size.y * f, bar.size.x, bar.size.y * f), UiKit.ARCANO)
+	c.draw_rect(bar, UiKit.FIO, false, 1.0)
 
 
 ## Barra de magias (4 fileiras de 12 casas, mais 6 à direita) embaixo do Grimório, só com os ícones.
@@ -191,24 +191,24 @@ func _draw_bar(c: Control, font: Font) -> void:
 	var y := size.y - 34.0
 	_draw_nivel(c, font, y)
 	var lab := "Escolha a casa:" if _sel_id != "" else "Número:"
-	c.draw_string(font, Vector2(2, y + 19), lab, HORIZONTAL_ALIGNMENT_LEFT, 100, 11, Color(1, 0.85, 0.5) if _sel_id != "" else Color(0.72, 0.66, 0.58))
+	c.draw_string(font, Vector2(2, y + 19), lab, HORIZONTAL_ALIGNMENT_LEFT, 100, 11, UiKit.TITULO if _sel_id != "" else UiKit.DIM)
 	var x0 := 104.0
 	var w := minf(46.0, (size.x - x0 - 100.0) / 14.0)
 	for fila in range(1, SpellBar.FILEIRAS):
-		c.draw_string(font, Vector2(2, y - 33.0 * fila + 19.0), ["", "Alt + número:", "Ctrl + número:", "F1 a F10:"][fila], HORIZONTAL_ALIGNMENT_LEFT, 100, 11, Color(0.72, 0.66, 0.58))
+		c.draw_string(font, Vector2(2, y - 33.0 * fila + 19.0), ["", "Alt + número:", "Ctrl + número:", "F1 a F10:"][fila], HORIZONTAL_ALIGNMENT_LEFT, 100, 11, UiKit.DIM)
 	_slots.resize(Player.BARRA)
 	for i in Player.BARRA:
 		var onde := SpellBar.lugar(i)
 		var r := Rect2(x0 + onde.y * w + 1, y - 33.0 * onde.x, w - 3, 30)
 		_slots[i] = r
 		var sp := player.bar_spell(i)
-		c.draw_rect(r, Color(0.05, 0.04, 0.03, 0.92))
-		var bc := Color(1, 0.8, 0.4) if _sel_id != "" else Color(0.5, 0.38, 0.22)
+		c.draw_rect(r, Color(UiKit.POCO, 0.92))
+		var bc := UiKit.ARCANO_LUZ if _sel_id != "" else UiKit.FIO
 		c.draw_rect(r, bc, false, 2.0 if _sel_id != "" else 1.0)
 		if not sp.is_empty():
 			var bid := str(player.bar[i])
 			icon(c, Rect2(r.position + Vector2(3, 3), Vector2(24, 24)), bid, player.classe, player.spell_unlocked(bid), _t)
-		c.draw_string(font, r.position + Vector2(2, 9), SpellBar.tecla(i), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(1, 0.9, 0.6))
+		c.draw_string(font, r.position + Vector2(2, 9), SpellBar.tecla(i), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, UiKit.TITULO)
 
 
 ## Linha com os números da magia para este personagem agora.
@@ -282,8 +282,8 @@ func _draw_tip(c: Control, font: Font) -> void:
 	if lado + bw > size.x - 4.0:
 		lado = alvo.position.x - bw - 10.0
 	var box := Rect2(maxf(4.0, lado), clampf(alvo.position.y - 20.0, 4.0, _treeh - CAIXA - 4.0), bw, CAIXA)
-	c.draw_rect(box, Color(0.04, 0.03, 0.02, 0.96))
-	c.draw_rect(box, Color(0.75, 0.58, 0.3, 0.95), false, 1.5)
+	c.draw_rect(box, Color(UiKit.POCO, 0.96))
+	c.draw_rect(box, Color(UiKit.FIO, 0.95), false, 1.5)
 	var n: Dictionary = _nodes[_hover][1]
 	var title := ""
 	var desc := ""
@@ -297,13 +297,13 @@ func _draw_tip(c: Control, font: Font) -> void:
 			title += " · " + Spellbook.TIER_KIND[n.t]
 		desc = Spellbook.spell_desc(n.el, n.t)
 		desc += "   ·   Melhoria %d/5" % player.spell_up(str(n.id))
-	var col := Color(0.5, 1, 0.55) if n.ok else Color(1, 0.55, 0.4)
+	var col := Color(0.5, 1, 0.55) if n.ok else UiKit.AVISO
 	var sid := str(n.id)
 	var sp := Spells.get_spell(sid, player.classe)
 	var ops: Array = Variantes.opcoes(str(sp.get("type", "")))
 	var up := player.spell_up(sid)
 	var com_botoes: bool = n.ok and sid == _sel_id and not ops.is_empty() and up >= Variantes.MELHORIA
-	c.draw_string(font, box.position + Vector2(10, 21), title, HORIZONTAL_ALIGNMENT_LEFT, bw * (0.46 if com_botoes else 0.6), 15, Color(1, 0.88, 0.6))
+	c.draw_string(font, box.position + Vector2(10, 21), title, HORIZONTAL_ALIGNMENT_LEFT, bw * (0.46 if com_botoes else 0.6), 15, UiKit.TITULO)
 	if com_botoes:
 		var atual := player.variante_de(sid)
 		var chaves: Array = [""] + ops
@@ -312,9 +312,9 @@ func _draw_tip(c: Control, font: Font) -> void:
 			var k: String = chaves[i]
 			var r := Rect2(box.position.x + bw - 6 - w * (chaves.size() - i) + 2, box.position.y + 4, w - 4, 23)
 			_chips.append([r, k])
-			c.draw_rect(r, Color(0.34, 0.24, 0.08) if k == atual else Color(0.09, 0.07, 0.05))
-			c.draw_rect(r, Color(1, 0.82, 0.35) if k == atual else Color(0.5, 0.38, 0.22), false, 2.0 if k == atual else 1.0)
-			_ctext(c, font, r.get_center() + Vector2(0, 5), "Normal" if k == "" else str(Variantes.LISTA[k].nome), 12, Color(1, 0.94, 0.8))
+			c.draw_rect(r, UiKit.APERTO if k == atual else UiKit.NOITE)
+			c.draw_rect(r, UiKit.ARCANO_LUZ if k == atual else UiKit.FIO, false, 2.0 if k == atual else 1.0)
+			_ctext(c, font, r.get_center() + Vector2(0, 5), "Normal" if k == "" else str(Variantes.LISTA[k].nome), 12, UiKit.TEXTO)
 	else:
 		var estado := "Requer: " + str(n.req)
 		if n.ok:
@@ -322,17 +322,17 @@ func _draw_tip(c: Control, font: Font) -> void:
 			if not ops.is_empty():
 				estado = "Toque para escolher a variante" if up >= Variantes.MELHORIA else "Liberada · variantes no nível %d da magia" % Variantes.MELHORIA
 		c.draw_string(font, box.position + Vector2(bw * 0.62, 21), estado, HORIZONTAL_ALIGNMENT_LEFT, bw * 0.38 - 8, 13, col)
-	c.draw_multiline_string(font, box.position + Vector2(10, 43), desc, HORIZONTAL_ALIGNMENT_LEFT, bw - 20, 13, 3, Color(0.85, 0.8, 0.72))
+	c.draw_multiline_string(font, box.position + Vector2(10, 43), desc, HORIZONTAL_ALIGNMENT_LEFT, bw - 20, 13, 3, UiKit.TEXTO)
 	var cb := Combos.descricao(str(sp.get("type", "")))
-	var corcb := Color(1.0, 0.82, 0.4)
+	var corcb := UiKit.TITULO
 	var vk := player.variante_de(sid)
 	if vk != "":
 		cb = "Variante %s: %s" % [Variantes.LISTA[vk].nome, Variantes.LISTA[vk].texto]
 		corcb = Color(0.6, 0.95, 1.0)
-	c.draw_string(font, box.position + Vector2(10, 106), _numeros(sid, sp), HORIZONTAL_ALIGNMENT_LEFT, bw - 20, 13, Color(1.0, 0.9, 0.62))
+	c.draw_string(font, box.position + Vector2(10, 106), _numeros(sid, sp), HORIZONTAL_ALIGNMENT_LEFT, bw - 20, 13, UiKit.TEXTO)
 	var comp := _contra(sp)
 	c.draw_string(font, box.position + Vector2(10, 126), comp[0], HORIZONTAL_ALIGNMENT_LEFT, bw * 0.5 - 12, 12, Color(0.55, 1.0, 0.6))
-	c.draw_string(font, box.position + Vector2(10 + bw * 0.5, 126), comp[1], HORIZONTAL_ALIGNMENT_LEFT, bw * 0.5 - 18, 12, Color(1.0, 0.62, 0.5))
+	c.draw_string(font, box.position + Vector2(10 + bw * 0.5, 126), comp[1], HORIZONTAL_ALIGNMENT_LEFT, bw * 0.5 - 18, 12, UiKit.AVISO)
 	if cb != "":
 		c.draw_string(font, box.position + Vector2(10, 145), cb, HORIZONTAL_ALIGNMENT_LEFT, bw - 20, 12, corcb)
 
@@ -355,7 +355,7 @@ func _paint() -> void:
 		var m: ShaderMaterial = (_bgs[i] as ColorRect).material
 		var ce: Color = Spellbook.ELEMENTS[pe[i]].cor
 		m.set_shader_parameter("glow", ce)
-		m.set_shader_parameter("base", BASE_COL.get(pe[i], Color(0.1, 0.08, 0.06)))
+		m.set_shader_parameter("base", BASE_COL.get(pe[i], UiKit.NOITE))
 		m.set_shader_parameter("locked", 0.85 if i == 1 and lb <= 0 else 0.0)
 	var U := func(id: String) -> bool: return player.spell_unlocked(id)
 
@@ -363,7 +363,7 @@ func _paint() -> void:
 	for i in 3:
 		var pr := Rect2(_px[i], 0, _pw, _treeh)
 		c.draw_rect(pr, Color(0, 0, 0, 0.9), false, 3.0)
-		c.draw_rect(pr.grow(-2), Color(0.5, 0.38, 0.2, 0.9), false, 1.0)
+		c.draw_rect(pr.grow(-2), Color(UiKit.FIO, 0.9), false, 1.0)
 	# cada elemento com o próprio nível e a própria barra
 	var _sk := func(el: String) -> Array: return player.niveis_el.get(el, [player.elem_level(el), 0.0])
 	_plaque(c, font, 0, Spellbook.ELEMENTS[ea].nome, la, _sk.call(ea), ea)
@@ -421,8 +421,8 @@ func _paint() -> void:
 		var pr2 := Rect2(_px[1] + 6, _treeh * 0.4, _pw - 12, 62)
 		c.draw_rect(pr2, Color(0.03, 0.02, 0.02, 0.88))
 		c.draw_rect(pr2, Color(Spellbook.ELEMENTS[ea].cor, 0.8), false, 1.5)
-		_ctext(c, font, Vector2(pr2.get_center().x, pr2.position.y + 22), "Adormecido", 16, Color(1, 0.85, 0.6))
-		_ctext(c, font, Vector2(pr2.get_center().x, pr2.position.y + 42), "Desperta no nível mágico 31", 12, Color(0.85, 0.78, 0.68))
+		_ctext(c, font, Vector2(pr2.get_center().x, pr2.position.y + 22), "Adormecido", 16, UiKit.TITULO)
+		_ctext(c, font, Vector2(pr2.get_center().x, pr2.position.y + 42), "Desperta no nível mágico 31", 12, UiKit.TEXTO)
 		var f := clampf(float(la) / 31.0, 0.0, 1.0)
 		var br := Rect2(pr2.position.x + 12, pr2.position.y + 50, pr2.size.x - 24, 4)
 		c.draw_rect(br, Color(0, 0, 0, 0.8))

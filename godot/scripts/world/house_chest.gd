@@ -56,7 +56,7 @@ func _texto(onde: CanvasItem, y: float, txt: String, cor: Color, tam := 13) -> v
 func _draw() -> void:
 	if not jogador_dentro():
 		return
-	_texto(self, -62.0, "Baú de casa" if HouseStore.tem(id) else "Casa à venda · toque no baú", Color(1, 0.86, 0.5))
+	_texto(self, -62.0, "Baú de casa" if HouseStore.tem(id) else "Casa à venda · toque no baú", UiKit.TITULO)
 
 
 func _desenhar_placa() -> void:
@@ -66,7 +66,7 @@ func _desenhar_placa() -> void:
 	if HouseStore.tem(id):
 		_texto(_placa, -118.0, "Sua casa · %s" % c[0], Color(0.65, 1.0, 0.65))
 	else:
-		_texto(_placa, -118.0, "%s · À venda por %d ouro" % [c[0], int(c[1])], Color(1, 0.86, 0.5))
+		_texto(_placa, -118.0, "%s · À venda por %d ouro" % [c[0], int(c[1])], UiKit.MOEDA)
 
 
 # ------------------------------------------------------------ janela
@@ -155,7 +155,7 @@ func _a_venda(c: Array) -> void:
 	if _aviso != "":
 		textos.append(_aviso)
 	for tx: String in textos:
-		var l := UiKit.label(tx, 15, UiKit.PAPEL if tx != _aviso else Color(0.55, 0.08, 0.02))
+		var l := UiKit.label(tx, 15, UiKit.PAPEL if tx != _aviso else UiKit.RUIM)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(l)
@@ -217,7 +217,7 @@ func _ouro() -> void:
 		v.add_child(UiKit.cabeca(str(lado[0]), 17))
 		var moeda := Vitrine.espaco({"arte": load("res://assets/itens/mat/moeda_f.png")}, 84)
 		v.add_child(moeda)
-		var l := UiKit.label(Vitrine.milhar(int(lado[1])), 24, Color(1, 0.85, 0.4), true)
+		var l := UiKit.label(Vitrine.milhar(int(lado[1])), 24, UiKit.MOEDA, true)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(l)
 		var folga := Control.new()

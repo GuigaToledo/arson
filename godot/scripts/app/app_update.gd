@@ -12,7 +12,7 @@ const BASE := "https://github.com/guigatoledo/arson/releases/download/pc/"
 ## Windows: marca que o jogo está abrindo com o pacote baixado (apagada quando abre bem).
 const PC_ABRINDO := "user://pc_abrindo.txt"
 const PC_PASTA := "user://pacotes"
-const GOLD := Color(0.95, 0.8, 0.5)
+const GOLD := Color(0.80, 0.76, 1.0)
 
 var _http: HTTPRequest
 var _box: PanelContainer
@@ -252,8 +252,8 @@ func _show(text: String, label: String, cb: Callable) -> void:
 		bt0.step("ok")
 	_box = PanelContainer.new()
 	var st := StyleBoxFlat.new()
-	st.bg_color = Color(0.09, 0.05, 0.03, 0.94)
-	st.border_color = Color(0.79, 0.55, 0.24)
+	st.bg_color = Color(0.030, 0.033, 0.066, 0.95)
+	st.border_color = Color(0.40, 0.44, 0.62)
 	st.set_border_width_all(2)
 	st.set_corner_radius_all(10)
 	st.content_margin_left = 16
@@ -295,14 +295,14 @@ func _btn(text: String, cb: Callable, main: bool) -> Button:
 	b.custom_minimum_size = Vector2(150, 44)
 	b.add_theme_font_size_override("font_size", 18)
 	var st := StyleBoxFlat.new()
-	st.bg_color = Color(0.85, 0.45, 0.14) if main else Color(0.2, 0.13, 0.09)
-	st.border_color = Color(0.79, 0.55, 0.24)
+	st.bg_color = Color(0.46, 0.36, 0.92) if main else Color(0.10, 0.105, 0.19)
+	st.border_color = Color(0.40, 0.44, 0.62)
 	st.set_border_width_all(2)
 	st.set_corner_radius_all(8)
 	b.add_theme_stylebox_override("normal", st)
 	b.add_theme_stylebox_override("hover", st)
 	b.add_theme_stylebox_override("pressed", st)
-	b.add_theme_color_override("font_color", Color(0.1, 0.04, 0.01) if main else GOLD)
+	b.add_theme_color_override("font_color", Color(0.97, 0.96, 1.0) if main else GOLD)
 	if cb.is_valid():
 		b.pressed.connect(cb)
 	return b

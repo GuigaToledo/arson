@@ -57,7 +57,7 @@ func _draw() -> void:
 	var p := porcentagem()
 	var f := p / 100.0
 	var r := Rect2(Vector2.ZERO, Vector2(LADO, LADO))
-	draw_rect(r, Color(0.06, 0.05, 0.04, 0.88))
+	draw_rect(r, Color(UiKit.NOITE, 0.88))
 	var cor := Color(0.85, 0.55, 0.2, 0.35) if tipo == "fome" else Color(0.25, 0.55, 1.0, 0.4)
 	if p <= 10 and fmod(_pisca, 1.0) < 0.5:
 		cor = Color(1, 0.2, 0.15, 0.5)
@@ -71,9 +71,9 @@ func _draw() -> void:
 	else:
 		draw_colored_polygon(PackedVector2Array([c + Vector2(0, -9), c + Vector2(6.5, 1), c + Vector2(5, 6), c + Vector2(0, 8.5), c + Vector2(-5, 6), c + Vector2(-6.5, 1)]), Color(0.35, 0.7, 1.0))
 		draw_circle(c + Vector2(-2, 1), 1.8, Color(1, 1, 1, 0.6))
-	draw_rect(r, Color(0.6, 0.46, 0.27), false, 1.5)
+	draw_rect(r, UiKit.FIO, false, 1.5)
 	var fonte := ThemeDB.fallback_font
 	var t := "%d%%" % p
 	var tw := fonte.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
 	draw_string_outline(fonte, Vector2(LADO * 0.5 - tw * 0.5, LADO - 3), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 3, Color.BLACK)
-	draw_string(fonte, Vector2(LADO * 0.5 - tw * 0.5, LADO - 3), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.95, 0.9, 0.82))
+	draw_string(fonte, Vector2(LADO * 0.5 - tw * 0.5, LADO - 3), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, UiKit.TEXTO)

@@ -47,7 +47,7 @@ func _desenhar_mochila() -> void:
 	var u := size.x / 52.0
 	var a := Mochilas.cor(mochila).lightened(0.12)
 	var b := Mochilas.detalhe(mochila)
-	draw_style_box(UiKit.inner(Color(0.05, 0.035, 0.03), b, 6, 0), Rect2(Vector2.ZERO, size))
+	draw_style_box(UiKit.inner(UiKit.POCO, b, 6, 0), Rect2(Vector2.ZERO, size))
 	draw_arc(c + Vector2(0, -11) * u, 7 * u, PI, TAU, 12, b, 2.5 * u, true)
 	_poly([c + Vector2(-13, -8) * u, c + Vector2(-9, -13) * u, c + Vector2(9, -13) * u, c + Vector2(13, -8) * u, c + Vector2(15, 15) * u, c + Vector2(-15, 15) * u], a)
 	_poly([c + Vector2(-13, -8) * u, c + Vector2(-9, -13) * u, c + Vector2(9, -13) * u, c + Vector2(13, -8) * u, c + Vector2(0, -1) * u], a.darkened(0.25))
@@ -91,10 +91,10 @@ func _rarity() -> Color:
 			return Color(0.75, 0.45, 1)
 		if item.level_req >= 8:
 			return Color(0.35, 0.65, 1)
-		return Color(0.6, 0.5, 0.36)
+		return UiKit.FIO
 	if loot_id != "":
-		return Color(1, 0.55, 0.2) if Loot.preco(loot_id) >= 100 else Color(0.6, 0.5, 0.36)
-	return Color(0.36, 0.27, 0.17)
+		return Color(1, 0.55, 0.2) if Loot.preco(loot_id) >= 100 else UiKit.FIO
+	return UiKit.FIO
 
 
 func _draw() -> void:
@@ -103,7 +103,7 @@ func _draw() -> void:
 		return
 	var r := Rect2(Vector2.ZERO, size)
 	var rc := _rarity()
-	var sb := UiKit.inner(Color(0.05, 0.035, 0.03), rc if not selected else Color(1, 0.85, 0.45), 6, 0)
+	var sb := UiKit.inner(UiKit.POCO, rc if not selected else UiKit.FIO_LUZ, 6, 0)
 	sb.set_border_width_all(2 if selected or item or loot_id != "" else 1)
 	sb.shadow_color = Color(0, 0, 0, 0)
 	if so_icone:
@@ -147,14 +147,14 @@ func _draw() -> void:
 			var t := str(count)
 			var tw := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 			draw_string_outline(f, Vector2(size.x - tw - 4, size.y - 4), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 4, Color.BLACK)
-			draw_string(f, Vector2(size.x - tw - 4, size.y - 4), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 0.95, 0.8))
+			draw_string(f, Vector2(size.x - tw - 4, size.y - 4), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UiKit.TEXTO)
 	elif slot >= 0:
 		# silhueta apagada do espaço vazio
-		_equip_icon(c, u, Color(0.25, 0.2, 0.15, 0.7), Color(0.3, 0.24, 0.17, 0.7))
+		_equip_icon(c, u, Color(UiKit.FIO, 0.35), Color(UiKit.FIO, 0.55))
 	if hint != "" and item == null:
 		var f2 := get_theme_default_font()
 		var hw := f2.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
-		draw_string(f2, Vector2((size.x - hw) * 0.5, size.y - 3), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(0.6, 0.52, 0.4, 0.8))
+		draw_string(f2, Vector2((size.x - hw) * 0.5, size.y - 3), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(UiKit.DIM, 0.8))
 
 
 ## Ícone do item renderizado em 3D (ferramentas/sprites3d/icones.py), se existir.

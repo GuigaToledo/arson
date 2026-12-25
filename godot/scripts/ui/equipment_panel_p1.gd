@@ -156,11 +156,11 @@ func _draw_show(c: Control) -> void:
 	var w := c.size.x
 	var h := c.size.y
 	# chão iluminado embaixo do mago e moldura
-	ElemArt.circle(c, Vector2(w * 0.5, h * 0.86), w * 0.22, Color(1, 0.75, 0.45, 0.07))
+	ElemArt.circle(c, Vector2(w * 0.5, h * 0.86), w * 0.22, Color(UiKit.ARCANO, 0.10))
 	var cls: Color = MageClass.info(player.classe).cor if player else Color(1, 0.7, 0.4)
 	ElemArt.circle(c, Vector2(w * 0.5, h * 0.45), w * 0.3, Color(cls, 0.06))
 	c.draw_rect(Rect2(Vector2.ZERO, c.size), Color(0, 0, 0, 0.9), false, 3.0)
-	c.draw_rect(Rect2(Vector2(2, 2), c.size - Vector2(4, 4)), Color(0.5, 0.42, 0.3, 0.8), false, 1.0)
+	c.draw_rect(Rect2(Vector2(2, 2), c.size - Vector2(4, 4)), Color(UiKit.FIO, 0.8), false, 1.0)
 
 
 ## Nome e valor: em duas linhas se couber, senão na mesma linha (valor à direita).
@@ -176,7 +176,7 @@ func _row(c: Control, font: Font, y: float, step: float, nome: String, val: Stri
 
 func _emblem(c: Control, p: Vector2, k: String, col: Color) -> void:
 	ElemArt.circle(c, p, 12, Color(0, 0, 0, 0.6))
-	ElemArt.arc(c, p, 12, 0, TAU, 24, Color(0.75, 0.62, 0.42), 1.5)
+	ElemArt.arc(c, p, 12, 0, TAU, 24, UiKit.FIO_LUZ, 1.5)
 	var cc := col.lightened(0.1)
 	match k:
 		"poder":
@@ -212,15 +212,15 @@ func _draw_stats() -> void:
 	# faixa do nível (fita pendurada)
 	var rb := Rect2(8, 0, 40, 46)
 	ElemArt.poly(c, PackedVector2Array([rb.position, Vector2(rb.end.x, rb.position.y), rb.end, Vector2(rb.get_center().x, rb.end.y - 9), Vector2(rb.position.x, rb.end.y)]), Color(0.45, 0.16, 0.14))
-	ElemArt.polyline(c, PackedVector2Array([Vector2(rb.position.x + 2, 0), Vector2(rb.position.x + 2, rb.end.y - 3), Vector2(rb.get_center().x, rb.end.y - 11), Vector2(rb.end.x - 2, rb.end.y - 3), Vector2(rb.end.x - 2, 0)]), Color(0.9, 0.7, 0.45, 0.7), 1.0)
-	_ctext(c, font, Vector2(rb.get_center().x, 27), str(player.level), 18, Color(1, 0.95, 0.85))
-	c.draw_string(font, Vector2(56, 22), "NÍVEL", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(0.95, 0.85, 0.7))
+	ElemArt.polyline(c, PackedVector2Array([Vector2(rb.position.x + 2, 0), Vector2(rb.position.x + 2, rb.end.y - 3), Vector2(rb.get_center().x, rb.end.y - 11), Vector2(rb.end.x - 2, rb.end.y - 3), Vector2(rb.end.x - 2, 0)]), Color(UiKit.TITULO, 0.7), 1.0)
+	_ctext(c, font, Vector2(rb.get_center().x, 27), str(player.level), 18, UiKit.TEXTO)
+	c.draw_string(font, Vector2(56, 22), "NÍVEL", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, UiKit.TEXTO)
 	var xl := Rules.level_for(player.xp)
 	var a := Rules.xp_to_reach(xl)
 	var b := Rules.xp_to_reach(xl + 1)
 	var f := clampf(float(player.xp - a) / maxf(1.0, float(b - a)), 0, 1)
 	c.draw_rect(Rect2(56, 30, w - 64, 4), Color(0, 0, 0, 0.8))
-	c.draw_rect(Rect2(56, 30, (w - 64) * f, 4), Color(1, 0.62, 0.18))
+	c.draw_rect(Rect2(56, 30, (w - 64) * f, 4), UiKit.ARCANO)
 	var g := player.gear()
 	var rows := [
 		["Poder", "+%d%% magias" % int(g.get("magia", 0)), "poder", Color(1, 0.6, 0.3)],

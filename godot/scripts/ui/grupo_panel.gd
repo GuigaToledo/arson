@@ -63,14 +63,14 @@ func _montar() -> void:
 			if is_instance_valid(p) and str(p.grupo) == meu:
 				_col.add_child(UiKit.label("• " + str(p.display_name), 14, Color(0.85, 1, 0.85)))
 		if meu == Grupo.TODOS:
-			_col.add_child(UiKit.label("Por enquanto todos os jogadores do servidor ficam no mesmo grupo. A experiência e o ouro são divididos por igual e as quedas são sorteadas entre todos, em qualquer distância do mapa.", 12, Color(0.7, 0.66, 0.58)))
+			_col.add_child(UiKit.label("Por enquanto todos os jogadores do servidor ficam no mesmo grupo. A experiência e o ouro são divididos por igual e as quedas são sorteadas entre todos, em qualquer distância do mapa.", 12, UiKit.DIM))
 		else:
 			_col.add_child(UiKit.button("Sair do grupo", func():
 				player.grupo = ""
 				_montar(), 14))
 	if not _convite.is_empty():
 		_col.add_child(UiKit.sep())
-		_col.add_child(UiKit.label("%s convidou você para o grupo." % str(_convite.get("nome", "?")), 14, Color(1, 0.9, 0.5)))
+		_col.add_child(UiKit.label("%s convidou você para o grupo." % str(_convite.get("nome", "?")), 14, UiKit.TITULO))
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 8)
 		h.add_child(UiKit.button("Aceitar", func():
@@ -84,7 +84,7 @@ func _montar() -> void:
 	_col.add_child(UiKit.sep())
 	var perto := _vizinhos()
 	if perto.is_empty():
-		_col.add_child(UiKit.label("Nenhum jogador por perto para convidar.", 13, Color(0.7, 0.66, 0.58)))
+		_col.add_child(UiKit.label("Nenhum jogador por perto para convidar.", 13, UiKit.DIM))
 	else:
 		_col.add_child(UiKit.label("Jogadores perto:", 14, UiKit.GOLD))
 		for p in perto:

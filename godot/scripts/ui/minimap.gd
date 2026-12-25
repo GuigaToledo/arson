@@ -24,7 +24,7 @@ var _acc := 0.0
 const INTERVALO := 0.25
 ## Tiles de grade até a borda esquerda/direita (em cima e embaixo cabe cerca do dobro, pelo 2:1).
 const RAIO_TILES := 45.0
-const MOLDURA := Color(0.7, 0.55, 0.32)
+const MOLDURA := UiKit.FIO
 const FUNDO := Color(0, 0, 0, 0.6)
 const COR_NENHUMA := Color(0.13, 0.12, 0.12)
 
@@ -259,7 +259,7 @@ static func servico(n: Node) -> String:
 
 ## Símbolo escuro dentro da marca (sem letras): moeda, bigorna, carretel, pão, espadas, cruz.
 func _simbolo_mapa(p: Vector2, r: float, s: String) -> void:
-	var c := Color(0.08, 0.05, 0.02)
+	var c := UiKit.NOITE
 	match s:
 		"mercador":
 			draw_arc(p, r * 0.6, 0, TAU, 12, c, 1.0)
@@ -344,7 +344,7 @@ func _estacoes() -> void:
 		feitos.append(p)
 		var r := 3.4 if inteiro else 2.4
 		var cor := Color(0.95, 0.72, 0.25)
-		ElemArt.poly(self, PackedVector2Array([p + Vector2(0, -r - 1), p + Vector2(r + 1, 0), p + Vector2(0, r + 1), p + Vector2(-r - 1, 0)]), Color(0.06, 0.04, 0.02))
+		ElemArt.poly(self, PackedVector2Array([p + Vector2(0, -r - 1), p + Vector2(r + 1, 0), p + Vector2(0, r + 1), p + Vector2(-r - 1, 0)]), UiKit.NOITE)
 		ElemArt.poly(self, PackedVector2Array([p + Vector2(0, -r), p + Vector2(r, 0), p + Vector2(0, r), p + Vector2(-r, 0)]), cor)
 		var nome: String = ESTACOES[str(n.get("tipo"))]
 		if inteiro and not nomes.has(nome):
@@ -372,7 +372,7 @@ func _lojas() -> void:
 			continue
 		var info: Array = SERVICOS[s]
 		var r := 4.0 if inteiro else 2.8
-		ElemArt.circle(self, p, r + 0.8, Color(0.05, 0.03, 0.02))
+		ElemArt.circle(self, p, r + 0.8, UiKit.NOITE)
 		ElemArt.circle(self, p, r, info[1])
 		_simbolo_mapa(p, r * 0.75, s)
 		if inteiro:
@@ -441,7 +441,7 @@ func _seta() -> void:
 		c - dir * 4.2 + lado * 3.8,
 		c - dir * 4.2 - lado * 3.8,
 	])
-	ElemArt.poly(self, sombra, Color(0.08, 0.05, 0.02))
+	ElemArt.poly(self, sombra, UiKit.NOITE)
 	ElemArt.poly(self, pts, Color(1.0, 0.91, 0.48))
 
 

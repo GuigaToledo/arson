@@ -99,7 +99,7 @@ func _draw() -> void:
 		pts.append(Vector2(230, 292) * k)
 		var cores := PackedColorArray()
 		for p in pts:
-			cores.append(Color(0.05, 0.03, 0.035).lerp(Color(0.24, 0.1, 0.05), clampf(p.y / size.y, 0.0, 1.0)))
+			cores.append(Color(0.024, 0.026, 0.055).lerp(Color(0.17, 0.13, 0.36), clampf(p.y / size.y, 0.0, 1.0)))
 		draw_polygon(pts, cores)
 		var e := 150.0 * k * 2.2 / maxf(60.0, _altura())
 		_corpo(dentro, e, Vector2(size.x * 0.5, 82.0 * k + _altura() * e))

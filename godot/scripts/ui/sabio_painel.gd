@@ -4,7 +4,7 @@ extends CanvasLayer
 ## texto letra por letra com a etiqueta entre 《 》. Pequeno e discreto; some sozinho.
 
 const CIANO := Color(0.35, 0.92, 1.0)
-const OURO := Color(1.0, 0.82, 0.38)
+const OURO := UiKit.TITULO
 const LETRA := 0.028  # segundos por letra
 
 var nivel := 1

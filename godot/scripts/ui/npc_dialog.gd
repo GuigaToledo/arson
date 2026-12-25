@@ -191,12 +191,14 @@ func _render(say: String) -> void:
 		var bts := []
 		for a in abas:
 			var chave: String = a[0]
-			bts.append(UiKit.botao(str(a[1]), func():
+			bts.append(UiKit.aba_botao(str(a[1]), func():
 				_confirmando = false
 				_confirmar_item = ""
 				_tab = chave
-				_render(""), 14, _tab == chave))
-		_col.add_child(_linha(bts))
+				_render(""), _tab == chave))
+		var fila := _linha(bts)
+		fila.set_meta("foco_abas", true)
+		_col.add_child(fila)
 	if _loja() != "":
 		_pagina_da_loja()
 	elif npc.role == "elfa":
@@ -228,7 +230,7 @@ func _coluna_do_npc() -> void:
 	bolsa.alignment = BoxContainer.ALIGNMENT_CENTER
 	bolsa.add_theme_constant_override("separation", 6)
 	bolsa.add_child(Vitrine.espaco({"arte": load("res://assets/itens/mat/moeda_f.png")}, 28))
-	bolsa.add_child(UiKit.label(Vitrine.milhar(_ouro()), 17, Color(1, 0.85, 0.4), true))
+	bolsa.add_child(UiKit.label(Vitrine.milhar(_ouro()), 17, UiKit.MOEDA, true))
 	_lado.add_child(bolsa)
 	if Posses.ouro_bau() > 0:
 		var no_bau := UiKit.label("%s no baú" % Vitrine.milhar(Posses.ouro_bau()), 12, DIM)
@@ -261,7 +263,7 @@ func _fala(t: String, nova: bool) -> void:
 	var Tut = load("res://scripts/game/tutorial.gd")
 	var quem: String = Tut.npc_alvo(player)
 	if quem != "" and Tut.ativa(player) and str(npc.display_name).begins_with(quem):
-		v.add_child(_texto("Sua missão: %s" % str(Tut.texto(player)).replace("\n", " · "), 12, Color(0.5, 0.1, 0.02)))
+		v.add_child(_texto("Sua missão: %s" % str(Tut.texto(player)).replace("\n", " · "), 12, UiKit.AVISO))
 	if nova:
 		l.visible_characters = 0
 		create_tween().tween_property(l, "visible_characters", t.length(), clampf(t.length() / 90.0, 0.15, 1.6))
@@ -294,7 +296,7 @@ func _cabecalho_missao(tipo: String, titulo: String, texto: String) -> VBoxConta
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.add_theme_constant_override("separation", 8)
 	h.add_child(v)
-	v.add_child(_texto(titulo, 21, Color(0.42, 0.07, 0.02)))
+	v.add_child(_texto(titulo, 21, UiKit.AVISO))
 	v.add_child(_texto(texto, 14, TINTA2))
 	return v
 
@@ -395,7 +397,7 @@ func _pagina_premios() -> void:
 func _ficha_rei(nm: String) -> void:
 	var titulo := player.titulo_primordial()
 	var f := _folha()
-	f.add_child(_texto("Título de %s" % titulo, 22, Color(0.42, 0.07, 0.02)))
+	f.add_child(_texto("Título de %s" % titulo, 22, UiKit.AVISO))
 	if player.mago_real:
 		f.add_child(_texto("%s %s, as magias primordiais respondem a você. Use-as com sabedoria." % [titulo, nm], 16, TINTA))
 		return

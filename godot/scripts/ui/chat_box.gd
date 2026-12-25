@@ -31,8 +31,8 @@ func _init() -> void:
 	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	fundo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.04, 0.03, 0.025, 0.27)
-	sb.border_color = Color(0.5, 0.38, 0.22, 0.35)
+	sb.bg_color = Color(UiKit.POCO, 0.27)
+	sb.border_color = Color(UiKit.FIO, 0.35)
 	sb.set_border_width_all(1)
 	sb.set_corner_radius_all(5)
 	fundo.add_theme_stylebox_override("panel", sb)

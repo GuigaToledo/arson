@@ -13,6 +13,7 @@ func _ready() -> void:
 		print("CONTA %s" % ("OK" if ok_conta else "FALHOU"))
 		get_tree().quit(0 if ok_conta else 1)
 		return
+	UiKit.vestir_tema()
 	Boot.step("mapa")
 	map = WorldMap.load_file(MAP_PATH)
 	Player.map_hash = FileAccess.get_file_as_string(MAP_PATH).hash()

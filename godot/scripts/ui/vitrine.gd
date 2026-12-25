@@ -43,8 +43,8 @@ func montar(lista: Array, p: Player, mem: Dictionary) -> Control:
 		le.text = str(memoria.get("busca", ""))
 		le.clear_button_enabled = true
 		le.add_theme_font_size_override("font_size", UiKit.fs(13))
-		le.add_theme_stylebox_override("normal", UiKit.inner(Color(0.05, 0.03, 0.025, 0.95), Color(0.4, 0.28, 0.16), 4, 6))
-		le.add_theme_stylebox_override("focus", UiKit.inner(Color(0, 0, 0, 0), Color(1, 0.62, 0.28), 4, 6))
+		le.add_theme_stylebox_override("normal", UiKit.inner(Color(UiKit.POCO, 0.95), UiKit.FIO, 4, 6))
+		le.add_theme_stylebox_override("focus", UiKit.inner(Color(0, 0, 0, 0), UiKit.FIO_LUZ, 4, 6))
 		le.text_changed.connect(func(t: String):
 			memoria.busca = t
 			_encher())
@@ -100,9 +100,9 @@ func _pintar_filtros() -> void:
 		var on: bool = str(b.get_meta("grupo")) == str(memoria.get("grupo", ""))
 		b.set_pressed_no_signal(on)
 		for st in ["normal", "hover", "pressed"]:
-			b.add_theme_stylebox_override(st, UiKit.inner(Color(0.34, 0.1, 0.03) if on else Color(0.1, 0.065, 0.045, 0.9), Color(1, 0.62, 0.28) if on else Color(0.4, 0.28, 0.16), 4, 5))
+			b.add_theme_stylebox_override(st, UiKit.inner(UiKit.APERTO if on else Color(UiKit.NOITE2, 0.9), UiKit.FIO_LUZ if on else UiKit.FIO, 4, 5))
 		for c in ["font_color", "font_hover_color", "font_pressed_color"]:
-			b.add_theme_color_override(c, Color(1, 0.9, 0.7) if on else Color(0.8, 0.68, 0.5))
+			b.add_theme_color_override(c, UiKit.TEXTO if on else UiKit.TEXTO)
 
 
 func _visiveis() -> Array:
@@ -168,6 +168,7 @@ func _celula(e: Dictionary) -> Control:
 	s.tooltip_text = str(e.nome)
 	s.mouse_filter = Control.MOUSE_FILTER_STOP
 	s.gui_input.connect(_toque.bind(e))
+	s.set_meta("foco_clique", true)
 	s.set_meta("entrada", str(e.id))
 	if e.has("item") and player != null and player.level < int(e.item.level_req):
 		s.modulate = Color(0.75, 0.45, 0.42)
@@ -187,7 +188,7 @@ func _celula(e: Dictionary) -> Control:
 		s.add_child(b)
 	v.add_child(s)
 	var p := int(e.get("preco", -1))
-	var l := UiKit.label(curto(p) if p >= 0 else str(e.get("rotulo", "")), 11, Color(1, 0.84, 0.4) if player == null or bool(e.get("venda", false)) or _ouro() >= p else Color(1, 0.42, 0.34))
+	var l := UiKit.label(curto(p) if p >= 0 else str(e.get("rotulo", "")), 11, UiKit.MOEDA if player == null or bool(e.get("venda", false)) or _ouro() >= p else Color(1, 0.42, 0.34))
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.custom_minimum_size.x = LADO
 	v.add_child(l)
@@ -260,7 +261,7 @@ func _mostrar(e: Dictionary) -> void:
 	var v := VBoxContainer.new()
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	var cor := Color(1, 0.86, 0.55)
+	var cor := UiKit.TITULO
 	if ic is ItemSlot and e.has("item"):
 		cor = (ic as ItemSlot)._rarity().lerp(Color.WHITE, 0.25)
 	var nome := UiKit.label(str(e.nome), 16, cor, true)
@@ -286,7 +287,7 @@ func _mostrar(e: Dictionary) -> void:
 		_precisa(corpo, e.precisa)
 	if e.has("item") and not receita:
 		_atributos(corpo, e.item, bool(e.get("venda", false)))
-	for par in [[str(e.get("texto", "")), Color(0.86, 0.78, 0.66)], [str(e.get("aviso", "")), Color(1, 0.62, 0.4)]]:
+	for par in [[str(e.get("texto", "")), UiKit.TEXTO], [str(e.get("aviso", "")), UiKit.AVISO]]:
 		if par[0] != "":
 			var l := UiKit.label(par[0], 13, par[1])
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -298,7 +299,7 @@ func _mostrar(e: Dictionary) -> void:
 	var p := int(e.get("preco", -1))
 	if p >= 0:
 		var falta: bool = not bool(e.get("venda", false)) and player != null and _ouro() < p
-		_linha((str(e.get("prefixo", "Pago")) + " %s de ouro" if bool(e.get("venda", false)) else "%s de ouro") % milhar(p) + (" cada" if bool(e.get("cada", false)) else "") + (" (faltam %s)" % milhar(p - _ouro()) if falta else (" (%s do baú)" % milhar(p - player.gold) if not bool(e.get("venda", false)) and player != null and player.gold < p else "")), 14, Color(1, 0.42, 0.34) if falta else Color(1, 0.85, 0.4))
+		_linha((str(e.get("prefixo", "Pago")) + " %s de ouro" if bool(e.get("venda", false)) else "%s de ouro") % milhar(p) + (" cada" if bool(e.get("cada", false)) else "") + (" (faltam %s)" % milhar(p - _ouro()) if falta else (" (%s do baú)" % milhar(p - player.gold) if not bool(e.get("venda", false)) and player != null and player.gold < p else "")), 14, Color(1, 0.42, 0.34) if falta else UiKit.MOEDA)
 	var bts := HFlowContainer.new()
 	bts.add_theme_constant_override("h_separation", 5)
 	bts.add_theme_constant_override("v_separation", 5)
@@ -321,7 +322,7 @@ func _precisa(onde: Control, lista: Array) -> void:
 		var ic := espaco({"loot": id, "q": 1}, 30)
 		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		h.add_child(ic)
-		var n := UiKit.label(str(m[2]) if m.size() > 2 and str(m[2]) != "" else Loot.nome(id), 13, Color(0.9, 0.82, 0.7))
+		var n := UiKit.label(str(m[2]) if m.size() > 2 and str(m[2]) != "" else Loot.nome(id), 13, UiKit.TEXTO)
 		n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		n.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -354,10 +355,10 @@ func _atributos(onde: Control, it: EquipmentItem, venda: bool) -> void:
 				chaves.append(k)
 	for k in chaves:
 		var h := HBoxContainer.new()
-		var n := UiKit.label(str(nomes.get(str(k), Rules.skill_name(str(k)))), 13, Color(0.86, 0.78, 0.66))
+		var n := UiKit.label(str(nomes.get(str(k), Rules.skill_name(str(k)))), 13, UiKit.TEXTO)
 		n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		h.add_child(n)
-		h.add_child(UiKit.label("+%d" % int(it.stats.get(k, 0)), 13, Color(1, 0.92, 0.74)))
+		h.add_child(UiKit.label("+%d" % int(it.stats.get(k, 0)), 13, UiKit.TEXTO))
 		if usado != null and usado.id != it.id:
 			var d := int(it.stats.get(k, 0)) - int(usado.stats.get(k, 0))
 			var c := UiKit.label("%+d" % d if d != 0 else "=", 12, Color(0.45, 0.95, 0.45) if d > 0 else (Color(1, 0.42, 0.36) if d < 0 else UiKit.DIM))

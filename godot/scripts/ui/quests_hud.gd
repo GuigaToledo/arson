@@ -39,9 +39,9 @@ func _init() -> void:
 	cabeca.size_flags_horizontal = Control.SIZE_SHRINK_END
 	cabeca.custom_minimum_size = Vector2(0, 22)
 	cabeca.add_theme_font_size_override("font_size", 10)
-	cabeca.add_theme_stylebox_override("normal", UiKit.inner(Color(0.09, 0.06, 0.05, 0.88), Color(0.5, 0.36, 0.2), 6, 5))
-	cabeca.add_theme_stylebox_override("hover", UiKit.inner(Color(0.2, 0.1, 0.07, 0.95), Color(0.9, 0.6, 0.3), 6, 5))
-	cabeca.add_theme_stylebox_override("pressed", UiKit.inner(Color(0.28, 0.1, 0.06, 1.0), Color(1.0, 0.7, 0.4), 6, 5))
+	cabeca.add_theme_stylebox_override("normal", UiKit.inner(Color(UiKit.NOITE2, 0.88), UiKit.FIO, 6, 5))
+	cabeca.add_theme_stylebox_override("hover", UiKit.inner(Color(UiKit.REALCE, 0.95), UiKit.FIO_LUZ, 6, 5))
+	cabeca.add_theme_stylebox_override("pressed", UiKit.inner(Color(UiKit.APERTO, 1.0), UiKit.FIO_LUZ, 6, 5))
 	cabeca.pressed.connect(recolher)
 	add_child(cabeca)
 
@@ -65,7 +65,7 @@ func _cabecalho(quantas: int) -> void:
 	cabeca.size = Vector2.ZERO
 	cabeca.tooltip_text = "Mostrar as missões" if fechada else "Recolher as missões"
 	for c in ["font_color", "font_hover_color", "font_pressed_color"]:
-		cabeca.add_theme_color_override(c, Color(1.0, 0.86, 0.35) if pronta else Color(0.93, 0.78, 0.52))
+		cabeca.add_theme_color_override(c, UiKit.MOEDA if pronta else UiKit.TITULO)
 
 
 func _botao(chave: String) -> Button:
@@ -86,8 +86,8 @@ func _botao(chave: String) -> Button:
 	pr.show_percentage = false
 	pr.max_value = 1.0
 	pr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pr.add_theme_stylebox_override("background", UiKit.inner(Color(0.03, 0.02, 0.02, 0.9), Color(0.25, 0.16, 0.08), 2, 0))
-	pr.add_theme_stylebox_override("fill", UiKit.inner(Color(0.8, 0.2, 0.06), Color(0.3, 0.06, 0.02), 2, 0))
+	pr.add_theme_stylebox_override("background", UiKit.inner(Color(0.03, 0.02, 0.02, 0.9), UiKit.FIO, 2, 0))
+	pr.add_theme_stylebox_override("fill", UiKit.inner(UiKit.ARCANO, UiKit.FIO, 2, 0))
 	pr.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	pr.offset_left = 9
 	pr.offset_right = -9
@@ -102,11 +102,11 @@ func _botao(chave: String) -> Button:
 func _vestir(b: Button, ativa: bool) -> void:
 	for st in ["normal", "hover", "pressed"]:
 		var sb: StyleBox = UiKit.quadro(9.0)
-		sb.set("tom_fundo", Color(1.25, 0.62, 0.5, 0.96) if ativa else Color(0.7, 0.66, 0.66, 0.88))
-		sb.set("tom", Color.WHITE if ativa or st == "hover" else Color(0.72, 0.68, 0.66))
+		sb.set("tom_fundo", Color(2.4, 2.0, 3.0, 0.96) if ativa else Color(1, 1, 1, 0.88))
+		sb.set("tom", Color.WHITE if ativa or st == "hover" else Color(0.74, 0.76, 0.84))
 		sb.content_margin_bottom = 12.0
 		b.add_theme_stylebox_override(st, sb)
-	var cor := Color(1, 0.93, 0.78) if ativa else Color(0.93, 0.78, 0.52)
+	var cor := UiKit.TEXTO if ativa else UiKit.TITULO
 	for c in ["font_color", "font_hover_color", "font_pressed_color"]:
 		b.add_theme_color_override(c, cor)
 	b.set_meta("ativa", ativa)
@@ -133,7 +133,7 @@ func seguir(chave: String) -> void:
 func andar() -> String:
 	var a := alvo()
 	if a == Vector2.INF:
-		player._msg("Nada para ir agora.", Color(1.0, 0.7, 0.5))
+		player._msg("Nada para ir agora.", UiKit.AVISO)
 		return "sem destino"
 	return player.ir_para(a)
 

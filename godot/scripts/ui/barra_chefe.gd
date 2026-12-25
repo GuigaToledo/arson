@@ -6,7 +6,7 @@ const LARG := 300.0
 const ALT := 38.0
 const TOPO := 76.0                  # o painel do Sábio vai até 72
 const TOLERA := 0.5                 # segundos sem alvo antes de sumir (ele reescolhe o alvo a cada 0,4 s)
-const OURO := Color(1.0, 0.82, 0.38)
+const OURO := UiKit.TITULO
 
 var player: Node2D
 var chefe: Monster
@@ -109,7 +109,7 @@ func _corte(r: Rect2, c: float) -> PackedVector2Array:
 func _draw() -> void:
 	var r := Rect2(0, 19, size.x, 15)
 	var fundo := _corte(r, 7.0)
-	draw_colored_polygon(fundo, Color(0.05, 0.02, 0.03, 0.86))
+	draw_colored_polygon(fundo, Color(UiKit.POCO, 0.86))
 	var dentro := Rect2(r.position + Vector2(7, 2), r.size - Vector2(14, 4))
 	var f := _fracao()
 	if _rastro > f:

@@ -93,22 +93,20 @@ func _teste_controle(ui: EquipmentPanel) -> void:
 	print("CONTROLE alvo na tela=", player.on_screen(bicho))
 	player.foe = null
 	bicho.queue_free()
-	# bolsa: Back abre, o cursor clica no X e fecha
+	# bolsa: Back abre, o direcional põe o foco num item dela e B fecha
 	await get_tree().create_timer(1.0).timeout
 	botao.call(JOY_BUTTON_BACK, true)
 	botao.call(JOY_BUTTON_BACK, false)
 	await get_tree().create_timer(0.4).timeout
 	var abriu: bool = ui.panel.visible
-	var fechar: Button = null
-	for n in ui.panel.find_children("*", "Button", true, false):
-		if (n as Button).text == "X":
-			fechar = n
-	hud.controle.cursor = fechar.get_global_rect().get_center()
-	botao.call(JOY_BUTTON_A, true)
-	await get_tree().create_timer(0.1).timeout
-	botao.call(JOY_BUTTON_A, false)
+	botao.call(JOY_BUTTON_DPAD_DOWN, true)
+	botao.call(JOY_BUTTON_DPAD_DOWN, false)
+	await get_tree().create_timer(0.2).timeout
+	var clicou: bool = Foco.atual() != null and ui.panel.is_ancestor_of(Foco.atual())
+	botao.call(JOY_BUTTON_B, true)
+	botao.call(JOY_BUTTON_B, false)
 	await get_tree().create_timer(0.3).timeout
-	var clicou: bool = not ui.panel.visible
+	clicou = clicou and not ui.panel.visible
 	# menu: Start abre, B fecha
 	botao.call(JOY_BUTTON_START, true)
 	await get_tree().create_timer(0.3).timeout
@@ -120,7 +118,7 @@ func _teste_controle(ui: EquipmentPanel) -> void:
 	tecla.call()
 	await get_tree().create_timer(0.3).timeout
 	ok = ok and lancou and abriu and clicou and menu and ainda and not hud.mobile and hud.spellbar_view.visible
-	print("CONTROLE magia=", lancou, " bolsa=", abriu, " clique=", clicou, " menu=", menu, " volta ao pc=", not hud.mobile)
+	print("CONTROLE magia=", lancou, " bolsa=", abriu, " foco=", clicou, " menu=", menu, " volta ao pc=", not hud.mobile)
 	# ataque automático
 	player.level = 400
 	player.skills.magia = [120, 0.0]

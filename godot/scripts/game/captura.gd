@@ -116,7 +116,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	if Rules.gdist(pl.global_position, melhor.global_position) > Aranhas.ALCANCE_LACO:
-		pl._msg("Chegue mais perto para laçar a aranha nocauteada", Color(1, 0.8, 0.5))
+		pl._msg("Chegue mais perto para laçar a aranha nocauteada", UiKit.TITULO)
 		return
 	alvo = melhor
 	usar()
@@ -160,14 +160,14 @@ func _draw() -> void:
 		draw_arc(Vector2.ZERO, 26.0, 0.0, TAU, 28, Color(1.0, 0.93, 0.5, 0.35 + 0.5 * pulso), 2.5)
 		draw_arc(Vector2.ZERO, 32.0, -PI * 0.5, -PI * 0.5 + TAU * f, 28, Color(1.0, 0.7, 0.3, 0.9), 2.0)
 		draw_set_transform(Vector2.ZERO)
-		draw_string(ThemeDB.fallback_font, p + Vector2(-60, -34), "Nocauteada · clique para laçar (%d)" % int(ceil(t)), HORIZONTAL_ALIGNMENT_CENTER, 120, 11, Color(1.0, 0.95, 0.7))
+		draw_string(ThemeDB.fallback_font, p + Vector2(-60, -34), "Nocauteada · clique para laçar (%d)" % int(ceil(t)), HORIZONTAL_ALIGNMENT_CENTER, 120, 11, UiKit.TEXTO)
 	if _laco <= 0.0:
 		return
 	var fim := to_local(_ponto) + Vector2(0, -16)
 	var mao := Vector2(0, -52)
 	var f := clampf(1.0 - _laco / 0.6, 0.0, 1.0)
 	var ponta := mao.lerp(fim, minf(1.0, f * 2.0))
-	var cor := Color(1.0, 0.93, 0.6)
+	var cor := UiKit.TITULO
 	draw_line(mao, ponta, Color(cor, 0.9), 2.5)
 	if f > 0.5:
 		var r := lerpf(34.0, 8.0, (f - 0.5) * 2.0)

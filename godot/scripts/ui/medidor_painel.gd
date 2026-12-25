@@ -191,15 +191,15 @@ func _rotulo(cor: Color) -> Label:
 
 func _estilar(b: Button) -> void:
 	b.add_theme_font_size_override("font_size", _fonte)
-	b.add_theme_color_override("font_color", Color(0.95, 0.88, 0.7))
-	b.add_theme_color_override("font_hover_color", Color(1, 0.95, 0.8))
-	b.add_theme_color_override("font_pressed_color", Color(1, 0.86, 0.55))
+	b.add_theme_color_override("font_color", UiKit.TEXTO)
+	b.add_theme_color_override("font_hover_color", UiKit.TEXTO)
+	b.add_theme_color_override("font_pressed_color", UiKit.TITULO)
 	b.add_theme_color_override("font_outline_color", Color.BLACK)
 	b.add_theme_constant_override("outline_size", 2)
-	b.add_theme_stylebox_override("normal", _caixa(Color(0.1, 0.07, 0.04, 0.88), Color(0.72, 0.56, 0.3)))
-	b.add_theme_stylebox_override("hover", _caixa(Color(0.2, 0.13, 0.06, 0.94), Color(0.9, 0.72, 0.4)))
-	b.add_theme_stylebox_override("pressed", _caixa(Color(0.32, 0.16, 0.06, 0.96), Color(1, 0.78, 0.4)))
-	b.add_theme_stylebox_override("focus", _caixa(Color(0.1, 0.07, 0.04, 0.88), Color(0.72, 0.56, 0.3)))
+	b.add_theme_stylebox_override("normal", _caixa(Color(UiKit.NOITE2, 0.88), UiKit.FIO))
+	b.add_theme_stylebox_override("hover", _caixa(Color(UiKit.REALCE, 0.94), UiKit.FIO_LUZ))
+	b.add_theme_stylebox_override("pressed", _caixa(Color(UiKit.APERTO, 0.96), UiKit.FIO_LUZ))
+	b.add_theme_stylebox_override("focus", _caixa(Color(UiKit.NOITE2, 0.88), UiKit.FIO))
 	# a caixa acompanha a palavra: uma margem curta, sem esticar na linha
 	var medida := ThemeDB.fallback_font.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _fonte)
 	b.custom_minimum_size = Vector2(medida.x + 16.0, medida.y)

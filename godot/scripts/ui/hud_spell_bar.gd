@@ -72,7 +72,7 @@ func _draw() -> void:
 		if cb >= 0 and not Hud.slot_ready(player, cb):
 			continue
 		var r := _rect(i)
-		draw_rect(r, Color(0.06, 0.05, 0.04, 0.88))
+		draw_rect(r, Color(UiKit.NOITE, 0.88))
 		var c := r.get_center() + Vector2(0, -5)
 		var key := ""
 		var label := ""
@@ -103,14 +103,14 @@ func _draw() -> void:
 			ElemArt.circle(self, c + Vector2(-3, -1), 3, Color(1, 1, 1, 0.5))
 			key = "Q" if hpk else "E"
 			label = str(player.hp_pot if hpk else player.mp_pot)
-		draw_rect(r, Color(0.6, 0.46, 0.27), false, 1.5)
+		draw_rect(r, UiKit.FIO, false, 1.5)
 		if cb >= 0 and cb < player.bar.size() and player.combo_vale(str(player.bar[cb])):
 			var puls := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 110.0)
-			draw_rect(r.grow(2.0), Color(1.0, 0.85, 0.2, 0.55 + 0.45 * puls), false, 3.0)
+			draw_rect(r.grow(2.0), Color(UiKit.ARCANO_LUZ, 0.55 + 0.45 * puls), false, 3.0)
 		draw_string_outline(font, r.position + Vector2(3, 11), key, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 3, Color.BLACK)
-		draw_string(font, r.position + Vector2(3, 11), key, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(1, 0.9, 0.6))
+		draw_string(font, r.position + Vector2(3, 11), key, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, UiKit.TITULO)
 		# as magias da barra mostram só a imagem; só as poções mostram a quantidade
 		if cb < 0:
 			var lw := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
 			draw_string_outline(font, Vector2(r.get_center().x - lw * 0.5, r.end.y - 3), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 3, Color.BLACK)
-			draw_string(font, Vector2(r.get_center().x - lw * 0.5, r.end.y - 3), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.95, 0.9, 0.82))
+			draw_string(font, Vector2(r.get_center().x - lw * 0.5, r.end.y - 3), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, UiKit.TEXTO)

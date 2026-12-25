@@ -6,13 +6,7 @@ extends "res://scripts/gm/gm_panel_p2.gd"
 func _ready() -> void:
 	layer = 30
 	_caixa = PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.045, 0.03, 0.075, 0.96)
-	sb.border_color = ROXO
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(6)
-	sb.set_content_margin_all(14)
-	_caixa.add_theme_stylebox_override("panel", sb)
+	_caixa.add_theme_stylebox_override("panel", UiKit.janela())
 	_caixa.set_anchors_preset(Control.PRESET_CENTER)
 	_caixa.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_caixa.grow_vertical = Control.GROW_DIRECTION_BOTH
@@ -70,8 +64,18 @@ func _ready() -> void:
 		b.pressed.connect(func(): _mostrar(idx))
 		menu.add_child(b)
 		_botoes.append(b)
-	v.add_child(_txt("F2 fecha este painel", 11, Color(0.6, 0.55, 0.7), true))
+	v.add_child(_txt("F2 fecha este painel", 11, UiKit.DIM, true))
 	_atualizar()
+	Foco.janela(_caixa, gm._alternar_painel, {"abas": _aba_vizinha})
+
+
+func _aba_vizinha(s: int) -> void:
+	for i in _botoes.size():
+		if _botoes[i].button_pressed:
+			var k := posmod(i + s, _botoes.size())
+			_botoes[k].button_pressed = true
+			_mostrar(k)
+			return
 
 
 func _process(delta: float) -> void:

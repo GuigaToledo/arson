@@ -140,7 +140,7 @@ func montar(onde: Rect2) -> void:
 	_titulo = UiKit.title("", 19)
 	_titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(_titulo)
-	_texto = UiKit.label("", 13, Color(0.9, 0.83, 0.74))
+	_texto = UiKit.label("", 13, UiKit.TEXTO)
 	_texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_texto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_texto.custom_minimum_size = Vector2(onde.size.x - 34.0, 52)

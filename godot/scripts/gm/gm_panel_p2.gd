@@ -32,7 +32,7 @@ func _aba_lab() -> Control:
 	ver_erros.text = "Ver erros do jogo"
 	hu.add_child(ver_erros)
 	v.add_child(hu)
-	var erros := _txt("", 11, Color(1.0, 0.72, 0.6))
+	var erros := _txt("", 11, UiKit.AVISO)
 	erros.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	erros.custom_minimum_size = Vector2(560, 0)
 	erros.visible = false
@@ -80,7 +80,7 @@ func _aba_sandbox() -> Control:
 	var v := VBoxContainer.new()
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sc.add_child(v)
-	v.add_child(_txt("Pontos de restauração guardam posição, mochila, saque, ouro, equipamento e hora do dia. Restaurar também remove as criaturas do GM. Limites: não desfaz criaturas mortas (elas renascem sozinhas), NPCs removidos (voltam ao reabrir o jogo) nem nada que dependa do servidor. O personagem real nunca é alterado pelo GM.", 12, Color(0.85, 0.7, 0.55)))
+	v.add_child(_txt("Pontos de restauração guardam posição, mochila, saque, ouro, equipamento e hora do dia. Restaurar também remove as criaturas do GM. Limites: não desfaz criaturas mortas (elas renascem sozinhas), NPCs removidos (voltam ao reabrir o jogo) nem nada que dependa do servidor. O personagem real nunca é alterado pelo GM.", 12, UiKit.TEXTO))
 	var h := HBoxContainer.new()
 	var nome := LineEdit.new()
 	nome.placeholder_text = "Nome do ponto"
@@ -370,7 +370,7 @@ func _aba_poderes() -> Control:
 		b.pressed.connect(func(): gm.tempo(modo))
 		ht.add_child(b)
 	v.add_child(ht)
-	v.add_child(_txt("APOCALIPSE", 15, Color(1.0, 0.45, 0.2)))
+	v.add_child(_txt("APOCALIPSE", 15, UiKit.BRASA))
 	v.add_child(_txt("Uma onda de destruição se abre a partir de você e fere cada criatura que alcançar.", 12, Color(0.8, 0.75, 0.95)))
 	var ha := HBoxContainer.new()
 	ha.add_child(_txt("Raio (tiles): ", 13, Color(0.9, 0.88, 1.0)))
@@ -576,5 +576,5 @@ func _aba_sistema() -> Control:
 		if gm != null and is_instance_valid(gm):
 			gm.desativar())
 	v.add_child(b)
-	v.add_child(_txt("Limite conhecido: o jogo ainda não tem contas nem servidor com autoridade, então o acesso ao GM é apenas o comando secreto neste aparelho. Permissões e banimentos de verdade dependem do servidor.", 12, Color(0.85, 0.7, 0.55)))
+	v.add_child(_txt("Limite conhecido: o jogo ainda não tem contas nem servidor com autoridade, então o acesso ao GM é apenas o comando secreto neste aparelho. Permissões e banimentos de verdade dependem do servidor.", 12, UiKit.TEXTO))
 	return v

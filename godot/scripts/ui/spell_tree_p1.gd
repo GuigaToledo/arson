@@ -296,7 +296,7 @@ static func medal(n: CanvasItem, p: Vector2, rad: float, id: String, classe: Str
 	var cb: Color = Spellbook.ELEMENTS[els[1]].cor
 	var tier := id.split(":")[1].get_slice("@", 0).to_int()
 	ElemArt.circle(n, p, rad + 3, Color(0, 0, 0, 0.9))
-	ElemArt.circle(n, p, rad, _g(Color(0.75, 0.58, 0.3)))
+	ElemArt.circle(n, p, rad, _g(Color(0.42, 0.46, 0.64)))
 	ElemArt.circle(n, p, rad - 2.5, _g(ca.darkened(0.75)))
 	# metade do elemento B (direita), por cima
 	var half := PackedVector2Array([p])
@@ -326,14 +326,14 @@ static func medal(n: CanvasItem, p: Vector2, rad: float, id: String, classe: Str
 			_motif(n, p + Vector2(-s * 0.16, -s * 0.12), s * 0.15, els[0], ca, t)
 			_motif(n, p + Vector2(s * 0.16, -s * 0.02), s * 0.15, els[1], cb, t)
 			_motif(n, p + Vector2(0, -s * 0.28), s * 0.1, els[0], ca, t)
-	ElemArt.arc(n, p, rad - 1, 0, TAU, 40, _g(Color(1, 0.86, 0.55)), 1.5)
+	ElemArt.arc(n, p, rad - 1, 0, TAU, 40, _g(UiKit.ARCANO_LUZ), 1.5)
 	if not ok:
 		ElemArt.circle(n, p, rad, Color(0, 0, 0, 0.35))
 	_gray = false
 
 
 static func _frame(n: CanvasItem, r: Rect2, ok: bool) -> void:
-	var gold := Color(0.82, 0.65, 0.38) if ok else Color(0.38, 0.36, 0.33)
+	var gold := Color(0.50, 0.54, 0.76) if ok else UiKit.FIO
 	n.draw_rect(r.grow(1.5), Color(0, 0, 0, 0.95), false, 3.0)
 	n.draw_rect(r, gold, false, 1.5)
 	# chanfro: luz em cima/esquerda, sombra embaixo/direita

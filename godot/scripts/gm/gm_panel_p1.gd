@@ -14,7 +14,7 @@ var _lista: VBoxContainer
 var _busca: LineEdit
 var _t := 0.0
 const ROXO := Color(0.62, 0.4, 1.0)
-const OURO := Color(1.0, 0.85, 0.4)
+const OURO := UiKit.TITULO
 
 const Registro := preload("res://scripts/game/registro.gd")
 
@@ -354,7 +354,7 @@ func _aba_criaturas() -> Control:
 	ha.add_child(bd)
 	v.add_child(ha)
 	v.add_child(msg)
-	v.add_child(_txt("Criaturas e aliadas do GM existem só neste jogo (os monstros do mundo pertencem a quem hospeda).", 11, Color(0.85, 0.7, 0.55)))
+	v.add_child(_txt("Criaturas e aliadas do GM existem só neste jogo (os monstros do mundo pertencem a quem hospeda).", 11, UiKit.TEXTO))
 	var atualizar := func() -> void:
 		for c in lista.get_children():
 			c.queue_free()
@@ -461,7 +461,7 @@ func _aba_npcs() -> Control:
 func _aba_mundo() -> Control:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)
-	v.add_child(_txt("Hora, velocidade do tempo e clima mudam só neste jogo e voltam ao normal quando o GM é desligado. Mudar a dificuldade global exige o servidor.", 12, Color(0.85, 0.7, 0.55)))
+	v.add_child(_txt("Hora, velocidade do tempo e clima mudam só neste jogo e voltam ao normal quando o GM é desligado. Mudar a dificuldade global exige o servidor.", 12, UiKit.TEXTO))
 	v.add_child(_txt("Clima", 13, OURO))
 	var hc := HFlowContainer.new()
 	for par in [["Céu limpo", Weather.E.CEU_LIMPO], ["Nublado", Weather.E.NUBLADO], ["Chuva", Weather.E.CHUVA], ["Tempestade", Weather.E.TEMPESTADE],

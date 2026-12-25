@@ -100,7 +100,7 @@ func _mesa(titulo: String, oferta: Dictionary, meu: bool) -> Control:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 5)
 	h.add_child(Vitrine.espaco({"arte": load("res://assets/itens/mat/moeda_f.png")}, 24))
-	var o := UiKit.label(Vitrine.milhar(int(oferta.get("ouro", 0))), 15, Color(1, 0.85, 0.4), true)
+	var o := UiKit.label(Vitrine.milhar(int(oferta.get("ouro", 0))), 15, UiKit.MOEDA, true)
 	o.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(o)
 	if meu and _pode_editar():
@@ -122,6 +122,7 @@ func _na_mesa(g: Control, e: Dictionary, tirar: Callable) -> void:
 		s.gui_input.connect(func(ev: InputEvent):
 			if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
 				tirar.call())
+		s.set_meta("foco_clique", true)
 	g.add_child(s)
 
 

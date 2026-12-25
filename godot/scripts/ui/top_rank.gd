@@ -88,7 +88,7 @@ func _carregar() -> void:
 		if not item is Dictionary:
 			continue
 		var meu := str(item.get("nome", "")).to_lower() == nome.strip_edges().to_lower() and nome != ""
-		var linha := UiKit.label("%d.  %s    %s" % [int(item.get("pos", 0)), item.get("nome", ""), _valor(int(item.get("valor", 0)))], 15, Color(1, 0.9, 0.55) if meu else UiKit.GOLD)
+		var linha := UiKit.label("%d.  %s    %s" % [int(item.get("pos", 0)), item.get("nome", ""), _valor(int(item.get("valor", 0)))], 15, UiKit.ARCANO_LUZ if meu else UiKit.GOLD)
 		_lista.add_child(linha)
 
 

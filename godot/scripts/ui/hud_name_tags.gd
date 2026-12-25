@@ -43,10 +43,10 @@ func _balao(font: Font, base: Vector2, texto: String, resta: int) -> void:
 	var med := font.get_multiline_string_size(texto, HORIZONTAL_ALIGNMENT_CENTER, larg, 13)
 	var w := minf(larg, med.x) + 16.0
 	var r := Rect2(base + Vector2(-w * 0.5, -med.y - 12.0), Vector2(w, med.y + 10.0))
-	draw_rect(r, Color(0.07, 0.05, 0.035, 0.86 * a))
-	draw_rect(r, Color(0.75, 0.58, 0.32, 0.9 * a), false, 1.0)
-	draw_colored_polygon(PackedVector2Array([base + Vector2(-5, -2), base + Vector2(5, -2), base + Vector2(0, 5)]), Color(0.75, 0.58, 0.32, 0.9 * a))
-	draw_multiline_string(font, r.position + Vector2(8, 18), texto, HORIZONTAL_ALIGNMENT_CENTER, w - 16.0, 13, -1, Color(1.0, 0.95, 0.85, a))
+	draw_rect(r, Color(UiKit.NOITE, 0.86 * a))
+	draw_rect(r, Color(UiKit.FIO, 0.9 * a), false, 1.0)
+	draw_colored_polygon(PackedVector2Array([base + Vector2(-5, -2), base + Vector2(5, -2), base + Vector2(0, 5)]), Color(UiKit.FIO, 0.9 * a))
+	draw_multiline_string(font, r.position + Vector2(8, 18), texto, HORIZONTAL_ALIGNMENT_CENTER, w - 16.0, 13, -1, Color(UiKit.TEXTO, a))
 
 func _draw() -> void:
 	var t0 := Prof.t()
@@ -95,7 +95,7 @@ func _draw_tags() -> void:
 		# fora da tela: nem calcula o nome
 		if pos.x < -80.0 or pos.y < -40.0 or pos.x > size.x + 80.0 or pos.y > size.y + 140.0:
 			continue
-		var col := Color(0.92, 0.88, 0.78) if actor is Npc else Color(0.35, 0.95, 0.35)
+		var col := UiKit.TEXTO if actor is Npc else Color(0.35, 0.95, 0.35)
 		var fs := 8  # nomes 35% menores (eram 13)
 		var txt := actor.display_name
 		# outro jogador: passando o mouse em cima aparece o nível dele
