@@ -1,5 +1,29 @@
 [
  {
+  "versao": "0.26.90",
+  "data": "2026-12-25",
+  "titulo": "A cara do seu personagem",
+  "itens": [
+   "A raça, a cor da pele, o cabelo, a barba e os olhos escolhidos na criação agora aparecem no personagem, com orelhas de elfo, presas de orc e chifres de infernal.",
+   "São sete penteados (curto, longo, rabo de cavalo, moicano, tranças, ondulado e coque), três barbas e dez cores de cabelo.",
+   "Quem já tinha personagem também pode escolher: menu, aba Personagem, botão \"Mudar aparência\". É de graça e vale quantas vezes quiser.",
+   "Nova opção de esconder o elmo para o cabelo aparecer. O elmo continua valendo os pontos dele.",
+   "Os outros jogadores veem a sua aparência."
+  ]
+ },
+ {
+  "versao": "0.26.89",
+  "data": "2026-12-25",
+  "titulo": "Mago Esqueleto",
+  "itens": [
+   "Necromancer: no lugar da Explosão de Cadáver entrou o Mago Esqueleto, no nível 32. Quem já tinha a antiga na barra fica com a nova na mesma casa.",
+   "São dois magos. Cada um arranca o próprio crânio e o arremessa em chamas verdes; quando ele explode, outro crânio chega ao pescoço em fogo verde.",
+   "A explosão fere em volta e envenena para sempre: 1% da vida por segundo. Nos chefes são 0,2% por segundo, e em outro jogador o veneno dura 8 segundos.",
+   "Quem morre envenenado estoura e passa o veneno para os monstros que estiverem perto.",
+   "Os magos lutam de longe e fogem quando um monstro encosta. Mortos, voltam em 10 segundos, e não ocupam vaga no grupo de mortos."
+  ]
+ },
+ {
   "versao": "0.26.88",
   "data": "2026-12-25",
   "titulo": "Montarias do nível 50 e baús novos",
