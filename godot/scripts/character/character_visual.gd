@@ -15,7 +15,7 @@ const RITMO := {"sleep": 2.2, "wake": 5.5, "dive": 12.0, "mine": 8.0 / 0.9, "cho
 ## Animações de coleta: a ferramenta toma o lugar da arma (e a mão esquerda fica livre no cabo).
 ## Vale também para os outros jogadores, que só recebem o nome da animação.
 const FERRAMENTAS := {"mine": "picareta", "chop": "machado", "forge": "martelo", "saw": "serrote", "scissor": "tesoura", "pestle": "pilao",
-	"quill": "pena", "scrape": "raspador", "weave": "lancadeira", "reap": "foice", "hoe": "enxada"}
+	"quill": "pena", "scrape": "raspador", "weave": "lancadeira", "reap": "foice", "hoe": "enxada", "fish": "vara"}
 ## Voando na nuvem (nuvem_voadora.gd): direção em 16 avos de volta; menor que 0 = de pé.
 var sentado := -1.0
 ## Transformado (o tigre do Druida, world/montaria.gd): o corpo não aparece, quem aparece é o bicho.
@@ -356,6 +356,8 @@ func _tick_inner(delta: float, new_dir: String, new_anim: String, speed: float) 
 		_frame = posmod(_frame - 1, 55440) if recua and (anim == "walk" or anim == "run") else _frame + 1
 	if anim == "sit" and sentado >= 0.0:
 		_frame = int(roundf(sentado)) % 2      # o segundo quadro é a direção do meio
+	if anim == "fish":      # lança uma vez e fica com a vara à frente, esperando
+		_frame = int(_anim_t * 10.0) % 8 if _anim_t < 0.8 else 0
 	if extra:
 		_frame = mini(_frame, corpo_extra.sprite_frames.get_frame_count("%s_%s" % [anim, dir]) - 1)
 	if corpo_extra != null and layers.has(-1):

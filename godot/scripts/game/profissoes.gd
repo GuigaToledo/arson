@@ -41,3 +41,15 @@ static func progresso(xp: int) -> float:
 		return 1.0
 	var t := _tabela()
 	return clampf(float(xp - t[n]) / float(t[n + 1] - t[n]), 0.0, 1.0)
+
+
+## Quanto do nível atual estes pontos valem, em %, já no texto ("0,8").
+static func parte(xp: int, ganhou: int) -> String:
+	var v := 100.0 * ganhou / maxf(1.0, para_subir(nivel(xp)))
+	return ("%.1f" % v if v < 10.0 else "%d" % int(v)).replace(".", ",")
+
+
+## Quanto se aprende: cresce com o nível do ofício e até triplica para quem está com o personagem bem acima dele, para a produção
+## acompanhar a caça. Números medidos em ferramentas/projecao_farm.py (docs/projecao-farm.md).
+static func ritmo(nivel_oficio: int, nivel_personagem: int) -> float:
+	return (1.0 + nivel_oficio * 0.006) * (1.0 + clampf((nivel_personagem - nivel_oficio) * 0.03, 0.0, 2.0))

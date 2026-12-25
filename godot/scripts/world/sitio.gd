@@ -363,20 +363,35 @@ const LINHAS := 6
 const VENTO := "shader_type canvas_item;
 uniform vec3 tinta = vec3(1.0);
 uniform float forca = 0.0;
+uniform float toda = 0.0;      // doente ou morta: a cor toma a planta inteira
+uniform float murcha = 0.0;    // e ela pende para o lado
 void vertex() {
+	VERTEX.x += pow(1.0 - UV.y, 2.0) * murcha * 90.0;
+	VERTEX.y += pow(1.0 - UV.y, 2.0) * murcha * 60.0;
 	float f = MODEL_MATRIX[3].x * 0.013 + MODEL_MATRIX[3].y * 0.021;
-	VERTEX.x += (sin(TIME * 1.25 + f) * 7.0 + sin(TIME * 2.9 + f * 3.0) * 2.5) * pow(1.0 - UV.y, 1.6);
+	VERTEX.x += (sin(TIME * 1.25 + f) * 7.0 + sin(TIME * 2.9 + f * 3.0) * 2.5) * (1.0 - murcha * 0.7) * pow(1.0 - UV.y, 1.6);
 }
 void fragment() {
 	vec4 c = texture(TEXTURE, UV);
 	float l = dot(c.rgb, vec3(0.32, 0.56, 0.12));
 	// a cor da faixa entra mais nas umbelas (em cima) que nas hastes
-	c.rgb = mix(c.rgb, l * tinta * 2.1, forca * smoothstep(0.95, 0.35, UV.y));
+	c.rgb = mix(c.rgb, l * tinta * 2.1, forca * max(toda, smoothstep(0.95, 0.35, UV.y)));
 	COLOR = c;
 }"
 
 
-static func _vento(faixa: int) -> ShaderMaterial:
+static func _vento(faixa: int, saude := 0) -> ShaderMaterial:
+	if saude > 0:
+		var base := _vento(faixa)
+		var ch := "ruim%d" % saude
+		if not _mat.has(ch):
+			var r := base.duplicate() as ShaderMaterial
+			r.set_shader_parameter("tinta", Vector3(1.55, 1.05, 0.16) if saude == 1 else Vector3(0.62, 0.40, 0.24))
+			r.set_shader_parameter("forca", 0.92)
+			r.set_shader_parameter("toda", 1.0)
+			r.set_shader_parameter("murcha", 0.35 if saude == 1 else 1.0)
+			_mat[ch] = r
+		return _mat[ch]
 	if not _mat.has(faixa):
 		if not _mat.has("sh"):
 			var sh := Shader.new()
@@ -418,16 +433,22 @@ func _ver_plantacao(pl) -> void:
 		var est := -1
 		var faixa := 0
 		var f := 0.0
+		var saude := 0
+		var adubo := 0
 		if i < lista.size():
 			faixa = int(lista[i][0])
 			f = clampf(float(lista[i][1]) / Livros.tempo_crescer(faixa), 0.0, 1.0)
 			est = 4 if f >= 1.0 else mini(3, int(f * 4.0))
-		var chave := "%s %d %d" % [i < total, est, faixa]
+			if lista[i].size() > 3:
+				saude = int(lista[i][3])
+				adubo = int(lista[i][2])
+		var chave := "%s %d %d %d %d" % [i < total, est, faixa, saude, adubo]
 		if c[3] != chave:
 			c[3] = chave
 			var nome := ("pap_canteiro" if i % 2 == 0 else "pap_canteiro2") if i < total else "pap_seco"
 			c[0].texture = load(OBJ + nome + ".png")
 			c[0].offset = -ancora(nome)
+			c[0].self_modulate = [Color.WHITE, Color(0.80, 0.72, 0.64), Color(0.62, 0.52, 0.50)][clampi(adubo, 0, 2)]      # terra adubada é mais escura
 			for k in 2:
 				var s: Sprite2D = c[1 + k]
 				s.visible = est >= 0
@@ -435,7 +456,7 @@ func _ver_plantacao(pl) -> void:
 					var n := "pap_%d_%d" % [(i + k * 2) % 3, est]
 					s.texture = load(OBJ + n + ".png")
 					s.offset = -ancora(n)
-					s.material = _vento(faixa)
+					s.material = _vento(faixa, saude)      # doente amarela, morta seca e caída
 		if est >= 0:
 			var esc := 0.40 + 0.10 * (1.0 if est == 4 else fmod(f * 4.0, 1.0))
 			for k in 2:

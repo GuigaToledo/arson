@@ -5228,5 +5228,127 @@
   "cor": "#d8caa4",
   "forma": "garra_fera",
   "chefe": 480
+ },
+ "peixe_lambari": {
+  "nome": "Lambari",
+  "preco": 4,
+  "cor": "#b9c4bd",
+  "forma": "gota"
+ },
+ "assado_lambari": {
+  "nome": "Lambari na Brasa",
+  "preco": 6,
+  "cor": "#b9c4bd",
+  "forma": "carne",
+  "comer": 240
+ },
+ "peixe_truta": {
+  "nome": "Truta",
+  "preco": 20,
+  "cor": "#b98a5a",
+  "forma": "gota"
+ },
+ "assado_truta": {
+  "nome": "Truta na Brasa",
+  "preco": 32,
+  "cor": "#b98a5a",
+  "forma": "carne",
+  "comer": 360
+ },
+ "peixe_carpa": {
+  "nome": "Carpa Dourada",
+  "preco": 42,
+  "cor": "#f29a3a",
+  "forma": "gota"
+ },
+ "assado_carpa": {
+  "nome": "Carpa Dourada na Brasa",
+  "preco": 67,
+  "cor": "#f29a3a",
+  "forma": "carne",
+  "comer": 480
+ },
+ "peixe_enguia": {
+  "nome": "Enguia do Brejo",
+  "preco": 69,
+  "cor": "#6f9a5a",
+  "forma": "gota"
+ },
+ "assado_enguia": {
+  "nome": "Enguia do Brejo na Brasa",
+  "preco": 110,
+  "cor": "#6f9a5a",
+  "forma": "carne",
+  "comer": 600
+ },
+ "peixe_bagre": {
+  "nome": "Bagre das Cavernas",
+  "preco": 102,
+  "cor": "#8f8080",
+  "forma": "gota"
+ },
+ "assado_bagre": {
+  "nome": "Bagre das Cavernas na Brasa",
+  "preco": 163,
+  "cor": "#8f8080",
+  "forma": "carne",
+  "comer": 720
+ },
+ "peixe_espectro": {
+  "nome": "Peixe-Espectro",
+  "preco": 140,
+  "cor": "#7ff0cf",
+  "forma": "gota"
+ },
+ "assado_espectro": {
+  "nome": "Peixe-Espectro na Brasa",
+  "preco": 224,
+  "cor": "#7ff0cf",
+  "forma": "carne",
+  "comer": 840
+ },
+ "peixe_gelo": {
+  "nome": "Peixe-Gelo",
+  "preco": 196,
+  "cor": "#a9dcff",
+  "forma": "gota"
+ },
+ "assado_gelo": {
+  "nome": "Peixe-Gelo na Brasa",
+  "preco": 314,
+  "cor": "#a9dcff",
+  "forma": "carne",
+  "comer": 1000
+ },
+ "peixe_leviata": {
+  "nome": "Filhote de Leviatã",
+  "preco": 251,
+  "cor": "#d8463a",
+  "forma": "gota"
+ },
+ "assado_leviata": {
+  "nome": "Filhote de Leviatã na Brasa",
+  "preco": 402,
+  "cor": "#d8463a",
+  "forma": "carne",
+  "comer": 1200
+ },
+ "adubo": {
+  "nome": "Adubo",
+  "preco": 1,
+  "cor": "#8a6a3a",
+  "forma": "pedra"
+ },
+ "adubo_forte": {
+  "nome": "Adubo de Cinza",
+  "preco": 4,
+  "cor": "#5a3a2a",
+  "forma": "pedra"
+ },
+ "cura_planta": {
+  "nome": "Cura-Planta",
+  "preco": 8,
+  "cor": "#5ad06a",
+  "forma": "frasco"
  }
 }

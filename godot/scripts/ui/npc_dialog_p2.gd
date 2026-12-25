@@ -102,6 +102,8 @@ func _ferramentas() -> Array:
 		_ferramenta(Livros.PILAO, "Pilão", Livros.PRECO_PILAO, "Para moer e prensar o papiro até virar papel.", func(): _comprar_ferramenta(Livros.PILAO, Livros.PRECO_PILAO, "O pilão", "Bom pilão. Ele serve para moer e prensar o papiro.")),
 		_ferramenta(Livros.PENA, "Pena e tinta", Livros.PRECO_PENA, "Para escrever as páginas dos livros de magia.", func(): _comprar_ferramenta(Livros.PENA, Livros.PRECO_PENA, "A pena e a tinta", "Boa pena. Escreva as páginas nos seus livros, na biblioteca.")),
 		_ferramenta(Aranhas.TESOURA, "Tesoura de corte", Aranhas.PRECO_TESOURA, "Para cortar o tecido na mesa da tecelagem.", _comprar_tesoura)]
+	if player.ferramentas.has(Mineracao.FERRAMENTA):
+		out.append(_melhoria(Mineracao.FERRAMENTA))
 	HouseStore.carregar()
 	if not HouseStore.donas.is_empty():
 		out.append(_ferramenta("bancada", "Bancada de joalheiro", Joalheria.PRECO_BANCADA, "Vai para a sua casa: você faz joias sem vir até a ferraria.", _comprar_bancada, HouseStore.bancada))
@@ -114,9 +116,42 @@ func _material(id: String, grupo: String) -> Dictionary:
 		"acoes": [["Comprar 10", func(): _comprar_material(id, 10), true, _ouro() >= preco * 10], ["1", func(): _comprar_material(id, 1), false, _ouro() >= preco], ["50", func(): _comprar_material(id, 50), false, _ouro() >= preco * 50]]}
 
 
+## Iara: vara de pesca e o forno da peixaria, que assa o que o jogador pescar.
+func _peixaria() -> Array:
+	var out := [_ferramenta("vara", "Vara de pesca", Coleta.PRECO_VARA, "Para pescar nos cardumes: vultos e anéis na beira dos lagos, dos rios e do porto.", func(): _comprar_ferramenta("vara", Coleta.PRECO_VARA, "A vara", "Boa vara! Procure os vultos na água, do lado do píer."))]
+	if player.ferramentas.has("vara"):
+		out.append(_melhoria("vara"))
+	for p in load("res://scripts/world/cardume.gd").especies():
+		var id := "peixe_" + str(p.id)
+		var q := Posses.quantos(player, id)
+		if q <= 0:
+			continue
+		var pode: bool = player.nivel_de("culinaria") >= int(p.nivel)
+		var assar := func(n: int): call("_render", Coleta.assar(player, p, n))
+		out.append({"id": id, "nome": Loot.nome("assado_" + str(p.id)), "loot": "assado_" + str(p.id), "grupo": "Assar no forno", "q": q, "preco": -1, "rotulo": "%d cru" % q, "apagado": not pode, "aviso": "" if pode else "Falta: culinária nível %d" % int(p.nivel),
+			"texto": "Você tem %s.\nChance de queimar: %d%%. Cai com o nível de culinária.\nAssado, enche a barriga por %d minutos." % [Posses.texto(player, id), int(round(Coleta.queima(player, p) * 100.0)), int(p.comer) / 60],
+			"acoes": [["Assar tudo", assar.bind(q), true, pode], ["1", assar.bind(1), false, pode]]})
+	return out
+
+
+## Aprimorar a ferramenta (game/coleta.gd): cada grau encurta a tentativa.
+func _melhoria(f: String) -> Dictionary:
+	var g := Coleta.grau(player, f)
+	var p := Coleta.proximo(player, f)
+	var nome := str(Coleta.NOME[f]) + (" +%d" % g if g > 0 else "")
+	var agora := "Hoje cada tentativa leva %.1f s." % Coleta.segundos(player, f)
+	if p.is_empty():
+		return {"id": f + "+", "nome": nome, "loot": "*" + f, "grupo": "Aprimorar", "preco": -1, "rotulo": "a melhor", "feito": true, "texto": agora, "acoes": []}
+	var falta := Coleta.falta(player, f)
+	return {"id": f + "+", "nome": "%s +%d" % [Coleta.NOME[f], p.grau], "loot": "*" + f, "grupo": "Aprimorar", "preco": p.ouro, "precisa": [[p.mat, p.q]], "aviso": falta,
+		"texto": agora + " Com +%d: %.1f s." % [p.grau, Coleta.TENTATIVA * (1.0 - Coleta.POR_GRAU * p.grau)], "acoes": [["Aprimorar", func(): call("_render", Coleta.melhorar(player, f)), true, falta == ""]]}
+
+
 ## Tobias: machado e a madeira que o jogador já sabe cortar.
 func _lenhador() -> Array:
 	var out := [_ferramenta("machado", "Machado", 100, "Para cortar as árvores raras do mapa. Traga as toras para a serraria.", _comprar_machado)]
+	if player.ferramentas.has("machado"):
+		out.append(_melhoria("machado"))
 	var Rc = load("res://scripts/world/rocha.gd")
 	for id: String in Rc.madeiras():
 		if player.nivel_de("corte") >= int(Rc.madeiras()[id].nivel) and Loot.DATA.has("tora_" + id):
@@ -134,6 +169,10 @@ func _papelaria() -> Array:
 		out.append({"id": "semente_%d" % faixa, "nome": "Semente de %s" % Livros.nome(faixa), "loot": "semente_%d" % faixa, "grupo": "Sementes", "preco": preco, "cada": true,
 			"texto": "Plante na plantação, nas fazendas, fora do portão sul da cidade.\nVocê tem %s." % Posses.texto(player, "semente_%d" % faixa),
 			"acoes": [["Comprar 5", func(): _comprar_semente(faixa, 5), true, _ouro() >= preco * 5], ["1", func(): _comprar_semente(faixa, 1), false, _ouro() >= preco], ["20", func(): _comprar_semente(faixa, 20), false, _ouro() >= preco * 20]]})
+	for id: String in ["adubo", "adubo_forte", "cura_planta"]:
+		var m := _material(id, "Cuidados da plantação")
+		m.texto = str({"adubo": "Um por canteiro. A planta adoece menos e rende mais.", "adubo_forte": "Com cinza do vulcão. Quase não adoece, e rende ainda mais.", "cura_planta": "Um frasco trata até %d plantas doentes." % Livros.CURA_VALE}[id]) + "\n" + m.texto
+		out.append(m)
 	for faixa: int in Aranhas.FAIXAS:
 		if Livros.cultivo(player) >= faixa and Loot.DATA.has("folha_%d" % faixa):
 			out.append(_material("folha_%d" % faixa, "Papel"))

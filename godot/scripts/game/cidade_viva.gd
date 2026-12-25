@@ -114,14 +114,15 @@ static func encomendas(pl) -> Array:
 	if _metais.is_empty():
 		_metais = _lista("metais")
 		_madeiras = _lista("madeiras")
+		_peixes = _lista("peixes")
 	var s := RandomNumberGenerator.new()
 	s.seed = hash("%s|%d" % [Chars.nome, dia()])
 	var faixas: Array = Aranhas.FAIXAS.map(func(f): return {"id": str(f), "nivel": f})
 	var tipos := [["mineracao", "Mineração", "min_", _metais, 14, "Borin, o Ferreiro"], ["corte", "Corte", "tora_", _madeiras, 14, "Tobias, o Lenhador"],
 		["cultivo", "Cultivo", "papiro_", faixas, 18, "Zaira, a Aguadeira"], ["criacao", "Criação", "teia_", faixas, 8, "Joana, a Tecelã"],
-		["caca", "Caça", "pelecrua_", faixas, 12, "Aveline, a Druida"]]
-	var ordem := [0, 1, 2, 3, 4]
-	for i in range(4, 0, -1):
+		["caca", "Caça", "pelecrua_", faixas, 12, "Aveline, a Druida"], ["pesca", "Pesca", "peixe_", _peixes, 14, "Iara, a Peixeira"]]
+	var ordem := [0, 1, 2, 3, 4, 5]
+	for i in range(5, 0, -1):
 		var j := s.randi_range(0, i)
 		var x: int = ordem[i]
 		ordem[i] = ordem[j]

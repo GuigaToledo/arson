@@ -345,6 +345,73 @@ def garra_fera_f():                                                  # três gar
     g = mat((1, .10, .04), .4, emi=2.6); [tubo([(x * 1.42 + a, -.52, .06 + z) for a, z in ((-.05, .08), (.04, .0), (-.03, -.09))], .020, g, 6) for x in (-.52, 0, .52)]
 I['cristal'] = cristal_; I['gema'] = gema_
 fixos = [o for o in sc.collection.objects]
+# ---- pesca: cada peixe tem o próprio corpo, e o assado é neutro (leva a cor do peixe)
+def _peixe(cor, cor2, comp=1.0, alt=.36, larg=.2, curva=.18, cauda=.42, dorso=.2, manchas=5., brilho=.25, emi=0., olho=(.02, .02, .02), extra=None):
+    m = mat(cor, brilho, .25, .35, manchas, cor2=cor2, emi=emi); b = mat(tuple(min(1, .55 + x * .4) for x in cor), brilho, .2, .2, 9); nd = mat(tuple(x * .8 for x in cor), .45, 0, .5, 14, (1, 1, 6), cor2=cor2, emi=emi * .7)
+    L = [V(((t - .5) * 1.9 * comp, 0, curva * math.sin(t * 3.14159) - .05 + .35 * (t - .5))) for t in [i / 40 for i in range(41)]]
+    h = lambda t: max(.02, (math.sin(3.14159 * min(1, (1 - t) * 1.04) ** .72) ** .75) * (1 if t < .9 else 1)); v = []; f = []; S_ = 28
+    for i, p in enumerate(L):
+        t = i / 40; g = (L[min(40, i + 1)] - L[max(0, i - 1)]).normalized(); n = V((-g.z, 0, g.x)); r = h(t)
+        for j in range(S_): a = 2 * math.pi * j / S_; v.append(p + n * math.sin(a) * alt * r + V((0, math.cos(a) * larg * r, 0)))
+    f = [(i * S_ + j, i * S_ + (j + 1) % S_, (i + 1) * S_ + (j + 1) % S_, (i + 1) * S_ + j) for i in range(40) for j in range(S_)] + [tuple(range(S_ - 1, -1, -1)), tuple(40 * S_ + j for j in range(S_))]; malha(v, f, m)
+    def nad(pts, esp=.025): o = malha([(x, y, z) for x, y, z in pts], [tuple(range(len(pts)))], nd, False); w_ = o.modifiers.new('s', 'SOLIDIFY'); w_.thickness = esp; w_.offset = 0
+    c = L[0]; nad([c + V((.10, 0, .05)), c + V((-.22, 0, .20 + cauda * .6)), c + V((-.42, 0, .10 + cauda)), c + V((-.26, 0, .02)), c + V((-.40, 0, -cauda * .9)), c + V((-.18, 0, -.16 - cauda * .4)), c + V((.10, 0, -.05))])
+    d = [L[i] + V((0, 0, alt * h(i / 40) * .9)) for i in range(12, 31, 3)]; nad(d + [q + V((-.10, 0, dorso * (1.2 - abs(k - 3) * .22))) for k, q in list(enumerate(d))[::-1]]); q = L[27]; nad([q + V((.05, -larg * .95, -.05)), q + V((-.12, -larg * 1.5, .06)), q + V((-.34, -larg * 1.6, -.14)), q + V((-.10, -larg * 1.1, -.18))]); q = L[18]; nad([q + V((.08, -.02, -alt * .85)), q + V((-.12, -.02, -alt * 1.45)), q + V((-.16, -.02, -alt * .85))])
+    q = L[35]; [bola(q + V((.02, s_ * larg * h(35 / 40) * .82, alt * .22)), .062, mat((.9, .85, .6), .1), (1, .5, 1)) for s_ in (-1, 1)]; bola(q + V((.03, -larg * h(35 / 40) * .82 - .025, alt * .22)), .036, mat(olho, .05, emi=(2. if max(olho) > .2 else 0)), (1, .5, 1))
+    tubo([L[32] + V((.02 * math.sin(k), -larg * h(.8) * math.cos(k * .9 - .9) * 1.02, alt * h(.8) * math.sin(k * .9 - .9) * .9)) for k in [i * .22 for i in range(10)]], .014, mat(tuple(x * .3 for x in cor), .6), 6)
+    if extra: extra(L, alt, larg, m, nd)
+@ic
+def peixe_lambari_f(): _peixe((.62, .66, .62), (.20, .26, .30), .82, .22, .13, .10, .30, .13)
+@ic
+def peixe_truta_f(): _peixe((.62, .42, .26), (.14, .10, .05), 1.0, .28, .16, .16, .34, .16, 16.)
+@ic
+def peixe_carpa_f(): _peixe((.95, .38, .05), (.9, .78, .62), 1.0, .42, .26, .2, .46, .24, 3.2)
+@ic
+def peixe_enguia_f():
+    m = mat((.16, .24, .14), .12, .1, .3, 9, cor2=(.03, .05, .03)); P = [V((-.98 + i * .0268, .10 * math.sin(i * .12), .40 * math.sin(i * .118 + .5) * (1 - i * .003))) for i in range(74)]; tubo(P, [.20 * min(1, (i + 3) / 14) * (1 - max(0, i - 40) / 34 * .92) for i in range(74)], m, 18, 1.15)
+    n = mat((.22, .34, .18), .4, 0, .4, 12, cor2=(.05, .08, .04)); tubo([p + V((0, 0, .15 - .0018 * i)) for i, p in enumerate(P[16:68])], [.06 * (1 - i / 56) + .01 for i in range(52)], n, 6, .3); [bola(P[1] + V((.02, s_ * .12, .07)), .04, mat((.95, .8, .1), .1, emi=1.)) for s_ in (-1, 1)]
+@ic
+def peixe_bagre_f():
+    def bigode(L, alt, larg, m, nd): q = L[39]; [tubo(bez([q + V((-.02, s_ * .06, -.03)), q + V((.24, s_ * .22, .12 * k)), q + V((.10 + .1 * k, s_ * .34 - .1, -.5 - .1 * k))], 14), [.026 * (1 - i / 15) + .004 for i in range(14)], nd, 6) for s_ in (-1, 1) for k in (0, 1)]
+    _peixe((.28, .24, .24), (.08, .06, .07), 1.0, .33, .30, .08, .30, .18, 5., .12, extra=bigode)
+@ic
+def peixe_espectro_f(): _peixe((.35, .95, .75), (.03, .22, .22), 1.0, .30, .16, .22, .52, .30, 4., .1, .9, (.6, 1, .8))
+@ic
+def peixe_gelo_f():
+    def lascas(L, alt, larg, m, nd): g = mat((.62, .88, 1), .04, 0, .2, 4, trans=.5, emi=.3, cor2=(.2, .5, .8)); [cristal(L[i] + V((0, -.02, alt * .8)), .34 + .12 * (k % 2), .07, g, (0, -.5 + .1 * k, 0), 5) for k, i in enumerate((12, 17, 22, 27, 31))]
+    _peixe((.55, .80, .95), (.12, .30, .52), 1.0, .32, .18, .16, .40, .10, 6., .08, .15, extra=lascas)
+@ic
+def peixe_leviata_f():
+    def espinhos(L, alt, larg, m, nd):
+        o = OSSO(); [cil(L[i] + V((0, 0, alt * .7)), L[i] + V((-.16, 0, alt * .7 + .36 - .03 * abs(k - 3))), .06, .003, o) for k, i in enumerate((9, 13, 17, 21, 25, 29, 33))]; q = L[40]; [cil(q + V((-.06 - .05 * k, s_ * .09, .03)), q + V((-.02 - .05 * k, s_ * .10, -.12)), .022, .002, o) for k in range(4) for s_ in (-1, 1)]
+    _peixe((.45, .05, .04), (.05, .01, .015), 1.05, .40, .27, .2, .52, .06, 5., .2, .25, (1, .55, .05), espinhos)
+@ic
+def assado():                                                        # o corpo do peixe assado, com as marcas da grelha
+    m = mat(NEUTRO, .42, 0, .5, 9); _peixe((.62, .62, .62), (.30, .30, .30), .92, .34, .24, .08, .34, .12, 9., .4); q = mat((.10, .10, .10), .8); [tubo(bez([(x - .10, -.20, -.22), (x, -.31, .02), (x + .10, -.18, .24)], 10), .024, q, 6) for x in (-.42, -.16, .10, .36)]
+@ic
+def assado_f():                                                      # tábua, folhas e limão
+    m = MADEIRA(); caixa((0, .05, -.55), (2.0, 1.0, .12), m, .05); v = mat((.16, .40, .07), .5, 0, .3, 8)
+    for x, g in ((-.85, .5), (.85, -.4), (.62, .9)): grade(lambda u, w_: V((x + (u - .5) * .62 * math.cos(g) , -.38 + (w_ - .5) * .26 * math.sin(3.14 * u), -.42 + .10 * math.sin(3.14 * u) + (u - .5) * .3 * math.sin(g))), 12, 6, v, .02)
+    cil((-.62, -.55, -.42), (-.55, -.62, -.30), .17, .17, mat((.95, .85, .2), .35, 0, .2, 12))
+def _saco(cor, terra, extra=None):
+    m = mat(cor, .85, 0, .6, 26); P = [(-.95, .40), (-.80, .66), (-.35, .74), (.12, .62), (.36, .46), (.46, .54)]
+    grade(lambda u, w_: (lambda i, t: V((math.cos(w_ * 6.2832) * (P[i][1] * (1 - t) + P[i + 1][1] * t) * (1 + .04 * math.sin(w_ * 25)), math.sin(w_ * 6.2832) * (P[i][1] * (1 - t) + P[i + 1][1] * t) * .8, P[i][0] * (1 - t) + P[i + 1][0] * t)))(min(4, int(u * 5)), u * 5 - min(4, int(u * 5))), 40, 48, m, .05)
+    t = mat(terra, .95, 0, 1., 11); bola((0, 0, .36), .48, t, (1, .8, .55), rug=.35, fr=4.); [bola((R.uniform(-.8, .8), -.62 - R.random() * .2, -.92), .07 + R.random() * .07, t, rug=.4, sub=2) for _ in range(9)]; tubo([(math.cos(a) * .64, math.sin(a) * .52, .10 + .02 * math.sin(a * 3)) for a in [i * .21 for i in range(31)]], .035, mat((.7, .55, .3), .8, 0, .8, 16), 8)
+    if extra: extra()
+@ic
+def adubo_f(): _saco((.50, .38, .22), (.13, .08, .045))
+@ic
+def adubo_forte_f():                                                 # terra escura com cinza quente e brotos
+    def e(): b = mat((1, .32, .04), .4, emi=2.4); [bola((R.uniform(-.36, .36), -.30 + R.uniform(-.06, .1), .48 + R.uniform(0, .12)), .035 + R.random() * .03, b, sub=2) for _ in range(12)]; v = mat((.2, .6, .1), .4); [tubo(bez([(x, -.1, .5), (x + .02, -.1, .8), (x + d, -.15, .98)], 10), [.035 * (1 - i / 11) + .006 for i in range(10)], v, 6) for x, d in ((-.18, -.2), (.1, .16), (.2, .28))]
+    _saco((.24, .15, .12), (.05, .03, .03), e)
+@ic
+def cura_planta_f():                                                 # frasco verde com ramo dentro e rolha
+    v = mat((.25, .9, .35), .04, 0, 0, trans=.7, emi=.12); bola((0, 0, -.35), .62, v, (1, 1, .92)); cil((0, 0, .15), (0, 0, .62), .22, .2, v); cil((0, 0, .58), (0, 0, .82), .21, .25, mat((.5, .32, .16), .9, 0, .5, 14)); l = mat((.12, .5, .06), .4, emi=.25)
+    tubo(bez([(-.1, -.3, -.8), (.05, -.45, -.4), (.0, -.35, .0)], 14), .03, l, 6); [bola((x, -.52, z), .13, l, (1, .3, .5), (0, g, 0)) for x, z, g in ((-.16, -.5, .6), (.18, -.38, -.6), (-.12, -.2, .5), (.12, -.08, -.5))]; tubo([(math.cos(a) * .25, math.sin(a) * .25, .5) for a in [i * .21 for i in range(31)]], .04, COURO(), 8)
+@ic
+def vara_f():                                                        # vara de bambu com linha, boia e anzol
+    b = mat((.62, .45, .18), .4, 0, .3, 12); P = bez([(-.95, 0, -.95), (.1, 0, .4), (.85, 0, 1.0)], 30); tubo(P, [.075 * (1 - i / 36) for i in range(30)], b, 12); [bola(P[i], .085 * (1 - i / 36), mat((.4, .26, .1), .6), (1, 1, .7)) for i in range(3, 28, 5)]; tubo([V(p) + V((.01, -.01, 0)) for p in P[0:6]], .10, COURO((.3, .1, .05)), 10)
+    a = ACO(); cil((-.42, -.16, -.34), (-.42, .02, -.34), .16, .16, a); tubo(bez([P[-1], (.98, -.1, .4), (.72, -.2, -.1)], 14), .013, mat((.9, .9, .9), .5), 5); bola((.72, -.2, -.2), .13, mat((.8, .05, .03), .2)); cil((.72, -.2, -.22), (.72, -.2, -.08), .1, .06, mat((.9, .9, .85), .3)); tubo([(.72, -.2, -.3), (.72, -.2, -.62)] , .012, mat((.9, .9, .9), .5), 5); tubo([(.72 + .1 - .1 * math.cos(t), -.2, -.64 - .13 * math.sin(t)) for t in [i * .2 for i in range(18)]], .025, a, 6)
 for nome, f in I.items():
     if SO and nome not in SO or (not SO and os.path.exists(os.path.join(OUT, nome + '.png'))): continue
     R.seed(4)

@@ -1,0 +1,10 @@
+[
+{"id":"lambari","nome":"Lambari","nivel":1,"xp":18,"cor":"#b9c4bd","comer":240},
+{"id":"truta","nome":"Truta","nivel":30,"xp":38,"cor":"#b98a5a","comer":360},
+{"id":"carpa","nome":"Carpa Dourada","nivel":70,"xp":78,"cor":"#f29a3a","comer":480},
+{"id":"enguia","nome":"Enguia do Brejo","nivel":120,"xp":128,"cor":"#6f9a5a","comer":600},
+{"id":"bagre","nome":"Bagre das Cavernas","nivel":180,"xp":188,"cor":"#8f8080","comer":720},
+{"id":"espectro","nome":"Peixe-Espectro","nivel":250,"xp":258,"cor":"#7ff0cf","comer":840},
+{"id":"gelo","nome":"Peixe-Gelo","nivel":350,"xp":358,"cor":"#a9dcff","comer":1000},
+{"id":"leviata","nome":"Filhote de Leviatã","nivel":450,"xp":458,"cor":"#d8463a","comer":1200}
+]

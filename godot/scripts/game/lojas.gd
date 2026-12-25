@@ -3,7 +3,7 @@ extends RefCounted
 ## Brann (e Nadira) vendem poções e itens de chefe e compram de tudo; Borin cuida do que é de
 ## metal, mais armas e a mão do escudo; Joana (e Mara) cuidam das roupas de tecido.
 
-const DONOS := {"Selene": "botica", "Rubi": "joalheiro", "Brann": "mercador", "Nadira": "mercador", "Borin": "ferreiro", "Joana": "tecelagem", "Mara": "tecelagem", "Dona Berta": "padaria", "Corvin": "biblioteca", "Zaira": "papelaria", "Tobias": "lenhador", "Aveline": "druida"}
+const DONOS := {"Iara": "peixaria", "Selene": "botica", "Rubi": "joalheiro", "Brann": "mercador", "Nadira": "mercador", "Borin": "ferreiro", "Joana": "tecelagem", "Mara": "tecelagem", "Dona Berta": "padaria", "Corvin": "biblioteca", "Zaira": "papelaria", "Tobias": "lenhador", "Aveline": "druida"}
 ## Formas desenhadas que são de tecido.
 const TECIDO := ["hood", "wizardhat", "turban", "robe", "kilt", "wolfskirt", "pants", "cape", "wolfcape", "sandals", "apron"]
 const SAUDACAO := {
@@ -15,11 +15,12 @@ const SAUDACAO := {
 	"biblioteca": "Seja bem-vindo à biblioteca, %s. Livros de magia, grimórios e tomos: compro e vendo.",
 	"tecelagem": "Olá, %s! Chapéus, turbantes, mantos, saias, calças e capas: vendo e compro tecidos.",
 	"papelaria": "Bom dia, %s! Sou a Zaira. Compro e vendo papel, e ensino a fazer papel e livros na minha casa. Cuido da plantação de papiro.",
+	"peixaria": "Olha o peixe fresco, %s! Vendo vara, compro o que você pescar e empresto o forno para assar.",
 	"lenhador": "Olá, %s! Sou o Tobias. Vendo machados e compro e vendo madeira. Minha casa é a serraria, onde se faz o corpo da varinha.",
 	"druida": "Que a natureza te guarde, %s. Compro todas as varinhas e vendo as de até o nível 50, sem encantamentos. Ensino a juntar a varinha com a pedra e a encantá-la.",
 }
 ## Materiais que cada loja compra (prefixo do id) e o que vende por conta própria.
-const MATERIAIS := {"lenhador": ["tora_"], "papelaria": ["papiro_", "fibra_", "folha_"]}
+const MATERIAIS := {"peixaria": ["peixe_", "assado_"], "lenhador": ["tora_"], "papelaria": ["papiro_", "fibra_", "folha_"]}
 ## O que a loja vende acima do preço de compra (multiplicador sobre o preço do material).
 const MARGEM := 3
 ## A druida vende varinhas só até este nível, sem encantamentos.

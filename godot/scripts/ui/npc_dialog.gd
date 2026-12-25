@@ -140,7 +140,7 @@ func _task() -> void:
 
 
 # ------------------------------------------------------------ tela
-const PAPEIS := {"mercador": "Mercador", "botica": "Botica", "joalheiro": "Joalheria", "ferreiro": "Mestre da forja", "tecelagem": "Tecelagem", "padaria": "Padaria", "biblioteca": "Biblioteca", "papelaria": "Papel e livros", "lenhador": "Serraria", "druida": "Varinhas e encantos"}
+const PAPEIS := {"peixaria": "Peixaria do porto", "mercador": "Mercador", "botica": "Botica", "joalheiro": "Joalheria", "ferreiro": "Mestre da forja", "tecelagem": "Tecelagem", "padaria": "Padaria", "biblioteca": "Biblioteca", "papelaria": "Papel e livros", "lenhador": "Serraria", "druida": "Varinhas e encantos"}
 
 
 func _abas() -> Array:
@@ -148,7 +148,7 @@ func _abas() -> Array:
 		"mercador": return [["pocoes", "Poções"], ["itens", "Relíquias de chefes"], ["vender", "Vender"]]
 		"botica": return [["pocoes", "Poções"]]
 		"joalheiro": return [["itens", "Comprar"], ["oficio", "Ferramentas"], ["vender", "Vender"]]
-		"padaria", "lenhador", "tecelagem": return [["itens", "Comprar"], ["vender", "Vender"]]
+		"padaria", "lenhador", "tecelagem", "peixaria": return [["itens", "Comprar"], ["vender", "Vender"]]
 		"ferreiro": return [["itens", "Comprar"], ["oficio", "Ferramentas"], ["vender", "Vender"]]
 		"papelaria": return [["itens", "Comprar"], ["oficio", "Aula"], ["vender", "Vender"]]
 		"biblioteca", "druida": return [["itens", "Comprar"], ["oficio", "Aulas"], ["vender", "Vender"]]
@@ -297,6 +297,7 @@ func _pagina_da_loja() -> void:
 			match _loja():
 				"padaria": _vitrine(_padaria())
 				"lenhador": _vitrine(_lenhador())
+				"peixaria": _vitrine(_peixaria())
 				"papelaria": _vitrine(_papelaria(), "Cultive papiro para eu ter o que vender a você.")
 				_: _vitrine(_a_venda_equip(), "Não há equipamentos à venda.")
 		"oficio": _oficio()

@@ -229,6 +229,8 @@ func _equip_icon(c: Vector2, u: float, a: Color, b: Color) -> void:
 ## Ícone 3D do material (assets/itens/mat): a camada neutra leva a cor dele e a de cima tem as cores próprias.
 const POR_PREFIXO := {"frag_sangue": "frag_sangue", "frag_osso": "frag_osso", "frag_sombra": "frag_sombra", "gema_rubi_sangue": "gema_rubi_sangue", "gema_perola_osso": "gema_perola_osso",
 	"gema_onix_sombra": "gema_onix_sombra", "almas_": "almas", "min_": "minerio", "lingote_": "lingote", "teia_": "teia", "tecido_": "tecido", "papiro_": "papiro", "folha_": "folha", "fibra_": "fibra",
+	"peixe_lambari": "peixe_lambari", "peixe_truta": "peixe_truta", "peixe_carpa": "peixe_carpa", "peixe_enguia": "peixe_enguia", "peixe_bagre": "peixe_bagre",
+	"peixe_espectro": "peixe_espectro", "peixe_gelo": "peixe_gelo", "peixe_leviata": "peixe_leviata", "assado_": "assado", "adubo_forte": "adubo_forte", "adubo": "adubo", "cura_planta": "cura_planta",
 	"foco_": "foco", "gema_": "gema", "colmeia_": "colmeia", "semente_": "semente", "frag_": "frag", "runa_": "runa"}
 static var _mats := {}
 

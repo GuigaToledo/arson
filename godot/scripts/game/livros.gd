@@ -1,7 +1,9 @@
 extends RefCounted
 ## Papiro e livros (docs/producao.md, seções 9 e 10): cultivo, pilão, prensa, montagem do livro
 ## e escrita dos encantamentos. A plantação fica no save do jogador:
-##   {"canteiros": [[faixa, segundos de crescimento]], "visto": s}
+##   {"canteiros": [[faixa, segundos de crescimento, adubo (0 a 2), estado, fases já sorteadas]], "visto": s}
+## O plantio segue o molde do RuneScape: cresce em 4 fases e, no fim de cada uma, pode adoecer. Doente que não é curada até a fase
+## seguinte morre; a pronta não adoece mais. Adubo protege e faz render; quem sabe mais colhe mais.
 ## As páginas escritas ficam no id do livro, depois do "~" (ver runas.gd).
 ## Sem class_name: quem usa faz preload.
 
@@ -15,7 +17,14 @@ const PENA := "pena_tinta"
 const PRECO_PILAO := 60
 const PRECO_PENA := 80
 const MAX_AUSENTE := 12 * 3600  # com o jogo fechado cresce até 12 horas
-const COLHEITA := 3             # papiros por canteiro
+const COLHEITA := 3             # papiros por canteiro, no mínimo
+const FASES := 4
+const DOENCA := [0.10, 0.04, 0.012]   # chance no fim de cada fase: sem adubo, adubo, adubo de cinza
+const ADUBOS := ["", "adubo", "adubo_forte"]
+const CURA_VALE := 12           # canteiros que um frasco de cura-planta trata
+const SA := 0
+const DOENTE := 1
+const MORTA := 2
 const PAPIROS_POR_FIBRAS := [3, 2]    # 3 papiros -> 2 fibras
 const FIBRAS_POR_FOLHA := [2, 1]      # 2 fibras -> 1 folha
 const FOLHAS_LIVRO := 8
@@ -73,8 +82,114 @@ static func atualizar(pl) -> void:
 	var seg := Relogio.credito(_plantio(pl), "cultivo", MAX_AUSENTE) * float(pl.CidadeViva.pressa_fazenda())
 	for i: int in lugares(pl):
 		for c: Array in _plantio(pl, i).canteiros:
-			var fim := tempo_crescer(int(c[0]))
-			c[1] = fim if Rules.craft_instantaneo else minf(float(c[1]) + maxf(0.0, seg), fim)
+			crescer(c, maxf(0.0, seg), cultivo(pl))
+
+
+## Passa o tempo num canteiro: a cada fase que termina, sorteia a doença; a doente que não foi curada morre.
+static func crescer(c: Array, seg: float, nivel := 1) -> void:
+	while c.size() < 5:      # plantado antes das fases existirem
+		c.append(0)
+	if int(c[3]) == MORTA:
+		return
+	var fim := tempo_crescer(int(c[0]))
+	var vai := fim if Rules.craft_instantaneo else minf(float(c[1]) + seg, fim)
+	while int(c[4]) < FASES and vai >= fim * float(int(c[4]) + 1) / FASES:
+		c[4] = int(c[4]) + 1
+		if Rules.craft_instantaneo:
+			continue
+		if int(c[3]) == DOENTE:
+			c[3] = MORTA
+			c[1] = fim * float(c[4]) / FASES
+			return
+		if int(c[4]) < FASES and randf() < doenca(int(c[2]), nivel, int(c[0])):
+			c[3] = DOENTE
+	c[1] = vai
+
+
+## Chance de adoecer no fim de uma fase: cai até um terço com a experiência.
+static func doenca(adubo: int, nivel: int, faixa: int) -> float:
+	return float(DOENCA[clampi(adubo, 0, 2)]) * lerpf(1.0, 0.33, clampf(float(nivel - faixa) / 100.0, 0.0, 1.0))
+
+
+static func pronta(c: Array) -> bool:
+	return float(c[1]) >= tempo_crescer(int(c[0])) and (c.size() < 4 or int(c[3]) != MORTA)
+
+
+## Quantos canteiros estão num estado (DOENTE, MORTA).
+static func no_estado(pl, estado: int, lugar := 0) -> int:
+	return _plantio(pl, lugar).canteiros.filter(func(c): return c.size() > 3 and int(c[3]) == estado).size()
+
+
+## Quantos ainda podem receber este adubo.
+static func sem_adubo(pl, qual: int, lugar := 0) -> int:
+	return _plantio(pl, lugar).canteiros.filter(func(c): return not pronta(c) and (c.size() < 4 or (int(c[3]) != MORTA and int(c[2]) < qual))).size()
+
+
+## Colheita de um canteiro: três "vidas", mais uma por grau de adubo; a cada papiro tirado, quem sabe mais tem mais chance de não gastar a vida.
+static func rende(c: Array, nivel: int) -> int:
+	var vidas := COLHEITA + (int(c[2]) if c.size() > 2 else 0)
+	var salva := clampf(float(nivel - int(c[0])) * 0.004, 0.0, 0.4)
+	var n := 0
+	while vidas > 0 and n < 20:
+		n += 1
+		if randf() >= salva:
+			vidas -= 1
+	return n
+
+
+static func adubar(pl, qual: int, lugar := 0) -> String:
+	atualizar(pl)
+	var id := str(ADUBOS[qual])
+	var n := mini(sem_adubo(pl, qual, lugar), Posses.quantos(pl, id))
+	if n <= 0:
+		return "Nada para adubar agora." if sem_adubo(pl, qual, lugar) == 0 else "Falta: %s (Zaira vende)." % Loot.nome(id).to_lower()
+	if not Posses.trocar(pl, 0, {id: n}, func():
+		var resta := n
+		for c: Array in _plantio(pl, lugar).canteiros:
+			while c.size() < 5:
+				c.append(0)
+			if resta > 0 and not pronta(c) and int(c[3]) != MORTA and int(c[2]) < qual:
+				c[2] = qual
+				resta -= 1
+		return true):
+		return "Não deu para adubar."
+	pl.ganhar_profissao("cultivo", "Cultivo", 2 * qual * n)
+	pl.save()
+	return "%d canteiro(s) adubado(s)." % n
+
+
+static func curar(pl, lugar := 0) -> String:
+	atualizar(pl)
+	var n := no_estado(pl, DOENTE, lugar)
+	if n == 0:
+		return "Nenhuma planta doente."
+	var frascos := mini(ceili(float(n) / CURA_VALE), Posses.quantos(pl, "cura_planta"))
+	if frascos == 0:
+		return "Falta: cura-planta (Zaira vende)."
+	var cabe := frascos * CURA_VALE
+	if not Posses.trocar(pl, 0, {"cura_planta": frascos}, func():
+		var resta := cabe
+		for c: Array in _plantio(pl, lugar).canteiros:
+			if resta > 0 and c.size() > 3 and int(c[3]) == DOENTE:
+				c[3] = SA
+				resta -= 1
+		return true):
+		return "Não deu para curar."
+	pl.save()
+	return "%d planta(s) curada(s)." % mini(n, cabe)
+
+
+## Arranca as mortas: viram adubo.
+static func limpar(pl, lugar := 0) -> String:
+	atualizar(pl)
+	var f := _plantio(pl, lugar)
+	var n := no_estado(pl, MORTA, lugar)
+	if n == 0:
+		return "Nenhuma planta morta."
+	f.canteiros = f.canteiros.filter(func(c): return c.size() < 4 or int(c[3]) != MORTA)
+	pl.add_loot("adubo", n)
+	pl.save()
+	return "%d planta(s) morta(s) viraram adubo." % n
 
 
 ## Canteiros prontos numa plantação (ou em todas).
@@ -82,7 +197,7 @@ static func prontos(pl, lugar := Aranhas.TODOS) -> int:
 	var n := 0
 	for i: int in lugares(pl) if lugar == Aranhas.TODOS else [lugar]:
 		for c: Array in _plantio(pl, i).canteiros:
-			if float(c[1]) >= tempo_crescer(int(c[0])):
+			if pronta(c):
 				n += 1
 	return n
 
@@ -100,9 +215,10 @@ static func plantar(pl, faixa: int, lugar := 0, vezes := 1) -> String:
 	var n := mini(vezes, mini(canteiros(pl) - f.canteiros.size(), Posses.quantos(pl, "semente_%d" % faixa)))
 	if not Posses.trocar(pl, 0, {"semente_%d" % faixa: n}, func():
 		for i in n:
-			f.canteiros.append([faixa, tempo_crescer(faixa) if Rules.craft_instantaneo else 0.0])
+			f.canteiros.append([faixa, tempo_crescer(faixa) if Rules.craft_instantaneo else 0.0, 0, SA, FASES if Rules.craft_instantaneo else 0])
 		return true):
 		return "Falta: semente de %s." % nome(faixa)
+	pl.ganhar_profissao("cultivo", "Cultivo", maxi(1, (8 + faixa) * n / 2))      # plantar também ensina
 	return "Plantado: %s%s." % ["%d × " % n if n > 1 else "", nome(faixa)]
 
 
@@ -114,9 +230,10 @@ static func colher(pl, lugar := 0) -> String:
 	var resta := []
 	for c: Array in f.canteiros:
 		var faixa := int(c[0])
-		if float(c[1]) >= tempo_crescer(faixa) and pl.add_loot("papiro_%d" % faixa, COLHEITA):
-			total += COLHEITA
-			xp += (8 + faixa) * COLHEITA
+		var n := rende(c, cultivo(pl))
+		if pronta(c) and pl.add_loot("papiro_%d" % faixa, n):
+			total += n
+			xp += (8 + faixa) * n
 		else:
 			resta.append(c)
 	if total == 0:

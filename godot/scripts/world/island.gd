@@ -67,6 +67,7 @@ func _ready() -> void:
 	_build_regions()
 	Boot.step("rochas de minério")
 	load("res://scripts/world/rocha.gd").espalhar(self)
+	load("res://scripts/world/cardume.gd").espalhar(self)
 	Boot.step("cogumelos e cristais")
 	_build_glow()
 	Boot.step("detalhes do chão")

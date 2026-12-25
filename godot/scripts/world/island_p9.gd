@@ -250,6 +250,7 @@ func _teste_chain() -> void:
 	print("CHAIN lanca levou=", levou, " poder=", roundi(pw7), " corrente=", roundi(corr))
 	ok = ok and levou[0] > 0 and levou[1] > 0 and levou[2] > 0 and levou[3] > 0 and levou[4] == 0
 	ok = ok and corr > 0.0 and corr < pw7 and player._forca_corrente(s, 100.0) == 0.0
+	print("CHAIN partes ", [s.type, s.cd - 2.0, corr, pw7, player._forca_corrente(s, 100.0)])
 	# cooldown igual ao da antiga Faísca
 	print("CHAIN OK" if ok else "CHAIN FALHOU")
 

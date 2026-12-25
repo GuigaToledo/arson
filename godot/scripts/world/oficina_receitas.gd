@@ -116,7 +116,17 @@ static func cabecalho(of, topo: HBoxContainer) -> void:
 			var p: Dictionary = Livros._plantio(pl, of.lugar)
 			var pr: int = Livros.prontos(pl, of.lugar)
 			_texto(topo, "Canteiros %d/%d · prontos %d" % [p.canteiros.size(), Livros.canteiros(pl), pr])
-			_botao(of, topo, "Colher (%d papiros)" % (pr * Livros.COLHEITA), of._tr(2.0, func(): return Livros.colher(pl, of.lugar)), pr > 0, true)
+			var ruins: int = Livros.no_estado(pl, Livros.DOENTE, of.lugar)
+			var mortas: int = Livros.no_estado(pl, Livros.MORTA, of.lugar)
+			for q in [2, 1]:
+				var da := mini(Livros.sem_adubo(pl, q, of.lugar), Posses.quantos(pl, Livros.ADUBOS[q]))
+				if da > 0:
+					_botao(of, topo, "%s (%d)" % [Loot.nome(Livros.ADUBOS[q]), da], of._tr(2.0, func(): return Livros.adubar(pl, q, of.lugar), "hoe"), true)
+			if ruins > 0:
+				_botao(of, topo, "Curar %d doente(s)" % ruins, of._tr(1.5, func(): return Livros.curar(pl, of.lugar)), true, true)
+			if mortas > 0:
+				_botao(of, topo, "Limpar %d morta(s)" % mortas, of._tr(2.0, func(): return Livros.limpar(pl, of.lugar), "hoe"), true)
+			_botao(of, topo, "Colher %d" % pr, of._tr(2.0, func(): return Livros.colher(pl, of.lugar)), pr > 0, true)
 			_do_lugar(of, topo)
 
 
@@ -477,18 +487,21 @@ static func _plantacao(of) -> Array:
 			var n := mini(q, livres)
 			var alto: bool = Livros.cultivo(pl) < faixa
 			out.append({"id": "se%d" % faixa, "nome": Loot.nome("semente_%d" % faixa), "grupo": "Sementes", "loot": "semente_%d" % faixa, "q": q, "rotulo": "", "apagado": alto,
-				"texto": "Cresce em %d min e dá %d papiros por canteiro.\nCanteiros livres: %d · sementes: %s" % [int(Livros.tempo_crescer(faixa) / 60.0), Livros.COLHEITA, livres, Posses.texto(pl, "semente_%d" % faixa)], "aviso": "Falta: cultivo nível %d" % faixa if alto else "",
+				"texto": "Cresce em %d min, em 4 fases, e dá %d papiros ou mais por canteiro.\nNo fim de cada fase, %.1f%% podem adoecer; com adubo, bem menos.\nCanteiros livres: %d · sementes: %s" % [int(Livros.tempo_crescer(faixa) / 60.0), Livros.COLHEITA, Livros.doenca(0, Livros.cultivo(pl), faixa) * 100.0, livres, Posses.texto(pl, "semente_%d" % faixa)], "aviso": "Falta: cultivo nível %d" % faixa if alto else "",
 				"acoes": [_ac(of, "Plantar %d" % maxi(1, n), of._tr(1.0 + n * 0.25, func(): return Livros.plantar(pl, faixa, of.lugar, 99), "hoe"), true, n > 0 and not alto), _ac(of, "1", of._tr(1.0, func(): return Livros.plantar(pl, faixa, of.lugar), "hoe"), false, n > 0 and not alto)]})
 		var meus: Array = p.canteiros.filter(func(c): return int(c[0]) == faixa)
 		if not meus.is_empty():
 			var fim := Livros.tempo_crescer(faixa)
-			var pr: int = meus.filter(func(c): return float(c[1]) >= fim).size()
+			var pr: int = meus.filter(func(c): return Livros.pronta(c)).size()
+			var mal: int = meus.filter(func(c): return c.size() > 3 and int(c[3]) == Livros.DOENTE).size()
+			var mortas: int = meus.filter(func(c): return c.size() > 3 and int(c[3]) == Livros.MORTA).size()
+			var com: int = meus.filter(func(c): return c.size() > 3 and int(c[2]) > 0).size()
 			var resto := fim
 			for c in meus:
-				if float(c[1]) < fim:
+				if float(c[1]) < fim and (c.size() < 4 or int(c[3]) != Livros.MORTA):
 					resto = minf(resto, fim - float(c[1]))
 			out.append({"id": "pa%d" % faixa, "nome": Livros.nome(faixa), "grupo": "Crescendo", "loot": "papiro_%d" % faixa, "q": meus.size() * Livros.COLHEITA, "rotulo": "%d/%d" % [pr, meus.size()],
-				"texto": "%d canteiros · %d prontos%s" % [meus.size(), pr, "" if pr == meus.size() else "\nO próximo fica pronto em %s." % _seg(resto)],
+				"texto": "%d canteiros · %d prontos · %d adubados%s%s" % [meus.size(), pr, com, "" if pr + mortas >= meus.size() else "\nO próximo fica pronto em %s." % _seg(resto), ("\n%d doentes: cure antes da próxima fase, senão morrem." % mal if mal > 0 else "") + ("\n%d mortas: limpe para plantar de novo." % mortas if mortas > 0 else "")],
 				"acoes": [_ac(of, "Colher os prontos", of._tr(2.0, func(): return Livros.colher(pl, of.lugar)), true, pr > 0)]})
 	return out
 

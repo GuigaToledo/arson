@@ -10,7 +10,7 @@ from mathutils import Vector, Matrix
 HASTES = {"staff": (1.75, 1.02, 1.12), "rod": (0.95, 0.34, 0.34), "wand": (0.42, 0.07, 0.07),
           "picareta": (0.82, 0.26, 0.26), "machado": (0.82, 0.26, 0.26), "martelo": (0.82, 0.26, 0.26),
           "enxada": (0.98, 0.32, 0.32), "serrote": (0.62, 0.06, 0.06), "tesoura": (0.44, 0.07, 0.07), "pilao": (0.36, 0.22, 0.22),
-          "pena": (0.40, 0.12, 0.12), "raspador": (0.40, 0.07, 0.07), "lancadeira": (0.34, 0.15, 0.15), "foice": (0.52, 0.08, 0.08)}
+          "pena": (0.40, 0.12, 0.12), "raspador": (0.40, 0.07, 0.07), "lancadeira": (0.34, 0.15, 0.15), "foice": (0.52, 0.08, 0.08), "vara": (1.60, 0.30, 0.30)}
 # golpe de minerar/cortar com as duas mãos, um quadro por linha: punho direito (a partir do ombro),
 # direção do cabo (do punho para a cabeça) e inclinação do tronco em graus (positivo = para a frente)
 GOLPE = [

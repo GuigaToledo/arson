@@ -1,11 +1,12 @@
 extends Node2D
-## Coleta (minerar rochas e cortar árvores raras): cada uma é um trabalho de 30 segundos, com a
-## ferramenta na mão no lugar da arma (ver CharacterVisual), que rende de 1 a 10 unidades (das rochas, às vezes
-## uma gema). Com "sem parar" ligado, o personagem procura a próxima, desvia de água e paredes e
+## Coleta (minerar rochas, cortar árvores e pescar) no molde do RuneScape: a cada tentativa há uma chance de sair uma unidade
+## (game/coleta.gd), com a ferramenta na mão no lugar da arma (ver CharacterVisual). Cada rocha, árvore ou cardume dá de 1 a 10
+## (os cardumes, até 14) e se esgota; das rochas, às vezes sai uma gema. Com "sem parar" ligado, o personagem procura a próxima, desvia de água e paredes e
 ## continua sozinho. Filho do jogador.
 
 const Profissoes := preload("res://scripts/game/profissoes.gd")
 const Joalheria := preload("res://scripts/game/joalheria.gd")
+const Coleta := preload("res://scripts/game/coleta.gd")
 const FERRAMENTA := "picareta"
 const PRECO := 100
 const ALCANCE := 1.35  # tiles (perto o bastante para a ferramenta encostar)
@@ -15,8 +16,13 @@ const BATIDA := 0.62   # quando, dentro do ciclo, a ferramenta acerta
 const MAX_MINERIOS := 10
 const CHANCE_GEMA := 0.12
 const BUSCA := 70      # tiles em volta onde procurar a próxima rocha
-## Segundos de trabalho numa rocha (os testes encurtam).
+## Segundos de trabalho numa cova; nas outras, a escala do tempo de cada tentativa (30 = normal; os testes encurtam).
 static var ciclo := 30.0
+
+## Onde termina a vara na mão, por direção: [ponto, para onde aponta] (medido em assets/equip/vara/mine.png, quadro 0).
+const PONTAS := {"E": [Vector2(55.6, -76.1), Vector2(0.61, -0.79)], "SE": [Vector2(17.8, -52.7), Vector2(0.48, -0.88)], "S": [Vector2(-7.8, -51.5), Vector2(-0.33, -0.95)],
+	"SW": [Vector2(-31.9, -56.6), Vector2(-0.61, -0.80)], "W": [Vector2(-56.1, -84.0), Vector2(-0.55, -0.84)], "NW": [Vector2(-16.0, -91.0), Vector2(-0.23, -0.97)],
+	"N": [Vector2(5.8, -91.0), Vector2(0.13, -0.99)], "NE": [Vector2(27.8, -91.0), Vector2(0.41, -0.91)]}
 
 var pl: Node2D
 var rocha: Node2D            # a que está sendo minerada ou para onde vai
@@ -36,6 +42,10 @@ var _parado := 0.0
 var _ultimo := Vector2.ZERO
 var _ignorar := {}           # rochas sem caminho: id -> volta a tentar em (ms)
 var _ciclo := 30.0           # segundos do trabalho em andamento
+var _chance := 1.0           # de cada tentativa dar certo
+var _cada := 2.7             # segundos de cada tentativa
+var _prox := 0.0
+var _fisga := 0.0            # a boia afunda quando o peixe morde
 var _botao: Button
 var _camada: CanvasLayer
 
@@ -59,11 +69,25 @@ func tocar(r: Node2D) -> void:
 	_soltar()
 	rocha = r
 	_prof = str(r.metal.get("prof", "mineracao"))
-	if Rules.gdist(pl.global_position, r.global_position) <= ALCANCE:
+	if _perto(r):
 		_comecar()
 	else:
-		pl.target = r.global_position + (pl.global_position - r.global_position).limit_length(ENCOSTA)
+		pl.target = _onde_parar(r)
 		pl.marker.show_at(pl.target)
+
+
+## Já dá para trabalhar daqui?
+func _perto(r: Node2D) -> bool:
+	if "margem" in r:
+		return Rules.gdist(pl.global_position, r.margem) <= 0.45
+	return Rules.gdist(pl.global_position, r.global_position) <= ALCANCE
+
+
+## Onde ficar para trabalhar: encostado na rocha, ou na margem em frente ao cardume.
+func _onde_parar(r: Node2D) -> Vector2:
+	if "margem" in r:
+		return r.margem
+	return r.global_position + (pl.global_position - r.global_position).limit_length(ENCOSTA)
 
 
 ## O jogador fez outra coisa: larga a picareta e desliga o automático.
@@ -115,10 +139,10 @@ func _aguardar(delta: float) -> void:
 	if _calma < 1.5:
 		return
 	pausado = false
-	if Rules.gdist(pl.global_position, rocha.global_position) <= ALCANCE:
+	if _perto(rocha):
 		_comecar()
 	else:
-		pl.target = rocha.global_position + (pl.global_position - rocha.global_position).limit_length(ENCOSTA)
+		pl.target = _onde_parar(rocha)
 		pl.marker.show_at(pl.target)
 
 
@@ -144,7 +168,7 @@ func alternar_auto() -> void:
 
 ## Por que não dá para minerar esta rocha ("" = dá).
 func _recusa(r: Node2D) -> String:
-	if r.has_method("recusa"):      # cova do cemitério
+	if r.has_method("recusa"):      # cova do cemitério e cardume
 		return r.recusa(pl)
 	var m: Dictionary = r.metal
 	var ferramenta := str(m.get("ferramenta", FERRAMENTA))
@@ -172,9 +196,11 @@ func _comecar() -> void:
 		# sorteia o que esta rocha dá: de 1 a 10 unidades, que saem aos poucos, e talvez uma gema
 		rocha.trab = {"qtd": randi_range(1, int(rocha.metal.get("qtd_max", MAX_MINERIOS))), "ent": 0, "prog": 0.0,
 			"gema": -1.0 if randf() >= float(rocha.metal.get("gema", CHANCE_GEMA)) else randf_range(0.3, 1.0)}
-	# quem domina o ofício trabalha mais depressa: metade do tempo no nível 250
-	_ciclo = ciclo * float(rocha.metal.get("frac", 1.0)) * lerpf(1.0, 0.5, clampf(pl.nivel_de(_prof) / 250.0, 0.0, 1.0))
+	_ciclo = ciclo * float(rocha.metal.get("frac", 1.0))
 	_falta = _ciclo * (1.0 - float(rocha.trab.prog))
+	_chance = Coleta.chance(pl.nivel_de(_prof), int(rocha.metal.nivel))
+	_cada = Coleta.segundos(pl, str(rocha.metal.get("ferramenta", FERRAMENTA))) * ciclo / 30.0
+	_prox = _cada
 	_golpe = 0.0
 	_onde = pl.global_position
 	_vida = pl.hp
@@ -202,9 +228,9 @@ func _physics_process(delta: float) -> void:
 		# a caminho (toque): começa ao chegar; outro toque no chão cancela
 		if not is_instance_valid(rocha):
 			_soltar()
-		elif Rules.gdist(pl.global_position, rocha.global_position) <= ALCANCE:
+		elif _perto(rocha):
 			_comecar()
-		elif pl.target == null or pl.target.distance_to(rocha.global_position) > 60.0:
+		elif pl.target == null or pl.target.distance_to(_onde_parar(rocha)) > 60.0:
 			rocha = null
 
 
@@ -229,20 +255,38 @@ func _trabalhar(delta: float) -> void:
 	_golpe -= delta
 	if _golpe <= 0.0:
 		_golpe += GOLPE
-		_faisca = -BATIDA
+		_faisca = -BATIDA if _prof != "pesca" else 1.0
 		pl.facing = Iso.dir_from_vector(rocha.global_position - pl.global_position)
-		pl.play_action("chop" if _prof == "corte" else ("hoe" if _prof == "cova" else "mine"), GOLPE + 0.2)
+		pl.play_action(str({"corte": "chop", "cova": "hoe", "pesca": "fish"}.get(_prof, "mine")), GOLPE + 0.2)
+	if _prof != "cova":
+		_tentar(delta)
+		return
 	_falta -= delta
 	var t: Dictionary = rocha.trab
 	t.prog = clampf(1.0 - _falta / _ciclo, 0.0, 1.0)
-	# o que já deu tempo de sair: as unidades se espalham pela barra
-	while _prof != "cova" and int(t.ent) < int(t.qtd) and float(t.prog) >= float(int(t.ent) + 1) / float(t.qtd):
+	if _falta <= 0.0:
+		rocha.esgotar()
+		pl.save()
+		_soltar()
+	queue_redraw()
+
+
+## Uma tentativa a cada _cada segundos: deu certo, sai uma unidade; saiu a última, esgota.
+func _tentar(delta: float) -> void:
+	var t: Dictionary = rocha.trab
+	_fisga = maxf(0.0, _fisga - delta)
+	_prox -= delta
+	while _prox <= 0.0 and int(t.ent) < int(t.qtd):
+		_prox += _cada
+		if randf() >= _chance:
+			continue
 		if not _entregar(false):
 			return
-	if float(t.gema) >= 0.0 and float(t.prog) >= float(t.gema):
-		t.gema = -1.0
-		_entregar(true)
-	if _falta <= 0.0:
+		t.prog = float(t.ent) / float(t.qtd)
+		if float(t.gema) >= 0.0 and float(t.prog) >= float(t.gema):
+			t.gema = -1.0
+			_entregar(true)
+	if int(t.ent) >= int(t.qtd):
 		rocha.esgotar()
 		pl.save()
 		_soltar()
@@ -252,6 +296,11 @@ func _trabalhar(delta: float) -> void:
 ## Entrega uma unidade (ou a gema). Devolve false se parou por falta de espaço.
 func _entregar(gema: bool) -> bool:
 	var m: Dictionary = rocha.metal
+	if _prof == "pesca":      # cada mordida pode ser de um peixe diferente
+		m = m.duplicate()
+		m.merge(rocha.oque(pl), true)
+		_fisga = 0.5
+		pl.visual._anim_t = 0.0      # recolhe e lança de novo
 	if gema:
 		# achar uma gema na rocha já rende experiência de joalheria (as de chefe não rendem)
 		var g := "gema_" + str(Joalheria.gema_para(int(m.nivel)))
@@ -291,7 +340,7 @@ func _automatico(delta: float) -> void:
 			_espera = 5.0
 			pl._msg("Esperando voltar alguma por perto...", Color(0.75, 0.8, 0.9))
 		return
-	if Rules.gdist(pl.global_position, rocha.global_position) <= ALCANCE:
+	if _perto(rocha):
 		_comecar()
 		return
 	# segue o caminho ponto a ponto
@@ -326,7 +375,7 @@ func _proxima() -> bool:
 	var meu := Vector2i(eu.floor())
 	var grade := _grade(meu)
 	for r: Node2D in lista.slice(0, 6):
-		var fim := Vector2i(Iso.to_grid(r.global_position).floor())
+		var fim := Vector2i(Iso.to_grid(r.margem if "margem" in r else r.global_position).floor())
 		if not grade.is_in_boundsv(fim):
 			continue
 		var caminho := grade.get_id_path(meu, fim, true)
@@ -377,7 +426,7 @@ func _atualizar_botao() -> void:
 		_botao.visible = ver
 	if not ver:
 		return
-	var txt := ("Cortar" if _prof == "corte" else "Minerar") + " sem parar: " + ("LIGADO" if auto else "desligado")
+	var txt := str({"corte": "Cortar", "pesca": "Pescar", "cova": "Cavar"}.get(_prof, "Minerar")) + " sem parar: " + ("LIGADO" if auto else "desligado")
 	if _botao.text != txt:
 		_botao.text = txt
 	var vp := get_viewport().get_visible_rect().size
@@ -448,10 +497,51 @@ func _draw() -> void:
 	# quanto falta da rocha ou da árvore, com a figura do que ela dá
 	var feito := 1.0 - _falta / _ciclo
 	var cor := Color.html(str(rocha.metal.cor))
+	if _prof != "cova":
+		var t: Dictionary = rocha.trab
+		feito = clampf((float(t.ent) + _chance * (1.0 - _prox / _cada) * 0.9) / float(t.qtd), 0.0, 1.0)
+		var dica := ("%d%% de chance a cada %.1f s" % [int(round(_chance * 100.0)), _cada]).replace(".", ",")
+		var fonte := ThemeDB.fallback_font
+		var larg := fonte.get_string_size(dica, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+		draw_string_outline(fonte, Vector2(-larg * 0.5, -134), dica, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 4, Color(0, 0, 0, 0.85))
+		draw_string(fonte, Vector2(-larg * 0.5, -134), dica, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.9, 0.88, 0.8))
+	if _prof == "pesca":
+		_desenhar_linha()
 	draw_style_box(UiKit.inner(Color(UiKit.POCO, 0.92), UiKit.FIO, 3, 0), Rect2(-29, -124, 64, 10))
 	if feito > 0.03:
 		draw_style_box(UiKit.inner(cor.lightened(0.1), cor.lightened(0.45), 2, 0), Rect2(-27, -122, 60.0 * feito, 6))
-	var par := ItemSlot.mat_tex("tora" if _prof == "corte" else "minerio")
+	var par := ItemSlot.mat_tex(str({"corte": "tora", "pesca": "vara"}.get(_prof, "minerio")))
 	for i in 2:
 		if par[i] != null:
 			draw_texture_rect(par[i], Rect2(-49, -130, 22, 22), false, cor.lightened(0.2) if i == 0 else Color.WHITE)
+
+
+## A linha sai da ponta da vara e desce até a boia, que balança na água e afunda quando o peixe morde.
+func _desenhar_linha() -> void:
+	var seg: float = pl.visual._anim_t
+	if seg < 0.75:
+		return      # ainda está lançando
+	var d := (rocha.global_position - pl.global_position)
+	# a ponta fina, que não coube no quadro do desenho da vara: segue de onde ela termina e verga para a frente
+	var v: Array = PONTAS.get(pl.facing, PONTAS.SW)
+	var solta: Vector2 = v[0]
+	var ponta := solta
+	var f := Iso.dir_vector(pl.facing)
+	for i in 6:
+		var q := solta + (v[1] as Vector2) * 5.0 * (i + 1) + f * 0.32 * (i + 1) * (i + 1) * (1.6 if _fisga > 0.0 else 1.0)
+		draw_line(ponta, q, Color(0.72, 0.52, 0.28), 1.25 - i * 0.12, true)
+		ponta = q
+	var boia := d + Vector2(0, 2.0 + 1.6 * sin(seg * 2.4) + (7.0 if _fisga > 0.0 else 0.0))
+	var k := clampf((seg - 0.75) / 0.35, 0.0, 1.0)      # a boia voa até a água
+	boia = ponta.lerp(boia, k) + Vector2(0, -26.0 * sin(k * PI))
+	var pts := PackedVector2Array()
+	for i in 13:
+		var q := i / 12.0
+		pts.append(ponta.lerp(boia, q) + Vector2(0, 13.0 * sin(q * PI) * k))
+	draw_polyline(pts, Color(0.92, 0.94, 1.0, 0.55), 1.0, true)
+	if _fisga <= 0.0:
+		draw_circle(boia, 2.6, Color(0.95, 0.95, 0.9), true, -1.0, true)
+		draw_circle(boia + Vector2(0, -1.2), 2.2, Color(0.85, 0.12, 0.08), true, -1.0, true)
+	else:
+		for r in 3:
+			draw_arc(d + Vector2(0, 3), 5.0 + r * 5.0 + (0.5 - _fisga) * 18.0, 0, TAU, 20, Color(0.9, 0.97, 1.0, _fisga * (0.9 - r * 0.25)), 1.2, true)

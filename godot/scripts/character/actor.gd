@@ -245,7 +245,7 @@ const SPRITE_DIRS := ["E", "SE", "S", "SW", "W", "NW", "N", "NE"]
 ## Animações do jogo que usam outra animação renderizada.
 ## A primeira animação da lista que o corpo tiver é a usada.
 const SPRITE_ALIAS := {"punch": ["cast"], "kick": ["cast"], "spell": ["cast"], "attack": ["punch", "cast"], "headbutt": ["punch", "cast"], "grab": ["punch", "cast"], "spin": ["kick", "cast"], "run": ["walk"], "cast_walk": ["walk"], "cast_run": ["run"], "chop": ["mine"], "forge": ["mine"], "sit": ["idle"],
-	"saw": ["craft", "mine"], "scissor": ["craft", "mine"], "pestle": ["craft", "mine"], "quill": ["craft", "mine"], "scrape": ["craft", "mine"], "weave": ["craft", "mine"], "reap": ["collect", "mine"], "hoe": ["mine"]}
+	"saw": ["craft", "mine"], "scissor": ["craft", "mine"], "pestle": ["craft", "mine"], "quill": ["craft", "mine"], "scrape": ["craft", "mine"], "weave": ["craft", "mine"], "reap": ["collect", "mine"], "hoe": ["mine"], "fish": ["mine"]}
 
 
 ## Corpo renderizado de uma classe: o corpo base (roupa de baixo, os itens vestidos aparecem por

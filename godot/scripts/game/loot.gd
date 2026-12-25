@@ -18,7 +18,7 @@ static func _load() -> Dictionary:
 
 ## Materiais e peças de confecção (profissões): a venda automática NUNCA leva; só se vende
 ## escolhendo cada bloco à mão.
-const CONFECCAO := ["min_", "lingote_", "tora_", "foco_", "gema_", "teia_", "tecido_", "colmeia_", "semente_", "papiro_", "fibra_", "folha_", "frag_", "runa_", "almas_", "ossochefe_", "varinha_", "pelecrua_", "curtido_", "kit_"]
+const CONFECCAO := ["min_", "lingote_", "tora_", "foco_", "gema_", "teia_", "tecido_", "colmeia_", "semente_", "papiro_", "fibra_", "folha_", "frag_", "runa_", "almas_", "ossochefe_", "varinha_", "pelecrua_", "curtido_", "kit_", "peixe_", "assado_", "adubo", "cura_planta"]
 
 
 static func eh_confeccao(id: String) -> bool:

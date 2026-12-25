@@ -495,9 +495,9 @@ def construir(arm, body, item_id, it):
         face.parent = s
         pecas += [s, cab, face]
         _segue_mao(s, arm, "hand_r", (0, -0.03, 0.0))
-    elif e in ("enxada", "serrote", "tesoura", "pilao", "pena", "raspador", "lancadeira", "foice"):
+    elif e in ("enxada", "serrote", "tesoura", "pilao", "pena", "raspador", "lancadeira", "foice", "vara"):
         # ferramentas dos ofícios. Local: cabo em Z (ponta para cima), fio em +Y. "_esq" é a peça na mão esquerda.
-        comp = {"enxada": 0.98, "serrote": 0.62, "tesoura": 0.44, "pilao": 0.36, "pena": 0.40, "raspador": 0.40, "lancadeira": 0.34, "foice": 0.52}[e]
+        comp = {"enxada": 0.98, "serrote": 0.62, "tesoura": 0.44, "pilao": 0.36, "pena": 0.40, "raspador": 0.40, "lancadeira": 0.34, "foice": 0.52, "vara": 1.60}[e]
         mad = couro("madeira_" + tag, (0.36, 0.20, 0.10))
         top = comp * 0.5
 
@@ -564,6 +564,14 @@ def construir(arm, body, item_id, it):
             s = _torno(tag + "_haste", [(0.001, -top), (0.020, -top + 0.06), (0.036, 0.0), (0.020, top - 0.06), (0.001, top)], mad, 14)
             f = [_torno(tag + "_fio", [(0.026, -0.08), (0.044, -0.05), (0.047, 0.0), (0.044, 0.05), (0.026, 0.08)], couro("seda_" + tag, (0.86, 0.86, 0.90)), 14)]
             esq = bloco(tag + "_esq", (0.38, 0.20, 0.03), (0, 0, 0), couro("seda2_" + tag, (0.80, 0.80, 0.86)), 0.01)
+        elif e == "vara":  # vara de pesca: bambu que afina, nós, punho de couro e molinete
+            s = _tubo(tag + "_haste", [((0, 0, -top), 0.026), ((0, 0, -top * 0.4), 0.022), ((0, 0.02, top * 0.3), 0.015), ((0, -0.02, top * 0.75), 0.010), ((0, -0.10, top), 0.005)], couro("bambu_" + tag, (0.55, 0.38, 0.14)))
+            f = [_torno(tag + "_no%d" % i, [(0.020 - i * 0.003, z - 0.012), (0.028 - i * 0.003, z), (0.020 - i * 0.003, z + 0.012)], mad, 10) for i, z in enumerate((-top * 0.45, -top * 0.1, top * 0.2))]
+            f.append(_torno(tag + "_punho", [(0.028, -top + 0.01), (0.036, -top + 0.04), (0.034, -top + 0.34), (0.026, -top + 0.37)], couro("punho_" + tag, (0.28, 0.10, 0.05)), 12))
+            carretel = _torno(tag + "_molinete", [(0.001, -0.035), (0.062, -0.033), (0.062, -0.022), (0.034, -0.018), (0.034, 0.018), (0.062, 0.022), (0.062, 0.033), (0.001, 0.035)], m_ouro, 16)
+            carretel.rotation_euler = (0, 1.5708, 0)
+            carretel.location = (0, 0.075, -top + 0.46)
+            f.append(carretel)
         else:  # foice de mão: lâmina em meia-lua
             s = cabo(0.024, -top, -0.05)
             fora, dentro = [], []

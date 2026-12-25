@@ -87,6 +87,7 @@ const Ferraria := preload("res://scripts/game/ferraria.gd")
 const Joalheria := preload("res://scripts/game/joalheria.gd")
 const Aranhas := preload("res://scripts/game/aranhas.gd")
 const Livros := preload("res://scripts/game/livros.gd")
+const Coleta := preload("res://scripts/game/coleta.gd")
 const LIMITE_LOJA := 25  # conjunto 25 = nível 250
 
 

@@ -279,7 +279,7 @@ func _teste_lojas() -> void:
 		var loja: String = Lojas.loja_de(n.display_name)
 		if loja != "":
 			donos[n.display_name.get_slice(",", 0)] = n
-	var casas := {"Brann": "loja", "Nadira": "loja", "Borin": "ferraria", "Joana": "casa_tarek", "Mara": "casa_tarek", "Dona Berta": "casa_nadira", "Corvin": "casa_elyra", "Zaira": "casa_zaira", "Tobias": "casa_12", "Aveline": "casa_lira", "Selene": "botica", "Rubi": "joalheiro"}
+	var casas := {"Brann": "loja", "Nadira": "loja", "Borin": "ferraria", "Joana": "casa_tarek", "Mara": "casa_tarek", "Dona Berta": "casa_nadira", "Corvin": "casa_elyra", "Zaira": "casa_zaira", "Tobias": "casa_12", "Aveline": "casa_lira", "Selene": "botica", "Rubi": "joalheiro", "Iara": "peixaria"}
 	var qual := ""
 	var quem := ""
 	for a in _test_args():
@@ -297,7 +297,7 @@ func _teste_lojas() -> void:
 		if donos.has(quem):
 			dlg.open(donos[quem], player)
 		return
-	var ok := donos.size() == 12
+	var ok := donos.size() == 13
 	print("LOJAS donos=", donos.keys())
 	for nome in donos:
 		var n: Npc = donos[nome]
@@ -307,7 +307,7 @@ func _teste_lojas() -> void:
 		for voc in ItemDB.Classe.ESTILOS:
 			vende += ItemDB.Classe.kit(1, voc).map(func(i): return ItemDB.get_item(i)).filter(func(i): return Lojas.vende(n.get_meta("loja", "mercador"), i))
 		print("LOJAS ", nome, " na casa=", dentro, " itens=", vende.size(), " papel=", n.role)
-		ok = ok and dentro and (not vende.is_empty() or n.get_meta("loja", "") in ["padaria", "papelaria", "lenhador", "botica", "joalheiro"])
+		ok = ok and dentro and (not vende.is_empty() or n.get_meta("loja", "") in ["padaria", "papelaria", "lenhador", "botica", "joalheiro", "peixaria"])
 	# cada loja só compra o que é dela
 	player.level = 60
 	player.gold = 0
@@ -345,7 +345,7 @@ func _teste_lojas() -> void:
 		quer_enfeites += c.enfeites().size()
 		if not c.sem_porta and c.da_pele().is_empty() and (c.nome_placa != "" or Building.loja_de(c.id).has("placa")):
 			quer_placas += 1
-	ok = ok and marcas.size() == 12 and placas == quer_placas and enfeites == quer_enfeites
+	ok = ok and marcas.size() == 13 and placas == quer_placas and enfeites == quer_enfeites
 	print("LOJAS OK" if ok else "LOJAS FALHOU")
 
 

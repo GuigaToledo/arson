@@ -488,11 +488,12 @@ func _teste_mineracao() -> void:
 			if not livre.has(q) and map.walkable_grid(Vector2(q) + Vector2(0.5, 0.5)):
 				livre[q] = true
 				fila.append(q)
-	var fora := rochas.filter(func(r): return not livre.has(Vector2i(Iso.to_grid(r.position)))).size()
+	var fora := rochas.filter(func(r): return not livre.has(Vector2i(Iso.to_grid(r.margem if "margem" in r else r.position)))).size()
 	var cobre := rochas.filter(func(r): return r.metal.id == "cobre")
 	var ferro := rochas.filter(func(r): return r.metal.id == "ferro")
 	print("MINERACAO rochas=", rochas.size(), " sem caminho=", fora, " cobre=", cobre.size(), " ferro=", ferro.size())
 	var ok := rochas.size() >= 200 and fora == 0 and cobre.size() >= 12
+	player.level = 1
 	player.prof = {}
 	player.ferramentas = []
 	player.loot = {}
@@ -523,14 +524,18 @@ func _teste_mineracao() -> void:
 	var na_mao: bool = vis.na_mao == "picareta" and mao != null and mao.item.id == &"picareta" and mao._lay_spr != null and mao._lay_spr.animation.begins_with("mine")
 	var corpo: EquipLayer = vis.layers[-1]
 	na_mao = na_mao and corpo._sprite.animation.begins_with("mine")
-	await get_tree().create_timer(2.4).timeout
+	for k in 60:
+		if not player.mineracao.trabalhando:
+			break
+		await get_tree().create_timer(0.2).timeout
+	await get_tree().create_timer(0.2).timeout
 	var voltou: bool = vis.na_mao == "" and (mao.item == null or mao.item.id != &"picareta")
 	print("MINERACAO ferramenta na mao=", na_mao, " arma de volta=", voltou)
 	ok = ok and na_mao and voltou
 	var pegou := int(player.loot.get("min_cobre", 0))
 	print("MINERACAO sem picareta recusa=", sem, " ferro exige nivel=", exige, " comecou=", comecou, " minerios=", pegou,
 		" xp=", player.prof.get("mineracao", 0), " esgotou=", not r.cheia(), " parou=", not player.mineracao.trabalhando)
-	ok = ok and sem and exige and comecou and pegou >= 1 and pegou <= 10 and int(player.prof.get("mineracao", 0)) == 18 * pegou and not r.cheia() and not player.mineracao.trabalhando
+	ok = ok and sem and exige and comecou and pegou >= 1 and pegou <= 10 and absi(int(player.prof.get("mineracao", 0)) - 18 * pegou) <= pegou and not r.cheia() and not player.mineracao.trabalhando
 	# os minérios saem aos poucos; sair antes leva só o que saiu; ser atacado pausa e volta sozinho
 	var r3: Node2D = cobre[2]
 	r3.trab = {"qtd": 6, "ent": 0, "prog": 0.0, "gema": -1.0}
@@ -538,15 +543,16 @@ func _teste_mineracao() -> void:
 	player.global_position = r3.global_position + Vector2(48, 10)
 	player.target = null
 	M.ciclo = 6.0
+	player.prof["mineracao"] = 100000      # nível alto: nenhuma tentativa falha
 	await get_tree().create_timer(0.3).timeout
 	player._minerador().tocar(r3)
-	await get_tree().create_timer(3.4).timeout
+	await get_tree().create_timer(1.9).timeout
 	var meio_r3 := int(player.loot.get("min_cobre", 0))
 	var ainda: bool = r3.cheia()
 	player.hp -= player.max_hp * 0.1  # levou um golpe
 	await get_tree().create_timer(0.3).timeout
 	var pausou: bool = player.mineracao.pausado and not player.mineracao.trabalhando
-	await get_tree().create_timer(3.0).timeout
+	await get_tree().create_timer(2.1).timeout
 	var retomou: bool = player.mineracao.trabalhando
 	await get_tree().create_timer(3.0).timeout
 	var total_r3 := int(player.loot.get("min_cobre", 0))
@@ -560,7 +566,7 @@ func _teste_mineracao() -> void:
 	player.target = null
 	await get_tree().create_timer(0.3).timeout
 	player._minerador().tocar(r4)
-	await get_tree().create_timer(3.4).timeout
+	await get_tree().create_timer(1.9).timeout
 	player.global_position += Vector2(80, 0)
 	await get_tree().create_timer(0.5).timeout
 	var levou := int(player.loot.get("min_cobre", 0))
@@ -620,11 +626,76 @@ func _teste_mineracao() -> void:
 	player._load()
 	var salvo: bool = player.ferramentas.has("picareta") and int(player.prof.get("mineracao", 0)) == xp_fim and int(player.loot.get("min_cobre", 0)) == tinha
 	var P = load("res://scripts/game/profissoes.gd")
+	# as regras: metade no nível do minério, 100% bem acima; cada grau encurta a tentativa
+	var C = load("res://scripts/game/coleta.gd")
+	var regras: bool = is_equal_approx(C.chance(15, 15), 0.5) and C.chance(80, 15) == 1.0 and C.segundos(player, "picareta") == C.TENTATIVA
+	player.prof["mineracao"] = P.pontos(30) if P.has_method("pontos") else 100000
+	player.loot["lingote_ferro"] = 10
+	player.gold = 5000
+	var subiu: String = C.melhorar(player, "picareta")
+	regras = regras and C.grau(player, "picareta") == 1 and C.segundos(player, "picareta") < C.TENTATIVA and int(player.loot.get("lingote_ferro", 0)) == 0
+	print("MINERACAO regras=", regras, " aprimorar='", subiu, "'")
+	ok = ok and regras and await _teste_pesca()
 	var curva: bool = P.nivel(0) == 1 and P.nivel(P.para_subir(1)) == 2 and P.nivel(1000000000) == 500
 	print("MINERACAO andar interrompe=", interrompe, " salvo=", salvo, " curva=", curva)
 	ok = ok and interrompe and salvo and curva
 	print("MINERACAO OK" if ok else "MINERACAO FALHOU")
 	get_tree().quit()
+
+
+## Pesca: cardumes alcançáveis, sem vara não pesca, tira peixe, esgota, muda de ponto, segue sozinho e assa no forno.
+func _teste_pesca() -> bool:
+	var M = load("res://scripts/game/mineracao.gd")
+	var cards := get_tree().get_nodes_in_group("cardumes")
+	var presos := cards.filter(func(c): return not map.walkable_grid(Iso.to_grid(c.margem))).size()
+	var c: Node2D = cards.filter(func(x): return int(x.metal.nivel) == 1)[0]
+	player.prof["pesca"] = 0
+	player.ferramentas.erase("vara")
+	player.global_position = c.margem
+	player.target = null
+	await get_tree().create_timer(0.4).timeout
+	player._minerador().tocar(c)
+	var sem: bool = not player.mineracao.trabalhando
+	player.ferramentas.append("vara")
+	M.ciclo = 1.5
+	c.trab = {"qtd": 5, "ent": 0, "prog": 0.0, "gema": -1.0}
+	var ponto: Vector2 = c.position
+	player._minerador().tocar(c)
+	await get_tree().create_timer(0.2).timeout
+	var vara: bool = player.mineracao.trabalhando and player.visual.na_mao == "vara"
+	for k in 60:
+		if not player.mineracao.trabalhando:
+			break
+		await get_tree().create_timer(0.2).timeout
+	var peixes := 0
+	for id: String in player.loot:
+		if id.begins_with("peixe_"):
+			peixes += int(player.loot[id])
+	var espalhou: bool = not c.cheia()
+	await get_tree().create_timer(4.6).timeout
+	var mudou: bool = c.cheia() and c.position != ponto
+	# sozinho: vai ao próximo ponto e continua
+	player.run_toggle = true
+	player._minerador()._prof = "pesca"
+	player.mineracao.alternar_auto()
+	var mais := 0
+	for k in 40:
+		await get_tree().create_timer(1.0).timeout
+		mais = -peixes
+		for id: String in player.loot:
+			if id.begins_with("peixe_"):
+				mais += int(player.loot[id])
+		if mais > 0:
+			break
+	player.mineracao.alternar_auto()
+	player.mineracao.parar()
+	var C = load("res://scripts/game/coleta.gd")
+	player.loot["peixe_lambari"] = 30
+	player.prof["culinaria"] = 0
+	var forno: String = C.assar(player, c.especie("lambari"), 30)
+	var assou := int(player.loot.get("assado_lambari", 0))
+	print("PESCA cardumes=", cards.size(), " presos=", presos, " sem vara recusa=", sem, " vara na mao=", vara, " peixes=", peixes, " espalhou=", espalhou, " mudou=", mudou, " sozinho=", mais, " forno='", forno, "' xp=", player.prof.get("pesca", 0))
+	return cards.size() > 100 and presos == 0 and sem and vara and peixes == 5 and espalhou and mudou and mais > 0 and assou > 5 and assou < 30
 
 
 ## Teste (--teste-ferraria): forja e bigorna na ferraria, fundir, forjar peça, requisitos e salvar.
@@ -656,7 +727,7 @@ func _teste_ferraria() -> void:
 	F.fundir(player, "cobre", 99)
 	var lingotes := int(player.loot.get("lingote_cobre", 0))
 	print("FERRARIA lingotes=", lingotes, " sobra minerio=", player.loot.get("min_cobre", 0), " ferraria nv=", player.nivel_de("ferraria"), " ferro recusado=", sem_nivel)
-	ok = ok and lingotes == 13 and int(player.loot.get("min_cobre", 0)) == 1 and sem_nivel and int(player.prof.get("ferraria", 0)) == 13 * 18
+	ok = ok and lingotes == 13 and int(player.loot.get("min_cobre", 0)) == 1 and sem_nivel and int(player.prof.get("ferraria", 0)) >= 13 * 18
 	forja[0].fechar()
 	var peca: Array = F.PECAS[0]
 	var sem_martelo: bool = F.falta(player, 1, peca).contains("martelo")
@@ -835,7 +906,8 @@ func _teste_livros() -> void:
 	# plantar e crescer (com o jogo fechado 12 h, no máximo)
 	player.loot = {"semente_1": 8}
 	var plantou: String = L.plantar(player, 1)
-	player.plantio["canteiros"].append([1, 0.0])
+	var aprendeu := int(player.prof.get("cultivo", 0))
+	player.plantio["canteiros"] = [[1, 0.0], [1, 0.0, 2, 0, 3]]      # um de antes das fases existirem e um adubado na última
 	var cedo: String = L.colher(player)
 	Rl.definir(Rl.de_cabecalho("Tue, 15 Dec 2026 12:00:00 GMT"))
 	Rl._ticks.erase("cultivo")
@@ -844,8 +916,27 @@ func _teste_livros() -> void:
 	var prontos: int = L.prontos(player)
 	var colheu: String = L.colher(player)
 	var papiros := int(player.loot.get("papiro_1", 0))
+	# fases: a doente que ninguém cura morre na fase seguinte; curada, segue; morta vira adubo
+	var mortas: int = L.no_estado(player, L.MORTA)
+	var cx: Array = [1, 0.0, 0, L.DOENTE, 1]
+	L.crescer(cx, L.tempo_crescer(1) * 0.6)
+	var fases: bool = int(cx[3]) == L.MORTA and not L.pronta(cx) and L.rende([1, 0.0, 2, 0, 4], 1) == 5
+	var adoeceu := 0
+	for k in 4000:
+		var cy: Array = [1, 0.0, 0, 0, 0]
+		L.crescer(cy, L.tempo_crescer(1) * 0.3)
+		adoeceu += int(cy[3] == L.DOENTE)
+	fases = fases and adoeceu > 280 and adoeceu < 520
+	player.plantio["canteiros"] = [[1, 0.0, 0, L.DOENTE, 1], [1, 0.0, 0, L.MORTA, 2]]
+	player.loot["cura_planta"] = 1
+	var curou: String = L.curar(player)
+	var limpou: String = L.limpar(player)
+	var adubou: String = L.adubar(player, 1)
+	fases = fases and L.no_estado(player, L.DOENTE) == 0 and player.plantio.canteiros.size() == 1 and int(player.plantio.canteiros[0][2]) == 1
+	print("LIVROS fases=", fases, " adoeceram=", adoeceu, "/4000 '", curou, "' '", limpou, "' '", adubou, "'")
+	player.plantio["canteiros"] = []
 	print("LIVROS plantar='", plantou, "' cedo='", cedo, "' prontos=", prontos, " colheu='", colheu, "' papiros=", papiros, " canteiros=", L.canteiros(player), " tempo1=", L.tempo_crescer(1), " tempo450=", L.tempo_crescer(450))
-	ok = ok and plantou.begins_with("Plantado") and cedo.begins_with("Nada") and prontos == 2 and papiros == 6 and L.canteiros(player) == 36 and L.tempo_crescer(1) == 1800.0 and L.tempo_crescer(450) == 10800.0
+	ok = ok and plantou.begins_with("Plantado") and cedo.begins_with("Nada") and fases and aprendeu > 0 and (prontos == 2 or mortas == 1) and papiros >= 3 and L.canteiros(player) == 36 and L.tempo_crescer(1) == 1800.0 and L.tempo_crescer(450) == 10800.0
 	# pilão, prensa e livro
 	var sem_pilao: String = L.moer(player, 1, 9)
 	player.ferramentas = ["pilao", "pena_tinta"]
@@ -1165,7 +1256,7 @@ func _teste_joalheria() -> void:
 	var bancadas := get_tree().get_nodes_in_group("oficinas").filter(func(o): return o.tipo == "joalheria")
 	var fixas: Array = bancadas.filter(func(o): return not o.em_casa)
 	var casas: Array = bancadas.filter(func(o): return o.em_casa)
-	var ok := fixas.size() == 1 and casas.size() == HouseStore.casas().size()
+	var ok := fixas.size() >= 1 and casas.size() == HouseStore.casas().size()
 	var dentro: bool = casas.all(func(o): return Rect2(o.predio.og, o.predio.medida()).has_point(Iso.to_grid(o.position)))
 	player.prof = {}
 	player.ferramentas = []

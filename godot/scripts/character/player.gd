@@ -38,9 +38,9 @@ func nivel_de(profissao: String) -> int:
 
 func ganhar_profissao(profissao: String, nome: String, pontos_xp: int) -> void:
 	var antes := nivel_de(profissao)
-	pontos_xp = int(round(pontos_xp * CidadeViva.xp_profissao()))
+	pontos_xp = int(round(pontos_xp * CidadeViva.xp_profissao() * Profissoes.ritmo(antes, level)))
 	prof[profissao] = int(prof.get(profissao, 0)) + pontos_xp
-	CombatText.add(global_position + Vector2(0, -118), "+%d XP de %s" % [pontos_xp, nome.to_lower()], Color(0.7, 0.9, 1.0))
+	CombatText.add(global_position + Vector2(0, -118), "+%d XP de %s (%s%%)" % [pontos_xp, nome.to_lower(), Profissoes.parte(int(prof[profissao]), pontos_xp)], Color(0.7, 0.9, 1.0))
 	if nivel_de(profissao) > antes:
 		CombatText.add(global_position + Vector2(0, -150), "%s nível %d!" % [nome.to_upper(), nivel_de(profissao)], Color(1, 0.85, 0.35), true)
 		Registro.add("aviso", "%s subiu para o nível %d" % [nome, nivel_de(profissao)])
