@@ -1,298 +1,404 @@
 extends Node
-## Ir até um ponto do mapa (clique no minimapa ou no mapa grande): acha o caminho pelo chão que
-## dá para andar, desviando de água, paredes e obstáculos, e leva o personagem ponto a ponto.
-## Qualquer toque ou tecla do jogador cancela. Filho do jogador. Sem class_name.
+## Andar sozinho até um ponto do mundo (missões, clique no minimapa ou no mapa grande). Quem acha a rota é
+## game/rota.gd, fora da linha principal; aqui o personagem a segue ponto a ponto: estrada, portal que o
+## jogador já ativou quando encurta, e o fim cortando reto pelo mapa. Olha alguns passos adiante com a
+## física e refaz a rota quando algo novo barra a passagem ou quando empaca.
+## Qualquer tecla de andar ou clique do jogador cancela. Filho do jogador. Sem class_name.
 
-const MARGEM := 30        # tiles em volta da caixa entre a origem e o destino
-const LIMITE := 90000     # células da grade (mais que isso: o destino é longe demais)
+const Rota := preload("res://scripts/game/rota.gd")
+const AVISO := Color(1.0, 0.7, 0.5)
+const BOM := Color(0.75, 0.95, 0.85)
+const PX_TILE := 90.5        # pixels de chão por tile (a velocidade do jogador é em pixels)
+const CHEGA := 0.9           # distância (tiles) do destino que já vale como chegada
+const DESISTE := 14          # vezes que empaca no mesmo lugar antes de parar
 
 var pl: Node2D
-var _caminho := PackedVector2Array()   # pontos (tiles)
+var destino := Vector2.INF             # posição final no mundo (tela)
+var motivo_fim := ""                   # por que o último caminho acabou
+var via := ""                          # nome do portal da rota atual ("" = a pé)
+var _caminho := PackedVector2Array()   # pontos (tiles) do trecho atual
+var _trechos: Array = []               # os trechos depois dele
+var _portal := Vector2.INF             # portal no fim deste trecho (tiles)
+var _para := Vector2.INF               # aonde esse portal leva (tiles)
 var _meu := Vector2.INF                # o alvo que eu pus no jogador
+var _andando := false
+var _pedindo := false
+var _primeira := true
+var _n := 0
+var _alvos: Array = []                 # destinos aceitos (posições no mundo)
+var _alvo := Vector2.INF               # o escolhido (tiles)
+var _perto := 0.0                      # para a esta distância do alvo (monstros)
+var _rever := Callable()               # devolve os destinos de agora (monstro anda e morre)
+var _t_rever := 0.0
+var _t_olhar := 0.0
+var _t_portal := 0.0
+var _voava := false
 var _parado := 0.0
 var _ultimo := Vector2.ZERO
-var destino := Vector2.INF             # posição final no mundo (tela)
-var _bloqueios := {}                   # tiles onde o personagem emperrou (obstáculo que o mapa não mostra)
 var _tentativas := 0
-var motivo_fim := ""   # por que o último caminho acabou (diagnóstico)
+var _onde_empacou := Vector2.INF
+var _bloqueios := {}                   # pontos barrados nesta viagem (diagnóstico)
+var _t_progresso := 0.0
+var _falta_antes := INF
+var _sem_avancar := 0
 
 
 func ativo() -> bool:
-	return not _caminho.is_empty()
+	return _andando
 
 
 func cancelar() -> void:
-	_bloqueios = {}
-	_tentativas = 0
+	if _andando and is_instance_valid(_buscador):
+		_buscador.desistir()
+		_buscador.soltar()
+	_andando = false
+	_pedindo = false
+	_n += 1
 	_caminho = PackedVector2Array()
+	_trechos = []
+	_portal = Vector2.INF
+	_para = Vector2.INF
 	_meu = Vector2.INF
 	destino = Vector2.INF
+	via = ""
+	_bloqueios = {}
+	_tentativas = 0
+	_onde_empacou = Vector2.INF
 
 
-## Tile andável mais perto do ponto (procura em volta).
-func _perto(g: Vector2i) -> Vector2i:
-	for r in 9:
-		for dy in range(-r, r + 1):
-			for dx in range(-r, r + 1):
-				if maxi(absi(dx), absi(dy)) != r:
-					continue
-				var t := g + Vector2i(dx, dy)
-				if t.x >= 0 and t.y >= 0 and Actor.walkable.call(Iso.to_screen(Vector2(t.x + 0.5, t.y + 0.5))):
-					return t
-	return Vector2i(-1, -1)
+var _buscador: Node
 
 
-## Começa a ir para a posição do mundo (tela). Devolve "" se deu certo, ou o motivo.
-func ir(mundo: Vector2) -> String:
+func _busca() -> Node:
+	if _buscador == null or not is_instance_valid(_buscador):
+		_buscador = get_tree().get_first_node_in_group("rota")
+		if _buscador == null:
+			var isl = load("res://scripts/world/rocha.gd").ilha
+			if isl == null or not is_instance_valid(isl):
+				return null
+			_buscador = Rota.new()
+			_buscador.isl = isl
+			isl.add_child(_buscador)
+	return _buscador
+
+
+## Começa a ir para a posição do mundo (tela). Opções: `alvos` (vários destinos: vai ao mais rápido),
+## `perto` (tiles: para antes, com visão livre) e `rever` (Callable que devolve os alvos de agora).
+## Devolve "" se começou; o motivo de não haver caminho chega depois, como aviso.
+func ir(mundo: Vector2, op := {}) -> String:
 	cancelar()
-	return _planejar(mundo)
-
-
-## Tem algo sólido (casa, estátua, árvore, pedra) onde cabe o personagem neste tile? O mapa de
-## terreno não mostra esses obstáculos, a física mostra.
-func _obstruido(t: Vector2i) -> bool:
-	var espaco: PhysicsDirectSpaceState2D = pl.get_world_2d().direct_space_state
-	var forma := CircleShape2D.new()
-	forma.radius = 12.0
-	var q := PhysicsShapeQueryParameters2D.new()
-	q.shape = forma
-	q.transform = Transform2D(0.0, Iso.to_screen(Vector2(t.x + 0.5, t.y + 0.5)))
-	q.collision_mask = pl.collision_mask
-	q.exclude = [pl.get_rid()]
-	for r: Dictionary in espaco.intersect_shape(q, 4):
-		var c = r.collider
-		if not (c is CharacterBody2D) and not (c is Node and c.is_in_group("portao")):  # monstros, jogadores e portões não contam
-			return true
-	return false
-
-
-func _planejar(mundo: Vector2) -> String:
-	# a física (móveis, paredes) entra como custo dentro do A*; só emperrar de verdade vira parede (_bloqueios)
-	return _planejar_terreno(mundo)
-
-
-const VIZINHOS := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]
-const MAX_EXPANSOES := 60000
-const PENALIDADE_PAREDE := 25.0
-var _anda := {}      # tile -> andável (cache do plano atual)
-var _passos := {}    # (a, b) -> dá para ir de um tile ao outro sem bater em parede
-var _cheios := {}    # tile -> tem algo sólido em cima (móvel, pedra, árvore)
-
-
-func _andavel(t: Vector2i, caixa: Rect2i) -> bool:
-	if not caixa.has_point(t) or _bloqueios.has(t):
-		return false
-	if not _anda.has(t):
-		_anda[t] = Actor.walkable.call(Iso.to_screen(Vector2(t.x + 0.5, t.y + 0.5)))
-	return _anda[t]
-
-
-func _cheio(t: Vector2i) -> bool:
-	if not _cheios.has(t):
-		_cheios[t] = _obstruido(t)
-	return _cheios[t]
-
-
-## Do centro de um tile ao do vizinho há parede no meio? As paredes ficam entre os tiles: o mapa de
-## terreno não mostra, só a física. Monstros, jogadores e portões não contam.
-func _passa(a: Vector2i, b: Vector2i) -> bool:
-	var chave := Vector4i(a.x, a.y, b.x, b.y)
-	if _passos.has(chave):
-		return _passos[chave]
-	var espaco: PhysicsDirectSpaceState2D = pl.get_world_2d().direct_space_state
-	var q := PhysicsRayQueryParameters2D.create(Iso.to_screen(Vector2(a.x + 0.5, a.y + 0.5)), Iso.to_screen(Vector2(b.x + 0.5, b.y + 0.5)), pl.collision_mask)
-	var fora: Array[RID] = [pl.get_rid()]
-	var livre := true
-	for volta in 4:
-		q.exclude = fora
-		var r: Dictionary = espaco.intersect_ray(q)
-		if r.is_empty():
-			break
-		var c = r.collider
-		if (c is CharacterBody2D) or (c is Node and c.is_in_group("portao")):
-			fora.append(r.rid)
-			continue
-		livre = false
-		break
-	_passos[chave] = livre
-	_passos[Vector4i(b.x, b.y, a.x, a.y)] = livre
-	return livre
-
-
-## A* que confere cada passo com a física (só olha os tiles que visita). Devolve os tiles do caminho.
-func _achar(de: Vector2i, para: Vector2i, caixa: Rect2i) -> Array[Vector2i]:
-	_anda = {}
-	_passos = {}
-	_cheios = {}
-	var vazio: Array[Vector2i] = []
-	if not _andavel(para, caixa):
-		# o destino em si está tomado (baú, móvel): vale o tile livre mais perto dele
-		var achou := false
-		for r in range(1, 5):
-			for dy in range(-r, r + 1):
-				for dx in range(-r, r + 1):
-					var t := para + Vector2i(dx, dy)
-					if not achou and maxi(absi(dx), absi(dy)) == r and _andavel(t, caixa):
-						para = t
-						achou = true
-			if achou:
-				break
-		if not achou:
-			return vazio
-	var custo := {de: 0.0}
-	var veio := {}
-	var aberto: Array = [[0.0, de]]  # heap mínimo de [prioridade, tile]
-	var fechado := {}
-	var expansoes := 0
-	while not aberto.is_empty():
-		var topo: Array = _tirar(aberto)
-		var t: Vector2i = topo[1]
-		if fechado.has(t):
-			continue
-		fechado[t] = true
-		if t == para:
-			var rota: Array[Vector2i] = [t]
-			while veio.has(rota[0]):
-				rota.push_front(veio[rota[0]])
-			return rota
-		expansoes += 1
-		if expansoes > MAX_EXPANSOES:
-			break
-		for d: Vector2i in VIZINHOS:
-			var n := t + d
-			if fechado.has(n) or not _andavel(n, caixa):
-				continue
-			if d.x != 0 and d.y != 0 and not (_andavel(t + Vector2i(d.x, 0), caixa) and _andavel(t + Vector2i(0, d.y), caixa)):
-				continue  # diagonal só se os dois lados estão livres
-			# parede no meio do passo ou móvel no tile: não proíbe (o raio pode bater no batente de uma porta), só encarece
-			var c: float = float(custo[t]) + (1.4142 if d.x != 0 and d.y != 0 else 1.0)
-			if not _passa(t, n):
-				c += PENALIDADE_PAREDE
-			if _cheio(n):
-				c += PENALIDADE_PAREDE
-			if not custo.has(n) or c < float(custo[n]):
-				custo[n] = c
-				veio[n] = t
-				_por(aberto, [c + Vector2(n).distance_to(Vector2(para)), n])
-	return vazio
-
-
-func _por(h: Array, e: Array) -> void:
-	h.append(e)
-	var i := h.size() - 1
-	while i > 0:
-		var p := (i - 1) / 2
-		if float(h[p][0]) <= float(h[i][0]):
-			break
-		var tmp = h[p]
-		h[p] = h[i]
-		h[i] = tmp
-		i = p
-
-
-func _tirar(h: Array) -> Array:
-	var topo: Array = h[0]
-	var ult: Array = h.pop_back()
-	if not h.is_empty():
-		h[0] = ult
-		var i := 0
-		while true:
-			var l := i * 2 + 1
-			var r := l + 1
-			var m := i
-			if l < h.size() and float(h[l][0]) < float(h[m][0]):
-				m = l
-			if r < h.size() and float(h[r][0]) < float(h[m][0]):
-				m = r
-			if m == i:
-				break
-			var tmp = h[m]
-			h[m] = h[i]
-			h[i] = tmp
-			i = m
-	return topo
-
-
-func _planejar_terreno(mundo: Vector2) -> String:
-	_caminho = PackedVector2Array()
-	var de := Vector2i(Iso.to_grid(pl.global_position).floor())
-	var para := _perto(Vector2i(Iso.to_grid(mundo).floor()))
-	if para.x < 0:
+	if _busca() == null:
 		return "Não dá para ir até lá"
-	if de == para:
-		return ""
-	var caixa := Rect2i(de, Vector2i.ONE).expand(para).grow(MARGEM)
-	var inicio := caixa.position.max(Vector2i.ZERO)
-	caixa = Rect2i(inicio, caixa.end - inicio)
-	if caixa.get_area() > LIMITE:
-		return "Muito longe: escolha um ponto mais perto"
-	var ids := _achar(de, para, caixa)
-	if ids.is_empty():
-		return "Não há caminho até lá"
-	for i in range(1, ids.size()):
-		_caminho.append(Vector2(ids[i]) + Vector2(0.5, 0.5))
-	destino = Iso.to_screen(_caminho[_caminho.size() - 1])
+	_alvos = op.get("alvos", [mundo])
+	_perto = float(op.get("perto", 0.0))
+	_rever = op.get("rever", Callable())
+	motivo_fim = ""
+	destino = mundo
+	_andando = true
+	_primeira = true
+	_voava = _voa()
 	_parado = 0.0
+	_t_rever = 1.5
+	_t_portal = 0.0
+	_t_progresso = 0.0
+	_falta_antes = INF
+	_sem_avancar = 0
 	_ultimo = pl.global_position
+	_pedir()
 	pl.marker.show_at(destino)
 	return ""
 
 
-## O corpo vai em linha reta de `a` até `b` sem bater em nada sólido (monstros e portões não contam)?
-func _reto(espaco: PhysicsDirectSpaceState2D, a: Vector2, b: Vector2) -> bool:
-	var forma := CircleShape2D.new()
-	forma.radius = 9.0
-	var q := PhysicsShapeQueryParameters2D.new()
-	q.shape = forma
-	q.transform = Transform2D(0.0, a)
-	q.motion = b - a
-	q.collision_mask = pl.collision_mask
-	q.exclude = [pl.get_rid()]
-	var r: PackedFloat32Array = espaco.cast_motion(q)
-	return r.size() >= 2 and r[0] >= 1.0
+func _voa() -> bool:
+	return pl.voando or pl.collision_mask == 0
+
+
+## Aonde o portal da cidade deve levar sem perguntar (world/viagem.gd); INF = abre a lista.
+func portal_para() -> Vector2:
+	return _para if _andando and _portal != Vector2.INF else Vector2.INF
+
+
+## O que falta andar, em tiles: uma linha por trecho (o portal separa os trechos). Para o minimapa.
+func restante() -> Array:
+	if not _andando or _caminho.is_empty():
+		return []
+	var eu := PackedVector2Array([Iso.to_grid(pl.global_position)])
+	eu.append_array(_caminho)
+	var out: Array = [eu]
+	for t: Dictionary in _trechos:
+		out.append(t.pontos)
+	return out
+
+
+func _falta() -> float:
+	var d := 0.0
+	for l: PackedVector2Array in restante():
+		d += Rota.medida(l)
+	return d
+
+
+func _pedir() -> void:
+	_n += 1
+	_pedindo = true
+	var Viagem = load("res://scripts/world/viagem.gd")
+	var Ilhas = load("res://scripts/world/ilhas.gd")
+	var cidade: Vector2 = Ilhas.ponto("portal_cidade")
+	var portais := {}
+	for nome: String in pl.pontos:
+		var p: Array = pl.pontos[nome]
+		portais[nome] = Vector2(float(p[0]), float(p[1]))
+	var ilhas: Array = []
+	var lista: Array = Viagem.ilhas()
+	for k in lista.size():
+		var il: Dictionary = lista[k]
+		ilhas.append({"nome": str(il.nome), "motivo": Viagem.por_que_fechada(k, pl),
+			"chegada": Vector2(float(il.chegada[0]), float(il.chegada[1])), "volta": Vector2(float(il.volta[0]), float(il.volta[1]))})
+	_busca().pedir({"n": _n, "de": Iso.to_grid(pl.global_position), "alvos": _alvos.map(func(a): return Iso.to_grid(a)),
+		"vel": (pl.run_speed if pl.run_toggle else pl.walk_speed) / PX_TILE, "voa": _voa(),
+		"portais": portais, "portal": cidade, "chegada_cidade": cidade + Vector2(3.0, 0.0), "ilhas": ilhas}, _resposta)
+
+
+func _resposta(r: Dictionary) -> void:
+	if not _andando or int(r.get("n", -1)) != _n:
+		return
+	_pedindo = false
+	if str(r.motivo) != "":
+		if not _bloqueios.is_empty() and _tentativas < DESISTE:
+			# desviar de tudo que barrou fechou a passagem: solta os bloqueios e tenta de novo
+			_tentativas += 1
+			_bloqueios = {}
+			_buscador.soltar()
+			_pedir()
+			return
+		_fim(str(r.motivo), str(r.motivo))
+		return
+	_trechos = r.trechos
+	_alvo = r.alvo
+	via = str(r.via)
+	var fim: PackedVector2Array = _trechos[-1].pontos
+	destino = Iso.to_screen(fim[fim.size() - 1])
+	if _primeira:
+		_primeira = false
+		pl.marker.show_at(destino)
+		if via != "":
+			pl._msg("Pelo portal: %s (%s)" % [via, _tempo(float(r.segundos))], BOM)
+		elif float(r.segundos) > 25.0:
+			pl._msg("%s: %s" % ["Voando" if _voa() else "Pela estrada", _tempo(float(r.segundos))], BOM)
+	_falta_antes = INF
+	_t_progresso = 0.0
+	_proximo_trecho()
+
+
+static func _tempo(seg: float) -> String:
+	return "uns %d s" % (ceili(seg / 5.0) * 5) if seg < 55.0 else "uns %d min" % maxi(1, roundi(seg / 60.0))
+
+
+func _proximo_trecho() -> void:
+	var t: Dictionary = _trechos.pop_front()
+	_caminho = t.pontos
+	_portal = t.portal
+	_para = t.para
+	_t_portal = 0.0
+	if _caminho.size() > 1:
+		_caminho.remove_at(0)
+
+
+func _fim(motivo: String, aviso := "") -> void:
+	motivo_fim = motivo
+	cancelar()
+	pl.target = null
+	if aviso != "":
+		pl._msg(aviso, AVISO)
+
+
+## O corpo vai em linha reta de `a` até `b` (tiles) sem bater em nada parado? Devolve o ponto do toque (INF = livre).
+func _toque(a: Vector2, b: Vector2) -> Vector2:
+	if _voa():
+		return Vector2.INF
+	var espaco: PhysicsDirectSpaceState2D = pl.get_world_2d().direct_space_state
+	var q := Rota._consulta(9.5)
+	var pa := Iso.to_screen(a)
+	var pb := Iso.to_screen(b)
+	var fora: Array[RID] = [pl.get_rid()]
+	for volta in 5:
+		q.exclude = fora
+		q.transform = Transform2D(0.0, pa)
+		q.motion = pb - pa
+		var r: PackedFloat32Array = espaco.cast_motion(q)
+		if r.size() < 2 or r[0] >= 1.0:
+			return Vector2.INF
+		# em que bateu? gente, monstros e portões não contam
+		q.transform = Transform2D(0.0, pa + (pb - pa) * minf(1.0, r[1] + 0.002))
+		q.motion = Vector2.ZERO
+		var pula := false
+		for h: Dictionary in espaco.intersect_shape(q, 6):
+			if Rota.passa_por(h.collider):
+				fora.append(h.rid)
+				pula = true
+		if pula:
+			continue
+		var info: Dictionary = espaco.get_rest_info(q)
+		if info.is_empty():
+			return Iso.to_grid(pa + (pb - pa) * r[1] + (pb - pa).normalized() * 8.0)
+		return Iso.to_grid(info.point - (info.normal as Vector2) * 3.0)
+	return Vector2.INF
+
+
+## Confere os próximos passos com a física; se algo barra, a rota desvia antes de encostar.
+func _olhar(g: Vector2) -> void:
+	var a := g
+	var resta := 7.0
+	for i in mini(_caminho.size(), 4):
+		var b := _caminho[i]
+		var d := a.distance_to(b)
+		if d > resta:
+			b = a + (b - a) * (resta / d)
+		if d > 0.05:
+			var bateu := _toque(a, b)
+			if bateu != Vector2.INF:
+				if i == _caminho.size() - 1 and _portal == Vector2.INF and bateu.distance_to(_caminho[i]) < CHEGA:
+					return   # é o próprio destino (baú, móvel)
+				_barrado(bateu, a, b)
+				return
+		resta -= d
+		if resta <= 0.0:
+			return
+		a = b
+
+
+func _barrado(ponto: Vector2, a: Vector2, b: Vector2) -> void:
+	var novo: bool = _buscador.bloquear(ponto)
+	if not novo:
+		var d := maxf(0.01, a.distance_to(b))
+		var k := clampf((ponto - a).dot((b - a) / d), 0.0, d)
+		ponto = a + (b - a) * (k / d)
+		novo = _buscador.bloquear(ponto)
+	if novo:
+		_bloqueios[ponto.snapped(Vector2(0.1, 0.1))] = true
+		_pedir()
+
+
+func _preso() -> bool:
+	return pl.debuffs.has("preso") or pl.debuffs.has("atordoado") or pl.casulo_t > 0.0
 
 
 func _physics_process(delta: float) -> void:
-	if _caminho.is_empty():
+	if not _andando:
 		return
-	if pl.dead or pl._direcao_entrada() != Vector2.ZERO or (pl.target != null and _meu != Vector2.INF and pl.target.distance_to(_meu) > 2.0):
+	if pl.dead or pl._direcao_entrada() != Vector2.ZERO or (pl.target != null and (_meu == Vector2.INF or pl.target.distance_to(_meu) > 2.0)):
 		motivo_fim = "outro comando"
 		cancelar()  # o jogador mandou outra coisa
 		return
+	if _voa() != _voava:          # pousou ou levantou voo: a rota muda
+		_voava = _voa()
+		_pedir()
+	if _caminho.is_empty():
+		return                    # esperando a rota
 	var g := Iso.to_grid(pl.global_position)
-	while _caminho.size() > 1 and g.distance_to(_caminho[0]) < 0.9:
-		_caminho.remove_at(0)
-	if _caminho.size() == 1 and g.distance_to(_caminho[0]) < 0.9:
-		motivo_fim = "chegou"
-		cancelar()
-		pl.target = null
+	if _portal != Vector2.INF and g.distance_to(_para) < 3.0:
+		_proximo_trecho()         # o portal já levou
+		_ultimo = pl.global_position
+		_parado = 0.0
 		return
-	# atalho: vai direto para o ponto mais longe do caminho que o corpo alcança em linha reta (não precisa
-	# passar no centro de cada tile; em loja cheia de móvel isso é o que destrava)
-	var espaco: PhysicsDirectSpaceState2D = pl.get_world_2d().direct_space_state
-	for i in range(mini(_caminho.size() - 1, 5), 0, -1):
-		if _reto(espaco, pl.global_position, Iso.to_screen(_caminho[i])):
-			for k in i:
-				_caminho.remove_at(0)
-			break
+	while _caminho.size() > 1 and g.distance_to(_caminho[0]) < 0.35:
+		_caminho.remove_at(0)
+	if _portal != Vector2.INF:
+		if _caminho.size() == 1 and g.distance_to(_caminho[0]) < 0.4:
+			_em_cima_do_portal(delta)
+			return
+	elif _chegou(g):
+		_fim("chegou")
+		return
 	_meu = Iso.to_screen(_caminho[0])
 	pl.target = _meu
+	if _preso():
+		_parado = 0.0
+		return
+	_t_olhar -= delta
+	if _t_olhar <= 0.0 and not _pedindo:
+		_t_olhar = 0.2
+		_olhar(g)
+	_t_rever -= delta
+	if _t_rever <= 0.0:
+		_t_rever = 1.5
+		_conferir_alvo(g)
+	if _andando:
+		_vigiar(g, delta)
+
+
+func _chegou(g: Vector2) -> bool:
+	if _caminho.size() == 1 and g.distance_to(_caminho[0]) < CHEGA:
+		return true
+	return _perto > 0.0 and g.distance_to(_alvo) <= _perto and _toque(g, _alvo) == Vector2.INF
+
+
+## Parado em cima do portal, ele leva em um segundo. Se já estava em cima (o portal só dispara para quem
+## chega de fora), a viagem é pedida direto.
+func _em_cima_do_portal(delta: float) -> void:
+	pl.target = null
+	_meu = Vector2.INF
+	_parado = 0.0
+	_ultimo = pl.global_position
+	_t_portal += delta
+	if _t_portal < 2.2:
+		return
+	for p in get_tree().get_nodes_in_group("portais"):
+		if p.origem.distance_to(_portal) < 0.5:
+			p.atravessar(pl, _para)
+			return
+	_fim("sem portal", "O portal não respondeu")
+
+
+## O monstro da missão anda, morre e renasce: perto da área, confere se ainda há um ali.
+func _conferir_alvo(g: Vector2) -> void:
+	if not _rever.is_valid() or _pedindo or not _trechos.is_empty() or _portal != Vector2.INF or g.distance_to(_alvo) > 24.0:
+		return
+	var agora: Array = _rever.call()
+	if agora.is_empty():
+		return
+	var melhor := INF
+	for a: Vector2 in agora:
+		var t := Iso.to_grid(a)
+		melhor = minf(melhor, t.distance_to(_alvo))
+		if t.distance_to(g) <= _perto and _toque(g, t) == Vector2.INF:
+			_fim("chegou")
+			return
+	if melhor > 3.0:
+		_alvos = agora
+		_pedir()
+
+
+## Empacou, ou anda sem sair do lugar: barra o ponto da frente e faz outra rota; insistiu demais, avisa e para.
+func _vigiar(g: Vector2, delta: float) -> void:
 	_parado += delta
 	if _parado >= 0.8:
 		if pl.global_position.distance_to(_ultimo) < 8.0:
-			# emperrou num obstáculo que o mapa não mostra: marca o tile e faz outro caminho
-			var mundo := destino
+			if _onde_empacou == Vector2.INF or _onde_empacou.distance_to(g) > 5.0:
+				_tentativas = 0
+			_onde_empacou = g
 			_tentativas += 1
-			_bloqueios[Vector2i(_caminho[0].floor())] = true
-			var re := "" if _tentativas <= 80 else "muitas tentativas"
-			if re == "":
-				re = _planejar(mundo)
-			if re != "":
-				motivo_fim = re
-				cancelar()
-				pl.target = null
-				pl._msg("Parou: algo bloqueou o caminho", Color(1.0, 0.7, 0.5))
+			if _tentativas > DESISTE:
+				_fim("empacou", "Parou: algo bloqueou o caminho")
 				return
-			destino = mundo
+			var dir := (_caminho[0] - g).normalized()
+			var frente := g + dir * (0.45 if _tentativas % 2 == 1 else 0.9)
+			if _buscador.bloquear(frente):
+				_bloqueios[frente.snapped(Vector2(0.1, 0.1))] = true
+			_pedir()
 		_parado = 0.0
 		_ultimo = pl.global_position
+	_t_progresso += delta
+	if _t_progresso >= 6.0:
+		_t_progresso = 0.0
+		var f := _falta()
+		if f > _falta_antes - 1.5:
+			_sem_avancar += 1
+			if _sem_avancar >= 4:
+				_fim("não avançou", "Parou: não achei passagem por aqui")
+				return
+			_bloqueios = {}
+			_buscador.soltar()
+			_pedir()
+		else:
+			_sem_avancar = 0
+		_falta_antes = f

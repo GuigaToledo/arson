@@ -154,5 +154,43 @@ func _tile(map: WorldMap, x: int, y: int) -> void:
 				ilha.piece("rochedo" if r2 < 0.5 else "rochedo2", Vector2(x + 0.5, y + 0.5), Vector2(x + 0.1, y + 0.1), Vector2(0.8, 0.8), flip, false, (0.9 + r2 * 0.3) if beira else (1.3 + r2 * 0.7))
 
 
+## Meio lado (tiles) e centro da peça sólida que `_tile` põe neste tile: Vector3(x, y, meio); meio 0 = nada
+## sólido. É o mesmo sorteio de `_tile`, sem criar nada: quem calcula rotas (game/rota.gd) desvia de
+## árvores e pedras que ainda nem foram montadas. Mudou o sorteio lá, mude aqui (--teste-rota confere).
+static func solido(map: WorldMap, x: int, y: int, ch: String) -> Vector3:
+	if not "fj.:,rkngvw".contains(ch):
+		return Vector3.ZERO
+	var r1 := map.tile_rand(x, y, 21)
+	var meio := 0.0
+	match ch:
+		"f":
+			meio = 0.17 if r1 < 0.13 else 0.0
+		"j":
+			meio = 0.17 if r1 < 0.12 else 0.0
+		".":
+			meio = 0.17 if r1 < 0.025 else (_pedra(182.0, 0.7) if r1 > 0.985 else 0.0)
+		":", ",":
+			meio = _pedra(202.0, 0.8) if r1 > 0.988 else 0.0
+		"r", "k":
+			meio = _pedra(228.0, 0.85 + map.tile_rand(x, y, 3) * 0.35) if r1 < 0.07 else 0.0
+		"n":
+			meio = 0.17 if r1 < 0.07 else (_pedra(182.0, 0.9) if r1 > 0.985 else 0.0)
+		"g":
+			meio = 0.17 if r1 < 0.06 else 0.0
+		"v", "w":
+			meio = 0.17 if r1 < 0.035 else (_pedra(228.0, 0.8 * (0.85 + map.tile_rand(x, y, 3) * 0.35)) if r1 > 0.97 else 0.0)
+	if meio <= 0.0:
+		return Vector3.ZERO
+	for c: Vector3 in clareiras:
+		if absf(x - c.x) < c.z and absf(y - c.y) < c.z:
+			return Vector3.ZERO
+	return Vector3(x + map.tile_rand(x, y, 1) * 0.6 + 0.2, y + map.tile_rand(x, y, 2) * 0.6 + 0.2, meio)
+
+
+## Meio lado da colisão de uma pedra, pela largura da imagem (a conta de `piece` em island_p1.gd).
+static func _pedra(largura: float, sc: float) -> float:
+	return clampf(largura * 0.5 * sc / 64.0 * 0.58, 0.35, 1.25) * 0.5
+
+
 func ents_() -> Node2D:
 	return ilha.entities
