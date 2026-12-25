@@ -346,7 +346,7 @@ static func _pedra(of) -> Array:
 			precisa = [[Runas.runa(el, melhor[0], melhor[1]), 1]]
 			acoes = [_ac(of, "Gravar (5 s)", of._tr(5.0, func(): return Runas.gravar(pl, id, el, melhor[0], melhor[1])), true, falta == "")]
 		var e := _peca(of, id, ItemDB.get_item(id).display_name + (" (vestido)" if vestidos.has(i) else ""), "No baú" if guardadas.has(i) else "Gravar", precisa, 5.0, falta, acoes)
-		e.texto = "Elementos gravados: %d de %d" % [Runas.runas_de(id).size(), Runas.vagas(pl, id)]
+		e.texto = "Elementos gravados: %d de %d" % [Runas.runas_de(id).size(), Runas.vagas(pl, id)] + ("\nEstá no baú da sua casa." if guardadas.has(i) else "")
 		out.append(e)
 	return out
 
@@ -475,7 +475,7 @@ static func _escrita(of) -> Array:
 		var seg := float(Series_.nivel_confeccao(Runas.ordem_do_item(id), "livro"))
 		var e := _peca(of, id, ItemDB.get_item(id).display_name, "" if guardados.is_empty() else ("No baú" if guardados.has(i) else "Com você"), [["folha_%d" % Livros.faixa_do_conjunto(Runas.ordem_do_item(id)), Livros.FOLHAS_PAGINA]], seg, falta,
 			[_ac(of, "Escrever: %s" % Livros.TIPOS[of._tipo_escrita], of._tr(seg, func(): return Livros.escrever(pl, id, of._tipo_escrita)), true, falta == "")])
-		e.texto = "Páginas %d de %d%s\nTempo: %s" % [pags.size(), Livros.vagas(pl), ": " + ", ".join(PackedStringArray(pags.map(func(p): return str(Livros.TIPOS[p])))) if not pags.is_empty() else "", _seg(seg)]
+		e.texto = "Páginas %d de %d%s\nTempo: %s" % [pags.size(), Livros.vagas(pl), ": " + ", ".join(PackedStringArray(pags.map(func(p): return str(Livros.TIPOS[p])))) if not pags.is_empty() else "", _seg(seg)] + ("\nEstá no baú da sua casa." if guardados.has(i) else "")
 		out.append(e)
 	return out
 

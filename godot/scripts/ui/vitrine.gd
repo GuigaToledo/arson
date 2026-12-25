@@ -180,8 +180,9 @@ func _celula(e: Dictionary) -> Control:
 		b.texture = preload("res://assets/objetos/mov_bau.png")
 		b.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		b.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		b.size = Vector2(20, 19)
-		b.position = Vector2(3, 3)
+		b.size = Vector2(24, 22)
+		b.position = Vector2(2, 2)
+		b.modulate = Color(2.0, 1.85, 1.6)  # a figura é escura demais nesse tamanho
 		b.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		s.add_child(b)
 	v.add_child(s)
