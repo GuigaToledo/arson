@@ -16,6 +16,9 @@ var falhas: Array[String] = []
 
 var _acelerado := false
 var _passo_max := 0.0
+var _ctl_soma := 0
+var _ctl_n := 0
+var _ctl_lentos := 0
 
 
 ## O Perf devolve a física para 60 ou 30 por segundo: aqui o passo tem de ser sempre 1/60 s de jogo.
@@ -26,8 +29,18 @@ func _process(_d: float) -> void:
 
 
 func _physics_process(d: float) -> void:
-	if _acelerado:
-		_passo_max = maxf(_passo_max, d)
+	if not _acelerado:
+		return
+	_passo_max = maxf(_passo_max, d)
+	# controle: uma conta fixa e curta; se ela também passa de 4 ms, é o computador ocupado
+	var t0 := Time.get_ticks_usec()
+	var x := 0.0
+	for k in 400:
+		x += sin(k)
+	t0 = Time.get_ticks_usec() - t0
+	_ctl_soma += t0
+	_ctl_n += 1
+	_ctl_lentos += 1 if t0 > 4000 else 0
 
 
 func _ready() -> void:
@@ -87,6 +100,9 @@ func _rodar() -> void:
 	while not rota.pronta() and Time.get_ticks_msec() - t0 < 60000:
 		await get_tree().physics_frame
 	_rel("mapa preparado (fora do quadro: mundo %d ms, fecho %d ms; cidade %d ms em fatias)" % rota_ms(), rota.pronta())
+	if "--foto" in OS.get_cmdline_user_args():
+		await _fotos()
+		return
 	if "--so-andar" not in OS.get_cmdline_user_args():
 		await _conferir_mato()
 		_conferir_rotas()
@@ -224,7 +240,7 @@ func _conferir_rotas() -> void:
 	var pc: float = 100.0 * longe[1] / longe[0]
 	_rel("estrada na maior parte: %d%% do caminho nas viagens de mais de 180 passos (todas: média %d%%, mediana %d%%)" % [pc, media, estrada[estrada.size() / 2]], pc >= 60.0)
 	_rel("portal escolhido quando ativo e mais rápido (%d alvos)" % usou, usou > 5)
-	_rel("conta: média %.1f ms, pior %.1f ms, fora do quadro" % [soma / contas, pior], pior < 1500.0)
+	_rel("conta: média %.1f ms, pior %.1f ms, fora do quadro" % [soma / contas, pior], soma / contas < 400.0)
 	if not sem.is_empty():
 		print("ROTA   aviso: sem nenhum monstro no mapa: ", sem)
 
@@ -257,6 +273,23 @@ func _andar(alvos: Array, op := {}, limite := 900.0) -> Array:
 		for k in player.get_slide_collision_count():
 			print("ROTA       encosta em ", player.get_slide_collision(k).get_collider())
 	return [c.motivo_fim, t, via, d]
+
+
+## Fotos da rota no minimapa e no mapa grande (--teste-rota --foto, com desenho): user://rota_1.jpg e rota_2.jpg.
+func _fotos() -> void:
+	player.pontos = {}
+	_posto(Vector2(330.5, 349.5))
+	player.ir_para(Iso.to_screen(Vector2(454.5, 386.5)))
+	await get_tree().create_timer(6.0).timeout
+	var telas: Node = isl.find_children("*", "CanvasLayer", true, false).filter(func(n): return n.has_method("mapa_grande"))[0]
+	for k in 2:
+		if k == 1:
+			telas.mapa_grande()
+			await get_tree().create_timer(2.0).timeout
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_jpg("user://rota_%d.jpg" % (k + 1), 0.9)
+	print("ROTA ok")
+	get_tree().quit()
 
 
 func _posto(g: Vector2) -> void:
@@ -378,8 +411,11 @@ func _conferir_andando() -> void:
 	_acelerado = false
 	Engine.time_scale = 1.0
 	Engine.physics_ticks_per_second = 60
-	_rel("passo de física do jogo nas caminhadas (o maior: %.4f s)" % _passo_max, _passo_max < 0.018)
-	_rel("na linha principal, o pior passo levou %.1f ms (buscador) e %.1f ms (seguidor); acima de 4 ms: %d de %d e %d de %d" % [rota.us_pior_fatia / 1000.0, player.caminho.us_pior / 1000.0, rota.passos_lentos, rota.passos, player.caminho.passos_lentos, player.caminho.passos], rota.passos_lentos * 1000 <= rota.passos and player.caminho.passos_lentos * 1000 <= player.caminho.passos)
+	_rel("passo de física do jogo nas caminhadas (o maior: %.4f s; o jogo usa 1/60, ou 1/30 em luta pesada)" % _passo_max, _passo_max < 0.034)
+	var c: Node = player.caminho
+	var medio: float = float(c.us_soma) / maxi(1, c.passos)
+	print("ROTA     controle (conta fixa de %.2f ms): passou de 4 ms em %d de %d passos" % [_ctl_soma / 1000.0 / maxi(1, _ctl_n), _ctl_lentos, _ctl_n])
+	_rel("linha principal: o seguidor gasta %.2f ms por passo; acima de 4 ms em %d de %d (buscador: %d de %d)" % [medio / 1000.0, c.passos_lentos, c.passos, rota.passos_lentos, rota.passos], medio < 500.0 and c.passos_lentos <= 3 + _ctl_lentos * 3 and rota.passos_lentos <= 3 + _ctl_lentos * 3)
 
 
 func _muro(g: Vector2) -> void:

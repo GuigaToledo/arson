@@ -317,6 +317,7 @@ func _preso() -> bool:
 
 
 var us_pior := 0                       # maior tempo gasto num passo (testes)
+var us_soma := 0
 var passos := 0
 var passos_lentos := 0                 # passaram de 4 ms
 
@@ -328,6 +329,7 @@ func _physics_process(delta: float) -> void:
 	_passo(delta)
 	t0 = Time.get_ticks_usec() - t0
 	us_pior = maxi(us_pior, t0)
+	us_soma += t0
 	passos += 1
 	passos_lentos += 1 if t0 > 4000 else 0
 

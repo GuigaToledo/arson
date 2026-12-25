@@ -17,7 +17,7 @@ const FOLGA := 12.5          # raio (px) livre em volta de cada ponto da grade d
 const PEDACO_MIN := 150      # pedaço de terra menor que isto é um bolsão entre pedras, não um lugar
 const ESPERA_PORTAL := 1.4   # segundos parado em cima do portal
 const GANHO_MIN := 2.0       # o portal precisa poupar pelo menos isto (segundos)
-const MAX_BUSCAS := 14
+const MAX_BUSCAS := 10
 const FATIA_US := 900        # por passo de física, enquanto mede a cidade
 const FATIA_PRESSA_US := 2500
 
