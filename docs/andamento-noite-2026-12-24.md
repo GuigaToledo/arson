@@ -134,3 +134,5 @@ O contrato já existe em `godot/scripts/net/conta.gd`; falta o miolo.
 ## 25/12, 2h: v0.26.83
 
 - Barra com 56 casas (14 por fileira); poções saíram dela e viraram caixinhas de `fome_medidor.gd` em cima da sede e da fome (`hud_p1.gd _ajustar_fome`).
+
+- v0.26.84: `quests_hud.gd _tipo_seguido` não passava o jogador para `Quests.completa`, então o que estava no baú não contava e ele seguia caçando.

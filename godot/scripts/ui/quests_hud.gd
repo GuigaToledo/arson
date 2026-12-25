@@ -139,12 +139,16 @@ func andar() -> String:
 	if bichos.is_empty():
 		return player.ir_para(a)
 	# caçada: vai ao grupo que chega mais rápido e para perto, já com visão do monstro
-	return player.ir_para(a, {"alvos": bichos, "perto": 4.0, "rever": func(): return _bichos(_tipo_seguido())})
+	return player.ir_para(a, {"alvos": bichos, "perto": 4.0, "rever": func():
+		var l := _bichos(_tipo_seguido())
+		if l.is_empty() and alvo() != Vector2.INF:
+			andar.call_deferred()   # completou no caminho: volta para quem deu a missão
+		return l})
 
 
 ## O monstro da missão seguida ("" = a missão é falar com alguém, ou já foi cumprida).
 func _tipo_seguido() -> String:
-	if seguindo == "caca" and not player.task.is_empty() and not Quests.completa(player.task):
+	if seguindo == "caca" and not player.task.is_empty() and not Quests.completa(player.task, player):
 		return str(player.task.type)
 	if seguindo == "mochila" and not player.mochila_missao.is_empty() and not bool(player.mochila_missao.feito):
 		return str(player.Mochilas.missao(int(player.mochila_missao.ordem)).get("chefe", ""))

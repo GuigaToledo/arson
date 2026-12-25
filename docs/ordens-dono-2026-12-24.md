@@ -110,3 +110,34 @@ Palavras do dono:
 
 - **AA) (25/12, 01:50)** "coloque as duas casas faltantes na barra do arcanista de volta" (fileira dos números: 12 casas, as outras 14).
 - **AB) (25/12, 01:50)** "quero criar montarias de nivel 50 que serão as seguintes / uma Lhama para o Arcanista / um Cavalo de ossos para o Necromancer / e o Druida Vira um Tigre dente de sabres Branco / todos podem continuar lançando magia nessa forma ou montados, o mesmo vale para as voadoras".
+
+- **AC) (25/12, 02:15) Bolsas novas.** "vamos entao desenhar novas bolsas com skins diferentes que combinem com os sets daquela região de nível [...] vamos trabalhar com vários estilos, quanto melhor a bolsa mais trabalhada ela é, podemos colocar efeitos especiais nelas também brilhos, auras". Resposta: "1b 2a 3a só desliga o efeito se abaixar a qualidade gráfica".
+  - 50 bolsas por classe (150), uma por missão de chefe (nível 10 a 500, +25 espaços cada); só vêm dessas missões. 2 ou 3 modelos por conjunto, com as cores e materiais dele.
+  - 1b: sempre do mesmo tamanho nas costas. 2a: por cima da capa. 3a: efeitos sempre ligados; só desligam quando a qualidade gráfica é abaixada (sem opção separada).
+  - Efeitos: 1-49 nenhum; 50-99 objetos que balançam; 100-199 brilho fraco em costuras e runas; 200-299 partículas; 300-399 partes vivas; 400-499 aura e peças flutuando; 500 única, com rastro.
+  - Estilos: Necromancer (caixão, caixa torácica com coração, crânio, jaula de alma, pele com boca, relicário); Arcanista (baú de livros, globo de estrelas, lanterna de brasa, relógio, frasco de tempestade, espelho partido); Druida (cesto de raízes, tronco com cogumelos, casco, ninho, colmeia, chifres com musgo).
+  - Publicar em levas (1 a 100 primeiro), depois das peças antigas (X) e das montarias (AB).
+
+- **AD) (25/12, 02:20) Grupo, seguir e PvP.** "crie um sistema de dar follow em outro jogador e vamos concertar o lance do grupo, para dividir xp com quem estiver por perto e loot tambem / e ter que aceitar o grupo invitar e etc, aparecer no minimapa somente quem é do grupo ou players que estiverem por perto / quero tambem um modo pvp para quem ativar o botao de pvp"
+  - Plano: seguir outro jogador (usa caminho.gd; para ao andar, atacar ou se ele sumir); convite com Aceitar/Recusar, sair, expulsar, líder; XP e saque divididos só com o grupo perto; minimapa com grupo (sempre) e jogadores próximos; PvP só fere se os DOIS estiverem com o botão ligado, nunca na cidade nem entre membros do grupo, com espera para desligar depois de lutar. Dano de PvP conferido pelo servidor (net_guarda). Testar com dois jogos de verdade.
+  - PvP, dano: "vamos ter que fazer uma grande redução de dano entre players para o pvp ser divertido". Plano: dano de PvP em proporção da vida do alvo (não um corte fixo), luta de 20 a 40 s entre iguais, teto por golpe (~15% da vida), summons do grupo somados num teto só, cura e escudo reduzidos no PvP, atordoar/prender mais curtos e com resistência seguida; as três classes medidas uma contra a outra. Só vale entre jogadores; monstros não mudam.
+
+- **AE) (25/12, 02:25) Tutorial novo.** "quero fazer um remake das quests de produção ensinando o player a fazer cada etapa com tutorial ate fazer um set completo da sua classe e tambem que leve as missoes da guilda de aventureiros / tem que ensinar os comandos basicos do jogo, como correr mecher no inventario mapa no menu todos nescessario para jogar basicamente"
+  - Plano: parte 1 comandos (andar, correr, atacar, magia, poção, inventário, equipar, menu em abas, mapa, minimapa, andar sozinho, comer/beber); parte 2 produção etapa por etapa até o conjunto completo de nível 1 da classe (Necromancer metal/osso, Arcanista tecido, Druida couro/madeira), com seta e destaque no botão certo; parte 3 leva à guilda e à primeira missão. Pode pular; personagem antigo não é obrigado. Base: game/tutorial.gd e oficinas. DEPENDE de X (oficinas passarem a fazer os conjuntos novos): fazer logo depois de X. Personagem novo hoje já começa vestido com o conjunto: passa a começar com roupa simples + arma e fabrica o resto.
+
+- **AF) (25/12, 02:28)** "deixar o laço de captura de aranha mais bonito, podemos jogar uma rede encima dela e passar por cima para pegar ela, quero animação para isso"
+  - Plano: rede pintada/3D (nunca forma simples) girando e abrindo no ar, cai em cima da aranha, que se debate presa; o jogador passa por cima e recolhe (rede fecha em trouxa e vai para a mochila); se demorar, ela rasga a rede e foge. Animação de arremesso no personagem. Os amigos veem. Base: game/aranhas.gd. Entra no tutorial (AE).
+
+- **AG) (25/12, 02:30)** "diminua o botao do laço de captura e concerte o texto tanto do botao quanto do que fica encima do monstro ou da colmeia". Rápido: fazer PRIMEIRO às 03:33 (antes de X) e conferir com foto (aranha e colmeia).
+
+- **AH) (25/12, 02:32)** "a quest depois que completa e clica nela ela nao esta voltando ao npc ela esta continuando a procurar monstros para caçar".
+
+## ORDEM DE TRABALHO (25/12, 02:50, pedida pelo dono: "organize os mais rapidos na melhor ordem para ser mais eficiente")
+
+Rápidos: 1) conferir por foto barra, poções e laço (jogo dele fechado); 2) medir desempenho (jogo fechado); 3) mudar a sessão e a memória para C: e apagar E:\Claude Jobs\arson.
+Base (o resto depende): 4) peças antigas fora, oficinas fazendo os conjuntos novos, bolsa só por missão de chefe (X); 5) lançar magia montado em todas as voadoras (parte de AB).
+Jogo em grupo: 6) convite, XP e saque divididos, minimapa, seguir (AD); 7) PvP com redução de dano (AD).
+Começo do jogo: 8) rede de captura animada (AF); 9) tutorial novo (AE).
+Arte 3D (jogo dele fechado): 10) montarias do nível 50 (AB); 11) aparência dos personagens (Q); 12) 150 bolsas em levas (AC).
+Fecho: 13) site em guigatoledo.com.br/Arson (Y); 14) relatório final.
+Decisão do dono em aberto: aumentar o dano do Druida; um clique só na missão já andar.

@@ -18,8 +18,12 @@ func _ready() -> void:
 	var camada := CanvasLayer.new()
 	camada.layer = 20
 	add_child(camada)
-	_botao = UiKit.button("", usar, 15, true)
-	_botao.custom_minimum_size = Vector2(300, 44)
+	# os avisos sobre a aranha caída leem-se também de noite
+	var claro := CanvasItemMaterial.new()
+	claro.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	material = claro
+	_botao = UiKit.button("", usar, 11, true)
+	_botao.custom_minimum_size = Vector2(0, 24)
 	_botao.visible = false
 	camada.add_child(_botao)
 
@@ -77,13 +81,14 @@ func _process(delta: float) -> void:
 	_botao.visible = alvo != null
 	if alvo == null:
 		return
-	var texto := "Laço de Captura (C)"
+	var texto := "Laçar (C)"
 	if alvo.is_in_group("colmeias"):
-		texto = "Laço na colmeia nível %d (C)" % alvo.faixa
+		texto = "Laçar colmeia nível %d (C)" % alvo.faixa
 	else:
-		texto = "Laço de Captura %d%% (C)" % int(round(Aranhas.chance(pl, alvo) * 100.0))
+		texto = "Laçar aranha: %d%% (C)" % int(round(Aranhas.chance(pl, alvo) * 100.0))
 	if _botao.text != texto:
 		_botao.text = texto
+		_botao.reset_size()
 	var vp := get_viewport().get_visible_rect().size
 	_botao.position = Vector2(vp.x * 0.5 - _botao.size.x * 0.5, vp.y - 215.0)
 
@@ -160,7 +165,11 @@ func _draw() -> void:
 		draw_arc(Vector2.ZERO, 26.0, 0.0, TAU, 28, Color(1.0, 0.93, 0.5, 0.35 + 0.5 * pulso), 2.5)
 		draw_arc(Vector2.ZERO, 32.0, -PI * 0.5, -PI * 0.5 + TAU * f, 28, Color(1.0, 0.7, 0.3, 0.9), 2.0)
 		draw_set_transform(Vector2.ZERO)
-		draw_string(ThemeDB.fallback_font, p + Vector2(-60, -34), "Nocauteada · clique para laçar (%d)" % int(ceil(t)), HORIZONTAL_ALIGNMENT_CENTER, 120, 11, UiKit.TEXTO)
+		var aviso := "Clique para laçar: %d s" % int(ceil(t))
+		var fonte := ThemeDB.fallback_font
+		var onde := p + Vector2(-fonte.get_string_size(aviso, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x * 0.5, -34)
+		draw_string_outline(fonte, onde, aviso, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 4, Color.BLACK)
+		draw_string(fonte, onde, aviso, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UiKit.TEXTO)
 	if _laco <= 0.0:
 		return
 	var fim := to_local(_ponto) + Vector2(0, -16)
