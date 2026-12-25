@@ -36,6 +36,12 @@ func _clicar(raiz: Node, prefixo: String) -> bool:
 	return true
 
 
+func _aba_chefe() -> bool:
+	NpcDialog.inst._tab = "chefe"
+	NpcDialog.inst._render("")
+	return true
+
+
 func _npc(nome: String) -> Npc:
 	for n in get_tree().get_nodes_in_group("npcs"):
 		if str(n.display_name).begins_with(nome):
@@ -179,6 +185,8 @@ func _rodar() -> void:
 	hud.atualizar()
 	_rel("missao de caca aparece no HUD", not player.task.is_empty() and hud.botoes.has("caca") and hud.botoes["caca"].visible)
 	player.task["count"] = int(player.task.need)
+	if str(player.task.get("item", "")) != "":      # caçada mista: pede também o material
+		player.add_loot(str(player.task.item), int(player.task.get("need_item", 0)))
 	NpcDialog.inst.open(_npc("Elyra"), player)
 	_rel("Elyra: receber recompensa", _clicar(NpcDialog.inst, "Receber a recompensa"))
 	NpcDialog.inst.close()
@@ -190,7 +198,7 @@ func _rodar() -> void:
 	hud.atualizar()
 	_rel("etapa 6 texto (missao de Chefe)", hud.botoes["tut"].text.contains("Missão de Chefe (0/1)"))
 	NpcDialog.inst.open(_npc("Elyra"), player)
-	_rel("Elyra: missao de Chefe", _clicar(NpcDialog.inst, "Missão de Chefe"))
+	_rel("Elyra: missao de Chefe", _aba_chefe() and _clicar(NpcDialog.inst, "Aceitar o desafio"))
 	NpcDialog.inst.close()
 	var ouro0: int = player.gold
 	hud.atualizar()

@@ -109,3 +109,11 @@ O contrato já existe em `godot/scripts/net/conta.gd`; falta o miolo.
 - `--teste-questfim` está desatualizado desde a v0.26.66 (procura o botão "Preciso de um lugar"): falta consertar o teste.
 - Summons: `Progressao.INVOCACOES` (outras classes) e `Necromante.GRUPO` (2 antes do Ceifador; 4, 6, 8, 10, 12, 13, 15, 16, 18). Tabela em `docs/classes-plano.md`.
 - Barra: 54 casas (`SpellBar.lugar`). As 6 novas são só do mouse e servem bem para as invocações automáticas.
+
+## 25/12, 0h10: v0.26.80, andar sozinho
+
+- Ramo `caminho`: `game/rota.gd` (buscador, fora da linha principal) e `game/caminho.gd` reescrito. Estrada por padrão (fora dela cada passo custa 3x), portal ativo quando poupa 2 s ou mais, corte reto a 28 passos do destino, ilhas pelos portais. Prova: `--teste-rota`.
+- Portal do campo ativo agora abre a lista com "Voltar para a cidade" (antes só ia); o buscador usa os 2 mais próximos na volta.
+- `spawns.json`: 6 Ciclopes (níveis 32 a 35, perto de 165, 370) e 5 Necromantes (26 e 27, perto de 215, 365). As missões deles não tinham monstro no mapa.
+- `--teste-questfim` com os textos atuais. `--teste-mapa` ainda falha só na janela X (já falhava antes).
+- `continent_decor.gd`: `solido()` repete o sorteio de `_tile()`; mudar os dois juntos.

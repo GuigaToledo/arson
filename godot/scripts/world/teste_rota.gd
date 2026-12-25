@@ -168,6 +168,7 @@ func _conferir_rotas() -> void:
 	var soma := 0.0
 	var contas := 0
 	var usou := 0
+	var voltou := 0
 	var pontos := {}
 	for nome: String in isl.get_node("Viagem").portais_campo:
 		pontos[nome] = isl.get_node("Viagem").portais_campo[nome].origem
@@ -200,7 +201,14 @@ func _conferir_rotas() -> void:
 				print("ROTA     alvo em ", a, " (", isl.nome_regiao(Iso.to_screen(a)), ") tile '", isl.map.at(ti.x, ti.y), "' pedaços em volta: ", viz)
 			continue
 		var m := _medir(r)
-		var v: Dictionary = rota.calcular(_pedido(r.alvo, [elyra], pontos))
+		var v: Dictionary = rota.calcular(_pedido(r.alvo, [elyra], {}))
+		var w: Dictionary = rota.calcular(_pedido(r.alvo, [elyra], pontos))
+		if w.motivo != "" or w.segundos > v.segundos + 0.5 or _medir(w)[2] != Vector2.INF:
+			_rel("%s: volta com portais ruim (%s)" % [tipo, w.motivo], false)
+		elif w.via != "":
+			voltou += 1
+			if w.trechos.size() != 2 or w.segundos + 0.01 >= v.segundos:
+				_rel("%s: volta por portal mais lenta que a pé" % tipo, false)
 		if v.motivo != "":
 			_rel("volta de %s: %s" % [tipo, v.motivo], false)
 			continue
@@ -241,6 +249,7 @@ func _conferir_rotas() -> void:
 	var pc: float = 100.0 * longe[1] / longe[0]
 	_rel("estrada na maior parte: %d%% do caminho nas viagens de mais de 180 passos (todas: média %d%%, mediana %d%%)" % [pc, media, estrada[estrada.size() / 2]], pc >= 60.0)
 	_rel("portal escolhido quando ativo e mais rápido (%d alvos)" % usou, usou > 5)
+	_rel("volta por portal do campo quando é mais rápido (%d alvos)" % voltou, voltou > 5)
 	_rel("conta: média %.1f ms, pior %.1f ms, fora do quadro" % [soma / contas, pior], soma / contas < 400.0)
 	if not sem.is_empty():
 		print("ROTA   aviso: sem nenhum monstro no mapa: ", sem)
@@ -338,7 +347,8 @@ func _conferir_andando() -> void:
 	_rel("andou: guilda até o Guardião do Labirinto pelo portal '%s' (%s em %d s, a %.1f passos)" % [r[2], r[0], r[1], r[3]], r[0] == "chegou" and r[2] == area and r[3] < 4.6)
 	_rel("portal não abriu a lista de destinos", viagem._painel == null)
 	r = await _andar([elyra])
-	_rel("andou: volta do Labirinto (%s em %d s, a %.1f passos)" % [r[0], r[1], r[3]], r[0] == "chegou" and r[3] < 2.6)
+	_rel("andou: volta do Labirinto pelo portal '%s' (%s em %d s, a %.1f passos)" % [r[2], r[0], r[1], r[3]], r[0] == "chegou" and r[2] == area and r[3] < 2.6)
+	_rel("a volta não abriu a lista de destinos", viagem._painel == null)
 	# 5: ilha: fechada explica; aberta vai e volta pelos portais
 	var il: Dictionary = viagem.ilhas()[0]
 	var centro := Vector2(il.centro[0], il.centro[1])

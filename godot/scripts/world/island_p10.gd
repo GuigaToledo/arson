@@ -752,7 +752,7 @@ func _teste_mapa() -> void:
 	await get_tree().create_timer(0.3).timeout
 	banca.abrir(player)
 	await get_tree().create_timer(0.3).timeout
-	var xs: Array = banca._painel.get_child(0).get_children().filter(func(c): return c is Button and c.text == "✕")
+	var xs: Array = banca._painel.find_children("*", "Button", true, false).filter(func(c): return c.get("fechar") is Callable)
 	var janela_x: bool = xs.size() == 1
 	if janela_x:
 		xs[0].pressed.emit()

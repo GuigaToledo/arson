@@ -536,6 +536,15 @@ func _calcular(p: Dictionary) -> Dictionary:
 				var seg := (_comprimento(_tiles(de_t, vt)) if not voa else de.distance_to(v)) / vel + ESPERA_PORTAL
 				bases.append({"g": p.chegada_cidade, "t": _pisar(p.chegada_cidade, parte_cidade, 4), "parte": parte_cidade, "volta": v, "seg": seg})
 				break
+	elif parte_cidade > 0:
+		# um portal do campo já ativo, aqui perto, também leva de volta à cidade
+		var perto: Array = p.portais.keys()
+		perto.sort_custom(func(a, b): return de.distance_squared_to(p.portais[a]) < de.distance_squared_to(p.portais[b]))
+		for nome: String in perto.slice(0, 2):
+			var v: Vector2 = p.portais[nome]
+			if parte_de(_pisar(v, parte_eu, 3)) == parte_eu:
+				bases.append({"g": p.chegada_cidade, "t": _pisar(p.chegada_cidade, parte_cidade, 4), "parte": parte_cidade, "volta": v,
+					"seg": de.distance_to(v) / vel + ESPERA_PORTAL + GANHO_MIN, "nome": nome, "medir": true})
 	# as saídas do portal da cidade que o jogador já pode usar
 	var saidas: Array = []
 	var fechada := ""
@@ -578,7 +587,13 @@ func _calcular(p: Dictionary) -> Dictionary:
 		if float(o.min) >= tempo or buscas >= MAX_BUSCAS:
 			break
 		buscas += 1
+		if o.b.has("medir"):      # até aqui valia a linha reta: agora o caminho de verdade até o portal do campo
+			o.b.erase("medir")
+			var ida := _distancia(de, de_t, o.b.volta, _pisar(o.b.volta, parte_eu, 3), voa)
+			o.b.seg = ida / vel + ESPERA_PORTAL + GANHO_MIN if ida >= 0.0 else INF
 		var seg: float = o.b.seg
+		if seg >= tempo:
+			continue
 		if o.via == "":
 			var d := _distancia(o.b.g, o.b.t, o.alvo, o.at, voa)
 			if d < 0.0:
@@ -604,7 +619,8 @@ func _calcular(p: Dictionary) -> Dictionary:
 		trechos.append({"pontos": _pontos(melhor.sai, melhor.st, melhor.alvo, melhor.at, voa), "para": Vector2.INF, "portal": Vector2.INF})
 	else:
 		trechos.append({"pontos": _pontos(melhor.b.g, melhor.b.t, melhor.alvo, melhor.at, voa), "para": Vector2.INF, "portal": Vector2.INF})
-	return {"motivo": "", "alvo": melhor.alvo, "trechos": trechos, "via": melhor.via, "segundos": tempo - (GANHO_MIN if melhor.via != "" else 0.0), "buscas": buscas}
+	return {"motivo": "", "alvo": melhor.alvo, "trechos": trechos, "via": melhor.via if melhor.via != "" else melhor.b.get("nome", ""),
+		"segundos": tempo - (GANHO_MIN if melhor.via != "" else 0.0) - (GANHO_MIN if melhor.b.has("nome") else 0.0), "buscas": buscas}
 
 
 ## Distância a andar (-1 = não há caminho).
