@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Arson — Wiki</title>
+<script src="casa.js"></script>
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
@@ -20,7 +21,7 @@
 <script>
 const SLOT = ['Cabeça', 'Peito', 'Ombros', 'Luvas', 'Pernas', 'Botas', 'Capa', 'Arma', 'Mão secundária', 'Acessório'];
 let W = null, cur = 'classes';
-const TABS = { classes: 'Classes e magias', combate: 'Combate', itens_classe: 'Itens por classe', equipamentos: 'Conjuntos, venda e trocas', cidade: 'Cidade e amigos', monstros: 'Monstros', regioes: 'Regiões', itens: 'Itens', npcs: 'NPCs', regras: 'Como jogar' };
+const TABS = { classes: 'Classes e magias', combate: 'Combate', itens_classe: 'Itens por classe', equipamentos: 'Conjuntos, venda e trocas', cidade: 'Cidade e amigos', monstros: 'Monstros', regioes: 'Regiões', npcs: 'NPCs', regras: 'Como jogar' };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // cor só no formato #rgb/#rrggbb (vai dentro de style)
 const cor = c => /^#[0-9a-fA-F]{3,8}$/.test(String(c)) ? c : '#888';
