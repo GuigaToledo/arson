@@ -15,7 +15,7 @@ const CASA := 4.0            # tiles de dentro das casas (a grade fina é que re
 const PERTO := 28.0          # a esta distância do destino a estrada deixa de ser preferida
 const FOLGA := 12.5          # raio (px) livre em volta de cada ponto da grade da cidade (o corpo tem 11)
 const PEDACO_MIN := 150      # pedaço de terra menor que isto é um bolsão entre pedras, não um lugar
-const ESPERA_PORTAL := 1.4   # segundos parado em cima do portal
+const ESPERA_PORTAL := 0.5   # segundos parado em cima do portal
 const GANHO_MIN := 2.0       # o portal precisa poupar pelo menos isto (segundos)
 const MAX_BUSCAS := 10
 const FATIA_US := 900        # por passo de física, enquanto mede a cidade
@@ -566,6 +566,12 @@ func _calcular(p: Dictionary) -> Dictionary:
 		for b: Dictionary in bases:
 			if b.parte == pa:
 				opcoes.append({"alvo": alvo, "at": at, "b": b, "via": "", "min": b.seg + (b.g as Vector2).distance_to(alvo) / vel})
+			if b.has("nome"):         # de um portal do campo direto para outro, sem passar pela cidade
+				for s: Array in saidas:
+					var sd := _pisar(s[1], pa, 3)
+					if sd.x >= 0 and s[0] != b.nome:
+						opcoes.append({"alvo": alvo, "at": at, "b": b, "via": s[0], "sai": s[1], "st": sd, "direto": true, "min": b.seg + (s[1] as Vector2).distance_to(alvo) / vel})
+				continue
 			if b.parte != parte_cidade or t_portal.x < 0:
 				continue
 			var ate: float = b.seg + (b.g as Vector2).distance_to(portal) / vel + ESPERA_PORTAL + GANHO_MIN
@@ -599,6 +605,11 @@ func _calcular(p: Dictionary) -> Dictionary:
 			if d < 0.0:
 				continue
 			seg += d / vel
+		elif o.has("direto"):
+			var dd := _distancia(o.sai, o.st, o.alvo, o.at, voa)
+			if dd < 0.0:
+				continue
+			seg += dd / vel
 		else:
 			var d1 := _distancia(o.b.g, o.b.t, portal, t_portal, voa)
 			var d2 := _distancia(o.sai, o.st, o.alvo, o.at, voa)
@@ -613,14 +624,16 @@ func _calcular(p: Dictionary) -> Dictionary:
 	var trechos: Array = []
 	if (melhor.b.volta as Vector2) != Vector2.INF:
 		var v: Vector2 = melhor.b.volta
-		trechos.append({"pontos": _pontos(de, de_t, v, _pisar(v, parte_eu, 3), voa), "para": p.chegada_cidade, "portal": v})
-	if melhor.via != "":
+		trechos.append({"pontos": _pontos(de, de_t, v, _pisar(v, parte_eu, 3), voa), "para": melhor.sai if melhor.has("direto") else p.chegada_cidade, "portal": v})
+	if melhor.has("direto"):
+		trechos.append({"pontos": _pontos(melhor.sai, melhor.st, melhor.alvo, melhor.at, voa), "para": Vector2.INF, "portal": Vector2.INF})
+	elif melhor.via != "":
 		trechos.append({"pontos": _pontos(melhor.b.g, melhor.b.t, portal, t_portal, voa), "para": melhor.sai, "portal": portal})
 		trechos.append({"pontos": _pontos(melhor.sai, melhor.st, melhor.alvo, melhor.at, voa), "para": Vector2.INF, "portal": Vector2.INF})
 	else:
 		trechos.append({"pontos": _pontos(melhor.b.g, melhor.b.t, melhor.alvo, melhor.at, voa), "para": Vector2.INF, "portal": Vector2.INF})
 	return {"motivo": "", "alvo": melhor.alvo, "trechos": trechos, "via": melhor.via if melhor.via != "" else melhor.b.get("nome", ""),
-		"segundos": tempo - (GANHO_MIN if melhor.via != "" else 0.0) - (GANHO_MIN if melhor.b.has("nome") else 0.0), "buscas": buscas}
+		"segundos": tempo - (GANHO_MIN if melhor.via != "" and not melhor.has("direto") else 0.0) - (GANHO_MIN if melhor.b.has("nome") else 0.0), "buscas": buscas}
 
 
 ## Distância a andar (-1 = não há caminho).

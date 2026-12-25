@@ -117,3 +117,10 @@ O contrato já existe em `godot/scripts/net/conta.gd`; falta o miolo.
 - `spawns.json`: 6 Ciclopes (níveis 32 a 35, perto de 165, 370) e 5 Necromantes (26 e 27, perto de 215, 365). As missões deles não tinham monstro no mapa.
 - `--teste-questfim` com os textos atuais. `--teste-mapa` ainda falha só na janela X (já falhava antes).
 - `continent_decor.gd`: `solido()` repete o sorteio de `_tile()`; mudar os dois juntos.
+
+## 25/12, 1h: v0.26.81, portais
+
+- Dono: ida pelo portal ativo mais perto da missão, volta pelo mais próximo, e menu do portal da cidade demorando. A demora era a espera de 1 s de `portal.gd` (a lista monta em 40 ms). Agora `ESPERA_LISTA` 0,12 s parado em cima, raio 1,6; de passagem continua 1 s; andando sozinho para outro lugar não abre.
+- `rota.gd`: portal do campo direto para outro portal ativo (`direto`); `ESPERA_PORTAL` 0,5. Prova: `--teste-portal`.
+- O jogo do dono travou ao se atualizar às 01:22 (Windows: "parou de interagir") e caiu às 23:37 e 23:57 ao fechar. Causa: fechar o motor com o mundo e a rede vivos; o jogo novo só abria depois de o antigo terminar. Agora `AppUpdate.encerrar`: abre o novo, pausa, para o desenho, fecha a conexão e termina o processo em 0,7 s. Prova: `--teste-encerrar`.
+- Ordem do dono (25/12): um teste por vez, com janela só em tela cheia no monitor 1; depois da coruja e dos menus, sem agentes.

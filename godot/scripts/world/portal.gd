@@ -4,6 +4,10 @@ extends Node2D
 
 const ESPERA := 1.0
 const RAIO := 1.1
+## Portal que abre a lista de destinos: parou em cima, abriu. Quem só passa andando não é interrompido.
+const ESPERA_LISTA := 0.12
+const ESPERA_PASSANDO := 1.8   # dá para atravessar o portal inteiro andando
+const RAIO_LISTA := 1.6
 const OBJ := "res://assets/objetos/"
 ## Medidas do arco (ferramentas/desenhar_portal.py), na escala do jogo.
 const APOIO := Vector2(110, 235)
@@ -119,14 +123,24 @@ func _process(delta: float) -> void:
 		carga = 0.0
 		return
 	var d := Iso.to_grid(pl.global_position).distance_to(origem)
-	if d > RAIO + 0.5:
+	var lista := ao_entrar.is_valid()
+	var raio := RAIO_LISTA if lista else RAIO
+	var espera := ESPERA
+	if lista:
+		var sozinho: bool = pl.caminho != null and is_instance_valid(pl.caminho) and pl.caminho.ativo()
+		if sozinho and pl.caminho.portal_para() == Vector2.INF:
+			carga = 0.0          # andando sozinho para outro lugar: passa sem abrir
+			return
+		var veio_aqui: bool = pl.target != null and Iso.to_grid(pl.target).distance_to(origem) <= raio
+		espera = ESPERA_LISTA if sozinho or veio_aqui or pl.velocity.length() < 12.0 else ESPERA_PASSANDO
+	if d > raio + 0.5:
 		_armado = true
 		carga = 0.0
-	elif d <= RAIO and _armado:
+	elif d <= raio and _armado:
 		if carga == 0.0 and nivel > 0 and pl.level < nivel:
 			pl._msg("Cuidado: as ilhas são para o nível %d ou mais" % nivel, Color(1.0, 0.5, 0.35))
 		carga += delta
-		if carga >= ESPERA:
+		if carga >= espera:
 			if ao_entrar.is_valid():
 				carga = 0.0
 				_armado = false

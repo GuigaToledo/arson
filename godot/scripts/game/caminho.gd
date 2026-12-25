@@ -384,7 +384,7 @@ func _chegou(g: Vector2) -> bool:
 	return _perto > 0.0 and g.distance_to(_alvo) <= _perto and _toque(g, _alvo) == Vector2.INF
 
 
-## Parado em cima do portal, ele leva em um segundo. Se já estava em cima (o portal só dispara para quem
+## Parado em cima do portal, ele leva na hora. Se já estava em cima (o portal só dispara para quem
 ## chega de fora), a viagem é pedida direto.
 func _em_cima_do_portal(delta: float) -> void:
 	pl.target = null
@@ -392,7 +392,7 @@ func _em_cima_do_portal(delta: float) -> void:
 	_parado = 0.0
 	_ultimo = pl.global_position
 	_t_portal += delta
-	if _t_portal < 2.2:
+	if _t_portal < 0.8:
 		return
 	for p in get_tree().get_nodes_in_group("portais"):
 		if p.origem.distance_to(_portal) < 0.5:

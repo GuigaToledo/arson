@@ -58,10 +58,10 @@ func fechar() -> void:
 		return
 	_fechando = true
 	var arvore := get_tree()
-	arvore.create_timer(FECHAR_ATE, true, false, true).timeout.connect(func(): arvore.quit())
+	arvore.create_timer(FECHAR_ATE, true, false, true).timeout.connect(func(): AppUpdate.encerrar(arvore))
 	var pl := _jogador()
 	if pl != null:
 		pl.save()
 		await Conta.guardar(Chars.slot, false, FECHAR_ATE - 1.0)
 		await Conta.soltar(Chars.slot)
-	arvore.quit()
+	AppUpdate.encerrar(arvore)

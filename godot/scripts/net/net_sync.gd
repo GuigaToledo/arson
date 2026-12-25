@@ -92,6 +92,7 @@ func setup(p: Player, w: Node2D) -> void:
 		status = "offline" if not quer else "offline (rede indisponível)"
 		return
 	_net = NN.new()
+	_net.add_to_group("rede_nativa")
 	_net.servidor = _srv
 	_net.minha_versao = Boot._read("res://app/jogo.txt")
 	if _srv:

@@ -42,6 +42,10 @@ func start_game(slot: int) -> void:
 		_teste_ferraria.call_deferred()
 	if "--teste-questfim" in OS.get_cmdline_user_args():
 		add_child.call_deferred(load("res://scripts/world/teste_quest.gd").new())
+	if "--teste-encerrar" in OS.get_cmdline_user_args():
+		add_child.call_deferred(load("res://scripts/world/teste_encerrar.gd").new())
+	if "--teste-portal" in OS.get_cmdline_user_args():
+		add_child.call_deferred(load("res://scripts/world/teste_portal.gd").new())
 	if "--teste-rota" in OS.get_cmdline_user_args():
 		add_child.call_deferred(load("res://scripts/world/teste_rota.gd").new())
 	if "--teste-limite" in OS.get_cmdline_user_args():

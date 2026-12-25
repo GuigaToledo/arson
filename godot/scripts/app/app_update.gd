@@ -67,6 +67,29 @@ static func pc_trocar_pacote(sig: String) -> bool:
 	return true
 
 
+## Fecha o jogo de vez, abrindo antes o novo (`reabrir` = argumentos dele). Desmontar o motor com o mundo e a conexão
+## vivos às vezes caía e às vezes congelava, e o jogo novo nem abria (dono, 25/12/2026). Quem chama já gravou tudo:
+## o novo abre primeiro, o desenho para, a conexão se despede e o processo termina sem desmontar nada.
+static var _fim: Thread
+
+static func encerrar(arvore: SceneTree, reabrir := PackedStringArray()) -> void:
+	if _fim != null:
+		return
+	if not reabrir.is_empty():
+		OS.create_instance(reabrir)
+	if not no_pc() and not OS.get_cmdline_user_args().has("--teste-encerrar"):
+		arvore.quit()
+		return
+	arvore.paused = true   # nada mais grava depois daqui
+	# noutra linha: termina mesmo se a principal ficar presa
+	_fim = Thread.new()
+	_fim.start(func():
+		OS.delay_msec(700)
+		OS.kill(OS.get_process_id()))
+	RenderingServer.render_loop_enabled = false
+	arvore.call_group("rede_nativa", "_kill")
+
+
 ## Apaga pacotes antigos (nunca o atual nem o que está em uso).
 static func _limpar_pacotes(atual: String, em_uso := "") -> void:
 	var d := DirAccess.open(PC_PASTA)
@@ -242,7 +265,7 @@ func _on_instalador(result: int, code: int, _h: PackedStringArray, _b: PackedByt
 	_row.visible = false
 	await get_tree().create_timer(1.5).timeout
 	OS.create_process(ProjectSettings.globalize_path(destino), ["/S", "/ABRIR"])
-	get_tree().quit()
+	encerrar(get_tree())
 
 
 func _show(text: String, label: String, cb: Callable) -> void:
@@ -390,5 +413,4 @@ func _reiniciar(destino: String) -> void:
 	var bt := get_node_or_null("/root/Boot")
 	if bt:
 		bt.step("ok")
-	OS.set_restart_on_exit(true, args_pc(destino))
-	get_tree().quit()
+	encerrar(get_tree(), args_pc(destino))

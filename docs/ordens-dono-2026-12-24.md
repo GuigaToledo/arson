@@ -102,3 +102,5 @@ Palavras do dono:
 > colocar no final da lista criar uma montaria coruja branca gigante voadora igual para o druid poder voar, colocar no mesmo nivel das montarias das outras classes para desbloquear, se precisar mova outra magia de lugar alguns niveis a frente
 
 - [ ] Montaria do Druida: coruja branca gigante que voa, no mesmo nível em que as outras classes ganham a delas.
+
+- **X) (25/12, 01:36)** "vi que ainda tem item no jogo com skin antigo e modelo antigo, quero que remova esses e deixe só os sets novos". Quem tiver peça antiga recebe a nova da mesma parte do corpo. Fazer depois de publicar a coruja.

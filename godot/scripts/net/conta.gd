@@ -239,7 +239,7 @@ static func fechar_jogo() -> void:
 		for p in arvore.get_nodes_in_group("player"):
 			if p is Player:
 				p.save()
-		arvore.quit()
+		AppUpdate.encerrar(arvore)
 
 
 ## Sobe o personagem se o arquivo mudou; senão só avisa que continua aberto aqui.
