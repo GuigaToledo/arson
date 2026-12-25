@@ -79,7 +79,7 @@ static func run(ilha) -> void:
 		if q == "tigre":
 			ve.call(p.visual.oculto and not p.visual.visible and m._frente == null, "tigre: o corpo some e fica só o bicho")
 		else:
-			ve.call(p.visual.sentado >= 0.0 and p.visual.position.y < -70.0, "%s: sentado na sela, a %.0f px" % [q, -p.visual.position.y])
+			ve.call(p.visual.sentado >= 0.0 and p.visual.position.y < -40.0, "%s: sentado na sela, a %.0f px (cavalga=%s)" % [q, -p.visual.position.y, p.visual.cavalga()])
 		for d in 8:
 			p.facing = Iso.DIRS[d]
 			await espera.call(0.6 if saida != "" else 0.35)
@@ -149,7 +149,7 @@ static func _resto(ilha, p: Player, ve: Callable, espera: Callable) -> void:
 	ve.call(p.voando and M.de(p) == null and Nuvem.de(p) != null, "voar desce da lhama")
 	p.cast_spell("mont:lhama")
 	await espera.call(0.6)
-	ve.call(not p.voando and M.na_rede(p) == "lhama" and Nuvem.de(p) == null and p.visual.position.y < -70.0, "montar pousa da nuvem (%.0f)" % p.visual.position.y)
+	ve.call(not p.voando and M.na_rede(p) == "lhama" and Nuvem.de(p) == null and p.visual.position.y < -40.0, "montar pousa da nuvem (%.0f)" % p.visual.position.y)
 	var casa: Building = null
 	for b: Building in tree.get_nodes_in_group("predios"):
 		if casa == null or b.og.distance_to(Iso.to_grid(p.global_position)) < casa.og.distance_to(Iso.to_grid(p.global_position)):

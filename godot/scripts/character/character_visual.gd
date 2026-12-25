@@ -18,6 +18,29 @@ const FERRAMENTAS := {"mine": "picareta", "chop": "machado", "forge": "martelo",
 	"quill": "pena", "scrape": "raspador", "weave": "lancadeira", "reap": "foice", "hoe": "enxada", "fish": "vara"}
 ## Voando na nuvem (nuvem_voadora.gd): direção em 16 avos de volta; menor que 0 = de pé.
 var sentado := -1.0
+## Quem está num bicho (e não na nuvem) monta de verdade: uma perna de cada lado, mãos na rédea (animação "ride").
+var montado := false
+## A pose de montar tem os pés mais baixos, então o desenho desce menos na folha: o que vem emprestado da pose sentada
+## (capacete, cabelo, mochila, capa, cajado nas costas) sobe isto para casar.
+const MONTAR_SOBE := Vector2(0, -5.55)
+const DO_TRONCO := [S.HEAD, S.BACKPACK, S.CAPE, S.MAIN_HAND, S.OFF_HAND, S.RING_1, S.ACCESSORIES]
+
+
+## O corpo e a roupa que passa pelas pernas têm a pose de montar? Se faltar em alguma peça, todos ficam na pose sentada.
+func cavalga() -> bool:
+	if not montado:
+		return false
+	for sl in layers:
+		var l: EquipLayer = layers[sl]
+		if sl == CAPE_FRONT or DO_TRONCO.has(sl) or l.item == null or (sl != -1 and no_corpo(sl)):
+			continue
+		if l._sprite == null:
+			if sl == -1:
+				return false
+			continue
+		if not l.item.supports("ride"):
+			return false
+	return true
 ## Transformado (o tigre do Druida, world/montaria.gd): o corpo não aparece, quem aparece é o bicho.
 var oculto := false
 var na_mao := ""  # ferramenta empunhada agora ("" = o equipamento normal)
@@ -326,7 +349,7 @@ var _tick_sobra := 0.0
 
 func tick(delta: float, new_dir: String, new_anim: String, speed: float) -> void:
 	if sentado >= 0.0 and new_anim != "death":
-		new_anim = "sit"
+		new_anim = "ride" if cavalga() else "sit"
 		new_dir = Actor.SPRITE_DIRS[(int(roundf(sentado)) % 16) / 2]
 	var quadro := Engine.get_process_frames()
 	if quadro == _tick_quadro and new_anim == anim and new_dir == dir and Engine.is_in_physics_frame():
@@ -359,7 +382,7 @@ func _tick_inner(delta: float, new_dir: String, new_anim: String, speed: float) 
 	while _frame_acc >= 1.0:
 		_frame_acc -= 1.0
 		_frame = posmod(_frame - 1, 55440) if recua and (anim == "walk" or anim == "run") else _frame + 1
-	if anim == "sit" and sentado >= 0.0:
+	if (anim == "sit" or anim == "ride") and sentado >= 0.0:
 		_frame = int(roundf(sentado)) % 2      # o segundo quadro é a direção do meio
 	if anim == "fish":      # lança uma vez e fica com a vara à frente, esperando
 		_frame = int(_anim_t * 10.0) % 8 if _anim_t < 0.8 else 0
@@ -420,7 +443,7 @@ func _tick_inner(delta: float, new_dir: String, new_anim: String, speed: float) 
 ## Profundidade de cada camada para a direção atual (menor = desenhado antes).
 func _depth(slot: int, f: Vector2) -> float:
 	var r := Vector2(-f.y, f.x)
-	if anim == "sit":      # cajado atravessado nas costas, livro na frente do joelho, pés por baixo da saia
+	if anim == "sit" or anim == "ride":      # cajado atravessado nas costas, livro na frente do joelho, pés por baixo da saia
 		if slot == S.MAIN_HAND:
 			return 1.0 if f.y < -0.1 else 0.05
 		if slot == S.OFF_HAND and not com_escudo():
@@ -471,7 +494,7 @@ func refazer() -> void:
 
 
 func _reorder(force: bool) -> void:
-	var chave := dir + ("_sit" if anim == "sit" else "")
+	var chave := dir + ("_sit" if anim == "sit" or anim == "ride" else "")
 	if not force and _order_key == chave:
 		return
 	_order_key = chave

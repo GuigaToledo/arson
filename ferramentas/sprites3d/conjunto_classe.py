@@ -109,7 +109,7 @@ def colecao(nome, objs):
 COL = {k: colecao(k, v) for k, v in PECAS.items()}
 COL["recorte"] = colecao("recorte", [copia(o, REC) for o in corpo]); COL["recorte_v"] = colecao("recorte_v", [copia(o, REC) for k in VEST if k != "capa" for o in PECAS[k]]); COL["recorte_c"] = colecao("recorte_c", [copia(o, REC) for o in PECAS["capa"]]); COL["corpo"] = colecao("corpo", corpo)
 nuvem = None
-if os.environ.get("NUVEM") and MODO == "jogo" and (not SO or "sit" in SO):
+if os.environ.get("NUVEM") and MODO == "jogo" and (not SO or "sit" in SO or "ride" in SO):
     with bpy.data.libraries.load(os.environ["NUVEM"]) as (de, para): para.objects = ["nuvem"]
     nuvem = para.objects[0]; nuvem.data.materials.clear(); nuvem.data.materials.append(REC); nuvem.rotation_euler = (0, 0, -math.pi / 2)
 COL["nuvem"] = colecao("nuvem", [nuvem] if nuvem else [])
@@ -164,7 +164,7 @@ def arruma(cx, corpo_, vest_, nuvem_=None):
 
 
 TODAS = [("idle", "Idle_Loop", 8), ("walk", "Walk_Loop", 8), ("run", "Jog_Fwd_Loop", 8), ("cast", "Spell_Simple_Shoot", 6), ("damage", "Hit_Chest", 3), ("death", "Death01", 8), ("cast_walk", "Walk_Loop+Spell_Simple_Shoot", 8),
-         ("cast_run", "Jog_Fwd_Loop+Spell_Simple_Shoot", 8), ("mine", "Idle_Loop", 8), ("sit", "Idle_Loop", 2), ("craft", "Idle_Loop", 6), ("collect", "Idle_Loop", 6)]
+         ("cast_run", "Jog_Fwd_Loop+Spell_Simple_Shoot", 8), ("mine", "Idle_Loop", 8), ("sit", "Idle_Loop", 2), ("ride", "Idle_Loop", 2), ("craft", "Idle_Loop", 6), ("collect", "Idle_Loop", 6)]
 if MODO == "teste": TODAS = [(a, b, n) for a, b, n in TODAS if a in (SO or ["idle"])]
 elif SO: TODAS = [x for x in TODAS if x[0] in SO]
 SEM_MAO = ("mine", "craft", "collect")
@@ -183,10 +183,21 @@ def posa(jogo, nome, k, nq):
         a = {"idle": 3, "walk": 12, "run": 22, "cast_walk": 12, "cast_run": 22, "death": 0}.get(jogo, 7); f = 2 * math.pi * k / nq + i * .9; e.rotation_euler = (math.radians(a) * math.sin(f), math.radians(a) * .7 * math.sin(f + 1.1), 0)
 
 
+SENTADAS = ("sit", "ride")                                   # pernas cruzadas na nuvem; montado, uma perna de cada lado do bicho
+def troca_assento(jogo):
+    global nuvem, DESCE
+    import sentado
+    if jogo == "ride" and nuvem.name != "lombo":
+        COL["nuvem"].objects.unlink(nuvem); nuvem = sentado.lombo(); nuvem.data.materials.append(REC); nuvem.is_holdout = False; nuvem.rotation_euler = (0, 0, -math.pi / 2)
+        for c in list(nuvem.users_collection): c.objects.unlink(nuvem)
+        COL["nuvem"].objects.link(nuvem)
+    DESCE = sentado.DESCE_M if jogo == "ride" else sentado.DESCE; SENT.clear()
+
+
 SENT = []
-def senta():
-    """pernas cruzadas sobre a nuvem: saias e capa viram pano pousado"""
-    import sentado; s0 = sentado.Sentado.__new__(sentado.Sentado); s0.R, s0.M, s0.arm, s0.estilo, s0.nuvem, s0.pano = R, M, arm, "staff", nuvem, None; s0.forma = s0.mat = None; Q = s0.pose(-math.pi / 2); nuvem.rotation_euler = (0, 0, -math.pi / 2); bpy.context.view_layer.update()
+def senta(jogo):
+    """saias e capa viram pano pousado sobre as pernas"""
+    import sentado; s0 = sentado.Sentado.__new__(sentado.Sentado); s0.montado = jogo == "ride"; s0.R, s0.M, s0.arm, s0.estilo, s0.nuvem, s0.pano = R, M, arm, "staff", nuvem, None; s0.forma = s0.mat = None; Q = s0.pose(-math.pi / 2); nuvem.rotation_euler = (0, 0, -math.pi / 2); bpy.context.view_layer.update()
     for pc in VEST:
         soltos = [o for o in PECAS[pc] if o.name.startswith("p_solto")]; saias = [o for o in PECAS[pc] if o.name.startswith("p_saia")]; capas = [o for o in PECAS[pc] if o.name.startswith("p_capa")]
         if not saias and not capas: continue
@@ -203,34 +214,35 @@ def foto(g, jogo, k):
     ls = [l for l in LINHAS[g] if not (jogo in SEM_MAO and l in ("arma", "secundaria"))]; arq = os.path.join(OUT, "%s_%s_%02d" % (g, jogo, k))
     if os.path.exists(arq + ".json") and MODO == "jogo": return
     if os.environ.get("PAUSA") and any(time.time() - os.path.getmtime(f) < 180 for f in glob.glob(os.environ["PAUSA"] + "*")): print("PAUSA: o jogo abriu, solto a placa de vídeo", flush=True); sys.exit()
-    if jogo == "sit": import sentado; giros = [sentado.chao(d * 2 + k) + math.pi / 2 for d in range(8)]
+    if jogo in SENTADAS: import sentado; giros = [sentado.chao(d * 2 + k) + math.pi / 2 for d in range(8)]
     else: giros = ANG
-    cx = caixas(ls + ["completo", "corpo"] + (["nuvem"] if jogo == "sit" else []), giros, DESCE if jogo == "sit" else 0); nu_ = {d: cx.pop(("nuvem", d)) for d in range(8)} if jogo == "sit" else None; co_ = {d: cx.pop(("corpo", d)) for d in range(8)}; ve_ = {d: cx[("completo", d)] if "completo" in ls else cx.pop(("completo", d)) for d in range(8)}; pos, alt = arruma(cx, co_, ve_, nu_)
+    cx = caixas(ls + ["completo", "corpo"] + (["nuvem"] if jogo in SENTADAS else []), giros, DESCE if jogo in SENTADAS else 0); nu_ = {d: cx.pop(("nuvem", d)) for d in range(8)} if jogo in SENTADAS else None; co_ = {d: cx.pop(("corpo", d)) for d in range(8)}; ve_ = {d: cx[("completo", d)] if "completo" in ls else cx.pop(("completo", d)) for d in range(8)}; pos, alt = arruma(cx, co_, ve_, nu_)
     for c in ("recorte_v", "recorte_c"):                      # sentado, a saia e a capa em pé não recortam nada
-        for o in COL[c].objects: o.hide_render = jogo == "sit" and o.name.startswith(("p_saia", "p_capa", "p_solto"))
+        for o in COL[c].objects: o.hide_render = jogo in SENTADAS and o.name.startswith(("p_saia", "p_capa", "p_solto"))
     alt = max(64, (alt + 63) // 64 * 64); sc.render.resolution_x = LARG; sc.render.resolution_y = alt; cd.ortho_scale = max(LARG, alt) / PX
     cam.location = BASE - FUNDO * 60; cam.rotation_euler = (math.pi / 2 - el, 0, 0)
     for e, l, c, d, i in GR:
-        e.hide_render = (l, d) not in pos or (c == "nuvem" and jogo != "sit")
+        e.hide_render = (l, d) not in pos or (c == "nuvem" and jogo not in SENTADAS)
         if e.hide_render: continue
-        X, Y = pos[(l, d)]; b = cx[(l, d)]; e.rotation_euler = (0, 0, giros[d]); e.location = BASE + DIREITA * ((X - b[0] - LARG / 2) / PX) + ACIMA * ((alt / 2 - (Y - b[1])) / PX - (DESCE if jogo == "sit" else 0)) + FUNDO * (45 * (LINHAS["todas"].index(l) * 8 + d))
+        X, Y = pos[(l, d)]; b = cx[(l, d)]; e.rotation_euler = (0, 0, giros[d]); e.location = BASE + DIREITA * ((X - b[0] - LARG / 2) / PX) + ACIMA * ((alt / 2 - (Y - b[1])) / PX - (DESCE if jogo in SENTADAS else 0)) + FUNDO * (45 * (LINHAS["todas"].index(l) * 8 + d))
     sc.render.filepath = arq + ".png"; bpy.ops.render.render(write_still=True); json.dump([[l, d, *pos[(l, d)], *cx[(l, d)]] for l, d in cx], open(arq + ".json", "w"))
 
 
 for jogo, nome, nq in TODAS:
     t0 = time.time()
-    if jogo == "sit" and nuvem is None: continue
+    if jogo in SENTADAS and nuvem is None: continue
+    if jogo in SENTADAS: troca_assento(jogo)
     for k in range(nq):
         if MODO == "teste" and "INTEIRA" not in os.environ and k not in {"walk": (2,), "run": (2, 6), "cast": (2,), "death": (7,), "idle": (0,)}.get(jogo, (1,)): continue
         for g in (tuple(LINHAS) if MODO == "jogo" else ("todas",)):
             M.com_escudo = ESCUDO if g == "todas" else not ESCUDO
-            if jogo == "sit":
-                if not SENT: senta()
-                else: import sentado; s0 = sentado.Sentado.__new__(sentado.Sentado); s0.R, s0.M, s0.arm, s0.estilo, s0.nuvem = R, M, arm, "staff", nuvem; s0.pose(-math.pi / 2)
+            if jogo in SENTADAS:
+                if not SENT: senta(jogo)
+                else: import sentado; s0 = sentado.Sentado.__new__(sentado.Sentado); s0.montado = jogo == "ride"; s0.R, s0.M, s0.arm, s0.estilo, s0.nuvem = R, M, arm, "staff", nuvem; s0.pose(-math.pi / 2)
                 R.pivot.rotation_euler = (0, 0, 0)
             else: posa(jogo, nome, k, nq)
             bpy.context.view_layer.update(); foto(g, jogo, k)
-    if jogo == "sit":
+    if jogo in SENTADAS:
         for pc, p, velhos in SENT:
             bpy.data.objects.remove(p)
             for o in velhos: o.hide_render = False

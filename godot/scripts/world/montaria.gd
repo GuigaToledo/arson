@@ -25,6 +25,8 @@ const BICHOS := {
 		"desc": "Você vira um tigre dentes-de-sabre branco: anda 45% mais rápido e ruge ao lançar as suas magias, que continuam todas valendo. Usar de novo volta ao normal. Entrar em casa, minerar e colher também voltam."},
 }
 const ASSENTO := 11.0              # a sela fica isto abaixo da origem de quem está sentado (px)
+const ASSENTO_MONTADO := -10.0      # o mesmo na pose de montar, com uma perna de cada lado
+const K := 0.68                    # tamanho no jogo: a lhama e o cavalo na proporção de quem monta
 const SENTA := 0.22
 const PARADA := 4                  # colunas da pose parada; andar e galope têm 8 cada
 const ATAQUE := 20
@@ -116,6 +118,8 @@ func _folha(parte: String) -> Sprite2D:
 	s.vframes = 8
 	s.centered = false
 	s.offset = -b.sela if tipo != "tigre" else -Vector2(b.sela.x, b.chao)
+	if tipo != "tigre":
+		s.scale = Vector2.ONE * K
 	s.modulate.a = 0.0
 	return s
 
@@ -128,7 +132,7 @@ func _fazer_sombra() -> Node2D:
 	var s := Sprite2D.new()
 	s.texture = LightKit.radial()
 	s.modulate = Color(0, 0, 0, 0)
-	s.scale = Vector2(b.comprido * 2.9, 62.0) / s.texture.get_size()
+	s.scale = Vector2(b.comprido * 2.9, 62.0) * (1.0 if tipo == "tigre" else K) / s.texture.get_size()
 	chao.add_child(s)
 	return chao
 
@@ -182,15 +186,17 @@ func _process(d: float) -> void:
 		return
 	# a pessoa fica na sela e sobe e desce com ela; o bicho pisa sempre no mesmo chão
 	var montado := _t >= SENTA
+	vis.montado = true
 	vis.sentado = lado * 2.0 if montado else -1.0
+	var assento := ASSENTO_MONTADO if vis.cavalga() else ASSENTO
 	var a: Array = b.anda[_coluna]
 	var r := lado * TAU / 8.0
-	var solta := Vector2(cos(r) * a[0], sin(r) * a[0] * 0.5 - a[1]) if montado else Vector2.ZERO
-	var alto: float = (b.chao - b.sela.y + ASSENTO) * smoothstep(0.0, SENTA + 0.06, _t)
+	var solta := Vector2(cos(r) * a[0], sin(r) * a[0] * 0.5 - a[1]) * K if montado else Vector2.ZERO
+	var alto: float = ((b.chao - b.sela.y) * K + assento) * smoothstep(0.0, SENTA + 0.06, _t)
 	var y := -alto + solta.y
 	dono.set_meta("assento", y)        # game/prim_ctl.gd acerta a altura do corpo por aqui
 	vis.position = Vector2(solta.x, y)
-	var pe := -vis.position + Vector2(0, -(b.chao - b.sela.y))
+	var pe := -vis.position + Vector2(0, -(b.chao - b.sela.y) * K)
 	for s: Sprite2D in [_tras, _frente]:
 		s.frame = no_sprite
 		s.position = pe
@@ -216,7 +222,7 @@ func _escolher_quadro(d: float, rapidez: float) -> void:
 		return
 	var galope: bool = dono.anim == "run" or rapidez > 250.0
 	var antes := _fase
-	_fase += d * minf(rapidez / (268.0 if galope else 132.0) * 8.0, 20.0)      # uma volta das patas cobre este chão
+	_fase += d * minf(rapidez / ((268.0 if galope else 132.0) * (1.0 if tipo == "tigre" else K)) * 8.0, 20.0)      # uma volta das patas cobre este chão
 	_coluna = PARADA + (8 if galope else 0) + int(_fase) % 8
 	if galope and int(antes / 4.0) != int(_fase / 4.0) and dono.visible and dono.visual.visible or tipo == "tigre" and galope and int(antes / 4.0) != int(_fase / 4.0):
 		_pegada()
@@ -249,6 +255,7 @@ func _limpar() -> void:
 	if is_instance_valid(dono) and is_instance_valid(dono.visual):
 		dono.visual.oculto = false
 		dono.visual.sentado = -1.0
+		dono.visual.montado = false
 		dono.visual.position = Vector2.ZERO
 		if dono.has_meta("assento"):
 			dono.remove_meta("assento")

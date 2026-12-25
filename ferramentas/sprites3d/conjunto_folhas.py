@@ -81,7 +81,15 @@ if os.environ.get("EMENDA"):
         v = fv[nome]; assert v["tamanho"] == s["tamanho"] and v["pe_quadro"] == s["pe_quadro"], nome
         base = len(v["imagens"]); v["imagens"] += [[len(corpo) + a, t] for a, t in s["imagens"]]
         for an, x in s["anims"].items(): x["img"] += base; v["anims"][an] = x
-    pacote, blob = fv, [corpo] + blob
+    tudo = corpo + b"".join(blob); pacote, blob, fim = fv, [], 0      # joga fora as imagens que ninguém usa mais
+    for v in pacote.values():
+        usa = sorted({(j[6] if len(j) > 6 else x["img"]) for x in v["anims"].values() for j in x["recortes"]} | {x["img"] for x in v["anims"].values()}); nova = {a: i for i, a in enumerate(usa)}; ims = []
+        for a in usa: p0, t = v["imagens"][a]; blob.append(tudo[p0:p0 + t]); ims.append([fim, t]); fim += t
+        v["imagens"] = ims
+        for x in v["anims"].values():
+            x["img"] = nova[x["img"]]
+            for j in x["recortes"]:
+                if len(j) > 6: j[6] = nova[j[6]]
 cab = json.dumps({"folhas": pacote}, separators=(",", ":")).encode(); arq = os.path.join(DEST, "pacotes", NOME + ".conj")
 with open(arq + ".tmp", "wb") as f: f.write(b"CNJ1" + struct.pack("<I", len(cab)) + cab + b"".join(blob))
 os.replace(arq + ".tmp", arq)

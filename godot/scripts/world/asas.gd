@@ -25,7 +25,7 @@ func _desenha_ascensao() -> void:
 	# de frente as asas ficam atrás do corpo (e da roupa); de lado e de costas, por cima
 	if frente == (str(corpo.dir) in ["S", "SE", "SW"]):
 		return
-	var anim: String = corpo.anim
+	var anim: String = "sit" if corpo.anim == "ride" else str(corpo.anim)
 	var k: int = corpo._frame if anim != "sit" else int(_t * 10.0)
 	if _aberta < 0.4 or pl.immortal_t < 0.4:
 		anim = "abrir"
@@ -91,7 +91,7 @@ func _trovao(d: float) -> void:
 	if _do_trovao == null:
 		_do_trovao = Fx._quadro(self, Vector2.ZERO, TROVAO, Rect2(0, 0, 1, 1), 0.0, {"u": VentoFx.UC}, 0)
 		_do_trovao.z_index = -z_index      # na mesma altura do corpo, logo depois dele
-	var anim: String = corpo.anim if _trovao_meta.anims.has(corpo.anim) else "idle"
+	var anim: String = "sit" if corpo.anim == "ride" else (str(corpo.anim) if _trovao_meta.anims.has(corpo.anim) else "idle")
 	var k: int = corpo._frame
 	var k2 := k
 	var mistura := 0.0

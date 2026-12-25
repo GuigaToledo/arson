@@ -14,7 +14,7 @@ SEM_SOMBRA = bool(os.environ.get("SEM_SOMBRA"))      # a sombra na pele sai do p
 QUADROS = [int(x) for x in A[3].split(",")] if len(A) > 3 else None
 ESC, AMO = float(os.environ.get("ESC", 1.5)), int(os.environ.get("AMO", 96))
 TUDO = ("idle=Idle_Loop:8,walk=Walk_Loop:8,run=Jog_Fwd_Loop:8,cast=Spell_Simple_Shoot:6,damage=Hit_Chest:3,death=Death01:8,cast_walk=Walk_Loop+Spell_Simple_Shoot:8,"
-        "cast_run=Jog_Fwd_Loop+Spell_Simple_Shoot:8,mine=Idle_Loop:8,sit=Idle_Loop:2,craft=Idle_Loop:6,collect=Idle_Loop:6")
+        "cast_run=Jog_Fwd_Loop+Spell_Simple_Shoot:8,mine=Idle_Loop:8,sit=Idle_Loop:2,ride=Idle_Loop:2,craft=Idle_Loop:6,collect=Idle_Loop:6")
 bpy.ops.wm.read_factory_settings(use_empty=True)
 import rig, maos, roupas, cabelos as cb, rosto
 R = rig.carregar()
@@ -218,17 +218,17 @@ def posa(jogo, nome, k, nq):
     M.aplicar(jogo, k, nq)
 
 
-SENT = None
-def senta(di, k):
+SENT = {}
+def senta(di, k, jogo="sit"):
     """a pose sentada depende da direção: devolve o giro já aplicado no corpo"""
-    global SENT
     import sentado
-    if SENT is None:
-        SENT = sentado.Sentado(R, M, [], "base")
+    if jogo not in SENT:
+        SENT[jogo] = sentado.Sentado(R, M, [], "base")
+        if jogo == "ride": SENT[jogo].montado = True; SENT[jogo].nuvem = sentado.lombo()
         for o in bpy.data.objects:
             if o.type == "MESH":
                 o.hide_render = True
-    SENT.aplicar(di, k)
+    SENT[jogo].aplicar(di, k)
 
 
 def projeta(p, giro):
@@ -425,14 +425,14 @@ for item in (TUDO if SPEC == "tudo" else SPEC).split(","):
             continue
         t0 = time.time()
         soltar = []
-        if jogo == "sit":
+        if jogo in ("sit", "ride"):
             vistas = []
             for d in range(8):
-                senta(d, k)
+                senta(d, k, jogo)
                 g = R.pivot.rotation_euler.z
                 p, bv, bf = pecas_da_pose(jogo, k, nq, g)
                 soltar.append(p)
-                vistas.append((d, g, .25, p, bv, bf))
+                vistas.append((d, g, .13 if jogo == "ride" else .25, p, bv, bf))
         else:
             R.pivot.rotation_euler = (0, 0, 0)
             posa(jogo, nome, k, nq)

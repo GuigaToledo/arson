@@ -115,7 +115,9 @@ func quadro(anim: String, dir: String, q: int) -> void:
 	var livre := _cabeca_livre()
 	for p: String in _sp:
 		var s: AnimatedSprite2D = _sp[p]
-		var r: Dictionary = (_it[p] as EquipmentItem).resolve(anim, dir)
+		var emprestada: bool = anim == "ride" and not (_it[p] as EquipmentItem).supports("ride")
+		s.position = CharacterVisual.MONTAR_SOBE if emprestada else Vector2.ZERO
+		var r: Dictionary = (_it[p] as EquipmentItem).resolve("sit" if emprestada else anim, dir)
 		var nm: String = r.name
 		s.visible = livre and nm != "" and s.sprite_frames.has_animation(nm)
 		if s.visible:

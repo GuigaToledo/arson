@@ -237,9 +237,10 @@ CIMA = [b.name for b in arm.data.bones if b.name == "spine_01" or "spine_01" in 
 for item in SPEC.split(","):
     jogo, resto = item.split("=")
     SENTADO = None
-    if jogo == "sit":     # sentado na nuvem do Voar (sentado.py): 2 quadros por direção
+    if jogo in ("sit", "ride"):     # montado (ride) é a mesma conta com uma perna de cada lado; sentado na nuvem do Voar (sentado.py): 2 quadros por direção
         import sentado
         SENTADO = sentado.Sentado(R, MAOS, pecas, ESTILO)
+        if jogo == "ride": SENTADO.nuvem.hide_render = True; SENTADO.montado = True; SENTADO.nuvem = sentado.lombo()
         for o in SENTADO.saias + SENTADO.capa:
             o.is_holdout = False
         SENTADO.comecar()

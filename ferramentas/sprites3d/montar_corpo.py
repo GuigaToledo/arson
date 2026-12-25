@@ -6,7 +6,7 @@ import numpy as np
 from PIL import Image
 Q, M, S = sys.argv[1:4]; TAM = int(sys.argv[4]) if len(sys.argv) > 4 else 384
 DIRS = ["E", "SE", "S", "SW", "W", "NW", "N", "NE"]; BASE = 256; K = TAM / BASE; LARG = 2048; FOLGA = 6
-ANIMS = ["idle", "walk", "run", "cast", "damage", "death", "cast_walk", "cast_run", "sit", "mine", "craft", "collect"]
+ANIMS = ["idle", "walk", "run", "cast", "damage", "death", "cast_walk", "cast_run", "sit", "ride", "mine", "craft", "collect"]
 A = {}
 for an in ANIMS:
     n = 0

@@ -10,6 +10,7 @@ const FRENTE := "res://assets/vf/magia/druida_corujaf.webp"
 const SELA := Vector2(168, 121)    # no quadro de 336 x 280
 const K := 0.95
 const ASSENTO := 6.0               # a sela fica isto abaixo da origem de quem está sentado (px)
+const ASSENTO_MONTADO := -12.0     # o mesmo na pose de montar, com uma perna de cada lado
 const ALTO := -88.0                # as garras ficam acima do chão
 const CHEGA := 0.62                # quanto ela leva para descer até a pessoa
 const SALTO := 0.40                # a pessoa sai do chão
@@ -101,6 +102,7 @@ func _process(d: float) -> void:
 		_virou = 0.8
 		_cena.soltar(3, -vis.position.y, 46.0)
 	var lado := roundi(_dir) % 8
+	vis.montado = true
 	vis.sentado = lado * 2.0 if montado else -1.0
 	var ac := (_vel.x - vel_antes.x) / d / 234.0
 	_incl = lerpf(_incl, clampf(ac * 0.07, -0.16, 0.16), 1.0 - exp(-d * 5.0))
@@ -128,7 +130,7 @@ func _process(d: float) -> void:
 	var quadro := lado * 8 + int(_fase) % 8
 	for s: Sprite2D in [_tras, _frente]:
 		s.frame = quadro
-		s.position = Vector2(0, ASSENTO) + onde
+		s.position = Vector2(0, ASSENTO_MONTADO if vis.cavalga() else ASSENTO) + onde
 		s.scale = Vector2.ONE * K
 		s.modulate = Color(lerpf(0.45, 1.0, 1.0 - k), lerpf(0.52, 1.0, 1.0 - k), lerpf(0.72, 1.0, 1.0 - k), na)      # sai do escuro
 	if _frente.get_index() != vis.get_child_count() - 1:
@@ -166,6 +168,7 @@ func _exit_tree() -> void:
 		_cena.acabar()
 	if is_instance_valid(dono) and is_instance_valid(dono.visual):
 		dono.visual.sentado = -1.0
+		dono.visual.montado = false
 		dono.visual.rotation = 0.0
 		_sem_sombra(false)
 	queue_free()

@@ -2,7 +2,7 @@
 # (usado por camadas.py na animação "sit"). O ponto (0, 0, 0) é o centro da nuvem; ela é recorte: some o que
 # ficar dentro dela. Dois quadros por direção: 0 = a direção do jogo, 1 = meio caminho até a próxima.
 # A nuvem vem de primordial_vento_pecas.py (nuvem.blend); o caminho vai na variável de ambiente NUVEM.
-import bpy, math, os
+import bpy, bmesh, math, os
 import numpy as np
 from mathutils import Vector, Matrix
 from mathutils.bvhtree import BVHTree
@@ -12,6 +12,7 @@ V = Vector
 TAU = 2 * math.pi
 ALTO = 0.43      # altura do assento acima do centro da nuvem
 DESCE = 0.25     # o desenho desce isto na tela (metros) para o cajado das costas caber no quadro
+DESCE_M = 0.13   # o mesmo na pose de montar: os pés ficam mais baixos
 
 
 def chao(di):
@@ -39,7 +40,19 @@ def _bvh(objs):
     return BVHTree.FromPolygons(vs, fs)
 
 
+def lombo():
+    """Recorte de quem monta: o corpo do bicho e um pano em pé no meio dele, que esconde a perna do outro lado."""
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=28, v_segments=14, radius=1.0, matrix=Matrix.Translation((-.10, 0, ALTO - .235)) @ Matrix.Diagonal((.80, .215, .235, 1)))
+    bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Translation((0, 0, ALTO - .85)) @ Matrix.Diagonal((1.7, .05, 1.25, 1)))
+    me = bpy.data.meshes.new("lombo"); bm.to_mesh(me); bm.free()
+    o = bpy.data.objects.new("lombo", me); bpy.context.scene.collection.objects.link(o); o.is_holdout = True
+    return o
+
+
 class Sentado:
+    montado = False      # True = pose de montar ("ride"): uma perna de cada lado do bicho e as mãos na rédea
+
     def __init__(self, R, MAOS, pecas, estilo):
         self.R, self.M, self.arm, self.estilo = R, MAOS, R.arm, estilo
         with bpy.data.libraries.load(os.environ["NUVEM"]) as (de, para):
@@ -61,7 +74,7 @@ class Sentado:
             o.hide_render = True
         sc = bpy.context.scene
         self.cam_y = sc.camera.data.shift_y
-        sc.camera.data.shift_y += DESCE / sc.camera.data.ortho_scale
+        sc.camera.data.shift_y += (DESCE_M if self.montado else DESCE) / sc.camera.data.ortho_scale
 
     def acabar(self):
         if self.pano:
@@ -93,12 +106,13 @@ class Sentado:
         Q = Matrix.Rotation(R.pivot.rotation_euler.z, 3, "Z")
         b, pb, at, base = arm.data.bones, arm.pose.bones, bpy.context.view_layer.update, maos._base
         rest = {x.name: x.matrix_local.copy() for x in b}
+        mt = self.montado
 
         def por(n, cabeca, rot):
             pb[n].matrix = Matrix.Translation(cabeca) @ (rot @ rest[n].to_3x3()).to_4x4()
             at()
         por("pelvis", Q @ V((0, .06, ALTO + .115)), Q @ Matrix.Rotation(math.radians(8), 3, "X"))
-        for n, g in (("spine_01", -4), ("spine_02", -6), ("spine_03", -2)):
+        for n, g in (("spine_01", -4), ("spine_02", -6), ("spine_03", -2)):      # o tronco é igual nas duas poses: capacete, cabelo e mochila servem nas duas
             por(n, pb[n].head.copy(), Q @ Matrix.Rotation(math.radians(g), 3, "X"))
         joelho = {}
         for s, x in (("l", 1), ("r", -1)):
@@ -106,17 +120,17 @@ class Sentado:
             H = pb[co].head.copy()
             L1 = (b[ca].head_local - b[co].head_local).length
             L2 = (b[pe].head_local - b[ca].head_local).length
-            k = H + (Q @ V((x * .80, -.60, -.08 + .02 * x)).normalized()) * L1
-            alvo = Q @ V((-x * .10, -.36 - .06 * (x < 0), ALTO + .06 + .05 * (x < 0)))
+            k = H + (Q @ (V((x * .50, -.72, -.42)) if mt else V((x * .80, -.60, -.08 + .02 * x))).normalized()) * L1
+            alvo = k + Q @ V((-x * .02, .17, -1.0)) if mt else Q @ V((-x * .10, -.36 - .06 * (x < 0), ALTO + .06 + .05 * (x < 0)))
             d = (alvo - k).normalized()
             frente = V((0, -1, 0))
             por(co, H, base(k - H, Q @ V((0, 0, 1))) @ base(b[ca].head_local - b[co].head_local, frente).inverted())
-            por(ca, k, base(d, Q @ V((x * .3, -.6, .5))) @ base(b[pe].head_local - b[ca].head_local, frente).inverted())
-            por(pe, k + d * L2, base(Q @ V((-x * .85, -.10, -.35)), Q @ V((0, -.8, .4))) @ base(V((0, -1, -.2)), V((0, 0, 1))).inverted())
+            por(ca, k, base(d, Q @ (V((x * .15, -1, 0)) if mt else V((x * .3, -.6, .5)))) @ base(b[pe].head_local - b[ca].head_local, frente).inverted())
+            por(pe, k + d * L2, base(Q @ (V((x * .22, -1, -.02)) if mt else V((-x * .85, -.10, -.35))), Q @ (V((0, 0, 1)) if mt else V((0, -.8, .4)))) @ base(V((0, -1, -.2)), V((0, 0, 1))).inverted())
             joelho[s] = k
         for s, x in (("l", 1), ("r", -1)):          # mãos pousadas nos joelhos
             O = pb["upperarm_" + s].head
-            m = joelho[s] + Q @ V((-x * .07, .10, .13))
+            m = Q @ V((x * .075, -.36 - .02 * x, ALTO + .36)) if mt else joelho[s] + Q @ V((-x * .07, .10, .13))      # montado: as duas na rédea
             M.braco(s, Q, Q.inverted() @ (m - O), V((x * .9, .35, -.5)), V((x * .35, -.85, -.40)), V((0, -.35, -1)))
             if s == "l" and M.com_escudo:
                 M.dedos(s, (68, 82, 60), (18, 34, 34))
@@ -159,10 +173,11 @@ class Sentado:
     def colo(self, Q):
         """pano caído sobre as pernas cruzadas: superfície por cima delas, alisada, com pregas"""
         RX, RY, RF, so_frente = self.forma
+        if self.montado: RX, RF = RX * .80, RF * .70
         bv = _bvh([self.R.body, self.nuvem])
         NR, NA = 26, 96
         z, xy = np.zeros((NR, NA)), np.zeros((NR, NA, 2))
-        piso = ALTO + .015
+        piso = ALTO - (.30 if self.montado else -.015)      # montado, o pano cai dos dois lados do bicho
         for i in range(NR):
             for j in range(NA):
                 a, r = TAU * j / NA, (i / (NR - 1)) ** .85
@@ -170,7 +185,7 @@ class Sentado:
                 x, y = RX * r * math.cos(a), .02 + (RY + RF * f) * r * math.sin(a) - .12 * f * r
                 xy[i, j] = x, y
                 p = Q @ V((x, y, 0))
-                h = bv.ray_cast(V((p.x, p.y, ALTO + .26)), V((0, 0, -1)))[0]
+                h = bv.ray_cast(V((p.x, p.y, ALTO + (.20 if self.montado else .26))), V((0, 0, -1)))[0]
                 z[i, j] = max(piso, h.z) if h else piso
         z0 = z.copy()
         for _ in range(9):

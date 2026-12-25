@@ -10,6 +10,7 @@ const FRENTE := "res://assets/vf/magia/necro_dragaof.webp"
 const SELA := Vector2(168, 126)    # no quadro de 336 x 280
 const K := 0.95
 const ASSENTO := 9.0               # a sela fica isto abaixo da origem de quem está sentado (px)
+const ASSENTO_MONTADO := -10.0     # o mesmo na pose de montar, com uma perna de cada lado
 const SENTA := 0.30
 const SUBIDA := -88.0              # as garras ficam acima do chão
 
@@ -84,6 +85,7 @@ func _process(d: float) -> void:
 		quer = float(Iso.DIRS.find(dono.facing))
 	_dir = fposmod(_dir + (fposmod(quer - _dir + 4.0, 8.0) - 4.0) * (1.0 - exp(-d * 11.0)), 8.0)
 	var lado := roundi(_dir) % 8
+	vis.montado = true
 	vis.sentado = lado * 2.0 if _t >= SENTA else -1.0
 	var ac := (_vel.x - vel_antes.x) / d / 234.0
 	_incl = lerpf(_incl, clampf(ac * 0.06, -0.14, 0.14), 1.0 - exp(-d * 6.0))
@@ -95,7 +97,7 @@ func _process(d: float) -> void:
 	var na := clampf((_t - 0.12) / 0.35, 0.0, 1.0)
 	for s in [_tras, _frente]:
 		s.frame = lado * 8 + q
-		s.position = Vector2(0, ASSENTO)
+		s.position = Vector2(0, ASSENTO_MONTADO if vis.cavalga() else ASSENTO)
 		s.scale = Vector2.ONE * K * (0.6 + 0.4 * na)
 		s.modulate.a = na
 	if _frente.get_index() != vis.get_child_count() - 1:
@@ -130,6 +132,7 @@ func _exit_tree() -> void:
 			n.queue_free()
 	if is_instance_valid(dono) and is_instance_valid(dono.visual):
 		dono.visual.sentado = -1.0
+		dono.visual.montado = false
 		dono.visual.rotation = 0.0
 		_sem_sombra(false)
 	queue_free()

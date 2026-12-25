@@ -161,6 +161,10 @@ func _play(sp: AnimatedSprite2D, it: EquipmentItem, anim: String, dir: String, f
 
 func update_pose(dir: String, anim: String, frame: int, pose: Dictionary) -> void:
 	_pose = pose
+	var sobe := Vector2.ZERO
+	if anim == "ride" and item != null and not item.supports("ride"):      # usa a pose sentada, na altura de quem monta
+		anim = "sit"
+		sobe = CharacterVisual.MONTAR_SOBE
 	_play(_lay_spr, _lay, anim, dir, frame)
 	_play(_lay_ac_spr, _lay_ac, anim, dir, frame)
 	if _fx != null:
@@ -176,7 +180,7 @@ func update_pose(dir: String, anim: String, frame: int, pose: Dictionary) -> voi
 			_sprite.frame = frame % maxi(1, _sprite.sprite_frames.get_frame_count(anim_name))
 		else:
 			_sprite.visible = false
-		position = item.dir_offsets.get(dir, Vector2.ZERO)
+		position = item.dir_offsets.get(dir, Vector2.ZERO) + sobe
 	elif slot == -1 or not body_colors.get("sprite_body", false):
 		# anel e amuleto no corpo em sprites não têm folha: redesenhar toda pose não pinta nada
 		queue_redraw()
