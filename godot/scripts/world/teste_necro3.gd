@@ -117,11 +117,12 @@ static func run(ilha, p: Player, parte: String, saida: String, bicho: Callable, 
 		await tira.call("marca", 0, [200, 400, 700, 1100, 1500])
 		var sm = p.summons.values()[0]
 		var h0: float = a.hp
+		var normal := 1000.0 * p.NecroEstados.equip(p) * lerpf(1.0, p.NecroEstados.GRUPO_X, clampf((p.level - 72) / 180.0, 0.0, 1.0))
 		a.take_damage(1000, sm)
 		var dela: float = h0 - a.hp
 		h0 = a.hp
 		a.take_damage(1000, p)
-		confere.call(is_equal_approx(dela, 2000.0) and is_equal_approx(h0 - a.hp, 1000.0), "1000 da invocação viram %d; do jogador, %d" % [int(dela), int(h0 - a.hp)])
+		confere.call(absf(dela - normal * 2.0) <= 2.0 and is_equal_approx(h0 - a.hp, 1000.0), "1000 da invocação viram %d; do jogador, %d" % [int(dela), int(h0 - a.hp)])
 		confere.call(not G3.vale_atacar(p, G.MARCA, {}), "o automático espera a marca acabar")
 		a._die(p)
 		await tira.call("marca_p", 0, [150, 350, 800])

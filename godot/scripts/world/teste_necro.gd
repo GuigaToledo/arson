@@ -818,6 +818,8 @@ static func _novas(ilha, p: Player, saida: String, falhas: Array) -> void:
 		confere.call(not esp._sem and esp._cabeca.visible, "e ganha outra")
 		confere.call(m9.has_meta("vapor"), "vapor no monstro que outro envenenou")
 		esp.queue_free()
+		Settings.auto["summon_agressivo"] = false
+		V.doentes.clear()
 		p.level = 36
 		p._recalc()
 		limpa.call()

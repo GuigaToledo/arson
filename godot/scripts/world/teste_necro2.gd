@@ -53,6 +53,12 @@ static func run(ilha, p: Player, parte: String, _saida: String, bicho: Callable,
 		p.hp = p.max_hp
 		p.global_position = casa
 		await espera.call(3.0)
+		p.level = 68               # a morte refaz o nível pela experiência guardada
+		p._recalc()
+		p.hp = p.max_hp
+		p.visual.modulate = Color.WHITE
+		p.global_position = casa
+		await espera.call(0.3)
 		lanca.call(G.CORVOS)
 		await espera.call(0.8)
 		var la: Vector2 = casa + Vector2(0, 900)
@@ -62,6 +68,7 @@ static func run(ilha, p: Player, parte: String, _saida: String, bicho: Callable,
 		p.global_position = casa
 		await espera.call(0.5)
 	if parte in ["", "casulo"]:
+		print("CASULO em ", Iso.to_grid(p.global_position), " nivel ", p.level, " seguro ", Rules.is_safe(p.global_position))
 		var l := []
 		for i in 5:
 			l.append(bicho.call(i, Vector2.from_angle(TAU * i / 5.0) * Vector2(130, 65)))
@@ -146,6 +153,7 @@ static func run(ilha, p: Player, parte: String, _saida: String, bicho: Callable,
 		p.foe = null
 		confere.call(not lanca.call(G.CRANIOS), "sem inimigo por perto não gasta nada")
 	if parte in ["", "pacto"]:
+		var casa: Vector2 = p.global_position
 		p.hp = p.max_hp
 		p.level = 400
 		p._recalc()
@@ -188,6 +196,9 @@ static func run(ilha, p: Player, parte: String, _saida: String, bicho: Callable,
 		p._die("Boneco")
 		await espera.call(0.3)
 		confere.call(_cenas(p, Fx.Pacto).is_empty(), "o pacto acaba com a morte")
+		await espera.call(3.0)     # renasce na cidade, onde nada fere: volta para o campo
+		p.global_position = casa
+		p.visual.modulate = Color.WHITE
 		p.dead = false
 		p.caido_t = 0.0
 		p.hp = p.max_hp
