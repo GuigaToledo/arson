@@ -133,6 +133,10 @@ static func _g(col: Color) -> Color:
 	return Color(l * 0.62, l * 0.6, l * 0.58, col.a)
 
 
+static func _mont_icone(qual: String) -> Texture2D:
+	return load("res://assets/vf/montaria/montaria_%s_icone.webp" % qual)
+
+
 ## Ícone de uma magia primordial: fundo da cor dela e um símbolo simples.
 static func _prim_icone(n: CanvasItem, r: Rect2, nome: String, classe: String, t: float) -> void:
 	if NecroIcones.ICONES.has("prim:" + nome):

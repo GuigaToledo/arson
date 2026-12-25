@@ -362,7 +362,7 @@ func _repassar(u: String, s: Dictionary, exceto: String) -> void:
 	if exceto != "":
 		_conns[exceto]["g"] = onde
 	# o que muda o tempo todo vai curto ("q"); a ficha inteira só quando algo nela muda (e no resumo de cada segundo)
-	var resto: int = [s.eq, s.d, s.k, s.sf, s.l, s.c, s.iv, s.pt, s.sh, s.shp, s.n, s.get("gm", 0)].hash()
+	var resto: int = [s.eq, s.d, s.k, s.sf, s.l, s.c, s.iv, s.pt, s.sh, s.shp, s.n, s.get("gm", 0), s.get("mt", ""), s.get("pv", 0)].hash()
 	var inteiro: bool = int(_resto.get(u, 0)) != resto
 	_resto[u] = resto
 	var m1 := ""

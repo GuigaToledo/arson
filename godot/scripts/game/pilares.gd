@@ -21,9 +21,9 @@ const PILARES := {
 	"agua": {"nome": "Água", "base": "agua", "evolucao": "gelo", "legado": "agua",
 		"prim": ["prim:eco", "prim:transposicao", "prim:dizimo"], "marcos": [71, 81, 91], "central": "prim:fenda"},
 	"vento": {"nome": "Vento", "base": "vento", "evolucao": "raio", "legado": "vento",
-		"prim": ["prim:colapso", "prim:caos", "prim:aceleracao"], "marcos": [71, 81, 91], "central": "prim:voar"},
+		"prim": ["mont:lhama", "prim:colapso", "prim:caos", "prim:aceleracao"], "marcos": [71, 81, 91], "central": "prim:voar"},
 	"natureza": {"nome": "Natureza", "base": "natureza", "evolucao": "terra", "legado": "terra",
-		"prim": ["prim:singularidade", "prim:materia", "prim:genese", "prim:coruja"], "marcos": [71, 81, 91], "central": "prim:escudo"},
+		"prim": ["mont:tigre", "prim:singularidade", "prim:materia", "prim:genese", "prim:coruja"], "marcos": [71, 81, 91], "central": "prim:escudo"},
 	"luz": {"nome": "Luz", "base": "luz", "evolucao": "", "legado": "",
 		"prim": ["prim:refracao", "prim:morte", "prim:silencio"], "marcos": [76, 86, 96], "central": "prim:renasc"},
 }
@@ -61,6 +61,8 @@ const ORDEM := ["luz", "fogo", "vento", "natureza", "agua"]
 const CATACLISMO := "prim:cata"
 ## A montaria do Druida: só dele, nem o Mago antigo tem.
 const CORUJA := "prim:coruja"
+## Montarias do nível 50 (world/montaria.gd): cada classe tem a sua.
+const MONTARIAS := {"arcanista": "mont:lhama", "druida": "mont:tigre", "necromancer": "mont:cavalo"}
 
 ## Magias novas (ainda não existem no jogo; números a validar): id -> [nome, tipo, mana, recarga, base, por nível].
 const NOVAS := {
@@ -76,6 +78,8 @@ static func ordem(vocacao: String) -> Array:
 
 ## Esta classe pode usar esta magia? (o nível é conferido à parte)
 static func permitida(id: String, vocacao: String) -> bool:
+	if id.begins_with("mont:"):
+		return str(MONTARIAS.get(vocacao, "")) == id
 	if vocacao == "necromancer" or id.begins_with("necro:"):
 		return vocacao == "necromancer" and (VOCACOES.necromancer.so as Array).has(id)
 	if not VOCACOES.has(vocacao) or id == CATACLISMO:

@@ -432,6 +432,11 @@ func _process(delta: float) -> void:
 	var gp: Vector2 = Iso.to_grid(pl.global_position)
 	var no_alto: bool = pl.no_alto   # voando por cima dos telhados: não entra em casa nenhuma
 	var inside := not no_alto and gp.x > og.x + 0.1 and gp.x < og.x + rect.size.x - 0.1 and gp.y > og.y + 0.1 and gp.y < og.y + rect.size.y - 0.05
+	if inside:      # na porta quem está montado desce (world/montaria.gd)
+		pl.set_meta("dentro_de_casa", self)
+		pl.MontariaDe.descer(pl)
+	elif pl.has_meta("dentro_de_casa") and pl.get_meta("dentro_de_casa") == self:
+		pl.remove_meta("dentro_de_casa")
 	var alvo := 0.0 if inside else (0.38 if not no_alto and _atras(pl.global_position) else 1.0)
 	var f := move_toward(_fade, alvo, delta * 3.5)
 	if f != _fade:

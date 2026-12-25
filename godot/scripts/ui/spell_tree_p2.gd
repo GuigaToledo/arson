@@ -19,6 +19,12 @@ static func icon(n: CanvasItem, r: Rect2, id: String, classe: String, ok: bool, 
 		_frame(n, r, ok)
 		_gray = false
 		return
+	if el == "mont":
+		n.draw_texture_rect(_mont_icone(parts[1]), r, false, Color.WHITE if ok else Color(0.42, 0.42, 0.45))
+		_gray = not ok
+		_frame(n, r, ok)
+		_gray = false
+		return
 	if el == "prim":
 		_gray = not ok
 		_prim_icone(n, r, parts[1], classe, t)

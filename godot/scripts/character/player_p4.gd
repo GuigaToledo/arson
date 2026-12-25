@@ -75,6 +75,7 @@ func _respawn() -> void:
 
 
 func _morrer(src: String) -> void:
+	MontariaDe.descer(self, false)
 	dead = true
 	hp = 0.0
 	foe = null

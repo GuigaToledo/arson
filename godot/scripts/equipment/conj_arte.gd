@@ -11,6 +11,13 @@ const BASE := "https://github.com/guigatoledo/arson/releases/download/conjuntos/
 const LOCAL := "res://assets/classe/pacotes/%s.conj"
 const PASTA := "user://conjuntos"
 const LISTA := "res://data/conjuntos_pacotes.json"
+## Quadros da pose sentada (0 a 15) que saíram da produção com a parte de cima cortada: no lugar deles entra o inteiro mais perto.
+## Sai daqui quando a pose for redesenhada (ferramentas/sprites3d/conjunto_classe.py).
+const SENTADO_CORTADO := {"arcanista_1": [0, 4, 8], "arcanista_125": [0, 8], "arcanista_150": [12], "arcanista_200": [0, 8], "arcanista_225": [0, 8],
+	"arcanista_250": [8], "arcanista_350": [0, 8], "arcanista_425": [0, 4, 5], "arcanista_50": [0, 4, 8], "druida_1": [0, 1, 4, 8], "druida_25": [4, 5],
+	"druida_300": [4, 5], "druida_75": [4], "necromancer_1": [0, 1, 4], "necromancer_100": [0, 1, 4, 8], "necromancer_150": [3, 4, 5],
+	"necromancer_175": [3, 5, 8], "necromancer_200": [4, 5], "necromancer_25": [0, 1, 4, 8], "necromancer_275": [0, 3, 5, 8], "necromancer_325": [5, 12],
+	"necromancer_400": [12], "necromancer_50": [0, 1, 4, 5, 8], "necromancer_75": [0, 1, 4, 8]}
 const GUARDA := 60      # folhas abertas ao mesmo tempo (as vestidas nunca somem: quem usa segura a imagem)
 
 ## Muda a cada folha que termina de abrir (os retratos usam para se refazer).
@@ -139,6 +146,14 @@ static func folha(chave: String) -> EquipmentItem:
 	return _folhas.get(chave)
 
 
+static func sentado_inteiro(conj: String, quadro: int) -> int:
+	var ruins: Array = SENTADO_CORTADO.get(conj, [])
+	for passo: int in [0, 1, -1, 2, -2, 3]:
+		if not ruins.has(posmod(quadro + passo, 16)):
+			return posmod(quadro + passo, 16)
+	return quadro
+
+
 static func _montar(chave: String, imgs: Array) -> EquipmentItem:
 	var d: Dictionary = _cab[chave.get_slice("/", 0)].folhas[chave.get_slice("/", 1)]
 	var tex := imgs.map(func(im): return ImageTexture.create_from_image(im))
@@ -156,6 +171,8 @@ static func _montar(chave: String, imgs: Array) -> EquipmentItem:
 			sf.set_animation_loop(nm, anim != "death")
 			for q in n:
 				var j: Array = rec[di * n + q]
+				if anim == "sit" and n == 2 and chave.ends_with("/completo"):
+					j = rec[sentado_inteiro(chave.get_slice("/", 0), di * 2 + q)]
 				var at := AtlasTexture.new()
 				at.atlas = tex[int(info.img)]
 				at.region = Rect2(j[0], j[1], j[2], j[3])

@@ -272,6 +272,9 @@ func suspeito(u: String, texto: String) -> void:
 
 
 ## Quem o chefe persegue: o convidado mostra a barra de vida dele só enquanto for ele.
+const MontariaDe := preload("res://scripts/world/montaria.gd")
+
+
 func _mira(m) -> String:
 	var alvo = null if m.dead else m.jogador_alvo()
 	return uid if alvo != null and alvo == player else (str(alvo.uid) if alvo is RemotePlayer else "")
@@ -292,7 +295,7 @@ func _enviar_eu() -> void:
 		"shf": snappedf(player.shield_hp / maxf(1.0, player.shield_max), 0.01) if player.shield_hp > 0.0 else 0.0,
 		"f": player.facing, "a": voando if not player.dead and voando != "" else player.anim, "n": player.display_name, "eq": eq,
 		"d": player.dead, "k": int(ceil(player.caido_t)) if player.caido_t > 0.0 else 0, "sf": Rules.is_safe(player.global_position),
-		"mt": Nuvem.montaria_na_rede(player) if not player.dead else "", "l": player.level, "c": player.classe, "hp": int(round(player.hp * 100.0 / player.max_hp)),
+		"mt": Nuvem.montaria_na_rede(player) + MontariaDe.na_rede(player) if not player.dead else "", "l": player.level, "c": player.classe, "hp": int(round(player.hp * 100.0 / player.max_hp)),
 		"mp": int(round(player.mp * 100.0 / maxf(1.0, player.max_mp))), "iv": player.invis, "pt": player.grupo, "pv": player.pvp,
 	})
 

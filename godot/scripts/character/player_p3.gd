@@ -237,6 +237,24 @@ func fracao_escudo(els: Array) -> float:
 	return 0.6 if str(els[0]) == elem_b() else 0.3
 
 
+## Monta (ou vira o tigre) e, montado, desce. Voando, pousa antes; dentro de casa não dá.
+func _montar(id: String) -> void:
+	if MontariaDe.de(self) != null:
+		MontariaDe.descer(self)
+		return
+	if has_meta("dentro_de_casa") and is_instance_valid(get_meta("dentro_de_casa")):
+		_msg("Aqui dentro não cabe", Color(1.0, 0.8, 0.55))
+		return
+	if float(nbuf.get("trono", 0.0)) > 0.0:
+		return
+	if voando:
+		_prim().pousar()
+	var oficio = get("mineracao")
+	if oficio != null and is_instance_valid(oficio):
+		oficio.parar()
+	MontariaDe.chamar(self, id.get_slice(":", 1))
+
+
 ## Lança uma magia pelo id. Mira: no alvo se houver; senão na posição indicada; senão à frente.
 func cast_spell(id: String, world_pos = null) -> void:
 	if dead or id == "":
@@ -246,6 +264,9 @@ func cast_spell(id: String, world_pos = null) -> void:
 		return
 	if not spell_unlocked(id):
 		_msg("%s: requer %s" % [s.nome, spell_req(id)])
+		return
+	if s.type == "montaria":
+		_montar(id)
 		return
 	if s.type == "necro":
 		load("res://scripts/game/necromante.gd").lancar(self, id, s)

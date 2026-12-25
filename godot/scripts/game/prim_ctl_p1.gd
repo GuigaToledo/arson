@@ -242,6 +242,7 @@ func _voar() -> bool:
 	if pl.voando:
 		pousar()
 		return false
+	pl.MontariaDe.descer(pl, false)
 	pl.voando = true
 	_telhado.comecar(pl)
 	_mask_antes = pl.collision_mask

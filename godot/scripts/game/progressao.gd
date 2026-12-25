@@ -23,6 +23,7 @@ const ORDEM := {
 		"necro:pacto", "necro:cegueira", "necro:costelas", "necro:manto", "necro:hemorragia", "necro:marca", "necro:muralha", "necro:mare", "necro:olho", "necro:fome",
 		"necro:podridao", "necro:cemiterio", "necro:banquete", "necro:ceifa", "necro:procissao", "necro:noite", CHAMADO],
 }
+const NIVEL_MONTARIA := 50
 const NIVEIS_PRIM := [250, 264, 277, 291, 305, 318, 332, 345, 359, 373, 386, 400]
 ## O Druida tem uma a mais (24/12/2026): a coruja abre com as montarias das outras classes, no 359, e a Fenda vem logo depois.
 const NIVEIS_PRIM_DRUIDA := [250, 264, 277, 291, 305, 318, 332, 345, 359, 366, 373, 386, 400]
@@ -61,6 +62,8 @@ static func nivel(id: String, vocacao: String, kit := "", n := 1) -> int:
 		return int(NIVEIS_CHAMADO[clampi(n, 1, 12) - 1]) if vocacao == "necromancer" else NUNCA
 	if id == "prim:cata":
 		return 400
+	if id.begins_with("mont:"):
+		return NIVEL_MONTARIA if str(Pilares.MONTARIAS.get(vocacao, "")) == id else NUNCA
 	if id.begins_with("prim:"):
 		var k: int = (PRIMS[vocacao] as Array).find(id)
 		return int((NIVEIS_PRIM_DRUIDA if vocacao == "druida" else NIVEIS_PRIM)[k]) if k >= 0 else NUNCA
@@ -83,7 +86,7 @@ static func maximo(id: String) -> int:
 static func grau(id: String, vocacao: String, kit: String, nivel_pl: int) -> int:
 	if nivel_pl < nivel(id, vocacao, kit):
 		return 0
-	if id.begins_with("prim:") or id.get_slice("@", 0).ends_with(":5") and not id.begins_with("luz"):
+	if id.begins_with("prim:") or id.begins_with("mont:") or id.get_slice("@", 0).ends_with(":5") and not id.begins_with("luz"):
 		return MAX
 	var g := 1
 	while g < maximo(id) and nivel_pl >= nivel(id, vocacao, kit, g + 1):
@@ -103,7 +106,7 @@ static func novidades(vocacao: String, de: int, ate: int) -> Array:
 
 ## Magias da classe que cabem na barra, na ordem em que abrem.
 static func da_classe(vocacao: String) -> Array:
-	return ORDEM.get(vocacao, []) + INVOCACOES.get(vocacao, {}).keys() + PRIMS.get(vocacao, [])
+	return ORDEM.get(vocacao, []) + INVOCACOES.get(vocacao, {}).keys() + ([Pilares.MONTARIAS[vocacao]] if Pilares.MONTARIAS.has(vocacao) else []) + PRIMS.get(vocacao, [])
 
 
 ## Próximo nível em que esta magia melhora (0 se já está completa).

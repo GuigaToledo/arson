@@ -74,8 +74,14 @@
  {
   "nome": "Refúgio da Selva",
   "area": "Fortaleza do Lorde",
-  "monstros": [],
-  "lider": "",
+  "monstros": [
+   "orc",
+   "orc_xama",
+   "orc",
+   "orc_xama",
+   "orc"
+  ],
+  "lider": "chefe_orc",
   "titulo": "Sombra da Selva",
   "pos": [
    399.5,
@@ -86,8 +92,14 @@
  {
   "nome": "Posto de Guerra",
   "area": "Montanhas do Dragão de Pedra",
-  "monstros": [],
-  "lider": "",
+  "monstros": [
+   "golem_lava",
+   "golem",
+   "golem_lava",
+   "tecela_rochosa",
+   "golem"
+  ],
+  "lider": "golem_lava",
   "titulo": "Capitão Druk",
   "pos": [
    225.5,
@@ -98,13 +110,145 @@
  {
   "nome": "Ninho de Cinzas",
   "area": "Abismo do Dragão Negro",
-  "monstros": [],
-  "lider": "",
+  "monstros": [
+   "demonio_menor",
+   "cao_infernal",
+   "demonio_menor",
+   "cao_infernal",
+   "demonio_menor"
+  ],
+  "lider": "demonio_menor",
   "titulo": "Guardião das Cinzas",
   "pos": [
    96.5,
    271.5
   ],
   "nivel": 154
+ },
+ {
+  "nome": "Cripta dos Lamentos",
+  "area": "Floresta Assombrada",
+  "monstros": [
+   "fantasma",
+   "esqueleto_guerreiro",
+   "carnical",
+   "fantasma",
+   "esqueleto_guerreiro"
+  ],
+  "lider": "necromante",
+  "titulo": "Vesgar, o Sem Descanso",
+  "pos": [
+   283.5,
+   173.5
+  ],
+  "nivel": 185
+ },
+ {
+  "nome": "Forja dos Condenados",
+  "area": "Caldeira Infernal",
+  "monstros": [
+   "golem_lava",
+   "demonio_menor",
+   "cao_infernal",
+   "demonio_menor",
+   "cao_infernal"
+  ],
+  "lider": "demonio_menor",
+  "titulo": "Kharn, o Carcereiro",
+  "pos": [
+   480.5,
+   181.5
+  ],
+  "nivel": 214
+ },
+ {
+  "nome": "Ruína das Vozes",
+  "area": "Ilha dos Ecos Antigos",
+  "monstros": [
+   "sentinela_ecoante",
+   "vortice_sanguineo",
+   "sentinela_ecoante",
+   "vortice_sanguineo",
+   "sentinela_ecoante"
+  ],
+  "lider": "vortice_sanguineo",
+  "titulo": "Ouvinte Partido",
+  "pos": [
+   545.5,
+   481.5
+  ],
+  "nivel": 274
+ },
+ {
+  "nome": "Relicário Rachado",
+  "area": "Ilha dos Cristais do Tempo",
+  "monstros": [
+   "cronos_eterno",
+   "golem_de_cristal",
+   "cronos_eterno",
+   "golem_de_cristal",
+   "cronos_eterno"
+  ],
+  "lider": "golem_de_cristal",
+  "titulo": "Guardião da Última Hora",
+  "pos": [
+   30.5,
+   473.5
+  ],
+  "nivel": 324
+ },
+ {
+  "nome": "Vigília dos Enforcados",
+  "area": "Ilha Etérea das Sombras",
+  "monstros": [
+   "espirito_escuro",
+   "ceifador_etereo",
+   "espirito_escuro",
+   "ceifador_etereo",
+   "espirito_escuro"
+  ],
+  "lider": "ceifador_etereo",
+  "titulo": "Carrasco sem Sombra",
+  "pos": [
+   433.5,
+   84.5
+  ],
+  "nivel": 374
+ },
+ {
+  "nome": "Ossário Congelado",
+  "area": "Ilha Pétrea do Gelo Eterno",
+  "monstros": [
+   "yeti_petreo",
+   "lobo_eterno",
+   "yeti_petreo",
+   "lobo_eterno",
+   "yeti_petreo"
+  ],
+  "lider": "lobo_eterno",
+  "titulo": "Uivo Branco",
+  "pos": [
+   172.5,
+   90.5
+  ],
+  "nivel": 424
+ },
+ {
+  "nome": "Fosso da Entropia",
+  "area": "Ilha do Caos Primordial",
+  "monstros": [
+   "guardiao_das_erupcoes",
+   "entropia_mutativa",
+   "guardiao_das_erupcoes",
+   "entropia_mutativa",
+   "guardiao_das_erupcoes"
+  ],
+  "lider": "entropia_mutativa",
+  "titulo": "Boca do Caos",
+  "pos": [
+   67.5,
+   155.5
+  ],
+  "nivel": 474
  }
 ]

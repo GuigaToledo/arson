@@ -58,6 +58,8 @@ var _aura: Node2D
 var _age := 0.0
 const LATENCIA := 0.12
 const Nuvem := preload("res://scripts/world/nuvem_voadora.gd")
+const MontariaDe := preload("res://scripts/world/montaria.gd")
+var monta_em := ""               # a montaria do nível 50 ("" = a pé)
 var montaria := false            # voa no dragão do Necromancer, não na nuvem
 var coruja := false              # voa na coruja do Druida
 var _eq_key := ""
@@ -163,6 +165,7 @@ func apply_state(s: Dictionary) -> void:
 	if montaria:
 		anim = "sit"
 	coruja = str(s.get("mt", "")) == "coruja"
+	monta_em = str(s.get("mt", "")) if MontariaDe.BICHOS.has(str(s.get("mt", ""))) and not dead else ""
 	display_name = str(s.get("n", ""))
 	if caido > 0:
 		display_name += " · caído %ds" % caido
@@ -222,6 +225,11 @@ func _physics_process(delta: float) -> void:
 		position = alvo
 	else:
 		position += to * minf(1.0, delta * 14.0)
+	if monta_em != MontariaDe.na_rede(self):
+		if monta_em == "":
+			MontariaDe.descer(self)
+		else:
+			MontariaDe.chamar(self, monta_em)
 	# voando: a nuvem ergue o corpo e o deixa sentado
 	if anim == "sit" and visible:
 		Nuvem.chamar(self, true)

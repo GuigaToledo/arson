@@ -31,6 +31,8 @@ static func _padrao(id: String, classe: String) -> Dictionary:
 	var el := parts[0]
 	if el == "necro":
 		return load("res://scripts/game/necromante.gd").spell(id)
+	if el == "mont":
+		return load("res://scripts/world/montaria.gd").spell(id)
 	if el == "prim":
 		return load("res://scripts/game/primordiais.gd").spell(id, classe)
 	# fusões: "fus:7" (pilar da classe, ids antigos) ou "fus:7@agua" (pilar escolhido: o Mago usa todos)

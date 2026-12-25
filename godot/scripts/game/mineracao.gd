@@ -55,6 +55,7 @@ func _ready() -> void:
 
 ## Tocou numa rocha: vai até ela ou começa já.
 func tocar(r: Node2D) -> void:
+	pl.MontariaDe.descer(pl)      # as mãos ficam livres para a ferramenta
 	_soltar()
 	rocha = r
 	_prof = str(r.metal.get("prof", "mineracao"))

@@ -18,6 +18,8 @@ const FERRAMENTAS := {"mine": "picareta", "chop": "machado", "forge": "martelo",
 	"quill": "pena", "scrape": "raspador", "weave": "lancadeira", "reap": "foice", "hoe": "enxada"}
 ## Voando na nuvem (nuvem_voadora.gd): direção em 16 avos de volta; menor que 0 = de pé.
 var sentado := -1.0
+## Transformado (o tigre do Druida, world/montaria.gd): o corpo não aparece, quem aparece é o bicho.
+var oculto := false
 var na_mao := ""  # ferramenta empunhada agora ("" = o equipamento normal)
 ## Camada extra desenhada na frente (capuz/manto da capa).
 const CAPE_FRONT := 100
@@ -365,7 +367,10 @@ func _tick_inner(delta: float, new_dir: String, new_anim: String, speed: float) 
 		visible = false
 		_draw_acc = 1.0
 		return
-	visible = true
+	visible = not oculto
+	if oculto:
+		_draw_acc = 1.0
+		return
 	_draw_acc += delta
 	if _draw_acc < 1.0 / (draw_hz if is_main else minf(draw_hz, Settings.anim_hz())):
 		return

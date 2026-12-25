@@ -107,6 +107,7 @@ var _talk: Node2D = null
 # ------------------------------------------------------------ progresso
 const Series := preload("res://scripts/equipment/item_series.gd")
 const Registro := preload("res://scripts/game/registro.gd")
+var MontariaDe: GDScript = load("res://scripts/world/montaria.gd")      # load: ela conhece Actor, e preload aqui daria a volta
 const Posses := preload("res://scripts/game/posses.gd")
 
 ## Game Master: multiplicadores de velocidade e de dano (1 = normal; só o GM mexe nisto).
@@ -525,6 +526,8 @@ func _recalc() -> void:
 		sombrio[k] = int(g.get(k, 0)) if vocacao == "necromancer" else 0
 	var v := (1.0 + float(g.get("velocidade", 0)) / 100.0) * Ajustes.classe(classe, "velocidade") * gm_vel
 	v *= 1.0 + 0.01 * float(level - 1)  # pedido: a velocidade total sobe 1% a cada nível
+	if MontariaDe.de(self) != null:
+		v *= MontariaDe.RAPIDO
 	walk_speed = 120.0 * v
 	run_speed = 210.0 * v
 	hp = minf(hp, max_hp)

@@ -21,7 +21,7 @@ static func linha(id: String, vocacao: String) -> int:
 		return -1
 	var el := id.get_slice(":", 0)
 	var pid := ""
-	if el == "prim":
+	if el == "prim" or el == "mont":
 		for k: String in Pilares.PILARES:
 			if (Pilares.PILARES[k].prim as Array).has(id) or str(Pilares.PILARES[k].central) == id:
 				pid = k

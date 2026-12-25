@@ -14,7 +14,7 @@ var lider: Monster
 var player: Player
 var aberto := false
 var bau: Prop
-var _t := 0.0
+var desenho: Node2D               # world/bau_fx.gd, preso à peça que tem a colisão
 var _scan := 0.0
 var _luz: PointLight2D
 
@@ -33,6 +33,11 @@ func _ready() -> void:
 	_luz = LightKit.make(Color(1.0, 0.8, 0.35), 0.0, 0.5, false, 0.1)
 	_luz.position = Vector2(0, -18)
 	add_child(_luz)
+	if bau:
+		desenho = preload("res://scripts/world/bau_fx.gd").new(nivel)
+		_luz.color = desenho.cor
+		bau.self_modulate.a = 0.0
+		bau.add_child(desenho)
 
 
 ## Baú esperando alguém abrir.
@@ -41,21 +46,19 @@ func pronto() -> bool:
 
 
 func _process(delta: float) -> void:
-	_t += delta
 	_scan -= delta
 	if _scan > 0.0:
-		if pronto():
-			queue_redraw()
 		return
 	_scan = 0.2
 	if aberto and lider != null and is_instance_valid(lider) and not lider.dead:
 		aberto = false
-		if bau:
-			bau.modulate = Color.WHITE
+		if desenho:
+			desenho.fechar()
 	var p := pronto()
 	_luz.energy = 0.7 if p else 0.0
 	_luz.base_energy = _luz.energy
-	queue_redraw()
+	if desenho:
+		desenho.pronto(p)
 	if p and player != null and not player.dead and Rules.gdist(global_position, player.global_position) <= ALCANCE:
 		abrir()
 
@@ -65,8 +68,8 @@ func abrir() -> void:
 	aberto = true
 	_luz.energy = 0.0
 	_luz.base_energy = 0.0
-	if bau:
-		bau.modulate = Color(0.55, 0.5, 0.45)
+	if desenho:
+		desenho.abrir(player)
 	var ouro := randi_range(40, 70) + nivel * 8
 	player.gold += ouro
 	CombatText.add(global_position + Vector2(0, -90), "Baú de %s: +%d ouro" % [nome, ouro], Color(1, 0.85, 0.35), true)
@@ -121,14 +124,3 @@ func _dar_item() -> void:
 		player.give_item(ItemVariants.sortear(String(base.id)), true)
 	elif not outros.is_empty():
 		player.give_item(outros[randi() % outros.size()], true)
-
-
-func _draw() -> void:
-	if not pronto():
-		return
-	var a := 0.55 + 0.25 * sin(_t * 4.0)
-	PlaceholderPainter.ellipse(self, Vector2(0, 2), 30.0, 13.0, Color(1.0, 0.8, 0.3, 0.22 * a))
-	for i in 6:
-		var f := fmod(_t * 0.6 + i / 6.0, 1.0)
-		var p := Vector2(sin(i * 2.4 + _t) * 18.0, -8.0 - f * 42.0)
-		ElemArt.circle(self, p, 2.2 * (1.0 - f) + 0.6, Color(1.0, 0.88, 0.45, 1.0 - f))
