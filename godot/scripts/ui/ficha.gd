@@ -60,7 +60,7 @@ static func dados(p: Player) -> Array:
 	por.call("Personagem", "Classe", MageClass.display_name(p.vocacao))
 	por.call("Personagem", "Nível", str(p.level), p.level)
 	por.call("Personagem", "Experiência", "%d / %d (%.1f%%)" % [p.xp - a, b - a, 100.0 * float(p.xp - a) / maxf(1.0, float(b - a))], null, "faltam %d para o nível %d" % [b - p.xp, xl + 1])
-	por.call("Personagem", "Ouro", str(p.gold))
+	por.call("Personagem", "Ouro", p.Posses.texto_ouro(p))
 	por.call("Personagem", "Mochila", "%d / %d espaços" % [p.usados(), p.espacos()], p.espacos())
 	# ---- profissões
 	var xp_min := int(p.prof.get("mineracao", 0))

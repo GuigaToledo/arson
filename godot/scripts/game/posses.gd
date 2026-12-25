@@ -177,5 +177,6 @@ static func texto(pl, id: String) -> String:
 
 ## Ouro para mostrar: "1.500 (500 no baú)"
 static func texto_ouro(pl) -> String:
+	var V = load("res://scripts/ui/vitrine.gd")
 	var b := ouro_bau()
-	return Vitrine.milhar(ouro(pl)) + (" (%s no baú)" % Vitrine.milhar(b) if b > 0 else "")
+	return V.milhar(ouro(pl)) + (" (%s no baú)" % V.milhar(b) if b > 0 else "")
