@@ -5,7 +5,7 @@
   {"id": "elfo_sombrio", "nome": "Elfo Sombrio", "desc": "Nasceu longe do sol, nas cidades sob a terra.", "peles": ["cinza", "azulada", "violeta"], "pecas": ["orelhas_elfo"]},
   {"id": "orc", "nome": "Orc", "desc": "Presas à mostra e sangue quente das tribos do norte.", "peles": ["verde", "oliva", "pedra"], "pecas": ["orelhas_orc", "presas"]},
   {"id": "infernal", "nome": "Infernal", "desc": "Marcado por um pacto antigo: chifres e pele em brasa.", "peles": ["vermelha", "vinho", "carvao"], "pecas": ["chifres"]},
-  {"id": "morto_vivo", "nome": "Morto-vivo", "desc": "Voltou da cova e ainda não sabe por quê.", "peles": ["palida", "esverdeada", "osso"], "pecas": []}
+  {"id": "morto_vivo", "nome": "Morto-vivo", "desc": "Só restaram os ossos, e eles não querem parar.", "peles": ["palida", "esverdeada", "osso"], "pecas": []}
  ],
  "peles": {"clara": "f0cfb4", "rosada": "e8b8a0", "morena": "c98f68", "parda": "a76f4a", "escura": "7a4c33", "negra": "4c2f22", "dourada": "dcae74", "cinza": "8d8b96", "azulada": "6f7fa0", "violeta": "7d6a94", "verde": "6f8a4a", "oliva": "7f7d45", "pedra": "7c8076", "vermelha": "a8412f", "vinho": "6e2430", "carvao": "3a3034", "palida": "c4c2b0", "esverdeada": "8fa083", "osso": "d8cfb4"},
  "cabelos": [

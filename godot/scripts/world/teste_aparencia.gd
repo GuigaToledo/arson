@@ -92,7 +92,15 @@ static func run(ilha) -> void:
 		p.aparencia = Aparencia.esconder(p.aparencia, s, false)
 		Aparencia.aplicar(v, p.aparencia)
 		v.tick(1.0, "S", "idle", 0.0)
-	ve.call(v.conjunto != null or v._conj_nome != "", "sem nada escondido, volta a folha inteira")
+	# a folha inteira tem a pele pintada: só serve para quem tem a pele de referência
+	for raca_pele: Array in [["humano", "parda", true], ["humano", "escura", false], ["morto_vivo", "palida", false]]:
+		var ap2: Dictionary = p.aparencia.duplicate(true)
+		ap2.raca = raca_pele[0]
+		ap2.pele = raca_pele[1]
+		Aparencia.aplicar(v, ap2)
+		v.tick(1.0, "S", "idle", 0.0)
+		ve.call((v._conj_nome != "") == raca_pele[2], "%s de pele %s: folha inteira = %s" % raca_pele)
+	Aparencia.aplicar(v, p.aparencia)
 	p.equipment.load_ids(antes_ids)
 	# o boneco do inventário é o mesmo personagem
 	p.aparencia = Aparencia.valida({"raca": "orc", "cabelo": "longo"})
@@ -205,4 +213,38 @@ static func _fotos(ilha, saida: String) -> void:
 		ilha.get_viewport().get_texture().get_image().save_jpg("%s/cab_%02d.jpg" % [saida, c0], 0.93)
 		for y in linha:
 			y[0].get_parent().queue_free()
+	# o morto-vivo (esqueleto): sem roupa, só túnica e calça, e os três conjuntos inteiros, nas 8 direções; depois em movimento
+	var trajes := [[], [], ["classe.1.arcanista.peito", "classe.1.arcanista.pernas"]]
+	for v in ["arcanista", "druida", "necromancer"]:
+		trajes.append(["cabeca", "peito", "ombros", "maos", "pernas", "pes", "capa"].map(func(q): return "classe.1.%s.%s" % [v, q]))
+	var ossos := []
+	for l in trajes.size():
+		for k in Actor.SPRITE_DIRS.size():
+			var b := Node2D.new()
+			b.position = Vector2(60 + k * 125, 235 + (l % 3) * 240)
+			b.scale = Vector2.ONE * 2.4
+			tela.add_child(b)
+			var eq := EquipmentComponent.new()
+			b.add_child(eq)
+			var x := CharacterVisual.new()
+			x.body_item = Actor.sprite_body(Actor.CORPO_BASE)
+			x.is_main = true
+			x.retrato = true
+			b.add_child(x)
+			for id: String in trajes[l]:
+				var it: EquipmentItem = ItemDB.get_item(id)
+				if it != null:
+					eq.equip(it)
+			x.setup(eq)
+			Aparencia.aplicar(x, {"raca": "morto_vivo", "pele": ["palida", "esverdeada", "osso"][l % 3], "cabelo": "longo" if l == 1 else "nenhum"})
+			ossos.append([b, x, Actor.SPRITE_DIRS[k], l])
+	await tree.create_timer(6.0).timeout
+	for an in ["idle", "walk", "cast", "death", "sit", "mine"]:
+		for parte in (2 if an in ["idle", "walk"] else 1):
+			for o in ossos:
+				o[0].visible = int(o[3]) / 3 == parte
+				for i in 5:
+					o[1].tick(1.0 / 12.0, o[2], an, 100.0)
+			await RenderingServer.frame_post_draw
+			ilha.get_viewport().get_texture().get_image().save_jpg("%s/osso_%s_%d.jpg" % [saida, an, parte], 0.93)
 	tela.queue_free()

@@ -108,4 +108,5 @@ static func aplicar(visual: CharacterVisual, a: Dictionary) -> void:
 			return      # o corpo de sempre: nada a desenhar por cima
 		visual.aparencia = load("res://scripts/character/aparencia_camada.gd").new(visual)
 	visual.aparencia.vestir(a)
+	visual._ajustar_escudo()      # troca o corpo se a raça tem um próprio
 	visual.refazer()

@@ -5,6 +5,8 @@
 # com a cor de destaque. Com "base", renderiza o corpo com a roupa de baixo (sem itens).
 # MASCARA=1 (com "base"): em vez do corpo, a máscara de cores dele, na mesma pose: vermelho = pele, verde = íris,
 # azul = sobrancelha, preto = roupa de baixo. O jogo usa para trocar a cor da pele, dos olhos e da sobrancelha.
+# ESQUELETO=1 (com "base"): o esqueleto do morto-vivo em vez do corpo.
+# sit e ride precisam de NUVEM=nuvem.blend.
 # uso: blender -b --python camadas.py -- <pasta_saida> <estilo|base> "idle=Idle_Loop:8,..." [amostras] [motor]
 import bpy, sys, os, math, glob, json
 from mathutils import Vector
@@ -102,6 +104,11 @@ else:      # a sobrancelha vinha sem cor (branca)
             pr.inputs["Roughness"].default_value = 0.8
 if ESTILO == "base":
     pecas = []
+    if os.environ.get("ESQUELETO"):      # só os ossos (esqueleto.py), nas mesmas poses do corpo
+        import esqueleto
+        for o in malhas_modelo + base:
+            o.hide_render = True
+        esqueleto.criar(arm, body)
 else:
     # todo o corpo (e a roupa de baixo) vira recorte: o item atrás dele não aparece
     for o in malhas_modelo + base:
@@ -274,7 +281,16 @@ for item in SPEC.split(","):
             # braços, cajado, livro e escudo na pose do quadro
             if not SENTADO:
                 MAOS.aplicar(jogo, k, nq)
+            if os.environ.get("ESQUELETO") and jogo in ("death", "damage"):
+                esqueleto.dedos_no_lugar(arm)
             nomeq = "%s_%s_%02d" % (jogo, d, k)
+            if os.environ.get("CABECA"):      # sem desenhar: só onde a cabeça está em cada quadro (cabeca_<direções>.json)
+                bpy.context.view_layer.update()
+                pc = world_to_camera_view(sc, cam, arm.matrix_world @ arm.pose.bones["Head"].matrix @ Vector((0, .105, 0)))
+                meta.setdefault("cabeca", {})[nomeq] = [round(pc.x, 5), round(1 - pc.y, 5)]
+                continue
+            if os.environ.get("CONTINUA") and os.path.exists(os.path.join(OUT, nomeq + ".png")):
+                continue
             sc.render.filepath = os.path.join(OUT, nomeq + ".png")
             if fo:
                 if NOVO:
@@ -289,5 +305,5 @@ for item in SPEC.split(","):
                     os.replace(f, os.path.join(OUT, nomeq + "_acc.png"))
     if SENTADO:
         SENTADO.acabar()
-json.dump(meta, open(os.path.join(OUT, "meta.json"), "w"))
+json.dump(meta, open(os.path.join(OUT, "cabeca.json" if os.environ.get("CABECA") else "meta.json"), "w"))
 print("PRONTO", ESTILO, meta)

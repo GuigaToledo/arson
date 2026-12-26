@@ -206,8 +206,8 @@ func _conferir_conjunto() -> void:
 				Classe.Arte.no().chegou.connect(_chegou_folha)
 				break
 	var nome := Classe.inteiro(equipment)
-	if nome != "" and aparencia != null and Classe.ARMADURA.any(func(pc): return escondida(Classe.SLOTS[pc])):
-		nome = ""      # a folha única já vem com tudo: com alguma peça escondida, é peça por peça
+	if nome != "" and aparencia != null and (aparencia.pele_propria() or Classe.ARMADURA.any(func(pc): return escondida(Classe.SLOTS[pc]))):
+		nome = ""      # a folha única já vem com tudo, até a pele: com peça escondida, outra pele ou só ossos, é peça por peça
 	var novo: EquipmentItem = Classe.Arte.folha(nome + "/completo") if nome != "" and Classe.Arte.tem(nome, "completo") else null
 	var modo := 0 if nome == "" else (1 if novo == null else 2)
 	if novo == conjunto and nome == _conj_nome:
@@ -255,6 +255,10 @@ func corpo_atual() -> EquipmentItem:
 		return armadura
 	if conjunto != null:
 		return conjunto
+	if aparencia != null and body_item != null and body_item == Actor.sprite_body(Actor.CORPO_BASE):
+		var ossos: EquipmentItem = aparencia.corpo(com_escudo())
+		if ossos != null:
+			return ossos
 	if body_item != null and com_escudo() and body_item == Actor.sprite_body(Actor.CORPO_BASE):
 		var outro := Actor.sprite_body(EquipLayer.CORPO_ESCUDO)
 		if outro != null:

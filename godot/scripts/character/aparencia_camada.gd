@@ -6,6 +6,12 @@ extends RefCounted
 const Arte := preload("res://scripts/equipment/conj_arte.gd")
 const FIO := preload("res://shaders/aparencia_fio.gdshader")
 const PELE := preload("res://shaders/aparencia_pele.gdshader")
+const OSSO := preload("res://shaders/aparencia_osso.gdshader")
+## O morto-vivo é um esqueleto: corpo próprio, com e sem a mão do escudo.
+const ESQUELETO := "res://assets/personagens/esqueleto/sprites.json"
+const ESQUELETO_ESCUDO := "res://assets/personagens/esqueleto_escudo/sprites.json"
+const TINTA_OSSO := {"palida": Color(1.0, 1.0, 1.0), "esverdeada": Color(0.84, 0.90, 0.72), "osso": Color(0.98, 0.84, 0.62)}
+var _fundo := -1.0
 const REFERENCIA := "parda"            # a cor de pele com que o corpo foi desenhado
 const NAO_HUMANA := ["cinza", "azulada", "violeta", "verde", "oliva", "pedra", "carvao", "palida", "esverdeada", "osso"]
 ## Direções em que o cabelo das costas fica atrás do corpo (de frente para a câmera).
@@ -37,7 +43,7 @@ func vestir(nova: Dictionary) -> void:
 	if a.cabelo != "nenhum":
 		_querem.append([str(a.cabelo) + "_tras", cab, 0.35])
 		_querem.append([str(a.cabelo) + "_topo", cab, 0.35])
-	if a.barba != "nenhuma":
+	if a.barba != "nenhuma" and not esqueleto():
 		_querem.append([str(a.barba) + "_topo", cab, 0.25])
 	for r in d.racas:
 		if r.id == a.raca:
@@ -56,7 +62,12 @@ func vestir(nova: Dictionary) -> void:
 	_mat = null
 	var alvo := _linear(pele)
 	var ref := _linear(Color(str(d.peles[REFERENCIA])))
-	if a.pele != REFERENCIA or a.olhos != "castanho" or a.cor_cabelo != "castanho":
+	if esqueleto():
+		_mat = ShaderMaterial.new()
+		_mat.shader = OSSO
+		_mat.set_shader_parameter("tinta", TINTA_OSSO.get(a.pele, Color.WHITE))
+		_fundo = -1.0
+	elif a.pele != REFERENCIA or a.olhos != "castanho" or a.cor_cabelo != "castanho":
 		_mat = ShaderMaterial.new()
 		_mat.shader = PELE
 		_mat.set_shader_parameter("ganho", Vector3(alvo.r / ref.r, alvo.g / ref.g, alvo.b / ref.b))
@@ -69,6 +80,28 @@ func vestir(nova: Dictionary) -> void:
 
 static func _linear(c: Color) -> Color:
 	return c.srgb_to_linear()
+
+
+func esqueleto() -> bool:
+	return str(a.get("raca", "")) == "morto_vivo"
+
+
+## A pele não é a que vem pintada nas folhas de conjunto inteiro?
+func pele_propria() -> bool:
+	return esqueleto() or str(a.get("pele", REFERENCIA)) != REFERENCIA
+
+
+## Corpo dos ossos (null se não for o caso ou se a folha não veio).
+func corpo(escudo: bool) -> EquipmentItem:
+	return Actor.sprite_body(ESQUELETO_ESCUDO if escudo else ESQUELETO) if esqueleto() else null
+
+
+## Com túnica ou calça por cima, o corpo ressecado aparece atrás dos ossos (a roupa é recortada pelo corpo cheio).
+func _vestido() -> float:
+	for s: int in [EquipSlot.Slot.CHEST, EquipSlot.Slot.LEGS]:
+		if dono.layers.has(s) and dono.layers[s].visible and dono.layers[s].item != null:
+			return 1.0
+	return 0.0
 
 
 func _pintar(s: AnimatedSprite2D, q: Array) -> void:
@@ -138,6 +171,12 @@ func _pele() -> void:
 		var at := s.sprite_frames.get_frame_texture(s.animation, s.frame) as AtlasTexture
 		if at != null and at.atlas != null:
 			folha = at.atlas.resource_path
+	if _mat != null and _mat.shader == OSSO:
+		var f := _vestido() + (2.0 if dono.elmo_a_mostra() else 0.0)
+		if f != _fundo:
+			_fundo = f
+			_mat.set_shader_parameter("fundo", 1.0 if fmod(f, 2.0) > 0.5 else 0.0)
+			_mat.set_shader_parameter("elmo", 1.0 if f >= 2.0 else 0.0)
 	if s == _corpo_de and folha == _folha_mascara:
 		return
 	_corpo_de = s
@@ -151,7 +190,7 @@ func _pele() -> void:
 
 
 static func _mascara(folha: String) -> Texture2D:
-	if not folha.begins_with("res://assets/personagens/base"):
+	if not folha.begins_with("res://assets/personagens/base") and not folha.begins_with("res://assets/personagens/esqueleto"):
 		return null
 	if not _mascaras.has(folha):
 		var arq := folha.get_basename() + "_m.webp"
