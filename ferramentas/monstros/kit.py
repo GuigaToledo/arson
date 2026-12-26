@@ -98,18 +98,21 @@ def membros(k, q, mb=1., mp=1., seco=0.):
     p = une(.035, k.linha([A["qd"], ent("qd", "jo", .5), A["jo"]], [.095 * mp, .080 * mp * f, .050 * mp]), k.eli(ent("qd", "jo", .5, .012, -.028 * mp), (.058 * mp * f, .055 * mp * f, .15)), k.eli(ent("qd", "jo", .5, -.01, .030 * mp), (.052 * mp * f, .050 * mp * f, .14)), k.eli(A["jo"] + (0, -.022 * mp, 0), (.042 * mp, .034 * mp, .048)))
     p = une(.022, p, k.linha([A["jo"], ent("jo", "to", .35), A["to"]], [.048 * mp, .050 * mp * f, .030 * mp]), k.eli(ent("jo", "to", .3, 0, .030 * mp), (.040 * mp * f, .042 * mp * f, .10)))
     m_ = A["to"] * .4 + A["pt"] * .6; p = une(.022, p, k.linha([A["to"], (m_[0], m_[1], m_[2] + .02), A["pt"]], [.036 * mp, .040 * mp, .030 * mp], ach=(2, 1.2)), k.eli(A["to"] + (0, .035, -.045), (.030 * mp, .036 * mp, .038 * mp))); return b, p
-def dedos_pe(k, d, pt, n=5, larg=.085, L=.05, r=.014):
+def dedos_pe(k, d, pt, n=5, larg=.085, L=.05, r=.014, junta=.004):
     for i in range(n):
-        x = pt[0] + (i / (n - 1) - .42) * larg; g = r * (1.35 if i == 0 else 1); d = uni(d, k.linha([(x, pt[1] + .02, pt[2] + .004), (x * 1.0 + (x - pt[0]) * .15, pt[1] - L * (.75 + .5 * (1 - i / n)), pt[2] - .008)], [g, g * .8]), .004)
+        x = pt[0] + (i / (n - 1) - .42) * larg; g = r * (1.35 if i == 0 else 1); d = uni(d, k.linha([(x, pt[1] + .02, pt[2] + .004), (x * 1.0 + (x - pt[0]) * .15, pt[1] - L * (.75 + .5 * (1 - i / n)), pt[2] - .008)], [g, g * .8]), junta)
     return d
 def leva(m, i0, de, para, esc=1., gira=0.):
     """pega as peças feitas a partir da i0 e as leva do ponto `de` para o ponto `para`, no tamanho esc (número ou 3 números); gira = inclinação em graus (x)"""
     a = math.radians(gira); R = np.array([[1, 0, 0], [0, cos(a), -sin(a)], [0, sin(a), cos(a)]])
     for o in m.pecas[i0:]: o["v"] = ((o["v"] - np.array(de)) * np.array(esc)) @ R.T + np.array(para)
+def folha(k, s, grosso):
+    """pano de espessura constante em volta de s = 0, mesmo onde as pregas são íngremes"""
+    g = np.sqrt(sum(q * q for q in np.gradient(s, k.h))); return np.abs(s) / np.clip(g, .5, 12) - max(grosso, k.h * .78)
 def saiote(m, k, cz, topo, fim, rx, ry, cy, mat, S, ondas=7, abre=.35, rasgo=.05, grosso=.006, preso_extra=None, seed=1):
     """pano em volta da cintura, do topo até fim, com pregas e barra rasgada"""
     an = np.arctan2(k.X, -k.Y); f = np.clip(topo - k.Z, 0, 2); ond = (.006 + .03 * f) * np.sin(an * ondas + seed) + .005 * np.sin(an * ondas * 2.3 + 2 + k.Z * 9); r = np.sqrt((k.X / (rx + abre * f)) ** 2 + ((k.Y - cy) / (ry + abre * .85 * f)) ** 2)
-    d = np.abs((r - 1) * (rx + ry) * .5 - ond) - grosso; barra = fim + rasgo * (np.sin(an * 3 + seed) + .8 * np.sin(an * 11 + 2 * seed) + .5 * np.sin(an * 23)); return m.peca(k, np.maximum(np.maximum(d, k.Z - topo), barra - k.Z), mat, S, amassa=.006, esc=26, macio=.06)
+    d = folha(k, (r - 1) * (rx + ry) * .5 - ond, grosso); barra = fim + rasgo * (np.sin(an * 3 + seed) + .8 * np.sin(an * 11 + 2 * seed) + .5 * np.sin(an * 23)); return m.peca(k, np.maximum(np.maximum(d, k.Z - topo), barra - k.Z), mat, S, amassa=.006, esc=26, macio=.06)
 def segs_saia(q, rb=.16, rc=.10, fim=.7):
     b = np.array(q["bacia"]); S = {"bacia": (b + (0, 0, .06), b - (0, 0, .04), rb)}
     for s, l in ((1, ".e"), (-1, ".d")): a, j = np.array(E3(q["qd"], s)), np.array(E3(q["jo"], s)); S["coxa" + l] = (a + (j - a) * .45, a + (j - a) * (fim + .35), rc)

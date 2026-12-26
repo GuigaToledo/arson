@@ -183,8 +183,12 @@ func _spawn_monsters() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if str(arg).begins_with("--foto-monstros="):
 			var tipos := str(arg).split("=")[1].split(",")
+			var base := Vector2(21, 45)
+			for outro in OS.get_cmdline_user_args():
+				if str(outro).begins_with("--foto-pos="):
+					base = Vector2(float(str(outro).split("=")[1].split(",")[0]), float(str(outro).split("=")[1].split(",")[1]))
 			for i in tipos.size():
-				var fm := Monster.new().configure(tipos[i], Iso.to_screen(Vector2(18.5 + i * 1.6, 46.5)), false, 999)
+				var fm := Monster.new().configure(tipos[i], Iso.to_screen(base + Vector2(-2.5 + i * 1.6, 1.5)), false, 999)
 				fm.name = "FotoMonstro_%d" % i
 				fm.idx = n
 				entities.add_child(fm)
