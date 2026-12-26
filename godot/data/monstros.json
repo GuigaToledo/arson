@@ -5618,12 +5618,7 @@
    "under": "#14141a",
    "hair": "#4a4a56",
    "eyes": "#ff2a40",
-   "glow_eyes": true,
-   "tinta": [
-    0.72,
-    0.66,
-    0.82
-   ]
+   "glow_eyes": true
   },
   "body": "humano",
   "sem_teto": true,
@@ -5968,12 +5963,7 @@
    "under": "#3a4a24",
    "hair": "#9ac060",
    "eyes": "#d8ff70",
-   "glow_eyes": true,
-   "tinta": [
-    1,
-    1,
-    1
-   ]
+   "glow_eyes": true
   },
   "body": "humano",
   "el": "terra",

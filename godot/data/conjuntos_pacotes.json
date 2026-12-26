@@ -291,9 +291,17 @@
   "tam": 241131,
   "sha256": "2c3767538ba9384e9648e434e4167000c23f3a6c05b72e6cf709a98ec08d72ce"
  },
+ "arcanista_b360_hd": {
+  "tam": 147072,
+  "sha256": "9f5841c9f4904e49b6c8d54fb94f0fbcbd7d63f018007f704be57ab37ad3bd58"
+ },
  "arcanista_b370": {
   "tam": 249136,
   "sha256": "789dd210cb67f001e279b38186a80471e470adc65cbd74aff2051c1685bd7200"
+ },
+ "arcanista_b370_hd": {
+  "tam": 154046,
+  "sha256": "21d562f203ff4228562922aa2874792c8d1b23d19d6c315416e09e7931d1d476"
  },
  "arcanista_375": {
   "tam": 7896668,
@@ -307,6 +315,10 @@
   "tam": 257080,
   "sha256": "85b9262dd1ab3a78d1288a07a060652f1d271fa0d5b4182ec54ed5a1ffb448cf"
  },
+ "arcanista_b390_hd": {
+  "tam": 151899,
+  "sha256": "09ed8e022ca28486721cf0ed9a1f17107eee493630f2a74be02adaf3d38324a8"
+ },
  "arcanista_400": {
   "tam": 8971045,
   "sha256": "c18c187d12ea5b5c26da95de446c9de492607c0dc99cf8a62a81811115e52809"
@@ -319,9 +331,17 @@
   "tam": 303741,
   "sha256": "bff62fc6ce63644657b6dee8467e40d45d101b7790d914bf56f437aae10465b0"
  },
+ "arcanista_b410_hd": {
+  "tam": 185941,
+  "sha256": "bfedfa692b3b34275eaddeec65494f1270a602832699bfd7eb177040871a2840"
+ },
  "arcanista_b420": {
   "tam": 321532,
   "sha256": "852a1add9d84e0f2ffc6c389869aff6b85377938521c23eacde71616a5e79d7d"
+ },
+ "arcanista_b420_hd": {
+  "tam": 210760,
+  "sha256": "5c50348fc13e3d457ce92816a8675a5ed9ac6066fe9c04505446b92ac377d0f8"
  },
  "arcanista_425": {
   "tam": 8112430,
@@ -335,6 +355,10 @@
   "tam": 306811,
   "sha256": "869485007a4ad9f975148d21ef794e9f961ff7493f0d456924100ed4dab287ce"
  },
+ "arcanista_b440_hd": {
+  "tam": 200900,
+  "sha256": "1f25198ec943e75157b337b1236919779fa1ff97ac911d257be6697c9096db98"
+ },
  "arcanista_450": {
   "tam": 8482228,
   "sha256": "a8d2192645db733ad61952469bcb808c421c14e7b8f98f3e35633fb7c56fee39"
@@ -347,9 +371,17 @@
   "tam": 283335,
   "sha256": "69d534718783d0ceba198dc7062767f5b8ec8c2b4a40c699eff0e50e40b6e883"
  },
+ "arcanista_b460_hd": {
+  "tam": 173089,
+  "sha256": "2e69a28caa1b640045b9391479101a30ff5ea0937233d5a07fe877faa832ba94"
+ },
  "arcanista_b470": {
   "tam": 301451,
   "sha256": "596b31f763d981b420394d09cfa68362a5b8b6a1f35a1fc3f8cf691cf384d3e3"
+ },
+ "arcanista_b470_hd": {
+  "tam": 193676,
+  "sha256": "5cc84c7cee8c582cbb39d3f03a4eb3f536e091f85a47f32170841854dae91b05"
  },
  "arcanista_475": {
   "tam": 8691400,
@@ -362,6 +394,10 @@
  "arcanista_b490": {
   "tam": 274337,
   "sha256": "e1ad15f8e32e4f13b4220315bf59177d83285a8abba7bab6965f0b69a83d964b"
+ },
+ "arcanista_b490_hd": {
+  "tam": 177124,
+  "sha256": "dbdf899233d28361ecb7fbd1d36f6b68c1f0d5b0a63ba512130a3ee41dfae41b"
  },
  "arcanista_500": {
   "tam": 9720712,
@@ -663,9 +699,17 @@
   "tam": 292072,
   "sha256": "faf8b5e7dcf611b253f1d26caafaf717d3366278e25af09f3106ac183b170109"
  },
+ "druida_b360_hd": {
+  "tam": 192056,
+  "sha256": "1e36480533f18ae468ca67b4ea4e7e31ef3b6144ec3c99b03a38d226e898d8ff"
+ },
  "druida_b370": {
   "tam": 299407,
   "sha256": "f43b51c28636df5aa3f34b00b11867507471277f0db261b42ef4361ea6fafbe8"
+ },
+ "druida_b370_hd": {
+  "tam": 202218,
+  "sha256": "084877d4a99ff4f655a6bd4d4af5b861312cea357c8cfb546105a97cc1e12183"
  },
  "druida_375": {
   "tam": 8634484,
@@ -679,6 +723,10 @@
   "tam": 282584,
   "sha256": "12f9b004974c213150fd7fe83fb4544a5015f2727ba44602c1593f2bbb509cb5"
  },
+ "druida_b390_hd": {
+  "tam": 192814,
+  "sha256": "8deba89f33d9d399292d77fc77c5a84f5638f3e095c8b0cc8c61f634415cc7ab"
+ },
  "druida_400": {
   "tam": 9052495,
   "sha256": "ea091ce409013b3a436deac7458a86d855a550312a3e0a7af5e14f6c7aa3824d"
@@ -691,9 +739,17 @@
   "tam": 346155,
   "sha256": "87cd0ef8ddbd727a52d6b655625377205f689f674a36a7438351c7a8c6c80660"
  },
+ "druida_b410_hd": {
+  "tam": 230048,
+  "sha256": "efce0b91c1cd32fa531ed9622feeabb6b79f66c9f6d6410df53da39d8d069bef"
+ },
  "druida_b420": {
   "tam": 364564,
   "sha256": "7639cba1bac9c40dca63d85106b7d30647432a731d1ff8e0a3cbedb8211648a6"
+ },
+ "druida_b420_hd": {
+  "tam": 253918,
+  "sha256": "de4e0d9926ed10cccf7e9a0136498dd64f613da9a6d81e7534a476486a3085dc"
  },
  "druida_425": {
   "tam": 9586598,
@@ -707,6 +763,10 @@
   "tam": 364205,
   "sha256": "7a3373a387706bb2ae906b95a5399ad3a0754fcdf36d5179192889ad77622aca"
  },
+ "druida_b440_hd": {
+  "tam": 235197,
+  "sha256": "f240997ca905535b1e07daaebcfb4bdfa21b657e27cf773d70062ff2df7c83d2"
+ },
  "druida_450": {
   "tam": 8466008,
   "sha256": "11f53133d3217fb2311ea62edc9f7710f62aa3a0e0b9f519cb9a7ea2fd292d98"
@@ -719,9 +779,17 @@
   "tam": 312062,
   "sha256": "322998171f8e0f7dfe9bc598e6e344772b7c13520ce73fe398b64eda16e7b5e9"
  },
+ "druida_b460_hd": {
+  "tam": 201087,
+  "sha256": "013916861e10acc2cbd2fd2d5cf425849f19867fbab18449906bffb3df12a9c0"
+ },
  "druida_b470": {
   "tam": 348702,
   "sha256": "7cc60ce6696bcdb2d0ffb90279cadac02cc59c448316f39bc3993912b10c8217"
+ },
+ "druida_b470_hd": {
+  "tam": 233080,
+  "sha256": "e17205f50cc17b886110b4f3286b815ceb3b4f07959629c4417dbf1281fae031"
  },
  "druida_475": {
   "tam": 9871905,
@@ -734,6 +802,10 @@
  "druida_b490": {
   "tam": 312104,
   "sha256": "612e567a002ad9aa584ccfac72e28c53b24fbf0ca7a1044cb89732b9ea834748"
+ },
+ "druida_b490_hd": {
+  "tam": 214054,
+  "sha256": "bf37630f2bf1ffcd53c83139cac7ecfc816657898d3f802de798484d92dbe6cb"
  },
  "druida_500": {
   "tam": 10181239,
@@ -1019,6 +1091,10 @@
   "tam": 314615,
   "sha256": "e22384f1831ad7f8762654bbd5a6c5bec6cab2c0eab12e3654c49c73e51635db"
  },
+ "necromancer_b340_hd": {
+  "tam": 208347,
+  "sha256": "6564026c6a1bae6fcc77bc69c3f92d6975534ae02290862b9893ac6daa74988b"
+ },
  "necromancer_350": {
   "tam": 6886945,
   "sha256": "2118b50f55c4bc4e5a417d5e6524aff2c76fddda96b3b6e42c66748657497957"
@@ -1031,9 +1107,17 @@
   "tam": 313512,
   "sha256": "5127f4cc1ada4a52ffb09caf9ec314eeac0bd56ab018af1055ffbd793c12329d"
  },
+ "necromancer_b360_hd": {
+  "tam": 210027,
+  "sha256": "345c48ec007cc52e9a4105bd715249496b79d999a7b7b9f8c21b024ff37e8d71"
+ },
  "necromancer_b370": {
   "tam": 337969,
   "sha256": "432cfa2afa562e90778b954aebfb971f8f00d6aaa24231336b15e791602a01bf"
+ },
+ "necromancer_b370_hd": {
+  "tam": 241585,
+  "sha256": "a6befecf199653b75a31f6c33a2d7614ddafb251d1d3af2aaca73ffbe520c42d"
  },
  "necromancer_375": {
   "tam": 7929964,
@@ -1047,6 +1131,10 @@
   "tam": 337496,
   "sha256": "0a77a61d7ad230952e27b4ad95bc86d5374b1415547f763e4ed5703f4b313a81"
  },
+ "necromancer_b390_hd": {
+  "tam": 227172,
+  "sha256": "4f8e8cbe850d0da3bf98c523cd8f1e683c44235326bccef18de140bd284bf600"
+ },
  "necromancer_400": {
   "tam": 8086833,
   "sha256": "65408c09c6b35c564f8f69972e6a3c3d2a3d28978e16175d9a24dea05a2a67f1"
@@ -1059,9 +1147,17 @@
   "tam": 360061,
   "sha256": "837c792bacd32c9e4da9c971d3a2c347efd221e10abff51a0194e39b39a57009"
  },
+ "necromancer_b410_hd": {
+  "tam": 245236,
+  "sha256": "0a74264eb6ddce6380c92018966020c3f1563459274c0c3f3e59d2a63b5f1ce1"
+ },
  "necromancer_b420": {
   "tam": 365564,
   "sha256": "8eb7137e6c0476c3b5ced340a3f719454741b1987d9918785c30cb38040d7b94"
+ },
+ "necromancer_b420_hd": {
+  "tam": 240188,
+  "sha256": "e5099f261eef80837f1f9f191df41c920d65493bc38d819f21d3a4696df7a4d6"
  },
  "necromancer_425": {
   "tam": 7972983,
@@ -1075,6 +1171,10 @@
   "tam": 396603,
   "sha256": "bf017ba50df1977ac68482bb7a2d8ea75ce092c687aee957da7369f8601ac6db"
  },
+ "necromancer_b440_hd": {
+  "tam": 280135,
+  "sha256": "e0b6b08060ef0b92abd617e7063db88563ff33ef5d8ed3f8c3bed92e18fc646b"
+ },
  "necromancer_450": {
   "tam": 8036755,
   "sha256": "0e60aefa7eb1bd7bd7b39d82c8275c19f62988084b6f8635dbd3025b5d5a2b4b"
@@ -1087,9 +1187,17 @@
   "tam": 379282,
   "sha256": "dea8f4cbfa11f8d2fa341872804226f286a5b39113b16081c22992eea46f1cb3"
  },
+ "necromancer_b460_hd": {
+  "tam": 260178,
+  "sha256": "8f69eed307785a4ccbce5af6c49514927a5aad4f7c6375d0b261a1a818741498"
+ },
  "necromancer_b470": {
   "tam": 385339,
   "sha256": "23e029cba55fd0d9a8fdbbddb6dea8710adb64024e925d489cdeef54ab3ec6e5"
+ },
+ "necromancer_b470_hd": {
+  "tam": 275132,
+  "sha256": "5b060570d2d764446d7da0ad3d0644a0d8d2ff08602d093485ed23ef3417f46e"
  },
  "necromancer_475": {
   "tam": 8908885,
@@ -1102,6 +1210,10 @@
  "necromancer_b490": {
   "tam": 417006,
   "sha256": "7547e967d60171d4097c276ca261110f53d5d61f64209359e1b209c6ab2efdb7"
+ },
+ "necromancer_b490_hd": {
+  "tam": 294286,
+  "sha256": "bec87d990f7bb79c84d140976502a18bfe36af8b727056fcbc01c6205652a3d0"
  },
  "necromancer_500": {
   "tam": 10004507,

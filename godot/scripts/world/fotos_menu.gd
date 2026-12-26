@@ -96,6 +96,11 @@ static func titulo(ts: TitleScreen, args: Array) -> void:
 		if so != "" and not so.split(",").has(str(p[0])):
 			continue
 		p[1].call()
+		if "--costas" in args:      # de costas, para ver a bolsa e a capa
+			await tree.create_timer(0.4, true, false, true).timeout
+			for b in ts.find_children("*", "", true, false):
+				if b.has_method("girar"):
+					b.girar(4)
 		await tree.create_timer(1.6, true, false, true).timeout
 		for k in 80:                 # o desenho pelo processador é lento: espera a tela acabar de aparecer
 			if ts._page != null and ts._page.modulate.a > 0.99 and float(ts._abertura._faixas[0].get_meta("a", 0.0)) < 0.01:

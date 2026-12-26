@@ -6,7 +6,8 @@ for n in sorted(os.listdir(sys.argv[1])):
     o = os.path.join(sys.argv[1], n); s = os.path.join(o, "sprites.json")
     if not os.path.exists(s): continue
     d = os.path.join(G, "assets", "summons" if n == "colosso" else "monstros", n); j = os.path.join(d, "sprites.json")
-    if not (os.path.exists(j) and open(j, "rb").read() == open(s, "rb").read()):
+    le = lambda x: open(x, "rb").read() if os.path.exists(x) else None
+    if any(le(os.path.join(o, f)) != le(os.path.join(d, f)) for f in os.listdir(o) if f.endswith((".webp", ".json"))):
         os.makedirs(d, exist_ok=True); novos.append(n); [shutil.copy(os.path.join(o, f), d) for f in os.listdir(o) if f.endswith((".webp", ".json"))]
     for t in ([n] if n in V else [k for k, v in J.items() if v.get("sprite", "").split("/")[-2:-1] == [n] and k not in V]):
         if t not in J: print("SEM TIPO", t); continue
