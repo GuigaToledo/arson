@@ -1292,3 +1292,34 @@ func _nitidez(no: Node, visto: Dictionary) -> void:
 			var e: float = absf((f as Node2D).global_transform.get_scale().x)
 			visto[t.resource_path] = maxf(e, visto.get(t.resource_path, 0.0))
 		_nitidez(f, visto)
+
+
+## Monstro longe larga o desenho, a memória volta, e ao chegar perto ele reaparece.
+func _teste_corpos() -> void:
+	var tem := func() -> int: return Actor._bodies.keys().filter(func(c): return c.begins_with("res://assets/monstros/")).size()
+	var alvo: Monster = null
+	var perto := INF
+	for m in get_tree().get_nodes_in_group("monsters"):
+		if not m.dead and not m.info.get("dummy", false) and not m.reserva and m.body_path.ends_with(".json") and m.global_position.distance_squared_to(player.global_position) < perto:
+			perto = m.global_position.distance_squared_to(player.global_position)
+			alvo = m
+	var casa: Vector2 = player.global_position
+	var volta := func(p: Vector2, t: float) -> void:
+		player.global_position = p
+		await get_tree().create_timer(t).timeout
+	await volta.call(alvo.global_position + Vector2(300, 0), 6.0)
+	var a: int = tem.call()
+	var v1: bool = not alvo.corpo_depois and alvo.visual.visible
+	alvo.foe = null
+	await volta.call(alvo.global_position + Vector2(9000, 4500), 8.0)
+	for m in get_tree().get_nodes_in_group("monsters"):
+		m.foe = null
+	await get_tree().create_timer(4.0).timeout
+	var largou: bool = alvo.corpo_depois
+	var saiu := Actor.varrer_corpos(0)
+	var b: int = tem.call()
+	await volta.call(alvo.global_position + Vector2(300, 0), 6.0)
+	var v2: bool = not alvo.corpo_depois and alvo.visual.visible and alvo.visual.body_item != null
+	print("CORPOS %s: %s perto %s, longe largou %s, saiu %d (%d -> %d), de volta %s" % ["OK" if v1 and largou and saiu > 0 and v2 else "FALHOU", alvo.mtype, v1, largou, saiu, a, b, v2])
+	player.global_position = casa
+	get_tree().quit()

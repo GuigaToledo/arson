@@ -62,7 +62,7 @@ func configure(t: String, at: Vector2, is_elite := false, cap := 999, nivel := 0
 	body_colors = info.colors
 	# corpo renderizado em 3D (ferramentas/sprites3d), ex.: o dragão
 	body_path = str(info.get("sprite", ""))
-	if body_path.ends_with("/dragao/sprites.json"):
+	if body_path.ends_with("/dragao/sprites.json") or str(info.get("familia", "")) == "dragao":
 		body_colors = body_colors.duplicate()  # o voo mexe na sombra deste dragão, não na de todos
 	# corpo renderizado já traz armas e roupas no desenho: nada de itens por cima
 	start_items = info.items if body_path == "" else []

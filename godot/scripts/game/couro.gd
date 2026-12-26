@@ -32,7 +32,7 @@ static func faixa_do_nivel(nivel: int) -> int:
 
 ## Quantas peles este tipo de monstro deixa (0 = não é bicho de pele).
 static func peles_do_bicho(mt: Dictionary) -> int:
-	return int(BICHOS.get(str(mt.get("sprite", "")).get_base_dir().get_file(), 0))
+	return int(BICHOS.get(str(mt.get("familia", str(mt.get("sprite", "")).get_base_dir().get_file())), 0))
 
 
 static func queda(pl, mt: Dictionary, nivel: int, elite: bool) -> void:

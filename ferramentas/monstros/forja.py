@@ -57,8 +57,17 @@ def _no(nt, t, **k):
     n = nt.nodes.new(t)
     for a, b in k.items(): setattr(n, a, b)
     return n
-def pele(nome, base, escura, clara, manchas=None, esc=9., rug=.48, veias=None, poros=1., sss=.12, umido=0., carne="#5c1713"):
+TOM = {}      # variação de um monstro (receita_var.py): tinge pele, pano, metal e luz, acende veias, deixa espectral
+def recolore(h, alvo, k, ref):
+    """leva a cor h para o alvo guardando o claro-escuro que ela tinha em relação à cor principal"""
+    l = lambda q: .3 * q[0] + .59 * q[1] + .11 * q[2]; a, b, r = [[int(x[i:i + 2], 16) / 255 for i in (1, 3, 5)] for x in (h, alvo, ref)]; f = min(2.2, (l(a) + .01) / (l(r) + .01)); c = [min(1, x * (1 - k) + min(1, y * f) * k) for x, y in zip(a, b)]; return "#" + "".join("%02x" % round(x * 255) for x in c)
+def pele(nome, base, escura, clara, manchas=None, esc=9., rug=.48, veias=None, poros=1., sss=.12, umido=0., carne="#5c1713", tipo=None):
     """pele viva: cor em camadas, vale escuro e crista clara (atributo cav), poros, rugas, veias e carne exposta (atributo ferida)"""
+    tipo = tipo or ("pele" if sss > 0 else "pano"); acesa = None
+    if tipo in TOM:
+        a, k = TOM[tipo]; ref = base; base, escura, clara, manchas, veias = [recolore(h, a, k, ref) if h else h for h in (base, escura, clara, manchas, veias)]
+        if tipo in ("pele", "pano"): manchas = TOM.get("manchas", manchas)
+    if tipo in TOM.get("veia_em", ("pele",)) and "veia" in TOM: veias, acesa = TOM["veia"]
     m = bpy.data.materials.new(nome); m.use_nodes = True; nt = m.node_tree; L = nt.links.new; b = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
     tc = _no(nt, "ShaderNodeAttribute", attribute_name="rep"); co = tc.outputs["Vector"]
     def nz(e, det=6, dist=0.):
@@ -75,7 +84,10 @@ def pele(nome, base, escura, clara, manchas=None, esc=9., rug=.48, veias=None, p
     if veias:
         vo = _no(nt, "ShaderNodeTexVoronoi", feature="DISTANCE_TO_EDGE"); vo.inputs["Scale"].default_value = esc * 1.3
         d = _no(nt, "ShaderNodeVectorMath", operation="ADD"); n3 = _no(nt, "ShaderNodeTexNoise"); n3.inputs["Scale"].default_value = 7.; L(co, n3.inputs["Vector"]); s = _no(nt, "ShaderNodeVectorMath", operation="SCALE"); s.inputs["Scale"].default_value = .35; L(n3.outputs[1], s.inputs[0]); L(co, d.inputs[0]); L(s.outputs[0], d.inputs[1]); L(d.outputs[0], vo.inputs["Vector"])
-        cor = mix(faixa(vo.outputs[0], .035, .0), cor, rgb(veias))
+        fv = faixa(vo.outputs[0], .035, .0)
+        if acesa: mu = _no(nt, "ShaderNodeMath", operation="MULTIPLY"); L(fv, mu.inputs[0]); L(faixa(nz(esc * .55, 3, .8), .44, .60), mu.inputs[1]); fv = mu.outputs[0]      # brasa em manchas, não em rede
+        cor = mix(fv, cor, rgb(veias))
+        if acesa: L(mix(fv, (0., 0., 0., 1.), rgb(veias)), b.inputs["Emission Color"]); b.inputs["Emission Strength"].default_value = acesa
     fe = _no(nt, "ShaderNodeAttribute", attribute_name="ferida").outputs["Fac"]; cor = mix(fe, cor, mix(faixa(nz(38., 4, 2.), .4, .6), rgb(carne), tuple(c * .25 for c in rgb(carne)[:3]) + (1.,)))
     L(cor, b.inputs["Base Color"]); r = mix(fe, (rug,) * 3 + (1.,), (.16,) * 3 + (1.,)); L(r, b.inputs["Roughness"]); b.inputs["Subsurface Weight"].default_value = sss; b.inputs["Subsurface Radius"].default_value = (.03, .012, .006); b.inputs["Coat Weight"].default_value = umido; b.inputs["Coat Roughness"].default_value = .25
     an = None
@@ -83,9 +95,13 @@ def pele(nome, base, escura, clara, manchas=None, esc=9., rug=.48, veias=None, p
         bu = _no(nt, "ShaderNodeBump"); bu.inputs["Strength"].default_value = f; bu.inputs["Distance"].default_value = .22 / e; L(nz(e, 5, dist), bu.inputs["Height"])
         if an: L(an, bu.inputs["Normal"])
         an = bu.outputs[0]
-    L(an, b.inputs["Normal"]); return m
+    L(an, b.inputs["Normal"])
+    if "alfa" in TOM:      # corpo de fantasma: some no meio, aparece na borda
+        o = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL"); tr = _no(nt, "ShaderNodeBsdfTransparent"); mx = _no(nt, "ShaderNodeMixShader"); lw = _no(nt, "ShaderNodeLayerWeight"); lw.inputs[0].default_value = .45; r = _no(nt, "ShaderNodeMapRange"); r.inputs["To Min"].default_value = TOM["alfa"]; r.inputs["To Max"].default_value = 1.; L(lw.outputs["Facing"], r.inputs["Value"]); L(r.outputs[0], mx.inputs[0]); L(tr.outputs[0], mx.inputs[1]); L(b.outputs[0], mx.inputs[2]); L(mx.outputs[0], o.inputs["Surface"])
+    return m
 def liso(nome, cor, rug=.35, metal=0., luz=0., cor2=None, esc=20., relevo=.3, coat=0.):
-    m = pele(nome, cor, cor2 or cor, cor, esc=esc, rug=rug, poros=relevo, sss=0.); b = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"); b.inputs["Metallic"].default_value = metal; b.inputs["Coat Weight"].default_value = coat
+    if luz and "luz" in TOM: cor2 = recolore(cor2 or cor, TOM["luz"], 1., cor); cor = TOM["luz"]
+    m = pele(nome, cor, cor2 or cor, cor, esc=esc, rug=rug, poros=relevo, sss=0., tipo="luz_" if luz else "metal" if metal > .5 else "liso"); b = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"); b.inputs["Metallic"].default_value = metal; b.inputs["Coat Weight"].default_value = coat
     if luz: b.inputs["Emission Color"].default_value = rgb(cor); b.inputs["Emission Strength"].default_value = luz
     return m
 
@@ -207,11 +223,13 @@ def medida(mo, Q, laco):
 if __name__ == "__main__":
     sys.modules["forja"] = sys.modules["__main__"]; A = sys.argv[sys.argv.index("--") + 1:]; NOME, SAIDA, TEMP, MODO = A[:4]; t0 = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True)
     arq, _, var = NOME.partition(":"); R = importlib.import_module("receita_" + arq); mo = R.criar(var or arq); nome = var or arq; print("ESCULPIDO %.1fs" % (time.time() - t0), sum(len(p["v"]) for p in mo.pecas), flush=True)
-    piv = bpy.data.objects.new("piv", None); bpy.context.collection.objects.link(piv); mo.montar(piv); tab = os.path.join(os.path.dirname(os.path.abspath(__file__)), "alta.json"); tab = json.load(open(tab)) if MODO == "jogo" and os.path.exists(tab) else {}; pxm = float(os.environ.get("ALTA", tab.get(nome, getattr(mo, "alta", 148))))      # os que o jogo amplia saem mais nítidos; Q = getattr(mo, "quadros", {"idle": 6, "walk": 8, "punch": 7, "kick": 7, "cast": 6, "damage": 2, "death": 5}); LACO = ("idle", "walk"); alto = mo.quadro * .5 - .28
+    piv = bpy.data.objects.new("piv", None); bpy.context.collection.objects.link(piv); mo.montar(piv); tab = os.path.join(os.path.dirname(os.path.abspath(__file__)), "alta.json"); tab = json.load(open(tab)) if MODO == "jogo" and os.path.exists(tab) else {}; pxm = float(os.environ.get("ALTA", tab.get(nome, getattr(mo, "alta", 148)))); Q = getattr(mo, "quadros", {"idle": 6, "walk": 8, "punch": 7, "kick": 7, "cast": 6, "damage": 2, "death": 5}); LACO = getattr(mo, "laco", ("idle", "walk")); alto = mo.quadro * .5 - .28
     if MODO == "jogo": mo.quadro, alto = medida(mo, Q, LACO); print("QUADRO %.2f" % mo.quadro, flush=True)
     S = int(mo.quadro * pxm + 3) // 4 * 4; cam = cena(S, pxm, alto); sc = bpy.context.scene
     tmp = os.path.join(TEMP, nome); os.makedirs(tmp, exist_ok=True)
-    lista = [("idle", 0, d) for d in ("S", "E", "N", "SW")] + [("walk", 2, "SE"), ("punch", 3, "SE"), ("kick", 3, "S"), ("cast", 3, "S"), ("death", 4, "SE")][:4 if hasattr(mo, "quadros") else 9] if MODO == "previa" else [(a, k, d) for a in Q for k in range(Q[a]) for d in DIRS]
+    lista = [("idle", 0, d) for d in ("S", "E", "N", "SW")] + [("walk", 2, "SE"), ("punch", 3, "SE"), ("kick", 3, "S"), ("cast", 3, "S"), ("death", 4, "SE")][:4 if hasattr(mo, "quadros") else 9] + getattr(mo, "mostra", []) if MODO == "previa" else [(a, k, d) for a in Q for k in range(Q[a]) for d in DIRS]
+    lista = [x for x in lista if x[0] in Q]
+    if os.environ.get("SOP"): lista = mo.mostra      # prévia só das poses pedidas
     if os.environ.get("SO"): lista = lista[:int(os.environ["SO"])]
     ult = None
     for a, k, d in lista:

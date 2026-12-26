@@ -78,6 +78,16 @@ func carregar_corpo() -> void:
 	visual.visible = true
 
 
+## Ficou longe de todo mundo: larga o desenho (volta sozinho quando alguém chegar perto).
+func largar_corpo() -> void:
+	if corpo_depois or visual == null or not visual.layers.has(-1):
+		return
+	corpo_depois = true
+	visual.visible = false
+	visual.body_item = null
+	visual.layers[-1].set_item(null)
+
+
 ## Corpo visual (criaturas trocam por outro desenho).
 func _make_visual() -> CharacterVisual:
 	return CharacterVisual.new()
@@ -262,6 +272,33 @@ static func class_body(classe: String) -> String:
 ## Solta um corpo carregado (a memória das folhas volta quando ninguém mais usa).
 static func soltar_corpo(json_path: String) -> void:
 	_bodies.erase(json_path)
+
+
+const SEM_USO := 45000      # ms que o corpo de um monstro fica guardado sem ninguém usar
+static var _parado := {}
+
+
+## Devolve a memória de vídeo dos monstros que ninguém mais está usando. Retorna quantos saíram.
+static func varrer_corpos(espera := SEM_USO) -> int:
+	var agora := Time.get_ticks_msec()
+	var saiu := 0
+	for c: String in _bodies.keys():
+		if not c.begins_with("res://assets/monstros/"):
+			continue
+		var it: RefCounted = _bodies[c]
+		if it.get_reference_count() > 2:      # além da lista e desta variável, alguém está usando
+			_parado.erase(c)
+		elif not _parado.has(c):
+			_parado[c] = agora
+		if _parado.has(c) and agora - int(_parado[c]) >= espera:
+			_bodies.erase(c)
+			_parado.erase(c)
+			var pasta := c.get_base_dir() + "/"
+			for t: String in _pedidas.keys():
+				if t.begins_with(pasta):
+					_pedidas.erase(t)      # da próxima vez carrega de novo em segundo plano
+			saiu += 1
+	return saiu
 
 
 ## sufixo "_ac": folhas de detalhe das camadas de equipamento (<anim>_ac.png).

@@ -32,7 +32,7 @@ var _sombra: Node2D
 
 
 static func eh_dragao(m) -> bool:
-	return m.body_path.ends_with("/dragao/sprites.json")
+	return m.body_path.ends_with("/dragao/sprites.json") or str(m.info.get("familia", "")) == "dragao"
 
 
 func iniciar(m) -> void:

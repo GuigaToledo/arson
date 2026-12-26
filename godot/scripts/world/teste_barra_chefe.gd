@@ -130,7 +130,7 @@ static func run(ilha) -> void:
 	# o dragão de verdade: dois rasantes seguidos com a invocação ao meu lado, e eu parado
 	c.set_physics_process(false)
 	var Dr := preload("res://scripts/game/dragao.gd")
-	var dt := Monster.TYPES.keys().filter(func(t): return str(Monster.TYPES[t].get("sprite", "")).ends_with("/dragao/sprites.json"))
+	var dt := Monster.TYPES.keys().filter(func(t): return str(Monster.TYPES[t].get("sprite", "")).ends_with("/dragao/sprites.json") or str(Monster.TYPES[t].get("familia", "")) == "dragao")
 	var dg: Monster = gm.invocar(str(dt[0]), 1, 60, 1.0e7, 0.01, 1.0, "agressiva", 3.0)[0]
 	confere.call(Dr.eh_dragao(dg), "dragão: %s" % dg.mtype)
 	dg.drag.acordar(dg)

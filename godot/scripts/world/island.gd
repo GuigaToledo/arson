@@ -173,6 +173,7 @@ func _ready() -> void:
 
 const FATIAS := 5
 var _fatia := 0
+var _varre := 0
 
 
 ## Monstros longe de todos os jogadores saem do cálculo de física e voltam quando alguém chega.
@@ -196,8 +197,15 @@ func _descansar_longe() -> void:
 	# uma fatia dos monstros por vez: conferir os mil de uma vez engasgava o quadro
 	var todos := get_tree().get_nodes_in_group("monsters")
 	_fatia = (_fatia + 1) % FATIAS
+	if Time.get_ticks_msec() > _varre:
+		_varre = Time.get_ticks_msec() + 10000
+		Actor.varrer_corpos()
 	for i in range(_fatia, todos.size(), FATIAS):
 		var m: Node = todos[i]
+		if not m.corpo_depois and m.foe == null and not m.info.get("dummy", false) and m.body_path.begins_with("res://assets/monstros/"):
+			var gl := Iso.to_grid(m.global_position)
+			if gente.all(func(p: Vector2): return gl.distance_squared_to(p) > 46.0 * 46.0):
+				m.largar_corpo()
 		if m.corpo_depois:
 			var gm := Iso.to_grid(m.global_position)
 			for p: Vector2 in gente:
