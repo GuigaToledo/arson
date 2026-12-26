@@ -17,10 +17,11 @@ def limpa(a):
         if c == 1: v = np.where(v > 80, 80 + (v - 80) * 0.45, v)
         a[..., c] = v.clip(0, 255)
     return a
-def une(t, tx, ty, b, bx, by, macio):
+def une(t, tx, ty, b, bx, by, macio, sob=False):
     """a cabeleira das costas por cima do topo. A raiz dela sai na sombra do topo, como uma faixa preta: recebe os fios logo de baixo"""
     x0, y0 = min(tx, bx), min(ty, by); w, h = max(tx + t.shape[1], bx + b.shape[1]) - x0, max(ty + t.shape[0], by + b.shape[0]) - y0
     o = np.zeros((h, w, 4), np.float32); o[ty - y0:ty - y0 + t.shape[0], tx - x0:tx - x0 + t.shape[1]] = t; al = b[..., 3].astype(np.float32) / 255; b = b.astype(np.float32)
+    if sob: al = al * (1 - o[by - y0:by - y0 + b.shape[0], bx - x0:bx - x0 + b.shape[1], 3] / 255)      # o topo cobre a raiz
     if macio:
         n = b.shape[0]; tem = al > .25; ini = np.where(tem.any(0), tem.argmax(0), n); FX = 9
         for c in range(b.shape[1]):
@@ -39,7 +40,7 @@ for p in poses:
         if c[0] == "@" or "|sombra|" in c: continue
         nome, folha, d = c.split("|"); a = limpa(z[c]); x, y = [int(v) for v in z["@" + c]]
         if int(d) not in (1, 2, 3) and "%s|tras|%s" % (nome, d) in z.files:      # de lado e de costas as duas folhas viram uma só
-            if folha == "topo": a, x, y = une(a, x, y, limpa(z["%s|tras|%s" % (nome, d)]), *[int(v) for v in z["@%s|tras|%s" % (nome, d)]], nome in ("longo", "ondulado"))
+            if folha == "topo": a, x, y = une(a, x, y, limpa(z["%s|tras|%s" % (nome, d)]), *[int(v) for v in z["@%s|tras|%s" % (nome, d)]], nome in ("longo", "ondulado"), nome in ("cacheado", "chanel", "meio_preso", "dreads"))
             else: a = a[:1, :1] * 0
         m = a[..., 3] > 5
         if m.any():

@@ -10,7 +10,8 @@
  "peles": {"clara": "f0cfb4", "rosada": "e8b8a0", "morena": "c98f68", "parda": "a76f4a", "escura": "7a4c33", "negra": "4c2f22", "dourada": "dcae74", "cinza": "8d8b96", "azulada": "6f7fa0", "violeta": "7d6a94", "verde": "6f8a4a", "oliva": "7f7d45", "pedra": "7c8076", "vermelha": "a8412f", "vinho": "6e2430", "carvao": "3a3034", "palida": "c4c2b0", "esverdeada": "8fa083", "osso": "d8cfb4"},
  "cabelos": [
   {"id": "nenhum", "nome": "Careca"}, {"id": "curto", "nome": "Curto"}, {"id": "longo", "nome": "Longo"}, {"id": "rabo", "nome": "Rabo de cavalo"},
-  {"id": "moicano", "nome": "Moicano"}, {"id": "trancas", "nome": "Tranças"}, {"id": "ondulado", "nome": "Ondulado"}, {"id": "coque", "nome": "Coque"}
+  {"id": "moicano", "nome": "Moicano"}, {"id": "trancas", "nome": "Tranças"}, {"id": "ondulado", "nome": "Ondulado"}, {"id": "coque", "nome": "Coque"},
+  {"id": "cacheado", "nome": "Cacheado"}, {"id": "crespo", "nome": "Black"}, {"id": "chanel", "nome": "Chanel"}, {"id": "meio_preso", "nome": "Meio preso"}, {"id": "undercut", "nome": "Raspado dos lados"}, {"id": "espetado", "nome": "Espetado"}, {"id": "tranca_unica", "nome": "Trança única"}, {"id": "dreads", "nome": "Dreads"}
  ],
  "cores_cabelo": {"preto": "17120f", "castanho": "4a2d1a", "ruivo": "9a3f16", "loiro": "d6ab5a", "platinado": "dcdad0", "grisalho": "8b8b8f", "vermelho": "a81f1a", "azul": "2f4fa8", "roxo": "6a2f9a", "verde": "2f7a45"},
  "barbas": [{"id": "nenhuma", "nome": "Sem barba"}, {"id": "curta", "nome": "Curta"}, {"id": "cheia", "nome": "Cheia"}, {"id": "longa", "nome": "Longa"}],

@@ -239,3 +239,5 @@ Decisão do dono em aberto: aumentar o dano do Druida; um clique só na missão 
 - **CE transmog: FEITO (v0.27.5)** aba no menu, coleção de todos os personagens, rede.
 - **Testes com janela no monitor 2** (ordem de 25/12 à noite).
 - **CG portais: FEITO (v0.27.5)** portal fino, lista só na cidade, travessia animada e Voltar com portal.
+- **CQ cabelos: FEITO (v0.27.6)** dois refeitos e oito novos.
+- **CR** (25/12, noite): "quero o personagem morto vivo do jogo seja um esqueleto, e pdoe testar novamente no monitor 1 em tela cheia". Testes com janela: monitor 1, tela cheia.

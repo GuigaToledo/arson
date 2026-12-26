@@ -176,4 +176,33 @@ static func _fotos(ilha, saida: String) -> void:
 			x.tick(1.0, d, "idle", 0.0)
 		await RenderingServer.frame_post_draw
 		ilha.get_viewport().get_texture().get_image().save_jpg("%s/apar_%s.jpg" % [saida, d], 0.93)
+	# de perto: cada cabelo nas 8 direções, 4 por foto
+	for x in vis:
+		x.get_parent().queue_free()
+	for c0 in range(1, cab.size(), 4):
+		var linha := []
+		for c in range(c0, mini(c0 + 4, cab.size())):
+			for k in Actor.SPRITE_DIRS.size():
+				var b := Node2D.new()
+				b.position = Vector2(64 + k * 128, 330 + (c - c0) * 190)
+				b.scale = Vector2.ONE * 3.2
+				tela.add_child(b)
+				var eq := EquipmentComponent.new()
+				b.add_child(eq)
+				var x := CharacterVisual.new()
+				x.body_item = Actor.sprite_body(Actor.CORPO_BASE)
+				x.is_main = true
+				x.retrato = true
+				b.add_child(x)
+				x.setup(eq)
+				Aparencia.aplicar(x, {"raca": "humano", "cabelo": cab[c].id, "cor_cabelo": cores[1 + c % 4].id, "barba": barbas[0].id})
+				b.z_index = c - c0
+				linha.append([x, Actor.SPRITE_DIRS[k]])
+		await tree.create_timer(1.2).timeout
+		for y in linha:
+			y[0].tick(1.0, y[1], "idle", 0.0)
+		await RenderingServer.frame_post_draw
+		ilha.get_viewport().get_texture().get_image().save_jpg("%s/cab_%02d.jpg" % [saida, c0], 0.93)
+		for y in linha:
+			y[0].get_parent().queue_free()
 	tela.queue_free()
