@@ -13,6 +13,9 @@ static func run(ilha) -> void:
 	if gm == null:
 		return
 	var p: Player = ilha.player
+	if "--elementais" in OS.get_cmdline_user_args():
+		await _elementais(ilha, p, saida)
+		return
 	var N = load("res://scripts/game/necromante.gd")
 	var quem := ["mago1", "ceifador", "mago2", "rei"]
 	for i in quem.size():
@@ -30,4 +33,27 @@ static func run(ilha) -> void:
 	await foto.call("grupo_anda")
 	var vivos: int = p.summons.values().filter(func(s): return is_instance_valid(s) and s.visual.body_item != null).size()
 	print("GRUPONECRO %s: %d de %d" % ["ok" if vivos == quem.size() else "FALHOU", vivos, quem.size()])
+	tree.quit()
+
+
+## --elementais: os oito elementais e as quatro fusões lado a lado, cada um num movimento.
+static func _elementais(ilha, p, saida: String) -> void:
+	var tree: SceneTree = ilha.get_tree()
+	var quais := [["terra"], ["lava"], ["gelo"], ["fogo"], ["vento"], ["raio"], ["agua"], ["natureza"], ["fogo", "agua"], ["agua", "fogo"], ["terra", "fogo"], ["vento", "fogo"]]
+	var anims := ["idle", "punch", "kick", "spin", "headbutt", "grab", "walk", "punch", "idle", "walk", "punch", "kick"]
+	var feitos := 0
+	for i in quais.size():
+		var sm = load("res://scripts/game/summon.gd").make(null, quais[i], quais[i].size() > 1)
+		sm.puppet = true
+		sm.position = p.position + Vector2(-330 + (i % 4) * 210, -150 + (i / 4) * 150)
+		sm.puppet_target = sm.position
+		ilha.entities.add_child(sm)
+		sm.anim = anims[i]
+		sm.facing = "SE"
+		feitos += 1
+	p.camera.zoom = Vector2.ONE * 1.4
+	await tree.create_timer(1.6).timeout
+	await RenderingServer.frame_post_draw
+	ilha.get_viewport().get_texture().get_image().save_jpg(saida + "/elementais.jpg", 0.92)
+	print("GRUPONECRO ok: elementais %d" % feitos)
 	tree.quit()

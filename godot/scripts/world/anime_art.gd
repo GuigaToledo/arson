@@ -1101,18 +1101,3 @@ static func invocacao(parent: Node, pos: Vector2, els: Array, fundida: bool, run
 			_dot(n, p, 2.0 * (1.0 - q), PAL[e1][1], f), true, 4)
 
 
-## Aura própria das invocações fundidas: dois anéis no chão e orbes das duas cores girando.
-static func aura_fundida(n: CanvasItem, els: Array, t: float) -> void:
-	if els.size() < 2 or not tem(str(els[0])) or not tem(str(els[1])):
-		return
-	var c1: Color = PAL[str(els[0])][0]
-	var c2: Color = PAL[str(els[1])][0]
-	_pool(n, Vector2.ZERO, 58.0, c1, 0.22)
-	_anel(n, Vector2.ZERO, 34.0 + 2.0 * sin(t * 3.0), c1, 1.8, 0.8)
-	_ell(n, Vector2.ZERO, 44.0, c2, 1.6, 0.75, t * 1.5, t * 1.5 + 4.4)
-	for i in 6:
-		var a := t * 2.0 + i * TAU / 6.0
-		var p := Vector2(cos(a) * 40.0, sin(a) * 18.0 - 30.0 - 22.0 * sin(t * 1.7 + i))
-		var c := c1 if i % 2 else c2
-		_soft(n, p, 9.0, c, 0.9)
-		_dot(n, p, 2.2, Color.WHITE, 0.9)

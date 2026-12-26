@@ -82,6 +82,13 @@ const CHUTES := ["chute", "voadora", "rasteira", "borboleta", "giro", "circular"
 const SEGURO := 4.0  # tiles: abaixo disto o dono pode levar dano em área da luta
 
 
+static func _classe_do(el: String) -> String:
+	for c in Spellbook.CLASS_ELEMENTS:
+		if Spellbook.CLASS_ELEMENTS[c].has(el):
+			return c
+	return "fogo"
+
+
 static func make(owner: Node2D, elements: Array, is_fused: bool, fused_name := "") -> Summon:
 	var s := Summon.new()
 	s.owner_p = owner
@@ -192,23 +199,16 @@ func _ready() -> void:
 	collision_mask = 0
 	var lk: Dictionary = LOOK[els[0]]
 	visual.scale = Vector2.ONE * float(lk.scale) * (1.2 if fused else 1.0)
-	if fused:
-		# aura própria das invocações fundidas (world/anime_art.gd)
-		var halo := Node2D.new()
-		halo.material = SpellFx._add_mat()
-		halo.show_behind_parent = true
-		halo.draw.connect(func(): AnimeArt.aura_fundida(halo, els, Time.get_ticks_msec() / 1000.0))
-		add_child(halo)
-		var pisca := halo.create_tween().set_loops()
-		pisca.tween_interval(0.05)
-		pisca.tween_callback(halo.queue_redraw)
 	_aura = ClassAura.new()
 	add_child(_aura)
-	var cl := "fogo"
-	for c in Spellbook.CLASS_ELEMENTS:
-		if Spellbook.CLASS_ELEMENTS[c].has(els[0]):
-			cl = c
-	_aura.setup(cl)
+	_aura.setup(_classe_do(els[0]))
+	if fused and els.size() > 1:               # fundida: o segundo elemento também solta as partículas dele e colore o chão em volta
+		var outra := ClassAura.new()
+		add_child(outra)
+		outra.setup(_classe_do(els[1]))
+		var brilho := LightKit.make(LOOK[els[1]].under, 0.7, 0.8, false, 0.25)
+		brilho.position = Vector2(0, -10)
+		add_child(brilho)
 	if body_path != "":
 		var luz := LightKit.make(color, 0.8, 0.7, false, 0.25)
 		luz.position = Vector2(0, -40)
