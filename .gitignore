@@ -12,5 +12,6 @@ godot/generate_hunyuan_prompts.py
 # conjuntos por classe: só os de nível 1 vão no jogo; os outros ficam no lançamento "conjuntos" (equipment/conj_arte.gd)
 godot/assets/classe/pacotes/*
 !godot/assets/classe/pacotes/*_1.conj
+!godot/assets/classe/pacotes/*_1_hd.conj
 !godot/assets/classe/pacotes/*_10.conj
 !godot/assets/classe/pacotes/aparencia.conj

@@ -5,6 +5,6 @@ RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "god
 for f in glob.glob(os.path.join(RAIZ, "assets", "classe", "pacotes", "*.conj")):
     n = os.path.basename(f)[:-5]
     if n == "aparencia": continue      # o corpo: vai junto do jogo, fora da lista
-    cl, nv = n.rsplit("_", 1)
-    if int(nv.lstrip("b")) <= ate and os.path.exists(os.path.join(RAIZ, "assets", "classe", "icones", n + ".webp")): L[n] = {"tam": os.path.getsize(f), "sha256": hashlib.sha256(open(f, "rb").read()).hexdigest()}
-json.dump(dict(sorted(L.items(), key=lambda x: (x[0].rsplit("_", 1)[0], int(x[0].rsplit("_", 1)[1].lstrip("b"))))), open(os.path.join(RAIZ, "data", "conjuntos_pacotes.json"), "w", newline="\n"), indent=1); print(len(L), "conjuntos,", round(sum(v["tam"] for v in L.values()) / 1e6, 1), "MB")
+    cl, nv = n.removesuffix("_hd").rsplit("_", 1)      # _hd: o mesmo conjunto em alta, para os menus
+    if int(nv.lstrip("b")) <= ate and (nv[0] == "b" or os.path.exists(os.path.join(RAIZ, "assets", "classe", "icones", n.removesuffix("_hd") + ".webp"))): L[n] = {"tam": os.path.getsize(f), "sha256": hashlib.sha256(open(f, "rb").read()).hexdigest()}
+json.dump(dict(sorted(L.items(), key=lambda x: (x[0].removesuffix("_hd").rsplit("_", 1)[0], int(x[0].removesuffix("_hd").rsplit("_", 1)[1].lstrip("b")), x[0]))), open(os.path.join(RAIZ, "data", "conjuntos_pacotes.json"), "w", newline="\n"), indent=1); print(len(L), "conjuntos,", round(sum(v["tam"] for v in L.values()) / 1e6, 1), "MB")

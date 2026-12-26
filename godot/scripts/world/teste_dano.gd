@@ -102,7 +102,7 @@ static func run(ilha) -> void:
 			deles += e[1] if e[2] else 0
 		Medidor._dano.clear()
 	for k in Medidor.origem:           # o veneno tira uma parte da vida: com a vida de mentira deste chefe, a conta fica sem sentido
-		if str(k).begins_with("veneno"):
+		if str(k).begins_with("veneno") or str(k).contains("necro_magias3_fx:166"):      # a Hemorragia guarda esse veneno
 			total -= Medidor.origem[k][1]
 			deles -= Medidor.origem[k][1]
 	print("DANO %s nivel %d: %.0f por segundo (aliados %.0f), maior golpe %d, poder base %.0f, lancadas %d, usos %s" % [voc, nivel, total / seg, deles / seg, Medidor.maior_hit, p.spell_power(Spells.get_spell(p.bar[0], p.classe)), usos.values().reduce(func(a, b): return a + b, 0), usos])

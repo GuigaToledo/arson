@@ -5,11 +5,11 @@
 import sys, os, json, struct, hashlib, io
 import numpy as np
 from PIL import Image
-FOTOS, CL, NIVEL = sys.argv[1:4]; ICO = sys.argv[4] if len(sys.argv) > 4 else None
-RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "godot"); DEST = os.path.join(RAIZ, "assets", "classe"); [os.makedirs(os.path.join(DEST, d), exist_ok=True) for d in ("pacotes", "icones")]; NOME = "%s_%s" % (CL, NIVEL)
-PEX, PEY, MAXL = 192, 264, 4096
+HD = bool(os.environ.get("HD")); FOTOS, CL, NIVEL = sys.argv[1:4]; ICO = sys.argv[4] if len(sys.argv) > 4 else None
+RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "godot"); DEST = os.path.join(RAIZ, "assets", "classe"); [os.makedirs(os.path.join(DEST, d), exist_ok=True) for d in ("pacotes", "icones")]; NOME = "%s_%s%s" % (CL, NIVEL, "_hd" if HD else "")
+PEX, PEY, MAXL = (384, 528, 4096) if HD else (192, 264, 4096)      # HD=1: fotos no dobro (conjunto_classe.py), guardadas a 1,5: a mesma nitidez do corpo, para os menus
 # o jogo desenha o quadro a 47% (e com o zoom longe a 26%): peças soltas guardadas pela metade, conjunto inteiro e armas a 3/4
-CHEIA = ("completo", "arma", "secundaria");                               # o pé no quadro virtual de 384 px (cabem foice erguida e asas)
+CHEIA = ("completo", "arma", "secundaria", "mochila", "cabeca", "peito", "ombros", "maos", "pernas", "pes", "capa") if HD else ("completo", "arma", "secundaria");                               # o pé no quadro virtual de 384 px (cabem foice erguida e asas)
 pacote = {}; blob = []; pos_blob = 0
 
 
@@ -40,7 +40,7 @@ for grupo, linhas in meta["linhas"].items():
     if falha:
         for an, k in falha: [os.remove(os.path.join(FOTOS, "%s_%s_%02d%s" % (grupo, an, k, x))) for x in (".png", ".json")]
         sys.exit("fotos estragadas apagadas para refazer: " + ", ".join("%s_%s_%02d" % (grupo, an, k) for an, k in sorted(falha)))
-    if "completo" in linhas and "idle" in anims:                                     # retrato para a wiki: de frente e de costas
+    if "completo" in linhas and "idle" in anims and not HD:                                     # retrato para a wiki: de frente e de costas
         R = Image.new("RGBA", (440, 270))
         for i, (d, ordem) in enumerate(((1, ("mochila", "completo", "secundaria", "arma")), (5, ("completo", "secundaria", "arma", "mochila")))):
             for l in ordem:
@@ -57,7 +57,7 @@ for grupo, linhas in meta["linhas"].items():
         ordem = sorted([k for k in qs if qs[k]], key=lambda k: -qs[k][0].height); area = sum((qs[k][0].width + 2) * (qs[k][0].height + 2) for k in ordem); larg = min(MAXL, max(512, int((area ** .5) * 1.04) // 64 * 64 + 64)); folhas = []
         porfolha = {}                                          # cada animação inteira num arquivo só
         grupos = [list(anims)] if area < larg * MAXL * .93 else [[a for a in anims if a in ("idle", "walk", "run", "cast", "sit", "damage")], [a for a in anims if a not in ("idle", "walk", "run", "cast", "sit", "damage")]]
-        q4 = 3 if l in CHEIA else 2; saida = {"tamanho": 96 * q4, "pe_quadro": [PEX * q4 // 4, PEY * q4 // 4], "reducao": q4 / 4, "imagens": [], "anims": {}}
+        q4 = 3 if l in CHEIA else 2; saida = {"tamanho": (192 if HD else 96) * q4, "pe_quadro": [PEX * q4 // 4, PEY * q4 // 4], "reducao": q4 / (2 if HD else 4), "imagens": [], "anims": {}}
         for gi, g in enumerate(grupos):
             pos = {}; x = y = h = 0; larg_ = larg
             for k in [k for k in ordem if k[0] in g]:
@@ -67,7 +67,7 @@ for grupo, linhas in meta["linhas"].items():
             alt = (y + h + 3) // 4 * 4; f = Image.new("RGBA", (larg_, max(4, alt)))
             assert alt <= 8192, (nome, alt)
             for k, p in pos.items(): f.paste(qs[k][0], p)
-            m = io.BytesIO(); f.save(m, "WEBP", quality=74, method=6, alpha_quality=70); saida["imagens"].append([pos_blob, m.tell()]); blob.append(m.getvalue()); pos_blob += m.tell(); total += m.tell()
+            m = io.BytesIO(); f.save(m, "WEBP", quality=88 if HD else 74, method=6, alpha_quality=90 if HD else 70); saida["imagens"].append([pos_blob, m.tell()]); blob.append(m.getvalue()); pos_blob += m.tell(); total += m.tell()
             for an in g:
                 r = []
                 for d in range(8):

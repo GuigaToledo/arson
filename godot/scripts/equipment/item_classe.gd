@@ -192,7 +192,7 @@ static func icone(id: String) -> Texture2D:
 
 
 ## Folha 3D da peça vestida ("" = não tem ou ainda não chegou). A mão esquerda muda com o que ela segura.
-static func folha(it: EquipmentItem, com_escudo: bool, basica := false) -> String:
+static func folha(it: EquipmentItem, com_escudo: bool, basica := false, retrato := false) -> String:
 	var p := partes(String(it.id))
 	if p.is_empty() or p[2] == "anel" or p[2] == "amuleto":
 		return ""
@@ -202,11 +202,13 @@ static func folha(it: EquipmentItem, com_escudo: bool, basica := false) -> Strin
 	var conj := "%s_%d" % [p[1], p[0]]
 	if peca == "mochila" and bolsas().niveis.has(float(p[0])):
 		conj = "%s_b%d" % [p[1], p[0]]
-	if not basica and Arte.tem(conj, peca):
-		return "conj:%s/%s" % [conj, peca]
+	var qual := Arte.escolhe(conj, peca, retrato) if not basica else ""
+	if qual != "":
+		return "conj:" + qual
 	# enquanto o pacote não chega: o conjunto de nível 1 da classe, que vem com o jogo
 	conj = "%s_1" % p[1]
-	return "conj:%s/%s" % [conj, peca] if Arte.tem(conj, peca) else ""
+	qual = Arte.escolhe(conj, peca, retrato)
+	return "conj:" + qual if qual != "" else ""
 
 
 ## Conjunto de quem veste as 7 peças de armadura iguais ("" = não veste).

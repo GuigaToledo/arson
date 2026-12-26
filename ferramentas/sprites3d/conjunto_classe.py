@@ -102,15 +102,17 @@ if MODO == "icones":
 def rec():
     m = bpy.data.materials.new("recorte"); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); o = nt.nodes.new("ShaderNodeOutputMaterial"); h = nt.nodes.new("ShaderNodeHoldout"); nt.links.new(h.outputs[0], o.inputs[0]); return m
 REC = rec()
-def copia(o, m=None):
-    q = o.copy(); q.data = o.data.copy(); q.data.materials.clear(); q.data.materials.append(m); q.data.polygons.foreach_set("material_index", [0] * len(q.data.polygons)); return q
+def copia(o, m=None, fino=0):
+    q = o.copy(); q.data = o.data.copy(); q.data.materials.clear(); q.data.materials.append(m); q.data.polygons.foreach_set("material_index", [0] * len(q.data.polygons))
+    if fino: md = q.modifiers.new("fino", "DISPLACE"); md.strength = -fino; md.mid_level = 0      # o corpo não fura mais o pano
+    return q
 def colecao(nome, objs):
     c = bpy.data.collections.new(nome); sc.collection.children.link(c)
     for o in objs:
         if o.name not in c.objects: c.objects.link(o)
     return c
 COL = {k: colecao(k, v) for k, v in PECAS.items()}
-COL["recorte"] = colecao("recorte", [copia(o, REC) for o in corpo]); COL["recorte_v"] = colecao("recorte_v", [copia(o, REC) for k in VEST if k != "capa" for o in PECAS[k]]); COL["recorte_c"] = colecao("recorte_c", [copia(o, REC) for o in PECAS["capa"]]); COL["corpo"] = colecao("corpo", corpo)
+COL["recorte"] = colecao("recorte", [copia(o, REC, .012) for o in corpo]); COL["recorte_v"] = colecao("recorte_v", [copia(o, REC) for k in VEST if k != "capa" for o in PECAS[k]]); COL["recorte_c"] = colecao("recorte_c", [copia(o, REC) for o in PECAS["capa"]]); COL["corpo"] = colecao("corpo", corpo)
 nuvem = None
 if os.environ.get("NUVEM") and MODO == "jogo" and (not SO or "sit" in SO or "ride" in SO):
     with bpy.data.libraries.load(os.environ["NUVEM"]) as (de, para): para.objects = ["nuvem"]
@@ -126,12 +128,13 @@ CIMA = [b.name for b in arm.data.bones if b.name == "spine_01" or "spine_01" in 
 R.pivot.rotation_euler = (0, 0, 0)
 
 # ------------------------------------------------------------------ células: cada cópia recortada justa e todas arrumadas numa imagem só
-PX = 256 / 2.6; el = math.radians(30); DIREITA = V((1, 0, 0)); ACIMA = V((0, math.sin(el), math.cos(el))); FUNDO = V((0, math.cos(el), -math.sin(el)))
+HD = 2 if os.environ.get("HD") else 1; PX = 256 * HD / 2.6;      # HD=1: só parado, no dobro do tamanho, para os menus
+el = math.radians(30); DIREITA = V((1, 0, 0)); ACIMA = V((0, math.sin(el), math.cos(el))); FUNDO = V((0, math.cos(el), -math.sin(el)))
 ANG = [math.atan2(-math.sin(i * math.pi / 4) * 2, math.cos(i * math.pi / 4)) + math.pi / 2 for i in range(8)]
 LINHAS = {"todas": VEST + ["completo", "arma", "secundaria", "mochila"], "outra": ["maos"]}
 if BOLSA: LINHAS = {"todas": ["mochila"]}
 if os.environ.get("ARMADURA"): LINHAS = {"todas": ["completo"]}
-LARG = 3072; BASE = V((400, 0, 0)); GR = []
+LARG = 3072 * HD; BASE = V((400, 0, 0)); GR = []
 for l in LINHAS["todas"]:
     for d in range(8):
         for c in (["corpo"] + VEST if l == "completo" else ["recorte", l] + (["recorte_v"] if l in ("arma", "secundaria", "mochila") else []) + (["recorte_c"] if l in ("arma", "secundaria") else [])) + ["nuvem"]:
@@ -151,7 +154,7 @@ def caixas(ls, giros, desce):
         if len(pts) == 0: continue
         for d in range(8):
             g = giros[d]; x = pts[:, 0] * math.cos(g) - pts[:, 1] * math.sin(g); y = pts[:, 0] * math.sin(g) + pts[:, 1] * math.cos(g); v = -(y * math.sin(el) + pts[:, 2] * math.cos(el)) + desce
-            x0, x1, y0, y1 = [int(math.floor(k)) for k in (x.min() * PX - 3, x.max() * PX + 4, v.min() * PX - 3, v.max() * PX + 4)]; out[(l, d)] = [x0, y0, x1, y1] if l == "nuvem" else [max(-190, x0), max(-262, y0), min(190, x1), min(118, y1)]
+            x0, x1, y0, y1 = [int(math.floor(k)) for k in (x.min() * PX - 3, x.max() * PX + 4, v.min() * PX - 3, v.max() * PX + 4)]; out[(l, d)] = [x0, y0, x1, y1] if l == "nuvem" else [max(-190 * HD, x0), max(-262 * HD, y0), min(190 * HD, x1), min(118 * HD, y1)]
     return out
 
 
@@ -170,6 +173,7 @@ def arruma(cx, corpo_, vest_, nuvem_=None):
 TODAS = [("idle", "Idle_Loop", 8), ("walk", "Walk_Loop", 8), ("run", "Jog_Fwd_Loop", 8), ("cast", "Spell_Simple_Shoot", 6), ("damage", "Hit_Chest", 3), ("death", "Death01", 8), ("cast_walk", "Walk_Loop+Spell_Simple_Shoot", 8),
          ("cast_run", "Jog_Fwd_Loop+Spell_Simple_Shoot", 8), ("mine", "Idle_Loop", 8), ("sit", "Idle_Loop", 2), ("ride", "Idle_Loop", 2), ("craft", "Idle_Loop", 6), ("collect", "Idle_Loop", 6)]
 if MODO == "teste": TODAS = [(a, b, n) for a, b, n in TODAS if a in (SO or ["idle"])]
+elif HD > 1: TODAS = TODAS[:1]
 elif SO: TODAS = [x for x in TODAS if x[0] in SO]
 SEM_MAO = ("mine", "craft", "collect")
 os.makedirs(OUT, exist_ok=True); json.dump({"linhas": LINHAS, "anims": {a: n for a, b, n in TODAS}, "escudo": ESCUDO}, open(os.path.join(OUT, "meta.json"), "w"))

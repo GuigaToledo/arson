@@ -62,7 +62,7 @@ func set_item(it: EquipmentItem) -> void:
 		body_colors["sprite_body"] = true
 	if slot >= 0 and slot != CharacterVisual.CAPE_FRONT and item and inteiro < 2 and body_colors.get("sprite_body", false):
 		var dono := get_parent() as CharacterVisual
-		var c := camada(item, dono != null and dono.com_escudo(), inteiro == 1)
+		var c := camada(item, dono != null and dono.com_escudo(), inteiro == 1, dono != null and dono.retrato)
 		if not c.is_empty():
 			_veio = str(c[0])
 			_lay = Actor.sprite_body(c[0])
@@ -96,7 +96,7 @@ func conferir() -> void:
 	if item == null or slot < 0 or slot == CharacterVisual.CAPE_FRONT or inteiro > 1 or not String(item.id).begins_with("classe."):
 		return
 	var dono := get_parent() as CharacterVisual
-	var c := camada(item, dono != null and dono.com_escudo(), inteiro == 1)
+	var c := camada(item, dono != null and dono.com_escudo(), inteiro == 1, dono != null and dono.retrato)
 	if not c.is_empty() and str(c[0]) != _veio:
 		set_item(item)
 
@@ -113,8 +113,8 @@ static func _tint(c: Color, ref: float) -> Color:
 ## Camada renderizada de um item: [arquivo, cor da parte principal, cor do detalhe]. Itens com
 ## modelo próprio (pasta com o nome do item) têm as cores no desenho; os outros usam o desenho
 ## do estilo, tingido com as cores do item. Vazio se não houver camada.
-static func camada(it: EquipmentItem, com_escudo := false, sem_classe := false) -> Array:
-	var da_classe := Classe.folha(it, com_escudo, sem_classe)
+static func camada(it: EquipmentItem, com_escudo := false, sem_classe := false, retrato := false) -> Array:
+	var da_classe := Classe.folha(it, com_escudo, sem_classe, retrato)
 	if da_classe != "":
 		return [da_classe, Color.WHITE, Color.WHITE]
 	if it.has_meta("modelo"):

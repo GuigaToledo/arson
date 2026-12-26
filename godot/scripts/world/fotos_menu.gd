@@ -1,6 +1,7 @@
 extends RefCounted
 ## Fotos do menu do jogo (--teste-fotomenu, e --so=aba para uma só): grava user://menu/<aba>.jpg. Sem class_name.
 
+const Classe := preload("res://scripts/equipment/item_classe.gd")
 const NOMES := ["Korvath", "Lysandra", "Mordrek", "Aurel", "Nyx", "Thalor", "Vespera", "Drakan", "Ilmare", "Sombra", "Eldrin", "Kaelis", "Orwen", "Zephira", "Balthus", "Morgana", "Ravenor", "Selune", "Torvald", "Ysolde"]
 
 
@@ -68,6 +69,16 @@ static func titulo(ts: TitleScreen, args: Array) -> void:
 			c.load(Chars.path(i))
 			c.set_value("jogador", "xp", int(p[2]))
 			c.save(Chars.path(i))
+		for a in args:      # --veste=N: os três com o conjunto do nível N (--sem=peça tira uma)
+			if str(a).begins_with("--veste="):
+				var c := ConfigFile.new()
+				c.load(Chars.path(i))
+				var eq := {}
+				for pc: String in Classe.SLOTS:
+					if not ("--sem=" + pc) in args:
+						eq[int(Classe.SLOTS[pc])] = Classe.id_de(int(str(a).substr(8)), p[1], pc)
+				c.set_value("jogador", "equip", eq)
+				c.save(Chars.path(i))
 	preload("res://scripts/ui/menu_rank.gd").de_mentira = lista
 	DirAccess.make_dir_recursive_absolute("user://titulo")
 	var so := ""
@@ -77,7 +88,7 @@ static func titulo(ts: TitleScreen, args: Array) -> void:
 	Foco.modo = "teclado"
 	await tree.create_timer(2.0, true, false, true).timeout
 	var passos := [["inicial", ts._show_menu], ["entrar", ts._show_conta_fora], ["criar_conta", ts._show_conta_fora.bind("criar")], ["codigo", ts._show_codigo.bind("ABCD-EFGH-JKLM-NPQR")],
-		["levar", ts._show_importar], ["esqueci", ts._show_recuperar], ["personagens", ts._show_slots], ["vaga_livre", func(): ts._vaga = 4; ts._show_slots(); ts._escolher_vaga(4); (func(): Foco.focar(ts._vagas[4])).call_deferred()], ["apagar", ts._show_apagar.bind(1)],
+		["vaga1", func(): ts._vaga = 1; ts._show_slots(); ts._escolher_vaga(1); (func(): Foco.focar(ts._vagas[1])).call_deferred()], ["vaga2", func(): ts._vaga = 2; ts._show_slots(); ts._escolher_vaga(2); (func(): Foco.focar(ts._vagas[2])).call_deferred()], ["vaga3", func(): ts._vaga = 3; ts._show_slots(); ts._escolher_vaga(3); (func(): Foco.focar(ts._vagas[3])).call_deferred()], ["levar", ts._show_importar], ["esqueci", ts._show_recuperar], ["personagens", ts._show_slots], ["vaga_livre", func(): ts._vaga = 4; ts._show_slots(); ts._escolher_vaga(4); (func(): Foco.focar(ts._vagas[4])).call_deferred()], ["apagar", ts._show_apagar.bind(1)],
 		["espera", ts._espera.bind("Korvath", "Preparando o personagem...")], ["raca", ts._show_create.bind(4)], ["classe", ts._ir_etapa.bind("classe")],
 		["aparencia", ts._ir_etapa.bind("aparencia")], ["nome", func(): ts._ir_etapa("nome"); ts._name.text = "Eldrin"; ts._dizer_nome("Nome livre", UiKit.BOM)],
 		["novidades", ts._show_updates], ["rank", func(): ts._show_menu(); ts._show_rank()]]

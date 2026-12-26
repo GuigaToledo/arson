@@ -208,7 +208,8 @@ func _conferir_conjunto() -> void:
 	var nome := Classe.inteiro(equipment)
 	if nome != "" and aparencia != null and (aparencia.pele_propria() or Classe.ARMADURA.any(func(pc): return escondida(Classe.SLOTS[pc]))):
 		nome = ""      # a folha única já vem com tudo, até a pele: com peça escondida, outra pele ou só ossos, é peça por peça
-	var novo: EquipmentItem = Classe.Arte.folha(nome + "/completo") if nome != "" and Classe.Arte.tem(nome, "completo") else null
+	var qual: String = Classe.Arte.escolhe(nome, "completo", retrato) if nome != "" else ""
+	var novo: EquipmentItem = Classe.Arte.folha(qual) if qual != "" else null
 	var modo := 0 if nome == "" else (1 if novo == null else 2)
 	if novo == conjunto and nome == _conj_nome:
 		return
@@ -225,6 +226,7 @@ func _conferir_conjunto() -> void:
 
 
 func _chegou_folha(conj: String, peca: String) -> void:
+	conj = conj.trim_suffix("_hd")
 	if equipment == null or not equipment.all().values().any(func(it):
 		var c := Classe.conjunto(String(it.id))
 		return c == conj or (c != "" and c.get_slice("_", 0) + "_1" == conj)):      # as do nível 1 cobrem as que ainda não chegaram

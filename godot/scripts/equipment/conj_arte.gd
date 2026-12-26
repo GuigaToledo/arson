@@ -64,7 +64,7 @@ static func _abrir(conj: String) -> Dictionary:
 	if conj != DO_JOGO and not existe(conj):
 		return {}
 	var arq := LOCAL % conj
-	if not FileAccess.file_exists(arq) or ("--so-baixados" in OS.get_cmdline_user_args() and not conj.ends_with("_1") and conj != DO_JOGO):      # o teste finge que o pacote não veio junto
+	if not FileAccess.file_exists(arq) or ("--so-baixados" in OS.get_cmdline_user_args() and not conj.trim_suffix("_hd").ends_with("_1") and conj != DO_JOGO):      # o teste finge que o pacote não veio junto
 		arq = PASTA + "/" + nome_no_site(conj)
 		if not FileAccess.file_exists(arq):
 			no().pedir(conj)
@@ -83,6 +83,16 @@ static func _abrir(conj: String) -> Dictionary:
 ## Deixa o pacote no computador antes de alguém precisar dele.
 static func adiantar(conj: String) -> void:
 	_abrir(conj)
+
+
+## Nome da folha para uso: nos menus (`retrato`) a versão em alta, se existir e já estiver aberta; senão a comum. "" = nenhuma pronta.
+static func escolhe(conj: String, peca: String, retrato: bool) -> String:
+	if retrato and _folhas.has("%s_hd/%s" % [conj, peca]) and tem(conj + "_hd", peca):
+		return "%s_hd/%s" % [conj, peca]
+	var comum := tem(conj, peca)      # primeiro a comum: se for preciso baixar, a roupa aparece logo e depois ganha nitidez
+	if retrato and existe(conj + "_hd"):
+		tem(conj + "_hd", peca)
+	return "%s/%s" % [conj, peca] if comum else ""
 
 
 ## A folha desta peça está pronta para desenhar? Se não, começa a preparar (e "chegou" avisa).
