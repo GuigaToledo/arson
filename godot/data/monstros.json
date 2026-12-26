@@ -1214,12 +1214,7 @@
    "main": "#6a655e",
    "dark": "#3a3632",
    "belly": "#a8a298",
-   "eyes": "#ffcc40",
-   "tinta": [
-    0.7,
-    0.66,
-    0.6
-   ]
+   "eyes": "#ffcc40"
   },
   "body": "quadrupede",
   "items": [],
@@ -1524,12 +1519,7 @@
    "main": "#1e1c22",
    "dark": "#0e0c10",
    "belly": "#3a3640",
-   "eyes": "#9fff3a",
-   "tinta": [
-    0.2,
-    0.2,
-    0.27
-   ]
+   "eyes": "#9fff3a"
   },
   "body": "quadrupede",
   "items": [],
