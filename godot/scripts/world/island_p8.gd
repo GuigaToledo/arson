@@ -1253,3 +1253,42 @@ func _teste_classes() -> void:
 			get_viewport().get_texture().get_image().save_png(fotos + "/tela_%s.png" % tela[0])
 	print("CLASSES OK" if ok else "CLASSES FALHOU")
 	get_tree().quit()
+
+
+## Teste (--teste-nitidez): anda pelo mundo e lista toda imagem que aparece esticada (pixels do mundo por pixel
+## da arte). Até 0,40 fica nítida no zoom comum; acima disso é candidata a ser refeita em alta.
+func _teste_nitidez() -> void:
+	await get_tree().create_timer(2.0).timeout
+	var visto := {}
+	var pontos: Array[Vector2] = [player.global_position]
+	for reg in regioes:
+		for b in reg.get("chefes", []):
+			pontos.append(Iso.to_screen(_free_tile(Vector2(float(b["pos"][0]), float(b["pos"][1])))))
+	for p in pontos:
+		player.global_position = p
+		await get_tree().create_timer(0.25).timeout
+		_nitidez(self, visto)
+	var nomes := visto.keys()
+	nomes.sort_custom(func(x, y): return visto[x] > visto[y])
+	for n in nomes:
+		if visto[n] > 0.40:
+			print("ESTICADA %.2f %s" % [visto[n], n])
+	print("NITIDEZ ok: ", nomes.size(), " imagens vistas em ", pontos.size(), " lugares")
+	get_tree().quit()
+
+
+func _nitidez(no: Node, visto: Dictionary) -> void:
+	for f in no.get_children():
+		if f is CanvasLayer or f is Control:
+			continue
+		var t: Texture2D = null
+		if f is Sprite2D:
+			t = f.texture
+		elif f is AnimatedSprite2D and f.sprite_frames != null and f.sprite_frames.has_animation(f.animation) and f.sprite_frames.get_frame_count(f.animation) > 0:
+			t = f.sprite_frames.get_frame_texture(f.animation, 0)
+		if t is AtlasTexture:
+			t = (t as AtlasTexture).atlas
+		if t != null and t.resource_path != "" and not t.resource_path.contains("::"):
+			var e: float = absf((f as Node2D).global_transform.get_scale().x)
+			visto[t.resource_path] = maxf(e, visto.get(t.resource_path, 0.0))
+		_nitidez(f, visto)

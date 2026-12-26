@@ -295,6 +295,8 @@ func start_game(slot: int) -> void:
 		_teste_arte()
 	if "--teste-classes" in _test_args():
 		_teste_classes()
+	if "--teste-nitidez" in _test_args():
+		_teste_nitidez.call_deferred()
 	if "--teste-espiral" in _test_args():
 		_teste_espiral()
 	if "--teste-pilares" in _test_args():

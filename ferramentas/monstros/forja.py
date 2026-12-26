@@ -207,7 +207,7 @@ def medida(mo, Q, laco):
 if __name__ == "__main__":
     sys.modules["forja"] = sys.modules["__main__"]; A = sys.argv[sys.argv.index("--") + 1:]; NOME, SAIDA, TEMP, MODO = A[:4]; t0 = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True)
     arq, _, var = NOME.partition(":"); R = importlib.import_module("receita_" + arq); mo = R.criar(var or arq); nome = var or arq; print("ESCULPIDO %.1fs" % (time.time() - t0), sum(len(p["v"]) for p in mo.pecas), flush=True)
-    piv = bpy.data.objects.new("piv", None); bpy.context.collection.objects.link(piv); mo.montar(piv); pxm = float(os.environ.get("ALTA", getattr(mo, "alta", 148))); Q = getattr(mo, "quadros", {"idle": 6, "walk": 8, "punch": 7, "kick": 7, "cast": 6, "damage": 2, "death": 5}); LACO = ("idle", "walk"); alto = mo.quadro * .5 - .28
+    piv = bpy.data.objects.new("piv", None); bpy.context.collection.objects.link(piv); mo.montar(piv); tab = os.path.join(os.path.dirname(os.path.abspath(__file__)), "alta.json"); tab = json.load(open(tab)) if MODO == "jogo" and os.path.exists(tab) else {}; pxm = float(os.environ.get("ALTA", tab.get(nome, getattr(mo, "alta", 148))))      # os que o jogo amplia saem mais nítidos; Q = getattr(mo, "quadros", {"idle": 6, "walk": 8, "punch": 7, "kick": 7, "cast": 6, "damage": 2, "death": 5}); LACO = ("idle", "walk"); alto = mo.quadro * .5 - .28
     if MODO == "jogo": mo.quadro, alto = medida(mo, Q, LACO); print("QUADRO %.2f" % mo.quadro, flush=True)
     S = int(mo.quadro * pxm + 3) // 4 * 4; cam = cena(S, pxm, alto); sc = bpy.context.scene
     tmp = os.path.join(TEMP, nome); os.makedirs(tmp, exist_ok=True)
