@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.27.14",
+  "data": "2026-12-26",
+  "titulo": "Aranhas, slimes, golens e gárgulas",
+  "itens": [
+   "Corpos novos: aranha com rosto de caveira, cobra de espinhos, lagarta de boca redonda e morcego de sangue",
+   "Slimes novos: o verde afoga ossos dentro dele, o de magma é rocha rachada em brasa e o Rei Slime carrega os crânios de quem engoliu",
+   "Golem de pedra com runa, golem de lava e gárgula de pedra negra"
+  ]
+ },
+ {
   "versao": "0.27.13",
   "data": "2026-12-26",
   "titulo": "Feras, bandidos e assombrações",
