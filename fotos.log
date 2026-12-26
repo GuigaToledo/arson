@@ -1,0 +1,69 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:360)
+OpenGL API 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 22.1.2, 256 bits)
+libpulse.so.0: cannot open shared object file: No such file or directory
+libpulse.so.0: cannot open shared object file: No such file or directory
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:90)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio_server.cpp:246)
+
+brilhos: 0 cogumelos, 0 cristais, 570 poças de lava
+FOTO /home/runner/work/arson/arson/fotos/vila_dia
+ARSONPERF fps=20.0 nivel=6 proc=199.2ms fis=1.8ms desenhos=114 objs=524 prims=5055 nos=20876 atores_visiveis=107 luzes=1 mem=468MB | pose_personagens=1.89ms/14 slide=0.22ms/29 npc_fis=0.96ms/21 monstros=0.85ms/236 desenho_personagens=0.01ms/1 nomes=0.67ms/0 hud=0.31ms/0 efeitos=0.01ms/0
+FOTO /home/runner/work/arson/arson/fotos/vila_casas_dia
+ARSONCENSO Polygon2D=2705/vis2705/proc0 Sprite2D=2351/vis797/proc0 CollisionPolygon2D=2128/vis827/proc0 CollisionShape2D=1922/vis651/proc0 equip_layer:Node2D=1381/vis67/proc0 equipment_component:Node=1354/vis0/proc0 character_visual:Node2D=1353/vis65/proc0 monster:CharacterBody2D=1276/vis5/proc102 StaticBody2D=1067/vis618/proc0 prop:StaticBody2D=852/vis0/proc0 interna#-8909@Entidades:Node2D=749/vis749/proc0 Node2D=696/vis85/proc0 rocha:Node2D=449/vis0/proc449 flicker_light:PointLight2D=391/vis223/proc390 ground_decals:Node2D=150/vis150/proc0 cardume:Node2D=129/vis0/proc129 interna#-34666@:Node2D=108/vis4/proc108 VisibleOnScreenEnabler2D=108/vis0/proc0
+ARSONPERF fps=15.0 nivel=6 proc=132.5ms fis=3.0ms desenhos=107 objs=451 prims=4909 nos=20879 atores_visiveis=107 luzes=6 mem=470MB | hud=0.31ms/1 nomes=0.38ms/0 slide=0.06ms/14 pose_personagens=0.22ms/9 npc_fis=0.41ms/8 monstros=0.14ms/19 efeitos=0.02ms/0 desenho_personagens=0.00ms/0
+FOTO /home/runner/work/arson/arson/fotos/floresta_ilha_dia
+FOTO /home/runner/work/arson/arson/fotos/cidade_dia
+ARSONPERF fps=14.9 nivel=6 proc=167.1ms fis=19.3ms desenhos=107 objs=453 prims=4835 nos=20891 atores_visiveis=107 luzes=1 mem=470MB | hud=0.31ms/1 slide=0.03ms/9 pose_personagens=0.44ms/6 npc_fis=0.21ms/4 monstros=0.51ms/23 nomes=0.44ms/0 desenho_personagens=0.00ms/0 efeitos=0.00ms/0
+FOTO /home/runner/work/arson/arson/fotos/castelo_dia
+ARSONPERF fps=15.0 nivel=6 proc=136.0ms fis=0.9ms desenhos=108 objs=448 prims=4903 nos=20940 atores_visiveis=107 luzes=1 mem=472MB | hud=0.30ms/1 nomes=0.46ms/0 slide=0.04ms/9 pose_personagens=0.21ms/7 npc_fis=0.25ms/4 monstros=0.19ms/32 desenho_personagens=0.00ms/0
+FOTO /home/runner/work/arson/arson/fotos/guilda_dentro_dia
+ARSONPERF fps=15.0 nivel=6 proc=158.0ms fis=3.2ms desenhos=108 objs=448 prims=4925 nos=20930 atores_visiveis=107 luzes=1 mem=471MB | hud=0.33ms/1 nomes=0.49ms/0 slide=0.04ms/9 pose_personagens=0.21ms/6 npc_fis=0.15ms/4 monstros=0.15ms/27 efeitos=0.01ms/0 desenho_personagens=0.00ms/0
+FOTO /home/runner/work/arson/arson/fotos/templo_dentro_dia
+ARSONPERF fps=15.0 nivel=6 proc=141.0ms fis=2.5ms desenhos=13 objs=13 prims=122 nos=20878 atores_visiveis=107 luzes=1 mem=471MB | hud=0.32ms/1 nomes=0.47ms/0 slide=0.03ms/9 pose_personagens=0.20ms/6 npc_fis=0.16ms/4 monstros=0.16ms/28 efeitos=0.02ms/0 desenho_personagens=0.00ms/0
+FOTO /home/runner/work/arson/arson/fotos/campos_dia
+FOTO /home/runner/work/arson/arson/fotos/cemiterio_dia
+ARSONPERF fps=15.1 nivel=6 proc=529.5ms fis=0.8ms desenhos=109 objs=455 prims=4917 nos=20878 atores_visiveis=107 luzes=1 mem=471MB | hud=0.33ms/1 slide=0.03ms/9 pose_personagens=0.20ms/6 npc_fis=0.15ms/4 monstros=0.16ms/28 nomes=0.47ms/0 desenho_personagens=0.00ms/0
+FOTO /home/runner/work/arson/arson/fotos/caverna_dia
+ARSONPERF fps=15.0 nivel=6 proc=142.9ms fis=1.0ms desenhos=149 objs=632 prims=5282 nos=21433 atores_visiveis=112 luzes=1 mem=475MB | hud=0.32ms/1 nomes=0.49ms/0 slide=0.05ms/9 pose_personagens=0.20ms/6 npc_fis=0.21ms/2 monstros=0.21ms/36 desenho_personagens=0.00ms/0
+FOTO /home/runner/work/arson/arson/fotos/selva_dia
+ARSONPERF fps=14.9 nivel=6 proc=205.3ms fis=1.1ms desenhos=195 objs=858 prims=5759 nos=21898 atores_visiveis=115 luzes=2 mem=478MB | hud=0.30ms/1 nomes=0.60ms/0 slide=0.07ms/15 pose_personagens=0.43ms/11 npc_fis=0.09ms/2 monstros=0.54ms/58 efeitos=0.01ms/0 desenho_personagens=0.00ms/0
+FOTO /home/runner/work/arson/arson/fotos/acampamento_orc_dia
+FOTO /home/runner/work/arson/arson/fotos/ciclopes_lava_dia
+ARSONPERF fps=15.1 nivel=6 proc=170.3ms fis=1.1ms desenhos=26 objs=32 prims=168 nos=21851 atores_visiveis=110 luzes=2 mem=478MB | hud=0.30ms/1 nomes=0.42ms/0 slide=0.13ms/16 pose_personagens=0.26ms/12 npc_fis=0.09ms/2 monstros=0.64ms/66 efeitos=0.01ms/0 desenho_personagens=0.00ms/0
+FOTO /home/runner/work/arson/arson/fotos/vila_noite
+ARSONPERF fps=14.9 nivel=6 proc=144.0ms fis=0.9ms desenhos=151 objs=660 prims=5338 nos=20870 atores_visiveis=107 luzes=1 mem=472MB | hud=0.32ms/1 nomes=0.47ms/1 slide=0.03ms/6 pose_personagens=0.20ms/5 npc_fis=0.08ms/0 monstros=0.21ms/35 desenho_personagens=0.00ms/0 efeitos=0.01ms/0
+FOTO /home/runner/work/arson/arson/fotos/vila_casas_noite
+ARSONPERF fps=15.0 nivel=6 proc=125.6ms fis=0.9ms desenhos=105 objs=447 prims=4901 nos=20868 atores_visiveis=107 luzes=6 mem=472MB | hud=0.32ms/1 nomes=0.39ms/1 slide=0.02ms/5 pose_personagens=0.20ms/4 monstros=0.17ms/34 desenho_personagens=0.00ms/0
+FOTO /home/runner/work/arson/arson/fotos/floresta_ilha_noite
+FOTO /home/runner/work/arson/arson/fotos/cidade_noite
+ARSONPERF fps=15.1 nivel=6 proc=533.4ms fis=0.7ms desenhos=141 objs=620 prims=5180 nos=20864 atores_visiveis=107 luzes=0 mem=472MB | hud=0.33ms/1 nomes=0.41ms/1 slide=0.02ms/5 pose_personagens=0.19ms/4 monstros=0.18ms/34 desenho_personagens=0.00ms/0
+FOTO /home/runner/work/arson/arson/fotos/castelo_noite
+ARSONPERF fps=14.9 nivel=6 proc=141.7ms fis=0.9ms desenhos=148 objs=633 prims=5284 nos=20918 atores_visiveis=107 luzes=1 mem=473MB | hud=0.31ms/1 nomes=0.45ms/1 slide=0.02ms/5 pose_personagens=0.19ms/4 monstros=0.23ms/38 desenho_personagens=0.00ms/0
+FOTO /home/runner/work/arson/arson/fotos/guilda_dentro_noite
+ARSONPERF fps=15.0 nivel=6 proc=141.7ms fis=0.7ms desenhos=105 objs=447 prims=4901 nos=20918 atores_visiveis=107 luzes=1 mem=473MB | hud=0.34ms/1 nomes=0.45ms/1 slide=0.02ms/5 pose_personagens=0.20ms/4 monstros=0.17ms/27 desenho_personagens=0.00ms/0
+FOTO /home/runner/work/arson/arson/fotos/templo_dentro_noite
+FOTO /home/runner/work/arson/arson/fotos/campos_noite
+ARSONPERF fps=20.1 nivel=6 proc=134.8ms fis=0.6ms desenhos=106 objs=448 prims=4903 nos=20858 atores_visiveis=107 luzes=1 mem=472MB | hud=0.33ms/1 nomes=0.48ms/1 slide=0.02ms/8 pose_personagens=0.19ms/6 monstros=0.23ms/36 desenho_personagens=0.00ms/0
+FOTO /home/runner/work/arson/arson/fotos/cemiterio_noite
+FOTO /home/runner/work/arson/arson/fotos/caverna_noite
+ARSONPERF fps=20.0 nivel=6 proc=143.9ms fis=0.7ms desenhos=105 objs=447 prims=4901 nos=21085 atores_visiveis=113 luzes=1 mem=474MB | hud=0.33ms/1 nomes=0.47ms/1 slide=0.02ms/8 pose_personagens=0.19ms/6 monstros=0.23ms/38 desenho_personagens=0.00ms/0
+FOTO /home/runner/work/arson/arson/fotos/selva_noite
+FOTO /home/runner/work/arson/arson/fotos/acampamento_orc_noite
+ARSONPERF fps=20.1 nivel=6 proc=535.6ms fis=0.9ms desenhos=160 objs=719 prims=5456 nos=21894 atores_visiveis=114 luzes=2 mem=479MB | hud=0.30ms/1 nomes=0.51ms/1 slide=0.16ms/19 pose_personagens=0.25ms/13 monstros=0.75ms/74 desenho_personagens=0.00ms/0
+FOTO /home/runner/work/arson/arson/fotos/ciclopes_lava_noite
+ARSONPERF fps=20.0 nivel=6 proc=125.8ms fis=0.5ms desenhos=36 objs=126 prims=369 nos=20858 atores_visiveis=107 luzes=6 mem=472MB | hud=0.31ms/1 nomes=0.19ms/0 slide=0.11ms/14 pose_personagens=0.21ms/11 monstros=0.50ms/58 desenho_personagens=0.00ms/0
+FOTOS ok
+double free or corruption (!prev)
+Aborted (core dumped)
