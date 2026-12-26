@@ -46,8 +46,16 @@ def rodas(m, n, L=(.07, .15), onde=None, seed=4, cor="#8a6a30"): v, f = _roda();
 def _cabeca(m, j="cabeca"):
     i = list(m.J).index(j if j in m.J else next(iter(m.J))); P = np.concatenate([o["v"][o["W"][:, i] > .7] for o in m.pecas if len(o["v"]) > 300 and (o["W"][:, i] > .7).any()]); t = np.percentile(P[:, 2], 97); Q = P[P[:, 2] > t - .05]; return np.array((0, Q[:, 1].mean(), t)), max(.05, np.percentile(np.abs(Q[:, 0]), 85))
 def coroa(m, cor="#a07a2c", pontas=7, alt=.14, r=None, luz=0., desce=.03, cor2="#2c1f0c", metal=1.):
+    if luz: return coroa_cristal(m, cor, pontas, alt, r, desce)
     c, q = _cabeca(m); r = r or q * 1.15; c = c - (0, 0, desce); M = liso("coroa" + cor[1:], cor, .3, metal=metal if not luz else 0., cor2=cor2, esc=14, luz=luz); j = "cabeca" if "cabeca" in m.J else next(iter(m.J)); haste(m, [c + (r * cos(a), r * sin(a) * 1.1, .006 * sin(5 * a)) for a in np.linspace(0, 6.4, 40)], r * .13, M, j, 8, .1)
     for i in range(pontas): a = 2 * pi * i / pontas - pi / 2; u = np.array((cos(a), sin(a) * 1.1, 0)); h = alt * (1.25 if i % 2 == 0 else .8); haste(m, bezier([c + u * r, c + u * r * 1.12 + (0, 0, h * .5), c + u * r * 1.25 + (0, 0, h)], 7), np.linspace(r * .13, .002, 7), M, j, 7, .06)
+def coroa_cristal(m, cor, pontas, alt, r=None, desce=.03, seed=9):
+    """coroa que brotou da testa: cristais facetados de tamanhos diferentes, tortos e abertos para fora"""
+    c, q = _cabeca(m); r = (r or q * 1.15) * .82; c = c - (0, 0, desce + .02); R = np.random.RandomState(seed); v, f = _prisma(6, .20, .62, .16); V = []; j = "cabeca" if "cabeca" in m.J else next(iter(m.J))
+    for i in range(pontas * 2):
+        a = pi * i / pontas - pi / 2 + R.uniform(-.1, .1); g = i % 2 == 0; h = alt * (R.uniform(.85, 1.15) if g else R.uniform(.35, .55)) * (1.15 if abs(sin(a) + 1) < .3 and g else 1.); d = np.array((cos(a) * .55, sin(a) * .55, 1.)) + R.uniform(-.12, .12, 3); d /= np.linalg.norm(d); x = np.cross(d, (.3, 1., .1)); x /= np.linalg.norm(x); y = np.cross(d, x); e = h * R.uniform(.85, 1.2)
+        V.append(c + np.array((cos(a) * r, sin(a) * r * 1.1, 0)) + v[:, :1] * x * e + v[:, 1:2] * y * e + v[:, 2:] * d * h)
+    m.liga(np.concatenate(V), np.concatenate([f + k * len(v) for k in range(len(V))]), liso("cristal" + cor[1:], cor, .08, luz=.12, cor2="#" + "".join("%02x" % (int(cor[i:i + 2], 16) // 4) for i in (1, 3, 5)), coat=1., esc=9), preso=j)
 def chifres(m, cor="#2a2420", L=.30, abre=.8, r=.030, seed=5, luz=0., j=None):
     c, q = _cabeca(m); M = liso("chifreV" + cor[1:], cor, .45, cor2="#0a0706", esc=20, relevo=1.2, luz=luz); j = "cabeca" if "cabeca" in m.J else next(iter(m.J)); [haste(m, bezier([c + (s * q * .6, 0, -.05), c + (s * (q + L * abre * .6), .06, L * .15), c + (s * (q + L * abre), .02, L * .6), c + (s * (q + L * abre * .6), -.08, L)], 16), np.linspace(r, .003, 16), M, j, 9, .08) for s in (1, -1)]
 def correntes(m, raio, cz, cy=0., voltas=2, j=None, cor="#4c4644"):
