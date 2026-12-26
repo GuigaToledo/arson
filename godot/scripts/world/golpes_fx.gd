@@ -456,22 +456,28 @@ class Cena:
 		var visivel := alto * minf(1.0, f)
 		var origem := Vector2((fila % 2) * 4 + col, fila / 2) * CEL
 		var estica := maxf(1.0, f)
-		if f >= 1.0 or visivel < 90.0:
-			n.draw_texture_rect_region(PILARES, Rect2(onde.x - PE.x * esc, onde.y + (46.0 - visivel * estica) * esc, CEL.x * esc, visivel * esc * estica), Rect2(origem, Vector2(CEL.x, visivel)), cor)
-			return
-		# saindo ou afundando, a beira de baixo é redonda e quebrada, como terra aberta (reta, parecia cortada com faca)
-		var pts := PackedVector2Array([Vector2(0, 0), Vector2(CEL.x, 0)])
-		for k in 13:
-			var u := 1.0 - k / 6.0
-			var dente := absf(fposmod(sin(k * 12.9898 + col * 4.1) * 43.7, 1.0)) * 13.0
-			pts.append(Vector2(CEL.x * 0.5 * (1.0 + u), maxf(4.0, visivel - 58.0 * u * u - dente)))
-		var uvs := PackedVector2Array()
-		var lug := PackedVector2Array()
+		# a beira de baixo é redonda, quebrada e some no chão, como terra aberta (reta, parecia cortada com faca)
+		var curva := minf(58.0, visivel * 0.45)
+		var some := minf(34.0, visivel * 0.3)
 		var tam := PILARES.get_size()
-		for q in pts:
-			uvs.append((origem + q) / tam)
-			lug.append(Vector2(onde.x + (q.x - PE.x) * esc, onde.y + (46.0 - visivel + q.y) * esc))
-		n.draw_colored_polygon(lug, cor, uvs, PILARES)
+		var lug := PackedVector2Array()
+		var uvs := PackedVector2Array()
+		var cores := PackedColorArray()
+		var tri := PackedInt32Array()
+		for k in 13:
+			var u := k / 6.0 - 1.0
+			var dente := absf(fposmod(sin(k * 12.9898 + col * 4.1 + fila * 2.3) * 43.7, 1.0)) * minf(16.0, visivel * 0.15)
+			var fundo := maxf(4.0, visivel - curva * u * u - dente)
+			var x := CEL.x * 0.5 * (1.0 + u)
+			for y: float in [0.0, maxf(1.0, fundo - some), fundo]:
+				lug.append(Vector2(onde.x + (x - PE.x) * esc, onde.y + (46.0 + (y - visivel) * estica) * esc))
+				uvs.append((origem + Vector2(x, y)) / tam)
+				cores.append(Color(cor, 0.0) if y == fundo else cor)
+			if k > 0:
+				var b := k * 3
+				for l in 2:
+					tri.append_array(PackedInt32Array([b + l - 3, b + l, b + l + 1, b + l - 3, b + l + 1, b + l - 2]))
+		RenderingServer.canvas_item_add_triangle_array(n.get_canvas_item(), tri, lug, cores, uvs, PackedInt32Array(), PackedFloat32Array(), PILARES.get_rid())
 
 	## Pedaços arremessados que caem e somem.
 	func _pedras(n: Node2D, quantas: int, fim: float, cor := Color(0.92, 0.80, 0.68)) -> void:
