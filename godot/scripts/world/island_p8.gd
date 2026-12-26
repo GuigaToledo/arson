@@ -866,9 +866,9 @@ func _teste_espiral() -> void:
 	var materia: bool = int(HouseStore.saque.get(craft, 0)) == antes_mat + 50
 	player.explosao_de_farm()
 	var f: Dictionary = player.fazenda
-	var farm: bool = f.aranhas.size() == Ar.vagas(player) and f.colmeias.size() == Ar.vagas_colmeia(player) and f.colmeias.all(func(x): return int(x) == 450)
-	farm = farm and player.plantio.canteiros.size() == Li.canteiros(player) and Li.prontos(player) == Li.canteiros(player)
-	print("ESPIRAL explosoes materia=", materia, " (", craft, ") farm=", farm, " aranhas=", f.aranhas.size(), " colmeias=", f.colmeias.size(), " canteiros=", player.plantio.canteiros.size())
+	var farm: bool = f.aranhas.size() == Ar.vagas(player) and f.colmeias.size() == Ar.vagas_colmeia(player) and f.colmeias.all(func(x): return int(x) == int(Ar.FAIXAS.back()))
+	farm = farm and player.plantio.canteiros.size() == Li.canteiros(player) and Li.prontos(player) == Li.canteiros(player) * Li.lugares(player).size()
+	print("ESPIRAL explosoes materia=", materia, " (", craft, ") farm=", farm, " aranhas=", f.aranhas.size(), " colmeias=", f.colmeias.size(), " canteiros=", player.plantio.canteiros.size(), " vagas=", [Ar.vagas(player), Ar.vagas_colmeia(player), Li.canteiros(player), Li.prontos(player)])
 	ok = ok and materia and farm
 	player.max_mp = 99999.0
 	for e2 in Spellbook.ELEMENTS:
@@ -877,7 +877,11 @@ func _teste_espiral() -> void:
 		if is_instance_valid(sm):
 			sm.queue_free()
 	player.summons = {}
+	var voc_antes: String = player.vocacao
+	player.vocacao = ""      # sem classe escolhida vale todo elemento
+	player.level = 500
 	for id2 in ["fogo:5", "agua:5", "vento:5"]:
+		print("ESPIRAL grau ", id2, "=", player.spell_up(id2))
 		player.mp = player.max_mp
 		player.cds.clear()
 		player.cast_spell(id2)
@@ -892,6 +896,8 @@ func _teste_espiral() -> void:
 	var com_fundida: bool = player.summons.size() == 2 and player.summons.has("fus:natureza")
 	print("ESPIRAL summons dois=", dois_quaisquer, " fundida_junto=", com_fundida, " chaves=", player.summons.keys())
 	ok = ok and dois_quaisquer and com_fundida
+	player.vocacao = voc_antes
+	player.level = 120
 	# aranha derrotada fica nocauteada por 10 s e pode ser capturada; depois disso já caiu
 	# fora das muralhas: dentro da cidade o dano não pega
 	player.global_position = Iso.to_screen(Vector2(CIDADE.position.x - 8.0, CIDADE.position.y + 20.0))
