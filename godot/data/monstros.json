@@ -511,12 +511,7 @@
    "hair": "#2a2010",
    "eyes": "#ffcc33",
    "orelhas": true,
-   "bulk": 0.85,
-   "tinta": [
-    1,
-    1,
-    1
-   ]
+   "bulk": 0.85
   },
   "body": "humano",
   "items": [
@@ -1845,12 +1840,7 @@
    "hair": "#2a2010",
    "eyes": "#ffcc33",
    "orelhas": true,
-   "bulk": 0.85,
-   "tinta": [
-    1,
-    1,
-    1
-   ]
+   "bulk": 0.85
   },
   "body": "humano",
   "items": [
