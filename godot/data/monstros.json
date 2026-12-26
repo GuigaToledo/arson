@@ -658,12 +658,7 @@
    "hair": "#2a2f1f",
    "eyes": "#ff8a2a",
    "presas": true,
-   "bulk": 1.4,
-   "tinta": [
-    1,
-    1,
-    1
-   ]
+   "bulk": 1.4
   },
   "body": "humano",
   "items": [
@@ -1372,12 +1367,7 @@
    "eyes": "#ff6a1a",
    "presas": true,
    "glow_eyes": true,
-   "bulk": 1.4,
-   "tinta": [
-    1,
-    1,
-    1
-   ]
+   "bulk": 1.4
   },
   "body": "humano",
   "items": [
@@ -1996,12 +1986,7 @@
    "eyes": "#ff5a1a",
    "orelhas": true,
    "presas": true,
-   "bulk": 1.4,
-   "tinta": [
-    1,
-    1,
-    1
-   ]
+   "bulk": 1.4
   },
   "body": "humano",
   "items": [
@@ -2069,12 +2054,7 @@
    "orelhas": true,
    "presas": true,
    "glow_eyes": true,
-   "bulk": 1.4,
-   "tinta": [
-    1,
-    1,
-    1
-   ]
+   "bulk": 1.4
   },
   "body": "humano",
   "items": [

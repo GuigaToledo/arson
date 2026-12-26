@@ -3,7 +3,8 @@ import sys, os, json, numpy as np
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 T, D = sys.argv[1:3]; QUAL = int(sys.argv[3]) if len(sys.argv) > 3 else 86; M = json.load(open(os.path.join(T, "meta.json"))); S = M["S"]; pe = M["pe"]; DIRS = ["E", "SE", "S", "SW", "W", "NW", "N", "NE"]
-alvo = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "alta.json"))).get(os.path.basename(T.rstrip("/\\")), M["pxm"]); K = min(1., alvo / M["pxm"]); S0 = S
+alvo = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "alta.json"))).get(os.path.basename(T.rstrip("/\\")), M["pxm"]); alvo = min(alvo, .47 * 256 / 2.6 * M.get("fator", 1) / .36)      # 0,36 de esticamento já é mais nítido que a tela no zoom normal
+K = min(1., alvo / M["pxm"]); S0 = S
 if K < .97: S = round(S * K); K = S / S0; pe = [p * K for p in pe]; M["pxm"] *= K      # desenhado mais nítido do que a tabela pede: reduz e poupa a placa de vídeo
 else: K = 1.
 os.makedirs(D, exist_ok=True); s = {"tamanho": S, "pe_quadro": [round(p, 1) for p in pe], "anims": {}, "escala": round(.47 * 256 / 2.6 / M["pxm"] * M.get("fator", 1), 4), "sombra": M["sombra"]}; tot = vid = 0
