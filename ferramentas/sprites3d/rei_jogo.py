@@ -3,7 +3,7 @@
 # uso (raiz do repositório): python ferramentas/sprites3d/rei_jogo.py
 import json, os
 from PIL import Image
-E = "prompts/rascunho-rei-abismo/folhas/"; S = "godot/assets/summons/rei_abismo/"; K = .62; PXM = .00235 * 84 / 120 * 1.25 * 234; TAM = 480; PE = (240, 330)     # PXM = pixels do mundo por pixel da prévia
+HD = float(os.environ.get("HD", "1")); E = os.environ.get("FOLHAS", "prompts/rascunho-rei-abismo/folhas/"); S = "godot/assets/summons/rei_abismo/"; K = .62 if HD == 1 else 1.; PXM = .00235 * 84 / 120 * 1.25 * 234 / HD; TAM = 480 if HD == 1 else round(768 * HD) + 40; PE = (240, 330) if HD == 1 else (TAM // 2, round(534.8 * HD) + 20)     # PXM = pixels do mundo por pixel da prévia
 os.makedirs(S, exist_ok=True); J = json.load(open(E + "rei.json")); A = {}; tot = 0; par = lambda v: v + v % 2
 for n, a in J["anims"].items():
     F = Image.open(E + n + ".webp").convert("RGBA").convert("RGBa"); w, h = a["quadro"]; Q = []
@@ -14,14 +14,14 @@ for n, a in J["anims"].items():
             b = T.convert("RGBA").getchannel("A").point(lambda v: 255 if v > 5 else 0).getbbox(); x, y = (b[0] - 2) // 2 * 2, (b[1] - 2) // 2 * 2; m = T.crop((x, y, x + par(b[2] + 2 - x), y + par(b[3] + 2 - y))); Q.append((m, x, y))
     # prateleiras: do mais alto para o mais baixo
     melhor = None
-    for L in range(1024, 4097, 256):
+    for L in range(1024, 8193, 256):
         px = py = lin = 0; pos = {}
         for i in sorted(range(len(Q)), key=lambda i: -Q[i][0].height):
             m = Q[i][0]
             if px + m.width > L: px = 0; py += lin; lin = 0
             pos[i] = (px, py); px += m.width; lin = max(lin, m.height)
         alt = py + lin
-        if alt <= 4096 and (melhor is None or L * alt < melhor[0] * melhor[1]): melhor = (L, alt, pos)
+        if alt <= 8192 and (melhor is None or L * alt < melhor[0] * melhor[1]): melhor = (L, alt, pos)
     L, alt, pos = melhor; O = Image.new("RGBa", (L, par(alt))); R = []
     for i, (m, x, y) in enumerate(Q): O.paste(m, pos[i]); R.append([pos[i][0], pos[i][1], m.width, m.height, x, y])
     O.convert("RGBA").save(S + n + ".webp", quality=90, method=5); tot += L * alt * 4 / 1e6

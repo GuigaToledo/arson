@@ -8,7 +8,7 @@ from mathutils import Matrix, Vector as V, Quaternion, noise
 A = sys.argv[sys.argv.index("--") + 1:]; SAIDA = os.path.abspath(A[0]); CAV = np.load(A[1])
 op = lambda n, p: A[A.index(n) + 1] if n in A else p
 PREV = op("--previa", ""); DIRS = [int(x) for x in op("--dirs", "0,1,2,3,4,5,6,7").split(",")]
-PXM, TAM = 126.0, 640; TAU = math.tau
+HD = float(os.environ.get("HD", "1")); PXM, TAM = 126.0 * HD, int(640 * HD); TAU = math.tau
 os.makedirs(SAIDA, exist_ok=True); bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; random.seed(7)
 PIV = bpy.data.objects.new("pivo", None); sc.collection.objects.link(PIV)
 

@@ -7,7 +7,7 @@ import numpy as np
 from mathutils import Matrix, Vector as V, Quaternion, noise
 A = sys.argv[sys.argv.index("--") + 1:]; SAIDA = os.path.abspath(A[0]); PEC = A[1]
 op = lambda n, p: A[A.index(n) + 1] if n in A else p
-PREV = op("--previa", ""); DIRS = [int(x) for x in op("--dirs", "0,1,2,3,4,5,6,7").split(",")]; PXM, TAM = float(op("--px", "100")), int(op("--tam", "640")); TAU = math.tau
+PREV = op("--previa", ""); DIRS = [int(x) for x in op("--dirs", "0,1,2,3,4,5,6,7").split(",")]; HD = float(os.environ.get("HD", "1")); PXM, TAM = float(op("--px", "100")) * HD, int(int(op("--tam", "640")) * HD); TAU = math.tau
 os.makedirs(SAIDA, exist_ok=True); bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; random.seed(7)
 PIV = bpy.data.objects.new("pivo", None); sc.collection.objects.link(PIV)
 _f = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ceifador.py"), encoding="utf-8").read()

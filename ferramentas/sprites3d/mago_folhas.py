@@ -3,8 +3,8 @@
 import json, os, sys
 import numpy as np
 from PIL import Image
-E = sys.argv[1]; S = "godot/assets/summons/mago_esqueleto/"; K = .75; ESC = .00235 * 84 / 126 * 1.2 * 234      # pixels do mundo por pixel do desenho
-TAM = 480; PE = (320 * K, 461.9 * K); ANIMS = {"idle": 8, "walk": 8, "arremessa": 12}; LARG = 2048
+E = sys.argv[1]; S = "godot/assets/summons/mago_esqueleto/"; HD = float(os.environ.get("HD", "1")); K = .75 if HD == 1 else 1.; ESC = .00235 * 84 / 126 * 1.2 * 234 / HD      # pixels do mundo por pixel do desenho
+TAM = round(640 * HD * K); PE = (320 * HD * K, 461.9 * HD * K); ANIMS = {"idle": 8, "walk": 8, "arremessa": 12}; LARG = 2048 if HD == 1 else 4096
 ler = lambda f: Image.open(f).convert("RGBA").convert("RGBa").resize((TAM, TAM), Image.LANCZOS)
 
 def folha(camada, pasta):

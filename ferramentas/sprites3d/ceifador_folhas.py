@@ -1,7 +1,7 @@
 # Junta os quadros do Ceifador em folhas (linhas = direções, colunas = quadros). uso: python ceifador_folhas.py <quadros> <alma> <saida>
 import sys, json, glob, os
 from PIL import Image
-Q, AL, O = sys.argv[1:4]; PE = (320.0, 461.9); os.makedirs(O, exist_ok=True); J = {"px_por_metro": 126, "anims": {}, "pontos": {}}
+Q, AL, O = sys.argv[1:4]; HD = float(os.environ.get("HD", "1")); PE = (320.0 * HD, 461.9 * HD); os.makedirs(O, exist_ok=True); J = {"px_por_metro": 126 * HD, "anims": {}, "pontos": {}}
 for an in ("idle", "walk", "ceifa", "solta"):
     n = len(glob.glob("%s/%s_0_*.png" % (Q, an))); I = [[Image.open("%s/%s_%d_%02d.png" % (Q, an, d, k)).convert("RGBA") for k in range(n)] for d in range(8)]
     bs = [i.getchannel("A").point(lambda v: 255 if v > 6 else 0).getbbox() for l in I for i in l]; x0, y0, x1, y1 = min(b[0] for b in bs) - 2, min(b[1] for b in bs) - 2, max(b[2] for b in bs) + 2, max(b[3] for b in bs) + 2

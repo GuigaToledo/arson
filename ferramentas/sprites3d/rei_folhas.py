@@ -1,7 +1,7 @@
 # Junta os quadros do Rei do Abismo em folhas (linhas = direções, colunas = quadros). uso: python rei_folhas.py <quadros> <saida>
 import sys, json, glob, os
 from PIL import Image
-Q, O = sys.argv[1:3]; PE = (384.0, 534.8); os.makedirs(O, exist_ok=True); J = {"px_por_metro": 120, "anims": {}, "pontos": {}}
+Q, O = sys.argv[1:3]; HD = float(os.environ.get("HD", "1")); PE = (384.0 * HD, 534.8 * HD); os.makedirs(O, exist_ok=True); J = {"px_por_metro": 120 * HD, "anims": {}, "pontos": {}}
 for an in ("idle", "walk", "golpe", "ruge", "surge", "conjura", "crava"):
     n = len(glob.glob("%s/%s_0_*.png" % (Q, an))); I = [[Image.open("%s/%s_%d_%02d.png" % (Q, an, d, k)).convert("RGBA") for k in range(n)] for d in range(8)]; L = I[0][0].width
     bs = [i.getchannel("A").point(lambda v: 255 if v > 6 else 0).getbbox() for l in I for i in l]; x0, y0, x1, y1 = min(b[0] for b in bs) - 2, min(b[1] for b in bs) - 2, max(b[2] for b in bs) + 2, max(b[3] for b in bs) + 2

@@ -199,7 +199,7 @@ if __name__ == "__main__":
     arq, _, var = NOME.partition(":"); R = importlib.import_module("receita_" + arq); mo = R.criar(var or arq); nome = var or arq; print("ESCULPIDO %.1fs" % (time.time() - t0), sum(len(p["v"]) for p in mo.pecas), flush=True)
     piv = bpy.data.objects.new("piv", None); bpy.context.collection.objects.link(piv); mo.montar(piv); pxm = float(os.environ.get("ALTA", getattr(mo, "alta", 148))); S = int(mo.quadro * pxm) // 4 * 4; cam = cena(S, pxm, mo.quadro * .5 - .28); sc = bpy.context.scene
     tmp = os.path.join(TEMP, nome); os.makedirs(tmp, exist_ok=True); Q = getattr(mo, "quadros", {"idle": 6, "walk": 8, "punch": 7, "kick": 7, "cast": 6, "damage": 2, "death": 5}); LACO = ("idle", "walk")
-    lista = [("idle", 0, d) for d in ("S", "E", "N", "SW")] + [("walk", 2, "SE"), ("punch", 3, "SE"), ("kick", 3, "S"), ("cast", 3, "S"), ("death", 4, "SE")] if MODO == "previa" else [(a, k, d) for a in Q for k in range(Q[a]) for d in DIRS]
+    lista = [("idle", 0, d) for d in ("S", "E", "N", "SW")] + [("walk", 2, "SE"), ("punch", 3, "SE"), ("kick", 3, "S"), ("cast", 3, "S"), ("death", 4, "SE")][:4 if hasattr(mo, "quadros") else 9] if MODO == "previa" else [(a, k, d) for a in Q for k in range(Q[a]) for d in DIRS]
     if os.environ.get("SO"): lista = lista[:int(os.environ["SO"])]
     ult = None
     for a, k, d in lista:
