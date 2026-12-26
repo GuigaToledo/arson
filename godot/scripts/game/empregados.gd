@@ -8,12 +8,16 @@ const Livros := preload("res://scripts/game/livros.gd")
 const Aranhas := preload("res://scripts/game/aranhas.gd")
 const Relogio := preload("res://scripts/game/relogio.gd")
 const Rocha := preload("res://scripts/world/rocha.gd")
+const Ferraria := preload("res://scripts/game/ferraria.gd")
 
 const TURNO := 8.0 * 3600.0
 const MAX_AUSENTE := 12 * 3600
 const VOLTA := 600.0             # segundos de uma leva de trabalho (com o jogo fechado conta por levas)
 const POR_VIAGEM := 6            # minérios numa viagem
-const PRESSA_MONTARIA := 1.10
+const TORAS := 4                  # por viagem
+const PEIXES := 5
+const LINGOTES := 2               # por leva
+const LOTE := 50                  # quanto o vendedor põe em cada anúncio
 const LISTA := {
 	"fazendeiro": {"nome": "Jonas, o Fazendeiro", "corpo": "trab_fazendeiro", "oficio": "Fazendeiro",
 		"faz": "Colhe os papiros prontos, replanta com as sementes, arranca as plantas mortas e usa a cura do baú nas doentes."},
@@ -27,6 +31,16 @@ const LISTA := {
 		"faz": "Prepara na sua casa uma poção de vida e uma de mana por leva."},
 	"estabulo": {"nome": "Luana, a Tratadora", "corpo": "trab_estabulo", "oficio": "Tratadora do estábulo",
 		"faz": "Escova e alimenta as suas montarias no estábulo. Bem cuidadas, elas correm 10% mais."},
+	"lenhador": {"nome": "Valter, o Mateiro", "corpo": "trab_lenhador", "oficio": "Lenhador",
+		"faz": "Vai ao mato fora do portão leste e traz a melhor madeira que o seu nível de corte permite."},
+	"pescador": {"nome": "Damião, o Pescador", "corpo": "trab_pescador", "oficio": "Pescador",
+		"faz": "Pesca na beira do porto. O peixe depende do seu nível de pesca."},
+	"ajudante": {"nome": "Otto, o Ajudante", "corpo": "trab_ajudante", "oficio": "Ajudante de ferreiro",
+		"faz": "Leva o minério do baú à ferraria e volta com lingotes, até o seu nível de ferraria."},
+	"vendedor": {"nome": "Ulisses, o Vendedor", "corpo": "trab_vendedor", "oficio": "Vendedor no leilão",
+		"faz": "Anuncia no leilão, pelo dobro do preço de loja, os materiais que você marcar no baú. O ouro volta para o baú."},
+	"guarda": {"nome": "Rodolfo, o Vigia", "corpo": "guarda", "oficio": "Guarda da casa",
+		"faz": "Faz a ronda da sua casa, enfrenta os monstros e socorre você: ao morrer, perde metade da experiência que perderia."},
 }
 
 
@@ -56,6 +70,70 @@ static func metal(pl) -> String:
 	return melhor
 
 
+static func _melhor(lista: Array, prefixo: String, nivel: int) -> String:
+	var melhor := ""
+	var nv := 0
+	for d: Dictionary in lista:
+		if int(d.nivel) <= nivel and int(d.nivel) >= nv and Loot.DATA.has(prefixo + str(d.id)):
+			nv = int(d.nivel)
+			melhor = prefixo + str(d.id)
+	return melhor
+
+
+static func madeira(pl) -> String:
+	return _melhor(Rocha.madeiras().values(), "tora_", maxi(1, pl.nivel_de("corte")))
+
+
+## O peixe que dá no porto (até a carpa).
+static func peixe(pl) -> String:
+	var l = JSON.parse_string(FileAccess.get_file_as_string("res://data/peixes.json"))
+	return _melhor((l if l is Array else []).slice(0, 3), "peixe_", maxi(1, pl.nivel_de("pesca")))
+
+
+## O metal mais nobre que o baú tem para fundir ("" = nenhum).
+static func a_fundir(pl) -> String:
+	var melhor := ""
+	var nv := 0
+	for m: String in Rocha.metais():
+		var d: Dictionary = Rocha.metais()[m]
+		if int(d.nivel) <= maxi(1, pl.nivel_de("ferraria")) and int(d.nivel) >= nv and Loot.DATA.has("lingote_" + m) and int(HouseStore.saque.get("min_" + m, 0)) >= Ferraria.minerio_por_lingote(d):
+			nv = int(d.nivel)
+			melhor = m
+	return melhor
+
+
+static func fundir(pl) -> int:
+	HouseStore.conferir()
+	var n := 0
+	for i in LINGOTES:
+		var m := a_fundir(pl)
+		if m == "":
+			break
+		var k := "min_" + m
+		HouseStore.saque[k] = int(HouseStore.saque[k]) - Ferraria.minerio_por_lingote(Rocha.metais()[m])
+		if int(HouseStore.saque[k]) <= 0:
+			HouseStore.saque.erase(k)
+		carregar(pl, "ajudante", "lingote_" + m, 1)
+		n += 1
+	return n
+
+
+## Materiais que o dono mandou o vendedor anunciar.
+static func a_venda(pl) -> Array:
+	if not pl.fazenda.get("vender") is Array:
+		pl.fazenda["vender"] = []
+	return pl.fazenda.vender
+
+
+static func marcar_venda(pl, mat: String) -> void:
+	var l := a_venda(pl)
+	if l.has(mat):
+		l.erase(mat)
+	else:
+		l.append(mat)
+	pl.save()
+
+
 ## Quanto custa um turno de 8 horas. Quem lida com coisa mais cara cobra mais.
 static func diaria(pl, id: String) -> int:
 	match id:
@@ -64,6 +142,10 @@ static func diaria(pl, id: String) -> int:
 		"minerador": return maxi(400, int(round(TURNO / VOLTA * POR_VIAGEM * Loot.preco("min_" + metal(pl)) * 0.04)) * 10)
 		"cozinheiro": return 250
 		"pocoes": return 600
+		"lenhador": return maxi(300, int(round(TURNO / VOLTA * TORAS * Loot.preco(madeira(pl)) * 0.04)) * 10)
+		"pescador": return maxi(300, int(round(TURNO / VOLTA * PEIXES * Loot.preco(peixe(pl)) * 0.04)) * 10)
+		"ajudante", "vendedor": return 300
+		"guarda": return 350
 	return 150
 
 
@@ -192,6 +274,12 @@ static func leva(pl, id: String) -> bool:
 		"minerador": carregar(pl, id, "min_" + metal(pl), POR_VIAGEM)
 		"cozinheiro": cozinhar(pl)
 		"pocoes": preparar(pl)
+		"lenhador": carregar(pl, id, madeira(pl), TORAS)
+		"pescador": carregar(pl, id, peixe(pl), PEIXES)
+		"ajudante":
+			entregar(pl, id, false)
+			return fundir(pl) > 0
+		"vendedor", "guarda", "estabulo": return false
 	return true
 
 

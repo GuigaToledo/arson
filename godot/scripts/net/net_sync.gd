@@ -285,7 +285,7 @@ func _mira(m) -> String:
 ## Meu estado (20x/s).
 func _enviar_eu() -> void:
 	var eq := {}
-	var ids := player.equipment.to_ids()
+	var ids: Dictionary = preload("res://scripts/game/transmog.gd").ids(player)      # os outros veem a aparência escolhida
 	for k in ids:
 		eq[str(k)] = ids[k]
 	var voando := Nuvem.na_rede(player)

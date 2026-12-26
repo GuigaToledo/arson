@@ -90,7 +90,7 @@ func _morrer(src: String) -> void:
 	hp = 0.0
 	foe = null
 	target = null
-	var lost := 0 if _sem_perda else int(xp * Ajustes.geral("perda_morte"))      # para outro jogador não se perde nada
+	var lost := 0 if _sem_perda else int(xp * Ajustes.geral("perda_morte") * (0.5 if load("res://scripts/game/empregados.gd").ativo(self, "guarda") else 1.0))      # para outro jogador não se perde nada
 	_sem_perda = false
 	xp -= lost
 	level = Rules.level_for(xp)
@@ -164,28 +164,13 @@ func _tick_retorno(delta: float) -> void:
 		cancelar_retorno("Retorno cancelado: você andou")
 		return
 	ret_t -= delta
-	if is_instance_valid(_ret_anel):
-		_ret_anel.progresso = 1.0 - ret_t / RET_TEMPO
+	if is_instance_valid(_ret_portal):
+		_ret_portal.abertura(smoothstep(0.0, 0.85, 1.0 - ret_t / RET_TEMPO))
 	if ret_t > 0.0:
 		return
 	ret_t = 0.0
-	if is_instance_valid(_ret_anel):
-		_ret_anel.queue_free()
-	var col: Color = cor_classe()
-	SpellFx.level_up(get_parent(), global_position, col)
-	foe = null
-	global_position = ponto_de_volta(_ret_templo)
-	reset_physics_interpolation()
-	if camera:
-		camera.reset_smoothing()
-	# as invocações vêm junto
-	var i := 0
-	for sm in summons.values():
-		if is_instance_valid(sm) and not sm.dead:
-			sm.global_position = global_position + Vector2(-40 + 80 * (i % 2), 14 + 14 * i)
-			i += 1
-	SpellFx.level_up(get_parent(), global_position, col)
-	save()
+	Travessia.passar(self, ponto_de_volta(_ret_templo), cor_classe(), Vector2.INF, _ret_portal if is_instance_valid(_ret_portal) else null)
+	_ret_portal = null
 
 
 ## Invocação automática: se a invocação está na barra e não está viva (ou morreu), invoca de novo.

@@ -182,7 +182,7 @@ func _teste_retorno(hud: Hud) -> void:
 	player.target = null
 	await get_tree().create_timer(0.5).timeout
 	player.retornar()
-	await get_tree().create_timer(3.6).timeout
+	await get_tree().create_timer(4.6).timeout
 	var chegou := player.global_position.distance_to(player.spawn_pos) < 20.0
 	print("RETORNO chegou ao templo=", chegou, " regiao=", nome_regiao(player.global_position))
 	ok = ok and chegou

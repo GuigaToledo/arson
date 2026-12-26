@@ -123,6 +123,11 @@ func _load() -> void:
 		var eq = c.get_value("jogador", "equip", {})
 		if eq is Dictionary and not eq.is_empty():
 			equipment.load_ids(eq)
+		visuais = {}
+		var vz = c.get_value("jogador", "visuais", [])
+		for v in vz if vz is Array else []:
+			Transmog._por(visuais, str(v))
+		transmog = Transmog.valida(c.get_value("jogador", "transmog", {}), visuais)
 		var tk = c.get_value("jogador", "tarefa", {})
 		task = tk if tk is Dictionary and tk.has("type") and Monster.TYPES.has(str(tk.type)) else {}
 		quests_done = int(c.get_value("jogador", "missoes", 0))
@@ -294,6 +299,9 @@ func save() -> void:
 	c.set_value("jogador", "bolsa", bag)
 	c.set_value("jogador", "saque", loot)
 	c.set_value("jogador", "equip", equipment.to_ids())
+	Transmog.anotar(self)
+	c.set_value("jogador", "visuais", visuais.keys())
+	c.set_value("jogador", "transmog", transmog)
 	if not bau_recibo.is_empty():
 		c.set_value("jogador", "bau_recibo", bau_recibo)
 	if not dead:
@@ -349,6 +357,8 @@ func _ready() -> void:
 	if ItemDB.Classe.nivel_para(level, vocacao) > 0:
 		ItemDB.Classe.Arte.adiantar("%s_%d" % [vocacao, ItemDB.Classe.nivel_para(level, vocacao)])
 	equipment.equipment_changed.connect(func(_s, _i): _recalc())
+	Transmog.reunir(self)
+	Transmog.ligar(self)
 	_recalc()
 	_aura = StatusAura.new()
 	add_child(_aura)
@@ -470,8 +480,9 @@ func cancelar_retorno(motivo := "") -> void:
 	if ret_t <= 0.0:
 		return
 	ret_t = 0.0
-	if is_instance_valid(_ret_anel):
-		_ret_anel.queue_free()
+	if is_instance_valid(_ret_portal):
+		_ret_portal.fechar()
+		_ret_portal = null
 	if motivo != "":
 		_msg(motivo, Color(1.0, 0.7, 0.55))
 

@@ -96,7 +96,7 @@ func _sortear() -> void:
 
 ## O que o personagem está usando, sem o elmo: aqui o que interessa é ver o rosto e o cabelo.
 func _mostra() -> void:
-	var itens: Dictionary = player.equipment.to_ids()
+	var itens: Dictionary = preload("res://scripts/game/transmog.gd").ids(player)
 	itens.erase(EquipSlot.Slot.HEAD)
 	_bo.mostrar(player.classe, itens, _a)
 

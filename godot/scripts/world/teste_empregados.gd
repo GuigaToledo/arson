@@ -16,7 +16,7 @@ static func rodar(isl) -> void:
 		if not ok:
 			isl.set_meta("emp_falhas", int(isl.get_meta("emp_falhas", 0)) + 1)
 	var m = isl.empregados
-	ve.call(isl.predios.has("casa_oficios") and m.turno.size() == 6, "casa dos ofícios e as seis pessoas")
+	ve.call(isl.predios.has("casa_oficios") and m.turno.size() == 11, "casa dos ofícios e as onze pessoas")
 	HouseStore.carregar()
 	HouseStore.donas = []
 	HouseStore.ouro = 0
@@ -27,8 +27,16 @@ static func rodar(isl) -> void:
 	HouseStore.gravar_com(p)
 	ve.call(Emp.contratar(p, "fazendeiro") != "", "sem ouro não contrata")
 	HouseStore.ouro = 100000
-	HouseStore.saque = {"semente_1": 3, "carne": 4}
+	HouseStore.saque = {"semente_1": 3, "carne": 4, "min_cobre": 9, "couro_velho": 0}
+	HouseStore.saque.erase("couro_velho")
+	HouseStore.saque["osso"] = 60
 	HouseStore.gravar_com(p)
+	var casa = load("res://scripts/net/leilao_casa.gd").new()
+	casa.gravar = false
+	var pn = load("res://scripts/ui/leilao_painel.gd").inst
+	pn.casa_local = casa
+	p.fazenda["vender"] = []
+	Emp.marcar_venda(p, "osso")
 	p.loot.clear()
 	var f: Dictionary = Emp.Livros._plantio(p, 0)
 	f.canteiros = []
@@ -45,28 +53,39 @@ static func rodar(isl) -> void:
 	ve.call(HouseStore.ouro == 100000 - gasto, "diárias saíram do baú (%d)" % gasto)
 	# trabalho no mundo, com o relógio acelerado
 	m.acelera = 30.0
+	p.hp = 1e9
+	p.global_position = Iso.to_screen(Vector2(222, 420))      # longe: a cidade anda pela rotina de quem dorme (tão depressa, acordado, passaria do ponto)
 	for id in m.turno:
 		m.turno[id].npc.walk_speed = 1400.0
 		m.turno[id].espera = 0.0
 	var vistos := {}
 	var t0 := Time.get_ticks_msec()
-	while Time.get_ticks_msec() - t0 < 45000:
+	while Time.get_ticks_msec() - t0 < 80000:
 		await isl.get_tree().create_timer(0.2).timeout
 		for id in m.turno:
 			if m.turno[id].npc.anim == "mine":
 				vistos[id] = true
 		var s: Dictionary = HouseStore.saque
-		if vistos.size() == 6 and s.has("papiro_1") and s.has("min_" + Emp.metal(p)) and s.has("ensopado") and s.has("pocao_vida") and s.has("teia_1"):
+		if vistos.size() == 10 and s.has("lingote_cobre") and s.has(Emp.madeira(p)) and s.has(Emp.peixe(p)) and not casa.anuncios.is_empty() and s.has("papiro_1") and s.has("min_" + Emp.metal(p)) and s.has("ensopado") and s.has("pocao_vida") and s.has("teia_1"):
 			break
 	print("EMPREGADOS baú ", HouseStore.saque, " gestos ", vistos.keys(), " em ", Time.get_ticks_msec() - t0)
 	for id in m.turno:
 		print("EMPREGADOS onde ", id, " ", m._onde(m.turno[id].npc), " fila ", m.turno[id].fila.size(), " ocupado ", m.turno[id].ocupado)
 	for id: String in Emp.LISTA:
-		if id != "aranhas":
+		if id != "guarda":
 			ve.call(vistos.has(id), "trabalhou com o gesto: " + id)
 	ve.call(HouseStore.saque.has("papiro_1") and HouseStore.saque.has("teia_1"), "papiro e teia no baú")
 	ve.call(HouseStore.saque.has("min_" + Emp.metal(p)), "minério no baú")
 	ve.call(HouseStore.saque.has("ensopado") and HouseStore.saque.has("pocao_vida"), "comida e poção no baú")
+	ve.call(HouseStore.saque.has(Emp.madeira(p)) and HouseStore.saque.has(Emp.peixe(p)) and HouseStore.saque.has("lingote_cobre"), "madeira, peixe e lingote no baú")
+	ve.call(casa.anuncios.size() in [1, 2] and int(casa.anuncios[0].q) == 50 and int(HouseStore.saque.get("osso", 0)) in [0, 10], "leilão: anunciou do baú em lotes de até 50")
+	casa._ganho(pn._dono())["ouro"] = 777
+	var ouro_antes: int = HouseStore.ouro
+	pn.receber_no_bau()
+	await isl.get_tree().create_timer(0.5).timeout
+	ve.call(HouseStore.ouro == ouro_antes + 777, "ouro das vendas foi para o baú")
+	var vigia: Vector2 = m._onde(m.turno.guarda.npc)
+	ve.call(vigia.distance_to(isl.predios.casa_11.og + Vector2(4, 3)) < 9.0, "vigia na ronda da casa (%s)" % vigia)
 	ve.call(not p.loot.has("papiro_1"), "nada foi para a mochila")
 	ve.call(f.canteiros.size() > 0, "replantou (%d)" % f.canteiros.size())
 	# poção do baú vira poção do cinto
@@ -106,7 +125,12 @@ static func fotos(isl, pasta: String) -> void:
 	HouseStore.donas = ["casa_11"]
 	p.casa = "casa_11"
 	HouseStore.ouro = 100000
-	HouseStore.saque = {"semente_1": 40, "carne": 4}
+	HouseStore.saque = {"semente_1": 40, "carne": 4, "min_cobre": 30, "osso": 20}
+	var casa = load("res://scripts/net/leilao_casa.gd").new()
+	casa.gravar = false
+	load("res://scripts/ui/leilao_painel.gd").inst.casa_local = casa
+	p.fazenda["vender"] = []
+	Emp.marcar_venda(p, "osso")
 	HouseStore.gravar_com(p)
 	var f: Dictionary = Emp.Livros._plantio(p, 0)
 	f.canteiros = []
@@ -130,21 +154,21 @@ static func fotos(isl, pasta: String) -> void:
 	for id: String in m.turno:
 		m.turno[id].npc.walk_speed = 1200.0
 		m.turno[id].espera = 0.0
-	for id: String in ["fazendeiro", "aranhas", "minerador", "cozinheiro", "pocoes", "estabulo"]:
+	for id: String in ["ajudante", "pescador", "lenhador", "minerador", "vendedor", "guarda", "cozinheiro"]:
 		var n: Npc = m.turno[id].npc
-		for i in 40:
-			if n.anim == "mine":
-				break
-			await isl.get_tree().create_timer(0.25).timeout
-		n.walk_speed = 105.0
-		p.global_position = n.global_position + Vector2(60, 60)
-		p.camera.reset_smoothing()
-		await isl.get_tree().create_timer(1.5).timeout
-		for i in 40:
-			if n.anim == "mine":
-				break
-			await isl.get_tree().create_timer(0.1).timeout
-		await isl.get_tree().create_timer(0.4).timeout
+		# a câmera vai junto do empregado, sem o jogador na frente
+		p.visible = false
+		p.collision_layer = 0
+		p.collision_mask = 0
+		n.walk_speed = 420.0
+		var t := 0.0
+		var gesto := 0.0
+		while t < 14.0 and gesto < 0.45:
+			p.global_position = n.global_position + Vector2(0, -20)
+			await isl.get_tree().process_frame
+			t += isl.get_process_delta_time()
+			gesto = gesto + isl.get_process_delta_time() if n.anim == ("walk" if id == "guarda" else "mine") and t > 1.0 else 0.0
+		print("EMPREGADOS foto ", id, " ", n.anim, " ", Iso.to_grid(n.global_position))
 		await _foto(isl, "%s/%s.png" % [pasta, id])
 	print("EMPREGADOS FOTOS")
 	isl.get_tree().quit()

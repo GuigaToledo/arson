@@ -145,7 +145,7 @@ def junta_em(pele, R, T, K, vol, raio=0., rng=None):
 
 
 # ------------------------------------------------------------------ fios
-def mechas(G, R, rng, aperta=.8, forma=.8, frizz=.0012, comp=(.78, 1.), raio=.00055, tom=(.82, 1.14), raiz=.55, onda=None, brilho=1., ponta=.35):
+def mechas(G, R, rng, aperta=.8, forma=.8, frizz=.0012, comp=(.78, 1.), raio=.00055, tom=(.82, 1.14), raiz=.55, onda=None, brilho=1., ponta=.35, fase=6.283):
     """fios em volta das guias: nascem espalhados e se juntam na ponta de cada mecha"""
     n, K = len(R), G.shape[1]
     dono = np.empty(n, int)
@@ -164,7 +164,8 @@ def mechas(G, R, rng, aperta=.8, forma=.8, frizz=.0012, comp=(.78, 1.), raio=.00
     fora = np.cross(lado, tg)
     if onda:                                                          # cachos: a mecha inteira ondula junto
         amp, voltas = onda
-        f0 = rng.uniform(0, 6.283, len(G))[dono][:, None] + rng.normal(0, .35, (n, 1))
+        # fase < volta inteira: as mechas vizinhas ondulam juntas, como no cabelo de verdade
+        f0 = (rng.uniform(0, fase, len(G)) + (0 if fase > 6 else 14 * G[:, 0, 0] + 9 * G[:, 0, 1]))[dono][:, None] + rng.normal(0, .22, (n, 1))
         vv = voltas * rng.uniform(.85, 1.15, len(G))[dono][:, None]
         A = (amp * suave(.05, .4, t))[None]
         P = P + lado * (A * np.sin(6.283 * vv * t + f0))[..., None] + fora * (A * .7 * np.cos(6.283 * vv * t + f0))[..., None]
@@ -279,34 +280,190 @@ def curto(cab, corpo, M, mov):
     return {"topo": leva([mechas(G, R, rng, .86, .75, .0016, (.72, 1.), tom=(.72, 1.2), raiz=.42)], M)}
 
 
-def _solto(cab, corpo, M, mov, sem, nf, ng, L, vol, onda, parte, volta, tom):
-    rng = np.random.default_rng(sem)
-    R, N = cab.raizes(nf, couro, rng)
-    g, n = espalha(R, N, ng, rng)
-    lado = np.where(g[:, 0] >= parte, 1., -1.)
-    frontal = (azim(g) < 74) & (rng.random(len(g)) < .42)
+CRANIO, RAIOS, REDEMOINHO = np.array([0, .008, 1.700]), np.array([.078, .100, .112]), np.array([.006, .058, 1.80])
 
+
+def rente(p, v):
+    """a direção v deitada na curva da cabeça (perto dela); longe da cabeça vale a própria v"""
+    x = (p - CRANIO) / RAIOS
+    n = un(x / RAIOS)
+    d = np.linalg.norm(x, axis=1)
+    k = (suave(1.45, 1.10, d) * suave(1.635, 1.690, p[:, 2]))[:, None]
+    return un(v - n * (v * n).sum(1, keepdims=True) * k), k
+
+
+def penteado(lado, frontal, abre=.55, cai=.12):
+    """risca suave: na frente o fio vai para o lado e para trás; do redemoinho para trás ele escorre em leque e cai"""
     def campo(p, t):
-        fora = np.stack([lado * .9, np.full(len(p), .30), np.full(len(p), -.25)], 1)
-        alto = suave(1.70, 1.785, p[:, 2])[:, None]
-        tras = np.stack([lado * -.05, np.where(frontal, -.16, .62), np.full(len(p), -1.)], 1)
-        testa = (suave(-.03, -.08, p[:, 1]) * suave(1.66, 1.70, p[:, 2]))[:, None]
-        return un(fora * alto + tras * (1 - alto) + np.stack([lado * .5, np.full(len(p), .9), np.zeros(len(p))], 1) * testa * 1.2)
-    D = n * .75 + campo(g, 0) + rng.normal(0, .12, g.shape)
-    V = vol[0] + vol[1] * rng.random(len(g))
-    LL = L * rng.uniform(.86, 1.05, len(g)) * np.where(g[:, 2] > 1.76, 1.06, .92)
+        fr = suave(.045, -.045, p[:, 1])[:, None]
+        q = p - REDEMOINHO
+        risca = np.stack([lado * (.95 if t < .5 else .5), np.where(frontal, .10, .62), np.full(len(p), -.55)], 1)
+        leque = un(q * [1.15, 1, .9]) * .8 + [0, .10, -.75]
+        v, k = rente(p, un(risca) * fr + un(leque) * (1 - fr))
+        solto = np.stack([np.where(frontal, lado * .05, -p[:, 0] * abre * 11 * suave(1.70, 1.62, p[:, 2])), np.where(frontal, -.02, cai + .35 * suave(.03, .07, np.abs(p[:, 0]))), np.full(len(p), -1.)], 1)
+        testa = (suave(-.045, -.085, p[:, 1]) * suave(1.62, 1.66, p[:, 2]) * suave(.070, .045, np.abs(p[:, 0])))[:, None]
+        return un(v * k + un(solto) * (1 - k) + np.stack([lado * .9, np.full(len(p), .35), np.zeros(len(p))], 1) * testa)
+    return campo
+
+
+def _solto(cab, corpo, M, mov, sem, nf, ng, L, vol, onda, parte, volta, tom, dentro=couro, K=34, frizz=.0016, fase=.9, moldura=.34, campo=None, camadas=.20, raio=.00050, peso=1.):
+    rng = np.random.default_rng(sem)
+    R, N = cab.raizes(nf, dentro, rng)
+    g, n = espalha(R, N, ng, rng)
+    risca = parte + .010 * np.sin(g[:, 1] * 60)
+    lado = np.where(g[:, 0] + rng.normal(0, .004, len(g)) >= risca, 1., -1.)
+    frontal = (azim(g) < 70) & (rng.random(len(g)) < moldura)
+    campo = campo(lado, frontal) if campo else penteado(lado, frontal)
+    D = n * .42 + campo(g, 0) + rng.normal(0, .07, g.shape)
+    V = vol[0] + vol[1] * rng.random(len(g)) ** 1.6 * (.5 + .5 * suave(1.66, 1.76, g[:, 2]))
+    # em camadas: o de cima mais comprido por fora, as pontas laterais mais curtas; o corte termina num arco, não numa linha reta
+    LL = L * (1 - camadas * rng.random(len(g))) * (1 - .24 * np.abs(g[:, 0]) / .08) * np.where(g[:, 2] > 1.75, 1.10, .90) * np.where(frontal, .80, 1)
     m = lambda x: x @ M[:3, :3].T
-    G = cresce(corpo, m(g) + M[:3, 3], m(D), campo, LL, 30, V, .60, lambda t: .10 + 1.3 * suave(.18, .5, t), mov, M, .012)
+    G = cresce(corpo, m(g) + M[:3, 3], m(D), campo, LL, K, V, .52, lambda t: peso * (.03 + 1.1 * suave(.22, .55, t)), mov, M, .012)
     Rp = m(R) + M[:3, 3]
-    return reparte([mechas(G, Rp, rng, volta, .7, .0022, (.80, 1.), tom=tom, raiz=.45, onda=onda)], M)
+    return reparte([mechas(G, Rp, rng, volta, .8, frizz, (.74, 1.), tom=tom, raiz=.42, onda=onda, raio=raio, fase=fase)], M)
 
 
 def longo(cab, corpo, M, mov):
-    return _solto(cab, corpo, M, mov, 21, 9000, 170, .44, (.003, .016), (.0025, 1.6), .012, .72, (.76, 1.18))
+    return _solto(cab, corpo, M, mov, 21, 14000, 420, .43, (.0025, .013), (.0030, 1.3), .010, .60, (.80, 1.16))
 
 
 def ondulado(cab, corpo, M, mov):
-    return _solto(cab, corpo, M, mov, 31, 9500, 150, .30, (.006, .026), (.0085, 3.2), -.022, .80, (.68, 1.22))
+    return _solto(cab, corpo, M, mov, 31, 14000, 300, .33, (.004, .020), (.0075, 3.0), -.018, .72, (.76, 1.20), K=44, fase=.5)
+
+
+def cacheado(cab, corpo, M, mov):
+    """cachos em mola, um por mecha, até o ombro"""
+    return _solto(cab, corpo, M, mov, 33, 15000, 330, .27, (.005, .034), (.0088, 6.5), -.012, .90, (.68, 1.24), K=72, frizz=.0014, fase=6.283, moldura=.45, camadas=.38, peso=.7)
+
+
+def crespo(cab, corpo, M, mov):
+    """black: fios que saem para todo lado e se enrolam, aparados em volta redonda"""
+    rng = np.random.default_rng(35)
+    R, N = cab.raizes(17000, couro, rng)
+    g, n = espalha(R, N, 900, rng)
+    c, r = np.array([0, .020, 1.722]), np.array([.142, .148, .146])
+    d = un(un(g - c) * [1, 1, .95] + n * .25 + rng.normal(0, .10, g.shape))
+    a, b = ((d / r) ** 2).sum(1), ((g - c) / r * d / r).sum(1)
+    L = (-b + np.sqrt(np.maximum(b * b - a * ((((g - c) / r) ** 2).sum(1) - 1), 0))) / a
+    L = np.clip(L, .012, .11) * rng.uniform(.90, 1.02, len(g)) * suave(-.006, .030, g[:, 2] - linha(azim(g)) + .012)
+    L = np.maximum(L, .012)
+    G = cresce(cab, g, d, lambda p, t: un(p - c), L, 34, .002, .85)
+    return {"topo": leva([mechas(G, R, rng, .72, .6, .0030, (.80, 1.), tom=(.66, 1.22), raiz=.34, onda=(.0052, 4.5), raio=.00050, fase=6.283)], M)}
+
+
+def chanel(cab, corpo, M, mov):
+    """na altura do queixo, com franja reta e as pontas viradas para dentro"""
+    def campo_(lado, frontal):
+        base = penteado(lado, np.zeros(len(lado), bool))
+
+        def campo(p, t):
+            v = base(p, t)
+            dentro = suave(1.660, 1.610, p[:, 2])[:, None]
+            return un(v + un(np.stack([-p[:, 0] * 9, -(p[:, 1] - .01) * 7, np.full(len(p), -.7)], 1)) * dentro * 1.1)
+        return campo
+    corte = lambda p, f=0: couro(p, f) & ~((azim(p) < 40) & (p[:, 2] < 1.800))
+    r = _solto(cab, corpo, M, mov, 37, 12500, 380, .235, (.004, .015), (.0012, 1.), .0, .45, (.84, 1.14), dentro=corte, campo=campo_, camadas=.07, frizz=.0008)
+    rng = np.random.default_rng(38)
+    R, N = cab.raizes(2600, lambda p, f=0: couro(p, f) & (azim(p) < 46) & (p[:, 2] < 1.806), rng)
+    g, n = espalha(R, N, 90, rng)
+    f = lambda p, t: rente(p, np.stack([p[:, 0] * 2.2, np.full(len(p), -.75), np.full(len(p), -.70)], 1))[0]
+    L = .048 + np.maximum(0, g[:, 2] - 1.775) * 1.25 + .012 * np.abs(g[:, 0]) / .05
+    franja = mechas(cresce(cab, g, n * .4 + f(g, 0), f, L * rng.uniform(.93, 1.03, len(g)), 14, .004 + .006 * rng.random(len(g)), .55, lambda t: .25 * t), R, rng, .5, .8, .0007, (.90, 1.), tom=(.84, 1.14), raiz=.5, raio=.0005)
+    return {"topo": r["topo"] + leva([franja], M), "tras": r["tras"]}
+
+
+def meio_preso(cab, corpo, M, mov):
+    """a parte de cima presa atrás, o resto solto nas costas"""
+    alto = lambda p, f=0: couro(p, f) & (p[:, 2] > 1.742 - .10 * np.clip(p[:, 1], -.1, .1) - f)
+    baixo = lambda p, f=0: couro(p, f) & ~alto(p, -f)
+    r = _solto(cab, corpo, M, mov, 43, 9000, 270, .40, (.003, .012), (.0035, 1.6), .0, .60, (.80, 1.16), dentro=baixo, moldura=.22)
+    rng = np.random.default_rng(44)
+    T, e = np.array([0., .114, 1.768]), un(np.array([0, .9, .15]))
+    R, N = cab.raizes(5600, alto, rng)
+    g, _ = espalha(R, N, 120, rng)
+    casco = mechas(junta_em(cab, g, T, 14, .0035 + .005 * rng.random(120), .0032, rng), R, rng, .93, .55, .0008, (1., 1.), tom=(.78, 1.16), raiz=.62)
+    m3 = lambda x: x @ M[:3, :3].T
+    o = rng.normal(0, 1, (26, 3))
+    o = un(o - e * (o @ e)[:, None]) * (np.sqrt(rng.random(26)) * .010)[:, None]
+    G = cresce(corpo, m3(T + e * .012 + o) + M[:3, 3], m3(e + o * 34), lambda p, t: np.tile(un(np.array([0, .35, -.9])), (len(p), 1)), .33 * rng.uniform(.82, 1.05, 26), 28, .016 + .010 * rng.random(26), .72, lambda t: .10 + .9 * suave(.03, .4, t), mov, M, .012)
+    oo = rng.normal(0, 1, (1900, 3))
+    oo = un(oo - e * (oo @ e)[:, None]) * (np.sqrt(rng.random(1900)) * .0115)[:, None]
+    cauda = mechas(G, m3(T + e * .012 + oo) + M[:3, 3], rng, .55, 1.1, .0024, (.74, 1.), tom=(.80, 1.18), raiz=.7, onda=(.0045, 1.7))
+    return {"topo": r["topo"] + leva([casco, argola(T + e * .010, e, .0125, .013, True, rng)], M), "tras": r["tras"] + [cauda]}
+
+
+def undercut(cab, corpo, M, mov):
+    """lados raspados e o topo comprido jogado para um lado"""
+    rng = np.random.default_rng(63)
+    topo = lambda p, f=0: couro(p, f) & (p[:, 2] > 1.752 + .10 * np.maximum(0, p[:, 1] - .03) - f) & (p[:, 0] > -.052 - f)
+    R, N = cab.raizes(7500, topo, rng)
+    g, n = espalha(R, N, 210, rng)
+
+    def f(p, t):
+        v, k = rente(p, np.stack([np.full(len(p), .95), .10 + 3.2 * (p[:, 1] + .02), np.full(len(p), -.25)], 1))
+        return un(v * k + np.array([.10, -.05, -1.]) * (1 - k) + [0, 0, .75 * (1 - t) ** 2])
+    L = (.082 + .52 * np.maximum(0, .052 - g[:, 0]) * .9) * rng.uniform(.80, 1.06, len(g))
+    G = cresce(cab, g, n * .95 + f(g, 0) + rng.normal(0, .10, g.shape), f, L, 20, .006 + .016 * rng.random(len(g)) * suave(-.055, .0, g[:, 0]), .70, lambda t: .22 * t)
+    lados = raspado(cab, lambda p, f=0: couro(p, f) & ~topo(p, -.002), 8000, rng, .0034)
+    return {"topo": leva([mechas(G, R, rng, .70, .8, .0014, (.76, 1.), tom=(.76, 1.2), raiz=.42, raio=.0005, onda=(.0022, 1.1), fase=.5), lados], M)}
+
+
+def espetado(cab, corpo, M, mov):
+    """pontas rebeldes para cima e para trás"""
+    rng = np.random.default_rng(65)
+    R, N = cab.raizes(10500, couro, rng)
+    g, n = espalha(R, N, 120, rng)
+    alto = suave(1.70, 1.785, g[:, 2])
+    fr = suave(.0, -.08, g[:, 1])
+    d = n * (.55 + .55 * alto)[:, None] + np.stack([g[:, 0] * 2, .55 - .55 * fr, .05 + .75 * alto], 1) + rng.normal(0, .20, g.shape)
+    L = (.036 + .046 * alto) * rng.uniform(.78, 1.22, len(g))
+    G = cresce(cab, g, d, lambda p, t: np.tile(un(np.array([0, .45, -.15])), (len(p), 1)), L, 12, .003, .92)
+    return {"topo": leva([mechas(G, R, rng, .95, .85, .0007, (.80, 1.), tom=(.72, 1.22), raiz=.40, ponta=.15)], M)}
+
+
+def tranca_unica(cab, corpo, M, mov):
+    """puxado para a nuca e uma trança grossa até o meio das costas"""
+    rng = np.random.default_rng(73)
+    T = np.array([0., .106, 1.690])
+    casco = _puxado(cab, T, rng, 9000, 170, .0035)
+    m3 = lambda x: x @ M[:3, :3].T
+    e = un(np.array([0, .70, -.55]))
+    G = cresce(corpo, m3(T[None]) + M[:3, 3], m3(e[None]), lambda p, t: np.tile(un(np.array([0, .10, -1.])), (len(p), 1)), .43, 34, .017, .62, lambda t: .3 + .9 * suave(.05, .3, t), mov, M, .012)[0]
+    ponta = un(G[-1] - G[-3])
+    tufo = G[-1] + ponta * np.linspace(0, .055, 8)[:, None]
+    solta = tranca(G, .0225, rng, onda=.062, fios=260, afina=([0, .15, .75, 1], [.85, 1, .85, .55]))
+    for b in solta:
+        b["raio"] = b["raio"] * .95
+    return {"topo": leva([casco, argola(T + e * .004, e, .0150, .013, False, rng)], M), "tras": solta + [argola(G[-1], ponta, .0105, .014, True, rng, 16), mechas(tufo[None], G[-1] + rng.normal(0, .0050, (260, 3)), rng, .35, 1, .003)]}
+
+
+def dreads(cab, corpo, M, mov):
+    """cordões de cabelo da raiz às pontas, alguns com anel de metal"""
+    rng = np.random.default_rng(75)
+    R, N = cab.raizes(5000, couro, rng)
+    g, n = espalha(R, N, 96, rng)
+    lado = np.where(g[:, 0] >= 0, 1., -1.)
+    frontal = (azim(g) < 66) & (rng.random(len(g)) < .25)
+    campo = penteado(lado, frontal)
+    m3 = lambda x: x @ M[:3, :3].T
+    G = cresce(corpo, m3(g) + M[:3, 3], m3(n * .8 + campo(g, 0)), campo, .33 * rng.uniform(.72, 1.05, len(g)), 40, .006 + .020 * rng.random(len(g)), .60, lambda t: .05 + 1.1 * suave(.2, .5, t), mov, M, .012)
+    B = [raspado(cab, couro, 3000, rng, .0025)]
+    leva(B, M)
+    for i in range(len(G)):
+        s = np.linspace(0, 1, 90)
+        C = np.stack([np.interp(s, np.linspace(0, 1, 40), G[i, :, a]) for a in range(3)], 1)
+        tg = un(np.gradient(C, axis=0))
+        a = un(np.cross(tg, [.13, .21, .97]))
+        b = np.cross(a, tg)
+        k, r = 40, .0046 * rng.uniform(.8, 1.15) * (1 + .13 * np.sin(s * rng.uniform(50, 80) + i)) * np.interp(s, [0, .06, .93, 1], [.7, 1, .95, .45])
+        f = rng.uniform(0, 6.283, (k, 1)) + s[None] * rng.uniform(9, 26, (k, 1)) * rng.choice([-1, 1], (k, 1))
+        q = r[None] * rng.uniform(.80, 1.06, (k, 1))
+        P = C[None] + a[None] * (np.cos(f) * q)[..., None] + b[None] * (np.sin(f) * q)[..., None]
+        B.append({"P": P, "raio": np.full((k, 90), .00080), "tom": rng.uniform(.66, 1.12) * rng.uniform(.8, 1.2, (k, 1)) * np.ones((1, 90)), "luz": np.full((k, 90), .55)})
+        if rng.random() < .16:
+            B.append(argola(C[62], tg[62], .0062, .010, True, rng, 12))
+    return reparte(B, M)
 
 
 def _puxado(cab, T, rng, n, m, vol):
@@ -452,6 +609,7 @@ def longa(cab, corpo, M, mov):
     return _barba(cab, corpo, M, mov, 95, .185, 130, True)
 
 
-CABELOS = {"curto": curto, "longo": longo, "rabo": rabo, "moicano": moicano, "trancas": trancas, "ondulado": ondulado, "coque": coque}
+CABELOS = {"curto": curto, "longo": longo, "rabo": rabo, "moicano": moicano, "trancas": trancas, "ondulado": ondulado, "coque": coque,
+           "cacheado": cacheado, "crespo": crespo, "chanel": chanel, "meio_preso": meio_preso, "undercut": undercut, "espetado": espetado, "tranca_unica": tranca_unica, "dreads": dreads}
 BARBAS = {"curta": curta, "cheia": cheia, "longa": longa}
-SOLTOS = {"longo", "rabo", "trancas", "ondulado", "longa"}           # mudam de forma a cada pose
+SOLTOS = {"cacheado", "chanel", "meio_preso", "tranca_unica", "dreads", "longo", "rabo", "trancas", "ondulado", "longa"}           # mudam de forma a cada pose

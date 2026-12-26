@@ -232,3 +232,10 @@ Decisão do dono em aberto: aumentar o dano do Druida; um clique só na missão 
 - **FEITO na v0.27.2:** CC, BR, BM (árvores, pedras, minérios), CH, CI, CJ, CK, CL, CN, CO, CP. **Falta, nesta ordem:** BZ + CM, CE, CG, resto do CF, desempenho e fotos.
 - FEITO na v0.27.3 (25/12): BZ (interiores por ofício, moinho, estábulo com montarias e Breno cuidando). Próximo: CM funcionários.
 - FEITO na v0.27.4 (25/12): CM (Casa dos Ofícios, Otília, seis funcionários com animação, diária do baú). Ideias extras à espera do dono: lenhador, pescador, ajudante de ferreiro, vendedor no leilão, guarda da casa. Próximo: CE transmog.
+- **CM extras (25/12, 20:40, aprovados pelo dono: "1,2,3,4,5").** Lenhador, pescador, ajudante de ferreiro, vendedor no leilão e guarda da casa. Fazer antes do CE.
+- **CQ. Cabelos (25/12, 21:00, logo depois dos funcionários extras, antes do CE).** "esse cabelo cacheado e cabelo comprido esta muito estranho e quadrado, faça mais realista e faça outros estilos de cabelo adicionais, seja realista no processo"
+
+- **CM extras: FEITO (v0.27.5)** lenhador, pescador, ajudante, vendedor e vigia.
+- **CE transmog: FEITO (v0.27.5)** aba no menu, coleção de todos os personagens, rede.
+- **Testes com janela no monitor 2** (ordem de 25/12 à noite).
+- **CG portais: FEITO (v0.27.5)** portal fino, lista só na cidade, travessia animada e Voltar com portal.

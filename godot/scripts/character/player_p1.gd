@@ -31,7 +31,10 @@ var _rev_espera := 0.0
 ## Retorno: canaliza 3 s parado e volta para o templo (ou para a casa onde mora).
 const RET_TEMPO := 3.0
 var ret_t := 0.0  # segundos que faltam (0 = não está retornando)
-var _ret_anel: ReturnRing
+## Portal que se abre ao lado enquanto canaliza a volta, e a passagem por um portal em andamento (world/travessia.gd).
+const Travessia := preload("res://scripts/world/travessia.gd")
+var _ret_portal: Node2D
+var travessia: Node2D
 var _ret_templo := false
 ## Variante escolhida de cada magia (id -> chave em Variantes.LISTA).
 var variantes := {}
@@ -111,6 +114,7 @@ const Series := preload("res://scripts/equipment/item_series.gd")
 const Registro := preload("res://scripts/game/registro.gd")
 var MontariaDe: GDScript = load("res://scripts/world/montaria.gd")      # load: ela conhece Actor, e preload aqui daria a volta
 const Posses := preload("res://scripts/game/posses.gd")
+const Transmog := preload("res://scripts/game/transmog.gd")
 
 ## Game Master: multiplicadores de velocidade e de dano (1 = normal; só o GM mexe nisto).
 var gm_vel := 1.0
@@ -119,6 +123,10 @@ var gm_dano := 1.0
 
 ## Itens que o jogador tem (a bolsa). Equipar só o que tem e com o nível pedido.
 var bag: Array = []
+## Transmog (game/transmog.gd): aparências já desbloqueadas {id: 1}, a escolhida por espaço {espaço: id} e as peças que o corpo mostra.
+var visuais := {}
+var transmog := {}
+var vista: EquipmentComponent
 ## PvP ligado: só fere e é ferido por quem também ligou, fora da cidade e fora do grupo. Não fica salvo: cada entrada começa desligado.
 var pvp := false
 ## Quem me bateu há pouco: nome da criatura -> instante. No PvP é o que tira as invocações do adversário (summon.gd).

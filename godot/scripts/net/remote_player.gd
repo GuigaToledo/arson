@@ -51,6 +51,7 @@ func apply_debuff(tipo: String, dur: float, power: float, src: String) -> void:
 
 
 var _target := Vector2.ZERO
+var _visto := false      # já foi desenhado num lugar (o primeiro salto é só a chegada na rede)
 ## Velocidade informada e tempo desde o último estado: prevê onde o jogador está agora
 ## (o estado chega com atraso: ele -> anfitrião -> eu).
 var _vel := Vector2.ZERO
@@ -228,9 +229,12 @@ func _physics_process(delta: float) -> void:
 	var alvo := _target + _vel * minf(_age + LATENCIA, 0.35)
 	var to := alvo - position
 	if to.length() > 400.0:
+		if _visto and to.length() > 1400.0 and not invis and not dead and visible:
+			preload("res://scripts/world/travessia.gd").de_outro(get_parent(), position, alvo, Color(0.62, 0.42, 1.0))      # passou por um portal
 		position = alvo
 	else:
 		position += to * minf(1.0, delta * 14.0)
+	_visto = true
 	if monta_em != MontariaDe.na_rede(self):
 		if monta_em == "":
 			MontariaDe.descer(self)

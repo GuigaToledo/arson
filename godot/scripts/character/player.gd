@@ -335,6 +335,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if travessia != null:
+		return      # atravessando um portal: quem move é ela
 	_tick_perseguir(delta)
 	_tick_seguir(delta)
 	pvp_t = maxf(0.0, pvp_t - delta)

@@ -1,5 +1,5 @@
 extends Node
-## As seis pessoas da Casa dos Ofícios no mundo (regras em game/empregados.gd). Quem está de serviço sai da casa, anda até a
+## As pessoas da Casa dos Ofícios no mundo (regras em game/empregados.gd). Quem está de serviço sai da casa, anda até a
 ## plantação, o criadouro, as pedras, a sua cozinha ou o estábulo, faz o gesto em cada lugar e leva o que juntou ao baú da sua casa.
 ## Longe da tela continua andando (npc.adiantar). Sem class_name: quem usa faz load.
 
@@ -9,7 +9,8 @@ const Registro := preload("res://scripts/game/registro.gd")
 const CASA := "casa_oficios"
 ## Onde cada um espera dentro da Casa dos Ofícios (quadrados a partir do canto).
 const ESPERA := {"fazendeiro": Vector2(1.3, 2.3), "aranhas": Vector2(2.2, 4.4), "minerador": Vector2(1.2, 3.6), "cozinheiro": Vector2(6.6, 2.4),
-	"pocoes": Vector2(6.9, 3.6), "estabulo": Vector2(5.6, 4.5)}
+	"pocoes": Vector2(6.9, 3.6), "estabulo": Vector2(5.6, 4.5), "lenhador": Vector2(2.7, 5.1), "pescador": Vector2(1.5, 4.5),
+	"ajudante": Vector2(5.9, 3.3), "vendedor": Vector2(6.5, 4.4), "guarda": Vector2(3.4, 5.2)}
 const GESTO := 1.25
 
 var ilha: Node2D
@@ -17,7 +18,8 @@ var turno := {}         # id -> {"npc", "fila": passos, "espera": segundos, "vol
 var acelera := 1.0      # testes
 var _t := 0.0
 var _dormindo := 0.0
-var _rocha := Vector2.INF
+var _pedras := {}
+var _linha: Node2D
 
 
 func _ready() -> void:
@@ -31,9 +33,12 @@ func _ready() -> void:
 		n.walk_speed = 105.0
 		n.position = Iso.to_screen(b.og + b.local(ESPERA[id]))
 		n.set_meta("oficios", id)
+		if id == "guarda":
+			n.guarda = true
+			n.run_speed = 150.0
 		n.add_to_group("npcs")
 		ilha.entities.add_child(n)
-		turno[id] = {"npc": n, "fila": [], "espera": randf_range(2.0, 8.0), "volta": -9999.0, "ocupado": false, "perto": true}
+		turno[id] = {"npc": n, "fila": [], "espera": randf_range(2.0, 8.0), "volta": -9999.0, "ocupado": false, "onde": Vector2.ZERO, "parou": 0.0}
 
 
 func _process(delta: float) -> void:
@@ -55,7 +60,17 @@ func _process(delta: float) -> void:
 	Emp.atualizar(pl)
 	for id: String in turno:
 		var e: Dictionary = turno[id]
-		if not is_instance_valid(e.npc) or e.ocupado:
+		if not is_instance_valid(e.npc):
+			continue
+		if e.ocupado:      # quem empacou no caminho (uma briga, uma porta) recomeça a viagem de onde está
+			e.parou = e.parou + dt if e.onde.distance_to(e.npc.global_position) < 2.0 else 0.0
+			e.onde = e.npc.global_position
+			if e.parou > 25.0:
+				e.parou = 0.0
+				e.ocupado = false
+				e.fila.clear()
+				if id != "guarda":
+					_levar(pl, id, e)
 			continue
 		if e.npc.conversa_ate > Time.get_ticks_msec():
 			continue
@@ -196,6 +211,19 @@ func _planejar(pl, id: String, e: Dictionary) -> void:
 				_mina(pl, e)
 		"cozinheiro", "pocoes": _em_casa(pl, id, e)
 		"estabulo": _baias(e)
+		"lenhador":
+			if _na_hora(e):
+				_corta(pl, e)
+		"pescador":
+			if _na_hora(e):
+				_pesca(pl, e)
+		"ajudante":
+			if Emp.a_fundir(pl) != "" and _na_hora(e):
+				_malha(pl, e)
+		"vendedor":
+			if _na_hora(e):
+				_vende(pl, e)
+		"guarda": _ronda(pl, e)
 
 
 ## Uma leva a cada dez minutos para quem produz do nada.
@@ -266,17 +294,19 @@ func _colhe_teia(pl, s: Node2D, i: int, restam: int) -> void:
 	s.atualizar(pl)
 
 
-## A pedra de cobre mais perto do portão leste.
-func _pedra(portao: Vector2) -> Vector2:
-	if _rocha == Vector2.INF:
+## A pedra (ou árvore) desse material mais perto do portão leste.
+func _pedra(portao: Vector2, qual := "cobre") -> Vector2:
+	if not _pedras.has(qual):
+		var _rocha := Vector2.INF
 		var melhor := INF
 		for r in get_tree().get_nodes_in_group("rochas"):
-			if r.get("metal") is Dictionary and str(r.metal.get("id", "")) == "cobre":
+			if r.get("metal") is Dictionary and str(r.metal.get("id", "")) == qual:
 				var d := Iso.to_grid(r.global_position).distance_to(portao)
 				if d < melhor:
 					melhor = d
 					_rocha = Iso.to_grid(r.global_position)
-	return _rocha
+		_pedras[qual] = _rocha
+	return _pedras[qual]
 
 
 func _mina(pl, e: Dictionary) -> void:
@@ -336,3 +366,115 @@ func _baias(e: Dictionary) -> void:
 		for i in 3:
 			e.fila.append({"olha": bicho, "seg": 3.0})
 	e.fila.append({"chama": func(): e.espera = 6.0})
+
+
+func _corta(pl, e: Dictionary) -> void:
+	var portao := Vector2(320.0, 343.0)
+	var r := _pedra(portao, "salgueiro")
+	if r == Vector2.INF:
+		return
+	e.fila.append({"vai": _caminho(e.npc, portao) + [r + Vector2(-0.35, 1.2)]})
+	for i in Emp.TORAS:
+		e.fila.append({"olha": r, "seg": 3.4})
+		e.fila.append({"olha": r, "seg": 3.4, "faz": func():
+			if Emp.contratado(pl, "lenhador"):
+				Emp.carregar(pl, "lenhador", Emp.madeira(pl), 1)})
+	e.fila.append({"vai": [portao]})
+	_levar(pl, "lenhador", e)
+
+
+const PESQUEIRO := [Vector2(295.2, 279.6), Vector2(297.0, 277.8)]      # onde ele pisa e onde cai a boia (data/pesqueiros.json)
+
+
+func _pesca(pl, e: Dictionary) -> void:
+	e.fila.append({"vai": _caminho(e.npc, PESQUEIRO[0])})
+	e.fila.append({"chama": _lancar})
+	for i in Emp.PEIXES:
+		e.fila.append({"olha": PESQUEIRO[1], "seg": 5.0})
+		e.fila.append({"olha": PESQUEIRO[1], "seg": 5.0, "faz": func():
+			if Emp.contratado(pl, "pescador"):
+				Emp.carregar(pl, "pescador", Emp.peixe(pl), 1)})
+	e.fila.append({"chama": _recolher_linha})
+	_levar(pl, "pescador", e)
+
+
+## A linha da ponta do caniço até a boia, que balança na água.
+func _lancar() -> void:
+	_recolher_linha()
+	_linha = load("res://scripts/world/linha_pesca.gd").new()
+	_linha.pescador = turno.pescador.npc
+	_linha.position = Iso.to_screen(PESQUEIRO[1])
+	ilha.entities.add_child(_linha)
+
+
+func _recolher_linha() -> void:
+	if is_instance_valid(_linha):
+		_linha.queue_free()
+	_linha = null
+
+
+func _malha(pl, e: Dictionary) -> void:
+	var b: Building = ilha.predios.get("ferraria")
+	if b == null:
+		return
+	_ir_ao_bau(pl, e)
+	var posto := na_frente(b, ["mov_bigorna", "mov_forja"])
+	if posto.is_empty():
+		return
+	e.fila.append({"chama": func(): e.fila.push_front({"vai": _caminho(e.npc, posto[0], b)})})
+	for i in 6:
+		e.fila.append({"olha": posto[1], "seg": 2.4})
+	e.fila.append({"olha": posto[1], "seg": 1.2, "faz": func():
+		if Emp.contratado(pl, "ajudante"):
+			Emp.fundir(pl)})
+	_levar(pl, "ajudante", e)
+
+
+## Passa no baú para pegar o que vai trabalhar ou vender.
+func _ir_ao_bau(pl, e: Dictionary) -> void:
+	var b := casa_dele(pl)
+	if b == null:
+		return
+	var bau := na_frente(b, ["mov_bau"])
+	if bau.is_empty():
+		bau = [b.porta(-1.2), b.porta(-2.0)]
+	e.fila.append({"vai": _caminho(e.npc, bau[0], b)})
+	e.fila.append({"olha": bau[1], "seg": 0.8})
+
+
+func _vende(pl, e: Dictionary) -> void:
+	var pn = load("res://scripts/ui/leilao_painel.gd").inst
+	if pn == null or not pn._online():
+		return
+	var lista: Array = Emp.a_venda(pl).filter(func(k): return int(HouseStore.saque.get(k, 0)) > 0).slice(0, 3)
+	if lista.is_empty() and not pn.bau_tem_a_receber():
+		pn.atualizar()      # a resposta chega antes da próxima volta
+		return
+	if not lista.is_empty():
+		_ir_ao_bau(pl, e)
+	var praca := Vector2(287.2, 339.6)
+	e.fila.append({"chama": func(): e.fila.push_front({"vai": _caminho(e.npc, praca)})})
+	for k: String in lista:
+		e.fila.append({"olha": praca + Vector2(0.5, 1.0), "seg": 3.0})
+		e.fila.append({"olha": praca + Vector2(0.5, 1.0), "seg": 3.0, "faz": func():
+			if Emp.contratado(pl, "vendedor"):
+				pn.vender_do_bau(k, mini(Emp.LOTE, int(HouseStore.saque.get(k, 0))))})
+	e.fila.append({"olha": praca + Vector2(0.5, 1.0), "seg": 3.0, "faz": func():
+		if Emp.contratado(pl, "vendedor"):
+			pn.receber_no_bau()})
+
+
+## A volta em torno da casa do dono, parando em cada canto.
+func _ronda(pl, e: Dictionary) -> void:
+	var b := casa_dele(pl)
+	if b == null:
+		return
+	var t: Vector2 = b.rect.size
+	for c: Vector2 in [Vector2(-0.9, t.y + 1.0), b.porta(1.6) - b.og, Vector2(t.x + 0.9, t.y + 1.0), Vector2(t.x + 0.9, -0.9), Vector2(-0.9, -0.9)]:
+		var alvo: Vector2 = b.og + c
+		if not ilha.map.walkable_grid(alvo):
+			continue
+		e.fila.append({"chama": func(): e.fila.push_front({"vai": _caminho(e.npc, alvo)})})
+		e.fila.append({"chama": func(): e.espera = randf_range(4.0, 9.0)})
+	if e.fila.is_empty():
+		e.fila.append({"vai": _caminho(e.npc, b.porta(1.2))})

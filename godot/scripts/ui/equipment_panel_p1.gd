@@ -37,6 +37,7 @@ var _pages: Array = []
 var _stats: Control
 var _show: Control
 const Boneco := preload("res://scripts/ui/boneco.gd")
+const Transmog := preload("res://scripts/game/transmog.gd")
 var _boneco: Boneco
 ## Conteúdo da bolsa em ordem: ["pocao", "hp"|"mp", qtd] | ["item", id] | ["saque", id, qtd].
 var _bag: Array = []
@@ -123,10 +124,10 @@ func _fit_portrait() -> void:
 	if player == null or _show == null or _boneco == null:
 		return
 	_boneco.escala = _show.size.y * 0.80 / 96.0
-	var key := "%s %s %s %d" % [player.classe, player.equipment.to_ids(), player.aparencia, int(_show.size.y)]
+	var key := "%s %s %s %d" % [player.classe, Transmog.ids(player), player.aparencia, int(_show.size.y)]
 	if key != _pl_key:
 		_pl_key = key
-		_boneco.mostrar(player.classe, player.equipment.to_ids(), player.aparencia)
+		_boneco.mostrar(player.classe, Transmog.ids(player), player.aparencia)
 	for slot: int in _olhos:
 		(_olhos[slot] as Control).visible = player.equipment.get_item(slot) != null
 		(_olhos[slot] as Control).queue_redraw()

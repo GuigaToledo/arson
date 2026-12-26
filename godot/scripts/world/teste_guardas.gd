@@ -15,7 +15,7 @@ static func run(ilha) -> void:
 	var posto_de := func(g) -> Vector2: return g._posto if g._posto != Vector2.INF else (g._caminho[-1] if not g._caminho.is_empty() else g.global_position)
 	var guardas := []
 	for n in tree.get_nodes_in_group("npc_corpos"):
-		if n is Npc and n.guarda:
+		if n is Npc and n.guarda and n.display_name != "Rodolfo, o Vigia":      # o vigia da casa do jogador ronda outro lugar
 			guardas.append(n)
 	var entradas := {"vila norte": Vector2(418, 532.6), "vila sul": Vector2(418, 563.4), "vila oeste": Vector2(399.4, 544), "vila leste": Vector2(439.6, 544)}
 	for d: Dictionary in CityData.lista("portoes"):
@@ -49,7 +49,7 @@ static func run(ilha) -> void:
 	for quem: String in ["Jorge", "Nestor"]:
 		d.open(gente[quem], p)
 		var ir: Array = d._col.find_children("*", "Button", true, false).filter(func(b): return b.text == "Levar-me até lá")
-		ve.call(ir.size() == (20 if quem == "Jorge" else 8), "%s ensina %d lugares" % [quem, ir.size()])
+		ve.call(ir.size() == (21 if quem == "Jorge" else 8), "%s ensina %d lugares" % [quem, ir.size()])
 	d.close()
 	var pontos: Array = d.ONDE.map(func(o): return o[0])
 	ve.call(pontos.all(func(n): return gente.has(n)), "todos da lista existem: faltam %s" % str(pontos.filter(func(n): return not gente.has(n))))

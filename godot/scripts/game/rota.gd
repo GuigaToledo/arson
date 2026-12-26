@@ -184,8 +184,6 @@ func _montar_mundo() -> void:
 				var t := Vector2i(p.floor()) + Vector2i(dx, dy)
 				if _grade.is_in_boundsv(t):
 					_grade.set_point_weight_scale(t, 12.0)
-		for d: Vector2 in [Vector2(0.37, -0.62), Vector2(-0.62, 0.37)]:   # os dois pilares
-			_grade.set_point_solid(Vector2i((p + d).floor()))
 	for r in _rochas_do_mundo:
 		if not cidade.has_point(Vector2i(r)):
 			_tapar(r, 0.27)
@@ -566,12 +564,6 @@ func _calcular(p: Dictionary) -> Dictionary:
 		for b: Dictionary in bases:
 			if b.parte == pa:
 				opcoes.append({"alvo": alvo, "at": at, "b": b, "via": "", "min": b.seg + (b.g as Vector2).distance_to(alvo) / vel})
-			if b.has("nome"):         # de um portal do campo direto para outro, sem passar pela cidade
-				for s: Array in saidas:
-					var sd := _pisar(s[1], pa, 3)
-					if sd.x >= 0 and s[0] != b.nome:
-						opcoes.append({"alvo": alvo, "at": at, "b": b, "via": s[0], "sai": s[1], "st": sd, "direto": true, "min": b.seg + (s[1] as Vector2).distance_to(alvo) / vel})
-				continue
 			if b.parte != parte_cidade or t_portal.x < 0:
 				continue
 			var ate: float = b.seg + (b.g as Vector2).distance_to(portal) / vel + ESPERA_PORTAL + GANHO_MIN
@@ -605,11 +597,6 @@ func _calcular(p: Dictionary) -> Dictionary:
 			if d < 0.0:
 				continue
 			seg += d / vel
-		elif o.has("direto"):
-			var dd := _distancia(o.sai, o.st, o.alvo, o.at, voa)
-			if dd < 0.0:
-				continue
-			seg += dd / vel
 		else:
 			var d1 := _distancia(o.b.g, o.b.t, portal, t_portal, voa)
 			var d2 := _distancia(o.sai, o.st, o.alvo, o.at, voa)
@@ -624,10 +611,8 @@ func _calcular(p: Dictionary) -> Dictionary:
 	var trechos: Array = []
 	if (melhor.b.volta as Vector2) != Vector2.INF:
 		var v: Vector2 = melhor.b.volta
-		trechos.append({"pontos": _pontos(de, de_t, v, _pisar(v, parte_eu, 3), voa), "para": melhor.sai if melhor.has("direto") else p.chegada_cidade, "portal": v})
-	if melhor.has("direto"):
-		trechos.append({"pontos": _pontos(melhor.sai, melhor.st, melhor.alvo, melhor.at, voa), "para": Vector2.INF, "portal": Vector2.INF})
-	elif melhor.via != "":
+		trechos.append({"pontos": _pontos(de, de_t, v, _pisar(v, parte_eu, 3), voa), "para": p.chegada_cidade, "portal": v})
+	if melhor.via != "":
 		trechos.append({"pontos": _pontos(melhor.b.g, melhor.b.t, portal, t_portal, voa), "para": melhor.sai, "portal": portal})
 		trechos.append({"pontos": _pontos(melhor.sai, melhor.st, melhor.alvo, melhor.at, voa), "para": Vector2.INF, "portal": Vector2.INF})
 	else:

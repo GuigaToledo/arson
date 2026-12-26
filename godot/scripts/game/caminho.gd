@@ -336,6 +336,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _passo(delta: float) -> void:
+	if pl.travessia != null:
+		return                    # no meio de um portal
 	if pl.dead or pl._direcao_entrada() != Vector2.ZERO or (pl.target != null and (_meu == Vector2.INF or pl.target.distance_to(_meu) > 2.0)):
 		motivo_fim = "outro comando"
 		cancelar()  # o jogador mandou outra coisa

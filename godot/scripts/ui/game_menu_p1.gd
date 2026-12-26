@@ -84,7 +84,7 @@ func _refresh_char() -> void:
 	f.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_char_box.add_child(f)
 	f.atualizar()
-	_boneco.mostrar(player.classe, player.equipment.to_ids(), player.aparencia)
+	_boneco.mostrar(player.classe, Transmog.ids(player), player.aparencia)
 	_refresh_progresso()
 
 
@@ -188,6 +188,7 @@ func _fill_trainer() -> void:
 
 # ------------------------------------------------------------ Personagem
 const Boneco := preload("res://scripts/ui/boneco.gd")
+const Transmog := preload("res://scripts/game/transmog.gd")
 const Prof := preload("res://scripts/game/profissoes.gd")
 var _boneco: Control
 var _progresso: VBoxContainer

@@ -196,7 +196,7 @@ func explosao_instantanea() -> void:
 
 ## Esquivando, imortal ou na cidade ninguém é empurrado.
 func empurrar(v: Vector2, t := 0.3) -> void:
-	if dead or _esq_imune > 0.0 or immortal_t > 0.0 or casulo_t > 0.0 or Rules.is_safe(global_position):
+	if dead or travessia != null or _esq_imune > 0.0 or immortal_t > 0.0 or casulo_t > 0.0 or Rules.is_safe(global_position):
 		return
 	cancelar_retorno("Retorno interrompido pelo golpe")
 	super.empurrar(v, t)
@@ -204,7 +204,7 @@ func empurrar(v: Vector2, t := 0.3) -> void:
 
 
 func apply_debuff(tipo: String, dur: float, power: float, src: String) -> void:
-	if dead or Rules.is_safe(global_position) or immortal_t > 0.0 or casulo_t > 0.0 or not corvos.is_empty():
+	if dead or travessia != null or Rules.is_safe(global_position) or immortal_t > 0.0 or casulo_t > 0.0 or not corvos.is_empty():
 		return
 	var cur: Array = debuffs.get(tipo, [0.0, 0.0])
 	debuffs[tipo] = [maxf(cur[0], dur), maxf(cur[1], power), src]
@@ -293,7 +293,7 @@ func _break_shield() -> void:
 
 
 func take_damage(n: int, src: String, nv_atk: int = -1) -> void:
-	if dead or Rules.is_safe(global_position):
+	if dead or travessia != null or Rules.is_safe(global_position):
 		return
 	if pvp:
 		feriu_t[src] = Time.get_ticks_msec()
@@ -493,7 +493,7 @@ func escolher_variante(id: String, v: String) -> void:
 # ------------------------------------------------------------ retorno
 ## Começa (ou cancela, se já estiver canalizando) a volta para o templo ou para casa.
 func retornar(so_templo := false) -> void:
-	if dead:
+	if dead or travessia != null:
 		return
 	if ret_t > 0.0:
 		cancelar_retorno("Retorno cancelado")
@@ -506,9 +506,8 @@ func retornar(so_templo := false) -> void:
 	target = null
 	_talk = null
 	velocity = Vector2.ZERO
-	_ret_anel = ReturnRing.new()
-	_ret_anel.cor = cor_classe()
-	add_child(_ret_anel)
+	_ret_portal = Travessia.abrir(get_parent(), Travessia.ao_lado(self), cor_classe())
+	facing = Iso.dir_from_vector(_ret_portal.position - global_position)
 	_msg("Voltando %s... fique parado" % ("para casa" if not so_templo and casa != "" and HouseStore.tem(casa) else "ao templo"), Color(0.75, 0.9, 1.0))
 
 

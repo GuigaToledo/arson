@@ -159,3 +159,15 @@ def _():
 @gente("trab_estabulo", "F")
 def _():
     corpo(MORENA, "#4a2210"); camisa(estampa(pn("#3a5a7a"), "xadrez", (.55, .50, .40), (9, 0, 12), .15, 1.4), .52); calca(cr("#8a6a42"), .12, .012, .012); colete(cr("#5a3418"), .95, .06, borda=cr("#a5763c"), bot=2); cinto(cr("#2c1a10")); botas(cr("#2c1a10"), .50, cr("#6a4020")); chapeu(cr("#7a5230"), .18, .105, .105, cr("#2c1a10"), -.01, .10); cabelo("longo", "#5a2a12"); nas_costas(corda_, (-.21, .02, .93), RZ(90) @ RX(8), P); E.obra = "escova"; leva("ergue", escova); leva("cintura")
+@gente("trab_lenhador", "M")
+def _():
+    corpo(CLARA, "#c07a2a", .03); camisa(estampa(pn("#2f5a34"), "xadrez", (.012, .012, .010), (9, 0, 12), .5, 1.6), .55); calca(pn("#4a3a28"), .14, .016, .012); suspensorio(cr("#5a3014")); cinto(cr("#2c1a10")); botas(cr("#5a3418"), .42, cr("#7a5230")); luvas(cr("#6b4a28"), .05); gorro(pn("#8a2f1c"), pn("#c98f3a")); cabelo("curto", "#a8621c", "cheia"); nas_costas(corda_, (-.21, .02, .93), RZ(90) @ RX(8), P); E.obra = "golpe"; leva("ombro", machado); leva("fecha")
+@gente("trab_pescador", "M")
+def _():
+    corpo(PARDA, "#8f8a80", .04); camisa(estampa(pn("#e4dcc6"), "listra", hx("#2f4f6e"), (0, 0, 16), .42), .62); calca(pn("#38495a"), .30, .020, .014); colete(cr("#7a6236"), .95, .07, borda=cr("#4a3a1c"), bot=0); cinto(cr("#2c1a10")); botas(cr("#26231f"), .52, cr("#3f3a32")); chapeu(pn("#b9a468"), .19, .105, .10, pn("#2f4f6e"), .0, .03); cabelo("curto", "#8f8a80", "cheia"); bolsinha(122, .99, cr("#6a4a26"), .075, .06); E.obra = "pesca"; leva("ergue", vara_pesca); leva("fecha")
+@gente("trab_ajudante", "M")
+def _():
+    corpo(NEGRA, "#120b08", .02); camisa(pn("#8c7a5e", "fuligem", "#3a3028", 6), .42); calca(pn("#2e2a28"), .12, .018, .014); avental(cr("#5a3418"), .40, True, 60, tira=cr("#3a2010")); cinto(cr("#1f140c"), off=.050); botas(cr("#241810"), .36); luvas(cr("#4a3018"), .12); lenco2(pn("#8a2a1a")); cabelo("curto", "#120b08"); E.obra = "malha"; leva("martelo", martelo); leva("fecha")
+@gente("trab_vendedor", "M")
+def _():
+    o = LATAO(); corpo(MORENA, "#1f130c", .09); baixo("#e6d9bc"); casaco(pn("#6a1f2c"), .12, o, None, .030, .05, bot=4); gola(pn("#e6d9bc"), 1.49, 1.56); cinto(cr("#3a2212"), o, .048, 1.03, .06); bolsinha(-42, .98, cr("#8a5a26"), .07, .065); sapato(cr("#2c1a10")); boina(pn("#6a1f2c")); cabelo("curto", "#1f130c", "curta"); E.obra = "anuncia"; leva("livro", livro, True, cr("#1f4a48")); leva("escreve", pena_escrever)

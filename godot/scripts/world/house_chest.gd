@@ -214,11 +214,21 @@ func _itens() -> Array:
 	return out
 
 
+## Com o vendedor contratado, cada material do baú pode ir para o leilão.
+func _venda(s: String) -> Array:
+	var Emp = load("res://scripts/game/empregados.gd")
+	if not Emp.contratado(player, "vendedor"):
+		return []
+	return [["Não vender" if Emp.a_venda(player).has(s) else "Vender no leilão", func():
+		Emp.marcar_venda(player, s)
+		_fazer(""), false]]
+
+
 func _materiais() -> Array:
 	var out := []
 	for k in HouseStore.saque:
 		var s := str(k)
-		out.append({"id": "b:" + s, "nome": Loot.nome(s), "loot": s, "q": int(HouseStore.saque[k]), "grupo": "No baú", "rotulo": "no baú", "texto": "%d no baú, %d com você." % [int(HouseStore.saque[k]), int(player.loot.get(s, 0))], "acoes": [["Pegar", func(): _fazer(HouseStore.pegar_saque(player, s)), true]]})
+		out.append({"id": "b:" + s, "nome": Loot.nome(s), "loot": s, "q": int(HouseStore.saque[k]), "grupo": "No baú", "rotulo": "no baú", "texto": "%d no baú, %d com você." % [int(HouseStore.saque[k]), int(player.loot.get(s, 0))], "acoes": [["Pegar", func(): _fazer(HouseStore.pegar_saque(player, s)), true]] + _venda(s)})
 	for k in player.loot:
 		var s := str(k)
 		out.append({"id": "m:" + s, "nome": Loot.nome(s), "loot": s, "q": int(player.loot[k]), "grupo": "Na mochila", "rotulo": "comigo", "texto": "%d com você, %d no baú." % [int(player.loot[k]), int(HouseStore.saque.get(s, 0))], "acoes": [["Guardar", func(): _fazer(HouseStore.guardar_saque(player, s)), true]]})

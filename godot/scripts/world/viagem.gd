@@ -98,13 +98,13 @@ func _montar_campo() -> void:
 		portais_campo[n] = p
 
 
-## Pisou no portal da área: ele passa a valer como destino no portal da cidade.
+## Pisou no portal da área: na primeira vez ele passa a valer como destino no portal da cidade; depois disso, leva à cidade.
 func _ativar(pl, area: String, tile: Vector2, _portal: Node2D) -> void:
 	if pl.pontos.has(area):
-		abrir_menu(pl, area)
+		_portal.atravessar(pl, load("res://scripts/world/ilhas.gd").ponto("portal_cidade") + Vector2(3.0, 0.0))
 		return
 	pl.pontos[area] = [snappedf(tile.x, 0.1), snappedf(tile.y, 0.1)]
-	pl._msg("Portal ativado: %s! Ele leva à cidade e, de lá, de volta para cá." % area, Color(0.55, 0.95, 0.85))
+	pl._msg("Portal ativado: %s! Entre de novo para ir à cidade; de lá você volta para cá." % area, Color(0.55, 0.95, 0.85))
 	SpellFx.ring(pl.get_parent(), pl.global_position, 1.8, Color(0.3, 0.9, 0.7), 0.6)
 	pl.save()
 
@@ -130,8 +130,8 @@ func _process(delta: float) -> void:
 		pl._msg("Há um portal nesta área: fique sobre ele para ativar", Color(0.55, 0.95, 0.85))
 
 
-## Lista de destinos do portal da cidade, ou do portal ativo da área `aqui`.
-func abrir_menu(pl, aqui := "") -> void:
+## Lista de destinos: só o portal da cidade tem.
+func abrir_menu(pl) -> void:
 	if _painel != null and is_instance_valid(_painel):
 		return
 	# andando sozinho para uma missão: o destino já está escolhido
@@ -162,9 +162,6 @@ func abrir_menu(pl, aqui := "") -> void:
 	lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lista.add_theme_constant_override("separation", 4)
 	rolagem.add_child(lista)
-	if aqui != "":
-		lista.add_child(UiKit.botao("Voltar para a cidade", _ir.bind(pl, load("res://scripts/world/ilhas.gd").ponto("portal_cidade") + Vector2(3.0, 0.0)), 15, true))
-		lista.add_child(UiKit.sep())
 	lista.add_child(UiKit.label("Ilhas do Fim", 15))
 	var lis := ilhas()
 	for k in lis.size():
@@ -183,13 +180,11 @@ func abrir_menu(pl, aqui := "") -> void:
 	var nomes: Array = pl.pontos.keys()
 	nomes.sort_custom(func(a, b): return int(isl._faixas.get(a, [0])[0]) < int(isl._faixas.get(b, [0])[0]))
 	for n: String in nomes:
-		if n == aqui:
-			continue
 		var p: Array = pl.pontos[n]
 		var faixa: Array = isl._faixas.get(n, [])
 		var txt := n if faixa.is_empty() else "%s (nível %d a %d)" % [n, int(faixa[0]), int(faixa[1])]
 		lista.add_child(UiKit.botao(txt, _ir.bind(pl, Vector2(float(p[0]), float(p[1])))))
-	col.add_child(UiKit.botao("Ficar na cidade" if aqui == "" else "Ficar aqui", fechar, 15, true))
+	col.add_child(UiKit.botao("Ficar na cidade", fechar, 15, true))
 
 
 func fechar() -> void:

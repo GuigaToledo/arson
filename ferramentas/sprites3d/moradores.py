@@ -353,6 +353,10 @@ def concha(): haste(.60, PAU((.40, .24, .11)), .012); bola((0, -.004, .42), .050
 def frasco(cor=(.55, .05, .42)): torno([(.001, -.05), (.042, -.046), (.058, 0), (.040, .045), (.018, .065), (.018, .115), (.026, .12)], gema("poc" + str(cor), cor, .35), None, seg=18); bola((0, 0, .125), .018, PAU(), None, seg=10)
 def escova(): caixa((0, 0, 0), (.06, .055, .15), PAU((.45, .26, .12)), None, .016); [tubo([(x, -.02, z), (x * 1.1, -.065, z)], .007, pn("#d9c79a"), None, 5) for x in (-.02, 0, .02) for z in np.linspace(-.06, .06, 8)]
 def novelo_(): bola((0, 0, .02), .075, pn("#e8e6ee", "teia", "#b9b4cc", 30), None, (1, 1, .9)); [tubo([(math.cos(a) * .077, math.sin(a) * .077 * math.cos(b), .02 + math.sin(a) * .070 * math.sin(b)) for a in np.linspace(0, TAU, 26)], .004, pn("#ffffff"), None, 5) for b in np.linspace(0, 3, 9)]
+def vara_pesca():
+    """caniço de bambu com carretilha, passadores e a linha esticada até a ponta"""
+    m = PAU((.52, .36, .16)); tubo([(0, 0, -.30), (.002, 0, .2), (0, -.01, .70), (0, -.05, 1.12)], [.016, .014, .010, .005], m, None, 9, .05); [tubo([(0, -.0 - .012 * (z > .6), z), (0, -.0 - .012 * (z > .6), z + .012)], .017 - .009 * z, cr("#3a2212"), None, 9) for z in (-.12, .12, .34, .56, .78)]
+    tubo([(-.035, -.045, .06), (.035, -.045, .06)], .034, LATAO(), None, 16); tubo([(.035, -.045, .06), (.060, -.045, .06), (.060, -.075, .06)], .006, ACO(), None, 6); tubo([(0, -.05, .09), (0, -.045, .5), (0, -.075, 1.12)], .0022, pn("#f4f2ea"), None, 5)
 def curva(g):
     """tronco inclinado para a frente, em graus"""
     for n, q in ((S1, .5), (S2, .5)): pb = C.arm.pose.bones[n]; c = pb.head.copy(); ax = pb.id_data.matrix_world.to_quaternion().inverted() @ (Matrix.Rotation(0, 3, "Z") @ E.eixo_x); pb.matrix = Matrix.Translation(c) @ Matrix.Rotation(rad(g * q), 4, ax) @ Matrix.Translation(-c) @ pb.matrix; bpy.context.view_layer.update()
@@ -372,13 +376,17 @@ def osso_m(n): return C.arm.matrix_world @ C.arm.pose.bones[n].matrix
 
 def pose(M, Q, jogo, k, n):
     ob = jogo == "mine"; E.eixo_x = Q @ V((1, 0, 0)); u = [0, .35, .75, 1, .85, .25, 0, 0][k % 8] if n == 8 else 0      # u: ferramenta no alto (1) ou no chão (0)
-    if ob: curva({"golpe": 30 - 32 * u, "mexe": 9, "colhe": 14, "escova": 10}.get(E.obra, 0))
+    if ob: curva({"golpe": 30 - 32 * u, "mexe": 9, "colhe": 14, "escova": 10, "malha": 13 - 9 * u, "pesca": 3, "anuncia": 5}.get(E.obra, 0))
     an = jogo == "walk"; f = TAU * k / n; s, c = math.sin(f), math.cos(f); bal = .010 * abs(c) if an else .005 * s; sw = .05 * s if an else 0; g = E.grupos
     for tipo, i in E.poses:
         if ob and tipo == "ombro" and E.obra == "golpe":        # as duas mãos no cabo, do alto da cabeça até o chão
             m_ = lambda a, b: a + (b - a) * u; o_ = V((m_(.13, .10), m_(-.36, -.20), m_(-.30, .10))); d_ = V((m_(.05, .0), m_(-.78, .66), m_(-.62, .75))).normalized()
             p, d = segura(M, Q, "r", tuple(o_), tuple(d_), (-.8, .4, -.5)); eixado(g[i], p, d, Q, tuple(V((0, -.5, -.85)) * (1 - u) + V((0, -.89, .45)) * u)); segura(M, Q, "l", tuple(o_ + V((-.36, 0, 0)) - d_ * .24), tuple(d_), (.8, .4, -.5)); continue
         if ob and tipo == "ergue" and E.obra == "mexe": p, d = segura(M, Q, "r", (.13 + .07 * c, -.33 + .06 * s, -.13), (.05 - .16 * c, -.12 - .10 * s, 1 if E.pe else -1)); eixado(g[i], p, d, Q); continue
+        if ob and tipo == "ergue" and E.obra == "pesca":        # as duas mãos no caniço, com puxões curtos
+            q_ = .5 - .5 * c; d_ = V((.04, -.92 + .22 * q_, .40 + .30 * q_)).normalized(); o_ = V((.07, -.27, -.30 + .05 * q_)); p, d = segura(M, Q, "r", tuple(o_), tuple(d_), (-.8, .4, -.5)); eixado(g[i], p, d, Q, (0, -.4, -.9)); segura(M, Q, "l", tuple(o_ + V((-.18, 0, 0)) + d_ * .17), tuple(d_), (.8, .4, -.5)); continue
+        if ob and tipo == "martelo" and E.obra == "malha":      # martelada curta na altura da bigorna
+            m_ = lambda a, b: a + (b - a) * u; d_ = V((m_(.10, -.05), m_(-.95, -.25), m_(-.28, .95))).normalized(); p, d = segura(M, Q, "r", (m_(.02, -.08), m_(-.38, -.24), m_(-.30, .08)), tuple(d_), (-.8, .4, -.5)); eixado(g[i], p, d, Q, tuple(V((0, -.28, -.95)) * (1 - u) + V((0, -.95, .28)) * u)); continue
         if ob and tipo == "ergue" and E.obra == "escova": p, d = segura(M, Q, "r", (.08, -.40, -.08 + .17 * c), (.1, .1, 1), (-.7, .4, -.5)); eixado(g[i], p, d, Q); continue
         if ob and tipo == "ergue" and E.obra == "colhe": q_ = .5 - .5 * c; p, d = segura(M, Q, "r", (.05 + .10 * q_, -.42 + .20 * q_, .16 - .40 * q_), (0, -.2, 1), (-.7, .4, -.5)); eixado(g[i], p, d, Q); continue
         if tipo == "frente": p = frente(M, Q, 0, bal=bal, **E.kw); poe(g[i], p + Q @ v3(0, -.075, .032), Q)

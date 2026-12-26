@@ -252,7 +252,7 @@ const ONDE := [["Elyra", "Guilda", "Caçadas, missões de chefe, recompensas e g
 	["Aveline", "Druida", "Varinhas: juntar com a pedra e encantar."], ["Corvin", "Biblioteca", "Livros de magia, grimórios e tomos."], ["Zaira", "Papelaria", "Papel, livros e a plantação de papiro."],
 	["Tobias", "Serraria", "Madeira, machados e o corpo da varinha."], ["Dona Berta", "Padaria", "Pão, torta e ensopado."], ["Iara", "Peixaria", "Vara, peixe e o forno."], ["Anselmo", "Correio", "Cartas, ouro e itens para outros jogadores."],
 	["Lívia", "Feira", "Venda as suas coisas numa barraca."], ["Tarek", "Encomendas", "Os pedidos do dia, que rendem reputação."], ["Caetano", "Arena", "Ondas de monstros e o placar dos melhores."],
-	["Otília", "Casa dos Ofícios", "Contrate quem cuide da plantação, das aranhas, da mina, da cozinha e das montarias."],
+	["Otília", "Casa dos Ofícios", "Contrate quem cuide da plantação, das aranhas, da mina, da cozinha, da pesca e da casa."],
 	["Breno", "Estábulo", "Cavalos e montarias."], ["Marlon", "Porto", "O barco para a Vila do Cais Velho."],
 	["Mestre Tomé", "Chefe da vila", "Ensina quem está começando."], ["Gonçalo", "Forja da vila", "Armas e ferramentas."], ["Isaura", "Costura da vila", "Roupas e couro."], ["Zeca", "Serraria da vila", "Madeira."],
 	["Dora", "Escola da vila", "Varinha, papel e livro."], ["Nilo", "Peixaria da vila", "Peixe e forno."], ["Âmbar", "Joias da vila", "Anel, amuleto e foco."], ["Raul", "Barco", "A viagem até a cidade."]]

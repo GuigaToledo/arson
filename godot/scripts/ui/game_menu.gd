@@ -5,7 +5,7 @@ extends "res://scripts/ui/game_menu_p1.gd"
 ## Menu do jogo em tela cheia (Esc, Start ou botão "Menu"): faixa com lugar, relógio e personagem no alto, abas logo
 ## abaixo, conteúdo grande e as teclas no rodapé. O foco (setas, Enter, Q/E e controle) é do foco.gd.
 
-const ABAS := [["mapa", "Mapa"], ["missoes", "Missões"], ["personagem", "Personagem"], ["inventario", "Inventário"], ["magias", "Magias"],
+const ABAS := [["mapa", "Mapa"], ["missoes", "Missões"], ["personagem", "Personagem"], ["inventario", "Inventário"], ["transmog", "Transmog"], ["magias", "Magias"],
 	["sabio", "Grande Sábio"], ["grupo", "Grupo"], ["rank", "Top Rank"], ["ajustes", "Ajustes"], ["sistema", "Sistema"]]
 ## Números das páginas do menu antigo: _show(número) continua valendo para os atalhos e os testes.
 const ANTIGAS := ["personagem", "magias", "inventario", "sabio", "ajustes", "sistema", "sistema"]
@@ -26,6 +26,7 @@ var _vida: ProgressBar
 var _mana: ProgressBar
 var _mapa: Control
 var _missoes: Control
+var _transmog: Control
 var _rank_onde: Control
 var _grupo_onde: HBoxContainer
 var _ajustes := {}
@@ -182,6 +183,10 @@ func _pagina(chave: String) -> Control:
 			p = MarginContainer.new()
 			p.add_theme_constant_override("margin_left", 90)
 			p.add_theme_constant_override("margin_right", 90)
+		"transmog":
+			_transmog = preload("res://scripts/ui/transmog_pagina.gd").new()
+			_transmog.player = player
+			p = _transmog
 		"magias":
 			p = _page_spells()
 		"sabio":
@@ -220,6 +225,7 @@ func abrir(chave: String) -> void:
 		"mapa": _mapa.atualizar()
 		"missoes": _missoes.atualizar(true)
 		"personagem": _refresh_char()
+		"transmog": _transmog.atualizar()
 		"inventario":
 			if hud != null and hud.panel != null:
 				hud.panel.embutir(nova)

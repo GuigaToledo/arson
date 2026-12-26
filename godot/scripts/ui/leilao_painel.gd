@@ -247,6 +247,53 @@ func anunciar() -> void:
 		atualizar())
 
 
+# ------------------------------------------------------------ o vendedor contratado (world/empregados_mundo.gd)
+func bau_tem_a_receber() -> bool:
+	return int(_pend.get("ouro", 0)) > 0
+
+
+## Anuncia do baú de casa pelo dobro do preço de loja. O material só sai de lá depois que a casa confirma.
+func vender_do_bau(x: String, q: int) -> void:
+	if q < 1 or not _online():
+		return
+	_pedir("vender", {"k": "m", "x": x, "q": q, "p": maxi(1, 2 * q * Loot.preco(x))}, func(e: Dictionary):
+		if not bool(e.get("ok", false)):
+			return
+		HouseStore.conferir()
+		var tem := int(HouseStore.saque.get(x, 0))
+		if tem < q:
+			_pedir("cancelar", {"id": int(e.id), "descartar": true}, Callable())
+			return
+		if tem == q:
+			HouseStore.saque.erase(x)
+		else:
+			HouseStore.saque[x] = tem - q
+		HouseStore.gravar_com(player)
+		load("res://scripts/game/registro.gd").add("saque", "Ulisses anunciou %d %s no leilão por %d de ouro." % [q, Loot.nome(x), maxi(1, 2 * q * Loot.preco(x))])
+		atualizar())
+
+
+## O ouro das vendas e o material que voltou vão para o baú; equipamento volta para a mochila, como no botão Receber.
+func receber_no_bau() -> void:
+	if not _online():
+		return
+	_pedir("receber", {}, func(e: Dictionary):
+		if not bool(e.get("ok", false)):
+			return
+		HouseStore.conferir()
+		var ouro := int(e.get("ouro", 0))
+		HouseStore.ouro += ouro
+		var mats: Dictionary = e.get("mats", {})
+		for m in mats:
+			HouseStore.saque[str(m)] = int(HouseStore.saque.get(str(m), 0)) + int(mats[m])
+		for id in e.get("itens", []):
+			_entregar("i", str(id), 1)
+		_pend = {"ouro": 0, "n": 0}
+		HouseStore.gravar_com(player)
+		if ouro > 0:
+			load("res://scripts/game/registro.gd").add("saque", "Ulisses guardou no baú %d de ouro das vendas do leilão." % ouro))
+
+
 func cancelar(id: int) -> void:
 	if _ocupado:
 		return

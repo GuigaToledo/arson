@@ -138,6 +138,18 @@ func setup(eq: EquipmentComponent) -> void:
 	_reorder(true)
 
 
+## Passa a desenhar as peças de outro conjunto (transmog: o que se vê não é o que conta nos atributos).
+func trocar_fonte(eq: EquipmentComponent) -> void:
+	if equipment == eq or so_corpo:
+		return
+	if equipment != null and equipment.equipment_changed.is_connected(_on_equipment_changed):
+		equipment.equipment_changed.disconnect(_on_equipment_changed)
+	equipment = eq
+	eq.equipment_changed.connect(_on_equipment_changed)
+	for s in EquipSlot.all():
+		_on_equipment_changed(s, eq.get_item(s))
+
+
 ## Troca a cor do núcleo e dos olhos (skin da classe).
 func set_glow(core_col: Color, eye_col: Color) -> void:
 	body_colors["core_col"] = core_col
