@@ -1,0 +1,10 @@
+# python aperta.py <pasta com sprites.json> [qualidade] : folhas em grade viram folhas de quadros justos ("recortes"), sem perder nitidez e gastando bem menos placa de vídeo
+import json, os, sys
+from PIL import Image
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from encaixe import encaixa
+D = sys.argv[1]; Q = int(sys.argv[2]) if len(sys.argv) > 2 else 92; P = os.path.join(D, "sprites.json"); s = json.load(open(P, encoding="utf8")); a0 = a1 = 0
+for an, i in s["anims"].items():
+    f = next((os.path.join(D, an + e) for e in (".webp", ".png") if os.path.exists(os.path.join(D, an + e))), None)
+    if not f or "recortes" in i: continue
+    im = Image.open(f).convert("RGBA"); w, h = i["quadro"]; w, h = int(w), int(h); q = [im.crop((x * w, y * h, x * w + w, y * h + h)) for y in range(8) for x in range(i["n"])]; fo, r = encaixa(q); a0 += im.width * im.height; a1 += fo.width * fo.height; i["recortes"] = r; fo.save(f, **(dict(quality=Q, method=5) if f.endswith("webp") else {}))
+json.dump(s, open(P, "w", encoding="utf8"), separators=(",", ":")); print("APERTOU %s: %.0f -> %.0f MB de video, escala %s" % (os.path.basename(D.rstrip("/\\")), a0 * 4e-6, a1 * 4e-6, s.get("escala")))

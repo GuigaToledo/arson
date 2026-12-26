@@ -114,14 +114,33 @@ func _ready() -> void:
 func _folha(parte: String) -> Sprite2D:
 	var s := Sprite2D.new()
 	s.texture = load(PASTA % (tipo + parte))
-	s.hframes = b.colunas
-	s.vframes = 8
 	s.centered = false
-	s.offset = -b.sela if tipo != "tigre" else -Vector2(b.sela.x, b.chao)
-	if tipo != "tigre":
-		s.scale = Vector2.ONE * K
+	s.region_enabled = true
+	var r := recortes(tipo + parte)
+	s.set_meta("recortes", r)
+	s.scale = Vector2.ONE * (K if tipo != "tigre" else 1.0) / float(r.fator)
+	_quadro(s, 0, b.sela if tipo != "tigre" else Vector2(b.sela.x, b.chao))
 	s.modulate.a = 0.0
 	return s
+
+
+static var _guardados := {}
+
+
+## Onde cada quadro está na folha: {fator: nitidez, recortes: [x, y, largura, altura, dx, dy] por direção * colunas + coluna}.
+static func recortes(nome: String) -> Dictionary:
+	if not _guardados.has(nome):
+		_guardados[nome] = JSON.parse_string(FileAccess.get_file_as_string((PASTA % nome).replace(".webp", ".json")))
+	return _guardados[nome]
+
+
+## Mostra um quadro da folha com o ponto "ancora" (px do jogo no quadro inteiro) na origem.
+static func _quadro(s: Sprite2D, n: int, ancora: Vector2) -> void:
+	var r: Dictionary = s.get_meta("recortes")
+	var j: Array = r.recortes[n]
+	s.set_meta("quadro", n)
+	s.region_rect = Rect2(j[0], j[1], j[2], j[3])
+	s.offset = Vector2(j[4], j[5]) - ancora * float(r.fator)
 
 
 ## Mancha macia no chão, comprida no sentido em que o bicho aponta e achatada pela câmera.
@@ -175,7 +194,8 @@ func _process(d: float) -> void:
 	_escolher_quadro(d, rapidez)
 	var na := clampf(_t / 0.25, 0.0, 1.0)
 	var no_sprite := lado * int(b.colunas) + _coluna
-	_tras.frame = no_sprite
+	if tipo == "tigre":
+		_quadro(_tras, no_sprite, Vector2(b.sela.x, b.chao))
 	_sombra.get_child(0).rotation = lado * TAU / 8.0
 	_sombra.get_child(0).modulate.a = 0.62 * na
 	_sombra.visible = dono.visible
@@ -198,7 +218,7 @@ func _process(d: float) -> void:
 	vis.position = Vector2(solta.x, y)
 	var pe := -vis.position + Vector2(0, -(b.chao - b.sela.y) * K)
 	for s: Sprite2D in [_tras, _frente]:
-		s.frame = no_sprite
+		_quadro(s, no_sprite, b.sela)
 		s.position = pe
 		s.modulate.a = na
 	if _frente.get_index() != vis.get_child_count() - 1:

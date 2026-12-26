@@ -83,7 +83,7 @@ static func run(ilha) -> void:
 		for d in 8:
 			p.facing = Iso.DIRS[d]
 			await espera.call(0.6 if saida != "" else 0.35)
-			ve.call(m._tras.frame / int(m.b.colunas) == d and (q == "tigre" or p.visual.sentado == d * 2.0), "%s: direção %s" % [q, Iso.DIRS[d]])
+			ve.call(int(m._tras.get_meta("quadro")) / int(m.b.colunas) == d and (q == "tigre" or p.visual.sentado == d * 2.0), "%s: direção %s" % [q, Iso.DIRS[d]])
 			await foto.call("%s_%d" % [q, d])
 		# correr: patas no galope, colisão do chão continua
 		var de: Vector2 = p.global_position

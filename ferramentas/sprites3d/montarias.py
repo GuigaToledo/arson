@@ -18,15 +18,16 @@ except ImportError:
         cols = sum(x[1] for x in QUADROS[n])
         for suf in ("", "f"):
             if not os.path.exists(os.path.join(sys.argv[1], "%s_00_00.png" % n)) or (suf and n == "tigre"): continue
-            s = Image.new("RGBA", (w * cols, a * 8)); falta = 0
+            todos = []; falta = 0
             for i in range(8):
                 for j in range(cols):
                     p = os.path.join(sys.argv[1], "%s_%02d_%02d.png" % (n, i, j)); f = os.path.join(sys.argv[1], "%sf_%02d_%02d.png" % (n, i, j))
                     if not os.path.exists(p) or (suf and not os.path.exists(f)): falta += 1; continue
                     im = Image.open(p).convert("RGBA")
                     if suf: im.putalpha(Image.fromarray(__import__("numpy").minimum(__import__("numpy").asarray(im)[..., 3], __import__("numpy").asarray(Image.open(f).convert("RGBA").resize(im.size, Image.LANCZOS))[..., 3])))
-                    s.paste(im.resize((w, a), Image.LANCZOS), (j * w, i * a))
-            s.save(os.path.join(sys.argv[2], "montaria_%s%s.webp" % (n, suf)), quality=90); print(n + suf, s.size, "faltam %d" % falta if falta else "")
+                    todos.append(im)      # cada quadro inteiro na nitidez em que foi desenhado
+            import json; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from encaixe import encaixa
+            folha, r = encaixa(todos); folha.save(os.path.join(sys.argv[2], "montaria_%s%s.webp" % (n, suf)), quality=88, method=5); json.dump({"fator": round(todos[0].width / w, 4), "recortes": r}, open(os.path.join(sys.argv[2], "montaria_%s%s.json" % (n, suf)), "w"), separators=(",", ":")); print(n + suf, folha.size, "%.0f MB de video" % (folha.width * folha.height * 4e-6), "faltam %d" % falta if falta else "")
     sys.exit()
 import numpy as np
 from mathutils import Vector as V, Matrix, noise
@@ -47,7 +48,10 @@ w = bpy.data.worlds.new("w"); sc.world = w
 try: w.use_nodes = True
 except Exception: pass
 fundo = next(x for x in w.node_tree.nodes if x.type == "BACKGROUND"); fundo.inputs[0].default_value = (.34, .38, .46, 1); fundo.inputs[1].default_value = .55
-sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.use_denoising = True; sc.render.film_transparent = True; sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_mode = "RGBA"
+sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"
+if not os.environ.get("NC"):      # placa de vídeo
+    pf = bpy.context.preferences.addons["cycles"].preferences; pf.compute_device_type = "OPTIX"; pf.get_devices(); [setattr(d, "use", d.type == "OPTIX") for d in pf.devices]; sc.cycles.device = "GPU"
+sc.cycles.use_denoising = True; sc.cycles.use_denoising = True; sc.render.film_transparent = True; sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_mode = "RGBA"
 sc.view_settings.view_transform = "Standard"; sc.render.resolution_x = round(W * ESCALA); sc.render.resolution_y = round(H * ESCALA); sc.render.resolution_percentage = 100; sc.cycles.max_bounces = 5; sc.render.threads_mode = "FIXED"; sc.render.threads = int(os.environ.get("FIOS", "6"))
 
 # ------------------------------------------------------------ materiais

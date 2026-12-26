@@ -18,11 +18,11 @@ func _ready() -> void:
 	add_child(sombra)
 	_s = Sprite2D.new()
 	_s.texture = load(Montaria.PASTA % tipo)
-	_s.hframes = b.colunas
-	_s.vframes = 8
+	_s.region_enabled = true
 	_s.centered = false
-	_s.offset = -Vector2(b.sela.x, b.chao)
-	_s.scale = Vector2.ONE * (1.0 if tipo == "tigre" else Montaria.K)
+	var r: Dictionary = Montaria.recortes(tipo)
+	_s.set_meta("recortes", r)
+	_s.scale = Vector2.ONE * (1.0 if tipo == "tigre" else Montaria.K) / float(r.fator)
 	_s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	add_child(_s)
 	_process(0.0)
@@ -30,4 +30,5 @@ func _ready() -> void:
 
 func _process(d: float) -> void:
 	_t += d * 2.4
-	_s.frame_coords = Vector2i(int(_t) % Montaria.PARADA, lado)
+	var b: Dictionary = Montaria.BICHOS[tipo]
+	Montaria._quadro(_s, lado * int(b.colunas) + int(_t) % Montaria.PARADA, Vector2(b.sela.x, b.chao))
