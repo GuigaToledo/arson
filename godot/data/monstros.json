@@ -315,12 +315,7 @@
    "main": "#5fbf4a",
    "dark": "#2f6b25",
    "belly": "#9fe08a",
-   "eyes": "#101010",
-   "tinta": [
-    0.45,
-    0.95,
-    0.35
-   ]
+   "eyes": "#101010"
   },
   "body": "slime",
   "items": [],
@@ -1089,12 +1084,7 @@
    "main": "#3a3036",
    "dark": "#1a1418",
    "belly": "#5a4a50",
-   "eyes": "#ff3020",
-   "tinta": [
-    0.7,
-    0.66,
-    0.72
-   ]
+   "eyes": "#ff3020"
   },
   "body": "morcego",
   "items": [],
@@ -1648,12 +1638,7 @@
    "dark": "#1a140e",
    "belly": "#5a4a3a",
    "eyes": "#ff2a1a",
-   "mark": "#c83a10",
-   "tinta": [
-    0.62,
-    0.48,
-    0.36
-   ]
+   "mark": "#c83a10"
   },
   "body": "aranha",
   "items": [],
