@@ -167,6 +167,7 @@ static func escudo_estado(dono: Node2D, ativo: bool) -> void:
 		for q in [tras, frente]:
 			dono.add_child(q)
 		dono.set_meta("raio_cupula", [tras, frente])
+		Fx.acalma([tras, frente], 0.35)
 		Fx.selo_chao(dono.get_parent(), dono.global_position, 74.0, 0.9, true, false, false, false, true)
 	elif dono.has_meta("raio_cupula"):
 		dono.remove_meta("raio_cupula")

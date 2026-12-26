@@ -8,7 +8,6 @@ const Raio := preload("res://scripts/world/raio_fx.gd")
 const Agua := preload("res://scripts/world/agua_fx.gd")
 const Nat := preload("res://scripts/world/primordial_natureza_fx.gd")
 const Floresta := preload("res://scripts/world/floresta_fx.gd")
-const LuzFx := preload("res://scripts/world/luz_fx.gd")
 const PASTA := "res://assets/vf/magia/"
 static var _texturas := {}
 
@@ -114,12 +113,12 @@ static func _faiscas(pai: Node, q: Node2D, dur: float) -> void:
 
 ## Chamas pequenas saindo das mãos, com um clarão ao acender.
 static func _incandescente(pai: Node, q: Node2D, dur: float) -> void:
-	Fogo.labareda(pai, q.global_position, 60.0, 96.0, 0.9, 0.4)
+	Fogo.labareda(pai, q.global_position, 34.0, 64.0, 0.8, 0.3)
 	var n := _tela(pai, q, "incand", dur)
-	n.de_em = 0.3
+	n.de_em = 0.16
 	n.passo = func(a: Tela, _t: float):
 		var lado := -1.0 if randf() < 0.5 else 1.0
-		Fogo.labareda(pai, a.global_position + Vector2(lado * randf_range(12, 17), randf_range(-32, -24)), 13.0, 26.0, 0.55, 0.0)
+		Fogo.labareda(pai, a.global_position + Vector2(lado * randf_range(12, 17), randf_range(-32, -24)), 5.5, 13.0, 0.5, 0.0)
 
 
 static func _brasa(pai: Node, quem: Node2D, raio: float, dur: float) -> void:
@@ -141,16 +140,15 @@ static func _brasa(pai: Node, quem: Node2D, raio: float, dur: float) -> void:
 
 ## Penas de ouro descem em volta de quem foi abençoado.
 static func _guerra(pai: Node, q: Node2D) -> void:
-	LuzFx.aura(pai, q.global_position, q)
 	var n := _tela(pai, q, "guerra", 3.2, true, 6, true)
 	var semente := randf() * 9.0
 	n.pinta = func(a: Tela, t: float):
-		for i in 12:
+		for i in 20:
 			var f := fposmod(t * 0.42 + i * 0.37 + semente, 1.0)
 			var ang := i * 2.4 + t * 1.6
 			var p := Vector2(cos(ang) * (18.0 + 16.0 * f), -112.0 + 108.0 * f + sin(ang) * 9.0)
 			a.draw_set_transform(p, sin(ang * 1.7) * 0.8 + 0.5, Vector2.ONE)
-			a.draw_texture_rect(_tex("primluz_pena.webp"), Rect2(-13, -4, 26, 8), false, Color(1, 1, 1, sin(f * PI) * a.alfa(0.3, 0.8)))
+			a.draw_texture_rect(_tex("primluz_pena.webp"), Rect2(-15, -5, 30, 10), false, Color(1.15, 1.0, 0.7, sin(f * PI) * a.alfa(0.3, 0.8)))
 		a.draw_set_transform(Vector2.ZERO)
 
 
@@ -206,7 +204,7 @@ static func _ruina(pai: Node, quem: Node2D, todos: Array, dur: float) -> void:
 		var n := _tela(pai, q, "ruina", dur)
 		n.de_em = 0.13
 		n.passo = func(a: Tela, _t: float):
-			Fogo.labareda(pai, a.global_position + Vector2(randf_range(-20, 20), randf_range(-8, 5)), randf_range(20, 32), randf_range(50, 92), 0.7, 0.2)
+			Fogo.labareda(pai, a.global_position + Vector2(randf_range(-20, 20), randf_range(-8, 5)), randf_range(6, 11), randf_range(24, 46), 0.6, 0.0)
 
 
 ## Raízes vivas correm do Druida até cada aliado; sozinho, elas se enrolam nele.

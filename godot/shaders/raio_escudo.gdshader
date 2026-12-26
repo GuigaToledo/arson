@@ -3,6 +3,7 @@ render_mode unshaded, blend_premul_alpha;
 #include "res://shaders/raio_comum.gdshaderinc"
 // Escudo Elétrico: gaiola, descargas do chão e para fora. origem = peito; frente = false atrás do personagem
 uniform bool frente = false;
+uniform float calma = 1.0;      // escudo ligado: fica leve (Fogo.acalma)
 void fragment() {
 	vec2 p = vec2(vp.x, -vp.y) / u;
 	vec4 s = vec4(0.0);
@@ -22,5 +23,5 @@ void fragment() {
 		estrelaRaios(s, p, vec2(0.0), R * 0.92, R * 1.9, 9.0, 0.0036, liga, floor(t * 9.0) * 3.0);
 		estrelaRaios(s, p, vec2(0.0), 0.03, R, 6.0, 0.003, liga * 0.85, floor(t * 11.0) * 5.0 + 2.0);
 	}
-	COLOR = s * borda_quadro(UV);
+	COLOR = s * borda_quadro(UV) * calma;
 }

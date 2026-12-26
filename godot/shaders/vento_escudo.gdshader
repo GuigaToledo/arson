@@ -3,6 +3,7 @@ render_mode unshaded, blend_premul_alpha;
 #include "res://shaders/vento_comum.gdshaderinc"
 // Escudo de Vento: esfera riscada, aros largos, fitas e folhas. origem = peito; frente = false atrás do personagem
 uniform bool frente = false;
+uniform float calma = 1.0;      // escudo ligado: fica leve (Fogo.acalma)
 void fragment() {
 	vec2 p = vec2(vp.x, -vp.y) / u;
 	float liga = ease3(t / 0.7), R = liga, gira_ = t * 6.0, lado = frente ? 1.0 : -1.0;
@@ -24,5 +25,5 @@ void fragment() {
 		if ((sin(an) <= 0.0) == frente)
 			folha(s, p, pe + vec2(cos(an) * 0.2 * R, sin(an) * 0.07 * R + h), an * 2.0, 0.019, liga, fi * 3.0);
 	}
-	COLOR = s * borda_quadro(UV);
+	COLOR = s * borda_quadro(UV) * calma;
 }

@@ -15,6 +15,7 @@ void aro(inout vec4 s, vec2 p, vec2 c, float R, float inc, float larg, float gir
 	float h = 1.0 - abs(d - R) / (larg * (0.6 + 1.5 * cabeca)) + (n - 0.5) * 1.7 - (1.0 - forca);
 	liquido(s, h * 0.75, 0.2 + 0.45 * cabeca, 0.95);
 }
+uniform float calma = 1.0;      // escudo ligado: fica leve (Fogo.acalma)
 void fragment() {
 	vec2 p = vec2(vp.x, -vp.y) / u;
 	float liga = ease3(t / 0.6);
@@ -30,5 +31,5 @@ void fragment() {
 	aro(s, p, vec2(0.0, -0.09), R * 1.12, 0.0, 0.022, 5.0, liga);
 	aro(s, p, vec2(0.0), R, 0.55, 0.018, -6.5, liga);
 	aro(s, p, vec2(0.0, 0.04), R * 0.95, -0.6, 0.018, 7.0, liga);
-	COLOR = s * borda_quadro(UV);
+	COLOR = s * borda_quadro(UV) * calma;
 }

@@ -49,6 +49,10 @@ static func run(ilha) -> void:
 			GameMaster.inst = preload("res://scripts/gm/game_master.gd").new()
 		GameMaster.inst.p = p
 		var alvo: Monster = GameMaster.inst.invocar("minotauro_do_caos", 1, 0, 1.0e12, 0.0, 1.0, "Padrão", 3.0)[0]
+		if saida != "":      # nas fotos, um boneco parado: o chefe cobriria tudo com as magias dele
+			alvo.queue_free()
+			alvo = Monster.new().configure("boneco", p.global_position + Vector2(170, 30), false, 5)
+			ilha.entities.add_child(alvo)
 		var rp := RemotePlayer.new()      # um amigo do grupo e um estranho, os dois feridos
 		var fora := RemotePlayer.new()
 		for q in [rp, fora]:
@@ -67,7 +71,18 @@ static func run(ilha) -> void:
 		var esc: String = NOVAS[voc][1]
 		var base := p.max_hp
 		ve.call(is_equal_approx(p.max_mp, 2.0 * (Ajustes.classe(p.classe, "mana_base") + Ajustes.classe(p.classe, "mana_nivel") * 499.0 + float(p.gear().get("mana", 0)))), "%s: mana em dobro %d" % [voc, p.max_mp])
-		for id: String in NOVAS[voc]:
+		var ids: Array = NOVAS[voc].duplicate()
+		if saida != "":      # nas fotos o escudo fica por último e cada magia num lugar limpo
+			ids.erase(esc)
+			ids.append(esc)
+		for id: String in ids:
+			if saida != "":
+				p.global_position += Vector2(520, 0) if ids.find(id) % 2 == 0 else Vector2(-260, 420)
+				p.camera.reset_smoothing()
+				rp.global_position = p.global_position + Vector2(-110, 30)
+				rp._target = rp.global_position
+				fora.visible = false
+				await tree.create_timer(0.5).timeout
 			var s := Spells.get_spell(id, p.classe)
 			ve.call(p.spell_unlocked(id) and str(s.get("desc", "")) != "", "%s nível %d: %s" % [s.nome, p.magic_req(id), str(s.type)])
 			p.cds.clear()
@@ -78,7 +93,7 @@ static func run(ilha) -> void:
 			p.cast_spell(id)
 			ve.call(float(p.cds.get(id, 0.0)) > 0.0, "%s sai" % s.nome)
 			if saida != "":
-				await tree.create_timer(1.7 if s.get("ef", "") != "provocar" else 0.7).timeout
+				await tree.create_timer(2.4 if id == esc else 1.7 if s.get("ef", "") != "provocar" else 0.7).timeout
 				await RenderingServer.frame_post_draw
 				p.get_viewport().get_texture().get_image().save_jpg("%s/%s_%s.jpg" % [saida, voc, id.replace(":", "")], 0.9)
 			else:

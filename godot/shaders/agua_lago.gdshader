@@ -4,6 +4,7 @@ render_mode unshaded, blend_premul_alpha;
 // alagado no chão com borda de espuma e ondulação. origem = centro
 uniform float raio = 0.4;
 uniform float dur = 3.0;
+uniform float calma = 1.0;      // escudo ligado: fica leve (Fogo.acalma)
 void fragment() {
 	vec2 p = vec2(vp.x, -vp.y) / u;
 	vec2 q = vec2(p.x, p.y * 2.0);
@@ -20,5 +21,5 @@ void fragment() {
 		over(s, w, smoothstep(R + 0.008, R - 0.008, d) * forca * 0.85);
 		over(s, ESPUMA, smoothstep(0.03, 0.0, abs(d - R + 0.012)) * forca * 0.9);
 	}
-	COLOR = s * borda_quadro(UV);
+	COLOR = s * borda_quadro(UV) * calma;
 }

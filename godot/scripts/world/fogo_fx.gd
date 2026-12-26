@@ -248,3 +248,11 @@ static func escudo_estado(dono: Node2D, ativo: bool) -> void:
 			var tw := c.create_tween()
 			tw.tween_property(c, "position", fim, 0.45)
 			tw.tween_callback(c.queue_free)
+
+
+## O escudo de mana fica ligado o tempo todo: aparece forte e depois fica leve, para não esconder o personagem.
+static func acalma(quadros: Array, ate: float) -> void:
+	for q: CanvasItem in quadros:
+		var tw := q.create_tween()
+		tw.tween_interval(0.7)
+		tw.tween_method(func(v: float): (q.material as ShaderMaterial).set_shader_parameter("calma", v), 1.0, ate, 0.9)
