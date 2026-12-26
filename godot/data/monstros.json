@@ -72,12 +72,7 @@
    "under": "#383329",
    "hair": "#26241a",
    "eyes": "#e6d94c",
-   "glow_eyes": true,
-   "tinta": [
-    0.75,
-    0.68,
-    0.66
-   ]
+   "glow_eyes": true
   },
   "items": [
    "calca_tecido"
@@ -105,7 +100,8 @@
    "gelo",
    "natureza"
   ],
-  "sprite": "res://assets/monstros/zumbi/sprites.json"
+  "sprite": "res://assets/monstros/carnical/sprites.json",
+  "familia": "zumbi"
  },
  "bandido": {
   "categoria": "comum",
@@ -370,12 +366,7 @@
    "main": "#4a8fd6",
    "dark": "#244b7a",
    "belly": "#9cc9f5",
-   "eyes": "#101010",
-   "tinta": [
-    0.4,
-    0.7,
-    1.15
-   ]
+   "eyes": "#101010"
   },
   "body": "slime",
   "items": [],
@@ -412,7 +403,8 @@
   "resiste": [
    "agua"
   ],
-  "sprite": "res://assets/monstros/slime/sprites.json"
+  "sprite": "res://assets/monstros/slime_agua/sprites.json",
+  "familia": "slime"
  },
  "slime_magma": {
   "categoria": "comum",
@@ -992,12 +984,7 @@
    "under": "#2a1a3a",
    "hair": "#1a1a1a",
    "eyes": "#b07aff",
-   "glow_eyes": true,
-   "tinta": [
-    0.75,
-    0.65,
-    0.95
-   ]
+   "glow_eyes": true
   },
   "body": "humano",
   "items": [
@@ -1060,7 +1047,8 @@
   "resiste": [
    "gelo"
   ],
-  "sprite": "res://assets/monstros/mago_negro/sprites.json"
+  "sprite": "res://assets/monstros/necromante/sprites.json",
+  "familia": "mago_negro"
  },
  "morcego": {
   "categoria": "comum",
@@ -1139,12 +1127,7 @@
    "main": "#4a2028",
    "dark": "#1e0a0e",
    "belly": "#7a3a44",
-   "eyes": "#ff2030",
-   "tinta": [
-    1,
-    0.45,
-    0.5
-   ]
+   "eyes": "#ff2030"
   },
   "body": "morcego",
   "items": [],
@@ -1180,7 +1163,8 @@
    "vento",
    "gelo"
   ],
-  "sprite": "res://assets/monstros/morcego/sprites.json"
+  "sprite": "res://assets/monstros/morcego_vampiro/sprites.json",
+  "familia": "morcego"
  },
  "lobo": {
   "categoria": "comum",
@@ -1609,7 +1593,8 @@
    "natureza",
    "vento"
   ],
-  "sprite": "res://assets/monstros/felino/sprites.json"
+  "sprite": "res://assets/monstros/onca/sprites.json",
+  "familia": "felino"
  },
  "aranha": {
   "categoria": "comum",
@@ -3867,12 +3852,7 @@
    "main": "#6a1020",
    "dark": "#2a0610",
    "belly": "#9a3040",
-   "eyes": "#ff2030",
-   "tinta": [
-    1.15,
-    0.3,
-    0.3
-   ]
+   "eyes": "#ff2030"
   },
   "body": "morcego",
   "items": [],
@@ -3909,7 +3889,8 @@
    "vento",
    "gelo"
   ],
-  "sprite": "res://assets/monstros/morcego/sprites.json"
+  "sprite": "res://assets/monstros/morcego_sangrento/sprites.json",
+  "familia": "morcego"
  },
  "lobo_sombrio": {
   "categoria": "comum",
@@ -7521,12 +7502,7 @@
    "under": "#3a3a40",
    "hair": "#d2c8ad",
    "eyes": "#ff3b19",
-   "glow_eyes": true,
-   "tinta": [
-    1.35,
-    1.1,
-    0.7
-   ]
+   "glow_eyes": true
   },
   "body": "humano",
   "items": [
@@ -7571,9 +7547,10 @@
    "gelo",
    "raio"
   ],
-  "sprite": "res://assets/monstros/esqueleto_guerreiro/sprites.json",
+  "sprite": "res://assets/monstros/sentinela_ecoante/sprites.json",
   "chefe": false,
-  "sem_teto": true
+  "sem_teto": true,
+  "familia": "esqueleto_guerreiro"
  },
  "vortice_sanguineo": {
   "categoria": "forte",
@@ -7865,12 +7842,7 @@
    "main": "#9fc6d8",
    "dark": "#2a3a48",
    "belly": "#d8f0ff",
-   "eyes": "#9fe0ff",
-   "tinta": [
-    0.65,
-    0.5,
-    1
-   ]
+   "eyes": "#9fe0ff"
   },
   "body": "fantasma",
   "items": [],
@@ -7916,9 +7888,10 @@
    "terra",
    "gelo"
   ],
-  "sprite": "res://assets/monstros/fantasma/sprites.json",
+  "sprite": "res://assets/monstros/espirito_escuro/sprites.json",
   "chefe": false,
-  "sem_teto": true
+  "sem_teto": true,
+  "familia": "fantasma"
  },
  "ceifador_etereo": {
   "categoria": "forte",
@@ -9815,12 +9788,7 @@
    "under": "#1a2a1a",
    "hair": "#e8e8e0",
    "eyes": "#7aff9a",
-   "glow_eyes": true,
-   "tinta": [
-    0.7,
-    0.55,
-    1.2
-   ]
+   "glow_eyes": true
   },
   "body": "humano",
   "items": [
@@ -9904,9 +9872,10 @@
    "gelo",
    "raio"
   ],
-  "sprite": "res://assets/monstros/lich/sprites.json",
+  "sprite": "res://assets/monstros/lamento_coroado/sprites.json",
   "sem_teto": true,
-  "golpe": "lich_mortecinza"
+  "golpe": "lich_mortecinza",
+  "familia": "lich"
  },
  "carrasco_etereo": {
   "categoria": "chefe",
@@ -10730,12 +10699,7 @@
    "main": "#1a1a24",
    "dark": "#08080c",
    "belly": "#34344a",
-   "eyes": "#ff5030",
-   "tinta": [
-    0.8,
-    1.3,
-    0.6
-   ]
+   "eyes": "#ff5030"
   },
   "body": "quadrupede",
   "items": [],
@@ -10785,10 +10749,11 @@
    "gelo",
    "raio"
   ],
-  "sprite": "res://assets/monstros/lobo/sprites.json",
+  "sprite": "res://assets/monstros/lobo_da_entropia/sprites.json",
   "chefe": true,
   "respawn": 600,
-  "golpe": "capitao_korvo"
+  "golpe": "capitao_korvo",
+  "familia": "lobo"
  },
  "tecela_rochosa": {
   "categoria": "comum",

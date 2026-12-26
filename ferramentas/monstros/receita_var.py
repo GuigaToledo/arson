@@ -127,7 +127,7 @@ V = {
  "necromante": ("mortos:lich", dict(pano=("#1c0e22", .95), pele=("#7a6a78", .7), luz="#8a1a2a", metal=("#5a1a24", .7)), lambda m: espinhos(m, 16, "#b8a888", (.07, .18), alto)),
  "lamento_coroado": ("mortos:lich", dict(pano=("#5a5a72", .9), luz="#8ac8ff", metal=("#9aa8c8", .8), alfa=.5), lambda m: coroa(m, "#a8b8e0", 9, .30, None)),
  "morcego_vampiro": ("bichos:morcego", dict(pele=("#5a1622", .8), liso=("#6a1a22", .5)), lambda m: forma(m, corpo=(1.15, 1.1, 1.05), cabeca=1.1)),
- "morcego_sangrento": ("bichos:morcego", dict(pele=("#8e0f12", .95), liso=("#5c0a0e", .7), veia=("#ff2a18", .7)), lambda m: (espinhos(m, 26, "#1c0606", (.05, .14), costas), chifres(m, "#1a0808", .18, .7, .015))),
+ "morcego_sangrento": ("bichos:morcego", dict(pele=("#4a070b", .92), liso=("#3a070a", .7), veia=("#a01410", .7)), lambda m: (espinhos(m, 26, "#1c0606", (.05, .14), costas), chifres(m, "#1a0808", .18, .7, .015))),
  "slime_agua": ("bichos:slime", dict(pele=("#24506e", .92)), lambda m: cristais(m, 6, "#7ac8e0", (.05, .12), .2, alto, 3, 2)),
  "golem_ancestral": ("pedras:golem", dict(pano=("#8a7142", .85), luz="#ffc24a"), lambda m: (rodas(m, 0) if False else None, espinhos(m, 16, "#7a6540", (.10, .26), alto), coroa(m, "#a8842e", 7, .20))),
  "golem_de_cristal": ("pedras:golem", dict(pano=("#4a4a86", .9), luz="#8ae0ff"), lambda m: cristais(m, 40, "#6ac0f0", (.10, .34), .5, alto, 2, 3)),

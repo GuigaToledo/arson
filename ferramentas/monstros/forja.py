@@ -103,6 +103,7 @@ def liso(nome, cor, rug=.35, metal=0., luz=0., cor2=None, esc=20., relevo=.3, co
     if luz and "luz" in TOM: cor2 = recolore(cor2 or cor, TOM["luz"], 1., cor); cor = TOM["luz"]
     m = pele(nome, cor, cor2 or cor, cor, esc=esc, rug=rug, poros=relevo, sss=0., tipo="luz_" if luz else "metal" if metal > .5 else "liso"); b = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"); b.inputs["Metallic"].default_value = metal; b.inputs["Coat Weight"].default_value = coat
     if luz: b.inputs["Emission Color"].default_value = rgb(cor); b.inputs["Emission Strength"].default_value = luz
+    if luz and "luz" in TOM and b.inputs["Base Color"].is_linked: m.node_tree.links.new(b.inputs["Base Color"].links[0].from_socket, b.inputs["Emission Color"]); b.inputs["Emission Strength"].default_value = luz * .6      # brasa manchada, nunca cor chapada
     return m
 
 

@@ -95,7 +95,18 @@ def morcego():
                 s_ = j / (nv - 1); puxa = 1 - .30 * sin(pi * t) - (.05 * R.uniform(0, 1) if 0 < i < nu - 1 else 0); L_ = iA * (1 - t) + iB * t; p = np.array([np.interp(s_ * puxa, np.linspace(0, 1, nv), L_[:, z_]) for z_ in range(3)])
                 if a == 0: cot = np.array(om) * (1 - t) + np.array(pu) * t + (0, .01, .11 * sin(pi * t)); p = p + (cot - L_[0]) * (1 - s_) ** 1.5
                 p[1] += .055 * sin(pi * t) * sin(pi * s_) + .006 * sin(9 * t * 3 + 5 * s_); V.append(p)
-        F += [t_ for i in range(nu - 1) for j in range(nv - 1) if not (R.rand() < .035 and j > 6) for t_ in ((b0 + i * nv + j, b0 + (i + 1) * nv + j, b0 + (i + 1) * nv + j + 1), (b0 + i * nv + j, b0 + (i + 1) * nv + j + 1, b0 + i * nv + j + 1))]
+        for i in range(nu - 1):
+            for j in range(nv - 1):
+                a_, b_, c_, d_ = b0 + i * nv + j, b0 + (i + 1) * nv + j, b0 + (i + 1) * nv + j + 1, b0 + i * nv + j + 1
+                if not (R.rand() < .035 and j > 6): F += [(a_, b_, c_), (a_, c_, d_)]; continue
+                # rasgo: buraco torto no meio do pedaço de pele (sem o pedaço inteiro, ficava um retângulo)
+                n_ = 12; k0 = len(V); g = R.uniform(-.6, .6); beira = []
+                for w in range(n_):
+                    x, y = cos(2 * pi * w / n_ + .39), sin(2 * pi * w / n_ + .39); r_ = R.uniform(.26, .47); u_, w_ = .5 + r_ * x, .5 + r_ * (y * .8 + g * x * .5); w_ = min(.95, max(.05, w_)); V.append(V[a_] * (1 - u_) * (1 - w_) + V[b_] * u_ * (1 - w_) + V[c_] * u_ * w_ + V[d_] * (1 - u_) * w_); beira.append((u_, w_))
+                cantos = [(d_, 0., 1.), (a_, 0., 0.), (b_, 1., 0.), (c_, 1., 1.)]; perto = [min(range(4), key=lambda q_: (cantos[q_][1] - u_) ** 2 + (cantos[q_][2] - w_) ** 2) for u_, w_ in beira]
+                for w in range(n_):
+                    w2 = (w + 1) % n_; F.append((cantos[perto[w]][0], k0 + w2, k0 + w))
+                    if perto[w2] != perto[w]: F.append((cantos[perto[w]][0], cantos[perto[w2]][0], k0 + w2))
     V, F = np.array(V), np.array(F); cadA = [("a1", om), ("a1", (np.array(om) + co) / 2), ("a2", (np.array(co) + pu) / 2), ("a2", (.38, .09, Z)), ("a3", pu), ("a3", (.86, .02, Z + .32)), ("a3", (.86, .04, Z + .05)), ("a3", (.70, .08, Z - .15)), ("corpo", (.09, .10, Z - .20)), ("a1", (.16, .08, Z - .02))]
     for s in (1, -1):
         for v_, f_, mt, am in ((v, f, P, .002), (v2, f2, O, 0), (V, F, MB, 0)): m.liga(v_ * (s, 1, 1), f_ if s > 0 else f_[:, ::-1], mt, preso="corpo", amassa=am); pesa(m, m.pecas[-1], [((n if n == "corpo" else lado(n, s)), E3(p, s)) for n, p in cadA])
