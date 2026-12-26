@@ -275,6 +275,9 @@ func take_damage(n: int, by: Node2D, from_net := false, els: Array = []) -> void
 		return
 	if not from_net and by != null and is_instance_valid(by):
 		n = NecroEstados.golpe(self, n, by, _dot_batendo)
+		var mestre = by.get("owner_p") if not by is Player else (by if _dot_batendo and _dot_aliado else null)
+		if mestre is Player and mestre.vocacao == "necromancer":
+			n = maxi(1, int(round(n * mestre.Recargas.forca("aliados", mestre.level))))
 	if has_meta("ruina"):
 		n = Prim.ruina_golpe(self, n)
 	if fraco_t > 0.0:

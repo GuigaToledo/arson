@@ -72,10 +72,12 @@ static func minima(id: String, s: Dictionary) -> float:
 ## ficar igual ao de antes da mudança em cada faixa de nível.
 static var FORCA := {
 	"": [[1, 2.5], [500, 2.5]],
-	"arcanista": [[1, 2.6], [40, 2.9], [120, 2.6], [250, 3.0], [500, 2.6]],
-	"druida": [[1, 2.6], [40, 3.2], [120, 2.4], [250, 2.6], [500, 10.0]],
-	"necromancer": [[1, 1.8], [40, 1.6], [120, 1.5], [250, 1.4], [500, 1.4]],
+	"arcanista": [[1, 2.6], [40, 3.6], [120, 2.7], [250, 2.6], [310, 3.9], [344, 3.5], [350, 1.6], [375, 1.4], [500, 1.05]],
+	"druida": [[1, 2.6], [40, 3.2], [120, 2.4], [250, 3.9], [310, 3.9], [344, 4.2], [350, 15.3], [375, 15.2], [500, 10.0]],
+	"necromancer": [[1, 1.8], [40, 1.6], [120, 0.5], [250, 0.42], [344, 0.46], [350, 1.55], [375, 1.55], [500, 0.73]],
+	"aliados": [[1, 1.0], [40, 1.0], [120, 0.25], [250, 0.28], [344, 0.33], [350, 1.1], [375, 1.1], [500, 0.52]],      # invocações do Necromancer
 }
+## Papéis (26/12): contra o chefe final, já com os reforços de cada um, Arcanista 200, Necromancer 150 (com os aliados) e Druida 100.
 
 
 static func forca(vocacao: String, nivel: int) -> float:
