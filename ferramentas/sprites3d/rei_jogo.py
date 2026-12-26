@@ -3,7 +3,7 @@
 # uso (raiz do repositório): python ferramentas/sprites3d/rei_jogo.py
 import json, os
 from PIL import Image
-HD = float(os.environ.get("HD", "1")); E = os.environ.get("FOLHAS", "prompts/rascunho-rei-abismo/folhas/"); S = "godot/assets/summons/rei_abismo/"; K = .62 if HD == 1 else 1.; PXM = .00235 * 84 / 120 * 1.25 * 234 / HD; TAM = 480 if HD == 1 else round(768 * HD) + 40; PE = (240, 330) if HD == 1 else (TAM // 2, round(534.8 * HD) + 20)     # PXM = pixels do mundo por pixel da prévia
+par = lambda v: v + v % 2; HD = float(os.environ.get("HD", "1")); E = os.environ.get("FOLHAS", "prompts/rascunho-rei-abismo/folhas/"); S = "godot/assets/summons/rei_abismo/"; K = .62 if HD == 1 else .74; PXM = .00235 * 84 / 120 * 1.25 * 234 / HD; TAM = 480 if HD == 1 else par(round((768 * HD + 40) * K)); PE = (240, 330) if HD == 1 else (TAM // 2, round((534.8 * HD + 20) * K))     # PXM = pixels do mundo por pixel da prévia
 os.makedirs(S, exist_ok=True); J = json.load(open(E + "rei.json")); A = {}; tot = 0; par = lambda v: v + v % 2
 for n, a in J["anims"].items():
     F = Image.open(E + n + ".webp").convert("RGBA").convert("RGBa"); w, h = a["quadro"]; Q = []
@@ -27,6 +27,6 @@ for n, a in J["anims"].items():
     O.convert("RGBA").save(S + n + ".webp", quality=90, method=5); tot += L * alt * 4 / 1e6
     A[n] = {"n": a["n"], "quadro": [round(w * K), round(h * K)], "pe": [round(a["pe"][0] * K, 1), round(a["pe"][1] * K, 1)], "recortes": R}; print(n, O.size, os.path.getsize(S + n + ".webp") // 1024, "KB")
 print("memória de vídeo %.0f MB" % tot)
-json.dump({"tamanho": TAM, "pe_quadro": list(PE), "anims": A, "escala": round(PXM / K, 4), "sombra": [42, 17]}, open(S + "sprites.json", "w"), separators=(",", ":"))
+json.dump({"tamanho": TAM, "pe_quadro": list(PE), "anims": A, "escala": round(PXM / K, 4), "sombra": [42, 17], "nitidez": round(.7761 * K / PXM, 4)}, open(S + "sprites.json", "w"), separators=(",", ":"))
 # por animação, direção e quadro, em pixels do mundo a partir do pé: ponta (x, y), base da lâmina, boca, peito, profundidade da ponta, mão esquerda
 json.dump({n: [[[round(v * PXM, 1) if i != 8 else v for i, v in enumerate(q)] for q in d] for d in p] for n, p in J["pontos"].items()}, open("godot/data/rei_abismo_pontos.json", "w"), separators=(",", ":"))
