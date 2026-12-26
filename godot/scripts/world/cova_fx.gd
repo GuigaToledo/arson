@@ -72,7 +72,7 @@ class Aj:
 		var at := sp.sprite_frames.get_frame_texture(sp.animation, sp.frame) as AtlasTexture
 		if at == null or at.atlas == null:
 			return
-		var k := 0.5 if Settings.is_mobile() else 1.0
+		var k: float = (0.5 if Settings.is_mobile() else 1.0) * float(sp.sprite_frames.get_meta("nit", 1.0))
 		var tam := at.atlas.get_size()
 		m.set_shader_parameter("reg", Vector4(at.region.position.x / tam.x, at.region.position.y / tam.y, at.region.size.x / tam.x, at.region.size.y / tam.y))
 		m.set_shader_parameter("quadro", at.region.size / k)

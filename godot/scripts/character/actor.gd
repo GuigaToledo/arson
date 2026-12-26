@@ -325,6 +325,7 @@ static func sprite_body(json_path: String, sufixo := "") -> EquipmentItem:
 	var PY := float(d.pe_quadro[1]) if d.has("pe_quadro") else 200.5
 	var sf := SpriteFrames.new()
 	sf.remove_animation("default")
+	sf.set_meta("nit", float(d.get("nitidez", 1.0)))      # quantas vezes mais nítido que o desenho para o qual os efeitos foram medidos
 	var anims := PackedStringArray()
 	for anim in d.anims:
 		var info: Dictionary = d.anims[anim]

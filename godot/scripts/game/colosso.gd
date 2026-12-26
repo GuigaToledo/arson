@@ -73,7 +73,7 @@ func _ready() -> void:
 		_aura = null
 	visual.corpo_extra = visual.body_item
 	visual.ritmo_extra = {"golpe": 6.0 / GOLPE}
-	visual.ritmo_corpo = {"idle": 1.0, "walk": 7.0}
+	visual.ritmo_corpo = {"idle": 4.0, "walk": 7.0}
 	_ocupada = NASCE + 0.35
 	var tw := create_tween()
 	tw.tween_interval(NASCE * 0.8)

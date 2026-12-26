@@ -171,7 +171,7 @@ func _quadro() -> void:
 	Efx.Cova.Aj.recorte(sp)
 	var at := sp.sprite_frames.get_frame_texture(sp.animation, sp.frame) as AtlasTexture
 	if at != null:
-		(sp.material as ShaderMaterial).set_shader_parameter("pe", Vector2(240, 330) - at.margin.position / (0.5 if Settings.is_mobile() else 1.0))
+		(sp.material as ShaderMaterial).set_shader_parameter("pe", (at.get_size() * 0.5 - visual.body_item.anchor - at.margin.position) / ((0.5 if Settings.is_mobile() else 1.0) * float(sp.sprite_frames.get_meta("nit", 1.0))))
 
 
 func mao_no_mundo() -> Vector2:

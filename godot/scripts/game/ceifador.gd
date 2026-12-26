@@ -153,8 +153,8 @@ func _quadro() -> void:
 	var at := sp.sprite_frames.get_frame_texture(sp.animation, sp.frame) as AtlasTexture
 	if m == null or at == null:
 		return
-	var k := 0.5 if Settings.is_mobile() else 1.0
-	var pe := Vector2(240.0, 346.0) - at.margin.position / k      # pé dentro do recorte
+	var k: float = (0.5 if Settings.is_mobile() else 1.0) * float(sp.sprite_frames.get_meta("nit", 1.0))
+	var pe: Vector2 = (at.get_size() * 0.5 - visual.body_item.anchor - at.margin.position) / k      # pé dentro do recorte
 	var esc := visual.body_item.sprite_scale * k
 	m.set_shader_parameter("pe", pe.y)
 	m.set_shader_parameter("lanterna", pe + Vector2(pt[0], pt[1]) / esc)

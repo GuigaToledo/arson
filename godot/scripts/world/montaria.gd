@@ -121,6 +121,10 @@ func _folha(parte: String) -> Sprite2D:
 	s.scale = Vector2.ONE * (K if tipo != "tigre" else 1.0) / float(r.fator)
 	_quadro(s, 0, b.sela if tipo != "tigre" else Vector2(b.sela.x, b.chao))
 	s.modulate.a = 0.0
+	if tipo == "tigre":
+		var m := ShaderMaterial.new()
+		m.shader = preload("res://shaders/bicho_claro.gdshader")
+		s.material = m
 	return s
 
 

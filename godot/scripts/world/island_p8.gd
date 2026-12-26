@@ -1317,7 +1317,7 @@ func _corpos_no_lugar() -> PackedStringArray:
 				var o := at.margin.position - at.get_size() * 0.5 + c.anchor
 				x += (o.x + at.region.size.x * 0.5) * c.sprite_scale / 8.0
 				y = maxf(y, (o.y + at.region.size.y) * c.sprite_scale)
-			if absf(x) > 12.0 or y > 40.0 or y < -60.0:
+			if absf(x) > 12.0 or y > (100.0 if c.sprite_frames.has_animation("fly_S") else 40.0) or y < -60.0:
 				fora.append("%s/%s (%.0f, %.0f)" % [t, an, x, y])
 	return fora
 
