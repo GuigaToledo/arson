@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.27.11",
+  "data": "2026-12-26",
+  "titulo": "Monstros no lugar certo e mais criaturas novas",
+  "itens": [
+   "Corrigido: na 0.27.10 os monstros novos apareciam afastados da própria sombra e pulavam ao trocar de movimento",
+   "Corpos novos: orc, orc xamã, troll jovem, troll da caverna, troll das pedras, yeti, ciclope e gigante das colinas, cada um com corpo, roupa, arma e golpes próprios",
+   "Pedras e cristais que saem do chão nos golpes não têm mais a base cortada reta"
+  ]
+ },
+ {
   "versao": "0.27.10",
   "data": "2026-12-26",
   "titulo": "Equipamentos nítidos nos menus",

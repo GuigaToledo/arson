@@ -361,7 +361,7 @@ static func sprite_body(json_path: String, sufixo := "") -> EquipmentItem:
 				if not justos.is_empty():
 					var j: Array = justos[di * n + q]
 					at.region = Rect2(j[0] * k_res, j[1] * k_res, j[2] * k_res, j[3] * k_res)
-					at.margin = Rect2(j[4] * k_res, j[5] * k_res, (VW - j[2]) * k_res, (VH - j[3]) * k_res)
+					at.margin = Rect2((off.x + j[4]) * k_res, (off.y + j[5]) * k_res, (VW - j[2]) * k_res, (VH - j[3]) * k_res)
 				sf.add_frame(nm, at)
 		anims.append(anim)
 	for a in SPRITE_ALIAS:

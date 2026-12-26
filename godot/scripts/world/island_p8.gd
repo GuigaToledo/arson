@@ -1295,7 +1295,36 @@ func _nitidez(no: Node, visto: Dictionary) -> void:
 
 
 ## Monstro longe larga o desenho, a memória volta, e ao chegar perto ele reaparece.
+## Cada monstro desenhado em cima da própria sombra: a média das 8 direções, em pé, tem de cair no pé dele.
+func _corpos_no_lugar() -> PackedStringArray:
+	var fora := PackedStringArray()
+	for t: String in Monster.TYPES:
+		var cam := str(Monster.TYPES[t].get("sprite", ""))
+		if not cam.ends_with(".json"):
+			continue
+		var c := Actor.sprite_body(cam)
+		if c == null:
+			fora.append(t + " sem corpo")
+			continue
+		for an in ["idle", "walk"]:
+			var x := 0.0
+			var y := -INF
+			for d in Actor.SPRITE_DIRS:
+				var nm := "%s_%s" % [an, d]
+				if not c.sprite_frames.has_animation(nm):
+					continue
+				var at: AtlasTexture = c.sprite_frames.get_frame_texture(nm, 0)
+				var o := at.margin.position - at.get_size() * 0.5 + c.anchor
+				x += (o.x + at.region.size.x * 0.5) * c.sprite_scale / 8.0
+				y = maxf(y, (o.y + at.region.size.y) * c.sprite_scale)
+			if absf(x) > 12.0 or y > 40.0 or y < -60.0:
+				fora.append("%s/%s (%.0f, %.0f)" % [t, an, x, y])
+	return fora
+
+
 func _teste_corpos() -> void:
+	var fora := _corpos_no_lugar()
+	print("LUGAR %s: %s" % ["OK" if fora.is_empty() else "FALHOU", ", ".join(fora)])
 	var tem := func() -> int: return Actor._bodies.keys().filter(func(c): return c.begins_with("res://assets/monstros/")).size()
 	var alvo: Monster = null
 	var perto := INF
@@ -1320,6 +1349,6 @@ func _teste_corpos() -> void:
 	var b: int = tem.call()
 	await volta.call(alvo.global_position + Vector2(300, 0), 6.0)
 	var v2: bool = not alvo.corpo_depois and alvo.visual.visible and alvo.visual.body_item != null
-	print("CORPOS %s: %s perto %s, longe largou %s, saiu %d (%d -> %d), de volta %s" % ["OK" if v1 and largou and saiu > 0 and v2 else "FALHOU", alvo.mtype, v1, largou, saiu, a, b, v2])
+	print("CORPOS %s: %s perto %s, longe largou %s, saiu %d (%d -> %d), de volta %s" % ["OK" if fora.is_empty() and v1 and largou and saiu > 0 and v2 else "FALHOU", alvo.mtype, v1, largou, saiu, a, b, v2])
 	player.global_position = casa
 	get_tree().quit()

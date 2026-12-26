@@ -4156,12 +4156,7 @@
    "eyes": "#ffb030",
    "presas": true,
    "glow_eyes": true,
-   "bulk": 1.4,
-   "tinta": [
-    1,
-    1,
-    1
-   ]
+   "bulk": 1.4
   },
   "body": "humano",
   "items": [
@@ -4987,12 +4982,7 @@
    "skin": "#b89070",
    "under": "#6a5438",
    "hair": "#6a4a2a",
-   "eyes": "#2a1a10",
-   "tinta": [
-    1,
-    1,
-    1
-   ]
+   "eyes": "#2a1a10"
   },
   "body": "humano",
   "el": "terra",

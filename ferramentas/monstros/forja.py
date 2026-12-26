@@ -143,6 +143,9 @@ class Monstro:
             for n, (a, b, r) in segs.items():
                 a, b = np.array(a, float), np.array(b, float); d = b - a; t = np.clip((v - a) @ d / max(d @ d, 1e-9), 0, 1); D[:, nomes.index(n)] = np.linalg.norm(v - a - t[:, None] * d, axis=1) - r
             W = np.exp(-(D - D.min(1)[:, None]) / macio); W[W < .02] = 0; W /= W.sum(1)[:, None]
+        if not preso:      # mão que encosta na coxa não pode sair colada nela: corta a pele que liga braço e perna
+            r = [n.split(".")[0] for n in nomes]; br = [i for i, n in enumerate(r) if n in ("braco", "ante", "mao")]; pe = [i for i, n in enumerate(r) if n in ("coxa", "perna", "canela", "pe", "ponta")] in ("coxa", "cane", "pe_e", "pe_d", "joel", "pern")]
+            if br and pe: B, P = W[:, br].sum(1), W[:, pe].sum(1); cola = (B[f].max(1) > .12) & (P[f].max(1) > .12); f = f[~cola]; cola.any() and print("SOLTA", mat.name, int(cola.sum()))
         o = dict(v=v, f=f, mat=mat, W=W, cav=cav, ferida=np.zeros(len(v))); s.pecas.append(o); return o
     # ------- pose: rotações (graus) em x, y, z no eixo do mundo em repouso, aplicadas da raiz para a ponta; "raiz": deslocamento
     def matrizes(s, pose):
