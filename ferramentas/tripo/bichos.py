@@ -17,7 +17,9 @@ DESTINO, TEMP = [os.path.abspath(a) for a in args[:2]]
 SO = args[2].split(",") if len(args) > 2 else None
 CFG = json.load(open(os.path.join(AQUI, "render_bichos.json"), encoding="utf-8"))
 DIRS = ["E", "SE", "S", "SW", "W", "NW", "N", "NE"]
-PXM = CFG["px_por_metro"]
+ALTA = float(os.environ.get("ALTA", 1))      # ALTA=148: pontos por metro do corpo do jogador (tudo no mesmo padrão)
+FATOR = ALTA / CFG["px_por_metro"] if ALTA > 1 else 1.0
+PXM = CFG["px_por_metro"] * FATOR
 QUADROS = CFG["quadros"]
 LACO = ("idle", "walk")
 V = Vector
@@ -619,7 +621,7 @@ def fazer(nome, spec):
     t0 = time.time()
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
-    S = int(spec.get("quadro", 360))
+    S = int(spec.get("quadro", 360) * FATOR) // 4 * 4
     cam = montar_cena(S)
     bicho = TIPOS[spec["tipo"]](spec)
     fixos = set(bpy.data.objects)

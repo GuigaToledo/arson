@@ -17,7 +17,9 @@ SO = args[4].split(",") if len(args) > 4 else None
 CFG = json.load(open(CONFIG, encoding="utf-8"))
 
 DIRS = ["E", "SE", "S", "SW", "W", "NW", "N", "NE"]
-PXM = CFG.get("px_por_metro", 98.0)
+ALTA = float(os.environ.get("ALTA", 1))      # ALTA=148: pontos por metro do corpo do jogador (tudo no mesmo padrão)
+FATOR = ALTA / CFG.get("px_por_metro", 98.0) if ALTA > 1 else 1.0
+PXM = CFG.get("px_por_metro", 98.0) * FATOR
 LACO = ("idle", "walk")
 
 
@@ -359,7 +361,7 @@ def fazer(nome, spec):
             norm.location.y = base_y - h.y
         bpy.context.view_layer.update()
 
-    S = int(spec.get("quadro", 448))
+    S = int(spec.get("quadro", 448) * FATOR) // 4 * 4
     cam = montar_cena(S)
     if spec.get("fogo"):
         sc.view_settings.view_transform = "Standard"  # cores do fogo sem desbotar
