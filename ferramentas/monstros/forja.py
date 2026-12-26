@@ -194,11 +194,23 @@ def cena(S, pxm, alto):
 
 DIRS = ["E", "SE", "S", "SW", "W", "NW", "N", "NE"]
 def vira(piv, d): a = DIRS.index(d) * pi / 4; piv.rotation_euler = (0, 0, math.atan2(-sin(a) * 2, cos(a)) + pi / 2)
+def medida(mo, Q, laco):
+    """tamanho do quadro que cabe todas as poses nas 8 direções, e a altura para onde a câmera olha"""
+    xm, b, c = 0., 9., -9.
+    for a in Q:
+        for k in range(Q[a]):
+            n = Q[a]; mo.posar(mo.pose(a, k / n if a in laco else k / max(1, n - 1)))
+            for o in mo.pecas:
+                p = np.empty(len(o["v"]) * 3, "f4"); o["ob"].data.vertices.foreach_get("co", p); p = p.reshape(-1, 3)[::3]
+                for d in range(8): g = math.atan2(-sin(d * pi / 4) * 2, cos(d * pi / 4)) + pi / 2; x = p[:, 0] * cos(g) - p[:, 1] * sin(g); y = p[:, 0] * sin(g) + p[:, 1] * cos(g); v = p[:, 2] * cos(pi / 6) + y * .5; xm = max(xm, float(np.abs(x).max())); b = min(b, float(v.min())); c = max(c, float(v.max()))
+    return max(2 * xm, c - b) + .10, (b + c) / 2 / cos(pi / 6)
 if __name__ == "__main__":
     sys.modules["forja"] = sys.modules["__main__"]; A = sys.argv[sys.argv.index("--") + 1:]; NOME, SAIDA, TEMP, MODO = A[:4]; t0 = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True)
     arq, _, var = NOME.partition(":"); R = importlib.import_module("receita_" + arq); mo = R.criar(var or arq); nome = var or arq; print("ESCULPIDO %.1fs" % (time.time() - t0), sum(len(p["v"]) for p in mo.pecas), flush=True)
-    piv = bpy.data.objects.new("piv", None); bpy.context.collection.objects.link(piv); mo.montar(piv); pxm = float(os.environ.get("ALTA", getattr(mo, "alta", 148))); S = int(mo.quadro * pxm) // 4 * 4; cam = cena(S, pxm, mo.quadro * .5 - .28); sc = bpy.context.scene
-    tmp = os.path.join(TEMP, nome); os.makedirs(tmp, exist_ok=True); Q = getattr(mo, "quadros", {"idle": 6, "walk": 8, "punch": 7, "kick": 7, "cast": 6, "damage": 2, "death": 5}); LACO = ("idle", "walk")
+    piv = bpy.data.objects.new("piv", None); bpy.context.collection.objects.link(piv); mo.montar(piv); pxm = float(os.environ.get("ALTA", getattr(mo, "alta", 148))); Q = getattr(mo, "quadros", {"idle": 6, "walk": 8, "punch": 7, "kick": 7, "cast": 6, "damage": 2, "death": 5}); LACO = ("idle", "walk"); alto = mo.quadro * .5 - .28
+    if MODO == "jogo": mo.quadro, alto = medida(mo, Q, LACO); print("QUADRO %.2f" % mo.quadro, flush=True)
+    S = int(mo.quadro * pxm + 3) // 4 * 4; cam = cena(S, pxm, alto); sc = bpy.context.scene
+    tmp = os.path.join(TEMP, nome); os.makedirs(tmp, exist_ok=True)
     lista = [("idle", 0, d) for d in ("S", "E", "N", "SW")] + [("walk", 2, "SE"), ("punch", 3, "SE"), ("kick", 3, "S"), ("cast", 3, "S"), ("death", 4, "SE")][:4 if hasattr(mo, "quadros") else 9] if MODO == "previa" else [(a, k, d) for a in Q for k in range(Q[a]) for d in DIRS]
     if os.environ.get("SO"): lista = lista[:int(os.environ["SO"])]
     ult = None
