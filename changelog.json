@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.27.13",
+  "data": "2026-12-26",
+  "titulo": "Feras, bandidos e assombrações",
+  "itens": [
+   "Corpos novos de gente má: bandido com capuz de saco, bandido novato, capitão pirata, cultista, druida sombrio e mago negro com braços de aranha",
+   "Corpos novos de feras: lobo, lobo de chifre com crânio de cervo, cão infernal, felino de ossos, urso ferido e rato da peste",
+   "Fantasma novo, com mortalha rasgada e cabelo ao vento"
+  ]
+ },
+ {
   "versao": "0.27.12",
   "data": "2026-12-26",
   "titulo": "Bolsas nítidas e mais monstros de pesadelo",
