@@ -1,5 +1,21 @@
 [
  {
+  "versao": "0.27.5",
+  "data": "2026-12-25",
+  "titulo": "Portais novos, Transmog e mais cinco funcionários",
+  "itens": [
+   "Portal novo, menor e trabalhado em ferro negro e ouro, com animação de entrada e saída",
+   "Voltar agora abre um portal ao seu lado: você passa por ele e sai do outro lado; os outros jogadores também veem",
+   "A lista de destinos fica só no portal da cidade; os portais do mundo levam de volta à cidade",
+   "Aba Transmog no menu: use a aparência de qualquer peça que já teve, sem mudar os atributos da que está vestida",
+   "A coleção vale para todos os seus personagens e os outros jogadores veem a aparência escolhida",
+   "Botão para vestir a aparência do conjunto inteiro e opção de ver as que ainda faltam",
+   "Casa dos Ofícios: lenhador, pescador, ajudante de ferreiro, vendedor no leilão e vigia da casa",
+   "O vendedor anuncia no leilão os materiais que você marcar no baú e guarda o dinheiro lá",
+   "Com o vigia pago, você perde metade da experiência ao morrer"
+  ]
+ },
+ {
   "versao": "0.27.4",
   "data": "2026-12-25",
   "titulo": "Casa dos Ofícios: contrate quem trabalhe para você",
