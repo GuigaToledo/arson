@@ -1,5 +1,16 @@
 [
  {
+  "versao": "0.27.7",
+  "data": "2026-12-25",
+  "titulo": "O morto-vivo agora é um esqueleto",
+  "itens": [
+   "Morto-vivo refeito: um esqueleto completo, com caveira, costelas e dedos articulados, em todos os movimentos",
+   "Todas as roupas servem nele, com os ossos aparecendo nas mãos, no pescoço e dentro do capuz",
+   "Três cores de osso no lugar das cores de pele: clara, esverdeada e envelhecida",
+   "Personagens de pele diferente não mostram mais braços de outra cor com o conjunto completo vestido"
+  ]
+ },
+ {
   "versao": "0.27.6",
   "data": "2026-12-25",
   "titulo": "Cabelos novos e mais realistas",
