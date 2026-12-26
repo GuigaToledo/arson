@@ -1,5 +1,23 @@
 [
  {
+  "versao": "0.27.9",
+  "data": "2026-12-26",
+  "titulo": "Cada classe com o seu papel no grupo",
+  "itens": [
+   "Armadura (nível 8): cada classe veste a sua e dobra a vida. Casca de Árvore no Druida, Armadura de Magma no Arcanista e Armadura de Ossos no Necromancer. Lance de novo para guardar",
+   "Escudo mágico (nível 44): o dano sai da mana em vez da vida, e funciona junto com a armadura",
+   "Mana de todas as classes em dobro",
+   "Druida é o curandeiro: só ele cura os outros jogadores. A Cura Maior também cura o aliado do grupo mais ferido que estiver na tela",
+   "Druida ganhou Seiva Compartilhada (72), Chuva da Vida (84) e Árvore da Vida (373), e o Renascimento agora é só dele",
+   "Arcanista trocou as curas em grupo por reforços de dano para o grupo: Arma Incandescente, Solo em Brasa, Bênção de Guerra, Sobrecarga, Fênix de Guerra, Marca do Trovão e Hora da Ruína",
+   "Necromancer aguenta mais: o dobro de vida e a nova Provocação, que puxa os inimigos para ele",
+   "Pacto, Manto, Fome, Banquete e Noite do Necromancer também reforçam os jogadores do grupo",
+   "Dano das três classes equilibrado nos níveis altos",
+   "No PvP, a armadura e o escudo mágico valem a metade",
+   "A neve agora se acumula nos telhados, nas muralhas, nas árvores e nos penhascos"
+  ]
+ },
+ {
   "versao": "0.27.8",
   "data": "2026-12-25",
   "titulo": "Chuva, neve e água de verdade",
