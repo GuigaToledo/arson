@@ -1,5 +1,19 @@
 [
  {
+  "versao": "0.27.10",
+  "data": "2026-12-26",
+  "titulo": "Equipamentos nítidos nos menus",
+  "itens": [
+   "Roupas, armas, escudos e bolsas agora aparecem nítidos na escolha de personagem, no inventário, no Transmog e no espelho, no mesmo padrão do corpo e dos menus",
+   "A pele não aparece mais furando a roupa nesses menus",
+   "O desenho nítido de cada conjunto é baixado sozinho na primeira vez que ele aparece",
+   "A qualidade gráfica automática não fica mais presa no mínimo depois de um engasgo, nem baixa quando o jogo está minimizado",
+   "Corrigido um erro nos balões de fala de quem está fora da tela",
+   "Começou a troca de todos os monstros por criaturas novas, mais assustadoras e nítidas: goblin, goblin lanceiro, goblin xamã, rei goblin, zumbi e carniçal são os primeiros",
+   "Monstros que ficaram longe devolvem a memória da placa de vídeo, e as montarias usam um terço da memória de antes"
+  ]
+ },
+ {
   "versao": "0.27.9",
   "data": "2026-12-26",
   "titulo": "Cada classe com o seu papel no grupo",
