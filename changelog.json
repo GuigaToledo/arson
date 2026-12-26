@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.27.12",
+  "data": "2026-12-26",
+  "titulo": "Bolsas nítidas e mais monstros de pesadelo",
+  "itens": [
+   "As 87 bolsas agora aparecem nítidas na escolha de personagem, no inventário, no Transmog e no espelho",
+   "Corpos novos: demônio, esqueleto, esqueleto arqueiro, esqueleto guerreiro, lich, cavaleiro negro, minotauro e gigante musgoso",
+   "O troll das pedras não tem mais a mão grudada na perna"
+  ]
+ },
+ {
   "versao": "0.27.11",
   "data": "2026-12-26",
   "titulo": "Monstros no lugar certo e mais criaturas novas",
