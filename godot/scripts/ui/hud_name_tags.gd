@@ -38,6 +38,8 @@ func _atores_perto() -> Array:
 
 ## Balão de fala acima do nome (some aos poucos no último segundo).
 func _balao(font: Font, base: Vector2, texto: String, resta: int) -> void:
+	if not get_viewport_rect().grow(300.0).has_point(base):      # longe da tela: não se vê, e a pontinha dava erro no desenho
+		return
 	var a := clampf(resta / 1000.0, 0.0, 1.0)
 	var larg := 220.0
 	var med := font.get_multiline_string_size(texto, HORIZONTAL_ALIGNMENT_CENTER, larg, 13)

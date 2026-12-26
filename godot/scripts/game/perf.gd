@@ -366,6 +366,10 @@ func _process(delta: float) -> void:
 	# os primeiros segundos (mundo carregando) não contam: o FPS cai e travava a qualidade no mínimo
 	if _warm > 37.0:
 		return
+	# minimizado ou atrás de outro programa o Windows segura o jogo: essa medida não diz nada da placa
+	if get_window().mode == Window.MODE_MINIMIZED or not get_window().has_focus():
+		_bad = 0
+		return
 	# automática: 2 medições ruins seguidas baixam; 8 boas seguidas (16 s) sobem
 	# subir: medições a 54+ contam; uma queda curta (luta) só desconta 1, não zera.
 	# baixar: 2 medições seguidas abaixo de 40 (45 no celular, onde o nível sobe fácil demais).
@@ -384,10 +388,13 @@ func _process(delta: float) -> void:
 		_ceil = mini(Settings.level_now - 1, _teto())
 		# tenta de novo em 5 minutos; cada nova queda dobra a espera (sem ficar oscilando)
 		_ceil_t = _espera
-		_espera = minf(_espera * 2.0, 1800.0)
+		_espera = minf(_espera * 2.0, 900.0)
 		Settings.level_now -= 1
 		_bad = 0
 		apply()
+	elif _good >= 15 and Settings.level_now >= _ceil and _ceil < _teto():
+		_ceil += 1      # um minuto folgado: foi só um engasgo, não precisa esperar o prazo todo no nível baixo
+		_good = 0
 	elif _good >= (1 if _warm > 0.0 else 3) and Settings.level_now < _ceil:
 		Settings.level_now += 1
 		_good = 0
