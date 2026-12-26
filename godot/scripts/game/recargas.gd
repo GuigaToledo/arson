@@ -26,12 +26,13 @@ static var _grupos := {}
 
 
 static func grupo(id: String, s: Dictionary) -> String:
-	if _grupos.has(id):
-		return _grupos[id]
-	var g := "ataque"
 	var tipo := str(s.get("type", ""))
+	var guarda := id + tipo      # a mesma casa pode ser outra magia em outra classe (game/papeis.gd)
+	if _grupos.has(guarda):
+		return _grupos[guarda]
+	var g := "ataque"
 	var els: Array = s.get("els", [])
-	if id.begins_with("mont:") or (id.begins_with("prim:") and PRIM_APOIO.has(id.trim_prefix("prim:"))):
+	if tipo == "apoio" or tipo == "armadura" or id.begins_with("mont:") or (id.begins_with("prim:") and PRIM_APOIO.has(id.trim_prefix("prim:"))):
 		g = "apoio"
 	elif tipo == "summon" or tipo == "necro":
 		g = "ataque"
@@ -39,7 +40,7 @@ static func grupo(id: String, s: Dictionary) -> String:
 		g = "cura"
 	elif ["shield", "buff", "manto", "noite", "fome", "muralha", "spirit", "immortal", "retorno"].has(tipo):
 		g = "apoio"
-	_grupos[id] = g
+	_grupos[guarda] = g
 	return g
 
 

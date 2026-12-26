@@ -9,6 +9,11 @@ static func icon(n: CanvasItem, r: Rect2, id: String, classe: String, ok: bool, 
 		return
 	var el := parts[0]
 	var tier := int(parts[1])
+	if Player.Papeis.icone(n, r, id, classe, not ok):
+		_gray = not ok
+		_frame(n, r, ok)
+		_gray = false
+		return
 	if el == "fus":
 		medal(n, r.get_center(), r.size.x * 0.5, id, classe, ok, t)
 		return
@@ -231,11 +236,9 @@ func _numeros(sid: String, sp: Dictionary) -> String:
 	var tipo := str(v.get("type", ""))
 	var poder: float = player.spell_power(v)
 	if tipo == "shield":
-		var els: Array = v.els
-		if els.size() == 1 and player.spell_unlocked("fus:3"):
-			els = [player.elem_a(), player.elem_b()]
-		var fr: float = player.fracao_escudo(els)
-		partes.append("Protege %d de dano (%d%% da vida)" % [int(player.max_hp * fr), int(round(fr * 100.0))])
+		partes.append("Segura até %d de dano com a mana de agora" % int(player.mp))
+	elif tipo == "armadura":
+		partes.append("Vida x2")
 	elif tipo == "heal":
 		partes.append("Cura %d a %d" % [int(poder * 0.75), int(poder)])
 	elif float(v.get("base", 0.0)) > 0.0:
@@ -305,10 +308,10 @@ func _draw_tip(c: Control, font: Font) -> void:
 		desc = n.desc
 	else:
 		var el: Dictionary = Spellbook.ELEMENTS[n.el]
-		title = "%s — %s %d" % [el.magias[n.t - 1], el.nome, n.t]
+		title = "%s — %s %d" % [Spells.get_spell(str(n.id), player.classe).get("nome", ""), el.nome, n.t]
 		if n.el != "luz":
 			title += " · " + Spellbook.TIER_KIND[n.t]
-		desc = Spellbook.spell_desc(n.el, n.t)
+		desc = str(Spells.get_spell(str(n.id), player.classe).get("desc", Spellbook.spell_desc(n.el, n.t)))
 		desc += "   ·   Melhoria %d/5" % player.spell_up(str(n.id))
 	var col := Color(0.5, 1, 0.55) if n.ok else UiKit.AVISO
 	var sid := str(n.id)

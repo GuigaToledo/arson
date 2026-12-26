@@ -230,11 +230,11 @@ func _eco(onde: Vector2, tela: Vector2, rad: float, els: Array, pw: float, msg: 
 		NetSync.inst.send(msg)
 
 
-## Quanto da vida máxima o escudo segura.
-func fracao_escudo(els: Array) -> float:
-	if els.size() > 1:
-		return 1.0
-	return 0.6 if str(els[0]) == elem_b() else 0.3
+func _desligar_escudo() -> void:
+	shield_mana = false
+	shield_hp = 0.0
+	shield_t = 0.0
+	shield_boom = 0.0
 
 
 ## Monta (ou vira o tigre) e, montado, desce. Voando, pousa antes; dentro de casa não dá.
@@ -493,25 +493,39 @@ func cast_spell(id: String, world_pos = null) -> void:
 		"prim":
 			ok = _prim().lancar(id, s, aim, pw)
 		"shield":
-			if els.size() == 1 and els[0] != "luz" and spell_unlocked("fus:3"):
-				# os dois elementos no mesmo nível: os escudos se fundem e ficam mais fortes
-				els = [elem_a(), elem_b()]
-				pw = spell_power(Spells.get_spell("fus:3", classe))
-				col = (Spellbook.ELEMENTS[elem_a()].cor as Color).lerp(Spellbook.ELEMENTS[elem_b()].cor, 0.5)
-				_msg("Escudos fundidos: %s" % Spellbook.FUSOES[classe][0], col)
-			# protege o equivalente a 30% da vida (1º elemento), 60% (2º) ou 100% (fundido)
-			shield_hp = max_hp * fracao_escudo(els) * (1.2 if vk == "reforcado" else 1.0) * Livros.forca_tipo(self, "escudo")
-			shield_max = shield_hp
-			shield_boom = pw if vk == "explosivo" else 0.0
-			shield_t = float(s.dur)
-			shield_prim = false
-			shield_col = col
-			shield_els = els.duplicate()
-			_msg("%s (%d)" % [s.nome, int(shield_hp)], col)
-			if conjunto("guardiao"):
+			if shield_mana:
+				_desligar_escudo()
+				mp += float(s.mana)
+				_msg("Escudo de mana desligado", col)
+			else:
+				# segura todo o dano, 1 de mana por ponto; "reforçado" e as páginas do livro barateiam
+				shield_mana = true
+				shield_preco = (1.0 / 1.2 if vk == "reforcado" else 1.0) / Livros.forca_tipo(self, "escudo")
+				shield_hp = mp
+				shield_max = max_mp
+				shield_boom = pw if vk == "explosivo" else 0.0
+				shield_t = 2.0
+				shield_prim = false
+				shield_col = col
+				shield_els = ["vento", "raio"] if els == ["vento"] else els.duplicate()
+				_msg("%s: o dano vai para a mana" % s.nome, col)
+			if shield_mana and conjunto("guardiao"):
 				_onda(els, pw * 0.6, 3.0)
+		"armadura":
+			var qual := str(Papeis.ARMADURAS.get(id, ""))
+			if armadura == qual:
+				qual = ""
+				mp += float(s.mana)
+			Papeis.vestir(self, qual)
+			_msg("%s: vida dobrada" % s.nome if qual != "" else "%s guardada" % s.nome, col)
+		"apoio":
+			ok = Papeis.lancar(self, id, s, aim, pw, fxd)
 		"heal":
 			_heal(Rules.roll(pw))
+			if s.get("grupo", false):
+				var ferido := Papeis.mais_ferido(self)
+				if ferido != null:
+					_ally(ferido, {"k": "heal", "n": int(Rules.roll(pw))})
 			for sm in summons.values():
 				if is_instance_valid(sm):
 					sm.heal(pw)
@@ -568,8 +582,9 @@ func cast_spell(id: String, world_pos = null) -> void:
 	if not usou.is_empty():
 		combo = {}
 		combo_t = 0.0
-	preparar_combo(str(s.type))
-	if NetSync.inst and s.type != "summon" and (s.type != "prim" or NecroGolpes.COM_GOLPE.has(id)):
+	if s.type != "armadura" or armadura != "":      # guardar a armadura não prepara nada
+		preparar_combo(str(s.type))
+	if NetSync.inst and s.type != "summon" and (s.type != "prim" or s.has("ef") or NecroGolpes.COM_GOLPE.has(id)):
 		NetSync.inst.send(fxd)
 	if up > 0:
 		SpellArt.upgrade_fx(get_parent(), aim if attack else global_position, col, up)

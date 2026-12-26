@@ -6,6 +6,7 @@ extends Node2D
 const Vento := preload("res://scripts/world/vento_arvores.gd")
 const SECA := 110.0                # segundos para uma poça cheia secar
 const DERRETE := 45.0              # segundos para a neve sumir quando esquenta
+const NeveObj := preload("res://scripts/world/neve_objetos.gd")
 
 var map: WorldMap
 var weather: Weather
@@ -28,6 +29,7 @@ func _process(delta: float) -> void:
 		var antes := nevado
 		nevado = maxf(0.0, nevado - delta / (DERRETE if weather.temperatura > 2.0 else DERRETE * 4.0))
 		molhado = minf(1.0, molhado + (antes - nevado) * 0.5)  # neve derretida vira poça
+	NeveObj.ajustar(get_tree(), nevado if weather.bioma != Weather.B.INTERIOR and Settings.level_now >= 3 else 0.0)
 	var mat: ShaderMaterial = DayNight.chao
 	if mat == null:
 		return

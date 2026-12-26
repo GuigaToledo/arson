@@ -122,6 +122,7 @@ static func lancar(p, id: String, s: Dictionary, aim: Vector2, pw: float, msg: D
 			var dura := float(s.dur)
 			p.pacto_t = dura
 			p.pacto_x = 0.30 + 0.05 * (p.spell_up(id) - 1)
+			load("res://scripts/game/papeis.gd").espalha(p, "pacto", p.pacto_x, dura)
 			msg["du"] = dura
 			if p.has_meta("pacto") and is_instance_valid(p.get_meta("pacto")):
 				p.get_meta("pacto").queue_free()

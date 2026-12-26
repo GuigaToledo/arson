@@ -230,6 +230,10 @@ var skills := {}
 ## Escudo mágico (absorve dano), bênçãos e estados da Luz.
 var shield_hp := 0.0
 var shield_max := 1.0
+var shield_mana := false      # escudo de mana ligado: shield_hp só espelha a mana (game/papeis.gd)
+var shield_preco := 1.0       # mana gasta por ponto de dano
+var armadura := ""            # armadura vestida: "natureza", "fogo", "morte" ("" = nenhuma)
+const Papeis := preload("res://scripts/game/papeis.gd")
 var shield_t := 0.0
 var shield_col := Color.WHITE
 ## Elemento(s) do escudo atual (desenho: chamas, rocha com lava, bolha d'água, gelo, vento, raios, pedra, casca).
@@ -491,7 +495,9 @@ func gear() -> Dictionary:
 func _recalc() -> void:
 	var g := gear()
 	max_hp = Ajustes.classe(classe, "vida_base") + Ajustes.classe(classe, "vida_nivel") * (level - 1) + float(g.get("vida", 0))
+	max_hp *= (Papeis.VIDA_NECRO if vocacao == "necromancer" else 1.0) * (Papeis.VIDA_ARMADURA if armadura != "" else 1.0)
 	max_mp = Ajustes.classe(classe, "mana_base") + Ajustes.classe(classe, "mana_nivel") * (level - 1) + float(g.get("mana", 0))
+	max_mp *= Papeis.MANA
 	for k: String in sombrio:
 		sombrio[k] = int(g.get(k, 0)) if vocacao == "necromancer" else 0
 	var v := (1.0 + float(g.get("velocidade", 0)) / 100.0) * Ajustes.classe(classe, "velocidade") * gm_vel

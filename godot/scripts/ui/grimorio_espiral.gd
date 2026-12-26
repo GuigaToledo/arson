@@ -394,7 +394,7 @@ func _descricao(n: Dictionary, sp: Dictionary) -> String:
 	var els: Array = sp.get("els", [])
 	match str(n.k):
 		"e":
-			return Spellbook.spell_desc(str(n.el), int(n.t))
+			return str(sp.desc) if sp.has("desc") else Spellbook.spell_desc(str(n.el), int(n.t))
 		"m":
 			if els.size() > 1:
 				return "Mistura de %s e %s, %s. Magia suprema do pilar." % [Spellbook.ELEMENTS[els[0]].nome, Spellbook.ELEMENTS[els[1]].nome, "num alvo só" if int(n.t) == 7 else "em área"]

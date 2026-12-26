@@ -24,9 +24,10 @@ static func _q(pai: Node, pos: Vector2, sombreador: Shader, area: Rect2, dur: fl
 ## Faz o efeito acompanhar o alvo (pés).
 static func _segue(q: Node2D, alvo: Node2D) -> void:
 	if alvo != null:
+		var seguido := [alvo]      # numa lista: o alvo pode morrer antes do desenho
 		q.mover = func(_t: float):
-			if is_instance_valid(alvo):
-				q.global_position = alvo.global_position
+			if is_instance_valid(seguido[0]):
+				q.global_position = seguido[0].global_position
 
 
 static func _par(pai: Node, alvo: Node2D, pos: Vector2, sombreador: Shader, area: Rect2, dur: float, params := {}) -> void:

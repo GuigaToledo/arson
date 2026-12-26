@@ -293,6 +293,7 @@ func _enviar_eu() -> void:
 		"x": snappedf(player.global_position.x, 0.1), "y": snappedf(player.global_position.y, 0.1),
 		"vx": snappedf(player.velocity.x, 1.0), "vy": snappedf(player.velocity.y, 1.0),
 		"sh": player.shield_els if player.shield_hp > 0.0 else [], "shp": 1 if player.shield_prim and player.shield_hp > 0.0 else 0,
+		"arm": player.armadura if not player.dead else "",
 		"shf": snappedf(player.shield_hp / maxf(1.0, player.shield_max), 0.01) if player.shield_hp > 0.0 else 0.0,
 		"f": player.facing, "a": voando if not player.dead and voando != "" else player.anim, "n": player.display_name, "eq": eq,
 		"d": player.dead, "k": int(ceil(player.caido_t)) if player.caido_t > 0.0 else 0, "sf": Rules.is_safe(player.global_position),

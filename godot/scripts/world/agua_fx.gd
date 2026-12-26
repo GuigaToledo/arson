@@ -39,9 +39,10 @@ static func jato(pai: Node, de: Vector2, alvo: Node2D, voo: float) -> void:
 	Fx.selo_em_pe(pai, boca + dir * 16.0, dir, 46.0, voo + 0.55, true)
 	var alcance := boca.distance_to(fim[0]) + 130.0
 	var q := Fx._quadro(pai, boca, JATO, Fx._quad(alcance, alcance), voo + 0.6, {"forca": 1.0}, 6)
+	var seguido := [alvo]      # numa lista: o alvo pode morrer antes do desenho
 	q.mover = func(t: float):
-		if is_instance_valid(alvo):
-			fim[0] = alvo.global_position + Vector2(0, -42)
+		if is_instance_valid(seguido[0]):
+			fim[0] = seguido[0].global_position + Vector2(0, -42)
 		var trecho: Vector2 = (fim[0] as Vector2) - boca - dir * 16.0   # para na frente do corpo
 		var vai := clampf(t / voo, 0.0, 1.0)
 		var recolhe := clampf((t - voo - 0.3) / 0.3, 0.0, 1.0)

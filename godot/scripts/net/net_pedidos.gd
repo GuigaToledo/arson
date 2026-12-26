@@ -8,9 +8,12 @@ const Guarda := preload("res://scripts/net/net_guarda.gd")
 const Grupo := preload("res://scripts/game/grupo.gd")
 const Aranhas := preload("res://scripts/game/aranhas.gd")
 const LONGE := 45.0                # quadrados entre quem bate (ou a invocação dele) e o monstro
-const NECRO := ["medo", "erguido", "cego", "costelas"]
+const Papeis := preload("res://scripts/game/papeis.gd")
+const NECRO := ["provocar", "medo", "erguido", "cego", "costelas"]
 ## Ajudas de um jogador a outro -> o valor que levam.
-const AJUDAS := {"heal": "n", "renasc": "n", "hot": "d", "buff": "d", "rev": ""}
+const AJUDAS := {"heal": "n", "renasc": "n", "hot": "d", "buff": "d", "rev": "", "bem": "bem", "limpa": "", "dor": "n"}
+## Só o Druida cura os outros (game/papeis.gd).
+const CURAS := ["heal", "renasc", "hot", "limpa"]
 
 var rede                           # NetSync
 var _contas := {}                  # uid -> {pedido: [créditos, ms]}
@@ -227,12 +230,21 @@ func _ajuda(de: String, quem, e: Dictionary) -> void:
 	var alvo = rede.quem(para)
 	if not AJUDAS.has(k) or alvo == null or alvo == quem or not _ritmo(de, "ally", 20.0, 80.0):
 		return
+	if (k in CURAS and not Papeis.do_druida(str(quem.classe))) or (k in ["bem", "dor"] and (str(quem.grupo) == "" or str(quem.grupo) != str(alvo.grupo))):
+		return
 	if _dist(quem, alvo) > (8.0 if k == "rev" else 35.0):
 		return
 	var vai := {"t": "ally", "k": k, "to": para, "de": str(quem.display_name).get_slice(" · ", 0)}
 	match str(AJUDAS[k]):
 		"n": vai["n"] = Guarda.num(e.get("n"), 0.0, Guarda.dano_max(quem.level))
 		"d": vai["d"] = Guarda.num(e.get("d"), 0.0, 300.0)
+		"bem":
+			var q := str(e.get("q", ""))
+			if not Papeis.BENS.has(q):
+				return
+			vai["q"] = q
+			vai["x"] = Guarda.num(e.get("x"), 0.0, Papeis.BENS[q])
+			vai["d"] = Guarda.num(e.get("d"), 0.0, 60.0)
 	rede.send_to(para, vai)
 
 

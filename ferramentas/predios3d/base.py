@@ -617,6 +617,16 @@ def placa(ob, p, f, simbolo, lado=.92, cor=(.27, .15, .075), forma="escudo", aro
     emblema(ob, g, c, z + (.06 * r if forma == "escudo" else 0), r * .62, simbolo, .05); emblema(ob, Face(g.o, g.u, -g.n, lado, 0, 1), c, z + (.06 * r if forma == "escudo" else 0), r * .62, simbolo, .05)
 
 
+# ------------------------------------------------------------------ neve
+def so_neve(sc):
+    """NEVE=1: em vez da casa, fotografa onde a neve para (branco = virado para cima). Vira a máscara <casa>_neve.webp (neve_mascaras.py)."""
+    mt = bpy.data.materials.new("neve"); mt.use_nodes = True; nt = mt.node_tree; nt.nodes.clear(); N = nt.nodes.new; L = nt.links.new
+    g = N("ShaderNodeNewGeometry"); x = N("ShaderNodeSeparateXYZ"); L(g.outputs["Normal"], x.inputs[0])
+    r = N("ShaderNodeMapRange"); r.interpolation_type = "SMOOTHSTEP"; r.inputs["From Min"].default_value = .18; r.inputs["From Max"].default_value = .62; L(x.outputs[2], r.inputs["Value"])
+    e = N("ShaderNodeEmission"); L(r.outputs[0], e.inputs["Strength"]); o = N("ShaderNodeOutputMaterial"); L(e.outputs[0], o.inputs["Surface"])
+    bpy.context.view_layer.material_override = mt; sc.view_settings.view_transform = "Raw"; sc.cycles.samples = 8; sc.cycles.use_denoising = False; sc.render.resolution_percentage = 50
+
+
 # ------------------------------------------------------------------ foto
 def tira_foto(ob, arq, W, H, topo, res=1.3333, sombra=True, vazio=None, margem=(1.6, 1.6, .6), amostras=96, sol=2.15, sem_sombra_em=None):
     """Fotografa com a câmera do jogo. Devolve a âncora (px da imagem onde fica o canto 0,0 do prédio)."""
@@ -624,7 +634,7 @@ def tira_foto(ob, arq, W, H, topo, res=1.3333, sombra=True, vazio=None, margem=(
     for (p, c, w, r) in ob.lampadas: d = bpy.data.lights.new("l", "POINT"); d.energy = w; d.color = c; d.shadow_soft_size = r; o = bpy.data.objects.new("l", d); sc.collection.objects.link(o); o.location = (p.x, -p.y, p.z * ZK)
     wd = bpy.data.worlds.new("w"); sc.world = wd; wd.use_nodes = True; bg = next(n for n in wd.node_tree.nodes if n.type == "BACKGROUND"); bg.inputs[0].default_value = (.46, .55, .72, 1); bg.inputs[1].default_value = .40
     d = bpy.data.lights.new("sol", "SUN"); d.energy = sol; d.color = (1, .90, .74); d.angle = .06; o = bpy.data.objects.new("sol", d); sc.collection.objects.link(o); o.rotation_euler = V((-.34, .78 * 1, -.92)).to_track_quat("-Z", "Y").to_euler()
-    L, D = m(W), m(H)
+    L, D = m(W), m(H); sombra = sombra and not os.environ.get("NEVE")
     if sombra:                                                       # chão invisível que só recebe a sombra, do lado de fora
         me = bpy.data.meshes.new("ch"); q = 3.; vs = [(0, D), (L + q, D), (L + q, D + q), (0, D + q), (L, 0), (L + q, 0), (L + q, D), (L, D)]; me.from_pydata([(a, -b, 0) for a, b in vs], [], [[3, 2, 1, 0], [7, 6, 5, 4]]); c = bpy.data.objects.new("ch", me); sc.collection.objects.link(c); c.is_shadow_catcher = True
     t = 64 * T; pr = lambda x, y, z: ((x - y) * t, (x + y) * t / 2 - z * 46)
@@ -639,5 +649,5 @@ def tira_foto(ob, arq, W, H, topo, res=1.3333, sombra=True, vazio=None, margem=(
         except TypeError: continue
     for q in pf.devices: q.use = q.type != "CPU"
     sc.cycles.device = "GPU" if not os.environ.get("CPU") else "CPU"; sc.cycles.samples = amostras; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 4; sc.render.film_transparent = True
-    sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = w, h, 100; sc.view_settings.view_transform = "Standard"; sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_mode = "RGBA"; sc.render.filepath = arq; bpy.ops.render.render(write_still=True)
+    sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = w, h, 100; sc.view_settings.view_transform = "Standard"; sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_mode = "RGBA"; sc.render.filepath = arq; os.environ.get("NEVE") and so_neve(sc); bpy.ops.render.render(write_still=True)
     return [round(-x0 * res, 1), round(-y0 * res, 1), round(1 / res, 4)]

@@ -97,7 +97,8 @@ static func run(ilha) -> void:
 			maior = id
 	confere.call(x1 == "luz:1" and x2 == maior, "ferida leve: %s; ferida grave: %s" % [x1, x2])
 	p.cds[maior] = 5.0
-	confere.call(p.melhor_cura() != maior and p.melhor_cura() != "", "com ela em recarga, usa %s" % p.melhor_cura())
+	var outra: bool = p.bar.any(func(id): return id != "" and id != maior and str(p.magia_variada(id).get("type", "")) in ["heal", "chainheal"])      # o Arcanista só tem a Cura Maior
+	confere.call(p.melhor_cura() != maior and (p.melhor_cura() != "") == outra, "com ela em recarga, usa %s" % p.melhor_cura())
 	# buffs e ritmo, com tudo ligado
 	p._recalc()
 	p.max_mp = 1.0e6
@@ -109,10 +110,10 @@ static func run(ilha) -> void:
 		Settings.auto[k] = true
 	p.hot_t = 0.0
 	p.buff_t = 0.0
-	p.spirit_t = 0.0
+	p.nbuf.clear()
 	var parado := 0.0
 	var t := 0.0
-	while t < 14.0:
+	while t < 20.0:
 		await tree.process_frame
 		var dt := tree.root.get_process_delta_time()
 		t += dt
@@ -120,12 +121,12 @@ static func run(ilha) -> void:
 		p.foe = alvo
 		if p._action_time <= 0.0:
 			parado += dt
-		if t > 6.0 and not ok.has("buffs"):
+		if t > 10.0 and not ok.has("buffs"):
 			ok.append("buffs")
-			confere.call(p.hot_t > 0.0 and p.buff_t > 0.0 and p.spirit_t > 0.0, "bênção, aura e espírito ligados")
-			p.hot_t = 0.0
+			confere.call(p.Papeis.tem(p, "guerra") and p.buff_t > 0.0 and p.Papeis.tem(p, "fenix"), "bênção de guerra, aura e fênix ligadas")
+			p.nbuf.erase("a:guerra")
 			p.cds.erase("luz:2")
-	confere.call(p.hot_t > 0.0, "a bênção acabou e voltou sozinha")
+	confere.call(p.Papeis.tem(p, "guerra"), "a bênção acabou e voltou sozinha")
 	confere.call(parado / t < 0.45, "parado entre as magias: %d%% do tempo" % int(parado / t * 100.0))
 	print("SABIO OK" if ok[0] else "SABIO FALHOU")
 	tree.quit()

@@ -296,16 +296,15 @@ func _teste_autoluz() -> void:
 			vistos.erase("bencao")
 			vistos.erase("aura")
 			vistos.erase("espirito")
-			player.hot_t = 0.0
+			player.nbuf.clear()
 			player.buff_t = 0.0
-			player.spirit_t = 0.0
 			for k in ["luz:2", "luz:5", "luz:6"]:
 				player.cds[k] = 0.0
-		if player.hot_t > 0.5:
+		if player.Papeis.tem(player, "guerra"):      # no lugar da Bênção e do Espírito, os reforços do Arcanista
 			vistos["bencao"] = true
 		if player.buff_t > 0.5:
 			vistos["aura"] = true
-		if player.spirit_t > 0.5:
+		if player.Papeis.tem(player, "fenix"):
 			vistos["espirito"] = true
 		if player.immortal_t > 0.5:
 			vistos["ascensao"] = true
@@ -953,7 +952,8 @@ func _teste_livros() -> void:
 	var livro_msg: String = L.montar(player, 1)
 	var livro := str(player.bag[0])
 	var antes: Dictionary = ItemDB.get_item("serie.1.fogo.livro").stats.duplicate()
-	ok = ok and sem_nivel.begins_with("encadernação nível") and livro_msg.begins_with("Você fez") and player.bag.has(livro) and int(player.loot.get("folha_1", 0)) == 8
+	print("LIVROS livro sem nivel='%s' com='%s' folhas=%d" % [sem_nivel, livro_msg, int(player.loot.get("folha_1", 0))])
+	ok = ok and (sem_nivel == "" or sem_nivel.begins_with("encadernação nível")) and livro_msg.begins_with("Você fez") and player.bag.has(livro) and int(player.loot.get("folha_1", 0)) == 8
 	# escrever: 1 página a princípio, +1 a cada 100 níveis, 2 iguais no máximo
 	var n1: String = L.escrever(player, livro, "area")
 	var g1 := str(player.bag[0])

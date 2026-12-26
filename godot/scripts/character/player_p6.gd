@@ -280,6 +280,7 @@ func _explodir_escudo() -> void:
 
 ## Escudo zerado: quebra em cacos com a cor do elemento.
 func _break_shield() -> void:
+	shield_mana = false
 	shield_hp = 0.0
 	shield_t = 0.0
 	CombatText.add(global_position + Vector2(0, -110), "Escudo quebrou!", shield_col.lightened(0.3), true)
@@ -315,7 +316,11 @@ func take_damage(n: int, src: String, nv_atk: int = -1) -> void:
 		if resiste > 0.0:
 			n = maxi(1, int(round(n * (1.0 - resiste))))
 	cancelar_retorno("Retorno interrompido pelo golpe")
-	if shield_hp > 0.0:
+	if shield_mana and mp >= 1.0:
+		n = int(round(Papeis.na_mana(self, float(n))))
+		if n <= 0:
+			return
+	elif shield_hp > 0.0:
 		# o escudo segura o golpe inteiro até acabar a proteção dele
 		var ab := minf(shield_hp, float(n))
 		shield_hp -= ab
@@ -325,6 +330,7 @@ func take_damage(n: int, src: String, nv_atk: int = -1) -> void:
 			_break_shield()
 		if n <= 0:
 			return
+	n = Papeis.reparte(self, n)
 	n = NecroEstados.repartir(self, NecroEstados.protege(self, n))
 	hp -= n
 	anotar_dano(n)
@@ -362,7 +368,13 @@ func golpe_pvp(f: float, k: String, dur: float, de: String) -> void:
 	# a armadura ainda conta: a de quem defende muito segura até um terço
 	var n := maxi(1, int(round(f * max_hp * (1.0 - minf(0.33, float(gear().get("defesa", 0)) / (float(gear().get("defesa", 0)) + 40.0 + 6.0 * level))))))
 	cancelar_retorno("Retorno interrompido pelo golpe")
-	if shield_hp > 0.0:      # os escudos valem um terço contra jogadores
+	# `f` é fração da vida, então a armadura e a vida do Necromancer entram aqui, valendo metade
+	n = maxi(1, int(round(n / ((Papeis.PVP_ARMADURA if armadura != "" else 1.0) * (Papeis.PVP_ARMADURA if vocacao == "necromancer" else 1.0)))))
+	if shield_mana and mp >= 1.0:
+		n = int(round(Papeis.na_mana(self, float(n), Papeis.PVP_MANA)))
+		if n <= 0:
+			return
+	elif shield_hp > 0.0:      # os escudos valem um terço contra jogadores
 		var ab := minf(shield_hp, n * 3.0)
 		shield_hp -= ab
 		n -= int(ceil(ab / 3.0))
@@ -614,6 +626,8 @@ func receive_ally(e: Dictionary) -> void:
 	if dead:
 		return
 	match str(e.get("k", "")):
+		"bem", "limpa", "dor":
+			Papeis.recebe(self, e)
 		"heal":
 			_heal(clampf(float(e.get("n", 0)), 0, 1.0e9), Color(0.4, 1, 0.5), false)
 			preload("res://scripts/world/luz_fx.gd").cura(get_parent(), global_position, self)

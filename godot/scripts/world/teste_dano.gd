@@ -64,8 +64,9 @@ static func run(ilha) -> void:
 	var chefe: Monster = GameMaster.inst.invocar("omega_o_fim", 1, 0, 5.0e14, 0.0, 1.0, "Padrão", 3.0)[0]
 	chefe.info.erase("regen")
 	chefe.vida_mult = 1.0e8          # Dízimo e Gênese tiram parte da vida: conta como a do chefe de verdade (5 milhões)
-	for k in ["alvo", "ataque", "sabio", "cura", "summon_agressivo", "summon_auto", "escudo_auto"]:
+	for k in ["alvo", "ataque", "sabio", "cura", "summon_agressivo", "summon_auto"]:
 		Settings.auto[k] = true
+	Settings.auto["escudo_auto"] = false      # a armadura refaria a mana do teste
 	p.foe = chefe
 	var extra := int(_arg("bichos", "0"))
 	for i in extra:
@@ -84,6 +85,7 @@ static func run(ilha) -> void:
 	while t < seg:
 		await tree.process_frame
 		t += tree.root.get_process_delta_time()
+		p.max_mp = 1.0e7      # vestir a armadura recalcula o personagem
 		p.mp = p.max_mp
 		p.hp = p.max_hp
 		if p.foe == null or not is_instance_valid(p.foe):

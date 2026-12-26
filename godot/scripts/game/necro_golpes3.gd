@@ -24,11 +24,15 @@ const FOME_TAMANHO := 0.035
 static func up(p, id: String) -> int:
 	return p.spell_up(id) - 1
 
+const Papeis := preload("res://scripts/game/papeis.gd")
+
 
 ## Liga um bônus do grupo e devolve quanto dura.
 static func liga(p, nome: String, dura: float, valor: float) -> void:
 	p.nbuf[nome] = maxf(dura, float(p.nbuf.get(nome, 0.0)))
 	p.nval[nome] = valor
+	if Papeis.BENS.has(nome):      # o bônus vale também para os jogadores do grupo; a cura, não
+		Papeis.espalha(p, nome, 1.0 if nome == "noite" else valor, dura)
 
 
 static func _troca(p, nome: String, cena) -> void:
@@ -131,6 +135,7 @@ static func morreu(p, m) -> void:
 	p.nval["fome_n"] = n
 	p.nval["fome"] = n * (FOME_CADA + 0.01 * up(p, G.FOME))
 	p.nbuf["fome"] = maxf(float(p.nbuf.fome), 12.0)
+	Papeis.espalha(p, "fome", float(p.nval.fome), 12.0)
 	if p.has_meta("fome") and is_instance_valid(p.get_meta("fome")):
 		p.get_meta("fome").devora(m.global_position, n, float(p.nbuf.fome))
 

@@ -168,4 +168,17 @@ func _show_spell_inner(caster, e: Dictionary) -> void:
 			preload("res://scripts/world/luz_fx.gd").lotus(parent, pos)
 		"immortal":
 			preload("res://scripts/world/luz_fx.gd").ascensao(parent, pos)
+		_ when sp.has("ef"):
+			if caster is Node2D:
+				var ti := int(e.get("ti", -1))
+				var visto := {"raio": float(sp.get("radius", 0.0))}
+				if ti >= 0:
+					for m in get_tree().get_nodes_in_group("monsters"):
+						if int(m.idx) == ti:
+							visto["alvo"] = m
+							if str(sp.get("ef", "")) == "trovao":      # a marca vale para o dano de todos
+								load("res://scripts/game/papeis.gd").trovao(m, clampf(float(e.get("g", 1)), 1.0, 5.0), float(sp.dur))
+				if str(sp.get("ef", "")) in ["incand", "guerra", "sobrecarga", "seiva"] and str(caster.get("grupo")) != "":
+					visto["grupo"] = (get_tree().get_nodes_in_group("remote_players") + [player]).filter(func(q): return q != caster and str(q.grupo) == str(caster.grupo) and Rules.gdist(q.global_position, pos) <= 14.0)
+				load("res://scripts/world/papeis_fx.gd").mostra(parent, caster, str(sp.get("ef", "")), float(sp.get("dur", 1.2)), visto)
 	SpellArt.boost = 0

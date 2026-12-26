@@ -12,6 +12,7 @@ const NOITE_X := 2.0               # Noite Eterna: o grupo bate em dobro
 const FORCA_TETO := 3.5            # o grupo não passa disto, por mais bônus que juntem (medido contra o chefe final)
 const GRUPO_X := 1.8               # as invocações ficam mais fortes do nível 72 ao 252, até este tanto
 const PODRE_ABRE := 1.35           # quem apodrece perde a defesa: tudo dói mais
+const Papeis := preload("res://scripts/game/papeis.gd")
 static var _passando := false
 static var _equip := {}            # jogador -> [até quando vale, multiplicador]
 static var _sede := {}             # jogador -> [vida roubada, lugar de quem apanhou, tempo]
@@ -32,7 +33,7 @@ static func ritmo(quem) -> float:
 	var p = jogador(quem)
 	if p == null:
 		return 1.0
-	var x := PACTO_RITMO if p.pacto_t > 0.0 else 1.0
+	var x := (PACTO_RITMO if p.pacto_t > 0.0 else 1.0) * Papeis.ritmo(p)
 	if quem != p and float(p.nbuf.get("trono", 0.0)) > 0.0:      # do trono, o rei manda sem descanso
 		x *= float(p.nval.get("trono", TRONO_RITMO))
 	return x
@@ -51,6 +52,7 @@ static func golpe(m, n: int, by, veneno: bool) -> int:
 		n = int(round(n * equip(p) * lerpf(1.0, GRUPO_X, clampf((p.level - 72) / 180.0, 0.0, 1.0))))
 	if by != p and not veneno and m.has_meta("marca"):
 		n = _marcado(p, m, n)
+	n = Papeis.golpe(p, m, n, veneno)
 	if podre(m):
 		n = int(round(n * float(m.get_meta("podre")[1])))
 	if m.has_meta("hemo") and is_instance_valid(m.get_meta("hemo")):
@@ -84,7 +86,7 @@ static func golpe(m, n: int, by, veneno: bool) -> int:
 
 ## Quanto o grupo inteiro bate a mais agora (1 = nada).
 static func forca(p) -> float:
-	var x := 1.0
+	var x := 1.0 + Papeis.forca(p)
 	if p.pacto_t > 0.0:
 		x += p.pacto_x
 	for nome in ["manto", "fome", "banquete", "lua", "avatar", "coracao"]:

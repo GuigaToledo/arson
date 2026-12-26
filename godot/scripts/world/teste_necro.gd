@@ -64,12 +64,12 @@ static func run(ilha) -> void:
 		await _novas(ilha, p, saida, falhas)
 		return
 	p.level = 400
-	# espiral: 34 magias (com a montaria), 12 invocações, nada em breve, nenhuma emprestada, 7 primordiais e o Cataclismo; nada "em breve" abre
+	# espiral: 36 magias (com a montaria), 12 invocações, nada em breve, nenhuma emprestada, 7 primordiais e o Cataclismo; nada "em breve" abre
 	var ge := GrimorioEspiral.new()
 	ge.player = p
 	ge.size = Vector2(1200, 700)
 	ge._layout()
-	for q in ["n:34", "i:12", "b:0", "e:0", "p:11", "k:1"]:
+	for q in ["n:36", "i:12", "b:0", "e:0", "p:11", "k:1"]:
 		var tem: int = ge._nos.filter(func(x): return str(x.k) == q.get_slice(":", 0)).size()
 		if tem != int(q.get_slice(":", 1)):
 			falhas.append("espiral: %d de %s" % [tem, q])

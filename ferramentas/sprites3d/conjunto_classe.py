@@ -14,6 +14,7 @@ import conj_base as B
 from conj_base import C, hx
 AQUI = os.path.dirname(os.path.abspath(__file__)); sc = bpy.context.scene
 spec = json.load(open(os.path.join(AQUI, "..", "..", "godot", "data", "conjuntos_classe.json"), encoding="utf8"))["conjuntos"][CLASSE]; spec = [c for c in spec if c["nivel"] == (10 if DEZ else N * 25 or 1)][0]
+if os.environ.get("ARMADURA"): import armadura_classe; spec = {**spec, **armadura_classe.CORES[os.environ["ARMADURA"]]}
 R = rig.carregar(); arm, body = R.arm, R.body
 C.arm, C.body, C.n, C.t, C.enf = arm, body, N, N / 20, spec["enfeites"]; C.cor, C.det, C.luz = hx(spec["cor"], .045), hx(spec["detalhe"], .10), hx(spec["brilho"]); C.classe = CLASSE; C.icone = MODO == "icones"; C.nome = spec["nome"]; C.R = random.Random(N)
 BOLSA = int(os.environ.get("BOLSA", 0)); BOLSAS = [int(x) for x in os.environ.get("BOLSAS", "").split(",") if x]
@@ -62,6 +63,8 @@ def junta(objs):
 
 if MODO != "icones":
     for k in VEST + ([] if BOLSA else ["mochila"]): PECAS[k] = junta(PECAS[k]) if PECAS[k] else []
+if os.environ.get("ARMADURA"):                              # armadura mágica da classe (game/papeis.gd): a forma do conjunto, toda em magma ou em osso
+    import armadura_classe; armadura_classe.vestir(os.environ["ARMADURA"], [o for k in VEST for o in PECAS[k]]); [setattr(o, "hide_render", True) for o in PECAS["mochila"]]; PECAS["mochila"] = []
 
 
 # ------------------------------------------------------------------ cena
@@ -127,6 +130,7 @@ PX = 256 / 2.6; el = math.radians(30); DIREITA = V((1, 0, 0)); ACIMA = V((0, mat
 ANG = [math.atan2(-math.sin(i * math.pi / 4) * 2, math.cos(i * math.pi / 4)) + math.pi / 2 for i in range(8)]
 LINHAS = {"todas": VEST + ["completo", "arma", "secundaria", "mochila"], "outra": ["maos"]}
 if BOLSA: LINHAS = {"todas": ["mochila"]}
+if os.environ.get("ARMADURA"): LINHAS = {"todas": ["completo"]}
 LARG = 3072; BASE = V((400, 0, 0)); GR = []
 for l in LINHAS["todas"]:
     for d in range(8):

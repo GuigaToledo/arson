@@ -62,9 +62,10 @@ static func _perto(pai: Node, centro: Vector2, raio_px: float, quantos: int) -> 
 
 
 static func _seguir(q: Node2D, alvo: Node2D, desvio: Vector2) -> void:
+	var seguido := [alvo]      # numa lista: o alvo pode morrer antes do desenho
 	q.mover = func(_t: float):
-		if is_instance_valid(alvo):
-			q.global_position = alvo.global_position + desvio
+		if is_instance_valid(seguido[0]):
+			q.global_position = seguido[0].global_position + desvio
 
 
 ## Alvo atingido pegando fogo (só na Corrente e na Tempestade). Visual: não causa dano.

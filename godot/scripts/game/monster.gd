@@ -144,7 +144,11 @@ func efeito_necro(ef: String, dur: float, by: Node2D, from_net := false) -> void
 	if fantoche() and not from_net:
 		NetSync.inst.send({"t": "fx", "i": idx, "el": ef, "p": dur})
 		return
-	if ef == "erguido":
+	if ef == "provocar":
+		if is_instance_valid(by) and not info.get("dummy", false):
+			provocado_por = by
+			provocado_ate = Time.get_ticks_msec() + int(minf(dur, 12.0) * 1000.0)
+	elif ef == "erguido":
 		if not boss:
 			cc_stun(dur, "erguido")
 	elif ef == "costelas":

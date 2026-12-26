@@ -51,6 +51,8 @@ var _col: CollisionShape2D
 var _scd := {}
 var _busy := 0.0
 var _buff_t := 0.0
+var provocado_por: Node2D = null      # Provocação do Necromancer: só mira nele até acabar
+var provocado_ate := 0
 ## Tempo restante da animação de morte (só corpos em sprite).
 ## Segundos que o corpo fica no chão depois da morte (25/12/2026: dobrado, para dar tempo de Levantar os Mortos).
 const CORPO_S := 5.2

@@ -158,9 +158,10 @@ static func marca(pai: Node, de: Vector2, centro: Vector2, alvos: Array) -> void
 			for i in mini(presos.size(), 8):
 				var a: Node2D = presos[i]
 				var q := _simbolo(pai, a.global_position + Vector2(0, -44), 1.0 if i == 0 else 0.0)
+				var seguido := [a]      # numa lista: o alvo pode morrer antes do desenho
 				q.mover = func(_t: float):
-					if is_instance_valid(a):
-						q.global_position = a.global_position + Vector2(0, -44)
+					if is_instance_valid(seguido[0]):
+						q.global_position = seguido[0].global_position + Vector2(0, -44)
 		p.queue_free())
 
 

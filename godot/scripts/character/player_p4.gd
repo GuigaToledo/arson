@@ -204,6 +204,11 @@ func _auto_summon() -> void:
 
 ## Estados da Luz e do escudo (contagem e efeitos por segundo).
 func _tick_states(delta: float) -> void:
+	if shield_mana:
+		shield_hp = mp
+		shield_max = max_mp
+		shield_t = 2.0
+	Papeis.passa(self, delta)
 	if shield_t > 0.0:
 		shield_t -= delta
 		if shield_t <= 0.0:
@@ -212,7 +217,7 @@ func _tick_states(delta: float) -> void:
 			shield_prim = false
 	if hot_t > 0.0:
 		hot_t -= delta
-		var ganho := minf(maxf(0.0, max_hp - hp), max_hp * 0.05 * delta)
+		var ganho := minf(maxf(0.0, max_hp - hp), max_hp * 0.07 * delta)
 		if ganho > 0.0:
 			hp += ganho
 			Medidor.cura_continua(ganho)
@@ -270,9 +275,9 @@ func _tick_states(delta: float) -> void:
 		preload("res://scripts/world/agua_fx.gd").escudo_estado(self, comum and shield_els.has("agua") and not dead)
 		preload("res://scripts/world/gelo_fx.gd").escudo_estado(self, comum and shield_els.has("gelo") and not shield_els.has("agua") and not dead)
 		preload("res://scripts/world/vento_fx.gd").escudo_estado(self, comum and shield_els.has("vento") and not dead)
-		preload("res://scripts/world/raio_fx.gd").escudo_estado(self, comum and shield_els.has("raio") and not shield_els.has("vento") and not dead)
+		preload("res://scripts/world/raio_fx.gd").escudo_estado(self, comum and shield_els.has("raio") and not dead)
 		preload("res://scripts/world/terra_fx.gd").escudo_estado(self, comum and shield_els.has("terra") and not shield_els.has("natureza") and not dead, shield_hp)
-		preload("res://scripts/world/casca_fx.gd").escudo_estado(self, visual, comum and shield_els.has("natureza") and not dead)
+		preload("res://scripts/world/casca_fx.gd").armadura_estado(self, visual, armadura if not dead else "")
 		_aura.immortal = immortal_t > 0.0 and not photo_mode
 		_aura.wing_cols = [Spellbook.ELEMENTS[elem_a()].cor, Spellbook.ELEMENTS[elem_b()].cor]
 		_aura.hot = hot_t > 0.0
@@ -360,7 +365,7 @@ func _auto_prim() -> bool:
 			continue
 		if id == "prim:colapso" and prim != null and is_instance_valid(prim) and prim.colapso_ativo():
 			continue
-		if id == "prim:escudo" and shield_hp > 0.0:
+		if s.has("ef"):      # as de grupo são de Papeis.auto
 			continue
 		if id == "prim:ascensao" and summons.is_empty():
 			continue
@@ -577,6 +582,8 @@ func melhor_cura(livro := false) -> String:
 ## Bênção, espírito e aura são renovados quando acabam; as curas entram quando alguém está
 ## ferido; o Retorno da Luz devolve o dano e limpa o veneno; a Ascensão vai quando há luta. Devolve true se lançou.
 func _auto_luz() -> bool:
+	if Papeis.auto(self):
+		return true
 	var A := Settings.auto
 	var vida := hp * 100.0 / max_hp
 	var limite := float(A.get("cura_pct", 60))
@@ -613,7 +620,7 @@ func _auto_luz() -> bool:
 	for n in querer:
 		var id := "luz:%d" % n
 		var s := magia_variada(id)
-		if s.is_empty() or not spell_unlocked(id) or recarga(id) > 0.0:
+		if s.is_empty() or str(s.type) == "apoio" or not spell_unlocked(id) or recarga(id) > 0.0:
 			continue
 		if n == 7 and immortal_t > 0.0:
 			continue

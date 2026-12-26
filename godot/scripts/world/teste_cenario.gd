@@ -51,7 +51,7 @@ static func run(ilha) -> void:
 			p.camera.zoom = Vector2.ONE * 1.0
 			await tree.create_timer(1.6).timeout
 			_foto(ilha, "%s/%s_%s.jpg" % [saida, l, cl[0]])
-			if cl[0] in ["sol", "chuva"] and l != "casa":
+			if cl[0] in ["sol", "chuva", "neve"] and l != "casa":
 				p.camera.zoom = Vector2.ONE * Settings.ZOOM_MIN
 				await tree.create_timer(0.5).timeout
 				var t0 := Time.get_ticks_usec()

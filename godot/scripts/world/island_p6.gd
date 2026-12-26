@@ -511,17 +511,18 @@ func _teste_variantes() -> void:
 		print("VARIANTES ", v[0], " poder=", int(player.ultimo_poder), " dados=", player.magia_variada("%s:%d" % [ea, v[1]]).get("var", "?"))
 		ok = ok and player.magia_variada("%s:%d" % [ea, v[1]]).get("var", "") == v[0]
 		await get_tree().create_timer(1.2).timeout
-	player.escolher_variante("%s:3" % ea, "reforcado")
-	lancar.call(3)
-	print("VARIANTES escudo reforcado=", snappedf(player.shield_hp / player.max_hp, 0.01))
-	ok = ok and absf(player.shield_hp - player.max_hp * player.fracao_escudo(player.shield_els) * 1.2) < 1.0
-	var ea2: String = player.elem_a()
-	var eb2: String = player.elem_b()
-	var fr := [player.fracao_escudo([ea2]), player.fracao_escudo([eb2]), player.fracao_escudo([ea2, eb2])]
-	print("VARIANTES fracoes do escudo=", fr)
-	ok = ok and fr == [0.3, 0.6, 1.0]
-	player.escolher_variante("%s:3" % ea, "explosivo")
-	lancar.call(3)
+	var esc := "vento" if ea in ["fogo", "lava", "vento", "raio"] else "agua"      # o escudo de mana (o 3 do primeiro elemento é a armadura)
+	player.escolher_variante("%s:3" % esc, "reforcado")
+	player.cds.clear()
+	player.mp = player.max_mp
+	player.cast_spell("%s:3" % esc)
+	print("VARIANTES escudo reforcado: mana por dano=", snappedf(player.shield_preco, 0.01), " ligado=", player.shield_mana)
+	ok = ok and player.shield_mana and player.shield_preco < 0.84
+	player._desligar_escudo()
+	player.escolher_variante("%s:3" % esc, "explosivo")
+	player.cds.clear()
+	player.mp = player.max_mp
+	player.cast_spell("%s:3" % esc)
 	var perto: Monster = alvos[0]
 	perto.global_position = player.global_position + Vector2(70, 10)
 	await get_tree().create_timer(0.3).timeout
@@ -558,6 +559,9 @@ func _teste_combos() -> void:
 	player.camera.reset_smoothing()
 	await get_tree().create_timer(1.0).timeout
 	player.combo_t = 0.0
+	var auto_antes = Settings.auto.get("escudo_auto", true)
+	Settings.auto["escudo_auto"] = false
+	player.Papeis.vestir(player, "")
 	lancar.call(1)
 	var normal := player.ultimo_poder
 	lancar.call(3)
@@ -581,6 +585,7 @@ func _teste_combos() -> void:
 	await get_tree().create_timer(Combos.JANELA + 0.5).timeout
 	print("COMBOS expira=", player.combo_t <= 0.0)
 	ok = ok and player.combo_t <= 0.0
+	Settings.auto["escudo_auto"] = auto_antes
 	print("COMBOS OK" if ok else "COMBOS FALHOU")
 
 

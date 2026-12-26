@@ -138,7 +138,7 @@ func apply_state(s: Dictionary) -> void:
 	if not prim and has_meta("guardiao") and is_instance_valid(get_meta("guardiao")) and get_meta("guardiao").forca < 0.35:
 		Guardiao.quebrar(self, visual, get_meta("guardiao").els)
 	Guardiao.estado(self, visual, prim, float(s.get("shf", 1.0)), sh if sh is Array else [])
-	preload("res://scripts/world/casca_fx.gd").escudo_estado(self, visual, sh is Array and sh.has("natureza") and not prim)
+	preload("res://scripts/world/casca_fx.gd").armadura_estado(self, visual, str(s.get("arm", "")) if int(s.get("d", 0)) == 0 else "")
 	preload("res://scripts/world/necro_magias_fx.gd").escudo_estado(self, sh is Array and sh.has("morte") and not prim and int(s.get("d", 0)) == 0, float(s.get("shf", 1.0)))
 	_age = 0.0
 	dead = int(s.get("d", 0)) == 1

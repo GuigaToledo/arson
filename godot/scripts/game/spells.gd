@@ -16,7 +16,7 @@ static func short(nome: String) -> String:
 
 
 static func get_spell(id: String, classe: String) -> Dictionary:
-	var s := _padrao(id, classe)
+	var s: Dictionary = load("res://scripts/game/papeis.gd").troca(id, classe, _padrao(id, classe))
 	if s.is_empty():
 		return s
 	var r := Ajustes.sobre("magias", id, s)

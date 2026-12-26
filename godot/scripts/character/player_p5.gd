@@ -38,10 +38,10 @@ func _auto_play(delta: float) -> void:
 			if lancar_auto(tid):
 				return
 	# escudo na barra: ativa sozinho e de novo sempre que quebra ou acaba
-	if A.get("escudo_auto", true) and shield_hp <= 0.0 and _action_time <= 0.0:
+	if A.get("escudo_auto", true) and (not shield_mana or armadura == "") and _action_time <= 0.0:
 		for id in bar:
 			var sh := magia_variada(str(id))
-			if not sh.is_empty() and sh.type == "shield" and spell_unlocked(str(id)) and recarga(str(id)) <= 0.0 and mp >= float(sh.mana):
+			if not sh.is_empty() and ((sh.type == "shield" and not shield_mana and mp > max_mp * 0.5) or (sh.type == "armadura" and armadura == "")) and spell_unlocked(str(id)) and recarga(str(id)) <= 0.0 and mp >= float(sh.mana):
 				if lancar_auto(str(id)):
 					return
 	if A.cura and heal_id != "" and hp_pct <= float(A.cura_pct) and recarga(heal_id) <= 0.0 and _action_time <= 0.0:

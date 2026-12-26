@@ -7,6 +7,8 @@ const JANELA := 6.0
 const LISTA := {
 	"shield": {"alvo": ["single", "chain"], "nome": "Descarga do Escudo", "dano": 2.0, "raio": 1.0,
 		"texto": "o próximo alvo único causa o dobro de dano"},
+	"armadura": {"alvo": ["single", "chain"], "nome": "Descarga da Armadura", "dano": 2.0, "raio": 1.0,
+		"texto": "o próximo alvo único causa o dobro de dano"},
 	"cc": {"alvo": ["cone", "line"], "nome": "Caminho Aberto", "dano": 1.5, "raio": 1.0,
 		"texto": "o próximo cone ou linha causa +50% de dano"},
 	"cone": {"alvo": ["area"], "nome": "Cataclismo", "dano": 1.25, "raio": 1.3,

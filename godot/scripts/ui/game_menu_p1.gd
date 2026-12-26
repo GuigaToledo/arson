@@ -174,7 +174,7 @@ func _fill_trainer() -> void:
 	for t in [3, 5, 7, 8]:
 		ids.append("fus:%d" % t)
 	if player.vocacao == "necromancer":
-		ids = ["necro:osso", "necro:gole", "necro:escudo", "necro:espinhos", "necro:garras", "necro:sangria", "necro:medo", "necro:lanca", "necro:praga", "necro:cranios", "necro:cegueira", "necro:costelas", "necro:hemorragia", "necro:mare", "necro:olho", "necro:podridao", "necro:cemiterio", "necro:ceifa", "necro:procissao"]      # as outras dependem de corpos, feridos ou movem quem lança
+		ids = ["necro:osso", "necro:gole", "necro:armadura", "necro:escudo", "necro:espinhos", "necro:garras", "necro:sangria", "necro:medo", "necro:lanca", "necro:praga", "necro:cranios", "necro:cegueira", "necro:costelas", "necro:hemorragia", "necro:mare", "necro:olho", "necro:podridao", "necro:cemiterio", "necro:ceifa", "necro:procissao"]      # as outras dependem de corpos, feridos ou movem quem lança
 		cur = "necro:gole" if cur == "luz:1" else cur
 	for id in ids:
 		var sp := Spells.get_spell(id, player.classe)

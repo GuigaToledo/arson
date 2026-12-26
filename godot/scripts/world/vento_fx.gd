@@ -82,9 +82,10 @@ static func _esfera(pai: Node, pos: Vector2, alt: float, estoura: float, alvo: N
 		var q := Fx._quadro(pai, pos + meio, ESFERA, Fx._quad(raio * 2.3, raio * 2.3), estoura + 1.0,
 			{"raio": raio / Fx.U, "frente": frente, "estoura": estoura}, 4 if frente else -1)
 		if alvo != null:
+			var seguido := [alvo]      # numa lista: o alvo pode morrer antes do desenho
 			q.mover = func(_t: float):
-				if is_instance_valid(alvo):
-					q.global_position = alvo.global_position + meio
+				if is_instance_valid(seguido[0]):
+					q.global_position = seguido[0].global_position + meio
 
 
 ## Vendaval: túnel de anéis até a ponta do cone; o último anel passa atrás dos alvos.

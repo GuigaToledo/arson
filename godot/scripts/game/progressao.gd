@@ -18,11 +18,13 @@ const ORDEM := {
 	"druida": ["agua:1", "luz:1", "natureza:1", "natureza:3", "agua:4", "natureza:2", "luz:3", "agua:2", "natureza:4", "agua:6", "luz:4",
 		"gelo:1", "agua:3", "terra:1", "gelo:2", "natureza:6", "luz:2", "terra:2", "gelo:4", "terra:3", "terra:4", "luz:5", "gelo:3",
 		"gelo:6", "terra:6", "luz:6", "fus:7@agua", "fus:7@natureza", "luz:7", "fus:8@agua", "fus:8@natureza", "luz:8"],
-	"necromancer": ["necro:osso", "necro:gole", "necro:mortos", "necro:escudo", "necro:espinhos", "necro:garras", "necro:sangria", "necro:medo",
+	"necromancer": ["necro:osso", "necro:gole", "necro:mortos", "necro:armadura", "necro:espinhos", "necro:garras", "necro:sangria", "necro:medo",
 		"necro:lanca", "necro:magos", "necro:transfusao", "necro:corvos", "necro:casulo", "necro:praga", "necro:correntes", "necro:cranios",
 		"necro:pacto", "necro:cegueira", "necro:costelas", "necro:manto", "necro:hemorragia", "necro:marca", "necro:muralha", "necro:mare", "necro:olho", "necro:fome",
 		"necro:podridao", "necro:cemiterio", "necro:banquete", "necro:ceifa", "necro:procissao", "necro:noite", CHAMADO],
 }
+## Magias que abrem e melhoram junto com outra (26/12/2026: a tabela do Necromancer já estava cheia).
+const JUNTO := {"necro:escudo": "necro:casulo", "necro:provocar": "necro:espinhos"}
 const NIVEL_MONTARIA := 50
 const NIVEIS_PRIM := [250, 264, 277, 291, 305, 318, 332, 345, 359, 373, 386, 400]
 ## O Druida tem uma a mais (24/12/2026): a coruja abre com as montarias das outras classes, no 359, e a Fenda vem logo depois.
@@ -69,7 +71,7 @@ static func nivel(id: String, vocacao: String, kit := "", n := 1) -> int:
 		return int((NIVEIS_PRIM_DRUIDA if vocacao == "druida" else NIVEIS_PRIM)[k]) if k >= 0 else NUNCA
 	if INVOCACOES.get(vocacao, {}).has(_chave(id, kit)):
 		return int(INVOCACOES[vocacao][_chave(id, kit)])
-	var p: int = (ORDEM[vocacao] as Array).find(_chave(id, kit))
+	var p: int = (ORDEM[vocacao] as Array).find(_chave(JUNTO.get(id, id), kit))
 	if p < 0:
 		return NUNCA
 	if n <= 1:
@@ -106,7 +108,7 @@ static func novidades(vocacao: String, de: int, ate: int) -> Array:
 
 ## Magias da classe que cabem na barra, na ordem em que abrem.
 static func da_classe(vocacao: String) -> Array:
-	return ORDEM.get(vocacao, []) + INVOCACOES.get(vocacao, {}).keys() + ([Pilares.MONTARIAS[vocacao]] if Pilares.MONTARIAS.has(vocacao) else []) + PRIMS.get(vocacao, [])
+	return ORDEM.get(vocacao, []) + (JUNTO.keys() if vocacao == "necromancer" else []) + INVOCACOES.get(vocacao, {}).keys() + ([Pilares.MONTARIAS[vocacao]] if Pilares.MONTARIAS.has(vocacao) else []) + PRIMS.get(vocacao, [])
 
 
 ## Próximo nível em que esta magia melhora (0 se já está completa).

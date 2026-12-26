@@ -83,6 +83,9 @@ func _load() -> void:
 	if abriu == OK:
 		chefes_mortos = Array(c.get_value("jogador", "chefes", []))
 		ferramentas = Array(c.get_value("jogador", "ferramentas", []))
+		armadura = str(c.get_value("jogador", "armadura", ""))
+		if not Papeis.ARMADURAS.values().has(armadura):
+			armadura = ""
 		var pf = c.get_value("jogador", "profissoes", {})
 		prof = pf if pf is Dictionary else {}
 		var fz = c.get_value("jogador", "fazenda", {})
@@ -178,6 +181,9 @@ func _load() -> void:
 					var onde: int = bar.find(par[0])
 					if onde >= 0 and not bar.has(par[1]):
 						bar[onde] = par[1]
+				var esc: int = bar.find("necro:escudo")      # 26/12/2026: no nível 8 agora vem a armadura
+				if esc >= 0 and level < Progressao.nivel("necro:escudo", vocacao) and not bar.has("necro:armadura"):
+					bar[esc] = "necro:armadura"
 			# magias da outra classe (e as invocações) saem da barra
 			bar = bar.map(func(x): return x if x == "" or Pilares.permitida(x, vocacao) else "")
 			if bar.all(func(x): return x == ""):
@@ -279,6 +285,7 @@ func save() -> void:
 	c.set_value("jogador", "niveis_el", niveis_el)
 	c.set_value("jogador", "pilares_ativos", pilares_ativos)
 	c.set_value("jogador", "sabio_mortos", sabio_mortos.keys())
+	c.set_value("jogador", "armadura", armadura)
 	c.set_value("jogador", "barra", bar)
 	c.set_value("jogador", "barra_braco", barra_braco)
 	c.set_value("jogador", "barra_antes", barra_antes)

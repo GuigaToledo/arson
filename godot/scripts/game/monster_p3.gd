@@ -535,6 +535,9 @@ func _physics_inner(delta: float) -> void:
 			_cego_vai = Vector2.ZERO if randf() < 0.3 else Vector2.from_angle(randf() * TAU)
 		move(_cego_vai if _root_t <= 0.0 else Vector2.ZERO, false, delta)
 		return
+	var provocado := Time.get_ticks_msec() < provocado_ate and is_instance_valid(provocado_por) and _valid_alvo(provocado_por)
+	if provocado:
+		foe = provocado_por
 	if foe != null:
 		var solta := maxf(12.0, float(info.aggro) * 1.3 + 3.0)
 		if is_instance_valid(foe) and foe.is_in_group("summons"):
@@ -553,6 +556,8 @@ func _physics_inner(delta: float) -> void:
 				foe = _quem_vejo(ver)
 			elif _valid_alvo(p) and Rules.gdist(global_position, p.global_position) < ver:
 				foe = p
+		elif provocado:
+			pass
 		elif boss or drag != null:
 			_mira_chefe(p)
 		elif p != null and p != foe and not info.get("dummy", false):

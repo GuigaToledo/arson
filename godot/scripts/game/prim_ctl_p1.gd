@@ -202,18 +202,6 @@ func _fenda() -> bool:
 	return true
 
 
-func _escudo(pw: float) -> bool:
-	pl.shield_hp = pl.max_hp * 2.0
-	pl.shield_max = pl.shield_hp
-	pl.shield_t = 60.0
-	pl.shield_els = Array(Spellbook.elements_of(pl.classe)).duplicate()
-	pl.shield_col = _cor_els().lightened(0.25)
-	pl.shield_boom = pw
-	pl.shield_prim = true      # veste a armadura do Guardião Ancestral (guardiao_fx.gd)
-	pl._msg("Escudo Primordial (%d)" % int(pl.shield_hp), pl.shield_col)
-	return true
-
-
 func pousar() -> void:
 	if not pl.voando:
 		return
@@ -403,9 +391,10 @@ func _dizimo(aim: Vector2, s: Dictionary) -> bool:
 
 # ------------------------------------------------------------ lançar
 func lancar(id: String, s: Dictionary, aim: Vector2, pw: float) -> bool:
+	if s.has("ef"):      # Hora da Ruína (Arcanista) e Árvore da Vida (Druida)
+		return load("res://scripts/game/papeis.gd").lancar(pl, id, s, aim, pw, {})
 	match id.get_slice(":", 1):
 		"fenda": return _fenda()
-		"escudo": return _escudo(pw)
 		"voar", "dragao", "coruja": return _voar()
 		"refracao":
 			prismas_t = 30.0
