@@ -43,7 +43,7 @@ def pelagem(m, i, n, comp, cores, sem=None, larg=.006, cai=.5, seed=2, crina=Non
     la = np.cross(di, no); la /= np.linalg.norm(la, axis=1)[:, None] + 1e-9; w = larg * R.uniform(.7, 1.4, len(I)); an = []
     for t_ in (0, .35, .7, 1): p = p0 + di * (L * t_)[:, None] + np.array((0, 0, -cai)) * (L * t_ * t_)[:, None]; ww = (w * (1.05 - t_))[:, None]; an += [p - la * ww, p + la * ww, p + no * ww]
     V = np.stack(an, 1); g = R.randint(3, size=len(I)); base = np.array([(a, c, c + 3, a, c + 3, a + 3) for i_ in range(3) for j in range(3) for a, c in [(i_ * 3 + j, i_ * 3 + (j + 1) % 3)]]).reshape(-1, 3)
-    for q in range(3): s = np.flatnonzero(g == q); m.liga(V[s].reshape(-1, 3), (base[None] + (np.arange(len(s)) * 12)[:, None, None]).reshape(-1, 3), liso("pe4%d%s" % (q, cores[q][1:]), cores[q], .8, cor2=cores[1], esc=40), preso="ombro"); m.pecas[-1]["W"] = np.repeat(W[I[s]], 12, 0)
+    for q in range(3): s = np.flatnonzero(g == q); m.liga(V[s].reshape(-1, 3), (base[None] + (np.arange(len(s)) * 12)[:, None, None]).reshape(-1, 3), liso("pe4%d%s" % (q, cores[q][1:]), cores[q], .8, cor2=cores[1], esc=40), preso=next(iter(m.J))); m.pecas[-1]["W"] = np.repeat(W[I[s]], 12, 0)
 def jeito4(B, passo=30, salto=.30, felino=False, curva=6, rabo=14, urso=False):
     def pose(an, u):
         w = 2 * pi * u; s, c = sin(w), cos(w)

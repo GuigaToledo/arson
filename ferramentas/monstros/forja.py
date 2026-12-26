@@ -147,7 +147,10 @@ class Monstro:
     def posar(s, pose):
         M = s.matrizes(pose); base = 9.
         for o in s.pecas:
-            T = np.tensordot(o["W"], M, 1); p = np.einsum("nij,nj->ni", T[:, :3, :3], o["v"]) + T[:, :3, 3]; o["p"] = p; base = min(base, np.percentile(p[:, 2], .05))
+            T = np.tensordot(o["W"], M, 1); p = np.einsum("nij,nj->ni", T[:, :3, :3], o["v"]) + T[:, :3, 3]
+            if "estica" in pose: p = p * (1 + np.array(pose["estica"], float))       # corpo mole: achata e estica
+            if "onda" in pose: am, fa, _ = pose["onda"]; p = p + np.stack([am * np.sin(p[:, 2] * 7 + fa), am * .6 * np.cos(p[:, 2] * 6 + fa), am * .5 * np.sin(p[:, 0] * 9 + fa)], 1) * np.clip(p[:, 2] * 4, 0, 1)[:, None]
+            o["p"] = p; base = min(base, np.percentile(p[:, 2], .05))
         for o in s.pecas:
             p = o["p"]
             if pose.get("chao", True): p = p - (0, 0, base)      # o pé (ou o corpo caído) sempre encosta no chão
