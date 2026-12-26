@@ -3,7 +3,7 @@
 import json, os, sys
 import numpy as np
 from PIL import Image
-E = sys.argv[1]; S = "godot/assets/summons/mago_esqueleto/"; HD = float(os.environ.get("HD", "1")); K = .75 if HD == 1 else 1.; ESC = .00235 * 84 / 126 * 1.2 * 234 / HD      # pixels do mundo por pixel do desenho
+E = sys.argv[1]; S = "godot/assets/summons/mago_esqueleto/"; HD = float(os.environ.get("HD", "1")); K = .75 if HD == 1 else .7636; ESC = .00235 * 84 / 126 * 1.2 * 234 / HD      # pixels do mundo por pixel do desenho
 TAM = round(640 * HD * K); PE = (320 * HD * K, 461.9 * HD * K); ANIMS = {"idle": 8, "walk": 8, "arremessa": 12}; LARG = 2048 if HD == 1 else 4096
 ler = lambda f: Image.open(f).convert("RGBA").convert("RGBa").resize((TAM, TAM), Image.LANCZOS)
 
@@ -27,7 +27,7 @@ def folha(camada, pasta):
         for i, im in enumerate(q): O.paste(im, (rec[i][0], rec[i][1]))
         O.convert("RGBA").save(f"{pasta}{an}.webp", quality=90, method=5); print(camada, an, O.size, os.path.getsize(f"{pasta}{an}.webp") // 1024, "KB")
         A[an] = {"n": n, "quadro": [TAM, TAM], "pe": list(PE), "recortes": rec}
-    json.dump({"tamanho": TAM, "pe_quadro": list(PE), "anims": A, "escala": round(ESC / K, 4), "sombra": [26, 11]}, open(pasta + "sprites.json", "w"), separators=(",", ":"))
+    json.dump({"tamanho": TAM, "pe_quadro": list(PE), "anims": A, "escala": round(ESC / K, 4), "sombra": [26, 11], "nitidez": round(.5866 * K / ESC, 4)}, open(pasta + "sprites.json", "w"), separators=(",", ":"))
 
 folha("corpo", S); folha("cabeca", S + "cabeca/")
 a = Image.open(f"{E}/corpo_idle_2_00.png").convert("RGBA"); a.alpha_composite(Image.open(f"{E}/cabeca_idle_2_00.png").convert("RGBA")); a = a.resize((TAM, TAM), Image.LANCZOS)
