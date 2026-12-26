@@ -315,6 +315,8 @@ func start_game(slot: int) -> void:
 		_teste_gm()
 
 
+	if "--teste-cenario" in _test_args():
+		load("res://scripts/world/teste_cenario.gd").run(self)
 	if "--teste-clima" in _test_args():
 		_teste_clima()
 	for a in _test_args():

@@ -242,3 +242,4 @@ Decisão do dono em aberto: aumentar o dano do Druida; um clique só na missão 
 - **CQ cabelos: FEITO (v0.27.6)** dois refeitos e oito novos.
 - **CR** (25/12, noite): "quero o personagem morto vivo do jogo seja um esqueleto, e pdoe testar novamente no monitor 1 em tela cheia". Testes com janela: monitor 1, tela cheia.
 - **CR esqueleto: FEITO (v0.27.7)**.
+- **CF clima, água e chão: FEITO (v0.27.8)** (falta: neve nos telhados e nas árvores).

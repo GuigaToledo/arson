@@ -311,7 +311,13 @@ func _teste_clima() -> void:
 		Weather.bioma_de("Morros de Pedra") == Weather.B.MONTANHA, Weather.bioma_de("Cidade Murada") == Weather.B.PLANICIE]
 	print("CLIMA biomas=", bi)
 	ok = ok and not bi.has(false)
-	# neve no frio e chuva no calor: força a chuva forte
+	# neve no frio e chuva no calor
+	var gelo: Array = Weather.PARAMS[Weather.E.CHUVA_FORTE].duplicate()
+	Weather.pela_temperatura(gelo, -10.0)
+	var degelo: Array = Weather.PARAMS[Weather.E.NEVE_FORTE].duplicate()
+	Weather.pela_temperatura(degelo, 15.0)
+	ok = ok and gelo[1] == 0.0 and gelo[2] > 0.5 and degelo[1] > 0.5 and degelo[2] == 0.0
+	# o clima que o GM força vale como foi pedido, mesmo no frio
 	var w: Weather = Weather.inst
 	ok = ok and w != null
 	if w != null:
@@ -322,7 +328,7 @@ func _teste_clima() -> void:
 		for i in 200:
 			w._suavizar(0.1)
 		print("CLIMA frio: chuva=", snappedf(w.chuva, 0.01), " neve=", snappedf(w.neve, 0.01), " temp=", snappedf(w.temperatura, 0.1))
-		ok = ok and w.neve > 0.5 and w.chuva < 0.1
+		ok = ok and w.chuva > 0.5 and w.neve < 0.1
 		WorldTime.estacao_forcada = 1
 		w.bioma = Weather.B.PLANICIE
 		w.temperatura = 28.0
@@ -352,7 +358,7 @@ func _teste_clima() -> void:
 		mapa.append(Settings.legado())
 	var cresce := true
 	for lv in range(2, 11):
-		cresce = cresce and float(WeatherFx.Q_PRECIP[lv]) >= float(WeatherFx.Q_PRECIP[lv - 1])
+		cresce = cresce and float(WeatherFx.Q_CAMADAS[lv]) >= float(WeatherFx.Q_CAMADAS[lv - 1])
 	Settings.level_now = 10
 	print("CLIMA 10 niveis legado=", mapa, " precipitacao crescente=", cresce, " niveis=", Settings.LEVEL_NAMES.size() - 1)
 	ok = ok and cresce and Settings.LEVEL_NAMES.size() == 11 and mapa[0] == 1 and mapa[9] == 6 and Settings.LEVELS.size() == 11

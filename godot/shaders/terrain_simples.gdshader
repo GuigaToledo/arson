@@ -9,6 +9,9 @@ varying vec2 grid;
 varying float na_neve;
 uniform float claridade = 0.0;   // 0 = noite, 1 = dia limpo (day_night.gd)
 
+uniform float molhado = 0.0;
+uniform float nevado = 0.0;
+
 void vertex() {
 	grid = vec2(VERTEX.x / 64.0 + VERTEX.y / 32.0, VERTEX.y / 32.0 - VERTEX.x / 64.0) * 0.5;
 }
@@ -22,8 +25,8 @@ void fragment() {
 	vec3 col = vec3(0.24, 0.3, 0.15) * a.r + vec3(0.33, 0.26, 0.18) * a.g + vec3(0.6, 0.53, 0.38) * a.b
 		+ vec3(0.38, 0.36, 0.33) * a.a + vec3(0.16, 0.22, 0.12) * b.r + vec3(0.32, 0.31, 0.3) * b.g
 		+ vec3(0.06, 0.15, 0.17) * b.b + vec3(0.2, 0.2, 0.17) * b.a;
-	COLOR = vec4(col / s, 1.0);
-	float nv = smoothstep(0.32, 0.68, texture(neve, wuv).r);
+	COLOR = vec4(col / s * (1.0 - 0.35 * molhado * (1.0 - b.b / s)), 1.0);
+	float nv = smoothstep(0.32, 0.68, max(texture(neve, wuv).r, nevado * 0.6 * (1.0 - b.b / s)));
 	COLOR.rgb = mix(COLOR.rgb, vec3(0.82, 0.86, 0.93), nv);
 	na_neve = nv;
 }

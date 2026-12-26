@@ -21,14 +21,14 @@ const PARAMS := {
 	E.ENCOBERTO: [0.95, 0.0, 0.0, 0.1, 0.3, 0.68],
 	E.NEBLINA: [0.5, 0.0, 0.0, 0.7, 0.1, 0.78],
 	E.NEVOA_BAIXA: [0.3, 0.0, 0.0, 0.45, 0.08, 0.88],
-	E.GAROA: [0.8, 0.22, 0.0, 0.22, 0.2, 0.74],
-	E.CHUVA_LEVE: [0.85, 0.42, 0.0, 0.15, 0.3, 0.7],
-	E.CHUVA: [0.92, 0.7, 0.0, 0.18, 0.4, 0.62],
-	E.CHUVA_FORTE: [1.0, 1.0, 0.0, 0.25, 0.55, 0.52],
-	E.TEMPESTADE: [1.0, 1.0, 0.0, 0.3, 0.9, 0.42],
+	E.GAROA: [0.8, 0.22, 0.0, 0.22, 0.2, 0.82],
+	E.CHUVA_LEVE: [0.85, 0.42, 0.0, 0.15, 0.3, 0.8],
+	E.CHUVA: [0.92, 0.7, 0.0, 0.18, 0.4, 0.76],
+	E.CHUVA_FORTE: [1.0, 1.0, 0.0, 0.25, 0.55, 0.7],
+	E.TEMPESTADE: [1.0, 1.0, 0.0, 0.3, 0.9, 0.58],
 	E.VENTANIA: [0.55, 0.0, 0.0, 0.0, 1.0, 0.85],
-	E.NEVE_LEVE: [0.85, 0.0, 0.5, 0.2, 0.2, 0.78],
-	E.NEVE_FORTE: [1.0, 0.0, 1.0, 0.4, 0.5, 0.62],
+	E.NEVE_LEVE: [0.85, 0.0, 0.5, 0.2, 0.2, 0.9],
+	E.NEVE_FORTE: [1.0, 0.0, 1.0, 0.4, 0.5, 0.86],
 	E.GEADA: [0.2, 0.0, 0.0, 0.3, 0.05, 0.95],
 }
 ## Vizinhos de cada estado: [próximo, peso]. Só há mudanças coerentes; o peso de ficar no mesmo estado é alto,
@@ -248,6 +248,16 @@ func _process(delta: float) -> void:
 		_lamp_t = maxf(_lamp_t, 4.0)
 
 
+## A precipitação vira neve quando está frio, e a neve vira chuva quando esquenta.
+static func pela_temperatura(param: Array, temp: float) -> void:
+	if temp <= 0.5 and float(param[1]) > 0.0:
+		param[2] = float(param[1]) * 0.9
+		param[1] = 0.0
+	elif temp > 3.0 and float(param[2]) > 0.0:
+		param[1] = float(param[2]) * 0.8
+		param[2] = 0.0
+
+
 func _atualizar(tudo: bool) -> void:
 	if regiao_de.is_valid() and jogador != null and is_instance_valid(jogador):
 		var nome: String = str(regiao_de.call(jogador.global_position))
@@ -263,19 +273,13 @@ func _atualizar(tudo: bool) -> void:
 		e = forcado
 	else:
 		forcado = -1
-	var frio := temperatura <= 0.5
-	# a precipitação vira neve quando está frio (e a neve vira chuva quando esquenta)
 	var param: Array = PARAMS[e].duplicate()
 	if bioma == B.INTERIOR:
 		param = [0.0, 0.0, 0.0, 0.0, 0.0, 1.0]
 	else:
 		# clima forçado (GM) vale como foi pedido: neve é neve mesmo no calor
-		if forcado < 0 and frio and float(param[1]) > 0.0:
-			param[2] = float(param[1]) * 0.9
-			param[1] = 0.0
-		elif forcado < 0 and not frio and float(param[2]) > 0.0 and temperatura > 3.0:
-			param[1] = float(param[2]) * 0.8
-			param[2] = 0.0
+		if forcado < 0:
+			pela_temperatura(param, temperatura)
 		param[4] = clampf(float(param[4]) * float(PERFIL[bioma].vento), 0.0, 1.0)
 		param[3] = clampf(float(param[3]) * (0.7 + float(PERFIL[bioma].u)) * (1.2 if est == 3 or est == 2 else 1.0), 0.0, 1.0)
 	_alvo = param
