@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.27.22",
+  "data": "2026-12-26",
+  "titulo": "Ciclopes e chefes de guerra",
+  "itens": [
+   "Gigante da Geleira, Ciclope Jovem, Polifemo e Vigia dos Segundos refeitos em alta, cada um com seu corpo",
+   "Chefe Orc, Lorde Orc, Capitão Grumak e Guardião do Eco com armaduras e armas próprias",
+   "Zugra, a xamã de chifres com cajado de crânios, e o Carrasco Etéreo encapuzado"
+  ]
+ },
+ {
   "versao": "0.27.21",
   "data": "2026-12-26",
   "titulo": "Golens, colossos e gigantes",
