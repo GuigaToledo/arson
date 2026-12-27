@@ -260,3 +260,31 @@ Decisão do dono em aberto: aumentar o dano do Druida; um clique só na missão 
 - **CV. Jogo inteiro em alta (26/12, 04:00, depois do CU).** "após os monstros verifique no jogo se tem algo em baixa resolução para fazer em alta também além dos monstros e faça os em alta, quero o jogo inteiro em alta resolução".
   - **CU também vale para os summons do Necromancer (26/12, 04:10).** "esse lance de alta resolução nos monstros tambem se aplica a magia de summons do necromancer. quero 100% do jogo em alta resolução". (Levantar os Mortos, Mago Esqueleto, Chamado, Ceifador, Rei do Abismo e o resto do exército.)
 - **CW. Monstros novos de verdade (26/12, 04:15, junto com o CU).** "aproveite que vai mecher nos monstros e dê uma evoluida no vizual deles, deixe mais realista e mais diabolico, quero monstros que realmente assustem e pareçam monstros de verdade, condizente com o que eles são, tem muito dos monstros que sao reaproveitamento do skin de outro, e acho isso feio, quero cada um com suas propias caracteristicas, seu propio estilo de corpo, vestimenta, movimentos e ataques e etc, vamos melhorar em tudo que pudermos esses monstros".
+- 27/12 00:20: comparativo antes/depois de todos os monstros com fotos
+- 27/12: dono cobrou comparativo do que mudou/falta em cada monstro e pesquisa de referencias graficas nos jogos citados (Diablo)
+
+## Monstros: avaliação do dono em 27/12 (vale acima de tudo que foi feito antes)
+Queixas gerais: sem musculatura (só osso e pele), rosto e detalhes confusos, quadrúpedes com focinho comprido de galgo, sem referência de canino, felino ou réptil, nada polido. Pedras viraram pilha de blocos com textura confusa. Caveiras no slime não fazem sentido: slime é gosma.
+FICAM, mas melhorar com referência:
+- Rei Goblin: definir mais, menos confuso
+- Gigante Musgoso: mais músculo, rosto definido, ajustar a barba, musgo pelo corpo
+- Vorash: polir; ajustar a espada na mão
+- Todos os esqueletos: mais resolução no corpo e no rosto; usar o esqueleto do jogador como referência
+- Cavaleiro Negro, Malakar e Cronos: trocar a espada esquisita
+- Corpo do Espírito Escuro vai para o Mago Sombrio; o Espírito volta a ser como era antes
+- Cultista: polir para entender cada parte
+- Capitão Korvo: rosto definido e tons que separem o corpo da roupa
+- Cão Infernal: mais parecido com cachorro
+- Aranhas: ok; tirar pedra, cristal e afins; definir o rosto
+- Cobras: tirar cristais; escamas definidas e polidas
+- Lagarta e boneco de treino: ok
+- Dragão: trazer as características de réptil; no jogo o desenho dele está quebrado (não se forma na tela), corrigir
+REFAZER 100%: todo monstro não citado acima.
+ANTES DE DESENHAR: painel de referências (lista de jogos citados + imagens por monstro); o dono escolhe quais usar.
+
+### Referências escolhidas pelo dono (27/12). Numeração do painel comparativo-monstros
+Goblin: Hobgoblin (D&D) | Lanceiro: Kobold (D&D) | Goblin Xamã: Fallen Shaman (Diablo) | Orc: Orog (D&D) | Chefes orcs: The Butcher (D4) | Trolls: Frost Troll (Skyrim) | Ogros: Ogre (D&D) | Yeti: Yeti (D&D) | Gigantes: Stone giant (D&D) | Minotauros: Minotaur (D&D) | Demônios: Pit fiend (D&D) | Demônio Menor: Imp (D&D) | Esqueletos: Skeleton (WoW), Skeleton warrior (D&D) | Lich/Necromante/Lamento: Acererak (D&D) | Cavaleiros de gelo: Lich King (WoW) | Fantasma/Espírito/Ceifador: Specter (D&D) | Cultista: Dark Cultist (Diablo) | Mago Sombrio: Necromancer (D&D) | Druida/Morwen: Spriggan Matron (Skyrim), Blightlord (D&D) | Bandidos: Rogue (WoW), Assassin (D&D) | Zumbi/Carniçal: Zombie (D&D) | Lobos: Arctic wolf (real) | Lobos de chifre: Worg (WoW) | Cão Infernal: Hell hound (D&D) | Urso: Grizzly (real) | Pantera/Onça: Leopard (real), Panther (D&D) | Rato: Black rat (real) | Aranhas: Brachypelma hamorii (real) | Cobras: King cobra (real) | Morcegos: Pteropus (real) | Lagarta: Chaurus (Skyrim) | Slimes: Ochre jelly (D&D) | Golens: Earth elemental (D&D) | Golens de lava: Ragnaros (WoW) | Gárgula: Gargoyle (Diablo) | Dragões: Deathwing, Onyxia (WoW), Dragon (Skyrim), Red dragon (D&D) | Chefes finais: Malthael, Lilith (Diablo), Sindragosa (WoW), Tarrasque, Dracolich (D&D) | Máscara tribal: Witch doctor (WoW)
+SEM ESCOLHA: Rei Goblin, Orc Xamã e Zug'ra, Ciclopes, Gigante Musgoso, Cavaleiro Negro/Malakar/Cronos, Capitão Korvo.
+Pedido: mais imagens de vários ângulos e corpo inteiro; fazer o mais parecido possível em alta e mostrar; lista dos não citados; lista do que falta verificar.
+
+- 27/12: orc piloto (gerador 3D no PC) APROVADO como padrão para refazer os outros monstros escolhidos.
