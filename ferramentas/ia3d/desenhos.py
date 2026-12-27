@@ -1,0 +1,48 @@
+# desenha monstros com o Z-Image no PC. uso: desenhos.py nome[,nome] [sementes] [lado]
+import subprocess,sys,os,time
+os.chdir(os.path.dirname(os.path.abspath(__file__))); os.makedirs('desenhos',exist_ok=True)
+E2=" Dark fantasy horror game creature, ultra detailed realistic 3D sculpt render, sharply defined face, crisp separation between skin, cloth and metal, even soft studio lighting, plain light grey background, the whole body visible with margin around it, no ground shadow, no text."
+H="Full body front view of a single {}. Standing upright facing the camera in a symmetrical A-pose, both arms straight and lowered diagonally away from the hips, open space between arms and body, legs apart, empty hands, head up looking forward."
+Q="Full body exact side profile view of a single {}. Standing still facing right, all four legs separated and clearly visible, tail visible, head raised."
+G="Exact side view of a single {}, vertical, whole weapon visible, no hands."
+D={
+'machado':G.format("massive brutal orc two-handed battle axe, thick dark wood haft wrapped in leather with iron rings, one huge jagged forged dark iron blade with a notched cutting edge stained with dried blood, short back spike"),
+'goblin':H.format("hobgoblin soldier, brutal beast-like goblinoid face with wide flat bat-like nose, deep wrinkled snarl, big lower fangs, heavy bony brow, small yellow eyes, long ragged pointed ears, dark brownish orange leathery skin with scars and warts, hunched thick neck, sinewy muscular arms, black topknot, battered layered dark red and rusty iron lamellar armor, worn steel shoulder plates, leather belts, iron greaves"),
+'goblin_lanceiro':H.format("kobold warrior, small lean reptile humanoid with a short dog-like dragon snout, small back-swept horns, glowing orange eyes, rust red scales with pale belly plates, sinewy muscled limbs, clawed three-toed feet, thin tail, ragged leather harness, bone shoulder plate, torn loincloth"),
+'goblin_xama':H.format("small demonic goblin shaman, bright crimson skin, lean defined muscles, tall horned headdress of bones and feathers, wide fanged grin, pointed ears, yellow eyes, bone necklace, spiked leather shoulders, shaggy fur leggings, ragged loincloth"),
+'chefe_orc':H.format("gigantic butcher demon, enormous fat and muscular body, pale flesh covered with crude stitches and scars, bull-like horns curving upward, brutal pig-like tusked face with small burning eyes, crossed leather straps over a huge belly, blood stained leather apron, hooks and chains at the belt, iron bracers"),
+'troll':H.format("frost troll, ape-like brute, broad flat face with three small eyes and wide fanged underbite, shaggy pale grey mane around neck and shoulders, bare muscular chest, extremely long thick arms ending in huge claws, short strong legs"),
+'ogro':H.format("ogre, towering brute with sloping massive shoulders, thick fat belly over heavy muscle, small bald head sunk between the shoulders, dull yellowish warty skin, crooked underbite teeth, tiny angry eyes, patched animal hides, thick rope belt, iron wrist bands"),
+'yeti':H.format("yeti, towering and heavy, thick shaggy snow white fur over the whole body, bare dark blue grey face, chest center, hands and feet, short dark curved ram horns, roaring fanged mouth, pale icy eyes, long black claws"),
+'gigante':H.format("stone giant, tall lean chiseled body with very defined muscles, smooth slate grey stone-like skin with fine cracks, bald gaunt solemn face, deep set black eyes, simple rough hide kilt, stone bracers"),
+'minotauro':H.format("minotaur, massive detailed bull head with long curved horns, iron nose ring, flared nostrils, furious eyes, dark brown fur on head shoulders and legs, huge bare muscular human torso, hoofed legs, wide iron and leather belt, studded leather harness, cloth kilt"),
+'demonio':H.format("pit fiend devil lord, enormous muscular body with dark red scales, great curved horns, snarling fanged devil face with burning orange eyes, heavy black iron plates on shoulders, waist and shins, clawed hands, small folded bat wings behind the shoulders"),
+'demonio_menor':H.format("imp, small skinny devil with sinewy dark red body, long pointed ears, small horns, wicked grin with needle teeth, glowing yellow eyes, small folded bat wings, thin tail, clawed hands and feet"),
+'esqueleto':H.format("undead human skeleton, anatomically correct aged ivory bones, full ribcage, spine and pelvis, cracked skull with deep dark eye sockets and complete teeth, shreds of rotten cloth hanging from the pelvis"),
+'esqueleto_guerreiro':H.format("undead skeleton warrior, anatomically correct aged bones, cracked skull under an old dented iron and bronze helmet, broken steel breastplate showing ribs, one steel pauldron, ragged dark red cloth, iron greaves"),
+'lich':H.format("ancient lich archmage, dried mummified skull face with glowing green eyes, tall crown of twisted horns and spikes, layered black and purple ornate robes with tarnished gold trim, wide ribbed collar, bony hands with rings"),
+'cavaleiro_gelo':H.format("frozen death knight king, full ornate dark steel plate armor with pale gold edges and frost, helmet with a tall jagged crown and narrow glowing blue eyes, large skull pauldrons, long pale hair, fur collar, ragged dark cape"),
+'fantasma':"Full body front view of a single floating spectre, gaunt skeletal torso with stretched skin, screaming hollow face, long thin clawed arms lowered away from the body, no legs, the lower body is a long trailing shroud of torn cloth and exposed spine, pale spectral blue green color.",
+'cultista':H.format("dark cultist, pointed deep hood, iron half mask, pale scarred jaw visible, long deep purple and crimson robe split at the legs with an ornate gold plated panel down the front, leather straps, bandaged forearms, boots"),
+'mago_sombrio':H.format("necromancer mage, gaunt pale man with visible stern face and dark sunken eyes, open black hood, layered black robe with bone ornaments, leather belts with vials and small skulls, silver clasps, black gloves"),
+'druida':H.format("corrupted forest spriggan matron, humanoid body of twisted pale bark and roots with visible carved muscles, wooden mask-like female face, glowing amber eyes, crown of thorny antler branches, long twig claws, moss and fungus patches"),
+'bandido':H.format("rogue assassin, athletic man, dark hood, lower face covered by a cloth mask, fierce visible eyes, layered black and brown leather armor with many buckles, belts, pouches and throwing knives, bracers, high boots, short cape"),
+'zumbi':H.format("rotting zombie man, grey green decayed flesh with visible muscle fibers, exposed ribs on one side, torn cheek showing teeth, milky eyes, patches of hair, torn dirty linen shirt and trousers, bare feet"),
+'lobo':Q.format("arctic wolf, real wolf anatomy, broad short muzzle, thick neck, deep chest, strong legs, big paws, dense white grey fur, amber eyes"),
+'lobo_chifre':Q.format("monstrous worg, giant wolf with massive hunched shoulders and thick dark mane, broad short muzzle with huge fangs, two short bone horns, muscular legs with big claws, scars, dark brown fur"),
+'cao_infernal':Q.format("hell hound, muscular mastiff-like dog, broad short muzzle with fangs and ember glow inside the mouth, charcoal black skin with glowing red cracks, spiky short mane, strong defined legs"),
+'urso':Q.format("grizzly bear, real bear anatomy, big shoulder hump, thick brown fur, long claws, roaring mouth"),
+'pantera':Q.format("black panther, real big cat anatomy, short rounded cat head, sleek defined muscles, glossy black fur, green eyes, long tail"),
+'onca':Q.format("leopard, real big cat anatomy, short rounded cat head, golden fur with black rosettes, defined muscles, long tail"),
+'rato':Q.format("giant black rat, real rat anatomy, pointed snout with whiskers and incisors, round ears, coarse black fur, long bare tail"),
+}
+import d2; D.update(d2.D)
+if __name__=='__main__':
+    L0=[x for x in open('fila.txt',encoding='utf8').read().split()] if sys.argv[1]=='fila' else sys.argv[1].split(',')
+    for n in L0:
+        for s in (sys.argv[2] if len(sys.argv)>2 else '5').split(','):
+            f=f'desenhos/{n}_{s}.png'; t=time.time(); L=sys.argv[3] if len(sys.argv)>3 else '1024'
+            if os.path.exists(f): continue
+            r=subprocess.run([os.path.abspath('zimage/prog/sd-cli.exe'),'--diffusion-model','zimage/zimage.gguf','--llm','zimage/qwen.gguf','--vae','zimage/vae.safetensors','-p',D[n]+E2,'-o',f,'--steps','9','--cfg-scale','1.0','-W',L,'-H',L,'-s',s,'--offload-to-cpu','--diffusion-fa','--vae-tiling'],capture_output=True,text=True,errors='replace')
+            print(n,s,'ok' if os.path.exists(f) else 'FALHOU '+(r.stdout+r.stderr)[-1500:],'%ds'%(time.time()-t),flush=True)
+            if not os.path.exists(f): sys.exit(1)

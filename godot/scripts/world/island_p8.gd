@@ -1349,6 +1349,15 @@ func _teste_corpos() -> void:
 	var b: int = tem.call()
 	await volta.call(alvo.global_position + Vector2(300, 0), 6.0)
 	var v2: bool = not alvo.corpo_depois and alvo.visual.visible and alvo.visual.body_item != null
+	# folha .png velha ao lado da .webp: o jogo abre a .png com os recortes da outra e o bicho sai em pedaços (dragão, 0.27.15 a 0.27.24)
+	for t2 in Monster.TYPES:
+		var sj := str(Monster.TYPES[t2].get("sprite", ""))
+		for an in (JSON.parse_string(FileAccess.get_file_as_string(sj)).anims if sj != "" and FileAccess.file_exists(sj) else {}):
+			var ba := sj.get_base_dir() + "/" + str(an)
+			if ResourceLoader.exists(ba + ".png") and ResourceLoader.exists(ba + ".webp"):
+				fora.append("%s com folha dupla: %s" % [t2, an])
+	if not fora.is_empty():
+		print("FORA: ", ", ".join(fora))
 	print("CORPOS %s: %s perto %s, longe largou %s, saiu %d (%d -> %d), de volta %s" % ["OK" if fora.is_empty() and v1 and largou and saiu > 0 and v2 else "FALHOU", alvo.mtype, v1, largou, saiu, a, b, v2])
 	player.global_position = casa
 	get_tree().quit()

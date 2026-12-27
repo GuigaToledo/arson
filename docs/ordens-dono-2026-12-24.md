@@ -288,3 +288,5 @@ SEM ESCOLHA: Rei Goblin, Orc Xamã e Zug'ra, Ciclopes, Gigante Musgoso, Cavaleir
 Pedido: mais imagens de vários ângulos e corpo inteiro; fazer o mais parecido possível em alta e mostrar; lista dos não citados; lista do que falta verificar.
 
 - 27/12: orc piloto (gerador 3D no PC) APROVADO como padrão para refazer os outros monstros escolhidos.
+
+- 27/12 (03:45): "religa o check e começa os dragoes e os chefes"; "com as referencias sempre que for mudança grafica apartir de agora" (REGRA FIXA).

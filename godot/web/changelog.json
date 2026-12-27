@@ -1,5 +1,13 @@
 [
  {
+  "versao": "0.27.25",
+  "data": "2026-12-27",
+  "titulo": "Dragões inteiros na tela",
+  "itens": [
+   "Corrigido: os dragões apareciam em pedaços e não se formavam na tela. O jogo misturava os desenhos antigos com os novos."
+  ]
+ },
+ {
   "versao": "0.27.24",
   "data": "2026-12-27",
   "titulo": "Orc Guerreiro novo",
