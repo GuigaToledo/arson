@@ -199,6 +199,23 @@ class Corpo:
                  "R_coxa": (-0.28, -1.0, 0.1), "R_canela": (-0.5, -1.0, 0.03)}
         self.aplicar(self.mistura([(0.0, pega), (0.17, pega), (0.46, ergue), (0.68, corta), (0.84, corta), (1.0, {})], u))
 
+    def a_talho(self, u):
+        """arma grande: ergue por cima do ombro e desce na frente, com um passo"""
+        ergue = {"R_braco": (0.05, 0.62, 0.62), "R_ante": (-0.10, 1.0, 0.05), "L_braco": (0.35, -0.75, 0.45), "L_ante": (0.75, -0.15, 0.1),
+                 "torce": -24.0, "inclina": -9.0, "cabeca": 6.0, "R_coxa": (-0.15, -1.0, 0.12)}
+        desce = {"R_braco": (0.90, -0.45, 0.12), "R_ante": (0.72, -0.75, -0.12), "L_braco": (-0.35, -0.85, 0.5), "L_ante": (0.15, -0.8, 0.3),
+                 "torce": 26.0, "inclina": 21.0, "cabeca": -8.0, "L_coxa": (0.5, -1.0, 0.12), "L_canela": (0.0, -1.0, 0.03),
+                 "R_coxa": (-0.3, -1.0, 0.1), "R_canela": (-0.55, -1.0, 0.03)}
+        self.aplicar(self.mistura([(0.0, {}), (0.38, ergue), (0.62, desce), (0.78, desce), (1.0, {})], u))
+
+    def a_varre(self, u):
+        """arma grande: puxa para o lado de fora e varre na altura da barriga"""
+        puxa = {"R_braco": (-0.45, -0.45, 0.85), "R_ante": (0.05, -0.55, 0.85), "L_braco": (0.45, -0.75, 0.35), "L_ante": (0.8, -0.3, 0.0),
+                "torce": -42.0, "inclina": 4.0}
+        varre = {"R_braco": (0.92, -0.42, 0.05), "R_ante": (0.72, -0.35, -0.62), "L_braco": (-0.4, -0.8, 0.55), "L_ante": (0.0, -0.8, 0.4),
+                 "torce": 40.0, "inclina": 13.0, "L_coxa": (0.4, -1.0, 0.14), "L_canela": (0.0, -1.0, 0.03), "R_coxa": (-0.25, -1.0, 0.12), "R_canela": (-0.45, -1.0, 0.03)}
+        self.aplicar(self.mistura([(0.0, {}), (0.36, puxa), (0.64, varre), (0.78, varre), (1.0, {})], u))
+
     def a_kick(self, u):
         g = self.guarda_alta()
         joelho = dict(g, R_coxa=(0.85, -0.5, 0.06), R_canela=(-0.15, -1.0, 0.02), inclina=-6.0)

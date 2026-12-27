@@ -1,5 +1,13 @@
 [
  {
+  "versao": "0.27.29",
+  "data": "2026-12-27",
+  "titulo": "Golpes de machado novos",
+  "itens": [
+   "O Orc, o Chefe Orc e o Minotauro agora erguem o machado e descem na frente, e também varrem para o lado."
+  ]
+ },
+ {
   "versao": "0.27.28",
   "data": "2026-12-27",
   "titulo": "Dragão Rubro, Chefe Orc, Minotauro e Esqueleto novos",

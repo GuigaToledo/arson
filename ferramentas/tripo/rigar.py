@@ -188,7 +188,18 @@ bpy.context.view_layer.objects.active = corpo
 bpy.ops.object.modifier_apply(modifier=m.name)
 sem = [v.index for v in corpo.data.vertices if sum(g.weight for g in v.groups) < 0.01]
 if sem:
-    corpo.vertex_groups.get("Spine01").add(sem, 1.0, "REPLACE")
+    # ponta solta (garra, espinho) copia o peso do ponto mais próximo que tem osso
+    from mathutils.kdtree import KDTree
+    fora = set(sem)
+    kd = KDTree(len(corpo.data.vertices))
+    for v in corpo.data.vertices:
+        if v.index not in fora:
+            kd.insert(v.co, v.index)
+    kd.balance()
+    for i in sem:
+        j = kd.find(corpo.data.vertices[i].co)[1]
+        for g in [(g.group, g.weight) for g in corpo.data.vertices[j].groups]:
+            corpo.vertex_groups[g[0]].add([i], g[1], "REPLACE")
 print("CORPO sem peso", len(sem), "de", len(corpo.data.vertices))
 bpy.data.objects.remove(proxy)
 # peças duras (espada na cintura etc.): o que cai dentro do polígono (pixels da foto) segue um só osso

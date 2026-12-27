@@ -377,6 +377,10 @@
 ],
 "arma_modelo": {
 "modelo": "../orc/hd/machado_tex.glb"
+},
+"anim_de": {
+"punch": "talho",
+"kick": "varre"
 }
 },
 "minotauro": {
@@ -386,9 +390,9 @@
 "passo": 21,
 "quadro": 880,
 "previa_dirs": [
-"S",
+"E",
 "SE",
-"NW"
+"S"
 ],
 "qualidade": 90,
 "sombra": [
@@ -397,7 +401,52 @@
 ],
 "arma_modelo": {
 "modelo": "../orc/hd/machado_tex.glb"
+},
+"anim_de": {
+"punch": "talho",
+"kick": "varre"
 }
+},
+"orc": {
+"modelo": "../orc/hd/orc_rig.glb",
+"alt": 1.95,
+"abre": 0.38,
+"passo": 22,
+"quadro": 700,
+"previa_dirs": [
+"S",
+"SE",
+"NW"
+],
+"qualidade": 90,
+"sombra": [
+33,
+14
+],
+"arma_modelo": {
+"modelo": "../orc/hd/machado_tex.glb"
+},
+"anim_de": {
+"punch": "talho",
+"kick": "varre"
+}
+},
+"troll": {
+"modelo": "troll/rig.glb",
+"alt": 2.3,
+"abre": 0.38,
+"passo": 24,
+"quadro": 760,
+"previa_dirs": [
+"S",
+"SE",
+"NW"
+],
+"qualidade": 90,
+"sombra": [
+36,
+15
+]
 }
 }
 }
