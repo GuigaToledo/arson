@@ -2095,12 +2095,7 @@
    "orelhas": true,
    "presas": true,
    "glow_eyes": true,
-   "bulk": 1.4,
-   "tinta": [
-    0.9,
-    0.9,
-    0.82
-   ]
+   "bulk": 1.4
   },
   "body": "humano",
   "items": [
@@ -2166,7 +2161,8 @@
    "terra",
    "fogo"
   ],
-  "sprite": "res://assets/monstros/orc/sprites.json"
+  "sprite": "res://assets/monstros/chefe_orc/sprites.json",
+  "familia": "orc"
  },
  "ciclope_jovem": {
   "categoria": "comum",
@@ -2192,12 +2188,7 @@
    "hair": "#3a2a1a",
    "eyes": "#3a7aff",
    "olho_unico": true,
-   "bulk": 1.4,
-   "tinta": [
-    1.08,
-    1.02,
-    0.9
-   ]
+   "bulk": 1.4
   },
   "body": "humano",
   "items": [
@@ -2242,7 +2233,8 @@
    "fogo",
    "lava"
   ],
-  "sprite": "res://assets/monstros/ciclope/sprites.json"
+  "sprite": "res://assets/monstros/ciclope_jovem/sprites.json",
+  "familia": "ciclope"
  },
  "ciclope": {
   "categoria": "comum",
@@ -2930,12 +2922,7 @@
    "eyes": "#ffb03a",
    "olho_unico": true,
    "glow_eyes": true,
-   "bulk": 1.4,
-   "tinta": [
-    0.8,
-    0.75,
-    0.72
-   ]
+   "bulk": 1.4
   },
   "body": "humano",
   "items": [
@@ -3007,7 +2994,8 @@
    "lava",
    "terra"
   ],
-  "sprite": "res://assets/monstros/ciclope/sprites.json"
+  "sprite": "res://assets/monstros/polifemo/sprites.json",
+  "familia": "ciclope"
  },
  "dragao_rubro": {
   "categoria": "dragao",
@@ -4974,18 +4962,14 @@
    "under": "#2a1a10",
    "hair": "#1a1208",
    "eyes": "#ff2a1a",
-   "glow_eyes": true,
-   "tinta": [
-    1.2,
-    0.85,
-    0.7
-   ]
+   "glow_eyes": true
   },
   "body": "humano",
   "chefe": true,
   "respawn": 300,
   "sem_teto": true,
-  "sprite": "res://assets/monstros/orc/sprites.json"
+  "sprite": "res://assets/monstros/lorde_orc/sprites.json",
+  "familia": "orc"
  },
  "dragao_vendaval": {
   "categoria": "dragao",
@@ -6332,12 +6316,7 @@
    "eyes": "#ff5a1a",
    "orelhas": true,
    "presas": true,
-   "bulk": 1.4,
-   "tinta": [
-    1.35,
-    0.75,
-    0.7
-   ]
+   "bulk": 1.4
   },
   "body": "humano",
   "items": [
@@ -6377,10 +6356,11 @@
   "resiste": [
    "terra"
   ],
-  "sprite": "res://assets/monstros/orc/sprites.json",
+  "sprite": "res://assets/monstros/capitao_grumak/sprites.json",
   "chefe": true,
   "respawn": 300,
-  "golpe": "lorde_orc"
+  "golpe": "lorde_orc",
+  "familia": "orc"
  },
  "skoll_inverno": {
   "categoria": "chefe",
@@ -7231,12 +7211,7 @@
    "orelhas": true,
    "presas": true,
    "glow_eyes": true,
-   "bulk": 1.4,
-   "tinta": [
-    1.1,
-    0.85,
-    1
-   ]
+   "bulk": 1.4
   },
   "body": "humano",
   "items": [
@@ -7293,10 +7268,11 @@
    "fogo",
    "lava"
   ],
-  "sprite": "res://assets/monstros/orc_xama/sprites.json",
+  "sprite": "res://assets/monstros/zugra_xama/sprites.json",
   "chefe": true,
   "respawn": 300,
-  "golpe": "lich_mortecinza"
+  "golpe": "lich_mortecinza",
+  "familia": "orc_xama"
  },
  "gorr_ogro": {
   "categoria": "chefe",
@@ -9064,19 +9040,15 @@
    "under": "#2a1a10",
    "hair": "#1a1208",
    "eyes": "#ff2a1a",
-   "glow_eyes": true,
-   "tinta": [
-    1.3,
-    1.1,
-    0.7
-   ]
+   "glow_eyes": true
   },
   "body": "humano",
   "chefe": true,
   "respawn": 600,
   "sem_teto": true,
-  "sprite": "res://assets/monstros/orc/sprites.json",
-  "golpe": "golem_ancestral"
+  "sprite": "res://assets/monstros/guardiao_do_eco/sprites.json",
+  "golpe": "golem_ancestral",
+  "familia": "orc"
  },
  "matriarca_ressonante": {
   "categoria": "chefe",
@@ -9541,12 +9513,7 @@
    "eyes": "#ffb03a",
    "olho_unico": true,
    "glow_eyes": true,
-   "bulk": 1.4,
-   "tinta": [
-    0.8,
-    1.2,
-    1.6
-   ]
+   "bulk": 1.4
   },
   "body": "humano",
   "items": [
@@ -9616,9 +9583,10 @@
    "lava",
    "terra"
   ],
-  "sprite": "res://assets/monstros/ciclope/sprites.json",
+  "sprite": "res://assets/monstros/vigia_dos_segundos/sprites.json",
   "sem_teto": true,
-  "golpe": "polifemo"
+  "golpe": "polifemo",
+  "familia": "ciclope"
  },
  "rainha_cristalina": {
   "categoria": "chefe",
@@ -9862,12 +9830,7 @@
    "eyes": "#ff5a1a",
    "orelhas": true,
    "presas": true,
-   "bulk": 1.4,
-   "tinta": [
-    0.6,
-    0.6,
-    1.3
-   ]
+   "bulk": 1.4
   },
   "body": "humano",
   "items": [
@@ -9907,11 +9870,12 @@
   "resiste": [
    "terra"
   ],
-  "sprite": "res://assets/monstros/orc/sprites.json",
+  "sprite": "res://assets/monstros/carrasco_etereo/sprites.json",
   "chefe": true,
   "respawn": 600,
   "golpe": "lorde_orc",
-  "sem_teto": true
+  "sem_teto": true,
+  "familia": "orc"
  },
  "lamina_sem_rosto": {
   "categoria": "chefe",
@@ -10269,20 +10233,16 @@
    "under": "#5a8aa8",
    "hair": "#ffffff",
    "eyes": "#2a8aff",
-   "glow_eyes": true,
-   "tinta": [
-    0.85,
-    1.2,
-    1.5
-   ]
+   "glow_eyes": true
   },
   "body": "humano",
   "el": "agua",
   "sem_teto": true,
-  "sprite": "res://assets/monstros/cavaleiro/sprites.json",
+  "sprite": "res://assets/monstros/gigante_da_geleira/sprites.json",
   "chefe": true,
   "respawn": 600,
-  "golpe": "golem_ancestral"
+  "golpe": "golem_ancestral",
+  "familia": "cavaleiro"
  },
  "ogro_de_gelo_negro": {
   "categoria": "chefe",
