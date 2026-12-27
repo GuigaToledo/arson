@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.27.28",
+  "data": "2026-12-27",
+  "titulo": "Dragão Rubro, Chefe Orc, Minotauro e Esqueleto novos",
+  "itens": [
+   "O Dragão Rubro ganhou corpo próprio, com escamas, chifres e asas que batem no voo.",
+   "O Chefe Orc e o Minotauro foram refeitos em alta qualidade e agora lutam com machado.",
+   "O Esqueleto foi refeito osso por osso em alta qualidade."
+  ]
+ },
+ {
   "versao": "0.27.27",
   "data": "2026-12-27",
   "titulo": "Lobo e goblin novos",
