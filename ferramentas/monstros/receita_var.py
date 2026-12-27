@@ -115,7 +115,7 @@ V = {
  "aranha_eco": ("bichos:aranha", dict(pele=("#5a5684", .9), veia=("#9a8aff", 1.2)), lambda m: cristais(m, 14, "#8a7af0", (.10, .24), .7, costas, 3, 2)),
  "aranha_sombria": ("bichos:aranha", dict(pele=("#14121c", 1.), liso=("#0c0a12", .9), alfa=.6), lambda m: espinhos(m, 60, "#0b0910", (.10, .30), None, 5)),
  "aranha_gelida": ("bichos:aranha", dict(pele=("#b4d4e2", .92), liso=("#9cc4d8", .8)), lambda m: gelo(m, 70, (.06, .20))),
- "aranha_caos": ("bichos:aranha", dict(pele=("#3a1450", .9), veia=("#ff3ca0", 1.6)), lambda m: (cristais(m, 12, "#ff4ab0", (.08, .26), .9, costas, 6, 2), espinhos(m, 24, "#180820", (.08, .24), None, 8))),
+ "aranha_caos": ("bichos:aranha", dict(pele=("#3a1450", .9), veia=("#c40838", 1.6)), lambda m: (cristais(m, 18, "#6a0a34", (.08, .26), .2, costas, 6, 3, "#12020a"), espinhos(m, 24, "#180820", (.08, .24), None, 8))),
  # lobos
  "lobo_caverna": ("feras:lobo", dict(pele=("#2b2730", .8), liso=("#241f28", .7)), lambda m: (forma(m, bf=(1.2, 1.2, 1.), ombro=(1.12, 1., 1.1)), espinhos(m, 14, "#9a8a68", (.07, .15), costas))),
  "matriarca_uivante": ("feras:lobo", dict(pele=("#b8bcc8", .8), liso=("#b4b8c4", .75)), lambda m: (forma(m, ombro=(1.15, 1., 1.15), pesc=(1.25, 1.1, 1.25)), chifres(m, "#8c846e", .22, .5, .022))),
@@ -126,7 +126,7 @@ V = {
  "lobo_eterno": ("feras:lobo", dict(pele=("#5a88a8", .9), liso=("#79a8c4", .8)), lambda m: gelo(m, 90, (.06, .20))),
  "matriarca_ressonante": ("feras:lobo", dict(pele=("#5c6084", .85), liso=("#747aa4", .75), veia=("#a08cff", 1.2)), lambda m: (forma(m, pesc=(1.2, 1.1, 1.2)), cristais(m, 16, "#9a88ff", (.10, .28), .7, costas, 3, 2))),
  "senhor_da_nevasca": ("feras:lobo_chifre", dict(pele=("#cfdde8", .85), liso=("#d4e2ea", .8)), lambda m: gelo(m, 80, (.08, .28), costas)),
- "lobo_da_entropia": ("feras:lobo_chifre", dict(pele=("#1e1028", .95), liso=("#22142e", .85), veia=("#ff3c78", 1.6)), lambda m: (forma(m, bf=(1., 1., 1.1)), cristais(m, 10, "#ff4a80", (.08, .24), .9, costas, 5, 2))),
+ "lobo_da_entropia": ("feras:lobo_chifre", dict(pele=("#1e1028", .95), liso=("#22142e", .85), veia=("#c40838", 1.6)), lambda m: (forma(m, bf=(1., 1., 1.1)), cristais(m, 15, "#6a0a34", (.08, .24), .2, costas, 5, 3, "#12020a"))),
  "onca": ("feras:felino", dict(pele=("#a8702a", .9), manchas="#140a06"), lambda m: forma(m, ombro=(1.15, 1., 1.1), quadril=(1.1, 1., 1.05))),
  # mortos e magos
  "carnical": ("zumbi", dict(pele=("#6e2f2a", .75), veia=("#1a0508", None)), lambda m: (forma(m, ante=(1.1, 1.1, 1.35), cabeca=(1., 1.15, 1.)), espinhos(m, 26, "#b8a888", (.05, .15), costas))),
@@ -160,7 +160,7 @@ V = {
  "carrasco_etereo": ("gente:bandido", dict(pele=("#7a8aa4", .85), pano=("#20283a", .85), alfa=.55, metal=("#9ab0d4", .7)), lambda m: arma(m, "machado", ".e", cor="#9ab0d8", tam=1.1)),
  "zugra_xama": ("brutos:orc_xama", dict(pele=("#5a2a5a", .7), pano=("#5a0e1a", .8), luz="#ff3a5a"), lambda m: (espinhos(m, 24, "#c0ac84", (.08, .22), alto), chifres(m, "#c0ac84", .34, .8, .030))),
  "guardiao_labirinto": ("colossos:minotauro", dict(pele=("#26201e", .85), liso=("#3a322e", .6), metal=("#8a6a2c", .8)), lambda m: (forma(m, braco=1.12, ombro=1.1), correntes(m, .36, 1.2, 0., 3, "peito"), espinhos(m, 20, "#8a6a2c", (.08, .20), costas))),
- "minotauro_do_caos": ("colossos:minotauro", dict(pele=("#3a1030", .9), veia=("#ff3ca0", 1.5)), lambda m: (cristais(m, 16, "#ff4ab0", (.10, .30), .9, costas, 4, 2), espinhos(m, 30, "#1a0818", (.08, .24), costas, 7))),
+ "minotauro_do_caos": ("colossos:minotauro", dict(pele=("#3a1030", .9), veia=("#c40838", 1.5)), lambda m: (cristais(m, 24, "#6a0a34", (.10, .30), .2, costas, 4, 3, "#12020a"), espinhos(m, 30, "#1a0818", (.08, .24), costas, 7))),
  # cavaleiros, demônios, druidas
  "guerreiro_gelo": ("mortos:cavaleiro", dict(metal=("#7ab0cc", .85), pano=("#24465e", .85), luz="#8ae0ff", liso=("#5a8ca8", .5)), lambda m: gelo(m, 50, (.05, .16), alto)),
  "hrimnir_geleira": ("mortos:cavaleiro", dict(metal=("#a8ccdc", .9), pano=("#3a6a88", .85), luz="#5ac8ff", liso=("#7aa8c0", .5)), lambda m: (forma(m, braco=1.15, peito=(1.1, 1.1, 1.05)), gelo(m, 90, (.10, .32), alto), coroa(m, "#a8e0f8", 9, .28, luz=.4))),
@@ -175,7 +175,7 @@ V = {
  "azghul_caldeira": ("colossos:demonio", dict(pele=("#3a1a12", .85), luz="#ff8a1a", veia=("#ff6a10", 1.4)), lambda m: (forma(m, lombo=(1.2, 1.25, 1.05)), cristais(m, 18, "#ff6a18", (.10, .28), 1.1, costas, 3, 2, "#6a1002"))),
  "vorash_arauto": ("colossos:demonio", dict(pele=("#4a4a52", .85), luz="#ff3020"), lambda m: (espinhos(m, 60, "#8a7a5a", (.10, .32), costas), arma(m, "espada", ".e", cor="#8a2a1a"))),
  "ceifador_etereo": ("mortos:fantasma", dict(pele=("#8aa4b8", .85), pano=("#2a3a50", .85), alfa=.45), lambda m: arma(m, "foice", cor="#a8c4e0", tam=1.)),
- "entropia_mutativa": ("zumbi", dict(pele=("#5a1c5a", .9), veia=("#ff5ac0", 1.5)), lambda m: (forma(m, braco=1.35, ante=1.45, cabeca=1.2), cristais(m, 14, "#ff5ac0", (.08, .28), .9, alto, 4, 2), espinhos(m, 40, "#200a24", (.08, .26), None, 9))),
+ "entropia_mutativa": ("zumbi", dict(pele=("#5a1c5a", .9), veia=("#c40838", 1.5)), lambda m: (forma(m, braco=1.35, ante=1.45, cabeca=1.2), cristais(m, 21, "#6a0a34", (.08, .28), .2, alto, 4, 3, "#12020a"), espinhos(m, 40, "#200a24", (.08, .26), None, 9))),
  "guardiao_temporal": ("pedras:gargula", dict(pano=("#a07c38", .85), luz="#8ae8ff", liso=("#7a5c28", .6)), lambda m: rodas(m, 44, (.08, .22), None)),
  "senhor_das_sombras": ("colossos:demonio", dict(pele=("#12101a", .95), luz="#7a2aff", alfa=.72, veia=("#5a1ad0", .9)), lambda m: (espinhos(m, 90, "#08060e", (.14, .42), costas, 4), coroa(m, "#1a1028", 9, .34))),
  "arauto_sanguineo": ("colossos:demonio", dict(pele=("#7a0a10", .95), luz="#ff2a20", veia=("#ff3020", .8)), lambda m: (forma(m, lombo=(.85, .85, 1.05), ante=(1., 1., 1.12)), espinhos(m, 34, "#d0bc94", (.10, .30), costas, 5))),
@@ -200,7 +200,7 @@ V = {
  "vortice_sanguineo": ("dragao", dict(pele=("#8a0a14", .95), asa=("#c01424", .9), placa=("#d85a50", .7), veia=("#ff2a30", 1.2), alfa=.62), lambda m: (forma(m, meio=(.75, 1., .75)), cresce(m, "asa1", .9), espinhos(m, 40, "#3a0408", (.08, .30), costas))),
  "eco_primordial": ("dragao", dict(pele=("#4a4478", .92), asa=("#7a6ac8", .85), placa=("#c0b4f0", .75), veia=("#a894ff", 1.4)), lambda m: (cristais(m, 40, "#9a88ff", (.12, .40), .8, costas, 3, 3), cresce(m, "asa1", 1.1))),
  "tita_do_gelo_eterno": ("dragao", dict(pele=("#2a4a68", .94), asa=("#5a9ac4", .88), placa=("#a8d0e8", .85), veia=("#6ad0ff", .9)), lambda m: (forma(m, ombro=(1.2, 1.05, 1.12), meio=(1.12, 1., 1.05), bf=(1.15, 1.15, 1.)), gelo(m, 150, (.12, .46), costas), coroa(m, "#b8e8fa", 9, .30, luz=.5))),
- "avatar_do_caos": ("dragao", dict(pele=("#2a0e34", .95), asa=("#6a1260", .88), placa=("#c04a98", .7), veia=("#ff3ca8", 2.)), lambda m: (cristais(m, 30, "#ff4ab4", (.12, .44), 1., costas, 5, 3), espinhos(m, 60, "#12041a", (.12, .40), None, 9), cresce(m, "cabeca", 1.12))),
+ "avatar_do_caos": ("dragao", dict(pele=("#2a0e34", .95), asa=("#6a1260", .88), placa=("#c04a98", .7), veia=("#c40838", 2.)), lambda m: (cristais(m, 45, "#6a0a34", (.12, .44), .2, costas, 5, 4, "#12020a"), espinhos(m, 60, "#12041a", (.12, .40), None, 9), cresce(m, "cabeca", 1.12))),
  "omega_o_fim": ("dragao", dict(pele=("#0e0b0d", .97), asa=("#3a0608", .92), placa=("#8a7a66", .85), veia=("#ff1c10", 1.6)), lambda m: (cresce(m, "asa1", 1.2), cresce(m, "cabeca", 1.15), forma(m, ombro=(1.18, 1.05, 1.12)), espinhos(m, 90, "#c4b494", (.12, .46), costas, 4), chifres(m, "#c4b494", .50, .8, .045), correntes(m, .40, 1.00, -.30, 3, "ombro"))),
 }
 def ankheg(m, e=1.):

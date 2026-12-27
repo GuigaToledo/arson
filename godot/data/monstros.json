@@ -5774,17 +5774,13 @@
    "under": "#5a8aa8",
    "hair": "#ffffff",
    "eyes": "#2a8aff",
-   "glow_eyes": true,
-   "tinta": [
-    1.1,
-    1.5,
-    1.9
-   ]
+   "glow_eyes": true
   },
   "body": "humano",
   "el": "agua",
   "sem_teto": true,
-  "sprite": "res://assets/monstros/cavaleiro/sprites.json"
+  "sprite": "res://assets/monstros/guerreiro_gelo/sprites.json",
+  "familia": "cavaleiro"
  },
  "gigante_musgoso": {
   "categoria": "forte",
@@ -6199,19 +6195,15 @@
    "under": "#3a2014",
    "hair": "#e8d8b0",
    "eyes": "#ff3a1a",
-   "glow_eyes": true,
-   "tinta": [
-    1.15,
-    0.75,
-    0.6
-   ]
+   "glow_eyes": true
   },
   "body": "humano",
   "sem_teto": true,
-  "sprite": "res://assets/monstros/minotauro/sprites.json",
+  "sprite": "res://assets/monstros/guardiao_labirinto/sprites.json",
   "chefe": true,
   "respawn": 300,
-  "golpe": "chefe_orc"
+  "golpe": "chefe_orc",
+  "familia": "minotauro"
  },
  "fenrir_sombrio": {
   "categoria": "chefe",
@@ -6631,20 +6623,16 @@
    "under": "#5a8aa8",
    "hair": "#ffffff",
    "eyes": "#2a8aff",
-   "glow_eyes": true,
-   "tinta": [
-    1,
-    1.45,
-    1.9
-   ]
+   "glow_eyes": true
   },
   "body": "humano",
   "el": "agua",
   "sem_teto": true,
-  "sprite": "res://assets/monstros/cavaleiro/sprites.json",
+  "sprite": "res://assets/monstros/hrimnir_geleira/sprites.json",
   "chefe": true,
   "respawn": 300,
-  "golpe": "golem_ancestral"
+  "golpe": "golem_ancestral",
+  "familia": "cavaleiro"
  },
  "malakar_caido": {
   "categoria": "chefe",
@@ -6717,19 +6705,15 @@
    "under": "#14141a",
    "hair": "#4a4a56",
    "eyes": "#ff2a40",
-   "glow_eyes": true,
-   "tinta": [
-    1.2,
-    0.9,
-    1.4
-   ]
+   "glow_eyes": true
   },
   "body": "humano",
   "sem_teto": true,
-  "sprite": "res://assets/monstros/cavaleiro/sprites.json",
+  "sprite": "res://assets/monstros/malakar_caido/sprites.json",
   "chefe": true,
   "respawn": 300,
-  "golpe": "capitao_korvo"
+  "golpe": "capitao_korvo",
+  "familia": "cavaleiro"
  },
  "jotun_picos": {
   "categoria": "chefe",
@@ -6811,20 +6795,16 @@
    "under": "#5a8aa8",
    "hair": "#ffffff",
    "eyes": "#2a8aff",
-   "glow_eyes": true,
-   "tinta": [
-    1.7,
-    1.75,
-    1.9
-   ]
+   "glow_eyes": true
   },
   "body": "humano",
   "el": "agua",
   "sem_teto": true,
-  "sprite": "res://assets/monstros/cavaleiro/sprites.json",
+  "sprite": "res://assets/monstros/jotun_picos/sprites.json",
   "chefe": true,
   "respawn": 300,
-  "golpe": "polifemo"
+  "golpe": "polifemo",
+  "familia": "cavaleiro"
  },
  "azghul_caldeira": {
   "categoria": "chefe",
@@ -7673,17 +7653,13 @@
    "under": "#14141a",
    "hair": "#4a4a56",
    "eyes": "#ff2a40",
-   "glow_eyes": true,
-   "tinta": [
-    0.75,
-    1.05,
-    1.5
-   ]
+   "glow_eyes": true
   },
   "body": "humano",
   "sem_teto": true,
-  "sprite": "res://assets/monstros/cavaleiro/sprites.json",
-  "chefe": false
+  "sprite": "res://assets/monstros/cronos_eterno/sprites.json",
+  "chefe": false,
+  "familia": "cavaleiro"
  },
  "golem_de_cristal": {
   "categoria": "forte",
@@ -8367,17 +8343,13 @@
    "under": "#14141a",
    "hair": "#4a4a56",
    "eyes": "#ff2a40",
-   "glow_eyes": true,
-   "tinta": [
-    1.4,
-    0.6,
-    0.5
-   ]
+   "glow_eyes": true
   },
   "body": "humano",
   "sem_teto": true,
-  "sprite": "res://assets/monstros/cavaleiro/sprites.json",
-  "chefe": false
+  "sprite": "res://assets/monstros/arauto_do_fim/sprites.json",
+  "chefe": false,
+  "familia": "cavaleiro"
  },
  "eco_primordial": {
   "categoria": "chefe",
@@ -10579,19 +10551,15 @@
    "under": "#3a2014",
    "hair": "#e8d8b0",
    "eyes": "#ff3a1a",
-   "glow_eyes": true,
-   "tinta": [
-    1.1,
-    0.6,
-    1.4
-   ]
+   "glow_eyes": true
   },
   "body": "humano",
   "sem_teto": true,
-  "sprite": "res://assets/monstros/minotauro/sprites.json",
+  "sprite": "res://assets/monstros/minotauro_do_caos/sprites.json",
   "chefe": true,
   "respawn": 600,
-  "golpe": "lorde_orc"
+  "golpe": "lorde_orc",
+  "familia": "minotauro"
  },
  "lobo_da_entropia": {
   "categoria": "chefe",
