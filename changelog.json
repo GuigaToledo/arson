@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.27.24",
+  "data": "2026-12-27",
+  "titulo": "Orc Guerreiro novo",
+  "itens": [
+   "O Orc Guerreiro foi refeito do zero: corpo musculoso, rosto e presas bem visíveis e armadura de ferro com cada peça definida.",
+   "É o primeiro da nova leva de monstros. Os outros vão ser refeitos no mesmo padrão."
+  ]
+ },
+ {
   "versao": "0.27.23",
   "data": "2026-12-26",
   "titulo": "Cavaleiros malditos e o Caos",
