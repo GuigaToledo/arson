@@ -327,6 +327,12 @@ def fazer(nome, spec):
         bpy.context.view_layer.update()
         a_ = pontos(meshes)
         variacoes.arma(arm, spec["arma"], float(a_[:, 2].max() - a_[:, 2].min()), corpo.F)
+    if spec.get("arma_modelo"):
+        corpo.quadro("idle", 0.0)
+        bpy.context.view_layer.update()
+        a_ = pontos(meshes)
+        am = dict(spec["arma_modelo"])
+        variacoes.arma_modelo(arm, os.path.join(MODELOS, am.pop("modelo")), float(a_[:, 2].max() - a_[:, 2].min()), corpo.F, **am)
     if spec.get("equipa"):
         corpo.quadro("idle", 0.0)
         bpy.context.view_layer.update()

@@ -40,7 +40,8 @@ import d2; D.update(d2.D)
 if __name__=='__main__':
     L0=[x for x in open('fila.txt',encoding='utf8').read().split()] if sys.argv[1]=='fila' else sys.argv[1].split(',')
     for n in L0:
-        for s in (sys.argv[2] if len(sys.argv)>2 else '5').split(','):
+        n,_,sem=n.partition(':')
+        for s in (sem or (sys.argv[2] if len(sys.argv)>2 else '5')).split(','):
             f=f'desenhos/{n}_{s}.png'; t=time.time(); L=sys.argv[3] if len(sys.argv)>3 else '1024'
             if os.path.exists(f): continue
             r=subprocess.run([os.path.abspath('zimage/prog/sd-cli.exe'),'--diffusion-model','zimage/zimage.gguf','--llm','zimage/qwen.gguf','--vae','zimage/vae.safetensors','-p',D[n]+E2,'-o',f,'--steps','9','--cfg-scale','1.0','-W',L,'-H',L,'-s',s,'--offload-to-cpu','--diffusion-fa','--vae-tiling'],capture_output=True,text=True,errors='replace')

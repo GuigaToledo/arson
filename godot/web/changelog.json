@@ -1,5 +1,13 @@
 [
  {
+  "versao": "0.27.26",
+  "data": "2026-12-27",
+  "titulo": "O orc ganhou seu machado",
+  "itens": [
+   "O Orc Guerreiro agora carrega um machado de verdade e ergue a arma nos golpes."
+  ]
+ },
+ {
   "versao": "0.27.25",
   "data": "2026-12-27",
   "titulo": "Dragões inteiros na tela",

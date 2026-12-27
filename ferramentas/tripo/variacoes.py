@@ -296,6 +296,59 @@ def arma(arm, tipo, alt, F):
     return novos
 
 
+def arma_modelo(arm, caminho, alt, F, tam=0.72, pega=0.3, cima=0.3, fora=0.45):
+    """Arma feita no gerador 3D (.glb com textura) presa na mão direita. Acha sozinha o cabo (eixo
+    comprido), a ponta da lâmina (lado mais largo) e o fio (vai para a frente).
+    tam: comprimento em relação à altura do corpo; pega: onde a mão segura (0 = pé do cabo);
+    cima e fora: inclinação para cima e para o lado, com a frente valendo 1. Chamar com o modelo na pose parada."""
+    import numpy as np
+    antes = set(bpy.context.scene.objects)
+    bpy.ops.import_scene.gltf(filepath=caminho)
+    novos = [o for o in bpy.context.scene.objects if o not in antes]
+    malhas = [o for o in novos if o.type == "MESH"]
+    bpy.context.view_layer.update()
+    for o in malhas:
+        M = o.matrix_world.copy()
+        o.parent = None
+        o.data.transform(M)
+        o.matrix_world = Matrix.Identity(4)
+    for o in novos:
+        if o.type != "MESH":
+            bpy.data.objects.remove(o)
+    v = np.array([tuple(q.co) for o in malhas for q in o.data.vertices])
+    c = (v.min(0) + v.max(0)) / 2
+    _, _, e = np.linalg.svd((v - v.mean(0))[:: max(1, len(v) // 20000)], full_matrices=False)
+    t = (v - c) @ e[0]
+    m = (v - c) @ e[1]
+    a, b = t.min(), t.max()
+    q = (b - a) * 0.3
+    if np.ptp(m[t < a + q]) > np.ptp(m[t > b - q]):
+        e[0] = -e[0]
+        t = -t
+        a, b = -b, -a
+    eixo = np.median(m[t < a + q])
+    if m.max() - eixo < eixo - m.min():
+        e[1] = -e[1]
+        m, eixo = -m, -eixo
+    n = np.cross(e[0], e[1])
+    d = (F + Vector((0, 0, cima)) + F.cross(Vector((0, 0, 1))) * fora).normalized()
+    baixo = Vector((0, 0, -1))
+    fio = (baixo - d * baixo.dot(d)).normalized()
+    # a mão segura o cabo, não o centro da arma
+    pe = c + e[0] * (a + (b - a) * pega) + e[1] * eixo + n * np.median(((v - c) @ n)[t < a + q])
+    k = alt * tam / (b - a)
+    De = Matrix((Vector(e[0]), Vector(e[1]), Vector(n)))
+    Para = Matrix((d, fio, d.cross(fio))).transposed()
+    mao = arm.matrix_world @ arm.pose.bones["R_Hand"].head
+    mao = mao.lerp(arm.matrix_world @ arm.pose.bones["R_Hand"].tail, 0.6)
+    X = Matrix.Translation(mao) @ (Para @ De).to_4x4() @ Matrix.Scale(k, 4) @ Matrix.Translation(-Vector(pe))
+    for o in malhas:
+        o.data.transform(X)
+        o.data.update()
+    prender(malhas, arm, "R_Hand")
+    return malhas
+
+
 def espada_do_guarda(arm, F, L):
     """Espada de tamanho normal presa ao esqueleto: bainha no quadril esquerdo e uma cópia sacada
     na mão direita. Devolve (cabo na bainha, bainha, espada na mão); sprites_tripo.py mostra uma
