@@ -20,7 +20,7 @@ DIRS = ["E", "SE", "S", "SW", "W", "NW", "N", "NE"]
 ALTA = float(os.environ.get("ALTA", 1))      # ALTA=148: pontos por metro do corpo do jogador (tudo no mesmo padrão)
 FATOR = ALTA / CFG.get("px_por_metro", 98.0) if ALTA > 1 else 1.0
 PXM = CFG.get("px_por_metro", 98.0) * FATOR
-LACO = ("idle", "walk")
+LACO = ("idle", "walk", "fly", "dive", "sleep")
 
 
 def importar(arq):
@@ -405,13 +405,15 @@ def fazer(nome, spec):
     tmp = os.path.join(TEMP, nome)
     os.makedirs(tmp, exist_ok=True)
     quantos = spec.get("quadros") or CFG["quadros"]
+    if os.environ.get("SO_ANIM"):
+        quantos = {k_: v_ for k_, v_ in quantos.items() if k_ in os.environ["SO_ANIM"].split(",")}
     if PREVIA:
         quantos = {a: 1 for a in quantos}
     dirs = dirs_previa if PREVIA else DIRS
     arqs = {}
     for anim, n in quantos.items():
         for kk in range(n):
-            quadro(anim, kk if not PREVIA else {"idle": 0, "walk": 2, "punch": 4, "kick": 4, "cast": 3, "damage": 0, "death": 4}[anim], n if not PREVIA else CFG["quadros"].get(anim, 8))
+            quadro(anim, kk if not PREVIA else {"idle": 0, "walk": 2, "punch": 4, "kick": 4, "cast": 3, "damage": 0, "death": 4}.get(anim, 2), n if not PREVIA else CFG["quadros"].get(anim, 8))
             for d in dirs:
                 a = DIRS.index(d) * math.pi / 4.0
                 gx, gy = math.cos(a), math.sin(a) * 2.0

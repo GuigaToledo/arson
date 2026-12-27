@@ -220,7 +220,7 @@ class Corpo:
 
     def base(self):
         p = dict(frente=0.0, sobe=0.0, empina=0.0, curva=0.0, pescoco=0.0, cabeca=0.0, olha=0.0, queixo=0.0, cauda=0.0, rabo=0.0,
-                 fase=0.0, rola=0.0, tomba=0.0, asa=0.0, asa2=0.0)
+                 fase=0.0, rola=0.0, tomba=0.0, asa=0.0, asa2=0.0, recolhe=0.0, solto=0.0)
         for pt in PATAS:
             p[pt] = (0.0, 0.0, 0.0, 0.0)      # frente, cima, para fora (em alturas de pata), dobra do pé
         return p
@@ -248,12 +248,17 @@ class Corpo:
             self.girar(n, Vector((1, 0, 0)), g(p["cauda"] / len(self.caudas)))
         for s, n in ((1, "E"), (-1, "D")):
             if "Asa%s1" % n in self.M:
+                self.girar("Asa%s1" % n, Vector((0, 0, 1)), g(s * p["recolhe"]))
                 self.girar("Asa%s1" % n, Vector((0, 1, 0)), g(-s * p["asa"]))
                 self.girar("Asa%s2" % n, Vector((0, 1, 0)), g(-s * p["asa2"]))
         for pt in PATAS:
             f, c, o, dob = p[pt]
             s = 1 if pt[1] == "E" else -1
-            self.pata(pt, self.T0[pt + "3"] + Vector((s * o * h, -f * h, c * h)), dob)
+            alvo = self.T0[pt + "3"].copy()
+            if p["solto"]:
+                b = "Peito" if pt[0] == "F" else "Bacia"
+                alvo = alvo.lerp(self.M[b] @ self.R0[b].inverted() @ alvo, p["solto"])
+            self.pata(pt, alvo + Vector((s * o * h, -f * h, c * h)), dob)
         if p["rola"]:
             self.girar("Bacia", Vector((0, 1, 0)), g(p["rola"]), self.R0["Hip"].translation)
         for n in self.ordem:
@@ -262,7 +267,7 @@ class Corpo:
             self.arm.pose.bones[n].matrix_basis = ref.inverted() @ self.M[n]
         self.norm.location = self.posto
         bpy.context.view_layer.update()
-        if p["rola"]:
+        if p["rola"] or p["tomba"]:
             self.norm.location.z = self.posto.z + self.fundo - self.medir(self.meshes)[:, 2].min()
             bpy.context.view_layer.update()
 
@@ -322,8 +327,44 @@ class Corpo:
         return self.mistura([(-0.6, {}), (0.2, dor), (1.4, {})], u)
 
     def a_death(self, u):
+        if self.J.get("asa"):      # alados desabam de barriga, com o pescoço no chão e as asas arriadas
+            ergue = dict(sobe=0.02, empina=9, pescoco=26, cabeca=18, asa=26, asa2=10, cauda=14, FD=(0.12, 0.25, 0.08, 20))
+            cede = dict(sobe=-0.36, empina=-8, pescoco=-10, cabeca=0, asa=6, asa2=-8, tomba=1.0, FE=(0.20, 0, 0.22, 0), FD=(0.12, 0, 0.22, 0), TE=(0, 0, 0.16, 0), TD=(0, 0, 0.16, 0))
+            chao = dict(sobe=-0.60, empina=-3, pescoco=self.J.get("pescoco_morto", -74), cabeca=24, rola=9.0, asa=-26, asa2=-26, cauda=-6, tomba=1.0,
+                        FE=(0.42, 0.04, 0.42, 0), FD=(0.26, 0.04, 0.46, 0), TE=(0.10, 0.03, 0.40, 0), TD=(-0.10, 0.03, 0.40, 10))
+            return self.mistura([(0.0, {}), (0.28, ergue), (0.62, cede), (1.0, chao)], u)
         verga = dict(sobe=-0.28, empina=-9, pescoco=-22, cabeca=-10, cauda=-20, FE=(0.12, 0, 0.08, 0), FD=(0.05, 0, 0.08, 0))
         cai = dict(sobe=-0.30, pescoco=-14, cabeca=-6, rola=48.0, queixo=10, FE=(0.12, -0.10, 0.0, 10), FD=(0.02, -0.05, 0, 10), asa=-20)
         fim = dict(sobe=0.0, pescoco=-10, cabeca=4, rola=88.0, queixo=16, cauda=-8, asa=-34,
                    FE=(0.30, 0.06, -0.10, 24), FD=(0.12, 0.12, 0.05, 40), TE=(-0.22, 0.05, -0.08, 14), TD=(-0.05, 0.12, 0.05, 26))
         return self.mistura([(0.0, {}), (0.35, verga), (0.68, cai), (1.0, fim)], u)
+
+    # ------------------------------------------------ só dos alados
+    def a_fly(self, u):
+        """voo: bate as asas inteiras, patas recolhidas, pescoço e cauda esticados"""
+        b = math.sin(u * TAU)
+        dob = math.sin(u * TAU - 0.9)
+        return dict(self.base(), solto=1.0, sobe=-0.05 * math.cos(u * TAU), empina=-4, pescoco=-26, cabeca=20, queixo=-4, cauda=-16, rabo=5.0, fase=u * TAU,
+                    asa=2 + 34 * b, asa2=-2 + 24 * dob, FE=(-0.34, 0.34, 0.0, 74), FD=(-0.30, 0.32, 0.0, 74), TE=(-0.52, 0.26, 0.0, 66), TD=(-0.48, 0.24, 0.0, 66))
+
+    def a_dive(self, u):
+        """rasante: asas para trás, corpo inclinado, garras da frente abertas"""
+        b = math.sin(u * TAU)
+        return dict(self.base(), solto=1.0, empina=-12, pescoco=-22, cabeca=26, queixo=10, cauda=-10, rabo=4.0, fase=u * TAU, asa=10 + 5 * b, asa2=6 + 5 * b, recolhe=22,
+                    FE=(0.30, 0.26, 0.10, 6), FD=(0.24, 0.24, 0.10, 6), TE=(-0.52, 0.24, 0.0, 60), TD=(-0.48, 0.22, 0.0, 60))
+
+    def _deitado(self):
+        return dict(sobe=-0.60, empina=-2, pescoco=self.J.get("pescoco_morto", -74) * 0.85, cabeca=26, olha=46.0, tomba=1.0, asa=-24, asa2=-34, recolhe=44, cauda=-6,
+                    FE=(0.34, 0.03, 0.10, 0), FD=(0.26, 0.03, 0.10, 0), TE=(0.20, 0.03, 0.24, 0), TD=(0.14, 0.03, 0.24, 0))
+
+    def a_sleep(self, u):
+        d = dict(self.base(), **self._deitado())
+        s_ = math.sin(u * TAU)
+        d.update(sobe=d["sobe"] + 0.018 * s_, pescoco=d["pescoco"] + 1.5 * s_, asa=d["asa"] + 2 * s_, rabo=3.0, fase=u * TAU)
+        return d
+
+    def a_wake(self, u):
+        d = self._deitado()
+        ergue = dict(sobe=-0.22, empina=3, pescoco=-6, cabeca=6, olha=12, asa=12, recolhe=8, tomba=0.5, FE=(0.12, 0, 0.05, 0), FD=(0.08, 0, 0.05, 0))
+        ruge = dict(sobe=0.0, empina=6, pescoco=28, cabeca=24, queixo=26, asa=36, asa2=12, cauda=14)
+        return self.mistura([(0.0, d), (0.38, ergue), (0.72, ruge), (1.0, {})], u)

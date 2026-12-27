@@ -3024,7 +3024,7 @@
    "glow_eyes": true
   },
   "body": "dragao",
-  "sprite": "res://assets/monstros/dragao/sprites.json",
+  "sprite": "res://assets/monstros/dragao_rubro/sprites.json",
   "items": [],
   "proj": "#ff7a2a",
   "habilidades": [

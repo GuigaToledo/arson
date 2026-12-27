@@ -29,17 +29,43 @@ x,y,z,d=cam(q,V); x,y=enq(x,y,q,V)
 i=distance_transform_edt(~cv2.erode(al.astype(np.uint8),np.ones((7,7),np.uint8)).astype(bool),return_distances=False,return_indices=True); cor=im[...,:3][i[0],i[1]].astype(np.float32)
 R=5; xi,yi=np.clip((x/R).astype(int),0,W//R),np.clip((y/R).astype(int),0,H//R); F=np.full((W//R+1,H//R+1),-9.); np.maximum.at(F,(xi,yi),z); F=maximum_filter(F,3)
 D=d*G/max(q[3],1e-3)-V; D/=np.linalg.norm(D,axis=1)[:,None]; fr=(n*D).sum(1); k=np.clip((fr-.15)/.4,0,1)*(F[xi,yi]-z<.025*G); c=np.stack([map_coordinates(cor[...,j],[y,x],order=1,mode='nearest') for j in range(3)],1)
-# lado escondido: simetria no plano do meio (x)
-mx=np.median(v[:,0]) if len(sys.argv)<=6 else float(sys.argv[6]); mx=min(np.linspace(-.04,.04,17)*G+C[0],key=lambda t:cKDTree(v[::40]).query(np.c_[2*t-v[::97,0],v[::97,1:]])[0].mean())
-kd=cKDTree(v); ds,j=kd.query(np.c_[2*mx-v[:,0],v[:,1:]],k=4); w=1/(ds+1e-4); w/=w.sum(1)[:,None]; ks=(k[j]*w).sum(1); cs=((c[j]*k[j][...,None]*w[...,None]).sum(1))/np.maximum(ks,1e-3)[:,None]; ks=ks*np.clip(1.5-ds[:,0]/(.02*G),0,1)*(1-k)*.8
-kt=np.clip(k+ks,0,1); c=(c*k[:,None]+cs*ks[:,None])/np.maximum(k+ks,1e-3)[:,None]; k=kt[:,None]
+# eixo do corpo: gira até achar o plano em que um lado é espelho do outro
+am2=v[np.random.default_rng(2).choice(len(v),min(len(v),6000),False)]; kg=cKDTree(v[::6])
+def sim(p):
+    N=np.array([np.cos(p[0]),0,np.sin(p[0])]); return np.minimum(kg.query(am2-2*np.outer((am2-C)@N-p[1]*G,N))[0],.08*G).mean()/G
+b0=sorted((sim((np.radians(t),o)),t,o) for t in range(-90,90,9) for o in (-.05,0,.05))[:4]
+s0=min((minimize(sim,(np.radians(t),o),method='Nelder-Mead',options=dict(initial_simplex=[(np.radians(t),o),(np.radians(t)+.12,o),(np.radians(t),o+.03)],maxiter=60)) for _,t,o in b0),key=lambda r:r.fun)
+th,of=s0.x; N=np.array([np.cos(th),0,np.sin(th)]); Z=np.array([-N[2],0,N[0]]); t=(v-C)@Z; pt=np.ptp(t)
+if np.percentile(v[t>t.max()-.25*pt,1],70)<np.percentile(v[t<t.min()+.25*pt,1],70): Z=-Z; N=-N; of=-of   # a frente é o lado da cabeça (mais alto)
+if '--vira' in sys.argv: Z=-Z; N=-N; of=-of
+print('eixo do corpo: gira %.0f, diferença entre os lados %.4f'%(np.degrees(np.arctan2(Z[0],Z[2])),s0.fun))
+# lado de trás do desenho (longe do observador, costuma sair desbotado) e escondido: cor do ponto espelhado mais parecido
+lado=(v-C)@N-of*G; olho=(d*G/max(q[3],1e-3))@N-of*G; perto=lado*np.sign(olho); k=k*np.clip(1-(-perto/G-.035)/.03,0,1)
+k0=k.copy(); bom=np.where(k>.55)[0]; ref=lambda P_,n_: np.c_[P_/G,n_*.045]
+kd=cKDTree(ref(v[bom],n[bom])); esp=v-2*np.outer(lado,N); en=n-2*np.outer(n@N,N)
+def busca(P_,n_): ds,j=kd.query(ref(P_,n_),k=3); w=1/(ds+2e-3)**2; w/=w.sum(1)[:,None]; return ds[:,0],(c[bom][j]*w[...,None]).sum(1)
+d1,c1=busca(esp,en); d2,c2=busca(v,n); usa=(d2<d1*.6)[:,None]; cs=np.where(usa,c2,c1); ds=np.minimum(d1,d2/.6)
+ks=np.clip(1.6-ds/.09,.0,1)*(1-k)*.9
+kt=np.clip(k+ks,0,1); c=(c*k[:,None]+cs*ks[:,None])/np.maximum(k+ks,1e-3)[:,None]; k=kt[:,None]; mx=of
 E=m.edges_unique; A=sp.coo_matrix((np.ones(len(E)),(E[:,0],E[:,1])),shape=(len(v),)*2); A=(A+A.T).tocsr(); L=sp.diags(1/np.maximum(np.asarray(A.sum(1)).ravel(),1))@A
 a=c*k; b=k.copy()
 for _ in range(400): a=L@a*(1-k)+c*k; b=L@b*(1-k)+k
-o=np.where(b>1e-4,a/np.maximum(b,1e-4),np.median(cor[al],0)); g_=o.mean(1,keepdims=True); o=np.clip(g_+(o-g_)*1.18,0,255); o=255*(o/255)**1.45; m.visual=trimesh.visual.ColorVisuals(m,vertex_colors=np.dstack([np.clip(o,0,255)]).reshape(-1,3).astype(np.uint8)); m.export(sai); print('visto %.0f%% com espelho %.0f%%'%((fr>0).mean()*0+100*(ks==0).mean()*0+100*(fr>.35).mean(),100*(kt>.3).mean()),'meio %.3f'%mx)
-if len(sys.argv)>5:
+o=np.where(b>1e-4,a/np.maximum(b,1e-4),np.median(cor[al],0)); md=np.median(o,0)
+if md[0]>1.6*md[2] and 1-md.min()/max(md.max(),1)>.5:   # bicho de cor quente: reflexo cinza/rosado do estúdio volta para a cor do corpo
+    sa=1-o.min(1)/np.maximum(o.max(1),1); w=(np.clip((.68-sa)/.22,0,1)*np.clip((o[:,2]/np.maximum(o[:,1],1)-.82)/.12,0,1)*np.clip(o.mean(1)/50-.4,0,1))[:,None]; o=o*(1-w)+w*md*(np.clip(o.mean(1)/md.mean(),.3,1.25)*.85)[:,None]
+import re
+REP=re.search('dragao|ignarion|vortice|eco_primordial|omega|avatar_do|tita_do|cobra',mg)
+if REP:   # réptil: escamas onde o desenho não mostrava (cada escama com centro claro e contorno escuro), menos na membrana fina da asa
+    G2=G*(.0085 if 'cobra' in mg else .0115); np.random.seed(3); pc,_=trimesh.sample.sample_surface_even(m,int(m.area/(G2**2*.95)),seed=3); kk=cKDTree(pc)
+    dd,jj=kk.query(v+np.random.default_rng(4).normal(0,G2*.04,v.shape),k=2); borda=np.clip((dd[:,1]-dd[:,0])/(G2*.55),0,1); tom=np.random.default_rng(5).uniform(.86,1.14,len(pc))[jj[:,0]]
+    kv=cKDTree(v); _,jv=kv.query(v+(-n)*.012*G,k=6); fina=((n[jv]*n[:,None]).sum(2)<-.4).mean(1); fina=np.clip(fina*2,0,1); fina=(L@fina)
+    ch=lambda x: x/np.maximum(x.sum(-1,keepdims=True),1); md=np.median(o,0); pele=np.clip(1.5-np.abs(ch(o)-ch(md)).sum(1)/.28,0,1)
+    f_e=(.60+.52*borda**.7)*tom; w=((1-np.clip(k0*1.2,0,.85))*(1-fina)*pele)[:,None]; o=o*(1-w+w*f_e[:,None])
+g_=o.mean(1,keepdims=True); o=np.clip(g_+(o-g_)*1.18,0,255); lu=np.median(o.mean(1))/255; o=255*(o/255)**float(np.clip(1+(lu-.3)*1.5,1.,1.45)); m.visual=trimesh.visual.ColorVisuals(m,vertex_colors=np.dstack([np.clip(o,0,255)]).reshape(-1,3).astype(np.uint8)); v0=m.vertices.copy(); m.vertices=np.c_[(v-C)@N-of*G,v[:,1]-C[1],(v-C)@Z]; m.export(sai); m.vertices=v0; print('visto %.0f%% com espelho %.0f%%'%((fr>0).mean()*0+100*(ks==0).mean()*0+100*(fr>.35).mean(),100*(kt>.3).mean()),'meio %.3f'%mx)
+if any(x.endswith('.jpg') for x in sys.argv):
     f_=m.sample(1500000,return_index=True); p,fi=f_; nn=m.face_normals[fi]; cc=o[m.faces[fi]].mean(1); S=620; e=S*.92/G; vs=[]
-    for az,elv in ((np.degrees(q[0]),np.degrees(q[1])),(-np.degrees(q[0]),25),(0,10),(150,30),(-90,5),(90,5)):
+    GZ=np.degrees(np.arctan2(Z[0],Z[2]))
+    for az,elv in ((np.degrees(q[0]),np.degrees(q[1])),(GZ+40,25),(GZ-40,25),(GZ+150,30),(GZ-90,5),(GZ+90,5)):
         a_,e_=np.radians(az),np.radians(elv); r_=np.array([np.cos(a_),0,-np.sin(a_)]); d_=np.array([np.sin(a_)*np.cos(e_),np.sin(e_),np.cos(a_)*np.cos(e_)]); u_=np.cross(d_,r_); P=p-C
         xx=(P@r_*e+S/2).astype(int); yy=(S/2-P@u_*e).astype(int); oo=np.argsort(P@d_); I=np.full((S,S,3),70.); I[yy[oo],xx[oo]]=(cc*(.55+.5*np.clip(nn@(d_*.6+u_*.7),0,1))[:,None])[oo]; vs.append(I)
-    Image.fromarray(np.clip(np.vstack([np.hstack(vs[:3]),np.hstack(vs[3:])]),0,255).astype(np.uint8)).save(sys.argv[5],quality=90)
+    Image.fromarray(np.clip(np.vstack([np.hstack(vs[:3]),np.hstack(vs[3:])]),0,255).astype(np.uint8)).save([x for x in sys.argv if x.endswith('.jpg')][0],quality=90)
