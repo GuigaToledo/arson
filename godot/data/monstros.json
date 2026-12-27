@@ -2436,12 +2436,7 @@
    "eyes": "#ff9926",
    "glow_eyes": true,
    "core": true,
-   "bulk": 1.4,
-   "tinta": [
-    1.15,
-    0.98,
-    0.8
-   ]
+   "bulk": 1.4
   },
   "items": [],
   "regiao": "Morros de Pedra",
@@ -2504,7 +2499,8 @@
    "fogo",
    "natureza"
   ],
-  "sprite": "res://assets/monstros/golem/sprites.json"
+  "sprite": "res://assets/monstros/golem_ancestral/sprites.json",
+  "familia": "golem"
  },
  "slime_rei": {
   "categoria": "chefe",
@@ -4650,16 +4646,12 @@
    "skin": "#a8804a",
    "under": "#5a4028",
    "hair": "#2a1c10",
-   "eyes": "#ffb020",
-   "tinta": [
-    1,
-    0.74,
-    0.45
-   ]
+   "eyes": "#ffb020"
   },
   "body": "humano",
   "sem_teto": true,
-  "sprite": "res://assets/monstros/yeti/sprites.json"
+  "sprite": "res://assets/monstros/ogro/sprites.json",
+  "familia": "yeti"
  },
  "minotauro": {
   "categoria": "comum",
@@ -7017,20 +7009,16 @@
    "under": "#ff5a10",
    "hair": "#ff9a20",
    "eyes": "#ffe060",
-   "glow_eyes": true,
-   "tinta": [
-    1.35,
-    0.9,
-    0.6
-   ]
+   "glow_eyes": true
   },
   "body": "humano",
   "el": "fogo",
   "sem_teto": true,
-  "sprite": "res://assets/monstros/golem_lava/sprites.json",
+  "sprite": "res://assets/monstros/colosso_magma/sprites.json",
   "chefe": true,
   "respawn": 300,
-  "golpe": "golem_ancestral"
+  "golpe": "golem_ancestral",
+  "familia": "golem_lava"
  },
  "vorash_arauto": {
   "categoria": "chefe",
@@ -7379,19 +7367,15 @@
    "skin": "#a8804a",
    "under": "#5a4028",
    "hair": "#2a1c10",
-   "eyes": "#ffb020",
-   "tinta": [
-    1.25,
-    0.8,
-    0.55
-   ]
+   "eyes": "#ffb020"
   },
   "body": "humano",
   "sem_teto": true,
-  "sprite": "res://assets/monstros/yeti/sprites.json",
+  "sprite": "res://assets/monstros/gorr_ogro/sprites.json",
   "chefe": true,
   "respawn": 300,
-  "golpe": "chefe_orc"
+  "golpe": "chefe_orc",
+  "familia": "yeti"
  },
  "brontar_gigante": {
   "categoria": "chefe",
@@ -7464,20 +7448,16 @@
    "skin": "#b89070",
    "under": "#6a5438",
    "hair": "#6a4a2a",
-   "eyes": "#2a1a10",
-   "tinta": [
-    1,
-    1,
-    1
-   ]
+   "eyes": "#2a1a10"
   },
   "body": "humano",
   "el": "terra",
   "sem_teto": true,
-  "sprite": "res://assets/monstros/gigante/sprites.json",
+  "sprite": "res://assets/monstros/brontar_gigante/sprites.json",
   "chefe": true,
   "respawn": 300,
-  "golpe": "golem_ancestral"
+  "golpe": "golem_ancestral",
+  "familia": "gigante"
  },
  "sentinela_ecoante": {
   "categoria": "forte",
@@ -7807,18 +7787,14 @@
    "under": "#ff5a10",
    "hair": "#ff9a20",
    "eyes": "#ffe060",
-   "glow_eyes": true,
-   "tinta": [
-    0.7,
-    1.35,
-    1.6
-   ]
+   "glow_eyes": true
   },
   "body": "humano",
   "el": "fogo",
   "sem_teto": true,
-  "sprite": "res://assets/monstros/golem_lava/sprites.json",
-  "chefe": false
+  "sprite": "res://assets/monstros/golem_de_cristal/sprites.json",
+  "chefe": false,
+  "familia": "golem_lava"
  },
  "espirito_escuro": {
   "categoria": "forte",
@@ -8062,18 +8038,14 @@
    "under": "#ff5a10",
    "hair": "#ff9a20",
    "eyes": "#ffe060",
-   "glow_eyes": true,
-   "tinta": [
-    0.9,
-    1.15,
-    1.45
-   ]
+   "glow_eyes": true
   },
   "body": "humano",
   "el": "fogo",
   "sem_teto": true,
-  "sprite": "res://assets/monstros/golem_lava/sprites.json",
-  "chefe": false
+  "sprite": "res://assets/monstros/yeti_petreo/sprites.json",
+  "chefe": false,
+  "familia": "golem_lava"
  },
  "lobo_eterno": {
   "categoria": "forte",
@@ -8244,18 +8216,14 @@
    "under": "#ff5a10",
    "hair": "#ff9a20",
    "eyes": "#ffe060",
-   "glow_eyes": true,
-   "tinta": [
-    1.5,
-    0.8,
-    0.5
-   ]
+   "glow_eyes": true
   },
   "body": "humano",
   "el": "fogo",
   "sem_teto": true,
-  "sprite": "res://assets/monstros/golem_lava/sprites.json",
-  "chefe": false
+  "sprite": "res://assets/monstros/guardiao_das_erupcoes/sprites.json",
+  "chefe": false,
+  "familia": "golem_lava"
  },
  "entropia_mutativa": {
   "categoria": "forte",
@@ -9278,20 +9246,16 @@
    "skin": "#b89070",
    "under": "#6a5438",
    "hair": "#6a4a2a",
-   "eyes": "#2a1a10",
-   "tinta": [
-    1.2,
-    1.15,
-    0.8
-   ]
+   "eyes": "#2a1a10"
   },
   "body": "humano",
   "el": "terra",
   "sem_teto": true,
-  "sprite": "res://assets/monstros/yeti/sprites.json",
+  "sprite": "res://assets/monstros/colosso_da_memoria/sprites.json",
   "chefe": true,
   "respawn": 600,
-  "golpe": "slime_rei"
+  "golpe": "slime_rei",
+  "familia": "yeti"
  },
  "arauto_sanguineo": {
   "categoria": "chefe",
@@ -9541,20 +9505,16 @@
    "under": "#ff5a10",
    "hair": "#ff9a20",
    "eyes": "#ffe060",
-   "glow_eyes": true,
-   "tinta": [
-    0.6,
-    1.4,
-    1.6
-   ]
+   "glow_eyes": true
   },
   "body": "humano",
   "el": "fogo",
   "sem_teto": true,
-  "sprite": "res://assets/monstros/golem_lava/sprites.json",
+  "sprite": "res://assets/monstros/colosso_prismatico/sprites.json",
   "chefe": true,
   "respawn": 600,
-  "golpe": "golem_ancestral"
+  "golpe": "golem_ancestral",
+  "familia": "golem_lava"
  },
  "vigia_dos_segundos": {
   "categoria": "chefe",
@@ -10393,19 +10353,15 @@
    "skin": "#a8804a",
    "under": "#5a4028",
    "hair": "#2a1c10",
-   "eyes": "#ffb020",
-   "tinta": [
-    0.55,
-    0.75,
-    1.2
-   ]
+   "eyes": "#ffb020"
   },
   "body": "humano",
   "sem_teto": true,
-  "sprite": "res://assets/monstros/yeti/sprites.json",
+  "sprite": "res://assets/monstros/ogro_de_gelo_negro/sprites.json",
   "chefe": true,
   "respawn": 600,
-  "golpe": "chefe_orc"
+  "golpe": "chefe_orc",
+  "familia": "yeti"
  },
  "serpe_do_inverno": {
   "categoria": "chefe",

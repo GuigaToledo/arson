@@ -45,7 +45,7 @@ def espinhos(m, n, cor="#8c7a58", L=(.06, .18), onde=None, seed=3, cor2="#1d130c
 def rodas(m, n, L=(.07, .15), onde=None, seed=4, cor="#8a6a30"): v, f = _roda(); _planta(m, v, f, n, liso("latao", cor, .35, metal=1., cor2="#2c2010", esc=14), (L[0] * .7, L[1] * .72), onde, 0., seed, afunda=.012)
 def _cabeca(m, j="cabeca"):
     i = list(m.J).index(j if j in m.J else next(iter(m.J))); P = np.concatenate([o["v"][o["W"][:, i] > .7] for o in m.pecas if len(o["v"]) > 300 and (o["W"][:, i] > .7).any()]); t = np.percentile(P[:, 2], 97); Q = P[P[:, 2] > t - .05]; return np.array((0, Q[:, 1].mean(), t)), max(.05, np.percentile(np.abs(Q[:, 0]), 85))
-def coroa(m, cor="#a07a2c", pontas=7, alt=.14, r=None, luz=0., desce=.03, cor2="#2c1f0c", metal=1.):
+def coroa(m, cor="#a07a2c", pontas=7, alt=.14, r=None, luz=0., desce=.03, cor2="#5a4018", metal=.55):
     if luz: return coroa_cristal(m, cor, pontas, alt, r, desce)
     c, q = _cabeca(m); r = r or q * 1.15; c = c - (0, 0, desce); M = liso("coroa" + cor[1:], cor, .3, metal=metal if not luz else 0., cor2=cor2, esc=14, luz=luz); j = "cabeca" if "cabeca" in m.J else next(iter(m.J)); haste(m, [c + (r * cos(a), r * sin(a) * 1.1, .006 * sin(5 * a)) for a in np.linspace(0, 6.4, 40)], r * .13, M, j, 8, .1)
     for i in range(pontas): a = 2 * pi * i / pontas - pi / 2; u = np.array((cos(a), sin(a) * 1.1, 0)); h = alt * (1.25 if i % 2 == 0 else .8); haste(m, bezier([c + u * r, c + u * r * 1.12 + (0, 0, h * .5), c + u * r * 1.25 + (0, 0, h)], 7), np.linspace(r * .13, .002, 7), M, j, 7, .06)
@@ -59,9 +59,17 @@ def coroa_cristal(m, cor, pontas, alt, r=None, desce=.03, seed=9):
 def chifres(m, cor="#2a2420", L=.30, abre=.8, r=.030, seed=5, luz=0., j=None):
     c, q = _cabeca(m); M = liso("chifreV" + cor[1:], cor, .45, cor2="#0a0706", esc=20, relevo=1.2, luz=luz); j = "cabeca" if "cabeca" in m.J else next(iter(m.J)); [haste(m, bezier([c + (s * q * .6, 0, -.05), c + (s * (q + L * abre * .6), .06, L * .15), c + (s * (q + L * abre), .02, L * .6), c + (s * (q + L * abre * .6), -.08, L)], 16), np.linspace(r, .003, 16), M, j, 9, .08) for s in (1, -1)]
 def correntes(m, raio, cz, cy=0., voltas=2, j=None, cor="#4c4644"):
-    M = liso("corrente", cor, .45, metal=.95, cor2="#2a1610", esc=16, relevo=1.); j = j or next(iter(m.J)); n = int(raio * 6.28 / .055)
+    """corrente apertada no corpo: acompanha a silhueta na altura cz (raio = limite, para onde não houver corpo)"""
+    M = liso("corrente", cor, .45, metal=.8, cor2="#2a1610", esc=16, relevo=1.); j = j or next(iter(m.J)); nomes = list(m.J); fora = [i for i, n in enumerate(nomes) if n.split(".")[0] in ("braco", "ante", "mao", "cabeca", "queixo")]
+    P = np.concatenate([o["v"][o["W"][:, fora].sum(1) < .35] if fora else o["v"] for o in m.pecas if len(o["v"]) > 300]); A = np.arctan2((P[:, 1] - cy) / .8, P[:, 0]); D = np.hypot(P[:, 0], P[:, 1] - cy)
     for q in range(voltas):
-        for i in range(n): a = 2 * pi * i / n; c = np.array((raio * cos(a), cy + raio * .8 * sin(a), cz + .10 * q + .05 * sin(a * 2 + q * 2))); t = np.array((-sin(a), .8 * cos(a), 0)); u = np.array((0, 0, 1.)) if i % 2 else np.array((cos(a), .8 * sin(a), 0)); haste(m, [c + t * .038 * cos(w) + u * .021 * sin(w) for w in np.linspace(0, 6.4, 10)], .0085, M, j, 5)
+        an = np.linspace(0, 2 * pi, 49)[:-1]; z = cz + .10 * q + .05 * np.sin(an * 2 + q * 2); r = np.zeros(48)
+        for k, a in enumerate(an): d = np.abs((A - a + pi) % (2 * pi) - pi); w = D[(d < .10) & (np.abs(P[:, 2] - z[k]) < .035) & (D < raio * 1.15)]; r[k] = np.percentile(w, 96) if len(w) > 3 else 0
+        r[r == 0] = np.median(r[r > 0]) if (r > 0).any() else raio
+        for _ in range(3): r = np.maximum(r, (np.roll(r, 1) + np.roll(r, -1)) / 2)       # esticada: não entra nos vãos
+        X = np.stack([(r + .014) * np.cos(np.arctan2(.8 * np.sin(an), np.cos(an))), cy + (r + .014) * np.sin(np.arctan2(.8 * np.sin(an), np.cos(an))), z], 1); X = np.concatenate([X, X[:1]]); L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(X, axis=0), axis=1))]); n = max(12, int(L[-1] / .055) // 2 * 2); C = np.stack([np.interp(np.arange(n) / n * L[-1], L, X[:, e]) for e in range(3)], 1)
+        for i in range(n):
+            c = C[i]; t = C[(i + 1) % n] - C[i - 1]; t /= np.linalg.norm(t); f = np.array((c[0], c[1] - cy, 0)); f /= np.linalg.norm(f); u = np.array((0, 0, 1.)) if i % 2 else f; haste(m, [c + t * .038 * cos(w) + u * .021 * sin(w) for w in np.linspace(0, 6.4, 10)], .0085, M, j, 5)
 def arma(m, tipo, l=".d", cor="#6a6662", cor2="#2a1512", luz=0., tam=1.):
     """foice, machado ou espada na mão do lado l"""
     p = m.J["mao" + l] + np.array((0, -.05, -.10)); s = 1 if l == ".e" else -1; CB = liso("caboV", "#2e2018", .7, cor2="#0c0806", esc=24, relevo=1.2); F = liso("laminaV", cor, .28, metal=0. if luz else 1., cor2=cor2, esc=14, luz=luz); j = "mao" + l
@@ -131,13 +139,13 @@ V = {
  "slime_agua": ("bichos:slime", dict(pele=("#24506e", .92)), lambda m: cristais(m, 6, "#7ac8e0", (.05, .12), .2, alto, 3, 2)),
  "golem_ancestral": ("pedras:golem", dict(pano=("#8a7142", .85), luz="#ffc24a"), lambda m: (rodas(m, 0) if False else None, espinhos(m, 16, "#7a6540", (.10, .26), alto), coroa(m, "#a8842e", 7, .20))),
  "golem_de_cristal": ("pedras:golem", dict(pano=("#4a4a86", .9), luz="#8ae0ff"), lambda m: cristais(m, 40, "#6ac0f0", (.10, .34), .5, alto, 2, 3)),
- "colosso_magma": ("pedras:golem_lava", dict(pano=("#1c1614", .9)), lambda m: (forma(m, ante=1.18, braco=1.1), cristais(m, 26, "#ff5a10", (.12, .34), 1.2, costas, 4, 2, "#5a0c02"), chifres(m, "#1a1210", .42, .8, .05))),
- "guardiao_das_erupcoes": ("pedras:golem_lava", dict(pano=("#4a2a1c", .85), luz="#ff9a1a"), lambda m: espinhos(m, 46, "#2a1a14", (.12, .34), costas, 6)),
- "colosso_prismatico": ("pedras:golem", dict(pano=("#7a6a98", .9), luz="#ff8af0"), lambda m: (cristais(m, 16, "#ff7ad8", (.12, .38), .6, alto, 2, 3), cristais(m, 16, "#6af0e0", (.12, .38), .6, alto, 8, 3), cristais(m, 12, "#ffe06a", (.10, .30), .6, alto, 5, 2))),
+ "colosso_magma": ("pedras:golem_lava", dict(pano=("#1c1614", .9), veia=("#ff4a08", 1.5), veia_em=("pano",)), lambda m: (forma(m, ante=1.18, braco=1.1), cristais(m, 40, "#3a201a", (.14, .40), 0., costas, 4, 3, "#0c0605"), chifres(m, "#1a1210", .42, .8, .05))),
+ "guardiao_das_erupcoes": ("pedras:golem_lava", dict(pano=("#4a2a1c", .85), luz="#ff9a1a", veia=("#ff9a1a", 1.2), veia_em=("pano",)), lambda m: espinhos(m, 46, "#2a1a14", (.12, .34), costas, 6)),
+ "colosso_prismatico": ("pedras:golem", dict(pano=("#3a3250", .9), luz="#ff8af0"), lambda m: (cristais(m, 26, "#8a1c66", (.14, .48), .25, alto, 2, 4, "#1c0416"), cristais(m, 16, "#1c7a72", (.12, .36), .25, alto, 8, 3, "#04201e"), cristais(m, 8, "#94601a", (.10, .26), .25, alto, 5, 2, "#241203"))),
  "yeti_petreo": ("trolls:yeti", dict(pele=("#6c6a66", .95), liso=("#7c7a74", .85), pano=("#6c6a66", .9)), lambda m: _planta(m, *_prisma(5, .5, .7, .3), 60, pele("rochaY", "#77736a", "#282621", "#a5a092", rug=.9, sss=0., tipo="x"), (.08, .22), costas, .1, 7)),
  # gigantes, ogros, orcs, minotauros
  "ogro": ("trolls:troll_caverna", dict(pele=("#a07c4e", .85)), lambda m: (forma(m, lombo=(1.2, 1.25, 1.05), cabeca=1.1), arma(m, "machado", tam=.9))),
- "gorr_ogro": ("trolls:troll", dict(pele=("#8a5a34", .85)), lambda m: (forma(m, lombo=(1.25, 1.3, 1.05), braco=1.15), coroa(m, "#a07a2c", 7, .18), correntes(m, .40, 1.05, 0., 2, "lombo"), arma(m, "machado", tam=1.1))),
+ "gorr_ogro": ("trolls:troll", dict(pele=("#8a5a34", .85)), lambda m: (forma(m, lombo=(1.25, 1.3, 1.05), braco=1.15), coroa(m, "#a07a2c", 7, .18), correntes(m, .22, 1.02, 0., 3, "lombo"), arma(m, "machado", tam=1.1))),
  "ogro_de_gelo_negro": ("trolls:troll_caverna", dict(pele=("#26384a", .9)), lambda m: (forma(m, lombo=(1.15, 1.2, 1.05), ante=1.15), gelo(m, 70, (.08, .28), alto), chifres(m, "#16242e", .30, .7, .035))),
  "colosso_da_memoria": ("trolls:troll_pedras", dict(pele=("#8a7a9a", .85), pano=("#6e6284", .9), veia=("#c8a0ff", 1.)), lambda m: cristais(m, 20, "#c09aff", (.10, .30), .6, alto, 3, 3)),
  "brontar_gigante": ("colossos:gigante", dict(pele=("#6e6474", .7), veia=("#7ac0ff", .7)), lambda m: (forma(m, ante=1.12), espinhos(m, 22, "#5c5648", (.10, .28), costas), coroa(m, "#7a6a4a", 9, .20))),
@@ -181,7 +189,7 @@ V = {
  # dragões
  "dragao_filhote": ("dragao", dict(pele=("#a85a34", .8), asa=("#c87a4a", .8)), lambda m: (cresce(m, "cabeca", 1.35), cresce(m, "asa1", .62))),
  "dragao_cinzento": ("dragao", dict(pele=("#73777a", .92), asa=("#55595e", .9), placa=("#a8a49a", .8)), lambda m: espinhos(m, 40, "#4a4c50", (.08, .22), costas)),
- "dragao_magma": ("dragao", dict(pele=("#2a1a16", .92), asa=("#c8400e", .85), placa=("#ff8a2a", .6), veia=("#ff5a0c", 1.7)), lambda m: cristais(m, 26, "#ff6a18", (.10, .30), 1.1, costas, 3, 2, "#6a1002")),
+ "dragao_magma": ("dragao", dict(pele=("#2a1a16", .92), asa=("#c8400e", .85), placa=("#ff8a2a", .6), veia=("#ff5a0c", 1.7)), lambda m: cristais(m, 34, "#3a201a", (.12, .36), 0., costas, 3, 3, "#0c0605")),
  "dragao_obsidiana": ("dragao", dict(pele=("#17151f", .97), asa=("#2c2440", .92), placa=("#4a4660", .85)), lambda m: cristais(m, 60, "#1c1830", (.12, .40), 0., costas, 3, 3, "#07060c")),
  "ignarion": ("dragao", dict(pele=("#5a0e06", .9), asa=("#ff6a14", .8), placa=("#ffb040", .8), veia=("#ffa01c", 2.0)), lambda m: (cresce(m, "asa1", 1.12), forma(m, ombro=(1.12, 1., 1.1)), cristais(m, 34, "#ff7a1c", (.14, .46), 1.3, costas, 5, 3, "#7a1402"), espinhos(m, 30, "#1c0c08", (.12, .34), None, 8))),
  "dragao_vendaval": ("dragao", dict(pele=("#7aa0a8", .9), asa=("#c4dce0", .88), placa=("#e0e8e4", .8)), lambda m: (cresce(m, "asa1", 1.28), forma(m, meio=(.85, 1., .85)), espinhos(m, 24, "#c8d8d8", (.10, .30), costas))),
