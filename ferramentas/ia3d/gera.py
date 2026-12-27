@@ -33,6 +33,12 @@ def extrai(dec,d0,d1,B=1.005):
         g=torch.nn.functional.interpolate(g[None,None],size=(n+1,)*3,mode='trilinear',align_corners=True)[0,0]; q=torch.nn.functional.interpolate(q.float(),size=(n+1,)*3,mode='trilinear',align_corners=True)[0,0]>.4
         ix=torch.nonzero(q); del q; g[ix[:,0],ix[:,1],ix[:,2]]=val(ix,n); tot+=len(ix); diz('nivel',n,'pontos',len(ix)); del ix; torch.cuda.empty_cache()
     v,f,_,_=measure.marching_cubes(g.cpu().numpy(),0,method='lewiner'); return (v*(2*B/n)-B).astype(np.float32),f
+# modo leve: com o arquivo "leve" na pasta, descansa a placa entre as partes do cálculo (o dono vendo filme)
+import ctypes; ctypes.windll.kernel32.SetPriorityClass(ctypes.windll.kernel32.GetCurrentProcess(),0x4000)
+_ult=[time.time()]
+def folga(*_):
+    if os.path.exists('leve'): torch.cuda.synchronize(); time.sleep(min(1.,max(.02,(time.time()-_ult[0])*.9)))
+    _ult[0]=time.time()
 def limpa(): gc.collect(); torch.cuda.empty_cache()
 with torch.no_grad():
     LA=os.path.splitext(sai)[0]+'_lat.npy'
@@ -40,6 +46,7 @@ with torch.no_grad():
     else:
         e=Dinov2Model.from_pretrained(W+'/image_encoder_dinov2').to(D); px=BitImageProcessor.from_pretrained(W+'/feature_extractor_dinov2')(img,return_tensors='pt').pixel_values.to(D); c=e(px).last_hidden_state.to(H); del e; limpa(); diz('imagem lida',tuple(c.shape))
         t=TripoSGDiTModel.from_pretrained(W+'/transformer',torch_dtype=H,low_cpu_mem_usage=True).to(D).eval(); s=RectifiedFlowScheduler.from_pretrained(W+'/scheduler'); s.set_timesteps(pas,device=D); diz('modelo na placa')
+        for _b in t.blocks: _b.register_forward_hook(folga)
         x=torch.randn((1,2048,t.config.in_channels),generator=torch.Generator(D).manual_seed(sem),device=D,dtype=H); z=torch.zeros_like(c)
         for i,k in enumerate(s.timesteps):
             u=t(x,k.expand(1),encoder_hidden_states=z,return_dict=False)[0]; v=t(x,k.expand(1),encoder_hidden_states=c,return_dict=False)[0]; x=s.step(u+7.*(v-u),k,x,return_dict=False)[0].to(H)
@@ -48,7 +55,8 @@ with torch.no_grad():
         del t; limpa(); np.save(os.path.splitext(sai)[0]+'_lat.npy',x.cpu().numpy())
     a=TripoSGVAEModel.from_pretrained(W+'/vae',torch_dtype=H).to(D).eval(); 
     def dec(p):
-        with torch.autocast('cuda',dtype=H): return a.decode(x,sampled_points=p).sample
+        with torch.autocast('cuda',dtype=H): r=a.decode(x,sampled_points=p).sample
+        folga(); return r
     P0,P1=map(int,os.environ.get('PROF','6,9').split(','))
     vv,ff=extrai(dec,P0,P1)
 m=trimesh.Trimesh(vv,np.ascontiguousarray(ff)); diz('malha',len(m.faces)); m.export(sai); diz('salvo')

@@ -291,3 +291,4 @@ Pedido: mais imagens de vários ângulos e corpo inteiro; fazer o mais parecido 
 
 - 27/12 (03:45): "religa o check e começa os dragoes e os chefes"; "com as referencias sempre que for mudança grafica apartir de agora" (REGRA FIXA).
 - 27/12 (03:50): "se precisar de mais referencias sempre me pergunte". Dragão que não se formava na tela: FEITO na 0.27.25 (folhas .png velhas junto das .webp novas).
+- 27/12: DESENHOS APROVADOS (65, menos o fantasma): "o fantasma tem que ser mais transparente e étereo / o resto ja pode passar para 3d e fazer".

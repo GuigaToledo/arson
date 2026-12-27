@@ -241,8 +241,13 @@ def fazer(nome, spec):
         if o.type == "MESH" and o.name.startswith("Icosphere"):
             objs.remove(o)
             bpy.data.objects.remove(o)
-    arm = next(o for o in objs if o.type == "ARMATURE")
     meshes = [o for o in objs if o.type == "MESH"]
+    if spec.get("bicho"):      # quatro patas: o esqueleto é feito aqui, nas juntas marcadas
+        import quadrupede
+        arm = quadrupede.montar(meshes, spec["bicho"])
+        meshes = [o for o in arm.children if o.type == "MESH"]
+    else:
+        arm = next(o for o in objs if o.type == "ARMATURE")
     ossos = {b.name for b in arm.pose.bones}
     if "Hip" not in ossos:
         raise RuntimeError("esqueleto diferente: %s" % sorted(ossos)[:8])
@@ -321,7 +326,7 @@ def fazer(nome, spec):
     posto = norm.location.copy()
     dirs_previa = spec.get("previa_dirs", ["S", "E"])
 
-    corpo = animacoes.Corpo(arm, norm, posto, meshes, pontos, spec)
+    corpo = (quadrupede if spec.get("bicho") else animacoes).Corpo(arm, norm, posto, meshes, pontos, spec)
     if spec.get("arma"):
         corpo.quadro("idle", 0.0)
         bpy.context.view_layer.update()
