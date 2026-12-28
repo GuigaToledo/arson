@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.27.39",
+  "data": "2026-12-28",
+  "titulo": "Capa do Rei Goblin corrigida",
+  "itens": [
+   "Rei Goblin: a capa de pelo das costas agora é uma peça só, reta sobre os ombros e na mesma cor da ombreira.",
+   "Rei Goblin: saiu a mancha cinza dos braços."
+  ]
+ },
+ {
   "versao": "0.27.38",
   "data": "2026-12-28",
   "titulo": "Rei Goblin novo em alta",

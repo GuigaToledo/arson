@@ -324,3 +324,5 @@ Pedido: mais imagens de vários ângulos e corpo inteiro; fazer o mais parecido 
 
 ### Referências escolhidas em 28/12 (painel referencias-faltantes.html)
 Orc Xamã e Zug'ra: 7.1 Zowka Shattertusk, 7.3 Gul'dan Film Concept 8 (WoW) | Ciclopes: 11.4 Cyclops 4e (D&D) | Gigante Musgoso: 13.10 leshen (The Witcher 3) | Cavaleiro Negro, Malakar, Cronos e Arauto do Fim: 19.4 Artorias (Dark Souls), 19.7 Death Knight (D&D), 19.10 Bolvar e 19.12 Lich King Arthas (WoW), 19.14 Blood Knight (Diablo) | Capitão Korvo: 26.6 Captain N'ghathrod (D&D)
+- 28/12: Rei Goblin: a capa das costas saiu vermelha e torta; tem que ser da mesma cor da ombreira. Conferir isso em todos os monstros com capa.
+- 28/12: testes no monitor 1, em tela cheia.
