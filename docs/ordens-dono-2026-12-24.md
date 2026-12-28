@@ -314,3 +314,6 @@ Pedido: mais imagens de vários ângulos e corpo inteiro; fazer o mais parecido 
 - **28/12 ~04:00:** "o goblin xamã tem que ter alguma mascara xamanica" → refazer a cabeça do Xamã com máscara tribal (referência 44.3 Witch doctor WoW, escolhida por ele).
 - **28/12 ~04:05:** "um figurino xamanico para ele seria interessante tambem, a roupa dos mosntros tem que combinar com sua respectiva classe sempre" → regra para todos.
 - **28/12 ~04:10:** "mantendo o padrão da raça dele logico, e a qualidade de tudo" (sobre o figurino novo do Xamã).
+- **28/12 ~04:45:** "Pode publicar" = publicar o modo de vídeo automático (0.27.34).
+- **28/12 ~04:50:** "nao precisa testar no notebook vamos para os graficos e segue sem parar pois vou dormir" → sem teste no notebook; Xamã segue com a opção 2 (escolha minha, avisada; opção 1 guardada).
+- **28/12 ~04:55:** Xamã: "opção 2" (escolhida pelo dono).
