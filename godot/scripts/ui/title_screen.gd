@@ -68,6 +68,7 @@ func _rever() -> void:
 
 func setup() -> void:
 	layer = 10
+	Settings.load_all()      # antes de tudo: gravar que a abertura passou, sem ter lido, apagava todas as opções
 	Chars.migrate()
 	if DisplayServer.get_name() == "headless":      # sem tela não há o que pintar
 		_primeira()
