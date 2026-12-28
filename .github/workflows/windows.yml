@@ -65,6 +65,9 @@ jobs:
           testar() {
             LIBGL_ALWAYS_SOFTWARE=1 timeout 300 xvfb-run -a -s "-screen 0 1280x720x24" $HOME/godot --path godot "$@" -s res://scripts/world/teste_shaders.gd 2>&1 | tee shaders.log || true
           }
+          # o modo básico (OpenGL) é o de quem não tem Vulkan: os efeitos precisam compilar nele também
+          testar --rendering-method gl_compatibility --rendering-driver opengl3
+          if grep -E "SHADER ERROR|Error compiling|Failed parse" shaders.log; then echo "::error::há shader que não compila no modo básico"; exit 1; fi
           testar --rendering-method forward_plus --rendering-driver vulkan
           if ! grep -q "SHADERS ok" shaders.log; then
             echo "::warning::Vulkan por software indisponível; testando com OpenGL (não pega erros só do Vulkan)"

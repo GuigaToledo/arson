@@ -29,7 +29,7 @@ const RETOMAR := "user://retomar.txt"
 
 ## O servidor dedicado roda o mesmo pacote, mas quem o atualiza é a máquina dele (servidor-jogo/maquina/atualizar.sh).
 static func no_pc() -> bool:
-	return OS.has_feature("arsonpc") and not OS.get_cmdline_user_args().has("--servidor")
+	return (OS.has_feature("arsonpc") or OS.has_environment("ARSON_TESTE_PC")) and not OS.get_cmdline_user_args().has("--servidor")
 
 
 ## Argumentos para o Windows reabrir o jogo usando um pacote baixado.

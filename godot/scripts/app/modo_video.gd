@@ -217,8 +217,12 @@ static func testar(arvore: SceneTree, modo: String) -> bool:
 		await arvore.create_timer(0.2).timeout
 	await arvore.create_timer(0.1).timeout
 	var ok := FileAccess.file_exists(arq) and FileAccess.get_file_as_string(arq) == "ok"
+	var lento := not FileAccess.file_exists(arq) and pid > 0 and OS.is_process_running(pid)
 	if pid > 0 and OS.is_process_running(pid):
 		OS.kill(pid)      # a janelinha que esta mesma função abriu
+	if lento or pid <= 0:      # demorar não é falhar: fica sem resposta e testa de novo na próxima vez
+		_log("teste de %s: sem resposta" % modo)
+		return false
 	e = ler()
 	if ok:
 		e.bons[modo] = true

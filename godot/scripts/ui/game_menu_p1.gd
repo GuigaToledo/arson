@@ -485,7 +485,7 @@ func _modo_video(v: VBoxContainer) -> void:
 		for i in modos.size():
 			var m: String = modos[i]
 			var roda: bool = m in ["auto", "opengl3", ModoVideo.atual()] or e.bons.has(m)
-			var nota := "" if roda else (" · testando…" if m == testando else (" · não roda neste PC" if e.falhas.has(m) else ""))
+			var nota := "" if roda else (" · testando…" if m == testando else (" · não roda neste PC" if e.falhas.has(m) else " · ainda não testado"))
 			opt.add_item(ModoVideo.NOMES[m] + nota, i)
 			opt.set_item_disabled(i, not roda)
 			if m == e.escolha:
@@ -501,8 +501,8 @@ func _modo_video(v: VBoxContainer) -> void:
 	v.add_child(abrir)
 	pinta.call("")
 	# os testes só começam quando a página aparece, e um de cada vez
-	opt.visibility_changed.connect(func():
-		if not opt.is_visible_in_tree() or opt.has_meta("testou"):
+	var testa := func():
+		if not is_instance_valid(opt) or not opt.is_visible_in_tree() or opt.has_meta("testou"):
 			return
 		opt.set_meta("testou", true)
 		for m: String in ModoVideo.ORDEM:
@@ -513,7 +513,9 @@ func _modo_video(v: VBoxContainer) -> void:
 			await ModoVideo.testar(get_tree(), m)
 			if not is_instance_valid(opt):
 				return
-			pinta.call(""))
+			pinta.call("")
+	opt.visibility_changed.connect(testa)
+	testa.call_deferred()
 
 
 # ------------------------------------------------------------ Teclas e controle
