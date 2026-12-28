@@ -1,5 +1,13 @@
 [
  {
+  "versao": "0.27.31",
+  "data": "2026-12-27",
+  "titulo": "Machados corrigidos",
+  "itens": [
+   "O machado do Orc, do Chefe Orc e do Minotauro agora bate com a lâmina maior, do lado que corta."
+  ]
+ },
+ {
   "versao": "0.27.30",
   "data": "2026-12-27",
   "titulo": "Troll e Ogro novos",
