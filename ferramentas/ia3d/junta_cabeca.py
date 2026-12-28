@@ -14,6 +14,8 @@ def frente(P,a,dd): # profundidade da frente do rosto, por faixas de altura
     r=[]
     for k in np.linspace(q+.05,q+.13,9): m=(np.abs(a-k)<.006)&(dd<.03); r.append(np.percentile(P[m,2],96) if m.sum()>5 else np.nan)
     return np.array(r)
+if os.environ.get('CHATA'): # peça do alto da testa que o gerador esticou para a frente: encosta no elmo (altura mínima, meia largura)
+    hm,lg=[float(x) for x in os.environ['CHATA'].split(',')]; f=(dn>lg)&(dn<lg+.02)&(hn>hm-.01); al_=np.linspace(hm-.01,hn.max(),24); zr=np.array([np.percentile(N[f&(np.abs(hn-k)<.008),2],97) if (f&(np.abs(hn-k)<.008)).sum()>5 else np.nan for k in al_]); ok=~np.isnan(zr); lim=np.interp(hn,al_[ok],zr[ok])+al*(.004+.010*np.clip(1-dn/lg,0,1)); m=(hn>hm)&(dn<lg+.012)&(N[:,2]>lim); N[m,2]=lim[m]; print('achatou',int(m.sum()))
 dz=np.nanmedian(frente(v,h,dx)-frente(N,hn,dn)); nk=lambda P,a,dd:(lambda m:(np.percentile(P[m,2],3),np.percentile(P[m,2],97)))((np.abs(a-(q+.012))<.01)&(dd<.03)); print('rosto dz %.4f'%(dz/al),'pescoco corpo',[round(float(x)/al,3) for x in nk(v,h,dx)],'cabeca',[round(float(x+dz)/al,3) for x in nk(N,hn,dn)])
 N[:,2]+=dz+az*al; cH=costas_do_corpo(N,FH,cH,v,c,al); fora=((h>q+float(os.environ.get('ORELHA','.07')))&(dx<L))|((h>q+.03)&(dx<l-.02)); fora&=h<float(os.environ.get('TETO','9'))-.006; F2=F[~fora[F].any(1)]
 o=trimesh.Trimesh(np.concatenate([v,N]),np.concatenate([F2,FH+len(v)]),process=False); o.visual=trimesh.visual.ColorVisuals(o,vertex_colors=np.concatenate([c,cH])); o.remove_unreferenced_vertices(); o.export(d+'cor.glb'); print('vertices',len(o.vertices),'faces',len(o.faces))
