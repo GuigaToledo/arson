@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.27.30",
+  "data": "2026-12-27",
+  "titulo": "Troll e Ogro novos",
+  "itens": [
+   "O Troll foi refeito com juba branca, garras longas e olhos amarelos.",
+   "O Ogro foi refeito em alta qualidade, com pele de animal nos ombros, e agora bate com murro de cima e braçada."
+  ]
+ },
+ {
   "versao": "0.27.29",
   "data": "2026-12-27",
   "titulo": "Golpes de machado novos",
