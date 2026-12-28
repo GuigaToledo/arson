@@ -229,6 +229,23 @@ def montar_cena(S):
     bg.inputs[1].default_value = 0.4
     sc.world = world
     sc.view_settings.exposure = -0.15
+    if CFG.get("foto"):      # luz de estúdio neutra e cor sem filtro de cinema: a pintura chega ao jogo como está no desenho
+        sc.view_settings.view_transform = "Standard"
+        sc.view_settings.exposure = 0
+        sc.cycles.use_denoising = False      # o filtro de ruído apagava veias, pelos e costuras; com luz simples, mais amostras bastam
+        sc.cycles.samples = 64
+        sc.render.filter_size = 1.0
+        luz = {"principal": (1.15, (1, .97, .93), (48, 0, -40)), "contraluz": (.8, (.92, .95, 1), (62, 0, 150)), "preench": (.2, (1, .98, .96), (65, 0, 40))}
+        for nm, (en, co, ro) in luz.items():
+            lo = sc.objects[nm]
+            lo.data.energy, lo.data.color, lo.rotation_euler = en, co, [math.radians(v) for v in ro]
+        for m in bpy.data.materials:      # metade da cor vem direto da pintura, que já tem a luz do desenho
+            b = next((n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None) if m.node_tree else None
+            if b and b.inputs["Base Color"].is_linked:
+                m.node_tree.links.new(b.inputs["Base Color"].links[0].from_socket, b.inputs["Emission Color"])
+                b.inputs["Emission Strength"].default_value = 0.52
+        bg.inputs[0].default_value = (1, 1, 1, 1)
+        bg.inputs[1].default_value = 0.3
     return cam
 
 
@@ -373,6 +390,7 @@ def fazer(nome, spec):
         bpy.context.view_layer.update()
 
     S = int(spec.get("quadro", 448) * FATOR) // 4 * 4
+    CFG["foto"] = CFG.get("foto") or spec.get("foto")
     cam = montar_cena(S)
     if spec.get("fogo"):
         sc.view_settings.view_transform = "Standard"  # cores do fogo sem desbotar

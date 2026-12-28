@@ -474,7 +474,7 @@
 "alt": 1.8,
 "abre": 0.34,
 "passo": 26,
-"quadro": 700,
+"quadro": 860,
 "previa_dirs": [
 "S",
 "SE",
@@ -484,14 +484,23 @@
 "sombra": [
 24,
 10
-]
+],
+"arma_modelo": {
+"modelo": "lanca/tex.glb",
+"tam": 0.98,
+"pega": 0.42
+},
+"anim_de": {
+"punch": "estocada",
+"kick": "varre"
+}
 },
 "goblin_xama": {
 "modelo": "goblin_xama/rig.glb",
-"alt": 1.85,
+"alt": 1.91,
 "abre": 0.36,
 "passo": 26,
-"quadro": 700,
+"quadro": 860,
 "previa_dirs": [
 "S",
 "SE",
@@ -501,7 +510,17 @@
 "sombra": [
 24,
 10
-]
+],
+"arma_modelo": {
+"modelo": "cajado_tribal/tex.glb",
+"tam": 0.82,
+"pega": 0.45
+},
+"anim_de": {
+"punch": "talho",
+"kick": "invoca",
+"cast": "invoca"
+}
 }
 }
 }

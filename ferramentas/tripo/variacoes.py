@@ -296,7 +296,7 @@ def arma(arm, tipo, alt, F):
     return novos
 
 
-def arma_modelo(arm, caminho, alt, F, tam=0.72, pega=0.3, cima=0.3, fora=0.45):
+def arma_modelo(arm, caminho, alt, F, tam=0.72, pega=0.3, cima=0.3, fora=0.45, espada=False):
     """Arma feita no gerador 3D (.glb com textura) presa na mão direita. Acha sozinha o cabo (eixo
     comprido), a ponta da lâmina (lado mais largo) e o fio (vai para a frente).
     tam: comprimento em relação à altura do corpo; pega: onde a mão segura (0 = pé do cabo);
@@ -322,10 +322,24 @@ def arma_modelo(arm, caminho, alt, F, tam=0.72, pega=0.3, cima=0.3, fora=0.45):
     m = (v - c) @ e[1]
     a, b = t.min(), t.max()
     q = (b - a) * 0.3
-    if np.ptp(m[t < a + q]) > np.ptp(m[t > b - q]):
+    # na espada o lado largo é o da guarda, então a conta é ao contrário
+    if (np.ptp(m[t < a + q]) > np.ptp(m[t > b - q])) != espada:
         e[0] = -e[0]
         t = -t
         a, b = -b, -a
+    # o eixo vem só do cabo (a lâmina pesa para um lado e entorta a conta); o fio é o lado que mais se afasta dele
+    P = v - c
+    cabo = P[(t < a + (b - a) * 0.6)]
+    _, _, ec = np.linalg.svd((cabo - cabo.mean(0))[:: max(1, len(cabo) // 20000)], full_matrices=False)
+    e[0] = ec[0] if ec[0] @ e[0] > 0 else -ec[0]
+    topo = P[t > a + (b - a) * 0.6] - cabo.mean(0)
+    topo = topo - np.outer(topo @ e[0], e[0])
+    e[1] = topo[np.argmax(np.linalg.norm(topo, axis=1))]
+    e[1] = e[1] / np.linalg.norm(e[1])
+    e[2] = np.cross(e[0], e[1])
+    t, m = P @ e[0], P @ e[1]
+    a, b = t.min(), t.max()
+    q = (b - a) * 0.3
     eixo = np.median(m[t < a + q])
     if m.max() - eixo < eixo - m.min():
         e[1] = -e[1]

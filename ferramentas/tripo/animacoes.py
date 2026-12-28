@@ -216,6 +216,23 @@ class Corpo:
                  "torce": 40.0, "inclina": 13.0, "L_coxa": (0.4, -1.0, 0.14), "L_canela": (0.0, -1.0, 0.03), "R_coxa": (-0.25, -1.0, 0.12), "R_canela": (-0.45, -1.0, 0.03)}
         self.aplicar(self.mistura([(0.0, {}), (0.36, puxa), (0.64, varre), (0.78, varre), (1.0, {})], u))
 
+    def a_estocada(self, u):
+        """lança: recua o braço e crava para a frente com um passo fundo"""
+        puxa = {"R_braco": (-0.75, -0.65, 0.28), "R_ante": (0.30, -0.95, 0.0), "L_braco": (0.70, -0.55, 0.15), "L_ante": (0.85, -0.10, -0.25),
+                "torce": -30.0, "inclina": -4.0, "cabeca": 4.0, "R_coxa": (-0.25, -1.0, 0.12), "R_canela": (-0.2, -1.0, 0.03)}
+        crava = {"R_braco": (0.95, -0.38, 0.05), "R_ante": (0.24, -0.97, -0.05), "L_braco": (-0.55, -0.75, 0.40), "L_ante": (-0.2, -0.95, 0.2),
+                 "torce": 28.0, "inclina": 17.0, "cabeca": -9.0, "L_coxa": (0.62, -1.0, 0.12), "L_canela": (0.0, -1.0, 0.03),
+                 "R_coxa": (-0.45, -1.0, 0.1), "R_canela": (-0.65, -1.0, 0.03)}
+        self.aplicar(self.mistura([(0.0, {}), (0.36, puxa), (0.58, crava), (0.76, crava), (1.0, {})], u))
+
+    def a_invoca(self, u):
+        """cajado: ergue o cajado em pé na frente e chama a magia com a outra mão aberta"""
+        ergue = {"R_braco": (0.45, -0.30, 0.55), "R_ante": (0.85, 0.42, 0.10), "L_braco": (0.30, -0.35, 0.75), "L_ante": (0.55, 0.70, 0.25),
+                 "torce": 6.0, "inclina": -8.0, "cabeca": 10.0, "L_coxa": (0.15, -1.0, 0.16), "R_coxa": (-0.15, -1.0, 0.16)}
+        lanca = {"R_braco": (0.90, 0.05, 0.25), "R_ante": (0.92, 0.30, 0.0), "L_braco": (0.80, 0.0, 0.40), "L_ante": (0.95, 0.15, 0.0),
+                 "torce": 12.0, "inclina": 11.0, "cabeca": -4.0, "L_coxa": (0.40, -1.0, 0.14), "L_canela": (0.0, -1.0, 0.03), "R_coxa": (-0.25, -1.0, 0.12), "R_canela": (-0.45, -1.0, 0.03)}
+        self.aplicar(self.mistura([(0.0, {}), (0.42, ergue), (0.68, lanca), (0.82, lanca), (1.0, {})], u))
+
     def a_kick(self, u):
         g = self.guarda_alta()
         joelho = dict(g, R_coxa=(0.85, -0.5, 0.06), R_canela=(-0.15, -1.0, 0.02), inclina=-6.0)

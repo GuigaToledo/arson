@@ -292,3 +292,12 @@ Pedido: mais imagens de vários ângulos e corpo inteiro; fazer o mais parecido 
 - 27/12 (03:45): "religa o check e começa os dragoes e os chefes"; "com as referencias sempre que for mudança grafica apartir de agora" (REGRA FIXA).
 - 27/12 (03:50): "se precisar de mais referencias sempre me pergunte". Dragão que não se formava na tela: FEITO na 0.27.25 (folhas .png velhas junto das .webp novas).
 - 27/12: DESENHOS APROVADOS (65, menos o fantasma): "o fantasma tem que ser mais transparente e étereo / o resto ja pode passar para 3d e fazer".
+
+## 27/12 ~21:55 — correções nos monstros novos
+- Troll: a cabeça ficou cortada onde tinha cabelo, com um buraco afundado. Refazer com o cabelo inteiro.
+- Goblin Xamã: o chifre é para cima e para trás; ficou para a frente e deitado.
+- Machado de todos (Orc, Chefe Orc, Minotauro): está invertido. A lâmina maior fica para baixo na hora do golpe, é o lado que corta.
+- Goblin Xamã: a pena do cocar parecia um terceiro chifre para a frente. Refeita como penas em pé.
+- **Qualidade (27/12 ~22:15):** o desenho tem qualidade fantástica e o 3D perde demais. Quer no jogo a qualidade que está na foto, com mais detalhe e mais pontos (sugeriu 256; hoje 147). Vale para tudo.
+- **27/12 ~22:25:** "aumente os pontos se precisar, falei 256 sem saber, quero a perfeição da foto; vai comparando com a foto até ficar igual". Sem teto de pontos; cada etapa se compara com o desenho.
+- **27/12 ~22:45:** "continue até ficar igual à foto, isso vale para todos que foram feitos e ainda serão feitos". Refazer também os já publicados na qualidade nova.
