@@ -91,6 +91,11 @@ static func load_all() -> void:
 	if _loaded:
 		return
 	_loaded = true
+	_ler()
+	_lido = _agora()
+
+
+static func _ler() -> void:
 	var c := ConfigFile.new()
 	if c.load(PATH) != OK or not c.has_section("config"):      # arquivo cortado no meio (o jogo fechou enquanto gravava): vale a cópia
 		if c.load(PATH + ".copia") != OK:
@@ -132,23 +137,47 @@ static func do_personagem(quem: String) -> void:
 	dono = quem
 
 
-static func save() -> void:
-	var c := ConfigFile.new()
+## O que esta cópia do jogo leu (ou gravou por último). Só o que mudou desde então é dela.
+static var _lido := {}
+
+
+## Tudo o que vai para o arquivo, como está agora.
+static func _agora() -> Dictionary:
 	var a := auto.duplicate()
 	for k in pausa:
 		a[k] = pausa[k] or auto[k]
-	c.set_value("config", "auto", a)
+	return {"auto": a, "autos": _autos.duplicate(true), "zoom": zoom, "qualidade": quality, "qualidade_v": 2, "chat": chat,
+		"medidor": medidor_aberto, "missoes_fechadas": missoes_fechadas, "abertura": abertura_vista}
+
+
+## Junta com o que está no arquivo: vale o que esta cópia mudou; no resto fica o do arquivo, que pode ter sido escolhido
+## noutra cópia aberta ao mesmo tempo (a mais antiga devolvia tudo ao que tinha lido ao abrir).
+static func _junta(meu: Dictionary, lido: Dictionary, disco: Dictionary) -> Dictionary:
+	var r := disco.duplicate(true)
+	for k in meu:
+		if meu[k] is Dictionary and disco.get(k) is Dictionary:
+			r[k] = _junta(meu[k], lido[k] if lido.get(k) is Dictionary else {}, disco[k])
+		elif not disco.has(k) or not lido.has(k) or meu[k] != lido[k]:
+			r[k] = meu[k]
+	return r
+
+
+static func save() -> void:
+	load_all()
 	if dono != "":
-		_autos[dono] = a
-	c.set_value("config", "autos", _autos)
-	c.set_value("config", "zoom", zoom)
-	c.set_value("config", "qualidade", quality)
-	c.set_value("config", "qualidade_v", 2)
-	c.set_value("config", "chat", chat)
-	c.set_value("config", "medidor", medidor_aberto)
-	c.set_value("config", "missoes_fechadas", missoes_fechadas)
-	c.set_value("config", "abertura", abertura_vista)
-	gravar(c, PATH)
+		_autos[dono] = _agora().auto
+	var meu := _agora()
+	var no_disco := {}
+	var d := ConfigFile.new()
+	if d.load(PATH) == OK and d.has_section("config"):
+		for k in d.get_section_keys("config"):
+			no_disco[k] = d.get_value("config", k)
+	var fica := _junta(meu, _lido, no_disco)
+	var c := ConfigFile.new()
+	for k in fica:
+		c.set_value("config", k, fica[k])
+	if gravar(c, PATH) == OK:
+		_lido = meu
 
 
 ## Grava num arquivo ao lado e só depois troca: se o jogo fechar no meio, o de antes continua inteiro (e fica guardado em .copia).
