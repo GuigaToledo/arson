@@ -11,7 +11,8 @@ Aprovado pelo dono em 27 e 28/12/2026, com o Goblin Xamã vermelho como modelo d
 5. **Músculo e material se separam.** Pele, pano, couro, pelo e metal reconhecíveis, sem mancha lisa.
 6. **Sem limite de resolução.** As folhas saem em 288 pontos por metro, que cobre o zoom máximo em 1080p.
 7. **Raças têm a mesma cara.** Todos os goblins são da raça do Xamã: pele vermelha, orelhas compridas, olhos amarelos, dentes finos, couro, pelo e osso.
-8. **Arma na mão certa.** Lâmina maior virada para o lado do golpe; cabo na palma.
+8. **A roupa combina com a classe, sempre.** Xamã usa máscara tribal, penas, ossos, totens e pintura no corpo; guerreiro usa armadura; lanceiro, couro reforçado; rei, coroa e manto; necromante, túnica e caveiras. Só pela roupa dá para saber o que o monstro faz.
+9. **Arma na mão certa.** Lâmina maior virada para o lado do golpe; cabo na palma.
 
 ## Como se chega lá (ordem do processo)
 

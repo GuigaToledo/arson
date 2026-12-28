@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.27.33",
+  "data": "2026-12-28",
+  "titulo": "Suas opções não voltam mais sozinhas",
+  "itens": [
+   "Corrigido: ao abrir o jogo, qualidade, Modo 60, zoom e os ajustes do Grande Sábio voltavam ao padrão. Agora tudo fica como você deixou.",
+   "Com duas janelas do jogo abertas, uma não apaga mais as escolhas feitas na outra."
+  ]
+ },
+ {
   "versao": "0.27.32",
   "data": "2026-12-28",
   "titulo": "Goblin Xamã novo em alta",

@@ -309,3 +309,8 @@ Pedido: mais imagens de vários ângulos e corpo inteiro; fazer o mais parecido 
 - **28/12 ~03:20 (pedido do dono, chegou pela sessão do laptop):** o jogo escolher sozinho, ao abrir, um modo de vídeo que funcione em qualquer PC: "...podemos fazer ele inicializar no modo basico que funciona em todos e logo em seguida ja faz um check e muda para o melhor que o pc suportar". Fazer depois da entrega em curso, separado das mudanças pela metade; guardar o resultado, descer sozinho se cair, sobreviver à atualização, opção manual e registro no log; PC bom não muda. Publicar só com o ok dele. Laptop de teste: Intel HD 4000, sem Vulkan nem DX12 (cai em ~10 s); em OpenGL abre, 7 FPS.
 - **28/12 ~03:35 (dono, pelo laptop):** "quando fechei e abri resetou o grande sabio e as configs que fiz": achar a causa, corrigir e cobrir com teste; publicar com ok dele.
 - **28/12 ~03:40:** "vai sempre mostrando a lista das tarefas com ordem de fila".
+- **28/12 ~03:55:** "sim" = publicar já a correção das opções (0.27.33).
+- **28/12 ~03:55 (modo de vídeo):** "coloque essas opções no menu de graficos tambem para o player testar qual funciona melhor para ele, obs: so vai dar para selecionar as opções que rodam no pc dele".
+- **28/12 ~04:00:** "o goblin xamã tem que ter alguma mascara xamanica" → refazer a cabeça do Xamã com máscara tribal (referência 44.3 Witch doctor WoW, escolhida por ele).
+- **28/12 ~04:05:** "um figurino xamanico para ele seria interessante tambem, a roupa dos mosntros tem que combinar com sua respectiva classe sempre" → regra para todos.
+- **28/12 ~04:10:** "mantendo o padrão da raça dele logico, e a qualidade de tudo" (sobre o figurino novo do Xamã).
