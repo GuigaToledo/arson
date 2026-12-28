@@ -1,5 +1,5 @@
 # ver_poses.sh nome anims [alta] : poses com a arma na mão, no processador -> m3d/v.jpg
-cd "/c/Claude Jobs/ia3d"; rm -f bichos/q_hd/$1/*; ARMA=1 QUAL= ANIM=$2 NUCLEOS=${NUCLEOS:-9} timeout 115 bash quadro_hd.sh $1 ${3:-110} | grep -E "Error|quadros|FALHA"
+cd "/c/Claude Jobs/ia3d"; rm -f bichos/q_hd/$1/*; ARMA=${ARMA-1} QUAL= ANIM=$2 NUCLEOS=${NUCLEOS:-9} timeout 115 bash quadro_hd.sh $1 ${3:-110} | grep -E "Error|quadros|FALHA"
 venv/Scripts/python.exe -c "
 import glob
 from PIL import Image

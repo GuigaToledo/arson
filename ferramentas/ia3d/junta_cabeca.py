@@ -1,5 +1,5 @@
 # junta_cabeca.py nome corpo.glb queixo largura [largura_da_cabeca] [ajuste_z] : troca a cabeça do corpo pela cabeça gerada em alta (m3d/<nome>_cabeca/cor.glb), no lugar e tamanho do desenho -> cor.glb
-import sys,json,numpy as np,trimesh
+import sys,os,json,numpy as np,trimesh
 n,cb,q,l=sys.argv[1],sys.argv[2],float(sys.argv[3]),float(sys.argv[4]); L=float(sys.argv[5]) if len(sys.argv)>5 else 9; az=float(sys.argv[6]) if len(sys.argv)>6 else 0; d=f'm3d/{n}/'
 ab=lambda f:(lambda m:(np.array(m.vertices),np.array(m.faces),np.array(m.visual.vertex_colors)[:,:3]))(trimesh.load(f,force='mesh',process=False))
 def costas_do_corpo(P,FP,cP,v,c,al): # atrás, a pintura da frente atravessa (rosto na nuca): usa as cores das costas do corpo já acertado, sem detalhe (a repintura põe)
@@ -15,5 +15,5 @@ def frente(P,a,dd): # profundidade da frente do rosto, por faixas de altura
     for k in np.linspace(q+.05,q+.13,9): m=(np.abs(a-k)<.006)&(dd<.03); r.append(np.percentile(P[m,2],96) if m.sum()>5 else np.nan)
     return np.array(r)
 dz=np.nanmedian(frente(v,h,dx)-frente(N,hn,dn)); nk=lambda P,a,dd:(lambda m:(np.percentile(P[m,2],3),np.percentile(P[m,2],97)))((np.abs(a-(q+.012))<.01)&(dd<.03)); print('rosto dz %.4f'%(dz/al),'pescoco corpo',[round(float(x)/al,3) for x in nk(v,h,dx)],'cabeca',[round(float(x+dz)/al,3) for x in nk(N,hn,dn)])
-N[:,2]+=dz+az*al; cH=costas_do_corpo(N,FH,cH,v,c,al); fora=((h>q+.07)&(dx<L))|((h>q+.03)&(dx<l-.02)); F2=F[~fora[F].any(1)]
+N[:,2]+=dz+az*al; cH=costas_do_corpo(N,FH,cH,v,c,al); fora=((h>q+float(os.environ.get('ORELHA','.07')))&(dx<L))|((h>q+.03)&(dx<l-.02)); fora&=h<float(os.environ.get('TETO','9'))-.006; F2=F[~fora[F].any(1)]
 o=trimesh.Trimesh(np.concatenate([v,N]),np.concatenate([F2,FH+len(v)]),process=False); o.visual=trimesh.visual.ColorVisuals(o,vertex_colors=np.concatenate([c,cH])); o.remove_unreferenced_vertices(); o.export(d+'cor.glb'); print('vertices',len(o.vertices),'faces',len(o.faces))
