@@ -56,6 +56,7 @@ Ajustando organização visual para maior clareza e foco.
 5. **Integrar**: revisar diffs, resolver conflitos, rodar verificação final e só então concluir.
 
 ## Regras
+- **Padrão gráfico dos monstros**: seguir `docs/padrao-grafico-monstros.md` (aprovado pelo dono em 28/12/2026). O monstro no jogo tem que ficar igual ao desenho, com desenho próprio das costas; comparar lado a lado antes de publicar e não deixar a qualidade cair.
 - Não inventar resultados de teste; mostrar comando e evidência.
 - Não usar/clicar em fluxos pagos/assinaturas/trials (regra do usuário).
 - Não reverter mudanças do usuário sem pedir.

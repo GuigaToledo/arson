@@ -1,0 +1,3 @@
+# costas.sh nome [forca] [semente] : foto da silhueta de trás + desenho próprio das costas -> desenhos/<nome>_costas.png
+cd "/c/Claude Jobs/ia3d"; D="C:/Claude Jobs/ia3d/m3d/$1"
+ATRAS=1 "/c/Program Files (x86)/Steam/steamapps/common/Blender/blender.exe" -b --factory-startup --python vistas_hd.py -- "$D/cor.glb" "$D" 2>&1 | grep Error; venv/Scripts/python.exe desenha_costas.py $1 ${2:-0.82} ${3:-7}

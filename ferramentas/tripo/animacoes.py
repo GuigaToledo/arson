@@ -15,12 +15,16 @@ def suave(t):
     return t * t * (3 - 2 * t)
 
 
+CAJADO = ((0.18, -1.0, 0.42), (0.95, -0.12, 0.25))  # braço e antebraço direitos de quem leva o cajado em pé
+
+
 class Corpo:
     def __init__(self, arm, norm, posto, meshes, medir, spec):
         self.arm, self.norm, self.posto, self.meshes, self.medir = arm, norm, posto.copy(), meshes, medir
         self.abre = spec.get("abre", 0.2)      # quanto os braços ficam afastados do corpo
         self.passo = spec.get("passo", 20)     # abertura da caminhada, em graus
         self.sentado = spec.get("sentado", False)
+        self.cajado = spec.get("cajado", False)  # leva o cajado em pé na mão direita
         self.descanso()
         self.F = self.p("L_ToeBase") - self.p("L_Foot") + self.p("R_ToeBase") - self.p("R_Foot")
         self.F.z = 0
@@ -79,6 +83,8 @@ class Corpo:
         for s in ("L_", "R_"):
             pose[s + "braco"], pose[s + "ante"] = braco, ante
             pose[s + "coxa"], pose[s + "canela"] = coxa, canela
+        if self.cajado:
+            pose["R_braco"], pose["R_ante"] = CAJADO
         return pose
 
     def aplicar(self, pose):
@@ -180,6 +186,9 @@ class Corpo:
             pose[s + "ante"] = (math.sin(a), -math.cos(a), self.abre * 0.35)
         pose["torce"] = 6.0 * math.sin(u * 2 * math.pi)
         pose["inclina"] = 4.0
+        if self.cajado:
+            k_ = 0.10 * math.sin(u * 2 * math.pi)
+            pose["R_braco"], pose["R_ante"] = (CAJADO[0][0] + k_, CAJADO[0][1], CAJADO[0][2]), CAJADO[1]
         self.aplicar(pose)
 
     def a_punch(self, u):
@@ -206,6 +215,8 @@ class Corpo:
         desce = {"R_braco": (0.90, -0.45, 0.12), "R_ante": (0.72, -0.75, -0.12), "L_braco": (-0.35, -0.85, 0.5), "L_ante": (0.15, -0.8, 0.3),
                  "torce": 26.0, "inclina": 21.0, "cabeca": -8.0, "L_coxa": (0.5, -1.0, 0.12), "L_canela": (0.0, -1.0, 0.03),
                  "R_coxa": (-0.3, -1.0, 0.1), "R_canela": (-0.55, -1.0, 0.03)}
+        if self.cajado:
+            desce["R_braco"], desce["R_ante"] = (0.95, -0.25, 0.10), (0.30, -1.0, -0.05)  # o cajado, em pé na mão, desce deitado para a frente
         self.aplicar(self.mistura([(0.0, {}), (0.38, ergue), (0.62, desce), (0.78, desce), (1.0, {})], u))
 
     def a_varre(self, u):

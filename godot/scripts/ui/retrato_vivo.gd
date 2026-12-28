@@ -53,6 +53,8 @@ static func _visivel(a: AtlasTexture) -> Rect2:
 	if a == null:
 		return Rect2()
 	var cheio := Rect2(a.margin.position, a.region.size)
+	if a.atlas != null and a.atlas.has_meta("hd"):
+		return cheio      # folha em alta: o recorte já é justo no corpo
 	var img := a.atlas.get_image() if a.atlas != null else null
 	if img == null or (img.is_compressed() and img.decompress() != OK):
 		return cheio

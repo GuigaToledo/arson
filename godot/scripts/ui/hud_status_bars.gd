@@ -119,7 +119,10 @@ func _quadro(sf: SpriteFrames) -> Array:
 		# onde o boneco está dentro do quadro (o quadro costuma ser um recorte de uma folha)
 		var usado := Rect2()
 		var recorte := tex as AtlasTexture
-		var img: Image = (recorte.atlas if recorte != null else tex).get_image()
+		var alta := recorte != null and recorte.atlas != null and recorte.atlas.has_meta("hd")      # folha em alta: o recorte já é justo
+		if alta:
+			usado = Rect2(recorte.margin.position, recorte.region.size)
+		var img: Image = null if alta else (recorte.atlas if recorte != null else tex).get_image()
 		if img != null:
 			if img.is_compressed():
 				img.decompress()

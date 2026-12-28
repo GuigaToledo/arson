@@ -1,6 +1,7 @@
 # Encaixa quadros recortados justos numa folha só: encaixa([imagens RGBA do mesmo tamanho]) -> (folha, [[x, y, largura, altura, dx, dy], ...])
+import os
 from PIL import Image
-def encaixa(ims, folga=2):
+def encaixa(ims, folga=int(os.environ.get("FOLGA", 2))):
     cr = []
     for im in ims: b = im.getchannel("A").point(lambda v: 255 if v > 3 else 0).getbbox() or (0, 0, 2, 2); cr.append((max(0, b[0] - folga), max(0, b[1] - folga), min(im.width, b[2] + folga), min(im.height, b[3] + folga)))
     ordem = sorted(range(len(cr)), key=lambda i: cr[i][1] - cr[i][3]); melhor = None

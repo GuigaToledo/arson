@@ -18,16 +18,17 @@ def visivel(dr):
 P=[]  # (imagem, uv por vértice, peso)
 im=bpy.data.images.load(d+'frente_cheia.png'); S=json.load(open(d+'frente.json')); x0,y0,x1,y1=S['caixa']; W=S['lado']
 u=(x0+(co[:,0]-L0[0])/(H0[0]-L0[0])*(x1-x0)+.5)/W; w=1-(y1-(co[:,2]-L0[2])/(H0[2]-L0[2])*(y1-y0)+.5)/W; h=(co[:,2]-L0[2])/al
-p=np.clip((-no[:,1]-.06)/.22,0,1)*visivel((0,-1,0))
+p=np.clip((-no[:,1]-(.06 if os.environ.get('ARMA') else .20))/.25,0,1)*visivel((0,-1,0))
 if os.environ.get('ARMA'): p=p+np.clip((no[:,1]-.06)/.22,0,1)*visivel((0,1,0))      # arma: o verso é igual à frente
 p*=np.clip((teto-h)/.012,0,1); P.append((im,np.stack([u,w],1),p*4))
 if os.path.exists(d+'vistas.json'):
     J=json.load(open(d+'vistas.json')); C=np.array(J['centro']); E=J['escala']
-    for nm,el,az in (('costas',22,180),('esq',14,90),('dir',14,-90)):
+    EL=float(os.environ.get('EL','30')); proprio=os.path.exists(d+'r_atras_cheia.png')
+    for nm,el,az in ((('atras',0,180),) if proprio else (('costas',22,180),))+(('esq',14,90),('dir',14,-90),('ba',EL,135),('bb',EL,225)):
         f=d+f'r_{nm}_cheia.png'
         if not os.path.exists(f): continue
         e,a=math.radians(el),math.radians(az); dr=np.array([math.sin(a)*math.cos(e),-math.cos(a)*math.cos(e),math.sin(e)]); q=(-Vector(dr)).to_track_quat('-Z','Y'); X=np.array(q@Vector((1,0,0))); Y=np.array(q@Vector((0,1,0))); k=co-C
-        P.append((bpy.data.images.load(f),np.stack([k@X/E+.5,k@Y/E+.5],1),np.clip((no@dr-.25)/.4,0,1)**1.5*visivel(dr)*np.clip((teto+.02-h)/.012,0,1)))
+        P.append((bpy.data.images.load(f),np.stack([k@X/E+.5,k@Y/E+.5],1),(np.clip((no@dr-.20)/.25,0,1)*4 if nm=='atras' else np.clip((no@dr-.30)/.35,0,1)*7*np.clip((.25-no@np.array([0,-1.,0]))/.2,0,1)*np.clip((.80-no[:,1])/.30,.04,1) if nm in ('ba','bb') else np.clip((no@dr-.12)/.3,0,1)*1.4)*visivel(dr)*np.clip((teto+.02-h)/.012,0,1)))
 base0=me.uv_layers[0].name; me.uv_layers.new(name='novo'); me.uv_layers.active=me.uv_layers['novo']; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=1.3,island_margin=.00025,area_weight=.6); bpy.ops.object.mode_set(mode='OBJECT')
 m=me.materials[0]; N=m.node_tree; L=N.links; b=[x for x in N.nodes if x.type=='BSDF_PRINCIPLED'][0]; t0=[x for x in N.nodes if x.type=='TEX_IMAGE'][0]; so=[x for x in N.nodes if x.type=='OUTPUT_MATERIAL'][0]; base='novo'
 resto=np.clip(1-2.5*sum(p for _,_,p in P),0,1); tot=sum(p for _,_,p in P)+resto

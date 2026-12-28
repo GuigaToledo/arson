@@ -236,6 +236,12 @@ static func corpo_pronto(json_path: String) -> bool:
 	if typeof(d) != TYPE_DICTIONARY:
 		return true
 	var pronto := true
+	if d.has("hd"):      # folhas em alta: aparece quando parado e andando estão prontos; os golpes chegam logo depois
+		for anim: String in d.anims:
+			var tx := FolhaHD.pegar(json_path.get_base_dir() + "/" + anim + ".fhd", Vector2i(int(d.anims[anim].folha[0]), int(d.anims[anim].folha[1])), true)
+			if anim in ["idle", "walk"] and not FolhaHD.pronta(tx):
+				pronto = false
+		return pronto
 	for anim in d.anims:
 		var tp: String = json_path.get_base_dir() + "/" + anim + ".png"
 		if not ResourceLoader.exists(tp):
@@ -294,6 +300,7 @@ static func varrer_corpos(espera := SEM_USO) -> int:
 			_bodies.erase(c)
 			_parado.erase(c)
 			var pasta := c.get_base_dir() + "/"
+			FolhaHD.soltar(pasta)
 			for t: String in _pedidas.keys():
 				if t.begins_with(pasta):
 					_pedidas.erase(t)      # da próxima vez carrega de novo em segundo plano
@@ -310,7 +317,7 @@ static func sprite_body(json_path: String, sufixo := "") -> EquipmentItem:
 		return _bodies[chave]
 	var txt := FileAccess.get_file_as_string(json_path)
 	var d = JSON.parse_string(txt) if txt != "" else null
-	if typeof(d) != TYPE_DICTIONARY:
+	if typeof(d) != TYPE_DICTIONARY or (sufixo != "" and d.has("hd")):
 		return null
 	var dir := json_path.get_base_dir()
 	# celular: folhas em meia resolução (um quarto da memória de vídeo)
@@ -335,12 +342,12 @@ static func sprite_body(json_path: String, sufixo := "") -> EquipmentItem:
 		var tp: String = dir + "/" + anim + sufixo + ".png"
 		if not ResourceLoader.exists(tp):
 			tp = dir + "/" + anim + sufixo + ".webp"  # folhas dos monstros (menores)
-		if not ResourceLoader.exists(tp):
+		if not d.has("hd") and not ResourceLoader.exists(tp):
 			continue
-		var tex: Texture2D = load(tp)
+		var tex: Texture2D = FolhaHD.pegar(dir + "/" + anim + ".fhd", Vector2i(int(info.folha[0]), int(info.folha[1]))) if d.has("hd") else load(tp)
 		if tex == null:
 			continue
-		if half:
+		if half and not d.has("hd"):
 			var img := tex.get_image()
 			if img.is_compressed():
 				img.decompress()
