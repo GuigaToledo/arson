@@ -12,10 +12,17 @@ var _hold := false
 
 
 func _ready() -> void:
-	# Windows com atualização já baixada: reabre direto com ela
-	if AppUpdate.pc_trocar_pacote(Boot._read("res://app/assinatura.txt")):
-		get_tree().quit()
+	if ModoVideo.sonda() != "":      # janelinha que só testa um modo de vídeo
+		ModoVideo.rodar_sonda(get_tree())
 		return
+	if AppUpdate.no_pc() and DisplayServer.get_name() != "headless":
+		if ModoVideo.pedido() == "":
+			if await _abrir_no_melhor():
+				AppUpdate.encerrar(get_tree())
+				return
+		elif not ModoVideo.entrou():      # o motor trocou de modo sozinho: a primeira janela tenta o próximo
+			AppUpdate.encerrar(get_tree())
+			return
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var bg := ColorRect.new()
 	bg.color = Color(0.018, 0.020, 0.042)
@@ -103,6 +110,31 @@ func _ready() -> void:
 		if _waiting_update and _upd._box == null:
 			_waiting_update = false
 			_go())
+
+
+## Primeira janela (no básico): abre o jogo no melhor modo de vídeo, com a atualização já baixada. False = seguir nesta mesma.
+func _abrir_no_melhor() -> bool:
+	var fundo := ColorRect.new()
+	fundo.color = Color(0.018, 0.020, 0.042)
+	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(fundo)
+	var l := _lbl("Preparando o vídeo…", 17, GOLD)
+	l.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	l.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	add_child(l)
+	await get_tree().process_frame
+	var arq := AppUpdate.pc_pacote(Boot._read("res://app/assinatura.txt"))
+	var pacote := PackedStringArray()
+	var extras := PackedStringArray()
+	if arq != "":
+		extras.append("--pacote")
+		if not OS.get_cmdline_user_args().has("--pacote"):
+			pacote = PackedStringArray(["--main-pack", ProjectSettings.globalize_path(arq)])
+	var abriu := await ModoVideo.abrir_no_melhor(get_tree(), pacote, extras, func(nome: String): l.text = "Preparando o vídeo… (%s)" % nome,
+		PackedStringArray(["--main-pack", ProjectSettings.globalize_path(arq)]) if arq != "" else PackedStringArray())
+	fundo.queue_free()
+	l.queue_free()
+	return abriu
 
 
 func _go() -> void:

@@ -35,9 +35,10 @@ common/max_physics_steps_per_frame=3
 [rendering]
 
 renderer/rendering_method="gl_compatibility"
-; Windows (instalador): Forward+ com Vulkan. A base gl_compatibility vale para o editor e o servidor.
-renderer/rendering_method.windows="forward_plus"
+; Windows (instalador): começa no básico, que abre em qualquer PC, e reabre sozinho no melhor modo que a placa aguenta (scripts/app/modo_video.gd).
+renderer/rendering_method.windows="gl_compatibility"
 rendering_device/driver.windows="vulkan"
+rendering_device/fallback_to_d3d12=false
 textures/vram_compression/import_etc2_astc=true
 
 textures/canvas_textures/default_texture_filter=1

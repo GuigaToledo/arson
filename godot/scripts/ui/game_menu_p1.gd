@@ -435,6 +435,8 @@ func _page_graphics() -> Control:
 	_q_info = _lbl("", 13, DIM)
 	v.add_child(_q_info)
 
+	if AppUpdate.no_pc():
+		_modo_video(v)
 	v.add_child(UiKit.title("Distância de visão (zoom)", 17))
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 10)
@@ -459,6 +461,59 @@ func _page_graphics() -> Control:
 	tc.custom_minimum_size.x = 220
 	v.add_child(tc)
 	return v
+
+
+## Modo de vídeo: Automático ou um fixo. Só dá para escolher o que roda neste PC (os que ainda não foram usados são
+## testados numa janelinha, com o menu aberto).
+func _modo_video(v: VBoxContainer) -> void:
+	v.add_child(UiKit.title("Modo de vídeo", 17))
+	var opt := OptionButton.new()
+	opt.focus_mode = Control.FOCUS_NONE
+	opt.add_theme_font_size_override("font_size", UiKit.fs(15))
+	opt.custom_minimum_size = Vector2(0, 40)
+	var modos: Array = ["auto"] + ModoVideo.ORDEM
+	var info := _lbl("", 13, DIM)
+	var abrir := _btn("Reabrir o jogo neste modo", func():
+		AppUpdate.guardar_retorno(get_tree())
+		AppUpdate.encerrar(get_tree(), AppUpdate.args_reabrir()))
+	abrir.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	abrir.custom_minimum_size.x = 280
+	abrir.visible = false
+	var pinta := func(testando: String):
+		var e := ModoVideo.ler()
+		opt.clear()
+		for i in modos.size():
+			var m: String = modos[i]
+			var roda: bool = m in ["auto", "opengl3", ModoVideo.atual()] or e.bons.has(m)
+			var nota := "" if roda else (" · testando…" if m == testando else (" · não roda neste PC" if e.falhas.has(m) else ""))
+			opt.add_item(ModoVideo.NOMES[m] + nota, i)
+			opt.set_item_disabled(i, not roda)
+			if m == e.escolha:
+				opt.select(i)
+		info.text = "Em uso agora: %s. No Automático o jogo escolhe o melhor que a sua placa aguenta e troca sozinho se algum falhar." % ModoVideo.NOMES.get(ModoVideo.atual(), ModoVideo.atual())
+	opt.item_selected.connect(func(i):
+		var e := ModoVideo.ler()
+		e.escolha = modos[i]
+		ModoVideo.gravar(e)
+		abrir.visible = ModoVideo.escolher(e) != ModoVideo.atual())
+	v.add_child(opt)
+	v.add_child(info)
+	v.add_child(abrir)
+	pinta.call("")
+	# os testes só começam quando a página aparece, e um de cada vez
+	opt.visibility_changed.connect(func():
+		if not opt.is_visible_in_tree() or opt.has_meta("testou"):
+			return
+		opt.set_meta("testou", true)
+		for m: String in ModoVideo.ORDEM:
+			var e := ModoVideo.ler()
+			if m in ["opengl3", ModoVideo.atual()] or e.bons.has(m) or e.falhas.has(m):
+				continue
+			pinta.call(m)
+			await ModoVideo.testar(get_tree(), m)
+			if not is_instance_valid(opt):
+				return
+			pinta.call(""))
 
 
 # ------------------------------------------------------------ Teclas e controle
