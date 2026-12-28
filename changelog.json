@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.27.34",
+  "data": "2026-12-28",
+  "titulo": "O jogo abre em mais computadores",
+  "itens": [
+   "O jogo agora começa num modo de vídeo básico, que abre em mais computadores, e passa sozinho para o melhor que a sua placa aguenta. Se um modo falhar, ele troca para o próximo.",
+   "Novo no menu Ajustes, em Gráficos: Modo de vídeo. Escolha entre Automático, Vulkan, DirectX 12 e OpenGL e veja qual roda melhor aí. Só dá para escolher os que funcionam no seu computador.",
+   "Esta atualização baixa o instalador completo uma vez."
+  ]
+ },
+ {
   "versao": "0.27.33",
   "data": "2026-12-28",
   "titulo": "Suas opções não voltam mais sozinhas",
