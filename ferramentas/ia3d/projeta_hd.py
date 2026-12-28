@@ -19,7 +19,8 @@ P=[]  # (imagem, uv por vértice, peso)
 im=bpy.data.images.load(d+'frente_cheia.png'); S=json.load(open(d+'frente.json')); x0,y0,x1,y1=S['caixa']; W=S['lado']
 u=(x0+(co[:,0]-L0[0])/(H0[0]-L0[0])*(x1-x0)+.5)/W; w=1-(y1-(co[:,2]-L0[2])/(H0[2]-L0[2])*(y1-y0)+.5)/W; h=(co[:,2]-L0[2])/al
 p=np.clip((-no[:,1]-(.06 if os.environ.get('ARMA') else .20))/.25,0,1)*visivel((0,-1,0))
-if os.environ.get('ARMA'): p=p+np.clip((no[:,1]-.06)/.22,0,1)*visivel((0,1,0))      # arma: o verso é igual à frente
+verso=d+'verso_cheia.png' if os.environ.get('ARMA') and os.path.exists(d+'verso_cheia.png') else ''; pv=np.clip((no[:,1]-.06)/.22,0,1)*visivel((0,1,0)) if verso else None   # arma com verso próprio (ex. caveira do cajado)
+if os.environ.get('ARMA') and not verso: p=p+np.clip((no[:,1]-.06)/.22,0,1)*visivel((0,1,0))      # arma: o verso é igual à frente
 # retoque.json: regiões [h0,h1,x0,x1,hmax,fundo] em que só vale o desenho da frente (peças salientes, ex. caveira do cinto); hmax = altura máxima lida no desenho
 so_frente=np.zeros(len(co))
 if os.path.exists(d+'retoque.json'):
@@ -28,6 +29,7 @@ if os.path.exists(d+'retoque.json'):
         dentro=np.clip((h-h0)/.008,0,1)*np.clip((h1-h)/.008,0,1)*np.clip((xr-xa)/.006,0,1)*np.clip((xb-xr)/.006,0,1); z=dentro>.3; dentro*=(co[:,1]<co[z,1].min()+fu*al)*(no[:,1]<.45); so_frente=np.maximum(so_frente,dentro); hq=np.minimum(h,hm); w=np.where(dentro>0,1-(y1-hq*al/(H0[2]-L0[2])*(y1-y0)+.5)/W,w); print('RETOQUE',int((dentro>.5).sum()))
 p=np.maximum(p,so_frente)
 p*=np.clip((teto-h)/.012,0,1); P.append((im,np.stack([u,w],1),p*4))
+if verso: P.append((bpy.data.images.load(verso),np.stack([u,w],1),pv*4))
 if os.path.exists(d+'vistas.json'):
     J=json.load(open(d+'vistas.json')); C=np.array(J['centro']); E=J['escala']
     EL=float(os.environ.get('EL','30')); proprio=os.path.exists(d+'r_atras_cheia.png')

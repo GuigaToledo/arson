@@ -296,11 +296,12 @@ def arma(arm, tipo, alt, F):
     return novos
 
 
-def arma_modelo(arm, caminho, alt, F, tam=0.72, pega=0.3, cima=0.3, fora=0.45, espada=False):
+def arma_modelo(arm, caminho, alt, F, tam=0.72, pega=0.3, cima=0.3, fora=0.45, espada=False, giro=0.0):
     """Arma feita no gerador 3D (.glb com textura) presa na mão direita. Acha sozinha o cabo (eixo
     comprido), a ponta da lâmina (lado mais largo) e o fio (vai para a frente).
     tam: comprimento em relação à altura do corpo; pega: onde a mão segura (0 = pé do cabo);
-    cima e fora: inclinação para cima e para o lado, com a frente valendo 1. Chamar com o modelo na pose parada."""
+    cima e fora: inclinação para cima e para o lado, com a frente valendo 1.
+    giro: graus em volta do cabo (cajado com cara: 180 vira a cara para a frente). Chamar com o modelo na pose parada."""
     import numpy as np
     antes = set(bpy.context.scene.objects)
     bpy.ops.import_scene.gltf(filepath=caminho)
@@ -351,7 +352,9 @@ def arma_modelo(arm, caminho, alt, F, tam=0.72, pega=0.3, cima=0.3, fora=0.45, e
     # a mão segura o cabo, não o centro da arma
     pe = c + e[0] * (a + (b - a) * pega) + e[1] * eixo + n * np.median(((v - c) @ n)[t < a + q])
     k = alt * tam / (b - a)
-    De = Matrix((Vector(e[0]), Vector(e[1]), Vector(n)))
+    g = np.radians(giro)
+    e1, n1 = e[1] * np.cos(g) + n * np.sin(g), n * np.cos(g) - e[1] * np.sin(g)
+    De = Matrix((Vector(e[0]), Vector(e1), Vector(n1)))
     Para = Matrix((d, fio, d.cross(fio))).transposed()
     mao = arm.matrix_world @ arm.pose.bones["R_Hand"].head
     mao = mao.lerp(arm.matrix_world @ arm.pose.bones["R_Hand"].tail, 0.6)

@@ -25,6 +25,7 @@ class Corpo:
         self.passo = spec.get("passo", 20)     # abertura da caminhada, em graus
         self.sentado = spec.get("sentado", False)
         self.cajado = spec.get("cajado", False)  # leva o cajado em pé na mão direita
+        self.cajado_abre = spec.get("cajado_abre", 0.0)
         self.descanso()
         self.F = self.p("L_ToeBase") - self.p("L_Foot") + self.p("R_ToeBase") - self.p("R_Foot")
         self.F.z = 0
@@ -84,7 +85,8 @@ class Corpo:
             pose[s + "braco"], pose[s + "ante"] = braco, ante
             pose[s + "coxa"], pose[s + "canela"] = coxa, canela
         if self.cajado:
-            pose["R_braco"], pose["R_ante"] = CAJADO
+            k = self.cajado_abre  # braço mais aberto: o cajado não tampa o rosto
+            (b, d) = CAJADO; pose["R_braco"], pose["R_ante"] = (b[0], b[1], b[2] + 0.3 * k), (d[0], d[1], d[2] + 0.55 * k)
         return pose
 
     def aplicar(self, pose):
@@ -188,7 +190,7 @@ class Corpo:
         pose["inclina"] = 4.0
         if self.cajado:
             k_ = 0.10 * math.sin(u * 2 * math.pi)
-            pose["R_braco"], pose["R_ante"] = (CAJADO[0][0] + k_, CAJADO[0][1], CAJADO[0][2]), CAJADO[1]
+            pose["R_braco"], pose["R_ante"] = (CAJADO[0][0] + k_, CAJADO[0][1], CAJADO[0][2] + 0.3 * self.cajado_abre), (CAJADO[1][0], CAJADO[1][1], CAJADO[1][2] + 0.55 * self.cajado_abre)
         self.aplicar(pose)
 
     def a_punch(self, u):
@@ -238,9 +240,9 @@ class Corpo:
 
     def a_invoca(self, u):
         """cajado: ergue o cajado em pé na frente e chama a magia com a outra mão aberta"""
-        ergue = {"R_braco": (0.45, -0.30, 0.55), "R_ante": (0.85, 0.42, 0.10), "L_braco": (0.30, -0.35, 0.75), "L_ante": (0.55, 0.70, 0.25),
+        ergue = {"R_braco": (0.45, -0.30, 0.55), "R_ante": (0.85, 0.42, 0.10 + 0.6 * self.cajado_abre), "L_braco": (0.30, -0.35, 0.75), "L_ante": (0.55, 0.70, 0.25),
                  "torce": 6.0, "inclina": -8.0, "cabeca": 10.0, "L_coxa": (0.15, -1.0, 0.16), "R_coxa": (-0.15, -1.0, 0.16)}
-        lanca = {"R_braco": (0.90, 0.05, 0.25), "R_ante": (0.92, 0.30, 0.0), "L_braco": (0.80, 0.0, 0.40), "L_ante": (0.95, 0.15, 0.0),
+        lanca = {"R_braco": (0.90, 0.05, 0.25), "R_ante": (0.92, 0.30, 0.45 * self.cajado_abre), "L_braco": (0.80, 0.0, 0.40), "L_ante": (0.95, 0.15, 0.0),
                  "torce": 12.0, "inclina": 11.0, "cabeca": -4.0, "L_coxa": (0.40, -1.0, 0.14), "L_canela": (0.0, -1.0, 0.03), "R_coxa": (-0.25, -1.0, 0.12), "R_canela": (-0.45, -1.0, 0.03)}
         self.aplicar(self.mistura([(0.0, {}), (0.42, ergue), (0.68, lanca), (0.82, lanca), (1.0, {})], u))
 

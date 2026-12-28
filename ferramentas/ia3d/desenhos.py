@@ -8,7 +8,7 @@ Q="Full body exact side profile view of a single {}. Standing still facing right
 G="Exact side view of a single {}, vertical, whole weapon visible, no hands."
 D={
 'lanca':G.format("crude kobold hunting spear, long slightly crooked dark wood shaft with leather wrapped grip, broad jagged leaf-shaped black iron spearhead lashed with thick sinew cords, two small bone charms and a dark red feather tied below the spearhead"),
-'cajado_tribal':G.format("tribal shaman staff, thick gnarled dark wood shaft with leather and rope wraps, a horned beast skull on top with red feathers, bone beads and small teeth hanging, faint orange glow inside the eye sockets"),
+'cajado_tribal':G.replace('side view','front view').replace(', no hands','').format("tribal shaman staff, thick perfectly straight vertical dark brown wooden shaft with rope wraps and a leather grip, on top a horned ram skull facing the camera straight on, symmetrical front view with both eye sockets visible, two curved horns spreading evenly to the left and right, dark red feathers and bone beads hanging evenly on both sides below the skull, faint orange glow inside the eye sockets"),
 'cajado_lich':G.format("ancient lich staff, tall blackened metal and bone shaft, top shaped as twisted horns closing around a glowing green soul gem, tarnished gold rings with engraved runes"),
 'espada_gelo':G.format("frozen death knight two-handed runic greatsword, long broad dark steel blade with pale blue glowing runes and frost on the edge, horned skull crossguard, leather wrapped grip, spiked pommel"),
 'espada_velha':G.format("ancient undead warrior broadsword, long straight rusted iron blade with chipped edge and dark stains, simple curved bronze crossguard, worn leather grip, round pommel"),
