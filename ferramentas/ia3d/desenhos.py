@@ -47,7 +47,7 @@ D={
 'onca':Q.format("leopard, real big cat anatomy, short rounded cat head, golden fur with black rosettes, defined muscles, long tail"),
 'rato':Q.format("giant black rat, real rat anatomy, pointed snout with whiskers and incisors, round ears, coarse black fur, long bare tail"),
 }
-import d2; D.update(d2.D)
+import d2,d3; D.update(d2.D); D.update(d3.D)
 if __name__=='__main__':
     L0=[x for x in open('fila.txt',encoding='utf8').read().split()] if sys.argv[1]=='fila' else sys.argv[1].split(',')
     for n in L0:

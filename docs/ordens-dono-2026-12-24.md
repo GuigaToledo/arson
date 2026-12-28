@@ -317,3 +317,10 @@ Pedido: mais imagens de vários ângulos e corpo inteiro; fazer o mais parecido 
 - **28/12 ~04:45:** "Pode publicar" = publicar o modo de vídeo automático (0.27.34).
 - **28/12 ~04:50:** "nao precisa testar no notebook vamos para os graficos e segue sem parar pois vou dormir" → sem teste no notebook; Xamã segue com a opção 2 (escolha minha, avisada; opção 1 guardada).
 - **28/12 ~04:55:** Xamã: "opção 2" (escolhida pelo dono).
+
+## 28/12 ~12:40 — dono acordou
+- "me mostre as referencia para eu escolher": pagina referencias-faltantes.html (56 opcoes, grupos 7, 11, 13, 19 e 26); aguardando os numeros.
+- "alivie o processamento por enquanto para eu usar o pc": fila da placa e testes PAUSADOS ate ele avisar.
+
+### Referências escolhidas em 28/12 (painel referencias-faltantes.html)
+Orc Xamã e Zug'ra: 7.1 Zowka Shattertusk, 7.3 Gul'dan Film Concept 8 (WoW) | Ciclopes: 11.4 Cyclops 4e (D&D) | Gigante Musgoso: 13.10 leshen (The Witcher 3) | Cavaleiro Negro, Malakar, Cronos e Arauto do Fim: 19.4 Artorias (Dark Souls), 19.7 Death Knight (D&D), 19.10 Bolvar e 19.12 Lich King Arthas (WoW), 19.14 Blood Knight (Diablo) | Capitão Korvo: 26.6 Captain N'ghathrod (D&D)
