@@ -6,6 +6,14 @@ H="Full body front view of a single {}. Standing upright facing the camera in a 
 Q="Full body exact side profile view of a single {}. Standing still facing right, all four legs separated and clearly visible, tail visible, head raised."
 G="Exact side view of a single {}, vertical, whole weapon visible, no hands."
 D={
+'lanca':G.format("crude kobold hunting spear, long slightly crooked dark wood shaft with leather wrapped grip, broad jagged leaf-shaped black iron spearhead lashed with thick sinew cords, two small bone charms and a dark red feather tied below the spearhead"),
+'cajado_tribal':G.format("tribal shaman staff, thick gnarled dark wood shaft with leather and rope wraps, a horned beast skull on top with red feathers, bone beads and small teeth hanging, faint orange glow inside the eye sockets"),
+'cajado_lich':G.format("ancient lich staff, tall blackened metal and bone shaft, top shaped as twisted horns closing around a glowing green soul gem, tarnished gold rings with engraved runes"),
+'espada_gelo':G.format("frozen death knight two-handed runic greatsword, long broad dark steel blade with pale blue glowing runes and frost on the edge, horned skull crossguard, leather wrapped grip, spiked pommel"),
+'espada_velha':G.format("ancient undead warrior broadsword, long straight rusted iron blade with chipped edge and dark stains, simple curved bronze crossguard, worn leather grip, round pommel"),
+'adaga':G.format("assassin long dagger, narrow curved dark steel blade with polished sharp edge, small ornate crossguard, black leather wrapped grip, ring pommel"),
+'foice':G.format("reaper great scythe, very long dark twisted wood and bone shaft, one huge curved black steel blade at the top with a pale ghostly sharp edge, small bird skull at the joint"),
+'clava':G.format("ogre giant wooden club, thick rough tree trunk narrowing to a leather wrapped handle, wide knotted head with iron bands and big rusty spikes"),
 'machado':G.format("massive brutal orc two-handed battle axe, thick dark wood haft wrapped in leather with iron rings, one huge jagged forged dark iron blade with a notched cutting edge stained with dried blood, short back spike"),
 'goblin':H.format("hobgoblin soldier, brutal beast-like goblinoid face with wide flat bat-like nose, deep wrinkled snarl, big lower fangs, heavy bony brow, small yellow eyes, long ragged pointed ears, dark brownish orange leathery skin with scars and warts, hunched thick neck, sinewy muscular arms, black topknot, battered layered dark red and rusty iron lamellar armor, worn steel shoulder plates, leather belts, iron greaves"),
 'goblin_lanceiro':H.format("kobold warrior, small lean reptile humanoid with a short dog-like dragon snout, small back-swept horns, glowing orange eyes, rust red scales with pale belly plates, sinewy muscled limbs, clawed three-toed feet, thin tail, ragged leather harness, bone shoulder plate, torn loincloth"),

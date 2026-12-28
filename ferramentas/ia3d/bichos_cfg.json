@@ -447,6 +447,61 @@
 36,
 15
 ]
+},
+"ogro": {
+"modelo": "ogro/rig.glb",
+"alt": 2.2,
+"abre": 0.42,
+"passo": 20,
+"quadro": 760,
+"previa_dirs": [
+"S",
+"SE",
+"NW"
+],
+"qualidade": 90,
+"sombra": [
+38,
+16
+],
+"anim_de": {
+"punch": "talho",
+"kick": "varre"
+}
+},
+"goblin_lanceiro": {
+"modelo": "goblin_lanceiro/rig.glb",
+"alt": 1.8,
+"abre": 0.34,
+"passo": 26,
+"quadro": 700,
+"previa_dirs": [
+"S",
+"SE",
+"NW"
+],
+"qualidade": 90,
+"sombra": [
+24,
+10
+]
+},
+"goblin_xama": {
+"modelo": "goblin_xama/rig.glb",
+"alt": 1.85,
+"abre": 0.36,
+"passo": 26,
+"quadro": 700,
+"previa_dirs": [
+"S",
+"SE",
+"NW"
+],
+"qualidade": 90,
+"sombra": [
+24,
+10
+]
 }
 }
 }
