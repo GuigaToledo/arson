@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.27.32",
+  "data": "2026-12-28",
+  "titulo": "Goblin Xamã novo em alta",
+  "itens": [
+   "Goblin Xamã refeito: pele vermelha, coroa de chifres e caveira, colar de ossos e cajado na mão, com o rosto e os músculos iguais ao desenho.",
+   "As costas agora têm pintura própria: cabelo, músculos, cinto e saia de pele.",
+   "Ele aparece com o dobro da nitidez no zoom máximo, sem pesar mais na placa de vídeo."
+  ]
+ },
+ {
   "versao": "0.27.31",
   "data": "2026-12-27",
   "titulo": "Machados corrigidos",
