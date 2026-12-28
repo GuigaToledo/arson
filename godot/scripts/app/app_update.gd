@@ -29,12 +29,21 @@ const RETOMAR := "user://retomar.txt"
 
 ## O servidor dedicado roda o mesmo pacote, mas quem o atualiza é a máquina dele (servidor-jogo/maquina/atualizar.sh).
 static func no_pc() -> bool:
-	return OS.has_feature("arsonpc") and not OS.get_cmdline_user_args().has("--servidor")
+	return (OS.has_feature("arsonpc") or OS.has_environment("ARSON_TESTE_PC")) and not OS.get_cmdline_user_args().has("--servidor")
 
 
 ## Argumentos para o Windows reabrir o jogo usando um pacote baixado.
 static func args_pc(arquivo: String) -> PackedStringArray:
-	return PackedStringArray(["--main-pack", ProjectSettings.globalize_path(arquivo), "--", "--pacote"])
+	# sempre pela primeira janela, no básico: é ela que abre no modo de vídeo guardado e socorre se ele cair
+	var a := ModoVideo.args("opengl3")
+	a.append_array(PackedStringArray(["--main-pack", ProjectSettings.globalize_path(arquivo), "--", "--pacote"]))
+	return a
+
+
+## Reabrir a mesma versão, passando de novo pela escolha do modo de vídeo.
+static func args_reabrir() -> PackedStringArray:
+	var arquivo := str(_info().get("arquivo", "")) if OS.get_cmdline_user_args().has("--pacote") else ""
+	return args_pc(arquivo) if arquivo != "" and FileAccess.file_exists(arquivo) else ModoVideo.args("opengl3")
 
 
 static func _info() -> Dictionary:
@@ -44,27 +53,28 @@ static func _info() -> Dictionary:
 	return d if d is Dictionary else {}
 
 
-## Windows, na abertura: se há um pacote baixado válido, reabre o jogo com ele (devolve true).
+## Windows, na abertura: o pacote baixado válido que deve ser usado ("" = o que veio instalado).
 ## Pacote de outra instalação ou assinatura, ou que falhou duas vezes ao abrir, é ignorado.
-static func pc_trocar_pacote(sig: String) -> bool:
-	if not no_pc() or OS.get_cmdline_user_args().has("--pacote"):
-		return false
+static func pc_pacote(sig: String) -> String:
+	if not no_pc():
+		return ""
 	var info := _info()
 	var arquivo := str(info.get("arquivo", ""))
+	if OS.get_cmdline_user_args().has("--pacote"):
+		return arquivo if FileAccess.file_exists(arquivo) else ""      # esta janela já é do pacote: segue com ele
 	_limpar_pacotes(arquivo)
 	if arquivo == "" or not FileAccess.file_exists(arquivo):
-		return false
+		return ""
 	if str(info.get("assinatura", "")) != sig or str(info.get("base", "")) != Boot._read("res://app/jogo.txt"):
-		return false
+		return ""
 	var tentativas := int(Boot._read(PC_ABRINDO)) if FileAccess.file_exists(PC_ABRINDO) else 0
 	if tentativas >= 2:
-		return false  # abre a versão instalada; a próxima atualização tenta de novo
+		return ""  # abre a versão instalada; a próxima atualização tenta de novo
 	var f := FileAccess.open(PC_ABRINDO, FileAccess.WRITE)
 	if f:
 		f.store_string(str(tentativas + 1))
 		f = null
-	OS.set_restart_on_exit(true, args_pc(arquivo))
-	return true
+	return arquivo
 
 
 ## Fecha o jogo de vez, abrindo antes o novo (`reabrir` = argumentos dele). Desmontar o motor com o mundo e a conexão

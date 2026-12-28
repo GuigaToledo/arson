@@ -37,6 +37,7 @@ static func rodar(ilha: Node, hud: Hud, args: Array) -> void:
 	for a in GameMenu.ABAS:
 		passos.append([a[0], gm.abrir.bind(a[0])])
 	passos.append(["rank_producao", func(): gm.abrir("rank"); gm._rank_onde.get_child(0).trocar("producao:ferraria")])
+	passos.append(["ajustes_graficos", func(): gm.abrir("ajustes"); gm._secao(gm._ajustes, "graficos")])
 	passos.append(["ajustes_teclas", func(): gm.abrir("ajustes"); gm._secao(gm._ajustes, "teclas")])
 	passos.append(["ajustes_conta", func(): gm.abrir("ajustes"); gm._secao(gm._ajustes, "conta")])
 	passos.append(["sistema_sair", func(): gm.abrir("sistema"); gm._secao(gm._sistema, "sair")])
@@ -49,6 +50,17 @@ static func rodar(ilha: Node, hud: Hud, args: Array) -> void:
 			continue
 		p[1].call()
 		await tree.create_timer(1.2, true, false, true).timeout
+		if p[0] == "ajustes_graficos":      # espera o teste dos modos de vídeo e abre a lista
+			for i in 200:
+				var e := ModoVideo.ler()
+				if ModoVideo.ORDEM.all(func(m): return m in ["opengl3", ModoVideo.atual()] or e.bons.has(m) or e.falhas.has(m)):
+					break
+				await tree.create_timer(0.2, true, false, true).timeout
+			await tree.create_timer(0.5, true, false, true).timeout
+			for o in gm.find_children("*", "OptionButton", true, false):
+				if o.is_visible_in_tree() and o.has_meta("testou"):
+					o.show_popup()
+					await tree.create_timer(0.4, true, false, true).timeout
 		for i in 3:
 			await RenderingServer.frame_post_draw
 		ilha.get_viewport().get_texture().get_image().save_jpg("user://menu/%s.jpg" % p[0], 0.88)

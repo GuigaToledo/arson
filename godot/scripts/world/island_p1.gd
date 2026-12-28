@@ -156,6 +156,8 @@ func _mark_ok() -> void:
 	(load("res://scripts/app/gpu_threads.gd") as GDScript).deu_certo()
 	Boot.step("ok")
 	AppUpdate.pc_ok()
+	if AppUpdate.no_pc():
+		ModoVideo.deu_certo()
 
 
 ## App Android que fechou sozinho várias vezes seguidas: desliga uma camada a mais a cada vez,

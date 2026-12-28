@@ -204,11 +204,12 @@ func _fotos(dir: String, hud: Node) -> void:
 			if "--foto-parado" in OS.get_cmdline_user_args():      # monstros da foto quietos, ao lado do personagem
 				var postos := [Vector2(-75, -45), Vector2(75, 45), Vector2(75, -45), Vector2(-75, 45)]      # dois de frente, dois de costas
 				for fm in entities.get_children():
-					if str(fm.name).begins_with("FotoMonstro_") and not postos.is_empty():
+					if is_instance_valid(fm) and str(fm.name).begins_with("FotoMonstro_") and not postos.is_empty():
 						fm.global_position = player.global_position + postos.pop_front()
 						for f in 20:
 							await get_tree().process_frame      # vira para o personagem
-						fm.set_physics_process(false)
+						if is_instance_valid(fm):
+							fm.set_physics_process(false)
 			print("FOLHAS prontas em %d ms" % (Time.get_ticks_msec() - t_hd))
 			for f in 45:
 				await get_tree().process_frame
