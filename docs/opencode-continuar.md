@@ -31,17 +31,17 @@ Não leia arquivos grandes inteiros: use busca (`grep`) e leia só os trechos qu
 
 ## Ambiente (armadilhas conhecidas)
 - Windows. Shell: Git Bash ou PowerShell. **Python não está instalado**: não use `python`. Edite arquivos com a ferramenta de edição ou `sed`.
-- Godot que vale: `C:\Godot\Godot_v4.7.2-stable_win64_console.exe` (não o 4.4.1 que está aberto no editor do dono).
+- Godot que vale: `C:\Claude Jobs\Godot\Godot_v4.7.2-stable_win64_console.exe` (não o 4.4.1 que está aberto no editor do dono).
 - Os `--teste-*` gravam no perfil real do jogo. **Sempre** rode com `APPDATA` separado:
   ```bash
   cd "C:/Claude Jobs/arson/godot"
   mkdir -p "$TEMP/appdata"
   export APPDATA="$(cygpath -w "$TEMP/appdata")"
-  timeout 150 "C:/Godot/Godot_v4.7.2-stable_win64_console.exe" --headless --path . -- --teste-NOME > "$TEMP/saida.txt" 2>&1
+  timeout 150 "C:/Claude Jobs/Godot/Godot_v4.7.2-stable_win64_console.exe" --headless --path . -- --teste-NOME > "$TEMP/saida.txt" 2>&1
   grep -c "SCRIPT ERROR\|Parse Error" "$TEMP/saida.txt"   # tem de dar 0
   ```
 - Depois de criar um arquivo `.gd` com `class_name` novo, o cache de classes precisa ser refeito antes de testar:
-  `timeout 120 "C:/Godot/Godot_v4.7.2-stable_win64_console.exe" --headless --editor --quit-after 40 --path .`
+  `timeout 120 "C:/Claude Jobs/Godot/Godot_v4.7.2-stable_win64_console.exe" --headless --editor --quit-after 40 --path .`
 - Rodar o Godot 4.7.2 altera ~400 arquivos `.import`. **Isso é ruído**: antes de commitar, restaure com
   `git checkout -- $(git ls-files -m | grep "\.import$")`. Nunca commite `.import`.
 - `--headless --script arquivo.gd` falha com "Identifier not found: Boot" ao carregar telas: isso é só do modo script. Para validar sintaxe de verdade, rode o projeto (comando acima) e procure `SCRIPT ERROR`.

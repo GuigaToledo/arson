@@ -11,4 +11,4 @@ for e,r in ((3.2,(50,0,-35)),(2.,(60,0,150))): q=bpy.data.objects.new('l',bpy.da
 c=bpy.data.objects.new('c',bpy.data.cameras.new('c')); c.data.type='ORTHO'; c.data.ortho_scale=al*1.25; s.collection.objects.link(c); s.camera=c; s.render.film_transparent=True; s.render.resolution_x=s.render.resolution_y=700; s.cycles.samples=24; s.view_settings.view_transform='Standard'
 if foot_ok:=(foto!="-"):
   for i,(el,az) in enumerate(((0,0),(30,45),(0,90),(30,180))):
-      e,a=math.radians(el),math.radians(az); d=Vector((math.sin(a)*math.cos(e),-math.cos(a)*math.cos(e),math.sin(e))); c.location=C+d*10; c.rotation_euler=(-d).to_track_quat('-Z','Y').to_euler(); s.render.filepath=foto[:-4]+f'_{i}.png'; bpy.ops.render.render(write_still=True)
+      e,a=math.radians(el),math.radians(az); d=Vector((math.sin(a)*math.cos(e),-math.cos(a)*math.cos(e),math.sin(e))); c.location=C+d*10; c.rotation_euler=(-d).to_track_quat('-Z','Y').to_euler(); s.render.filepath=__import__("os").path.abspath(foto)[:-4]+f'_{i}.png'; bpy.ops.render.render(write_still=True)

@@ -9,5 +9,5 @@ c=bpy.data.objects.new('c',bpy.data.cameras.new('c')); c.data.type='ORTHO'; c.da
 q=bpy.data.objects.new('l',bpy.data.lights.new('l','SUN')); q.data.energy=1.6; q.data.angle=.6; s.collection.objects.link(q)
 import os
 for n,el,az in (tuple((q,float(os.environ.get('EL','30')),z) for q,z in (('ba',135),('bb',225))) if os.environ.get('DIAG') else (('atras',0,180),) if os.environ.get('ATRAS') else (('costas',22,180),('esq',14,90),('dir',14,-90))):
-    e,a=math.radians(el),math.radians(az); d=Vector((math.sin(a)*math.cos(e),-math.cos(a)*math.cos(e),math.sin(e))); c.location=C+d*10; c.rotation_euler=(-d).to_track_quat('-Z','Y').to_euler(); q.rotation_euler=(-(d+Vector((0,0,.9)))).to_track_quat('-Z','Y').to_euler(); s.render.filepath=f'{p}/v_{n}.png'; bpy.ops.render.render(write_still=True)
+    e,a=math.radians(el),math.radians(az); d=Vector((math.sin(a)*math.cos(e),-math.cos(a)*math.cos(e),math.sin(e))); c.location=C+d*10; c.rotation_euler=(-d).to_track_quat('-Z','Y').to_euler(); q.rotation_euler=(-(d+Vector((0,0,.9)))).to_track_quat('-Z','Y').to_euler(); s.render.filepath=__import__('os').path.abspath(f'{p}/v_{n}.png'); bpy.ops.render.render(write_still=True)
 json.dump({'centro':list(C),'escala':al*1.12},open(p+'/vistas.json','w'))

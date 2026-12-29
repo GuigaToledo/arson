@@ -1,6 +1,6 @@
 # Corrigir quadrados e falhas visuais nas magias (para o agente do VS Code)
 
-Leia `AGENTS.md` e `README.md` antes. Godot 4.7.2 em `C:\Godot\Godot_v4.7.2-stable_win64_console.exe`. Responda ao dono em português.
+Leia `AGENTS.md` e `README.md` antes. Godot 4.7.2 em `C:\Claude Jobs\Godot\Godot_v4.7.2-stable_win64_console.exe`. Responda ao dono em português.
 
 ## O problema
 O dono jogou e viu "tudo bugado". Mandou a foto `prompts/bug-quadrado-magia.webp`: perto do personagem "Arson" aparece **um quadrado de uns 420 px, com bordas retas, véu cinza-rosado e uma mancha branca estourada com dois lóbulos**, enquanto o boneco de treino à esquerda mostra gelo e flocos. Ele disse que **há vários quadrados assim, em várias magias**, e pediu para corrigir todos. Ainda não se sabe qual magia gerou o da foto (o dono não disse).

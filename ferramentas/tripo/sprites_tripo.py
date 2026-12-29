@@ -444,7 +444,7 @@ def fazer(nome, spec):
                 _t0 = time.time()
                 bpy.ops.render.render(write_still=True)
                 if os.path.exists("C:/Claude Jobs/ia3d/leve"):
-                    time.sleep(min(3.0, time.time() - _t0))      # modo leve: a placa descansa entre os quadros
+                    time.sleep(min(3.0, (time.time() - _t0) * (100.0 / float(open("C:/Claude Jobs/ia3d/leve").read().strip() or 50) - 1.0)))      # modo leve: a placa descansa entre os quadros
                 arqs[(anim, d, kk)] = arq
     if PREVIA:
         print("PREVIA", nome, flush=True)

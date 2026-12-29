@@ -107,6 +107,14 @@ class Corpo:
                 eixo, ang = (self.pes[s] @ atual.inverted()).to_axis_angle()
                 if abs(ang) > 1e-4:
                     self.girar(s + "Foot", eixo, ang * (1.0 - min(1.0, max(0.0, pose[s + "coxa"][1] + 0.9))))
+                w = min(1.0, max(0.0, pose[s + "coxa"][1] + 0.9) / 0.78)
+                if w > 0.0:
+                    # perna erguida (chute): o pé não dobra contra a canela; aponta para a frente, com os dedos à vista
+                    c = (self.p(s + "Foot") - self.p(s + "Calf")).normalized()
+                    d = (self.p(s + "ToeBase") - self.p(s + "Foot")).normalized()
+                    sobra = d.angle(c) - math.radians(100.0 - 55.0 * w)
+                    if sobra > 0.0:
+                        self.girar(s + "Foot", d.cross(c).normalized(), sobra)
             self.apontar(s + "Upperarm", s + "Forearm", self.v(*pose[s + "braco"], lado=s))
             self.apontar(s + "Forearm", s + "Hand", self.v(*pose[s + "ante"], lado=s))
         if self.sentado:

@@ -8,7 +8,7 @@ quebrado e marque o resultado aqui. Não mude o visual aprovado sem pedir: a ref
 
 ## Como testar
 
-- Godot **4.7.2** (`C:\Godot\Godot_v4.7.2-stable_win64_console.exe`), não o 4.4.1.
+- Godot **4.7.2** (`C:\Claude Jobs\Godot\Godot_v4.7.2-stable_win64_console.exe`), não o 4.4.1.
 - Use um `APPDATA` separado, para não mexer no perfil real do jogador.
 - Com janela, em tela cheia no monitor 1 (`--fullscreen --screen 0`), com o zoom mais afastado.
 - Procure `SCRIPT ERROR` e `SHADER ERROR` no log. Importação headless sem erro **não** compila os shaders.

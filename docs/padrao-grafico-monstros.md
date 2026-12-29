@@ -49,3 +49,7 @@ Os programas ficam em `ferramentas/ia3d/`. Cada passo termina com uma foto confe
 - Gerar o corpo inteiro de uma vez: o rosto perde os dentes.
 - Projetar o desenho sem alinhar o contorno: aparece rosto fantasma no cabelo.
 - Palavras de negação ou de rosto no texto das costas: o gerador desenha o que foi negado.
+
+## Pé e sola (29/12/2026)
+- Conferir sempre a pose do chute: o pé erguido aponta para a frente, com dedos ou garras à vista (limite em `ferramentas/tripo/animacoes.py`).
+- A sola não aparece em nenhum desenho: rodar `ferramentas/ia3d/sola.py nome` depois do `tira_sombra.py`, para ela ter a pele do pé e não ficar lisa e escura.

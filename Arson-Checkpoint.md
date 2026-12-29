@@ -63,7 +63,7 @@ Infra já existente em `godot/scripts/game/perf.gd`:
 
 ## Como medir (benchmark oficial)
 
-Godot usado: `C:\Godot\Godot_v4.7.2-stable_win64_console.exe`.
+Godot usado: `C:\Claude Jobs\Godot\Godot_v4.7.2-stable_win64_console.exe`.
 
 - Teste de FPS já existente (parado, por locais + desligando partes): flag `--teste-fps`
   (código em `godot/scripts/world/island_p6.gd`).
@@ -75,7 +75,7 @@ Rodar a partir de `godot/`:
 
 ```powershell
 $S = "$env:TEMP\arson-perf"; New-Item -ItemType Directory -Force $S | Out-Null
-& C:\Godot\Godot_v4.7.2-stable_win64_console.exe --max-fps 0 -- --teste-fps-combate 2>&1 |
+& "C:\Claude Jobs\Godot\Godot_v4.7.2-stable_win64_console.exe" --max-fps 0 -- --teste-fps-combate 2>&1 |
   Tee-Object "$S\combate.log"
 ```
 

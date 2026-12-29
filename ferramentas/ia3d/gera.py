@@ -41,7 +41,7 @@ def extrai(dec,d0,d1,B=1.005):
 import ctypes; ctypes.windll.kernel32.SetPriorityClass(ctypes.windll.kernel32.GetCurrentProcess(),0x4000)
 _ult=[time.time()]
 def folga(*_):
-    if os.path.exists('leve'): torch.cuda.synchronize(); time.sleep(min(1.,max(.02,(time.time()-_ult[0])*.9)))
+    if os.path.exists('leve'): torch.cuda.synchronize(); time.sleep(min(1.,max(.02,(time.time()-_ult[0])*(1/__import__('leve').ritmo()-1))))
     _ult[0]=time.time()
 def limpa(): gc.collect(); torch.cuda.empty_cache()
 with torch.no_grad():

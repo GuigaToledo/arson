@@ -57,7 +57,7 @@ if a[1] == "--foto":
     sc.camera = cam
     cam.location = centro + Vector((0, -10, 0))
     cam.rotation_euler = Vector((0, 1, 0)).to_track_quat("-Z", "Y").to_euler()
-    sc.render.filepath = a[2]
+    sc.render.filepath = __import__("os").path.abspath(a[2])
     bpy.ops.render.render(write_still=True)
     print("FOTO", a[2])
     sys.exit(0)

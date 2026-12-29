@@ -9,4 +9,4 @@ c=bpy.data.objects.new('c',bpy.data.cameras.new('c')); c.data.type='ORTHO'; c.da
 q=bpy.data.objects.new('l',bpy.data.lights.new('l','SUN')); q.data.energy=3; q.rotation_euler=(.9,0,-.7); s.collection.objects.link(q)
 import os
 CO=bool(os.environ.get("COSTAS")); q.rotation_euler=(.9,0,-.7+(math.pi if CO else 0))
-for i,(el,az) in enumerate(((0,180),(20,135),(5,90)) if CO else ((0,0),(20,45),(5,90))): e,a=math.radians(el),math.radians(az); d=Vector((math.sin(a)*math.cos(e),-math.cos(a)*math.cos(e),math.sin(e))); c.location=C+d*10; c.rotation_euler=(-d).to_track_quat('-Z','Y').to_euler(); s.render.filepath=A[1]+f'{i}.png'; bpy.ops.render.render(write_still=True)
+for i,(el,az) in enumerate(((0,180),(20,135),(5,90)) if CO else ((0,0),(20,45),(5,90))): e,a=math.radians(el),math.radians(az); d=Vector((math.sin(a)*math.cos(e),-math.cos(a)*math.cos(e),math.sin(e))); c.location=C+d*10; c.rotation_euler=(-d).to_track_quat('-Z','Y').to_euler(); s.render.filepath=__import__("os").path.abspath(A[1])+f'{i}.png'; bpy.ops.render.render(write_still=True)
