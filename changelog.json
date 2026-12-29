@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.27.40",
+  "data": "2026-12-28",
+  "titulo": "Ícone novo do jogo",
+  "itens": [
+   "O Arson tem um ícone novo: a caveira de chifres com fogo nos olhos, na frente do A de ferro em chamas.",
+   "O atalho da área de trabalho troca sozinho para o ícone novo depois que você entra no jogo atualizado."
+  ]
+ },
+ {
   "versao": "0.27.39",
   "data": "2026-12-28",
   "titulo": "Capa do Rei Goblin corrigida",
