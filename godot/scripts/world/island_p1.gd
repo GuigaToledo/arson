@@ -154,6 +154,7 @@ func _mark_ok() -> void:
 		if i == 0 or i == 2 or i == 8:
 			Boot.step("quadro %d" % (i + 1))
 	(load("res://scripts/app/gpu_threads.gd") as GDScript).deu_certo()
+	(load("res://scripts/app/icone_atalho.gd") as GDScript).atualizar()
 	Boot.step("ok")
 	AppUpdate.pc_ok()
 	if AppUpdate.no_pc():

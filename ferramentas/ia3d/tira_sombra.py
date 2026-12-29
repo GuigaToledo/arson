@@ -1,0 +1,8 @@
+# tira_sombra.py nome [arquivo hd.glb] [h 0.018] : a sombra do chão do desenho vira uma aba rente ao chão em volta do pé; recolhe essa aba para o contorno do pé logo acima. (glb editado no lugar, pintura intacta)
+import sys,struct,json,numpy as np,cv2
+from scipy.ndimage import distance_transform_edt,binary_fill_holes
+n=sys.argv[1]; f=f'm3d/{n}/'+(sys.argv[2] if len(sys.argv)>2 else 'hd.glb'); T=float(sys.argv[3]) if len(sys.argv)>3 else .018
+b=bytearray(open(f,'rb').read()); jl=struct.unpack_from('<I',b,12)[0]; J=json.loads(b[20:20+jl]); bo=20+jl+8; pa=J['meshes'][0]['primitives'][0]['attributes']; a=J['accessors'][pa['POSITION']]; w=J['bufferViews'][a['bufferView']]; off=bo+w.get('byteOffset',0)+a.get('byteOffset',0); assert w.get('byteStride',12)==12
+v=np.frombuffer(b,np.float32,a['count']*3,off).reshape(-1,3).copy(); lo,hi=v.min(0),v.max(0); al=hi[1]-lo[1]; h=(v[:,1]-lo[1])/al; R=1200; s=R/2/(max(hi[0]-lo[0],hi[2]-lo[2])*.55); C=(lo+hi)/2; px=((v[:,0]-C[0])*s+R/2); pz=((v[:,2]-C[2])*s+R/2)
+M=np.zeros((R,R),np.uint8); k=(h>T)&(h<T+.02); M[pz[k].astype(int),px[k].astype(int)]=1; M=cv2.morphologyEx(M,cv2.MORPH_CLOSE,np.ones((9,9),np.uint8)); M=binary_fill_holes(M>0); D,ii=distance_transform_edt(~M,return_indices=True); z,x=pz.astype(int).clip(0,R-1),px.astype(int).clip(0,R-1); q=(h<=T)&(D[z,x]>.004*al*s); v[q,0]=(ii[1][z,x][q]+.5-R/2)/s+C[0]; v[q,2]=(ii[0][z,x][q]+.5-R/2)/s+C[2]
+b[off:off+v.nbytes]=v.astype(np.float32).tobytes(); a['min'],a['max']=v.min(0).tolist(),v.max(0).tolist(); open(f,'wb').write(b); print(n,'aba recolhida',int(q.sum()),'pontos, até',round(float(D[z,x][q].max()/al/s),3) if q.any() else 0)

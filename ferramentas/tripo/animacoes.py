@@ -25,6 +25,7 @@ class Corpo:
         self.passo = spec.get("passo", 20)     # abertura da caminhada, em graus
         self.sentado = spec.get("sentado", False)
         self.cajado = spec.get("cajado", False)  # leva o cajado em pé na mão direita
+        self.ergue = spec.get("ergue_cabeca", 0.0)  # graus: cabeça erguida em todas as poses (a câmera vê de cima)
         self.cajado_abre = spec.get("cajado_abre", 0.0)
         self.descanso()
         self.F = self.p("L_ToeBase") - self.p("L_Foot") + self.p("R_ToeBase") - self.p("R_Foot")
@@ -95,7 +96,7 @@ class Corpo:
         self.girar("Waist", CIMA, math.radians(pose["torce"]) * self.torce * 0.5)
         self.girar("Spine01", CIMA, math.radians(pose["torce"]) * self.torce * 0.5)
         self.girar("Spine01", self.eixo, math.radians(-pose["inclina"]))
-        self.girar("Head", self.eixo, math.radians(-pose["cabeca"]))
+        self.girar("Head", self.eixo, math.radians(self.ergue - pose["cabeca"]))
         for s in ("L_", "R_"):
             if not self.sentado:
                 self.apontar(s + "Thigh", s + "Calf", self.v(*pose[s + "coxa"], lado=s))

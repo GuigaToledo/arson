@@ -438,7 +438,13 @@ def fazer(nome, spec):
                 piv.rotation_euler = (0, 0, math.atan2(-gy, gx) + math.pi / 2.0 + math.radians(spec.get("gira", CFG.get("gira", 0))))
                 arq = os.path.join(tmp, "%s_%s_%02d.png" % (anim, d, kk))
                 sc.render.filepath = arq
+                if os.path.exists(arq) and os.path.getmtime(arq) > float(os.environ.get("RETOMA_DE", "inf")):
+                    arqs[(anim, d, kk)] = arq      # pausado no meio: aproveita os quadros que já saíram
+                    continue
+                _t0 = time.time()
                 bpy.ops.render.render(write_still=True)
+                if os.path.exists("C:/Claude Jobs/ia3d/leve"):
+                    time.sleep(min(3.0, time.time() - _t0))      # modo leve: a placa descansa entre os quadros
                 arqs[(anim, d, kk)] = arq
     if PREVIA:
         print("PREVIA", nome, flush=True)

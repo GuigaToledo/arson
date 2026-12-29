@@ -28,6 +28,9 @@ if os.path.exists(d+'retoque.json'):
     for h0,h1,xa,xb,hm,fu in json.load(open(d+'retoque.json')):
         dentro=np.clip((h-h0)/.008,0,1)*np.clip((h1-h)/.008,0,1)*np.clip((xr-xa)/.006,0,1)*np.clip((xb-xr)/.006,0,1); z=dentro>.3; dentro*=(co[:,1]<co[z,1].min()+fu*al)*(no[:,1]<.45); so_frente=np.maximum(so_frente,dentro); hq=np.minimum(h,hm); w=np.where(dentro>0,1-(y1-hq*al/(H0[2]-L0[2])*(y1-y0)+.5)/W,w); print('RETOQUE',int((dentro>.5).sum()))
 p=np.maximum(p,so_frente)
+# sem_frente.json: regiões [h0,h1,fundo] que não recebem o desenho da frente (peça de trás onde vazaria, ex. cabelo atrás da orelha); fundo = distância da ponta da frente, em alturas
+if os.path.exists(d+'sem_frente.json'):
+    for h0,h1,fu in json.load(open(d+'sem_frente.json')): p*=1-np.clip((h-h0)/.01,0,1)*np.clip((h1-h)/.01,0,1)*np.clip((co[:,1]-(co[:,1].min()+fu*al))/.01/al,0,1)
 p*=np.clip((teto-h)/.012,0,1); P.append((im,np.stack([u,w],1),p*4))
 if verso: P.append((bpy.data.images.load(verso),np.stack([u,w],1),pv*4))
 if os.path.exists(d+'vistas.json'):
