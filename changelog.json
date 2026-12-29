@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.27.42",
+  "data": "2026-12-28",
+  "titulo": "Troll em alta qualidade",
+  "itens": [
+   "O Troll foi refeito do zero: cabeleira branca, olhos amarelos, espinhos nos ombros e garras longas, com desenho próprio das costas.",
+   "O chute do Goblin e do Rei Goblin foi corrigido: o pé não dobra mais para trás."
+  ]
+ },
+ {
   "versao": "0.27.41",
   "data": "2026-12-28",
   "titulo": "Orc em alta qualidade",
