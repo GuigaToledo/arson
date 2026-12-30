@@ -7064,7 +7064,7 @@
   "el": "fogo",
   "proj": "#ff661a",
   "sem_teto": true,
-  "sprite": "res://assets/monstros/demonio/sprites.json",
+  "sprite": "res://assets/monstros/vorash/sprites.json",
   "chefe": true,
   "respawn": 300,
   "golpe": "rei_goblin"

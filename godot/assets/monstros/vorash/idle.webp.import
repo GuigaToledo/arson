@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bij6wisayblnw"
-path="res://.godot/imported/cast.webp-f69465631a7f4322d385d9310fa7413b.ctex"
+uid="uid://dlttvn5ygcqjf"
+path="res://.godot/imported/idle.webp-3debc5cf4e21d4ce9a9bd61b2d6032f8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/monstros/demonio/cast.webp"
-dest_files=["res://.godot/imported/cast.webp-f69465631a7f4322d385d9310fa7413b.ctex"]
+source_file="res://assets/monstros/vorash/idle.webp"
+dest_files=["res://.godot/imported/idle.webp-3debc5cf4e21d4ce9a9bd61b2d6032f8.ctex"]
 
 [params]
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.75
+compress/lossy_quality=0.85
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

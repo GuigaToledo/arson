@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bhsavox403k0j"
-path="res://.godot/imported/walk.webp-d84f834625a5a7456dc5f53cc8d3fc4a.ctex"
+uid="uid://bcll5cexhleap"
+path="res://.godot/imported/punch.webp-ea2e5bff4bcbaac973953460b7a993c9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/monstros/demonio/walk.webp"
-dest_files=["res://.godot/imported/walk.webp-d84f834625a5a7456dc5f53cc8d3fc4a.ctex"]
+source_file="res://assets/monstros/vorash/punch.webp"
+dest_files=["res://.godot/imported/punch.webp-ea2e5bff4bcbaac973953460b7a993c9.ctex"]
 
 [params]
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.75
+compress/lossy_quality=0.85
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

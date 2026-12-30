@@ -1,0 +1,3 @@
+# pinta_final.sh nome [força do tom] : iguala o tom das vistas ao desenho e refaz a pintura final (hd.glb). SEM="ba bb" descarta vistas
+. "/d/CLAUDE CODE/ambiente.sh"; cd "/d/CLAUDE CODE/ia3d"; n=$1; P=venv/Scripts/python.exe; D="D:/CLAUDE CODE/ia3d/m3d/$n"; $P tom_alvo.py $n ${2:-.65}; $P frente_hd.py $n | tail -1; mkdir -p m3d/$n/fora; for v in $SEM; do mv m3d/$n/r_${v}_cheia.png m3d/$n/fora/; done
+timeout 90 "/c/Program Files (x86)/Steam/steamapps/common/Blender/blender.exe" -b --factory-startup --python projeta_hd.py -- $n 0 "$D/hd.glb" 9 </dev/null 2>&1 | grep -E "Error:|HD |PELO"; $P tira_sombra.py $n | tail -1; $P sola.py $n | tail -1

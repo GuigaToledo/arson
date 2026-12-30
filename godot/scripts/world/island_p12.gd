@@ -211,7 +211,7 @@ func _fotos(dir: String, hud: Node) -> void:
 						if is_instance_valid(fm):
 							fm.set_physics_process(false)
 			print("FOLHAS prontas em %d ms" % (Time.get_ticks_msec() - t_hd))
-			for f in 45:
+			for f in (420 if "--foto-parado" in OS.get_cmdline_user_args() else 45):      # parado: espera apagar a magia que o monstro soltou ao nascer
 				await get_tree().process_frame
 			var nome := "%s/%s_%s" % [dir, c[0], hora[0]]
 			get_viewport().get_texture().get_image().save_png(nome + ".png")

@@ -24,7 +24,7 @@ if os.environ.get('MANTO'): # manto/pele atrás do pescoço que veio colado na c
 if os.environ.get('NUCA'): # nuca/cabelo de trás ficam os do corpo: abaixo de hmax e atrás de zfrac
     hm,zf=[float(x) for x in os.environ['NUCA'].split(',')]; zc=N[:,2].max()-zf*np.ptp(N[:,2]); fora&=~((h<hm)&(v[:,2]<zc+.012*al)); tira=(hn<hm+.004)&(N[:,2]<zc-.10*np.ptp(N[:,2])); FH=FH[~tira[FH].any(1)]; print('nuca do corpo; tirou da cabeça',int(tira.sum()))
 if os.environ.get('JUBA'): # cabeça com juba que continua no corpo: do corpo saem só o miolo do rosto, chifres e orelhas; a cabeça nova entra sem o bloco de trás. "meia largura do rosto,zfrac,altura até onde a nuca é a do corpo,altura das orelhas,dx das orelhas[,1 = não assenta a nuca[,dx máximo das orelhas]]"
-    w,zf,hn_,ho,xo,*solta=[float(x) for x in os.environ['JUBA'].split(',')]; zc=N[:,2].max()-zf*np.ptp(N[:,2]); rosto=(h>q+float(os.environ.get('FUNDO','.02')))&(dx<w)&(v[:,2]>zc); fora=rosto|((h>ho)&(dx>xo+np.clip(ho+.06-h,0,1))&(dx<(solta[1] if len(solta)>1 else 9))); tira=(hn<hn_)&(N[:,2]<zc-.03*al)&(dn<xo+.05); tira|=(hn<ho)&(dn>w+.02); 
+    w,zf,hn_,ho,xo,*solta=[float(x) for x in os.environ['JUBA'].split(',')]; zc=N[:,2].max()-zf*np.ptp(N[:,2]); rosto=(h>q+float(os.environ.get('FUNDO','.02')))&(dx<w)&(v[:,2]>zc); fora=rosto|((h>ho)&(dx>xo+np.clip(ho+.06-h,0,1))&(dx<(solta[1] if len(solta)>1 else 9))); tira=(hn<hn_)&(N[:,2]<zc-.03*al)&(dn<xo+.05); tira|=(hn<ho)&(dn>w+float(os.environ.get('LADO','.02'))); 
     if os.environ.get('CHIFRE'): # chifres antigos do corpo saem por caixas "dx0,dx1,z mínimo,h mínimo;..." (frações da altura, medidas no perfil); da cabeça nova sai o que é ombro: dx>.09, abaixo de h .9 e atrás de z OMBRO (.03)
         zf_=v[:,2]/al; cs=[[float(x) for x in q_.split(',')] for q_ in os.environ['CHIFRE'].split(';')]; pb=np.zeros(len(v),bool)
         for d0,d1,z0,h0 in cs: pb|=(dx>=d0)&(dx<d1)&(zf_>z0)&(h>h0)
@@ -33,5 +33,9 @@ if os.environ.get('JUBA'): # cabeça com juba que continua no corpo: do corpo sa
     from scipy.ndimage import grey_closing,gaussian_filter; g=.006*al; ix=((v[:,0]-lo[0])/g).astype(int); iz=((v[:,2]-lo[2])/g).astype(int); T=np.full((ix.max()+2,iz.max()+2),lo[1]); u_=dx<xo+.03; np.maximum.at(T,(ix[u_],iz[u_]),v[u_,1]); T=gaussian_filter(grey_closing(T,size=(5,5)),1.0)   # altura da nuca do corpo; a cabeça nova assenta nela aos poucos
     lat=np.clip((dn-w)/.012,0,1); t=np.clip((zc+al*(.02-.055*lat)-N[:,2])/(al*(.09-.05*lat)),0,1); t=t*t*(3-2*t); tp=T[np.clip(((N[:,0]-lo[0])/g).astype(int),0,T.shape[0]-1),np.clip(((N[:,2]-lo[2])/g).astype(int),0,T.shape[1]-1)]; m=(t>0)&(dn<xo+.03)&(hn>ho)&(not solta); N[m,1]=np.minimum(N[m,1],tp[m]+al*(.05*(1-t[m])**2-.006*t[m])); print('assentou',int(m.sum()))
     print('juba do corpo; tirou da cabeça',int(tira.sum()))
+if os.environ.get('PRESA'): # presas/dentes antigos do corpo que sobram ao lado da boca: "dx0,dx1,h mínimo,z mínimo;..." (frações da altura)
+    for q_ in os.environ['PRESA'].split(';'): d0,d1,h0,z0=[float(x) for x in q_.split(',')]; k_=(dx>=d0)&(dx<d1)&(h>h0)&(v[:,2]/al>z0); fora|=k_; print('presa antiga',int(k_.sum()))
+if os.environ.get('ACHATA'): # enfeite do corpo esticado para a frente: "x0,x1,h0,h1,z" (x com sinal) volta para perto do peito
+    for q_ in os.environ['ACHATA'].split(';'): a0,a1,h0,h1,z0=[float(x) for x in q_.split(',')]; xs=(v[:,0]-cx)/al; k_=(xs>a0)&(xs<a1)&(h>h0)&(h<h1)&(v[:,2]>z0*al); v[k_,2]=z0*al+(v[k_,2]-z0*al)*.2; print('achatado',int(k_.sum()))
 F2=F[~fora[F].any(1)]
 o=trimesh.Trimesh(np.concatenate([v,N]),np.concatenate([F2,FH+len(v)]),process=False); o.visual=trimesh.visual.ColorVisuals(o,vertex_colors=np.concatenate([c,cH])); o.remove_unreferenced_vertices(); o.export(d+'cor.glb'); print('vertices',len(o.vertices),'faces',len(o.faces))

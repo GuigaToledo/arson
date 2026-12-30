@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bx72jqav57743"
-path="res://.godot/imported/kick.webp-159d728792d4bbe6b7756d7b6823bff7.ctex"
+uid="uid://kg67h3pycdiy"
+path="res://.godot/imported/death.webp-ea6c44d689b33bdfe2d50119f94bd4eb.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/monstros/demonio/kick.webp"
-dest_files=["res://.godot/imported/kick.webp-159d728792d4bbe6b7756d7b6823bff7.ctex"]
+source_file="res://assets/monstros/vorash/death.webp"
+dest_files=["res://.godot/imported/death.webp-ea6c44d689b33bdfe2d50119f94bd4eb.ctex"]
 
 [params]
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.75
+compress/lossy_quality=0.85
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
