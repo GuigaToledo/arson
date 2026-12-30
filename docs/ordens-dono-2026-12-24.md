@@ -339,3 +339,6 @@ Goblin (0.27.35), Goblin Lanceiro (.36), Goblin Xamã (.37), Rei Goblin (.38 e .
 - 29/12, 23h20: todo o projeto Arson e as ferramentas do Claude voltam para `D:\CLAUDE CODE`; o Claude não usa outro disco (o dono está liberando espaço). Tudo o que os programas 3D geram também fica no D:. **Feito em 30/12.**
 - 29/12, 23h40: depois de copiar e conferir, apagar as pastas antigas. **Autorizado.**
 - 30/12, 00h40: imagens paradas (Ogro) até o dono avisar.
+
+- 30/12, 06h10: continuar as imagens em 100%.
+- Publicado: Ogro (0.27.45).
