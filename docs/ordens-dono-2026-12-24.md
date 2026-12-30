@@ -342,4 +342,4 @@ Goblin (0.27.35), Goblin Lanceiro (.36), Goblin Xamã (.37), Rei Goblin (.38 e .
 
 - 30/12, 06h10: continuar as imagens em 100%.
 - Publicado: Ogro (0.27.45).
-- Publicado em alta: Gigante (0.27.47), Yeti (0.27.48), Demônio (0.27.49). Vorash guarda o corpo antigo dele (pasta vorash), a polir.
+- Publicado em alta: Gigante (0.27.47), Yeti (0.27.48), Demônio (0.27.49), Orc Xamã (0.27.50). Vorash guarda o corpo antigo dele (pasta vorash), a polir.
