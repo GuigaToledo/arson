@@ -5,7 +5,13 @@ LOG='m3d/sd_log.txt'
 def ritmo(pasta=''):   # o arquivo "leve" guarda a porcentagem da placa (vazio = 50; sem arquivo = 1.0)
     try: x=open(pasta+'leve').read().strip(); return min(1.,max(.1,float(x or 50)/100))
     except (OSError,ValueError): return 1. if not os.path.exists(pasta+'leve') else .5
+def aquece(cmd):   # HD: lê os modelos de ponta a ponta antes (ficam na memória); aos pedaços o programa leva muitos minutos
+    for x in cmd:
+        if str(x).endswith(('.gguf','.safetensors')) and os.path.exists(x):
+            with open(x,'rb') as h:
+                while h.read(16<<20): pass
 def roda(cmd):
+    aquece(cmd); cmd=list(cmd)+(['--mmap'] if 'sd-cli' in str(cmd[0]) else [])   # sem --mmap o programa ignora a memória e lê do HD a 2 MB/s
     amb=dict(os.environ); cpu=bool(amb.get('SO_CPU'))
     if cpu: amb['GGML_VK_VISIBLE_DEVICES']=''; cmd=[x for x in cmd if x!='--offload-to-cpu']+['--backend','cpu','-t',amb['SO_CPU']]
     with open(LOG,'w') as f:

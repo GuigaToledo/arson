@@ -1,5 +1,5 @@
 # corpo_hd.sh nome ["h0,h1,x0,x1" regiões que ficam do corpo, ex. chifres] : depois de cabeca_hd.sh. Costas próprias (desenho, forma 3D), pele única e pintura final -> m3d/<nome>/hd.glb
-cd "/c/Claude Jobs/ia3d"; n=$1; shift; P=venv/Scripts/python.exe; d=m3d/$n; D="C:/Claude Jobs/ia3d/$d"; B="/c/Program Files (x86)/Steam/steamapps/common/Blender/blender.exe"; h=m3d/${n}_atras; mkdir -p $h
+cd "/d/CLAUDE CODE/ia3d"; n=$1; shift; P=venv/Scripts/python.exe; d=m3d/$n; D="D:/CLAUDE CODE/ia3d/$d"; B="/c/Program Files (x86)/Steam/steamapps/common/Blender/blender.exe"; h=m3d/${n}_atras; mkdir -p $h
 if [ ! -f $d/cor_una.glb ]; then
  [ -f $d/cor_junta.glb ] || cp $d/cor.glb $d/cor_junta.glb
  ATRAS=1 "$B" -b --factory-startup --python vistas_hd.py -- "$D/cor_junta.glb" "$D" 2>&1 | grep Error

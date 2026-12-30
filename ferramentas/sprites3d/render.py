@@ -4,9 +4,9 @@
 import bpy, math, sys, os
 from mathutils import Vector
 
-Q = r"C:\Claude Jobs\arson\legado\3d-roupas-nao-publicado\q"
+Q = r"D:\CLAUDE CODE\arson\legado\3d-roupas-nao-publicado\q"
 args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-OUT = args[0] if len(args) > 0 else r"C:\Claude Jobs\arson\test\sprites"
+OUT = args[0] if len(args) > 0 else r"D:\CLAUDE CODE\arson\test\sprites"
 ANIM = args[1] if len(args) > 1 else "Walk_Loop"
 NFRAMES = int(args[2]) if len(args) > 2 else 8
 MODEL = args[3] if len(args) > 3 else "Superhero_Male"

@@ -43,13 +43,20 @@ _ult=[time.time()]
 def folga(*_):
     if os.path.exists('leve'): torch.cuda.synchronize(); time.sleep(min(1.,max(.02,(time.time()-_ult[0])*(1/__import__('leve').ritmo()-1))))
     _ult[0]=time.time()
+def peso(n):   # pasta do modelo (a versão _fp16 se existir), lida de ponta a ponta antes: no HD a leitura aos pedaços leva 10 vezes mais
+    p=W+'/'+n; p=p+'_fp16' if os.path.exists(p+'_fp16/ok') else p
+    for f in os.listdir(p):
+        if f.endswith('.safetensors'):
+            with open(p+'/'+f,'rb') as h:
+                while h.read(16<<20): pass
+    return p
 def limpa(): gc.collect(); torch.cuda.empty_cache()
 with torch.no_grad():
     LA=os.path.splitext(sai)[0]+'_lat.npy'
     if '--do-latente' in sys.argv: x=torch.from_numpy(np.load(LA)).to(D,H)
     else:
-        e=Dinov2Model.from_pretrained(W+'/image_encoder_dinov2').to(D); px=BitImageProcessor.from_pretrained(W+'/feature_extractor_dinov2')(img,return_tensors='pt').pixel_values.to(D); c=e(px).last_hidden_state.to(H); del e; limpa(); diz('imagem lida',tuple(c.shape))
-        t=TripoSGDiTModel.from_pretrained(W+'/transformer',torch_dtype=H,low_cpu_mem_usage=True).to(D).eval(); s=RectifiedFlowScheduler.from_pretrained(W+'/scheduler'); s.set_timesteps(pas,device=D); diz('modelo na placa')
+        e=Dinov2Model.from_pretrained(peso('image_encoder_dinov2')).to(D); px=BitImageProcessor.from_pretrained(W+'/feature_extractor_dinov2')(img,return_tensors='pt').pixel_values.to(D); c=e(px).last_hidden_state.to(H); del e; limpa(); diz('imagem lida',tuple(c.shape))
+        t=TripoSGDiTModel.from_pretrained(peso('transformer'),torch_dtype=H,low_cpu_mem_usage=True).to(D).eval(); s=RectifiedFlowScheduler.from_pretrained(W+'/scheduler'); s.set_timesteps(pas,device=D); diz('modelo na placa')
         for _b in t.blocks: _b.register_forward_hook(folga)
         x=torch.randn((1,2048,t.config.in_channels),generator=torch.Generator(D).manual_seed(sem),device=D,dtype=H); z=torch.zeros_like(c)
         for i,k in enumerate(s.timesteps):
@@ -57,7 +64,7 @@ with torch.no_grad():
             if not torch.isfinite(x).all(): diz('NAN no passo',i); sys.exit(3)
             if i%5==0: diz('passo',i+1,'de',pas)
         del t; limpa(); np.save(os.path.splitext(sai)[0]+'_lat.npy',x.cpu().numpy())
-    a=TripoSGVAEModel.from_pretrained(W+'/vae',torch_dtype=H).to(D).eval(); 
+    a=TripoSGVAEModel.from_pretrained(peso('vae'),torch_dtype=H).to(D).eval(); 
     def dec(p):
         with torch.autocast('cuda',dtype=H): r=a.decode(x,sampled_points=p).sample
         folga(); return r

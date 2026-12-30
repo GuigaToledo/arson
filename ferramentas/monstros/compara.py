@@ -1,6 +1,6 @@
 import json,subprocess,io,re,base64,os
 from PIL import Image
-R='C:/Claude Jobs/arson-servidor/'; S='C:/Users/mirc_/AppData/Local/Temp/claude/s/347157958824/scratchpad/'; OUT=R+'../arson/comparativo-monstros/'; os.makedirs(OUT,exist_ok=True)
+R='D:/CLAUDE CODE/arson-servidor/'; S='D:/CLAUDE CODE/arson-oficina/antigos/'; OUT=R+'../arson/comparativo-monstros/'; os.makedirs(OUT,exist_ok=True)
 from functools import lru_cache
 @lru_cache(None)
 def git(p):

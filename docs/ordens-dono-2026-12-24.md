@@ -328,3 +328,14 @@ Orc Xamã e Zug'ra: 7.1 Zowka Shattertusk, 7.3 Gul'dan Film Concept 8 (WoW) | Ci
 - 28/12: testes no monitor 1, em tela cheia.
 - 28/12: Malakar: escolhida a versão 1, caveira (semente 32).
 - 28/12: Esqueleto: tirar os farrapos do quadril na frente (feito no desenho e no modelo; entra com o Esqueleto em alta).
+- 28/12: ícone do jogo: caveira com fogo nos olhos e o A por trás; escolhida a versão 2 (feito, v0.27.40).
+- 28/12: Troll: "a boca dele esta torta" (feito, v0.27.42).
+- 29/12: tudo que vier do Claude fica dentro de `C:\Claude Jobs`, nada solto na raiz do C: (feito).
+- 29/12: processamento dos monstros em 75% (manhã); depois da queda de luz, "vamos continuar em 50%" (vale até ele mudar).
+
+### Monstros em alta já publicados
+Goblin (0.27.35), Goblin Lanceiro (.36), Goblin Xamã (.37), Rei Goblin (.38 e .39), Orc (.41), Troll (.42), Minotauro (.43), Chefe Orc (.44).
+
+- 29/12, 23h20: todo o projeto Arson e as ferramentas do Claude voltam para `D:\CLAUDE CODE`; o Claude não usa outro disco (o dono está liberando espaço). Tudo o que os programas 3D geram também fica no D:. **Feito em 30/12.**
+- 29/12, 23h40: depois de copiar e conferir, apagar as pastas antigas. **Autorizado.**
+- 30/12, 00h40: imagens paradas (Ogro) até o dono avisar.

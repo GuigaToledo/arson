@@ -1,5 +1,5 @@
 # hd.sh nome [teto] [forca dos lados] [forca das costas] : pintura igual ao desenho. Frente = desenho da frente; costas = desenho PRÓPRIO das costas; lados repintados. Resultado: m3d/<nome>/hd.glb
-cd "/c/Claude Jobs/ia3d"; n=$1; t=${2:-9}; P=venv/Scripts/python.exe; D="C:/Claude Jobs/ia3d/m3d/$n"; B="/c/Program Files (x86)/Steam/steamapps/common/Blender/blender.exe"
+cd "/d/CLAUDE CODE/ia3d"; n=$1; t=${2:-9}; P=venv/Scripts/python.exe; D="D:/CLAUDE CODE/ia3d/m3d/$n"; B="/c/Program Files (x86)/Steam/steamapps/common/Blender/blender.exe"
 [ m3d/$n/cor.glb -nt m3d/$n/tex.glb ] && "$B" -b --factory-startup --python mostra.py -- "$D/cor.glb" "$D/tex.glb" "$D/f.png" 2>&1 | grep Error   # corpo mudou: refaz a textura base
 proj(){ $P frente_hd.py $n && "$B" -b --factory-startup --python projeta_hd.py -- $n 0 "$D/hd.glb" $t 2>&1 | grep -E "Error|HD "; }
 if [ ! -f desenhos/${n}_costas.png ]; then ATRAS=1 "$B" -b --factory-startup --python vistas_hd.py -- "$D/cor.glb" "$D" 2>&1 | grep Error; $P desenha_costas.py $n ${4:-0.82} || exit 1; fi

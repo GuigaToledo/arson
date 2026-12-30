@@ -8,7 +8,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const BASE = 'https://openapi.tripo3d.ai/v3';
-const MODELOS = 'E:/Claude Jobs/modelos-tripo';
+const MODELOS = 'D:/CLAUDE CODE/modelos-tripo';
 const chave = fs.readFileSync(path.join(os.homedir(), '.tripo_key'), 'utf8').trim();
 const cab = { Authorization: 'Bearer ' + chave };
 fs.mkdirSync(MODELOS, { recursive: true });

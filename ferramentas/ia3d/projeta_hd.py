@@ -2,7 +2,7 @@
 import bpy,sys,os,math,json,numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-A=sys.argv[sys.argv.index('--')+1:]; n,sai=A[0],A[2]; teto=float(A[3]) if len(A)>3 else 9; d='C:/Claude Jobs/ia3d/m3d/'+n+'/'
+A=sys.argv[sys.argv.index('--')+1:]; n,sai=A[0],A[2]; teto=float(A[3]) if len(A)>3 else 9; d='D:/CLAUDE CODE/ia3d/m3d/'+n+'/'
 def abre(f):
     a=set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f); o=[x for x in bpy.data.objects if x not in a and x.type=='MESH'][0]; bpy.ops.object.select_all(action='DESELECT'); bpy.context.view_layer.objects.active=o; o.select_set(True); bpy.ops.object.transform_apply(location=True,rotation=True,scale=True); return o
 def lim(o): c=np.array([v.co for v in o.data.vertices]); return c.min(0),c.max(0)

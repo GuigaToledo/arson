@@ -1,5 +1,5 @@
 # fila3d.sh <lista> : desenho aprovado -> malha -> cor -> textura e fotos, um por vez. Para com o arquivo "para3d"; espera se o jogo do dono estiver aberto
-cd "/c/Claude Jobs/ia3d"; B="/c/Program Files (x86)/Steam/steamapps/common/Blender/blender.exe"; P=venv/Scripts/python.exe; A="C:/Claude Jobs/ia3d"
+cd "/d/CLAUDE CODE/ia3d"; B="/c/Program Files (x86)/Steam/steamapps/common/Blender/blender.exe"; P=venv/Scripts/python.exe; A="D:/CLAUDE CODE/ia3d"
 para(){ [ -e para3d ] && { echo "$(date +%H:%M) PAROU a pedido" >> m3d/log.txt; exit; }; }   # o arquivo fica: só religa quem o apagar
 while l=$(grep -vxFf m3d/feitos.txt "$1" | head -1); [ -n "$l" ]; do
  para
@@ -15,7 +15,7 @@ while l=$(grep -vxFf m3d/feitos.txt "$1" | head -1); [ -n "$l" ]; do
   else $P pinta_bicho.py $d/malha.glb $d/malha_recorte.png $d/cor.glb 300000 $d/vistas.jpg > $d/pinta.txt 2>&1 || r="FALHOU pinta"; fi
   [ "$r" = ok ] && "$B" -b --factory-startup --python mostra.py -- "$A/$d/cor.glb" "$A/$d/tex.glb" "$A/$d/f.png" > $d/mostra.txt 2>&1
   [ -f $d/tex.glb ] || r="FALHOU textura"
-  [ "$r" = ok ] && [ "$t" = pe ] && "$B" -b --factory-startup --python "/c/Claude Jobs/arson-servidor/ferramentas/tripo/rigar.py" -- "$A/$d/tex.glb" --foto "$A/$d/juntas.png" > $d/foto.txt 2>&1
+  [ "$r" = ok ] && [ "$t" = pe ] && "$B" -b --factory-startup --python "/d/CLAUDE CODE/arson-servidor/ferramentas/tripo/rigar.py" -- "$A/$d/tex.glb" --foto "$A/$d/juntas.png" > $d/foto.txt 2>&1
  fi
  echo "$(date +%H:%M) $n $r $((SECONDS-t0))s" >> m3d/log.txt; echo "$l" >> m3d/feitos.txt
 done; echo "$(date +%H:%M) FIM da lista $1" >> m3d/log.txt

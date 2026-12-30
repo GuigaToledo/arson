@@ -5,7 +5,7 @@ import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import base as Bs
 from base import *
 from base import _no
-PH = os.environ.get("POLYHAVEN", "E:/Claude Jobs/modelos-cc0/polyhaven"); RNG = np.random.default_rng(1)
+PH = os.environ.get("POLYHAVEN", "D:/CLAUDE CODE/modelos-cc0/polyhaven"); RNG = np.random.default_rng(1)
 BIOMA = {   # cor da pedra (multiplica a foto), do que cobre o alto, quanto cobre
     "verde": ((1.75, 1.72, 1.66), (.055, .095, .022), .62), "neve": ((1.45, 1.6, 1.85), (.86, .92, 1.0), .80), "cinza": ((.72, .64, .66), (.10, .085, .085), .30), "terra": ((2.0, 1.55, 1.12), (.23, .155, .085), .35)}
 

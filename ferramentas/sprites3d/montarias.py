@@ -35,7 +35,7 @@ from mathutils.bvhtree import BVHTree
 AQUI = os.path.dirname(os.path.abspath(__file__)); arg = sys.argv[sys.argv.index("--") + 1:]
 SAIDA = os.path.abspath(arg[0]); BICHO = arg[1]; SO = None if len(arg) < 3 or arg[2] == "tudo" else [tuple(int(x) for x in q.split(":")) for q in arg[2].split(",")]
 ESCALA = float(arg[3]) if len(arg) > 3 else 1.5; AMOSTRAS = int(arg[4]) if len(arg) > 4 else 40; CRU = "cru" in arg
-MODELOS = os.environ.get("MODELOS", "E:/Claude Jobs/modelos-cc0"); os.makedirs(SAIDA, exist_ok=True); sm = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
+MODELOS = os.environ.get("MODELOS", "D:/CLAUDE CODE/modelos-cc0"); os.makedirs(SAIDA, exist_ok=True); sm = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(); sc = bpy.context.scene
 
 # ------------------------------------------------------------ câmera, luz e render

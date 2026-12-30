@@ -1,5 +1,5 @@
 # ve.sh modelo.glb... : 4 fotos (frente, 3/4, lado, costas) de cada um -> m3d/v.jpg
-cd "/c/Claude Jobs/ia3d"; mkdir -p m3d/ver; rm -f m3d/ver/*; i=0; for m in "$@"; do ( "/c/Program Files (x86)/Steam/steamapps/common/Blender/blender.exe" -b --factory-startup --python mostra.py -- "C:/Claude Jobs/ia3d/$m" - "C:/Claude Jobs/ia3d/m3d/ver/m$i.png" 2>&1 | grep Error ) & i=$((i+1)); [ $((i%3)) = 0 ] && wait; done; wait
+cd "/d/CLAUDE CODE/ia3d"; mkdir -p m3d/ver; rm -f m3d/ver/*; i=0; for m in "$@"; do ( "/c/Program Files (x86)/Steam/steamapps/common/Blender/blender.exe" -b --factory-startup --python mostra.py -- "D:/CLAUDE CODE/ia3d/$m" - "D:/CLAUDE CODE/ia3d/m3d/ver/m$i.png" 2>&1 | grep Error ) & i=$((i+1)); [ $((i%3)) = 0 ] && wait; done; wait
 venv/Scripts/python.exe -c "
 from PIL import Image
 import glob
