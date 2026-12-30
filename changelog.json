@@ -1,5 +1,15 @@
 [
  {
+  "versao": "0.27.46",
+  "data": "2026-12-30",
+  "titulo": "Esqueleto em alta qualidade",
+  "itens": [
+   "O Esqueleto foi refeito em alta resolução, com cada osso definido: crânio, costelas, coluna, mãos e pés",
+   "As costas têm desenho próprio e o corpo aparece igual de todos os lados",
+   "Movimentos de andar, bater, chutar e cair refeitos com o novo corpo"
+  ]
+ },
+ {
   "versao": "0.27.45",
   "data": "2026-12-30",
   "titulo": "Ogro em alta qualidade",
