@@ -1,0 +1,5 @@
+# recua.py nome h0 h1 x zlim [fica .35] : achata o que salta para trás além de zlim entre as alturas h0..h1 (|x| menor que x); tudo em fração da altura. Rodar por último, a pintura não muda
+import sys,struct,json,numpy as np
+n=sys.argv[1]; h0,h1,xm,zl=map(float,sys.argv[2:6]); k=float(sys.argv[6]) if len(sys.argv)>6 else .35; f=f'm3d/{n}/hd.glb'; b=bytearray(open(f,'rb').read()); jl=struct.unpack_from('<I',b,12)[0]; J=json.loads(b[20:20+jl]); a=J['accessors'][J['meshes'][0]['primitives'][0]['attributes']['POSITION']]; v=J['bufferViews'][a['bufferView']]; assert v.get('byteStride',12)==12
+V=np.frombuffer(b,'<f4',a['count']*3,20+jl+8+v.get('byteOffset',0)+a.get('byteOffset',0)).reshape(-1,3); H=np.ptp(V[:,1]); h=(V[:,1]-V[:,1].min())/H; x=np.abs(V[:,0]-(V[:,0].min()+V[:,0].max())/2)/H; z=V[:,2]/H
+s=lambda t:np.clip(t,0,1)**2*(3-2*np.clip(t,0,1)); w=s((h-h0)/.05)*s((h1-h)/.05)*s((xm-x)/.05); e=np.minimum(0,z+zl); V[:,2]-=(e*(1-k)*w*H).astype('f4'); open(f,'wb').write(b); print(n,'recuou',int((e*w<-.001).sum()),'pontos, max %.3f'%(-(e*w*(1-k)).min()))

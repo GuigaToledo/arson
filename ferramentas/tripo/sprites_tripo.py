@@ -452,7 +452,7 @@ def fazer(nome, spec):
     dst = os.path.join(DESTINO, spec.get("pasta", nome))
     os.makedirs(dst, exist_ok=True)
     escala = round(0.47 * (256 / 2.6) / PXM, 3)
-    saida = {"tamanho": S, "pe_quadro": pe, "anims": {}, "escala": escala, "sombra": spec.get("sombra", [22, 9])}
+    saida = {"tamanho": S, "pe_quadro": pe, "anims": {}, "escala": escala, "sombra": spec.get("sombra", [22, 9]), **({"claro": spec["claro"]} if "claro" in spec else {})}
     for anim, n in quantos.items():
         fr = {}
         x0, y0, x1, y1 = S, S, 0, 0

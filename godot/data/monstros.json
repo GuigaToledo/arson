@@ -7995,7 +7995,7 @@
   "body": "humano",
   "el": "fogo",
   "sem_teto": true,
-  "sprite": "res://assets/monstros/yeti_petreo/sprites.json",
+  "sprite": "res://assets/monstros/yeti/sprites.json",
   "chefe": false,
   "familia": "golem_lava"
  },

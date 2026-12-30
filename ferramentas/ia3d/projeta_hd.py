@@ -44,8 +44,13 @@ if os.path.exists(d+'vistas.json'):
 base0=me.uv_layers[0].name; me.uv_layers.new(name='novo'); me.uv_layers.active=me.uv_layers['novo']; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=1.3,island_margin=.00025,area_weight=.6); bpy.ops.object.mode_set(mode='OBJECT')
 m=me.materials[0]; N=m.node_tree; L=N.links; b=[x for x in N.nodes if x.type=='BSDF_PRINCIPLED'][0]; t0=[x for x in N.nodes if x.type=='TEX_IMAGE'][0]; so=[x for x in N.nodes if x.type=='OUTPUT_MATERIAL'][0]; base='novo'
 P=[P[0]]+[(i,uv,p*(1-so_frente)) for i,uv,p in P[1:]]
-resto=np.clip(1-2.5*sum(p for _,_,p in P),0,1); tot=sum(p for _,_,p in P)+resto
-ant=None
+resto=np.clip(1-2.5*sum(p for _,_,p in P),0,1)
+# pelo.json [h0,h1,meia largura,teto]: o que nenhuma câmera vê (flanco atrás do braço) recebe o pelo desse pedaço do desenho da frente, espelhado em repetição, em vez de cor lisa
+if os.path.exists(d+'pelo.json'):
+    ph0,ph1,pm,pt=json.load(open(d+'pelo.json')); vai=lambda t:np.abs((t%2)-1); cx=(L0[0]+H0[0])/2; X=cx+(vai(co[:,1]/al/(2*pm))*2-1)*pm*al; hh=ph0+(ph1-ph0)*vai((h-ph0)/(ph1-ph0)+1)
+    pu=(x0+(X-L0[0])/(H0[0]-L0[0])*(x1-x0)+.5)/W; pw=1-(y1-hh*al/(H0[2]-L0[2])*(y1-y0)+.5)/W; q=np.clip(1-1.0*sum(p for _,_,p in P),0,1)*np.clip((pt-h)/.02,0,1)*np.clip((.27-np.abs(co[:,0]-cx)/al)/.03,0,1); ip=len(P); P.append((im,np.stack([pu,pw],1),q*1.5)); resto=np.clip(resto-q*1.5,0,1); print('PELO',int((q>.5).sum()))
+tot=sum(p for _,_,p in P)+resto
+ant=None; luz=lambda i:.58 if i==globals().get('ip') else 1.   # o pelo do flanco fica na sombra
 def soma(c,f):
     global ant
     k=N.nodes.new('ShaderNodeVectorMath'); k.operation='SCALE'; L.new(c,k.inputs[0]); L.new(f,k.inputs['Scale'])
@@ -54,11 +59,10 @@ def soma(c,f):
 def peso(nm,v): a=me.attributes.new(nm,'FLOAT','POINT'); a.data.foreach_set('value',v.astype(np.float32)); q=N.nodes.new('ShaderNodeAttribute'); q.attribute_name=nm; return q.outputs['Fac']
 soma(t0.outputs[0],peso('p_resto',resto/tot))
 for i,(im,uv,p) in enumerate(P):
-    l=me.uv_layers.new(name=f'proj{i}',do_init=False); l.data.foreach_set('uv',uv[li].astype(np.float32).ravel()); q=N.nodes.new('ShaderNodeUVMap'); q.uv_map=l.name; t=N.nodes.new('ShaderNodeTexImage'); t.image=im; t.interpolation='Cubic'; L.new(q.outputs[0],t.inputs[0]); soma(t.outputs[0],peso(f'p_{i}',p/tot))
+    l=me.attributes.new(f'p_uv{i}','FLOAT_VECTOR','POINT'); l.data.foreach_set('vector',np.c_[uv,np.zeros(len(uv))].astype(np.float32).ravel()); q=N.nodes.new('ShaderNodeAttribute'); q.attribute_name=f'p_uv{i}'; t=N.nodes.new('ShaderNodeTexImage'); t.image=im; t.interpolation='Cubic'; L.new(q.outputs['Vector'],t.inputs[0]); soma(t.outputs[0],peso(f'p_{i}',p/tot*luz(i)))
 em=N.nodes.new('ShaderNodeEmission'); L.new(ant,em.inputs[0]); L.new(em.outputs[0],so.inputs[0]); nv=N.nodes.new('ShaderNodeTexImage'); nv.image=bpy.data.images.new('hd',4096,4096); q=N.nodes.new('ShaderNodeUVMap'); q.uv_map=base; L.new(q.outputs[0],nv.inputs[0]); q0=N.nodes.new('ShaderNodeUVMap'); q0.uv_map=base0; L.new(q0.outputs[0],t0.inputs[0]); N.nodes.active=nv; me.uv_layers.active=me.uv_layers[base]; me.uv_layers[base].active_render=True
 s=bpy.context.scene; s.render.engine='CYCLES'; s.cycles.device='CPU'; s.cycles.samples=1; s.render.bake.margin=4; s.render.threads_mode='FIXED'; s.render.threads=6; bpy.ops.object.bake(type='EMIT'); nv.image.pack()
 L.new(nv.outputs[0],b.inputs['Base Color']); L.new(b.outputs[0],so.inputs[0]); b.inputs['Roughness'].default_value=.75; b.inputs['Specular IOR Level'].default_value=.18
-for i in range(len(P)): me.uv_layers.remove(me.uv_layers[f'proj{i}'])
 me.uv_layers.remove(me.uv_layers[base0])
 for a in [a.name for a in me.attributes if a.name.startswith('p_')]: me.attributes.remove(me.attributes[a])
 for x in [x for x in N.nodes if x not in (b,so,nv)]: N.nodes.remove(x)

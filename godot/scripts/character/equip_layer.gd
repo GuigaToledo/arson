@@ -53,6 +53,13 @@ func set_item(it: EquipmentItem) -> void:
 	if item and item.sprite_frames and slot != CharacterVisual.CAPE_FRONT:
 		_sprite = AnimatedSprite2D.new()
 		_sprite.sprite_frames = item.sprite_frames
+		if item.sprite_frames.has_meta("claro"):
+			var q: Vector2 = item.sprite_frames.get_meta("claro")
+			var m := ShaderMaterial.new()
+			m.shader = preload("res://shaders/bicho_claro.gdshader")
+			m.set_shader_parameter("base", q.x)
+			m.set_shader_parameter("luz", q.y)
+			_sprite.material = m
 		_sprite.centered = true
 		_sprite.offset = item.anchor
 		_sprite.scale = Vector2.ONE * item.sprite_scale

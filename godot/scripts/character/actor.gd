@@ -333,6 +333,8 @@ static func sprite_body(json_path: String, sufixo := "") -> EquipmentItem:
 	var sf := SpriteFrames.new()
 	sf.remove_animation("default")
 	sf.set_meta("nit", float(d.get("nitidez", 1.0)))      # quantas vezes mais nítido que o desenho para o qual os efeitos foram medidos
+	if d.has("claro"):
+		sf.set_meta("claro", Vector2(float(d.claro[0]), float(d.claro[1])))      # pelo branco: a luz de perto não apaga o desenho
 	var anims := PackedStringArray()
 	for anim in d.anims:
 		var info: Dictionary = d.anims[anim]

@@ -216,6 +216,26 @@ for r in juntas.get("rigidos", []):
         g.remove(ids)
     corpo.vertex_groups.get(r["osso"]).add(ids, 1.0, "REPLACE")
     print("RIGIDO", r["osso"], len(ids))
+# asas e cauda: [osso, h0, h1, x0, x1, fundo] (frações da altura; fundo = profundidade, frente positiva). O que fica atrás do fundo segue só esse osso, com passagem macia
+for osso, h0, h1, x0, x1, fu in juntas.get("presas", []):
+    al = co[:, 2].max() - co[:, 2].min()
+    hh = (co[:, 2] - co[:, 2].min()) / al
+    xx = (co[:, 0] - (co[:, 0].min() + co[:, 0].max()) / 2) / al
+    # osso de um lado só (mão): vale o lado em que ele está; os do meio valem para os dois
+    xx = xx * (1 if P[osso].x > (co[:, 0].min() + co[:, 0].max()) / 2 else -1) if osso[:2] in ("L_", "R_") else np.abs(xx)
+    w = np.clip((fu + co[:, 1] / al) / 0.03 + 0.5, 0, 1) * np.clip((hh - h0) / 0.03, 0, 1) * np.clip((h1 - hh) / 0.03, 0, 1) * np.clip((xx - x0) / 0.02 + 0.5, 0, 1) * np.clip((x1 - xx) / 0.02 + 0.5, 0, 1)
+    alvo_g = corpo.vertex_groups.get(osso)
+    vs = corpo.data.vertices
+    ids = np.nonzero(w > 0.01)[0]
+    for i in ids:
+        k = float(w[i]); tem = False
+        for g in vs[int(i)].groups:
+            g.weight *= 1 - k
+            if g.group == alvo_g.index:
+                g.weight += k; tem = True
+        if not tem:
+            alvo_g.add([int(i)], k, "REPLACE")
+    print("PRESA", osso, len(ids))
 md = corpo.modifiers.new("osso", "ARMATURE")
 md.object = arm
 corpo.parent = arm
