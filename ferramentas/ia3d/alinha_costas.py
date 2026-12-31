@@ -1,5 +1,5 @@
 # alinha_costas.py nome : ajusta o desenho das costas ao contorno do corpo visto de trás (v_atras.png) -> r_atras.png (pintura no lugar certo) e fluxo.npz (para a forma 3D)
-import sys,numpy as np,cv2
+import os,sys,numpy as np,cv2
 from PIL import Image
 from gera_recorte import recorta
 n=sys.argv[1]; d=f'm3d/{n}/'; S=512
@@ -18,10 +18,10 @@ for esc,it,sig in ((8,60,2.2),(4,60,2.4),(2,40,2.6)):
         W=cv2.remap(B,bX+U[...,0],bY+U[...,1],cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE); D=W-A; gx,gy=np.gradient(W,axis=1),np.gradient(W,axis=0); nu=(gx**2+gy**2).sum(2)+(D**2).sum(2)*.25+1e-4; U=U-np.dstack([(D*gx).sum(2)/nu,(D*gy).sum(2)/nu]); U=cv2.GaussianBlur(U,(0,0),sig)
     u=cv2.resize(U.astype(np.float32),(R,R))*esc
 MX,MY=bx+u[...,0],by+u[...,1]; o=cv2.remap(g,MX,MY,cv2.INTER_LANCZOS4,borderMode=cv2.BORDER_REPLICATE); mw=cv2.remap(m2,MX,MY,cv2.INTER_NEAREST); print('contorno igual: antes %.3f depois %.3f'%tuple((m1&k).sum()/(m1|k).sum() for k in (cv2.remap(m2,bx,by,cv2.INTER_NEAREST),mw)))
-# tom: perto do contorno, frente e costas são o mesmo material (pele, pano, metal); a diferença de cor dali corrige a região inteira
+# tom: perto do contorno, frente e costas são o mesmo material (pele, pano, metal); a diferença de cor dali corrige a região inteira; m3d/<nome>/tom.txt = força (materiais misturados: .2)
 fr=np.array(Image.open(d+'malha_recorte.png').convert('RGBA')); fy,fx=np.where(fr[...,3]>127); f0=np.array([fx.min(),fy.min(),fx.max()+1,fy.max()+1],float); kx,ky=(f0[2]-f0[0])/(b1[2]-b1[0]),(f0[3]-f0[1])/(b1[3]-b1[1]); fX,fY=(f0[2]-(X-b1[0])*kx).astype(np.float32),(f0[1]+(Y-b1[1])*ky).astype(np.float32)
 FR=cv2.remap(fr[...,:3],fX,fY,cv2.INTER_AREA if 0 else cv2.INTER_LINEAR); fm=cv2.remap((fr[...,3]>127).astype(np.uint8),fX,fY,cv2.INTER_NEAREST); lab=lambda q:cv2.cvtColor(q.astype(np.float32)/255,cv2.COLOR_RGB2LAB)
-am=cv2.erode(mw&fm&m1,np.ones((7,7),np.uint8)); bd=am*(cv2.distanceTransform(mw&fm&m1,cv2.DIST_L2,5)<R*.035); LF,LO=lab(FR),lab(o); wq=bd.astype(np.float32); den=cv2.GaussianBlur(wq,(0,0),R*.035)+1e-4; dif=np.dstack([cv2.GaussianBlur(wq*(LF[...,k]-LO[...,k]),(0,0),R*.035)/den for k in range(3)]); dif=np.clip(dif,[-14,-22,-22],[14,22,22]); dif[...,0]*=.7; print('tom corrigido (L,a,b):',np.abs(dif[am>0]).mean(0).round(1))
+am=cv2.erode(mw&fm&m1,np.ones((7,7),np.uint8)); bd=am*(cv2.distanceTransform(mw&fm&m1,cv2.DIST_L2,5)<R*.035); LF,LO=lab(FR),lab(o); wq=bd.astype(np.float32); den=cv2.GaussianBlur(wq,(0,0),R*.035)+1e-4; dif=np.dstack([cv2.GaussianBlur(wq*(LF[...,k]-LO[...,k]),(0,0),R*.035)/den for k in range(3)]); dif=np.clip(dif,[-14,-22,-22],[14,22,22]); dif[...,0]*=.7; dif*=float(open(f'm3d/{sys.argv[1]}/tom.txt').read()) if os.path.exists(f'm3d/{sys.argv[1]}/tom.txt') else 1; print('tom corrigido (L,a,b):',np.abs(dif[am>0]).mean(0).round(1))
 o=(np.clip(cv2.cvtColor((LO+dif*.9).astype(np.float32),cv2.COLOR_LAB2RGB),0,1)*255).astype(np.uint8)
 o[mw==0]=np.median(g[:30],(0,1)); Image.fromarray(o).save(d+'r_atras.png'); Image.fromarray(mw*255).save(d+'r_atras_m.png'); np.savez(d+'fluxo.npz',mx=MX,my=MY)
 f=np.where((m1>0)[...,None],v[...,:3],200).astype(np.uint8); k=np.where(fm[...,None]>0,FR,200).astype(np.uint8); Image.fromarray(np.hstack([k,g,o])).resize((1800,600)).save('m3d/v.jpg')
