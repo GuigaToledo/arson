@@ -1,5 +1,14 @@
 [
  {
+  "versao": "0.27.56",
+  "data": "2026-12-31",
+  "titulo": "Forjador das Erupções em alta qualidade",
+  "itens": [
+   "O Forjador das Erupções agora tem corpo próprio: ciclope vermelho com rachaduras de lava, ombreira de ferro e avental de ferreiro",
+   "Agora ele luta com um martelo de forja com lava"
+  ]
+ },
+ {
   "versao": "0.27.55",
   "data": "2026-12-31",
   "titulo": "Vigia dos Segundos em alta qualidade",
