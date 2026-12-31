@@ -10463,18 +10463,13 @@
    "under": "#4a0a06",
    "hair": "#1a0604",
    "eyes": "#ffd040",
-   "glow_eyes": true,
-   "tinta": [
-    1.5,
-    0.9,
-    0.4
-   ]
+   "glow_eyes": true
   },
   "body": "humano",
   "el": "fogo",
   "proj": "#ff661a",
   "sem_teto": true,
-  "sprite": "res://assets/monstros/demonio/sprites.json",
+  "sprite": "res://assets/monstros/forjador_das_erupcoes/sprites.json",
   "chefe": true,
   "respawn": 600,
   "golpe": "rei_goblin"

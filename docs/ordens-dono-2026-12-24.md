@@ -342,5 +342,5 @@ Goblin (0.27.35), Goblin Lanceiro (.36), Goblin Xamã (.37), Rei Goblin (.38 e .
 
 - 30/12, 06h10: continuar as imagens em 100%.
 - Publicado: Ogro (0.27.45).
-- Publicado em alta: Gigante (0.27.47), Yeti (0.27.48), Demônio (0.27.49), Orc Xamã (0.27.50), Zug'ra (0.27.51), Ciclope (0.27.52), Ciclope Jovem (0.27.53), Polifemo (0.27.54), Vigia dos Segundos (0.27.55). Vorash guarda o corpo antigo dele (pasta vorash), a polir.
+- Publicado em alta: Gigante (0.27.47), Yeti (0.27.48), Demônio (0.27.49), Orc Xamã (0.27.50), Zug'ra (0.27.51), Ciclope (0.27.52), Ciclope Jovem (0.27.53), Polifemo (0.27.54), Vigia dos Segundos (0.27.55), Forjador das Erupções (0.27.56). Vorash guarda o corpo antigo dele (pasta vorash), a polir.
 - 31/12, 02h10: "vou dormir continue sem parar": seguir a fila em 100% a noite toda, publicando cada monstro pronto.
