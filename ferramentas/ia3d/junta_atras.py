@@ -17,11 +17,11 @@ def mapa(V,f,sinal):
 D1,m1=mapa(v,F,-1); Df,_=mapa(v,F,1); D2,mb=mapa(N,FB,-1); am=m1&mb; dl=D1-D2; Y,X=np.mgrid[0:R,0:R]; h=1-(Y-(R/2-R/2.24))/(R/1.12); cx=np.abs(X-R/2)/(R/1.12)
 k0=float(np.median(dl[am&(h>.50)&(h<.64)&(cx<.08)])); baixa=gaussian_filter(np.where(am,dl,0),R*.03)/np.maximum(gaussian_filter(am.astype(float),R*.03),1e-3); alto=np.clip((h-.62)/.05,0,1)*np.clip((.20-cx)/.04,0,1); des=baixa*(1-alto)+k0*alto; print('recuo tronco %.3f'%(k0/H))
 fk=np.zeros((R,R),np.float32)
-for h0,h1,x0,x1_ in FICA: fk[(h>h0)&(h<h1)&(cx>x0)&(cx<x1_)]=1
+for h0,h1,x0,x1_,*ld in FICA: fk[(h>h0)&(h<h1)&(cx>x0)&(cx<x1_)&((X-R/2)*(ld[0] if ld else 0)>=0)]=1   # quinto valor: 1 = só o lado direito de quem olha as costas, -1 = só o esquerdo
 g_=np.clip(1-distance_transform_edt(fk==0)/(R*.045),0,1)**1.5 if fk.any() else 0; des=des+g_*np.clip(D1-D2-des,-.09*H,.09*H)      # perto das regiões que ficam, a forma nova encosta na antiga (sem degrau)
 N[:,2]-=A(des,px,py); D2=D2+des
 bola=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*int(R*.013)+1,)*2); M=cv2.morphologyEx(am.astype(np.uint8),cv2.MORPH_OPEN,bola); M=cv2.erode(M,np.ones((3,3),np.uint8))
-for h0,h1,x0,x1_ in FICA: M[(h>h0)&(h<h1)&(cx>x0)&(cx<x1_)]=0
+M[fk>0]=0
 meio=(D2-Df)/2      # meio entre a frente do corpo e as costas novas (para trás = positivo)
 x1,y1=P(v); t1=-v[:,2]; fundo=cv2.erode(D2.astype(np.float32),np.ones((9,9),np.uint8)); lim=A(fundo,x1,y1)-.007*H; dentro=(A(cv2.GaussianBlur(M.astype(np.float32),(0,0),2),x1,y1)>.6)&(t1>A(meio,x1,y1))&(t1>lim); t1=np.where(dentro,np.maximum(lim,A(meio,x1,y1)),t1); v[:,2]=-t1; tira=np.zeros(len(v),bool)      # a pele antiga vira o fundo, logo abaixo da forma nova: a emenda nunca abre
 M3=cv2.dilate(M,np.ones((5,5),np.uint8)); poe=(A(M3.astype(float),px,py,0)>.5)&(-N[:,2]>A(meio,px,py)-.02*H)
