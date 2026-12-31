@@ -25,3 +25,4 @@ am=cv2.erode(mw&fm&m1,np.ones((7,7),np.uint8)); bd=am*(cv2.distanceTransform(mw&
 o=(np.clip(cv2.cvtColor((LO+dif*.9).astype(np.float32),cv2.COLOR_LAB2RGB),0,1)*255).astype(np.uint8)
 o[mw==0]=np.median(g[:30],(0,1)); Image.fromarray(o).save(d+'r_atras.png'); Image.fromarray(mw*255).save(d+'r_atras_m.png'); np.savez(d+'fluxo.npz',mx=MX,my=MY)
 f=np.where((m1>0)[...,None],v[...,:3],200).astype(np.uint8); k=np.where(fm[...,None]>0,FR,200).astype(np.uint8); Image.fromarray(np.hstack([k,g,o])).resize((1800,600)).save('m3d/v.jpg')
+p_=f'm3d/{sys.argv[1]}/pos_costas.py'; os.path.exists(p_) and exec(open(p_,encoding='utf8').read(),{})  # retoque próprio do monstro nas costas alinhadas
